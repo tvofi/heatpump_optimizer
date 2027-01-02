@@ -18007,7 +18007,7 @@ def _le_history(**new):
     """(room band, drift days, the evidence date moved, draw samples, rows of history) after a reload with ``new`` sensors."""
     old = _la_coord(entry_id="le_acc")
     old._accuracy.lead_sigma, old._accuracy.lead_counts = {1.0: 0.4}, {1.0: 9}
-    old._accuracy.drift.note(_LA_T0.date(), 0.3)
+    old._accuracy.drift.note(_LA_T0.date(), 12.0, 0.3)
     old._accuracy.draw.config, old._accuracy.draw.idle = (1.0, 6.0), [0.05] * 20
     old._accuracy.record(_la_acc.AccuracySample(when=_LA_T0, predicted_temp=21.0, actual_temp=20.5))
     _la_aio.run(old._async_save_accuracy())
