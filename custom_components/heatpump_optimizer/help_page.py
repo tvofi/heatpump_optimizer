@@ -87,7 +87,6 @@ class PageSource(NamedTuple):
     stale_limit_min: float | None
     pump_duty: Mapping[str, Any]
     early_cutoff: Mapping[str, Any]
-    mode: str | None = None
 
 
 def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
@@ -108,7 +107,6 @@ def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
         stale_limit_min=plan_stale_limit_minutes(coord.effective_config),
         pump_duty=pump_arbiter.diagnostics_view(coord),
         early_cutoff=early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
-        mode=coord.mode,
     )
 
 
@@ -299,8 +297,7 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
         "frost_hold": frost_hold.diagnostics_view(src.held, src.inputs),
     }
     data = dict(src.data)
-    if src.mode is not None:  # the mode in force, which the last published payload may be behind
-        data["mode"] = src.mode
+    data["mode"] = src.inputs.mode  # the mode in force, which the last published payload may be behind
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
