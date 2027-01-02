@@ -57,8 +57,8 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     `root-cause-unrecorded` (check is cheapest), or `root-cause-unanswered`. Route old
     `blocked <sha> root-cause-detectable: <check>`. Naming `UNDER-SCOPED` / `INHERITED CLAIMS`
     answers them (`ci-autofix.md`). Check the trigger was answered, not the answer.
-    `instrument-self-tests` blocks only on `classify --pr`'s INTRODUCED. Answer scoped
-    prepr D12-matrix and bare instrument self-test lines in the body (`fixer.md` 5).
+    `instrument-self-tests` blocks only on `classify --pr`'s INTRODUCED. Answer bare
+    instrument self-test lines in the body (`fixer.md` 5).
 
     **The head's runs are not the range's** (#1144). The body check prints
     `record`/`skip red-history` for the range; `skip`: every earlier head UNCHECKED.
