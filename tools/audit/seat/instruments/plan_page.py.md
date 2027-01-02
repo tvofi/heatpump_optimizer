@@ -70,9 +70,10 @@
   before against after misses only the removed external font link.
 - One closing date (R13-PLAN-one-date): the tile, the closing block, the
   capacity note, the issue chart, the next round's tab and the slots note all
-  give `summary.closure`, which `replan.py` alone computes, and no second date.
+  give `summary.closure` as a day, with its measured error beside it on the
+  tile and the block, which `replan.py` alone computes, and no second date.
   The block under the header lists its parts in hours with their sources (the
-  work listed, design notes owed, the weekly allowance, the accounts used up,
+  work listed, design notes owed, the weekly allowance, each account's use so far,
   the late groups still to come) and what is left either side of the closing
   stamp. The approved plan's date stands beside the live one, so that a slip
   shows. An input `replan.py` could not read is named there, and then the page

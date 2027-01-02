@@ -963,7 +963,7 @@ def issues_section(roster: dict, plan: dict, snap: dict) -> str:
                      f'<text x="{tx:.1f}" y="{H - B + 20}" text-anchor="{anchor}" class="tick">'
                      f'{t.strftime("%a %Hh")}</text>')
     if cl:
-        cl_txt = f'closure {cl.strftime("%d %b %H:%M")}'
+        cl_txt = f'closure {cl.strftime("%d %b")}'
         cl_x = px(cl)
         if cl_x - 4 - len(cl_txt) * 6.4 < L:
             cl_tx, cl_anch = cl_x + 4, "start"
@@ -1234,7 +1234,7 @@ def next_round_pane(roster: dict, plan: dict, snap: dict) -> str:
     head = (f'  <h2>Round {n} (preliminary)</h2>\n'
             f'  <p class="note preliminary">Preliminary: round {n}\'s groups, priced on the same '
             f'duration model and caps as round {cur}, starting at round {cur}\'s planned closure '
-            f'({e(_when(nr["starts_at"]) + " UTC" if nr["starts_at"] else "not known")}). It moves when that closure does and when the '
+            f'({e(_date(nr["starts_at"]) if nr["starts_at"] else "not known")}). It moves when that closure does and when the '
             f'roster changes; round {cur}\'s tab, lanes and closure do not count these groups.'
             + (f' {nr["beyond"]} more group(s) belong to rounds after {n} and are not scheduled.'
                if nr.get("beyond") else "") + '</p>\n')
@@ -1472,9 +1472,14 @@ def hero(plan: dict, rows: list | None = None, batches: list[dict] | None = None
     cap = plan.get("capacity") or {}
     told = plan.get("closing")
     ap = (told or {}).get("approved")
-    tiles = [f'  <div class="stat end"><b>{_when(summ["closure"]) if summ["closure"] else "not known"}</b>'
+    about = []
+    if summ["closure"] and told:
+        about.append(replan.closing_error(told))
+    if summ["closure"] and cap:
+        about.append("with token pauses")
+    tiles = [f'  <div class="stat end"><b>{_date(summ["closure"]) if summ["closure"] else "not known"}</b>'
              f'<span>projected programme close</span>'
-             + ('<em>with token pauses</em>' if cap and summ["closure"] else "") + '</div>\n']
+             + (f'<em>{html.escape("; ".join(about))}</em>' if about else "") + '</div>\n']
     if ap:
         tiles.append(f'  <div class="stat alt"><b>{_day(ap["p50"])}</b><span>close in the approved plan</span>'
                      f'<em>even odds; four in five by {_day(ap["p80"])}</em></div>\n')
@@ -1501,7 +1506,12 @@ def hero(plan: dict, rows: list | None = None, batches: list[dict] | None = None
 def _closure(plan: dict) -> str:
     """The plan's one closing date in words: every text on the page takes it here."""
     c = plan["summary"]["closure"]
-    return f"{_when(c)} UTC" if c else "not known"
+    return _date(c) if c else "not known"
+
+
+def _date(s: str) -> str:
+    """An instant as its day: the closing date is not known to the minute."""
+    return _t(s).strftime("%a %d %b")
 
 
 def _day(s: str) -> str:
@@ -1532,8 +1542,9 @@ def closing_block(plan: dict) -> str:
         head = (f"No closing date is given: something it rests on could not be read ({why}). The other "
                 f"dates on this page leave it out and are earlier than they will prove.")
     else:
-        head = (f"The round closes {_closure(plan)}, as the record stands now. The date moves when the "
-                f"record does; the approved plan's date stays beside it, so that a slip shows.")
+        head = (f"The round closes {_closure(plan)}, as the record stands now; {replan.closing_error(c)}. "
+                f"The date moves when the record does; the approved plan's date stays beside it, so that "
+                f"a slip shows.")
         span = (_t(c["work_list_at"]) - _t(plan["generated"]["start"])).total_seconds() / 3600
         rows += [("The work listed today", f"{span:.1f} h", "from now, if nothing below came in the way")]
         rows += [(x["term"][:1].upper() + x["term"][1:], f"{x['hours']:+.1f} h", f"{x['value']}; {x['source']}")
@@ -1674,7 +1685,7 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
             + f"Read from plan.json: {summ['groups_open']} scheduled open groups (the lanes), "
             f"of the {n_open_rows} the table lists as not merged; the other {n_open_rows - n_sched} "
             f"are held without a schedule. {summ['batches']} "
-            f"merge batches, closure {summ['closure'] or 'not known'}. The programme is closed only when "
+            f"merge batches, closure {_closure(plan)}. The programme is closed only when "
             f"{', '.join(summ.get('closure_conditions') or ['(conditions not in plan.json)'])}. "
             f"A wave is the set of groups "
             f"dispatched at one instant; the next opens as soon as one of the {slots} "
@@ -2335,6 +2346,7 @@ def _self_test() -> int:
             at_ = told["summary"]["closure"]
             told["closing"] = {
                 "at": at_, "work_list_at": iso_(a0 + dt.timedelta(hours=10)), "unread": [],
+                "error": {"early_days": 2, "late_days": 3},
                 "approved": {"p50": "2026-02-01", "p80": "2026-02-03", "start": iso_(a0), "source": "f"},
                 "parts": [{"term": "late groups", "value": "3 of 4 still to come", "source": "the plan", "hours": 7.5}],
                 "left": {"to_do": ["R9-LIVE"], "merged": ["R9-PART"], "merged_carries": 2,
@@ -2344,10 +2356,13 @@ def _self_test() -> int:
             tpage = render(roster, src9, told, snap)
             check("closing date: the tile, the block, the capacity note and the slots note give the "
                   "plan's one date, and no second one without pauses",
-                  f'<b>{_when(at_)}</b><span>projected programme close' in tpage
-                  and f"The round closes {_when(at_)} UTC" in tpage
-                  and f"Closure {_when(at_)} UTC with pauses.</p>" in tpage
-                  and f"merge batches, closure {at_}." in tpage and "without pauses" not in tpage)
+                  f'<b>{_date(at_)}</b><span>projected programme close</span><em>measured error from '
+                  f'2 days too early to 3 days too late; with token pauses</em>' in tpage
+                  and f"The round closes {_date(at_)}, as the record stands now; measured error from 2 days" in tpage
+                  and f"Closure {_date(at_)} with pauses.</p>" in tpage
+                  and f"merge batches, closure {_date(at_)}." in tpage and "without pauses" not in tpage
+                  and at_ not in tpage and _when(at_) not in tpage.split("<h2>Swimlanes")[0],
+                  [x for x in (at_, _when(at_)) if x in tpage.split("<h2>Swimlanes")[0]])
             check("closing date: the approved plan's date stands beside it, and each part with its "
                   "hours and its source",
                   "<b>Sun 01 Feb</b><span>close in the approved plan</span><em>even odds; four in five "
@@ -2378,6 +2393,15 @@ def _self_test() -> int:
                   and f'<td class="mono">{replan.ROUND_CLOSE}</td>' not in dpage
                   and "close in the approved plan" in dpage,
                   [x for x in (at_, _when(at_), 'class="closeline"') if x in dpage])
+            # Work after the stamp has no time without a date: its own times cannot show.
+            def dark_after(day: str) -> str:
+                d = json.loads(json.dumps(dark))
+                d["summary"].update(post_closure=["R9-LIVE"], post_closure_finish=f"{day}T06:00:00Z")
+                d["groups"]["R9-LIVE"].update(start=f"{day}T01:00:00Z", finish=f"{day}T05:00:00Z")
+                return render(roster, src9, d, snap)
+            first, second = dark_after("2026-03-05"), dark_after("2026-04-09")
+            check("closing date: with no date the work after the closing stamp has no time on the page",
+                  first == second, [i for i, (x, y) in enumerate(zip(first, second)) if x != y][:1])
             check("closing null control: a plan without the record draws no block and no approved date",
                   'id="closing"' not in page and "approved plan" not in page)
             # No work drawn in a pause (tvofi 2026-12-07): a group's bar is one

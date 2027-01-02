@@ -50,6 +50,11 @@
  },
  "closing": {
   "13": {
+   "error": {
+    "early_days": 22,
+    "late_days": 27,
+    "source": "six back-tests against the tags of rounds 11 and 12, made in the review of 8d7ef269 with today's durations and no account use of the time"
+   },
    "design_notes": {
     "hours": 4.0,
     "source": "the approved plan's median hours for a note and its review (assumed)",
