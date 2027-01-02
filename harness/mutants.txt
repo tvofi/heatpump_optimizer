@@ -1,0 +1,23 @@
+passes null: 14 checks rc=0 
+KILLED told-axis-removed: 14 checks rc=0 
+     FAIL a house the wind does not reach, told 8 m/s: the night is refused or adopts within the bar 'adopted' scale 0.8064516128940645
+     FAIL full rain told on a calm, dry night: the night is refused or adopts within the bar 'adopted' scale 0.7369196757487085
+     FAIL heavy rain told on a dry night is priced past where its effect levels off (4.0 mm/h) 'adopted' scale 0.8695652173830298
+     FAIL heavy rain told on a dry night is priced past where its effect levels off (6.0 mm/h) 'adopted' scale 0.8695652173830298
+KILLED rain-not-priced: 14 checks rc=0 
+     FAIL heavy rain told on a dry night is priced past where its effect levels off (4.0 mm/h) 'adopted' scale 0.8695652173830298
+     FAIL heavy rain told on a dry night is priced past where its effect levels off (6.0 mm/h) 'adopted' scale 0.8695652173830298
+KILLED sizing-default-sensitivity: 14 checks rc=0 
+     FAIL the step is sized on the house's own wind sensitivity: a windier house is given more heat [2.3046875, 2.3046875, 2.3046875]
+KILLED one-zone-plant-default: 14 checks rc=0 
+     FAIL the step is sized on the house's own wind sensitivity: a windier house is given more heat [2.3046875, 2.3046875, 2.3046875]
+KILLED wait-becomes-abort: 14 checks rc=0 
+     FAIL a night the weather alone keeps from adoption waits for a calmer one, the press unspent ('aborted', 'even a noise-free night on the declared plant places the heat-loss interval at +-18 %, wider than the +-10 % adoption bar')
+passes wait-keeps-samples: 14 checks rc=0 
+KILLED sample-drops-weather: 14 checks rc=0 
+     FAIL #5475: a windy night fits the house's own calm-air loss, as a calm one does (one zone of radiators) 'ok' 'ok' [2.2537527399890678e-14, 0.0599999999999179]
+     FAIL #5475: a windy night fits the house's own calm-air loss, as a calm one does (floor heating on both) 'ok' 'ok' [3.100408818568212e-12, 0.04721946516066322]
+     FAIL a wind reading 4 m/s too high: the night is refused or adopts within the bar 'adopted' scale 1.1200000000004067
+     FAIL a light wind told rightly still adopts, at the house's own loss 
+KILLED coordinator-no-weather: 14 checks rc=0 
+     FAIL the coordinator hands the experiment the weather now (0.0, 0.0)
