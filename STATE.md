@@ -1,12 +1,12 @@
 # R13-CARD-DRAWINGS state, 2027-01-02T01:37:12Z
 
-INCOMPLETE. Head of handoff-wip/r13-card-drawings: 39abedb648d02635d69bdfd235d84b17e5f53b6e (previous reviewed head 8946bc1f8b439870631d4e598b52e3d29f9cfa51).
+INCOMPLETE. Head of handoff-wip/r13-card-drawings: 2d0e3b02a92ec666ae497aead9d62472d0cfe483 (previous reviewed head 8946bc1f8b439870631d4e598b52e3d29f9cfa51).
 
 ## In the head
 - Finding 1 (returns on one run): fixed. Zone-group matrix: no overlap between pipes with no end in common; test "no two pipes with no end in common are drawn on each other". 86 of 3800 cells keep an overlap between consecutive segments of one supply run, as on main.
 - Finding 2 (phone width): fixed. Test "on a phone every box fits the canvas and every row stays whole inside its box" (259, 299, 327 px, six languages).
 - Finding 3 (editor by finger): editor keeps the authored 200 columns on a narrow canvas; reach.mjs at 390 and 820 px reads the same as main in six languages (2 of 8 at 390, as on main).
-- Finding 4 (window-only resize): card observes document.documentElement; test "only the window changes width".
+- Finding 4 (window-only resize): card observes document.documentElement; test "only the window changes width" (red without the line, green with it). An earlier state listed this as done at 39abedb648d02635d69bdfd235d84b17e5f53b6e, where the edit had not been applied.
 - Finding 5 (surviving lines): page-level tests added in tests/card.mjs; two of the three process-view lines removed (no invariant or crossing count moved), the third is caught by the overlap test.
 - Crossings over 1536 zone-group cells: 3894 on base, 4146 before the tee orders were removed. 992 floor cells were identical then.
 
