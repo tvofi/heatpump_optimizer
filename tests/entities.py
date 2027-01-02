@@ -4173,6 +4173,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 # R13-SEAM-READINGS: when the valve's target entity was lost.
+                 "mixing_valve.py::target_c":
+                     "bounds how long a lost target stands from the entity's last_changed, the instant it "
+                     "turned unavailable; state_stamp moves with each re-reported 'unavailable', and the bound would never end",
                  # R12-OWNER-CIRCULATION-PLANNING: whether the pump switched between two reads.
                  "circulation.py::_flow":
                      "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
