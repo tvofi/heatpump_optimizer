@@ -46,7 +46,9 @@ TRAPS
 
 READ LAST (the scripts as they lie here; the line counts in 5 are from a run two corrections earlier)
 - joined head: coordinator 7633 -> 7258 lines; modules with an unbound name: 0; wrong-way imports: 1
+- feeds 12ca8d02717c: coordinator 7645 -> 7271 lines; modules with an unbound name: 0; wrong-way imports: 1
+- lifecycle 02794f2b06eb: coordinator 8198 -> 7825 lines; modules with an unbound name: 0; wrong-way imports: 1
 - modules loaded after the moves: entry_config: 4 const drift plan_step zone_spec; rooms: 1 payload; inputs: 8 const drift entry_config log_latch payload plan_step rooms zone_spec; thermal_model: 14 const cop_law dhw_schedule drift emitters entry_config flow_lift mixing_valve plan_step presets valve_store zone_groups zone_physics zone_spec; log_latch: 1 const
 - wrong-way imports left: physics   -> hot water  thermal_model.py:136 top from dhw_schedule import DHWWindowError, 
-- architecture score of the corrected run: not finished at this push
+- architecture score, joined head, before -> after: no metric moves; admissible: true; dS: 0
 Left: a script that re-points the tests (testbill.py only lists the places); then tests/worker_deadlines.py on the moved and on the unmoved head; the budgets of tests/structure.py on the moved tree; the score of each move on its own; test e.
