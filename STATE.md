@@ -1,5 +1,6 @@
 # State of R13-SEAM-WRITE-DOOR
-Done: the door and every writer behind it; W1 to W9 of the two live reviews built or named, W9 to the coordinator's ruling (rule C for thermostat and pumps, rule D for the valve); the owed checks are in `tests/features_actuation.py`; finders' harnesses and the null control re-run at the candidate head.
-Running on the candidate head: the scoped gate; `mutation_table.py --scope changed --pin-killed --scripts tests/features_actuation.py`. A screen of the same checks alone kills 149 of the 150 new sites; the 150th, in `_disarm_unwatched`, is an older line with a check elsewhere in that script.
-Next: commit the pins, `--max 0`, the proof and the score at the head, prepr, handoff.
+Head under test: e36625c8885d25c5cad923876b4cb0ef9ca2cd40 (WIP ref `handoff-wip/r13-write-door-wip`).
+Done: the door and every writer behind it; every point of the two live reviews built or named: W1 to W9, W10 and NOTE 23, and the blocking note on a change by hand around an outage. That last repair judges each change of the entity when it is heard (`Standing.saw`), as the reviewer's trial patch does: our value shown again ends the outage, only the first value after an outage is the device's, and somebody's value outlives a later outage. The reviewer's `who2.py outages` reads right in every scored row; the 66-case matrix is unchanged; the three `blip_hand 12` rows make no call after the event.
+Running: the scoped gate, then `mutation_table.py --scope changed --pin-killed`, both on the head above.
+Next: commit the pins, `--max 0`, the finders' harnesses, null control, proof and score at the head, prepr, handoff.
 Ruled out: one grace for all devices; a second send on a missing reading; taking back a curve write whose call raised; counting raised calls in the curve's day; Home Assistant in `write_door.py`; a bound on the arbiter's slots here; sending a pump its command again when it merely reads off.
