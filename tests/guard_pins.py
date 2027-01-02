@@ -19856,11 +19856,14 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         # water to 24 C; the tank alone gives more; what one got of the tank alone it keeps; not behind, left as it was; nothing at all.
         had = vs.ZoneDelivery(np.array([[1.0, 4.0, 0.5, 2.0, 1.0, 0.0], [1.0, 2.0, 0.0, 1.0, 1.0, 0.0]]), np.array([[0.5, 1.0, 0.5, 0.5, 0.5, 0.0], [0.5, 1.0, 0.0, 0.5, 0.5, 0.0]]))
         one = vs._at_one_water(had, np.array([[10.0], [4.0]]), np.array([[17.0], [23.0]]), 27.0,
-                               np.array([[2.0, 2.0, 2.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 3.0, 0.0, 0.0]]), np.array([True] * 4 + [False, True]))
+                               np.array([[2.0, 2.0, 2.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 3.0, 0.0, 0.0]]), np.array([True] * 4 + [False, True]), lambda d: d)
         # One circuit has all of it, the source's part to the bit: 0.7 kW stays, 0.3 becomes the 2 kW the tank alone gives.
         sole = vs._at_one_water(vs.ZoneDelivery(np.array([[0.6, 0.2]]), np.array([[0.1, 0.1]])), np.array([[9.0]]), np.array([[20.0]]), 30.0,
-                                np.array([[0.5, 2.0]]), np.array([True, True]))
-        warm = vs._at_one_water(had, np.zeros((2, 1)), np.array([[27.0], [30.0]]), 27.0, np.zeros((2, 6)), np.array([True] * 6))
+                                np.array([[0.5, 2.0]]), np.array([True, True]), lambda d: d)
+        warm = vs._at_one_water(had, np.zeros((2, 1)), np.array([[27.0], [30.0]]), 27.0, np.zeros((2, 6)), np.array([True] * 6), lambda d: d)
+        # 2 kW of the source and 2 of the tank for the cold one, whatever the curve books for the warm one; 1 where the tank has no more; 14 asked is all.
+        spare = [vs._at_one_water(vs.ZoneDelivery(np.array([[2.0], [-1.0]]), np.array([[kw], [1.0]])), np.array([[10.0], [4.0]]), np.array([[17.0], [23.0]]), 27.0,
+                                  np.zeros((2, 1)), np.array([True]), lambda d, most=most: np.minimum(d, most)) for kw, most in ((1.0, 9.0), (1.0, 1.0), (30.0, 9.0))]
     lifts = [vs.series_lift([(2.0, 24.0)], 35.0, 26.0, None, vs.SourceStep(kw, None, 5.0), 15.0) for kw in (0.5, 4.0)]
     dark, unlit = vs.series_lift([(2.0, 30.0), (1.0, 20.0)], 35.0, 40.0, None, vs.SourceStep(0.0, None, 5.0), 5.0)
     shut_slab = tuple(zg.ZoneGroupSpec(name, name, emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=kw) for name, kw in (("a", 0.5), ("b", 0.0)))
@@ -19899,6 +19902,8 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
             np.allclose(one.stores + one.source, [[3.0, 7.0, 2.0, 1.0, 1.5, 0.0], [0.0, 1.0, 0.0, 3.0, 1.5, 0.0]])
             and np.allclose(one.source.sum(axis=0), had.source.sum(axis=0)) and np.array_equal(one.stores[:, 4], had.stores[:, 4])
             and not (warm.stores + warm.source).any()),
+        "valve_store._at_one_water: the source heats the circuits before the tank, and the tank adds no more than it can back": (
+            np.allclose([(one.stores + one.source)[:, 0] for one in spare], [[4.0, 0.0], [3.0, 0.0], [10.0, 4.0]])),
         "valve_store._at_one_water: a single circuit's source stays as it was, its store makes up what the tank alone gives": (
             sole.source.tolist() == [[0.1, 0.1]] and sole.stores.tolist() == [[0.6, 2.0 - 0.1]]),
         "valve_store._curve_circuits: a slab that passes nothing is no part of the curve's series": [one[2] for one in curve] == [0.25, 0.5],
