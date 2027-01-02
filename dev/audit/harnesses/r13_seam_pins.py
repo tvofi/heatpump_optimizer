@@ -12,7 +12,7 @@ RESULT <reading>_solves: solves per plan, mean and most. RESULT day_starts: comp
 RESULT moved_unpinned: plans without an order, or whose order breaches nothing, that differ between the trees. The null control: 0.
 
 Command:
-  python3 dev/audit/harnesses/r13_seam_pins.py --before <tree at the base> [--after <tree>] [--only <substring>] [--reading once|day] [--loss 1.15]
+  python3 dev/audit/harnesses/r13_seam_pins.py --before <tree at the base> [--after <tree>] [--only <part>[;<part>...]] [--reading once|day] [--loss 1.15]
 """
 from __future__ import annotations
 
@@ -44,6 +44,11 @@ DAYS = ("1 zone, 0 l, none, dhw", "1 zone, 0 l, none, no dhw", "2 zone, 0 l, non
         "combi layered, 1 zone", "combi tank_in_tank, 1 zone, wood coil", "switch and legs, 1 zone dhw", "peaks above 3, 1 zone dhw")
 
 
+def named(name, only):
+    """Whether ``name`` holds one of the ``;``-separated parts of ``only``."""
+    return any(part in name for part in only.split(";"))
+
+
 def orders(reading, only, few):
     """(name, house options, optimizer config, solve inputs) of every kind under every order the reading takes."""
     replanned = reading != "once"
@@ -54,7 +59,7 @@ def orders(reading, only, few):
             if "dhw_pins" in pins and not options["dhw_enabled"]:
                 continue
             full = {k: v + [None] * (STEPS - len(v)) for k, v in pins.items()}
-            if only in f"{name} | {order}":
+            if named(f"{name} | {order}", only):
                 yield f"{name} | {order}", options, config, {**given, **full}
 
 
@@ -94,6 +99,7 @@ def day(opt, inputs, whole, count, loss):
     from datetime import timedelta
     import numpy as np
     from heatpump_optimizer.thermal_model import ThermalModel, WeatherSeries
+    from heatpump_optimizer.zone_physics import WalkTrail
     params = opt.model.params
     plant = ThermalModel(replace(params, house_heat_loss_scale=params.house_heat_loss_scale * loss))
     state, off, cost = inputs.state, ordered_off(inputs)[:WINDOW], 0.0
@@ -110,13 +116,13 @@ def day(opt, inputs, whole, count, loss):
         when, running = inputs.start_time + timedelta(minutes=30 * j), bool(space) and space[-1] + water[-1] > 0.05
         del count[:]
         plan = whole(opt, inputs=replace(inputs, state=state, forecast=forecast, limits=limits, start_time=when, compressor_running=running))
-        kw, hot, ends = float(plan.power_schedule[0]), float((plan.dhw_power_schedule or [0.0])[0]), []
+        kw, hot, walked = float(plan.power_schedule[0]), float((plan.dhw_power_schedule or [0.0])[0]), WalkTrail()
         plant.simulate_trajectory_with_dhw(
             state, np.array([kw]), np.array([hot]), WeatherSeries(
                 outdoor_temps=forecast.outdoor_temps[:1], wind_speeds=forecast.wind_speeds[:1], precipitation=forecast.precipitation[:1],
                 solar_radiation=forecast.solar_radiation[:1]),
-            step_hours=np.array([when.hour + when.minute / 60]), dt_hours=0.5, end_state=ends)
-        state = ends[-1]
+            step_hours=np.array([when.hour + when.minute / 60]), dt_hours=0.5, trail=walked)
+        state = walked.states[-1]
         air = np.array(state.zone_temperatures if params.zone_groups else [state.upper_floor_temperature if params.two_zone_enabled else state.room_temperature])
         room.append(float(np.min(air - np.atleast_2d(count[-1].temp_min_bounds)[:, 0])))
         tank.append(0.0 if plan._dhw_requirement is None else float(state.dhw_temperature - plan._dhw_requirement[0]))
@@ -183,7 +189,7 @@ def main():
             Path(keep).write_text(json.dumps(rows))
         sides.append(rows)
     (before, after), tag = sides, args.reading
-    names = [n for n in after if args.only in n]
+    names = [n for n in after if named(n, args.only)]
     for n in names:
         b, a = before[n], after[n]
         print(f"  {n}: room low {min(b['room']):+.2f} -> {min(a['room']):+.2f}, tank low {min(b['tank']):+.2f} -> {min(a['tank']):+.2f}, off kWh {b['off_kwh']:.1f} -> "

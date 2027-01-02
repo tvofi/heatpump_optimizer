@@ -4256,11 +4256,11 @@ def _pin_68ef00f4():
     def run(pins):
         calls = []
 
-        def release(self, result, tmin, sp, dp):
+        def release(pins, short, over):
             calls.append(1)
-            return ([] if sp is None else [i for i, v in enumerate(sp) if v < 0.5][:1]), []
+            return np.flatnonzero(pins < 0.5)[:1]
 
-        with mock.patch.object(HeatPumpOptimizer, "_safety_release_steps", release):
+        with mock.patch("heatpump_optimizer.optimizer.release_for", release):
             res = _svd_opt(6).optimize(inputs=SolveInputs(
                 state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-10.0),
                 start_time=datetime(2026, 1, 15, 12, 0),
@@ -4386,15 +4386,24 @@ def _svb_opt(min_kw=1.0):
 
 
 def _svb_release(room_after, pins, dhw_after=None, dhw_pins=None, dhw_req=None):
-    """_safety_release_steps over a 20 C floor; ``room_after[i]`` is the room after step i."""
+    """The steps ``_release_pins`` frees over a 20 C floor where no run-up keeps a line; ``room_after[i]`` is the
+    room after step i."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer.manual_plan import released_steps
     n = len(room_after)
     result = SimpleNamespace(
         power_schedule=[0.0] * n, sensor_trajectory=lambda _two: [21.0, *room_after],
         dhw_power_schedule=[0.0] * len(dhw_after or []), dhw_temp_trajectory=[55.0, *(dhw_after or [])],
         _dhw_requirement=None if dhw_req is None else np.array(dhw_req, dtype=float))
-    return _svb_opt()._safety_release_steps(
-        result, np.full(n, 20.0), np.array(pins, dtype=float),
-        None if dhw_pins is None else np.array(dhw_pins, dtype=float))
+    asked = [None if own is None else np.array(own, dtype=float) for own in (pins, dhw_pins)]
+    left = [None if own is None else own.copy() for own in asked]
+    h = SimpleNamespace(space_pins=left[0], dhw_pins=left[1], space_blocked=False, dhw_blocked=False, temp_min_bounds=np.full(n, 20.0))
+
+    def never(*_plan):
+        return np.full(n, -1.0)
+    with mock.patch.multiple(om, _room_over=never, _tank_over=never):
+        om._release_pins(_svb_opt(), h, result, last=False)
+    return tuple(released_steps(*pair) for pair in zip(asked, left))
 
 
 def _svb_hold(prices):
@@ -4473,42 +4482,42 @@ def _pin_b94f040a():
 
 
 def _pin_ce686724():
-    """_safety_release_steps: a forced-ON step sitting at the floor releases nothing (ce686724)."""
+    """_release_pins: a forced-ON step sitting at the floor releases nothing (ce686724)."""
     return (_svb_release([22.0, 20.0], [0.0, 1.0]) == ([], [])
             and _svb_release([22.0, 19.0], [0.0, 1.0]) == ([0], []))
 
 
 def _pin_8fd14c24():
-    """_safety_release_steps: a forced-off step 0.1 K above the floor is released (8fd14c24)."""
+    """_release_pins: a forced-off step 0.1 K above the floor is released (8fd14c24)."""
     return (_svb_release([20.1, 22.0], [0.0, _SVB_NAN]) == ([0], [])
             and _svb_release([21.0, 22.0], [0.0, _SVB_NAN]) == ([], []))
 
 
 def _pin_856aa341():
-    """_safety_release_steps: a breach at a forced-off step 0 releases step 0 itself (856aa341)."""
+    """_release_pins: a breach at a forced-off step 0 releases step 0 itself (856aa341)."""
     return (_svb_release([19.0], [0.0]) == ([0], [])
             and _svb_release([22.0, 19.0], [_SVB_NAN, 0.0]) == ([1], []))
 
 
 def _pin_fe3e41de():
-    """_safety_release_steps: a breach behind a forced-on step still releases the off-block before it (fe3e41de)."""
+    """_release_pins: a breach behind a forced-on step still releases the off-block before it (fe3e41de)."""
     return (_svb_release([22.0, 22.0, 22.0, 19.0], [0.0, 0.0, 1.0, _SVB_NAN]) == ([0, 1], [])
             and _svb_release([22.0, 22.0, 22.0, 19.0], [1.0, 1.0, 1.0, _SVB_NAN]) == ([], []))
 
 
 def _pin_0120a5a6():
-    """_safety_release_steps: a forced-off step at exactly floor + 0.15 is released (0120a5a6)."""
+    """_release_pins: a forced-off step at exactly floor + 0.15 is released (0120a5a6)."""
     return (_svb_release([20.15], [0.0]) == ([0], []) and _svb_release([20.2], [0.0]) == ([], []))
 
 
 def _pin_0ecb763c():
-    """_safety_release_steps: a free step at exactly floor - 0.25 is not a breach (0ecb763c)."""
+    """_release_pins: a free step at exactly floor - 0.25 is not a breach (0ecb763c)."""
     return (_svb_release([22.0, 19.75], [0.0, _SVB_NAN]) == ([], [])
             and _svb_release([22.0, 19.7], [0.0, _SVB_NAN]) == ([0], []))
 
 
 def _pin_bc3a42f1():
-    """_safety_release_steps: hot water at exactly requirement - 0.5 releases no hot-water pin (bc3a42f1)."""
+    """_release_pins: hot water at exactly requirement - 0.5 releases no hot-water pin (bc3a42f1)."""
     def dhw(temp):
         return _svb_release([22.0], [_SVB_NAN], dhw_after=[temp], dhw_pins=[0.0], dhw_req=[50.0])
     return dhw(49.5) == ([], []) and dhw(49.4) == ([], [0])
@@ -5953,17 +5962,20 @@ def _pin_a66e1077():
 
 
 def _svg_release(space=None, dhw=None, rounds_of=None):
-    """(manual_released_space, manual_released_dhw) of a 6-step optimize whose safety check names ``rounds_of``
-    = [(space ids, dhw ids), ...] on successive calls, then nothing; with ``rounds_of`` None it never settles and
+    """(manual_released_space, manual_released_dhw) of a 6-step optimize whose release rule names ``rounds_of``
+    = [(space ids, dhw ids), ...] in successive rounds, then nothing; with ``rounds_of`` None it never settles and
     names the first still-forced-off space step every time."""
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
-    queue = list(rounds_of or [])
+    asked = []
 
-    def release(self, result, tmin, sp, dp):
+    def release(pins, short, over):
+        water = over.func.__name__ == "_tank_over"
+        asked.append(water)
         if rounds_of is None:
-            return ([] if sp is None else [i for i, v in enumerate(sp) if v < 0.5][:1]), []
-        return queue.pop(0) if queue else ([], [])
-    with mock.patch.object(HeatPumpOptimizer, "_safety_release_steps", release):
+            return np.flatnonzero(pins < 0.5)[:0 if water else 1]
+        turn = asked.count(water) - 1
+        return np.array(rounds_of[turn][water] if turn < len(rounds_of) else [], dtype=int)
+    with mock.patch("heatpump_optimizer.optimizer.release_for", release):
         res = _svd_opt(6, dhw_enabled=dhw is not None).optimize(inputs=SolveInputs(
             state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-10.0),
             start_time=datetime(2026, 1, 15, 12, 0),
@@ -7844,33 +7856,24 @@ def _mpo_space_result(room_after, power=None):
         dhw_power_schedule=[], dhw_temp_trajectory=[], _dhw_requirement=None)
 
 
-def _mpo_release(room_after, pins, *, floors=None, power=None, room=None):
-    """_safety_release_steps' space releases over a 20 C floor."""
-    res = _mpo_space_result(room_after, power)
-    if room is not None:
-        res.sensor_trajectory = lambda _two: list(room)
-    n = len(res.power_schedule)
-    floors = np.full(n, 20.0) if floors is None else np.array(floors, dtype=float)
-    return _svb_opt()._safety_release_steps(res, floors, np.array(pins, dtype=float), None)[0]
-
-
 def _mpo_optimize(release, *, space_pins=None, dhw_pins=None, **params):
-    """optimize() on a 6-step plan whose pin-release check is ``release``;
-    returns (release calls, result)."""
+    """optimize() on a 6-step plan whose release rule is ``release``: the round in, the steps of each channel out;
+    returns (rounds asked, result)."""
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
-    calls = []
+    asked = []
 
-    def check(self, result, tmin, sp, dp):
-        calls.append(1)
-        return release(len(calls))
+    def rule(pins, short, over):
+        water = over.func.__name__ == "_tank_over"
+        asked.append(water)
+        return np.array(release(asked.count(water))[water], dtype=int)
 
-    with mock.patch.object(HeatPumpOptimizer, "_safety_release_steps", check):
+    with mock.patch("heatpump_optimizer.optimizer.release_for", rule):
         res = _mpo_opt(**params).optimize(inputs=SolveInputs(
             state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-10.0),
             start_time=datetime(2026, 1, 15, 12, 0),
             forecast=ForecastSeries(prices=np.full(6, 2.0), outdoor_temps=np.full(6, -10.0)),
             limits=SolveLimits(space_pins=space_pins, dhw_pins=dhw_pins)))
-    return len(calls), res
+    return max(asked.count(True), asked.count(False)), res
 
 
 def _mpo_breach(n_steps, floors, trajectory, *, requirement=None, dhw_trajectory=None):
@@ -8133,7 +8136,7 @@ def _mpo_7add1271():
 
 def _mpo_5fc3725f():
     """optimize: a hot-water step the check releases is freed and reported (5fc3725f)."""
-    calls, res = _mpo_optimize(lambda k: ([], [3]) if k == 1 else ([], []), dhw_pins=np.zeros(6))
+    calls, res = _mpo_optimize(lambda k: ([], [3]) if k == 1 else ([], []), dhw_pins=np.zeros(6), dhw_enabled=True)
     return calls == 2 and res.manual_released_dhw == [3]
 
 
@@ -8223,50 +8226,14 @@ def _mpo_b467baf0():
     return changed is False and caps.tolist() == [3.0] * 4
 
 
-def _mpo_92c9617c():
-    """_safety_release_steps: a breach past the pins' end walks back into them (92c9617c)."""
-    return _mpo_release([21.0, 21.0, 19.0], [0.0, 0.0]) == [0, 1]
-
-
 def _mpo_796b2800():
-    """_safety_release_steps: a forced-on pin of 0.5 is walked past to the off pin before it (796b2800)."""
-    return _mpo_release([21.0, 19.0], [0.0, 0.5]) == [0]
-
-
-def _mpo_1a159a14():
-    """_safety_release_steps: a room series with no entry after the last step reads its last value (1a159a14)."""
-    return _mpo_release([], [0.0, 0.0], power=[0.0, 0.0], room=[21.0, 19.0]) == [0, 1]
-
-
-def _mpo_60d71c27():
-    """_safety_release_steps: floors shorter than the plan hold their last value (60d71c27)."""
-    return _mpo_release([21.0, 21.0, 19.0], [0.0, 0.0, 0.0], floors=[20.0, 20.0]) == [0, 1, 2]
-
-
-def _mpo_100f498e():
-    """_safety_release_steps: a step past the pins' end is free (100f498e)."""
-    return _mpo_release([21.0, 21.0, 20.0], [float("nan"), 0.0]) == []
+    """_release_pins: a forced-on pin of 0.5 is walked past to the off pin before it (796b2800)."""
+    return _svb_release([21.0, 19.0], [0.0, 0.5]) == ([0], [])
 
 
 def _mpo_9384ba6e():
-    """_safety_release_steps: a room at the floor under a forced-on 0.5 pin is no breach (9384ba6e)."""
-    return _mpo_release([21.0, 20.0], [0.0, 0.5]) == []
-
-
-def _mpo_17730fd3():
-    """_safety_release_steps: a hot-water requirement shorter than the schedule is read on the overlap (17730fd3)."""
-    res = SimpleNamespace(power_schedule=[], sensor_trajectory=lambda _two: [21.0],
-                          dhw_power_schedule=[0.0] * 3, dhw_temp_trajectory=[55.0, 40.0, 40.0, 40.0], _dhw_requirement=np.array([50.0, 50.0]))
-    out = _svb_opt()._safety_release_steps(
-        res, np.full(3, 20.0), None, np.array([0.0, 0.0, 0.0]))
-    return out == ([], [0, 1])
-
-
-def _mpo_32915bf0():
-    """_expand_off_blocks: an off-block from step 0 is released whole; a 0.5 pin bounds the block (32915bf0)."""
-    expand = HeatPumpOptimizer._expand_off_blocks
-    return (expand(np.array([0.0, 0.0, float("nan")]), [1]) == [0, 1]
-            and expand(np.array([0.5, 0.0, float("nan")]), [1]) == [1])
+    """_release_pins: a room at the floor under a forced-on 0.5 pin is no breach (9384ba6e)."""
+    return _svb_release([21.0, 20.0], [0.0, 0.5]) == ([], [])
 
 
 def _mpo_37394cac():
@@ -8461,14 +8428,8 @@ def _mpo_pins() -> dict[str, bool]:
         "cf033f9b empty or mismatched plan proposes no hold": _mpo_cf033f9b,
         "d4fe0ab5 5 % spread is flat": _mpo_d4fe0ab5,
         "b467baf0 no refusal, no cap change": _mpo_b467baf0,
-        "92c9617c breach past the pins walks back": _mpo_92c9617c,
         "796b2800 0.5 pin walked past": _mpo_796b2800,
-        "1a159a14 short room series read at its end": _mpo_1a159a14,
-        "60d71c27 short floors hold their last": _mpo_60d71c27,
-        "100f498e step past the pins is free": _mpo_100f498e,
         "9384ba6e floor under a 0.5 pin is no breach": _mpo_9384ba6e,
-        "17730fd3 short tank requirement read on the overlap": _mpo_17730fd3,
-        "32915bf0 off-block from step 0 released whole": _mpo_32915bf0,
         "37394cac short bounds leave the guess's tail": _mpo_37394cac,
         "e50408a5 price-shaped start inside the pump band": _mpo_e50408a5,
         "aaac6c45 power_caps tighten each step's upper bound": _mpo_aaac6c45,

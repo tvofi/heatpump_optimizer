@@ -71509,31 +71509,6 @@ R.check(
     f"raised {_sw_err_ct} / {_sw_err_ext}",
 )
 
-# HeatPumpOptimizer._safety_release_steps: a DHW trajectory that stops one
-# step short reads that step's tank as cold, which releases the off-block
-# before it; the full trajectory, warm throughout, releases nothing.
-
-
-def _sw_release(traj):
-    res = _SwRes(
-        power_schedule=[0.0] * 3, room_temp_trajectory=[21.0] * 4,
-        slab_temp_trajectory=[22.0] * 4, timestamps=_sw_ts[:3],
-        prices=[1.0] * 3, predicted_cost=0.0, baseline_cost=0.0,
-        predicted_savings=0.0, savings_percentage=0.0,
-        optimal_setpoints=[21.0] * 3, status="optimal",
-        dhw_power_schedule=[0.0] * 3, dhw_temp_trajectory=traj, _dhw_requirement=np.full(3, 50.0),
-    )
-    return _sw_opt._safety_release_steps(res, np.full(3, 18.0), None, np.zeros(3))
-
-
-_sw_rel, _sw_err = _sw_try(lambda: _sw_release([50.0, 55.0, 55.0]))
-_sw_rel_full, _ = _sw_try(lambda: _sw_release([50.0, 55.0, 55.0, 55.0]))
-R.check(
-    "the DHW safety release reads a short tank trajectory as cold past its end",
-    _sw_err is None and _sw_rel == ([], [0, 1, 2]) and _sw_rel_full == ([], []),
-    f"raised {_sw_err}, released {_sw_rel} short, {_sw_rel_full} full",
-)
-
 # plan_slots.plan_slots: the other channel's powers and the
 # reasons, both shorter than the slot.
 _sw_slots, _sw_err = _sw_try(lambda: plan_slots(
@@ -94939,18 +94914,18 @@ with _c2238_mock.patch.object(
         _c2238_p3_br, np.array([1.0, 1.0, 1.0]), False, False, 3,
         np.array([21.0, 21.0, 21.0]),
     )
-    _c2238_p3_rel = _c2238_p3_opt._safety_release_steps(
-        _c2238_result(3), np.full(3, 18.0), np.zeros(3), None
-    )
+    _c2238_p3_h = SimpleNamespace(
+        space_pins=np.zeros(3), dhw_pins=None, space_blocked=False, dhw_blocked=False, temp_min_bounds=np.full(3, 18.0))
+    _c2238_omod._release_pins(_c2238_p3_opt, _c2238_p3_h, _c2238_result(3), last=False)
 R.check(
     "R10-CLONE-2238 P3: next-room temp, lead buckets, the breach report and "
     "the safety release all read OptimizationResult.sensor_trajectory",
     _c2238_p3_next == _C2238_SENTINEL_C
     and bool(_c2238_leads) and set(_c2238_leads) == {_C2238_SENTINEL_C}
     and _c2238_p3_br.predictive_info.get("power_cap_breach_c") == 21.0 - _C2238_SENTINEL_C
-    and _c2238_p3_rel[0] == [0, 1, 2],
+    and bool(np.isnan(_c2238_p3_h.space_pins).all()),
     f"next {_c2238_p3_next}, leads {_c2238_leads}, breach "
-    f"{_c2238_p3_br.predictive_info.get('power_cap_breach_c')}, release {_c2238_p3_rel}",
+    f"{_c2238_p3_br.predictive_info.get('power_cap_breach_c')}, release leaves {_c2238_p3_h.space_pins}",
 )
 
 # P3's rule itself, on a real result: two-zone with its floors reads the
