@@ -6,9 +6,7 @@ unmeasured budget file serial -- never in a batch. So a change to the gate
 itself, a claim, a required grader or a cap no closure measures cannot
 interleave with what it grades. `file_class` is that classifier; `grader_specs`
 and `workflow_texts` read it the restore pathspecs the workflows name.
-(The ELIGIBLE ask-step this module once also served was retired: 0 of 45
-measured merge decisions would ever have been ELIGIBLE -- R9-F10.9d, every
-main move lands through wave merges touching refusal classes by design.)
+(The ELIGIBLE ask-step was retired: 0 of 45 measured merges qualified.)
 
     python3 tools/audit/merge_fastpath.py --self-test
 

@@ -14,9 +14,9 @@ script cannot run is `by-hand`, never a pass.
 
 INPUT is a JSON list of findings in `dev/audit/config/finding.schema.json`'s shape
 (or entries carrying one under `finding`, as round 8's JUDGE-INPUT.json does).
-Per finding it reads the harness at `evidence.harness_path` and takes, from the
-harness header as `tests/harness_headers.py` delimits it (`header_lines`), any
-of these lines, each on one line, with any comment prefix:
+Per finding it reads the harness at `evidence.harness_path` (`header_lines`
+from `tests/harness_headers.py`). It takes any of these lines, each on one line,
+with any comment prefix:
 
     JUDGE-RUN: <command>        default: the finding's evidence.command
     JUDGE-PERTURB: <command>    absent: perturbation `by-hand`

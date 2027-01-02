@@ -6,13 +6,10 @@ Run on the install's own Home Assistant box. It reads, and only reads:
 * the recorder's database (the ``states``, ``states_meta``,
   ``state_attributes`` and ``schema_changes`` tables of the current schema;
   ``states_meta`` arrived in schema 41, so an older database is refused by
-  name), SELECTs only. Which database: ``--db-url``, else ``--db``, else the
-  ``db_url`` configuration.yaml's ``recorder:`` names (inline or by
-  ``!include``, a ``!secret`` resolved through secrets.yaml), else
-  ``<config>/home-assistant_v2.db``. SQLite is opened with ``mode=ro``;
-  MySQL/MariaDB through the driver the Home Assistant container ships
-  (``MySQLdb``, else ``pymysql``), found at run time, in a read-only session.
-  The URL's credentials are never printed, logged or written: the recorder is
+  name), SELECTs only. Source precedence: ``--db-url``, ``--db``,
+  configuration.yaml's ``recorder: db_url``, else ``<config>/home-assistant_v2.db``.
+  SQLite opens with ``mode=ro``. MySQL/MariaDB uses ``MySQLdb`` or ``pymysql``
+  in a read-only session. Credentials are never printed: the recorder is
   named only by its kind (MySQL/MariaDB or SQLite database);
 * ``<config>/.storage/core.config_entries`` -- this integration's entry;
 * ``<config>/.storage/core.entity_registry`` -- the entities it publishes;

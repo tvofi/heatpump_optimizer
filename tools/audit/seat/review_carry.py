@@ -12,17 +12,14 @@ THE TEST IS A COMMIT RANGE, NOT AN OPINION:
     git rev-list --count <reviewed-head>..<new-head> --not origin/main
 
 The range carries only where `tools/pr/app_approve.sh --carry` carries it,
-and this prints CARRY. That needs all of these: each merge is git's own automatic merge of its
-parents outside main's driver files; each claim file is the pure union of both sides or
-main's claim-driver output on them; each bot or delivery-row commit is confined
-to its subject's paths as its writer; each commit of the branch's own leaves
-the head's tree git's automatic merge of the reviewed head onto main; each of
-main's driver files at the head is that merge, main's driver output, the claim
-union or what the newest carried bot commit left (#3077); and the branch's
-own diff is equal at both heads (Lever L6, tvofi 2026-10-30: the PR's
-patch at the new head equals the reviewed one's). A merge of the branch's own
-previous head, the shape update_pr.sh re-cuts one into, and a revert with
-its re-apply both pass. A hand-resolved conflict, a line a merge or a commit
+and this prints CARRY. Every condition below must hold:
+- Each merge is git's automatic merge of its parents outside main's driver files.
+- Each claim file is the pure union of both sides, or main's claim-driver output.
+- Each bot or delivery-row commit touches only its subject's paths as its writer.
+- Each branch commit leaves the head tree equal to git's automatic merge onto main.
+- Each driver file matches that merge, main's driver output, the claim union, or the newest carried bot commit.
+- The branch's own diff equals the reviewed head's patch.
+A merge of the branch's own previous head (as update_pr.sh does), or a revert with its re-apply, both pass. A hand-resolved conflict, a line a merge or a commit
 adds of its own, or a main change that rewrote the branch's hunk context in
 code is FRESH-REVIEW with app_approve.sh's reason. Non-merge commits are
 counted and listed, never decided here. One predicate, asked rather than

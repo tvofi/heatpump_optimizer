@@ -128,8 +128,8 @@ const copyFiles = () =>
 // A check that cannot be shown failing does not merge. The canonical text is
 // perturbed in memory -- one character in one fragment -- and every script that
 // carries that fragment must be reported. Perturbing the CANONICAL rather than a
-// copy is deliberate: it is the direction the tree actually drifted (all five
-// copies agreed with each other and disagreed with the file calling itself
+// copy is deliberate: it is the direction the tree actually drifted (every
+// copy agreed with each other and disagreed with the file calling itself
 // canonical), and it exercises the comparison for every copy at once.
 function selfTest(canonDecls, files) {
   let pass = 0
