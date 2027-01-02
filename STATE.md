@@ -1,12 +1,10 @@
 # R13-NZONE-PUBLISH state (2027-01-02 02:40Z)
 
-Code: handoff-wip/r13-nzone-publish-wip at 9d266abe3dc6 (main 4989674191b5 merged).
+Code: handoff-wip/r13-nzone-publish-wip at 71d1e76df4 (main 4989674191b5 merged).
 
-Done: all of the review's F1, F3 to F9 and the two row keys of the card trial (max_c, problem);
-F2 carried to R13-SEAM-READINGS. structure.py gains recorded, archscore dS +0.0014 IMPROVES,
-features_surface.py 1489 and guard_pins.py 1248 checks pass.
-
-Running: scoped gate on 9d266abe3dc6.
-Left: pins (`mutation_table.py --scope changed --pin-killed --jobs 3`, then `--max 0`),
-doc_claims.py and closure.py no-copies at the final head, push handoff-wip/r13-nzone-publish,
-BODY.md Head and mutation proof, `Fix done:` line.
+Done: review F1, F3 to F9, the card trial's max_c and problem, structure at budget with gains
+recorded, archscore dS +0.0014. Running: scoped gate and pins (--pin-killed) on that head.
+The gate run before it had one failing check (learner handed on), fixed in 71d1e76df4.
+Left: read both runs, pins --max 0, push handoff-wip/r13-nzone-publish, BODY.md Head and
+mutation proof, `Fix done:` line. Roster carry (age read as a learner's answer): read_groups
+now returns three fields, so a pair-shaped merge raises on unpack.
