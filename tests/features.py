@@ -44581,17 +44581,15 @@ R.check(
     repr(_gm_fail),
 )
 
-# Topics cleared after the arm: the entity is no longer the optimizer's to write,
-# so the restore disarms it unwritten and counts nothing (off_restore's rule for
-# a consumer no longer configured).
+# Topics cleared after the arm: the hold names the topic it was published to, so the neutral goes there.
 _gmc_armed = _ghc_coord(entity=None, entry_id="ghc_mqtt_cleared", ecl110_displace_set_topic="ecl/set")
 _ghc_pub(_gmc_armed, 2.0)
 _gmc_bare = _ghc_coord(entity=None, entry_id="ghc_mqtt_bare")
 _asyncio.run(_ghc_restore.async_restore(_gmc_armed.hass, _gmc_armed.entry, _gmc_bare.effective_config, "unload"))
 R.check(
-    "an MQTT arm whose topics were cleared is disarmed unwritten, no restore counted",
-    _ghc_mqtt(_gmc_armed) == [("ecl/set", "2")]
-    and _ghc_restore.diagnostics(_gmc_armed.entry) == {"armed": [], "restores": 0, "last_restore": None},
+    "an MQTT arm whose topics were cleared publishes the neutral to the topic it wrote",
+    _ghc_mqtt(_gmc_armed) == [("ecl/set", "2"), ("ecl/set", "0")]
+    and _ghc_restore.diagnostics(_gmc_armed.entry) == {"armed": [], "restores": 1, "last_restore": "unload"},
     "%r %r" % (_ghc_mqtt(_gmc_armed), _ghc_restore.diagnostics(_gmc_armed.entry)),
 )
 
@@ -44951,7 +44949,7 @@ R.check(
 # The kind option is normalised to offset, so the hook's refusal is driven
 # through its contract: a factory that answers None for the arm's key.
 _gk2 = _ghc_coord()
-_ghc_real_factory = _ghc_restore._CONSUMERS[_ghc.CONSUMER]
+_ghc_real_factory = _ghc_restore._FACTORIES[_ghc.CONSUMER]
 _ghc_restore.register_consumer(_ghc.CONSUMER, lambda cfg: None)
 try:
     _gk2_sent = _asyncio.run(_ghc.write_displace(_gk2.hass, _gk2.entry, _gk2.effective_config, 2))
@@ -44967,8 +44965,8 @@ _ghc_pub(_gcl, 2.0)
 _gcl2 = _ghc_coord(entity=None, hass=_gcl.hass, entry_id="ghc_cleared")
 _asyncio.run(_gcl2.async_set_mode(_ghc_off, refresh=False))
 R.check(
-    "a heat-curve write armed before its entity option was cleared is disarmed unwritten at the next off",
-    _ghc_writes(_gcl2) == [2] and _ghc_restore.diagnostics(_gcl2.entry)["armed"] == [],
+    "a heat-curve write armed before its entity option was cleared is given back to that entity at the next off",
+    _ghc_writes(_gcl2) == [2, 0] and _ghc_restore.diagnostics(_gcl2.entry)["armed"] == [],
     "writes=%r diag=%r" % (_ghc_writes(_gcl2), _ghc_restore.diagnostics(_gcl2.entry)),
 )
 _gmc = _ghc_coord(entry_id="ghc_mode_change")
@@ -45229,10 +45227,18 @@ def _ghcp_coord(value="22", entry_id=None, hass=None, entity=_GHCP_ENT, unit="°
     return Coord(hass, _ghc_entry(data=cfg, entry_id=entry_id or f"ghcp_{next(_ghc_seq)}"))
 
 
+async def _ghcp_held(hass, entry, key):
+    hold = await _ghc_restore.async_armed_entry(hass, entry, key)
+    return None if hold is None else {"entity_id": hold.entity_id, "value": hold.before}
+
+
 def _ghcp_record(coord):
     """The off-restore record as saved, or None."""
     raw = _ghcp_disk.get(f"heatpump_optimizer_{coord.entry.entry_id}_off_restore")
-    return None if raw is None else _ghcp_json.loads(raw)
+    record = None if raw is None else _ghcp_json.loads(raw)
+    for hold in [*record["armed"].values(), *(h for rows in record.get("left", {}).values() for h in rows)] if record else ():
+        hold.pop("written", None)
+    return record
 
 
 # The failing test first: red at e066a630, where the unknown kind falls back to
@@ -45325,7 +45331,7 @@ _ghc_pub(_gp1, 2.0)
 R.check(
     "a reading that holds the last write is ours, never an edit: the baseline is not re-saved",
     _ghcp_saves.get(_gp1_key) == _gp1_saves
-    and _asyncio.run(_ghc_restore.async_armed_entry(_gp1.hass, _gp1.entry, "heat_curve"))
+    and _asyncio.run(_ghcp_held(_gp1.hass, _gp1.entry, "heat_curve"))
     == {"entity_id": _GHCP_ENT, "value": 22.0},
     "saves=%r/%r" % (_gp1_saves, _ghcp_saves.get(_gp1_key)),
 )
@@ -45442,7 +45448,7 @@ _ghc_pub(_gpw, 2.0)
 _gpw.hass.services = _gpw_real
 _ghcp_age(_gpw, _GHCP_DWELL_S)
 _ghc_pub(_gpw, 2.0)
-_gpw_retry = (list(_ghc_writes(_gpw)), _asyncio.run(_ghc_restore.async_armed_entry(_gpw.hass, _gpw.entry, "heat_curve")))
+_gpw_retry = (list(_ghc_writes(_gpw)), _asyncio.run(_ghcp_held(_gpw.hass, _gpw.entry, "heat_curve")))
 _ghcp_age(_gpw, _GHCP_DWELL_S)
 _gpw_ret = []
 _gpw_warn = _ghc_logged(lambda: _gpw_ret.append(
@@ -45482,7 +45488,7 @@ _ghc_pub(_gpe, 2.0)
 _ghcp_reads(_gpe, "21")
 _ghcp_age(_gpe, _GHCP_DWELL_S)
 _ghc_pub(_gpe, 2.0)
-_gpe_after = (list(_ghc_writes(_gpe)), _asyncio.run(_ghc_restore.async_armed_entry(_gpe.hass, _gpe.entry, "heat_curve")))
+_gpe_after = (list(_ghc_writes(_gpe)), _asyncio.run(_ghcp_held(_gpe.hass, _gpe.entry, "heat_curve")))
 _ghcp_off(_gpe)
 _gpe_in_grace = _ghcp_coord(entry_id="ghcp_edit_grace")
 _ghc_pub(_gpe_in_grace, 2.0)
@@ -45496,7 +45502,7 @@ R.check(
 )
 R.check(
     "inside the grace a differing reading proves nothing: the baseline is kept, nothing written",
-    _asyncio.run(_ghc_restore.async_armed_entry(_gpe_in_grace.hass, _gpe_in_grace.entry, "heat_curve"))
+    _asyncio.run(_ghcp_held(_gpe_in_grace.hass, _gpe_in_grace.entry, "heat_curve"))
     == {"entity_id": _GHCP_ENT, "value": 22.0} and _ghc_writes(_gpe_in_grace) == [24],
     repr(_ghc_writes(_gpe_in_grace)),
 )
@@ -45515,7 +45521,7 @@ def _ghcp_edge_edit(name, start, displace, edit, then=None):
     _ghcp_reads(coord, edit, attrs=_GHCP_EDGE)
     _ghcp_age(coord, _GHCP_DWELL_S)
     _ghc_pub(coord, displace)
-    armed = _asyncio.run(_ghc_restore.async_armed_entry(coord.hass, coord.entry, "heat_curve"))
+    armed = _asyncio.run(_ghcp_held(coord.hass, coord.entry, "heat_curve"))
     warned = None
     if then is not None:
         _ghcp_reads(coord, str(_ghcp_state(coord)["written"]), attrs=_GHCP_EDGE)
@@ -45616,8 +45622,8 @@ finally:
     _ghc.dt_util = _ghcp_real_dt
 R.check(
     "at exactly 90 s the grace is over: a differing reading then is the user's edit (the grace's bound)",
-    _asyncio.run(_ghc_restore.async_armed_entry(_gbg.hass, _gbg.entry, "heat_curve"))["value"] == 19.0,
-    repr(_asyncio.run(_ghc_restore.async_armed_entry(_gbg.hass, _gbg.entry, "heat_curve"))),
+    _asyncio.run(_ghcp_held(_gbg.hass, _gbg.entry, "heat_curve"))["value"] == 19.0,
+    repr(_asyncio.run(_ghcp_held(_gbg.hass, _gbg.entry, "heat_curve"))),
 )
 R.check(
     "and at exactly 60 min the dwell is over: the second change is written (the dwell's bound)",
@@ -45641,8 +45647,8 @@ R.check(
     "half a step from the last write is still ours, and half a step from the write before is still "
     "missed: neither moves the baseline (classify's bounds)",
     _ghc_writes(_ghb) == [24] and _ghc_writes(_ghp) == [24]
-    and _asyncio.run(_ghc_restore.async_armed_entry(_ghb.hass, _ghb.entry, "heat_curve"))["value"] == 22.0
-    and _asyncio.run(_ghc_restore.async_armed_entry(_ghp.hass, _ghp.entry, "heat_curve"))["value"] == 22.0,
+    and _asyncio.run(_ghcp_held(_ghb.hass, _ghb.entry, "heat_curve"))["value"] == 22.0
+    and _asyncio.run(_ghcp_held(_ghp.hass, _ghp.entry, "heat_curve"))["value"] == 22.0,
     "ours=%r missed=%r" % (_ghc_writes(_ghb), _ghc_writes(_ghp)),
 )
 _glo = _ghcp_coord(entry_id="ghcp_low_range", value="6")
@@ -45699,7 +45705,7 @@ _gwr_ret.append(_asyncio.run(_ghc.write_persistent(_gwr.hass, _gwr.entry, _gwr_c
 _gwb = _ghcp_coord(entry_id="ghcp_returns_budget", heat_curve_persistent_writes_per_day=1)
 _gwr_ret.append(_asyncio.run(_ghc.write_persistent(_gwb.hass, _gwb.entry, _gwb.effective_config, 2)))
 _gwa = _ghcp_coord(entry_id="ghcp_returns_arm")
-_ghcp_real_factory = _ghc_restore._CONSUMERS[_ghc.CONSUMER]
+_ghcp_real_factory = _ghc_restore._FACTORIES[_ghc.CONSUMER]
 _ghc_restore.register_consumer(_ghc.CONSUMER, lambda cfg: None)
 try:
     _gwr_ret.append(_asyncio.run(_ghc.write_persistent(_gwa.hass, _gwa.entry, _gwa.effective_config, 2)))
@@ -45765,9 +45771,10 @@ _gaf2 = _ghcp_coord(hass=_gaf.hass, entry_id="ghcp_a_fails", entity=_GHCP_B, val
 _gaf2.hass.services = _GhcpRaisingOn(_GHCP_ENT, _gaf2.hass.services)
 _gaf_warn = _ghc_logged(lambda: _ghc_pub(_gaf2, 2.0))
 R.check(
-    "the A restore fails: B's write is refused, the failure latched, and A stays armed",
-    _ghcp_sent(_gaf2) == [(_GHCP_ENT, 24)]
-    and _ghcp_record(_gaf2)["armed"] == {"heat_curve": {"entity_id": _GHCP_ENT, "value": 22.0}}
+    "the A restore fails: the failure is latched and A still owed its 22, and B is written all the same",
+    _ghcp_sent(_gaf2) == [(_GHCP_ENT, 24), (_GHCP_B, 42)]
+    and _ghcp_record(_gaf2)["armed"] == {"heat_curve": {"entity_id": _GHCP_B, "value": 40.0}}
+    and [(h["entity_id"], h["value"]) for h in _ghcp_record(_gaf2)["left"]["heat_curve"]] == [(_GHCP_ENT, 22.0)]
     and any(_GHCP_ENT in m and "failed" in m for m in _gaf_warn),
     "sent=%r record=%r warn=%r" % (_ghcp_sent(_gaf2), _ghcp_record(_gaf2), _gaf_warn),
 )
@@ -45789,7 +45796,7 @@ _ghc_pub(_gko2, 2.0)
 R.check(
     "kind persistent armed on A, options to kind offset on A: A is restored to its baseline before "
     "the first offset write arms the neutral entry",
-    _ghc_writes(_gko2) == [24, 22, 2] and _ghcp_record(_gko2)["armed"] == {"heat_curve": None},
+    _ghc_writes(_gko2) == [24, 22, 2] and _ghcp_record(_gko2)["armed"] == {"heat_curve": {"entity_id": _GHCP_ENT, "value": 0.0, "fixed": True}},
     "writes=%r record=%r" % (_ghc_writes(_gko2), _ghcp_record(_gko2)),
 )
 _gkp = _ghcp_coord(entry_id="ghcp_from_offset", value="0", attrs=_GHCP_WIDE, unit="K",
@@ -45869,9 +45876,9 @@ _ghcp_disk["heatpump_optimizer_ghcp_parse_off_restore"] = _ghcp_json.dumps({"arm
 _gpa_parse = _ghc_coord(entity=None, entry_id="ghcp_parse")
 _gpa_armed = _asyncio.run(_ghc_restore._armed_record(_gpa_parse.hass, _gpa_parse.entry)).armed
 R.check(
-    "a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's "
-    "number, anything else is dropped and restores nothing (D1-s2-08)",
-    _gpa_armed == {"bare": 21.0, "entry": {"entity_id": "number.q", "value": 21.0}},
+    "a stored entry reads as a hold only with an entity and a value; anything else is dropped and restores "
+    "nothing (D1-s2-08)",
+    _gpa_armed == {"entry": _ghc_restore.Hold("number.q", 21.0)},
     repr(_gpa_armed),
 )
 _ghcp_disk["heatpump_optimizer_ghcp_legacy_number_off_restore"] = '{"armed": {"stand_in_no_service": 30}}'
@@ -45880,7 +45887,7 @@ _glnum_armed = _asyncio.run(_ghc_restore.async_arm(_glnum.hass, _glnum.entry, _g
                                                    "stand_in_no_service"))
 R.check(
     "a bare-number entry #3299 stored keeps its value at the next arm, never re-captured",
-    _glnum_armed is True and _ghc_restore._RECORDS[_glnum.entry].armed == {"stand_in_no_service": 30.0},
+    _glnum_armed is True and _ghc_restore._RECORDS[_glnum.entry].armed == {"stand_in_no_service": _ghc_restore.Hold("climate.no_service", 30.0)},
     repr(_ghc_restore._RECORDS[_glnum.entry].armed),
 )
 _gleg = _ghc_coord(entry_id="ghcp_legacy")
@@ -45899,10 +45906,10 @@ _ghc_pub(_gfo, 2.0)
 _gfo_warn = _ghc_logged(lambda: _asyncio.run(_ghc_restore.async_forget(_gfo.hass, "ghcp_forget_neutral")))
 R.check(
     "remove with a baseline still armed names the entity and the value to set by hand, writes "
-    "nothing and deletes the record; a neutral entry still armed is named once, with no value (C4, ADR-004)",
+    "nothing and deletes the record; a neutral entry still armed alike, with its 0 (C4, ADR-004)",
     len(_gfa_warn) == 1 and _GHCP_ENT in _gfa_warn[0] and "22" in _gfa_warn[0]
     and len(_gfa.hass.services.calls) == _gfa_n and _ghcp_record(_gfa) is None
-    and len(_gfo_warn) == 1 and "heat_curve" in _gfo_warn[0] and _ghcp_record(_gfo) is None,
+    and len(_gfo_warn) == 1 and "to 0.0 by hand" in _gfo_warn[0] and _ghcp_record(_gfo) is None,
     "armed=%r neutral=%r" % (_gfa_warn, _gfo_warn),
 )
 _gst = _ghcp_coord(entry_id="ghcp_state")
@@ -45944,7 +45951,7 @@ from homeassistant.components import mqtt as _d12_mqtt  # noqa: E402
 def _d12_coord(**extra):
     """A coordinator straight from a config dict, as an entry builds one."""
     cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
-    return Coord(_d12_hass(), _d12_entry(data=cfg))
+    return Coord(_d12_hass(), _d12_entry(data=cfg, entry_id=f"d12_{sorted(extra.values())}"))  # a house of its own
 
 
 def _d12_publish_topics(coord):
@@ -62758,9 +62765,9 @@ _g5_raise_logs = _g5_captured(lambda: _g5_raise_results.append(_g5_on(_g5_sw)))
 _g5_after_raise = (_g5_sw.memo, list(_g5_sw.owned), _g5_sw.failed)
 _g5_raise_results.append(_g5_on(_g5_sw))
 R.check(
-    "a write that raises warns, returns False and records neither memo nor ownership",
+    "a write that raises warns, returns False and records no memo, but ownership: it may have arrived",
     _g5_raise_results[0] is False
-    and _g5_after_raise == (None, [], True)
+    and _g5_after_raise == (None, [_G5_SWITCH], True)
     and len(_g5_raise_logs) == 1,
     f"result={_g5_raise_results[0]!r} (memo, owned, failed)={_g5_after_raise!r} "
     f"warnings={len(_g5_raise_logs)}",
@@ -62792,8 +62799,8 @@ finally:
     _g5_dis.WRITE_TIMEOUT_S = _g5_timeout_saved
 R.check(
     "a write that does not finish within the timeout is a failed write: no memo, "
-    "no ownership, retried next cycle",
-    _g5_hung == (False, True, [], None),
+    "ownership kept, as it may have arrived, retried next cycle",
+    _g5_hung == (False, True, [_G5_SWITCH], None),
     f"(returned, failed, owned, memo)={_g5_hung}",
 )
 R.check(
@@ -62846,8 +62853,8 @@ _g5_sw, _g5_svc = _g5_unit(**_G5_CONTROL_CFG)
 _g5_svc.ignore_next = 1
 _g5_ignored_on = (_g5_on(_g5_sw), _g5_sw.failed, list(_g5_sw.owned), _g5_sw.memo)
 R.check(
-    "an accepted ON that does not read back on is a failed write with no ownership",
-    _g5_ignored_on == (False, True, [], None),
+    "an accepted ON that does not read back on is a failed write, its ownership kept for a late one",
+    _g5_ignored_on == (False, True, [_G5_SWITCH], None),
     f"(returned, failed, owned, memo)={_g5_ignored_on}",
 )
 _g5_sw, _g5_svc = _g5_unit(**_G5_CONTROL_CFG)
@@ -63268,7 +63275,7 @@ R.check(
     and _g5_raised[0][2].get("translation_key") == _G5_ISSUE
     and not _g5_raised[0][2].get("is_persistent", False)
     and _g5_raised[0][2].get("translation_placeholders") == {"entity_id": _G5_SWITCH}
-    and _g5_owned_failed == [],
+    and _g5_owned_failed == [_G5_SWITCH],
     f"issues={_g5_raised} owned={_g5_owned_failed!r}",
 )
 R.check(
@@ -63586,9 +63593,9 @@ _g5_c = _g5_control()
 _g5_c.hass.services.async_register("homeassistant", "turn_on", _g5_refuse)
 _g5_tick(_g5_c, _LG_REASON)
 R.check(
-    "…and an ON that failed withdraws it from disk again",
+    "…and an ON that failed leaves it there, as the call may have arrived",
     _json.loads(_g5_storage._DISK.get(_g5_c._legionella.store._key, "{}"))
-    .get("disinfection_owned") is None,
+    .get("disinfection_owned") == [_G5_SWITCH],
     f"disk={_g5_storage._DISK.get(_g5_c._legionella.store._key)}",
 )
 
@@ -66355,7 +66362,7 @@ R.check(
     "R10-ARBITER-OFF-RESTORE (D16 ruling 2026-11-15): switching the optimizer off returns each entity the "
     "arbiter wrote to its baseline once (space set-point 53, mode and tank to the baseline row), writes no "
     "other entity, its record saved once; null control: with the arbiter not controlling, off writes nothing",
-    _pa_ro_sent == 2 and _pa_space(_pa_ro) == [53.0]
+    _pa_ro_sent == 3 and _pa_space(_pa_ro) == [53.0]
     and sorted(_pa_ro.writes(), key=str) == [("number", "set_value", 53), ("select", "select_option", "Heating + DHW")]
     and _pa_ro_states == {"select.pump_mode": "Heating + DHW", "number.dhw_set": "48", "number.water_set": "53"}
     and {d["entity_id"] for _d, _sv, d in _pa_ro_calls} <= {"select.pump_mode", "number.dhw_set", "number.water_set"}
@@ -66373,7 +66380,7 @@ _pa_aio.run(_pa.release(_pa_ru))
 R.check(
     "R10-ARBITER-OFF-RESTORE: unloading restores the space baseline and the baseline row (off_restore, "
     "not the release, which writes nothing)",
-    _pa_ru_sent == 2 and _pa_space(_pa_ru) == [53.0]
+    _pa_ru_sent == 3 and _pa_space(_pa_ru) == [53.0]
     and ("select", "select_option", "Heating + DHW") in _pa_ru_before
     and _pa_ru.writes() == _pa_ru_before,
     f"{_pa_ru_sent=} {_pa_ru_before=} {_pa_ru.writes()=}",
@@ -66389,7 +66396,7 @@ _pa_rr2_sent = _pa_turn_off(_pa_rr2)
 R.check(
     "R10-ARBITER-OFF-RESTORE: the baseline survives a restart: off after it restores 53, not the 25 "
     "the optimizer wrote",
-    _pa_rr2_sent == 2 and _pa_space(_pa_rr2) == [53.0],
+    _pa_rr2_sent == 3 and _pa_space(_pa_rr2) == [53.0],
     f"{_pa_rr2_sent=} {_pa_rr2.writes()=}",
 )
 
@@ -66417,8 +66424,8 @@ R.check(
     "R10-ARBITER-OFF-RESTORE: a reading equal to the arbiter's own last write is never captured as "
     "the baseline: the baseline row's 35 is, and the write is sent; null control: a reading of the "
     "person's own is captured, written over, and restored on off",
-    _pa_up_first == [25.0] and _pa_up_sent == 2 and _pa_space(_pa_up) == [35.0]
-    and _pa_up_n_first == [25.0] and _pa_up_n_sent == 2 and _pa_space(_pa_up_n) == [31.0],
+    _pa_up_first == [25.0] and _pa_up_sent == 3 and _pa_space(_pa_up) == [35.0]
+    and _pa_up_n_first == [25.0] and _pa_up_n_sent == 3 and _pa_space(_pa_up_n) == [31.0],
     f"{_pa_up_first=} {_pa_up_sent=} {_pa_up.writes()=} / {_pa_up_n_first=} {_pa_up_n_sent=} "
     f"{_pa_up_n.writes()=}",
 )
@@ -66620,7 +66627,7 @@ R.check(
 def _r11ar_rows(c):
     now = _R11AR_T0 + timedelta(minutes=31)
     inp = _r11ar_replace(c.arbiter_inputs(), disinfecting=True)
-    return (_r11ar_pa.baseline_row(c, inp, now).dhw_setpoint,
+    return (_r11ar_pa._everyday_c(inp),
             _r11ar_pa.desired(c, inp, None, now).dhw_setpoint)
 
 
@@ -66778,7 +66785,7 @@ async def _r11ar_race_scn(serial):
             sent = await _r11ar_or.async_restore(hass, entry, config, "mode_off")
             seen = await first
     writes = [(s, (d or {}).get("value")) for _do, s, d in hass.services.calls if _r11ar_key(d) == "number.curve"]
-    return sent, writes, seen, _r11ar_json.loads(_r11ar_storage._DISK[key]), loaded_in_flight
+    return sent, writes, seen and {"entity_id": seen.entity_id, "value": seen.before}, _r11ar_json.loads(_r11ar_storage._DISK[key]), loaded_in_flight
 
 
 _r11ar_race = _r11ar_try(_r11ar_aio.run, _r11ar_race_scn(False))
@@ -66893,21 +66900,21 @@ R.check(
     "the switch still reads off, and the row stays armed",
     _r11ar_ok(_r11ar_idle, lambda r: r[1] == "off"
               and any(s == "turn_on" and _r11ar_key(d) == "switch.hp" for _do, s, d in r[2])
-              and _r11ar_n(r[2], "select.pump_mode") == 0 and "pump_arbiter_row" in r[3]),
+              and _r11ar_n(r[2], "select.pump_mode") == 0 and "pump_arbiter_mode" in r[3]),
     f"{_r11ar_idle!r}",
 )
 R.check(
     "verdict item 9: once the switch reads on, the next cycle writes the baseline row (the select reads "
     "Heating + DHW) and the row is no longer armed",
     _r11ar_ok(_r11ar_idle, lambda r: r[4] == {"select.pump_mode": "Heating + DHW", "switch.hp": "on"}
-              and "pump_arbiter_row" not in r[5]),
+              and "pump_arbiter_mode" not in r[5]),
     f"{_r11ar_idle!r}",
 )
 R.check(
     "verdict item 9 null control: with the switch on at the Off trigger (a hot-water step, not idle) the "
     "row is written in the Off pass itself",
     _r11ar_ok(_r11ar_busy, lambda r: r[1] == "on" and _r11ar_n(r[2], "select.pump_mode") == 1
-              and "pump_arbiter_row" not in r[3]),
+              and "pump_arbiter_mode" not in r[3]),
     f"{_r11ar_busy!r}",
 )
 
@@ -66926,7 +66933,7 @@ async def _r11ar_interleave_scn(interleave):
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
     sent = await _r11ar_or.async_restore(hass, entry, c._config, "unload")
-    return (sent, bool(fired), "pump_arbiter_row" in _r11ar_or.diagnostics(entry)["armed"],
+    return (sent, bool(fired), "pump_arbiter_mode" in _r11ar_or.diagnostics(entry)["armed"],
             sorted(set(_r11ar_pa.state_for(c).written) - {"space_setpoint"}))
 
 
@@ -67020,28 +67027,29 @@ class _R11arLogs(_r11ar_log.Handler):
 
 
 def _r11ar_unit(stale_a=False, stale_b=False, entry_id=None):
-    """A bare entry and hass with two throwaway consumers, ``_r11ar_a`` registered before ``_r11ar_b``."""
+    """A bare entry and hass with two throwaway holds, ``_r11ar_a`` before ``_r11ar_b`` in the table."""
     order = []
 
     def factory(entity):
         async def write(_hass, entity_id, value):
             order.append(entity_id)
         return lambda _cfg: _r11ar_or.Restorer(entity, write, neutral=1.0)
-    _r11ar_or.register_consumer("_r11ar_a", factory("number.a"), stale=stale_a)
-    _r11ar_or.register_consumer("_r11ar_b", factory("number.b"), stale=stale_b)
+    for key, stale in (("_r11ar_a", stale_a), ("_r11ar_b", stale_b)):
+        _r11ar_or.register_consumer(key, factory(f"number.{key[-1]}"))
+        _r11ar_or.HOLDS[key] = _r11ar_or.Kind(key, _r11ar_or.Kind("").exits | ({"plan_stale"} if stale else set()))
     entry = _r11ar_Entry(data={}, entry_id=entry_id or f"r11ar_unit_{next(_R11AR_IDS)}")
     return FakeHass({"number.a": FakeState("0"), "number.b": FakeState("0")}), entry, order  # entities HA delivers to
 
 
 def _r11ar_unregister(*keys):
     for key in keys:
-        for name in ("_CONSUMERS", "_STALE", "_RELEASES", "_WRITERS"):
-            getattr(_r11ar_or, name, {}).pop(key, None)
+        for table in (_r11ar_or._FACTORIES, _r11ar_or.HOLDS):
+            table.pop(key, None)
 
 
 async def _r11ar_registry_scn():
     out = {}
-    # (a) restores run in registration order, whatever order they were armed in
+    # (a) restores run in the table's order, whatever order they were armed in
     hass, entry, order = _r11ar_unit()
     for key in ("_r11ar_b", "_r11ar_a"):
         await _r11ar_or.async_arm(hass, entry, {}, key)
@@ -67092,13 +67100,13 @@ try:
 finally:
     _r11ar_unregister("_r11ar_a", "_r11ar_b")
 R.check(
-    "registry (a): restores run in registration order, though the keys were armed in reverse",
+    "registry (a): restores run in the table's order, though the keys were armed in reverse",
     _r11ar_ok(_r11ar_reg, lambda r: r["order"] == ["number.a", "number.b"]),
     f"{_r11ar_reg!r}",
 )
 R.check(
     "registry (b): a cycle with neither Off nor a stale plan restores nothing, and a stale plan restores "
-    "the stale=True key only",
+    "the key whose exits name it only",
     _r11ar_ok(_r11ar_reg, lambda r: r["cycle_none"] == (0, []) and r["cycle_stale"] == (1, ["number.b"], ["_r11ar_a"])),
     f"{_r11ar_reg!r}",
 )
@@ -67125,13 +67133,13 @@ async def _r11ar_release_scn():
     for name, answer in (("false", False), ("true", True), ("raises", RuntimeError("release failed"))):
         calls = []
 
-        async def release(_hass, _entry, _config, reason, answer=answer, calls=calls):
-            calls.append(reason)
+        async def write(_hass, _entity_id, value, answer=answer, calls=calls):
+            calls.append(value)
             if isinstance(answer, Exception):
                 raise answer
             return answer
-        _r11ar_or.register_release("_r11ar_rel", release)
-        hass, entry = FakeHass(), _r11ar_Entry(data={}, entry_id=f"r11ar_rel_{next(_R11AR_IDS)}")
+        _r11ar_or.register_consumer("_r11ar_rel", lambda _cfg, write=write: _r11ar_or.Restorer("number.r", write, neutral=1.0))
+        hass, entry = FakeHass({"number.r": FakeState("0")}), _r11ar_Entry(data={}, entry_id=f"r11ar_rel_{next(_R11AR_IDS)}")
         await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_rel")
         sent = await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
         out[name] = (sent, calls, _r11ar_or.diagnostics(entry)["armed"])
@@ -67143,15 +67151,15 @@ try:
 finally:
     _r11ar_unregister("_r11ar_rel")
 R.check(
-    "registry (e): a release consumer answering False stays armed, one answering True is disarmed, and one "
+    "registry (e): a hold whose write answers False stays armed, one answering True is disarmed, and one "
     "that raises stays armed and does not raise into the restore",
-    _r11ar_ok(_r11ar_rel, lambda r: r["false"][2] == ["_r11ar_rel"] and r["true"] == (1, ["mode_off"], [])
-              and r["raises"][2] == ["_r11ar_rel"] and r["raises"][1] == ["mode_off"]),
+    _r11ar_ok(_r11ar_rel, lambda r: r["false"][2] == ["_r11ar_rel"] and r["true"] == (1, [1.0], [])
+              and r["raises"][2] == ["_r11ar_rel"] and r["raises"][1] == [1.0]),
     f"{_r11ar_rel!r}",
 )
 R.check(
     "registry (e) null control: the consumer that answered False was asked, and counted no restore",
-    _r11ar_ok(_r11ar_rel, lambda r: r["false"][:2] == (0, ["mode_off"]) and r["raises"][0] == 0),
+    _r11ar_ok(_r11ar_rel, lambda r: r["false"][:2] == (0, [1.0]) and r["raises"][0] == 0),
     f"{_r11ar_rel!r}",
 )
 
@@ -67234,14 +67242,16 @@ async def _r11awc_night_scn(readings):
     entry = _r11ar_Entry(data=cfg, entry_id=f"r11awc_{next(_R11AR_IDS)}")
     c = _r11ar_coord(hass, entry)
     await _r11ar_drive(c, False, idle=False)
-    held = _r11awc_pa.state_for(c)
-    before = dict(getattr(held, "night_before", {}))
+    def own():
+        return {slot: int(hold.before) for slot, key in _r11awc_pa.HOLD_KEYS.items()
+                if slot.startswith("night") and (hold := _r11ar_or._RECORDS[entry].armed.get(key))}
+    before = own()
     written = _r11ar_read(hass, _R11AWC_NUMBERS)
     await c.async_set_mode(_R11AR_OFF, refresh=False)
     calls = _r11ar_settle(hass)
     await _r11ar_cycle(c, 32, post=True)
     calls += _r11ar_settle(hass)
-    return before, written, _r11ar_read(hass, _R11AWC_NUMBERS), {e: _r11ar_n(calls, e) for e in _R11AWC_NUMBERS}, dict(getattr(held, "night_before", {}))
+    return before, written, _r11ar_read(hass, _R11AWC_NUMBERS), {e: _r11ar_n(calls, e) for e in _R11AWC_NUMBERS}, own()
 
 
 _r11awc_night = _r11ar_try(_r11ar_aio.run, _r11awc_night_scn(_R11AWC_NIGHT))
@@ -67511,12 +67521,12 @@ async def _r11ar_refused_arm_scn(busy):
 def _r11ar_neutrals():
     from heatpump_optimizer import pump_arbiter as _pa
     made = {
-        _r11ar_circ.DHW: _r11ar_or._CONSUMERS[_r11ar_circ.DHW]({"vvc_pump_entity": "switch.v"}),
-        _r11ar_circ.SPACE: _r11ar_or._CONSUMERS[_r11ar_circ.SPACE]({"space_circulation_pump_entity": "switch.s"}),
-        _pa.SUPPLY: _r11ar_or._CONSUMERS[_pa.SUPPLY]({"heat_pump_switch_entity": "switch.hp"}),
+        _r11ar_circ.DHW: _r11ar_or._restorer(_r11ar_circ.DHW, {"vvc_pump_entity": "switch.v"}),
+        _r11ar_circ.SPACE: _r11ar_or._restorer(_r11ar_circ.SPACE, {"space_circulation_pump_entity": "switch.s"}),
+        _pa.SUPPLY: _r11ar_or._restorer(_pa.SUPPLY, {"heat_pump_switch_entity": "switch.hp"}),
     }
-    return {k: (r.entity_id, r.neutral, r.unread_value, r.baseline_of is not None) for k, r in made.items()}, \
-        _r11ar_or._CONSUMERS[_r11ar_circ.DHW]({}), _r11ar_or._CONSUMERS[_pa.SUPPLY]({})
+    return {k: (r.entity_id, r.neutral, r.baseline_of is not None) for k, r in made.items()}, \
+        _r11ar_or._restorer(_r11ar_circ.DHW, {}), _r11ar_or._restorer(_pa.SUPPLY, {})
 
 
 def _r11ar_space_drive(stale):
@@ -67543,10 +67553,10 @@ R.check(
 _r11ar_nt = _r11ar_try(_r11ar_neutrals)
 R.check(
     "the supply switch is restored to on (neutral 1.0), the two circulation pumps to the state read before the first "
-    "write (on where none was captured; hacs/default#14201), on its configured entity; an unconfigured one has none",
+    "write (hacs/default#14201), on its configured entity; an unconfigured one names none",
     _r11ar_ok(_r11ar_nt, lambda r: r[0] == {
-        "circulation_dhw": ("switch.v", None, 1.0, True), "circulation_space": ("switch.s", None, 1.0, True),
-        "pump_arbiter_supply": ("switch.hp", 1.0, None, False)} and r[1] is None and r[2] is None),
+        "circulation_dhw": ("switch.v", None, True), "circulation_space": ("switch.s", None, True),
+        "pump_arbiter_supply": ("switch.hp", 1.0, False)} and r[1].entity_id == r[2].entity_id == ""),
     f"{_r11ar_nt!r}",
 )
 _r11ar_sd = _r11ar_try(_r11ar_space_drive, True)
@@ -67632,12 +67642,12 @@ _r11ar_owed0 = _r11ar_try(_r11ar_aio.run, _r11ar_row_owed_scn(False))
 R.check(
     "Off with the pump's mode select refusing the baseline row's write: the row's restore stays armed, "
     "so the next cycle writes it again",
-    _r11ar_ok(_r11ar_owed, lambda r: r[0] and _r11ar_pa.ROW in r[1]),
+    _r11ar_ok(_r11ar_owed, lambda r: r[0] and _r11ar_pa.HOLD_KEYS["mode"] in r[1]),
     f"(select writes tried, armed, stored slots) {_r11ar_owed!r}",
 )
 R.check(
     "null control: the same Off with the select taking the write disarms the row",
-    _r11ar_ok(_r11ar_owed0, lambda r: r[0] and _r11ar_pa.ROW not in r[1]),
+    _r11ar_ok(_r11ar_owed0, lambda r: r[0] and _r11ar_pa.HOLD_KEYS["mode"] not in r[1]),
     f"{_r11ar_owed0!r}",
 )
 R.check(
@@ -67661,7 +67671,7 @@ async def _r11ar_unread_arm_scn(write_unread, reading):
     hass, entry = FakeHass(), _r11ar_Entry(data={}, entry_id=f"r11ar_unread_{next(_R11AR_IDS)}")
     armed = await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_unread")
     held = await _r11ar_or._armed_record(hass, entry)
-    return armed, held.armed.get("_r11ar_unread", "absent")
+    return armed, held.armed["_r11ar_unread"].before if "_r11ar_unread" in held.armed else "absent"
 
 
 try:
@@ -67679,43 +67689,35 @@ R.check(
     "null control: the same unreadable entity under a write_unread restorer arms a restore of nothing, "
     "and a readable one arms its reading",
     _r11ar_ua[(True, None)] == (True, None)
-    and _r11ar_ua[(False, 40.0)] == (True, {"entity_id": "number.unread", "value": 40.0}),
+    and _r11ar_ua[(False, 40.0)] == (True, 40.0),
     f"{_r11ar_ua!r}",
 )
 
 
-async def _r11ar_release_bare_scn(key):
-    """Release ``key`` on an entry with no coordinator: (restores, armed keys, warnings)."""
-    hass, entry = FakeHass(), _r11ar_Entry(data={}, entry_id=f"r11ar_bare_{next(_R11AR_IDS)}")
-    await _r11ar_or.async_arm(hass, entry, {}, key)
+async def _r11ar_release_bare_scn(state):
+    """Give the mode back on an entry with no coordinator: (restores, armed keys, warnings)."""
+    hass, entry = _r11ar_hass(), _r11ar_Entry(data={}, entry_id=f"r11ar_bare_{next(_R11AR_IDS)}")
+    config, key = _r11ar_config(), _r11ar_pa.HOLD_KEYS["mode"]
+    await _r11ar_or.async_arm(hass, entry, config, key)
+    hass.states.get("select.pump_mode").state = state
     handler, logger = _R11arLogs(), _r11ar_log.getLogger("heatpump_optimizer")
     logger.addHandler(handler)
     try:
-        sent = await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
+        sent = await _r11ar_or.async_restore(hass, entry, config, "mode_off")
     finally:
         logger.removeHandler(handler)
     return sent, _r11ar_or.diagnostics(entry)["armed"], handler.messages
 
 
-async def _r11ar_raising_release(_hass, entry, _config, _reason):
-    return entry.runtime_data.arbiter_inputs() is None  # no coordinator: raises
-
-
-_r11ar_or.register_release("_r11ar_bare", _r11ar_raising_release)
-try:
-    _r11ar_bare = _r11ar_try(_r11ar_aio.run, _r11ar_release_bare_scn(_r11ar_pa.ROW))
-    _r11ar_bare0 = _r11ar_try(_r11ar_aio.run, _r11ar_release_bare_scn("_r11ar_bare"))
-finally:
-    _r11ar_unregister("_r11ar_bare")
+_r11ar_bare, _r11ar_bare0 = (_r11ar_try(_r11ar_aio.run, _r11ar_release_bare_scn(s)) for s in ("Heating", "unavailable"))
 R.check(
-    "the row's release on an entry whose coordinator is gone answers not done without raising: "
-    "the row stays armed and nothing is logged as failed",
-    _r11ar_ok(_r11ar_bare, lambda r: r == (0, [_r11ar_pa.ROW], [])),
+    "the pump's mode is given back on an entry whose coordinator is gone, by the hold's own record",
+    _r11ar_ok(_r11ar_bare, lambda r: r == (1, [], [])),
     f"(restores, armed, warnings) {_r11ar_bare!r}",
 )
 R.check(
-    "null control: a release that reads the missing coordinator and raises stays armed and logs one warning",
-    _r11ar_ok(_r11ar_bare0, lambda r: r[:2] == (0, ["_r11ar_bare"]) and len(r[2]) == 1),
+    "null control: with the select unavailable it stays armed and logs one warning",
+    _r11ar_ok(_r11ar_bare0, lambda r: r[:2] == (0, ["pump_arbiter_mode"]) and len(r[2]) == 1),
     f"{_r11ar_bare0!r}",
 )
 
@@ -68110,7 +68112,7 @@ R.check(
     "(nothing armed, nothing restored) and On writes 55 at once, and a later Off restores the baseline "
     "row's 35, never the 25 the optimizer left; (c): a written 55 over a dropped own 25 with the entity "
     "reading 25 reaches 55; null control: a dropped 40 that is not the reading reaches 55 too",
-    _pa_stuck_cycle() == (0, 55.0, 2, [35.0])
+    _pa_stuck_cycle() == (0, 55.0, 3, [35.0])
     and _pa_dropped_over(55.0, 25.0) == 55.0 and _pa_dropped_over(55.0, 40.0) == 55.0,
     f"{_pa_stuck_cycle()=} {_pa_dropped_over(55.0, 25.0)=} {_pa_dropped_over(55.0, 40.0)=}",
 )
@@ -68118,7 +68120,7 @@ R.check(
     "R10-HOTFIX-FLOW-SETPOINT-STUCK: Optimizer off after the write a persisted own 25 no longer holds "
     "restores the baseline row's 35, never the 25 gate; null control: a value set by hand, 40, is "
     "restored as set",
-    _pa_stuck_off() == (2, [35.0]) and _pa_stuck_off("40") == (2, [40.0]),
+    _pa_stuck_off() == (3, [35.0]) and _pa_stuck_off("40") == (3, [40.0]),
     f"{_pa_stuck_off()=} {_pa_stuck_off('40')=}",
 )
 
@@ -68149,8 +68151,8 @@ R.check(
     "R10-ARBITER-OFF-RESTORE: a space set-point a person sets between writes becomes the baseline off "
     "restores; null controls: the reading the entity held before the write (a refused write) and a "
     "reading after the pump was switched off (its own reset) leave the baseline at 53",
-    _pa_between("40") == (2, [40.0]) and _pa_between("25") == (2, [53.0])
-    and _pa_between("40", switch_off=True) == (2, [53.0]),
+    _pa_between("40") == (3, [40.0]) and _pa_between("25") == (3, [53.0])
+    and _pa_between("40", switch_off=True) == (3, [53.0]),
     f"{_pa_between('40')=} {_pa_between('25')=} {_pa_between('40', switch_off=True)=}",
 )
 _pa_echo = _PaCoord(_PA_TUYA, duties="dds-s")
@@ -68172,14 +68174,14 @@ _pa_same_sent = _pa_turn_off(_pa_same)
 R.check(
     "R10-ARBITER-OFF-RESTORE: a reading inside the echo grace, and one that holds the write, are no "
     "edit: off restores 53",
-    _pa_echo_sent == 2 and _pa_space(_pa_echo) == [53.0]
-    and _pa_same_sent == 2 and _pa_space(_pa_same) == [53.0],
+    _pa_echo_sent == 3 and _pa_space(_pa_echo) == [53.0]
+    and _pa_same_sent == 3 and _pa_space(_pa_same) == [53.0],
     f"{_pa_echo_target=} {_pa_space(_pa_echo)=} {_pa_space(_pa_same)=}",
 )
 R.check(
     "R10-ARBITER-OFF-RESTORE: a second differing reading is a write the pump does not take, never a "
     "second edit: off restores the first edit, 40, not 41",
-    _pa_between("40", then="41") == (2, [40.0]),
+    _pa_between("40", then="41") == (3, [40.0]),
     f"{_pa_between('40', then='41')=}",
 )
 # #3402 item 5b825bae: an adopted baseline is a value the entity takes, or
@@ -68187,7 +68189,7 @@ R.check(
 R.check(
     "R10-ARBITER-OFF-RESTORE: an edit outside the entity's own range is adopted bounded to it: off "
     "restores 63 for a reading of 70; null control: 40, inside it, is restored as read",
-    _pa_between("70") == (2, [63.0]) and _pa_between("40") == (2, [40.0]),
+    _pa_between("70") == (3, [63.0]) and _pa_between("40") == (3, [40.0]),
     f"{_pa_between('70')=} {_pa_between('40')=}",
 )
 
@@ -68207,7 +68209,7 @@ def _pa_at_grace(after_s):
 R.check(
     "R10-ARBITER-OFF-RESTORE: a reading exactly ECHO_GRACE_S after the write is past the grace and "
     "adopted; null control: one a second inside it is not, and off restores 53",
-    _pa_at_grace(_pa.ECHO_GRACE_S) == (2, [40.0]) and _pa_at_grace(_pa.ECHO_GRACE_S - 1) == (2, [53.0]),
+    _pa_at_grace(_pa.ECHO_GRACE_S) == (3, [40.0]) and _pa_at_grace(_pa.ECHO_GRACE_S - 1) == (3, [53.0]),
     f"{_pa_at_grace(_pa.ECHO_GRACE_S)=} {_pa_at_grace(_pa.ECHO_GRACE_S - 1)=}",
 )
 # #3402 item 648c3c80, the write-ahead order: the baseline is on disk before
@@ -68234,14 +68236,14 @@ _pa_settled(_pa_wa)
 R.check(
     "R10-ARBITER-OFF-RESTORE: the space set-point's baseline is saved before the arbiter's first "
     "write to it is sent (write-ahead); null control: the store held no baseline before that pass",
-    _pa_wa_before is None and _pa_wa_seen[:1] == [{"entity_id": "number.water_set", "value": 53.0}],
+    _pa_wa_before is None and [(h["entity_id"], h["value"]) for h in _pa_wa_seen[:1]] == [("number.water_set", 53.0)],
     f"{_pa_wa_before=} {_pa_wa_seen=}",
 )
 R.check(
-    "R10-ARBITER-OFF-RESTORE: an install with no space set-point has no restorer (the hook's "
-    "'None unconfigured'); null control: one with it has",
-    _pa._restorer(EntryConfig.from_mapping({"pump_duty_mode": "control"})) is None
-    and _pa._restorer(_pa_wa._config) is not None,
+    "R10-ARBITER-OFF-RESTORE: an install with no space set-point names no entity to restore; "
+    "null control: one with it does",
+    _pa._restorer(EntryConfig.from_mapping({"pump_duty_mode": "control"})).entity_id == ""
+    and _pa._restorer(_pa_wa._config).entity_id == "number.water_set",
     f"{_pa._restorer(EntryConfig.from_mapping({'pump_duty_mode': 'control'}))=}",
 )
 
@@ -84610,7 +84612,7 @@ def _df_write(slot, entity, state, instance, value_c):
     hass = _df_hass({entity: state}, instance)
     coord = _DfCoord()
     coord.hass, coord.entry = hass, _pa_entry(entry_id=f"df{next(_df_ids)}")
-    inp = _DfNS(hass=hass, config={f"{slot}_entity": entity})
+    inp = _DfNS(hass=hass, config={f"{slot}_entity": entity}, params=_WfTP())
     _df_aio.run(_df_pa._write(coord, inp, slot, value_c, _DF_T0))
     calls = [c for c in hass.services.calls if (c[2] or {}).get("entity_id") == entity]
     data = calls[-1][2] if calls else {}
@@ -84716,13 +84718,13 @@ def _nb_drive(key, entity, first, written, second, entry_data):
     entry_blind = _df_aio.run(_nb_or.async_armed_entry(hass, coord.entry, key))
     hass.states.set(entity, written)
     armed_blind.append(_df_aio.run(_nb_or.async_arm(hass, coord.entry, cfg, key)))
-    entry_blind = (entry_blind, _df_aio.run(_nb_or.async_armed_entry(hass, coord.entry, key)))
+    entry_blind = (entry_blind.before, _df_aio.run(_nb_or.async_armed_entry(hass, coord.entry, key)).before)
     calls_before = len(hass.services.calls)
     restored = _df_aio.run(_nb_or.async_restore(hass, coord.entry, cfg, "mode_off"))
     restore_calls = len(hass.services.calls) - calls_before
     hass.states.set(entity, second)
     armed_read = _df_aio.run(_nb_or.async_arm(hass, coord.entry, cfg, key))
-    entry_read = _df_aio.run(_nb_or.async_armed_entry(hass, coord.entry, key))
+    entry_read = _df_aio.run(_nb_or.async_armed_entry(hass, coord.entry, key)).as_row()
     return armed_blind, entry_blind, restored, restore_calls, armed_read, entry_read
 
 
@@ -91577,7 +91579,7 @@ _fz_bits = {raw: _fz_latch({"sensor.fault_code": FakeState(raw, last_updated=_PA
                            [(0, False, None)], entity="sensor.fault_code")[0] for raw in ("3", "0")}
 R.check("a raw fault bitmap holds on non-zero and not on zero", _fz_bits == {"3": [True], "0": [False]}, f"{_fz_bits}")
 
-# 12. The off restore's baseline row (``pump_arbiter._release_row``) is not
+# 12. The pump's row (``pump_arbiter._row_waits``) is not
 # written into a faulted pump at unload: it stays owed. Off ends the hold, so
 # entering Off hands the row back at once, as with no fault. The space
 # set-point's own restore is not the row and still runs (the design's
@@ -91615,9 +91617,8 @@ R.check("a disable's unload under the hold writes no baseline row, and drops the
 R.check("null control: a disable's unload with no fault writes the baseline row; a reload's defers it (ruling B, #3529)", bool(_fz_unl_null[0]) and _fz_unl_rl[0] == [], f"{_fz_unl_null} / {_fz_unl_rl}")
 
 
-def _fz_reunload(consult):
-    """Row writes of an unload restore after an unload under the hold, the alarm since cleared;
-    the entry consulted again first (set up afresh) when ``consult``."""
+def _fz_reunload(cleared):
+    """Row writes of an unload restore after an unload under the hold, the alarm since ``cleared`` or not."""
     c = _fz_coord(state="off")
     _pa_run(c, 0)
     _fz_fault(c, "on", -30)
@@ -91625,9 +91626,8 @@ def _fz_reunload(consult):
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=2))
     try:
         _pa_unload(c)
-        _fz_fault(c, "off", 1)
-        if consult:
-            _fz.holding(c.entry, c.hass, c._config, off=False)
+        if cleared:
+            _fz_fault(c, "off", 1)
         c.hass.services.calls.clear()
         _pa_aio.run(_pa_orr.async_restore(c.hass, c.entry, c._config, "unload"))
         return _fz_row_writes(c)
@@ -91636,9 +91636,9 @@ def _fz_reunload(consult):
 
 
 _fz_reu, _fz_reu_null = _fz_reunload(True), _fz_reunload(False)
-R.check("the unload's held mark lasts only until the entry's next consult: the next unload writes the owed row",
+R.check("D16-s3-71: after an unload under the hold the alarm is read as it stands: once cleared, the owed row is written",
         bool(_fz_reu), f"{_fz_reu}")
-R.check("null control: with no consult between them the mark holds and the row stays owed",
+R.check("null control: while the alarm is still on the row stays owed",
         _fz_reu_null == [], f"{_fz_reu_null}")
 _fz_off, _fz_off_null = _fz_handback(True, "off"), _fz_handback(False, "off")
 R.check("Off ends the hold: entering Off under it writes the baseline row at the mode change, and Off's pass clears the latch",
@@ -96446,7 +96446,7 @@ def _fb_own(moves, wrote=True, arm=True):
 def _fb_baseline(coord):
     """The space baseline the off restore holds, or None when unarmed."""
     armed = _fb_aio.run(_pa_or.async_armed_entry(coord.hass, coord.entry, _fb_pa.CONSUMER))
-    return None if armed is None else armed["value"]
+    return None if armed is None else armed.before
 
 
 # Re-pinned by R10-HOTFIX-FLOW-SETPOINT-STUCK: the own write is no longer
@@ -105163,8 +105163,8 @@ _s2_disk("ledger", {"operation_score": True})
 _s2_c._operation_score = None
 _s2_aio.run(_s2_c._async_load_ledger())
 _s2_got["ledger"] = _s2_c._operation_score
-_s2_disk("off_restore", {"armed": {"a": True, "b": {"entity_id": "number.b", "value": True}, "c": 20.5}})
-_s2_got["off_restore"] = dict(_s2_aio.run(_s2_off._armed_record(_s2_c.hass, _s2_c.entry)).armed)
+_s2_disk("off_restore", {"armed": {"b": {"entity_id": "number.b", "value": True}, "c": {"entity_id": "number.c", "value": 20.5}}})
+_s2_got["off_restore"] = {k: h.before for k, h in _s2_aio.run(_s2_off._armed_record(_s2_c.hass, _s2_c.entry)).armed.items()}
 _s2_g = _s2_c._legionella
 _s2_storage._DISK.clear()
 _s2_storage._DISK[_s2_g.store._store_key] = _s2_json.dumps({
@@ -105177,7 +105177,7 @@ R.check(
     "a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep "
     "named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)",
     _s2_got == {"dhw_draws": [2.0], "tariff": [3.0], "lead_pending": [3.0], "energy": (0.0, 4.0), "ledger": None,
-                "off_restore": {"a": None, "c": 20.5}, "legionella": None},
+                "off_restore": {"b": None, "c": 20.5}, "legionella": None},
     str(_s2_got),
 )
 

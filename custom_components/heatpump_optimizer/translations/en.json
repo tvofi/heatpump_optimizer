@@ -2788,9 +2788,13 @@
       "title": "Learned model was restored from a snapshot",
       "description": "The optimizer's predictions drifted out of band for several days while all inputs looked healthy, so the learned model was automatically rolled back to the most recent known-good weekly snapshot. Check that sensors read sensibly and confirm nothing about the house or heating system changed. If the drift was real — new radiators, changed insulation — the learners will simply relearn from the restored point. If predictions stay off, review the Model Restart Advisor, which offers a refit of the house heat-loss scale after three settled days of evidence, with its uncertainty of about ±7-10 %; nothing is applied until you accept it."
     },
+    "hold_not_returned": {
+      "title": "An entity was not set back",
+      "description": "The optimizer has stopped using {entity} but could not set it back for seven days, because it did not answer. If you still have the device, set {entity} to {value} by hand. This notice clears itself if the optimizer still uses the entity and it answers again; otherwise it goes when Home Assistant restarts."
+    },
     "freq_watchdog": {
       "title": "Frequency control stood down",
-      "description": "The compressor frequency reported by {entity} kept diverging from the commanded value, so frequency control fell back to observe mode and no further writes will be made. This usually means the wrong register or entity is configured, or the pump is in a protective mode that ignores external commands. Check the entity, then re-arm by switching the frequency mode to observe, saving, and switching back to control."
+      "description": "The compressor frequency reported by {entity} kept diverging from the commanded value, so frequency control fell back to observe mode and the value the entity had before control was written back. No further writes will be made. This usually means the wrong register or entity is configured, or the pump is in a protective mode that ignores external commands. Check the entity, then re-arm by switching the frequency mode to observe, saving, and switching back to control."
     },
     "no_plan_after_start": {
       "title": "No heating plan {minutes} minutes after the start",

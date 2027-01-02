@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:load_record GUARD_OFF 8ad55baf",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if \"silent\" in held.written:  # an earlier release wrote it and kept no own value: returned not silent",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # an earlier release wrote it and kept no own value: returned not silent`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

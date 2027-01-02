@@ -82,7 +82,7 @@ from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
+from .pump_arbiter import (ECHO_GRACE_S, HOLD_KEYS, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
 
@@ -252,10 +252,9 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
 
 async def cycle_pass(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
     """The cycle's pass, run before any learner asks. :func:`return_heating` where due, then :func:`note_cooling` asking no heat, which clears the notices;
-    in cooling the space circuit's writers hand back what they armed (``off_restore``'s
-    ``cooling=True`` keys), which a latched fault holds."""
+    in cooling the space circuit's entities and a power switch the plan had off are given back (``off_restore.HOLDS``)."""
     await return_heating(entry, held, inp)
-    if note_cooling(held, inp, signals) is not None and not fault_hold.held(entry):
+    if note_cooling(held, inp, signals) is not None:
         await off_restore.async_cycle(inp.hass, entry, inp.config, off=False, stale=False, cooling=True)
 
 
@@ -293,7 +292,7 @@ async def return_heating(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState
         log_held(inp.hass, f"cooling_return:{inp.entry_id}", True,
                  "Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s", live.label, key)
         return await pump_mode.write_mode(inp.hass, entity, key)
-    return await off_restore.guarded(inp.hass, entry, ROW, return_to_heat)  # the row's own mode slot
+    return await off_restore.guarded(inp.hass, entry, HOLD_KEYS["mode"], return_to_heat)  # the row's own mode slot
 
 
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:

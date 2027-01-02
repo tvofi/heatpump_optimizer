@@ -1172,9 +1172,12 @@ writes, at every 15-minute plan step:
   the first new plan takes over, so a reload does not switch the pump to
   heating both circuits for the minutes before that plan. Removing or disabling
   the integration writes them back at once, and so does a setup in observe or
-  duty off, or one in Off by its first update. Only what the optimizer wrote is written back, once;
-  a write-back that fails is tried again every cycle while the optimizer stays
-  off. When the plan goes stale and the optimizer stops actuating, the power
+  duty off, or one in Off by its first update. Only what the optimizer wrote is written back, once,
+  and each entity by itself: one that does not answer holds back no other, and is tried again
+  while the optimizer stays off, or every five minutes while the integration is disabled. After seven
+  days a repair notice names the entity and the value to set by hand. An entity you replace or
+  clear in the options is set back as the new options take effect, and one you only renamed keeps the value it is to
+  go back to. When the plan goes stale and the optimizer stops actuating, the power
   switch, the frequency, the valve target and the space circulation pump are
   handed back the same way.
 - **A write the pump does not hold is retried.** If the value written back
@@ -1184,7 +1187,8 @@ writes, at every 15-minute plan step:
 - **A pump in cooling is left alone.** While the mode reads *Cooling* or
   *Cooling + DHW*, nothing is written: not the mode, not the set-points, not
   the silent switch, and not the heat pump power switch, which is switched
-  neither on nor off, by the plan, a boost or the early cut-off. Cooling is
+  neither on nor off, by the plan, a boost or the early cut-off. Only a switch the
+  optimizer had turned off is turned back on, once, unless both channels are blocked. Cooling is
   your season, so the optimizer never writes a heating mode back over it.
   When the plan or a boost asks for heat while the mode reads cooling, a
   warning repair notice is raised once, and it clears when the mode leaves

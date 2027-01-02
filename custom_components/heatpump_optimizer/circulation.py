@@ -9,9 +9,7 @@ optimizer lets go, on Off and on unload, so a pump the user had switched off
 stays off (hacs/default#14201). The space pump, whose command is cut from the
 plan, is returned for a stale plan too. A pump whose state reads neither on nor
 off is not commanded until it does: no state is known to return it to, and a
-fixed one switched on a pump the user had off (D6-s6-14). A record an earlier
-release armed with no state captured restores on, that release's fixed
-hand-back. A restore that lands empties the record, so the
+fixed one switched on a pump the user had off (D6-s6-14). A restore that lands empties the record, so the
 first command after it is sent whatever was last sent.
 
 Behind a proven tank the space pump also stands while the rooms are warm
@@ -137,6 +135,7 @@ async def command(
         told.note(float(on), now, reading, by_hand=True)
         commanded(entry)[entity_id] = told
         off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
+        await off_restore.landed(entry, pump, float(on))
     else:
         told.unsent(now)
     return sent
@@ -279,18 +278,14 @@ def _space_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, value: 
 
 
 def _register(
-    pump: str, stale: bool, cooling: bool, restored: off_restore.Restored = _pump_restored,
-    before_stop: off_restore.BeforeStop | None = None,
+    pump: str, restored: off_restore.Restored = _pump_restored, before_stop: off_restore.BeforeStop | None = None,
 ) -> None:
-    def restorer(config: Any) -> off_restore.Restorer | None:
-        entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
+    def restorer(config: EntryConfig) -> off_restore.Restorer:
         return off_restore.Restorer(
-            str(entity_id), _send, baseline_of=_reading, restored=restored, unread_value=1.0,
-        ) if entity_id else None
+            str(_ENTITY_OF[pump](config) or ""), _send, baseline_of=_reading, restored=restored, before_stop=before_stop)
 
-    off_restore.register_consumer(
-        pump, restorer, _send, restored=restored, stale=stale, cooling=cooling, before_stop=before_stop)
+    off_restore.register_consumer(pump, restorer)
 
 
-_register(SPACE, stale=True, cooling=True, restored=_space_restored, before_stop=_before_stop)  # the space circuit carries the cooling
-_register(DHW, stale=False, cooling=False)  # the tap-water loop, no season's
+_register(SPACE, restored=_space_restored, before_stop=_before_stop)
+_register(DHW)

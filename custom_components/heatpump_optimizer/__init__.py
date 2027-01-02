@@ -321,8 +321,8 @@ async def async_setup_entry(
     # with the entry at unload. Assigned once the first refresh has
     # succeeded, so a ``ConfigEntryNotReady`` leaves nothing half-built behind.
     entry.runtime_data = coordinator
-    # An unload's deferred hand-back ends here (owner ruling "B", #3529): kept
-    # armed for a plan mode's first plan to retake the pump, else written now.
+    # An unload's grace ends here (owner ruling "B", #3529): what this config commands
+    # stays held for the first plan to retake, the rest is given back now.
     await (await _async_lazy(hass, "off_restore")).async_setup(hass, entry, coordinator.effective_config)
     (await _async_lazy(hass, "circulation")).async_setup(hass, entry, coordinator.effective_config)
 
@@ -455,14 +455,14 @@ async def async_unload_entry(
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop a leftover reload handover, the off-restore record and the set-up check's repairs, when the entry is deleted.
 
-    The unload's deferred hand-back is written first, and a power switch still
-    held off (its restore failed, or the entry was not loaded): a removal is final.
+    What the optimizer still holds is given back first (its restore failed, waits out
+    the unload's grace, or the entry was not loaded): a removal is final.
     """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
-    await _async_lazy(hass, "pump_arbiter")  # its import registers the switch's restore, where no setup has
+    for writer in ("pump_arbiter", "number_restore", "heat_curve", "circulation"):
+        await _async_lazy(hass, writer)  # its import registers how its holds are given back, where no setup has
     restore_mod = await _async_lazy(hass, "off_restore")
-    await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)

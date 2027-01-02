@@ -4,7 +4,8 @@ The compressor frequency (``freq_control.FrequencyWatchdog``) and the mixing
 valve's target (``mixing_valve.ValveTarget``) are each restored to the
 reading captured before the first write, on Off, on unload and on a stale
 plan; the valve also while the pump's mode reads cooling. The frequency is
-restored on a compressor declared on/off too (:func:`async_release_on_off`). A restore that
+restored on a compressor declared on/off too, which no config commands (D12-s3-05),
+and when its watchdog stands control down. A restore that
 lands empties its owner's record, so the first command after it is sent
 whatever was last sent.
 
@@ -21,9 +22,10 @@ from weakref import WeakKeyDictionary
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold, mixing_valve, off_restore, write_door
+from . import mixing_valve, off_restore, write_door
+from .const import CONF_MIXING_VALVE_MODE, FREQ_MODE_CONTROL
 from .entry_config import EntryConfig
-from .freq_control import FrequencyWatchdog, stands_down_on_off
+from .freq_control import FrequencyWatchdog, mode_in_force
 from .inputs import number_reading, read_setpoint, setpoint_grid, setpoint_shown, write_setpoint, write_setpoint_c
 from .log_latch import log_held
 from .write_record import NOT_HELD_RETRY_S, Sent, delivers_to
@@ -39,16 +41,6 @@ ArmStep = Callable[[Awaitable[bool]], Awaitable[bool]]
 #: The off-restore keys of the two numbers.
 FREQUENCY_RESTORE = "compressor_frequency"
 VALVE_RESTORE = "mixing_valve_target"
-
-
-def _register_number_restore(key: str, entity_of: Any, restored: Any, write: Any, reading: Any, *, cooling: bool) -> None:
-    """Register the entity ``entity_of(config)`` under ``key``; ``restored`` empties its owner's record."""
-    def restorer(config: Any) -> off_restore.Restorer | None:
-        entity_id = entity_of(EntryConfig.from_mapping(config))
-        return off_restore.Restorer(
-            str(entity_id), write, baseline_of=reading, restored=restored, write_unread=True) if entity_id else None
-
-    off_restore.register_consumer(key, restorer, write, stale=True, cooling=cooling)
 
 
 #: Config entry -> the two numbers' write owners, set by the entry's
@@ -77,10 +69,20 @@ def _number_reading(hass: HomeAssistant, entity_id: str) -> float | None:
     return value
 
 
-_register_number_restore(FREQUENCY_RESTORE, lambda c: c.compressor_freq_entity, _frequency_restored, write_setpoint, _number_reading,
-                         cooling=False)  # the compressor serves hot water in cooling too
-_register_number_restore(VALVE_RESTORE, lambda c: c.mixing_valve_write_entity, _valve_restored, write_setpoint_c, read_setpoint,
-                         cooling=True)  # the space circuit's
+def _frequency_restorer(config: EntryConfig) -> off_restore.Restorer:
+    return off_restore.Restorer(
+        config.compressor_freq_entity or "", write_setpoint, baseline_of=_number_reading, restored=_frequency_restored,
+        write_unread=True, ours=mode_in_force(config, False) == FREQ_MODE_CONTROL)
+
+
+def _valve_restorer(config: EntryConfig) -> off_restore.Restorer:
+    return off_restore.Restorer(
+        config.mixing_valve_write_entity or "", write_setpoint_c, baseline_of=read_setpoint, restored=_valve_restored,
+        write_unread=True, ours=config.get(CONF_MIXING_VALVE_MODE) == mixing_valve.MODE_SMART_WRITE)
+
+
+off_restore.register_consumer(FREQUENCY_RESTORE, _frequency_restorer)
+off_restore.register_consumer(VALVE_RESTORE, _valve_restorer)
 
 
 async def _valve_write_problem(hass: HomeAssistant, entity_id: str, target_c: float) -> str | None:
@@ -121,6 +123,7 @@ async def command_valve(
             hass, entry, entity_id, lambda: valve.standing, lambda shown: (setpoint_shown(hass, entity_id, shown) or (None,))[0],
             lambda: valve.half_step_k(setpoint_grid(hass, entity_id)))
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
+        await off_restore.landed(entry, VALVE_RESTORE, valve.commanded_c)
     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
 
 
@@ -142,11 +145,5 @@ async def command_frequency(
     if sent:
         log_held(entry, "freq_write", False)
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", hz, entity_id)
+        await off_restore.landed(entry, FREQUENCY_RESTORE, hz)
     return sent
-
-
-async def async_release_on_off(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
-    """Hand back a frequency an earlier release wrote on a compressor declared on/off (D12-s3-05),
-    held as every write is while a fault is latched."""
-    if stands_down_on_off(config) and not fault_hold.held(entry):
-        await off_restore.async_restore(hass, entry, config, "on_off", only={FREQUENCY_RESTORE: True})

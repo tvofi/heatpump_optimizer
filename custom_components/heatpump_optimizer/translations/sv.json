@@ -2788,9 +2788,13 @@
       "title": "Den inlärda modellen återställdes från en ögonblicksbild",
       "description": "Optimerarens prognoser drev utanför bandet i flera dagar trots att alla indata såg friska ut, så den inlärda modellen rullades automatiskt tillbaka till den senaste kända bra veckokopian. Kontrollera att givarna läser rimligt och bekräfta att inget i huset eller värmesystemet har ändrats. Var driften verklig — nya radiatorer, ändrad isolering — lär sig modellen helt enkelt om från den återställda punkten. Förblir prognoserna fel bör du granska Råd om omstart av modellen, som erbjuder en omanpassad skala för husets värmeförlust efter tre lugna dagar med underlag, med en osäkerhet på ungefär ±7-10 %; ingenting tillämpas förrän du godtar den."
     },
+    "hold_not_returned": {
+      "title": "En entitet har inte ställts tillbaka",
+      "description": "Optimeraren använder inte längre {entity} men har inte kunnat ställa tillbaka den på sju dagar, eftersom den inte svarade. Om du har kvar enheten, ställ {entity} på {value} för hand. Meddelandet försvinner av sig självt om optimeraren fortfarande använder entiteten och den svarar igen; annars försvinner det när Home Assistant startas om."
+    },
     "freq_watchdog": {
       "title": "Frekvensstyrningen har ställts ner",
-      "description": "Kompressorfrekvensen som {entity} rapporterar fortsatte att avvika från det kommenderade värdet, så frekvensstyrningen föll tillbaka till observationsläge och inga fler skrivningar görs. Det betyder oftast att fel register eller entitet är konfigurerad, eller att pumpen är i ett skyddsläge som ignorerar externa kommandon. Kontrollera entiteten och återaktivera genom att byta frekvensläget till observera, spara, och byta tillbaka till styrning."
+      "description": "Kompressorfrekvensen som {entity} rapporterar fortsatte att avvika från det kommenderade värdet, så frekvensstyrningen föll tillbaka till observationsläge och värdet som entiteten hade före styrningen skrevs tillbaka. Inga fler skrivningar görs. Det betyder oftast att fel register eller entitet är konfigurerad, eller att pumpen är i ett skyddsläge som ignorerar externa kommandon. Kontrollera entiteten och återaktivera genom att byta frekvensläget till observera, spara, och byta tillbaka till styrning."
     },
     "no_plan_after_start": {
       "title": "Ingen värmeplan {minutes} minuter efter starten",

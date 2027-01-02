@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fault_hold.py:_since CLAMP_DROP 4cd3f201",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        since = min(dt_util.as_utc(changed), now) if changed is not None else now",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`since = (dt_util.as_utc(changed)) if changed is not None else now`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

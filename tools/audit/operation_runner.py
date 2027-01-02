@@ -91,7 +91,7 @@ LIFECYCLE_TO_TOKENS: dict[str, tuple[str, ...]] = {
 RELEASE_TRIGGERS: tuple[str, ...] = (
     "async_mode_change",
     "async_unload",
-    "async_expire",
+    "async_let_go",
     "async_cycle",
 )
 
@@ -985,18 +985,46 @@ def _argument(call: ast.Call, index: int, name: str) -> ast.AST | None:
     return next((k.value for k in call.keywords if k.arg == name), None)
 
 
+def _module_dict(pkg: Package, mod: str, name: str) -> dict[str, ast.AST]:
+    """The literal entries of ``mod``'s module-level dict ``name``, followed through one import."""
+    for kind, *where in pkg.names.get(mod, {}).get(name, ()):
+        if kind == "from" and (found := _module_dict(pkg, where[0] if "." in where[0] else f"{pkg.root}.{where[0]}", where[1])):
+            return found
+    for node in pkg.children[(mod, "<module>")]:
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        if isinstance(getattr(node, "value", None), ast.Dict) and any(isinstance(t, ast.Name) and t.id == name for t in targets):
+            return {k.value: v for k, v in zip(node.value.keys, node.value.values) if isinstance(k, ast.Constant)}
+    return {}
+
+
+def _keys_of(pkg: Package, fn: Fn, expr: ast.AST | None) -> list[str]:
+    """Every key ``TABLE[slot]`` may name, for a module-level literal dict ``TABLE``."""
+    if not isinstance(expr, ast.Subscript) or not isinstance(expr.value, ast.Name):
+        return []
+    return [v.value for v in _module_dict(pkg, fn[0], expr.value.id).values() if isinstance(v, ast.Constant) and isinstance(v.value, str)]
+
+
+def _exits(pkg: Package) -> dict[str, set[str]]:
+    """Key -> the names of the exits its row of ``off_restore.HOLDS`` lists beside Off, unload and removal."""
+    return {key: {a.id for a in row.args if isinstance(a, ast.Name)}
+            for key, row in _module_dict(pkg, pkg.restore, "HOLDS").items() if isinstance(row, ast.Call)}
+
+
 def _discover_registrations(pkg: Package) -> list[HoldRegistration]:
+    table = _exits(pkg)
     regs: dict[tuple[str, str], HoldRegistration] = {}
     for kind, name in (("consumer", "register_consumer"), ("release", "register_release")):
         for fn, call in _restore_calls(pkg, name):
             kw = {k.arg: k.value for k in call.keywords if k.arg}
-            for (key, stale, cooling), via in pkg.argument_values(fn, [_argument(call, 0, "key"), kw.get("stale"), kw.get("cooling")]):
+            rows = pkg.argument_values(fn, [_argument(call, 0, "key"), kw.get("stale"), kw.get("cooling")])
+            rows += [([key, None, None], []) for key in _keys_of(pkg, fn, _argument(call, 0, "key"))]
+            for (key, stale, cooling), via in rows:
                 if isinstance(key, str):
                     (mod, qual), node = via[0] if via else (fn, call)
                     keeps = kw.get("keeps")
                     regs.setdefault((key, mod), HoldRegistration(
-                        key=key, kind=kind, module=mod, qualname=qual, stale=stale is True, cooling=cooling is True,
-                        has_keeps=keeps is not None and not (isinstance(keeps, ast.Constant) and keeps.value is None),
+                        key=key, kind=kind, module=mod, qualname=qual, stale=stale is True or "STALE" in table.get(key, ()), cooling=cooling is True or "COOLING" in table.get(key, ()),
+                        has_keeps="GRACE" in table.get(key, ()) or keeps is not None and not (isinstance(keeps, ast.Constant) and keeps.value is None),
                         line=node.lineno if node is not None else call.lineno,
                     ))
     return sorted(regs.values(), key=lambda r: (r.key, r.module, r.qualname))
@@ -1007,7 +1035,7 @@ def _discover_arms(pkg: Package, stopped: set[Fn]) -> list[ArmSite]:
     arms = set()
     for fn, call in _restore_calls(pkg, "async_arm"):
         expr = _argument(call, 3, "key")
-        for (key,), via in pkg.argument_values(fn, [expr]):
+        for (key,), via in [([key], []) for key in _keys_of(pkg, fn, expr)] or pkg.argument_values(fn, [expr]):
             gated = any(f in stopped or (n is not None and pkg.skipped(f, n)) for f, n in [(fn, call.func), *via])
             arms.add(ArmSite(
                 key=key if isinstance(key, str) else None, raw_key=ast.unparse(expr) if expr is not None else "",
@@ -1085,7 +1113,7 @@ def discover_holds(repo: Path | str | Package) -> dict[str, Any]:
     stopped = pkg.stale_stopped()
     rooted = {
         "async_unload": pkg.reach([(pkg.root, "async_unload_entry")]),
-        "async_expire": pkg.reach([(pkg.root, "async_remove_entry")]),
+        "async_let_go": pkg.reach([(pkg.root, "async_remove_entry")]),
     }
     releasing = {name: {fn for fn, _call in _restore_calls(pkg, name)} for name in RELEASE_TRIGGERS}
     for name, reached in rooted.items():
@@ -1191,7 +1219,7 @@ def audit_repo(repo: Path | str) -> dict[str, Any]:
         specs.append(HoldSpec(
             key=arm.key, module=arm.module, qualname=arm.qualname, has_release=reg is not None,
             releases_on_mode_off=has["async_mode_change"], releases_on_unload=has["async_unload"],
-            releases_on_remove=has["async_expire"], retries_on_error=has["async_cycle"],
+            releases_on_remove=has["async_let_go"], retries_on_error=has["async_cycle"],
             recovers_post_upgrade=has["async_unload"] and has["async_cycle"],
             stale_gated=arm.stale_gated,
             releases_on_stale=holds["restores_all_when_stale"] or bool(reg and reg.stale and holds["cycles_when_stale"]),
@@ -1429,7 +1457,7 @@ def _plant_clean_repo(root: Path) -> None:
         "async def async_unload_entry(hass, entry):\n"
         "    await off_restore.async_unload(hass, entry, {}, final=False)\n"
         "async def async_remove_entry(hass, entry):\n"
-        "    await off_restore.async_expire(hass, entry)\n"
+        "    await off_restore.async_let_go(hass, entry)\n"
     )
     (pkg / "const.py").write_text("PUMP_DUTY_MODES = ('off', 'observe', 'control')\n")
     (pkg / "log_latch.py").write_text("def log_held(key):\n    return key\n")
@@ -1445,7 +1473,7 @@ def _plant_clean_repo(root: Path) -> None:
         "    return 0\n"
         "async def async_unload(hass, entry, config, *, final):\n"
         "    pass\n"
-        "async def async_expire(hass, entry):\n"
+        "async def async_let_go(hass, entry):\n"
         "    pass\n"
         "async def async_cycle(hass, entry, config, off, stale, cooling=False):\n"
         "    return 0\n"
@@ -1546,10 +1574,10 @@ _UNRELATED = (
     "_ = off_restore\n"
     "class Other:\n"
     "    async def async_unload(self): pass\n"
-    "    async def async_expire(self): pass\n"
+    "    async def async_let_go(self): pass\n"
     "async def elsewhere():\n"
     "    await Other().async_unload()\n"
-    "    await Other().async_expire()\n"
+    "    await Other().async_let_go()\n"
 )
 
 
@@ -1925,10 +1953,10 @@ def self_test() -> tuple[int, list[str]]:
         arm("planted: no async_mode_change", gaps(("coordinator.py", "await off_restore.async_mode_change(None, None, {}, 'auto', mode)", "pass")),
             {("missing_mode_off_release", "write_demo")})
         unload = ("__init__.py", "await off_restore.async_unload(hass, entry, {}, final=False)", "pass")
-        expire = ("__init__.py", "await off_restore.async_expire(hass, entry)", "pass")
+        expire = ("__init__.py", "await off_restore.async_let_go(hass, entry)", "pass")
         arm("planted: no async_unload", gaps(unload), {("missing_unload_release", "write_demo"), ("post_upgrade_unreleased", "write_demo")})
-        arm("planted: no async_expire", gaps(expire), {("missing_unload_release", "write_demo")})
-        arm("planted: another object's async_unload and async_expire release nothing", gaps(unload, expire, files={"other.py": _UNRELATED}),
+        arm("planted: no async_let_go", gaps(expire), {("missing_unload_release", "write_demo")})
+        arm("planted: another object's async_unload and async_let_go release nothing", gaps(unload, expire, files={"other.py": _UNRELATED}),
             {("missing_unload_release", "write_demo"), ("post_upgrade_unreleased", "write_demo")})
         arm("planted: an async_unload no unload runs releases nothing",
             gaps(unload, files={"other.py": "from . import off_restore\nasync def elsewhere():\n    await off_restore.async_unload(None, None, {}, final=False)\n"}),
@@ -1940,7 +1968,7 @@ def self_test() -> tuple[int, list[str]]:
             "    await restore(hass, entry, {}, final=False)\n"
             "async def async_remove_entry(hass, entry):\n"
             "    mod = await _async_lazy(hass, 'off_restore')\n"
-            "    await mod.async_expire(hass, entry)\n"
+            "    await mod.async_let_go(hass, entry)\n"
         )
         arm("null: lazily imported releases resolve", gaps(files={"__init__.py": lazy}), set())
         arm("planted: an unarmed write", gaps(("actuator.py", "ACTUATOR = 'demo_actuator'\n",
@@ -1963,6 +1991,18 @@ def self_test() -> tuple[int, list[str]]:
                   ("actuator.py", "async def write_demo", "off_restore.register_release('row', None)\nasync def write_demo"))
         arm("a write owns its direct caller's key, not one a sibling arms", {r["release_owner"] for r in plant(*nearer)["records"] if r["kind"] == "write"},
             {"off_restore:demo_actuator"})
+        # The exits as off_restore.HOLDS lists them, and the keys of a slot table, which an import hands on.
+        bare = ("actuator.py", "_restorer, stale=True, cooling=True)", "_restorer)")
+        for name, row, want in (("lists the stale plan", "STALE, COOLING", set()), ("does not", "COOLING", {("stale_unreleased_hold", "write_demo")})):
+            arm(f"a hold whose row of the table of exits {name}", gaps(
+                bare, ("off_restore.py", "MODE_OFF = 'off'\n", f"MODE_OFF = 'off'\nHOLDS: dict = {{'demo_actuator': _row('a pump', {row})}}\n")), want)
+        keyed = [("actuator.py", "ACTUATOR = 'demo_actuator'\n", "from .slots import KEYS\n"), ("actuator.py", "register_consumer(ACTUATOR", "register_consumer(KEYS[slot]"),
+                 ("actuator.py", "cfg, ACTUATOR)", "cfg, KEYS[slot])")]
+        arm("a slot table's every key is armed and registered", {(r["release_owner"]) for r in plant(
+            *keyed, files={"slots.py": "KEYS = {'a': 'key_a', 'b': 'key_b'}\n"})["records"] if r["qualname"] == "write_demo" and r["kind"] == "write"},
+            {"off_restore:key_a,off_restore:key_b"})
+        arm("planted: a table with no literal keys resolves none", {c for c, _q in gaps(*keyed, files={"slots.py": "KEYS = made()\n"})} >= {"unresolved_arm_key"}, True)
+
         arm("a finding's own symbol reads gap in the ledger", {r["verdict"] for r in plant(_FLIP)["records"] if r["state"] in running}, {"gap"})
 
         for name, text, want in (

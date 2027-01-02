@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fault_hold.py:stands RETURN_DEL 3b3cda66",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return held(entry) or cfg.fault_hold and bool(cfg.heat_pump_fault_entity) and _long_enough(_since(None, hass, config, now)[0], now)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

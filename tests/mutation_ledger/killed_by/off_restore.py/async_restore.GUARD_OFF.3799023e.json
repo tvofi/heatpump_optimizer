@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_restore GUARD_OFF 3799023e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if still() and (reason in _exits(key) if only is None else key in only):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

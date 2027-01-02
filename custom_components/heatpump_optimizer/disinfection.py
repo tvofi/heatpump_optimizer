@@ -18,8 +18,8 @@ never on memory:
 
 * **Ownership.** ``owned`` lists the switches this integration turned ON and
   has not yet SEEN off. The intent is saved BEFORE the ON is written and
-  withdrawn if the write fails, so a crash between the two cannot leave a
-  switch on with no record. A switch that already reads on is never claimed.
+  stands if the write fails, so neither a crash between the two nor a call that
+  raised and arrived leaves a switch on with no record. A switch that already reads on is never claimed.
 * **Release, per owned switch.** OFF is re-sent every cycle it still reads
   on; the record ends when a read shows it off. An owned switch that cannot
   be read is waited for while it is the configured switch and merely
@@ -185,18 +185,17 @@ class DisinfectionSwitch:
         return await self._guard(lambda: self._claim_on(entity_id))
 
     async def _claim_on(self, entity_id: str) -> bool:
-        """The ON, its record saved first and withdrawn if the write fails."""
+        """The ON, its record saved first. It stands where the write fails: a call that raised or read back late may have
+        arrived, and a switch that stayed off ends its record by reading so (:meth:`release`)."""
         self.on_attempts += 1
-        claimed = entity_id not in self.owned
-        if claimed:
+        if self._flag_now(entity_id) is None:
+            return False  # no state: nothing is sent to it (:meth:`_write`), so nothing is claimed
+        if entity_id not in self.owned:
             # The intent is on disk before the write, so a crash between the
             # write and a later save cannot leave the switch on unrecorded.
             self.owned.append(entity_id)
             await self.persist()
         if not await self._write(entity_id, "turn_on"):
-            if claimed:
-                self.owned.remove(entity_id)
-                await self.persist()
             return False
         self.memo = True
         return True

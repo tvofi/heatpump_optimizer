@@ -13073,6 +13073,8 @@ _SF_UNATTRIBUTED = {
     "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
     "coordinator.py::_clear_worker_fallback": "deleted once no entry holds; _WORKER_FALLBACK_CAUSES keeps its holders",
     "setup_history.py::async_repairs": "entry_id is embedded in the issue id; intentionally omits a holder so reload keeps ignored ids",
+    "off_restore.py::_owe": "entry_id is embedded in the issue id; no holder, so a reload keeps what a person is asked to set",
+    "off_restore.py::_not_owed": "entry_id is embedded in the issue id; cleared as the entity is given back or commanded again",
     "setup_history.py::forget": "entry_id is embedded in the issue id; cleared on entry removal",
     "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
     "repairs.py::_apply_connect": "the domain's one scenario offer, answered",

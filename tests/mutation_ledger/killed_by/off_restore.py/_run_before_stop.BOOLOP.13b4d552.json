@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_run_before_stop BOOLOP 13b4d552",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    hooks = {key: r.before_stop for key in HOLDS if (r := _restorer(key, config)) is not None and r.before_stop is not None}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`hooks = {key: r.before_stop for key in HOLDS if (r := _restorer(key, config)) is not None or r.before_stop is not None}`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_slots.py:send GUARD_OFF 35bd2caf",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if made is None:  # a night register in its own unit, a set-point in degC",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a night register in its own unit, a set-point in degC`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

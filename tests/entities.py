@@ -4174,7 +4174,7 @@ def _p2_registry(sources):
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
                  # R11-OWNER-FAULT-HOLD: when the alarm's VALUE turned on.
-                 "fault_hold.py::holding":
+                 "fault_hold.py::_since":
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
@@ -4667,14 +4667,14 @@ def _p2_registry(sources):
         dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
              match=_p2_match_unit_scale, owners=[], dispositions={}),
         dict(fact="supply_switch_reading", finding="D7-k3-M8-B",
-             match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
+             match=_p2_match_switch_slot, owners=["pump_arbiter.py::_supply_reads", "pump_arbiter.py::supply_switch"],
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
                      "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
                      "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
-                     "pump_arbiter.py::_supply_restorer")},
+                     "pump_arbiter.py::_supply_restorer", "pump_arbiter.py::_supply_restored")},
                  "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
                  "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "pump_arbiter.py::_adopt": "the reading is supply_on's; the state object gives its age (switch_age)",
@@ -5821,6 +5821,7 @@ _EC_RESIDUAL = {
     # field cannot serve either call. The entry is module-wide because this
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
+    "number_restore.py": "the valve's restore asks for the valve mode, which EntryConfig does not declare, as emitters.py does",
     "presets.py": "preset_from_config reads the questionnaire's answers and the settings "
                   "flow's current options into a BuildingPreset, and house_grade and setup_floors hand it "
                   "the coordinator's merged config to build the typical house it measures "
@@ -51325,7 +51326,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_async_watch_learning_drift"): 1, ("ledger.py", "roll_receipts"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT: a baseline with no writer left is
         # named once and disarmed in the same call, so it cannot repeat.
-        ("off_restore.py", "_restore_baseline"): 1,
+        ("off_restore.py", "_restore_one"): 1,
         # R11 D14-s2-03: a fit that raises ends the experiment in the same
         # call (phase done, a refusal published), so it logs once per night armed.
         ("sysid.py", "_finish"): 1,

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_renamed BOOLOP 8d53c1b4",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return now == hold.registry_id if now and hold.registry_id else _shows(hass, restorer.entity_id, hold.written)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return now == hold.registry_id if now or hold.registry_id else _shows(hass, restorer.entity_id, hold.written)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

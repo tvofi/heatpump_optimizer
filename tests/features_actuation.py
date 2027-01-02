@@ -145,48 +145,21 @@ _br_table("a write the pump does not hold is sent again at once, and warned abou
           _bb_unheld, ((1,), (0, False)), ((2,), (1, False)), ((3,), (2, False)), ((3, "auto"), (0, True)))
 
 
-# Its own values, kept and given back.
+# A slot's write, held first.
 def _bb_kept_own(armed):
-    held = _bb_arb.state_for(_bb_owner())
-    with _BrSwap(_bb_arb, _observed=lambda *_args: True), _BrSwap(_bb_arb.off_restore, async_arm=_bb_later(armed)):
-        return _br_at_noon(lambda: _bb_arb._held_back(_bb_ns(hass=None, config={}), None, held, "silent", "switch.s", _R9F13_NOW)), held.night_before
+    asked = []
+
+    async def arm(_hass, _entry, _config, key, *, before=None):
+        asked.append((key, before))
+        return armed
+
+    with _BrSwap(_bb_arb.off_restore, async_arm=arm):
+        return _br_at_noon(lambda: _bb_arb._held_back(
+            _bb_ns(hass=None, config={}), None, _bb_arb.state_for(_bb_owner()), "silent", "switch.s", _R9F13_NOW)), asked
 
 
-_br_table("a switch is written once its restore is armed, with what it read kept for the return; until then it waits and nothing is kept",
-          _bb_kept_own, ((True,), (False, {"silent": True})), ((False,), (True, {})))
-
-
-def _bb_returned(*refused):
-    """Whether every own value was given back, and those still owed."""
-    owner = _bb_owner(night_before={"silent": True, "night_start_hour": 22})
-
-    async def write(_coord, _inp, slot, *_args, **_kw):
-        return slot not in refused
-
-    with _BrSwap(_bb_arb, _write=write):
-        return _br_at_noon(lambda: _bb_arb._return_own(owner, None, _R9F13_NOW)), sorted(_bb_arb.state_for(owner).night_before)
-
-
-_br_table("every value of the pump's own is given back in turn, and one it does not take stays owed with those after it",
-          _bb_returned, ((), (True, [])), (("night_start_hour",), (False, ["night_start_hour"])), (("silent",), (False, ["night_start_hour", "silent"])))
-
-
-def _bb_night(kept, windows):
-    """How often a pass gives the night registers their own values back."""
-    given = []
-    owner = _bb_owner(night_before=kept)
-
-    async def back(*_args):
-        given.append(1)
-
-    with _BrSwap(_bb_arb, _return_own=back, _persist=_bb_later(None), EntryConfig=_bb_ns(from_mapping=lambda _config: _bb_ns(quiet_silent_windows=windows))), \
-            _BrSwap(_bb_arb.quiet_windows, gchv_schedule_ready=lambda *_args: False):
-        _br_at_noon(lambda: _bb_arb._write_night_schedule(owner, _bb_ns(config={}, hass=_bb_ns(states=_bb_ns(get=None))), _R9F13_NOW))
-    return len(given)
-
-
-_br_table("the night registers get their own values back where the silent windows were cleared, and only what was kept",
-          _bb_night, (({"night_start_hour": 22}, ""), 1), (({"night_start_hour": 22}, "22:00-06:00"), 0), (({}, ""), 0), (({}, "22:00-06:00"), 0))
+_br_table("a switch is written once its hold is made; until then it waits",
+          _bb_kept_own, ((True,), (False, [("pump_arbiter_silent", None)])), ((False,), (True, [("pump_arbiter_silent", None)])))
 
 
 # One step's writers.
@@ -209,34 +182,6 @@ def _bb_writers(running=True, owes=(), released_after=None):
 _br_table("a step's writers run once and stop at a released entry; a write owed, or a step that ended meanwhile, is told to the tick",
           lambda case: _bb_writers(**case), (({},), ("ab", False)), (({"owes": "a"},), ("ab", True)), (({"running": False},), ("ab", True)),
           (({"released_after": 0},), ("", False)), (({"released_after": 1},), ("a", False)))
-
-
-# The hand-back.
-def _bb_baseline(disinfecting):
-    asked = []
-    inp = _bb_arb.ArbiterInputs(**{**dict.fromkeys(("hass", "plan", "state", "thermal", "params", "measured_power_kw")), "config": {}, "mode": "auto",
-                                   "plan_stale": False, "entry_released": False, "disinfecting": disinfecting, "action": {"dhw_reason": "legionella", "power": 1.0}})
-    row = _bb_arb.PumpCommand("auto", 45.0, 30.0, True)
-    with _BrSwap(_bb_arb, desired=lambda _coord, inp, duty, _now: asked.append((inp.disinfecting, inp.action, duty)) or row):
-        got = _bb_arb.baseline_row(None, inp, _R9F13_NOW)
-    return (got.mode, got.dhw_setpoint, got.space_setpoint, got.silent), asked
-
-
-_bb_plain_row = (("auto", 45.0, None, None), [(False, {"power": 1.0}, None)])
-_br_table("the pump is handed back on the row of no duty, without a cycle's hold and without the two values it has of its own",
-          _bb_baseline, ((True,), _bb_plain_row), ((False,), _bb_plain_row))
-
-
-def _bb_released(row=True, own=True):
-    """Whether the hand-back is done, and which records it leaves."""
-    owner = _bb_owner(written={"mode": ("auto", _R9F13_NOW), "space_setpoint": (30.0, _R9F13_NOW)})
-    with _BrSwap(_bb_arb, _load=_bb_later(None), _pump_off=lambda *_args: False, baseline_row=lambda *_args: None, _command=_bb_later(row), _return_own=_bb_later(own)):
-        done = _br_at_noon(lambda: _bb_arb._release_row(None, _bb_ns(runtime_data=owner), None, "off"))
-    return done, sorted(_bb_arb.state_for(owner).written)
-
-
-_br_table("a hand-back is done once the pump took the row and its own values, and forgets the row then only",
-          _bb_released, ((), (True, ["space_setpoint"])), ((True, False), (False, ["mode", "space_setpoint"])), ((False, True), (False, ["mode", "space_setpoint"])))
 
 
 R.section("Ledgered survivors, actuation seam: the peak guard at its bounds, and the valve advice")
@@ -731,8 +676,8 @@ R.check(
 # The hand-back. A heating pass arms each writer (and the cycle writes the supply
 # switch off). The select turned to cooling restores each to its baseline once:
 # curve offset and topic to neutral 0, the valve to the 21 it read, the pump idled
-# off by the heating pass back on. It writes the supply switch nothing, and a
-# second cooling pass writes nothing. Null control: back to Heating, the pump, the
+# off by the heating pass back on. So is the supply switch the idle step had
+# off (D16-s3-06). A second cooling pass writes nothing. Null control: back to Heating, the pump, the
 # valve and the topic are written again (the curve entity's own rate guard holds).
 async def _cw_handback():
     hass, coord = _cw_coord("Heating", displace=0.0)
@@ -754,13 +699,13 @@ async def _cw_handback():
 _cw_hb = _ca_run(_cw_handback())
 R.check(
     "the cooling hand-back: each armed space writer restored once to its baseline, the "
-    "supply switch untouched, nothing at the next cooling pass, the writers back in heating",
+    "supply switch on again, nothing at the next cooling pass, the writers back in heating",
     not isinstance(_cw_hb, str)
     and _cw_hb[0] == {"pump": 1, "valve": 1, "ecl110": 1, "curve": 1, "supply": 1}
     and sorted((c[1], (c[2] or {}).get("entity_id") or (c[2] or {}).get("topic"),
                 (c[2] or {}).get("value", (c[2] or {}).get("payload"))) for c in _cw_hb[1])
     == [("publish", "ecl110/displace/set", "0"), ("set_value", "number.curve_off", 0),
-        ("set_value", "number.valve", 21), ("turn_on", "switch.circ", None)]
+        ("set_value", "number.valve", 21), ("turn_on", "switch.circ", None), ("turn_on", "switch.hp", None)]
     and _cw_hb[2] == 0
     and (_cw_hb[3]["pump"], _cw_hb[3]["valve"], _cw_hb[3]["ecl110"]) == (1, 1, 1),
     f"{_cw_hb}",
@@ -787,19 +732,26 @@ async def _cw_prior_restore(prior, writes, legacy=False):
         await _cw_circ.command(hass, entry, cfg, _cw_circ.SPACE, on, "test")
     armed = await _cw_or.async_armed_entry(hass, entry, _cw_circ.SPACE)
     n0 = len(hass.services.calls)
-    await _cw_or.async_restore(hass, entry, cfg, "off")
-    return [(svc, (data or {}).get("entity_id")) for _d, svc, data in hass.services.calls[n0:]], armed
+    await _cw_or.async_restore(hass, entry, cfg, "mode_off")
+    return [(svc, (data or {}).get("entity_id")) for _d, svc, data in hass.services.calls[n0:]], armed.before
+
+
+async def _cw_legacy_hold():
+    """What a stored record of an earlier release with no state gives back to."""
+    from heatpump_optimizer import hold_migration
+    entry = FakeEntry(data={"space_circulation_pump_entity": "switch.circ"}, entry_id="cw_legacy_hold")
+    new = await hold_migration.async_migrated(FakeHass({}), entry, {"armed": {_cw_circ.SPACE: None}}, _cw_or._FACTORIES)
+    return new["armed"][_cw_circ.SPACE]["value"]
 
 
 _cw_prior_rows = [(p, w, False) for p in ("off", "on") for w in ((True,), (True, False), (False,), (False, True))]
 _cw_prior_rows.append(("off", (), True))
 _cw_prior_got = {row: _ca_run(_cw_prior_restore(*row)) for row in _cw_prior_rows}
-# The captured baseline is the pump's own on/off value (1.0, 0.0), the legacy row arms
-# none, and what that row restores is the very value a captured on restores.
+# The captured baseline is the pump's own on/off value (1.0, 0.0); the legacy row holds on.
 _cw_prior_want = {row: ([("turn_on" if row[0] == "on" or row[2] else "turn_off", "switch.circ")],
-                        None if row[2] else {"entity_id": "switch.circ", "value": 1.0 if row[0] == "on" else 0.0})
+                        1.0 if row[0] == "on" or row[2] else 0.0)
                   for row in _cw_prior_rows}
-_cw_legacy_value = _cw_or._CONSUMERS[_cw_circ.SPACE]({"space_circulation_pump_entity": "switch.circ"}).unread_value
+_cw_legacy_value = _ca_run(_cw_legacy_hold())
 R.check(
     "the circulation restore returns each pump to the state it read before the first write "
     "(a pump the user had off stays off); a legacy baseline-less record still restores on",
@@ -810,7 +762,7 @@ R.check(
 # The hand-back waits out a latched fault hold, as the stale one does. With the alarm
 # on for 11 minutes (past FAULT_HOLD_AFTER, latched by the production consult) and
 # the select turned to cooling, a pass restores nothing. Once the alarm clears, the
-# next pass hands the four back. Null control: the same install with no alarm hands them
+# next pass hands them back. Null control: the same install with no alarm hands them
 # back at the first cooling pass (the hand-back check above).
 async def _cw_fault_hold():
     hass, coord = _cw_coord("Heating", displace=0.0, fault=True)
@@ -827,29 +779,31 @@ async def _cw_fault_hold():
 
 
 _cw_fhb = _ca_run(_cw_fault_hold())
-_cw_four = sorted({"pump": 1, "valve": 1, "ecl110": 1, "curve": 1, "supply": 0}.items())
+_cw_all = sorted({"pump": 1, "valve": 1, "ecl110": 1, "curve": 1, "supply": 1}.items())
 R.check(
     "the cooling hand-back is held while the fault hold latches, and lands once it clears",
-    _cw_fhb == [(True, sorted(dict.fromkeys(_CW_SURF, 0).items())), (False, _cw_four)],
+    _cw_fhb == [(True, sorted(dict.fromkeys(_CW_SURF, 0).items())), (False, _cw_all)],
     f"{_cw_fhb}",
 )
 
 
-# The census of the enumeration rule (``grep -n register_consumer``): every registered
-# off-restore key carries a deliberate cooling disposition, and a key added without one
-# refuses here. The space circuit's are handed back; the supply switch and the space
-# set-point are the arbiter's own cooling guard (``pump_arbiter.desired``), the hot-water
-# loop and the frequency serve hot water in a cooling mode too, the row is a release.
-_CW_DISPOSITION = {
-    _cw_circ.SPACE: True, _cw_hc.CONSUMER: True, _cw_hc.MQTT_CONSUMER: True, _cw_nr.VALVE_RESTORE: True,
-    _cw_circ.DHW: False, _cw_nr.FREQUENCY_RESTORE: False,
-    _ca_pa.SUPPLY: False, _ca_pa.CONSUMER: False, _ca_pa.ROW: False,
+# The table of exits, whole: every hold carries a deliberate disposition for a stale plan, a cooling mode, Home
+# Assistant's stop and an unload, and one added without is refused here. In cooling the space circuit's are given back
+# and a power switch the plan had off; the hot-water loop and the frequency serve hot water there too.
+_CW_EXITS = {
+    _ca_pa.SUPPLY: "plan_stale cooling stop unload", _ca_pa.CONSUMER: "unload",
+    **{key: "grace unload" for slot, key in _ca_pa.HOLD_KEYS.items() if slot != "space_setpoint"},
+    _cw_hc.CONSUMER: "plan_stale cooling unload", _cw_hc.MQTT_CONSUMER: "plan_stale cooling unload",
+    _cw_nr.FREQUENCY_RESTORE: "plan_stale unload", _cw_nr.VALVE_RESTORE: "plan_stale cooling unload",
+    _cw_circ.SPACE: "plan_stale cooling unload", _cw_circ.DHW: "unload",
 }
+_cw_exits = {key: kind.exits - {"mode_off", "remove"} for key, kind in _cw_or.HOLDS.items()}
 R.check(
-    "every off-restore key has its cooling disposition, the space circuit's four handed back",
-    set(_cw_or._STALE) == set(_CW_DISPOSITION)
-    and {k: _cw_or._COOLING_RESTORES[k] for k in _cw_or._STALE} == _CW_DISPOSITION,
-    f"{sorted(_cw_or._STALE)} {_cw_or._COOLING_RESTORES}",
+    "the one table names every writer's hold, each given back on Off and on removal, and its other exits are as decided",
+    _cw_exits == {key: set(exits.split()) for key, exits in _CW_EXITS.items()}
+    and all({"mode_off", "remove"} <= kind.exits for kind in _cw_or.HOLDS.values())
+    and set(_CW_EXITS) <= set(_cw_or._FACTORIES) and next(iter(_cw_or.HOLDS)) == _ca_pa.SUPPLY,
+    f"{_cw_exits}",
 )
 
 
@@ -3151,7 +3105,7 @@ R.check(
 R.section("R11-OUTSIDE-RESTART-BASELINE-WRITE: a reload keeps the plan's mode until the first plan (#3529, ruling B)")
 # #3529: after a reload the mode select read Heating + DHW for the 11-12 minutes
 # before the first solve. The writer was the unload's hand-back of the row
-# (off_restore -> pump_arbiter._release_row), not a start-up write. The owner's
+# (off_restore, through the exit table), not a start-up write. The owner's
 # ruling "B" (tvofi, 2026-12-12) defers that hand-back by off_restore's unload
 # grace: a setup inside it into a plan mode under duty control keeps the row
 # armed; removal, disable, the window's end and any other setup hand it back.
@@ -3314,7 +3268,7 @@ for _rb_d in ("ssssssss", "dddddddd"):
         "row armed for the first plan; null control: with no unload the select reads the same",
         not isinstance(_rb_r, BaseException) and not isinstance(_rb_n, BaseException)
         and _rb_r[1] == [] and _rb_r[2] == _rb_r[0] == _rb_n[2] and _rb_r[2][0] != _RB_HD
-        and "pump_arbiter_row" in _rb_r[3] and _rb_r[4] == [],
+        and "pump_arbiter_mode" in _rb_r[3] and _rb_r[4] == [],
         f"reload {_rb_r!r} / none {_rb_n!r}",
     )
 
@@ -3343,9 +3297,9 @@ _rb_held_rec = "" if isinstance(_rb_held, BaseException) else _rb_storage._DISK.
     f"heatpump_optimizer_{_rb_held[5]}_off_restore", "")
 R.check(
     "null control: inside the window, before it expires, the unload alone writes no row, arms one "
-    f"timer of {_rb_or.UNLOAD_GRACE_S:.0f} s and persists the deferral beside the armed row",
+    f"timer of {_rb_or.UNLOAD_GRACE_S:.0f} s and keeps the row on disk",
     not isinstance(_rb_held, BaseException) and _rb_held[1] == [] and _rb_held[2] == _rb_held[0]
-    and _rb_held[4] == [_rb_or.UNLOAD_GRACE_S] and "deferred" in _rb_held_rec and "pump_arbiter_row" in _rb_held_rec,
+    and _rb_held[4] == [_rb_or.UNLOAD_GRACE_S] and "pump_arbiter_mode" in _rb_held_rec,
     f"{_rb_held!r} {_rb_held_rec}",
 )
 
@@ -3355,28 +3309,20 @@ for _rb_lbl in ("observe", "off"):
     R.check(
         f"ruling B: a reload into duty {_rb_lbl} hands the row back at the setup ({_RB_HD}, 50), no timer left",
         not isinstance(_rb_x, BaseException) and _rb_x[2] == (_RB_HD, "50") and _rb_x[4] == []
-        and "pump_arbiter_row" not in _rb_x[3],
+        and "pump_arbiter_mode" not in _rb_x[3],
         f"{_rb_x!r}",
     )
 
 
-class _RbRuntime:
-    """A runtime whose arbiter reads ``mode`` under ``duty``: what ``_retakes`` decides on."""
-
-    def __init__(self, mode, duty):
-        self.inp = SimpleNamespace(mode=mode, config={"pump_duty_mode": duty})
-
-    def arbiter_inputs(self):
-        return self.inp
-
-
-_rb_keeps = {(m, d): _ca_pa._retakes(SimpleNamespace(runtime_data=_RbRuntime(m, d)))
-             for m in ("auto", _RB_OFF) for d in ("control", "observe", "off")}
+_rb_keeps = {d: {key for key in _rb_or.HOLDS if key.startswith("pump_arbiter_") and key != _ca_pa.SUPPLY
+                 and _rb_or._restorer(key, {"pump_duty_mode": d, "quiet_silent_windows": "22:00-06:00"}).ours}
+             for d in ("control", "observe", "off")}
 R.check(
-    "ruling B: only a plan mode under duty control keeps the row (pump_arbiter._retakes); Off, observe and "
-    "duty off do not; null control: an entry with no runtime keeps nothing",
-    _rb_keeps == {("auto", "control"): True, **{k: False for k in _rb_keeps if k != ("auto", "control")}}
-    and _ca_pa._retakes(SimpleNamespace()) is False,
+    "ruling B: only duty control keeps the arbiter's holds over a reload; observe and duty off do not; null: with no "
+    "silent window control keeps neither the silent switch nor the night registers",
+    _rb_keeps == {"control": set(_ca_pa.HOLD_KEYS.values()), "observe": set(), "off": set()}
+    and {key for key in _ca_pa.HOLD_KEYS.values() if _rb_or._restorer(key, {"pump_duty_mode": "control"}).ours}
+    == {_ca_pa.HOLD_KEYS[slot] for slot in ("mode", "dhw_setpoint", "space_setpoint")},
     f"{_rb_keeps}",
 )
 
@@ -3385,7 +3331,7 @@ R.check(
 _rb_off = _rb_run("dddddddd", after="off")
 R.check(
     f"ruling B: a reload into Off hands the row back by Off's first cycle at the latest ({_RB_HD}, 50)",
-    not isinstance(_rb_off, BaseException) and _rb_off[2] == (_RB_HD, "50") and "pump_arbiter_row" not in _rb_off[3],
+    not isinstance(_rb_off, BaseException) and _rb_off[2] == (_RB_HD, "50") and "pump_arbiter_mode" not in _rb_off[3],
     f"{_rb_off!r}",
 )
 
@@ -3417,7 +3363,8 @@ for _rb_d in ("ssssssss", "dddddddd"):
         "select reads the plan's mode, the row and the space set-point still armed in the record; null control: a reload's unload leaves only the row armed",
         not isinstance(_rb_tr, BaseException) and not isinstance(_rb_tl, BaseException)
         and _rb_tr[1] == [] and _rb_tr[2] == _rb_tr[0] and _rb_tr[4] == []
-        and {"pump_arbiter_row", "pump_arbiter_space"} <= set(_rb_armed_disk(_rb_tr)) and _rb_tl[3] == ["pump_arbiter_row"],
+        and {"pump_arbiter_mode", "pump_arbiter_space"} <= set(_rb_armed_disk(_rb_tr))
+        and _rb_tl[3] == ["pump_arbiter_dhw_setpoint", "pump_arbiter_mode"],
         f"restart {_rb_tr!r} / reload {_rb_tl!r}",
     )
 
@@ -3459,7 +3406,7 @@ for (_rb_sel, _rb_dhw, _rb_de, _rb_kind), (_rb_ok, _rb_c, _rb_ctl) in _rb_cells.
         _rb_ok, f"{_rb_c!r} / control {_rb_ctl!r}",
     )
 # The setup's hand-back reads the arbiter's persisted record first: after an unload-stop into observe the night
-# registers go back to what they read before the first write (D16-s3-01's night_before, pump_arbiter._load).
+# registers go back to what they read before the first write (D16-s3-01, each register a hold of its own).
 _rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("unload-stop", "reload"))
 R.check(
     "ruling B: started under duty observe after a stop inside the window, the setup hands the night registers "
@@ -3470,14 +3417,14 @@ R.check(
     f"{_rb_nt!r} / {_rb_nt_null!r}",
 )
 
-# A removal with no runtime in the process (after a stop inside the window, before any setup) writes nothing and
-# keeps the row named for async_forget's warning; a second reload's unload arms its own window.
+# A removal with no runtime in the process (after a stop inside the window, before any setup) gives the row back from
+# its own record; a second reload's unload arms its own window.
 _rb_rmr, _rb_twice = _rb_run("dddddddd", kind="unload-stop", after="remove"), _rb_run("dddddddd", after="unload")
 R.check(
-    "ruling B: a removal after a stop inside the window, with no runtime to write through, writes no row and leaves the row "
-    f"as the plan left it; null control: a second reload's unload arms a fresh {_rb_or.UNLOAD_GRACE_S:.0f} s window",
+    f"ruling B: a removal after a stop inside the window hands the row back ({_RB_HD}, 50) with no runtime to go through; "
+    f"null control: a second reload's unload writes none and arms a fresh {_rb_or.UNLOAD_GRACE_S:.0f} s window",
     not isinstance(_rb_rmr, BaseException) and not isinstance(_rb_twice, BaseException)
-    and _rb_rmr[1] == [] and _rb_rmr[2] == _rb_rmr[0] and _rb_twice[1] == [] and _rb_twice[4] == [_rb_or.UNLOAD_GRACE_S],
+    and _rb_rmr[2] == (_RB_HD, "50") and _rb_twice[1] == [] and _rb_twice[4] == [_rb_or.UNLOAD_GRACE_S],
     f"{_rb_rmr!r} / {_rb_twice!r}",
 )
 R.check(
@@ -3485,47 +3432,38 @@ R.check(
     "and lands well inside it",
     _rb_or.UNLOAD_GRACE_S == 300.0, f"{_rb_or.UNLOAD_GRACE_S}",
 )
-# The registry's contract, on a release of its own. The unload defers it. The expiry hands it the unload's config
-# and a LetGo carrying the runtime the unload let go of. A setup it keeps leaves it armed; any other gets the entry.
-async def _rb_registry(keep, end):
-    calls, key = [], "_rb_release"
+# The table's contract, on a hold of its own under GRACE: the unload writes nothing, the timer gives it back, a setup
+# whose config commands it keeps it, and any other gives it back at once.
+async def _rb_registry(ours, end):
+    sent, key = [], "_rb_hold"
 
-    async def release(_hass, owner, config, reason):
-        calls.append((type(owner).__name__, getattr(owner, "runtime_data", None), config, reason))
-        return True
-    _rb_or.register_release(key, release, keeps=lambda _entry: keep)
+    async def write(_hass, entity_id, value):
+        sent.append((entity_id, value))
+    _rb_or.HOLDS[key] = _rb_or.Kind("a hold", frozenset(("mode_off", "unload", "remove", "grace")))
+    _rb_or.register_consumer(key, lambda cfg: _rb_or.Restorer("number.g", write, neutral=5.0, ours=cfg.get("ours", True)))
     try:
-        hass, entry = FakeHass(), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")
-        entry.runtime_data = "old runtime"
+        hass, entry = FakeHass({"number.g": FakeState("9")}), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")
         await _rb_or.async_arm(hass, entry, {}, key)
-        await _rb_or.async_unload(hass, entry, {"at": "unload"}, final=False)
-        deferred = list(calls)
-        entry.runtime_data = "new runtime"
-        await (_rb_or.async_expire(hass, entry) if end == "expire" else _rb_or.async_setup(hass, entry, {"at": "setup"}))
-        return deferred, calls, _rb_or.diagnostics(entry)["armed"]
+        await _rb_or.async_unload(hass, entry, {}, final=False)
+        deferred = list(sent)
+        if end == "expire":
+            for _delay, action in list(hass.timers):
+                await action(_R11AR_T0)
+        else:
+            await _rb_or.async_setup(hass, entry, {"ours": ours})
+        return deferred, sent, _rb_or.diagnostics(entry)["armed"]
     finally:
-        for table in (_rb_or._RELEASES, _rb_or._STALE, _rb_or._COOLING_RESTORES, _rb_or._KEEPS):
-            table.pop(key, None)
+        _rb_or.HOLDS.pop(key), _rb_or._FACTORIES.pop(key)
 
 
 _rb_reg = {(k, e): _asyncio.run(_rb_registry(k, e)) for k, e in ((True, "expire"), (True, "setup"), (False, "setup"))}
 R.check(
-    "off_restore's grace on a release of its own: the unload calls nothing; the expiry hands it the unload's config "
-    "and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed; null control: a setup "
-    "it refuses hands it the entry itself with the setup's config",
-    _rb_reg[(True, "expire")] == ([], [("LetGo", "old runtime", {"at": "unload"}, "unload")], [])
-    and _rb_reg[(True, "setup")] == ([], [], ["_rb_release"])
-    and _rb_reg[(False, "setup")] == ([], [("FakeEntry", "new runtime", {"at": "setup"}, "unload")], []),
+    "the grace on a hold of its own: the unload writes nothing; the timer gives it back; a setup that commands it "
+    "keeps it; null control: a setup that does not gives it back",
+    _rb_reg[(True, "expire")] == ([], [("number.g", 5.0)], [])
+    and _rb_reg[(True, "setup")] == ([], [], ["_rb_hold"])
+    and _rb_reg[(False, "setup")] == ([], [("number.g", 5.0)], []),
     f"{_rb_reg}",
-)
-
-_rb_pending = {r[5] for r in (_rb_held, _rb_twice) if not isinstance(r, BaseException)}  # no setup followed
-_rb_disk = [k for k in _rb_storage._DISK if k.endswith("_off_restore") and "deferred" in _rb_storage._DISK[k]
-            and len(_rb_pending) == 2 and not any(f"_{p}_" in k for p in _rb_pending)]
-R.check(
-    "ruling B: no off-restore record is left naming a deferral once each scenario's setup, expiry or "
-    "removal has run, the two unloads no setup followed apart (the key is written only while one is pending)",
-    _rb_disk == [], f"{_rb_disk}",
 )
 
 
@@ -4197,22 +4135,6 @@ def _oo_cycle(declared, fault=False):
     return _oo_sent(c)[:1], _oo_or.diagnostics(c.entry)["last_restore"]
 
 
-def _oo_released(declared):
-    """The restores one release asks for."""
-    c, asked = _oo_coord(declared), []
-
-    async def restore(_hass, _entry, _config, reason, *, only=None, let_go=None):
-        asked.append((reason, only))
-        return 0
-
-    real, _oo_or.async_restore = _oo_or.async_restore, restore
-    try:
-        _asyncio.run(_oo_nr.async_release_on_off(c.hass, c.entry, c._config))
-    finally:
-        _oo_or.async_restore = real
-    return asked
-
-
 _oo_got = [_oo_commanded(d) for d in ({}, _OO_MOD, _OO_OFF, {"clamp_planned_levels": True})]
 R.check(
     "frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, "
@@ -4223,12 +4145,7 @@ _oo_back = [_oo_cycle(_OO_OFF), _oo_cycle(_OO_MOD), _oo_cycle(_OO_OFF, fault=Tru
 R.check(
     "the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, "
     "a modulating one's cycle restores nothing; a latched fault holds it as it holds every write",
-    _oo_back[0] == ([45.0], "on_off") and _oo_back[1][1] is None and _oo_back[2] == ([], None), repr(_oo_back),
-)
-_oo_asked = [_oo_released(_OO_OFF), _oo_released(_OO_MOD)]
-R.check(
-    "the release restores the frequency alone, and nothing on a modulating compressor",
-    _oo_asked == [[("on_off", {_oo_nr.FREQUENCY_RESTORE: True})], []], repr(_oo_asked),
+    _oo_back[0] == ([45.0], "not_ours") and _oo_back[1][1] is None and _oo_back[2] == ([], None), repr(_oo_back),
 )
 _oo_modes = [_oo_fc.mode_in_force(cfg, down) for cfg, down in (
     ({}, False), (_OO_CONTROL, False), ({"compressor_freq_sensor": "sensor.hz", **_OO_CONTROL}, False),
@@ -4482,7 +4399,7 @@ async def _ud_send(_hass, entity_id, value):
 
 
 _ud_or.register_consumer("t4400_base", lambda _c: _ud_or.Restorer(
-    "number.ud_base", _ud_send, baseline_of=lambda h, e: float(h.states.get(e).state)), _ud_send)
+    "number.ud_base", _ud_send, baseline_of=lambda h, e: float(h.states.get(e).state)))
 _ud_or.register_consumer("t4400_neutral", lambda _c: _ud_or.Restorer("switch.ud_neutral", _ud_send, neutral=1.0))
 
 
@@ -4495,11 +4412,11 @@ async def _ud_restore(dropout: bool, keys=("t4400_base", "t4400_neutral")):
         await _ud_or.async_arm(hass, entry, {}, key)
     hass.states.set("number.ud_base", FakeState("unavailable" if dropout else "45"))
     hass.states.set("switch.ud_neutral", FakeState("unavailable" if dropout else "off"))
-    first = await _ud_or.async_restore(hass, entry, {}, "off")
+    first = await _ud_or.async_restore(hass, entry, {}, "mode_off")
     armed_between, sent_between = _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
     hass.states.set("number.ud_base", FakeState("45"))
     hass.states.set("switch.ud_neutral", FakeState("off"))
-    second = await _ud_or.async_restore(hass, entry, {}, "off")
+    second = await _ud_or.async_restore(hass, entry, {}, "mode_off")
     return first, armed_between, sent_between, second, _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
 
 
@@ -4520,10 +4437,9 @@ async def _ud_topic():
     """The ECL110 topic consumer, no entity behind its id: its neutral lands on the publish's answer."""
     hass = FakeHass({})
     entry = FakeEntry(entry_id="ud_topic")
-    cfg = SimpleNamespace(ecl110_displace_set_topic="ecl110/displace/set", ecl110_command_topic=None,
-                          ecl110_mqtt_qos=0, ecl110_mqtt_retain=False)
+    cfg = {"ecl110_displace_set_topic": "ecl110/displace/set"}
     await _ud_or.async_arm(hass, entry, cfg, _ud_hc.MQTT_CONSUMER)
-    landed = await _ud_or.async_restore(hass, entry, cfg, "off")
+    landed = await _ud_or.async_restore(hass, entry, cfg, "mode_off")
     return landed, _ud_or.diagnostics(entry)["armed"], [d.get("topic") for _dm, _s, d in hass.services.calls]
 
 
@@ -4533,20 +4449,21 @@ R.check("the ECL110 topic restore, no entity to read, lands on its publish as be
 
 
 async def _ud_release(state: str):
-    """The arbiter's release write of the DHW set-point to a target reading ``state``; the step's write alike."""
+    """The hot-water set-point's hold, given back to a target reading ``state``; the step's write alike."""
     coord = _PaCoord(_PA_TUYA)
-    coord.hass.states.set("number.dhw_set", FakeState(state, attributes={"min": 40, "max": 63}))
     inp, now = coord.arbiter_inputs(), _PA_T0
-    released = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now, release=True)
-    stepped = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now)
+    await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now)
+    coord.hass.states.set("number.dhw_set", FakeState(state, attributes={"min": 40, "max": 63}))
+    released = await _ud_or.async_restore(coord.hass, coord.entry, coord._config, "mode_off")
+    stepped = await _ca_pa._write(coord, inp, "dhw_setpoint", 52.0, now)
     return released, stepped
 
 
-_ud_rel = {s: _asyncio.run(_ud_release(s)) for s in ("unavailable", "53")}
+_ud_rel = {s: _asyncio.run(_ud_release(s)) for s in ("unavailable", "48")}
 R.check(
-    "a release write to an unavailable entity stays owed (False); the step's own write to it is skipped as "
-    "before (True); null: available, the release lands",
-    _ud_rel["unavailable"] == (False, True) and _ud_rel["53"][0] is True, str(_ud_rel),
+    "a set-point whose entity is unavailable stays owed when given back; the step's own write to it is skipped as "
+    "before (True); null: available, it lands",
+    _ud_rel["unavailable"] == (0, True) and _ud_rel["48"] == (1, True), str(_ud_rel),
 )
 
 # D16-k3-5 (#4412): a disinfection switch release whose turn_off read back off
@@ -4819,9 +4736,9 @@ _r4399_stale = _rb_asyncio.run(_r4399_run(True))
 _r4399_fresh = _rb_asyncio.run(_r4399_run(False))
 R.check(
     "stale plan hands back both heat-curve entity and MQTT topic to 0; null: fresh plan writes nothing (#4399)",
-    _hc_mod.CONSUMER in _hc_or._STALE and _hc_mod.MQTT_CONSUMER in _hc_or._STALE
+    _hc_mod.CONSUMER in _hc_or._FACTORIES and _hc_mod.MQTT_CONSUMER in _hc_or._FACTORIES
     and _r4399_stale == ([0.0], ["0"]) and _r4399_fresh == ([], []),
-    f"stale={_r4399_stale} fresh={_r4399_fresh} set={sorted(_hc_or._STALE)}",
+    f"stale={_r4399_stale} fresh={_r4399_fresh} set={sorted(_hc_or._FACTORIES)}",
 )
 
 
@@ -5710,7 +5627,7 @@ def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", 
         passed(16, True)
     kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
     held = _pa.state_for(coord)
-    return (kept and float(kept["value"]), float(coord.hass.states.get(water).state), seen, bool(held.retry))
+    return (kept and float(kept.before), float(coord.hass.states.get(water).state), seen, bool(held.retry))
 
 
 _as_plan_c = _as_wake(armed="40")[1]
@@ -5787,7 +5704,7 @@ def _as_restarted():
         _pa_settled(again, minute)
     again.device("number.water_set", "47")
     _pa_settled(again, 15)
-    return _asyncio.run(_hc_or.async_armed_entry(again.hass, again.entry, _pa.CONSUMER))["value"]
+    return _asyncio.run(_hc_or.async_armed_entry(again.hass, again.entry, _pa.CONSUMER)).before
 
 
 _as_rest = _as_restarted(), _as_wake(armed="40", takes=False)[0]
@@ -5841,7 +5758,7 @@ def _as_cut(gap, own="45", user="40", flow=True, early=True, dead_water="unavail
         put(edit)
         go(360)
     kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
-    return kept and float(kept["value"])
+    return kept and float(kept.before)
 
 
 _as_cuts = {
@@ -5899,7 +5816,7 @@ def _as_adopt_edges():
     c_eq, h_eq = setup(t_eq, t_eq)
     c_eq.hass.states.set("number.water_set", FakeState("47", attributes={"min": 25, "max": 63}))
     _asyncio.run(_pa._adopt(c_eq.arbiter_inputs(), c_eq.entry, h_eq, t_eq + timedelta(minutes=2)))
-    kept = lambda c: float(_asyncio.run(_hc_or.async_armed_entry(c.hass, c.entry, _pa.CONSUMER))["value"])
+    kept = lambda c: float(_asyncio.run(_hc_or.async_armed_entry(c.hass, c.entry, _pa.CONSUMER)).before)
     return h_unstamped.space_before, kept(c_future), kept(c_eq)
 
 
@@ -6083,13 +6000,17 @@ def _ik_census():
         parent = {c: n for n in _ik_ast.walk(tree) for c in _ik_ast.iter_child_nodes(n)}
         funcs = {n.name: n for n in _ik_ast.walk(tree) if isinstance(n, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef))}
 
+        def names(key, node):  # the space set-point's own key is one of the table's the slots are written under
+            text = _ik_ast.unparse(node)
+            return key in text or key == "CONSUMER" and _ca_pa.CONSUMER in _ca_pa.HOLD_KEYS.values() and text == "HOLD_KEYS[slot]"
+
         def held(node, key, depth=0):
             while node in parent:
                 node = parent[node]
-                if _ik_is(node, "in_flight") and key in _ik_ast.unparse(node.args[2]):
+                if _ik_is(node, "in_flight") and names(key, node.args[2]):
                     return True
                 if isinstance(node, _ik_ast.AsyncWith) and any(
-                        _ik_is(i.context_expr, "writing") and key in _ik_ast.unparse(i.context_expr.args[2])
+                        _ik_is(i.context_expr, "writing") and names(key, i.context_expr.args[2])
                         for i in node.items):
                     return True
                 if isinstance(node, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef)) and node.name in funcs:
@@ -6136,7 +6057,8 @@ async def _rr_cycle(applied):
     _r11ar_settle(hass)
     await _rb_unload(_rb_integ, hass, entry)
     _r11ar_settle(hass)
-    await _rb_or.async_expire(hass, entry)
+    for _delay, action in list(hass.timers):
+        await action(_R11AR_T0)
     _ca_dt.freeze(None)
     return wired, held.wiring is None, weakref.ref(c)
 
@@ -6253,15 +6175,18 @@ for _lc_name, _lc_write, _lc_target, _lc_want in (
             all(v == _lc_want for v in _lc_got.values()), str(_lc_got))
 
 
+_LC_MODE = _ca_pa.HOLD_KEYS["mode"]
+
+
 async def _lc_late():
     """Calls sent by handlers that reach their write only after a reload's unload; and the deferred row."""
     hass, entry, coord, landed = await _lc_setup(ecl110_displace_set_topic="lc/set")
     cfg = coord.effective_config
-    await _rb_or.async_arm(hass, entry, cfg, _ca_pa.ROW)
+    await _rb_or.async_arm(hass, entry, cfg, _LC_MODE)
     await _lc_unload(hass, entry, final=False)
     entry.runtime_data = coord  # what the handler still holds
     held, before = _rb_or._RECORDS[entry], len(landed)
-    row = (_ca_pa.ROW in held.armed, _ca_pa.ROW in held.deferred)
+    row = (_LC_MODE in held.armed, held.later is not None)
     await _lc_boost_on(hass, entry, coord)
     await _lc_cut(hass, entry, coord, on=True)
     await _lc_cut(hass, entry, coord)
@@ -6269,7 +6194,7 @@ async def _lc_late():
     published = await heat_curve.publish(hass, entry, EntryConfig.from_mapping(cfg), 3, {})
     sent = len(landed) - before
     restored = await _rb_or.async_restore(hass, entry, cfg, "mode_off")
-    kept = (_ca_pa.ROW in held.armed, _ca_pa.ROW in held.deferred)
+    kept = (_LC_MODE in held.armed, held.later is not None)
     held.closing = False  # the next setup: the same calls are taken again
     await _lc_cut(hass, entry, coord, on=True)
     return row, sent, published, restored, kept, len(landed) - before
@@ -6286,12 +6211,12 @@ async def _lc_arm_during_close():
     """An arm asked while the unload still waits for a write in flight, and one asked before it."""
     hass, entry, coord, _landed = await _lc_setup()
     cfg = coord.effective_config
-    before = await _rb_or.async_arm(hass, entry, cfg, _ca_pa.CONSUMER, baseline_c=21.0)
+    before = await _rb_or.async_arm(hass, entry, cfg, _ca_pa.CONSUMER, before=21.0)
     coord.tasks.spawn(_lc_cut(hass, entry, coord), stop=True)
     await _asyncio.sleep(0.03)
     unload = _asyncio.ensure_future(_lc_unload(hass, entry))
     await _asyncio.sleep(0.03)
-    during = not unload.done() and await _rb_or.async_arm(hass, entry, cfg, _ca_pa.CONSUMER, baseline_c=21.0)
+    during = not unload.done() and await _rb_or.async_arm(hass, entry, cfg, _ca_pa.CONSUMER, before=21.0)
     await unload
     return before, during
 
@@ -6306,7 +6231,7 @@ async def _lc_mode_off():
     hass, entry, coord, landed = await _lc_setup(no_cooling_circuit=True)
     slot = coord.effective_config["heat_pump_mode_entity"]
     hass.states.set(slot, FakeState("Cooling", attributes={"options": ["Cooling", "Heating", "heat_dhw"]}))
-    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _LC_MODE)
     back = _asyncio.ensure_future(_lc_sh.return_heating(entry, _ca_pa.state_for(coord), coord.arbiter_inputs()))
     await _asyncio.sleep(0.03)
     early = _lc_of(landed, slot)
@@ -6458,10 +6383,9 @@ with _lc_mock.patch.object(_lc_et, "END_WAIT_S", 0.03):
 R.check("an unload past its bound says once what it waits for, and goes on waiting; control: a prompt answer says nothing",
         len(_lc_got[0]) == 1 and "the heat pump's power switch" in _lc_got[0][0] and _lc_got[1] == ["off", "on"]
         and _lc_quiet == ([], ["off", "on"]), str((_lc_got, _lc_quiet)))
-_lc_keys = {k for k in (*_rb_or._CONSUMERS, *_rb_or._RELEASES) if not k.startswith("t4400_")}  # less an earlier section's own
-_lc_keys |= {_lc_hc.MQTT_CONSUMER, _lc_nr.VALVE_RESTORE, "disinfection"}
-R.check("every consumer an unload can wait for has a plain name", _lc_keys == set(_rb_or._PLAIN_NAMES),
-        str(_lc_keys ^ set(_rb_or._PLAIN_NAMES)))
+_lc_keys = {k for k in _rb_or._FACTORIES if not k.startswith("t4400_")} | {"disinfection"}  # less an earlier section's own
+_lc_named = {k: _rb_or._names([k]) for k in _lc_keys}
+R.check("every writer an unload can wait for has a plain name", len(_lc_keys) == 16 and all("_" not in name for name in _lc_named.values()), str(_lc_named))
 
 
 async def _lc_ended_twice():
@@ -6510,7 +6434,7 @@ async def _lc_failing():
         switch = disinfection.DisinfectionSwitch(coord.effective_config, service, lambda _e: reads.pop(0))
         return await switch.turn_on(dhw_blocked=False), switch.owned
     out["boost fails"] = await _boost(lambda *a, **k: _raise(None), ["off", "off"])
-    out["boost lands"] = await _boost(lambda *a, **k: _asyncio.sleep(0), ["off", "on"])
+    out["boost lands"] = await _boost(lambda *a, **k: _asyncio.sleep(0), ["off", "off", "on"])
     noted = []
     with _lc_mock.patch.object(_ca_pa.duty_ledger, "note_write", lambda *a, **k: noted.append(a[2:5])):
         await _lc_cut(hass, entry, coord)
@@ -6525,8 +6449,8 @@ R.check("a held heat-curve write that raises answers False and records nothing w
         and _lc_got["refused sent"] == 0, str(_lc_got))
 R.check("a row write that raises is still owed, and a supply write that lands is noted once",
         _lc_got["mode"] == (False, False) and _lc_got["noted"] == [("supply", "switch.hp", False)], str(_lc_got))
-R.check("a disinfection turn-on that raises withdraws its record; control: one that lands keeps it",
-        _lc_got["boost fails"] == (False, []) and _lc_got["boost lands"] == (True, ["switch.boost"]), str(_lc_got))
+R.check("a disinfection turn-on that raises answers False and keeps its record, as it may have arrived; control: one that lands keeps it too",
+        _lc_got["boost fails"] == (False, ["switch.boost"]) and _lc_got["boost lands"] == (True, ["switch.boost"]), str(_lc_got))
 
 
 async def _lc_rerun():
@@ -7260,10 +7184,11 @@ async def _zr_calls(groups):
     with _zr_mock.patch.object(_zr_cm, "_await_optimize", _zr_solved):
         hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
         await coord._async_update_data()
-    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _LC_MODE)
     await _lc_cut(hass, entry, coord)
     await _lc_unload(hass, entry, final=False)
-    await _rb_or.async_expire(hass, entry)
+    for _delay, action in list(hass.timers):
+        await action(_R11AR_T0)
     named = [(call[2] or {}).get("entity_id") for call in hass.services.calls]
     return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
 
@@ -7392,8 +7317,7 @@ async def _rf_moved_owner():
         refused = await _rf_or.async_arm(hass, entry, {"e": "number.b"}, "_rf_move")
         await _rf_or.async_restore(hass, FakeEntry(data={}, entry_id="rf_move_owner"), {"e": "number.b"}, "mode_off")
     finally:
-        for registry in (_rf_or._CONSUMERS, _rf_or._STALE, _rf_or._COOLING_RESTORES):
-            registry.pop("_rf_move", None)
+        _rf_or._FACTORIES.pop("_rf_move", None)
     return refused, sent
 
 
@@ -7427,9 +7351,9 @@ _rf_leg_cfg = {"space_circulation_pump_entity": "switch.p"}
 _rf_leg_entry = FakeEntry(data=_rf_leg_cfg, entry_id="rf_legacy_kept")
 _rf_storage._DISK[_rf_key(_rf_leg_entry)] = '{"armed": {"circulation_space": null}}'
 _ca_run(_rf_circ.command(_rf_leg_hass, _rf_leg_entry, _rf_leg_cfg, _rf_circ.SPACE, True, "test"))
-R.check("D6-s6-14 control: an earlier release's record with no state is kept, its own write never read as the baseline",
+R.check("D6-s6-14 control: an earlier release's record with no state goes back to on, its own write never read as the baseline",
         _rf_sent(_rf_leg_hass) == [("turn_on", "switch.p")]
-        and _rf_or._RECORDS[_rf_leg_entry].armed == {_rf_circ.SPACE: None}, f"{_rf_or._RECORDS[_rf_leg_entry].armed}")
+        and _rf_or._RECORDS[_rf_leg_entry].armed[_rf_circ.SPACE].before == 1.0, f"{_rf_or._RECORDS[_rf_leg_entry].armed}")
 
 
 # D6-s6-13: the coordinator's own pump pass, over the room list and the zone model. The house reads 24.5 C.
@@ -7508,10 +7432,7 @@ async def _rf_silent(kind, prior="off", window=True, cooling=False, legacy=False
             entry.data["quiet_silent_windows"] = ""
         elif kind == "restart":
             if legacy:  # an earlier release's record: the write, and no own value
-                key = next(k for k in _rb_storage._DISK if entry.entry_id in k and "night_before" in str(_rb_storage._DISK[k]))
-                doc = _rf_json.loads(_rb_storage._DISK[key])
-                (doc.get("data") or doc)["night_before"].pop("silent")
-                _rb_storage._DISK[key] = _rf_json.dumps(doc)
+                _rb_storage._DISK[_rf_key(entry)] = '{"armed": {"pump_arbiter_row": null}}'
             entry = FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
         await _rb_setup(_rb_integ, hass, entry)
         _r11ar_settle(hass)
@@ -7523,8 +7444,7 @@ async def _rf_silent(kind, prior="off", window=True, cooling=False, legacy=False
     _r11ar_settle(hass)
     after, extra = hass.states.get(_RF_SW).state, None
     if kind == "window-cleared":  # the user's switch again: a change made by hand stands
-        docs = [str(v) for k, v in _rb_storage._DISK.items() if entry.entry_id in k and "night_before" in str(v)]
-        if not docs or any('"silent"' in d for d in docs):
+        if "pump_arbiter_silent" in _rb_storage._DISK[_rf_key(entry)]:
             return held, after, "the spent own value is still stored"
         hass.states.get(_RF_SW).state = "on"
         await _rb_pass(entry.runtime_data, "ssssssss", "plan")
@@ -7568,24 +7488,27 @@ def _rf_try(call):
         return repr(err)
 
 
-def _rf_keeps(slot, readings, written=()):
-    held = ArbiterState(written={s: (True, None) for s in written})
+async def _rf_keeps(slot, readings, held=None):
+    """What a slot's hold goes back to after writes that found ``readings``; ``held`` was stored before."""
+    entity = {"silent": _RF_SW, "mode": "select.pump_mode"}.get(slot, "number.hp_night_mode_start_hour")
+    cfg = {**_rb_cfg(), "heat_pump_capacity_limited_entity": "binary_sensor.hp_night_mode_frequency_reduction_active"
+           if slot.startswith("night") else _RF_SW, "quiet_silent_windows": "05:00-08:00"}
+    hass, entry = _r11ar_hass(), FakeEntry(data=cfg, entry_id=f"rf_k_{next(_R11AR_IDS)}")
+    key = _rf_pa.HOLD_KEYS[slot]
+    if held is not None:
+        _rf_storage._DISK[_rf_key(entry)] = _rf_json.dumps({"armed": {key: {"entity_id": entity, "value": held}}})
     for reading in readings:
-        held.keep_own(slot, reading)
-        held.written.pop(slot, None)  # a miss drops the write record between two writes
-    return held.night_before
+        hass.states.set(entity, FakeState(reading, attributes={"options": ["Heating", "DHW (Hot Water)"]}))
+        await _rf_or.async_arm(hass, entry, cfg, key)
+    return (await _rf_or.async_armed_entry(hass, entry, key)).before
 
 
-_rf_keep = _rf_try(lambda: [
-    _rf_keeps("silent", (False, True)), _rf_keeps("silent", (None, True)), _rf_keeps("night_start_hour", (None, 21, 22)),
-    _rf_keeps("silent", (True,), written=("silent",)), _rf_keeps("mode", ("Heating",))])
-R.check("D16-s3-05: the own value is the reading before the first write: kept through a miss, never read over the "
-        "optimizer's own standing write, and for no slot but the switch and the registers",
-        _rf_keep == [{"silent": False}, {"silent": False}, {"night_start_hour": 21}, {}, {}], f"{_rf_keep}")
-_rf_ret = ArbiterState(written={"silent": (True, None), "mode": ("heat", None)}, night_before={"silent": True})
-_rf_try(lambda: _rf_ret.returned("silent"))
-R.check("D16-s3-05: a slot whose own value is back is neither owed nor held; the others stay held",
-        (_rf_ret.night_before, set(_rf_ret.written)) == ({}, {"mode"}), f"{_rf_ret.night_before} {set(_rf_ret.written)}")
+_rf_keep = _rf_try(lambda: [_ca_run(_rf_keeps(*case)) for case in (
+    ("silent", ("off", "on")), ("silent", ("unknown", "on")), ("night_start_hour", ("21", "22")),
+    ("night_start_hour", ("unknown", "22")), ("silent", ("on",), 0.0), ("mode", ("Heating", "DHW (Hot Water)")))])
+R.check("D16-s3-05: a slot goes back to the reading before the first write, never to one over the optimizer's own standing "
+        "write; an unread switch to off, an unread register to nothing, and a select with no Heating + DHW to what it read",
+        _rf_keep == [0.0, 0.0, 21, None, 0.0, "heat"], f"{_rf_keep}")
 _rf_own = [ArbiterState(written={"space_setpoint": (40.0, None)}, dropped={"space_setpoint": 38.0}),
            ArbiterState(dropped={"space_setpoint": 38.0}), ArbiterState(written={"mode": ("heat", None)})]
 _rf_own_got = []
@@ -7598,19 +7521,6 @@ R.check("the arbiter's own last space write is its record, else the one a loop m
         f"{_rf_own_got}")
 
 
-def _rf_base_row():
-    """The hand-back row of a controlling arbiter inside a silent window: the live row's switch, and the baseline's."""
-    hass = _r11ar_hass()
-    hass.states.set(_RF_SW, FakeState("off"))
-    entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW,
-                            "quiet_silent_windows": "05:00-08:00"}, entry_id=f"rf_b_{next(_R11AR_IDS)}")
-    c = _r11ar_coord(hass, entry)
-    c._mode, c._optimization_result = "auto", _r11ar_plan("ssssssss")
-    c._current_action = {"heat_pump_on": True}
-    now = _R11AR_T0 + timedelta(minutes=1)
-    return _rf_pa.desired(c, c.arbiter_inputs(), "space", now).silent, _rf_pa.baseline_row(c, c.arbiter_inputs(), now).silent
-
-
 async def _rf_busy(busy):
     """(whether the switch's write is held back while the row's restore is, or is not, in flight; what was kept)."""
     hass = _r11ar_hass()
@@ -7618,19 +7528,14 @@ async def _rf_busy(busy):
     entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW}, entry_id=f"rf_y_{next(_R11AR_IDS)}")
     c = _r11ar_coord(hass, entry)
     if busy:
-        (await _rf_or._armed_record(hass, entry)).busy.add(_rf_pa.ROW)
-    back = await _rf_pa._held_back(c.arbiter_inputs(), entry, _rf_pa.state_for(c), "silent", _RF_SW, _R11AR_T0, False)
-    return back, _rf_pa.state_for(c).night_before
+        (await _rf_or._armed_record(hass, entry)).busy.add(_rf_pa.HOLD_KEYS["silent"])
+    back = await _rf_pa._held_back(c.arbiter_inputs(), entry, _rf_pa.state_for(c), "silent", _RF_SW, _R11AR_T0)
+    return back, _rf_or.diagnostics(entry)["armed"]
 
 
 _rf_by = [_ca_run(_rf_busy(b)) for b in (True, False)]
-R.check("D16-s3-05: no write, and no reading kept, while the row's own restore is in flight; null: with none in flight both",
-        _rf_by == [(True, {}), (False, {"silent": False})], f"{_rf_by}")
-_rf_br = _rf_base_row()
-R.check("D16-s3-05: the baseline row writes no silent switch, so a let-go sends its own value and nothing before it",
-        _rf_br == (True, None), f"{_rf_br}")
-
-
+R.check("D16-s3-05: no write, and no reading kept, while the switch's own restore is in flight; null: with none in flight both",
+        _rf_by == [(True, []), (False, ["pump_arbiter_silent"])], f"{_rf_by}")
 from harness import ha_stop_event  # noqa: E402
 
 # D6-s1-84: a Home Assistant stop writes only the power switch; the first Off after the next start restores the
@@ -8145,7 +8050,7 @@ async def _ps_closed_off():
     hass.states.set("switch.hp", FakeState("unavailable"))
     await ha_stop_event(hass)
     hass.states.set("switch.hp", FakeState("off"))
-    sent = await _rb_or.async_restore(hass, entry, entry.runtime_data._config, "off")
+    sent = await _rb_or.async_restore(hass, entry, entry.runtime_data._config, "mode_off")
     return sent, list(calls)
 
 
@@ -8186,7 +8091,7 @@ _ps_check("removing an entry that was never loaded turns on a switch left off", 
 async def _ps_defaults():
     hass, entry, calls = await _ps_up()
     return (_rb_or.STOP_WAIT_S, _rb_or.Restorer("number.x", None, neutral=0.0).switch,
-            _rb_or._STALE[_PS_KEY], _rb_or._STALE[_pa.CONSUMER], _pa._supply_restorer(entry.runtime_data._config).neutral,
+            "plan_stale" in _rb_or.HOLDS[_PS_KEY].exits, "plan_stale" in _rb_or.HOLDS[_pa.CONSUMER].exits, _pa._supply_restorer(entry.runtime_data._config).neutral,
             _pa.supply_on(SimpleNamespace(hass=hass, config=entry.runtime_data._config)))
 
 
@@ -8421,14 +8326,14 @@ _ps_check("one that leaves the switch held keeps it, the next setup does not sta
 
 
 async def _ps_other_stop_key():
-    """The switches watched, a ``stop=True`` key whose target is no switch registered beside the pump's."""
+    """The switches watched, a key given back at the stop whose target is no switch registered beside the pump's."""
     hass, entry, calls = await _ps_up()
-    _rb_or.register_consumer("ps_probe", lambda _config: _rb_or.Restorer("number.probe", None, neutral=0.0), stop=True)
+    _rb_or.register_consumer("ps_probe", lambda _config: _rb_or.Restorer("number.probe", None, neutral=0.0))
+    _rb_or.HOLDS["ps_probe"] = _rb_or.Kind("a probe", frozenset(("stop",)))
     try:
         return sorted(_rb_or._stop_switches(entry.runtime_data._config))
     finally:
-        for table in (_rb_or._CONSUMERS, _rb_or._STALE, _rb_or._COOLING_RESTORES, _rb_or._STOP_RESTORES):
-            del table["ps_probe"]
+        del _rb_or.HOLDS["ps_probe"], _rb_or._FACTORIES["ps_probe"]
 
 
 _ps_check("only an on/off target is watched for who turned it off", _ps_other_stop_key(), [_PS_KEY])
@@ -9402,6 +9307,7 @@ from dataclasses import replace as _ts_replace  # noqa: E402
 from heatpump_optimizer import away as _ts_away  # noqa: E402
 from heatpump_optimizer import circulation as _ts_circ  # noqa: E402
 from heatpump_optimizer import coordinator as _ts_cm  # noqa: E402
+from dataclasses import replace as _ts_replace  # noqa: E402
 from heatpump_optimizer import off_restore as _ts_or  # noqa: E402
 from heatpump_optimizer import pump_schedule as _ts_ps  # noqa: E402
 from heatpump_optimizer.inputs import InputHealth as _TS_Health, InputReading as _TS_Reading  # noqa: E402
@@ -9835,9 +9741,9 @@ R.check("when Home Assistant stops via off_restore.async_let_go before EVENT_HOM
 R.check("when Home Assistant stops with both a tank-held space pump and an armed power switch, both are switched on and arming closes",
         _ts_lg[True, False, "stop", True] == ([("turn_off", False), ("turn_on", True)], ["turn_off", "turn_on"], 0, True, ["circulation_space"]),
         f"{_ts_lg[True, False, 'stop', True]}")
-R.check("null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and restoring the power switch; removal does not run the stop hook",
+R.check("null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and restoring the power switch; a removal gives the pump back to what it read, by its hold",
         _ts_lg[False, False, "stop", True] == ([("turn_off", False)], ["turn_off", "turn_on"], 0, True, ["circulation_space"])
-        and _ts_lg[True, False, "remove", False] == ([("turn_off", False)], [], 0, True, ["circulation_space"]),
+        and _ts_lg[True, False, "remove", False] == ([("turn_off", False), ("turn_on", True)], [], 0, True, []),
         f"{_ts_lg}")
 
 
@@ -9870,7 +9776,7 @@ async def _ts_stop_hang(case):
     hass.states.set("switch.hp", FakeState("off"))
     rec = await _ts_or._armed_record(hass, coord.entry)
     real, stuck = hass.services.async_call, _asyncio.Event()
-    orig_hook = _ts_or._BEFORE_STOP.get(_ts_circ.SPACE)
+    made = _ts_or._FACTORIES[_ts_circ.SPACE]
 
     async def call(domain, service, data=None, **kw):
         entity = (data or {}).get("entity_id")
@@ -9892,8 +9798,8 @@ async def _ts_stop_hang(case):
         rec.writing[_ts_circ.SPACE] = {_asyncio.Event()}
     elif case == "inflight_alone_true":
         rec.writing[_ts_circ.SPACE] = {_asyncio.Event()}
-    elif case == "hook_raises" and orig_hook is not None:
-        _ts_or._BEFORE_STOP[_ts_circ.SPACE] = boom_hook
+    elif case == "hook_raises":
+        _ts_or.register_consumer(_ts_circ.SPACE, lambda cfg: _ts_replace(made(cfg), before_stop=boom_hook))
     wait = _ts_or.STOP_WAIT_S
     _ts_or.STOP_WAIT_S = 0.2
     t0 = _asyncio.get_running_loop().time()
@@ -9906,8 +9812,7 @@ async def _ts_stop_hang(case):
         elapsed = _asyncio.get_running_loop().time() - t0
         _ts_or.STOP_WAIT_S = wait
         rec.writing.pop(_ts_circ.SPACE, None)
-        if orig_hook is not None:
-            _ts_or._BEFORE_STOP[_ts_circ.SPACE] = orig_hook
+        _ts_or.register_consumer(_ts_circ.SPACE, made)
     fast = elapsed < 0.05 if case == "inflight_alone_false" else elapsed < 0.6
     return ("COMPLETED", hass.states.get("switch.hp").state, rec.closing, sorted(rec.armed), fast)
 
@@ -9928,7 +9833,7 @@ async def _ts_stop_cancel_retry():
     await _ts_or.async_arm(hass, coord.entry, coord._ctx._config, "pump_arbiter_supply")
     hass.states.set("switch.hp", FakeState("off"))
     rec = await _ts_or._armed_record(hass, coord.entry)
-    orig_hook = _ts_or._BEFORE_STOP[_ts_circ.SPACE]
+    made = _ts_or._FACTORIES[_ts_circ.SPACE]
     entered, release, calls = _asyncio.Event(), _asyncio.Event(), 0
     real = hass.services.async_call
 
@@ -9945,7 +9850,7 @@ async def _ts_stop_cancel_retry():
         await release.wait()
 
     hass.services.async_call = call
-    _ts_or._BEFORE_STOP[_ts_circ.SPACE] = slow_hook
+    _ts_or.register_consumer(_ts_circ.SPACE, lambda cfg: _ts_replace(made(cfg), before_stop=slow_hook))
     try:
         first = _asyncio.ensure_future(_ts_or.async_let_go(hass, coord.entry, coord._ctx._config, "stop"))
         await _asyncio.wait_for(entered.wait(), timeout=0.5)
@@ -9959,7 +9864,7 @@ async def _ts_stop_cancel_retry():
         await _ts_or.async_let_go(hass, coord.entry, coord._ctx._config, "stop")
         return after_first, (rec.closing, hass.states.get("switch.hp").state, calls, sorted(rec.armed))
     finally:
-        _ts_or._BEFORE_STOP[_ts_circ.SPACE] = orig_hook
+        _ts_or.register_consumer(_ts_circ.SPACE, made)
 
 
 _ts_retry = _ca_run(_ts_stop_cancel_retry())
@@ -11587,7 +11492,7 @@ async def _wd_night(low, high):
     """A night register's hour written to a range: (landed, the values sent)."""
     hass, calls = _wd_hass({"number.n": FakeState("2", attributes={"min": low, "max": high, "step": 1})})
     with _WdLog():
-        landed = await pump_slots.send(hass, FakeEntry(), "night_start_hour", "number.n", hass.states.get("number.n"), 1)
+        landed = await pump_slots.send(hass, FakeEntry(), "night_start_hour", "number.n", 1)
     return landed, [c[2]["value"] for c in calls]
 
 
@@ -11603,7 +11508,7 @@ async def _wd_slot(state, fail):
     entry, out = FakeEntry(), []
     with _WdLog() as rows:
         for _ in range(3):
-            out.append(await pump_slots.send(hass, entry, "space_setpoint", "number.s", hass.states.get("number.s"), 35.0))
+            out.append(await pump_slots.send(hass, entry, "space_setpoint", "number.s", 35.0))
     return out, len(calls), len(rows)
 
 
@@ -11948,6 +11853,947 @@ _wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 0, True
 R.check("an early cut-off the switch did not hear is sent again at each warm reading and counted once; null: one that arrived, its call raised or not, and "
         "one past the day's retries stay one call; every one stays booked for the learners",
         _wd_cu == [(1, 1, True, "already_cut"), (3, 1, True, None), (1, 1, True, "switch_not_on"), (1, 1, True, "already_cut")], f"{_wd_cu!r}")
+
+
+R.section("R13-SEAM-HOLD-LEDGER: one hold per entity, given back by its own record")
+# The houses are tests/plants.py's, with every entity the optimizer writes configured, driven through the real setup,
+# unload and removal. What an entity reads is what the last call left it at, so a check is on the device, not on the code.
+from heatpump_optimizer import coordinator as _hl_cm, issues as _hl_issues, number_restore as _hl_nr, off_restore as _hl_or  # noqa: E402
+from heatpump_optimizer import disinfection as _hl_dis, fault_hold as _hl_fh, pump_slots as _hl_ps, supply_hold as _hl_sh  # noqa: E402
+from homeassistant.helpers import entity_registry as _hl_er  # noqa: E402
+from plants import learners_of as _hl_learners  # noqa: E402
+
+_HL_SILENT, _HL_SPACE = "switch.hp_silent", "switch.space_pump"
+_HL_NIGHT = {"number.hp_night_mode_start_hour": "21", "number.hp_night_mode_start_minute": "0",
+             "number.hp_night_mode_end_hour": "5", "number.hp_night_mode_end_minute": "0"}
+_HL_FAULT = "binary_sensor.hp_fault"
+_HL_FLAG = "binary_sensor.hp_night_mode_frequency_reduction_active"
+#: config key -> the entity written through it.
+_HL_KEYS = {"heat_pump_mode_entity": "select.pump_mode", "dhw_setpoint_entity": "number.dhw_set",
+            "space_setpoint_entity": "number.water_set", "heat_pump_switch_entity": "switch.hp",
+            "compressor_freq_entity": "number.freq", "mixing_valve_write_entity": "number.valve",
+            "vvc_pump_entity": "switch.vvc", "space_circulation_pump_entity": _HL_SPACE,
+            "heat_curve_displace_entity": "number.offset", "heat_pump_capacity_limited_entity": _HL_SILENT}
+_HL_ENTITIES = (*_HL_KEYS.values(), *_HL_NIGHT)
+
+
+def _hl_plant(night="switch", **over):
+    _ca_dt.freeze(_R11AR_T0)
+    hass = _r11ar_hass()
+    _rb_prices(hass)
+    hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
+    for entity, value in ((_HL_SPACE, "on"), (_HL_SILENT, "off"), (_HL_FLAG, "off"), (_HL_FAULT, "off")):
+        hass.states.set(entity, FakeState(value, last_updated=_R11AR_T0 - timedelta(hours=1)))
+    for entity, value in _HL_NIGHT.items():
+        hass.states.set(entity, FakeState(value, attributes={"min": 0, "max": 59 if entity.endswith("minute") else 23}))
+    cfg = {**_rb_cfg(), "dhw_enabled": True, "dhw_temp_entity": "sensor.dhw", "space_circulation_pump_entity": _HL_SPACE,
+           "heat_pump_capacity_limited_entity": _HL_SILENT if night == "switch" else _HL_FLAG,
+           "quiet_silent_windows": "05:00-08:00", "silent_mode_fraction": 0.7, **over}
+    return hass, FakeEntry(data=cfg, entry_id=f"hl_{next(_R11AR_IDS)}")
+
+
+def _hl_read(hass, entities=_HL_ENTITIES):
+    out = {}
+    for entity in entities:
+        value = hass.states.get(entity).state
+        try:
+            out[entity] = float(value)
+        except ValueError:
+            out[entity] = value
+    return out
+
+
+async def _hl_pass(c, duties, minute=2):
+    """One controlling pass of every writer, at ``minute``; the device takes what it is sent. 'x': the plan has run out."""
+    ended = _R11AR_T0 - timedelta(hours=4) if duties[0] == "x" else _R11AR_T0
+    c._mode, c._optimization_result = "auto", _r11ar_plan(duties.replace("x", "s"), ended)
+    c._current_action = {"heat_pump_on": duties[0] != "-", "displace_value": 2.0, "valve_target": 20.0}
+    _hl_learners(c).freq_map.recommend = lambda *_a, **_k: 45.0
+    c._freq_last_write = None
+    await _r11ar_cycle(c, minute)
+    _r11ar_settle(c.hass)
+
+
+async def _hl_start(hass, entry, duties="ssssssss", minute=2):
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    await entry.runtime_data._legionella.async_load()
+    await _hl_pass(entry.runtime_data, duties, minute)
+    return entry.runtime_data
+
+
+async def _hl_off(hass, entry, minute=32):
+    await entry.runtime_data.async_set_mode(_RB_OFF, refresh=False)
+    _r11ar_settle(hass)
+    await _r11ar_cycle(entry.runtime_data, minute, post=True)
+    _r11ar_settle(hass)
+
+
+async def _hl_gone(hass, entry, final):
+    entry.disabled_by = "user" if final else None
+    await _rb_unload(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+
+
+def _hl_run(coro):
+    async def _bounded():  # a scenario that waits for ever fails its check
+        return await _asyncio.wait_for(coro, 30)
+    try:
+        return _asyncio.run(_bounded())
+    except Exception as err:  # noqa: BLE001 - a scenario that breaks fails its check by name
+        return repr(err)
+    finally:
+        _ca_dt.freeze(None)
+
+
+def _hl_left(hass, base, held, skip=()):
+    """The entities the plan moved that do not read what they read before it."""
+    now = _hl_read(hass)
+    return sorted(e for e in base if e not in skip and held[e] != base[e] and now[e] != base[e])
+
+
+# #5238, #5244: another entity in the slot, or none, while the plan holds the old one.
+async def _hl_repoint(key, edit, duties, out):
+    hass, entry = _hl_plant()
+    old, base = _HL_KEYS[key], _hl_read(hass)
+    await _hl_start(hass, entry, duties)
+    held, state = _hl_read(hass), hass.states.get(old)
+    if held[old] == base[old]:
+        return None  # not written on this step
+    if out:
+        state.state, was = "unavailable", state.state
+    await _hl_gone(hass, entry, False)
+    if out:
+        state.state = was
+    if edit == "clear":
+        entry.data.pop(key)
+    elif edit == "swap":
+        text = str(base[old])
+        hass.states.set(old + "_b", FakeState(text, attributes=dict(state.attributes)))
+        entry.data[key] = old + "_b"
+    await _hl_start(hass, entry, duties, 20)
+    new = None if edit != "swap" else _hl_read(hass, (old + "_b",))[old + "_b"]
+    after = _hl_read(hass)[old]
+    await _hl_off(hass, entry)
+    done = [_hl_read(hass)[old]] + ([_hl_read(hass, (old + "_b",))[old + "_b"]] if edit == "swap" else [])
+    return after == base[old], new in (None, held[old]), done == [base[old]] * len(done)
+
+
+_hl_rp = {(key, edit, duties[0], out): got for key in _HL_KEYS for edit in ("swap", "clear") for out in (False, True)
+          for duties in ("ssssssss", "--------") if (got := _hl_run(_hl_repoint(key, edit, duties, out))) is not None}
+R.check("#5238: an entity taken out of its slot while the plan holds it is given back as the new configuration starts, unavailable at the "
+        "unload or not, and the entity put in its place is held and given back at Off like any other",
+        len(_hl_rp) == 60 and set(_HL_KEYS) - {k[0] for k in _hl_rp} == {"space_circulation_pump_entity"} and all(v == (True, True, True) for v in _hl_rp.values()),
+        f"{len(_hl_rp)} { {k: v for k, v in _hl_rp.items() if v != (True, True, True)} }")
+
+
+async def _hl_swapped_values():
+    """The old silent switch rested on and its replacement off: what each reads after Off."""
+    hass, entry = _hl_plant(quiet_silent_windows="22:00-23:00")
+    hass.states.get(_HL_SILENT).state = "on"
+    await _hl_start(hass, entry)
+    written = hass.states.get(_HL_SILENT).state
+    await _hl_gone(hass, entry, False)
+    hass.states.set("switch.silent_b", FakeState("off"))
+    entry.data["heat_pump_capacity_limited_entity"] = "switch.silent_b"
+    await _hl_start(hass, entry, minute=20)
+    await _hl_off(hass, entry)
+    return written, hass.states.get(_HL_SILENT).state, hass.states.get("switch.silent_b").state
+
+
+_hl_sv = _hl_run(_hl_swapped_values())
+R.check("#5244: the value the old silent switch had goes to the old one, and never to its replacement", _hl_sv == ("off", "on", "off"), f"{_hl_sv}")
+
+
+# #5239, #5240, #5246: each hold is tried by itself.
+async def _hl_sibling(night, dead, duties, how):
+    """What is left on the plan's value after the let-go with ``dead`` unavailable, and once it is back."""
+    hass, entry = _hl_plant(night)
+    base = _hl_read(hass)
+    await _hl_start(hass, entry, duties)
+    held = _hl_read(hass)
+    hass.states.get(dead).state, was = "unavailable", hass.states.get(dead).state
+    if how == "off":
+        await _hl_off(hass, entry)
+    else:
+        await _hl_gone(hass, entry, True)
+    during = _hl_left(hass, base, held, (dead,))
+    hass.states.get(dead).state = was
+    if how == "off":
+        await _r11ar_cycle(entry.runtime_data, 62, post=True)
+    else:
+        for delay, action in list(hass.timers):
+            if delay == _hl_or.UNLOAD_GRACE_S:
+                await action(_R11AR_T0)
+    _r11ar_settle(hass)
+    return during, _hl_left(hass, base, held), [d for d, _a in hass.timers if d == _hl_or.UNLOAD_GRACE_S]
+
+
+_hl_sb = {(n, d, s[0], h): _hl_run(_hl_sibling(n, d, s, h))
+          for n, dead in (("switch", ("select.pump_mode", "number.dhw_set", "number.valve")), ("modbus", ("select.pump_mode", "number.hp_night_mode_start_hour")))
+          for d in dead for s in ("ssssssss", "--------") for h in ("off", "disable")}
+R.check("#5239, #5246: with one entity unavailable every other is given back at Off and at a disable, and it is itself as soon as it answers: "
+        "under Off by the cycle, with the integration disabled by a timer that then ends",
+        len(_hl_sb) == 20 and all(v == ([], [], []) for v in _hl_sb.values()), f"{ {k: v for k, v in _hl_sb.items() if v != ([], [], [])} }")
+
+
+async def _hl_retrying():
+    """A disable while a mode the pump did not hold waits for its five minutes."""
+    hass, entry = _hl_plant()
+    base = _hl_read(hass)
+    c = await _hl_start(hass, entry)
+    for minute in (4, 6):
+        hass.states.get("select.pump_mode").state = base["select.pump_mode"]
+        c._mode = "auto"
+        await _r11ar_cycle(c, minute)
+        hass.services.calls.clear()  # the pump drops the write
+    hass.states.get("select.pump_mode").state = "Heating"
+    waits, held = sorted(_ca_pa.state_for(c).retry), _hl_read(hass)
+    await _hl_gone(hass, entry, True)
+    return waits, _hl_left(hass, base, held)
+
+
+_hl_rt = _hl_run(_hl_retrying())
+R.check("#5240: a disable while a mode write waits for its retry gives the mode back all the same", _hl_rt == (["mode"], []), f"{_hl_rt}")
+
+
+# #5243: a fault over a reload into another duty mode, and over a removal.
+async def _hl_faulted(how, clears):
+    hass, entry = _hl_plant(heat_pump_fault_entity=_HL_FAULT)
+    base = _hl_read(hass)
+    c = await _hl_start(hass, entry)
+    held = _hl_read(hass)
+    hass.states.set(_HL_FAULT, FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=30)))
+    await _hl_pass(c, "ssssssss", 4)
+    await _hl_gone(hass, entry, False)
+    if clears:
+        hass.states.set(_HL_FAULT, FakeState("off", last_updated=_R11AR_T0 + timedelta(minutes=5)))
+    if how == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        _r11ar_settle(hass)
+        return _hl_left(hass, base, held)
+    hass.states.set(_HL_FAULT, FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=30)))
+    entry.data["pump_duty_mode"] = "off"
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    if clears:
+        hass.states.set(_HL_FAULT, FakeState("off", last_updated=_R11AR_T0 + timedelta(minutes=5)))
+    entry.runtime_data._mode, entry.runtime_data._optimization_result = "auto", _r11ar_plan("ssssssss")
+    await _r11ar_cycle(entry.runtime_data, 32)
+    _r11ar_settle(hass)
+    return sorted(set(_hl_left(hass, base, held)) & {"select.pump_mode", "number.dhw_set", _HL_SILENT})
+
+
+_hl_ft = {(h, c): _hl_run(_hl_faulted(h, c)) for h in ("reload", "remove") for c in (True, False)}
+R.check("#5243: what a fault kept an unload from giving back is given back once the alarm clears, by the next cycle though the duty mode is now off, "
+        "and at a removal; null: while the alarm is on the pump is written nothing",
+        _hl_ft == {(h, c): [] if c else [_HL_SILENT, "select.pump_mode"][::-1] for h in ("reload", "remove") for c in (True, False)}, f"{_hl_ft}")
+
+
+# #5241, #5245: the frequency watchdog.
+async def _hl_watchdog(fault):
+    hass, entry = _hl_plant(compressor_freq_sensor="sensor.hz", heat_pump_fault_entity=_HL_FAULT)
+    hass.states.set("sensor.hz", FakeState("45", unit="Hz"))
+    base = hass.states.get("number.freq").state
+    c = await _hl_start(hass, entry)
+    written = hass.states.get("number.freq").state
+    if fault:
+        hass.states.set(_HL_FAULT, FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=30)))
+    hass.states.get("sensor.hz").state = "85"
+    for minute in range(4, 34, 5):
+        await _hl_pass(c, "ssssssss", minute)
+        c._current_action.update(power=1.5, dhw_power=0.0)
+        c._observe_frequency()
+        await _hl_cm._async_hand_back(c)
+        _r11ar_settle(hass)
+    return written != base, c._freq_fallback, hass.states.get("number.freq").state == base, _hl_or.armed(entry, _hl_nr.FREQUENCY_RESTORE)
+
+
+_hl_wd = {fault: _hl_run(_hl_watchdog(fault)) for fault in (False, True)}
+R.check("#5241: when frequency control stands down the register goes back to what it read before the first write; #5245: under a latched fault, "
+        "which writes nothing, readings off the command stand nothing down",
+        _hl_wd == {False: (True, True, True, False), True: (True, False, False, True)}, f"{_hl_wd}")
+
+
+# #5242: a person turns the pump to cooling on an idle step.
+async def _hl_cooling(block):
+    hass, entry = _hl_plant()
+    c = await _hl_start(hass, entry, "--------")
+    off = hass.states.get("switch.hp").state
+    hass.states.get("select.pump_mode").state = "Cooling"
+    reads = []
+    with _BrSwap(_ca_boost.BoostState, full_block=lambda _self, _now=None: block):
+        for minute in (4, 8):
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
+            await _hl_sh.cycle_pass(entry, _ca_pa.state_for(c), c.arbiter_inputs(), c._pump_signals)
+            reads.append((hass.services.calls and [s for _d, s, d in hass.services.calls if (d or {}).get("entity_id") == "switch.hp"]) or [])
+            _r11ar_settle(hass)
+    return off, reads, hass.states.get("switch.hp").state
+
+
+_hl_co = {block: _hl_run(_hl_cooling(block)) for block in (False, True)}
+R.check("#5242: a pump switched off for an idle step is switched on once when its mode is turned to cooling; null: a block of both channels keeps it off",
+        _hl_co == {False: ("off", [["turn_on"], []], "on"), True: ("off", [[], []], "off")}, f"{_hl_co}")
+
+
+# What v12.0.0 had on disk in a house of every writer, on an idle step, taken from a run of that release's own package
+# (the finders' h10_upgrade.py): the silent switch, and the night registers with the curve's persistent kind.
+_HL_AT = "2026-01-10T06:02:00+00:00"
+_HL_V12 = {
+    "armed": {"pump_arbiter_row": None, "pump_arbiter_space": {"entity_id": "number.water_set", "value": 45.0}, "pump_arbiter_supply": None,
+              "heat_curve_mqtt": None, "heat_curve": None, "compressor_frequency": {"entity_id": "number.freq", "value": 70.0},
+              "mixing_valve_target": {"entity_id": "number.valve", "value": 22.0}, "circulation_dhw": {"entity_id": "switch.vvc", "value": 1.0},
+              "circulation_space": {"entity_id": _HL_SPACE, "value": 1.0}}}
+_HL_V12_DUTY = {
+    "switch": {"written": {"mode": ["heat", _HL_AT], "dhw_setpoint": [40.0, _HL_AT], "space_setpoint": [25.0, _HL_AT], "silent": [True, _HL_AT]},
+               "dropped": {}, "night_before": {"silent": False}},
+    "modbus": {"written": {"dhw_setpoint": [40.0, _HL_AT], "space_setpoint": [25.0, _HL_AT], "night_start_hour": [5, _HL_AT], "night_start_minute": [0, _HL_AT],
+                           "night_end_hour": [8, _HL_AT], "night_end_minute": [0, _HL_AT]},
+               "dropped": {}, "night_before": {"night_start_hour": 21, "night_start_minute": 0, "night_end_hour": 5, "night_end_minute": 0}},
+}
+_HL_V12_READS = {"select.pump_mode": "Heating", "number.dhw_set": "40", "number.water_set": "25", "switch.hp": "off", "number.freq": "45",
+                 "number.valve": "20", "switch.vvc": "off", _HL_SPACE: "off", "number.offset": "2"}
+
+
+async def _hl_update(night, how):
+    """This release's first start on v12.0.0's stores, then ``how``: what does not read as before that release's first write."""
+    import json
+    hass, entry = _hl_plant(night)
+    base = _hl_read(hass)
+    reads = {**_HL_V12_READS, **({_HL_SILENT: "on"} if night == "switch" else {"number.hp_night_mode_start_hour": "5", "number.hp_night_mode_end_hour": "8"})}
+    for entity, value in reads.items():
+        hass.states.get(entity).state = value
+    held = _hl_read(hass)
+    for name, doc in (("off_restore", _HL_V12), ("pump_duty", _HL_V12_DUTY[night])):
+        _rb_storage._DISK[f"heatpump_optimizer_{entry.entry_id}_{name}"] = json.dumps(doc)
+    if how == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        _r11ar_settle(hass)
+        return len([e for e in held if held[e] != base[e]]), _hl_left(hass, base, held)
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    if how == "plan, off":
+        await entry.runtime_data._legionella.async_load()
+        await _hl_pass(entry.runtime_data, "ssssssss", 20)
+    stored = json.loads(_rb_storage._DISK[f"heatpump_optimizer_{entry.entry_id}_off_restore"])["armed"]
+    whole = all(isinstance(hold, dict) and hold["entity_id"] for hold in stored.values()) and "pump_arbiter_row" not in stored
+    await (_hl_gone(hass, entry, True) if how == "disable" else _hl_off(hass, entry))
+    return len([e for e in held if held[e] != base[e]]), _hl_left(hass, base, held), whole
+
+
+_hl_up = {(n, h): _hl_run(_hl_update(n, h)) for n in ("switch", "modbus") for h in ("off", "disable", "plan, off", "remove")}
+R.check("a hold of each kind stored by v12.0.0 before the update is given back after it: at Off, at a disable, after a plan has run on, and at a removal "
+        "with no start in between; the record then names an entity for each",
+        {k: v[0] for k, v in _hl_up.items()} == {k: 10 if k[0] == "switch" else 11 for k in _hl_up}
+        and all(v[1:] in (([], True), ([],)) for v in _hl_up.values()), f"{_hl_up}")
+
+
+# What the record says was written last is what the pump was last told. The write raised, and arrived or not; or Home
+# Assistant restarts without an unload. One of the two values is the one to go back to.
+async def _hl_last(first, then, how):
+    hass, entry = _hl_plant()
+    c = await _hl_start(hass, entry, first * 8)
+    real, refused = hass.services.async_call, []
+
+    async def call(domain, service, data=None, **kw):
+        if service == "select_option" and not refused:
+            refused.append(data["option"])
+            if how == "arrives":
+                await real(domain, service, data, **kw)
+            raise RuntimeError("the cloud did not answer")
+        return await real(domain, service, data, **kw)
+    if how != "restart":
+        hass.services.async_call = call
+    await _hl_pass(c, then * 8, 20)
+    before = hass.states.get("select.pump_mode").state
+    if how == "restart":
+        states, entry = hass.states._states, FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+        hass, _unused = _hl_plant()
+        hass.states._states.update(states)
+        await _rb_setup(_rb_integ, hass, entry)
+        _r11ar_settle(hass)
+    await _hl_off(hass, entry)
+    return before, hass.states.get("select.pump_mode").state
+
+
+_hl_la = {(first, then, how): _hl_run(_hl_last(first, then, how))
+          for first, then, how in (("s", "x", "lost"), ("x", "s", "arrives"), ("x", "s", "restart"))}
+R.check("a mode is given back from the one the pump holds: after a write that did not arrive, one that raised and did, and a restart",
+        list(_hl_la.values()) == [("Heating", _RB_HD)] * 3, f"{_hl_la}")
+
+
+# The set-point a call brought though it raised is the optimizer's own, and no person's to keep; null: one set by hand is.
+async def _hl_doubt(raised):
+    hass, entry = _hl_plant()
+    c = await _hl_start(hass, entry)
+    first, real = _hl_read(hass)["number.water_set"], hass.services.async_call
+
+    async def call(domain, service, data=None, **kw):
+        await real(domain, service, data, **kw)
+        if (data or {}).get("entity_id") == "number.water_set":
+            hass.services.async_call = real
+            raise RuntimeError("timeout")
+    if raised:
+        hass.services.async_call = call
+        await _hl_pass(c, "dddddddd", 17)
+    else:
+        hass.states.get("number.water_set").state = "33"
+    stood = _hl_read(hass)["number.water_set"]
+    for minute in (32, 47):
+        await _hl_pass(c, "ssssssss", minute)
+    await _hl_off(hass, entry, 62)
+    return stood != first, _hl_read(hass)["number.water_set"]
+
+
+_hl_db = {raised: _hl_run(_hl_doubt(raised)) for raised in (True, False)}
+R.check("a heating set-point that arrived by a call that raised is not taken for a person's: Off gives the person's own back; null: one set by hand is kept",
+        _hl_db == {True: (True, 45.0), False: (True, 33.0)}, f"{_hl_db}")
+
+
+# An entity out of its slot while it did not answer, and in it again before it did.
+async def _hl_back_again():
+    hass, entry = _hl_plant()
+    base = _hl_read(hass)["number.valve"]
+    await _hl_start(hass, entry)
+    valve, slot = hass.states.get("number.valve"), entry.data["mixing_valve_write_entity"]
+    was, valve.state = valve.state, "unavailable"
+    await _hl_gone(hass, entry, False)
+    entry.data.pop("mixing_valve_write_entity")
+    await _rb_setup(_rb_integ, hass, entry)
+    left = [key for key, _hold in _hl_or._RECORDS[entry].left]
+    await _hl_gone(hass, entry, False)
+    entry.data["mixing_valve_write_entity"], valve.state = slot, was
+    await _hl_start(hass, entry, minute=20)
+    held = _hl_or._RECORDS[entry]
+    return left, held.left, held.armed["mixing_valve_target"].before == base, _hl_read(hass)["number.valve"] == base
+
+
+_hl_ba = _hl_run(_hl_back_again())
+R.check("an entity put back in its slot before it answered is held again with the value it read before the first write, and the plan's write stands",
+        _hl_ba == (["mixing_valve_target"], [], True, False), f"{_hl_ba}")
+
+
+# The everyday hot-water set-point is changed in the options, and the optimizer turned off before it wrote again.
+async def _hl_option(duties):
+    hass, entry = _hl_plant()
+    await _hl_start(hass, entry, duties)
+    await _hl_gone(hass, entry, False)
+    entry.data["dhw_setpoint"] = 55.0
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    await _hl_off(hass, entry)
+    return _hl_read(hass)["number.dhw_set"]
+
+
+_hl_op = {d[0]: _hl_run(_hl_option(d)) for d in ("ssssssss", "dddddddd")}
+R.check("a hot-water set-point changed in the options is the one Off gives the tank, though no pass ran since",
+        _hl_op == {"s": 55.0, "d": 55.0}, f"{_hl_op}")
+
+
+# A device replaced by another: the old one is gone from Home Assistant, and the options name the new one.
+async def _hl_replaced(key):
+    """(the new one takes the plan's value, and what it reads after Off)"""
+    hass, entry = _hl_plant()
+    await _hl_start(hass, entry)
+    old, told = _HL_KEYS[key], _hl_read(hass)[_HL_KEYS[key]]
+    new = hass.states._states.pop(old)
+    await _hl_gone(hass, entry, False)
+    own = "on" if new.state in ("on", "off") else "24" if "valve" in old else "60"
+    hass.states.set(old + "_b", FakeState(own, attributes=dict(new.attributes)))
+    entry.data[key] = old + "_b"
+    await _hl_start(hass, entry, minute=20)
+    took = _hl_read(hass, [old + "_b"])[old + "_b"] == told
+    await _hl_off(hass, entry)
+    return took, hass.states.get(old + "_b").state == own
+
+
+_hl_rd = {key: _hl_run(_hl_replaced(key)) for key in ("mixing_valve_write_entity", "compressor_freq_entity", "vvc_pump_entity")}
+R.check("the device put in the place of one that is gone is commanded at once, and gets its own value back at Off",
+        set(_hl_rd.values()) == {(True, True)}, f"{_hl_rd}")
+
+
+# A device that never answers again.
+async def _hl_deleted(days, configured, again=False):
+    """(repairs up, holds left) ``days`` after a valve was deleted, taken out of its slot or not; then back where it is still configured,
+    in Off or ``again`` commanded by the plan."""
+    hass, entry = _hl_plant()
+    await _hl_start(hass, entry)
+    valve = hass.states._states.pop("number.valve")
+    await _hl_gone(hass, entry, False)
+    if not configured:
+        entry.data.pop("mixing_valve_write_entity")
+    with _BrSwap(_hl_issues.ir, async_create_issue=lambda _h, _d, issue, **kw: up.__setitem__(issue, kw["translation_placeholders"]),
+                 async_delete_issue=lambda _h, _d, issue: up.pop(issue, None)):
+        up = {}
+        await _rb_setup(_rb_integ, hass, entry)
+        await entry.runtime_data.async_set_mode(_RB_OFF, refresh=False)
+        for day in (0, days):
+            _ca_dt.freeze(_R11AR_T0 + timedelta(days=day, minutes=5))
+            await _hl_or.async_cycle(hass, entry, entry.runtime_data._config, True, False)
+        said = [v for k, v in up.items() if k.startswith(_hl_or.ISSUE_OWED)]
+        held = _hl_or._RECORDS[entry]
+        kept = [*held.armed, *(key for key, _hold in held.left)]
+        hass.states._states["number.valve"] = valve
+        if again:
+            await _hl_pass(entry.runtime_data, "ssssssss", 20)
+        else:
+            await _hl_or.async_cycle(hass, entry, entry.runtime_data._config, True, False)
+        return said, kept, [k for k in up if k.startswith(_hl_or.ISSUE_OWED)], float(valve.state)
+
+
+_hl_dl = {(d, c): _hl_run(_hl_deleted(d, c)) for d in (6, 8) for c in (True, False)}
+_hl_dl_again = _hl_run(_hl_deleted(8, True, again=True))
+_HL_SAID = [{"entity": "number.valve", "value": "22.0 °C"}]
+R.check("an entity deleted for good ends with a repair naming it and its value after seven days, and is owed no more where its slot is empty; one still "
+        "configured stays owed, and is given back and the repair cleared when it answers; null: at six days there is no repair and both are owed",
+        {k: v[:3] for k, v in _hl_dl.items()} == {(6, True): ([], ["mixing_valve_target"], []), (6, False): ([], ["mixing_valve_target"], []),
+                                                  (8, True): (_HL_SAID, ["mixing_valve_target"], []),
+                                                  (8, False): (_HL_SAID, [], [k for k in (_hl_dl[(8, False)][2] or [None])])}
+        and len(_hl_dl[(8, False)][2]) == 1, f"{_hl_dl}")
+R.check("the repair clears as soon as the plan commands the entity again, whose value it must not ask a person to set",
+        isinstance(_hl_dl_again, tuple) and (_hl_dl_again[0], _hl_dl_again[2], _hl_dl_again[3]) == (_HL_SAID, [], 20.0), f"{_hl_dl_again}")
+
+
+# A device that answers slowly when the timer an unload left gives back what it holds, and a setup meanwhile.
+async def _hl_slow(again):
+    """(devices the timer moved after the setup's first pass, its timers left); null: no setup, and it gives all of it back."""
+    hass, entry = _hl_plant()
+    base = _hl_read(hass)
+    await _hl_start(hass, entry)
+    await _hl_gone(hass, entry, False)
+    real, answered, asked = hass.services.async_call, _asyncio.Event(), _asyncio.Event()
+
+    async def call(domain, service, data=None, **kw):
+        if service == "select_option" and not asked.is_set():
+            asked.set()
+            await answered.wait()
+        return await real(domain, service, data, **kw)
+    hass.services.async_call = call
+    due = next(action for delay, action in hass.timers if delay == _hl_or.UNLOAD_GRACE_S)
+    running = _asyncio.ensure_future(due(None))
+    await asked.wait()
+    if again:
+        await _hl_start(hass, entry, minute=20)
+    held = _hl_read(hass)
+    answered.set()
+    await running
+    _r11ar_settle(hass)
+    now = _hl_read(hass)
+    moved = sorted(e for e in held if e != "select.pump_mode" and now[e] != held[e])
+    return moved, [d for d, _a in hass.timers if d == _hl_or.UNLOAD_GRACE_S], sorted(e for e in base if now[e] != base[e])
+
+
+_hl_sl = {again: _hl_run(_hl_slow(again)) for again in (True, False)}
+R.check("a setup ends the timer an unload left, also while that waits for a slow device: what the plan holds stays and no timer runs on",
+        _hl_sl[True][:2] == ([], []), f"{_hl_sl}")
+R.check("null: with no setup the same timer gives everything back and runs no more", _hl_sl[False][1:] == ([], []), f"{_hl_sl}")
+
+
+# Two slots that trade entities while one of them is away: each hold follows its entity.
+async def _hl_traded(one, two, away):
+    hass, entry = _hl_plant()
+    a, b = _HL_KEYS[one], _HL_KEYS[two]
+    for entity in (a, b):
+        hass.states.get(entity).attributes.update({"min": 15, "max": 90} if entity.startswith("number") else {})
+    base = _hl_read(hass)
+    await _hl_start(hass, entry)
+    gone = hass.states.get((a, b)[away])
+    was, gone.state = gone.state, "unavailable"
+    await _hl_gone(hass, entry, False)
+    entry.data.update({one: b, two: a})
+    await _hl_start(hass, entry, minute=17)
+    gone.state = was
+    await _hl_pass(entry.runtime_data, "ssssssss", 32)
+    await _hl_off(hass, entry, 47)
+    now = _hl_read(hass)
+    return [e for e in base if now[e] != base[e]]
+
+
+_hl_td = {(one, two, away): _hl_run(_hl_traded(one, two, away)) for away in (0, 1) for one, two in (
+    ("mixing_valve_write_entity", "space_setpoint_entity"), ("vvc_pump_entity", "space_circulation_pump_entity"))}
+R.check("two entities that trade slots while one is away both go back to what they read before the optimizer",
+        list(_hl_td.values()) == [[]] * 4, f"{_hl_td}")
+
+
+async def _hl_renamed(duties, leave, kept):
+    """Every entity under another name while it is held, ``kept`` in the registry or not, and the plan going on as it was: what does
+    not read what it read before the optimizer after ``leave``."""
+    hass, entry = _hl_plant()
+    base, names = _hl_read(hass), _hl_er.async_get(hass)
+    for entity in base if kept else ():
+        names.add(entity, unique_id=entity, id=f"id of {entity}")
+    await _hl_start(hass, entry, duties)
+    await _hl_gone(hass, entry, False)
+    for key, old in _HL_KEYS.items():
+        hass.states._states[old + "_new"] = hass.states._states.pop(old)
+        entry.data[key] = old + "_new"
+        if kept:
+            names.entities[old + "_new"] = names.entities.pop(old)
+    await _hl_start(hass, entry, duties, 4)
+    if leave == "off":
+        await _hl_off(hass, entry)
+    else:
+        await _hl_gone(hass, entry, True)
+    if leave == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        _r11ar_settle(hass)
+    now = _hl_read(hass, [f"{e}_new" if e in _HL_KEYS.values() else e for e in base])
+    return [e for e in base if now.get(f"{e}_new", now.get(e)) != base[e]]
+
+
+_hl_rn = {(d[0], leave, kept): _hl_run(_hl_renamed(d, leave, kept))
+          for d in ("ssssssss", "dddddddd", "--------") for leave in ("off", "disable", "remove") for kept in (True, False)}
+R.check("entities renamed while they are held go back to what they read before, though the plan moves none of them after",
+        all(v == [] for v in _hl_rn.values()), f"{ {k: v for k, v in _hl_rn.items() if v != []} }")
+
+
+# The ledger's own rules, one at a time, on a consumer that only notes what it is sent.
+class _HlUnit:
+    def __init__(self, entity="number.u", state="5", said="", **how):
+        self.sent, self.answer, self.hass = [], True, FakeHass({entity: FakeState(state), "number.v": FakeState("7")})
+        self.entry, self.cfg = FakeEntry(entry_id=f"hlu_{next(_R11AR_IDS)}"), {"e": entity}
+        self.how = {"baseline_of": lambda h, e: {"5": 5.0, "7": 7.0}.get(h.states.get(e).state), **how}
+        self.log = logging.Handler()
+        self.log.emit = lambda record: said_all.append(record.getMessage())
+        self.said = said_all = []
+
+    async def write(self, _hass, entity, value):
+        self.sent.append((entity, value))
+        return self.answer
+
+    async def __aenter__(self):
+        _hl_or.register_consumer("_hl_u", lambda cfg: _hl_or.Restorer(cfg["e"], self.write, **self.how))
+        _hl_or._LOGGER.addHandler(self.log)
+        return self
+
+    async def __aexit__(self, *_exc):
+        _hl_or._FACTORIES.pop("_hl_u", None)
+        _hl_or._LOGGER.removeHandler(self.log)
+
+    async def arm(self, key="_hl_u"):
+        return await _hl_or.async_arm(self.hass, self.entry, self.cfg, key)
+
+    async def give(self, reason="mode_off", **kw):
+        return await _hl_or.async_restore(self.hass, self.entry, self.cfg, reason, **kw)
+
+    @property
+    def held(self):
+        return _hl_or._RECORDS[self.entry]
+
+    def armed(self):
+        hold = self.held.armed.get("_hl_u") if self.entry in _hl_or._RECORDS else None
+        return hold and (hold.entity_id, hold.before)
+
+
+_hl_u = {}  # what each rule gave
+_HL_U = {}  # what it is to give
+
+
+async def _hl_arming():
+    for name, unit, want in (
+        ("no entity configured", _HlUnit(write_unread=True), (False, None)),
+        ("a switch that is off already", _HlUnit("switch.u", "off", switch=True, neutral=1.0), (True, None)),
+        ("an unread entity", _HlUnit(state="unknown"), (False, None)),
+        ("an unread entity of a writer that writes it all the same", _HlUnit(state="unknown", write_unread=True), (True, ("number.u", None))),
+    ):
+        async with unit as u:
+            u.cfg["e"] = "" if name.startswith("no entity") else u.cfg["e"]
+            _hl_u[name], _HL_U[name] = (await u.arm(), u.armed()), want
+    async with _HlUnit() as u:
+        _hl_u["a key no writer registered"], _HL_U["a key no writer registered"] = await u.arm("_hl_nobody"), False
+    async with _HlUnit() as u:
+        await u.arm()
+        u.cfg["e"] = "number.v"
+        _hl_u["another entity"] = await u.arm(), u.sent, u.armed(), await _hl_or.async_armed_entry(u.hass, u.entry, "_hl_u") is u.held.armed["_hl_u"]
+        _HL_U["another entity"] = True, [("number.u", 5.0)], ("number.v", 7.0), True
+        moved = [await _hl_or.async_rebaseline(u.hass, u.entry, "_hl_u", e, v) for e, v in (("number.v", 9.0), ("number.u", 1.0))]
+        _hl_u["a value before that moves"], _HL_U["a value before that moves"] = (moved, u.armed()), ([True, False], ("number.v", 9.0))
+
+
+async def _hl_giving():
+    async with _HlUnit() as u:
+        await u.arm()
+        u.answer = False
+        refused = await u.give(), u.armed(), u.held.armed["_hl_u"].owed_since is not None
+        u.answer = True
+        landed = await u.give(), u.armed(), len(u.sent)
+        again = _HlUnit()  # a restart reads the record: nothing is held
+        again.entry = FakeEntry(entry_id=u.entry.entry_id)
+        await _hl_or._armed_record(u.hass, again.entry)
+        _hl_u["a write refused, then taken"] = refused, landed, again.armed()
+        _HL_U["a write refused, then taken"] = (0, ("number.u", 5.0), True), (1, None, 2), None
+        _hl_u["a key that holds nothing"], _HL_U["a key that holds nothing"] = await u.give(only={"_hl_u"}) or len(u.sent), 2
+    async with _HlUnit() as u:
+        await u.arm()
+        u.hass.states.get("number.u").state = "unavailable"
+        _hl_u["an entity that is away"], _HL_U["an entity that is away"] = (await u.give(), u.sent, u.armed()), (0, [], ("number.u", 5.0))
+    for name, how, want in (("one taken over by a person", {"theirs": lambda _h, _e: True}, (0, [], None)),
+                            ("one that stands at its value", {"same_stands": True}, (1, [], None)),
+                            ("one written again", {}, (1, [("number.u", 5.0)], None))):
+        async with _HlUnit(**how) as u:
+            await u.arm()
+            await _hl_or.landed(u.entry, "_hl_u", 5.0)
+            _hl_u[name], _HL_U[name] = (await u.give(), u.sent, u.armed()), want
+    async with _HlUnit(state="unknown", write_unread=True) as u:
+        await u.arm()
+        _hl_u["a value before that was never read"], _HL_U["a value before that was never read"] = (await u.give(), u.sent, u.armed()), (0, [], None)
+    async with _HlUnit() as u:
+        await u.arm()
+        _hl_or._FACTORIES.pop("_hl_u")
+        _hl_u["a hold with no writer left"] = await u.give(), u.armed(), [m for m in u.said if "No writer left" in m and "number.u" in m] != []
+        _HL_U["a hold with no writer left"] = 0, None, True
+    async with _HlUnit() as u:  # two exits at once, and one that meets a write in flight
+        await u.arm()
+        async with _hl_or.writing(u.hass, u.entry, "_hl_u"):
+            tries = [_asyncio.ensure_future(u.give()) for _n in range(2)]
+            for _n in range(5):
+                await _asyncio.sleep(0)
+            early = list(u.sent)
+        _hl_u["a write in flight, and two exits at once"] = early, sorted(await _asyncio.gather(*tries)), u.sent
+        _HL_U["a write in flight, and two exits at once"] = [], [0, 1], [("number.u", 5.0)]
+
+
+async def _hl_doubted():
+    """A restart while a command was under way: the record never says that the value before stands; null: a landed one does."""
+    for name, lands, want in (("a call nobody heard back from", False, [("number.u", 5.0)]), ("a call that landed", True, [])):
+        async with _HlUnit(same_stands=True) as u:
+            for value in (5.0, 9.0):
+                await u.arm()
+                if value == 5.0 or lands:
+                    await _hl_or.landed(u.entry, "_hl_u", 5.0)
+            u.entry = FakeEntry(entry_id=u.entry.entry_id)
+            await u.give()
+            _hl_u[name], _HL_U[name] = u.sent, want
+    for name, before, want in (("what is told of a value that stood", 5.0, 1), ("of another", 9.0, 0), ("of none", None, 0)):
+        async with _HlUnit() as u:
+            await u.arm()
+            await _hl_or.landed(u.entry, "_hl_u", before)
+            saves = []
+
+            async def save(_held, saves=saves):
+                saves.append(1)
+            with _BrSwap(_hl_or, _save=save):
+                await u.arm()
+            _hl_u[name], _HL_U[name] = len(saves), want
+    # An entity in the slot of one that is gone: the same by its registry id, or where that is not kept by what it shows.
+    for name, ids, written, there, want in (
+            ("the same by id", ("a", "a"), 1.0, False, (5.0, 0)), ("another by id", ("a", "b"), 7.0, False, (7.0, 1)),
+            ("the same by its value", (None, None), 7.0, False, (5.0, 0)), ("the old one not kept", (None, "b"), 7.0, False, (5.0, 0)),
+            ("another by its value", (None, None), 6.0, False, (7.0, 1)), ("nobody knows what was written", ("a", None), None, False, (7.0, 1)),
+            ("the old one is there", (None, None), 7.0, True, (7.0, 0))):
+        async with _HlUnit(state="7") as u:
+            for entity, known in zip(("number.old", "number.u"), ids):
+                if known:
+                    _hl_er.async_get(u.hass).add(entity, unique_id=entity, id=known)
+            if there:
+                u.hass.states.set("number.old", FakeState("7"))
+            (await _hl_or._armed_record(u.hass, u.entry)).left = [("_hl_u", _hl_or.Hold("number.old", 5.0, written=written, registry_id=ids[0]))]
+            await u.give(only=())
+            await u.arm()
+            _hl_u[name], _HL_U[name] = (u.held.armed["_hl_u"].before, len(u.held.left)), want
+    shown = FakeHass({"select.m": FakeState("Heating"), "switch.s": FakeState("off"), "number.n": FakeState("38.04"), "number.o": FakeState("0")})
+    _hl_u["what an entity shows"] = [_hl_or._shows(shown, e, v) for e, v in (
+        ("select.m", "heat"), ("select.m", "DHW"), ("switch.s", 0.0), ("switch.s", 1.0), ("number.n", 38.0), ("number.n", 37.0), ("number.x", 38.0), ("number.o", 0.1))]
+    _HL_U["what an entity shows"] = [True, False, True, False, True, False, False, True]
+    for name, step in (("a start", lambda u: _hl_or.async_setup(u.hass, u.entry, u.cfg)),
+                       ("a cycle", lambda u: _hl_or.async_cycle(u.hass, u.entry, u.cfg, False, False))):
+        async with _HlUnit() as u:
+            await u.arm()
+            await _hl_or.landed(u.entry, "_hl_u", 7.0)
+            del u.hass.states._states["number.u"]
+            u.cfg["e"] = "number.v"
+            if name == "a cycle":
+                u.held.left = [("_hl_u", u.held.armed.pop("_hl_u"))]
+            await step(u)
+            u.entry = FakeEntry(entry_id=u.entry.entry_id)
+            await _hl_or._armed_record(u.hass, u.entry)
+            _hl_u[f"{name} saves the new name"], _HL_U[f"{name} saves the new name"] = u.armed(), ("number.v", 5.0)
+
+
+async def _hl_twice():
+    """Two exits at once over two entities their slots have left, the first slow: each is given back once."""
+    async with _HlUnit() as u:
+        answered, take = _asyncio.Event(), u.write
+
+        async def write(hass, entity, value):
+            if entity == "number.u":
+                await answered.wait()
+            return await take(hass, entity, value)
+        u.write = write
+        await u.arm()
+        u.held.armed.clear()
+        u.held.left = [("_hl_u", _hl_or.Hold("number.u", 5.0)), ("_hl_u", _hl_or.Hold("number.v", 7.0))]
+        tries = []
+        for _n in range(2):
+            tries.append(_asyncio.ensure_future(u.give()))
+            for _m in range(9):
+                await _asyncio.sleep(0)
+        answered.set()
+        _hl_u["two exits over two entities left"] = *await _asyncio.gather(*tries), sorted(u.sent), u.held.left
+        _HL_U["two exits over two entities left"] = 1, 1, [("number.u", 5.0), ("number.v", 7.0)], []
+
+
+async def _hl_row():
+    """What v12.0.0's row becomes: a hold on each entity a service can write, and no value last written."""
+    from heatpump_optimizer import hold_migration
+    for mode in ("select.pump_mode", "sensor.pump_mode"):
+        hass, entry = _hl_plant(heat_pump_mode_entity=mode)
+        await _ca_pa.store_of(hass, entry.entry_id).async_save({"written": {"mode": ["HEATDHW", 0], "dhw_setpoint": [50.0, 0], "silent": [True, 0]}})
+        new = await hold_migration.async_migrated(hass, entry, {"armed": {hold_migration.ROW: None}}, _hl_or._FACTORIES)
+        _hl_u[f"the row with {mode}"] = {v["entity_id"]: (v["value"], v.get("written")) for v in new["armed"].values()}
+        _HL_U[f"the row with {mode}"] = {**({mode: ("HEATDHW", None)} if mode.startswith("select") else {}),
+                                         "number.dhw_set": (50.0, None), _HL_SILENT: (0.0, None)}
+
+
+async def _hl_disinfection():
+    """The switch whose ON raised but arrived is off again once the cycle is over; one with no state is asked nothing and owned by nobody."""
+    for name, state, arrives, want in (("an ON that raised and arrived", "off", True, (False, ["switch.d"], 1, "off", [])),
+                                       ("an ON that raised and did not", "off", False, (False, ["switch.d"], 1, "off", [])),
+                                       ("an ON to a switch with no state", "unknown", False, (False, [], 0, "unknown", []))):
+        now, saves, sent = [state], [], []
+
+        async def service(_domain, what, _data, now=now, sent=sent, arrives=arrives):
+            sent.append(what)
+            if what == "turn_off" or arrives:
+                now[0] = what[5:]
+            if what == "turn_on":
+                raise RuntimeError("timeout")
+
+        async def persist(saves=saves):
+            saves.append(1)
+        switch = _hl_dis.DisinfectionSwitch(
+            {"dhw_disinfection_switch_entity": "switch.d", "dhw_disinfection_mode": "control"}, service, lambda _e, now=now: now[0])
+        switch.persist, switch.observed = persist, False
+        on = await switch.turn_on(dhw_blocked=False)
+        owned = list(switch.owned)
+        on = await switch.turn_on(dhw_blocked=False) or on
+        switch.end_boost()
+        for _n in range(2):
+            switch._readings = {"switch.d": (now[0] == "on" if now[0] in ("on", "off") else None, None)}
+            await switch.release(_R11AR_T0)
+        _hl_u[name], _HL_U[name] = (on, owned, len(saves), now[0], switch.owned), want
+
+
+async def _hl_closing():
+    hooked = []
+
+    async def hook(*_a):
+        hooked.append(1)
+    kinds = {**_hl_or.HOLDS, "_hl_u": _hl_or._given_on("a unit", "stop")}
+    for name, reason, closing, want in (("a stop runs the hook", "stop", False, 1), ("a stop after an unload does not", "stop", True, 0),
+                                        ("a removal does not", "remove", False, 0)):
+        async with _HlUnit(before_stop=hook) as u:
+            failed = []
+            with _BrSwap(_hl_or, HOLDS=kinds, log_held=lambda _o, key, on, *_a, **_k: on and failed.append(key)):
+                await u.arm()
+                u.held.closing, u.held.later = closing, lambda: hooked.append("timer")
+                hooked.clear()
+                await _hl_or.async_let_go(u.hass, u.entry, u.cfg, reason)
+            _hl_u[name] = hooked.count(1), "timer" in hooked, u.sent, failed
+            _HL_U[name] = want, reason == "remove", [("number.u", 5.0)], []
+    async with _HlUnit() as u:
+        await u.arm()
+        hold = u.held.armed.pop("_hl_u")
+        u.held.left.append(("_hl_u", hold))
+        await _hl_or.async_let_go(u.hass, u.entry, u.cfg, "stop")
+        _hl_u["a stop leaves an entity its slot left to the next start"], _HL_U["a stop leaves an entity its slot left to the next start"] = u.sent, []
+    for name, kind in (("a start after a stop that did not land says so", "stop"), ("no other hold is named so", "mode_off")):
+        async with _HlUnit() as u:
+            with _BrSwap(_hl_or, HOLDS={"_hl_u": _hl_or._given_on("a unit", kind)}):
+                await u.arm()
+                await _hl_or.async_setup(u.hass, u.entry, u.cfg)
+            _hl_u[name], _HL_U[name] = [m.split(";")[0] for m in u.said], (
+                ["The last run ended without switching a unit back on"] if kind == "stop" else [])
+    _hl_u["names"] = _hl_or._names(["x", "heat_curve", "disinfection"])
+    _HL_U["names"] = "the disinfection switch and the heat-curve entity and x"
+    async with _HlUnit() as u:
+        await u.arm()
+        with _BrSwap(_hl_or.fault_hold, held=lambda _entry: True):
+            kept = [await _hl_or.async_cycle(u.hass, u.entry, {"e": "number.v"}, off, False) for off in (False, True)]
+        _hl_u["a latched fault keeps what the config does not command, until Off"] = kept, u.sent
+        _HL_U["a latched fault keeps what the config does not command, until Off"] = [0, 1], [("number.u", 5.0)]
+
+
+async def _hl_kept():
+    """What is saved, and what is read back."""
+    saved = []
+
+    class _Store:
+        async def async_save(self, data):
+            saved.append(data)
+    hold = _hl_or.Hold("number.u", 5.0)
+    for what in ({}, {"left": [("k", hold)]}, {"consumers": {"k": {}}}):
+        await _hl_or._save(_hl_or._Held(_Store(), **what))
+    _hl_u["what is saved"], _HL_U["what is saved"] = [sorted(d) for d in saved], [["armed"], ["armed", "left"], ["armed", "state"]]
+    rows = ({"value": 1.0}, {"entity_id": "e"}, {"entity_id": "e", "value": "abc"}, {"entity_id": "e", "value": "HEATDHW", "written": "abc"},
+            {"entity_id": "e", "value": None}, {"entity_id": "e", "value": 2, "written": 3, "fixed": True})
+    _hl_u["what is read back"] = [_hl_or._hold_of(row) for row in rows]
+    _HL_U["what is read back"] = [None, None, None, _hl_or.Hold("e", "HEATDHW"), _hl_or.Hold("e", None), _hl_or.Hold("e", 2.0, True, 3.0)]
+
+
+async def _hl_owing():
+    """The repair at exactly seven days, and its value in the words of a switch."""
+    asked = []
+    for entity, before in (("switch.u", 0.0), ("switch.u", 1.0), ("number.u", 5.0), ("select.u", "HEATDHW")):
+        async with _HlUnit(entity, "x", write_unread=True) as u:
+            await u.arm()
+            u.held.armed["_hl_u"].before = before
+            with _BrSwap(_hl_issues, set_issue=lambda _h, _i, _on, **kw: asked.append(kw["placeholders"]["value"])):
+                for days, seconds in ((0, 0), (7, -1), (7, 0)):
+                    _ca_dt.freeze(_R11AR_T0 + timedelta(days=days, seconds=seconds))
+                    _hl_or._owe(u.hass, u.entry, "_hl_u", u.held.armed["_hl_u"])
+                    asked.append(None)
+    _hl_u["the repair"] = asked
+    _HL_U["the repair"] = [v for said in ("off", "on", "5.0", "Heating + DHW") for v in (None, None, said, None)]
+
+
+async def _hl_reading():
+    """The slots' own rules beside the ledger."""
+    hass = FakeHass({"select.m": FakeState("Cooling", attributes={"options": ["Cooling", "Heating"]}), "number.h": FakeState("21.4"),
+                     _HL_FAULT: FakeState("on", last_updated=_R11AR_T0 + timedelta(hours=1))})
+    try:
+        put = await _hl_ps.put("mode", hass, "select.m", "HEATDHW")
+    except RuntimeError as err:
+        put = str(err)
+    after = _hl_fh.FAULT_HOLD_AFTER
+    _hl_u["the slots"] = (put, hass.services.calls, _hl_ps.cools(hass, "select.m"), _hl_ps.slot_reading(hass, "night_start_hour", "number.h"),
+                          [_hl_fh._long_enough(_R11AR_T0, _R11AR_T0 + after - timedelta(seconds=s)) for s in (0, 1)],
+                          _hl_fh._since(None, hass, {"heat_pump_fault_entity": _HL_FAULT}, _R11AR_T0)[0])
+    _HL_U["the slots"] = "the select offers no HEATDHW", [], True, 21, [True, False], _R11AR_T0
+    cfg = {"heat_curve_displace_entity": "number.c", "heat_curve_target_kind": "persistent"}
+    sent = []
+    for fixed, before in ((True, 0.0), (False, 30.0)):  # the offset kind's 0, still held, is no level; a level of its own is
+        hass, entry = FakeHass({"number.c": FakeState("30", unit="°C", attributes={"min": 20, "max": 60, "step": 1})}), FakeEntry(
+            data=cfg, entry_id=f"hlu_{next(_R11AR_IDS)}")
+        (await _hl_or._armed_record(hass, entry)).armed["heat_curve"] = _hl_or.Hold("number.c", before, fixed)
+        await _wh_hc.write_persistent(hass, entry, _hl_cm.EntryConfig.from_mapping(cfg), 2)
+        sent.append([call[2]["value"] for call in hass.services.calls])
+    _hl_u["a curve level"], _HL_U["a curve level"] = sent, [[32.0], [32.0]]
+    hass, entry = _hl_plant()
+    c = await _hl_start(hass, entry)
+    inp, held = c.arbiter_inputs(), _ca_pa.state_for(c)
+    told = []
+    with _BrSwap(_ca_pa, _report_write=lambda *a: told.append((a[4], a[5][0], a[-1]))):
+        for value in ("heat", "HEATDHW"):
+            _ca_pa._slot_restored("mode", entry, "select.pump_mode", value)
+            held.written.setdefault("mode", ("heat", _R11AR_T0))
+    kept = []  # what a restore of another entity, then of the slot's own, leaves of the arbiter's record
+    for supply, water in (("switch.old", "number.old"), ("switch.hp", "number.water_set")):
+        _ca_pa._supply_restored(entry, supply, 1.0)
+        _ca_pa._space_restored(entry, water, 45.0)
+        kept.append((held.supply is not None, "space_setpoint" in held.written))
+    _hl_u["whose record a restore ends"], _HL_U["whose record a restore ends"] = kept, [(True, True), (False, False)]
+    hass.services.calls.clear()
+    hass.states.get("switch.hp").state = "off"
+    _hl_u["the arbiter"] = (_ca_pa._everyday_c(inp), _ca_pa._everyday_now(FakeEntry()), told, await _ca_pa._write(c, inp, "space_setpoint", None, _R11AR_T0),
+                            hass.services.calls, [_ca_pa._row_waits(hass, entry, c._config, why) for why in ("mode_off", "unload", "remove")])
+    _HL_U["the arbiter"] = 50.0, None, [("mode", "heat", "release")], True, [], [True, False, False]
+
+
+for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_disinfection, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
+    _hl_u[_hl_part.__name__], _HL_U[_hl_part.__name__] = _hl_run(_hl_part()), None
+R.check("the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person",
+        _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

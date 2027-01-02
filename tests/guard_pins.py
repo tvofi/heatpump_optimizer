@@ -744,7 +744,7 @@ def _service_dispatch_pins() -> dict[str, bool]:
         inp = pump_arbiter.ArbiterInputs(
             hass=coord.hass, config=config, mode="auto", plan=None,
             plan_stale=False, entry_released=False, state=None, thermal=None,
-            params=None, action=None, measured_power_kw=None, disinfecting=False,
+            params=ThermalParameters(), action=None, measured_power_kw=None, disinfecting=False,
         )
         asyncio.run(pump_arbiter._write(coord, inp, slot, value, now))
         calls = [(d, s, dict(data or {})) for d, s, data in coord.hass.services.calls]
@@ -18503,14 +18503,14 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
             t = asyncio.create_task(_writer())
             await asyncio.sleep(0)
             async with or_mod.writing(hass_or, entry_or, pa.CONSUMER):
-                rt = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "off"))
+                rt = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "mode_off"))
                 await asyncio.sleep(0)
                 gate.set()
                 await t
             await rt
             saved_empty = len(saves) >= 2 and pa.CONSUMER in saves[0] and saves[-1] == {}
             n_before = len(saves)
-            await or_mod.async_restore(hass_or, entry_or, cfg_or, "off")
+            await or_mod.async_restore(hass_or, entry_or, cfg_or, "mode_off")
             noop_ok = len(saves) == n_before
             # Per-key save: arm SUPPLY + CONSUMER, cancel while second key is blocked -> first key already saved disarmed!
             saves.clear()
@@ -18523,7 +18523,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
                     await block_b.wait()
             hb = asyncio.create_task(_hold_b())
             await asyncio.sleep(0)
-            rt2 = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "off"))
+            rt2 = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "mode_off"))
             await asyncio.sleep(0.02)
             rt2.cancel()
             try:

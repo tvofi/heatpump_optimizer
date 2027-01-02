@@ -29,7 +29,7 @@ from .const import (
 from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
 from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
-from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
+from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW, MODES
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
 from .fabric_learning import SENSOR_LEARNERS
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
@@ -292,7 +292,7 @@ _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
 _SNAPSHOT_ROW = "a snapshot with a cell outside its domain is dropped whole (debugger._repair)"
 _FORECAST_ROW = "an issued forecast row with a cell outside its domain is dropped whole (issued_forecasts.repair_row)"
-#: ``off_restore._armed_of``: a baseline is the entity beside its value.
+#: ``off_restore._hold_of``: a baseline is the entity beside its value.
 _COMMAND = "a manual plan is one user command: one unreadable field discards it whole"
 _ARMED = "an entity without its baseline value, or a value without its entity, is dropped: nothing is restored"
 #: The longest span two datetimes bound, in hours: a duration summed from runs
@@ -305,6 +305,15 @@ _LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
 
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
+
+_MODE = Domain("choice", null=True, choices=tuple(MODES))
+
+
+def _hold(at: str, value: Domain = Domain("real", null=True)) -> dict[str, Domain | str]:
+    """The leaves of one ``off_restore.Hold`` of ``value``'s kind stored at ``at``."""
+    return {f"{at}/entity_id": _TEXT._replace(whole=_ARMED), f"{at}/value": value._replace(whole=_ARMED),
+            f"{at}/written": value, f"{at}/fixed": _FLAG, f"{at}/owed_since": _AT0, f"{at}/registry_id": _TEXT}
+
 
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
@@ -570,13 +579,13 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "space_settle/boosted_h": Domain("real", 0.0, _SPAN_MAX_H, null=True),
     },
     "notifier": {"sent/~": _TEXT, "sent/*": _TEXT},
-    # off_restore.py: each armed consumer and the baseline its restore writes,
-    # null for a consumer with a fixed neutral (the heat-curve offset: 0).
-    # An armed entry is the entity beside its baseline (async_arm); a bare
-    # number is an earlier release's entry, which _armed_of still reads.
+    # off_restore.Hold.as_row: each held entity beside the value it goes back to,
+    # null where none was readable, and the last value that landed; ``left``, the same for
+    # entities their slot has left. The pump's mode is a word, every other a number.
+    # An entry that is a bare number or null is v12.0.0's (hold_migration).
     "off_restore": {
-        "armed/~": _TEXT, "armed/*": Domain("real", null=True),
-        "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
+        "armed/~": _TEXT, "armed/*": Domain("real", null=True), **_hold("armed/*"), "left/~": _TEXT, **_hold("left/*/#"),
+        **_hold("armed/pump_arbiter_mode", _MODE), **_hold("left/pump_arbiter_mode/#", _MODE),
     },
     "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
     "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
@@ -601,8 +610,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "mode", "dhw_setpoint", "space_setpoint", "silent",
             "night_start_hour", "night_start_minute", "night_end_hour", "night_end_minute",
         )},
-        # Each night register's reading before the first write, the off
-        # restore's baseline for it (D16-s3-01).
+        # v12.0.0's readings before the first write, which hold_migration reads.
         "night_before/silent": _FLAG,
         **{f"night_before/night_{e}_hour": Domain("int", 0, 23) for e in ("start", "end")},
         **{f"night_before/night_{e}_minute": Domain("int", 0, 59) for e in ("start", "end")},

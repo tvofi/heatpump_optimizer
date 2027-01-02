@@ -2788,9 +2788,13 @@
       "title": "Den lærte modellen ble gjenopprettet fra et øyeblikksbilde",
       "description": "Optimalisererens prediksjoner drev ut av båndet i flere dager mens alle inndata så friske ut, så den lærte modellen ble automatisk rullet tilbake til det siste kjente gode ukentlige øyeblikksbildet. Kontroller at sensorene leser fornuftig, og bekreft at ingenting i huset eller varmesystemet har endret seg. Hvis driften var ekte — nye radiatorer, endret isolasjon — vil lærerne bare lære på nytt fra det gjenopprettede punktet. Hvis prediksjonene fortsatt er feil, bør du se gjennom Modellomstartsrådgiver, som tilbyr en ny tilpasning av skalaen for husets varmetap etter tre rolige dager med data, med en usikkerhet på omtrent ±7-10 %; ingenting brukes før du godtar den."
     },
+    "hold_not_returned": {
+      "title": "En entitet er ikke satt tilbake",
+      "description": "Optimalisereren bruker ikke lenger {entity}, men har ikke kunnet sette den tilbake på sju dager, fordi den ikke svarte. Hvis du fortsatt har enheten, sett {entity} til {value} for hånd. Varselet fjernes av seg selv hvis optimalisereren fortsatt bruker entiteten og den svarer igjen; ellers forsvinner det når Home Assistant starter på nytt."
+    },
     "freq_watchdog": {
       "title": "Frekvensstyringen er stoppet",
-      "description": "Kompressorfrekvensen meldt av {entity} fortsatte å avvike fra den kommanderte verdien, så frekvensstyringen falt tilbake til observer-modus og ingen flere skrivinger gjøres. Dette betyr vanligvis at feil register eller entitet er konfigurert, eller at pumpen er i en beskyttelsesmodus som ignorerer eksterne kommandoer. Sjekk entiteten, og aktiver den på nytt ved å bytte frekvensmodus til observer, lagre og bytte tilbake til styr."
+      "description": "Kompressorfrekvensen meldt av {entity} fortsatte å avvike fra den kommanderte verdien, så frekvensstyringen falt tilbake til observer-modus og verdien entiteten hadde før styringen, ble skrevet tilbake. Ingen flere skrivinger gjøres. Dette betyr vanligvis at feil register eller entitet er konfigurert, eller at pumpen er i en beskyttelsesmodus som ignorerer eksterne kommandoer. Sjekk entiteten, og aktiver den på nytt ved å bytte frekvensmodus til observer, lagre og bytte tilbake til styr."
     },
     "no_plan_after_start": {
       "title": "Ingen varmeplan {minutes} minutter etter oppstart",

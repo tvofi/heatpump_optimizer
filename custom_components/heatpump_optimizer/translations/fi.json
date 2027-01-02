@@ -2788,9 +2788,13 @@
       "title": "Opittu malli palautettiin tilannekuvasta",
       "description": "Optimoijan ennusteet ajautuivat alueen ulkopuolelle useiksi päiviksi, vaikka kaikki syötteet näyttivät terveiltä, joten opittu malli palautettiin automaattisesti viimeisimpään tunnettuun hyvään viikkotilannekuvaan. Tarkista, että anturit näyttävät järkeviä arvoja, ja varmista, ettei talossa tai lämmitysjärjestelmässä ole tapahtunut muutoksia. Jos ajautuma oli todellinen — uudet patterit, muuttunut eristys — oppijat yksinkertaisesti oppivat uudelleen palautetusta pisteestä. Jos ennusteet pysyvät pielessä, tarkista Mallin uudelleenaloituksen neuvoja, joka tarjoaa talon lämpöhäviöasteikon uudelleensovitusta kolmen vakiintuneen päivän todistusaineiston jälkeen, noin ±7–10 %:n epävarmuudella; mitään ei oteta käyttöön, ennen kuin hyväksyt sen."
     },
+    "hold_not_returned": {
+      "title": "Entiteettiä ei ole palautettu",
+      "description": "Optimoija ei enää käytä entiteettiä {entity}, mutta ei ole voinut palauttaa sitä seitsemään päivään, koska se ei vastannut. Jos laite on yhä käytössäsi, aseta {entity} käsin arvoon {value}. Ilmoitus poistuu itsestään, jos optimoija yhä käyttää entiteettiä ja se vastaa jälleen; muuten se poistuu, kun Home Assistant käynnistyy uudelleen."
+    },
     "freq_watchdog": {
       "title": "Taajuusohjaus pysäytetty",
-      "description": "Entiteetin {entity} ilmoittama kompressorin taajuus poikkesi toistuvasti komennetusta arvosta, joten taajuusohjaus palasi tarkkailutilaan eikä enempää kirjoituksia tehdä. Tämä tarkoittaa yleensä, että väärä rekisteri tai entiteetti on määritetty tai pumppu on suojatilassa, joka ohittaa ulkoiset komennot. Tarkista entiteetti ja ota se uudelleen käyttöön vaihtamalla taajuustila arvoon Tarkkaile, tallentamalla ja vaihtamalla takaisin arvoon Ohjaus."
+      "description": "Entiteetin {entity} ilmoittama kompressorin taajuus poikkesi toistuvasti komennetusta arvosta, joten taajuusohjaus palasi tarkkailutilaan ja entiteetin ohjausta edeltänyt arvo kirjoitettiin takaisin. Enempää kirjoituksia ei tehdä. Tämä tarkoittaa yleensä, että väärä rekisteri tai entiteetti on määritetty tai pumppu on suojatilassa, joka ohittaa ulkoiset komennot. Tarkista entiteetti ja ota se uudelleen käyttöön vaihtamalla taajuustila arvoon Tarkkaile, tallentamalla ja vaihtamalla takaisin arvoon Ohjaus."
     },
     "no_plan_after_start": {
       "title": "Ei lämmityssuunnitelmaa {minutes} minuuttia käynnistyksen jälkeen",

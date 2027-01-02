@@ -2788,9 +2788,13 @@
       "title": "Gelerntes Modell wurde aus einem Snapshot wiederhergestellt",
       "description": "Die Vorhersagen des Optimierers lagen mehrere Tage lang außerhalb des Sollbereichs, obwohl alle Eingaben einwandfrei aussahen. Daher wurde das gelernte Modell automatisch auf den jüngsten bewährten wöchentlichen Snapshot zurückgesetzt. Prüfe, ob die Sensoren plausible Werte liefern und ob sich am Haus oder an der Heizungsanlage nichts geändert hat. Falls die Drift real war – neue Heizkörper, geänderte Dämmung –, lernen die Lernmodelle ab dem wiederhergestellten Stand einfach neu. Bleiben die Vorhersagen daneben, prüfe den Modellneustart-Ratgeber, der nach drei eingeschwungenen Tagen an Daten eine Neuanpassung des Wärmeverlust-Maßstabs des Hauses mit einer Unsicherheit von etwa ±7–10 % anbietet; nichts wird angewendet, bevor du zustimmst."
     },
+    "hold_not_returned": {
+      "title": "Eine Entität wurde nicht zurückgestellt",
+      "description": "Der Optimierer verwendet {entity} nicht mehr, konnte sie aber sieben Tage lang nicht zurückstellen, weil sie nicht geantwortet hat. Wenn du das Gerät noch hast, stelle {entity} von Hand auf {value}. Dieser Hinweis verschwindet von selbst, wenn der Optimierer die Entität noch verwendet und sie wieder antwortet; andernfalls verschwindet er beim nächsten Neustart von Home Assistant."
+    },
     "freq_watchdog": {
       "title": "Frequenzregelung wurde eingestellt",
-      "description": "Die von {entity} gemeldete Verdichterfrequenz wich wiederholt vom Sollwert ab, daher ist die Frequenzregelung in den Beobachtungsmodus zurückgefallen und es werden keine weiteren Schreibvorgänge mehr ausgeführt. Meist ist das falsche Register oder die falsche Entität konfiguriert, oder die Pumpe befindet sich in einem Schutzmodus, der externe Befehle ignoriert. Prüfe die Entität und aktiviere die Regelung dann erneut: Frequenzmodus auf Beobachten stellen, speichern und wieder auf Steuern stellen."
+      "description": "Die von {entity} gemeldete Verdichterfrequenz wich wiederholt vom Sollwert ab, daher ist die Frequenzregelung in den Beobachtungsmodus zurückgefallen und der Wert, den die Entität vor der Regelung hatte, wurde zurückgeschrieben. Weitere Schreibvorgänge erfolgen nicht. Meist ist das falsche Register oder die falsche Entität konfiguriert, oder die Pumpe befindet sich in einem Schutzmodus, der externe Befehle ignoriert. Prüfe die Entität und aktiviere die Regelung dann erneut: Frequenzmodus auf Beobachten stellen, speichern und wieder auf Steuern stellen."
     },
     "no_plan_after_start": {
       "title": "Kein Heizplan {minutes} Minuten nach dem Start",
