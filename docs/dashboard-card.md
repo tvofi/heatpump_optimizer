@@ -375,12 +375,13 @@ large side effect for a font size.
 Pinch to zoom, or hold Ctrl and scroll. Swipe sideways with two fingers to pan,
 hold Shift and scroll, or drag the chart background.
 
-A small row of buttons overlays the top of the chart: zoom out, zoom in, and
-back to the whole plan. Where the chart is drawn too small for the buttons to
+A small row of buttons belongs to the chart: zoom out, zoom in, and back to the
+whole plan. In the enlarged view they stand above the chart at its right edge.
+On the dashboard they overlay its top, and where the chart is drawn too small for the buttons to
 clear the *now* label (touch screens, and narrower charts with a mouse), they
-sit in a row of their own above it and are always shown. There is no pan button — panning is a drag or a
+sit in a row of their own above it. In a row of their own they are always shown. There is no pan button — panning is a drag or a
 sideways gesture only — and the reset button stays disabled until the view has
-actually been changed. The row fades in when you hover the chart or focus one
+actually been changed. Over the chart the row fades in when you hover it or focus one
 of its buttons, and is permanently visible on touch devices, where there is no
 hover and the buttons are the only way to zoom without a trackpad. It is drawn
 at all only when the plan is long enough to be worth zooming into.
@@ -571,7 +572,9 @@ the browser's top layer and cannot be clipped by a dashboard column or hidden
 behind another card.
 
 It is laid out as a column bounded by the viewport: the title and legend keep
-their place, and everything below them scrolls when it does not fit. The chart
+their place, and everything below them scrolls when it does not fit. All of it
+stands between one left edge and one right edge. A table that is too wide for a
+phone scrolls in a box of its own, and a line above it says so. The chart
 keeps its exact aspect ratio rather than being squeezed to fill the space, since
 it is drawn with `preserveAspectRatio="none"` and constraining its height would
 stretch every axis label sideways.
@@ -762,7 +765,8 @@ figure of its own.* The page shows, top to bottom:
 - **Something looks wrong?** **Download diagnostics** saves the integration's
   diagnostics file for a bug report; if the card cannot fetch it, the button
   opens the integration's page in Home Assistant, whose menu has the same
-  download. The file holds the last diagnosis, the input states, a plan
+  download. Home Assistant gives the file to administrators only, so any other
+  user reads that an administrator can download it, in place of the button. The file holds the last diagnosis, the input states, a plan
   summary (counts and totals, no per-step series) and the learning view, with
   the token, the entry name, every `person.*`, `device_tracker.*` and `calendar.*` entity id and
   the location removed.

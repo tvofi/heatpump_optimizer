@@ -365,6 +365,10 @@ function gridStates(plan) {
           comfort_sek: -3.1, cheaper_hours_sek: 131.4, cooler_rooms_sek: -3.1, less_energy_sek: -29.5, fuel_sek: { wood: 12.3 } },
         { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: null, savings_pct: null, old_basis: true, saving_wood_cost: "not_counted" }] } } },
       steps: [["cardClick"], ["page", "savings"]] }),
+    S("savings_page_scenario", { states: { ...planStates(plan), "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1",
+      attributes: { unit_of_measurement: "SEK", scenario_savings: { label: "Fixed price", status: "currency_mismatch" }, savings_months: [
+        { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, scenario_savings_sek: 40, scenario_savings_pct: 4.4 }] } } },
+      steps: [["cardClick"], ["page", "savings"]] }),
     S("savings_page_floor", { states: { ...planStates(plan), "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1",
       attributes: { unit_of_measurement: "SEK", savings_months: [
         { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: null, savings_pct: null, below_meter_floor: true }] } } },
@@ -503,11 +507,12 @@ async function receiptOnPhone({ browser, check, plan }) {
     plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15, room: Array(97).fill(21), cost: Array.from({ length: 97 }, (_, i) => i / 20),
       measured: { t: [6, 12, 24], room: [20.7, 20.4, 20], cost: [1, 2, 5] } } } };
   const seen = [];
+  // Whatever font the machine has, its figures are set as wide as Roboto's, so the slack is one number everywhere.
   for (const [language, width] of [360, 320].flatMap((w) => ["en", "sv", "de", "fi", "nb", "da"].map((l) => [l, w]))) {
     const ctx = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
     await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
     const page = await ctx.newPage();
-    await page.setContent(`<!doctype html><style>html{${THEMES.light}}body{margin:0;padding:8px;font-family:Roboto,sans-serif}</style>`);
+    await page.setContent(`<!doctype html><style>html{${THEMES.light}}body{margin:0;padding:8px;font-family:Roboto,sans-serif;font-size-adjust:ch-width 0.5615}</style>`);
     await page.addScriptTag({ path: CARD_SRC });
     seen.push({ language, width, ...await page.evaluate(([states, language]) => {
       const c = document.createElement("heatpump-optimizer-card");
@@ -523,7 +528,7 @@ async function receiptOnPhone({ browser, check, plan }) {
       // The least width the table can take: what is left beside it holds for a wider font too.
       const table = body.querySelector(".receipt-table"), width = table.style.width;
       table.style.width = "1px";
-      const slack = Math.round(body.clientWidth - table.getBoundingClientRect().width);
+      const slack = Math.round(body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft) - table.getBoundingClientRect().width);
       table.style.width = width;
       const ticks = [...body.querySelectorAll(".replay > svg text")].slice(-5).map((e) => e.getBoundingClientRect());
       return { cells: cells.length, slack, cut: cells.filter((e) => ink(e).getBoundingClientRect().right > edge).map((e) => e.textContent),
@@ -534,6 +539,296 @@ async function receiptOnPhone({ browser, check, plan }) {
   }
   check("D4-s3-06 on a phone of 360 and of 320 px the receipt cuts no figure and parts no amount or energy from its unit, and the replay's hours stand apart",
     seen.every((s) => s.cells >= 9 && s.slack >= 12 && !s.cut.length && !s.parted.length && s.gap > 4), JSON.stringify(seen));
+}
+
+/** Everything step 2 of the house card lines up, in one fixture: both window lists, a wood fire, a
+ * return time, three boosts, a receipt with reasons, a scenario that cannot be read, unpriced sensors. */
+function alignStates(plan) {
+  const st = { ...pageStates(plan) };
+  const at = Date.parse(plan.dhw_plan.forecast[0].t), iso = (h) => new Date(at + h * HOUR).toISOString();
+  for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) {
+    st[id] = { ...st[id], attributes: { ...st[id].attributes, day_start_hour: 7, day_end_hour: 22,
+      comfort_temp_day: 21, dhw_min_temperature: 45, dhw_min_temperature_max: 50, dhw_setpoint: 55,
+      dhw_windows_spec: "Mo-Fr 06:00-08:30, 17:00-22:00", quiet_silent_windows_spec: "22:00-06:00",
+      quiet_off_windows_spec: "12:00-13:00", quiet_silent_not_enforced: true, silent_mode_power_fraction: 0.8,
+      wood_fuel: { ready: true, cheaper: true, show_whatif: true, slots: [] } } };
+  }
+  const space = st[DEFAULT_SPACE].attributes;
+  space.forecast = space.forecast.map((p, i) => ({ ...p, price_known: i < 40 }));
+  space.sensor_advisor = { ...space.sensor_advisor, candidates: [...space.sensor_advisor.candidates,
+    { key: "heat_pump_power_entity", label: "Heat pump power", priced: false, reason: "no_clamped_parameter" },
+    { key: "flow_meter_entity", label: "Flow meter", priced: false, reason: "no_clamped_parameter" }] };
+  st["switch.heat_pump_optimizer_away"] = { state: "on", attributes: {} };
+  st["datetime.heat_pump_optimizer_away_return"] = { state: iso(30), attributes: {} };
+  st["binary_sensor.heat_pump_optimizer_away_mode"] = { state: "on", attributes: { source: "none" } };
+  for (const id of ["dhw_boost", "boost_space", "block_space", "block_dhw"]) st[`switch.heat_pump_optimizer_${id}`] = { state: "off", attributes: {} };
+  st["sensor.heat_pump_optimizer_plan_monthly_savings"] = { state: "80", attributes: { unit_of_measurement: "SEK",
+    scenario_savings: { label: "Fixed price", status: "currency_mismatch" },
+    savings_months: [["2026-01", 9000, 8200, 800], ["2025-12", 7000, 7120, -120]].map(([month, b, a, s]) => ({ month,
+      baseline_sek: b, actual_sek: a, savings_sek: s, savings_pct: s / b * 100, scenario_savings_sek: s / 2, scenario_savings_pct: 4.4 })),
+    receipts: [{ month: "2026-01", lines: { spot: { kwh: 1238, sek: 498 }, grid_fee: { kwh: 1238, sek: 74 } }, basis: ["spot", "grid_fee"],
+      total_sek: 572, compressor_starts: 212, reasons: { cheap_price: { kwh: 800, sek: 300 }, terminal_value: { kwh: 200, sek: 9.5 }, dhw_window: { kwh: 200, sek: 98 } } }],
+    plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15, room: Array(97).fill(21), cost: Array.from({ length: 97 }, (_, i) => i / 20),
+      measured: { t: [6, 12, 24], room: [20.7, 20.4, 20], cost: [1, 2, 5] } } } };
+  return st;
+}
+
+/** `alignStates` with the Health page's stale input and learners beside it. */
+function alignedEverywhere(plan) {
+  const grid = alignStates(plan), SAVED = "sensor.heat_pump_optimizer_plan_monthly_savings";
+  return { ...healthPageStates(grid, Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR), [SAVED]: grid[SAVED] };
+}
+
+/** One view of a card on `st`: the dashboard ("tile") or a page of the enlarged view, with two wood fires drafted. */
+async function mountAligned(page, { st, language, view, keep = false }) {
+  if (!keep) {
+    await page.goto("about:blank");
+    await page.setContent(`<!doctype html><style>html{${THEMES.light}}body{margin:0;padding:8px;font-family:Roboto,sans-serif}</style>`);
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([states, language]) => {
+      // Home Assistant's own ha-card is a block.
+      customElements.define("ha-card", class extends HTMLElement { connectedCallback() { this.style.display = "block"; } });
+      const c = document.createElement("heatpump-optimizer-card");
+      document.body.appendChild(c);
+      c.setConfig({ type: "custom:heatpump-optimizer-card", what_if: true });
+      c.hass = { states, language, user: { is_admin: true }, themes: { darkMode: false } };
+    }, [st, language]);
+  }
+  if (view !== "tile") await page.evaluate((view) => {
+    const c = document.querySelector("heatpump-optimizer-card");
+    if (!c.dialog.expanded) c._onCardClick({});
+    c.dialog.page = view;
+    if (view === "plan") c.whatIf.draft().woodSlots = [1, 3].map((h) => ({ start: new Date(Date.now() + h * 36e5).toISOString(), end: new Date(Date.now() + (h + 1) * 36e5).toISOString(), liters: 50 }));
+    c.renderForced();
+  }, view);
+  await page.waitForTimeout(40);
+}
+
+/** Run IN the page: what of the open view does not stand on the one grid. */
+function gridFaults([view, floor]) {
+  const c = document.querySelector("heatpump-optimizer-card"), root = c.shadowRoot, out = [];
+  const near = (a, b) => Math.abs(a - b) <= 1, box = (e) => e.getBoundingClientRect();
+  const dlg = root.querySelector("dialog[open]"), scope = dlg || root.querySelector("ha-card");
+  const all = (sel, from = scope) => [...from.querySelectorAll(sel)].filter((e) => e.getClientRects().length && !(!dlg && e.closest("dialog")));
+  const name = (e) => (typeof e.className === "string" && e.className.trim().split(/\s+/).join(".")) || e.tagName.toLowerCase();
+  // A block's edge is where its surface starts, or where its content does when it has none.
+  const edges = (e) => {
+    const r = box(e), s = getComputedStyle(e), px = (k) => parseFloat(s[k]) || 0;
+    const ground = (s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.backgroundColor !== "transparent") || px("borderLeftWidth") > 0;
+    const inner = r.left + e.clientLeft + e.clientWidth; // without the room a scrollbar keeps
+    return ground ? [r.left, r.right] : [r.left + px("paddingLeft"), (e.clientWidth ? inner : r.right) - px("paddingRight")];
+  };
+  const body = dlg && dlg.querySelector(".dlg-body");
+  if (body) {
+    const left = box(body).left + parseFloat(getComputedStyle(body).paddingLeft), right = box(body).left + body.clientWidth;
+    if (body.scrollWidth > body.clientWidth) out.push(`the page scrolls sideways by ${body.scrollWidth - body.clientWidth} px for ${[...body.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > right + 1).slice(-1).map((e) => e.className || e.tagName)}`);
+    const flat = (e) => (/(^| )(setup-page|whatif|wi-section)( |$)/.test(e.className) ? [...e.children].flatMap(flat) : [e]);
+    const blocks = [...[...body.children].flatMap(flat), dlg.querySelector(".dlg-head"), dlg.querySelector(".legend-chips")]
+      .filter((e) => e && e.tagName !== "STYLE" && e.getClientRects().length && !/^(inline|flex-start)/.test(getComputedStyle(e).display) && e.tagName !== "BUTTON");
+    for (const e of blocks) {
+      const [l, r] = edges(e);
+      if (!near(l, left)) out.push(`${name(e)} starts ${(l - left).toFixed(1)} px off the page's left edge`);
+      if (r > right + 1) out.push(`${name(e)} ends ${(r - right).toFixed(1)} px past the page's right edge`);
+    }
+    for (const sel of [".dlg-head", ".chartwrap", ".boost-strip", ".wi-slots", ".health-row", ".fact-inbox-row", ".fact-row"]) for (const e of all(sel)) {
+      const r = edges(e)[1];
+      if (e.closest(".health-cols, .health-inputs") ? false : !near(r, right)) out.push(`${name(e)} ends ${(right - r).toFixed(1)} px before the page's right edge`);
+    }
+    if (!near(box(dlg.querySelector(".close")).right, right)) out.push(`the close button ends ${(right - box(dlg.querySelector(".close")).right).toFixed(1)} px before the page's right edge`);
+  } else {
+    const [left, right] = edges(scope.querySelector(".chartwrap"));
+    for (const e of all(".header, .tiles, .headline, .boost-strip, .legend, .chartwrap")) {
+      const [l, r] = edges(e);
+      if (!near(l, left) || !near(r, right)) out.push(`${name(e)} stands at ${(l - left).toFixed(1)}/${(r - right).toFixed(1)} px off the chart's edges`);
+    }
+  }
+  const one = (what, els, sides = ["left", "right"]) => {
+    for (const side of sides) if (els.some((e) => !near(box(e)[side], box(els[0])[side]))) out.push(`${what}: ${side} ${els.map((e) => box(e)[side].toFixed(1)).join(", ")}`);
+  };
+  if (view === "plan") {
+    one("heating hours", all(".wi-day-start, .wi-day-end"));
+    one("the temperature sliders", all(".wi-temp, .wi-dhw-min"));
+    for (const [list, rows, days, start, end, cut] of [["hot water windows", ".wi-window", ".wi-window .wi-win-days", ".wi-win-start", ".wi-win-end", ".wi-remove"],
+      ["silent windows", ".wi-quiet-window", ".wi-quiet-days", ".wi-quiet-start", ".wi-quiet-end", ".wi-quiet-remove"]]) {
+      if (all(rows).length < 2) out.push(`${list}: ${all(rows).length} rows drawn`);
+      for (const sel of [days, start, end, cut]) one(`${list} ${sel}`, all(sel));
+      for (const row of all(rows)) {
+        const [d, s, e, x] = [days, start, end, cut].map((sel) => box(row.querySelector(sel.split(" ").pop())));
+        if (!near(s.width, e.width)) out.push(`${list}: start ${s.width.toFixed(1)} and end ${e.width.toFixed(1)} px wide`);
+        if (!near(d.left, s.left) || !near(d.right, e.right)) out.push(`${list}: the days do not span the times`);
+        if (d.bottom > s.top + 1) out.push(`${list}: the days are beside the times`);
+        if (!near(x.right, box(row).right) || x.left < d.right) out.push(`${list}: the remove button is not in its own column`);
+      }
+    }
+    one("silent action and days", all(".wi-quiet-action, .wi-quiet-days"));
+    one("the power slider ends with its rows", [...all(".wi-quiet-frac")].map((e) => e.closest(".wi-field")).concat(all(".wi-quiet-window")));
+    for (const e of all("input[type=time], input[type=datetime-local]")) {
+      const has = box(e).width;
+      e.style.width = "max-content";
+      const needs = box(e).width;
+      e.style.width = "";
+      if (has < needs - 1) out.push(`${name(e) || e.type} is ${has.toFixed(0)} px wide and its text needs ${needs.toFixed(0)}`);
+    }
+    if (all(".wi-wood-slot").length < 2) out.push("no two wood fires drawn");
+    for (const sel of [".wi-wood-start", ".wi-wood-end", ".wi-wood-liters", ".wi-remove-wood"]) one(`wood fires ${sel}`, all(sel));
+    const look = (e) => { const s = getComputedStyle(e); return ["backgroundColor", "borderRadius", "fontSize", "fontFamily", "borderTopWidth", "borderTopColor", "color"].map((k) => s[k]).join("|"); };
+    const model = look(scope.querySelector(".wi-day-start"));
+    for (const e of all(".away-strip input:not([type=checkbox]), .whatif input:not([type=range]), .whatif select")) if (look(e) !== model) out.push(`${name(e) || e.type} looks ${look(e)}, the time field ${model}`);
+  }
+  if (view === "savings") {
+    one("the receipt's bars", all(".rb-track"));
+    for (const t of all(".savings-table")) {
+      const w = t.parentElement, s = getComputedStyle(w);
+      if (!/auto|scroll/.test(s.overflowX) || w === body) out.push("a table has no scroll box of its own");
+      else if (w.scrollWidth > w.clientWidth + 1 && (w.tabIndex !== 0 || !w.getAttribute("aria-label"))) out.push("a table's scroll box is out of the keyboard's reach or has no name");
+    }
+    const cs = (e) => { const s = getComputedStyle(e); return [s.fontSize, s.padding, s.borderRadius, s.borderLeftWidth, s.borderLeftStyle, s.borderLeftColor, s.backgroundColor].join("|"); };
+    const note = document.createElement("div");
+    note.className = "space-blocked-alert"; body.appendChild(note);
+    const want = cs(note), banner = all(".savings-scenario-banner")[0]; note.remove();
+    if (!banner || cs(banner) !== want) out.push(`the scenario notice looks ${banner && cs(banner)}, the chart's ${want}`);
+    for (const m of all(".sv-mag")) { const v = box(m.parentElement.querySelector(".sv-val")); if (box(m).top < v.bottom - 3) out.push("a month's bar runs behind its digits"); }
+  }
+  if (view === "advisor") {
+    const unpriced = all(".fact-row").filter((e) => /^\D{8}/.test(e.querySelector(".fact-value").textContent.trim()));
+    if (unpriced.length < 3) out.push(`${unpriced.length} unpriced rows drawn`);
+    for (const e of unpriced) if (e.scrollWidth > e.clientWidth + 1) out.push(`an unpriced row overflows by ${e.scrollWidth - e.clientWidth} px`);
+    if (new Set(unpriced.map((e) => getComputedStyle(e.querySelector(".fact-value")).fontSize)).size > 1) out.push("the unpriced rows differ in size");
+  }
+  if (view === "advisor" && body.clientWidth <= 600) one("the advice's amounts", all(".fact-inbox-row .fact-value"), ["left"]);
+  if (view === "advisor" && body.clientWidth > 700) {
+    one("the advice's amounts", all(".fact-inbox-row .fact-value"), ["right"]);
+    one("the advice's buttons", all(".fact-inbox-row .fact-act"));
+  }
+  if (view === "health") {
+    if (all(".model-bar").length < 2) out.push("no two learners drawn");
+    one("the learners' bars", all(".model-bar"));
+  }
+  for (const e of all("button, input, select, textarea, summary, [role=button]")) {
+    const t = e.type === "checkbox" ? e.closest("label") || e : e, r = box(t);
+    if (e.closest("svg")) continue;
+    if (r.height < floor - 0.5 || (e.type !== "range" && r.width < floor - 0.5)) out.push(`${name(e)} ${r.width.toFixed(0)}x${r.height.toFixed(0)} px, under ${floor}`);
+  }
+  if (view === "tile" || view === "plan") {
+    const svg = scope.querySelector(".chartwrap > svg"), S = box(svg);
+    if (S.width - 2 > 0) {
+      const panels = all(".panel", svg).map(box), lanes = all(".lane", svg).map(box), names = all("text.lane-label", svg).map(box);
+      if (panels.some((p) => Math.abs(S.right - p.right) > 2)) out.push(`the plot ends ${(S.right - panels[0].right).toFixed(1)} px before the chart does`);
+      const ink = all("text", svg).map((e) => [e.textContent, box(e)]);
+      for (const [t, r] of ink) if (r.left < S.left - 10 || r.right > S.right + 1) out.push(`"${t}" is cut at the chart's edge`);
+      const first = Math.min(...ink.map(([, r]) => r.left)) - S.left;
+      if (first > 8) out.push(`the chart's numbers start ${first.toFixed(1)} px in`);
+      if (!names.length || names.length !== lanes.length) out.push(`${names.length} lane names for ${lanes.length} lanes`);
+      names.forEach((n, i) => {
+        if (!lanes[i]) return;
+        if (n.bottom > lanes[i].top + 2) out.push(`lane name ${i} stands on its bar`);
+        if (i && n.top < lanes[i - 1].bottom - 2) out.push(`lane name ${i} stands on the bar above`);
+        if (!near(n.left, panels[0].left)) out.push(`lane name ${i} starts ${(n.left - panels[0].left).toFixed(1)} px off the plot`);
+      });
+      for (const sel of ["text.now-temp", "text.estimated-label"]) {
+        const e = svg.querySelector(sel);
+        if (!e) out.push(`${sel} is not drawn`);
+        else if (panels.some((p) => box(e).top < p.bottom - 2 && box(e).bottom > p.top + 2)) out.push(`${sel} stands in the plot, where the curves cross it`);
+      }
+      ink.forEach(([t, a], i) => { for (const [u, b] of ink.slice(i + 1)) {
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 1 && h > Math.min(a.height, b.height) * 0.4) out.push(`"${t}" and "${u}" overlap`);
+      } });
+    }
+  }
+  return [...new Set(out)];
+}
+
+/** One grid (R13-CARD-HOUSE step 2): every block between the same two edges, every list of fields in
+ * columns, every control at the target floor, every wide table in its own scroll box, no chart label on
+ * ink. In all six languages at the widths of a small phone, a phone, a wide column and a desktop. */
+async function oneGrid({ browser, check, plan, widths = [320, 375, 390, 520, 1100], langs = ["en", "sv", "de", "fi", "nb", "da"], shots }) {
+  const st = alignedEverywhere(plan);
+  const seen = { tile: [], plan: [], setup: [], savings: [], advisor: [], health: [] };
+  for (const coarse of [false, true]) for (const width of widths) {
+    const ctx = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
+    await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
+    await ctx.addInitScript((coarse) => {
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (q) => (/coarse/.test(q) ? { matches: coarse, media: q, addEventListener() {}, removeEventListener() {} } : real(q));
+    }, coarse);
+    const page = await ctx.newPage();
+    for (const language of coarse ? ["de"] : langs) {
+      for (const view of Object.keys(seen)) {
+        await mountAligned(page, { st, language, view, keep: view !== "tile" });
+        for (const f of await page.evaluate(gridFaults, [view, coarse ? 44 : 24])) seen[view].push(`${language} ${width}${coarse ? " coarse" : ""}: ${f}`);
+        if (shots) await shots(page, { language, width, coarse, view });
+      }
+    }
+    await ctx.close();
+  }
+  for (const [view, faults] of Object.entries(seen)) {
+    check(`one grid, ${view === "tile" ? "the dashboard card" : `the ${view} page`}: one left and one right edge, fields in columns, every control at its floor, in six languages from 320 to 1100 px`,
+      !faults.length, `${faults.length} faults; ${faults.slice(0, 12).join("; ")}`);
+  }
+}
+
+/** Every function of the card before the house (R13-CARD-HOUSE), and where a reader finds it: the view, what
+ * is pressed there first, and what must then be drawn, at least so many times. A step that moves or redraws
+ * one changes its row here; no step removes a row. */
+const CARD_FUNCTIONS = [
+  ["the mark, the title and the status pill", "tile", "", [".hpo-mark", ".header .title", ".header .status-pill"]],
+  ["the four figures", "tile", "", [".tile", 4]],
+  ["the savings with what they are measured against", "tile", "", ['[data-stat="savings"]', ".hl-caveat"]],
+  ["the score and its breakdown", "tile", '[data-stat="score"]', [".score-breakdown .sb-row", 3]],
+  ["the plan by reason", "tile", '[data-fold="narrative"]', [".hl-narrative .nl", 3]],
+  ["why now", "tile", '[data-fold="whynow"]', [".hl-fold.unfolded"]],
+  ["boosts of hot water and heating, and the block, of 2, 4, 6 and 8 hours", "tile", "", [".boost-row", 3, ".boost-pill", 12]],
+  ["zoom in, zoom out and the whole plan", "tile", "", [".vc-in", ".vc-out", ".vc-reset"]],
+  ["the chart: three panels, now, estimated prices, the indoor reading, the lanes", "tile", "", [".panel", 3, "line.now", ".now-label", ".estimated-label", ".now-temp", ".lane", 2, ".lane-label", 2]],
+  ["the wood advice", "tile", "", [".wood-alert"]],
+  ["the enlarged view's button", "tile", "", [".expand"]],
+  ["five tabs and the close button", "plan", "", [".dlg-tabs:not(.pv-switch) .dlg-tab", 5, ".close"]],
+  ["the legend's switches and its note", "plan", "", [".chip", 8, ".legend-note"]],
+  ["away and its return time", "plan", "", ["[data-away-toggle]", "[data-away-return]"]],
+  ["the plan page's figures, folds and boosts", "plan", "", [".tile", 4, "[data-fold]", 2, ".boost-pill", 12]],
+  ["zoom on the plan page", "plan", "", [".vc-in", ".vc-out", ".vc-reset"]],
+  ["slots that can be dragged, and what an arrangement costs", "plan", "", [".slot-hit", 2, ".wi-delta", ".wi-pin"]],
+  ["wood fires: start, end, litres, remove, add", "plan", "", [".wi-wood-start", 2, ".wi-wood-end", 2, ".wi-wood-liters", 2, ".wi-remove-wood", 2, ".wi-add-wood"]],
+  ["the heating hours", "plan", "", [".wi-day-start", ".wi-day-end"]],
+  ["hot water windows with their days", "plan", "", [".wi-window .wi-win-days", 2, ".wi-win-start", 2, ".wi-win-end", 2, ".wi-remove", 2, ".wi-add"]],
+  ["silent and off windows and the power kept", "plan", "", [".wi-quiet-days", 2, ".wi-quiet-start", 2, ".wi-quiet-end", 2, ".wi-quiet-action", 2, ".wi-quiet-remove", 2, ".wi-add-quiet", ".wi-quiet-frac"]],
+  ["simulate, save and reset", "plan", "", [".wi-apply", ".wi-save", ".wi-reset", ".wi-result"]],
+  ["the two temperatures", "plan", "", [".wi-temp", ".wi-dhw-min", ".wi-value", 2]],
+  ["the setup drawing, its rows and its tanks", "setup", "", [".setup-box", 4, ".setup-hit", 2, ".tank-bar button"]],
+  ["the setup assistant", "setup", "", [".asst-export", ".asst-answer"]],
+  ["the month's receipt and where its money went", "savings", "", [".receipt-total", ".receipt-table td", 6, ".receipt-bar", 3]],
+  ["yesterday's plan against what was measured", "savings", "", [".replay > svg"]],
+  ["the months, and the scenario beside them", "savings", "", [".savings-table .sv-val", 2, "[data-scenario-toggle]"]],
+  ["advice worth money, with its amounts and buttons", "advisor", "", [".fact-inbox-row .fact-value", 3, ".fact-inbox-row .fact-act", 3]],
+  ["the sensors ranked, and those without an amount", "advisor", "", [".fact-row", 5, ".fact-unpriced-head"]],
+  ["the plan's age and every input's", "health", "", [".health-plan .health-row", "[data-health-input]", 2]],
+  ["what the model has learned", "health", "", [".model-row", 2, ".model-bar", 2]],
+  ["the first plan's checklist, diagnostics and the debug collection", "health", "", [".health-mark", 3, '[data-act="diagnostics"]', '[data-act="debug_start"]']],
+];
+
+async function everyFunction({ browser, check, plan }) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 1000 }, deviceScaleFactor: 1 });
+  await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
+  const page = await ctx.newPage();
+  const gone = [];
+  for (const [what, view, press, want] of CARD_FUNCTIONS) {
+    await mountAligned(page, { st: alignedEverywhere(plan), language: "en", view });
+    for (const miss of await page.evaluate(([press, want, tile]) => {
+      const root = document.querySelector("heatpump-optimizer-card").shadowRoot, out = [];
+      const drawn = (sel) => [...(tile ? root : root.querySelector("dialog[open]")).querySelectorAll(sel)]
+        .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > 0 && !(tile && e.closest("dialog")) || /^line$/.test(e.tagName));
+      if (press) { const at = drawn(press)[0]; if (at) at.click(); else out.push(`no ${press} to press`); }
+      want.forEach((sel, i) => {
+        if (typeof sel !== "string") return;
+        const least = typeof want[i + 1] === "number" ? want[i + 1] : 1, n = drawn(sel).length;
+        if (n < least) out.push(`${n} of ${least} ${sel}`);
+      });
+      return out;
+    }, [press, want, view === "tile"])) gone.push(`${what}: ${miss}`);
+  }
+  await ctx.close();
+  check("every function of the card before the house is still there, open to a reader of a phone", !gone.length, gone.join("; "));
 }
 
 /** R9-UI-3 review, widened by R10-HOTFIX-CARD-HEALTH-TEXT: the card's text in
@@ -952,7 +1247,7 @@ async function blockerHide({ browser, check, plan }) {
       const boxless = [];
       for (const el of scope ? scope.querySelectorAll("*") : []) {
         if (el.closest("svg") || el.matches("style, script, template")) continue;
-        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        if (el.closest("[hidden]") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
         seen++;
         const r = el.getBoundingClientRect();
         if (!el.getClientRects().length || r.width === 0 || r.height === 0) {
@@ -2867,8 +3162,7 @@ async function drawingAndControls({ browser, check, plan, states, setupStates })
   const counted = { touch: { meet: [], still: [], rows: [] }, mouse: { meet: [], still: [], rows: [] } };
   for (const [vw, vh, touch] of [[375, 812, true], [812, 375, true], [768, 1024, true], [768, 1024, false], [1280, 800, false]]) {
     const { ctx, page } = await open(vw, vh, touch, states);
-    const places = vw === 1280 ? ["dialog"] : ["tile", "dialog"];
-    for (const where of places) {
+    for (const where of ["tile", "dialog"]) {
       if (where === "dialog") { await page.evaluate(() => window.__card.dialog.open()); await frames(page); }
       const r = await page.evaluate((where) => {
         const c = window.__card;
@@ -2903,8 +3197,10 @@ async function drawingAndControls({ browser, check, plan, states, setupStates })
       if (!(r.seen >= 100 && r.hi - r.lo > 0.5 && r.buttons === 3)) bucket.still.push(`${at}: seen ${r.seen}, ${r.lo.toFixed(2)}-${r.hi.toFixed(2)}`);
       if (r.meet) bucket.meet.push(`${at}: ${r.meet} of ${r.seen}`);
       if (vw === 1280) {
-        check("null: the 1280x800 mouse dialog keeps the buttons over the chart and they meet nothing",
-          !r.row && r.meet === 0 && r.hi - r.lo > 0.5, JSON.stringify(r));
+        // The enlarged view scrolls, so its buttons have a row of their own at every size.
+        check(where === "tile" ? "null: the 1280x800 mouse dashboard keeps the buttons over the chart and they meet nothing"
+          : "the 1280x800 mouse dialog gives the buttons a row of their own",
+        r.row === (where === "dialog") && r.meet === 0 && r.hi - r.lo > 0.5, JSON.stringify(r));
       }
     }
     await ctx.close();
@@ -4606,6 +4902,8 @@ try {
   // its mirror image -- on the tile and on every dialog page.
   await themeMismatch({ browser, check, plan });
   await receiptOnPhone({ browser, check, plan });
+  await oneGrid({ browser, check, plan });
+  await everyFunction({ browser, check, plan });
   // Carry 0: the default theme switched live, both directions, dialog open.
   await themeLiveSwitch({ browser, check, plan });
   await blockerHide({ browser, check, plan });

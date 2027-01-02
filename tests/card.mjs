@@ -569,6 +569,20 @@ const renamed = build(mkStates("sensor.my_heat_plan", "sensor.my_water_plan", tr
 const renamedDump = collect(renamed.shadowRoot).join("\n");
 check("discovers renamed entities by plan_kind", !/No plan data available yet/.test(renamedDump) && /<svg/.test(renamedDump));
 
+// A renamed plan sensor that is unavailable publishes no marker: it keeps its place, and another heat pump's
+// plan is not shown as this one's. One whose marker says another kind still gives way.
+{
+  const two = mkStates("sensor.my_heat_plan", "sensor.my_water_plan", true);
+  two["sensor.cottage_heat_plan"] = two["sensor.my_heat_plan"];
+  two["sensor.my_heat_plan"] = { state: "unavailable", attributes: {} };
+  const own = build(two, { space_entity: "sensor.my_heat_plan", dhw_entity: "sensor.my_water_plan" });
+  check("an unavailable renamed plan sensor is not replaced by another heat pump's",
+    own.plan.resolveEntity("space") === "sensor.my_heat_plan" && own.plan._mismatchText("space") === "", own.plan.resolveEntity("space"));
+  const wrong = build(two, { space_entity: "sensor.my_water_plan", dhw_entity: "sensor.my_water_plan" });
+  check("a sensor of another kind still gives way, with words",
+    wrong.plan.resolveEntity("space") === "sensor.cottage_heat_plan" && wrong.plan._mismatchText("space") !== "", wrong.plan.resolveEntity("space"));
+}
+
 // --- Scenario 3: older integration without plan_kind; suffix fallback ------
 const legacy = build(mkStates("sensor.space_heating_plan", "sensor.dhw_heating_plan", false));
 const legacyDump = collect(legacy.shadowRoot).join("\n");
@@ -2068,10 +2082,15 @@ check("and its ceiling is reachable inside the dialog's 1700 px cap",
     const m = dump.match(/<rect class="panel" data-panel="\w+" x="([\d.]+)"/);
     return m ? Number(m[1]) : null;
   };
-  const left = vm.runInContext("MARGIN.left", ctx);
+  // The plot starts after its axes' widest number, at least three digits wide.
+  const leftAt = (font) => vm.runInContext("plotLeft", ctx)({ price: { ticks: [0, 1, 2] }, solar: { ticks: [1000] } }, font);
   check("the boosted font carries the left margin with it",
-    frameX(phone.dump) > left + 1e-9 && Math.abs(frameX(wide.dump) - left) < 1e-9,
-    `phone frame x ${frameX(phone.dump)}, wide ${frameX(wide.dump)}, authored ${left}`);
+    frameX(phone.dump) > frameX(wide.dump) + 1e-9 && Math.abs(frameX(wide.dump) - leftAt(10)) < 1e-9,
+    `phone frame x ${frameX(phone.dump)}, wide ${frameX(wide.dump)}, reckoned ${leftAt(10)}`);
+  const plotLeft = vm.runInContext("plotLeft", ctx), at = (...ticks) => plotLeft({ t: { ticks } }, 10);
+  check("the plot starts where it did while a scale goes from 9 to 10 or to 100, and further in for four characters",
+    at(0, 9) === at(0, 10) && at(0, 10) === at(0, 100) && at(0, 1000) > at(0, 100),
+    [at(0, 9), at(0, 10), at(0, 100), at(0, 1000)].join(", "));
 }
 check("an unmeasured dialog is left alone rather than sized from zero",
   dlgOf(0) === 0);
@@ -4744,7 +4763,9 @@ check("the hand-scheduled reason has a label",
   su._render();
   const spInput = su.shadowRoot.querySelector(".sp-setpoint");
   check("the valve-target picker offers a manual setpoint", !!spInput);
-  if (spInput) spInput.value = "21";
+  if (spInput) spInput.value = "21.5";
+  su._hass.locale = { language: "en", number_format: "decimal_comma" };
+  fn("setLanguage")("en", su._hass.locale);
   const callsMv = [];
   su._hass.callService = async (domain, service, data) => {
     callsMv.push([domain, service, data]);
@@ -4758,8 +4779,11 @@ check("the hand-scheduled reason has a label",
     && callsMv[0][1] === "assign_entity"
     && callsMv[0][2].key === "mixing_valve_target_entity"
     && callsMv[0][2].entity_id === ""
-    && callsMv[0][2].manual_setpoint === 21,
+    && callsMv[0][2].manual_setpoint === 21.5,
     JSON.stringify(callsMv[0] && callsMv[0][2]));
+  check("and the note names the setpoint in the reader's own number format", /21,5 °C/.test(su.setup.note || ""), su.setup.note);
+  delete su._hass.locale;
+  fn("setLanguage")("en");
 
   // A failed call must say so rather than looking like it worked.
   su.setup.pickerKey = "lower_floor_temp_entity";
@@ -6482,7 +6506,7 @@ const restartStates = (patch = {}) => {
 // what CAN be pinned is that the rules exist and are scoped as designed.
 {
   check("only the chart claims raw touch input",
-    /\.chartwrap svg \{ touch-action: none; background: var\(--hpo-plot, #ffffff\); \}/.test(cardSrc) &&
+    /\.chartwrap svg \{ touch-action: none; background: var\(--hpo-plot, #ffffff\); overflow: visible; \}/.test(cardSrc) &&
     !/^\s*svg \{[^}]*touch-action/m.test(cardSrc),
     "a blanket svg { touch-action: none } swallowed touch on the setup "
     + "diagram, which on a phone fills the dialog — the page could not be "
@@ -6581,6 +6605,11 @@ const restartStates = (patch = {}) => {
   ]);
   check("the tooltip explains a genuinely shared step, with the sum",
     /Shared step/.test(shared) && /alternates/.test(shared) && /6/.test(shared));
+  fn("setLanguage")("sv");
+  const sum = /(\d\S*) °C/.exec(fn("tooltipHtml")([{ ...row("house_temp", 4.25, T0), label: "", unit: "°C" }]).replace(/<[^>]*>/g, ""))[1];
+  const together = sharedTooltipHtml([row("space_power", 1.2, T0), row("dhw_power", 3.05, T0)]);
+  fn("setLanguage")("en");
+  check("the shared sum is written by the rule of the rows above it", /,/.test(sum) && together.includes(`${sum} kW`), `${sum} in ${together}`);
   check("nearest points from different timestamps are never called shared",
     sharedTooltipHtml([
       row("space_power", 1.2, T0), row("dhw_power", 4.8, T0 + 3600000),
@@ -10816,7 +10845,7 @@ const slotHit = (card, key) => {
   const qDump = collect(qed.shadowRoot).join("\n");
   check("the silent windows list sits under the hot-water windows",
     /class="wi-quiet"/.test(qDump) &&
-    qDump.indexOf("wi-windows") < qDump.indexOf("wi-quiet") &&
+    qDump.indexOf('class="wi-windows"') < qDump.indexOf('class="wi-quiet"') &&
     /Silent windows/.test(qDump));
   check("each silent row is the hot-water row plus an action select",
     (qDump.match(/class="wi-quiet-window"/g) || []).length === 2 &&
@@ -11251,7 +11280,7 @@ const slotHit = (card, key) => {
   const labelFont = (svg) => ((svg.querySelector(".lane-labels") || { innerHTML: "" }).innerHTML.match(/class="lane-label"[^>]*font-size="([\d.]+)"/) || [])[1];
   c.lanes.refreshLanes();
   check("a redraw draws the inline lanes at the inline font and the dialog's at the dialog's",
-    labelFont(svgs[0]) === "8" && labelFont(svgs[1]) === "12",
+    labelFont(svgs[0]) === "10" && labelFont(svgs[1]) === "15",
     `inline ${labelFont(svgs[0])}, expanded ${labelFont(svgs[1])}`);
 
   // On a phone-width card the compact chart's boosted font widens its margins
@@ -11708,14 +11737,14 @@ const slotHit = (card, key) => {
   wi._onCardClick({});
   const wiDump = collect(wi.shadowRoot).join("\n");
   check("what-if wood editor when show_whatif",
-    /wi-add-wood/.test(wiDump) && /whatif\.wood|Wood fire/.test(wiDump),
+    /class="wi-add-wood/.test(wiDump) && /whatif\.wood|Wood fire/.test(wiDump),
     wiDump.match(/wi-add-wood[\s\S]{0,80}/)?.[0]);
   const off = build(withFuel({
     cheaper: false, show_whatif: false, ready: false, slots: [],
   }), { what_if: true });
   off._onCardClick({});
   check("no what-if wood editor when furnace off",
-    !/wi-add-wood/.test(collect(off.shadowRoot).join("\n")));
+    !/class="wi-add-wood/.test(collect(off.shadowRoot).join("\n")));
 }
 
 // --- 3L-G10 (#465): Plan-page Away toggle ---------------------------------
@@ -14308,6 +14337,9 @@ check("without an indoor reading the corner now label is absent",
     check("admin gate: non-admin health checklist keeps the power step but no Assign",
       /data-check="power" data-done="false"/.test(npw.html())
       && !npw.c.shadowRoot.querySelector('[data-check="power"] [data-act="assign"]'));
+    check("Home Assistant gives diagnostics to administrators only: anyone else reads whom to ask and gets no button",
+      !npw.c.shadowRoot.querySelector('[data-act="diagnostics"]') && /An administrator can download the diagnostics/.test(npw.html())
+      && !/An administrator can download/.test(page));
   }
 
   const sig1 = c._signature();
@@ -14860,25 +14892,12 @@ check("without an indoor reading the corner now label is absent",
             && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
             JSON.stringify({ signCalls, fetched, went }));
         }
-        // Non-admin user: auth/sign_path still signs for any user, but /api/diagnostics returns 401;
-        // card must open the integration page instead of handing a signed 401 URL to the browser (#4992 F1).
+        // Home Assistant answers a non-admin's download with 401 although it signs the path (#4992 F1).
         went.length = 0;
-        const naSigned = [], naFetched = [];
         const dgNa = mkHealth(healthStates());
-        dgNa.c.hass = { ...dgNa.c.hass,
-          user: { is_admin: false },
-          callWS: async (msg) => {
-            if (msg.type === "auth/sign_path") { naSigned.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
-            return callWS(msg);
-          },
-          hassUrl: (p) => `https://ha.local${p}`,
-          fetchWithAuth: async (path) => { naFetched.push(path); return { ok: false, status: 401, blob: async () => "" }; } };
-        await pressAct(dgNa, "diagnostics");
-        await tick();
-        check("UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)",
-          naSigned.length === 0 && naFetched.length === 0
-          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
-          JSON.stringify({ naSigned, naFetched, went }));
+        dgNa.c.hass = { ...dgNa.c.hass, user: { is_admin: false } };
+        check("UX-HEALTH G: a non-admin is not offered the download, which Home Assistant would refuse (401)",
+          !dgNa.c.shadowRoot.querySelector('[data-act="diagnostics"]') && went.length === 0, JSON.stringify(went));
         // Admin user whose entry has no diagnostics (404): card checks endpoint before signing and opens entry page.
         went.length = 0;
         const a404Signed = [], a404Fetched = [];
@@ -19113,10 +19132,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && !/#fff\b/i.test(scenCss)
     && !/rgba\(255\s*,\s*152\s*,\s*0/.test(scenCss)
     && /var\(--hpo-accent,/.test(scenCss)
-    && /var\(--hpo-plot,/.test(scenCss)
-    && /var\(--hpo-warn-bg,/.test(scenCss)
-    && /var\(--hpo-ink,/.test(scenCss),
+    && /var\(--hpo-plot,/.test(scenCss),
     scenCss.trim());
+  // #5306: its banner has no look of its own; the one rule of the notices dresses it.
+  check("the scenario's banner is a notice like the chart's, in the same rule",
+    !/banner/.test(scenCss) && /\.wood-alert, \.space-blocked-alert, \.savings-scenario-banner \{[^}]*var\(--hpo-warn/.test(cardSrc), scenCss.trim());
   const chipContrastBad = [];
   for (const theme of ["light", "dark"]) {
     const themed = themeFallbacksFn(scenCss, theme === "dark");
@@ -19156,9 +19176,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   savCard.setConfig({ type: "custom:heatpump-optimizer-card" });
   const savEmptyDark = savCard._savingsPageHtml();
   check("R12 #4415: _savingsPageHtml themes SCENARIO_SAVINGS_CSS fallbacks for dark mode",
-    savHtmlDark.includes(tokens["--hpo-warn-bg"].dark)
-    && savHtmlDark.includes(tokens["--hpo-accent"].dark)
-    && savEmptyDark.includes(tokens["--hpo-warn-bg"].dark)
+    savHtmlDark.includes(tokens["--hpo-accent"].dark)
     && savEmptyDark.includes(tokens["--hpo-accent"].dark),
     `rows=${savHtmlDark.slice(0, 120)} empty=${savEmptyDark.slice(0, 120)}`);
 
@@ -20910,7 +20928,7 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
   panel.whatIf.onAddQuietWindow({ stopPropagation() {} });
   const named = ["wi-remove", "wi-quiet-remove"].map((cls) =>
-    [...html(panel).matchAll(new RegExp(`class="${cls}" data-index="(\\d+)"\\s+title="[^"]*" aria-label="([^"]*)"`, "g"))].map((m) => `${m[1]}:${/\d+/.exec(m[2])}`).join()).join(" ");
+    [...html(panel).matchAll(new RegExp(`class="wi-cut ${cls}" data-index="(\\d+)"\\s+title="[^"]*" aria-label="([^"]*)"`, "g"))].map((m) => `${m[1]}:${/\d+/.exec(m[2])}`).join()).join(" ");
   check("the button beside a window names that window, to the reader and to the card", named === "0:1,1:2 0:1,1:2", named);
 
   const house = fn("processZones")({ parts: ["zone", "buffer", "zone"].map((kind, id) => ({ kind, id })) }).map((p) => p.id).join();
@@ -21035,6 +21053,17 @@ print(json.dumps({
   check("R13 D4-s3-73: the replay is drawn at its wrapper's width, at most 600, with no text under 12",
     vb(340) === 340 && vb(900) === 600 && vb(0) === 600 && fonts.length > 5 && Math.min(...fonts) === 12,
     `${vb(340)}/${vb(900)}/${vb(0)}, fonts ${[...new Set(fonts)]}`);
+  // An axis number is written leftwards from its anchor; the text before it starts the plot.
+  const dear = (k) => {
+    const r = structuredClone(replay);
+    r.attributes.plan_replay.cost = r.attributes.plan_replay.cost.map((v) => v * k);
+    const html = fn("replayHtml")(r, "SEK", 340);
+    const nums = [...html.matchAll(/<text x="([\d.]+)"[^>]*text-anchor="end"[^>]*>([^<]*\d)<\/text>/g)].filter((m) => Number(m[1]) < 200);
+    return { out: nums.filter((m) => Number(m[1]) < fn("textWidth")(m[2], 12)).map((m) => m[2]), starts: new Set(nums.map((m) => m[1])), n: nums.length };
+  };
+  const [cheap, rich] = [dear(1), dear(400)];
+  check("the replay's axes write five figures inside the drawing, and both panels start together",
+    rich.n === 6 && !rich.out.length && rich.starts.size === 1 && cheap.n === 6 && [...cheap.starts][0] === "34", `${[...rich.starts]} ${rich.out}; ${[...cheap.starts]}`);
 }
 
 // R13-CARD-HELPERS: one formatter for numbers, money, percents and clocks; text with its ground; one rule once.
@@ -21099,6 +21128,13 @@ print(json.dumps({
 
   const bare = new Card();
   bare.setConfig({ type: "custom:heatpump-optimizer-card", show_stats: false });
+  const process = new (ctx.customElements.get("heatpump-optimizer-process-card"))();
+  process.setConfig({ type: "custom:heatpump-optimizer-process-card" });
+  const redrawn = ["12", "24"].map((time_format) => {
+    process.hass = { states: {}, language: "en", locale: { language: "en", time_format, number_format: "language" } };
+    return process._signature();
+  });
+  check("D4-s1-02: the process card redraws for the reader's format as well", new Set(redrawn).size === 2);
   const signed = [["12", "language"], ["24", "language"], ["24", "decimal_comma"]].map(([time_format, number_format]) => {
     bare.hass = { states: {}, language: "en", locale: { language: "en", time_format, number_format } };
     return bare._signature();

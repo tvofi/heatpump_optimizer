@@ -108,6 +108,7 @@ const STRINGS = {
     "process.vessel_scale": "tanks drawn to scale from {lo} to {hi} L",
     "process.typical": "typical plumbing (not configured)",
     "process.scroll_hint": "Scroll sideways to inspect the full diagram.",
+    "table.scroll_hint": "Scroll sideways to see the whole table.",
     "process.ramp_legend": "Temperature",
     "process.balance.title": "Mass balance",
     "process.balance.hp": "Heat pump",
@@ -276,6 +277,7 @@ const STRINGS = {
       "it holds the last diagnosis, input states, the current plan and what the model has learned, " +
       "with tokens, names, people, calendars and locations removed.",
     "health.act_diagnostics": "Download diagnostics",
+    "health.support_ask_admin": "An administrator can download the diagnostics for a bug report here.",
     "health.check_price": "Price source connected",
     "health.check_weather": "Weather forecast available",
     "health.check_indoor": "Indoor temperature sensor",
@@ -1285,6 +1287,7 @@ const STRINGS = {
     "process.vessel_scale": "tankar ritade i skala från {lo} till {hi} L",
     "process.typical": "typisk rördragning (ej konfigurerad)",
     "process.scroll_hint": "Skrolla i sidled för att se hela schemat.",
+    "table.scroll_hint": "Skrolla i sidled för att se hela tabellen.",
     "process.ramp_legend": "Temperatur",
     "process.balance.title": "Massbalans",
     "process.balance.hp": "Värmepump",
@@ -1450,6 +1453,7 @@ const STRINGS = {
       "den innehåller senaste diagnosen, indatas tillstånd, den aktuella planen och vad modellen har lärt sig, " +
       "utan nycklar, namn, personer, kalendrar och platser.",
     "health.act_diagnostics": "Ladda ner diagnostik",
+    "health.support_ask_admin": "En administratör kan ladda ner diagnostiken till en felrapport här.",
     "health.check_price": "Priskälla ansluten",
     "health.check_weather": "Väderprognos tillgänglig",
     "health.check_indoor": "Inomhusgivare",
@@ -2407,6 +2411,7 @@ const STRINGS = {
     "process.vessel_scale": "Speicher maßstäblich von {lo} bis {hi} L",
     "process.typical": "typische Verrohrung (nicht konfiguriert)",
     "process.scroll_hint": "Seitlich scrollen, um das gesamte Schema zu sehen.",
+    "table.scroll_hint": "Seitlich scrollen, um die ganze Tabelle zu sehen.",
     "process.ramp_legend": "Temperatur",
     "process.balance.title": "Massenbilanz",
     "process.balance.hp": "Wärmepumpe",
@@ -2569,6 +2574,7 @@ const STRINGS = {
     "health.support_title": "Stimmt etwas nicht?",
     "health.support_detail": "„Diagnose herunterladen“ speichert eine Datei für einen Fehlerbericht: Sie enthält die letzte Diagnose, Eingangszustände, den aktuellen Plan und das, was das Modell gelernt hat, ohne Token, Namen, Personen, Kalender und Standorte.",
     "health.act_diagnostics": "Diagnose herunterladen",
+    "health.support_ask_admin": "Ein Administrator kann hier die Diagnose für einen Fehlerbericht herunterladen.",
     "health.check_price": "Preisquelle verbunden",
     "health.check_weather": "Wettervorhersage verfügbar",
     "health.check_indoor": "Raumtemperatursensor",
@@ -3349,6 +3355,7 @@ const STRINGS = {
     "process.vessel_scale": "säiliöt piirretty mittakaavaan välillä {lo}–{hi} L",
     "process.typical": "tyypillinen putkitus (ei määritetty)",
     "process.scroll_hint": "Vieritä sivusuunnassa nähdäksesi koko kaavion.",
+    "table.scroll_hint": "Vieritä sivusuunnassa nähdäksesi koko taulukon.",
     "process.ramp_legend": "Lämpötila",
     "process.balance.title": "Massatase",
     "process.balance.hp": "Lämpöpumppu",
@@ -3511,6 +3518,7 @@ const STRINGS = {
     "health.support_title": "Näyttääkö jokin olevan vialla?",
     "health.support_detail": "Lataa diagnostiikka -toiminto tallentaa tiedoston vikaraporttia varten: siinä on viimeisin diagnoosi, syötteiden tilat, nykyinen suunnitelma ja se, mitä malli on oppinut. Tunnisteet, nimet, henkilöt, kalenterit ja sijainnit on poistettu.",
     "health.act_diagnostics": "Lataa diagnostiikka",
+    "health.support_ask_admin": "Järjestelmänvalvoja voi ladata vikaraportin diagnostiikan täältä.",
     "health.check_price": "Hintalähde yhdistetty",
     "health.check_weather": "Sääennuste saatavilla",
     "health.check_indoor": "Sisälämpötila-anturi",
@@ -4289,6 +4297,7 @@ const STRINGS = {
     "process.vessel_scale": "tanker tegnet i skala fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigurert)",
     "process.scroll_hint": "Bla sidelengs for å se hele skjemaet.",
+    "table.scroll_hint": "Bla sidelengs for å se hele tabellen.",
     "process.ramp_legend": "Temperatur",
     "process.balance.title": "Massebalanse",
     "process.balance.hp": "Varmepumpe",
@@ -4451,6 +4460,7 @@ const STRINGS = {
     "health.support_title": "Ser noe galt ut?",
     "health.support_detail": "Last ned diagnostikk lagrer en fil til en feilrapport: den inneholder siste diagnose, tilstanden til inndata, gjeldende plan og det modellen har lært, uten tokens, navn, personer, kalendere og steder.",
     "health.act_diagnostics": "Last ned diagnostikk",
+    "health.support_ask_admin": "En administrator kan laste ned diagnostikken til en feilrapport her.",
     "health.check_price": "Priskilde tilkoblet",
     "health.check_weather": "Værvarsel tilgjengelig",
     "health.check_indoor": "Innetemperatursensor",
@@ -5229,6 +5239,7 @@ const STRINGS = {
     "process.vessel_scale": "tanke tegnet i målestok fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigureret)",
     "process.scroll_hint": "Rul sidelæns for at se hele diagrammet.",
+    "table.scroll_hint": "Rul sidelæns for at se hele tabellen.",
     "process.ramp_legend": "Temperatur",
     "process.balance.title": "Massebalance",
     "process.balance.hp": "Varmepumpe",
@@ -5391,6 +5402,7 @@ const STRINGS = {
     "health.support_title": "Ser noget forkert ud?",
     "health.support_detail": "Download diagnostik gemmer en fil til en fejlrapport: den indeholder den seneste diagnose, inputtenes tilstande, den aktuelle plan og det, modellen har lært, uden tokens, navne, personer, kalendere og placeringer.",
     "health.act_diagnostics": "Download diagnostik",
+    "health.support_ask_admin": "En administrator kan downloade diagnostikken til en fejlrapport her.",
     "health.check_price": "Priskilde tilsluttet",
     "health.check_weather": "Vejrprognose tilgængelig",
     "health.check_indoor": "Indetemperatursensor",
@@ -6656,7 +6668,9 @@ const CLOSE_ICON =
   '<path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 // One value axis per panel, on the left (R9-UI-4), so the plot no longer
 // pays for a second left axis or the two right-hand ones.
-const MARGIN = { top: 16, right: 20, bottom: 34, left: 52 };
+// The sides are not margins: the plot ends at the chart's right edge and starts where its own
+// numbers end (`plotLeft`).
+const MARGIN = { top: 16, bottom: 34 };
 // R9-UI-4 (tvofi's D2, concept A; DESIGN.md section 4, archived on the round-9
 // alt tag): three panels stacked on the chart's one time axis, each with
 // its own value scale, gridlines and unit. `axes` are the value scales a
@@ -6759,17 +6773,10 @@ const GRID_OPACITY = 0.3;
 // height with power, which makes them an awkward and inconsistent hit target,
 // whereas a lane is a constant band that reads as a timeline.
 const LANE_H = 15;
-const LANE_GAP = 3;
 const LANE_BOTTOM_INSET = 3;
+// The line over each lane, in em of the chart's font: its name stands there, clear of its bars.
+const LANE_NAME_EM = 1.4;
 const WOOD_LANE_COLOR = "var(--hpo-wood, #7a4510)";
-// R4-D4-01 (#935): the lane labels are authored at 0.8 em of the chart font
-// -- secondary text beside the axis -- but a ratio of the axis font rides the
-// axis floor down: wherever that floor bound, the labels rendered at 0.8 of
-// it (6.4 px on a phone). `renderChart` therefore floors them through the
-// same `chartFontUnits` pass with this em-fraction as their base, so the
-// authored ratio survives where there is room and the 8 px floor takes over
-// where there is not.
-const LANE_LABEL_EM = 0.8;
 // D4-02 (#257): a lane and a slot are targets a finger or a mouse has to
 // land on, and a viewBox unit is not a pixel -- 15 units came out 5.5 px
 // tall on a phone. The editor therefore sizes its targets in PIXELS, from
@@ -9366,6 +9373,9 @@ function themeFallbacks(css, darkMode) {
 // self-contained string with no instance state, moved out of the class
 // so the largest pure member of a 7,900-line god class is a visible
 // seam instead of one method among one hundred and eighty.
+/* Every time, date, number and choice the what-if panel and the away box ask for. */
+const FIELDS = ['.whatif input:not([type="range"])', ".whatif select", '.away-strip input[type="datetime-local"]'].join(", ");
+
 function cardStyleBlock(darkMode) {
   /* #936 (D4-03): SC 2.5.8's 24 px target minimum is owed to every pointer,
      not only to touch -- under a mouse this floor used to be emitted solely
@@ -9405,8 +9415,8 @@ function cardStyleBlock(darkMode) {
   const targetFloorPx = _coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX;
   const htmlTargetFloor = `
         .expand, .close, .viewctl button, .chip, .dlg-tab,
-        .layout-bar button, .whatif button, .whatif input[type="time"],
-        .whatif .wi-win-days, .whatif .wi-viewreset, .sp-actions button,
+        .layout-bar button, .whatif button, ${FIELDS},
+        .whatif .wi-viewreset, .savings-scenario-chip, .sp-actions button,
         /* The advisor page's ranked rows (#1269), the same HTML-button
            surface as the picker's controls: the same floor. */
         .fact-row, .fact-act,
@@ -9422,8 +9432,7 @@ function cardStyleBlock(darkMode) {
            floor (round-5 D4-02, #1220). */
         .sp-filter, .sp-select,
         .slot-menu button,
-        .away-strip label, .away-strip input[type="checkbox"],
-        .away-strip input[type="datetime-local"] {
+        .away-strip label, .away-strip input[type="checkbox"] {
           min-height: ${targetFloorPx}px;
           min-width: ${targetFloorPx}px;
           box-sizing: border-box;
@@ -9445,10 +9454,7 @@ function cardStyleBlock(darkMode) {
         .chip .dot { width: 8px; height: 8px; }
         .dlg-tab { padding: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px); }
         .whatif button { padding: var(--hpo-space-2, 8px) var(--hpo-space-3, 12px); }
-        .whatif .wi-remove {
-          min-width: ${targetFloorPx}px;
-          padding: 0 var(--hpo-space-2, 8px);
-        }
+        .whatif .wi-cut { padding: 0; }
         .viewctl button {
           width: auto; height: auto;
           min-width: ${targetFloorPx}px; min-height: ${targetFloorPx}px;
@@ -9458,7 +9464,7 @@ function cardStyleBlock(darkMode) {
       ha-card { padding: var(--hpo-space-3, 12px) var(--hpo-space-3, 12px) var(--hpo-space-2, 8px) var(--hpo-space-3, 12px); }
       ha-card.clickable { cursor: pointer; }
       .header {
-        font-size: var(--hpo-text-lg, 18px); font-weight: 500; padding: var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px);
+        font-size: var(--hpo-text-lg, 18px); font-weight: 500; padding: var(--hpo-space-1, 4px) 0 var(--hpo-space-2, 8px);
         color: var(--hpo-text, #212121);
         display: flex; align-items: center; gap: var(--hpo-space-2, 8px);
       }
@@ -9516,7 +9522,7 @@ function cardStyleBlock(darkMode) {
          a scroll container. */
       .tiles {
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--hpo-space-2, 8px); padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px);
+        gap: var(--hpo-space-2, 8px); padding: 0 0 var(--hpo-space-2, 8px);
       }
       /* A surface-2 block re-points the text tokens at the ink literals, so
          every descendant that reads --hpo-text or --hpo-text-2 is paired
@@ -9596,7 +9602,7 @@ function cardStyleBlock(darkMode) {
       }
       .headline {
         display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
-        padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px);
+        padding: 0 0 var(--hpo-space-2, 8px);
       }
       /* The savings and score stay (CLAUDE.md: never delete working
          functionality merely to fit), drawn in the tile style above. */
@@ -9642,7 +9648,7 @@ function cardStyleBlock(darkMode) {
         display: flex; align-items: center; gap: var(--hpo-space-2, 8px);
         width: 100%; min-height: ${Math.max(32, targetFloorPx)}px; margin: 0;
         box-sizing: border-box;
-        padding: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
+        padding: var(--hpo-space-1, 4px) 0;
         background: none; border: 0; border-top: 1px solid var(--hpo-divider, #e0e0e0);
         color: var(--hpo-text, #212121); font: inherit;
         font-size: var(--hpo-text-sm, 13px); text-align: left; cursor: pointer;
@@ -9715,7 +9721,7 @@ function cardStyleBlock(darkMode) {
       }
       .sb-text { font-size: var(--hpo-text-xs, 12px); color: var(--hpo-text-2, #727272); }
       .legend {
-        display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px);
+        display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px); padding: 0 0 var(--hpo-space-2, 8px);
       }
       .legend-chips { display: flex; flex-wrap: wrap; gap: var(--hpo-space-1, 4px); }
       /* One rule, two surfaces: the legend's own chips and the layout bar's
@@ -9758,7 +9764,7 @@ function cardStyleBlock(darkMode) {
          the token layer gives it a 4.5:1 literal fallback in both themes:
          the #888 the card used to fall back to measured 3.54:1 on white. */
       .legend-note {
-        margin: 0 var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
+        margin: 0 0 var(--hpo-space-1, 4px);
         font-size: var(--hpo-text-xs, 12px); line-height: 1.35;
         color: var(--hpo-text-2, #727272);
       }
@@ -9803,7 +9809,7 @@ function cardStyleBlock(darkMode) {
       /* Their own row, above a drawing too small to hold them clear of the
          "now" label (controlsNeedRow). Out of hover's reach, so always shown. */
       .viewctl.row {
-        position: static; transform: none; justify-content: center; opacity: 1;
+        position: static; transform: none; justify-content: flex-end; opacity: 1;
         padding-bottom: var(--hpo-space-1, 4px);
       }
       .chartwrap.pannable svg { cursor: grab; }
@@ -9817,7 +9823,9 @@ function cardStyleBlock(darkMode) {
          re-claims the diagram while a drag must move a box, below. */
       /* The axis figures and lane labels stand beside the panels, so the whole
          drawing takes the panels' ground: text and ground from one switch. */
-      .chartwrap svg { touch-action: none; background: var(--hpo-plot, #ffffff); }
+      /* The widest number of an axis starts at the page's edge. In a font wider than the card reckons
+         with it goes into the margin beside the chart and is not cut. */
+      .chartwrap svg { touch-action: none; background: var(--hpo-plot, #ffffff); overflow: visible; }
       .empty {
         padding: var(--hpo-space-5, 24px) var(--hpo-space-3, 12px); text-align: center;
         color: var(--hpo-text-2, #727272); line-height: 1.5em;
@@ -9950,17 +9958,24 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         overflow-x: auto;
         /* Room for the scrollbar so it never lands on top of the chart. */
         scrollbar-gutter: stable;
+        /* What stands a little left of the page's edge, a focus ring or the axis number of a wide font,
+           is drawn in the dialog's own margin and is not cut. */
+        margin-left: calc(-1 * var(--hpo-space-3, 12px)); padding-left: var(--hpo-space-3, 12px);
       }
       dialog.expanded::backdrop {
         background: rgba(0, 0, 0, 0.55);
       }
       .dlg-head {
         display: flex; align-items: center; gap: var(--hpo-space-2, 8px);
-        font-size: var(--hpo-text-lg, 18px); font-weight: 500; padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px);
+        font-size: var(--hpo-text-lg, 18px); font-weight: 500; padding: 0 0 var(--hpo-space-2, 8px);
       }
       .dlg-head .title { flex: 1 1 auto; min-width: 0; }
+      /* The head and the legend keep the scrollbar's room too, so the page under them has their edges. */
       dialog.expanded .dlg-head,
-      dialog.expanded .legend { flex: 0 0 auto; }
+      dialog.expanded .legend { flex: 0 0 auto; overflow: hidden; scrollbar-gutter: stable; }
+      /* The cross stands at the page's right edge, and all of its target is inside the head. */
+      .dlg-head .close { justify-content: flex-end; margin-right: 0; padding-right: 0; }
+      .dlg-head button:focus-visible, .legend button:focus-visible { outline-offset: -2px; }
       .chartwrap.big { aspect-ratio: ${VIEW_W} / ${VIEW_H}; }
       .chartwrap.big svg { height: 100%; }
 
@@ -9975,10 +9990,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          container-type: inline-size also applies inline-axis containment,
          and a dialog sized by its contents then has nothing to size from. */
       dialog.expanded .legend {
-        font-size: var(--hpo-text-base, 14px); gap: var(--hpo-space-2, 8px); padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-3, 12px) var(--hpo-space-1, 4px);
+        font-size: var(--hpo-text-base, 14px); gap: var(--hpo-space-2, 8px); padding: 0 0 var(--hpo-space-3, 12px);
       }
       dialog.expanded .dlg-head {
-        font-size: var(--hpo-text-lg, 18px); padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px); gap: var(--hpo-space-2, 8px);
+        font-size: var(--hpo-text-lg, 18px); gap: var(--hpo-space-2, 8px);
       }
       dialog.expanded .chip {
         font-size: var(--hpo-text-base, 14px); padding: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px); border-radius: 1.3em;
@@ -9993,8 +10008,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         font-size: var(--hpo-text-sm, 13px); padding: var(--hpo-space-2, 8px) var(--hpo-space-2, 8px); border-radius: 0.4em;
       }
       dialog.expanded .tooltip .dot { width: 0.6em; height: 0.6em; }
-      dialog.expanded .whatif { font-size: var(--hpo-text-base, 14px); }
-      dialog.expanded .close svg { width: 1.4em; height: 1.4em; }
+            dialog.expanded .close svg { width: 1.4em; height: 1.4em; }
 
       /* Dialog page tabs and the setup page (item 33) */
       /* R7-D4-02 (#1455): flex: 0 0 auto cannot shrink below its content,
@@ -10130,7 +10144,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         outline: 2px solid var(--hpo-primary, #03a9f4);
         outline-offset: 2px;
       }
-      .setup-page { padding: var(--hpo-space-2, 8px) var(--hpo-space-1, 4px); }
+      .setup-page { padding: var(--hpo-space-2, 8px) 0; }
       .setup-svg { width: 100%; height: auto; display: block; margin: 0 auto; }
       /* The card (R10-UX-SETUP): the same surface, border and radius a
          tile wears, painted on the rect that is also the geometry carrier
@@ -10244,15 +10258,15 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       /* Where the page each button names is, said once above the drawing. */
       .setup-dest {
         color: var(--hpo-text-2, #727272);
-        font-size: var(--hpo-text-xs, 12px); margin: 0 var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px); max-width: 70ch;
+        font-size: var(--hpo-text-xs, 12px); margin: 0 0 var(--hpo-space-1, 4px); max-width: 70ch;
       }
       .setup-hint {
         color: var(--hpo-text-2, #727272);
-        font-size: var(--hpo-text-xs, 12px); padding: var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
+        font-size: var(--hpo-text-xs, 12px); padding: var(--hpo-space-1, 4px) 0;
       }
       .setup-result {
         color: var(--hpo-text-2, #727272);
-        font-size: var(--hpo-text-xs, 12px); padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
+        font-size: var(--hpo-text-xs, 12px); padding: 0 0 var(--hpo-space-1, 4px);
       }
       .setup-hit { fill: transparent; cursor: pointer; }
       /* A border, never a wash: a tint under the text took it below 4.5:1.
@@ -10266,7 +10280,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       /* The layout editor (v3.16.0, issue #40) */
       .layout-bar {
         display: flex; align-items: center; gap: var(--hpo-space-2, 8px);
-        flex-wrap: wrap; padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
+        flex-wrap: wrap; padding: 0 0 var(--hpo-space-1, 4px);
       }
       .layout-bar button:focus-visible {
         outline: 2px solid var(--hpo-primary, #03a9f4);
@@ -10436,6 +10450,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          the column cannot be read at all. Right-aligned on tabular figures,
          with the currency moved into the head -- twelve repetitions of it
          inside the cells were also what stopped the points lining up. */
+      .wide-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .savings-table {
         width: 100%; border-collapse: collapse;
         font-variant-numeric: tabular-nums;
@@ -10457,7 +10472,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          distinction survives monochrome and every form of colour blindness
          -- the same second channel the series palette uses. */
       .sv-mag {
-        position: absolute; right: 0; top: 12%; bottom: 12%;
+        position: absolute; right: 0; bottom: 0; height: 4px;
         background: currentColor; opacity: ${SV_MAG_ALPHA};
         border-radius: 2px; pointer-events: none;
       }
@@ -10532,6 +10547,19 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         padding: var(--hpo-space-2, 8px) var(--hpo-space-3, 12px); margin: var(--hpo-space-1, 4px) 0; border-radius: 12px;
       }
       .fact-text { flex: 1 1 14em; min-width: 0; }
+      /* Where the page is wide, a row's amount and its button each have a column, the same in every row; on a
+         phone both stand under its words. */
+      @media (max-width: 700px) { .fact-inbox-row .fact-text { flex-basis: 100%; } }
+      @media (min-width: 701px) {
+        .fact-inbox-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7em, auto) minmax(16.5em, auto); }
+        .fact-inbox-row .fact-text { grid-row: 1 / span 2; }
+        .fact-inbox-row .fact-act { grid-column: 3; }
+      }
+      /* On a phone a learner's figure stands left under its words and its bar right. */
+      @media (max-width: 600px) {
+        .model-row { display: grid; grid-template-columns: minmax(0, 1fr) 5em; }
+        .model-row .fact-text, .model-row .gains-strip { grid-column: 1 / -1; }
+      }
       .fact-text .fact-sub { display: block; font-size: var(--hpo-text-xs, 12px); opacity: 0.8; }
       .fact-act {
         font: inherit; cursor: pointer; padding: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px);
@@ -10559,14 +10587,13 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .fact-unpriced-head {
         font-weight: 600; padding: var(--hpo-space-3, 12px) 0 var(--hpo-space-1, 4px) 0;
       }
-      .fact-unpriced-head + .fact-row .fact-value,
       .fact-row.unpriced .fact-value {
         font-size: var(--hpo-text-xs, 12px); max-width: 60%;
       }
 
       /* What-if simulator */
       .whatif {
-        padding: var(--hpo-space-3, 12px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px); margin-top: var(--hpo-space-2, 8px);
+        padding: var(--hpo-space-3, 12px) 0 var(--hpo-space-1, 4px); margin-top: var(--hpo-space-2, 8px);
         border-top: 1px solid var(--hpo-divider, #e0e0e0);
         font-size: var(--hpo-text-base, 14px); color: var(--hpo-text, #212121);
       }
@@ -10574,23 +10601,43 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--hpo-space-4, 16px);
         margin-bottom: var(--hpo-space-2, 8px);
       }
-      .whatif .wi-field {
-        display: flex; align-items: center; gap: var(--hpo-space-2, 8px);
-      }
-      .whatif .wi-field > span { white-space: nowrap; }
-      .whatif input[type="range"] { width: 10em; max-width: 100%; margin: 0; }
-      .whatif input[type="time"] {
-        font: inherit; padding: var(--hpo-space-1, 4px) var(--hpo-space-1, 4px); border-radius: 0.4em;
+      /* One look for every time, date, number and choice; its column gives the width. */
+      ${FIELDS} {
+        font: inherit; width: 100%; min-width: 0;
+        padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-s, 6px);
         border: 1px solid var(--hpo-divider, #e0e0e0);
         background: var(--hpo-surface, #ffffff);
         color: var(--hpo-text, #212121);
       }
-      .whatif .wi-value {
-        min-width: 3.5em; font-variant-numeric: tabular-nums;
-        font-weight: 600;
+      /* A list of fields is one grid: the names in the first column, the fields in the second. */
+      .whatif .wi-fields, .whatif .wi-sliders {
+        display: grid; grid-template-columns: fit-content(60%) minmax(0, 9em) minmax(0, 1fr);
+        align-items: center; gap: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px);
       }
-      .whatif .wi-group {
-        flex: 1 1 16em; min-width: 14em;
+      .whatif .wi-fields > .wi-field { display: contents; }
+      .whatif .wi-fields .wi-field > span { grid-column: 1; }
+      .whatif .wi-fields .wi-field > input { grid-column: 2; }
+      .whatif input[type="range"] { width: 100%; margin: 0; }
+      .whatif .wi-value {
+        font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap;
+      }
+      /* A slider has its name over it and its value beside it; where the page is wide, all in one row. */
+      .whatif .wi-slide {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(4em, auto);
+        align-items: center; column-gap: var(--hpo-space-3, 12px);
+      }
+      .whatif .wi-slide > span:first-child { grid-column: 1 / -1; }
+      .whatif .wi-sliders { grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 601px) {
+        .whatif .wi-sliders { grid-template-columns: fit-content(45%) minmax(0, 16em) minmax(0, 1fr); }
+        .whatif .wi-sliders > .wi-slide { display: contents; }
+        .whatif .wi-sliders > .wi-slide > span:first-child { grid-column: 1; }
+      }
+      .whatif .wi-slots {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+      }
+      .whatif .wi-group, .whatif .wi-quiet {
+        min-width: 0;
         display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
       }
       .whatif .wi-group-title {
@@ -10628,32 +10675,43 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .whatif .wi-hint.wi-warn, .whatif .cheaper, .whatif .dearer {
         padding: 0 var(--hpo-space-1, 4px); border-radius: var(--hpo-radius-s, 6px);
       }
-      .whatif .wi-windows {
-        display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
+      .whatif .wi-windows, .whatif .wi-wood-slots {
+        display: flex; flex-direction: column; gap: var(--hpo-space-3, 12px);
       }
-      .whatif .wi-window {
-        display: flex; align-items: center; gap: var(--hpo-space-1, 4px); flex-wrap: wrap;
+      /* A window: its days over its two times, which are equally wide, the remove button in a
+         column of its own, and under the times what the window does. */
+      .whatif .wi-window, .whatif .wi-quiet-window {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) ${Math.max(32, targetFloorPx)}px;
+        align-items: center; gap: var(--hpo-space-1, 4px) var(--wi-gap, 8px);
       }
-      .whatif .wi-quiet {
-        flex: 1 1 16em; min-width: 14em;
-        display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
+      .wi-window > input, .wi-window > .wi-dash, .wi-quiet-window > input, .wi-quiet-window > .wi-dash { grid-row: 2; }
+      /* On the narrowest phones a 12-hour time and its clock sign need all of their half. */
+      @media (max-width: 400px) {
+        .whatif { --wi-gap: 4px; }
+        .whatif input:is([type="time"], [type="datetime-local"]) { padding-left: var(--hpo-space-1, 4px); padding-right: 0; }
+        .whatif input[type="time"]::-webkit-calendar-picker-indicator { margin-left: 0; }
       }
-      .whatif .wi-quiet-window {
-        display: flex; align-items: center; gap: var(--hpo-space-1, 4px); flex-wrap: wrap;
+      .whatif .wi-win-days { grid-column: 1 / 4; }
+      .whatif .wi-quiet-action { grid-row: 3; }
+      .whatif .wi-cut { grid-column: 4; grid-row: 1; }
+      /* A wood fire has a date as well, so its fields stand under each other where the page is narrow. */
+      .whatif .wi-wood-slot {
+        display: grid; grid-template-columns: minmax(0, 17em) auto minmax(0, 17em) minmax(0, 11em) ${Math.max(32, targetFloorPx)}px;
+        justify-content: start; align-items: center; gap: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px);
+      }
+      .whatif .wi-wood-slot .wi-field {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--hpo-space-2, 8px);
+      }
+      .whatif .wi-wood-slot .wi-cut { grid-column: 5; }
+      @media (max-width: 760px) {
+        .whatif .wi-wood-slot { grid-template-columns: minmax(0, 1fr) ${Math.max(32, targetFloorPx)}px; justify-content: stretch; }
+        .whatif .wi-wood-slot > * { grid-column: 1; }
+        .whatif .wi-wood-slot > .wi-dash { display: none; }
+        .whatif .wi-wood-slot .wi-cut { grid-column: 2; }
       }
       /* Colour from reached DHW rules (wi-win-days, wi-hint, .whatif button). */
-      .whatif .wi-quiet-unenforced { font-size: var(--hpo-text-xs, 12px); }
+      .whatif .wi-quiet-unenforced { grid-column: 1 / -1; justify-self: start; font-size: var(--hpo-text-xs, 12px); }
       .whatif .wi-quiet-frac-note { font-size: var(--hpo-text-xs, 12px); }
-      .whatif .wi-quiet-remove {
-        border: none; padding: 0 var(--hpo-space-1, 4px); font-size: var(--hpo-text-md, 15px); line-height: 1;
-      }
-      .whatif .wi-add-quiet { align-self: flex-start; font-size: var(--hpo-text-sm, 13px); }
-      .whatif .wi-win-days {
-        font: inherit; font-size: var(--hpo-text-sm, 13px); max-width: 8.5em;
-        border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: 0.3em;
-        background: transparent; color: var(--hpo-text, #212121);
-        padding: var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
-      }
       .whatif button {
         font: inherit; cursor: pointer; border-radius: 1.1em;
         border: 1px solid var(--hpo-divider, #e0e0e0);
@@ -10661,12 +10719,12 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         padding: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px);
       }
       .whatif button:hover { border-color: var(--hpo-primary, #03a9f4); }
-      .whatif .wi-remove {
-        border: none; padding: 0 var(--hpo-space-1, 4px); font-size: var(--hpo-text-md, 15px); line-height: 1;
+      .whatif .wi-cut {
+        border: none; font-size: var(--hpo-text-md, 15px); line-height: 1;
         color: var(--hpo-text-2, #727272);
       }
-      .whatif .wi-remove:hover { color: var(--hpo-crit, #b3261e); background: var(--hpo-crit-bg, #fbe9e7); }
-      .whatif .wi-add { align-self: flex-start; font-size: var(--hpo-text-sm, 13px); }
+      .whatif .wi-cut:hover { color: var(--hpo-crit, #b3261e); background: var(--hpo-crit-bg, #fbe9e7); }
+      .whatif .wi-add, .whatif .wi-add-quiet, .whatif .wi-add-wood { align-self: flex-start; margin-top: var(--hpo-space-1, 4px); font-size: var(--hpo-text-sm, 13px); }
       .whatif .wi-apply {
         border-color: var(--hpo-primary, #03a9f4);
         color: var(--hpo-text, #212121);
@@ -10694,12 +10752,14 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         flex-wrap: wrap;
         align-items: center;
         gap: var(--hpo-space-3, 12px);
+        font-size: var(--hpo-text-base, 14px);
       }
       .away-strip label {
         display: inline-flex;
         align-items: center;
         gap: var(--hpo-space-1, 4px);
       }
+      .away-strip input[type="checkbox"] { margin: 0; }
       .away-strip [data-away-status] {
         flex: 1 1 100%;
         color: var(--hpo-text-2, #727272);
@@ -10719,12 +10779,12 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       }
       /* The notices over the chart: a stripe for the role, the role's own
          surface, and the ink paired with that surface. */
-      .wood-alert, .space-blocked-alert, .hist-note {
+      .wood-alert, .space-blocked-alert, .savings-scenario-banner, .hist-note {
         margin: 0 0 var(--hpo-space-2, 8px);
         padding: var(--hpo-space-2, 8px) var(--hpo-space-3, 12px);
         font-size: var(--hpo-text-sm, 13px);
       }
-      .wood-alert, .space-blocked-alert {
+      .wood-alert, .space-blocked-alert, .savings-scenario-banner {
         border-left: 3px solid var(--hpo-warn, #8a5a00);
         background: var(--hpo-warn-bg, #fbf1de); color: var(--hpo-ink, #212121);
       }
@@ -10755,6 +10815,9 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
            the reader's own, or the editor) scrolls sideways rather than
            shrinking its rows. */
         .dlg-head { flex-wrap: wrap; row-gap: var(--hpo-space-1, 4px); }
+        /* The title and the close button on one row, the tabs under them. */
+        .dlg-head .dlg-tabs { order: 1; flex: 1 1 100%; }
+        .dlg-head .close { margin-left: auto; }
         .setup-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         /* R9-UI-3: the legend's chips one row that scrolls sideways instead
            of five wrapped rows. */
@@ -11188,6 +11251,9 @@ function isPlanEntityForKind(kind, id, st) {
   if (!st || !id.startsWith("sensor.")) return false;
   const attrs = attrsOf(st);
   if (attrs.plan_kind != null) return attrs.plan_kind === kind;
+  // An unavailable sensor publishes no marker. Until it answers it keeps its place: another one of the
+  // kind may be a second heat pump's.
+  if (st.state === "unavailable") return true;
   // Pre-`plan_kind` installs: accept the kind's suffix or a forecast attribute.
   const suffixes = PLAN_KIND_SUFFIXES[kind] || [];
   if (suffixes.some((s) => id.endsWith(s))) return true;
@@ -12580,9 +12646,7 @@ class ViewWindow {
     // Without it, fall back to the nominal plot width rather than the whole
     // viewBox, or a drag would track noticeably slower than the pointer.
     const geom = geomOfChart(this.host, svg);
-    const plotW = geom
-      ? geom.plotW
-      : VIEW_W - MARGIN.left - MARGIN.right;
+    const plotW = geom ? geom.plotW : VIEW_W;
     const pxPerViewUnit = rect.width / VIEW_W;
     const plotPx = plotW * pxPerViewUnit;
     if (!plotPx) return;
@@ -12687,6 +12751,17 @@ function chartPanels(axes, top, bottom, strip) {
   return out;
 }
 
+/** Where the plot starts: after the widest number its axes write, and never less than three digits,
+ * so that it stands still while a scale goes from 9 to 10. */
+function plotLeft(axes, font) {
+  const widths = Object.entries(axes).filter(([name, a]) => a && name !== "solar")
+    .flatMap(([, a]) => a.ticks.map((tick) => textWidth(fmtTick(tick), font)));
+  return Math.max(textWidth("000", font), ...widths) + AXIS_LABEL_GAP + 1;
+}
+
+/** The line over a panel's frame, where its unit stands and, at the other end, what it says of now. */
+const captionY = (panelTop, font) => Math.max(font * 0.8, panelTop - 5.2 * (font / FONT_BASE));
+
 function renderChart(frame, opts) {
   const { windowStart, windowEnd, series } = frame;
   const {
@@ -12702,17 +12777,6 @@ function renderChart(frame, opts) {
   const drawnWidth = measuredWidth();
   const font = chartFontUnits(drawnWidth, expanded ? FONT_EXPANDED : FONT_BASE);
   const marginScale = Math.max(1, font / FONT_EXPANDED);
-  // R4-D4-01 (#935): the lane labels' own floor pass. At 0.8 of the axis
-  // font they rode that floor down to 6.4 px on a phone -- unreadable, on
-  // the strip that both names the lanes and carries the drag targets. The
-  // same `chartFontUnits` with the 0.8 em base floors them at the same
-  // MIN_AXIS_FONT_PX rendered and leaves the authored ratio alone on wide
-  // charts. The lane band scales with `marginScale`, which scales with the
-  // axis font, so a label floored up to the axis font still fits the band.
-  const laneLabelFont = chartFontUnits(
-    drawnWidth,
-    (expanded ? FONT_EXPANDED : FONT_BASE) * LANE_LABEL_EM
-  );
 
   // Axis domains from visible series grouped by axis -- and, while the view
   // is panned into the recorded past, from the live window's plan too
@@ -12744,8 +12808,8 @@ function renderChart(frame, opts) {
   // The compact chart's boosted font (D4-01) widens these with it; the
   // authored values below are already laid out for FONT_EXPANDED, so the
   // scale only engages past that.
-  const plotL = MARGIN.left * marginScale;
-  const plotR = VIEW_W - MARGIN.right * marginScale;
+  const plotL = plotLeft(axes, font);
+  const plotR = VIEW_W - 1;
   // Each panel's unit sits in a strip above its frame. Once D4-01 floors the
   // font, MARGIN.top * marginScale alone leaves that strip too short and the
   // uy clamp pushes units onto the top tick (#258). The 1.45 floor clears
@@ -12780,7 +12844,7 @@ function renderChart(frame, opts) {
   let panelsBottom = plotB;
   if (editing) {
     const lanes = Math.max(1, (laneCount && laneCount()) || 1);
-    const laneGap = LANE_GAP * marginScale;
+    const laneGap = font * LANE_NAME_EM;
     const laneInset = LANE_BOTTOM_INSET * marginScale;
     let laneH = LANE_H * marginScale;
     if (expanded) {
@@ -12797,20 +12861,16 @@ function renderChart(frame, opts) {
     // own band below the axis -- added height rather than height taken from
     // the chart. A third is the line: past it the bars stop being readable,
     // which is the failure the lane floor must not trade itself for.
-    let laneTop = plotB - laneInset - laneStrip;
+    let laneTop = plotB - laneInset - laneStrip + laneGap;
     if (laneStrip > (plotB - plotT) / 3) {
-      laneTop = VIEW_H + laneInset;
-      viewH = laneTop + laneStrip;
+      laneTop = VIEW_H + laneGap;
+      viewH = VIEW_H + laneStrip + laneInset;
     } else {
-      panelsBottom = laneTop - laneInset;
+      panelsBottom = laneTop - laneGap - laneInset;
     }
     geom = {
       windowStart, windowEnd, plotL, plotW, plotR, plotB, font,
       laneH, laneGap, laneInset, laneTop, viewH,
-      // The lane labels' own floored font (R4-D4-01, #935): recorded with
-      // the rest so a drag redraw rebuilds the strip at the size the chart
-      // drew it, not at a ratio recomputed from stale locals.
-      laneLabelFont,
       // The compact tile's lanes are presentational; the dialog's are the
       // editor. `laneGroupInner` reads this to decide what carries a
       // tabindex and a hit target, and what is just ink.
@@ -12925,6 +12985,7 @@ function renderChart(frame, opts) {
   // the plot's own left edge, and the RCA grid found the "now"/estimated
   // pair sharing ink at a second, independent x. Given each other one row,
   // rather than one shared row, no pair can collide regardless of x.
+  // Only "now" stays in the plot, beside its line; the other two stand on the panels' caption line.
   const labelRow = font + LABEL_ROW_GAP;
   const top = panels[0].top;
   if (now >= windowStart && now <= windowEnd) {
@@ -12945,13 +13006,12 @@ function renderChart(frame, opts) {
   // that gap visible without a second series. Drawn only while a temperature
   // series is on, and only from a live reading (`_chartBlock` passes null
   // for an unknown/unavailable sensor).
-  // R9-UI-4: in the temperature panel's own first row, beside the curves it
-  // reads against.
+  // On the temperature panel's caption line, at the right, where no curve crosses it.
+  let nowTempText = "";
   if (nowTemp && axes.temp) {
+    nowTempText = L("plan.now_temp", { temp: fmtNum(nowTemp.value, 1), unit: nowTemp.unit });
     parts.push(
-      `<text class="now-temp" x="${plotL + 6}" y="${panelOf("temp").top + labelRow}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
-        L("plan.now_temp", { temp: fmtNum(nowTemp.value, 1), unit: nowTemp.unit })
-      )}</text>`
+      `<text class="now-temp" x="${plotR}" y="${captionY(panelOf("temp").top, font)}" font-size="${font}" text-anchor="end" fill="var(--hpo-ink, #212121)">${esc(nowTempText)}</text>`
     );
   }
 
@@ -12990,16 +13050,11 @@ function renderChart(frame, opts) {
       );
     }
     }
-    // D4-03: this used to sit at `plotB - 5`, directly on top of the
-    // lane-row labels drawn near the bottom of the plot (`laneGroupInner()`),
-    // garbling both. Anchored just under the top margin instead, on its own
-    // row (P9-rca3): the claim that it "lives at a different x .. whenever
-    // both happen to be visible together" was false -- the RCA grid found
-    // it sharing ink with the "now" label at a second x, both anchored to
-    // the same row. In `--hpo-ink`, like the "now" label: 16.10:1 on the
-    // light panel, 13.03:1 on the dark one.
+    // Over the plot, at its right end; left of the temperature where the two share a line.
+    const shared = nowTempText && panelOf("temp") === panels[0];
+    const estX = plotR - (shared ? textWidth(nowTempText, font) + font : 0);
     parts.push(
-      `<text class="estimated-label" x="${ex + 4}" y="${top + labelRow * 2}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
+      `<text class="estimated-label" x="${estX}" y="${captionY(top, font)}" font-size="${font}" text-anchor="end" fill="var(--hpo-ink, #212121)">${esc(
           L("plan.estimated_prices")
         )}</text>`
     );
@@ -13289,6 +13344,8 @@ function valueGrid(axis, plotL, plotR, scaleY, axisName) {
 // box runs about 1.17-1.20 em tall, so 1.25 em keeps adjacent tick labels
 // apart by box height as well as glyph ink (`valueAxis`).
 const VALUE_LABEL_CLEAR_EM = 1.25;
+// Between a number and the axis it belongs to, in viewBox units.
+const AXIS_LABEL_GAP = 5;
 
 function valueAxis(
   axis, xBase, plotT, plotB, plotH, side, inset, scaleY, axisName, unit,
@@ -13298,7 +13355,7 @@ function valueAxis(
   const out = [];
   const x = side === "left" ? xBase - inset : xBase + inset;
   const anchor = side === "left" ? "end" : "start";
-  const tx = side === "left" ? x - 5 : x + 5;
+  const tx = side === "left" ? x - AXIS_LABEL_GAP : x + AXIS_LABEL_GAP;
   // Labelled as often as the panel's height allows, like `timeAxis`: a
   // label whose digits would reach the last one drawn is dropped and its
   // tick mark kept. The tick count is fixed before the panels are sized, so
@@ -13336,7 +13393,7 @@ function valueAxis(
   // any tick at this merge base, and the tried fix instead clipped the title
   // off the top of the svg on 388 of the grid's cells. See F6.2's PR body
   // Forward-carry for the disposition.
-  const uy = Math.max(size * 0.8, plotT - 5.2 * (size / FONT_BASE));
+  const uy = captionY(plotT, size);
   const ta = titleAnchor || anchor;
   const ux = ta === "end" ? x - 5 : x + 5;
   out.push(
@@ -14340,13 +14397,14 @@ function boostStyleBlock(darkMode) {
         margin: var(--hpo-space-2, 8px) 0;
       }
       .boost-row {
-        display: flex; flex-wrap: wrap; align-items: center;
-        gap: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(176px, min(64%, 30em)); align-items: center;
+        gap: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
         color: var(--hpo-text, #212121);
       }
-      .boost-label { flex: 0 0 auto; min-width: 8em; font-weight: 600; }
+      .boost-label { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+      .boost-run { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--hpo-space-2, 8px); }
       .boost-pills {
-        display: inline-flex; border: 1px solid var(--hpo-accent, #026aa8);
+        display: flex; border: 1px solid var(--hpo-accent, #026aa8);
         border-radius: var(--hpo-radius-pill, 999px); overflow: hidden;
       }
       .boost-pill, .boost-act {
@@ -14354,6 +14412,7 @@ function boostStyleBlock(darkMode) {
         color: var(--hpo-accent, #026aa8); border: none;
         padding: 0 var(--hpo-space-3, 12px);
       }
+      .boost-pill { flex: 1 1 0; }
       .boost-pill + .boost-pill { border-left: 1px solid var(--hpo-accent, #026aa8); }
       .boost-pill.busy { background: var(--hpo-accent, #026aa8); color: var(--hpo-plot, #ffffff); }
       .boost-pill[disabled], .boost-act[disabled] { cursor: default; opacity: 0.6; }
@@ -14378,7 +14437,8 @@ function boostStyleBlock(darkMode) {
         .boost-fill { transition: none; }
       }
       .boost-note, .boost-line { color: var(--hpo-text-2, #727272); }
-      .boost-line { flex: 1 1 100%; }
+      .boost-line { grid-column: 1 / -1; }
+      .boost-note { grid-column: 2; }
 `, darkMode)}</style>`;
 }
 
@@ -14499,10 +14559,10 @@ class BoostStrip {
       const left = state === "expiring" ? L("boost.ending") : this._leftText(win, now);
       const frac = state === "expiring" || !win ? 0 : this._shareLeft(win, now);
       const capped = !!win && (win.end - win.start) / 60000 > BOOST_MAX_MIN - BOOST_EXTEND_MIN;
-      body = `<span class="boost-left" role="timer" data-boost-left="${row.channel}">${esc(left)}</span>`
+      body = `<div class="boost-run"><span class="boost-left" role="timer" data-boost-left="${row.channel}">${esc(left)}</span>`
         + `<span class="boost-bar" aria-hidden="true"><span class="boost-fill" data-boost-bar="${row.channel}" style="width:${(frac * 100).toFixed(1)}%"></span></span>`
         + (state === "running" ? `<button type="button" class="boost-act" data-boost-extend="${row.channel}"${capped ? " disabled" : ""}>${esc(L("boost.extend"))}</button>` : "")
-        + `<button type="button" class="boost-act" data-boost-stop="${row.channel}">${esc(L("boost.stop"))}</button>`;
+        + `<button type="button" class="boost-act" data-boost-stop="${row.channel}">${esc(L("boost.stop"))}</button></div>`;
     }
     const lines = [];
     if (row === BLOCK_ROW) {
@@ -15433,7 +15493,7 @@ async function downloadDiagnostics(host) {
   const filename = entryId ? `heatpump_optimizer-${entryId}.json` : undefined;
   const hass = host.hass;
   let url = null;
-  if (endpoint && !(hass && hass.user && hass.user.is_admin === false)) {
+  if (endpoint) {
     let res = null;
     if (hass && typeof hass.fetchWithAuth === "function") {
       try { res = await hass.fetchWithAuth(endpoint); } catch (_err) { res = null; }
@@ -15954,8 +16014,8 @@ function healthPageHtml(host) {
     ${healthInputsHtml(plan)}
     ${healthModelHtml(plan)}
     <div class="health-row health-support"><span class="fact-text">${esc(L("health.support_title"))}
-      <span class="fact-sub">${esc(L("health.support_detail"))}</span></span>
-      ${actButton("diagnostics", "health.act_diagnostics")}</div>
+      <span class="fact-sub">${esc(L(isAdmin(host.hass) ? "health.support_detail" : "health.support_ask_admin"))}</span></span>
+      ${isAdmin(host.hass) ? actButton("diagnostics", "health.act_diagnostics") : ""}</div>
     ${healthDebugHtml(host)}
     ${healthChecklistHtml(plan, isAdmin(host.hass))}
     <div class="setup-result" role="status"></div></div>`;
@@ -15982,9 +16042,12 @@ const RECEIPT_CSS = `
 .receipt-sub, .replay-sub { color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
 .receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
+/* One grid for all its bars, so each starts where the one above it does. */
+.receipt-reasons { display: grid; grid-template-columns: minmax(0, 1fr) 7em auto; column-gap: 8px; align-content: start; }
+.receipt-reasons > * { grid-column: 1 / -1; }
 .receipt-bar {
-  display: grid; grid-template-columns: minmax(0, 1fr) 7em auto;
-  gap: 8px; align-items: center; font-size: var(--hpo-text-sm, 13px); padding: 3px 0;
+  display: grid; grid-template-columns: subgrid;
+  align-items: center; font-size: var(--hpo-text-sm, 13px); padding: 3px 0;
 }
 .receipt-bar .rb-track {
   height: 10px; border-radius: 5px; overflow: hidden;
@@ -15997,7 +16060,7 @@ const RECEIPT_CSS = `
 @media (max-width: 600px) {
   .receipt-table th, .receipt-table td { padding-left: var(--hpo-space-1, 4px); padding-right: var(--hpo-space-1, 4px); }
 }
-@media (max-width: 340px) { .receipt-table td:first-child { overflow-wrap: anywhere; } }
+@media (max-width: 380px) { .receipt-table td:first-child { overflow-wrap: anywhere; } }
 .replay { margin: 0.5em 0 1em; }
 .replay-leg {
   display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0;
@@ -16080,10 +16143,10 @@ function receiptHtml(st, rows, cur) {
   return `<div class="receipt-grid"><div class="receipt">
       <div class="receipt-sub">${esc(L("receipt.closed", { month: String(r.month || "") }))}</div>
       <div class="receipt-total">${esc(money(r.total_sek))}</div>${saved}
-      <table class="savings-table receipt-table"><thead><tr>
+      ${wideBoxHtml(`<table class="savings-table receipt-table"><thead><tr>
         <th>${esc(L("receipt.col_line"))}</th><th class="num">${esc(L("receipt.col_basis"))}</th>
         <th class="num">${esc(L("receipt.col_cost"))}</th></tr></thead>
-      <tbody>${lines.join("")}${tr(L("receipt.total"), "", money(r.total_sek), ' class="receipt-total-row"')}</tbody></table>
+      <tbody>${lines.join("")}${tr(L("receipt.total"), "", money(r.total_sek), ' class="receipt-total-row"')}</tbody></table>`, L("receipt.col_cost"))}
       <div class="receipt-sub">${esc(L("receipt.covers", { lines: covers }))}</div></div>
     ${bars ? `<div class="receipt-reasons"><h3 class="receipt-h">${esc(L("receipt.by_reason"))}</h3>${bars}</div>` : ""}</div>`;
 }
@@ -16099,15 +16162,22 @@ function promiseAt(values, stepH, h) {
 /** The replay drawing's width in units that are CSS px: its wrapper's, never past 600; 600 unmeasured. */
 const replayWidth = (px) => (px > 0 ? clampNum(Math.floor(px), 240, 600) : 600);
 
-/** One concept-A panel: a dashed promise and a solid measurement, one colour. */
-function replayPanel(W, y0, series, colour, title, unit) {
-  const LEFT = 40, RIGHT = 8, H = 110;
+/** The three values a panel's axis writes, lowest first. */
+function replayScale(series) {
   const vals = series.flatMap((pts) => pts.map((p) => p[1]));
-  let lo = Math.floor(Math.min(...vals)), hi = Math.ceil(Math.max(...vals));
-  if (hi <= lo) hi = lo + 1;
+  const lo = Math.floor(Math.min(...vals));
+  const hi = Math.max(lo + 1, Math.ceil(Math.max(...vals)));
+  return [lo, (lo + hi) / 2, hi];
+}
+
+/** One concept-A panel from `LEFT` on: a dashed promise and a solid measurement, one colour. */
+function replayPanel(W, LEFT, y0, series, colour, title, unit) {
+  const RIGHT = 8, H = 110;
+  const scale = replayScale(series);
+  const [lo, , hi] = scale;
   const x = (h) => LEFT + ((W - LEFT - RIGHT) * h) / 24;
   const y = (v) => y0 + H - ((v - lo) / (hi - lo)) * H;
-  const grid = [lo, (lo + hi) / 2, hi].map((v) =>
+  const grid = scale.map((v) =>
     `<line x1="${LEFT}" x2="${W - RIGHT}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hpo-divider, #e0e0e0)"/><text x="${LEFT - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--hpo-text-2, #727272)">${written(v, 0, 1)}</text>`).join("");
   // A point's third figure is its interval's length: one that starts after the
   // previous point ended left time unmeasured. The slack absorbs rounding.
@@ -16146,13 +16216,16 @@ function replayHtml(st, cur, widthPx) {
     words.push(L("replay.no_meter"));
   }
   const W = replayWidth(widthPx);
+  const panels = [[promised(rp.room), room], [promised(rp.cost), cost || []]];
+  // Both panels start after the widest number either axis writes.
+  const left = Math.max(40, ...panels.flatMap(replayScale).map((v) => Math.ceil(textWidth(written(v, 0, 1), 12)) + 7));
   const ticks = [0, 6, 12, 18, 24].map((h) =>
-    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHourTick(h % 24)}</text>`).join("");
+    `<text x="${(left + ((W - left - 8) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHourTick(h % 24)}</text>`).join("");
   const house = "var(--hpo-series-house_temp, #008300)";
   const price = "var(--hpo-series-price, #4a3aa7)";
   const svg = `<svg viewBox="0 0 ${W} 330" role="img" aria-label="${esc(L("replay.title"))}">${
-    replayPanel(W, 28, [promised(rp.room), room], house, L("replay.indoor"), "°C")}${
-    replayPanel(W, 182, [promised(rp.cost), cost || []], price, L("replay.cost"), L("replay.cost_unit", { unit: cur }))}${ticks}</svg>`;
+    replayPanel(W, left, 28, panels[0], house, L("replay.indoor"), "°C")}${
+    replayPanel(W, left, 182, panels[1], price, L("replay.cost"), L("replay.cost_unit", { unit: cur }))}${ticks}</svg>`;
   const key = (dash) => `<svg width="26" height="8" aria-hidden="true"><line x1="0" x2="26" y1="4" y2="4" stroke="currentColor" stroke-width="2"${dash ? ' stroke-dasharray="6 4"' : ""}/></svg>`;
   const at = fmtHour(hourOf(String(rp.start).slice(11, 16), 0));
   return `<div class="replay"><h3 class="receipt-h">${esc(L("replay.title"))}</h3>
@@ -16199,7 +16272,7 @@ function advisorPageHtml(host) {
   // ranking is the same rows as text, without the hint to act on them.
   const admin = isAdmin(host.hass);
   const tag = admin ? 'button type="button"' : "div";
-  const rowHtml = (row) => `<${tag} class="fact-row"
+  const rowHtml = (row) => `<${tag} class="fact-row${isPriced(row) ? "" : " unpriced"}"
       data-key="${esc(String(row.key || ""))}">
       <span class="fact-label">${esc(String(row.label || row.key || ""))}</span>
       <span class="fact-value">${isPriced(row)
@@ -16254,7 +16327,6 @@ const SCENARIO_SAVINGS_CSS = `
   .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; }
   .savings-scenario-chip { border:1px solid var(--hpo-divider, #e0e0e0); border-radius:var(--hpo-radius-pill, 999px); background:transparent; color:inherit; font:inherit; font-size:var(--hpo-text-xs, 12px); padding:3px 10px; cursor:pointer; }
   .savings-scenario-chip.active { background:var(--hpo-accent, #026aa8); border-color:var(--hpo-accent, #026aa8); color:var(--hpo-plot, #ffffff); }
-  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:var(--hpo-radius-s, 6px); background:var(--hpo-warn-bg, #fbf1de); color:var(--hpo-ink, #212121); font-size:var(--hpo-text-xs, 12px); }
   .savings-scenario-note { margin-top:8px; font-size:var(--hpo-text-xs, 12px); opacity:0.8; }
   .savings-other { opacity:0.8; }
 `;
@@ -17002,32 +17074,15 @@ class ManualPlan {
 // `host.render()`. PR 5b of #136. The gesture closures inside `attach` are
 // as they were: promoting them to methods is a later cleanup, not a move.
 
-/** A lane's label on its own opaque plate, as SVG (R4-D4-01, #935).
- *
- * A lane label used to be painted straight over its lane's slot blocks and
- * whatever series bar the plot drew through the strip, and took its
- * contrast from whatever happened to be behind it -- 1.01:1 where the wood
- * lane's own brown ran under the word "Wood", against AA's 4.5:1. No text
- * colour fixes that: the backdrop has to change. The plate is a rounded
- * rect of the plot's own ground, so the pixels under the glyphs are the
- * ones `--hpo-ink-2` was measured against (4.8:1 on the light ground,
- * 6.1:1 on the dark one), and it is `pointer-events="none"` so the
- * label's strip stays a drag surface. Width is the card's own per-em
- * estimate with margin, because the label is laid out before any glyph
- * exists to measure; height is the full ascent-plus-descent of the font
- * around the label's baseline -- where the 8 px floor has lifted the label
- * to nearly the band's own height that pokes a rounding into the lane gap
- * above, which is empty by construction and cheaper than clipping the
- * backing off the tops of the letters.
- */
-function laneLabelMarkup(label, laneX, y, laneH, font) {
-  const pad = font * 0.7;
-  const width = Math.max(font, label.length * font * 0.62 + pad);
-  const baseline = y + laneH - 4 * (laneH / LANE_H);
+/** A lane's name over its bars, on a plate of the plot's ground: the "now" line and the grid run
+ * through the strip, and the plate keeps them off the letters (R4-D4-01, #935). The plate is
+ * `pointer-events="none"`, so the strip stays a drag surface; its width is the card's per-em estimate. */
+function laneLabelMarkup(label, laneX, laneTop, font) {
+  const baseline = laneTop - 0.35 * font;
   return (
-    `<rect class="lane-label-plate" pointer-events="none" x="${laneX + 2}" y="${baseline - 0.8 * font}" width="${width}"` +
+    `<rect class="lane-label-plate" pointer-events="none" x="${laneX}" y="${baseline - 0.8 * font}" width="${label.length * font * 0.62 + font * 0.35}"` +
     ` height="${1.05 * font}" rx="1.5" fill="var(--hpo-plot, #ffffff)"/>` +
-    `<text class="lane-label" x="${laneX + 4}" y="${baseline}" font-size="${font}"` +
+    `<text class="lane-label" x="${laneX}" y="${baseline}" font-size="${font}"` +
     ` fill="var(--hpo-ink-2, #727272)">${esc(label)}</text>`
   );
 }
@@ -17037,9 +17092,9 @@ function laneLabelMarkup(label, laneX, y, laneH, font) {
  * room than the plot can spare -- and a redraw must land in the same place,
  * so both the lanes and their labels read it off the recorded geometry. */
 function laneRows(geom, lanes) {
-  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } = geom;
+  const { plotB, font = FONT_BASE, laneH = LANE_H, laneGap = font * LANE_NAME_EM, laneInset = LANE_BOTTOM_INSET } = geom;
   const pitch = laneH + laneGap;
-  const { laneTop = plotB - laneInset - lanes * pitch } = geom;
+  const { laneTop = plotB - laneInset - lanes * pitch + laneGap } = geom;
   return { laneH, yOf: (row) => laneTop + row * pitch };
 }
 
@@ -17290,11 +17345,11 @@ class LaneEditor {
    */
   laneLabelGroupInner(geom) {
     if (!geom) return "";
-    const { plotL, font, laneLabelFont = font * 0.8 } = geom;
+    const { plotL, font } = geom;
     const labels = this.host.manual.laneSpecs().map((spec) => spec.label);
-    const { laneH, yOf } = laneRows(geom, labels.length);
+    const { yOf } = laneRows(geom, labels.length);
     if (this.host.plan.showWoodLane()) labels.push(L("slots.lane_wood"));
-    return labels.map((label, row) => laneLabelMarkup(label, plotL, yOf(row), laneH, laneLabelFont)).join("");
+    return labels.map((label, row) => laneLabelMarkup(label, plotL, yOf(row), font)).join("");
   }
 
   woodRuns() {
@@ -17823,25 +17878,26 @@ class LaneEditor {
   }
 }
 
+/** The start and the end of row `i` of a list of windows, each field under its own class and named by its row. */
+function fromToHtml(i, type, [start, from], [end, to]) {
+  const field = (cls, value, name) => `<input type="${type}" class="${cls}"${type === "time" ? ' step="900"' : ""}
+                    value="${esc(value)}" aria-label="${esc(name)}">`;
+  return `${field(start, from, L("whatif.window_start_aria", { n: i + 1 }))}
+                  <span class="wi-dash">–</span>
+                  ${field(end, to, L("whatif.window_end_aria", { n: i + 1 }))}`;
+}
+
 /** Row `i` of a list of windows: its days, its start and its end, each field under its own class. */
 function windowFieldsHtml(w, i, days, start, end) {
   return `<select class="${days}" aria-label="${esc(
                     L("whatif.window_days_aria", { n: i + 1 })
                   )}">${daysOptionsHtml(w.days)}</select>
-                  <input type="time" class="${start}" step="900"
-                    value="${esc(w.start)}" aria-label="${esc(
-                      L("whatif.window_start_aria", { n: i + 1 })
-                    )}">
-                  <span>–</span>
-                  <input type="time" class="${end}" step="900"
-                    value="${esc(w.end)}" aria-label="${esc(
-                      L("whatif.window_end_aria", { n: i + 1 })
-                    )}">`;
+                  ${fromToHtml(i, "time", [start, w.start], [end, w.end])}`;
 }
 
 /** The button that drops row `i` of a list of windows. */
 function removeWindowHtml(i, cls) {
-  return `<button type="button" class="${cls}" data-index="${i}"
+  return `<button type="button" class="wi-cut ${cls}" data-index="${i}"
                     title="${esc(L("whatif.remove"))}" aria-label="${esc(
                       L("whatif.remove_window_aria", { n: i + 1 })
                     )}">×</button>`;
@@ -17959,6 +18015,7 @@ class WhatIfPanel {
         <div class="wi-row wi-slots">
           <div class="wi-group">
             <div class="wi-group-title">${esc(L("whatif.heating_hours"))}</div>
+            <div class="wi-fields">
             <label class="wi-field">
               <span>${esc(L("whatif.day_from"))}</span>
               <input type="time" class="wi-day-start" step="3600"
@@ -17972,7 +18029,7 @@ class WhatIfPanel {
                 value="${draft.dayEnd ? hhmm(draft.dayEnd % 24) : ""}" aria-label="${esc(
                   L("whatif.day_end_aria")
                 )}">
-            </label>${draft.dayEnd ? "" : `
+            </label></div>${draft.dayEnd ? "" : `
             <div class="wi-hint wi-warn wi-day-empty">${L("whatif.day_empty")}</div>`}
             <div class="wi-hint">${L("whatif.setback_hint")}</div>
           </div>
@@ -18021,8 +18078,8 @@ class WhatIfPanel {
           <div class="wi-hint">
             ${L("whatif.temperatures_hint")}
           </div>
-          <div class="wi-row">
-            <label class="wi-field">
+          <div class="wi-sliders">
+            <label class="wi-field wi-slide">
               <span>${esc(L("whatif.comfort_temp"))}</span>
               <input type="range" class="wi-temp" min="16" max="26" step="0.1"
                 value="${draft.comfort}" aria-label="${esc(
@@ -18030,17 +18087,16 @@ class WhatIfPanel {
                 )}">
               <span class="wi-value wi-comfort-value">${fmtNum(draft.comfort, 1)}&nbsp;°C</span>
             </label>
-          </div>
-          ${noDhw ? "" : `<div class="wi-row">
-            <label class="wi-field">
+          ${noDhw ? "" : `
+            <label class="wi-field wi-slide">
               <span>${esc(L("whatif.dhw_min"))}</span>
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
                 max="${ceiling}" step="0.1" value="${draft.dhwMin}"
                 aria-label="${esc(L("whatif.dhw_min_aria"))}">
               <span class="wi-value wi-dhw-value">${fmtNum(draft.dhwMin, 1)}&nbsp;°C</span>
-            </label>
+            </label>`}
           </div>
-          <div class="wi-hint">
+          ${noDhw ? "" : `<div class="wi-hint">
             ${
               setpoint === null
                 ? L("whatif.cap_no_setpoint", { t: fmtTemp(ceiling) })
@@ -18144,20 +18200,12 @@ class WhatIfPanel {
       .map(
         (s, i) => `
             <div class="wi-wood-slot" data-index="${i}">
-              <input type="datetime-local" class="wi-wood-start" value="${esc(
-                isoToDatetimeLocal(s.start)
-              )}" aria-label="${esc(L("whatif.wood"))}">
-              <span>–</span>
-              <input type="datetime-local" class="wi-wood-end" value="${esc(
-                isoToDatetimeLocal(s.end)
-              )}">
+              ${fromToHtml(i, "datetime-local", ["wi-wood-start", isoToDatetimeLocal(s.start)], ["wi-wood-end", isoToDatetimeLocal(s.end)])}
               <label class="wi-field"><span>${esc(L("whatif.wood_liters"))}</span>
                 <input type="number" class="wi-wood-liters" min="1" step="1" value="${
                   s.liters || ""
                 }"></label>
-              <button type="button" class="wi-remove-wood" data-index="${i}" title="${esc(
-          L("whatif.remove")
-        )}">×</button>
+              ${removeWindowHtml(i, "wi-remove-wood")}
             </div>`
       )
       .join("");
@@ -18305,7 +18353,7 @@ class WhatIfPanel {
           .join("")
       : `<div class="wi-hint">${L("whatif.no_quiet_hint")}</div>`;
     const slider = hasSilent
-      ? `<label class="wi-field">
+      ? `<label class="wi-field wi-slide">
               <span>${esc(L("whatif.quiet_frac"))}</span>
               <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.01"
                 value="${fracVal}" aria-label="${esc(L("whatif.quiet_frac"))}">
@@ -18320,7 +18368,7 @@ class WhatIfPanel {
           <div class="wi-quiet">
             <div class="wi-group-title">${esc(L("whatif.quiet_windows"))}</div>
             <div class="wi-hint">${L("whatif.quiet_hint")}</div>
-            ${rowHtml}
+            <div class="wi-windows">${rowHtml}</div>
             <button type="button" class="wi-add-quiet">${esc(
               L("whatif.add_quiet")
             )}</button>
@@ -19921,8 +19969,8 @@ function processGeometry(plant, net) {
     const end = endPt("taps", tap);
     labels.push({ role: "taps", x: end.x + G.slot, y: end.y - G.capH * 0.5, w: L("process.to_taps").length * G.capW, h: G.capH });
   }
-  // The drawing is as wide as its columns and every localized label in it.
-  const width = Math.ceil(Math.max(x, ...labels.map((l) => l.x + l.w))) + G.pad;
+  // The drawing is as wide as its columns and every localized label in it, with room for a font wider than reckoned.
+  const width = Math.ceil(Math.max(x, ...labels.map((l) => l.x + l.w * 1.1))) + G.pad;
   return {
     width, height, bands, cols, boxes, junctions: jpos, paths, crossings, labels,
   };
@@ -20681,10 +20729,18 @@ function processSwitchHtml(mode) {
     + `${esc(L(`process.mode_${m}`))}${m === "process" ? processBetaHtml() : ""}</button>`).join("")}</div>`;
 }
 
-/** Show the scroll hint above the drawing only while the drawing is wider than its canvas. */
-function fitProcessHint(root) {
-  const canvas = root.querySelector(".pv-canvas");
-  if (canvas) root.querySelector(".pv-scroll-hint").hidden = !(canvas.scrollWidth > canvas.clientWidth + 1);
+/** A table in a scroll box of its own, named `name`, under the hint `fitScrollHints` shows. */
+function wideBoxHtml(table, name) {
+  return `<p class="pv-scroll-hint" hidden>${esc(L("table.scroll_hint"))}</p><div class="wide-box" role="group" aria-label="${esc(name)}">${table}</div>`;
+}
+
+/** Show the hint above a drawing or a table, and take the box into the Tab order, only while it is wider than its box. */
+function fitScrollHints(root) {
+  for (const hint of root.querySelectorAll(".pv-scroll-hint")) {
+    const box = hint.nextElementSibling;
+    hint.hidden = !(box && box.scrollWidth > box.clientWidth + 1);
+    if (box) box.tabIndex = hint.hidden ? -1 : 0;
+  }
 }
 
 /** Wire the switch: a click picks the mode and re-renders. */
@@ -22686,7 +22742,6 @@ class HeatpumpOptimizerCard extends PlanCard {
     if (this.layoutEditor && this.layoutEditor.edit && this.layoutEditor.edit.drag) {
       return;
     }
-    fitProcessHint(this.shadowRoot);
     let drifted = false;
     for (let i = 0; i < this._chartWidthUsed.length && !drifted; i++) {
       const assumed = this._chartWidthUsed[i];
@@ -22703,10 +22758,11 @@ class HeatpumpOptimizerCard extends PlanCard {
       const actual = boxWidthPx(this, ".replay");
       drifted = !!actual && replayWidth(actual) !== replayWidth(this._replayWidthUsed);
     }
-    if (!drifted) return;
     this._refitting = true;
     try {
-      this._render();
+      if (drifted) this._render();
+      // Last, on the markup that stays: a corrective render draws its hints hidden.
+      fitScrollHints(this.shadowRoot);
     } finally {
       this._refitting = false;
     }
@@ -23133,14 +23189,14 @@ class HeatpumpOptimizerCard extends PlanCard {
     this._plot = plot;
     this._geom = geom;
     this._geoms[expanded ? 1 : 0] = geom;
-    // The controls overlay the chart rather than sitting under it, because a
-    // row of their own costs height the expanded dialog is short of (item 26);
-    // they take one only where the overlay would cover the "now" label.
+    // In the dialog the controls have a row of their own at the chart's right edge, which its page
+    // scrolls for. On the dashboard they overlay the chart, because a row costs height (item 26);
+    // on the dashboard they take one only where the overlay would cover the "now" label.
     // They come BEFORE the svg in the markup although they paint over its top
     // edge: the svg ends in the lane strip's focusable slot targets, and Tab
     // follows the markup, so controls after it sent focus from the bottom of
     // the chart back up to its top (#1522).
-    const ownRow = controlsNeedRow(this._chartWidthUsed[expanded ? 1 : 0], top);
+    const ownRow = expanded || controlsNeedRow(this._chartWidthUsed[expanded ? 1 : 0], top);
     const chart = `${this.view.controlsHtml(ownRow)}${svg}`;
     const pannable = this.view.adjustable() ? " pannable" : "";
     // `.chartwrap.big` sizes the chart from a fixed aspect ratio, so the
@@ -23276,7 +23332,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     const scenNote = showScen
       ? `<div class="savings-scenario-note">${esc(L("savings.scenario_counterfactual_note", { label: scenLabel }) + scenAttr)}</div>`
       : "";
-    return `${top}${scenTop}<table class="savings-table">
+    return `${top}${scenTop}${wideBoxHtml(`<table class="savings-table">
       <thead><tr>
         <th>${esc(L("savings.col_month"))}</th>
         <th class="num">${head("savings.col_baseline")}</th>
@@ -23285,7 +23341,7 @@ class HeatpumpOptimizerCard extends PlanCard {
         <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${fuelNotes}${floorNote}${savingsPartsHtml(rows, cur)}${scenNote}`;
+    </table>`, L("header.tab_savings"))}${fuelNotes}${floorNote}${savingsPartsHtml(rows, cur)}${scenNote}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level
@@ -23669,7 +23725,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
   connectedCallback() {
     if (this._observers.length) return;
     if (typeof ResizeObserver !== "undefined") {
-      this._observers.push(new ResizeObserver(() => fitProcessHint(this.shadowRoot)));
+      this._observers.push(new ResizeObserver(() => fitScrollHints(this.shadowRoot)));
     }
     if (typeof IntersectionObserver !== "undefined") {
       this._observers.push(new IntersectionObserver((entries) => {
@@ -23738,7 +23794,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
     const scrolled = (root.querySelector(".pv-canvas") || {}).scrollLeft;
     root.querySelector(".pv-body").innerHTML = body;
     if (scrolled) root.querySelector(".pv-canvas").scrollLeft = scrolled;
-    fitProcessHint(root);
+    fitScrollHints(root);
   }
 }
 
