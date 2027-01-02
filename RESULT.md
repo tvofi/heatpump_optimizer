@@ -1,7 +1,7 @@
 INCOMPLETE
 # R13-REPLAY-HOME, read from the side of the home
 
-Head 08c11494b81cf482f8b8258b740f578d51ec0f3c, base 4989674191b5. F1 to F11 of the first review are not repeated. Proven means a probe ran at the head; by reading means the lines were followed and nothing ran.
+Head 08c11494b81cf482f8b8258b740f578d51ec0f3c, base 4989674191b5. F1 to F11 of the first review are not repeated. Proven means a probe ran at the head; by reading means the lines were followed and nothing ran. Findings 1, 2 and 4 were sent to the builder at 01:47Z.
 
 ## Findings, by weight
 
@@ -51,6 +51,6 @@ What closes each, from the code read. Whether a test fails without the cure was 
 - _reported holds against the row the recorder stamps with the start of the window, and the live state is used for the newest row only. mapped_entities goes into nested zone lists. The entry is migrated before set-up, the replay runs in the time zone of the home, and ids are matched through the two configurations.
 - _due and _owed: a self-test cut off by a restart, a fixed mode, and a collection finished under v12.0.0 without self-tests. Rows of the older release each count as one cycle at all four counting places, and rows-match falls back to the cycles for an older bundle.
 
-The eight homes. With a probe: a half-degree set-point and hot water only (finding 1), a recorder without the meter (findings 2 and 3). By reading: a learned frequency number (finding 1). Begun, not finished: two zones in Fahrenheit, solar, a mode select with digits in its options, an update from v12.0.0 in the middle of a week.
+The eight homes. With a probe: a half-degree set-point and hot water only (finding 1), a recorder without the meter (findings 2 and 3). By reading: a learned frequency number (finding 1). A mode select with digits in its words (Auto 2, DHW 55): the rule for text refuses each such word (probed) and unread names the entity in withheld (by reading). Going back a release: finding 6. Begun, not finished: two zones in Fahrenheit, solar, an update from v12.0.0 in the middle of a week.
 
-Left: see in tests/debug_collect.py which test fails without each cure; finish the last four homes; the second half of card_drift.mjs (#5206) and tree_grade (#5381); compare README.md, docs/configuration.md, docs/architecture.md and docs/dashboard-card.md, which the branch leaves unchanged, with the new download.
+Left: see in tests/debug_collect.py which test fails without each cure; finish the last three homes; the second half of card_drift.mjs (#5206) and tree_grade (#5381); compare README.md, docs/configuration.md, docs/architecture.md and docs/dashboard-card.md, which the branch leaves unchanged, with the new download.
