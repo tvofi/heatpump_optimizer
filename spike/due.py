@@ -23,6 +23,15 @@ def main():
         if windows:
             print("parameters", legio)
         price, outdoor = series(0, 2.0, 96)
+        pins = np.full(96, np.nan)
+        pins[20:24] = 1.0
+        for held in (False, True):
+            q = replace(p, **hs.HELD_TANK) if held else p
+            r = HeatPumpOptimizer(ThermalModel(q), cfg).optimize(inputs=solve_inputs(
+                initial_state=replace(st, dhw_temperature=50.0, dhw_hours_since_legionella=24.0), prices=price, outdoor_temps=outdoor,
+                start_time=START + timedelta(0), space_blocked=True, dhw_pins=pins))
+            dw = np.asarray(r.dhw_power_schedule, dtype=float)
+            print(f"windows={windows} hour 5 to 6 pinned on by hand held={held!s:5} kWh={dw.sum() * 0.25:5.2f} steps={np.nonzero(dw > 0)[0].tolist()[:12]}")
         for since in (24.0, 2000.0):
             for held in (False, True):
                 q = replace(p, **hs.HELD_TANK) if held else p

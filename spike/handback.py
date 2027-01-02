@@ -4,7 +4,7 @@ Command (root of a tree with prototype.patch): PYTHONPATH=tests:tests/hastub pyt
 Arms: always (the pump plans all of it, the option ignored: today), none (no memory), finish (the pump ends the charge it
 began), rise (the source is trusted again once the tank rises 3 K with no hot water from the pump), latch (the prototype,
 hybrid_source.fall_after: the same rise, but from a turning point above the minimum after a charge of the pump),
-latch@N (that rule with a rise of N K), window (that rule, the minimum asked only inside the use windows).
+latch@N (that rule with a rise of N K), above@N (that rule, handed back N K above the minimum), window (that rule, the minimum asked only inside the use windows).
 Sources: ok (50 to 60 C), out (stops at hour 4), back (out from hour 4 to 28), low (42 to 55 C: starts under the 45 C minimum),
 weak (3 kW, 48 to 56 C).
 Metrics: the pump's hot-water kWh, SEK and starts; K h of tank under the minimum inside the use windows; lowest tank; source kWh.
@@ -59,6 +59,8 @@ def house(windows, out_c):
 
 def record_after(arm, rec, tank, short, pump):
     """The arms the design refuses, and the prototype's own; None: the source is trusted."""
+    if arm.startswith("above@"):
+        return hs.fall_after(rec, tank, short, pump)
     if "@" in arm:  # latch@6: the prototype's rule with another rise, K
         hs.SEEN_RISE_K = float(arm.split("@")[1])
         return hs.fall_after(rec, tank, short, pump)
@@ -86,7 +88,7 @@ def life(arm, source, seed, hours, windows, out_c, every, note=1):
         charged = charged or pump
         in_use = (not windows) or 6.0 <= (k / 4) % 24 < 9.0 or 17.0 <= (k / 4) % 24 < 23.0
         if arm != "always" and k % note == 0:
-            lowest, charged = record_after(arm, lowest, tank, store_short_of_tap(p, tank) and (in_use or arm != "window"), charged), False
+            lowest, charged = record_after(arm, lowest, tank, store_short_of_tap(p, tank - (float(arm.split("@")[1]) if arm.startswith("above@") else 0.0)) and (in_use or arm != "window"), charged), False
             now_held = lowest is None
         if plan is None or now_held != held or age >= every:
             q = replace(p, **hs.HELD_TANK) if now_held else p
