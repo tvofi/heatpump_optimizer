@@ -1,0 +1,27 @@
+SHA 04b1515cfc1898970e51d47c228030ee41f2e3e3
+CMD PYTHONPATH=tests/hastub:tests:custom_components python3 repro_mp.py
+== 1. cold_watch STALLED reset on day/night setback ==
+  constant_20C_fires_at_h=41
+  day20_night19_fires_at_h=125
+  day20_night19p5_fires_at_h=125
+== 2. Outbox.held_back DST transitions (fall-back resend + spring-forward drop) ==
+  normal_day_0730_resent= []
+  dst_fallback_0730_resent= ['plan_stale']
+  dst_springforward_missed_0630_returned= []
+== 3. Notifier.messages_held advances reader cursor across unrequested groups ==
+  first_house= ['plan_below_comfort_floor'] second_settings= []
+  empty_first= [] after_empty= []
+== 4. notifier._held_floor reads index 0 even when zone 0 is unheated ==
+  zone0_unheated_15_zone1_heated_20_room_17: kept= True slight= True told= (('message_comfort', {'low': '17.0', 'floor': '15.0', 'time': '12:00'}),)
+  control_zone0_heated_20_room_17: kept= False slight= False told= (('message_comfort', {'low': '17.0', 'floor': '20.0', 'time': '12:00'}),)
+== 5. Notifier._message picks ids[0] button/url when group mixes event and notice ==
+  due_bundle= [['plan_stale', 'solve_failures']] ev_first_url= /config/integrations/integration/heatpump_optimizer nt_first_url= /config/repairs
+== 6. issues.up_now and issues.withdraw substring collisions ==
+  up_now_for_heat_sees_heat_2= True
+  after_withdraw_a_entry_a_b_still_exists= False
+== 7. store_schema.admitted on notifier payload ==
+  admitted_notifier= True
+== 8. Check services count vs README.md:804 ==
+  services: admin=11 open=8 total=19
+  README:804: 'which run with no user, can call them. The other seven — running the'
+RC 0

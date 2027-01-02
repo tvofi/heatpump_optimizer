@@ -1,0 +1,21 @@
+SHA 4a56951fdb79024aee6ab0f2222a0be2eccc716f
+CMD PYTHONPATH=tests/hastub:tests:custom_components python3 repro_mp_base.py
+== 1. cold_watch ==
+  absent at base (added by R13-MESSAGE-PATH)
+== 2. Outbox / held_back ==
+  Outbox present= False
+== 3. messages_held ==
+  messages_held present= False
+== 4. _held_floor / _comfort ==
+  base_comfort_occ= Occurrence(event='heatpump_optimizer_comfort_at_risk', key='at_risk', data={'predicted_min_c': 17.0, 'at': '2026-01-10T12:00:00+00:00', 'floor_c': 20.0, 'peak_guard_suppressing': False, 'cause': 'pump_mode'})
+== 5. _message / messages ==
+  absent at base (added by R13-MESSAGE-PATH)
+== 6. issues.up_now / issues.withdraw ==
+  up_now present= False withdraw present= False
+  base_issue_ids= [('heatpump_optimizer', 'house_cold')]
+== 7. store_schema notifier ==
+  base_admitted_sent_only= True
+== 8. services count vs README ==
+  services: admin=10 open=8 total=18
+  README open count line: ['805: diagnosis — are open to every user, like the entities they mirror.']
+RC 0
