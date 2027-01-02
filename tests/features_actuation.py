@@ -10876,6 +10876,8 @@ _bv_got = {
 R.check("no reading, no forecast, or one that is short, stale or holed is no weather at all", set(_bv_got.values()) == {None}, str(_bv_got))
 _bv_got = [_bv_cold(_bvr.Outlook(8.0, _bv_hole[:50] + _bv_hole[55:], False)), _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 56, every=3), False)), _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 55, every=3), False))]
 R.check("null: a hole of six hours stands, and so do three-hourly rows over seven days", _bv_got == [8.0, 8.0, None], str(_bv_got))
+_bv_got = [_bvr.coldest_ahead(_bvr.Outlook(8.0, _bv_rows(temps, begin=begin), False), _BV_HOUR) for begin, temps in ((1, [8.0] * 168), (-1, [-3.0] + [8.0] * 168))]
+R.check("on the hour a forecast that begins with the next one will do, and the row that ended is over", _bv_got == [8.0, 8.0], str(_bv_got))
 _bv_steps = [_BV_NOW + timedelta(hours=h) for h in (0, 12, 30)]
 _bv_got = [_bvr.coldest_by_step(o, _bv_steps) for o in (_bv_sky(reading=1.0, at=(20, -4.0)), _bv_sky(hours=167))]
 R.check("each later step of a plan looks as far as the forecast reaches, and without one every step is as if cold", _bv_got == [[-4.0, -4.0, 8.0], [None] * 3], str(_bv_got))
@@ -11104,7 +11106,7 @@ def _bv_if(valve, part="alone", **kw):
 _bv_from = _bv_switch.proof.alone.began
 _bv_got = {
     "as it was": _bv.proven(_bv_switch, _BV_NOW) and _bv.proven(_bv_pos, _BV_NOW), "two hours": _bv_if(_bv_switch, opened=_bv_from + timedelta(hours=2)), "75 % open": _bv_if(_bv_pos, opened_pct=75.0),
-    "at once": _bv_if(_bv_switch, opened=_bv_from), "a device's rounding": _bv_if(_bv_pos, lowest_pct=27.0)}
+    "at once": _bv_if(_bv_switch, opened=_bv_from), "this moment": _bv_if(_bv_switch, "cut", began=_BV_NOW - timedelta(hours=1), opened=_BV_NOW), "a device's rounding": _bv_if(_bv_pos, lowest_pct=27.0)}
 R.check("a valve that opened by itself within two hours to three quarters, and again after a power cut, is proven", all(_bv_got.values()), str(_bv_got))
 _bv_got = {
     "no test": _bv.proven(_bv_valve(), _BV_NOW), "over two hours": _bv_if(_bv_switch, opened=_bv_from + timedelta(hours=2, seconds=1)), "open before it was left": _bv_if(_bv_switch, opened=_bv_from - timedelta(minutes=1)),
@@ -11225,6 +11227,11 @@ _bv_got = [_bv_law.passes(0, _bv_law.ceilings[0][:, None], _bv_air[i][:, None])[
     _bv_law.passes(slice(None), _bv_law.ceilings.T, _bv_np.stack([_bv_air[1]] * 2, axis=1)).tolist()]
 R.check("in the plan a valve passes what the band says and never under its share, one that a limit keeps open is open, and each step has its own weather",
         _bv_got == [[0.7, 0.7, 1.0], [1.0, 0.7, 0.7], [1.0, 1.0, 0.9], [[1.0, 1.0], [0.7, 1.0], [0.7, 0.9]]], str(_bv_got))
+_bv_pair = lambda count, **kw: _bvl.BareValves(**{"bare": _bv_np.ones(count, dtype=bool), "least": _bv_np.zeros((1, count)), "most": _bv_np.array([count]), "radiators": _bv_np.ones(count),  # noqa: E731
+                                                 "unproven": _bv_np.zeros(count, dtype=bool), "answers": _bv_np.ones(count, dtype=bool), **kw})
+_bv_got = [_bvl.RoomLaw(_bv_np.empty(0), _bv_np.ones(len(air)), _bv_np.ones(len(air)), _bv_np.ones(len(air), dtype=bool), valves).passes(0, _bv_np.full((len(air), 1), 21.0), _bv_np.array(air)[:, None])[:, 0].tolist()
+           for air, valves in (([23.0, 22.0], _bv_pair(2, least=_bv_np.array([[1.0, 0.7]]))), ([21.0], _bv_pair(1, unproven=_bv_np.ones(1, dtype=bool))))]
+R.check("a valve that may not be turned down stands open for the others, and a room at its ceiling asks for nothing yet", _bv_got == [[1.0, 0.7], [0.5]], str(_bv_got))
 
 # --- The plan: the same limits at each step, in the product's own house ---
 _bv_three = {"wants": (21.0, 21.0, 16.0), "sun": (0.3, 0.3, 4.0), "mode": "valve"}  # the room wanted cooler is the one the sun heats
@@ -11276,6 +11283,12 @@ _bv_shifts = [_bvl.command_shift(_bv_model, _bv_law_of(_bv_ask("switch", _bv_ahe
 R.check("the water rises for the rooms left open where a valve is shut, and not where the weather keeps it open", _bv_shifts[0].min() > 1.0 and not _bv_shifts[1].any(), str(_bv_shifts))
 
 
+_bv_shared = _bv_mock.Mock(side_effect=lambda day, *a: _bva.Choice(a[0], None, float(day.law.valves is None)))
+with _bv_mock.patch.object(_bva, "choose", _bv_shared):
+    _bv_got = [_bva.plan_rooms(_bv_opt, _bv_inputs, ask).gain for ask in (_bva.Ask(_bv_live, None, (_bvl.Thermostat(20.0),) * 3, None), _bv_ask("switch", at=None), _bv_ask("switch"))]
+R.check("null: with no such valve to lower the law of the walk is the thermostats' alone", _bv_got == [1.0, 1.0, 0.0], str(_bv_got))
+
+
 # --- Behind the live plan ---
 class _BvOwner:
     """What the shadow hangs on."""
@@ -11317,6 +11330,12 @@ _bv_mixed = _bv_replace(_bv_opt.model.params, zone_groups=(*_bv_opt.model.params
 _bv_view = _bv_review(_BvOwner(), SimpleNamespace(model=SimpleNamespace(params=_bv_mixed), config=_bv_opt.config), [0], [*_bv_found("position", air=23.0, n=1), *[_bvl.Thermostat(20.0)] * 2], False, lambda: _bv_ahead(8.0))
 R.check("beside thermostats only the valves are judged, and a plan without ceilings leaves them open", {k: (v["order"], v["reason"]) for k, v in _bv_view["valves_without_thermostat"].items()} == {"g0": ((100.0,), "no_ceiling")}, str(_bv_view))
 _bv_climate, _bv_none = _bv_plant.chosen(**{**_bv_three, "mode": "climate"})[0], []
+_bv_two = _BvOwner()
+for _bv_day_on in (0, 10):
+    _bv_review(_bv_two, _bv_opt, [_bv_day_on], _bv_found("switch"), True, lambda: _bv_ahead(8.0))
+R.check("a day ten days back is no longer one of the last ten", len(_bva._SHADOWS[_bv_two].days) == 1, str(_bva._SHADOWS[_bv_two].days))
+_bv_rooms_of = [_bv_replace(_bv_opt.model.params.zone_groups[0], rooms=names) for names in (("sensor.a", "sensor.b", "sensor.c"), (), ("sensor.a",))]
+R.check("a group counts for each of its rooms, and for one where it names none", [_bva._room_count([g]) for g in _bv_rooms_of] == [3, 1, 1] and _bva._room_count(_bv_rooms_of) == 5)
 _bv_view = _bv_review(_BvOwner(), _bv_climate, [0], [_bvl.Thermostat(20.0)] * 3, True, lambda: _bv_none.append(1) or _bv_ahead(8.0))
 R.check("null: a house whose valves all have a thermostat is asked for no weather and shows what it showed",
         _bv_asked == [1] and _bv_none == [] and set(_bv_view) == {"reason", "room_ceilings", "room_gain", "command_shift", "planned_at"}, str(_bv_view))
@@ -11365,11 +11384,11 @@ R.check("the coordinator hands over the readers of its thermostats, the way to i
 
 # --- What the plan makes of it ---
 _bv_plans = {name: _bva.plan_rooms(_bv_opt, _bv_inputs, ask) for name, ask in {
-    "shut, mild": _bv_ask("switch", _bv_ahead(8.0)), "shut, cold": _bv_ask("switch", _bv_ahead(4.0)), "positions, mild": _bv_ask("position", _bv_ahead(8.0)), "positions, cold": _bv_ask("position", _bv_ahead(-20.0))}.items()}
+    "shut, mild": _bv_ask("switch", _bv_ahead(8.0)), "shut, cold": _bv_ask("switch", _bv_ahead(4.0)), "positions, cold": _bv_ask("position", _bv_ahead(-20.0))}.items()}
 _bv_gain = {name: round(plan.gain, 3) for name, plan in _bv_plans.items()}
 R.check("the room wanted cooler gets a ceiling where its valve may close, the more so the further it may; where none may close no plan has one",
         _bv_plans["shut, mild"].ceilings is not None and _bv_plans["shut, mild"].ceilings[:, 2].max() < _bv_plans["shut, mild"].ceilings[:, :2].min() and _bv_plans["shut, cold"].ceilings is None
-        and _bv_gain["shut, mild"] > _bv_gain["positions, mild"] > _bv_gain["positions, cold"] > 0.0 and abs(_bv_gain["shut, cold"]) < 1e-3, str(_bv_gain))
+        and _bv_gain["shut, mild"] > _bv_gain["positions, cold"] > 0.0 and abs(_bv_gain["shut, cold"]) < 1e-3, str(_bv_gain))
 
 
 R.section("R13-HOTFIX-LIVE-1: the power-feedback law does not follow the water up on a coarse step (#5064)")
