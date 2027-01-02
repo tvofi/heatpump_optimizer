@@ -690,10 +690,10 @@ async def async_restore(
 ) -> int:
     """Give back the holds whose exits name ``reason``, or those of ``only``, and every one in ``left``; how many landed.
 
-    In the order of :data:`HOLDS`, those with a write in flight last, one try each, whatever the one before it did; a key
-    whose restore is in flight is left to that restore, each after the writes in flight on it have landed (:func:`writing`):
-    a call that never returns holds back its own key alone. Saved after each hold
-    that changed: a pass cut short repeats no landed restore.
+    One try each in the order of :data:`HOLDS`, those with a write in flight last, whatever the one before it did. A key
+    whose restore is in flight is left to that restore. Each waits for the writes in flight on it (:func:`writing`), so a
+    call that never returns holds back its own key alone. Saved after each hold that changed: a pass cut short repeats no
+    landed restore.
     """
     held = await _armed_record(hass, entry)
     if held.closing and reason not in _CLOSING_REASONS:
