@@ -1405,13 +1405,12 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
     return observed(inp.hass, inp.config, slot)
 
 
-def hold(coord: Any, now: datetime) -> None:
+def hold(held: ArbiterState, inp: ArbiterInputs, now: datetime) -> None:
     """Drop the record of every slot the pump does not hold, so it is rewritten.
 
     The first differing reading is rewritten at once; one that still differs
     after that rewrite is warned about and retried every few minutes. Until the pump :func:`_settled` none is a miss.
     """
-    held, inp = state_for(coord), coord.arbiter_inputs()
     settled, taken = _settled(inp, now), set()
     for slot, (value, sent) in list(held.written.items()):
         observed, at = _observed(inp, slot), not_ahead(sent, now) or now
@@ -1423,7 +1422,7 @@ def hold(coord: Any, now: datetime) -> None:
             taken.add(_slot_entity(inp.config, slot))
             _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
-                issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
+                issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
@@ -1762,7 +1761,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     if lapsed:
         served = boost.unblocked(boost.held_for(coord), None, now)
     await _adopt(inp, coord.entry, held, now)
-    hold(coord, now)
+    hold(held, inp, now)
     _hold_sweep(held, inp)
     _note_served(held, inp, served, now)
     await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)

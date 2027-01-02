@@ -13358,7 +13358,7 @@ def _sf_hold(pump, taken, now=_sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc), sent=No
     _sf_arb._settled, _sf_arb._observed = (lambda *_a: True), (lambda _inp, slot: taken[slot])
     try:
         _sf_record.keep_ignored(_sf_arb.state_for(pump), pump.hass, "k", True)
-        _sf_arb.hold(pump, now)
+        _sf_arb.hold(_sf_arb.state_for(pump), pump.arbiter_inputs(), now)
     finally:
         _sf_arb._settled, _sf_arb._observed = real
 

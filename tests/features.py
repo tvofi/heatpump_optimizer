@@ -69811,7 +69811,7 @@ try:
                               ("null", _F32_T0)):
         _f32_c = _PaCoord(_PA_TUYA)
         _f32_load(_f32_c, {"dhw_setpoint": [48.0, _f32_at.isoformat()]})
-        _pa.hold(_f32_c, _F32_T0 + timedelta(seconds=30 if _f32_arm == "ahead" else 10))
+        _pa.hold(_pa.state_for(_f32_c), _f32_c.arbiter_inputs(), _F32_T0 + timedelta(seconds=30 if _f32_arm == "ahead" else 10))
         _f32_grace[_f32_arm] = "dhw_setpoint" in _pa.state_for(_f32_c).written
 finally:
     dt_util.freeze(None)
@@ -96245,7 +96245,7 @@ def _fb_cut(observed):
     run.running, run.prev_c, run.sent_c = True, 26.6, 27.0
     held.written["space_setpoint"] = (27.0, _FB_T0)
     coord.hass.states.get(_FB_SET).state = f"{observed:.1f}"
-    _fb_pa.hold(coord, _FB_T0 + timedelta(minutes=1))
+    _fb_pa.hold(_fb_pa.state_for(coord), coord.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
     return held.written.get("space_setpoint"), run.cut_hi_c, run.cut_lo_c, held.feedback, held.misses
 
 
@@ -96270,7 +96270,7 @@ _fb_other.hass.states.set("number.fb_dhw", FakeState("40", attributes={"min": 30
 _fb_other_held = _fb_pa.state_for(_fb_other)
 _fb_other_run = _fb_other_held.feedback = _fb_pa.FeedbackRun(_FB_T0, 27.0, _FB_T0)
 _fb_other_held.written["dhw_setpoint"] = (48.0, _FB_T0)
-_fb_pa.hold(_fb_other, _FB_T0 + timedelta(minutes=1))
+_fb_pa.hold(_fb_pa.state_for(_fb_other), _fb_other.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a hot-water set-point read differing from its record "
     "is dropped for a rewrite and leaves the space run as it was",
