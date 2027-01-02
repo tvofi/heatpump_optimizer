@@ -1,0 +1,23 @@
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -1121,15 +1121,17 @@
+             # out of hot water because a fire was assumed to keep burning is
+             # exactly the asymmetric failure the detector is biased against.
+             covered = free_temps[1:] >= requirement - 0.5
+-            wish = params.dhw_wish
+-            if wish is not None and (span := wish.steps(h.start_time, dt, n_steps)) is not None and not covered[max(0, span[0])]:
+-                covered[:max(0, span[0])] = False  # the run-up to a wish nothing else will meet is needed, not discretionary
+             horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))
+             mask = np.zeros(n_steps, dtype=bool)
+             mask[:horizon] = covered[:horizon]
+             if legionella_step is not None:
+                 mask[legionella_step] = False
+             mask = whole_charges(self.charge_runs, schedule, mask)
++            wish = params.dhw_wish
++            if wish is not None and (span := wish.steps(h.start_time, dt, n_steps)) is not None and span[0] > 0:
++                left = self._dhw_plan_temps(np.where(mask, 0.0, schedule), initial_state.dhw_temperature, outdoor_temps, draw_rates, dt, humidity)
++                if left[span[0]] < min(store.store_temp_for_tap(wish.tap_c), params.dhw_reach_c) - 0.5:
++                    mask[:span[0]] = False
+             schedule = np.where(mask, 0.0, schedule)
+ 
+         next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags, dt)
