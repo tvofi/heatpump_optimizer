@@ -53,9 +53,9 @@ def fresh(at):
 async def day():
     hass, c = fresh(NOW)
     room, tank, state, model, cost, cold, starts, on = 21.0, 50.0, None, None, 0.0, 99.0, 0, False
-    for n in range(24):
+    for n in range(int(os.environ.get("CYCLES", 24))):
         at = NOW + timedelta(minutes=STEP * n + 2)
-        if n == 12:
+        if n == int(os.environ.get("RESTART", 12)):
             hass, c = fresh(at)
             if hasattr(c, "async_load_accuracy"):
                 await c.async_load_accuracy()
@@ -98,6 +98,11 @@ async def day():
 
 from heatpump_optimizer import heat_curve
 clock = __import__("types").SimpleNamespace(monotonic=lambda: dt_util.utcnow().timestamp())  # the offset's repeat write, on the walk's own time
+from heatpump_optimizer import optimizer
+if os.environ.get("STILL"):  # a solve takes no measured time, so the pace set from it is the same on a loaded machine
+    clock.time = lambda: dt_util.utcnow().timestamp()
+    clock.perf_counter, clock.sleep = clock.monotonic, __import__("time").sleep
+    optimizer._time_mod = solve_gate.time = clock
 with mock.patch.object(heat_curve, "time", clock), mock.patch.object(cm, "_await_optimize", inline), mock.patch.object(cm, "_await_off_loop", off):
     cost, cold, starts = asyncio.run(day())
 h = lambda o: hashlib.sha256(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()[:12]
