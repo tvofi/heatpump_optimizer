@@ -39,13 +39,21 @@ if TYPE_CHECKING:
 HELD_BISECTIONS = 40
 
 
+#: Zero as an array: a Python number costs every operation on a batch a conversion.
+_ZERO_KW = np.zeros(())
+
+
 def buffer_loss_kw(p: ThermalParameters, tank_temp: Any) -> Any:
     """The buffer tank's standing loss, kW, to the room it stands in, at
     ``tank_temp`` (a float for a step, an array for a batch): the one law
     every step, its batch twin and the valve's hold draw integrate."""
-    return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)
+    return buffer_loss_law(p)(tank_temp)
 
 
+def buffer_loss_law(p: ThermalParameters) -> Callable[[Any], Any]:
+    """:func:`buffer_loss_kw` as a function of the tank: a walk reads the parameters once."""
+    coefficient, room = p.buffer_tank_heat_loss_coefficient, p.buffer_room_temp
+    return lambda tank_temp: coefficient * (tank_temp - room)
 
 
 def dhw_coil_debit(
@@ -771,66 +779,59 @@ def wood_share(
     ``hp_temp > flow_set > wood_temp`` (derated above ``floor_temp``). Switches
     smoothly to the hotter tank over ``margin`` below the curve (#927).
     """
-    r1 = wood_temp >= flow_set
-    r2 = (~r1) & (hp_temp > flow_set)
-    denom2 = np.where(r2, hp_temp - wood_temp, 1.0)
-    f_w = np.where(r2, (hp_temp - flow_set) / denom2, 0.0)
-    useful = np.maximum(0.0, wood_temp - floor_temp)
-    span = np.maximum(flow_set - floor_temp, 1e-6)
-    v2 = np.minimum(1.0, np.maximum(0.0, f_w * useful / span))
-    # Region 3: two margin-wide ramps, and the usability one fades with the
-    # HP tank's share of the curve deficiency. Without that fade the ramp
-    # stayed up at hp_temp == flow_set and the law jumped by up to ~1 of
-    # the draw -- one ulp of step-0 power moved 1.110 kWh (issue #927).
+    beside, over = np.subtract(wood_temp, flow_set), np.subtract(hp_temp, flow_set)
+    if np.minimum.reduce(beside, axis=None) >= 0.0:
+        return np.ones(np.shape(beside))  # every row draws from wood
     m = max(margin, 1e-6)
     hotter = np.minimum(1.0, np.maximum(0.0, (wood_temp - hp_temp) / m))
-    usable = np.minimum(
-        1.0, np.maximum(0.0, (wood_temp - flow_set + margin) / m)
-    )
+    warmest, blends = np.maximum.reduce(beside, axis=None), np.maximum.reduce(over, axis=None) > 0.0
+    if warmest <= -margin and not blends:
+        return cast(np.ndarray, hotter)  # the wood tank is past use on the curve, and no tank water is above it
+    r1 = beside >= 0.0
+    # Fades with the tank's share of what is missing: a ramp that stayed up at ``hp_temp == flow_set`` made the share jump (#927).
+    usable = np.minimum(1.0, np.maximum(0.0, (beside + margin) / m))
     hp_deficiency = np.maximum(0.0, flow_set - hp_temp)
-    wood_deficiency = flow_set - wood_temp
-    hp_share_of_deficiency = hp_deficiency / np.maximum(
-        hp_deficiency + wood_deficiency, 1e-6
-    )
-    v3 = np.maximum(hotter, usable * hp_share_of_deficiency)
-    draw: np.ndarray = np.where(r1, 1.0, np.where(r2, v2, v3))
-    return draw
+    share = hp_deficiency / np.maximum(hp_deficiency + (flow_set - wood_temp), 1e-6)
+    draw = np.maximum(hotter, usable * share)
+    if blends:
+        r2 = (~r1) & (over > 0.0)
+        denom2 = np.where(r2, hp_temp - wood_temp, 1.0)
+        f_w = np.where(r2, over / denom2, 0.0)
+        useful = np.maximum(0.0, wood_temp - floor_temp)
+        span = np.maximum(flow_set - floor_temp, 1e-6)
+        draw = np.where(r2, np.minimum(1.0, np.maximum(0.0, f_w * useful / span)), draw)
+    return np.where(r1, 1.0, draw)
 
 
 def _stores_backing(
     p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: float,
     drawn: Any, thermal_power: Any, q_buf_loss: Any, ext: Any, dt: float,
     capacities_kwh_k: tuple[float, float],
-) -> tuple[np.ndarray, Any, Any]:
+) -> tuple[np.ndarray | None, Any, Any]:
     """What the stores can back of the circuits' draw, for a batch: the part of
-    it every circuit gets, then the wood tank's draw and loss, kW.
+    it every circuit gets, ``None`` for the whole of it in every row, then the wood tank's draw and loss, kW.
 
     ``temps`` is the tank, the wood tank (``None`` where it is not its own
     store) and the coldest zone the circuits feed."""
     T_buf, T_wood, floor_temp = temps
     C_buf, C_w = capacities_kwh_k
-    wood_draw = q_wood_loss = None
+    wood_draw: Any = 0.0
+    q_wood_loss: Any = 0.0
+    rest = drawn
     if T_wood is not None:
-        avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (
-            T_wood - p.tank_room_temp
-        )
-        w = wood_share(
-            T_wood, T_buf, flow_set, floor_temp
-        )
-        avail_wood = ext - q_wood_loss + C_w * np.maximum(
-            0.0, T_wood - floor_temp
-        ) / max(dt, 1e-6)
-        wood_draw = np.minimum(
-            w * drawn, np.maximum(avail_wood, 0.0)
-        )
-        delivered = wood_draw + np.minimum(drawn - wood_draw, avail_buf)
-    else:
-        delivered = tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
+        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_wood - p.tank_room_temp)
+        held = np.maximum(ext - q_wood_loss + C_w * np.maximum(T_wood - floor_temp, _ZERO_KW) / max(dt, 1e-6), _ZERO_KW)
+        wood_draw = np.minimum(wood_share(T_wood, T_buf, flow_set, floor_temp) * drawn, held)
+        rest = drawn - wood_draw
+    rest = tank_bounded_draw(rest, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
+    # Two parts can add up to less than the draw in its last bit with no bound in the way; such a row falls short too.
+    delivered = rest if T_wood is None else wood_draw + rest
+    short = delivered < drawn
+    if not short.any():
+        return None, wood_draw, q_wood_loss
     # The scalar branch to the bit: what is delivered of the draw, 0 included, and the whole of it where nothing falls short.
     # Only a row that falls short divides, so a draw of 0 never does.
-    backed = np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=delivered < drawn)
-    return backed, wood_draw, q_wood_loss
+    return np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=short), wood_draw, q_wood_loss
 
 
 def two_tank_rates(
@@ -1120,12 +1121,15 @@ def _nzone_top_equilibrium(
 
 class ZoneDelivery(NamedTuple):
     """Emitter heat behind the valve, kW: ``stores`` and optional ``source`` ``[K, B]``.
-    ``wood_draw`` and ``wood_loss`` are ``[B]``, or 0 without a separate wood store."""
+    ``wood_draw`` and ``wood_loss`` are ``[B]``, or 0 without a separate wood store. ``drawn`` is the sum of ``stores`` where
+    it is known, and ``short`` that the stores could not back the draw."""
 
     stores: np.ndarray
     source: np.ndarray | None = None
     wood_draw: Any = 0.0
     wood_loss: Any = 0.0
+    drawn: Any = None
+    short: bool = False
 
 
 class ZoneCircuits(NamedTuple):
@@ -1165,9 +1169,30 @@ def zone_circuits(p: ThermalParameters, emitter_factor: float = 1.0) -> ZoneCirc
                         bends, any(bends), shares, places, masses)
 
 
+def _lifted_delivery(
+    p: ThermalParameters, circuits: ZoneCircuits, node: np.ndarray, tanks: tuple[np.ndarray, np.ndarray | None], flow_set: float,
+    supply_kw: tuple[np.ndarray, np.ndarray, float], dt_hours: float, source: SourceStep,
+) -> ZoneDelivery:
+    """:func:`nzone_valve_delivery` where a second source lifts the tank's water up to the curve."""
+    (charge, loss, _), floor_temp = supply_kw, np.minimum.reduce(node)
+    bends = circuits.bend if circuits.has_bend else (0.0,) * len(circuits.ua)
+    asked = [bent(ua * np.maximum(0.0, flow_set - zone), np.maximum(0.0, flow_set - zone), b) for ua, b, zone in zip(circuits.ua, bends, node)]
+    stores, sources = _step_series_lift(
+        list(zip(asked, node)), flow_set, tanks[0], floor_temp, charge, loss, circuits.c_buf, dt_hours,
+        source, p.emitter_design_delta_t_floored,
+    )
+    got = ZoneDelivery(np.array(stores), np.array(sources))
+    behind = circuit_total(stores) + circuit_total(sources) < circuit_total(asked) * (1.0 - 1e-9)
+    if not math.isfinite(source.capacity_kw) or not behind.any():  # the curve is the most any source or tank gives
+        return got
+    unaided = nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores
+    return _at_one_water(got, np.array(asked), node, flow_set, unaided, behind,
+                         lambda kw: tank_bounded_draw(kw, charge, loss, circuits.c_buf, tanks[0], floor_temp, dt_hours))
+
+
 def nzone_valve_delivery(
     p: ThermalParameters, circuits: ZoneCircuits, node: np.ndarray, tanks: tuple[np.ndarray, np.ndarray | None], flow_set: float,
-    supply_kw: tuple[np.ndarray, np.ndarray, float], dt_hours: float, source: SourceStep | None,
+    supply_kw: tuple[np.ndarray, np.ndarray, float], dt_hours: float, source: SourceStep | None, bounded: bool = True,
 ) -> ZoneDelivery:
     """What any number of circuits get from the stores behind a valve, over a batch.
 
@@ -1175,38 +1200,30 @@ def nzone_valve_delivery(
     the wood tank, ``None`` where it is not its own store. ``supply_kw`` is what charges the tank, what it loses, and
     the free heat of the wood tank. The stores back the
     circuits' sum down to the coldest of them, and a shortfall is shared in
-    proportion. ``source`` is a step's second source where the plant lifts one."""
+    proportion. ``source`` is a step's second source where the plant lifts one. Without ``bounded`` one tank gives the whole
+    draw, and the caller asks later what it could back."""
     T_buf, T_wood = tanks
     charge, loss, ext = supply_kw
-    floor_temp = np.minimum.reduce(node)
     if source is not None:
-        bends = circuits.bend if circuits.has_bend else (0.0,) * len(circuits.ua)
-        asked = [bent(ua * np.maximum(0.0, flow_set - zone), np.maximum(0.0, flow_set - zone), b) for ua, b, zone in zip(circuits.ua, bends, node)]
-        stores, sources = _step_series_lift(
-            list(zip(asked, node)), flow_set, T_buf, floor_temp, charge, loss, circuits.c_buf, dt_hours,
-            source, p.emitter_design_delta_t_floored,
-        )
-        got = ZoneDelivery(np.array(stores), np.array(sources))
-        behind = circuit_total(stores) + circuit_total(sources) < circuit_total(asked) * (1.0 - 1e-9)
-        if not math.isfinite(source.capacity_kw) or not behind.any():  # the curve is the most any source or tank gives
-            return got
-        unaided = nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores
-        return _at_one_water(got, np.array(asked), node, flow_set, unaided, behind,
-                             lambda d: tank_bounded_draw(d, charge, loss, circuits.c_buf, T_buf, floor_temp, dt_hours))
+        return _lifted_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, source)
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
-    excess = np.maximum(0.0, inlet - node)
-    if T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank
+    excess = np.maximum(inlet - node, _ZERO_KW)
+    if bounded and T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank
         return ZoneDelivery(excess)
     q = circuits.ua * excess
     if circuits.has_bend:
         q = np.stack([bent(qi, ei, b) for qi, ei, b in zip(q, excess, circuits.bend)])
+    drawn = sum_circuits(q)
+    if not bounded and T_wood is None:
+        return ZoneDelivery(q, drawn=drawn)
     backed, wood_draw, wood_loss = _stores_backing(
-        p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(q), charge, loss, ext, dt_hours,
+        p, (T_buf, T_wood, np.minimum.reduce(node)), flow_set, drawn, charge, loss, ext, dt_hours,
         (circuits.c_buf, circuits.c_wood))
-    q = q * backed
-    return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, None, wood_draw, wood_loss)
+    if backed is None:
+        return ZoneDelivery(q, None, wood_draw, wood_loss, drawn)
+    return ZoneDelivery(q * backed, None, wood_draw, wood_loss, None, True)
 
 
 #: Part 4: bounds (K), regulating margin below the tank (K), maximum age (h),

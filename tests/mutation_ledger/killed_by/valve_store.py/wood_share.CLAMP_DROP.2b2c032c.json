@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP 2b2c032c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    share = hp_deficiency / np.maximum(hp_deficiency + (flow_set - wood_temp), 1e-6)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`share = hp_deficiency / (hp_deficiency + (flow_set - wood_temp))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

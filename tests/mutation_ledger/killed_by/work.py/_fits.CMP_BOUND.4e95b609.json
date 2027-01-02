@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:_fits CMP_BOUND 4e95b609",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    gain = _BESIDE_GAIN if pace.kills < 2 else 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`gain = _BESIDE_GAIN if pace.kills <= 2 else 1.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

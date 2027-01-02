@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 9c5cef2e",
+  "old": "    if warmest <= -margin and not blends:",
+  "reason": "Equivalent (CMP_BOUND). At `warmest == -margin` the mutant works the branches out with `usable` 0 in every row, so the draw is `np.maximum(hotter, 0.0)`, which is `hotter`.",
+  "verdict": "equivalent"
+}

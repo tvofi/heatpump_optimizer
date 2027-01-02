@@ -5388,8 +5388,8 @@ def _pin_lockstep_leaves_no_thread():
 
 
 def _pin_lockstep_blas():
-    """_multi_start_minimize: BLAS stands at one thread in every batch and value of runs that overlap, and is given back
-    as it was, after an error too."""
+    """_multi_start_minimize and _with_continuation: BLAS stands at one thread in every batch and value of runs that overlap,
+    and is given back as it was, after an error too."""
     import contextlib as ctx
     import heatpump_optimizer.optimizer as om
     threads, read = [4], []
@@ -5415,7 +5415,12 @@ def _pin_lockstep_blas():
         read.append(threads[0])
         raise SystemExit
     starts, bounds = [np.array(v) for v in ([1.0, 2.0], [0.0, 0.0], [3.9, 0.1], [2.0, 3.0])], [(0.0, 4.0)] * 2
+    house = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
     with mock.patch.object(om, "_blas_threads", Controller()):
+        moved = om._with_continuation(house, (cost, batch), bounds, starts, 300)
+        if threads != [4] or set(read) != {1} or len(read) < 9 or max(map(float, map(cost, moved))) > 1e-6:
+            return False
+        read.clear()
         om._multi_start_minimize(cost, starts, bounds, batch_objective=batch)
         if threads != [4] or set(read) != {1} or len(read) < 9:
             return False
@@ -5565,7 +5570,7 @@ def _solver_pins_F() -> dict[str, bool]:
         "runs side by side share a batch and nothing else": _pin_lockstep,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "a descent repeated beside others is not run again": _pin_lockstep_repeat,
-        "runs side by side hold one BLAS limit": _pin_lockstep_blas,
+        "runs side by side hold one BLAS limit, the continuation's too": _pin_lockstep_blas,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
@@ -8855,6 +8860,132 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 # <<< R11-HOTFIX-nightly-2survivors
 
 
+def _folded_law_pins() -> dict[str, bool]:
+    """The COP laws as functions of the water, at hand-worked values (#5432)."""
+    from heatpump_optimizer import cop_law, valve_store
+
+    table = cop_law.CopMap((0.0, 10.0), (30.0, 40.0), ((4.0, 6.0), (2.0, 3.0)), False)
+    at = lambda outdoor, supply: cop_law.map_cop(table, outdoor, supply, 7.0)  # noqa: E731
+    over = lambda flow: (flow + 273.15) / (flow + 273.15 - 280.15)  # noqa: E731  the ideal COP at the rating's 7 degrees
+    rows = at(5.0, np.array([20.0, 35.0, 60.0]))
+    lifted = 2.5 * over(60.0) / over(40.0)
+
+    def model(**kw):
+        return ThermalModel(ThermalParameters(**{"cop_nominal": 3.5, "cop_scale": 1.0, **kw}))
+
+    class Worn:
+        def factor(self, _outdoor, _humidity):
+            return 0.5
+
+    def batch(m, outdoor, tank, throttled):
+        return np.asarray(m._batch_cop(outdoor, None, np.asarray(tank, dtype=float), throttled), dtype=float).tolist()
+
+    near = lambda got, want: bool(np.allclose(got, want, rtol=1e-12, atol=0.0))  # noqa: E731
+    mapped = model(cop_map=table, mixing_valve_mode="manual", cop_flow_carnot=True)
+    whole = dataclasses.replace(table, includes_defrost=True)
+    direct, curve_law = {"mixing_valve_mode": "none", "cop_flow_carnot": False}, {"flow_curve_cop": True, "cop_flow_reference_temp": 20.0}
+    plain, curved = model(**direct), model(**direct, **curve_law)
+    curve = curved.curve_flow_temp(0.0)
+    valved = model(mixing_valve_mode="manual", cop_flow_carnot=True)
+
+    def backed(wood, floor, ext, dt, loss=0.0):
+        """(the part of the draw that is backed, the wood tank's draw) of one row, the tank empty and the curve at 30 degrees."""
+        with np.errstate(all="ignore"):
+            part, from_wood, _ = valve_store._stores_backing(
+                SimpleNamespace(wood_tank_heat_loss_coefficient=loss, tank_room_temp=20.0), (np.array([floor]), np.array([wood]), np.array([floor])),
+                30.0, np.array([2.0]), np.zeros(1), np.zeros(1), ext, dt, (0.1, 0.2))
+        return None if part is None else float(part[0]), float(from_wood[0])
+
+    return {
+        "the table is read between its rows and columns, held at its edges below, and lifted above its top row": (
+            near(at(5.0, 35.0), 3.75) and near(at(-9.0, 30.0), 4.0) and near(at(19.0, 30.0), 6.0) and near(at(0.0, 30.0), 4.0) and near(at(10.0, 40.0), 3.0)
+            and near(rows, [5.0, 3.75, lifted]) and np.ndim(at(5.0, 35.0)) == 0 and isinstance(at(5.0, 35.0), np.floating)),
+        "the ideal law is made of plain numbers whoever asked for it first": (
+            type(cop_law.carnot_law(np.float64(7.0), np.float64(-3.25), np.float64(35.0), max)(50.0)) is float
+            and type(cop_law.carnot_law(7.0, -3.25, 35.0, max)(50.0)) is float),
+        "the ideal law holds a lift of a kelvin at its reference too": near(cop_law.carnot_law(40.0, 40.0, 40.5, max)(41.5), (314.65 / 1.5) / 313.65),
+        "under a table a tank counts from the reference flow, wear by the table's own word, and a COP is never under 1": (
+            near(batch(mapped, 5.0, [20.0, 38.0], True), [at(5.0, 35.0), at(5.0, 38.0)])
+            and near(batch(model(cop_map=table, defrost_derate=Worn()), 5.0, [38.0], False), at(5.0, 35.0) * 0.5)
+            and near(batch(model(cop_map=whole, defrost_derate=Worn()), 5.0, [38.0], False), at(5.0, 35.0))
+            and near(batch(model(cop_map=table, cop_scale=0.1), 5.0, [38.0], False), 1.0)),
+        "under a table a house without a valve reads its curve where the curve is priced, one that prices no lift the reference": (
+            near(batch(model(cop_map=table, **direct, **curve_law), 0.0, [38.0], False), at(0.0, curve))
+            and near(batch(model(cop_map=table, **direct), 0.0, [38.0], False), at(0.0, 35.0))
+            and near(batch(model(cop_map=table, mixing_valve_mode="manual", cop_flow_carnot=False), 5.0, [38.0], True), at(5.0, 35.0))
+            and near(batch(model(cop_map=table, flow_curve_cop=True, cop_flow_carnot=True), 0.0, [38.0], False), at(0.0, 35.0))),
+        "without a table the curve's lift is priced where it is asked for and where there is a curve, down to 1": (
+            curve is not None and curve > 20.0 and near(batch(plain, 0.0, [50.0], False), plain.compute_cop(0.0))
+            and near(batch(curved, 0.0, [50.0], False), plain.compute_cop(0.0) * curved.flow_lift_factor(0.0, curve))
+            and near(batch(model(mixing_valve_mode="none", cop_flow_carnot=True, **curve_law), 0.0, [50.0], False), plain.compute_cop(0.0))
+            and near(batch(model(cop_scale=0.1, **direct), 0.0, [50.0], False), 1.0)),
+        "behind a valve the tank's lift is priced above the reference flow alone, down to 1": (
+            near(batch(valved, 0.0, [20.0, 35.0, 50.0], True), [valved.compute_cop(0.0, flow_temp=t) for t in (20.0, 35.0, 50.0)])
+            and batch(valved, 0.0, [20.0], True) == batch(valved, 0.0, [35.0], True) and batch(valved, 0.0, [50.0], True) < batch(valved, 0.0, [35.0], True)
+            and near(batch(model(mixing_valve_mode="manual", cop_flow_carnot=True, cop_scale=0.1), 0.0, [50.0], True), 1.0)),
+        "a wood tank backs what it holds above the coldest room and what its fire makes, never less than nothing": (
+            backed(40.0, 20.0, 0.0, 0.25) == (None, 2.0) and near(backed(40.0, 39.0, 0.0, 0.25), (0.4, 0.8))
+            and near(backed(40.0, 45.0, 1.2, 0.25), (0.6, 1.2)) and backed(40.0, 45.0, 0.0, 0.25, loss=0.01) == (0.0, 0.0)
+            and backed(40.0, 20.0, 0.0, 0.0) == (None, 2.0) and math.isfinite(backed(40.0, 40.0, 0.0, 0.0)[1])),
+    }
+
+
+def _valved_walk_pins() -> dict[str, bool]:
+    """How far the walk behind a valve goes before it asks the tanks' bounds, and what it counts as one that binds (#5434)."""
+    from heatpump_optimizer import valve_store, zone_physics as zp
+
+    def after(*told):
+        """(steps that ask at once, the next wait, steps to walk free) after free walks (``met``) and steps asked (``bound``)."""
+        reach = zp._Reach()
+        for what, outcome in told:
+            (reach.went_free if what == "free" else reach.asked_one)(outcome)
+        return reach.asked, reach.wait, reach.free
+
+    met, clear, bound, loose = ("free", True), ("free", False), ("asked", True), ("asked", False)
+    reach = zp._Reach()
+    p = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=100.0, buffer_max_temp=50.0, two_zone_enabled=True)
+    one, full, many = np.array([40.0]), np.array([50.0]), np.array([40.0, 40.0])
+    circuits = zp.zone_circuits(p)
+    c_buf = circuits.c_buf
+
+    def asked(tanks, drawn, rate, wood=None):
+        """The first sub-step in which a bound binds, for the tank at each one's start, what is drawn and the tank's rate, K/h."""
+        begun = [(np.full((3, len(t)), 20.0), t, None if wood is None else w) for t, w in zip([*tanks, tanks[-1]], wood or [None] * (len(tanks) + 1))]
+        flows = [zp._Flows(None, t, None, 0.0, emitted=np.full(len(t), d), asks=zp._Asks(np.full(len(t), 1.0), np.full(len(t), 1.0), np.zeros(len(t)), np.full(len(t), r), None))
+                 for t, d, r in zip(tanks, drawn, rate)]
+        plan = SimpleNamespace(p=p, circuits=circuits, dt=0.25, two_tank=wood is not None, fed=slice(0, 2))
+        return zp._bound_at(plan, begun, flows)
+
+    store_kw = 1.0 + c_buf * 20.0 / 0.25  # all a 40 degree tank can give above 20 degrees in a quarter, and what charges it
+    cold, warm, top = np.array([60.0]), np.array([94.9]), np.array([95.0])
+    share = valve_store.wood_share
+    at = lambda wood, tank: share(np.array(wood), np.array(tank), 40.0, np.full(len(wood), 20.0)).tolist()  # noqa: E731
+    return {
+        "a bound met doubles the steps that ask at once, up to 64, and a free walk that met none starts over": (
+            after() == (0, 1, 8) and after(met) == (1, 2, 2) and after(met, loose, met) == (2, 4, 2)
+            and after(*[met] * 9) == (64, 64, 2) and after(met, clear) == (1, 1, 4) and after(clear, clear) == (0, 1, 32)),
+        "a step that asked and met a bound has the next one ask too; one that met none counts down": (
+            after(met, bound) == (1, 2, 2) and after(met, loose) == (0, 2, 2) and after(met, met, loose) == (1, 4, 2) and after(met, met, bound) == (1, 4, 2)),
+        "a free walk keeps at most 72 sub-steps and goes one step at least": (
+            [reach.steps(n) for n in (1, 9, 10, 72, 73, 200)] == [8, 8, 7, 1, 1, 1]),
+        "the first sub-step is named in which a row's draw passes what its tank holds, or its tank passes its ceiling": (
+            asked([one, one], [1.0, 1.0], [0.0, 0.0]) is None and asked([one, one, one], [1.0, store_kw + 1e-6, 99.0], [0.0] * 3) == 1
+            and asked([one], [store_kw - 1e-6], [0.0]) is None
+            and asked([one, full, full], [0.0] * 3, [0.0, 0.0, 1.0]) == 2 and asked([many, np.array([40.0, 50.0])], [0.0, 0.0], [0.5, 0.5]) == 1),
+        "beside a wood tank its ceiling is asked of where each sub-step ends, and the draw not again": (
+            asked([one, one], [99.0, 99.0], [0.0, 0.0], [cold, warm, warm]) is None and asked([one, one], [0.0, 0.0], [0.0, 0.0], [cold, warm, top]) == 1),
+        "heated places that stand in a row are a slice, others the array": (
+            zp._run_of(np.array([1, 2, 3])) == slice(1, 4) and isinstance(zp._run_of(np.array([1, 3])), np.ndarray)),
+        "the wood tank's share is the same row by row, whatever rows stand beside it": (
+            at([45.0, 50.0], [30.0, 60.0]) == [1.0, 1.0] and at([25.0, 30.0], [30.0, 20.0]) == [0.0, 1.0]
+            and at([45.0, 25.0, 30.0, 39.0, 39.0], [30.0, 30.0, 20.0, 45.0, 39.5])
+            == [at([w], [t])[0] for w, t in ((45.0, 30.0), (25.0, 30.0), (30.0, 20.0), (39.0, 45.0), (39.0, 39.5))]
+            and 0.0 < at([39.0], [45.0])[0] < 1.0 and 0.0 < at([39.0], [39.5])[0] < 1.0
+            and at([40.0, 25.0], [40.0, 30.0]) == [1.0, 0.0] and abs(at([40.0 - 5e-7, 25.0], [40.0 - 1e-7, 30.0])[0] - 0.1) < 1e-3
+            and share(np.array([20.0]), np.array([30.0]), 25.0, np.array([25.0])).tolist() == [0.0]),
+    }
+
+
 def _step_speed_prepared_plant_pins() -> dict[str, bool]:
     """A prepared plant is found by the parameters' stamp, not by their ``==``: one model walked through edits
     of its parameters, each step held against a fresh model's."""
@@ -8965,7 +9096,8 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
         "an assignment does not resize the parameters' dict under another thread's copy": sized,
         f"a prepared plant is kept while the parameters stand and remade after each edit {wrong}": wrong == [],
         f"a step between edits compares no whole parameters ({compared})": compared == 0,
-        f"only what can be edited in place is watched ({watched} values)": watched <= 6,
+        f"every field that counts in a comparison is watched, and nothing else ({watched} values)":
+            watched == sum(f.compare for f in dataclasses.fields(ThermalParameters)),
     }
 
 
@@ -9266,6 +9398,11 @@ def _held_charge_pins() -> dict[str, bool]:
 
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    walks = {**_valved_walk_pins(), **_folded_law_pins()}
+    for name, ok in walks.items():
+        R.check(f"SEAM-SPEED {name}", ok)
+    if not all(walks.values()):  # a walk that never asks would not end in the pins below
+        return R.close("GUARD PIN CHECKS")
     for name, ok in _late_run_pins().items():
         R.check(f"#5079 {name}", ok)
     for name, ok in _held_charge_pins().items():
@@ -9988,8 +10125,9 @@ def _r12_4952_tariff_pins() -> dict[str, bool]:
 
 def _r12_4952_lockstep_pins() -> dict[str, bool]:
     """Pin lockstep.py constants, lane stop, batch chunking, scoring, and ordering."""
-    from heatpump_optimizer import lockstep as ls
+    from heatpump_optimizer import lockstep as ls, work
 
+    import contextvars
     import threading
     _unstarted = ls._Lane(lambda: 42)
     _stop_t = threading.Thread(target=_unstarted.stop, daemon=True)
@@ -10005,10 +10143,10 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     def _ask_n(n: int):
         return lambda shared: float(shared(_batch)(np.ones((n, 2)))[0])
 
-    res_exact = ls.run_together([_ask_n(50), _ask_n(47)])
+    res_exact = ls.run_together([_ask_n(200), _ask_n(188)])
     exact_chunks = list(seen_chunks)
     seen_chunks.clear()
-    res_over = ls.run_together([_ask_n(50), _ask_n(48)])
+    res_over = ls.run_together([_ask_n(200), _ask_n(189)])
     over_chunks = list(seen_chunks)
 
     res_err = ls.run_together([lambda _s: (_ for _ in ()).throw(ValueError("v")), lambda _s: 7])
@@ -10045,18 +10183,67 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     with mock.patch.object(ls.time, "sleep", side_effect=sleeps.append):
         ord_res = ls.run_in_order(lambda i, l, _s: (calls_order.append((i, l)), (f"r{i}:{l}", i == 1))[1], 3)
 
+    def _order(budget: float | None) -> tuple[list[Any], list[Any]]:
+        """What three starts give, the second of them turned, and the order in which they ran and ended."""
+        log: list[Any] = []
+
+        def start(i: int, law: bool, shared: Any) -> tuple[str, bool]:
+            log.append(("begins", i, law))
+            shared(_batch)(np.ones((1, 2)))
+            log.append(("ends", i, law))
+            return f"r{i}:{law}", law or i == 1
+        work.begin(budget)
+        return ls.run_in_order(start, 3), log
+
+    def _beside(budget: float | None, fail: int | None = None) -> tuple[Any, list[Any]]:
+        log: list[Any] = []
+
+        def one(i: int, shared: Any) -> int:
+            log.append(i)
+            shared(_batch)(np.ones((1, 2)))
+            log.append(-i)
+            if i == fail:
+                raise ValueError(str(i))
+            return i
+        work.begin(budget)
+        try:
+            return ls.side_by_side([partial(one, i) for i in (1, 2, 3)]), log
+        except ValueError as err:
+            return str(err), log
+
+    def _raising(budget: float | None) -> list[tuple[int, bool]]:
+        """Which starts run, and how, where the first turns and the second raises."""
+        begun: list[tuple[int, bool]] = []
+
+        def start(i: int, law: bool, _shared: Any) -> tuple[int, bool]:
+            begun.append((i, law))
+            if i == 1:
+                raise ValueError("b")
+            return i, True
+        work.begin(budget)
+        ls.run_in_order(start, 2)
+        return begun
+
+    _fresh = contextvars.copy_context
+    (free_res, free_log), (held_res, held_log) = (_fresh().run(_order, b) for b in (None, 1e9))
+    budget_order_ok = (
+        _fresh().run(_raising, 1e9) == [(0, False), (1, True)] and _fresh().run(_raising, None) == [(0, False), (1, False), (1, True)] and
+        free_res == held_res == [("r0:False", False), ("r1:False", True), ("r2:True", True)] and [e[0] for e in free_log[:3]] == ["begins"] * 3
+        and held_log == [(end, i, i == 2) for i in range(3) for end in ("begins", "ends")]
+        and _fresh().run(_beside, None) == ([1, 2, 3], [1, 2, 3, -1, -2, -3]) and _fresh().run(_beside, 1e9) == ([1, 2, 3], [1, -1, 2, -2, 3, -3])
+        and _fresh().run(_beside, None, 2)[0] == _fresh().run(_beside, 1e9, 2)[0] == "2")
+
     law_fn = object()
     ev = ls.evaluations_in_order([
         SimpleNamespace(lawful=2, lifted=3, batch=object(), law=law_fn),
         SimpleNamespace(lawful=4, lifted=5, batch=law_fn, law=law_fn),
         SimpleNamespace(lawful=1, lifted=7, batch=object(), law=law_fn),
     ])
-    seq_res = ls.run_sequentially(lambda i, law, _s: ((i, law), i == 0), 3)
     return {
-        "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 97 and _unstarted_stopped,
-        "lockstep: chunking keeps 97 together and splits 98": (
-            res_exact == [2.0, 2.0] and exact_chunks == [97]
-            and res_over == [2.0, 2.0] and over_chunks == [50, 48]
+        "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 388 and _unstarted_stopped,
+        "lockstep: chunking keeps 388 together and splits 389": (
+            res_exact == [2.0, 2.0] and exact_chunks == [388]
+            and res_over == [2.0, 2.0] and over_chunks == [200, 189]
         ),
         "lockstep: run_together returns Exception and re-raises BaseException": (
             isinstance(res_err[0], ValueError) and res_err[1] == 7 and base_reraised
@@ -10070,16 +10257,16 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
             and [float(x[0]) for x in rs_two] == [1.0, 3.0]
             and [float(x[0]) for x in rs_fb] == [1.0, 3.0] and rs_raised
         ),
-        "lockstep: run_in_order sleeps only multi-part and reruns overtaken lane": (
+        "lockstep: run_in_order sleeps only beside others and reruns overtaken lane": (
             sleeps1 == [] and bool(sleeps) and all(s == 0.002 for s in sleeps)
             and ord_res == [("r0:False", False), ("r1:False", True), ("r2:True", False)]
             and (2, False) in calls_order and (2, True) in calls_order
         ),
-        "lockstep: evaluations_in_order, _turned, run_sequentially exact": (
+        "lockstep: evaluations_in_order, _turned exact": (
             ev == 15 and ls._turned([RuntimeError("x"), ("a", False)]) is False
             and ls._turned([RuntimeError("x"), ("a", True)]) is True
-            and seq_res == [((0, False), True), ((1, True), False), ((2, True), False)]
         ),
+        "lockstep: starts run side by side without a budget and one after the other under one, to the same results": budget_order_ok,
     }
 
 
@@ -12382,7 +12569,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     nz_s_lo, nz_kw_lo = vs._settled_groups(m_nz, st_nz, (-5.0, 1.0, 0.0, 0.0), dcs_nz, 45.0)
     nz_top = vs._nzone_top_equilibrium(m_nz, st_nz, dcs_nz, -5.0, np.array([0.12, 0.08]), 0.0)
     batch_nz_ok = (
-        bk_none.tolist() == [1.0, 1.0]
+        bk_none is None  # the whole draw, in every row
         and bk_zero is not None and np.all(np.isfinite(bk_zero)) and float(bk_zero[0]) == 1.0 and float(bk_zero[1]) < 1.0
         and uv_eq.refused == 0.0
         and nz_kw_cap > nz_kw_lo > 0.0 and nz_s_cap.room_temperature < 65.0
@@ -14766,7 +14953,7 @@ def _r12_batch_r_pins() -> dict[str, bool]:
     wx4 = tm.WeatherSeries(outdoor_temps=np.full(10, -2.0), wind_speeds=np.full(10, 2.0), precipitation=np.zeros(10), solar_radiation=np.full(10, 50.0))
     pw_batch = np.array([[2.0] * 10, [0.0] * 4 + [3.0] * 6])
     vt_batch = np.full(10, 38.0)
-    heat_fn = lambda i, buf, rows: pw_batch[rows, i] * 3.0
+    heat_fn = zp.PumpHeat(lambda i, rows: lambda buf: pw_batch[rows, i] * 3.0)
     run_full = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (2, 10), 0.25, valve_targets=vt_batch, apart=np.array([0, 4]), full_tracks=True)
     run_end = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (2, 10), 0.25, valve_targets=vt_batch, full_tracks=False)
     run_empty = zp.simulate_nzone(m_val, st_val, heat_fn, wx4, (0, 10), 0.25)
@@ -15106,7 +15293,7 @@ def _brc_last12_pins() -> dict[str, bool]:
 
     # 6. zone_physics:295 CLAMP_DROP x3 (wood tank max temp clamp)
     circ_w = NS(c_buf=0.5, c_wood=0.5)
-    got_w = NS(stores=(np.array([0.0]),), source=None, wood_draw=np.array([0.0]), wood_loss=np.array([0.0]))
+    got_w = vs.ZoneDelivery(np.zeros((1, 1)), wood_draw=np.array([0.0]), wood_loss=np.array([0.0]))
     step_w = zp._Step(0.0, 40.0, None)
     with mock.patch.object(zp, "nzone_valve_delivery", return_value=got_w), mock.patch.object(zp, "buffer_loss_kw", return_value=np.array([0.0])), mock.patch.object(zp, "tank_charge_rate", side_effect=lambda p, r, *a: (r, np.array([0.0]))):
         with mock.patch.object(zp, "two_tank_coupling_kw", return_value=0.0):
@@ -15150,7 +15337,7 @@ def _brc_last12_pins() -> dict[str, bool]:
     z_arr = NS(heated=np.array([0]))
     zc_sp = NS(share=np.array([1.0]), masses=np.array([1.0]))
     sky_sp = NS(ext=np.array([0.0]))
-    plan_sb = zp._SpanPlan(p_2z, zc_sp, False, sky_sp, None, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, z_arr.heated, ())
+    plan_sb = zp._SpanPlan(p_2z, zc_sp, False, sky_sp, None, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, zp.PumpHeat(lambda i, r: lambda b: np.array([0.0])), 1, 1, z_arr.heated, slice(0, 1), (), zp._Reach())
     plan_nsb = plan_sb._replace(store_below_kw=None)
     with mock.patch.object(zp, "_direct_span", return_value=np.zeros((1, 1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
         _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), plan_sb)
@@ -15442,7 +15629,8 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     # --- work.py Pace / stored_pace / budget / after_solve / after_timeout ---
     sp_ok = (
         work.stored_pace({"need": -5.0, "speed": float("nan"), "kills": 2, "row": -1, "waited": 3})
-        == work.Pace(0.0, 0.0, 2, 0, 3)
+        == work.Pace(0.0, 0.0, 1, 0, 3)
+        and work.stored_pace({"kills": 4, "short_speed": 5.0}) == work.Pace(kills=4, short_speed=5.0)
         and work.stored_pace(None) == work.Pace()
     )
     p_fits = work.Pace(need=1000.0, speed=1.0, kills=1, row=0, waited=0)
@@ -15452,19 +15640,36 @@ def _r12_slow_device_pins() -> dict[str, bool]:
         and work.budget(p_fits, 30.0, "") is None
         and work.budget(p_nofit, 30.0, "") == work.LEAST_UNITS
         and work.budget(work.Pace(need=0.0, speed=0.0, kills=1, row=1, waited=0), 30.0, "") == work.FIRST_UNITS
-        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 50000.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0), 30.0, "") == 50000.0
         and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=2, waited=0), 30.0, "") == work.LEAST_UNITS
         and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=0, waited=0), 30.0, "quiet_hours") is None
         and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=4), 30.0, "") is None
-        and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=3), 30.0, "") == 65536.0
-        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=5, row=0, waited=0), 30.0, "") == 65536.0
+        and work.budget(work.Pace(need=120000.0, speed=60.0, kills=1, row=0, waited=3, short_speed=60.0), 30.0, "") == 65536.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=5, row=0, waited=0, short_speed=60.0), 30.0, "") == 65536.0
         and work.budget(work.Pace(need=1000.0, speed=1.0, kills=4, row=0, waited=0), 30.0, "") is None
     )
     as_ok = (
         work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), None, 600.0, 0.0) == work.Pace(600.0, 600000.0)
-        and work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == work.Pace(1.0, 60.0, 3, 0, 10)
+        and work.after_solve(work.Pace(1.0, 1.0, 3, 1, 9), 18750.0, 600.0, 10.0) == work.Pace(1.0, 1.0, 3, 0, 10, 60.0)
         and work.after_timeout(work.Pace(kills=1, row=1, waited=3), None) == work.Pace(kills=2, row=2)
         and work.after_timeout(work.Pace(kills=1, row=1, waited=3), 65536.0) == work.Pace(kills=1, row=3, waited=3)
+    )
+
+    # A unit of a shortened solve takes up to twice as long as one of a full solve. A full solve of 900 s, one kill, a shortened solve:
+    # the next one is full again, where one speed for both kinds says 1854 s and waits two hours.
+    full_900 = work.after_solve(work.Pace(), None, 400000.0, 900.0)
+    short_due = work.budget(work.after_timeout(full_900, None), 15.0, "") or 0.0
+    after_short = work.after_solve(work.after_timeout(full_900, None), short_due, short_due, short_due / (400000.0 / 900.0 / 2.06))
+    one_speed = after_short._replace(speed=after_short.short_speed)
+    slowed = after_short._replace(short_speed=after_short.short_speed / 2.5)  # a machine that lost most of its speed since its last full solve
+    two_speeds_ok = (
+        short_due == 131072.0 and work.budget(after_short, 15.0, "") is None and work.budget(one_speed, 15.0, "") == 131072.0
+        and work.budget(slowed, 15.0, "") == 65536.0
+        and work.budget(work.Pace(need=400000.0, speed=235.0, kills=1, row=1), 15.0, "") == 131072.0  # no shortened solve yet: the least it may do
+        and work._fits(work.Pace(need=3780.0, speed=10.0, short_speed=1.0)) and not work._fits(work.Pace(need=3781.0, speed=10.0, short_speed=1.0))
+        and not work._fits(after_short._replace(kills=2)) and work._fits(after_short._replace(kills=2, short_speed=0.0))  # no gain trusted twice
+        and work.stored_pace({"need": 9.0, "speed": 7.0, "kills": 1}) == work.Pace(9.0, 7.0, 1, short_speed=7.0)
+        and work.stored_pace(after_short._asdict()) == after_short
     )
 
     # --- work.py refusal / reserve_k / shortened ---
@@ -15537,7 +15742,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
         g = solve_gate.SolveGate()
         with mock.patch.object(boost, "_pace_store", lambda *_a: fake_store), \
              mock.patch.object(boost, "save_held", lambda *_a: asyncio.sleep(0, result=True)), \
-             mock.patch.object(boost, "load_mapping", lambda *_a: asyncio.sleep(0, result={"kills": 2, "row": 1})):
+             mock.patch.object(boost, "load_mapping", lambda *_a: asyncio.sleep(0, result={"kills": 2, "row": 1, "short_speed": 0.0})):
             await boost.keep_pace(None, "e1", g)
             noop_ok = g.pace_saved == work.Pace()
             g.pace = work.Pace(kills=2, row=1)
@@ -15646,6 +15851,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
             and opt_ok and aff_ok and aff_skip_ok and cur_ok and consts_ok
         ),
         "r12-sd work.py Pace/stored_pace/budget/after_solve/after_timeout": sp_ok and bud_exact_ok and as_ok,
+        "#5434 a full solve is judged by a full one's speed, a shortened one by its own": two_speeds_ok,
         "r12-sd work.py refusal/reserve_k/shortened": ref_ok and rk_ok and sh_ok,
         "r12-sd issues.py note_shortened": iss_ok,
         "r12-sd boost.py keep_pace/restore_pace": boost_ok,
@@ -15844,11 +16050,11 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
     c_base = OptimizationConfig(target_temp=21.0, min_temp=18.0, max_temp=24.0)
 
     # work.py:202 max(LEAST_UNITS, min(need/2, _paced)) exact branches
-    p_half = work.Pace(need=50000.0, speed=60.0, kills=1, row=1, waited=0)
+    p_half = work.Pace(need=50000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0)
     # _paced = 2**floor(log2(60*1800/2)) = 2**15 = 32768; need/2 = 25000 -> min=25000
     w202_ok = (
         work.budget(p_half, 30.0, "") == 25000.0
-        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 50000.0
+        and work.budget(work.Pace(need=100000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0), 30.0, "") == 50000.0
         and work.budget(work.Pace(need=100.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == work.LEAST_UNITS
     )
     # work.py:255 exact ptp == 0.5 * mean -> NOT flat
@@ -16007,7 +16213,7 @@ def _r12_slow_device_zero_pins() -> dict[str, bool]:
         )
 
     # work.py:202 min(need/2, _paced) when need/2 > _paced (100000 > 65536)
-    w202_ok = work.budget(work.Pace(need=200000.0, speed=60.0, kills=1, row=1, waited=0), 30.0, "") == 65536.0
+    w202_ok = work.budget(work.Pace(need=200000.0, speed=60.0, kills=1, row=1, waited=0, short_speed=60.0), 30.0, "") == 65536.0
 
     # work.py:269 slab_mass > 0 and slab_transfer > 0 with a second real slab zone
     g_zero_m = ZoneGroupSpec("a", "a", ("r1",), 5.0, 0.5, 0.5, slab_mass_kwh_per_k=0.0, slab_transfer_kw_per_k=1.0)
@@ -19314,7 +19520,7 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
     checks["v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max(h0,h1)"] = (
         ref_1z_scalar > 0.1 and 
         abs(f_1z_slab - f_1z_exp) < 1e-12
-        and float(sb_inner[0]) == 1.0
+        and sb_inner is None
         and s_wt_dt0.wood_tank_temperature == 94.5 and math.isfinite(s_wt_dt0.buffer_tank_temperature)
         and float(b2_sm_l["refused"][0, 0]) > 0.01
         and float(b2_sm_u["refused"][0, 0]) > 0.01

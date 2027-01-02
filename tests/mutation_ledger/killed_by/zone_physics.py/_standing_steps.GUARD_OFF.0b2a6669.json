@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_standing_steps GUARD_OFF 0b2a6669",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if plan.lift is not None:  # a second source is asked in every sub-step: nothing to learn from one",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a second source is asked in every sub-step: nothing to learn from one`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

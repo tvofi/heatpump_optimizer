@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP c945e663",
-  "killed_by": "tests/setup_check.py",
-  "old": "        1.0, np.maximum(0.0, (wood_temp - flow_set + margin) / m)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`1.0, (0.0)`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

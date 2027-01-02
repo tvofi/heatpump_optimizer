@@ -11239,7 +11239,7 @@ R.check("a descent that prices a store's shortfall opens with a stride of one kW
         and abs(_cbs_un[0][3] - 1.0) < 1e-3 and _cbs_descent(1.0, None)[3] > 10.0, repr([(len(got[0]), got[1:]) for got in _cbs_un + [_cbs_descent(1.0, None)]]))
 _cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
-_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
+_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g.asks, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
 try:
     _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, "g"), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
     _cbs_two.model.params.several_zones = False
@@ -11456,6 +11456,7 @@ R.check("a day whose every price is 0, or below it, is solved as any other: a pl
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
 R.section("The work limit counts what one start after the other runs")
 from functools import partial as _wl_partial  # noqa: E402
+from heatpump_optimizer import lockstep as _wl_lock  # noqa: E402
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
@@ -11504,6 +11505,38 @@ R.check(
     all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
     and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
     f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
+)
+
+
+def _wl_short(**patched):
+    """A two-floor house's shortened plan, its work, and how many starts ran beside another."""
+    ran, together = [], _wl_lock.run_together
+
+    def noted(works):
+        ran.append(len(works))
+        return together(works)
+
+    opt = _DspOpt(
+        _DspTM(_DspTP(two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=100.0)),
+        _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
+    h = np.arange(48) / 4
+    inputs = solve_inputs(
+        initial_state=_UnState(room_temperature=20.5, slab_temperature=23.0, upper_floor_temperature=20.5,
+                                   lower_floor_temperature=20.5, buffer_tank_temperature=35.0),
+        prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - 3) / 12), outdoor_temps=np.full(48, -3.0), wind_speeds=np.zeros(48),
+        precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15))
+    with _sa_mk.patch.object(_wl_lock, "run_together", noted), _sa_mk.patch.multiple(_dsp_om, **{"side_by_side": _wl_lock.side_by_side, **patched}):
+        res = opt.optimize(inputs=dataclasses.replace(inputs, limits=dataclasses.replace(inputs.limits, work_budget=12000.0)))
+    return np.asarray(res.power_schedule).tobytes(), res.work_spent, max(ran, default=1), res.work_dropped
+
+
+_wl_kept = _wl_short()
+_wl_turns = _wl_short(run_in_order=_wl_alone, side_by_side=lambda works: [_wl_together([one])[0] for one in works])
+_wl_mixed = _wl_short(side_by_side=lambda works: _wl_lock.run_together(works))
+R.check(
+    "a shortened solve runs its starts one after the other, each on its share of what is left; null: beside each other they spend it otherwise (#5434)",
+    _wl_kept == _wl_turns and _wl_kept[2] == 1 and _wl_kept[3] != {} and _wl_mixed[2] > 1 and _wl_mixed[:2] != _wl_kept[:2],
+    f"work {_wl_kept[1:]} {_wl_turns[1:]}, beside each other {_wl_mixed[1:]}",
 )
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")

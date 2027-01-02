@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 46011d99",
+  "old": "        r2 = (~r1) & (over > 0.0)",
+  "reason": "Equivalent (CMP_BOUND), as before the line was rewritten. At `over == 0` with the wood tank under the curve region 2 gives `f_w` 0 and so 0.0, and region 3 gives 0.0 too: the wood tank is the cooler one and nothing is missing.",
+  "verdict": "equivalent"
+}

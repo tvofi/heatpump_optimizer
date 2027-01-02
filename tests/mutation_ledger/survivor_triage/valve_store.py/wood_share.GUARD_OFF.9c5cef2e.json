@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share GUARD_OFF 9c5cef2e",
+  "old": "    if warmest <= -margin and not blends:",
+  "reason": "Equivalent (GUARD_OFF). The guard saves work: where it holds `usable` is 0 in every row and no row is in region 1 or 2, so the draw is `np.maximum(hotter, 0.0)`, which is `hotter`.",
+  "verdict": "equivalent"
+}
