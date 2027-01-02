@@ -108,3 +108,4 @@
 1798888381 HB waits for done-rec2
 1798888652 HB waits for done-rec2
 1798888678 HB waits for done-rec2
+1798888766 CKPT clean series of six commits on the bundle head; scoped gate running on it snapshot 944f62e7ee6e
