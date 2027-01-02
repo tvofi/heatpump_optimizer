@@ -2543,7 +2543,7 @@ def _plan_let_go(coord: Any) -> bool:
     The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
     return bool(coord._plan_is_stale()) and (
-        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in (*SOLVING_MODES, MODE_OFF))
+        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in (None, MODE_OFF))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -3841,7 +3841,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
             elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
-                boost.adopt_plan(self, self._fixed_mode_action())
+                boost.adopt_plan(self, self._fixed_mode_action(), self._mode)
             # #237: everything below writes to the world, and a plan cut
             # before a reload must not land on the instance that replaced us.
             if self._entry_released:
@@ -3882,7 +3882,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _fail_update_held(err)
         finally:
             if not (actuated or self._entry_released):  # failed read still hands back (#4398), and a fixed mode asks no price (#5817)
-                await _best_effort_cycle_step(functools.partial(boost.carry_out, self, self._fixed_mode_action, self._actuate_plan), "Fixed mode skipped: %s")
+                await _best_effort_cycle_step(functools.partial(boost.carry_out, self, self._mode, self._fixed_mode_action, self._actuate_plan), "Fixed mode skipped: %s")
                 await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
@@ -4121,7 +4121,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             prepare=lambda: self._resolve_away(),
             planning=lambda limits: self._note_blocked_channels(limits),
             run_solver=lambda optimizer, inputs: _await_optimize(self.hass, optimizer, inputs),
-            fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action()),
+            fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action(), self._mode),
             note_release=lambda result, pinned: _record_manual_release(result, pinned),
             issued=lambda at, horizon, meta: self._record_issued_forecast(at, horizon, meta),
             landed=lambda result, at: self._solve_landed(result, at),
