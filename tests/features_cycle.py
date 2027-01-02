@@ -2230,6 +2230,9 @@ try:
     R.check("a first forecast that raises, is empty or is missing plans on the weather entity's own temperature, marked stale (D1-s2-01)",
             _sf_got == dict.fromkeys(("raise", "empty", "none"), ({-15.0}, -15.0, 0.0)), f"{_sf_got}")
     _sf_moved = _sf_weather(["raise", [], None], [-15.0, -9.0, None])
+    with _SfWarnings() as _sf_said:
+        _sf_weather([None], -15.0)
+    R.check("a reply without the entity says so", [t.split(".")[0] + t.split(".")[1][:5] for t in _sf_said if "No forecast" in t] == ["No forecast data returned for weatherhome"], f"{_sf_said}")
     R.check("the stand-in follows the entity at every failed fetch, and stays where the entity shows nothing",
             set(_sf_outdoor(_sf_moved)) == {-9.0} and _sf_moved._weather.fabricated, f"{set(_sf_outdoor(_sf_moved))}")
     _sf_dark = _sf_weather(["raise"], None)
@@ -2440,10 +2443,11 @@ R.check("wind and rain are never below zero, and the humidity is the nearest row
             _SF_T0 + timedelta(hours=9)) == (0.0, 0.0) and [_sf_air.humidity(_SF_T0 + timedelta(hours=h)) for h in (0.4, 0.6)] == [40.0, 70.0]
         and [_sf_wf.WeatherFeed([{"humidity": h}] if h is not None else []).humidity(_SF_T0) for h in (0, 100, 101, -1, "wet", None)] == [0.0, 100.0] + [None] * 4)
 _sf_sunny = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0, solar_irradiance=-5.0))
+_sf_sunny.rows[0].update(precipitation=0.4)
 _sf_sunny.rows[1].update(solar_irradiance=None, native_solar_irradiance=300.0, wind_speed=-4.0, precipitation=-2.0, humidity=None)
 _sf_track = _sf_sunny.trajectories([_SF_T0 - timedelta(hours=1), _SF_T0, _SF_T0 + timedelta(hours=1)], _SF_T0, 3, None, None)
 R.check("the trajectories hold the first row before its time, floor wind, rain and sun at zero, and leave a missing humidity open",
-        [list(c) for c in _sf_track[:4]] == [[1.0, 1.0, 2.0], [3.0, 3.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 300.0]]
+        [list(c) for c in _sf_track[:4]] == [[1.0, 1.0, 2.0], [3.0, 3.0, 0.0], [0.4, 0.4, 0.0], [0.0, 0.0, 300.0]]
         and _sf_track[4][:2] == [70.0, 70.0] and _sf_track[4][2] != _sf_track[4][2], f"{_sf_track}")
 
 # D1-s3-02: a fault that holds is said once.
@@ -2674,6 +2678,8 @@ R.check("quarters without a price fall back to the hours, and the reply's accoun
         _sf_second[0] == "ok" and ["QUARTER_HOURLY" in q for q in _sf_bad_then_good.asked] == [True, False]
         and _sf_noted == [_sf_tib.account_of(_sf_homes([]))] and "u-1" not in _sf_noted[0], f"{_sf_second} {_sf_noted}")
 
+_sf_once = _SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row]}}}])))
+R.check("quarters that read are asked for once, and the hours are not", len(_asyncio.run(_sf_tib.fetch_prices(_sf_once, "tok"))) == 1 and len(_sf_once.asked) == 1)
 _sf_latch_owner = _sf_wf.WeatherFeed()
 with _SfWarnings() as _sf_said:
     for _sf_total in (1e9, 1e9, 1.0, 1e9):
@@ -2791,6 +2797,42 @@ _sf_note_c.entry.options = {"target_temperature": 19.5}
 _asyncio.run(_sf_pkg.async_update_options(_sf_note_c.hass, _sf_note_c.entry))
 R.check("the cycle notes the account once, which reloads nothing; null: a changed setting does",
         _sf_writes == [(0, None), (1, _sf_account), (1, _sf_account)] and _sf_quiet == [] and _sf_reloaded == ["n1"], f"{_sf_writes} {_sf_quiet} {_sf_reloaded}")
+
+# The coordinator's own part of a fetch: what the feed refuses fails the update, a refused token asks once, a fold is saved.
+_sf_asks = _FF_Coord(FakeHass(), FakeEntry(data={"tibber_token": "tok", "price_prior_enabled": True, "heat_pump_max_power": 3.0}))
+_sf_asks.config_entry = SimpleNamespace(async_start_reauth=_ek_mock.Mock())
+
+
+def _sf_price_fetch(answer):
+    with _ek_mock.patch.object(_br_co, "pull_prices", _ek_mock.AsyncMock(return_value=answer)), _ek_mock.patch.object(
+            _br_co, "async_get_clientsession", lambda _h: None):
+        try:
+            return _asyncio.run(_sf_asks._fetch_tibber_prices())
+        except Exception as err:  # noqa: BLE001 - the class is the reading
+            return type(err).__name__
+
+
+_sf_token = _sf_pm.PriceFailure("refused", _sf_pm.AUTH, 401)
+_fh_dt.freeze(_SF_T0)
+try:
+    _sf_fetched = [_sf_price_fetch(a) for a in (("ok", [{"total": 1.0, "starts_at": (_SF_T0 - timedelta(days=2)).isoformat()}]), ("reauth", _sf_token),
+                                               ("reauth", _sf_token), ("ok", _sf_held), ("reauth", _sf_token))]
+    _sf_asked_for = _sf_asks.config_entry.async_start_reauth.call_count
+    _sf_folds = []
+    for _sf_new in (True, False):
+        with _ek_mock.patch.object(type(_sf_asks._price_learner), "fold", lambda _s, _rows, new=_sf_new: new), _ek_mock.patch.object(
+                _sf_asks, "_async_save_price_model", _ek_mock.AsyncMock()) as _sf_saved:
+            _asyncio.run(_sf_asks._async_learn_price_shape())
+        _sf_folds.append(_sf_saved.await_count)
+    _sf_asks._measured_power = 9.0
+    _sf_asks._commanded_power = lambda: 2.0
+    for _ in range(2):
+        _sf_asks._detect_immersion()
+finally:
+    _fh_dt.freeze(None)
+R.check("prices that say nothing of now fail the update; a refused token asks for a new one once an outage; a new day's shape is saved; the meter latches the heater",
+        _sf_fetched == ["UpdateFailed", "ConfigEntryAuthFailed", "ConfigEntryAuthFailed", 3, "ConfigEntryAuthFailed"] and _sf_asked_for == 2
+        and _sf_folds == [1, 0] and _sf_asks._immersion.active, f"{_sf_fetched} {_sf_asked_for} {_sf_folds} {_sf_asks._immersion.active}")
 
 # D14-s1-02 and the group's own fitness: a rule has one spelling, a detector one writer.
 _sf_trees = {p.name: _sp_ast.parse(p.read_text(encoding="utf-8")) for p in _sp_Path(_sf_ew.__file__).parent.glob("*.py")}

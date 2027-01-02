@@ -300,7 +300,7 @@ class WeatherFeed:
         issues.set_issue(
             hass, "weather_feed_stale", bool(entity_id) and (self.stale_hours() or 0.0) >= NOTICE_AFTER_H,
             # A notice that there is an old forecast to plan on must not say so where none is held.
-            translation_key="weather_feed_stale_no_forecast" if self.fabricated or not self.rows else None,
+            translation_key="weather_feed_stale_no_forecast" if self.fabricated or not self.rows else "weather_feed_stale",
             placeholders={"entity": str(entity_id)}, entry_id=entry_id)
 
     async def _async_fetch(self, hass: HomeAssistant, entity_id: str) -> str | None:
