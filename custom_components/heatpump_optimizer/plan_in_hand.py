@@ -1,13 +1,18 @@
 """The plan in hand: what a solve is told of the plan that runs.
 
-:class:`PlanInHand` is ``SolveInputs.plan``. The caller hands the plan over as it was made.
+:class:`PlanInHand` is ``SolveInputs.plan``. The caller hands the plan over as it was made; only the solver cuts it to
+its own first step (:meth:`PlanInHand.at`). The steps past its end hold what it does a day before, as prices and weather repeat by
+the day, and nothing where it has no such step. A plan that covers no more than half of the new horizon is no plan in hand.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 import numpy as np
+
+_DAY_S = 86400.0
 
 
 @dataclass(frozen=True)
@@ -27,7 +32,15 @@ class PlanInHand:
         first, second = (stamp.timestamp() for stamp in result.timestamps[:2])
         return cls(first, second - first, np.array(result.power_schedule, dtype=float))
 
-    def start_for(self, n_steps: int, top_kw: float) -> tuple[np.ndarray, ...] | None:
-        """This plan's heating as an extra start of a solve of ``n_steps``, under ``top_kw``, which a narrowed band lowers
-        (R10-COP-GATE part D, item D6); ``None`` where it was made for another horizon."""
-        return (np.clip(self.heating, 0.0, top_kw),) if len(self.heating) == n_steps else None
+    def at(self, start: datetime, n_steps: int, dt_hours: float) -> PlanInHand | None:
+        """This plan on the grid of ``n_steps`` of ``dt_hours`` from ``start``."""
+        step_s, size = dt_hours * 3600.0, len(self.heating)
+        gone = (start.timestamp() - self.start_s) / self.step_s
+        where = np.floor(gone + np.arange(n_steps) * step_s / self.step_s + 1e-6).astype(int)
+        covered = int(np.count_nonzero(where < size))
+        if where[0] < 0 or 2 * covered <= n_steps:
+            return None
+        day = round(_DAY_S / self.step_s)
+        past = np.maximum(where - size + 1, 0)
+        where = where - day * -(-past // day)
+        return PlanInHand(start.timestamp(), step_s, np.where(where >= 0, self.heating[np.maximum(where, 0)], 0.0))

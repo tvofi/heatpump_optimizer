@@ -4558,7 +4558,8 @@ class HeatPumpOptimizer:
         # the caller already changed. Scored against every structural seed, a stale plan can lose, never win.
         self._approach = inputs.approach
         # Later rungs ship per stage call's lowest (``_first_solve_branches``).
-        result = _solve(inputs.plan and inputs.plan.start_for(n_steps, self.model.params.max_electrical_power), branch=_first_solve_branches(
+        in_hand = inputs.plan and inputs.plan.at(start_time, n_steps, dt)
+        result = _solve(in_hand and (np.clip(in_hand.heating, 0.0, self.model.params.max_electrical_power),), branch=_first_solve_branches(
             self, space_pins, dhw_pins, repair_caps is not None))
 
         # A blocked channel is withheld from the release loop entirely. Its

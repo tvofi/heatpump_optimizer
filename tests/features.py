@@ -94140,17 +94140,6 @@ R.check(
          _cpd_attrs_none["pump_max_power_reason"]) == (None, None, None),
     f"{_cpd_attrs.get('pump_max_power')} {_cpd_attrs_none.get('pump_max_power')}",
 )
-# Item D6: the previous plan handed to the next solve as a start is clipped
-# to that solve's top, so a band narrowed at the twelfth sample scores no
-# candidate step above it (null: a plan inside the band is handed unchanged).
-_cpd_warm, _cpd_warm_null = (
-    in_hand(levels, datetime(2026, 1, 15)).start_for(4, 3.0)[0] for levels in ([5.0, 4.0, 2.0, 0.0], [3.0, 2.5, 1.0, 0.0]))
-R.check(
-    "item D6: a warm start from a (1.0, 5.0) plan into a (1.0, 3.0) solve holds no step "
-    "above 3.0; a plan inside the band is handed unchanged",
-    list(_cpd_warm) == [3.0, 3.0, 2.0, 0.0] and list(_cpd_warm_null) == [3.0, 2.5, 1.0, 0.0],
-    f"{list(_cpd_warm)} {list(_cpd_warm_null)}",
-)
 # Carry 6: every source and reason code has its user string in strings.json
 # and every shipped catalogue, under the entity's state_attributes, so no raw
 # code is shown.

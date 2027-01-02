@@ -14014,4 +14014,33 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("R13-QUICK-SOLVE: the plan in hand, the quick solve and its sure answer (#5438)")
+
+from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan, work as _qs_work  # noqa: E402
+from profiles import house as _qs_house, in_hand as _qs_in_hand, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
+
+_QS_T0 = datetime(2026, 1, 15, 0, 0)
+_qs_day = np.arange(96, dtype=float)
+_qs_made = _qs_in_hand(_qs_day, _QS_T0)
+
+
+def _qs_at(hours, made=_qs_made, steps=96, dt=0.25):
+    cut = made.at(_QS_T0 + timedelta(hours=hours), steps, dt)
+    return None if cut is None else cut.heating.tolist()
+
+
+R.check("a plan an hour old is cut by four steps, and its end holds what it does a day before",
+        _qs_at(1) == [*range(4, 96), *range(4)] and _qs_at(0) == _qs_day.tolist(), str(_qs_at(1)))
+R.check("a plan that covers no more than half of the new horizon, or starts after it, is no plan in hand; one step more is one",
+        _qs_at(12) is None and _qs_at(-0.25) is None and _qs_at(11.75) is not None and _qs_at(0, _qs_in_hand([1.0] * 48, _QS_T0)) is None,
+        f"{_qs_at(12)} {_qs_at(-0.25)}")
+R.check("a plan shorter than a day has no step a day before: its end is off",
+        _qs_at(1, _qs_in_hand([1.0] * 24, _QS_T0), steps=24) == [1.0] * 20 + [0.0] * 4)
+R.check("a plan over a day and a half ends with the step a day before, once, not twice",
+        _qs_at(1, _qs_in_hand(np.arange(144), _QS_T0), steps=144) == [*range(4, 144), *range(48, 52)])
+R.check("a plan of half hours is read on a grid of quarters by its own step",
+        _qs_at(0.5, _qs_in_hand(np.arange(48), _QS_T0, dt_hours=0.5))[:5] == [1.0, 1.0, 2.0, 2.0, 3.0])
+R.check("no plan, and a plan of one step, is none",
+        _qs_plan.PlanInHand.of(None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0])) is None)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
