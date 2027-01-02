@@ -315,6 +315,9 @@ _hp_live, _hp_dead = _hp_house(), _hp_house(silent=("sensor.tank", "sensor.in"))
 R.check("a plan keeps what was read when it was made: both sensors for a live house, neither where they were silent",
         tuple(_hp_live.plan_hub.start)[:3] == (True, False, True) and tuple(_hp_dead.plan_hub.start)[:3] == (False, False, False),
         f"{_hp_live.plan_hub.start} {_hp_dead.plan_hub.start}")
+_hp_hub = _hp_live.plan_hub
+R.check("the kept record says the lowest and wanted temperature of every step of its plan, and a house with no mixing valve publishes none",
+        len(_hp_hub.start.steps) == len(_hp_hub.result.power_schedule) > 0 and _hp_live._mixing_valve_view() == {}, f"{len(_hp_hub.start.steps)}")
 _hp_dead.hass.states.set("sensor.tank", FakeState("50.0"))
 _hp_asyncio.run(_hp_dead._update_current_state())
 _hp_dead.data = _hp_dead._build_data_dict()
