@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
+from .batchmath import padded_nonneg
 from .payload import (
     RAISED_BY_FORECAST_MARGIN, RAISED_BY_MOLD_GUARD, RAISED_BY_NOTHING, RAISED_BY_ROOM_LIFT, RAISED_BY_WISH,
     REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR,
@@ -52,14 +53,21 @@ class Asked(NamedTuple):
 
 
 class LoopTops(NamedTuple):
-    """How warm the one water loop makes each room by the end of a wish, °C, where its heat stops as the first room is at its own warmest (``zone_solver.with_loop``)."""
+    """How warm the one water loop makes each room by the end of one stretch, °C, where its heat stops as the first room is at its
+    own warmest (``zone_solver.with_loop``). A stretch runs to the next end of a wish: what a room may have later is no figure for now."""
 
     top_c: tuple[float, ...]
     first: int = 0  # whose warmest it is
+    until: datetime | None = None  # None: nothing that stands then has an end
 
     def of(self, rows: Sequence[int] | None) -> float:
         """Of one room, or of a figure that stands for all: the one the heat reaches least."""
         return min((self.top_c[k] for k in (range(len(self.top_c)) if rows is None else rows)), default=math.inf)
+
+
+def stretch_at(loop: Sequence[LoopTops], when: datetime | None) -> LoopTops | None:
+    """The stretch ``when`` is in, or the lasting one; None where the loop bounds nothing then."""
+    return next((s for s in loop if s.until is None or (when is not None and when.timestamp() < s.until.timestamp())), None)
 
 
 def wanted(own: OptimizationConfig, when: datetime | None, says: Callable[[Any], tuple[float, float]]) -> Asked | None:
@@ -78,7 +86,8 @@ def asked_of_step(own: OptimizationConfig, when: datetime | None, says: Callable
     wish = wanted(own, when, says)
     if wish is None or wish.turned < 0.0:
         return wish
-    return wish._replace(value=min(wish.value, own.asked_top_c, math.inf if own.asked_loop is None else own.asked_loop.of(own.asked_row)))
+    stretch = stretch_at(own.asked_loop, when)
+    return wish._replace(value=min(wish.value, own.asked_top_c, math.inf if stretch is None else stretch.of(own.asked_row)))
 
 
 def raised_floor(
@@ -155,6 +164,23 @@ def solve_floor(
     by = raised_by(low, held, comfort, mold, margins if unlifted is None else unlifted)
     by = np.where((low > scheduled) & (by != RAISED_BY_MOLD_GUARD), RAISED_BY_WISH, by)
     return held, FloorRaise(scheduled, by, lifts, raised_floor(scheduled, high, margins, floors, n_steps)[0])
+
+
+def comfort_bounds(
+    config: OptimizationConfig, steps: list[tuple[float, datetime | None]], min_temp_margins: np.ndarray | None,
+    min_temp_floors: np.ndarray | None, room_lifts: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, FloorRaise]:
+    """The target, the floor, the ceiling and the floor's raise of one room per step; ``steps`` are (hour of day, instant)."""
+    n_steps = len(steps)
+    held = [(config.in_force_at(when), hour, when) for hour, when in steps]
+    comfort_targets = np.array([own.get_comfort_temp(hour, when) for own, hour, when in held])
+    low, temp_max_bounds = np.array([own.get_temp_bounds(hour, when) for own, hour, when in held]).T
+    margins = None if min_temp_margins is None else padded_nonneg(min_temp_margins, n_steps)
+    unlifted = None if room_lifts is None else padded_nonneg(  # the margins less the lift, clipped at 0
+        (0.0 if margins is None else margins) - padded_nonneg(room_lifts, n_steps), n_steps)
+    scheduled = np.array([own.scheduled_bounds(hour, when)[0] for own, hour, when in held])
+    temp_min_bounds, floor_raise = solve_floor(low, temp_max_bounds, margins, unlifted, min_temp_floors, n_steps, scheduled)
+    return comfort_targets, temp_min_bounds, temp_max_bounds, floor_raise
 
 
 def stacked_raises(raises: Sequence[FloorRaise]) -> FloorRaise:

@@ -79,7 +79,7 @@
           "day_end_hour": "Dagen slutter kl."
         },
         "data_description": {
-          "target_temperature": "Husets referencetemperatur: termostat-entiteten (climate) viser og indstiller den. Selve planen sigter mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur.",
+          "target_temperature": "Det, som Komfort-tilstanden holder, og husets referencetemperatur for lagret varme. I tilstandene Automatisk og Økonomi sigter planen mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur.",
           "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
           "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
           "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere. En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
@@ -749,6 +749,21 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Overlappende stille tidsrum: slukketidsrummet {window} overlapper det lydsvage tidsrum {other} på {day}"
+    },
+    "room_temperature_empty": {
+      "message": "Angiv en temperatur, en slutning eller active: false."
+    },
+    "room_temperature_of_house": {
+      "message": "Dette rum følger det, der er ønsket for hele huset. Bed om en egen temperatur for rummet, eller ret ønsket for huset."
+    },
+    "room_temperature_no_wish": {
+      "message": "Der er ikke ønsket nogen temperatur, hvis slutning kan ændres."
+    },
+    "room_temperature_invalid_until": {
+      "message": "\"{until}\" er hverken tonight, tomorrow_morning, always eller en kommende dato med klokkeslæt."
+    },
+    "room_temperature_unknown_zone": {
+      "message": "Ingen opvarmet zone \"{zone}\". Opvarmede zoner: {zones}."
     }
   },
   "options": {
@@ -983,7 +998,7 @@
               "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere. En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
               "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
               "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
-              "target_temperature": "Husets referencetemperatur: termostat-entiteten (climate) viser og indstiller den. Selve planen sigter mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur."
+              "target_temperature": "Det, som Komfort-tilstanden holder, og husets referencetemperatur for lagret varme. I tilstandene Automatisk og Økonomi sigter planen mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur."
             }
           },
           "schedule": {
@@ -2566,6 +2581,13 @@
         "uniform": "Ingen tydelig forskel",
         "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
       }
+    },
+    "room_temperature_until": {
+      "options": {
+        "tonight": "I aften",
+        "tomorrow_morning": "I morgen tidlig",
+        "always": "Altid"
+      }
     }
   },
   "issues": {
@@ -3394,6 +3416,18 @@
       },
       "optimize_now": {
         "name": "Optimer nu"
+      },
+      "too_cold": {
+        "name": "For koldt"
+      },
+      "too_warm": {
+        "name": "For varmt"
+      },
+      "too_cold_zone": {
+        "name": "For koldt: {zone}"
+      },
+      "too_warm_zone": {
+        "name": "For varmt: {zone}"
       }
     },
     "switch": {
@@ -3812,7 +3846,7 @@
         },
         "target_temperature": {
           "name": "Komfortmål",
-          "description": "Indetemperatur, planen holder. Skrives ind i konfigurationen, så den overlever en genindlæsning."
+          "description": "Indetemperatur, der skal holdes fra nu af, dag og nat, i stedet for komforttemperaturerne for dag og nat. Tidsplanens eget tal går tilbage til tidsplanen. Enhver senere drejning på termostaten erstatter den for altid: når den slutter, gælder tidsplanen igen og ikke dette tal. Sendes den sammen med en komforttemperatur for dagen, gemmes den i stedet som det indstillede mål."
         }
       }
     },
@@ -3911,6 +3945,32 @@
         "scope": {
           "name": "Omfang",
           "description": "Indstillinger, indlærte værdier eller begge dele."
+        }
+      }
+    },
+    "set_room_temperature": {
+      "name": "Indstil rumtemperatur",
+      "description": "Bed om en rumtemperatur indtil et sluttidspunkt, for hele huset eller én opvarmet zone. Planen varmer til den, og bagefter gælder tidsplanen igen; ingen indstilling ændres. Det seneste ønske gælder: en drejning på termostaten, en knap eller denne handling erstatter det forrige for altid, også et uden slutning. Når optimeringen er slået fra, eller under fravær, boost eller spærring, venter ønsket. Svaret siger, hvad der er ønsket, hvor længe, og hvad det erstattede.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatur",
+          "description": "Den ønskede temperatur i °C, mellem den koldeste og den varmeste acceptable temperatur. Udelad for kun at ændre slutningen på det gældende ønske."
+        },
+        "until": {
+          "name": "Indtil",
+          "description": "tonight (når natten begynder, eller slutter, hvis det allerede er nat), tomorrow_morning (når dagen begynder), always, eller dato og klokkeslæt. Udelad for resten af dagen eller natten, mindst to timer."
+        },
+        "zone": {
+          "name": "Zone",
+          "description": "Id'et på én opvarmet zonegruppe. Udelad for hele huset, hvilket også erstatter ønsker for enkelte zoner."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Fra går tilbage til tidsplanen nu. Ikke sammen med en temperatur."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begræns ønsket til én varmepumpe. Udelad for at gælde for dem alle."
         }
       }
     }

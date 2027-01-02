@@ -549,6 +549,7 @@ const STRINGS = {
     "room.waits_boost": "Waits for the heating boost to end",
     "room.waits_block": "Waits for the block to end",
     "room.again": "Third day you ask for this. Choose Always to keep it.",
+    "room.no_entry": "This card cannot tell which heat pump it belongs to, so it changed nothing; reload the page and try again",
     "boost.dhw": "Hot water boost",
     "boost.space": "Heating boost",
     "boost.pill": "{hours} h",
@@ -1703,6 +1704,37 @@ const STRINGS = {
     "away.toggle": "Borta",
     "away.return": "Hemkomst",
     "away.status_presence": "Borta (närvaro)",
+    "room.house": "Rum",
+    "room.all": "Alla rum",
+    "room.cold": "För kallt",
+    "room.warm": "För varmt",
+    "room.cold_in": "För kallt: {room}",
+    "room.warm_in": "För varmt: {room}",
+    "room.until": "{temp}° till {time}",
+    "room.stays": "{temp}° tills du ändrar det",
+    "room.ends": "Hur länge",
+    "room.end": "Till {time}",
+    "room.always": "Alltid",
+    "room.back_all": "Följ schemat",
+    "room.back": "Följ schemat ({temp}°)",
+    "room.calculating": "Beräknar när det är framme…",
+    "room.there": "Framme omkring {time}.",
+    "room.late": "Framme först omkring {time}, efter slutet.",
+    "room.not_there": "Inte riktigt framme före slutet.",
+    "room.valve": "Inte varmare än {temp}°: blandningsventilen står där.",
+    "room.stopped": "{room} blir inte varmare än {temp}°: {first} skulle passera sitt varmaste, {max}°.",
+    "room.over": "{room} blir upp till {temp}°, över sitt varmaste.",
+    "room.upper": "Övervåningen",
+    "room.lower": "Bottenvåningen",
+    "room.not_in_plan": "Inte riktigt framme inom ett dygn.",
+    "room.more": "Ungefär {cost} {currency} mer än utan.",
+    "room.less": "Sparar ungefär {cost} {currency}.",
+    "room.waits_off": "Väntar: optimeraren är av",
+    "room.waits_away": "Väntar tills ni är hemma",
+    "room.waits_boost": "Väntar på att värmeboosten tar slut",
+    "room.waits_block": "Väntar på att spärren tar slut",
+    "room.again": "Tredje dagen du ber om det här. Välj Alltid för att behålla det.",
+    "room.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så inget ändrades; ladda om sidan och försök igen",
     "boost.dhw": "Varmvattenboost",
     "boost.space": "Värmeboost",
     "boost.pill": "{hours} h",
@@ -2827,6 +2859,7 @@ const STRINGS = {
     "room.waits_boost": "Wartet auf das Ende des Schnellheizens",
     "room.waits_block": "Wartet auf das Ende der Sperre",
     "room.again": "Zum dritten Tag gewünscht. Mit Immer bleibt es so.",
+    "room.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde nichts geändert; lade die Seite neu und versuche es erneut",
     "boost.dhw": "Warmwasser-Boost",
     "boost.space": "Heiz-Boost",
     "boost.pill": "{hours} h",
@@ -3754,6 +3787,37 @@ const STRINGS = {
     "away.toggle": "Poissa",
     "away.return": "Paluu",
     "away.status_presence": "Poissa (läsnäolo)",
+    "room.house": "Huone",
+    "room.all": "Kaikki huoneet",
+    "room.cold": "Liian kylmä",
+    "room.warm": "Liian lämmin",
+    "room.cold_in": "Liian kylmä: {room}",
+    "room.warm_in": "Liian lämmin: {room}",
+    "room.until": "{temp}° – päättyy {time}",
+    "room.stays": "{temp}°, kunnes muutat sen",
+    "room.ends": "Kuinka kauan",
+    "room.end": "Päättyy {time}",
+    "room.always": "Aina",
+    "room.back_all": "Seuraa aikataulua",
+    "room.back": "Seuraa aikataulua ({temp}°)",
+    "room.calculating": "Lasketaan, milloin se saavutetaan…",
+    "room.there": "Saavutetaan noin {time}.",
+    "room.late": "Saavutetaan vasta noin {time}, päättymisen jälkeen.",
+    "room.not_there": "Ei aivan saavuteta ennen päättymistä.",
+    "room.valve": "Enintään {temp}°: sekoitusventtiili on asetettu siihen.",
+    "room.stopped": "{room}: enintään {temp}°, koska {first} ylittäisi ylärajansa {max}°.",
+    "room.over": "{room}: jopa {temp}°, yli ylärajan.",
+    "room.upper": "Yläkerta",
+    "room.lower": "Alakerta",
+    "room.not_in_plan": "Ei aivan saavuteta vuorokaudessa.",
+    "room.more": "Noin {cost} {currency} enemmän kuin ilman.",
+    "room.less": "Säästää noin {cost} {currency}.",
+    "room.waits_off": "Odottaa: optimoija on pois päältä",
+    "room.waits_away": "Odottaa, kunnes olette kotona",
+    "room.waits_boost": "Odottaa lämmityksen tehostuksen päättymistä",
+    "room.waits_block": "Odottaa eston päättymistä",
+    "room.again": "Kolmas päivä, kun pyydät tätä. Valitse Aina, niin se pysyy.",
+    "room.no_entry": "Kortti ei tiedä, mihin lämpöpumppuun se kuuluu, joten mitään ei muutettu; lataa sivu uudelleen ja yritä uudelleen",
     "boost.dhw": "Käyttöveden tehostus",
     "boost.space": "Lämmityksen tehostus",
     "boost.pill": "{hours} h",
@@ -4681,6 +4745,37 @@ const STRINGS = {
     "away.toggle": "Borte",
     "away.return": "Hjemkomst",
     "away.status_presence": "Borte (tilstedeværelse)",
+    "room.house": "Rom",
+    "room.all": "Alle rom",
+    "room.cold": "For kaldt",
+    "room.warm": "For varmt",
+    "room.cold_in": "For kaldt: {room}",
+    "room.warm_in": "For varmt: {room}",
+    "room.until": "{temp}° til {time}",
+    "room.stays": "{temp}° til du endrer det",
+    "room.ends": "Hvor lenge",
+    "room.end": "Til {time}",
+    "room.always": "Alltid",
+    "room.back_all": "Følg tidsplanen",
+    "room.back": "Følg tidsplanen ({temp}°)",
+    "room.calculating": "Beregner når det er framme…",
+    "room.there": "Framme omtrent {time}.",
+    "room.late": "Framme først omtrent {time}, etter slutten.",
+    "room.not_there": "Ikke helt framme før slutten.",
+    "room.valve": "Ikke varmere enn {temp}°: blandeventilen står der.",
+    "room.stopped": "{room} blir ikke varmere enn {temp}°: {first} ville passert sitt varmeste, {max}°.",
+    "room.over": "{room} blir opptil {temp}°, over sitt varmeste.",
+    "room.upper": "Oppe",
+    "room.lower": "Nede",
+    "room.not_in_plan": "Ikke helt framme innen et døgn.",
+    "room.more": "Omtrent {cost} {currency} mer enn uten.",
+    "room.less": "Sparer omtrent {cost} {currency}.",
+    "room.waits_off": "Venter: optimereren er av",
+    "room.waits_away": "Venter til dere er hjemme",
+    "room.waits_boost": "Venter på at varmeboosten tar slutt",
+    "room.waits_block": "Venter på at sperren tar slutt",
+    "room.again": "Tredje dagen du ber om dette. Velg Alltid for å beholde det.",
+    "room.no_entry": "Kortet kan ikke avgjøre hvilken varmepumpe det hører til, så ingenting ble endret; last siden på nytt og prøv igjen",
     "boost.dhw": "Varmtvannsboost",
     "boost.space": "Varmeboost",
     "boost.pill": "{hours} h",
@@ -5608,6 +5703,37 @@ const STRINGS = {
     "away.toggle": "Ude",
     "away.return": "Hjem",
     "away.status_presence": "Ude (tilstedeværelse)",
+    "room.house": "Rum",
+    "room.all": "Alle rum",
+    "room.cold": "For koldt",
+    "room.warm": "For varmt",
+    "room.cold_in": "For koldt: {room}",
+    "room.warm_in": "For varmt: {room}",
+    "room.until": "{temp}° indtil {time}",
+    "room.stays": "{temp}°, indtil du ændrer det",
+    "room.ends": "Hvor længe",
+    "room.end": "Indtil {time}",
+    "room.always": "Altid",
+    "room.back_all": "Følg tidsplanen",
+    "room.back": "Følg tidsplanen ({temp}°)",
+    "room.calculating": "Beregner, hvornår det er nået…",
+    "room.there": "Nået omkring {time}.",
+    "room.late": "Først nået omkring {time}, efter slutningen.",
+    "room.not_there": "Ikke helt nået før slutningen.",
+    "room.valve": "Ikke varmere end {temp}°: blandeventilen står dér.",
+    "room.stopped": "{room} bliver ikke varmere end {temp}°: {first} ville passere sit varmeste, {max}°.",
+    "room.over": "{room} bliver op til {temp}°, over sit varmeste.",
+    "room.upper": "Ovenpå",
+    "room.lower": "Nedenunder",
+    "room.not_in_plan": "Ikke helt nået inden for et døgn.",
+    "room.more": "Omkring {cost} {currency} mere end uden.",
+    "room.less": "Sparer omkring {cost} {currency}.",
+    "room.waits_off": "Venter: optimeringen er slået fra",
+    "room.waits_away": "Venter, til I er hjemme",
+    "room.waits_boost": "Venter på, at varmeboosten slutter",
+    "room.waits_block": "Venter på, at spærringen slutter",
+    "room.again": "Tredje dag du beder om dette. Vælg Altid for at beholde det.",
+    "room.no_entry": "Kortet kan ikke afgøre, hvilken varmepumpe det hører til, så intet blev ændret; genindlæs siden, og prøv igen",
     "boost.dhw": "Boost af varmt brugsvand",
     "boost.space": "Boost af opvarmning",
     "boost.pill": "{hours} t",
@@ -14265,13 +14391,16 @@ const EXTERNAL_HEAT_SUFFIX = "_external_heat_source";
  * `statEntity` scopes the headline sensors; a scan by suffix alone could
  * read another entry's entity. */
 function planTwin(plan, domain, suffix) {
-  for (const [kind, planSuffixes] of Object.entries(PLAN_ID_DERIVE)) {
+  return twinIds(plan, domain, suffix).map((id) => plan.stateOf(id)).find(Boolean) || null;
+}
+
+/** The ids such an entity can have, one per plan sensor found. */
+function twinIds(plan, domain, suffix) {
+  return Object.entries(PLAN_ID_DERIVE).flatMap(([kind, planSuffixes]) => {
     const planId = plan.resolveEntity(kind) || "";
     const sfx = planSuffixes.find((s) => planId.endsWith(s));
-    const st = sfx && plan.stateOf(`${domain}.${planId.slice(planId.indexOf(".") + 1, -sfx.length)}${suffix}`);
-    if (st) return st;
-  }
-  return null;
+    return sfx ? [`${domain}.${planId.slice(planId.indexOf(".") + 1, -sfx.length)}${suffix}`] : [];
+  });
 }
 
 /** What the statistic `suffix` publishes beside its state; nothing without it. */
@@ -14565,8 +14694,8 @@ class BoostStrip {
         this.press(btn.getAttribute("data-boost-stop"), { active: false });
       }
     };
-    onButton(root, ".boost-pill", pressed);
-    onButton(root, ".boost-act", pressed);
+    // By what each does, not by its look, which the room row's buttons share.
+    for (const does of ["start", "extend", "stop"]) onButton(root, `[data-boost-${does}]`, pressed);
   }
 
   /** One `set_boost` call for `channel`, scoped to this card's entry. A
@@ -14650,7 +14779,7 @@ class BoostStrip {
 // Too cold and too warm, above the boost row: one pair for the house, or one per heated zone group. After a
 // press, or a turn of the thermostat anywhere, the row says what was asked, until when, when the room is there
 // and the cost, and asks how long it shall last. All of it is the attributes of the pair's own button
-// (`thermostat.view`); the card keeps nothing but the text of a refused call.
+// (`thermostat.asked_view`); the card keeps nothing but the text of a refused call.
 class RoomStrip {
   constructor(host) {
     this.host = host;
@@ -14662,15 +14791,13 @@ class RoomStrip {
   /** `{ cold, warm, zone, label }` per pair: the button ids, and the group's id and name where the house has groups. */
   rows() {
     const plan = this.plan;
-    const house = planTwin(plan, "button", "_too_cold");
-    if (house) return [{ cold: house.entity_id, warm: house.entity_id.replace(/_too_cold$/, "_too_warm"), st: house, zone: null, label: L("room.house") }];
-    const states = (this.host.hass && this.host.hass.states) || {};
-    // Of this card's own heat pump alone: `planTwin` finds the switch beside its plan, whose id holds the rest.
-    const own = planTwin(plan, "switch", "_optimizer_active");
-    const base = own && own.entity_id.slice("switch.".length).replace(/_optimizer_active$/, "");
-    const rooms = Object.keys(states).filter((id) => base && id.startsWith(`button.${base}_too_cold_zone_`)).map((id) => ({
-      cold: id, warm: id.replace("_too_cold_", "_too_warm_"), st: states[id], zone: id.split("_too_cold_zone_")[1],
-      label: String(attrsOf(states[id]).friendly_name || "").replace(/^.*:\s*/, "") || id.split("_zone_")[1] }));
+    const states = statesOf(this.host.hass);
+    const ids = twinIds(plan, "button", "_too_cold");  // of this card's own heat pump alone
+    const pair = (id) => ({ cold: id, warm: id.replace("_too_cold", "_too_warm"), st: states[id] });
+    const house = ids.find((id) => states[id]);
+    if (house) return [{ ...pair(house), zone: null, label: L("room.house") }];
+    const rooms = Object.keys(states).filter((id) => ids.some((own) => id.startsWith(`${own}_zone_`))).map(pair)
+      .map((r) => ({ ...r, zone: attrsOf(r.st).zone, label: attrsOf(r.st).zone_name })).filter((r) => r.zone);
     // What was asked of the whole house is one row above them, and a room that only follows it says nothing of its own.
     const all = rooms.find((r) => attrsOf(r.st).asked_of === "house");
     return all ? [{ st: all.st, zone: null, label: L("room.all") }, ...rooms.map((r) => ({ ...r, follows: attrsOf(r.st).asked_of === "house" }))] : rooms;
@@ -14721,7 +14848,7 @@ class RoomStrip {
     if (a.asked_calculating) return L("room.calculating");
     if (a.asked_reached_at === undefined) return "";  // no plan is made in this mode
     const there = a.asked_reached_at ? L(a.asked_late ? "room.late" : "room.there", { time: fmtExpiry(new Date(a.asked_reached_at)) }) : L(end ? "room.not_there" : "room.not_in_plan");
-    const name = (room) => (room === "upper" || room === "lower" ? L(`room.${room}`) : room);
+    const name = (room) => (["upper", "lower", "house"].includes(room) ? L(`room.${room}`) : room);
     const stop = a.asked_stopped_by === "valve" ? L("room.valve", { temp: fmtTemp(Number(a.asked_stopped_at)) })
       : a.asked_stopped_by ? L("room.stopped", { room: name(a.asked_stopped_room), temp: fmtTemp(Number(a.asked_stopped_at)), first: name(a.asked_stopped_by), max: fmtTemp(Number(a.asked_stopped_max)) }) : "";
     const over = a.asked_over ? L("room.over", { room: name(a.asked_over), temp: fmtTemp(Number(a.asked_over_at)) }) : "";
@@ -14740,7 +14867,7 @@ class RoomStrip {
       const zone = b.getAttribute("data-room-zone");
       return this._send(zone, async () => {
         const entry_id = await configEntryId(this.host);
-        if (!entry_id) throw new Error(L("boost.no_entry"));
+        if (!entry_id) throw new Error(L("room.no_entry"));
         return callOwn(this.host.hass, "set_room_temperature", { ...data, ...(zone && { zone }), entry_id });
       });
     };

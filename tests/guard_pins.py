@@ -12294,6 +12294,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     dhw_on = co.HeatPumpOptimizerCoordinator._dhw_plan_fields(c_mc, now_fri)
     c_mc._thermal_params = _dc_replace(c_mc._thermal_params, dhw_elastic_legionella_enabled=False)
     dhw_off = co.HeatPumpOptimizerCoordinator._dhw_plan_fields(c_mc, now_fri)
+    c_mc._window_relax_c = lambda: co.HeatPumpOptimizerCoordinator._window_relax_c(c_mc)
     fw_off = co.HeatPumpOptimizerCoordinator._floor_widening(c_mc)
     c_mc._config = _dc_replace(c_mc._config, open_window_relax_enabled=True)
     fw_on = co.HeatPumpOptimizerCoordinator._floor_widening(c_mc)
@@ -13593,7 +13594,7 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
         _HView(np.full((2, 2), 19.0), np.full((2, 2), 23.0), np.array([[21.0, 21.0], [20.0, 20.0]]),
                np.full((2, 2), 2.0), FloorRaise(
                    np.array([[20.5, 20.5], [19.5, 19.5]]), np.array([["none", "mold_guard"], ["room_lift", "none"]]),
-                   np.array([[0.1, 0.2], [0.3, 0.4]])), None),
+                   np.array([[0.1, 0.2], [0.3, 0.4]]), np.array([[20.5, 20.5], [19.5, 19.5]])), None),
         np.array([[21.0, 21.0, 18.0], [20.0, 18.0, 21.0]]),
     )
     return {
@@ -19811,9 +19812,9 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
     by = cf.raised_by(low, held, comfort, mold, margin).tolist()
     tied = cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist()
     share_floor, share = cf.solve_floor(
-        np.full(3, 19.5), np.array([23.0, 23.0, 20.2]), np.full(3, 0.9), np.full(3, 0.4), np.array([-np.inf, 20.2, -np.inf]), 3)
-    unlifted = cf.solve_floor(np.full(1, 19.5), np.full(1, 23.0), np.full(1, 0.4), None, None, 1)[1]
-    one = cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]))
+        np.full(3, 19.5), np.array([23.0, 23.0, 20.2]), np.full(3, 0.9), np.full(3, 0.4), np.array([-np.inf, 20.2, -np.inf]), 3, np.full(3, 19.5))
+    unlifted = cf.solve_floor(np.full(1, 19.5), np.full(1, 23.0), np.full(1, 0.4), None, None, 1, np.full(1, 19.5))[1]
+    one = cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]), np.full(2, 19.46))
 
     def plan(room_c: float) -> sd.PlanScore:
         return sd.PlanScore(1.0, {}, {z: (np.full(2, room_c), np.full(2, 21.0)) for z in ("house", "hot_water")})
@@ -19821,7 +19822,7 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
     now = [datetime(2026, 1, 15, 14, tzinfo=timezone.utc)] * 2
     house, tank = (sd._missed_floor(z, plan(22.0), plan(20.0), now, 0.25, one) for z in ("house", "hot_water"))
     # The step the sentence names is the one whose setting and source are read: here the second of two that differ.
-    late = cf.FloorRaise(np.array([18.0, 19.5]), np.array(["none", "mold_guard"]), None)
+    late = cf.FloorRaise(np.array([18.0, 19.5]), np.array(["none", "mold_guard"]), None, np.array([18.0, 19.5]))
     missed = plan(20.0)._replace(held={"house": (np.array([21.0, 20.0]), np.full(2, 21.0))})
     second = sd._missed_floor("house", plan(22.0), missed, now, 0.25, late)
     stacked, bare = (cf.stacked_raises([r]) for r in (one, one._replace(room_lifts=None)))

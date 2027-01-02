@@ -43,6 +43,7 @@ set_room_temperature:
           options:
           - tonight
           - tomorrow_morning
+          - always
     zone:
       selector:
         text: null

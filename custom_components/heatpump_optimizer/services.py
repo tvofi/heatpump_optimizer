@@ -651,7 +651,7 @@ async def handle_set_room_temperature(hass: HomeAssistant, call: ServiceCall) ->
     An end alone moves that of the wish in force; ``active: false`` goes back to the schedule."""
     value, back, answers = call.data.get("temperature"), "active" in call.data, {}
     if value is None and not back and "until" not in call.data:
-        raise ServiceValidationError("Name a temperature, an end, or active: false", translation_domain=DOMAIN, translation_key="room_temperature_empty")
+        raise ServiceValidationError("Name a temperature, an end, or active: false.", translation_domain=DOMAIN, translation_key="room_temperature_empty")
     for entry in _loaded_entries(hass, call.data.get("entry_id")):
         coord = entry.runtime_data
         config = coord.comfort_now()
@@ -662,7 +662,7 @@ async def handle_set_room_temperature(hass: HomeAssistant, call: ServiceCall) ->
         if gone is not None:
             coord.async_update_listeners()
             entry.async_create_background_task(hass, coord.async_request_refresh(), name="heatpump_optimizer_action_refresh")
-        answers[entry.entry_id] = {**thermostat.view(coord, zone), "replaced": [{"of": w.target, "temperature": w.value} for w in gone or ()]}
+        answers[entry.entry_id] = {**thermostat.asked_view(coord, zone), "replaced": [{"of": w.target, "temperature": w.value} for w in gone or ()]}
     return {"entries": answers}
 
 
@@ -1147,20 +1147,6 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
     _LOGGER.info("Topology %s stored on %d entry(ies)", written, len(targets))
     return {"layout": layout}
 
-async def _turned(hass: HomeAssistant, targets: Iterable[Any], updates: dict[str, Any]) -> dict[str, Any] | None:
-    """The day's comfort states the schedule, and ends what was asked instead of it. A target alone is a turn of the
-    thermostat, kept as a schedule is (``ALWAYS``, #5168), and with nothing else in the call this is its answer."""
-    if CONF_COMFORT_TEMP_DAY not in updates and CONF_TARGET_TEMP not in updates:
-        return None
-    value = None if CONF_COMFORT_TEMP_DAY in updates else updates.pop(CONF_TARGET_TEMP)
-    for entry in targets:
-        if value is not None:
-            thermostat.refuse_outside(value, entry.runtime_data.comfort_now())
-        if await thermostat.turn(entry.runtime_data, value, until=thermostat.ALWAYS, dial=True, back=value is None) is not None and not updates:
-            entry.async_create_background_task(hass, entry.runtime_data.async_request_refresh(), name="heatpump_optimizer_action_refresh")
-    return {"updated": {CONF_TARGET_TEMP: value}} if value is not None and not updates else None
-
-
 async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Persist a schedule the user built in the what-if simulator.
 
@@ -1285,7 +1271,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
     for entry in targets:
         _refuse_quiet(updates, {**entry.data, **entry.options})
 
-    if (turned := await _turned(hass, targets, updates)) is not None:  # after every check: a refused call ends no wish
+    if (turned := await thermostat.state_schedule(hass, targets, updates)) is not None:  # after every check: a refused call ends no wish
         return turned
 
     updated: dict[str, Any] = {}

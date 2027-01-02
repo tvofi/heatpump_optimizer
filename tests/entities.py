@@ -8544,7 +8544,16 @@ R.section("Buttons")
 
 buttons = collect(button)
 btn_by_name = {display_name("button", b): b for b in buttons}
-R.check("seven buttons are added", len(buttons) == 7, str(len(buttons)))
+# R13-THERMOSTAT: with zone groups, the two buttons are each heated group's.
+from heatpump_optimizer.optimizer import OptimizationConfig as _RbConfig  # noqa: E402
+from heatpump_optimizer.zone_solver import ZoneComfort as _RbZone  # noqa: E402
+
+_rb_fc = FakeCoordinator(DATA, _thermal_params=SimpleNamespace(zone_groups=(SimpleNamespace(group_id="bath-2", label="Bath"),)))
+_rb_fc.comfort_now = lambda: _RbConfig(zones=(_RbZone("bath-2"), _RbZone("hall", heated=False)))
+_rb_all = collect(button, coordinator=_rb_fc)
+room_buttons = [b for b in _rb_all if b._attr_translation_key.endswith("_zone")]
+R.check("with zone groups too cold and too warm are a pair per heated group, and none for the house", len(_rb_all) == 9 and len(room_buttons) == 2, str([b.entity_id for b in _rb_all]))
+R.check("nine buttons are added", len(buttons) == 9, str(len(buttons)))
 for name in (
     "Optimize Now",
     "Learning Run System Identification",
@@ -13801,9 +13810,9 @@ R.check(
 )
 asyncio.run(clim.async_set_temperature(temperature=21.5))
 R.check(
-    "a target change is recorded as override evidence, then persisted",
-    clim.coordinator.target_temperature == 21.5
-    and "override:21.5" in clim.coordinator.pressed,
+    "a turn is shown at once, leaves the configured target, and is told the comfort learner with what was shown",
+    clim.native_target_temperature == 21.5 and clim.coordinator.target_temperature == 21.0
+    and "override:21.5 from 21.0" in clim.coordinator.pressed,
     str(clim.coordinator.pressed),
 )
 # v5.1.7: the slider ran a degree past the ceiling AND a degree below the
@@ -13835,11 +13844,11 @@ for _i in range(
         clim._attr_min_temp + _i * clim._attr_target_temperature_step, 2
     )
     try:
-        asyncio.run(_slider_coord.async_set_target_temperature(_pos))
+        asyncio.run(climate_mod.HeatPumpOptimizerClimate(_slider_coord, _slider_coord.entry).async_set_temperature(temperature=_pos))
     except ServiceValidationError as _err:
         _slider_refused.append((_pos, str(_err)))
 R.check(
-    "every position the slider offers is one the coordinator accepts",
+    "every position the slider offers is one a turn accepts",
     not _slider_refused,
     f"refused: {_slider_refused}",
 )
@@ -13848,13 +13857,6 @@ R.check(
 # move trained the weight from a temperature the house was never asked to
 # hold, while the stored target did not move at all.
 _reject = FakeCoordinator()
-
-
-async def _refuse(temp, override=False):
-    raise ServiceValidationError("out of band")
-
-
-_reject.async_set_target_temperature = _refuse
 _reject_clim = climate_mod.HeatPumpOptimizerClimate(_reject, clim._entry)
 try:
     asyncio.run(_reject_clim.async_set_temperature(temperature=30.0))
@@ -16612,7 +16614,7 @@ R.section("Naming, translation keys and id stability (v5.0.0)")
 _named_entities = (
     [("sensor", s) for s in (*sensors, *room_sensors, *slab_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
-    + [("button", b) for b in buttons]
+    + [("button", b) for b in (*buttons, *room_buttons)]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
     + [("datetime", d) for d in dt_entities]
     + [("climate", c) for c in climates]
@@ -17022,7 +17024,7 @@ _PINNED_OBJECT_IDS = {
     "button": """
         learning_finalize_debug learning_measure_power_response learning_reset_comfort_weight
         learning_reset_heat_loss learning_run_system_identification optimize_now
-        prediction_diagnose_last_interval
+        prediction_diagnose_last_interval too_cold too_cold_zone_bath_2 too_warm too_warm_zone_bath_2
     """,
     "datetime": """
         away_return
@@ -19839,6 +19841,10 @@ R.check(
 )
 _svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "active": False})
 
+_svc_call(const.SERVICE_SET_ROOM_TEMPERATURE, {"temperature": 22.0, "until": "always"})
+R.check("set_room_temperature is asked of the house on the coordinator", _svc_coord.comfort_now().asked["house"][:2] == (22.0, None), str(_svc_coord.comfort_now().asked))
+_svc_call(const.SERVICE_SET_ROOM_TEMPERATURE, {"active": False})
+
 _svc_call(const.SERVICE_SET_MODE, {"mode": "economy"})
 R.check(
     "set_mode changes the coordinator mode",
@@ -20019,9 +20025,9 @@ _svc_call(
     {"dhw_setpoint": 52.0, "target_temperature": 20.5},
 )
 R.check(
-    "apply_schedule persists the hot-water setpoint and the comfort target",
+    "apply_schedule persists the hot-water setpoint, and asks the house for a target sent without a day's comfort (#5168)",
     _svc_entry.options.get(const.CONF_DHW_SETPOINT) == 52.0
-    and _svc_entry.options.get(const.CONF_TARGET_TEMP) == 20.5,
+    and _svc_entry.options.get(const.CONF_TARGET_TEMP) is None and _svc_coord.comfort_now().asked["house"][:2] == (20.5, None),
     str({
         "dhw": _svc_entry.options.get(const.CONF_DHW_SETPOINT),
         "target": _svc_entry.options.get(const.CONF_TARGET_TEMP),
@@ -20041,7 +20047,7 @@ R.check(
 )
 # Later checks on this entry treat an absent target as "never written".
 _svc_entry.options.pop(const.CONF_DHW_SETPOINT, None)
-_svc_entry.options.pop(const.CONF_TARGET_TEMP, None)
+_svc_call(const.SERVICE_SET_ROOM_TEMPERATURE, {"active": False})
 _svc_entry.options[const.CONF_DHW_ENABLED] = _svc_dhw_was
 
 # R11-LATE-P1-OPTIONS: the deadband check reads the stored half of its pair the
@@ -20203,33 +20209,31 @@ R.check(
     f"got {_window_rejected!r}",
 )
 
-# The other bypass: the thermostat card's slider writes `target_temperature`
-# through the coordinator, which persisted it with no band check at all --
-# and the slider's own maximum was `max_temp + 1`, so its top notch stored a
-# target above the ceiling by construction.
+# The other bypass: the thermostat card's slider, which once stored any target with no band check at all.
+_svc_climate = climate_mod.HeatPumpOptimizerClimate(_svc_coord, _svc_entry)
 _target_before = _svc_coord._opt_config.target_temp
 _target_rejected = None
 try:
-    asyncio.run(_svc_coord.async_set_target_temperature(26.0))
+    asyncio.run(_svc_climate.async_set_temperature(temperature=26.0))
 except ServiceValidationError as err:
     _target_rejected = str(err)
 R.check(
-    "the climate entity cannot store a target above the comfort ceiling",
+    "the climate entity cannot ask for more than the comfort ceiling",
     _target_rejected is not None and "23" in _target_rejected,
     f"ceiling is {const.DEFAULT_MAX_TEMP}; got {_target_rejected!r}",
 )
 R.check(
-    "and the in-memory target is untouched by the refusal",
-    _svc_coord._opt_config.target_temp == _target_before
+    "and the refusal leaves the target, and asks for nothing",
+    _svc_coord._opt_config.target_temp == _target_before and not _svc_coord._opt_config.asked
     and _svc_entry.options.get(const.CONF_TARGET_TEMP) is None,
     f"{_svc_coord._opt_config.target_temp} / "
     f"{_svc_entry.options.get(const.CONF_TARGET_TEMP)}",
 )
-asyncio.run(_svc_coord.async_set_target_temperature(22.0))
+asyncio.run(_svc_climate.async_set_temperature(temperature=22.0))
 R.check(
-    "a target inside the band is stored as before",
-    _svc_coord._opt_config.target_temp == 22.0
-    and _svc_entry.options.get(const.CONF_TARGET_TEMP) == 22.0,
+    "a turn inside the band is asked of the house, and writes no option (#5168)",
+    _svc_coord._opt_config.asked["house"].value == 22.0 and _svc_coord._opt_config.target_temp == _target_before
+    and _svc_entry.options.get(const.CONF_TARGET_TEMP) is None,
 )
 
 # R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday pair is a setback below the
@@ -20260,14 +20264,15 @@ for _hol_dhw in (True, False):
                 _hol_sched = False
             _hol_coord = _hol_entry.runtime_data
             try:
-                asyncio.run(_hol_coord.async_set_target_temperature(21.5))
-                _hol_slider = _hol_entry.options.get(const.CONF_TARGET_TEMP) == 21.5
+                asyncio.run(climate_mod.HeatPumpOptimizerClimate(_hol_coord, _hol_entry).async_set_temperature(temperature=22.5))
+                _hol_slider = _hol_coord._opt_config.asked["house"].value == 22.5
             except ServiceValidationError:
                 _hol_slider = False
             asyncio.run(_hol_coord._update_current_state())
             _hol_issue = any(i[1] == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
             # apply_schedule refuses only what it introduces, so it saves on both.
-            _hol_want = (True, _hol_ok, not _hol_ok)
+            # A turn of the thermostat states no schedule, so only its own figure is judged.
+            _hol_want = (True, True, not _hol_ok)
             if (_hol_sched, _hol_slider, _hol_issue) != _hol_want:
                 _hol_bad.append(f"{_hol_row}: got {(_hol_sched, _hol_slider, _hol_issue)} want {_hol_want}")
 R.check(
@@ -20456,6 +20461,7 @@ _svc_covered = {
     const.SERVICE_SET_MODE,
     const.SERVICE_SET_AWAY,
     const.SERVICE_SET_BOOST,
+    const.SERVICE_SET_ROOM_TEMPERATURE,
     const.SERVICE_SET_THERMAL_PARAMS,
     const.SERVICE_SIMULATE_PLAN,
     const.SERVICE_ASSIGN_ENTITY,

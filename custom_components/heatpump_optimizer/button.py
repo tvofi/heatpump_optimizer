@@ -273,10 +273,13 @@ class FeelButton(_OptimizerButtonBase):
         key = "too_cold" if warmer else "too_warm"
         super().__init__(coordinator, entry, key if place == HOUSE else f"{key}_{place}", key if place == HOUSE else f"{key}_zone")
         self._warmer, self._place = warmer, place
+        if room := thermostat.room_of(coordinator, place):  # its id is its room's: the key's own would be every room's
+            self._attr_translation_placeholders = {"zone": room["zone_name"]}
+            self.entity_id = f"{self.entity_id}_{room['zone'].replace('-', '_')}"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return thermostat.view(self.coordinator, self._place)
+        return {**thermostat.room_of(self.coordinator, self._place), **thermostat.asked_view(self.coordinator, self._place)}
 
     async def async_press(self) -> None:
         if await thermostat.press(self.coordinator, self._warmer, self._place):

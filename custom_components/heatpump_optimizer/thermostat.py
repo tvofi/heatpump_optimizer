@@ -8,7 +8,7 @@ over it: it waits, and the answer says for what.
 from __future__ import annotations
 
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Final
@@ -22,9 +22,9 @@ from homeassistant.util import dt as dt_util
 from . import boost, comfort_band, wishes
 from .comfort_floor import BAND_GAP_C, Asked, wanted
 from .comfort_learning import MIN_OVERRIDE_DELTA
-from .const import CONF_MAX_TEMP, CONF_MIN_TEMP, CONF_TARGET_TEMP, DOMAIN, MODE_BOOST, MODE_COMFORT, SOLVING_MODES, finite_float
+from .const import CONF_COMFORT_TEMP_DAY, CONF_MAX_TEMP, CONF_MIN_TEMP, CONF_TARGET_TEMP, DOMAIN, MODE_BOOST, MODE_COMFORT, SOLVING_MODES, finite_float
 from .drift import utc_shift
-from .plan_step import PLAN_STEP_MINUTES
+from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .wishes import HOUSE
 from .zone_groups import zone_place
 from .zone_solver import zone_configs
@@ -38,11 +38,15 @@ SAME_C: Final = MIN_OVERRIDE_DELTA
 #: How far one press of the two buttons goes, and the least it lasts.
 STEP_C: Final = 1.0
 LEAST: Final = timedelta(hours=2)
+#: How near its wish a room counts as there: the gap its floor is held under it, and what a display rounds away.
+NEAR_C: Final = BAND_GAP_C + 0.05
 #: The day that makes a habit: the third one pressed the same way, each within a week of the one before.
 HABIT, NEAR_DAYS = 3, 7
 #: What a call can name for an end: whether it is the schedule's next day, or its next night; and no end at all.
 NEXT: Final = {"tonight": False, "tomorrow_morning": True}
 ALWAYS: Final = "always"
+#: What the answer says stops a room, and which passes its own warmest (``_stop``).
+STOPS: Final = ("asked_stopped_room", "asked_stopped_at", "asked_stopped_by", "asked_stopped_max", "asked_over", "asked_over_at")
 _LOGGER = logging.getLogger(__name__)
 _OUTSIDE = ("min_above_target", "max_below_target")
 
@@ -96,7 +100,7 @@ def _own(book: wishes.Wishes, zone: str) -> wishes.Wish | None:
     """``zone``'s own wish. Refused where it only follows the house's: an end or a way back would be the whole house's."""
     wish = book.get(wishes.ROOM, zone)
     if wish is None and zone != HOUSE and book.get(wishes.ROOM, HOUSE) is not None:
-        raise ServiceValidationError("This room follows what was asked of the house: ask it for its own temperature, or change the house's",
+        raise ServiceValidationError("This room follows what was asked of the whole house. Ask for a temperature for this room, or change the request for the house.",
                                      translation_domain=DOMAIN, translation_key="room_temperature_of_house")
     return wish
 
@@ -114,19 +118,20 @@ def settle(
 ) -> list[wishes.Wish] | None:
     """One turn onto the book: what it took the place of, None where it asks for what is there already.
 
-    No ``value`` moves the end of the wish in force; ``back`` goes to the schedule. ``dial``: a call that can give no
-    end (the climate entity's). Near what is shown it changes nothing, so a repeat keeps
-    a running wish and its end; at the schedule's own figure it is the way back."""
+    No ``value`` moves the end of the wish in force; ``back`` goes to the schedule. ``dial``: a figure as a thermostat
+    takes it. At the schedule's own it is the way back. Near what is shown it changes nothing, so a repeat keeps a
+    running wish and its end; only a figure meant to stay (no ``until``) takes that end away."""
     book, scheduled, shown = held.book, _aim(config, now, mode, zone)[0], shown_c(config, now, mode, zone)
     if dial and value is not None:
-        if abs(value - shown) < SAME_C:
+        running = book.get(wishes.ROOM, zone)
+        if abs(value - shown) < SAME_C and (until is not None or running is None or running.until is None):
             return None
         back = abs(value - scheduled) < SAME_C
     if back:
         return _taken_back(held, zone, now) or None
     if value is None:
         if (own := _own(book, zone)) is None:
-            raise ServiceValidationError("Nothing is asked whose end could move", translation_domain=DOMAIN, translation_key="room_temperature_no_wish")
+            raise ServiceValidationError("No temperature is asked for whose end could be changed.", translation_domain=DOMAIN, translation_key="room_temperature_no_wish")
         return book.put(replace(own, until=until))
     return book.put(wishes.Wish(wishes.ROOM, zone, None, until, value, value - scheduled))
 
@@ -167,9 +172,9 @@ def next_switch(config: OptimizationConfig, now: datetime, *, to_day: bool) -> d
 def rest_of(config: OptimizationConfig, now: datetime) -> datetime:
     """The end of the day or the night ``now`` is in, two hours at least, on a step of the plan: no end tells the minute of a press."""
     least = utc_shift(now, LEAST)
-    late = timedelta(minutes=least.minute % PLAN_STEP_MINUTES, seconds=least.second, microseconds=least.microsecond)
-    return max(min(next_switch(config, now, to_day=True), next_switch(config, now, to_day=False)),
-               utc_shift(least, timedelta(minutes=PLAN_STEP_MINUTES) - late if late else late))
+    if (step := plan_step_start(least)) != least:
+        step = utc_shift(step, timedelta(minutes=PLAN_STEP_MINUTES))
+    return max(min(next_switch(config, now, to_day=True), next_switch(config, now, to_day=False)), step)
 
 
 def next_end(config: OptimizationConfig, now: datetime, name: str) -> datetime:
@@ -189,7 +194,7 @@ def end_of(config: OptimizationConfig, now: datetime, until: str | None) -> date
     at = dt_util.parse_datetime(until)
     at = at if at is None or at.tzinfo is not None else at.replace(tzinfo=now.tzinfo)
     if at is None or at.timestamp() <= now.timestamp():
-        raise ServiceValidationError(f"{until!r} is not a time ahead", translation_domain=DOMAIN,
+        raise ServiceValidationError(f'"{until}" is not tonight, tomorrow_morning, always, or a date and time ahead.', translation_domain=DOMAIN,
                                      translation_key="room_temperature_invalid_until", translation_placeholders={"until": until})
     return at
 
@@ -198,8 +203,9 @@ def place_of(config: OptimizationConfig, zone: str | None) -> str:
     """The wish's target for the action's ``zone``, the id of a zone group; refused where the plan keeps no such room warm."""
     heated = [z.group_id for z in config.zones if z.heated]
     if zone is not None and zone not in heated:
-        raise ServiceValidationError(f"No heated zone {zone!r}", translation_domain=DOMAIN, translation_key="room_temperature_unknown_zone",
-                                     translation_placeholders={"zone": zone, "zones": ", ".join(heated) or "-"})
+        zones = ", ".join(heated) or "-"
+        raise ServiceValidationError(f'No heated zone "{zone}". Heated zones: {zones}.', translation_domain=DOMAIN,
+                                     translation_key="room_temperature_unknown_zone", translation_placeholders={"zone": zone, "zones": zones})
     return HOUSE if zone is None else zone_place(zone)
 
 
@@ -216,23 +222,23 @@ def refuse_outside(value: float, own: OptimizationConfig) -> None:
 
 def note_plan(coord: Any, record: SolveRecord, result: Any) -> None:
     """When each asked room gets there in the plan just made, and which room stops it, for the answer."""
-    held, config, asked = answer_of(coord), record.config, record.config.asked
-    held.asked, held.reached = asked, {zone: _reached_at(config, result, zone) for zone in asked}
+    held, asked = answer_of(coord), record.config.asked
+    held.asked, held.reached = asked, {zone: _reached_at(record, result, zone) for zone in asked}
     held.stops = {zone: _stop(record, result, zone) for zone in asked}
     if held.priced is not None and held.priced[0] != asked:
         held.cost = held.priced = None
 
 
-def _reached_at(config: OptimizationConfig, result: Any, zone: str) -> datetime | None:
+def _reached_at(record: SolveRecord, result: Any, zone: str) -> datetime | None:
     """From when every heated room of ``zone`` is, and while the wish lasts stays, within the band's gap of what was
     asked. Only after its end, in a house slower than the wish: that instant, which the answer says is late."""
-    start, until = result.timestamps[0], config.asked[zone].until
+    start, until = result.timestamps[0], record.config.asked[zone].until
     there = np.ones(len(result.timestamps), dtype=bool)
-    for own, track in _rooms_of(config, result, zone):
-        if (goal := own.asked_at(start.hour + start.minute / 60.0, start)) is None:
+    for own, _name, track, here in _rooms(record, result, zone):
+        if not here or (goal := own.asked_at(start.hour + start.minute / 60.0, start)) is None:
             continue
         air = np.asarray(track, dtype=float)[:there.size]
-        there[:air.size] &= air <= goal.value + BAND_GAP_C + 0.05 if goal.turned < 0.0 else air >= goal.value - BAND_GAP_C - 0.05
+        there[:air.size] &= air <= goal.value + NEAR_C if goal.turned < 0.0 else air >= goal.value - NEAR_C
     lasts = there.size if until is None else sum(at.timestamp() < until.timestamp() for at in result.timestamps)
     short = np.flatnonzero(~there[:lasts])
     first = 0 if not short.size else int(short[-1]) + 1
@@ -248,19 +254,20 @@ def _reached_at(config: OptimizationConfig, result: Any, zone: str) -> datetime 
 def _stop(record: SolveRecord, result: Any, zone: str) -> dict[str, Any]:
     """Which room of ``zone`` falls shortest of its wish because the loop may warm no other past its own warmest, with the
     figure the plan gives it and that other room; and the room the plan has over its own warmest all the same."""
-    config, loop, until = record.config, record.config.asked_loop, record.config.asked[zone].until
+    config, until = record.config, record.config.asked[zone].until
+    loop = next((s for s in config.asked_loop if s.until == until), None)  # the stretch that runs to this wish's own end
     lasts = slice(None) if until is None else slice(0, max(1, sum(at.timestamp() < until.timestamp() for at in result.timestamps)))
-    rows = [(own, name, float(np.max(np.asarray(track, dtype=float)[lasts])), here) for own, name, track, here in _named(record, result, zone)]
+    rows = [(own, name, float(np.max(np.asarray(track, dtype=float)[lasts])), here) for own, name, track, here in _rooms(record, result, zone)]
     at = result.timestamps[0]
     short = [(missed, name, peak) for k, (own, name, peak, here) in enumerate(rows)
              if here and loop is not None and k != loop.first and (missed := _missed(own, at, peak, loop.of(own.asked_row))) > 0.0]
-    over = max(((peak - own.max_temp, name, peak) for own, name, peak, _ in rows), default=(0.0, "", 0.0))
+    over = max((round(peak, 1) - own.max_temp, name, peak) for own, name, peak, _ in rows)  # as the card shows it
     out: dict[str, Any] = {}
     if short:
         assert loop is not None
         _, out["asked_stopped_room"], out["asked_stopped_at"] = max(short)
         out["asked_stopped_by"], out["asked_stopped_max"] = rows[loop.first][1], rows[loop.first][0].max_temp
-    if over[0] > 0.05:
+    if over[0] > 0.0:
         out["asked_over"], out["asked_over_at"] = over[1:]
     return out
 
@@ -269,26 +276,19 @@ def _missed(own: OptimizationConfig, at: datetime, peak: float, top: float) -> f
     """How far under its wish a room stays that the plan brings as far as the loop's bound ``top`` lets it, K; else 0."""
     hour = at.hour + at.minute / 60.0
     wish = wanted(own, at, lambda who: (who.scheduled_temp(hour, at), who._comfort_pair(at)[0]))
-    if wish is None or wish.turned < 0.0 or top >= wish.value or peak < top - BAND_GAP_C - 0.05:
+    if wish is None or wish.turned < 0.0 or top >= wish.value or peak < top - NEAR_C:
         return 0.0
     return max(0.0, wish.value - BAND_GAP_C - peak)
 
 
-def _named(record: SolveRecord, result: Any, zone: str) -> list[tuple[OptimizationConfig, str, Any, bool]]:
-    """Every row's comfort, name and planned air, and whether ``zone`` is it or holds it."""
+def _rooms(record: SolveRecord, result: Any, zone: str) -> list[tuple[OptimizationConfig, str, Any, bool]]:
+    """Every room the plan tells apart: the comfort it is held to, its name, its planned air, and whether ``zone`` is it or holds it."""
     config, groups = record.config, record.params.zone_groups
     if result.zone_temps:
         return [(own, g.label or g.group_id, track, z.heated and zone in (HOUSE, zone_place(z.group_id)))
                 for z, g, own, track in zip(config.zones, groups, zone_configs(config), result.zone_temps.values())]
-    return [(config, name, track, True) for name, track in (("upper", result.upper_temp_trajectory), ("lower", result.lower_temp_trajectory)) if track]
-
-
-def _rooms_of(config: OptimizationConfig, result: Any, zone: str) -> list[tuple[OptimizationConfig, Any]]:
-    """``zone``'s planned air, each track with the comfort it is held to; of every heated room for the house."""
-    if result.zone_temps:
-        return [(own, track) for z, own, track in zip(config.zones, zone_configs(config), result.zone_temps.values())
-                if z.heated and zone in (HOUSE, zone_place(z.group_id))]
-    return [(config, t) for t in (result.upper_temp_trajectory, result.lower_temp_trajectory) if t] or [(config, result.room_temp_trajectory)]
+    floors = result.zone_trajectories(record.params.two_zone_enabled)
+    return [(config, name, track, True) for name, track in (((HOUSE, result.room_temp_trajectory),) if floors is None else zip(("upper", "lower"), floors))]
 
 
 async def price_asked(coord: Any, simulate: Callable[..., Awaitable[Mapping[str, Any]]], record: SolveRecord) -> None:
@@ -322,7 +322,7 @@ def _planned(answer: Answer, name: str, wish: wishes.Wish) -> dict[str, Any]:
     }
 
 
-def view(coord: Any, zone: str = HOUSE) -> dict[str, Any]:
+def asked_view(coord: Any, zone: str = HOUSE) -> dict[str, Any]:
     """What ``zone`` was asked for, itself or with the house, as its entities and the card read it.
 
     ``asked_reached_at`` is there once a plan answers, ``asked_late`` where that is after the end; the cost is that of
@@ -337,16 +337,27 @@ def view(coord: Any, zone: str = HOUSE) -> dict[str, Any]:
     waits = wishes.BOOST if mode == MODE_BOOST else held.book.waits_for(wish, now, held.standing)
     planned = waits is None and mode in SOLVING_MODES
     made = planned and answer.asked == asked
+    stops = answer.stops.get(name, {}) if made else {}
+    if config.asked_top_c < asked[name].value:
+        stops = {"asked_stopped_at": config.asked_top_c, "asked_stopped_by": "valve"}
     return {
         "asked_temperature": wish.value, "asked_of": name,
         "asked_until": None if wish.until is None else wish.until.isoformat(),
         "asked_waits_for": waits, "asked_calculating": planned and not made,
-        **({"asked_stopped_at": config.asked_top_c, "asked_stopped_by": "valve"} if config.asked_top_c < asked[name].value else answer.stops.get(name, {}) if made else {}),
+        **{key: stops[key] for key in STOPS if key in stops},
         **(_planned(answer, name, wish) if made else {}),
         "scheduled_temperature": scheduled,
         "asked_ends": {end: next_end(config, now, end).isoformat() for end in NEXT},
         "asked_again": wish.until is not None and zone in answer.again,
     }
+
+
+def room_of(coord: Any, zone: str) -> dict[str, str]:
+    """The id and the name of the zone group at ``zone``, as its buttons say them; of the house nothing."""
+    for group in () if zone == HOUSE else coord.thermal_params.zone_groups:
+        if zone_place(group.group_id) == zone:
+            return {"zone": group.group_id, "zone_name": group.label or group.group_id}
+    return {}
 
 
 async def turn(
@@ -368,6 +379,22 @@ async def turn(
     if value is not None and not config.asked and zone == HOUSE:  # a room on its way to a wish says nothing of the plan
         await coord.record_setpoint_override(float(value), shown)
     return gone
+
+
+async def state_schedule(hass: Any, entries: Iterable[Any], updates: dict[str, Any]) -> dict[str, Any] | None:
+    """What a schedule stated for ``entries`` is to their wishes: a day's comfort ends them. A target alone leaves
+    ``updates`` and is asked of the house without an end (#5168); where nothing else is stated that is the answer."""
+    if CONF_COMFORT_TEMP_DAY not in updates and CONF_TARGET_TEMP not in updates:
+        return None
+    value = None if CONF_COMFORT_TEMP_DAY in updates else updates.pop(CONF_TARGET_TEMP)
+    for entry in entries:
+        coord = entry.runtime_data
+        if value is not None:
+            refuse_outside(value, coord.comfort_now())
+        gone = await turn(coord, value, until=ALWAYS, dial=True, back=value is None)
+        if gone is not None and not updates:  # an option written reloads the entry, which plans anew
+            entry.async_create_background_task(hass, coord.async_request_refresh(), name=f"{DOMAIN}_action_refresh")
+    return {"updated": {CONF_TARGET_TEMP: value}} if value is not None and not updates else None
 
 
 async def press(coord: Any, warmer: bool, zone: str) -> bool:

@@ -26,8 +26,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from .batchmath import rounded_hinge, row_sums
-from .comfort_floor import BAND_GAP_C, HOUSE, FloorRaise, LoopTops
+from .batchmath import padded_nonneg, rounded_hinge, row_sums
+from .comfort_floor import BAND_GAP_C, HOUSE, FloorRaise, LoopTops, comfort_bounds, stacked_raises
 from .const import ECONOMY_ABSOLUTE_FLOOR
 from .drift import utc_elapsed_seconds
 from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
@@ -245,22 +245,29 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
 def with_loop(
     config: OptimizationConfig, p: ThermalParameters, state: ThermalState, outdoor: Sequence[float], now: datetime,
 ) -> OptimizationConfig:
-    """``config`` with where the one loop ends a warmer wish (``comfort_floor.LoopTops``): what even heat from now to the
-    first end asked for makes of each room, and no more of it than brings the first one to its own warmest. Each room's
-    temperature is linear in that heat. Itself where nothing is asked, or one room is all there is."""
+    """``config`` with where the one loop ends a warmer wish (``comfort_floor.LoopTops``), one stretch per end asked for:
+    what even heat from now to that end makes of each room, and no more of it than brings the first one to its own warmest.
+    Each room's temperature is linear in that heat. Itself where nothing is asked, or one room is all there is."""
     groups, rows = p.zone_groups or legacy_zone_groups(p), zone_table(p)
     if len(rows) < 2 or not config.asked:
         return config
-    lasts = min([config.horizon_hours, *(utc_elapsed_seconds(w.until, now) / 3600.0 for w in config.asked.values() if w.until is not None)])
+    ends = sorted({w.until for w in config.asked.values() if w.until is not None}, key=datetime.timestamp)
+    endless = any(w.until is None for w in config.asked.values())
     mass, flow, steady, push = _even_heat(rows, zone_arrays(groups).emitter_share, p, float(np.mean(outdoor)))
     n, per_step = len(rows), mass / config.dt_hours
     step = np.linalg.inv(np.diag(per_step) + flow)
-    unheated, per_kw = np.concatenate(zone_state(p, state)), np.zeros(2 * n)
-    for _ in range(max(1, math.ceil(lasts / config.dt_hours))):
-        unheated, per_kw = step @ (per_step * unheated + steady), step @ (per_step * per_kw + push)
+    unheated, per_kw, done = np.concatenate(zone_state(p, state)), np.zeros(2 * n), 0
     warmest = np.array([own.max_temp for own in zone_configs(config)] or [config.max_temp] * n)
-    heat = (warmest - unheated[:n]) / np.maximum(per_kw[:n], 1e-9)
-    return replace(config, asked_loop=LoopTops(tuple((unheated + max(heat.min(), 0.0) * per_kw)[:n].tolist()), int(heat.argmin())))
+    stretches = []
+    for until in [*ends, None] if endless else ends:
+        lasts = config.horizon_hours if until is None else min(config.horizon_hours, utc_elapsed_seconds(until, now) / 3600.0)
+        steps = max(1, math.ceil(lasts / config.dt_hours))
+        for _ in range(done, steps):
+            unheated, per_kw = step @ (per_step * unheated + steady), step @ (per_step * per_kw + push)
+        done = steps
+        heat = (warmest - unheated[:n]) / np.maximum(per_kw[:n], 1e-9)
+        stretches.append(LoopTops(tuple((unheated + max(heat.min(), 0.0) * per_kw)[:n].tolist()), int(heat.argmin()), until))
+    return replace(config, asked_loop=tuple(stretches))
 
 
 def _even_heat(
@@ -588,6 +595,21 @@ def shortfall_kw(
         given = u * (0.5 * (before + after) - out) - a - b - room[k]
         short = short + (max(asked, 0.0) - max(given, 0.0))
     return short
+
+
+def zone_bounds(
+    config: OptimizationConfig, steps: list[tuple[float, datetime | None]], min_temp_margins: np.ndarray | None,
+    min_temp_floors: np.ndarray | None, zone_lifts: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, FloorRaise]:
+    """``comfort_floor.comfort_bounds`` of every group, each series ``[K, n]``, one row per group: its own targets
+    and bounds, and its own room lift from ``zone_lifts``."""
+    margins = np.zeros(len(steps)) if min_temp_margins is None else padded_nonneg(min_temp_margins, len(steps))
+    targets, lows, highs, raises = zip(*(
+        comfort_bounds(
+            own, steps, min_temp_margins if zone_lifts is None else margins + zone_lifts[k], mold,
+            None if zone_lifts is None else zone_lifts[k])
+        for k, (own, mold) in enumerate(zip(zone_configs(config), zone_mold_floors(config, min_temp_floors)))))
+    return np.array(targets), np.array(lows), np.array(highs), stacked_raises(raises)
 
 
 def held_zones(

@@ -62,7 +62,7 @@ from .const import (
     DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
     PUMP_DUTY_MODES, WOOD_TANK_MAX_TEMP,
 )
-from .batchmath import row_sums
+from .batchmath import padded_nonneg, row_sums
 from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
@@ -77,7 +77,7 @@ from .fd_gradient import (
     run_once as _run_once,
 )
 from .manual_plan import _pin_is_free
-from .comfort_floor import BAND_GAP_C, HOUSE, Asked, FloorRaise, LoopTops, asked_of_step, mark_room_floor, solve_floor, stacked_raises
+from .comfort_floor import BAND_GAP_C, HOUSE, Asked, FloorRaise, LoopTops, asked_of_step, comfort_bounds, mark_room_floor
 from .payload import (
     CurrentAction,
     IDLE_REASONS,
@@ -106,7 +106,7 @@ from .zone_physics import WalkTrail, end_state
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
-    warmer_target, zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
+    warmer_target, zone_bounds, zone_caps, zone_comforts, zone_configs, zone_state, zone_table,
 )
 from .thermal_model import (
     charge_below_kw,
@@ -780,13 +780,6 @@ def _served_space(
         return np.asarray(run.x, dtype=float)
     space, bounds = duty_legs.serve_solved(space, scope[0], dhw, _duty_floor(opt), _leg_rule(opt), around)
     return space, (bounds, *scope[1:])
-
-
-def _padded_nonneg(values: Any, n_steps: int) -> np.ndarray:
-    """A per-step series clipped at zero and fitted to the horizon: cut to
-    ``n_steps``, or padded with zeros when the forecast is shorter."""
-    head = np.clip(np.asarray(values, dtype=float), 0.0, None)[:n_steps]
-    return np.pad(head, (0, n_steps - head.size))
 
 
 def _padded_mask(mask: Any, n_steps: int) -> np.ndarray | None:
@@ -2676,7 +2669,7 @@ class OptimizationConfig:
     asked_as: tuple[str, ...] = (HOUSE,)
     house: OptimizationConfig | None = None  # of a zone group: the house's own, whose wish moves the group
     asked_top_c: float = math.inf  # where a valve nobody writes stops a wish
-    asked_loop: LoopTops | None = None  # where the house's one loop does, and whose row this is (None: every one's)
+    asked_loop: tuple[LoopTops, ...] = ()  # where the house's one loop does, stretch by stretch, and whose row this is (None: every one's)
     asked_row: tuple[int, ...] | None = None
     asked_gap_c: float = BAND_GAP_C  # how far under a warmer wish its floor lies: an open window widens it, economy does not
 
@@ -3153,7 +3146,7 @@ def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
     # All-zero is the same as none at all, and is treated so.
     external_heat_kw = series.external_heat_kw
     if external_heat_kw is not None:
-        external_heat_kw = _padded_nonneg(external_heat_kw, n_steps)
+        external_heat_kw = padded_nonneg(external_heat_kw, n_steps)
         if not np.any(external_heat_kw > 0.0):
             external_heat_kw = None
     # The room sources' heat likewise, a column per zone however many there are.
@@ -3434,22 +3427,6 @@ def _judged(result: OptimizationResult, two_zone: bool, floors: np.ndarray) -> t
     if np.ndim(floors) > 1:
         return binding_room(np.array(list(result.zone_temps.values())), floors)
     return np.asarray(result.sensor_trajectory(two_zone), dtype=float), floors
-
-
-def _comfort_bounds(
-    config: OptimizationConfig, steps: list[tuple[float, datetime | None]], min_temp_margins: np.ndarray | None,
-    min_temp_floors: np.ndarray | None, room_lifts: np.ndarray | None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, FloorRaise]:
-    n_steps = len(steps)
-    held = [(config.in_force_at(when), hour, when) for hour, when in steps]
-    comfort_targets = np.array([own.get_comfort_temp(hour, when) for own, hour, when in held])
-    low, temp_max_bounds = np.array([own.get_temp_bounds(hour, when) for own, hour, when in held]).T
-    margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-    unlifted = None if room_lifts is None else _padded_nonneg(  # the margins less the lift, clipped at 0
-        (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps)
-    scheduled = np.array([own.scheduled_bounds(hour, when)[0] for own, hour, when in held])
-    temp_min_bounds, floor_raise = solve_floor(low, temp_max_bounds, margins, unlifted, min_temp_floors, n_steps, scheduled)
-    return comfort_targets, temp_min_bounds, temp_max_bounds, floor_raise
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -4766,7 +4743,7 @@ class HeatPumpOptimizer:
         # sigma 0 by construction and λ defaults to 0, which skips this
         # entirely and leaves the array untouched.
         if price_sigma is not None and self.config.price_risk_lambda > 0.0:
-            risk = self.config.price_risk_lambda * _padded_nonneg(price_sigma, n_steps)
+            risk = self.config.price_risk_lambda * padded_nonneg(price_sigma, n_steps)
             risk = np.where(price_known, 0.0, risk)
             if np.any(risk > 0.0):
                 prices = np.asarray(prices, dtype=float) + risk
@@ -4790,21 +4767,12 @@ class HeatPumpOptimizer:
         room_lifts: np.ndarray | None = None,
         zone_lifts: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, FloorRaise]:
-        """The per-step comfort target, the band the solve must stay in, then
-        what raised its floor (``comfort_floor.FloorRaise``).
-
-        With zone groups each series is ``[K, n]``, one row per group: its own
-        targets and bounds, and its own room lift from ``zone_lifts``."""
+        """The per-step comfort target, the band the solve must stay in, then what raised its floor
+        (``comfort_floor.FloorRaise``); with zone groups each is a row per group (``zone_solver.zone_bounds``)."""
         steps = list(zip(step_hours[:n_steps], [*(step_times or ()), *([None] * n_steps)]))
-        if not self.model.params.nzone_active:
-            return _comfort_bounds(self.config, steps, min_temp_margins, min_temp_floors, room_lifts)
-        margins = np.zeros(n_steps) if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-        targets, lows, highs, raises = zip(*(
-            _comfort_bounds(
-                own, steps, min_temp_margins if zone_lifts is None else margins + zone_lifts[k], mold,
-                None if zone_lifts is None else zone_lifts[k])
-            for k, (own, mold) in enumerate(zip(zone_configs(self.config), zone_mold_floors(self.config, min_temp_floors)))))
-        return np.array(targets), np.array(lows), np.array(highs), stacked_raises(raises)
+        if self.model.params.nzone_active:
+            return zone_bounds(self.config, steps, min_temp_margins, min_temp_floors, zone_lifts)
+        return comfort_bounds(self.config, steps, min_temp_margins, min_temp_floors, room_lifts)
 
     def _build_space_power_caps(
         self,

@@ -79,7 +79,7 @@
           "day_end_hour": "Dagen slutar"
         },
         "data_description": {
-          "target_temperature": "Husets referenstemperatur: termostatentiteten (climate) visar och ställer in den. Själva planen siktar på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen.",
+          "target_temperature": "Det som Komfortläget håller, och husets referenstemperatur för lagrad värme. I lägena Automatiskt och Ekonomi siktar planen på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen.",
           "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
           "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
           "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
@@ -749,6 +749,21 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Överlappande tysta fönster: av-fönstret {window} överlappar det tysta fönstret {other} på {day}"
+    },
+    "room_temperature_empty": {
+      "message": "Ange en temperatur, ett slut eller active: false."
+    },
+    "room_temperature_of_house": {
+      "message": "Det här rummet följer det som önskats för hela huset. Be om en egen temperatur för rummet, eller ändra önskan för huset."
+    },
+    "room_temperature_no_wish": {
+      "message": "Ingen temperatur är önskad vars slut kan ändras."
+    },
+    "room_temperature_invalid_until": {
+      "message": "\"{until}\" är varken tonight, tomorrow_morning, always eller ett kommande datum och klockslag."
+    },
+    "room_temperature_unknown_zone": {
+      "message": "Ingen uppvärmd zon \"{zone}\". Uppvärmda zoner: {zones}."
     }
   },
   "options": {
@@ -983,7 +998,7 @@
               "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
               "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
               "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
-              "target_temperature": "Husets referenstemperatur: termostatentiteten (climate) visar och ställer in den. Själva planen siktar på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen."
+              "target_temperature": "Det som Komfortläget håller, och husets referenstemperatur för lagrad värme. I lägena Automatiskt och Ekonomi siktar planen på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen."
             }
           },
           "schedule": {
@@ -2566,6 +2581,13 @@
         "uniform": "Ingen tydlig skillnad",
         "tank_in_tank": "Det är en tank-i-tank: en mindre varmvattentank inuti den större"
       }
+    },
+    "room_temperature_until": {
+      "options": {
+        "tonight": "I kväll",
+        "tomorrow_morning": "I morgon bitti",
+        "always": "Alltid"
+      }
     }
   },
   "issues": {
@@ -3394,6 +3416,18 @@
       },
       "optimize_now": {
         "name": "Optimera nu"
+      },
+      "too_cold": {
+        "name": "För kallt"
+      },
+      "too_warm": {
+        "name": "För varmt"
+      },
+      "too_cold_zone": {
+        "name": "För kallt: {zone}"
+      },
+      "too_warm_zone": {
+        "name": "För varmt: {zone}"
       }
     },
     "switch": {
@@ -3812,7 +3846,7 @@
         },
         "target_temperature": {
           "name": "Komfortmål",
-          "description": "Innetemperaturen planen håller. Skrivs in i konfigurationen, så den finns kvar efter en omladdning."
+          "description": "Innetemperatur att hålla från och med nu, dag och natt, i stället för komforttemperaturerna för dag och natt. Schemats egen siffra går tillbaka till schemat. Varje senare vridning på termostaten ersätter den för gott: när den tar slut gäller schemat igen och inte den här siffran. Skickas den tillsammans med en komforttemperatur för dagen sparas den i stället som det inställda målet."
         }
       }
     },
@@ -3911,6 +3945,32 @@
         "scope": {
           "name": "Omfattning",
           "description": "Inställningar, inlärda värden eller båda."
+        }
+      }
+    },
+    "set_room_temperature": {
+      "name": "Ställ in rumstemperatur",
+      "description": "Be om en rumstemperatur till ett slut, för hela huset eller en uppvärmd zon. Planen värmer för den, och sedan gäller schemat igen; inget alternativ ändras. Den senaste önskan gäller: en vridning på termostaten, en knapp eller den här åtgärden ersätter den förra för gott, även en utan slut. När optimeraren är av, eller under borta, boost eller spärr, väntar önskan. Svaret säger vad som önskas, till när, och vad det ersatte.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatur",
+          "description": "Önskad temperatur i °C, mellan den kallaste och den varmaste acceptabla temperaturen. Utelämna för att bara ändra slutet på den önskan som gäller."
+        },
+        "until": {
+          "name": "Till",
+          "description": "tonight (när natten börjar, eller slutar om det redan är natt), tomorrow_morning (när dagen börjar), always, eller datum och tid. Utelämna för resten av dagen eller natten, minst två timmar."
+        },
+        "zone": {
+          "name": "Zon",
+          "description": "Id för en uppvärmd zongrupp. Utelämna för hela huset, vilket också ersätter önskningar för enskilda zoner."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Av går tillbaka till schemat nu. Inte tillsammans med en temperatur."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begränsa önskan till en värmepump. Utelämna för att gälla alla."
         }
       }
     }

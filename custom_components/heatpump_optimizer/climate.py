@@ -166,10 +166,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     def native_target_temperature(self) -> float | None:
         """What a person asked for while that lasts, else the schedule's: theirs either way, never a solve's set-back.
 
-        The optimizer's own per-step setpoint is deliberately not reported
-        here: it moves every 15 minutes, so showing it made the thermostat
-        card drift away from whatever the user had just dialled in. It stays
-        available as the "Optimal Setpoint" sensor and the attribute below.
+        The plan's own per-step setpoint moves every 15 minutes; it is the "Optimal Setpoint" sensor and the attribute below.
         """
         return thermostat.shown_c(self.coordinator.comfort_now(), dt_util.now(), self.coordinator.plan_mode)
 
@@ -241,7 +238,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "solar_radiation_wm2": data.get("solar_radiation"),
             "dhw_setpoint": dhw_setpoint(data),
             **zone_setpoint_attributes(action),
-            **thermostat.view(self.coordinator),
+            **thermostat.asked_view(self.coordinator),
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)
