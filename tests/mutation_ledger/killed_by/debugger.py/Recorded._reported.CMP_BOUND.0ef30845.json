@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/debugger.py:Recorded._reported CMP_BOUND 0ef30845",
-  "killed_by": "tests/debug_collect.py",
-  "old": "        by_then = [at for written, at in self.reported.get(entity_id, ()) if written <= state.last_updated]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`by_then = [at for written, at in self.reported.get(entity_id, ()) if written < state.last_updated]`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
-}

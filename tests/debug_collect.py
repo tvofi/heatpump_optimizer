@@ -1238,6 +1238,45 @@ R.check(
     and _reports(history=[_state("1", T0)]) == [None]
     and _reports(history=[_state("1", T0, reported=_seen)]) == [_seen.isoformat()],
 )
+
+
+class _CountedRows(list):
+    """Recorded reports that count how often one of them is looked at."""
+
+    looks = 0
+
+    def __iter__(self):
+        for row in super().__iter__():
+            self.looks += 1
+            yield row
+
+    def __getitem__(self, index):
+        self.looks += 1
+        return super().__getitem__(index)
+
+
+def _report_cost(days: int) -> tuple[int, float, bool]:
+    """A sensor written each five minutes, its recorder older than the window, each fourth
+    row reported again two minutes on: (rows, looks a row, every cell right)."""
+    every, again = timedelta(minutes=5), timedelta(minutes=2)
+    begin = T0 - timedelta(days=days)
+    written = [begin + every * n for n in range(2 * days * 288)]
+    reported = _CountedRows((at, at + again * (n % 4 == 0)) for n, at in enumerate(written))
+    states = [types.SimpleNamespace(state="1", attributes={}, last_updated=at) for at in written if at >= T0]
+    rows = debugger.Recorded({"s": states}, {"s": reported}).records("s", T0)
+    looks = reported.looks
+    want = {at.isoformat(): later.isoformat() if later > at else None for at, later in reported}
+    return len(rows), looks / len(rows), all(row[3] == want[row[0]] for row in rows)
+
+
+_report_costs = {days: _report_cost(days) for days in (1, 8)}
+R.check(
+    "each row's last report is found in a handful of looks however long the recorder's list is, "
+    "so a sensor written each few seconds does not hold up the download",
+    all(right and looks < 20 for _rows, looks, right in _report_costs.values())
+    and [rows for rows, _looks, _right in _report_costs.values()] == [288, 2304],
+    f"days: (rows, looks a row, right) {_report_costs}",
+)
 R.check(
     "the state opening the window, stamped at its start, takes the last report of the "
     "row written before it; a row written later takes none of it",
@@ -4016,9 +4055,11 @@ R.check(
 )
 R.check(
     "every setting written in a grammar is one of the integration's, and the building's "
-    "ages are the product's own",
+    "ages and the grid companies' products are the product's own",
     set(replay_doc.STRUCTURED) <= CONF
     and [replay_doc.structured("building_era", era) for era in presets.ERAS] == list(presets.ERAS)
+    and [replay_doc.structured("dso_product", one) for one in grid_fee.catalog_choices()] == grid_fee.catalog_choices()
+    and [replay_doc.structured("dso_product", one) for one in ("storgatan_2026", "anna_effekt_12")] == [None, None]
     and replay_doc.structured("building_era", "Storgatan_12") is None
     and replay_doc.structured("building_era", "pre_1234") is None,
     str(set(replay_doc.STRUCTURED) - CONF),
@@ -4061,21 +4102,33 @@ _published = [debugger.cycle_row(_coord(), {"input_ages_at": at}, at + timedelta
               for at in _read_at for extra in (0, 1, 7)]
 _thrice, _old = debugger.feed_health(_published), debugger.feed_health([
     {k: v for k, v in row.items() if k != "cycle"} for row in _published])
+_cells = [{"t": at.isoformat(), "cycle": at.isoformat(), **cells} for at, cells in zip(_read_at, (
+    {"dhw_temp": 48.0, "payload_solve_time_ms": 700.0}, {"dhw_temp": 48.0, "payload_solve_time_ms": 800.0},
+    {"payload_solve_time_ms": 0}), strict=True) for _ in range(3)]
+_sanity = debugger.sensor_sanity(_cells, {})
+_sanity["dhw_temp"] = {**_sanity["dhw_temp"], "range": None}
+_solved = asyncio.run(debugger._solver_smoke(types.SimpleNamespace(
+    async_simulate=lambda *_args, **_kw: asyncio.sleep(0, {})), _cells))
 R.check(
     "three cycles that each published three times are three cycles half an hour apart; rows "
     "of a release that names no cycle count as they did",
-    _thrice["cycles"] == 3 and _thrice["row_gaps_h"]["min"] == _thrice["row_gaps_h"]["max"] == 0.5
+    _thrice["cycles"] == 3 and _sanity["dhw_temp"] == {"missing": 1, "range": None, "longest_flat": 2}
+    and _solved["week_solve_ms"] == {"n": 2, "min": 700.0, "median": 750.0, "max": 800.0} and _thrice["row_gaps_h"]["min"] == _thrice["row_gaps_h"]["max"] == 0.5
     and _old["cycles"] == 9 and admitted("debug", {"rows": _published}),
-    f"{_thrice} {_old}",
+    f"{_thrice} {_old} {_sanity['dhw_temp']} {_solved}",
 )
+
+
+#: A horizon the issued-forecast row refuses: the solve it stands for was made all the same.
+_UNREADABLE = types.SimpleNamespace(prices=[])
 
 
 async def _reloaded_at_the_end():
     """A collection finalized just before the unload, then the setup after it."""
     storage._DISK.clear()
     entry = FakeEntry(entry_id="cut", options={CONF_DEBUG_COLLECT: True})
-    hass, coord = _disk_hass(tempfile.gettempdir()), FakeCoordinator()
-    coord.integration_version, coord.async_add_listener = "0", lambda _listener: lambda: None
+    hass, coord, heard = _disk_hass(tempfile.gettempdir()), FakeCoordinator(), []
+    coord.integration_version, coord.async_add_listener = "0", lambda listener: heard.append(listener) or (lambda: None)
     left = debugger.DebugCollector(hass, "cut", lambda coro: coro.close())
     left.started_at, left.rows = T0, [_row()]
     left.finalize(coord)
@@ -4083,18 +4136,46 @@ async def _reloaded_at_the_end():
     begun = []
     entry.async_create_background_task = lambda _hass, coro, name: begun.append(asyncio.ensure_future(coro))
     await debugger.async_setup_debugger(hass, entry, coord)
+    # Setup publishes before its first solve, a reload the last solve's payload whole; the
+    # solver's test would find no plan until this coordinator's own solve has ended.
+    early = []
+    for payload, running in ((None, False), ({"solve_time_ms": 900.0}, False), ({"solve_time_ms": 900.0}, True)):
+        coord.data, coord.optimization_running = payload, running
+        heard[-1]()
+        early.append(len(begun))
+    debugger.issued_forecasts.listener_for(coord)(T0, _UNREADABLE, price_source="entity", step_minutes=15)
+    for running in (True, False, False):
+        coord.optimization_running = running
+        heard[-1]()
+        early.append(len(begun))
     await asyncio.gather(*begun)
     finished = debugger.collector_for(coord)
     tested, begun[:] = finished.self_tests, []
     await debugger.async_unload_debugger(coord)
     await debugger.async_setup_debugger(hass, entry, coord)
-    return tested, len(begun), debugger.collector_for(coord).final
+    heard[-1]()
+    return tested, len(begun), debugger.collector_for(coord).final, early
 
 
-_tested, _again, _still_final = asyncio.run(_reloaded_at_the_end())
+_tested, _again, _still_final, _early = asyncio.run(_reloaded_at_the_end())
 R.check(
-    "a collection whose self-tests an unload cut off runs them at the next setup, once",
-    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final, f"{_tested} {_again}",
+    "a collection whose self-tests an unload cut off runs them after the next setup, once, "
+    "and not before a solve has given the coordinator a plan",
+    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final
+    and _early == [0, 0, 0, 0, 1, 1],
+    f"{_tested} {_again} {_early}",
+)
+_ran: list = []
+_fixed = debugger.DebugCollector(FakeHass(), "fixed", lambda coro: (coro.close(), _ran.append("tests")))
+_fixed.final = _fixed._owed = True
+_still = types.SimpleNamespace(data={"input_ages_at": T0}, optimization_running=False)
+for _again in (0, 30, 60):  # minutes: the payload of its setup once more, then two cycles
+    _still.data = {"input_ages_at": T0 + timedelta(minutes=_again)}
+    _fixed.observe(_still)
+    _ran.append(_again)
+R.check(
+    "in a mode that never solves the cut-off self-tests run after the second cycle heard of, once",
+    _ran == [0, "tests", 30, 60], str(_ran),
 )
 _diagnosed = {"state": None, "planned": {}, "dt_hours": 0.5, "realised": None, "actual": 20.0}
 _attribute = diagnosis.attribute

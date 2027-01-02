@@ -248,6 +248,19 @@ def cold_restart_lines(verdict: dict) -> list[str]:
                  for at in verdict["cold_restarts_not_replayed"]]
 
 
+def start_lines(bundle: dict, first: datetime, last: datetime) -> list[str]:
+    """How often the integration started inside the window, by the download's own lifecycle
+    rows, and under which releases: the replay runs through each start as if it had not stopped."""
+    loads = [row for row in bundle.get("lifecycle") or () if row.get("event") == "load"
+             and first < datetime.fromisoformat(row["t"]) < last]
+    told = [f"RESULT starts_in_window={len(loads)} unit=count"]
+    if loads:
+        releases = sorted({str(row.get("version", "unknown")) for row in loads})
+        told.append(f"STARTED under {', '.join(releases)}: the replay runs this tree without a stop; "
+                    "controls.cold_restarts replays one")
+    return told
+
+
 def _main_cold_restart_check(replay_doc: dict) -> tuple[str, bool, str]:
     """``main()``'s own output, in an interpreter of its own: restarts before the
     window, at an instant between two of its cycles, after its last and at its end."""
@@ -356,6 +369,13 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
          and late_lines == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=50400 unit=s",
                             "SEED LATER than the window's start by 50400 s: the learners hold its future"]
          and failed == verdict("fail") and len(odd) == 3, f"{late_lines} {late_word} {reset_word} {failed}"),
+        ("debug replay: the starts inside the window are counted and their releases named",
+         start_lines({"lifecycle": [{"t": hours(count), "event": event, "version": version} for count, event, version in (
+             (1, "load", "1.0"), (7, "close", "1.0"), (7.2, "load", "1.0"), (7.5, "load", "1.1"), (9, "load", "1.2"))]},
+                     start + timedelta(hours=6), start + timedelta(hours=8))
+         == ["RESULT starts_in_window=2 unit=count", "STARTED under 1.0, 1.1: the replay runs this tree without a "
+             "stop; controls.cold_restarts replays one"]
+         and start_lines({}, start, end) == ["RESULT starts_in_window=0 unit=count"], ""),
         ("debug replay: a window that replayed no cycle, or whose booked cost is not the meter's, "
          "does not pass", idle == unbooked == verdict("fail"), f"{idle} {unbooked}"),
         ("debug replay: a window cut by --start alone is void with no snapshot before it, and is "
@@ -530,8 +550,10 @@ def main(argv: list[str] | None = None) -> int:
     if replay_doc.get("price_series_entity") and not replay_doc.get("issued_prices"):
         print("PRICES END with the recording: no issued price fills the horizon past it, which the "
               "replay plans on its own price model")
+    print("WEATHER ENDS with the recording: the forecast past it is the last recorded weather, not "
+          "the one the home was given")
     print(f"RESULT learners_restarted={','.join(restarted) or 'none'} unit=identifier")
-    for line in cold_restart_lines(verdict):
+    for line in [*start_lines(bundle, first, last), *cold_restart_lines(verdict)]:
         print(line)
     for line in seed_lines:
         print(line)

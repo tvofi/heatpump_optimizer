@@ -38,7 +38,6 @@ from .entry_config import EntryConfig, declared_modulation, dhw_enabled_from_con
 from .wood_fuel import wood_furnace_on
 
 
-
 def _fire_watched(c: EntryConfig) -> bool:
     """Whether the detector of an outside fire runs: its own switch, in a house with a furnace."""
     return wood_furnace_on(c) and c.external_heat_detection_enabled

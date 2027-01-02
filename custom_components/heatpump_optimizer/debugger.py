@@ -50,9 +50,11 @@ import json
 import math
 import statistics
 import time
+from bisect import bisect_right
 from collections.abc import Callable, Coroutine, Iterator, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
@@ -163,6 +165,11 @@ def _dumps(value: Any) -> str:
     return json.dumps(_finite(value), default=_wire, allow_nan=False)
 
 
+def _cycle(data: Any) -> Any:
+    """The planning cycle a payload belongs to: when its inputs were read."""
+    return _aware(data.get("input_ages_at")) if isinstance(data, dict) else None
+
+
 def cycle_row(
     coordinator: Any, data: Any, now: datetime, solve_wall_ms: float | None
 ) -> dict[str, Any]:
@@ -173,7 +180,7 @@ def cycle_row(
     row = {
         "t": now.isoformat(),
         # When this cycle read its inputs: it publishes again for each pump pass (D15-s3-08).
-        "cycle": _aware(data.get("input_ages_at")),
+        "cycle": _cycle(data),
         "mode": data.get("mode"),
         "action_mode": action.get("mode"),
         "action_kw": action.get("power"),
@@ -466,8 +473,9 @@ def _longest_flat(values: list[Any]) -> int:
 
 
 def sensor_sanity(rows: list[dict[str, Any]], data: Any) -> dict[str, Any]:
-    """Per input: readings missing and its longest unchanged run; and the live health view."""
-    out: dict[str, Any] = {}
+    """Per input, by planning cycle (``cycles_of``): readings missing and its longest unchanged
+    run; and the live health view."""
+    rows, out = cycles_of(rows), {}
     for field in _INPUTS:
         present = [row[field] for row in rows if field in row]
         out[field] = {"missing": len(rows) - len(present), "range": spread(present),
@@ -540,7 +548,7 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
     ``week_solve_ms`` spreads the rows where a solve ran: the not-run publish
     after a restart (``unsolved_payload``) carries ``solve_time_ms`` 0,
     an inert value and never a duration (D15-s3-01), so a row whose recorded
-    time is not positive is left out.
+    time is not positive is left out. A cycle that published twice solved once.
     """
     began = time.monotonic()
     result = await coordinator.async_simulate({}, limited=False)
@@ -549,7 +557,8 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
         "error": result.get("error"),
         "cost_delta": result.get("cost_delta"),
         "week_solve_ms": spread(
-            [ms for row in rows if (ms := row.get("payload_solve_time_ms") or 0) > 0]),
+            [row["payload_solve_time_ms"] for row in cycles_of(
+                [row for row in rows if (row.get("payload_solve_time_ms") or 0) > 0])]),
     }
 
 
@@ -672,9 +681,10 @@ class Recorded:
     def _reported(self, entity_id: str, state: Any, newest: bool) -> datetime | None:
         """When ``state`` was last reported, where that is after it was written. The recorder
         stamps the state opening a span at the span's start, so its row is the last one written by then."""
-        by_then = [at for written, at in self.reported.get(entity_id, ()) if written <= state.last_updated]
+        reported = self.reported.get(entity_id, [])
+        by_then = bisect_right(reported, state.last_updated, key=itemgetter(0))  # oldest first, as the recorder gives them
         live = self.live.get(entity_id)
-        seen = [getattr(state, "last_reported", None), *by_then]  # an older row's report precedes the next row
+        seen = [getattr(state, "last_reported", None), *(at for _, at in reported[by_then - 1:by_then])]
         if newest and live is not None and live.state == state.state and live.last_updated <= state.last_updated:
             seen.append(live.last_reported)
         latest = max(filter(None, seen), default=state.last_updated, key=utc_instant)
@@ -850,6 +860,10 @@ class DebugCollector:
         self._closed = False
         self.self_tests: dict[str, Any] | None = None
         self.self_tests_at: datetime | None = None
+        #: The unload cut its self-tests off (D1-s1-03); they run on what this coordinator has
+        #: done itself: a solve, or a planning cycle after the first one heard of.
+        self._owed = self._solved = False
+        self._heard: Any = None
         #: The trace's closed blocks as stored, the open one, and what it reads.
         self.trace: list[dict[str, Any]] = []
         self._block: dict[str, Any] | None = None
@@ -873,6 +887,7 @@ class DebugCollector:
         tests = raw.get("self_tests")
         self.self_tests = _parsed(tests) if isinstance(tests, str) else None
         self.self_tests_at = stored_instant(raw.get("self_tests_at")) if self.self_tests else None
+        self._owed = self.final and self.self_tests is None
 
     def as_dict(self) -> dict[str, Any]:
         start = {"started_at": self.started_at.isoformat()} if self.started_at else {}
@@ -903,6 +918,7 @@ class DebugCollector:
         weather_stale_h: float | None = None, weather_fabricated: bool = False,
     ) -> None:
         """Record the horizon one committed solve was made from."""
+        self._solved = True
         try:
             row = issued_forecasts.encode_horizon(
                 solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
@@ -950,17 +966,28 @@ class DebugCollector:
             self._store, "the debug collection", lambda: self._store.async_save(self.as_dict()),
         )  # a lost save costs at most an hour of rows
 
+    def _due(self, data: Any, running: bool) -> bool:
+        """Whether the self-tests an unload cut off can run now: this coordinator's first solve
+        has ended, or in a mode that never solves its second cycle has."""
+        if not self._owed or running:
+            return False
+        heard, self._heard = self._heard, _cycle(data)
+        self._owed = not (self._solved or heard not in (None, self._heard))
+        return not self._owed
+
     def observe(self, coordinator: Any) -> None:
-        """One listener call: time a solve's edges, record a newly published payload."""
+        """One listener call: time a solve's edges, record a newly published payload. A finished
+        collection records nothing, and runs the self-tests it still owes when they are due."""
+        data, running = coordinator.data, coordinator.optimization_running
         if not self._recording:
+            if self._due(data, running):
+                self.finalize(coordinator)
             return
-        running = coordinator.optimization_running
         if running and self._solve_started is None:
             self._solve_started = time.monotonic()
         elif not running and self._solve_started is not None:
             self._solve_wall_ms = round((time.monotonic() - self._solve_started) * 1000.0, 1)
             self._solve_started = None
-        data = coordinator.data
         if data is None or data is self._seen:
             return
         self._seen = data
@@ -1029,6 +1056,7 @@ class DebugCollector:
 
     def restart(self) -> None:
         self.started_at, self.final, self.rows, self.snapshots = None, False, [], []
+        self._owed = False
         self._saved_at, self.self_tests, self.self_tests_at = None, None, None
         self.trace, self._block, self.lifecycle, self.issued_forecasts = [], None, [], []
         self._spawn(self.async_save())
@@ -1127,8 +1155,6 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
     await collector.async_load()
     collector.begin(entry, coordinator.integration_version)
     attach(coordinator, collector)
-    if collector.final and collector.self_tests is None:
-        collector.finalize(coordinator)  # the unload cut its self-tests off (D1-s1-03)
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
     # Each minute with the arbiter's newest pass record: none off a flow set-point install,
     # and before its first pass under Control.

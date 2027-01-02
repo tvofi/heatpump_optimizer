@@ -11,8 +11,8 @@ Metric: ``houses`` prints, per house, a hash of the plan's own configuration, ho
     the slab moved in the second.
 Source: the real coordinator and ``inputs.InputReader`` of ``--repo`` on ``tests/plants.py``'s injected series; no solve runs.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_seam_readings.py houses|dead|silence|switchback [--repo DIR] [--perturb]
-Expect: every ``plan`` hash of ``houses`` is the same at the head and at 4989674191b5; the ``published`` ones differ where the
-    export price of a house without panels, or the name a frequency or buffer-room reading is aged under, does. ``silence`` prints ``house_meter_believed=24.5``
+Expect: every ``plan`` hash of ``houses`` is the same at the head and at 4989674191b5; the ``published`` ones differ in 36,
+    each by the age of a live sensor nothing in that house stands on, which is no longer listed. ``silence`` prints ``house_meter_believed=24.5``
     at the head and ``never`` there, and ``machines_refused=0`` at both; ``switchback`` prints 0 there and the loop's own merge at the head.
 Null control: ``silence`` also lets the house meter rest at 0, which is never refused at either end, and every slot of one
     machine, which may hold a value for as long as it runs steadily (``machines_refused``).

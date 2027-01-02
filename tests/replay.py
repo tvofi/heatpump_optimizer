@@ -20,8 +20,9 @@ fixture's time zone:
   input holds the state it had then (``last_reported`` capped at that instant,
   so no row reports from the future);
 * what the integration spawns -- store loads, saves, subscriptions -- runs as
-  tasks of one loop, to its end before the next cycle (``Loop``). The timers it
-  arms do not fire: what runs on a timer alone is not replayed;
+  tasks of one loop, to its end before the next cycle (``Loop``). A one-shot timer
+  (``async_call_later``) fires when it falls due between two cycles. An interval
+  (``async_track_time_interval``) does not: what runs on one is not replayed;
 * ``HeatPumpOptimizerCoordinator._async_update_data`` runs -- the real cycle:
   input reads, price fetch, weather fetch, solve, actuation;
 * every entity the six platforms publish is read back, and judged.
@@ -494,7 +495,9 @@ def frozen_offenders(
                 p0, p1, i0, i1 = pvals[k - 1], pvals[k], ivals[k - 1], ivals[k]
                 if None in (p0, p1, i0, i1) or k in same:
                     continue
-                if abs(i1 - i0) > INPUT_MOVE and abs(p1 - p0) < 1e-9:
+                # At the input's new value already it is ahead, not stuck: a price entity's
+                # schedule turns with the hour and its own state some seconds later.
+                if abs(i1 - i0) > INPUT_MOVE and abs(p1 - p0) < 1e-9 and abs(p1 - i1) > MIRROR_TOL:
                     out.append(f"{pkey} stayed {p1} at cycle {k} while {ikey} "
                                f"moved {i0} -> {i1}")
                     break
@@ -508,17 +511,17 @@ BOOKED = {"energy": "sensor.heat_pump_optimizer_lifetime_total_energy.state",
 
 
 def booked_offenders(published: dict[str, list[float | None]],
-                     recorded: dict[str, float | None]) -> list[str]:
-    """What the lifetime counters gained from the first cycle to the last, against what
-    the recorded meter and price give over the same time (D14-s3-03). A figure the
-    recording does not give (``None``) is not judged."""
+                     recorded: dict[str, list[float | None]]) -> list[str]:
+    """What the lifetime counters gained from cycle to cycle, against what the recorded
+    meter and price give between the two (D14-s3-03). A span the recording does not give
+    (``None``: the meter read nothing for a part of it), or one of whose cycles published
+    no count, is on neither side."""
     out = []
     for name, label in BOOKED.items():
-        held = [v for v in published.get(label) or () if v is not None]
-        want = recorded.get(name)
-        if want is None or not held:
-            continue
-        gained = held[-1] - held[0]
+        held = published.get(label) or []
+        both = [(after - before, want) for before, after, want in zip(held, held[1:], recorded.get(name) or ())
+                if None not in (before, after, want)]
+        gained, want = (sum(side) for side in zip(*both)) if both else (0.0, 0.0)
         if abs(gained - want) > max(BOOKED_ABS, BOOKED_SHARE * abs(want)):
             out.append(f"{name}: booked {gained:.3f}, the recorded meter gives {want:.3f}")
     return out
@@ -1629,9 +1632,30 @@ def controls() -> list[tuple[str, bool, str]]:
     fetched = fetched_prices(held, "sensor.price", told, until, asked)
     morning = fetched_prices(held, "sensor.price", {}, day + timedelta(days=3), day + timedelta(hours=12))
     res.append(("control:prices:past_the_recording_only_what_was_issued",
-                len(fetched) == 61 and [r["total"] for r in fetched[-2:]] == [14.0, 7.0]
+                len(fetched) == 61 and [r["total"] for r in fetched[-3:]] == [14.0, 99.0, 7.0]
                 and len(morning) == 96 and fetched_prices(held, None, {}, until, asked) == [],
-                f"{len(fetched)} {fetched[-2:]} {len(morning)}"))
+                f"{len(fetched)} {fetched[-3:]} {len(morning)}"))
+    runs = Recording({"switch.pump": [[(day + timedelta(minutes=m)).isoformat(), state, {"a": m}, None]
+                                      for m, state in ((0, "off"), (10, "on"), (20, "on"), (30, "off"), (40, "on"))]})
+    began = [int((at - day).total_seconds() // 60) for at in runs.changed.values()]
+    res.append(("control:recording:a_row_of_the_same_value_keeps_its_time_of_change",
+                began == [0, 10, 10, 30, 40], str(began)))
+    ahead = {"sensor.a.state": [1.0, 2.0, 2.0, 3.0, 3.0]}, {"sensor.price": [1.0, 1.0, 2.0, 2.0, 3.0]}
+    stuck = {"sensor.a.state": [1.0, 2.0, 2.0, 2.0, 3.0]}, {"sensor.price": [1.0, 2.0, 2.0, 3.0, 3.0]}
+    pair("not_frozen:ahead_of_its_input", frozen_offenders(*stuck), frozen_offenders(*ahead))
+    # A price sensor writes its row just after the quarter begins, writes none while the price
+    # stands, and reads unavailable over a restart.
+    def wrote(hour: int, minute: int, state: str) -> list:
+        return [(day + timedelta(hours=hour, minutes=minute, milliseconds=82)).isoformat(), state, None, None]
+
+    late = Recording({"sensor.price": [wrote(0, 0, "1.0"), wrote(0, 15, "2.0"), wrote(0, 45, "3.0"),
+                                       wrote(0, 50, "unavailable"), wrote(1, 20, "5.0")]})
+    solved = {day + timedelta(minutes=15 * n): price for n, price in ((1, 9.0), (3, 9.0), (4, 4.0), (6, 6.0))}
+    shown = {r["starts_at"][11:16]: r["total"] for r in fetched_prices(
+        late, "sensor.price", solved, day + timedelta(hours=2), day)}
+    res.append(("control:prices:each_quarter_has_the_price_shown_inside_it",
+                shown == {"00:00": 1.0, "00:15": 2.0, "00:30": 2.0, "00:45": 3.0, "01:00": 4.0, "01:15": 5.0,
+                          "01:30": 6.0, "01:45": 5.0}, str(shown)))
     # The loop double: what a coroutine spawns runs, a callback hears its end, and one
     # that fails or never ends is named.
     class Bare(Loop, type("Base", (), {})):
@@ -1661,15 +1685,41 @@ def controls() -> list[tuple[str, bool, str]]:
     loop.async_create_task(stuck())
     loop.settle()
     globals()["SETTLE_S"] = held_s
+    # A timer armed by another rings in its turn; one cancelled, or due after the span, does not.
+    from homeassistant.core import callback
+    from homeassistant.helpers.event import async_call_later
+    from homeassistant.util import dt as dt_util
+
+    noon, rang = datetime(2026, 1, 15, 12, tzinfo=timezone.utc), []
+
+    def ringing(label: str, then: float | None = None):
+        def ring(at: datetime) -> None:
+            rang.append((label, (at - noon).total_seconds(), dt_util.utcnow() == at))
+            if then is not None:
+                async_call_later(loop, then, ringing("then"))
+
+        return callback(ring)
+
+    dt_util.freeze(noon)
+    async_call_later(loop, 600.0, ringing("past"))
+    async_call_later(loop, 20.0, ringing("cancelled"))()
+    async_call_later(loop, 90.0, ringing("second"))
+    async_call_later(loop, 30.0, ringing("first", then=30.0))
+    loop.ring(noon + timedelta(seconds=120))
+    dt_util.freeze(None)
+    res.append(("control:timers", rang == [("first", 30.0, True), ("then", 60.0, True), ("second", 90.0, True)]
+                and len(loop.timers) == 1, f"{rang} {len(loop.timers)}"))
     loop.runner.close()
     res.append(("control:spawned", before == clean == [] and heard == ["second", True] and len(loop.names) == 4
                 and [line.split(": ", 1)[1] for line in loop.failed] == [
                     "ValueError: planted", "still running after 0.01 s"], f"{before} {heard} {clean} {loop.failed}"))
-    counters = {BOOKED["energy"]: [1.0, None, 3.0], BOOKED["cost"]: [0.0, 1.0, 1.15]}
-    pair("booked", booked_offenders(counters, {"energy": 2.0, "cost": 1.2}),
-         booked_offenders(counters, {"energy": 2.0, "cost": 1.15})
-         + booked_offenders(counters, {"energy": None, "cost": None})
-         + booked_offenders({}, {"energy": 2.0, "cost": 1.2}))
+    counters = {BOOKED["energy"]: [1.0, None, 3.0, 4.0], BOOKED["cost"]: [0.0, 1.0, 1.15, 1.15]}
+    pair("booked", booked_offenders(counters, {"energy": [9.0, 9.0, 1.0], "cost": [1.0, 0.2, None]}),
+         booked_offenders(counters, {"energy": [9.0, 9.0, 1.0], "cost": [1.0, 0.15, None]})
+         + booked_offenders(counters, {"energy": [None] * 3, "cost": [None] * 3})
+         + booked_offenders({}, {"energy": [2.0], "cost": [1.2]}))
+    flat = booked_offenders({BOOKED["energy"]: [1.0, 1.0]}, {"energy": [2.0]})
+    res.append(("control:booked:a_counter_that_stands_still", len(flat) == 1, str(flat)))
     # A setpoint sensor at the value its config option holds is no default; the
     # same value on a reading, or the setpoint at a default the config does not
     # hold, still is (install-away.json: max_temperature 21.0).
@@ -3572,13 +3622,18 @@ class Recording:
 
     def __init__(self, states: dict[str, list[list]]) -> None:
         self.rows: dict[str, list[tuple[datetime, str, dict, datetime | None]]] = {}
+        #: When the value a row holds was first written: one whose attributes alone changed keeps it.
+        self.changed: dict[tuple[str, datetime], datetime] = {}
         for entity_id, rows in states.items():
             attrs: dict = {}
             out = []
             for updated, state, maybe_attrs, reported in rows:
                 if maybe_attrs is not None:
                     attrs = maybe_attrs
-                out.append((_ts(updated), state, attrs, _ts(reported)))
+                at, last = _ts(updated), out[-1] if out else None
+                self.changed[entity_id, at] = (
+                    self.changed[entity_id, last[0]] if last and last[1] == state else at)
+                out.append((at, state, attrs, _ts(reported)))
             self.rows[entity_id] = out
 
     def at(self, entity_id: str, t: datetime):
@@ -3589,6 +3644,19 @@ class Recording:
             else:
                 break
         return chosen
+
+    def shown(self, entity_id: str, since: datetime, until: datetime) -> tuple[float | None, float | None]:
+        """The last number ``entity_id`` wrote inside ``[since, until)``, and the one it stood
+        at as ``since`` came; each ``None`` where there is none."""
+        written = standing = None
+        for at, state, *_rest in self.rows.get(entity_id, ()):
+            if at >= until:
+                break
+            if at < since:
+                standing = _num(state)
+            else:
+                written = written if (read := _num(state)) is None else read
+        return written, standing
 
     def changes(self, entity_ids, since: datetime, until: datetime) -> list[tuple]:
         """``(entity_id, row)`` of every row written in ``(since, until]``, oldest first."""
@@ -3609,11 +3677,14 @@ class Recording:
 def fetched_prices(rec: Recording, series: str | None, issued: dict[datetime, float],
                    known_until: datetime, now: datetime) -> list[dict]:
     """The quarters Tibber has published at ``now``, as the integration stores them: today,
-    and tomorrow from 13:00, each at the price its sensor recorded.
+    and tomorrow from 13:00, each at the price its sensor showed inside it: the sensor writes
+    a new price just after its quarter begins, so the row at the first instant is the last one's.
 
     Past ``known_until``, the recording's last row, that sensor says nothing, and its last
-    price would stand for the rest of the horizon (D15-s3-74). A quarter there takes the
-    price the home's own solves were ``issued``, else has no row, as one not published."""
+    price would stand for the rest of the horizon (D15-s3-74). A quarter there, or any other
+    the sensor wrote nothing in (unavailable, Home Assistant off, a price that stood), takes
+    the price the home's own solves were ``issued``; then the one that stood, where the
+    recording reaches; else it has no row, as one not published."""
     from homeassistant.util import dt as dt_util
 
     day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -3623,11 +3694,12 @@ def fetched_prices(rec: Recording, series: str | None, issued: dict[datetime, fl
     # spring gap's four quarters and folds the autumn hour onto one.
     t = dt_util.as_utc(day0)
     while t < day0 + timedelta(days=span):
-        row = rec.at(series, t) if series and t < known_until else None
-        value = _num(row[1]) if row else issued.get(t)
+        after = t + timedelta(minutes=15)
+        written, standing = rec.shown(series, t, after) if series and t < known_until else (None, None)
+        value = next((price for price in (written, issued.get(t), standing) if price is not None), None)
         if value is not None:
             rows.append({"total": value, "starts_at": dt_util.as_local(t).isoformat(), "level": "NORMAL"})
-        t += timedelta(minutes=15)
+        t = after
     return rows
 
 
@@ -3713,6 +3785,20 @@ class InProcessWorker:
 SETTLE_S = 20.0
 
 
+class Timers(list):
+    """What ``async_call_later`` has armed, and the instant each falls due."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.due: dict[int, datetime] = {}
+
+    def append(self, entry: list) -> None:
+        from homeassistant.util import dt as dt_util
+
+        super().append(entry)
+        self.due[id(entry)] = dt_util.utcnow() + timedelta(seconds=entry[0])
+
+
 class Loop:
     """The loop a replayed install runs on, laid over ``harness.FakeHass``: a spawned
     coroutine is a real task of it, so the caller's ``add_done_callback`` and
@@ -3728,6 +3814,7 @@ class Loop:
         self.names: list[str] = []
         self.failed: list[str] = []
         self._live: set[asyncio.Task] = set()
+        self.timers = Timers()
 
     def async_create_task(self, coro, name=None, eager_start=True):
         task = self.runner.get_loop().create_task(coro, name=name)
@@ -3765,13 +3852,25 @@ class Loop:
         from types import SimpleNamespace
 
         event = SimpleNamespace(data={"entity_id": entity_id, "old_state": old, "new_state": new})
+        self._call([action for entity_ids, action in list(getattr(self, "state_listeners", ()))
+                    if entity_id in ([entity_ids] if isinstance(entity_ids, str) else entity_ids)], event)
 
+    def ring(self, until: datetime) -> None:
+        """Fire each armed timer that falls due by ``until``, in turn and at its own instant."""
+        from homeassistant.util import dt as dt_util
+
+        while ready := [timer for timer in self.timers if self.timers.due[id(timer)] <= until]:
+            timer = min(ready, key=lambda one: self.timers.due[id(one)])
+            due = self.timers.due.pop(id(timer))
+            self.timers[:] = [one for one in self.timers if one is not timer]
+            dt_util.freeze(due)
+            self._call([timer[1]], due)
+
+    def _call(self, actions: list, argument) -> None:
         async def call() -> None:
-            for entity_ids, action in list(getattr(self, "state_listeners", ())):
-                if entity_id in ([entity_ids] if isinstance(entity_ids, str) else entity_ids):
-                    result = action(event)
-                    if asyncio.iscoroutine(result):
-                        self.async_create_task(result)
+            for action in actions:
+                if asyncio.iscoroutine(result := action(argument)):
+                    self.async_create_task(result)
 
         self.run(call())
         self.settle()
@@ -3969,14 +4068,21 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     cold_seen: list[dict] = []
     last: datetime | None = None  # the cycle before
 
+    def stood(entity_id: str, at: datetime, state: FakeState) -> FakeState:
+        state.last_changed = rec.changed[entity_id, at]
+        return state
+
     def deliver(since: datetime, until: datetime) -> None:
-        """Each change recorded in ``(since, until]``, at its own instant, to who listens (D14-s3-03)."""
+        """Each change recorded in ``(since, until]``, at its own instant, to who listens (D14-s3-03),
+        and each timer that falls due among them."""
         for entity_id, (at, state, attrs, _reported) in rec.changes(fixture["inputs"], since, until):
+            hass.ring(at)
             dt_util.freeze(at)
-            new = FakeState(state, last_updated=at, attributes=attrs)
+            new = stood(entity_id, at, FakeState(state, last_updated=at, attributes=attrs))
             old = hass.states.get(entity_id)
             hass.states.set(entity_id, new)
             hass.fire(entity_id, old, new)
+        hass.ring(until)
 
     commanded: str | None = None  # the return time while the owner's command holds away
     while t < end:
@@ -4005,8 +4111,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                 continue
             updated, state, attrs, reported = row
             last_reported = min(t, reported) if reported else updated
-            hass.states.set(entity_id, FakeState(
-                state, last_updated=updated, last_reported=last_reported, attributes=attrs))
+            hass.states.set(entity_id, stood(entity_id, updated, FakeState(
+                state, last_updated=updated, last_reported=last_reported, attributes=attrs)))
             v = _num(state)
             inp_series.setdefault(entity_id, [None] * cycles)
             inp_series[entity_id].append(v)
@@ -4106,10 +4212,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     ref_cpu += [reference_solve()[1] for _ in range(3)]
     loop_ref_cpu += [reference_loop() for _ in range(3)]
     results["spawned"] = hass.failed
-    gave = dict(zip(BOOKED, home_download.metered(
-        {**fixture, "entry": {"data": config}}, dt_util.as_utc(start), last))) if cycles else {}
+    spans = home_download.metered_spans({**fixture, "entry": {"data": config}},
+                                        [dt_util.as_utc(start) + step * n for n in range(cycles)])
+    gave = {name: [span[n] for span in spans] for n, name in enumerate(BOOKED)}
     if config.get(const.CONF_PV_ENABLED):
-        gave["cost"] = None  # the sun's share of a run is not in its meter
+        gave.pop("cost")  # the sun's share of a run is not in its meter
     results["booked"] = [] if kept_apart else booked_offenders(pub_series, gave)
     results["state_class"] += total_increasing_offenders(pub_series, total_increasing_ids)
     results["not_frozen"] = frozen_offenders(pub_series, inp_series, unturned(record_keys))
