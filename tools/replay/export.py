@@ -57,6 +57,8 @@ repository:
   shape (``ATTRIBUTE_SHAPES``). Numbers stay where numbers belong, a currency
   is three letters, and select options are short word labels with no digits.
   A price series is rows of an ISO time and a number and nothing else;
+* a select's options and a set-point's own range and step, from the registry:
+  the recorder stores none of them. What is missing is named on stderr;
 * string values, at any depth, that are an entity id, a number, an ISO time or
   a short label. A label starts with a letter and has none of ``@ : , ?``. It
   has no run of four digits, no host followed by a path (``nas.example.se/x``,
@@ -509,11 +511,11 @@ def build_export(
                   file=sys.stderr)
         if price_entity:
             inputs.add(price_entity)
-        # The recorder drops a select's option list; the registry keeps it.
-        offered = {e["entity_id"]: e["capabilities"].get("options") for e in registry if e.get("capabilities")}
+        # The recorder drops what an entity declares of itself (options, range, step); the registry keeps it.
+        declared = {e["entity_id"]: e["capabilities"] for e in registry if e.get("capabilities")}
         states = {
-            eid: _doc.with_options(
-                read_states(rec, eid, start.timestamp(), end.timestamp()), offered.get(eid))
+            eid: _doc.with_declared(
+                eid, read_states(rec, eid, start.timestamp(), end.timestamp()), declared.get(eid))
             for eid in sorted(inputs | set(published))
         }
     finally:
@@ -540,6 +542,9 @@ def build_export(
                          + "; ".join(untimed(sealed)))
     if named := _doc.withheld(entry, sealed, conf):
         print(f"settings the file does not carry whole: {', '.join(named)}", file=sys.stderr)
+    left = _doc.unread(raw, sealed, {mask: declared[eid] for eid, mask in zip(states, raw["states"]) if eid in declared})
+    for eid, keys in left["attributes"].items():
+        print(f"{eid}: the file does not carry its {', '.join(keys)}", file=sys.stderr)
     return sealed
 
 

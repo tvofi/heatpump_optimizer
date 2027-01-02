@@ -75,9 +75,11 @@ and once per fixture:
                      ``SETTLE_S`` of wall time;
 ``booked``           the lifetime energy and cost gained from the first cycle
                      to the last are what the recorded meter and price give
-                     over that time, to 1 %. Not judged where a restart or a
-                     reload cut an interval open; the cost not with solar,
-                     whose share of a run the meter does not show;
+                     over that time, to 1 %, less each span a restart or a
+                     reload cut open. Compared over no span at all it fails;
+                     a home with no meter mapped is not judged, nor the cost
+                     of one with solar, whose share of a run the meter does
+                     not show (``booked_waived``; ``booked_spans`` counts);
 ``not_frozen``       a published number that mirrors an input -- equal to it,
                      to 0.05, on at least three cycles and half the cycles
                      both were readable -- moves when that input moves by more
@@ -510,21 +512,42 @@ BOOKED = {"energy": "sensor.heat_pump_optimizer_lifetime_total_energy.state",
           "cost": "sensor.heat_pump_optimizer_lifetime_cost_total_heating.state"}
 
 
-def booked_offenders(published: dict[str, list[float | None]],
-                     recorded: dict[str, list[float | None]]) -> list[str]:
-    """What the lifetime counters gained from cycle to cycle, against what the recorded
-    meter and price give between the two (D14-s3-03). A span the recording does not give
-    (``None``: the meter read nothing for a part of it), or one of whose cycles published
-    no count, is on neither side."""
+def booked_pairs(published: dict[str, list[float | None]],
+                 recorded: dict[str, list[float | None]]) -> dict[str, list[tuple[float, float]]]:
+    """Per lifetime counter: what it gained from cycle to cycle beside what the recorded
+    meter and price give between the two. A span the recording does not give (``None``: the
+    meter read nothing for a part of it), or one of whose cycles published no count, is on
+    neither side."""
+    held = {name: published.get(label) or [] for name, label in BOOKED.items()}
+    return {name: [(after - before, want) for before, after, want in zip(
+        held[name], held[name][1:], recorded.get(name) or ()) if None not in (before, after, want)]
+        for name in BOOKED}
+
+
+def booked_waived(config: dict) -> dict[str, str]:
+    """The lifetime counters no recording of this home can be held against, and why: its
+    configuration decides, never what the recording lacks."""
+    from heatpump_optimizer import const
+
+    if not config.get(const.CONF_POWER_ENTITY):
+        return dict.fromkeys(BOOKED, "the home maps no power meter")
+    return ({"cost": "the home has its own solar, whose share of a run its meter does not show"}
+            if config.get(const.CONF_PV_ENABLED) else {})
+
+
+def booked_offenders(pairs: dict[str, list[tuple[float, float]]], waived: dict[str, str]) -> list[str]:
+    """The lifetime counters whose gain is not the recorded meter's (D14-s3-03), and each
+    that was compared over no span at all: a check that read nothing does not pass."""
     out = []
-    for name, label in BOOKED.items():
-        held = published.get(label) or []
-        both = [(after - before, want) for before, after, want in zip(held, held[1:], recorded.get(name) or ())
-                if None not in (before, after, want)]
-        gained, want = (sum(side) for side in zip(*both)) if both else (0.0, 0.0)
+    for name in BOOKED.keys() - waived.keys():
+        if not pairs[name]:
+            out.append(f"{name}: compared over no span between two cycles: the meter, its price "
+                       "or the published count is missing from every one")
+            continue
+        gained, want = (sum(side) for side in zip(*pairs[name]))
         if abs(gained - want) > max(BOOKED_ABS, BOOKED_SHARE * abs(want)):
             out.append(f"{name}: booked {gained:.3f}, the recorded meter gives {want:.3f}")
-    return out
+    return sorted(out)
 
 
 #: The five files of the per-cycle path #1544 found no budgeted script ran.
@@ -1714,12 +1737,21 @@ def controls() -> list[tuple[str, bool, str]]:
                 and [line.split(": ", 1)[1] for line in loop.failed] == [
                     "ValueError: planted", "still running after 0.01 s"], f"{before} {heard} {clean} {loop.failed}"))
     counters = {BOOKED["energy"]: [1.0, None, 3.0, 4.0], BOOKED["cost"]: [0.0, 1.0, 1.15, 1.15]}
-    pair("booked", booked_offenders(counters, {"energy": [9.0, 9.0, 1.0], "cost": [1.0, 0.2, None]}),
-         booked_offenders(counters, {"energy": [9.0, 9.0, 1.0], "cost": [1.0, 0.15, None]})
-         + booked_offenders(counters, {"energy": [None] * 3, "cost": [None] * 3})
-         + booked_offenders({}, {"energy": [2.0], "cost": [1.2]}))
-    flat = booked_offenders({BOOKED["energy"]: [1.0, 1.0]}, {"energy": [2.0]})
-    res.append(("control:booked:a_counter_that_stands_still", len(flat) == 1, str(flat)))
+    whole = {"energy": [9.0, 9.0, 1.0], "cost": [1.0, 0.15, None]}
+
+    def booked(published: dict, recorded: dict, **config: object) -> list[str]:
+        return [line.split(" ")[0] + line.split(" ")[1] for line in booked_offenders(
+            booked_pairs(published, recorded), booked_waived({"heat_pump_power_entity": "sensor.power", **config}))]
+
+    pair("booked", booked(counters, {**whole, "cost": [1.0, 0.2, None]}), booked(counters, whole)
+         + booked(counters, {}, heat_pump_power_entity=None) + booked(counters, {**whole, "cost": []}, pv_enabled=True))
+    flat = booked({**counters, BOOKED["energy"]: [1.0, 1.0]}, {**whole, "energy": [2.0]})
+    res.append(("control:booked:a_counter_that_stands_still", flat == ["energy:booked"], str(flat)))
+    unread = [booked(counters, {"energy": [None] * 3, "cost": [None] * 3}), booked({}, whole),
+              booked(counters, {**whole, "cost": []}), booked(counters, {"energy": []}, pv_enabled=True)]
+    res.append(("control:booked:a_mapped_meter_compared_over_no_span_fails_by_name",
+                unread == [["cost:compared", "energy:compared"]] * 2 + [["cost:compared"], ["energy:compared"]],
+                str(unread)))
     # A setpoint sensor at the value its config option holds is no default; the
     # same value on a reading, or the setpoint at a default the config does not
     # hold, still is (install-away.json: max_temperature 21.0).
@@ -2381,7 +2413,7 @@ def sanitiser_checks(paths: list[Path]) -> list[tuple[str, bool, str]]:
     res.append(("control:sanitise_clears",
                 not export.violations(export.sanitise(raw, conf, dropped), conf),
                 f"dropped {len(dropped)} value(s)"))
-    return res + leak_probes() + tibber_price_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks() + pv_forecast_checks()
+    return res + leak_probes() + tibber_price_checks() + declared_checks() + away_toggle_checks() + recorder_checks() + mask_checks() + leak_copy_checks() + cut_day_checks() + pv_forecast_checks()
 
 
 def pv_forecast_checks() -> list[tuple[str, bool, str]]:
@@ -2643,6 +2675,37 @@ def _tibber_export(rows: list[tuple], entry: dict, price_entity: str | None = No
         return f"refused: {err}"
     finally:
         synthesize._series, synthesize.ENTRY_DATA = series, data
+
+
+def declared_checks() -> list[tuple[str, bool, str]]:
+    """An exported set-point has the range and step the registry keeps of it, as the recorder
+    stores neither; without the registry's copy the export names them."""
+    from unittest.mock import patch
+
+    import export
+    import synthesize
+
+    eid, caps = "number.tank_target", {"min": 35, "max": 60, "step": 0.5, "mode": "box"}
+    rows = [(synthesize.DAY + timedelta(hours=h), "47.5", {"unit_of_measurement": "°C"}) for h in range(-1, 24)]
+    found = {}
+    for held in (caps, None):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(synthesize, "ENTRY_DATA", {**synthesize.ENTRY_DATA, "dhw_setpoint_entity": eid}), \
+                patch.object(synthesize, "_series", lambda series=synthesize._series: {**series(), eid: rows}), \
+                contextlib.redirect_stderr(io.StringIO()) as said:
+            db = synthesize.write_install(Path(tmp))
+            path = Path(tmp) / ".storage" / "core.entity_registry"
+            registry = json.loads(path.read_text())
+            registry["data"]["entities"].append({"entity_id": eid, "platform": "pump", "capabilities": held})
+            path.write_text(json.dumps(registry))
+            doc = export.build_export(Path(tmp), db, 1, (synthesize.DAY + timedelta(days=1)).date().isoformat(),
+                                      None, [], None)
+        found[held is caps] = (doc["states"]["number.dhw_setpoint"][0][2],
+                               [line for line in said.getvalue().splitlines() if line.startswith("number.")])
+    return [("export:a_set_point_keeps_its_range_and_step", found == {
+        True: ({"unit_of_measurement": "°C", "min": 35, "max": 60, "step": 0.5}, []),
+        False: ({"unit_of_measurement": "°C"}, ["number.dhw_setpoint: the file does not carry its max, min, step"])},
+        str(found))]
 
 
 def tibber_price_checks() -> list[tuple[str, bool, str]]:
@@ -4062,8 +4125,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     reloads = list((fixture.get("controls") or {}).get("reloads") or [])
     cold_restarts = cold_restarts_in_window(
         (fixture.get("controls") or {}).get("cold_restarts") or [], start, end)
-    # The interval open at a restart or a reload is booked by neither coordinator.
-    kept_apart = bool(reloads or cold_restarts)
+    cut_open: set[int] = set()  # the cycles before which a restart or a reload fell
     away_seen: list[dict] = []
     cold_seen: list[dict] = []
     last: datetime | None = None  # the cycle before
@@ -4100,6 +4162,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             # The integration reloaded in process (an options save): the unload
             # hands the last publish to the new entry, which publishes it first.
             reloads.pop(0)
+            cut_open.add(cycles)
             coord, entities = set_up(skip_first_solve=True, reload_handover=coord.data)
             # Setup's first refresh publishes without solving; the cycle's own
             # update below is the background solve setup schedules after it.
@@ -4126,6 +4189,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             # inputs and publishes the not-run payload; the cycle's own update
             # below is the background solve setup schedules after it.
             cold_restarts.pop(0)
+            cut_open.add(cycles)
             coord, entities = set_up(skip_first_solve=True, reload_handover=None)
             first = hass.run(coord._async_update_data())
             coord.data = first
@@ -4214,10 +4278,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     results["spawned"] = hass.failed
     spans = home_download.metered_spans({**fixture, "entry": {"data": config}},
                                         [dt_util.as_utc(start) + step * n for n in range(cycles)])
-    gave = {name: [span[n] for span in spans] for n, name in enumerate(BOOKED)}
-    if config.get(const.CONF_PV_ENABLED):
-        gave.pop("cost")  # the sun's share of a run is not in its meter
-    results["booked"] = [] if kept_apart else booked_offenders(pub_series, gave)
+    # The interval open at a restart or a reload is booked by neither coordinator.
+    gave = {name: [None if at in cut_open else span[n] for at, span in enumerate(spans, start=1)]
+            for n, name in enumerate(BOOKED)}
+    compared, waived = booked_pairs(pub_series, gave), booked_waived(config)
+    results["booked"] = booked_offenders(compared, waived)
     results["state_class"] += total_increasing_offenders(pub_series, total_increasing_ids)
     results["not_frozen"] = frozen_offenders(pub_series, inp_series, unturned(record_keys))
     results["away"] = away_offenders(
@@ -4243,6 +4308,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                         for k, v in results.items()},
             "counts": {k: len(v) for k, v in results.items()},
             "spawned": len(hass.names), "time_zone": str(zone),
+            "booked_spans": {name: [len(compared[name]), len(spans)] for name in BOOKED},
+            "booked_waived": waived,
             "away": away_seen,
             "cold_restarts": cold_seen,
             # In the window, after its last cycle: no cycle was left to replay them at.
@@ -4808,6 +4875,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         print(f"  {out['cycles']} cycles over {out['entities']} entities "
               f"in {out['seconds']} s; cost {out['cost']}")
+        print(f"  booked compared over [spans, of] {out['booked_spans']}; not judged: {out['booked_waived'] or 'none'}")
         print(f"  record: {path.name} " + " ".join(
             f"{k}={math.sqrt(COST_DETECTION) * out['cost'][k]:.4g}"
             for k in ("cpu_ratio", "peak_kib", "loop_cpu_ratio")))

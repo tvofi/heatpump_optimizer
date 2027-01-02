@@ -16,6 +16,9 @@ attributes(..., include_last_reported=False)``, at the floor and in 2026.12).
 
 ``state_changes_during_period`` is the call that does select it. It returns the
 rows that changed the state, never one that changed attributes alone.
+
+Neither gives an attribute its domain lists as unrecorded (``UNRECORDED``, each
+domain's ``_entity_component_unrecorded_attributes``, read at 2025.6.0 and 2026.12.4).
 """
 from __future__ import annotations
 
@@ -24,10 +27,24 @@ from datetime import datetime
 from typing import Any
 
 _RECORDED = "_stub_recorder_history"
+_NUMBER = frozenset({"min", "max", "step", "mode"})
+UNRECORDED = {
+    "number": _NUMBER, "input_number": _NUMBER | {"editable"},
+    "select": frozenset({"options"}), "sensor": frozenset({"options"}),
+    "climate": frozenset({"hvac_modes", "fan_modes", "swing_modes", "preset_modes", "min_temp", "max_temp",
+                          "min_humidity", "max_humidity", "target_temp_step"}),
+    "water_heater": frozenset({"operation_list", "min_temp", "max_temp", "target_temp_step"}),
+}
 
 
 def record(hass: Any, entity_id: str, states: list[Any]) -> None:
-    hass.data.setdefault(_RECORDED, {})[entity_id] = list(states)
+    hass.data.setdefault(_RECORDED, {})[entity_id] = [_stored(entity_id, state) for state in states]
+
+
+def _stored(entity_id: str, state: Any) -> Any:
+    row, left_out = copy.copy(state), UNRECORDED.get(entity_id.split(".", 1)[0], frozenset())
+    row.attributes = {key: value for key, value in state.attributes.items() if key not in left_out}
+    return row
 
 
 def get_significant_states(
