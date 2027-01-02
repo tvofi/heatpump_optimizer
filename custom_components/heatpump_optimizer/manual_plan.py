@@ -69,10 +69,10 @@ def pinned_off(pins: Any) -> Any:
 def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray], np.ndarray], run_on: int = 0) -> np.ndarray:
     """The forced-off steps to free for a breach: the run-up it needs, latest steps first, not the whole block.
 
-    ``short`` marks the steps a solved plan leaves under their line. Freed are those of them that are forced off and,
-    before each stretch of them, the fewest forced-off steps with which the pump at full power keeps the line over the
-    whole stretch; where no run-up does, every one before it. ``over`` walks that: the freed steps in, K over the line
-    at each step's end out. A longer run-up never leaves the line harder to keep, so it is bisected.
+    ``short`` marks the steps a solved plan leaves under their line. Those that are forced off go. Before each stretch
+    of them go the fewest forced-off steps with which the pump at full power keeps the line to the stretch's end; where
+    no run-up does, every one before it. ``over`` walks that: the freed steps in, K over the line at each step's end
+    out. A longer run-up never leaves the line harder to keep, so it is bisected.
 
     At least one step is freed while there is one in or before a stretch, so no round of releases stands still. A
     stretch with none is not the pins' doing and frees nothing. Where the first of them is at most ``run_on`` steps
