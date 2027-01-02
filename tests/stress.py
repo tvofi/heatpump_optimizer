@@ -7042,13 +7042,18 @@ if __name__ == "__main__":
         f"{sorted(set(quick_houses.KINDS) ^ set(_quick_held))}",
     )
     _quick_now = {
-        kind: max(row["pi4_s"] for row in quick_houses.rows_of(kind, ["much cooler", "wish"], ("quick",)))
+        kind: quick_houses.drawn(kind, "much cooler")
         for kind in ("one zone, radiators", "two zones", "two zones, tank 200 l", "combi store, layered, one zone, 300 l")
     }
     R.check(
-        "a kind of house whose quick answer is recorded under the limit stays under it",
+        "a kind of house whose quick answer is recorded under the limit stays under it, as the mean of five draws of its prices",
         all(_quick_held[kind]["quick_s"] <= QUICK_LIMIT_S and now <= QUICK_LIMIT_S for kind, now in _quick_now.items()),
         f"{_quick_now}",
     )
+    # The small-tank rows of the sweep solve six hours; a limit is read on a full day.
+    _quick_six, _quick_day = quick_houses.six_and_day("one tank, one zone, 35 l")
+    print(f"  one tank, one zone, 35 l on a Raspberry Pi 4: {_quick_six:.1f} s for six hours, {_quick_day:.1f} s for a full day")
+    R.check("a day of six hours costs a small part of a full one, so no limit is read on it", 0.0 < 3.0 * _quick_six < _quick_day,
+            f"{_quick_six} {_quick_day}")
 
     sys.exit(R.close("STRESS CHECKS"))

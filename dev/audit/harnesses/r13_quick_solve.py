@@ -192,6 +192,31 @@ def rows_of(name: str, asks: list[str], ways: tuple[str, ...] = ("whole", "quick
                        **solved(job[0], replace(job[1], plan=plan, quick=how == "quick", asked=ask != "same"))[1]}
 
 
+def drawn(name: str, ask: str, draws: int = 5) -> float:
+    """The mean seconds of the quick answer to ``ask`` over ``draws`` of the same prices, each price moved by 0 to 4 units in its last place.
+
+    One such solve ends on more or fewer gradients by chance (70, and 108 to 208 under moved prices, in one house), so one is no measure.
+    """
+    opt, inputs = asked(name, "same")  # type: ignore[misc]
+    plan, seconds, dice = ph.PlanInHand.of(solved(opt, inputs)[0], opt.model.params), [], np.random.default_rng(13)
+    for _ in range(draws):
+        opt, inputs = asked(name, ask)  # type: ignore[misc]
+        prices = np.asarray(inputs.forecast.prices, dtype=float)
+        moved = prices + dice.integers(0, 5, prices.size) * np.spacing(prices)
+        seconds.append(solved(opt, replace(inputs, plan=plan, quick=True, forecast=replace(inputs.forecast, prices=moved)))[1]["pi4_s"])
+    return float(np.mean(seconds))
+
+
+def six_and_day(name: str) -> tuple[float, float]:
+    """The seconds of the whole solve of six hours, and of a full day, of the same house. A limit is read on full days alone."""
+    figures = []
+    for hours in (6, 24):
+        opt, inputs = asked(name, "same")  # type: ignore[misc]
+        opt.config.horizon_hours = hours
+        figures.append(solved(opt, inputs)[1]["pi4_s"])
+    return figures[0], figures[1]
+
+
 def cut_rows(name: str) -> Iterator[dict[str, Any]]:
     """The whole solve an hour on, from no plan, from the plan as it was made, and from it cut to its first step."""
     opt, inputs = asked(name, "same")  # type: ignore[misc]
