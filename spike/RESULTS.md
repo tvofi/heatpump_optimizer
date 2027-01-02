@@ -256,6 +256,18 @@ auto    HeatPumpOptimizerClimate    : paused off, turned on auto, turned off and
 chosen   shape, stop before the record       : half an hour after the start, and after the time chosen: ('mode economy, chosen economy, held 4', 'mode economy')
 chosen   shape, stop before the hand-back    : half an hour after the start, and after the time chosen: ('mode off, chosen economy, held 0', 'mode economy')
 chosen   shape, stop after all               : half an hour after the start, and after the time chosen: ('mode off, chosen economy, held 0', 'mode economy')
+refused  shape, stop between its two records : half an hour after the start, and after the time chosen: ('mode off, chosen off, held 0', 'mode off')
+(62 s)
+## gap
+pause ended      after 45 min, a tick in the first solve: [('auto', 'off', []), []]
+Off left by hand after 45 min, a tick in the first solve: [('auto', 'off', []), []]
+pause ended      after 45 min, a pass in the first solve: [('auto', 'off', []), ['set_value number.dhw 40', 'set_value number.flow 25']]
+Off left by hand after 45 min, a pass in the first solve: [('auto', 'off', []), ['set_value number.dhw 40', 'set_value number.flow 25']]
+pause ended      after 120 min, a tick in the first solve: [('auto', 'off', []), []]
+Off left by hand after 120 min, a tick in the first solve: [('auto', 'off', []), []]
+pause ended      after 120 min, a pass in the first solve: [('auto', 'off', []), ['select_option select.mode Heating + DHW', 'set_value number.dhw 55', 'set_value number.flow 35']]
+Off left by hand after 120 min, a pass in the first solve: [('auto', 'off', []), ['select_option select.mode Heating + DHW', 'set_value number.dhw 55', 'set_value number.flow 35']]
+(109 s)
 ```
 
 ## Null control: `spike/null.py` at the base and at `169c0d1ff6`, compared by `spike/nullcmp.py`
@@ -271,4 +283,7 @@ moved: sensor.optimization_status solve_time_ms 168, in both cycles; nothing els
 
 ```
 class_excess_loc 13921 (budget 13936), inherited_excess_loc 747, max_class_loc 5422 (budget 5438); no budget breached
+Architecture score: dS +0.9805 WORSENS (inadmissible: coord_footprint 2057->2085)
+coord_footprint 2057 -> 2085  -0.0195
+coordinator_private_reach 1 -> 0  +1.0000
 ```
