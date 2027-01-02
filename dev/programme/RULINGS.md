@@ -24,11 +24,10 @@ divergence"). Re-read on change after every compaction
 
 ## Authority and the mandate
 
-- **Current mandate:** comment 7995383668 on #3394, scope all, until
-  2027-01-15T06:14Z: "MANDATE: agents may approve as tvofi, scope all, from
-  2026-12-23T13:25Z until 2027-01-15T06:14Z". 2026-12-23: "I can not post a
-  comment manually. You have admin rights as tvofi. Post it now verbatim"; the
-  orchestrator posted the agreed text on that order.
+- **Current mandate:** comment 8291310856 on #3394, scope all, until
+  2027-01-31T23:00Z: "MANDATE: agents may approve as tvofi, scope all, from
+  2027-01-01T21:26Z until 2027-01-31T23:00Z". 2027-01-01: "Extend the mandate
+  as you suggest in the canonical form."
   Cite it in every approval posted as tvofi; ask him for an extension at the
   time, never assume one (2026-11-14: "I will extend the mandate when needed").
 - 2026-11-08: "it can still be done by you under the mandate. The mandate means
@@ -45,6 +44,9 @@ divergence"). Re-read on change after every compaction
   (removing a stuck CI run that holds the programme).
 - 2026-11-13, card X1: "No, mandate stays as is" (actuator-write pull requests
   stay approvable under it).
+- 2027-01-01, on statements and confirmations made in his name: "you have a
+  valid scope all approval to act as me" (orchestrator's reading: such a
+  statement is made under the mandate and is not put to him).
 
 ## Decisions put to him
 
@@ -327,8 +329,6 @@ Text in parentheses before or after a quote says what it answers or binds.
   deduplications that are not related to bug fixes, the judge will have to take
   that into account." (`architect-planner.md` step 6 states refactor groups
   only where findings fall short of the target, and `judge.md` states neither.)
-- 2026-12-25, on the loop-call budget raise of v11.1.1: "Yes it is ok provided
-  the slow machine update fixes it"
 - 2026-12-25: "Please make sure the playbook is stateless and applicable on any
   future round"
 - 2026-12-25: "It is key that bankaifans install remains at least as good as
@@ -391,8 +391,6 @@ Text in parentheses before or after a quote says what it answers or binds.
   `R12-OWNER-SETUP-TESTS`): "I want you to add recording the cause of every bug,
   two independent finders per area, and automated tests across all setups (to a
   reasonable/realistic degree)"
-- 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
-  remove the button once the setup check replaces it"
 - 2026-12-25 (`R12-OWNER-STATELESS-DOCS`, `R12-OWNER-ROUND-PLAYBOOK`; the first
   2 are `web-decomp-stage.js`, and `codeql-triage-poll.sh` with its page): "You
   may delete the first 2. Pictures and logos stay, since they define the
@@ -440,13 +438,6 @@ second copy was found.
   only in R13 fix phase; Claude Code briefs new R13 help-page-without-AI and
   AI-test groups): "Yes to all five / Plan the help page and the AI test for
   Round 13, with no AI if it fails"
-- 2026-12-30, (two design defects of `R12-CLASS-CLOSE-PRODUCT`, rows 14 and
-  53, that is the pump starting by itself in a planned pause on flow
-  set-point installations, and two checks that judge missed hot water
-  differently: designed during round 13's finder phase, built first in its
-  fix phase) "shall the two design defects (the pump starting during a
-  planned pause, and the two checks on missed hot water) move to Round 13?
-  yes"
 - 2026-12-30, (who leads after the empty stand-in records, and what stand-in
   tests must be) "offloading github ci bottlenecks with cloud ci or standin
   ci should be allowed, but it should be properly scoped, have a valid
@@ -454,18 +445,11 @@ second copy was found.
 - 2026-12-30, (five decisions on the root-cause judge's plan: 1. stand-in
   tests count only through GitHub's `gate` and stay off until that is built,
   which replaces the yes of the same day to switching the ruleset off for
-  merges; 2. the owner makes a login without administration rights and
+  merges (replaced in turn: `orchestrator.md` section 11); 2. the owner makes a login without administration rights and
   withdraws the old one; 3. the groups of that plan may be built in round 13
   in spite of the tool freeze; 4. the policy texts; 5. the exam before
   leading binds Claude sessions too) "yes to all but you approve policy
   acting as me under the scope all mandate"
-- 2026-12-30, (replaces decision 1 above: stand-in and cloud tests may carry
-  a merge until the new gate is built, the lead verifying each time that
-  every relevant check was completed; and work of round 12 may move to round
-  13 so that round 13 starts early) "Changed my mind, stand-in and cloud ci
-  might still run until the new gate is built, but you verify all relevand
-  checks were completed before merge. I still want round 13 to start as
-  early as feasible, defferals allowed"
 - 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
   installations) "Keep D15 local / Both D15 finders run as Claude seats
   [...]; nothing goes to Google"
@@ -477,17 +461,6 @@ second copy was found.
 Text in parentheses says what an entry binds. The section's entries come from
 the lead's session; no second copy.
 
-- 2026-12-30 (every session): "run long scripts in the background so you stay
-  responsive"
-- 2026-12-30 (every session): "Make sure everything you and antigravity does
-  makes optimal use of prompt cache and has optimal token use"
-- 2026-12-30 (`R13-ARCHITECT-PLAN`, `R13-CARD-HOUSE`,
-  `R13-PROCESS-VIEW-LOOSE-PIPE`, `R13-NZONE-FULL-MODEL`): "Yes, the card may go
-  to design review. Only one small thing, the process view has a pipe that leads
-  to nowhere. Up to the fixer to solve. The fix for this, including the other
-  R13 planned items (including the full N-zone model implementation) will go to
-  the R13 architect planner, to plan optimally together with the finders issues
-  and his architecture score and objective function convergence goals."
 - 2026-12-31 (`R13-CARD-HOUSE`, the card design "the house", approved): "Card
   looks great and I want it built that way. Minor detail, nothing happens when
   why now is expanded"
@@ -511,22 +484,6 @@ the lead's session; no second copy.
   Accept." Of the second half of answer 2 the owner said later "this is not an
   addition, it is existing policy": it is the rule in `finding-propagation.md`.
   Answer 3 was spent with v12.0.0.
-- 2026-12-31 (serious bugs that are open before round 13's plan, asked whether
-  small, contained fixes may merge before it): "You decide case by case based
-  on whether it is likely to cause much rework or not after the architect has
-  planned his architecture and objective function work"
-- 2026-12-31 (the second finder of each pair in round 13; orchestrator's
-  reading: it does not end the ruling of 2026-12-30 that both D15 finders run as
-  Claude seats and nothing goes to Google): "You use as many of
-  antigravity's finders as the allowance allow (I think it should almost cover
-  it), then you backfill with a mix of fable 5.2 and opus 5.5 depending on area,
-  to make the last pairs with your normal opus 5.6 finders"
-- 2026-12-31 (improvement ideas, round 13 only): "For this round I want three
-  opus seats look at the full integration holistically from a usefulness/user
-  experience perspective, then propose at least 15 improvements each, then a
-  judge deduplicates, consolidates and rank the ideas, which comes to me as
-  decision cards, any that I accept goes to the architect planner to plan the
-  implementation."
 - 2026-12-31 (development framework), answers to four cards. To the first, as
   recorded: stay on our own setup and do not move to an outside agent platform.
   To the second: "Yes, in the planned gate" (orchestrator's reading: a claim
@@ -576,40 +533,177 @@ the lead's session; no second copy.
   orchestrator's wording: a rule in `dev/governance/roles/fixer.md` step 17; a
   wider step 8 in `dev/governance/dimensions/D7.md` and step 1 in
   `dev/governance/roles/architect-planner.md`; a test that compares the card
-  with the Python code; no new score metric; all three changes still to be merged):
-  "Agree all 4"
+  with the Python code; no new score metric; the three texts are merged,
+  22d99927655, #5061): "Agree all 4". 2027-01-02: "I want to promote the one
+  source of truth rule to high importance policy, written into every contract it
+  applies to" (owed by `R12-CLASS-CLOSE-GOV`).
 - 2026-12-31 (the board; adds to the entries on owed work under Priority): "The
   rule is, you should always act on all new board lines, record their
   disposition, in the same turn"; and, on the reading after each compaction:
   "The point with your policy and rulings re-read is to always follow those
   rules"
 
+## Round 13 rulings, 2027-01-01 and 2027-01-02
+
+Text in parentheses says what an entry binds; question texts are the
+orchestrator's wording.
+
+### Releases, merges and tests
+
+- 2027-01-01 (releases of round 13): "I want few releases this round".
+  2027-01-02: "If there are batches ready that dont belong in a patch release,
+  change the release to a minor bomb if they are ready faster than the patch.
+  You should hold off merges for no reason" (orchestrator's reading: "should
+  not").
+- 2027-01-02 (no merge is held until a release, product included; what a stamp
+  itself pauses stands): "Why is every merge held until the stamp? If it merges
+  cleanly or almost cleanly, it shouldnt affect the stamp much if other PRs are
+  merged"; "Reconsider product prs as well."
+- 2027-01-02 (a merge on stand-in tests while `gate` cannot read them; until
+  2027-01-31): "If not done yet, yes you may use ruleset disable."
+- 2027-01-02 (the signed test box of the gate plan is not built; taken up again
+  on a day without GitHub runners, or once its full run takes under 76 minutes):
+  "Agree."
+
+### Scope of round 13 and of later rounds
+
+- 2027-01-01 (every accepted idea, the card "the house", the full n-zone model
+  and the what-if page): "I will decide that all of these features goes in r13";
+  asked "Do you approve the plan for round 13?" (`plan/r13` at `e4dd4e526652`):
+  "yes, approved"
+- 2027-01-01 (direction after round 13; an intention, not yet an order): "I
+  think I probably will start round 14 as a pure quality round, continue that
+  way in r15 and possible 16 and consider the audit programme "done" by r15 or
+  r16 if it has converged enough"
+- 2027-01-01 (converged, a preliminary definition; `D14.md`'s stop rule states
+  the part on faults: also few faults that the finders probably missed, and the
+  architecture target met): "This is a good preliminary definition of
+  converged."; on that target: "his target is always 30% in each round but his
+  final target is met when architecture is near "perfect" and there is truly no
+  more moves that truly improves architecture without gaming the score and he
+  has fulfilled the targets in the objective function."
+- 2027-01-01 (round 14's finders: a third by simulation where serious faults
+  hide, one for text; the plan is a carry of
+  `R13-OWNER-PROPOSAL-TRIAGE`): "Yes, add this proposal for round 14"
+- 2027-01-02 (tools, while round 13 runs): "Remember that we have a freeze for
+  new instrument groups, local overlay and round end proposal if anything comes
+  up"; the exception, two module lists that must agree: "Build it now anyway,
+  but remember. One source of truth"
+
+### Round 13 groups
+
+- 2026-12-30 (`R13-CARD-HOUSE`, binding beside the approval of 2026-12-31): "I
+  don't want it to remove the process flow or the setup boxes on the setup tab(
+  it may change thematic details only on these elements) or the planned vs
+  actual charts (on the health or advisor tab)"; "Also make sure it is designed
+  for the full n-zone model"; "It may move things around and it may change
+  colors within the integrations documented design voice"; "keep warm colors
+  representing heat in the graphs and the house, but make other elements blue to
+  compensate"
+- 2027-01-01, answers to fourteen numbered questions on the plan and the what-if
+  study: (1) replaced, see the next entry; (2) the two temperature sliders move
+  from the Plan tab to the what-if page; (3) 12 to 45 s on a Raspberry Pi 4 with
+  a buffer tank; (4) leave out direct control of bare valves; (5) a manual
+  change lasts to the room's next day or night boundary, 2 hours at least; (6)
+  without a buffer tank, rooms are controlled only once their shares of the flow
+  are entered; (7) 7 of 10 good days in shadow before the first write; (8)
+  everyone in the home may read the help page; (9) numbers on the card in the
+  reader's own language; (10) a price sensor without a unit is asked about once
+  in setup; (11) a beta channel, at most ten versions; (12) the architecture
+  target's spread rule recorded as not met for round 13; (13) three counters of
+  the score that read wrongly are corrected, start and end both read again; (14)
+  the severity definitions. "1. Yes. 2. Yes. 3. Yes, as long as it is clearly
+  shown it it calculating, but try to aim for below 10 seconds on all installs.
+  4. No, build it. 5. Yes. 6. Yes. 7. Yes. 8. Agree. 9. Yes. 10. Yes. 11. Yes.
+  12. Accept. 13. Yes. 14. Yes."
+- 2027-01-01 (the what-if page and its slider for daytime warmth, which replaces
+  answer 1; and `R13-NZONE-BARE-VALVES`): "release the page earlier without that
+  slider and add it later. About the bare valves, even if they do not open by
+  themselves on homeassistant stop allow control of them, with a very clear
+  warning+disclaimer"
+- 2027-01-02 (`R13-NZONE-BARE-VALVES`): "you may implement with the clear
+  warning, and that no more than 50% of the radiators may be closed until it is
+  proven. Other valves may go down to 25%."; "Stricter limits in extreme cold
+  weather is ok."; on outdoor limits of +5 C for an unproven open-or-shut valve
+  and +2 C for a position valve under 75 %: "The limits are ok"; on reading them
+  from the coldest hour of the next 7 days, a shorter forecast counting as cold:
+  "Build option B."
+- 2027-01-02 (control of rooms; the 7 of 10 days counted as the design review
+  proposes): "agree, but the user should be able to override and turn it on
+  anyway with a warning"; in very cold weather at most half the rooms are
+  lowered at once: "yes, 50% in very cold weather"
+- 2027-01-02 (`R13-THERMOSTAT`: a turn of the thermostat without an end lasts
+  the rest of the day or night, and the card offers Always): "Thermostat: A."
+- 2027-01-01 (`R13-SENSOR-PLACEMENT`, design first): "I would also want a
+  placement warning when there is unnatural swings."
+- 2027-01-01 (`R13-DAY-RECORD`), asked "Should the day record be deleted when
+  the integration is removed?": "Yes."
+- 2027-01-01 (`R13-SEAM-SPEED`: kinds of house over 60 s on a Raspberry Pi 4 may
+  stay so with their plans unchanged, each listed with its time, a limit that
+  may only go down): "go with that"; and for all solve-speed work, every round:
+  "The long term goal for all solve speed work should still be below 60s on all
+  houses"
+- 2027-01-02 (`R13-COMFORT-MONEY`), asked whether the update may convert a
+  comfort weight a person has set by hand in homes that do not use kronor, so
+  that it means the same as before, said first in the release note, and whether
+  the exchange rate to the krona is the right yardstick: "yes to both"
+- 2027-01-02, asked whether the line that weakens the pull towards a raised day
+  temperature may be changed now that it is measured (`R13-SEAM-OBJECTIVE`;
+  narrows the answer of 2026-12-30 on #4451), and whether the hot-water tank
+  comes under the cold alarm below 40 degrees, as a group of its own: "yes to
+  both. You may decide in my place under the mandate"
+- 2027-01-02, on the lead's list of 43 decisions of the night before, which
+  stand in their groups' designs and pull requests: agreed, every one but the
+  limits of the bare valves (above). Among them: no shared database, and the
+  loop-cost limit at 0.2675.
+
+### Issues from findings
+
+- 2027-01-01: "I suggest we file all the bug classes found by the finders as
+  issues and each unique finding as sub issues."; "Also sort the already opened
+  issues this way" (orchestrator's reading: open issues that state a fault). Low
+  documentation and wording findings go into checklists by class and area
+  instead: "Agreed". 2026-12-31: "Remember that issues are filed on findings
+  that survive after the judge."
+
+### Machines, seats and tokens
+
+- 2027-01-01 (the normal way of working): "It is still wise to be as token
+  efficiency as you can, that always applies"; "you may still route work to opus
+  where it is really needed, such as complex or architectural work. Normal
+  effort as standard. Sonnet and haiku where feasible"; "mainly use the servers
+  for mechanical compute with cheap seats". 2027-01-02: "you may use as many
+  cloud seats as you need in normal operations, just in the normal token
+  optimized way"
+- 2027-01-01 (work ahead of its turn): "Some speculative work with very low
+  re-work risk on the critical path are allowed even in normal operations"; on a
+  group such as the house card: "It might, if it can cleanly be stacked on top
+  of the work that is ongoing on the critical path, as a normal way of batch
+  building"
+- 2027-01-01, on findings of a review going to the fixer as they are found, "so
+  the fixers can correct it immediately" (orchestrator's reading: do it,
+  measured per group).
+- 2027-01-02 (until 2027-01-06T00:00Z): "Keep the groups flowing, critical path
+  prio one. Always keep the servers saturated why they live."; "Try to balance
+  your work so that your tokens just runs out on Wednesday 01:00 at the latest,
+  and take help from antigravity as much as possible."; "Regularly check the
+  burn rate against the plan and adjust up and down as needed"
+- 2027-01-02 (Antigravity; narrows "Antigravity only builds" and the rule that
+  every reviewer runs on Opus): "As long as antigravity's work is acceptable,
+  you may use it unlimited with maximum throughput."; "it might be wise to have
+  antigravity handle most work on the servers, where it is capable enough";
+  "Antigravity also has reviewers it can use on simpler branches"
+  (orchestrator's reading: simpler is tests, tools, development documents,
+  comments and plain texts; pump control, solver, learners, stores, card
+  behaviour, merge gates and policy stay with Claude reviewers).
+- 2027-01-01 (the token study; rule texts for the helper limit, test receipts
+  and routine jobs are drafted for approval before round 14, a carry of
+  `R13-OWNER-PROPOSAL-TRIAGE`): "1. Yes. 2. Yes. 3 yes"; "It should clearly not
+  increase the likelihood of orchestration slips"
+- 2027-01-01 (the re-read check): "Fix all the gaps, now. Always in the same
+  turn"
+
 ## Superseded, spent or expired
 
-Entries retired up to 2026-12-26, and those of 2027-01-01, are in
+Entries retired up to 2027-01-02 are in
 `dev/archive/rulings-spent-2026-12.md`; a later one is listed here.
-
-- 2026-12-24, the architecture-score study at the end of round 12, before the
-  round 13 baseline: superseded the same day by "Change of plan. I want the
-  architecture score study done as soon as possible".
-- 2026-12-25, "Yes, remove the Cursor copy of the rules": superseded the same
-  day by "Changed my mind on the cursor rules, they stay".
-- 2026-12-30, Round 12 tandem finish (Antigravity leads building, merging,
-  roster edits, records, and stamping; Claude Code runs one of the two Batch
-  R + Combi Opus reviews, holds the `'accepted'` gate on closing R12
-  groups/issues/closeout/stamp, verifies S0 and Batch W, runs heavy tests on
-  its 28 cloud seats, and takes over Batch R + Combi if two review rounds
-  request code changes): "Split it that way, but consider taking over the
-  big batch if it fails multiple review rounds. Your cloud capacity is 28
-  seats by the way. I can have antigravity fire up its own cloud as well if
-  helpful" Superseded the same day by "Take over the lead".
-- 2026-12-30, the three decisions for the close of round 12 (the `stress.py`
-  exception, what "Fully green" means, release before branch clean-up; #3394,
-  comment 8241494719), "yes to all three": spent with v12.0.0.
-- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
-  same day do not cover it) "The big batch stays in round 12 so v12 earns
-  its version bump. It should land efficiently and optimally" Spent with v12.0.0.
-- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
-  the batch over if it truly would cost a day." Spent with v12.0.0.
-- 2026-12-31, the card `fewer-entries`, accepted: withdrawn the same day by "I
-  want to revert the decision on the 80 to 15 entities change".

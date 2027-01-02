@@ -433,3 +433,155 @@ round 13's finders have run:
   full-coverage rule on `main`;
   the three Home Assistant dependency changes on `main`; the baseline pinned
   with architecture score and scopes check.
+
+## Cut on 2027-01-02
+
+the closing list of `RULINGS.md` as it stood:
+
+- 2026-12-24, the architecture-score study at the end of round 12, before the
+  round 13 baseline: superseded the same day by "Change of plan. I want the
+  architecture score study done as soon as possible".
+- 2026-12-25, "Yes, remove the Cursor copy of the rules": superseded the same
+  day by "Changed my mind on the cursor rules, they stay".
+- 2026-12-30, Round 12 tandem finish (Antigravity leads building, merging,
+  roster edits, records, and stamping; Claude Code runs one of the two Batch
+  R + Combi Opus reviews, holds the `'accepted'` gate on closing R12
+  groups/issues/closeout/stamp, verifies S0 and Batch W, runs heavy tests on
+  its 28 cloud seats, and takes over Batch R + Combi if two review rounds
+  request code changes): "Split it that way, but consider taking over the
+  big batch if it fails multiple review rounds. Your cloud capacity is 28
+  seats by the way. I can have antigravity fire up its own cloud as well if
+  helpful" Superseded the same day by "Take over the lead".
+- 2026-12-30, the three decisions for the close of round 12 (the `stress.py`
+  exception, what "Fully green" means, release before branch clean-up; #3394,
+  comment 8241494719), "yes to all three": spent with v12.0.0.
+- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
+  same day do not cover it) "The big batch stays in round 12 so v12 earns
+  its version bump. It should land efficiently and optimally" Spent with v12.0.0.
+- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
+  the batch over if it truly would cost a day." Spent with v12.0.0.
+- 2026-12-31, the card `fewer-entries`, accepted: withdrawn the same day by "I
+  want to revert the decision on the 80 to 15 entities change".
+
+replaced by the mandate in comment 8291310856:
+
+- **Current mandate:** comment 7995383668 on #3394, scope all, until
+  2027-01-15T06:14Z: "MANDATE: agents may approve as tvofi, scope all, from
+  2026-12-23T13:25Z until 2027-01-15T06:14Z". 2026-12-23: "I can not post a
+  comment manually. You have admin rights as tvofi. Post it now verbatim"; the
+  orchestrator posted the agreed text on that order.
+
+policy states it (`orchestrator.md` section 11, #5818):
+
+- 2026-12-30, (replaces decision 1 above: stand-in and cloud tests may carry
+  a merge until the new gate is built, the lead verifying each time that
+  every relevant check was completed; and work of round 12 may move to round
+  13 so that round 13 starts early) "Changed my mind, stand-in and cloud ci
+  might still run until the new gate is built, but you verify all relevand
+  checks were completed before merge. I still want round 13 to start as
+  early as feasible, defferals allowed"
+
+the finders have run, the ideas are judged and the plan is approved:
+
+- 2026-12-31 (serious bugs that are open before round 13's plan, asked whether
+  small, contained fixes may merge before it): "You decide case by case based
+  on whether it is likely to cause much rework or not after the architect has
+  planned his architecture and objective function work"
+- 2026-12-31 (the second finder of each pair in round 13; orchestrator's
+  reading: it does not end the ruling of 2026-12-30 that both D15 finders run as
+  Claude seats and nothing goes to Google): "You use as many of
+  antigravity's finders as the allowance allow (I think it should almost cover
+  it), then you backfill with a mix of fable 5.2 and opus 5.5 depending on area,
+  to make the last pairs with your normal opus 5.6 finders"
+- 2026-12-31 (improvement ideas, round 13 only): "For this round I want three
+  opus seats look at the full integration holistically from a usefulness/user
+  experience perspective, then propose at least 15 improvements each, then a
+  judge deduplicates, consolidates and rank the ideas, which comes to me as
+  decision cards, any that I accept goes to the architect planner to plan the
+  implementation."
+
+said again by the entries of 2026-11-07 (Record) and 2027-01-01 (Machines, seats and tokens):
+
+- 2026-12-30 (every session): "run long scripts in the background so you stay
+  responsive"
+- 2026-12-30 (every session): "Make sure everything you and antigravity does
+  makes optimal use of prompt cache and has optimal token use"
+
+in round 13's plan:
+
+- 2026-12-30 (`R13-ARCHITECT-PLAN`, `R13-CARD-HOUSE`,
+  `R13-PROCESS-VIEW-LOOSE-PIPE`, `R13-NZONE-FULL-MODEL`): "Yes, the card may go
+  to design review. Only one small thing, the process view has a pipe that leads
+  to nowhere. Up to the fixer to solve. The fix for this, including the other
+  R13 planned items (including the full N-zone model implementation) will go to
+  the R13 architect planner, to plan optimally together with the finders issues
+  and his architecture score and objective function convergence goals."
+- 2026-12-30, (two design defects of `R12-CLASS-CLOSE-PRODUCT`, rows 14 and
+  53, that is the pump starting by itself in a planned pause on flow
+  set-point installations, and two checks that judge missed hot water
+  differently: designed during round 13's finder phase, built first in its
+  fix phase) "shall the two design defects (the pump starting during a
+  planned pause, and the two checks on missed hot water) move to Round 13?
+  yes"
+
+the assistant is removed, #5811:
+
+- 2026-12-25, on the button that asks the model for tuning proposals: "Yes,
+  remove the button once the setup check replaces it"
+
+v11.1.1 is out:
+
+- 2026-12-25, on the loop-call budget raise of v11.1.1: "Yes it is ok provided
+  the slow machine update fixes it"
+
+## Said between 2026-12-30 and 2027-01-02, and over before it was recorded
+
+spent with v12.0.0:
+
+- 2026-12-30 (the limits of `stress.py` for the batch): "yes, do as you
+  recommend" (the speed patch first, then only the limits still exceeded, to
+  measured values)
+- 2026-12-30 (the full gate's time limit, 150 to 210 minutes): "I thing the
+  closures script timeout has to be increased"
+- 2026-12-30: "V12 does not ship without the big batch"
+
+spent with round 13's finders, judge and plan:
+
+- 2026-12-30: "any job planned for round 13 that can be prepared without
+  delaying round 12 closure and/or cause excessive rework can be started in
+  parallel now"
+- 2026-12-31: "Also make sure everything is ready for a clean switchover"
+- 2026-12-31 (issues): "Have a seat triaging the issues, close those already
+  delivered and keep those that should go to the round 13 architect planner."
+- 2026-12-31, when the architect planner may start: "You need at least 80% of
+  all seats judged", replaced by "Have all dimensions except d3 finished and
+  judged when you start the architect planner"; "You may start verifiers and
+  judges in parallel while only slow work like d3 etc remains"
+- 2026-12-31: "Audit-plan.js might be stale and not take the architecture target
+  and objective function into account, verify that it is up to date." (its
+  permanent form is `R13-AUDIT-PLAN-PERMANENT`)
+- 2026-12-31 (two studies, an outside agent platform and a shared database):
+  done; the answers to their cards stand in `RULINGS.md`
+- 2027-01-01 (severity): "Have a seat with internet access research and refine
+  the definitions."; "I want the re-rating done for round 11 as well if you find
+  that sensible": merged, #5813
+- 2027-01-01 (a map from each document part to its code): "Yes, build the
+  simpler form": the reviewer reads the change first, `fix-review.md` step 19
+
+spent with v12.0.1:
+
+- 2027-01-01: "When all hotfixes are in, stamp a patch release."; "No, combine
+  all hotfixes in the patch release, including set point"; "The urgent fix goes
+  into v12.0.1."
+- 2027-01-01 (#5064: the set point is held only where the pump's heating
+  hysteresis is known): "Yes it is ok."
+- 2027-01-01: "One release tomorrow, by 20:00 at the latest, with whatever is
+  ready"
+
+spent with its night:
+
+- 2026-12-31, 2027-01-01 and 2027-01-02, night orders, among them "Standard
+  night order now applies.", and the wider use of machines, effort and parallel
+  sessions until 2027-01-02T02:00Z
+- 2027-01-01, on nine findings left without a group: "Go with your
+  recommendations"
