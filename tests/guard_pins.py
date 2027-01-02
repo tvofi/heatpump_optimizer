@@ -31,6 +31,7 @@ sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
+from heatpump_optimizer.dhw_schedule import effective_windows
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from harness import with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
@@ -2135,11 +2136,14 @@ def _batch_k_pins() -> dict[str, bool]:
     _p4951_c = SimpleNamespace(
         _ctx=SimpleNamespace(_config=SimpleNamespace(mold_guard_enabled=True, thermal_bridge_frsi=0.7, target_temperature=21.0),
                              _current_state=SimpleNamespace(room_temperature=21.0)),
-        _indoor_humidity_value=lambda: 60.0,
     )
-    with _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=None):
+    _p4951_air = dict(mean_of=lambda _c: SimpleNamespace(while_read=lambda _a: 15.0), live_air=lambda *_a: (60.0, 21.0))
+    _p4951_mod = "heatpump_optimizer.coordinator."
+    with _p4951_mock.patch.multiple(_p4951_mod + "moisture", **_p4951_air), _p4951_mock.patch(_p4951_mod + "_live_reader"), \
+            _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=None):
         _mf_none = _Bkm8C._mold_floor_series(_p4951_c, np.array([0.0]), target_cap=20.0)
-    with _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=np.array([18.0, 22.0])):
+    with _p4951_mock.patch.multiple(_p4951_mod + "moisture", **_p4951_air), _p4951_mock.patch(_p4951_mod + "_live_reader"), \
+            _p4951_mock.patch.object(_p4951_wi, "mold_floors_for", return_value=np.array([18.0, 22.0])):
         _mf_cap = _Bkm8C._mold_floor_series(_p4951_c, np.array([0.0, 0.0]), target_cap=20.0)
     out["R12-PR4951-R8 _mold_floor returns None when unset and clamps to cap"] = (
         _mf_none is None and _mf_cap is not None and list(_mf_cap) == [18.0, 20.0]
@@ -5024,7 +5028,7 @@ def _sve_minrun(plan, t0):
 
 def _sve_windows(pattern):
     p = ThermalParameters(dhw_enabled=True, dhw_schedule_enabled=True, dhw_windows=[], dhw_hourly_draw_pattern=pattern)
-    return DhwPlanner(ThermalModel(p), None)._effective_dhw_windows()
+    return effective_windows(p)
 
 
 def _sve_repair(t0, need, draws, prices, mrp=0.6):
@@ -5165,17 +5169,17 @@ def _pin_a21e5757():
 
 
 def _pin_41000bf5():
-    """_effective_dhw_windows: shoulder hours between 1.0 and the 60th percentile stay out of the learned window (41000bf5)."""
+    """effective_windows: shoulder hours between 1.0 and the 60th percentile stay out of the learned window (41000bf5)."""
     return _sve_windows([0.518] * 11 + [1.1] * 3 + [1.5] * 10) == ([(14.0, 24.0)], True)
 
 
 def _pin_88d911d7():
-    """_effective_dhw_windows: a plateau exactly on the threshold is busy (88d911d7)."""
+    """effective_windows: a plateau exactly on the threshold is busy (88d911d7)."""
     return _sve_windows([0.5] * 8 + [1.25] * 16) == ([(8.0, 24.0)], True)
 
 
 def _pin_3ec31b99():
-    """_effective_dhw_windows: a pattern with every hour under 1 falls back to the full day, learned (3ec31b99)."""
+    """effective_windows: a pattern with every hour under 1 falls back to the full day, learned (3ec31b99)."""
     return _sve_windows([0.5] * 24) == ([(0.0, 24.0)], True)
 
 
@@ -9054,11 +9058,12 @@ def _solve_lead_pins() -> dict[str, bool]:
         power_schedule: list
         dhw_power_schedule: list
         duty_floor_kw: float | None = None
+        ceilings_kw: object = None
 
     def lands(space, dhw, kept, caps=None, floor=None):
         """The two legs, kW, of a plan that lands under ``kept``, on a 5 kW pump; None where it is the plan itself."""
-        asked = Plan(space, dhw, floor)
-        got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept, power_caps_extra=caps),
+        asked = Plan(space, dhw, floor, caps)
+        got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept),
                                 SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, min_electrical_power=1.0))))
         return None if got is asked else [np.round(got.power_schedule, 6).tolist(), np.round(got.dhw_power_schedule, 6).tolist()]
 
@@ -12247,7 +12252,12 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     })
     sv1 = co._slab_view(p_1sl, st_sl)
     sv2 = co._slab_view(p_2sl, st_sl)
-    c_mem = SimpleNamespace(_immersion_events=["keep"], _snow_accum_cm=0.0, _last_heavy_snow=None, _snow_accum_last=None)
+    class _Mem(SimpleNamespace):
+        """One a side table can hold weakly, as it holds a real coordinator."""
+
+        __hash__ = object.__hash__
+
+    c_mem = _Mem(_immersion_events=["keep"], _snow_accum_cm=0.0, _last_heavy_snow=None, _snow_accum_last=None)
     co._load_event_memory(c_mem, {"immersion_events": "not-a-list"})
     mem_kept = c_mem._immersion_events == ["keep"]
     co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})
@@ -15281,7 +15291,7 @@ def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
         mode="optimize",
         entry_released=False,
     )
-    held_b = SimpleNamespace(active=lambda ch, _now: ch == boost.CHANNEL_DHW)
+    held_b = SimpleNamespace(running=lambda ch, _now: ch == boost.CHANNEL_DHW)
     r_eff = ds._Record(hass, None)
     r_eff.run_step, r_eff.run_open = t0, True
     eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)) is inp
