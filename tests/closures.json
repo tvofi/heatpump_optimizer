@@ -9921,6 +9921,7 @@
    "custom_components/heatpump_optimizer/runs.py",
    "custom_components/heatpump_optimizer/setup_slots.py",
    "custom_components/heatpump_optimizer/slot_drivers.py",
+   "custom_components/heatpump_optimizer/slot_use.py",
    "custom_components/heatpump_optimizer/solve_gate.py",
    "custom_components/heatpump_optimizer/solve_lead.py",
    "custom_components/heatpump_optimizer/tariff.py",
