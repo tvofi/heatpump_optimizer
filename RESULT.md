@@ -1,4 +1,4 @@
-Design done: 04286a99d6de9702aa250057111e1c2a7488bf27
+Design done: a09e4aef29d47159af53bb2177038dda99b5a5cb
 # R13-HYBRID-SOURCE: who makes the hot water, one answer
 Note: `design.md` on `refs/heads/design/r13-hybrid-source`; the prototype, its probes and their output are under `spike/`. Base `ec1084575a6c`, the hot-water step in progress. The step pass has no branch yet; section 7 names what to re-read when it has one.
 
@@ -9,7 +9,7 @@ Note: `design.md` on `refs/heads/design/r13-hybrid-source`; the prototype, its p
 - #5170's harness, one house in four wood layouts, both probes at 24 C: 3 of 4 layouts read "none", now 0.
 - 24 kinds of house: the 11 compared that answer no are the same to the last byte of the payload, two new keys aside; the 10 that answer yes plan 0 kWh.
 - Through the real coordinator: tank 52, 47, 44 C plans 0, 0, 5.59 kWh, then today's plan until the source is seen at work again.
-- Architecture score 0.0000, every structure row within its budget, both before the live review; its change is split so that no function is too complex, and was not scored again.
+- Architecture score 0.0000, every structure row within its budget, both before the live review; after it the structure table was run again, the score was not.
 - A burner that needs minutes to start, 30 days: trusted 0.49 to 0.81, 0.70 to 0.87 and 0.89 to 1.00 of the time (hand-back on the first short reading, and now).
 
 **The live reviewer's eight objections** are answered in section 9: all taken, the first with a limit.
@@ -25,5 +25,5 @@ Note: `design.md` on `refs/heads/design/r13-hybrid-source`; the prototype, its p
 - No saving is claimed for hot water the source makes, and its fuel is not counted. The ruling of 4 November for the wood coil is not touched: there the saving pays for the wood. Reason: this fuel is booked nowhere, and its whole cost would read as money saved.
 - Hygiene stays the pump's; Off, Comfort and Boost hand the tank to the pump as today; with no probe reading the wood advisor says it waits for the tank instead of "none".
 
-**Open points:** a source that holds the tank within 3 K (district heat) stays handed back after one failure until the season switch or a restart; free solar power does not go into a tank the source holds; a source that starts at the minimum itself (45 to 50 C) goes back to the pump within days and stays there, as today; a pump whose charge no entity shows still passes for the source.
+**Open points:** a source that holds the tank within 3 K (district heat) stays handed back after one failure until the season switch or a restart; free solar power does not go into a tank the source holds; a source that starts at the minimum itself (45 to 50 C) goes back to the pump within days and stays there, as today; until then its hot water is colder than today (1.54 to 2.29 K h a day under 45 C), so the option's text asks for a start 3 K above the minimum; a pump whose charge no entity shows still passes for the source.
 **Not measured:** the repository's suites on the prototype; #5170's harness beyond one plant (8 of its 48 cells); a real Home Assistant. The coordinator's track and the 44 C house were measured with the rule before the live review. Designed but not prototyped: the charge flag on the duty record, the fuse advisor's skip, who asked for a charge, the advisor's wait without a reading, the log line, the silent set-point advice.
