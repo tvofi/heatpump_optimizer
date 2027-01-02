@@ -1,0 +1,9 @@
+count=140 bad=0 barOvl=0 svgOvl=0 svgClip=0 dlgOx=0
+today_360_light_en.png | dlg=(w=345.59,h=597.83,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=[]
+today_360_light_de.png | dlg=(w=345.59,h=626.92,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=[]
+today_360_dark_en.png | dlg=(w=345.59,h=597.83,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=[]
+today_360_dark_de.png | dlg=(w=345.59,h=626.92,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=[]
+today_1000_light_en.png | dlg=(w=960.00,h=654.00,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=['12:00 AM', '04:00 AM', '08:00 AM', '12:00 PM', '04:00 PM', '08:00 PM', '12:00 AM']
+today_1000_light_de.png | dlg=(w=960.00,h=693.50,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00', '00:00']
+today_1000_dark_en.png | dlg=(w=960.00,h=654.00,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=['12:00 AM', '04:00 AM', '08:00 AM', '12:00 PM', '04:00 PM', '08:00 PM', '12:00 AM']
+today_1000_dark_de.png | dlg=(w=960.00,h=693.50,ovfX=False) bad=False focus=day-act.day-back bands=17 lmore=2 lnotes=1 x=['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00', '00:00']

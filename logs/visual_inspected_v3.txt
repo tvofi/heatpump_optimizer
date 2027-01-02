@@ -1,0 +1,9 @@
+# Round-3 PNGs visually inspected directly via read_file (all 8 re-rendered today PNGs)
+today_1000_light_en.png
+today_1000_light_de.png
+today_1000_dark_en.png
+today_1000_dark_de.png
+today_360_light_en.png
+today_360_light_de.png
+today_360_dark_en.png
+today_360_dark_de.png
