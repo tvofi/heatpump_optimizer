@@ -221,6 +221,8 @@ class SolveGate:
     work_budget: float | None = None
     work_spent: float = 0.0
     work_dropped: dict[str, int] = field(default_factory=dict)
+    #: Read instant of the last update cycle that succeeded (``note_good_read``).
+    good_read_at: datetime | None = None
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
@@ -238,6 +240,12 @@ FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bo
 def mark_first_solve_pending(payload: Payload, bound: timedelta | None) -> Payload:
     """``payload`` plus the first-solve marker: due since now, for at most ``bound`` (none: a zero bound, which holds for nothing)."""
     return {**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds() if bound else 0.0}
+
+
+def note_good_read(gate: SolveGate, payload: Payload) -> Payload:
+    """Record ``payload``'s read instant from an update cycle that succeeded."""
+    gate.good_read_at = payload.get("input_ages_at")
+    return payload
 
 
 def reads_ahead(published: Mapping[str, Any] | None, reading_ok: Mapping[str, bool]) -> bool:

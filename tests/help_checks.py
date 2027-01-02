@@ -293,17 +293,19 @@ def _hp_house(tank="50.0", silent=(), **extra):
                                         "dhw_enabled": True, "dhw_temp_entity": "sensor.tank", **extra}))
     coord._snapshots_loaded = True
 
-    async def _cycle():
-        await coord._update_current_state()
-        now = _hp_dt.now().replace(minute=0, second=0, microsecond=0)
-        coord._prices = [{"total": 0.5 + (h % 12) / 24, "starts_at": (now + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
-        coord._weather_forecast = [{"datetime": (now + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
-                                    "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
-        coord._solar_radiation_forecast = [0.0] * 48
-        await coord.async_run_optimization()
-        coord.data = coord._build_data_dict()
+    async def _no_prices():
+        return 0
 
-    _hp_asyncio.run(_cycle())
+    async def _noop():
+        return None
+
+    now = _hp_dt.now().replace(minute=0, second=0, microsecond=0)
+    coord._prices = [{"total": 0.5 + (h % 12) / 24, "starts_at": (now + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+    coord._weather_forecast = [{"datetime": (now + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                                "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    coord._solar_radiation_forecast = [0.0] * 48
+    with _hp_patch(coord, "_fetch_tibber_prices", _no_prices), _hp_patch(coord, "_fetch_weather_forecast", _noop), _hp_patch(coord, "_fetch_solar_forecast", _noop):
+        _hp_asyncio.run(coord.async_refresh())
     return coord
 
 
@@ -652,9 +654,16 @@ R.check("F3 steps held for a fault or frost are not a pump that reports nothing"
         [_hp_says("obeyed", **_hp_steps(v))[0] for v in ("device-fault", "frost-hold", "incomplete", "baseline", "unmeasured")]
         == [("cannot_tell", "unmeasured_wait")] * 4 + [("cannot_tell", "unmeasured")], "")
 
-_hp_comf = _hp_house()
-_hp_comf.entry.data.update(heat_pump_switch_entity="switch.pump")
-_hp_comf.hass.states.set("switch.pump", FakeState("off"))
+_hp_comf = Coord(FakeHass({"sensor.in": FakeState("21.0"), "sensor.out": FakeState("1.0"), "sensor.tank": FakeState("50.0"),
+                            "sensor.prices": FakeState("0.5"), "switch.pump": FakeState("off")}),
+                  FakeEntry(data={**_HP_HOUSE, "indoor_temp_entity": "sensor.in", "outdoor_temp_entity": "sensor.out",
+                                  "dhw_enabled": True, "dhw_temp_entity": "sensor.tank", "heat_pump_switch_entity": "switch.pump"}))
+_hp_comf._snapshots_loaded = True
+_hp_comf_now = _hp_dt.now().replace(minute=0, second=0, microsecond=0)
+_hp_comf._prices = [{"total": 0.5 + (h % 12) / 24, "starts_at": (_hp_comf_now + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+_hp_comf._weather_forecast = [{"datetime": (_hp_comf_now + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                               "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+_hp_comf._solar_radiation_forecast = [0.0] * 48
 _hp_comf._mode = "comfort"
 _hp_comf._skip_solve_once = True
 _hp_comf.data = _hp_asyncio.run(_hp_comf._async_update_data())
@@ -688,5 +697,137 @@ R.check("a sentence that several parts of one row share is written once in the p
 R.check("while updates fail a sensor that reports only changes is said to be quiet, not faulty, and one with no reason stays unanswered",
         _hpr(("sensors",), H={"a": {"ok": False, "quiet": True, "problem": "stale", "entity": "s"}, "b": {"ok": False, "quiet": False, "problem": None, "entity": "t"}},
                 C={"update_failed": True, "health_live": True})["sensors"] == [("shown", "quiet"), ("cannot_tell", "no_answer"), ("cannot_tell", "old")], "")
+
+# --- B5: boost.press / _publish_uncycled during an outage must not move the last good update time
+from heatpump_optimizer import boost as _hp_boost  # noqa: E402
+from homeassistant.helpers.update_coordinator import UpdateFailed as _HpUpdateFailed  # noqa: E402
+
+
+def _hpb_seed(coord, when):
+    now = when.replace(minute=0, second=0, microsecond=0)
+    coord._prices = [{"total": 0.5 + (h % 12) / 24, "starts_at": (now + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+    coord._weather_forecast = [{"datetime": (now + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                                "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    coord._solar_radiation_forecast = [0.0] * 48
+
+
+def _hpb_refresh(coord, fail=False, fail_solve=False):
+    async def _no_prices():
+        if fail:
+            raise _HpUpdateFailed("outage")
+        return 0
+
+    async def _no_solve():
+        raise _HpUpdateFailed("solve outage")
+
+    async def _noop():
+        return None
+
+    with _hp_patch(coord, "_fetch_tibber_prices", _no_prices), _hp_patch(coord, "_fetch_weather_forecast", _noop), _hp_patch(coord, "_fetch_solar_forecast", _noop):
+        if fail_solve:
+            with _hp_patch(coord, "async_run_optimization", _no_solve):
+                _hp_asyncio.run(coord.async_refresh())
+        else:
+            _hp_asyncio.run(coord.async_refresh())
+
+
+def _hpb_press(coord):
+    spawned = []
+
+    async def _go():
+        await _hp_boost.press(coord, _hp_boost.set_channel(coord, _hp_boost.CHANNEL_SPACE, True, refresh=False),
+                              publish=coord.async_update_listeners, spawn=spawned.append)
+        for task in spawned:
+            await task
+
+    _hp_asyncio.run(_go())
+
+
+def _hpb_reads(coord, rows):
+    page = _hp_run(_hp_page.gather(_hp_page.source_of(coord)))
+    return {r: next((p.values.get("read") for p in page[r][1] if "read" in p.values), "missing") for r in rows}
+
+
+def _hpb_dead_sensor(coord):
+    parts = _hp_run(_hp_page.gather(_hp_page.source_of(coord)))["sensors"][1]
+    return any(p.result == "look_here" and p.code == "problem_now" and p.where == "sensor.in" for p in parts)
+
+
+def _hpb_coord(**extra):
+    hass = FakeHass({"sensor.in": FakeState("21.0"), "sensor.out": FakeState("1.0"), "sensor.tank": FakeState("50.0"),
+                     "sensor.prices": FakeState("0.5"), "switch.pump": FakeState("off")})
+    coord = Coord(hass, FakeEntry(data={**_HP_HOUSE, "indoor_temp_entity": "sensor.in", "outdoor_temp_entity": "sensor.out",
+                                        "dhw_enabled": True, "dhw_temp_entity": "sensor.tank", "heat_pump_switch_entity": "switch.pump", **extra}))
+    coord._snapshots_loaded = True
+    return coord
+
+
+_HPB_ROWS = ("run_pump", "plan", "holds", "sensors", "rooms", "your_choice")
+_hpb_t0 = _hp_dt.parse_datetime("2026-01-15T00:15:00+00:00")
+_hpb_t5 = _hpb_t0 + timedelta(hours=5)
+_hpb_t6 = _hpb_t0 + timedelta(hours=6)
+_hpb_tr = _hpb_t0 + timedelta(hours=6, minutes=15)
+_hpb_t7 = _hpb_t0 + timedelta(hours=6, minutes=30)
+_hpb_s0 = _hp_dt.as_local(_hpb_t0).strftime("%Y-%m-%d %H:%M")
+_hpb_s5 = _hp_dt.as_local(_hpb_t5).strftime("%Y-%m-%d %H:%M")
+try:
+    _hp_dt.freeze(_hpb_t0)
+    _hpb_c = _hpb_coord()
+    _hpb_seed(_hpb_c, _hpb_t0)
+    _hpb_refresh(_hpb_c, fail=False)
+    _hpb_c.hass.states.set("sensor.in", FakeState("unavailable"))
+    _hp_dt.freeze(_hpb_t5)
+    _hpb_refresh(_hpb_c, fail=True)
+    _hpb_before = (_hpb_reads(_hpb_c, _HPB_ROWS), _hpb_dead_sensor(_hpb_c))
+    _hpb_press(_hpb_c)
+    _hpb_after = (_hpb_reads(_hpb_c, _HPB_ROWS), _hpb_dead_sensor(_hpb_c))
+    _hpb_after_page = _hp_run(_hp_page.gather(_hp_page.source_of(_hpb_c)))
+    _hpb_texts = {
+        lang: " ".join(
+            _hp_page._Words(_HP_TEXTS[lang], {}, {}).say(row, p, True)
+            for row in _HPB_ROWS for p in _hpb_after_page[row][1]
+        )
+        for lang in _hp_page.SHIPPED_LANGUAGES
+    }
+    _hp_dt.freeze(_hpb_t6)
+    _hpb_refresh(_hpb_c, fail=True)
+    _hpb_later = (_hpb_reads(_hpb_c, _HPB_ROWS), _hpb_dead_sensor(_hpb_c))
+    _hp_dt.freeze(_hpb_tr)
+    _hpb_refresh(_hpb_c, fail=False)
+    _hp_dt.freeze(_hpb_t7)
+    _hpb_refresh(_hpb_c, fail=True)
+    _hpb_recovered = _hpb_reads(_hpb_c, _HPB_ROWS)
+
+    _hp_dt.freeze(_hpb_t0)
+    _hpb_first = _hpb_coord()
+    _hpb_seed(_hpb_first, _hpb_t0)
+    _hpb_first.hass.states.set("sensor.in", FakeState("unavailable"))
+    _hp_boost.adopt_plan(_hpb_first, {"power_normalized": 0.25, "dhw_power": 0.0, "heat_pump_on": True})
+    _hpb_refresh(_hpb_first, fail=True)
+    _hpb_press(_hpb_first)
+    _hpb_first_out = (_hpb_reads(_hpb_first, _HPB_ROWS), _hpb_dead_sensor(_hpb_first))
+
+    _hp_dt.freeze(_hpb_t0)
+    _hpb_ahead = _hpb_coord()
+    _hpb_seed(_hpb_ahead, _hpb_t0)
+    _hpb_refresh(_hpb_ahead, fail=False)
+    _hpb_ahead.hass.states.set("sensor.in", FakeState("unavailable"))
+    _hp_dt.freeze(_hpb_t5)
+    _hpb_refresh(_hpb_ahead, fail_solve=True)
+    _hpb_ahead_out = (_hpb_reads(_hpb_ahead, _HPB_ROWS), _hpb_dead_sensor(_hpb_ahead))
+finally:
+    _hp_dt.freeze(None)
+
+R.check("B5 after a boost press during a 5 h outage, all six rows keep the last good update time and sensors keeps naming the dead indoor sensor, right after and 1 h later",
+        _hpb_before == ({r: _hpb_t0 for r in _HPB_ROWS}, True)
+        and _hpb_after == ({r: _hpb_t0 for r in _HPB_ROWS}, True)
+        and _hpb_later == ({r: _hpb_t0 for r in _HPB_ROWS}, True)
+        and all(_hpb_s0 in text and _hpb_s5 not in text for text in _hpb_texts.values())
+        and _hpb_recovered == {r: _hpb_tr for r in _HPB_ROWS},
+        f"before={_hpb_before} after={_hpb_after} later={_hpb_later} recovered={_hpb_recovered}")
+R.check("B5 a boost press after the very first cycle failed names no failed cycle as the last good update, and reads-ahead before UpdateFailed keeps the last good one",
+        _hpb_first_out == ({r: None for r in _HPB_ROWS}, True)
+        and _hpb_ahead_out == ({r: _hpb_t0 for r in _HPB_ROWS}, True),
+        f"first={_hpb_first_out} ahead={_hpb_ahead_out}")
 
 sys.exit(R.close("HELP PAGE CHECKS"))

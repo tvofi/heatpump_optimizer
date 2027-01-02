@@ -24,6 +24,7 @@ from . import (
     quick_setup,
     quiet_windows,
     rooms,
+    solve_gate,
 )
 from .coordinator import plan_stale_limit_minutes
 from .drift import stored_age_seconds
@@ -77,6 +78,7 @@ class PageSource(NamedTuple):
     data: Mapping[str, Any]
     settings: Mapping[str, Any]
     health: InputHealth | None
+    good_read_at: datetime | None
     inputs: ArbiterInputs
     held: ArbiterState
     readings: tuple[rooms.RoomReading, ...]
@@ -97,6 +99,7 @@ def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
         data=coord.data or {},
         settings={**coord.entry.data, **coord.entry.options},
         health=coord.input_health,
+        good_read_at=getattr(solve_gate.peek(coord), "good_read_at", None),
         inputs=coord.arbiter_inputs(),
         held=pump_arbiter.state_for(coord),
         readings=rooms.readings_of(coord),
@@ -225,11 +228,11 @@ def _ways_answer(
 
 def _cycle_facts(src: PageSource) -> dict[str, Any]:
     """What the latest cycle did, which is newer than the payload while updates fail."""
-    read_at, shown = getattr(src.health, "read_at", None), src.data.get("input_ages_at")
+    read_at, shown = getattr(src.health, "read_at", None), src.good_read_at
     return {
         "update_failed": src.update_failed,
         "read_at": shown,
-        # whether a cycle has read the sensors since the payload was built
+        # whether a cycle has read the sensors since the last update that worked
         "health_live": read_at is not None and (shown is None or read_at > shown),
         "rooms_dead": {r.entity_id: str(r.problem) for r in src.readings if rooms.usable_c(r) is None},
         "commanded": src.held.supply is not None,
