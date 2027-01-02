@@ -1,0 +1,145 @@
+MODE no tank         select      heat rooms 21.0 tank 30.0  17h: blocked space False water True; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE no tank         select      dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE no tank         climate     heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE no tank         climate     dhw  rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE no tank         mqtt sensor heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE no tank         mqtt sensor dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE one tank        select      heat rooms 21.0 tank 30.0  17h: blocked space False water True; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE one tank        select      dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE one tank        climate     heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE one tank        climate     dhw  rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE one tank        mqtt sensor heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE one tank        mqtt sensor dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE buffer and tank select      heat rooms 21.0 tank 30.0  17h: blocked space False water True; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE buffer and tank select      dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE buffer and tank climate     heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE buffer and tank climate     dhw  rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE buffer and tank mqtt sensor heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE buffer and tank mqtt sensor dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE combi           select      heat rooms 21.0 tank 30.0  17h: blocked space False water True; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE combi           select      dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE combi           climate     heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 4.5 kWh; now 0.0+3.0 kW
+MODE combi           climate     dhw  rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE combi           mqtt sensor heat rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 4.5 kWh; now 0.0+3.0 kW
+MODE combi           mqtt sensor dhw  rooms 15.0 tank 55.0  17h: blocked space True water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE no tank         select      both rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 0.0; planned in the limit's 1.5 h rooms 0.0 water 0.0 kWh; now 0.0+0.0 kW
+MODE no tank         select      both rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE no tank         select      heat rooms 15.0 tank 30.0  17h: blocked space False water True; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE one tank        select      both rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE one tank        select      both rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE one tank        select      heat rooms 15.0 tank 30.0  17h: blocked space False water True; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE buffer and tank select      both rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE buffer and tank select      both rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE buffer and tank select      heat rooms 15.0 tank 30.0  17h: blocked space False water True; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE combi           select      both rooms 21.0 tank 30.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 4.5 kWh; now 0.0+3.0 kW
+MODE combi           select      both rooms 15.0 tank 55.0  17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE combi           select      heat rooms 15.0 tank 30.0  17h: blocked space False water True; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE one tank        select      both rooms 21.0 tank 30.0 user blocks dhw held off: no 16h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 2.2 water 2.2 kWh; now 0.0+0.0 kW
+MODE one tank        select      both rooms 21.0 tank 30.0 user blocks dhw held off: the tank is at its minimum inside a demand window 17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 1.5 water 3.0 kWh; now 0.0+3.0 kW
+MODE one tank select both no plan
+MODE one tank        select      both rooms 17.5 tank 55.0 user blocks space held off: no 17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 0.0+0.0 kW
+MODE one tank        select      both rooms 15.0 tank 55.0 user blocks space held off: the room is at the safety floor 17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+MODE combi           select      both rooms 21.0 tank 30.0 user blocks dhw held off: no 16h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 4.5 kWh; now 0.0+0.0 kW
+MODE combi           select      both rooms 21.0 tank 30.0 user blocks dhw held off: the tank is at its minimum inside a demand window 17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 0.0 water 4.5 kWh; now 0.0+3.0 kW
+MODE combi select both no plan
+MODE combi           select      both rooms 17.5 tank 55.0 user blocks space held off: no 17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 0.0+0.0 kW
+MODE combi           select      both rooms 15.0 tank 55.0 user blocks space held off: the room is at the safety floor 17h: blocked space False water False; ceiling 3.0; planned in the limit's 1.5 h rooms 4.5 water 0.0 kWh; now 3.0+0.0 kW
+SOURCE once_low: 4 solves in 1.5 h (3 due); 1 min drawn over the limit as it stood; 0 min held with no limit standing; asked at s [0, 900, 2700, 4500]
+SOURCE once_low_then_lift: 5 solves in 2.0 h (4 due); 1 min drawn over the limit as it stood; 1 min held with no limit standing; asked at s [0, 900, 2700, 4500, 6300]
+SOURCE dips_120: 7 solves in 5.0 h (2 due); 2 min drawn over the limit as it stood; 121 min held with no limit standing; asked at s [0, 600, 660, 1200, 8400, 8460, 15660]
+SOURCE dips: 9 solves in 2.0 h (4 due); 4 min drawn over the limit as it stood; 76 min held with no limit standing; asked at s [0, 60, 600, 1860, 2400, 3660, 4200, 5460, 6000]
+SOURCE swing_modulating: 4 solves in 2.0 h (4 due); 0 min drawn over the limit as it stood; 0 min held with no limit standing; asked at s [0, 1800, 3600, 5400]
+SOURCE dies_low: 6 solves in 2.0 h (4 due); 1 min drawn over the limit as it stood; 1 min held with no limit standing; asked at s [0, 900, 1500, 3300, 5100, 6900]
+SOURCE restart_low: 5 solves in 1.5 h (3 due); 1 min drawn over the limit as it stood; 0 min held with no limit standing; asked at s [0, 300, 1500, 3300, 5100]
+SOURCE restart_source_late: 5 solves in 1.5 h (3 due); 2 min drawn over the limit as it stood; 0 min held with no limit standing; asked at s [0, 300, 1500, 1800, 3600]
+SOURCE dies_and_returns: 9 solves in 2.0 h (4 due); 4 min drawn over the limit as it stood; 56 min held with no limit standing; asked at s [0, 120, 240, 2040, 2160, 3960, 4080, 5880, 6000]
+SOURCE slow_once: 8 solves in 2.5 h (10 due); 27 min drawn over the limit as it stood; 0 min held with no limit standing; asked at s [0, 1200, 2400, 3600, 4800, 6000, 7200, 8400]
+SOURCE slow_swing: 8 solves in 2.5 h (10 due); 35 min drawn over the limit as it stood; 30 min held with no limit standing; asked at s [0, 1200, 2400, 3600, 4800, 6000, 7200, 8400]
+SOURCE slow_low_lift: 8 solves in 2.5 h (10 due); 27 min drawn over the limit as it stood; 37 min held with no limit standing; asked at s [0, 1200, 2400, 3600, 4800, 6000, 7200, 8400]
+base CMDS CONTROL guard, a shower: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bc60acb57881
+base CMDS block rooms: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 958e1e17ba00
+base CMDS boost mode, fuse: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions e8dca615a06e
+base CMDS boost rooms: 6 calls 0 mqtt, commands 0933c7cbf2cf, plans and actions 5eb0edb3d66a
+base CMDS boost tank, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions f29d820b9d32
+base CMDS combi: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 6e7bfb041db8
+base CMDS comfort: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions ab147563d99d
+base CMDS control modulating: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+base CMDS control on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+base CMDS economy, fuse: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions aefdadb4edca
+base CMDS fuse nearly full: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 742df786836d
+base CMDS fuse, on/off, full: 8 calls 0 mqtt, commands 26551cd1dfe2, plans and actions fc5ca3b72fa6
+base CMDS guard, sensor dies: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions d1b5f72651ac
+base CMDS guard, steady damp: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions eddc5443d42b
+base CMDS heat only mode: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+base CMDS interval 15, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+base CMDS silent and off windows: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+base CMDS smart valve written: 9 calls 0 mqtt, commands 826cdb66eeed, plans and actions 4faa1ef72745
+base CMDS two floors, curve by MQTT: 16 calls 0 mqtt, commands d2156310c9fc, plans and actions c4132d0ebe44
+base CMDS water only mode: 5 calls 0 mqtt, commands cebffbabfd33, plans and actions c51de6d8cc34
+proto CMDS CONTROL guard, a shower: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 1491a9bb78af
+proto CMDS block rooms: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 958e1e17ba00
+proto CMDS boost mode, fuse: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions e8dca615a06e
+proto CMDS boost rooms: 6 calls 0 mqtt, commands 0933c7cbf2cf, plans and actions 5eb0edb3d66a
+proto CMDS boost tank, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions f29d820b9d32
+proto CMDS combi: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 6e7bfb041db8
+proto CMDS comfort: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions ab147563d99d
+proto CMDS control modulating: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+proto CMDS control on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+proto CMDS economy, fuse: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions aefdadb4edca
+proto CMDS fuse nearly full: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 742df786836d
+proto CMDS fuse, on/off, full: 8 calls 0 mqtt, commands 26551cd1dfe2, plans and actions fc5ca3b72fa6
+proto CMDS guard, sensor dies: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions d1b5f72651ac
+proto CMDS guard, steady damp: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions eddc5443d42b
+proto CMDS heat only mode: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+proto CMDS interval 15, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+proto CMDS silent and off windows: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+proto CMDS smart valve written: 9 calls 0 mqtt, commands 826cdb66eeed, plans and actions 4faa1ef72745
+proto CMDS two floors, curve by MQTT: 16 calls 0 mqtt, commands d2156310c9fc, plans and actions c4132d0ebe44
+proto CMDS water only mode: 5 calls 0 mqtt, commands cebffbabfd33, plans and actions c51de6d8cc34
+predb CMDS CONTROL guard, a shower: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bc60acb57881
+predb CMDS block rooms: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 958e1e17ba00
+predb CMDS boost mode, fuse: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions e8dca615a06e
+predb CMDS boost rooms: 6 calls 0 mqtt, commands 0933c7cbf2cf, plans and actions 5eb0edb3d66a
+predb CMDS boost tank, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions f29d820b9d32
+predb CMDS combi: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 6e7bfb041db8
+predb CMDS comfort: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions ab147563d99d
+predb CMDS control modulating: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+predb CMDS control on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+predb CMDS economy, fuse: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions aefdadb4edca
+predb CMDS fuse nearly full: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 742df786836d
+predb CMDS fuse, on/off, full: 8 calls 0 mqtt, commands 26551cd1dfe2, plans and actions fc5ca3b72fa6
+predb CMDS guard, sensor dies: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions d1b5f72651ac
+predb CMDS guard, steady damp: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions eddc5443d42b
+predb CMDS heat only mode: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+predb CMDS interval 15, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+predb CMDS silent and off windows: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions ecd235266ab5
+predb CMDS smart valve written: 9 calls 0 mqtt, commands 826cdb66eeed, plans and actions 4faa1ef72745
+predb CMDS two floors, curve by MQTT: 16 calls 0 mqtt, commands d2156310c9fc, plans and actions c4132d0ebe44
+predb CMDS water only mode: 5 calls 0 mqtt, commands cebffbabfd33, plans and actions c51de6d8cc34
+pred CMDS CONTROL guard, a shower: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 1491a9bb78af
+pred CMDS block rooms: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 958e1e17ba00
+pred CMDS boost mode, fuse: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions e8dca615a06e
+pred CMDS boost rooms: 6 calls 0 mqtt, commands 0933c7cbf2cf, plans and actions 5eb0edb3d66a
+pred CMDS boost tank, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions f29d820b9d32
+pred CMDS combi: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 6e7bfb041db8
+pred CMDS comfort: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions ab147563d99d
+pred CMDS control modulating: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+pred CMDS control on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+pred CMDS economy, fuse: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions aefdadb4edca
+pred CMDS fuse nearly full: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 742df786836d
+pred CMDS fuse, on/off, full: 8 calls 0 mqtt, commands 26551cd1dfe2, plans and actions fc5ca3b72fa6
+pred CMDS guard, sensor dies: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions d1b5f72651ac
+pred CMDS guard, steady damp: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions eddc5443d42b
+pred CMDS heat only mode: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions c51de6d8cc34
+pred CMDS interval 15, on/off: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bd50b1db06ea
+pred CMDS silent and off windows: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions ecd235266ab5
+pred CMDS smart valve written: 9 calls 0 mqtt, commands 826cdb66eeed, plans and actions 4faa1ef72745
+pred CMDS two floors, curve by MQTT: 16 calls 0 mqtt, commands d2156310c9fc, plans and actions c4132d0ebe44
+pred CMDS water only mode: 5 calls 0 mqtt, commands cebffbabfd33, plans and actions c51de6d8cc34
+OFTEN modulating toggle change: 120 solves in 2 h (4 are due), 60 min over the limit as it stood; first at s [0, 60, 120, 180, 240, 300, 360, 420]
+OFTEN modulating toggle bare: 120 solves in 2 h (4 are due), 0 min over the limit as it stood; first at s [0, 65, 125, 185, 245, 305, 365, 425]
+OFTEN modulating toggle this: 13 solves in 2 h (4 are due), 2 min over the limit as it stood; first at s [0, 60, 120, 180, 1800, 1920, 1980, 3600]
+ok   modulating toggle: 4 to 24 solves in four intervals: 13
+
+user	2m58.722s
+sys	0m0.765s
