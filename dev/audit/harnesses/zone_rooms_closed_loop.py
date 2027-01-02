@@ -33,7 +33,7 @@ import sys
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_k, "1")
 sys.path[:0] = ["tests/hastub", "tests", "custom_components"]
 
