@@ -3,7 +3,7 @@
 
 Finding D9-s1-02 (#5434). Two figures per house, both in ``tests/work_budgets.json``, where they may only fall:
 
-* the exact sub-steps one gradient walks, and the schedules in them. ``tests/features_surface.py`` imports this file and holds them;
+* the exact sub-steps one gradient walks, the schedules in them, and the package's function calls. ``tests/features_surface.py`` imports this file and holds them;
 * ``pi4_s``: process CPU of one ``HeatPumpOptimizer.optimize`` of 96 quarters without a work budget, over the mean of
   ``stress.reference_solve`` sampled through it, times the 0.115 s a Raspberry Pi 4 takes for that solve. Good to about 10 %.
 
@@ -172,7 +172,18 @@ def work_of(name: str) -> dict[str, int]:
     house = built(name)
     with counted() as seen:
         gradient_batch(house)
-    return dict(vars(seen))
+    return {**vars(seen), "calls": calls_of(house)}
+
+
+def calls_of(house: dict[str, Any]) -> int:
+    """The integration's function calls in one gradient of ``house``, exact: one before it fills the caches, so that none of an
+    earlier house count. The sub-steps alone do not tell a walk that asks the tanks' bounds in each of them from one that does not."""
+    from replay import PackageCalls
+
+    gradient_batch(house)
+    with PackageCalls(Path(zone_physics.__file__).parent) as counter:
+        gradient_batch(house)
+    return counter.calls
 
 
 def budgets() -> dict[str, Any]:
