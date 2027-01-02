@@ -17753,9 +17753,9 @@ def _le_words_heard(words, heard=True, late=0, **slot):
     def read(at, minutes, raw):  # noqa: E306
         since = _le_at(minutes)
         if key == _la_c.CONF_HEAT_PUMP_DUTY_ENTITY:
-            m.observe_mode(at, None, False, None, _la_cm.pump_mode.served_duty(raw), since)
+            m.observe_mode(at, None, False, None, _la_ps.pump_mode.served_duty(raw), since)
         else:
-            m.observe_mode(at, _la_cm.pump_mode.resolve(raw), True, since)
+            m.observe_mode(at, _la_ps.pump_mode.resolve(raw), True, since)
         m.observe_counters(at, None, None, configured=False, cadence_h=0.5, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
     for at in (-30, 0):
         read(_le_at(at), -600, first)
