@@ -955,7 +955,7 @@ class DebugCollector:
 
     async def async_save(self) -> None:
         await save_held(
-            self._store, "the debug collection", lambda: self._store.async_save(self.as_dict()),
+            self._store, "the debug collection", lambda: self._store.async_save(self.as_dict),
         )  # a lost save costs at most an hour of rows
 
     def observe(self, coordinator: Any) -> None:
@@ -1138,6 +1138,7 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
     await collector.async_load()
     collector.begin(entry, coordinator.integration_version)
     attach(coordinator, collector)
+    coordinator.tasks.at_end("the debug collection", lambda: async_unload_debugger(coordinator))
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
     # Each minute with the arbiter's newest pass record: none off a flow set-point install,
     # and before its first pass under Control.
@@ -1146,7 +1147,7 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
 
 
 async def async_unload_debugger(coordinator: Any) -> None:
-    """Flush the rows written since the last hourly save; record nothing more."""
+    """The collection's last save: the rows since the hourly one; record nothing more."""
     collector = _COLLECTORS.pop(coordinator, None)
     issued_forecasts.listen(coordinator, None)
     if collector is not None:

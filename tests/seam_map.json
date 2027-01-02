@@ -220,6 +220,8 @@
   "coordinator._async_save_restored": "learning",
   "coordinator._async_store_documents": "learning",
   "coordinator._async_undo_factory_reset": "learning",
+  "coordinator._book_open_interval": "core",
+  "coordinator._close_books": "core",
   "coordinator._capture_whatif": "core",
   "coordinator._ceiling_frozen": "core",
   "coordinator._cop_fold_blocked": "learning",

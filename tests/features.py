@@ -821,7 +821,7 @@ def _next_main_solve(coord):
     what-if a test drives next is admitted, as a cycle's would be (D9-s1-02)."""
     gate = solve_gate.gate_for(coord)
     solve_gate.begin_solve(gate)
-    solve_gate.end_solve(gate, "")
+    solve_gate.end_solve(gate, False)
 
 
 def _fi_fuse_held(stamp, gate):
@@ -1358,7 +1358,7 @@ R.check(
 class _R9F13Hass(FakeHass):
     """Upstream's background task: a real task, left pending for the caller."""
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         return _r9f13_aio.get_running_loop().create_task(coro)
 
 
@@ -2158,7 +2158,6 @@ def _r10bo_run(*, probe=None, dhw_probe=None, trajectory=_r10bo_traj, wood=False
         })
     cfg.update(extra or {})
     coord = _r10bo_Coord(FakeHass(), _r9f12_entry(data=cfg))
-    coord._snapshots_loaded = True
     if spy_dhw_learner is not None:
         # R10-COMBI-TANK: count the DHW learner's samples, and learn nothing.
         async def _r10bo_learn(tank, heat=None):
@@ -2318,7 +2317,6 @@ def _r10do_slab(meter, drawn_kw, sampled=True, gap_h=0.5, *, mode=None, immersio
     if mode is not None:
         cfg["heat_pump_mode_entity"] = "select.pump_mode"
     coord = Coord(FakeHass(), _r9f12_entry(data=cfg))
-    coord._snapshots_loaded = True
     ctx = getattr(coord, "_ctx", coord)
     ctx._thermal_params.dhw_enabled = False
     ctx.publish(coord, _r10do_state(
@@ -2493,7 +2491,6 @@ def _r10do_dhw(tank):
         "optimization_interval": 30.0,
         "dhw_temp_entity": "sensor.tank",
     }))
-    coord._snapshots_loaded = True
     seen = []
 
     async def _learn(temp, heat=None):
@@ -20093,9 +20090,9 @@ _persist_payload = {}
 class _FuseStore:
     async def async_save(self, data):
         _persist_payload.clear()
-        _persist_payload.update(data)
+        _persist_payload.update(data())
 
-    async def async_peek(self):
+    async def async_load(self):
         return dict(_persist_payload)
 
     async def async_wait_for_read(self) -> None:
@@ -20113,7 +20110,7 @@ R.check(
 )
 _cad_restore = _advisor_coord()
 _cad_restore._ledger_store = _FuseStore()
-_adv_calls.clear()
+_adv_calls.clear(); _asyncio.run(_cad_restore._async_load_ledger())
 _next_main_solve(_cad_restore)
 _asyncio.run(_cad_restore._maybe_run_fuse_advisor(_solve_record_now(_cad_restore)))
 R.check(
@@ -20127,12 +20124,12 @@ R.check(
 
 
 class _OldLed:
-    async def async_peek(self):
+    async def async_load(self):
         return {"ledger": {"months": {}}}
 
 
 _cad_old = _advisor_coord()
-_cad_old._ledger_store = _OldLed()
+_cad_old._ledger_store = _OldLed(); _asyncio.run(_cad_old._async_load_ledger())
 _adv_before = list(_adv_calls)
 _next_main_solve(_cad_old)
 _asyncio.run(_cad_old._maybe_run_fuse_advisor(_solve_record_now(_cad_old)))
@@ -22653,7 +22650,6 @@ def _drift_run(unhealthy_day=None):
     import homeassistant.util.dt as _dt_mod
 
     c = _t2_coord()
-    c._snapshots_loaded = True  # the store gate; loading is its own check
     learners_of(c)._apply_house_scale(1.0)
     c._accuracy.temperature_bias = lambda: 0.05
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
@@ -22775,18 +22771,21 @@ R.check(
 # insurance), and a counted day persists the streak even when nothing
 # else changed.
 _cg2 = _t2_coord()
-_asyncio.run(_cg2._async_watch_learning_drift())
-R.check(
-    "no snapshot is taken before the persisted ring has loaded",
-    not _cg2._snapshot_ring.snapshots,
-)
-_asyncio.run(_cg2._async_load_snapshots())
-R.check(
-    "the loader arms the heartbeat even when the store is empty",
-    _cg2._snapshots_loaded,
-)
+
+
+async def _cg2_beat():
+    """The ring's snapshots while its read is in flight, and once it has landed."""
+    with _cg2._snapshot_store._in_flight():
+        beat = _asyncio.ensure_future(_cg2._async_watch_learning_drift())
+        await _asyncio.sleep(0)
+        early = len(_cg2._snapshot_ring.snapshots)
+    await beat
+    return early, len(_cg2._snapshot_ring.snapshots)
+
+
+_cg2_got = _asyncio.run(_cg2_beat())
+R.check("no snapshot is taken before the persisted ring has loaded, and one is once it has", _cg2_got == (0, 1), f"{_cg2_got}")
 _cg3 = _t2_coord()
-_cg3._snapshots_loaded = True
 _cg3._snapshot_ring.take(NOW, {}, {"temperature_bias": 0.1}, True)
 _cg3._accuracy.temperature_bias = lambda: 0.9
 _ring_saves = []
@@ -31293,7 +31292,7 @@ R.check(
 # FakeHass closes spawned coroutines (nothing awaits setup tasks there), so
 # this one runs on a local hass stand-in whose create_task is real.
 class _TaskHass(_FakeHass):
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         import asyncio as _aio
 
         try:
@@ -52014,7 +52013,7 @@ R.check(
 class _RC2Hass(FakeHass):
     """Upstream's background task: a real task, left pending here."""
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         return _asyncio.get_running_loop().create_task(coro)
 
 
@@ -76700,7 +76699,7 @@ class _DbgHass(FakeHass):
         self.tasks = []
         self.config.path = lambda *parts: str(_dbg_Path(config_dir, *parts))
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         task = _dbg_aio.get_running_loop().create_task(coro)
         self.tasks.append(task)
         return task
@@ -89759,7 +89758,6 @@ R.check(
 # healthy day records none. Driven through the real heartbeat.
 def _he_heartbeat(reasons):
     c = _t2_coord()
-    c._snapshots_loaded = True
     feed = iter(reasons)
     c._learning_frozen = lambda *keys, **_kw: next(feed)
     saves = []
@@ -94518,7 +94516,7 @@ R.check(
 class _ApHass(_FakeHass):
     """The harness hass, counting the refreshes a listener hands it as tasks."""
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         self.asked = getattr(self, "asked", []) + [coro.cr_code.co_name]
         coro.close()
         return EndedTask()
@@ -101953,7 +101951,7 @@ _sg_idle_flags = (_sg_g.trailing, _sg_g.solving)
 _sg_refreshing = solve_gate.absorb_request(_sg_g, True)
 _sg_trails = (solve_gate.take_trailing(_sg_g), solve_gate.take_trailing(_sg_g))
 _sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
-_sg_ends = (solve_gate.end_solve(_sg_g, ""), solve_gate.take_trailing(_sg_g))
+_sg_ends = (solve_gate.end_solve(_sg_g, False), solve_gate.take_trailing(_sg_g))
 R.check(
     "solve_gate: an idle request is not absorbed and sets nothing; one during a refresh "
     "trails it once; a second solve start is refused and recorded the same way",
@@ -101966,7 +101964,7 @@ R.check(
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
 _sg_bg = [solve_gate.admit_background(_sg_b, "t") is not None for _ in range(2)]
-solve_gate.end_solve(_sg_b, "")
+solve_gate.end_solve(_sg_b, False)
 solve_gate.begin_solve(_sg_b)
 _sg_bg.append(solve_gate.admit_background(_sg_b, "t") is not None)
 R.check(

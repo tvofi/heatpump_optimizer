@@ -1014,7 +1014,6 @@ def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None
                 "current_temperature": temp, "temperature": 22.0, "hvac_action": "heating"})
     c = _nh_cm.HeatPumpOptimizerCoordinator(
         _NhHass(states), _NhEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg}))
-    c._snapshots_loaded = True
     if two_zone:
         getattr(c, "_ctx", c)._thermal_params.two_zone_enabled = True
     c._optimization_result = plan

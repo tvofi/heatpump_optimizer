@@ -157,7 +157,6 @@ def build_coord():
         "optimization_interval": DT_MIN,
     }
     coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=cfg))
-    coord._snapshots_loaded = True
     return coord
 
 

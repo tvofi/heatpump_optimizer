@@ -1034,7 +1034,6 @@ R.check(
 # the null control; no list and no indoor is today's: no sample, no alarm.
 def _nl_drift(opening, now, partial_first=False, **kw):
     c = _nl_coord(opening, now, **kw)
-    c._snapshots_loaded = True
     alarm_day = None
     for d in range(6):
         for k in range(12):
@@ -11735,8 +11734,8 @@ def _sf_trial(minutes, phase, cycles=12):
 
 
 _sf_trials = [_sf_trial(60, _sf_sid.PHASE_STEP), _sf_trial(60, _sf_sid.PHASE_IDLE), _sf_trial(30, _sf_sid.PHASE_STEP)]
-R.check("... an experiment's half-hour cycles on a 60 min install pair the plan half an hour ahead; null control, its own cycles pair an "
-        "hour ahead and a 30 min install's experiment half an hour", _sf_trials == [{(20.2, 0.5): 11}, {(20.4, 1.0): 11}, {(20.2, 0.5): 11}], f"{_sf_trials}")
+R.check("... no cycle of an experiment predicts the next room temperature off the plan it overrides, at 60 min or 30; null control, a 60 min "
+        "install's own cycles pair an hour ahead", _sf_trials == [{}, {(20.4, 1.0): 11}, {}], f"{_sf_trials}")
 
 
 def _sf_refit(halves):
@@ -12185,7 +12184,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
             said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
                     None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
             wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
-            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is None
+            filed += sid.active and (c._pending_prediction or {}).get("predicted_temp") is not None
             days += sum(credit)
             now += timedelta(minutes=ahead, seconds=5)
             ended += i > 4 and not sid.active
@@ -12210,7 +12209,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
 _xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
 R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
         "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
-        "to the time elapsed, and every shortened cycle files its next-room temperature",
+        "to the time elapsed, and no cycle of the experiment files a next-room temperature",
         all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
 
 
@@ -16482,7 +16481,6 @@ for _clr_b4_mode in ("separate", "layered", "unasked", "uniform", "tank_in_tank"
         _clr_b4_cfg[_clr_c.CONF_COMBI_STORE] = _clr_b4_mode
         _clr_b4_cfg[_clr_c.CONF_COMBI_CHARGE_BELOW] = 0.7 if _clr_b4_mode == "uniform" else 0.0
     _clr_b4_c = _cl_coord.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=_clr_b4_cfg))
-    _clr_b4_c._snapshots_loaded = True
     if _clr_b4_mode == "direct_below":
         _clr_b4_c._ctx = replace(_clr_b4_c._ctx, _thermal_params=replace(_clr_b4_c._ctx._thermal_params, one_store=True, dhw_charge_below=0.7, combi_read_lower_probe=True))
     _clr_b4_got = []

@@ -203,11 +203,18 @@ class TankMemory(EntryRecord):
                 self.records[tank] = _Kept(float(reading.value), now, entity_id)
                 self.read.add(tank)
                 taken = True
-        if not taken or (
+        if taken and not (
                 self.saved_at is not None and 0.0 <= utc_elapsed_seconds(now, self.saved_at) < SAVE_EVERY_H * 3600.0):
-            return
+            await self._persist(now)
+
+    async def _persist(self, at: datetime) -> None:
         if await save_held(self, "the tank temperatures", lambda: self.store().async_save(self._document)):
-            self.saved_at = now
+            self.saved_at = at
+
+    async def async_flush(self) -> None:
+        """The last save: a reading newer than the last one saved."""
+        if self.read and (newest := max(self.records[tank].at for tank in self.read)) != self.saved_at:
+            await self._persist(newest)
 
     def _document(self) -> dict[str, Any]:
         """The record as stored."""

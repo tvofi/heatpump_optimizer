@@ -3963,7 +3963,7 @@ class _OvSavingStore:
         return None
 
     async def async_save_if_changed(self, payload):
-        self.saved = payload
+        self.saved = payload()
 
 
 def _ov_saved_at_write(learning, temperature=23.0):

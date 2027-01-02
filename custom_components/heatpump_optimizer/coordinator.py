@@ -59,7 +59,6 @@ from .payload import (
     ExternalHeatView,
     DiagnosisReport,
     FreqControl,
-    FuseAdvisor,
     GridView,
     InputHealthView,
     Insight,
@@ -80,7 +79,7 @@ from .payload import (
     SolarForecastStep,
     ThermalView,
 )
-from .fuse_advisor import EVERY as FUSE_ASK_EVERY, FuseQuestion, FuseWatch
+from .fuse_advisor import FuseQuestion, FuseWatch
 from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
@@ -893,6 +892,40 @@ def _accuracy_freeze_allows_sample(reason: str | None, unplanned: bool = False) 
     return not unplanned and (reason is None or reason == boost.FREEZE_REASON)
 
 
+async def _close_books(coord: Any) -> None:
+    """The last save of the energy and money: the open interval is booked first (D15-s3-75)."""
+    _book_open_interval(coord)
+    await coord._async_save_energy_totals()
+    await coord._async_save_ledger()
+
+
+def _book_open_interval(coord: Any) -> None:
+    """Book the energy and cost of the interval the entry's end cuts, up to now; no learner folds so short a one.
+
+    A refresh cancelled between its reads and its settlement has closed the meters' cycle: the time before
+    those reads and the time after them are booked each on its own readings.
+    """
+    pending, coord._pending_prediction = coord._pending_prediction, None
+    now, meter = dt_util.now(), heat_energy.meter_of(coord)
+    if pending is None or not 0.0 < _utc_age_seconds(now, pending["when"]) / 3600.0 <= _longest_h(coord, PAIR_MAX_H):
+        return
+
+    def book(since: datetime, until: datetime) -> None:
+        coord._accumulate_energy(AccuracySample(when=until, actual_power_kw=cycle_draw.mean_kw(coord, coord._measured_power)),
+                                 _utc_age_seconds(until, since) / 3600.0, {**pending, "when": since})
+
+    opened, read_at = pending["when"], meter.cycle[1]
+    if read_at is not None and _utc_age_seconds(read_at, opened) > 0.0:
+        book(opened, read_at)
+        opened = read_at
+    reader = _live_reader(coord)
+    coord._measured_power, coord._measured_energy = reader.read_power_kw(CONF_POWER_ENTITY).ok_value, reader.read(CONF_ENERGY_ENTITY).ok_value
+    cycle_draw.draw_of(coord).close(now, coord._measured_power)
+    coord._pump_signals = pump_arbiter.own(coord, pump_signals.read(reader, last_good=coord._pump_mode_last_good, previous=coord._pump_signals))
+    _observe_heat_energy(coord, reader, now)
+    book(opened, now)
+
+
 def _planned_split(pending: dict[str, Any]) -> tuple[float, float]:
     """An interval's planned (space, dhw) kW, the duty split; an absent channel planned 0.
 
@@ -1108,8 +1141,9 @@ def voided_documents(stored: Mapping[str, Any]) -> dict[str, Any]:
 
 
 async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Mapping[str, Any]]],
-                               settings: tuple[dict[str, Any], dict[str, Any]] | None) -> bool:
-    """Unload; write ``documents()`` (None removes a store) and ``settings``; set up again. False if refused."""
+                               settings: Callable[[], tuple[dict[str, Any], dict[str, Any]] | None]) -> bool:
+    """Unload; write ``documents()`` (None removes a store), then ``settings()``, read off the entry
+    once nothing awaits between; set up again. False if refused."""
     entry, hass = coord.entry, coord.hass
     if not await hass.config_entries.async_unload(entry.entry_id):
         return False
@@ -1117,8 +1151,8 @@ async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Map
     for (name, _), store in zip(_FACTORY_VOID, _restored_stores(coord)):
         if name in written:
             await (store.async_remove() if written[name] is None else store.async_replace(written[name]))
-    if settings is not None:
-        hass.config_entries.async_update_entry(entry, data=settings[0], options=settings[1])
+    if (rewritten := settings()) is not None:
+        hass.config_entries.async_update_entry(entry, data=rewritten[0], options=rewritten[1])
     await hass.config_entries.async_setup(entry.entry_id)
     return True
 
@@ -1142,7 +1176,7 @@ async def async_factory_reset(coord: Any, scope: str) -> bool:
         return voided_documents(await _async_store_documents(coord))
 
     ctx = _ctx_of(coord)
-    settings = None if scope == FACTORY_RESET_SCOPES[1] else factory_settings(
+    settings = lambda: None if scope == FACTORY_RESET_SCOPES[1] else factory_settings(  # noqa: E731
         entry.data, entry.options, two_zone=ctx._thermal_params.two_zone_enabled,
         dhw=ctx._thermal_params.dhw_enabled, wood=wood_furnace_on(ctx._config))
     done = await _async_rewrite_entry(coord, voided, settings)
@@ -1162,7 +1196,7 @@ async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
         await coord._async_save_snapshots()
         return undo.get("stores") or {}
 
-    if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):
+    if not await _async_rewrite_entry(coord, spent, lambda: undone_settings(coord.entry.data, coord.entry.options, undo)):
         raise HomeAssistantError(
             f"The factory reset of {coord.entry.entry_id} was not undone: Home Assistant refused to unload "
             "the entry; settings and learned state are unchanged",
@@ -1365,11 +1399,11 @@ def _shutdown_process_pool(*, at_exit: bool = False) -> None:
             except Exception:  # noqa: BLE001 - shutdown must not raise
                 pass
         else:
-            worker.terminate()
             try:
+                worker.terminate()
                 worker.wait(timeout=2)
-            except Exception:  # noqa: BLE001
-                worker.kill()
+            except Exception:  # noqa: BLE001 - it did not end when asked
+                worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
     # Bounded: a read the kill above did not break would otherwise hold the
     # stop for as long as it held the lock (observed: the shutdown ran into
     # the supervisor's timeout). Skipping the swap then only leaves a handle
@@ -1470,6 +1504,7 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
             # cause. The job never ran: this is the worker being unusable,
             # not the caller's error.
             _PROCESS_WORKER = None
+            worker_pipe.reap_killed(worker, _SHUTDOWN_LOCK_TIMEOUT_S)
             raise ProcessWorkerUnavailable(
                 f"process worker cannot load the job: {payload}"
             )
@@ -1800,8 +1835,8 @@ def _sim_dhw_low(plan: OptimizationResult) -> float | None:
 class CoordinatorContext:
     """The five hubs (#377 S0) and the tank record, immutable: a change is published whole by
     rebinding the coordinator's ``_ctx`` to a new context, never by an edit,
-    so a holder of the old one keeps a consistent view. ``_current_action``
-    stays mutable.
+    so a holder of the old one keeps its five hubs. Shared by every context and
+    mutable: ``tanks``, the parameters' ``defrost_derate``, and ``_current_action``.
     """
 
     _config: EntryConfig
@@ -1811,18 +1846,27 @@ class CoordinatorContext:
     _opt_config: OptimizationConfig
     tanks: tank_memory.TankMemory
 
-    def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
-        """Publish ``state`` (else this live state) with ``fields`` on ``coord``, whole."""
-        new = replace(self._current_state if state is None else state, **fields)
-        coord._ctx = replace(self, _current_state=new)
+    def with_state(self, state: ThermalState | None = None, /, **fields: Any) -> "CoordinatorContext":
+        """The context that follows this one: ``state`` (else this one's) with ``fields``."""
+        return replace(self, _current_state=replace(self._current_state if state is None else state, **fields))
 
-    def publish_config(self, coord: Any, /, **fields: Any) -> None:
+    def with_config(self, **fields: Any) -> "CoordinatorContext":
+        """The context that follows this one: its optimization config with ``fields``."""
+        return replace(self, _opt_config=replace(self._opt_config, **fields))
+
+    @staticmethod
+    def publish(coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
+        """Publish ``state`` (else the live state) with ``fields`` on ``coord``'s context as it is now (D7-s2-77)."""
+        coord._ctx = _ctx_of(coord).with_state(state, **fields)
+
+    @staticmethod
+    def publish_config(coord: Any, /, **fields: Any) -> None:
         """Publish ``fields`` on ``coord`` in a new optimization config, whole (ADR-003).
 
         D7-s2-03: the target and comfort-weight writers edited the shared
         config in place, so every context published since setup saw the edit.
         """
-        coord._ctx = replace(self, _opt_config=replace(self._opt_config, **fields))
+        coord._ctx = _ctx_of(coord).with_config(**fields)
 
 
 @dataclass(frozen=True)
@@ -2242,32 +2286,6 @@ def _aware_instant_iso(values: list[Any]) -> list[str]:
         if when is not None:
             out.append(when.isoformat())
     return out
-
-
-async def _stored_fuse_advisor(
-    store: QuarantiningStore[dict[str, Any]],
-) -> tuple[FuseAdvisor, datetime | None] | None:
-    """(advisor, due instant) from the ledger store; ``None`` when it holds neither.
-
-    The instant loads through the stored-instant rule (F3.1), aware or dropped,
-    so the due check never subtracts a naive instant off an aware now;
-    the subtraction itself runs through as_utc on both sides (#1299), so a
-    naive stamp kept naive under an unconfigured zone cannot raise either
-    (round-9 D14-s1-01). ``None`` -- absent data -- displaces nothing live.
-    """
-    try:
-        stored = await store.async_peek() or {}
-        if not admitted("ledger", {"fuse_advisor": stored["fuse_advisor"]}):
-            return None  # outside its writer's domain (F9.3): absent, not installed
-        advisor: FuseAdvisor = stored["fuse_advisor"]
-        due = stored_instant(stored.get("fuse_advisor_due"), dt_util.DEFAULT_TIME_ZONE)
-        if due is None:  # written before the due instant was: due a week after its stamp
-            at = stored_instant(stored.get("fuse_advisor_at"), dt_util.DEFAULT_TIME_ZONE)
-            due = at and utc_shift(at, FUSE_ASK_EVERY)
-        return {**advisor}, due
-    except Exception:  # noqa: BLE001
-        _LOGGER.debug("Stored fuse advice unreadable; not restored", exc_info=True)
-        return None
 
 
 def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
@@ -2719,7 +2737,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     _next_optimization = _view("_pipeline.hub.next_at")
     _current_action = _view("_pipeline.hub.action")
     _fuse_advisor = _view("_fuse.verdict")
-    _fuse_advisor_due = _view("_fuse.due")
 
     def __init__(
         self,
@@ -2779,7 +2796,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Tracked (D1-02): an untracked task still runs against whatever
         # hass becomes after unload; tracking costs one set entry.
         self.tasks.spawn(self._async_setup_ecl110_state_subscription(), stop=True)
-        self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239; the unload flushes it
+        self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239
+        for name, save in (("the books", functools.partial(_close_books, self)), ("the slab", self.slab_keep.async_flush), ("the tanks", tanks.async_flush)):
+            self.tasks.at_end(name, save)
         backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, refresh=self.async_request_refresh, spawn=self.tasks.spawn)
         for load in (
             self._dhw_learner.async_load_profile,
@@ -2805,7 +2824,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
-        watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
+        watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh, self.tasks.run)
 
     @callback
     def _release_failed_setup(self) -> None:
@@ -2830,6 +2849,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # entry cannot hold the shared repair issue or leak a key after it is gone.
         _clear_worker_fallback(self.hass, self.entry.entry_id)
         issues.release(self.hass, self.entry.entry_id)
+        solve_gate.let_go(self)
         self._input_returns.release()
         forget_entry(self.hass, self.entry)  # its latches re-warn after a reload; another entry's stay
         for name in ("_unsub_ecl110_state", "_unsub_peak_guard", "_unsub_defrost"):
@@ -2839,8 +2859,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 unsub()
 
     def _spawn(self, coro: Any) -> Any:
-        """Start a store load or save, awaited at the unload (:mod:`entry_tasks`)."""
-        return self.tasks.spawn(coro)
+        """Start a store load or save, awaited at the unload, on the loop's next turn: never inside the constructor (D1-s1-02)."""
+        return self.tasks.spawn(coro, eager=False)
 
     def _init_insurance(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
         """The learners' insurance and the drift detectors (v4.0.0 T4a).
@@ -2862,10 +2882,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hass, SNAPSHOT_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_snapshots"
         )
         self._rollback_done_for_alarm: bool = False
-        # The heartbeat must not act before the persisted ring loads, or
-        # the first cycle snapshots half-loaded learners into an empty
-        # ring and saves that over eight weeks of insurance.
-        self._snapshots_loaded: bool = False
         # T4b #30: the roof-snow memory — a decaying accumulator of
         # snowfall and the instant it last crossed "heavy". Weather
         # memory, not learning; persisted so a restart mid-snow does not
@@ -2918,7 +2934,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # solve stalls the whole instance. Consumed on the next update cycle,
         # so every subsequent refresh (and every direct test call) solves
         # exactly as it always has.
-        self._skip_solve_once = skip_first_solve
+        self._skip_solve_once = solve_gate.gate_for(self).setting_up = skip_first_solve
         # The previous plan, handed over by ``async_unload_entry`` across an
         # in-process reload so the flag-lightened first refresh can republish
         # it instantly, without even a network fetch. Never persisted.
@@ -3325,7 +3341,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 comfort_band.describe(found), translation_domain=DOMAIN,
                 translation_key=f"comfort_band_{found[0].variant}",
                 translation_placeholders=comfort_band.numbers(found))
-        CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
+        CoordinatorContext.publish_config(self, target_temp=temperature)
         if override:  # the learner's own gate refuses it with learning off
             await self._accuracy_store.async_wait_for_read()
             self.record_setpoint_override(float(temperature))
@@ -3908,7 +3924,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def async_request_refresh(self) -> None:
         """Request a refresh; one landing on a running solve or refresh follows it (D1-s1-03)."""
-        if not solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):
+        if not ((gate := solve_gate.gate_for(self)).setting_up or solve_gate.absorb_request(gate, self._refresh_task is not None)):
             await super().async_request_refresh()
 
     async def _async_read_inputs(self) -> None:
@@ -3936,17 +3952,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
           away override than the restored one: the reload cancelled that solve.
         * Otherwise the cheap reads run (sensors, prices, weather) and the payload
           is built without a plan, so the solve's dependents (actuation, accuracy
-          pairing, drift heartbeat) wait for the background refresh. It carries
-          the first-solve marker, bounded by one update interval (``solve_gate``).
+          pairing, drift heartbeat) wait for the background refresh.
+
+        Either carries the first-solve marker, bounded by one update interval (``solve_gate``).
         """
         handover, self._reload_handover = self._reload_handover, None
+        bound = timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S)
         await boost.session_restored(self)
         if handover is not None and away_mode.published_under(self._away_state, handover):
             _LOGGER.debug(
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
             )
-            return _republish_handover_ages(self, handover)
+            return solve_gate.mark_first_solve_pending(_republish_handover_ages(self, handover), bound)
 
         try:
             await self._async_read_inputs()
@@ -3956,7 +3974,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self._mode)
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
-            return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
+            return solve_gate.mark_first_solve_pending(self._build_data_dict(), bound)
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
@@ -5721,11 +5739,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._price_learner.restore(stored)
 
     async def _async_save_price_model(self) -> None:
-        store = self._price_model_store  # bound once: read twice below (D1-s2-52)
-        async def save() -> None:
-            await store.async_wait_for_read()
-            await store.async_save(self._price_learner.store_payload())
-        await save_held(store, "price model", save)
+        await save_held(self._price_model_store, "price model", lambda: self._price_model_store.async_save(self._price_learner.store_payload))
 
     async def _async_load_ledger(self, on_ledger_loaded: Callable[..., None] = lambda *_: None) -> None:
         """Restore the monthly ledger (T1), then the start counter on every exit.
@@ -5752,6 +5766,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._operation_score = float(np.clip(score, 0.0, 100.0))
             driving_grade.restore(driving_grade.held(self), stored.get("operation_drivers"), lambda drivers: admitted(
                 "ledger", {"operation_drivers": drivers}))
+            self._fuse.restore(stored, dt_util.DEFAULT_TIME_ZONE)
             price_tiles.restore(price_tiles.book(self), stored.get("price_tiles"), lambda name, part: admitted(
                 "ledger", {"price_tiles": {name: part}}))
         finally:
@@ -5764,23 +5779,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._spawn(self._async_save_ledger())
 
     async def _async_save_ledger(self) -> None:
-        async def save() -> None:
-            await self._ledger_store.async_wait_for_read()  # D1-s2-52
-            await self._ledger_store.async_save(
-                {
-                    "ledger": self._ledger.as_dict(),
-                    # T6 riders — one store, one generation of money state.
-                    "starts": self._start_counter.as_dict(),
-                    "month_reports": self._month_reports,
-                    "score_day": self._score_day,
-                    "operation_score": self._operation_score,
-                    "operation_drivers": driving_grade.as_stored(driving_grade.held(self), self._operation_score),
-                    "fuse_advisor": dict(self._fuse_advisor),
-                    "price_tiles": price_tiles.book(self),
-                    "fuse_advisor_due": self._fuse_advisor_due and self._fuse_advisor_due.isoformat(),
-                }
-            )
-        await save_held(self._ledger_store, "ledger", save)
+        await save_held(self._ledger_store, "ledger", lambda: self._ledger_store.async_save(
+            lambda: {
+                "ledger": self._ledger.as_dict(),
+                # T6 riders — one store, one generation of money state.
+                "starts": self._start_counter.as_dict(),
+                "month_reports": self._month_reports,
+                "score_day": self._score_day,
+                "operation_score": self._operation_score,
+                "operation_drivers": driving_grade.as_stored(driving_grade.held(self), self._operation_score),
+                **self._fuse.as_stored(),
+                "price_tiles": price_tiles.book(self),
+            }))
 
     async def _async_load_accuracy(self) -> None:
         stored = await load_mapping(self._accuracy_store, "accuracy history")
@@ -5802,24 +5812,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._sysid.restore_state(
             stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
     async def _async_save_accuracy(self) -> None:
-        async def save() -> None:
-            await self._accuracy_store.async_wait_for_read()  # D1-s2-52
-            await self._accuracy_store.async_save_if_changed(
-                {
-                    "accuracy": self._accuracy.as_dict(),
-                    # v5.2.0: the tank's lead record, alongside the room's
-                    # rather than inside it.
-                    "dhw_accuracy": self._dhw_accuracy.as_dict(),
-                    "defrost": self._defrost.as_dict(),
-                    "learner_entities": learner_entities(_ctx_of(self)._config),
-                    "peaks": self._peak_tracker.as_dict(),
-                    "comfort": self._comfort_learner.as_dict(),
-                    # Mode resets to auto on every reload; persist it.
-                    "mode": self._mode,
-                    "sysid": self._sysid.state_dict(),
-                },
-            )
-        await save_held(self._accuracy_store, "accuracy history", save)
+        await save_held(self._accuracy_store, "accuracy history", lambda: self._accuracy_store.async_save_if_changed(
+            lambda: {
+                "accuracy": self._accuracy.as_dict(),
+                # v5.2.0: the tank's lead record, alongside the room's
+                # rather than inside it.
+                "dhw_accuracy": self._dhw_accuracy.as_dict(),
+                "defrost": self._defrost.as_dict(),
+                "learner_entities": learner_entities(_ctx_of(self)._config),
+                "peaks": self._peak_tracker.as_dict(),
+                "comfort": self._comfort_learner.as_dict(),
+                # Mode resets to auto on every reload; persist it.
+                "mode": self._mode,
+                "sysid": self._sysid.state_dict(),
+            }))
 
     async def _async_load_energy_totals(self) -> None:
         stored = await load_mapping(self._energy_store, "energy totals")
@@ -5842,25 +5848,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     async def _async_save_energy_totals(self) -> None:
-        async def save() -> None:
-            await self._energy_store.async_wait_for_read()  # D1-s2-52
-            await self._energy_store.async_save_if_changed(
-                {
-                    **self._energy_totals,
-                    # The accumulators' stated period ("since"): written once
-                    # and then never -- a lifetime counter's start date does
-                    # not move, and the content-hash skip is what keeps this
-                    # store from writing every cycle for an unchanging field.
-                    "since": self._energy_totals_since,
-                    # The outage detector's heartbeat (#22): the last instant
-                    # this coordinator was alive. Numeric-key loaders skip it.
-                    # It advances every cycle, so this store writes every
-                    # cycle — the skip cannot be allowed to starve the
-                    # heartbeat, or a plain restart reads as a power cut.
-                    "last_tick": dt_util.now().isoformat(),
-                },
-            )
-        await save_held(self._energy_store, "energy totals", save)
+        await save_held(self._energy_store, "energy totals", lambda: self._energy_store.async_save_if_changed(
+            lambda: {
+                **self._energy_totals,
+                # The accumulators' start date, written once.
+                "since": self._energy_totals_since,
+                # The outage detector's heartbeat (#22): this coordinator was alive
+                # then. It makes every cycle's document a changed one.
+                "last_tick": dt_util.now().isoformat(),
+            }))
 
     def month_channel_totals(self, line: str) -> tuple[float, float] | None:
         """This month's (kWh, cost) for one accumulator channel.
@@ -6333,7 +6329,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         signals = self._pump_signals
         await self._fuse.review(FuseQuestion(
             now=dt_util.now(), amps=amps, smaller=smaller, candidate_kw=self.effective_config.fuse_kw_at(smaller),
-            stored=lambda: _stored_fuse_advisor(self._ledger_store),
             take_turn=lambda: solve_gate.admit_background(solve_gate.gate_for(self), "fuse"),
             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
@@ -6669,11 +6664,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _async_watch_learning_drift(self) -> None:
         """The #42 heartbeat: weekly snapshot, daily bias check, rollback."""
-        # Never act before the persisted ring has loaded: the first
-        # heartbeat would otherwise snapshot half-loaded learners into an
-        # empty ring and overwrite eight weeks of insurance with it.
-        if not self._snapshots_loaded:
-            return
+        # Never before the persisted ring has loaded: the first heartbeat would snapshot
+        # half-loaded learners into an empty ring, over eight weeks of insurance.
+        await self._snapshot_store.async_wait_for_read()
         now = dt_util.now()
 
         # #26's escape hatch: the vent detector is fed only by heat-loss
@@ -6776,13 +6769,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return True
 
     async def _async_load_snapshots(self) -> None:
-        try:
-            stored = await load_mapping(self._snapshot_store, "learner snapshots")
-        finally:
-            # Set even on failure: a lost store means an empty ring, and
-            # the insurance must keep running rather than disarm forever.
-            self._snapshots_loaded = True
-        if stored is not None:
+        if (stored := await load_mapping(self._snapshot_store, "learner snapshots")) is not None:
             self._snapshot_ring = SnapshotRing.from_dict(stored)
 
     async def _async_save_snapshots(self) -> None:
@@ -7225,7 +7212,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         model with errors it never made.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in SOLVING_MODES:
+        if self._mode not in SOLVING_MODES or self._sysid.active:  # as ``_file_lead_predictions`` voids its promises
             return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
@@ -7811,7 +7798,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _apply_comfort_weight(self) -> None:
         """Publish the comfort weight in a new configuration when the learner moves."""
-        CoordinatorContext.publish_config(_ctx_of(self), self, comfort_weight=self._comfort_weight())
+        CoordinatorContext.publish_config(self, comfort_weight=self._comfort_weight())
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
@@ -7910,7 +7897,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The slab pair must be the configured house's own (#943); the heat's interval is the meter's cycle.
             house=HousePlant.of_params(params), measured_heat_kw=self._learned.measured_heat_kw(),
         )
-        if override is None:
+        if override is None or self._entry_released or self._mode not in SOLVING_MODES:  # either may turn during the await
             return
         # The override rides the plan base (#1752), so a later cycle that
         # keeps the plan still actuates the experiment's own command.

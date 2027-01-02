@@ -2573,12 +2573,8 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
         _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
     me._fuse_kw = lambda: cls._fuse_kw(me)
 
-    async def nothing_stored(_store):
-        return None
-
     now = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
-    with mock.patch.object(co.dt_util, "now", lambda: now), \
-            mock.patch.object(co, "_stored_fuse_advisor", nothing_stored):
+    with mock.patch.object(co.dt_util, "now", lambda: now):
         asyncio.run(cls._maybe_run_fuse_advisor(me, SimpleNamespace()))
     return me._fuse.verdict, len(calls)
 
@@ -3783,7 +3779,6 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     async def save():
         calls.append("save")
 
-    c._snapshots_loaded = True
     c._snapshot_ring = ring
     c._rollback_done_for_alarm = rollback_done
     c._inputs_unhealthy = lambda: state["reason"]
@@ -8985,7 +8980,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         gate = solve_gate.SolveGate()
         for took in seconds:
             with mock.patch.object(solve_gate, "time", SimpleNamespace(monotonic=lambda: took)):
-                solve_gate.end_solve(gate, "auto")
+                solve_gate.end_solve(gate, False)
         return solve_gate.expected_s(gate)
 
     guesses = [expected(*row) for row in (
@@ -15617,7 +15612,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     # --- solve_gate.py ---
     g_sg = solve_gate.SolveGate()
     g_sg.rerun = True
-    end_ret = solve_gate.end_solve(g_sg, "optimize")
+    end_ret = solve_gate.end_solve(g_sg, False)
     rerun_val = solve_gate.take_rerun(g_sg)
     rerun_cleared = not solve_gate.take_rerun(g_sg)
     @_dc(frozen=True)

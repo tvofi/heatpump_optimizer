@@ -17,7 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Awaitable, Callable, Mapping, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, Coroutine, Mapping, NamedTuple, cast
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -76,18 +76,20 @@ def watch_tank(
     guard: LegionellaGuard,
     lock: Callable[[], asyncio.Lock],
     refresh: Callable[[], Awaitable[None]],
+    run: Callable[[Coroutine[Any, Any, None]], Awaitable[None]],
 ) -> None:
     """Read the tank every minute, where a probe and a cycle are configured.
 
     A cycle that stopped being held since the last reading is followed at once,
-    under the step tail's lock, and one refresh is asked for.
+    under the step tail's lock, and one refresh is asked for. ``run`` is the
+    entry's: a reading its unload overtakes ends there (D1-s1-78).
     """
     params = guard._params()
     if not (guard._has_probe() and params.dhw_enabled and params.legionella_cycle_active):
         return
     held = [False]
 
-    async def tick(_now: datetime) -> None:
+    async def sample() -> None:
         await guard.async_sample()
         ended = held[0] and not guard.holding and guard.boost_active
         held[0] = guard.holding
@@ -95,6 +97,9 @@ def watch_tank(
             async with lock():
                 await guard.follower.async_follow()
             await refresh()
+
+    async def tick(_now: datetime) -> None:
+        await run(sample())
 
     entry.async_on_unload(async_track_time_interval(hass, tick, SAMPLE_EVERY))
 
