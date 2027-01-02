@@ -95,18 +95,33 @@ Triage survivors (equivalent vs gap vs wrong ledger script), D3.M1/M3/M4/M5, ans
 REPORT.json (dev/audit/config/finding.schema.json), ids D3-sN-71.., check_report.mjs clean, no machine paths,
 under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
 
-## Numbers at Sat 00:06 UTC
+## Numbers at Sat 00:48 UTC
 ```
-tier 0 {'sites': 1634, 'done': 42, 'stale': 0, 'left': 1586, 'owed plain': 6}
-tier 1 {'sites': 1561, 'done': 42, 'stale': 0, 'left': 1516, 'owed plain': 3}
-tier 2 {'sites': 1833, 'left': 1790, 'stale': 2, 'done': 36, 'owed plain': 7}
-tier 3 {'sites': 1445, 'done': 32, 'stale': 1, 'left': 1409, 'owed plain': 4}
-tier 4 {'sites': 931, 'done': 21, 'stale': 0, 'left': 909, 'owed plain': 1}
-tier 5 {'sites': 125, 'done': 3, 'stale': 0, 'left': 122}
-done 176 of 7529 | stale 3 killed by another script 1 follow-up open 2 every script lets it live 0
+--- first machine
+tier 0 {'sites': 1438, 'done': 51, 'let live': 0, 'left': 1382, 'owed plain': 5}
+tier 1 {'sites': 1374, 'done': 42, 'let live': 0, 'left': 1329, 'owed plain': 3}
+tier 2 {'sites': 1614, 'left': 1572, 'let live': 2, 'done': 36, 'owed plain': 6}
+tier 3 {'sites': 1271, 'done': 32, 'let live': 1, 'left': 1235, 'owed plain': 4}
+tier 4 {'sites': 820, 'done': 21, 'let live': 0, 'left': 798, 'owed plain': 1}
+tier 5 {'sites': 125, 'done': 3, 'let live': 0, 'left': 122}
+this machine's part: 185 of 6642 done | let live 3 | killed by another script 1 | candidates 0
+night rows {'killed': 9, 'survived': 15}
+workers 2 tracebacks 0 rows 3850 nulls 66 red 0
+ 00:48:25 up  1:35,  4 users,  load average: 56.31, 55.48, 45.17
+Mem:           23464       12194        2359         251        9617       11269
+02 00:39:35 worker 0 started 456521
+02 00:39:37 worker 1 started 456588
+{"t": 1798850677, "cpu": 519, "rows": 3842, "load": 62.619140625, "workers": 2}
+--- second machine
+tier 0 {'sites': 196, 'left': 195, 'let live': 0, 'owed plain': 1}
+tier 1 {'sites': 187, 'left': 187, 'let live': 0}
+tier 2 {'sites': 219, 'left': 218, 'let live': 0, 'owed plain': 1}
+tier 3 {'sites': 174, 'left': 174, 'let live': 0}
+tier 4 {'sites': 111, 'left': 111, 'let live': 0}
+this machine's part: 0 of 887 done | let live 0 | killed by another script 0 | candidates 0
+night rows {}
 workers 0 tracebacks 0 rows 3826 nulls 49 red 0
- 00:06:48 up 53 min,  1 user,  load average: 32.10, 31.77, 29.23
-Mem:           23464       12159         481         499       11749       11304
-tail: cannot open '' for reading: No such file or directory
-tail: cannot open '' for reading: No such file or directory
+ 00:48:28 up 3 days, 21:53, 10 users,  load average: 15.11, 16.36, 17.01
+Mem:           36864        9713       26303        5675        6522       27150
+tmpfs            32G  3.5G   28G  12%shm
 ```
