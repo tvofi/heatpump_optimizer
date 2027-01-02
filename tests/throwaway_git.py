@@ -29,12 +29,11 @@ call made in its repository (a production tool the test drives runs its own):
          `gc.auto=0` through GIT_CONFIG_COUNT. GIT_CONFIG_PARAMETERS is
          DROPPED, not overridden. Git reads it after GIT_CONFIG_COUNT, so an
          inherited `-c maintenance.auto=true` would win (git 2.55.0, #2051).
-  local  `throwaway_git_init()` writes the same two keys into the new
-         repository's own config (`throwaway_git_clone()` through `clone -c`), so a git call made WITHOUT this environment
-         -- the tool under test -- still reads auto-maintenance as off. The
-         one thing that beats it is command-scope config in that caller's own
-         environment (GIT_CONFIG_PARAMETERS / GIT_CONFIG_COUNT), which only the
-         env layer can remove.
+
+  local  `throwaway_git_init()` writes the same two keys into the new repo's
+         config (`throwaway_git_clone()` uses `clone -c`). A git call made
+         without this environment still sees auto-maintenance off. Only
+         caller-supplied command-scope config beats it, which the env layer removes.
 
 `maintenance.auto=false` is the key git consults before it spawns
 auto-maintenance at all (run-command.c prepare_auto_maintenance); `gc.auto=0`
