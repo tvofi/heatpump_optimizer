@@ -1,1 +1,1 @@
-G19 test bench status (INCOMPLETE: message-path tail and hot-water remain)
+G19 test bench: 5 ready heads complete and pushed (partial: hot-water not Ready, settings-table #5184 reds)

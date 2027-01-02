@@ -33,3 +33,14 @@ tests/entities.py	1	4 of 3535 ENTITY CHECKS FAILED	4457	hpo-burst
 tests/arch_score.py	0	ALL 660 ARCHITECTURE SCORE CHECKS PASSED	6391	hpo-burst
 tests/features_model.py	0	ALL 1228 FEATURE CHECKS (MODEL SEAM) PASSED	1957	hpo-burst
 tests/features_surface.py	0	ALL 1646 FEATURE CHECKS (surface) PASSED	505	hpo-burst
+tests/optimality.py	0	ALL 116 OPTIMALITY CHECKS PASSED	163	hpo-burst2
+tests/features_actuation.py	0	ALL 767 FEATURE CHECKS (ACTUATION SEAM) PASSED	208	hpo-burst2
+tests/boost_drift_replay.py	0	ALL 46 BOOST DRIFT CHECKS PASSED	272	hpo-burst2
+tests/features_dhw.py	0	ALL 226 FEATURE CHECKS (DHW SEAM) PASSED	102	hpo-burst2
+tests/features_inputs.py	0	ALL 414 FEATURE CHECKS (inputs) PASSED	42	hpo-burst2
+tests/features_cycle.py	0	ALL 105 FEATURE CHECKS (CYCLE SEAM) PASSED	6	hpo-burst2
+tests/arch_score_head.py	0	ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED	104	hpo-burst2
+tests/env_drift.py	0	NO UNCLAIMED DRIFT: 57 scenario(s) checked against 4a56951fdb79024aee6ab0f2222a0be2eccc716f	242	hpo-burst2
+tests/features_plan.py	0	ALL 709 FEATURE CHECKS (PLAN SEAM) PASSED	1025	hpo-burst2
+tests/stress.py	0	ALL 139 STRESS CHECKS PASSED	315	hpo-burst2
+tests/harness_headers.py	0	ALL 123 HARNESS HEADER CHECKS PASSED	126	hpo-burst2

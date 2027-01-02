@@ -43,3 +43,4 @@ tests/boost_drift_replay.py	0	ALL 46 BOOST DRIFT CHECKS PASSED	1032	hpo-burst
 tests/optimality.py	0	ALL 116 OPTIMALITY CHECKS PASSED	1056	hpo-burst
 tests/features_plan.py	0	ALL 709 FEATURE CHECKS (PLAN SEAM) PASSED	5932	hpo-burst
 tests/stress.py	0	ALL 139 STRESS CHECKS PASSED	1853	hpo-burst
+tests/harness_headers.py	0	ALL 123 HARNESS HEADER CHECKS PASSED	132	hpo-burst2
