@@ -21,6 +21,7 @@ from collections.abc import Callable
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from .const import finite_float
 from .log_latch import log_held
 from .write_record import DAY_S, Sent, delivers_to
 
@@ -47,6 +48,12 @@ def owed(hass: Any, *targets: Any) -> Sent:
     """What a command that did not arrive is: :attr:`Sent.OWED`, the next minute's, and :attr:`Sent.HELD`, the next step's or
     cycle's, once :data:`RETRIES_PER_DAY` calls of one of ``targets`` have raised in 24 h. An entity that is away costs no call."""
     return Sent.HELD if any(len(_raised(hass, str(target))) > RETRIES_PER_DAY for target in targets if target) else Sent.OWED
+
+
+def shows(state: Any, attribute: str, sent: float, tolerance: float) -> bool:
+    """Whether a set-point entity's ``state`` shows ``sent``: a thermostat in its ``temperature`` attribute, a number in the state."""
+    reads = finite_float(getattr(state, "attributes", {}).get(attribute, getattr(state, "state", None)))
+    return reads is not None and abs(reads - sent) <= tolerance
 
 
 async def call(

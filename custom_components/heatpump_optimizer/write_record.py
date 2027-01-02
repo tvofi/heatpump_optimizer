@@ -87,7 +87,7 @@ class Standing:
     #: The stamps of the writes of a standing value again in the last 24 h.
     resent: deque[float] = field(default_factory=deque)
 
-    def ask(self, value: float, before: float | None = None, *, by_hand: bool = False) -> None:
+    def sending(self, value: float, before: float | None = None, *, by_hand: bool = False) -> None:
         """``value`` is about to be sent to an entity that reads ``before``: owed until it landed, :meth:`saw` it or it is dropped."""
         self.asked = value, before, by_hand
 
@@ -135,9 +135,7 @@ class Standing:
         somebody set ahead of an outage stays theirs, and one set after it is no loss. A command still :attr:`asked`
         for arrived once the entity shows it, and is over where a ``person`` sets another value: neither is sent again.
         """
-        if self.asked is not None and after is not None and after != before and ((ours := _near(after, tolerance, self.asked[0])) or person):
-            self.landed(now)
-            self.theirs = not ours
+        if self._settled(before, after, person, tolerance, now):
             return
         if after != before and _near(before, tolerance, self.written):
             self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
@@ -150,6 +148,16 @@ class Standing:
             late_call = self.raised_at is not None and now - self.raised_at < HELD_GRACE_S
             self.gone, self.raised_at = late_call or (self.gone and before is None), None
             self.theirs = self.theirs or person or not self._dropped(after, tolerance)
+
+    def _settled(self, before: float | None, after: float | None, person: bool, tolerance: float, now: float) -> bool:
+        """Whether the change ends the command still :attr:`asked` for: it arrived, or a ``person`` set another value."""
+        if self.asked is None or after is None or after == before:
+            return False
+        ours = _near(after, tolerance, self.asked[0])
+        if ours or person:
+            self.landed(now)
+            self.theirs = not ours
+        return ours or person
 
     def _dropped(self, value: float | None, tolerance: float) -> bool:
         """Whether the entity shows ``value`` because it dropped ours: after an outage, or one from before ours, which a

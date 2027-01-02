@@ -258,7 +258,7 @@ class ValveTarget:
         if not await arm():
             self.standing.unsent()
             return Sent.HELD
-        self.standing.ask(target_c, reading_c, by_hand=by_hand)
+        self.standing.sending(target_c, reading_c, by_hand=by_hand)
         self.problem = await send(target_c)
         if self.problem is not None:
             self.standing.unsent(now)

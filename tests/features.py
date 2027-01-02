@@ -56942,7 +56942,7 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _t5_pump_fail = _t5_pumps(vvc_pump_entity="switch.vvc", fail=True)
 R.check(
     "a pump command that FAILED is not remembered as done",
-    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items()} == {}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items() if s.written is not None} == {}
     and _t5_pump_fail._t5_escaped is None,
     f"commanded {list(_circ.commanded(_t5_pump_fail.entry).items())!r}, escaped "
     f"{_t5_pump_fail._t5_escaped!r} -- recording before the call succeeds "
@@ -56956,7 +56956,7 @@ _t5_pump_plan = _t5_pumps(
 )
 R.check(
     "the space pump follows a solved plan, indexed from the plan's own clock",
-    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items()} == {"switch.space": True}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items() if s.written is not None} == {"switch.space": True}
     and _t5_pump_plan._t5_escaped is None,
     f"{list(_circ.commanded(_t5_pump_plan.entry).items())!r} from a plan heating at the "
     "current step -- the index comes from the plan's first timestamp against "
@@ -62741,8 +62741,7 @@ class _G5HaServices(_HarnessFakeServices):
 
 def _g5_unit(observed=False, **config):
     service = _G5Service()
-    hass = SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service))
-    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call: _g5_door.call(hass, *call), service.read_state)
+    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call, hass=SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service)): _g5_door.call(hass, *call), service.read_state)
     switch.observed = observed
     return switch, service
 
@@ -66854,14 +66853,14 @@ async def _r11ar_again_scn(off):
     between that and cycle 2, whose action asks for the same things."""
     hass, entry, c, _written = await _r11ar_plant(idle=False)
     action = {"heat_pump_on": True, "displace_value": 2.0, "valve_target": 20.0}
-    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()})
+    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
     _r11ar_settle(hass)
     recorded = None
     if off:
         await c.async_set_mode(_R11AR_OFF, refresh=False)
         await _r11ar_cycle(c, 16)
         _r11ar_settle(hass)
-        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()})
+        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
     c._mode, c._current_action = _R11AR_AUTO, dict(action)
     c._freq_last_write = None  # no write inside the rate limit
@@ -67221,7 +67220,7 @@ async def _r11awc_release_scn(off):
         _r11ar_settle(hass)
         after = {
             "valve": c._valve_target.commanded_c, "freq": c._freq_watchdog.commanded,
-            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()},
+            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None},
             "arbiter": sorted(set(_r11awc_pa.state_for(c).written) - {"space_setpoint"}),
         }
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
@@ -67486,10 +67485,10 @@ async def _r11ar_pump_stale_scn(pump, field, entity):
     await _r11ar_circ.command(hass, entry, config, pump, False, "r")
     _r11ar_settle(hass)
     off = hass.states.get(entity).state
-    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
+    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_or.async_cycle(hass, entry, config, False, True)
     calls = _r11ar_settle(hass)
-    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}, _r11ar_n(calls, entity)
+    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}, _r11ar_n(calls, entity)
 
 
 _r11ar_ps = _r11ar_try(_r11ar_aio.run, _r11ar_pump_stale_scn(
@@ -67522,7 +67521,7 @@ async def _r11ar_failed_cmd_scn(fail):
     hass.services.async_call = call
     config = {"vvc_pump_entity": "switch.vvc_pump"}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
-    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
+    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
     return recorded, attempts
 
@@ -67550,7 +67549,7 @@ async def _r11ar_refused_arm_scn(busy):
     if busy:  # the key's restore is in flight: the arm is refused
         held.busy.add(_r11ar_circ.DHW)
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, False, "r")
-    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
+    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
 
 
 def _r11ar_neutrals():
@@ -67614,20 +67613,18 @@ async def _r11ar_tail_scn(kind, last, target):
     """One write tail from ``last`` to ``target``: (its answer, the values sent)."""
     from heatpump_optimizer.freq_control import FrequencyWatchdog
     from heatpump_optimizer.mixing_valve import ValveTarget
-    from heatpump_optimizer.write_record import Sent, Standing
     sent = []
 
     async def arm():
         return True
 
     async def send(value):
-        sent.append(value)
-        return Sent.LANDED if kind == "freq" else None  # the valve's send answers None: written
+        return sent.append(value) or (_r11ar_circ.Sent.LANDED if kind == "freq" else None)  # the valve's send answers None: written
     if kind == "freq":
         tail = FrequencyWatchdog()
         tail.commanded = last
     else:
-        tail = ValveTarget(epsilon_k=0.5, standing=Standing(written=last))
+        tail = ValveTarget(epsilon_k=0.5, standing=_r11ar_circ.Standing(written=last))
     return bool(await tail.command(target, arm, send)), sent
 
 
@@ -96595,9 +96592,8 @@ R.check(
 # take it as the person's), and a written record becomes the dropped one.
 # Control: before each, the fact is held.
 _fb_wr_sent, _fb_wr_coord, _fb_wr_held = _fb_own([25.8], arm=False)
-_fb_wr_before = dict(_fb_wr_held.dropped)
+_fb_wr_before = dict(_fb_wr_held.dropped); _fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("25.0", attributes={"min": 15, "max": 45, "step": 0.1}))
-_fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
 _fb_aio.run(_fb_pa._write(_fb_wr_coord, _fb_wr_coord.arbiter_inputs(), "space_setpoint", 25.8, _FB_NOW))
 _fb_wr_written = _fb_wr_held.written.pop("space_setpoint", (None,))[0]
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("26.0", attributes={"min": 15, "max": 45, "step": 0.1}))

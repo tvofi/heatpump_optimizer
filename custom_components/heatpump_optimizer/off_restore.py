@@ -680,6 +680,14 @@ def watch_change(
     entry.async_on_unload(_end)
 
 
+def watch_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str, standing: Callable[[], Standing | None]) -> None:
+    """:func:`watch_change` of an entity that is on or off (``inputs.reads_on``): 1.0 on, 0.0 off, None for neither."""
+    def shown(state: Any) -> float | None:
+        on = reads_on(getattr(state, "state", None), entity_id)
+        return None if on is None else float(on)
+    watch_change(hass, entry, entity_id, standing, shown, lambda: 0.0)
+
+
 def _stop_switches(config: Any) -> dict[str, Restorer]:
     """The configured ``stop=True`` switches, by key."""
     made = {key: _CONSUMERS[key](config) for key, stop in _STOP_RESTORES.items() if stop}

@@ -214,7 +214,7 @@ from .pump_slots import (
 )
 from .inputs import (
     InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
-    plain_number, reads_on, setpoint_range_c, write_setpoint_c,
+    plain_number, setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
@@ -1934,16 +1934,10 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
     """
     await _lead_mode(coord, on)
     told = state_for(coord).supply_told
-    told.ask(float(on))
-    off_restore.watch_change(coord.hass, coord.entry, entity_id, lambda: told, lambda state: _shown_on(state, entity_id), lambda: 0.0)
+    told.sending(float(on))
+    off_restore.watch_switch(coord.hass, coord.entry, entity_id, lambda: told)
     if await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason) is not Sent.OWED:
         told.asked = None
-
-
-def _shown_on(state: Any, entity_id: str) -> float | None:
-    """What a power switch's ``state`` shows: 1.0 on, 0.0 off, None for neither."""
-    on = reads_on(getattr(state, "state", None), entity_id)
-    return None if on is None else float(on)
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:

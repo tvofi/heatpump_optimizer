@@ -11521,7 +11521,7 @@ async def _wd_supply_tick(answers):
     async def write(on):
         wrote.append(minute)
         if left.pop(0) == "owed":
-            held.supply_told.ask(1.0)
+            held.supply_told.sending(1.0)
     wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
     step = _WD_T0
     held.supply = (step - timedelta(minutes=15), False)
@@ -11848,7 +11848,7 @@ def _wd_half_gone():
     for action in (True, None):
         held, wrote = _ca_pa.ArbiterState(), []
         held.supply = (_WD_T0, True)
-        held.supply_told.ask(1.0)
+        held.supply_told.sending(1.0)
 
         async def write(on, wrote=wrote):
             wrote.append(on)
@@ -12018,14 +12018,14 @@ R.check("a valve behind a number is sent its target again after each of these, a
         _wd_wh["number.v"] == [(n, 1, 0) for n in (0, 1, 1, 1, 1, 0, 0, 1, 1, 0)], f"{_wd_wh!r}")
 
 
-async def _wd_between(what, how, changes, minutes=6):
+async def _wd_between(what, how, changes, want=lambda _minute: True, minutes=6):
     """One output told its value at minute 0 and asked again each minute, as the tick does: the minutes it was called.
 
     ``how(minute)`` is what a call does: ``raise``, ``arrive`` and raise, ``late`` (raise, and arrive ahead of the next
-    minute), ``unread`` (raise, and the entity reads unknown) or None, it lands. ``changes``: minute -> (the state shown ahead
-    of that minute's pass, the user who set it)."""
+    minute), ``unread`` (raise, and the entity reads unknown), ``slow`` (no raise, shown ahead of the next minute) or None, it
+    lands. ``changes``: minute -> (the state shown ahead of that minute's pass, the user who set it); ``want``: what it is told."""
     entity = {"switch": "switch.hp", "pump": "switch.p", "valve": "number.v"}[what]
-    old, told = ("21", "24") if what == "valve" else ("off", "on")
+    old, told = ("21", "24.2") if what == "valve" else ("off", "on")  # a valve that shows a command on its own step
     c = _rb_coord({entity: FakeState(old, unit="°C", attributes={"min": 15, "max": 45, "step": 0.5})}, **{
         {"switch": "heat_pump_switch_entity", "pump": "vvc_pump_entity", "valve": "mixing_valve_write_entity"}[what]: entity})
     c.entry.runtime_data = c
@@ -12044,10 +12044,10 @@ async def _wd_between(what, how, changes, minutes=6):
         calls.append(minute)
         does = how(minute)
         if does in (None, "arrive", "unread"):
-            put("unknown" if does == "unread" else told)
-        if does == "late":
-            late.append(told)
-        if does:
+            put("unknown" if does == "unread" else told if want(minute) else old)
+        if does in ("late", "slow"):
+            late.append(told if want(minute) else old)
+        if does not in (None, "slow"):
             raise RuntimeError("the device did not answer in time")
     c.hass.services.async_call = call
 
@@ -12068,9 +12068,9 @@ async def _wd_between(what, how, changes, minutes=6):
             if what == "switch":
                 await _ca_pa._supply_half(held, wiring, _WD_T0, clock.now)
             elif what == "pump":
-                await _wd_ci.command(c.hass, c.entry, c.effective_config, _wd_ci.DHW, True, "t")
+                await _wd_ci.command(c.hass, c.entry, c.effective_config, _wd_ci.DHW, want(minute), "t")
             else:
-                await number_restore.command_valve(c.hass, c.entry, EntryConfig.from_mapping(c.effective_config), valve, 24.0, arm)
+                await number_restore.command_valve(c.hass, c.entry, EntryConfig.from_mapping(c.effective_config), valve, 24.0 if want(minute) else 21.0, arm)
             clock.on(minutes=1)
     return calls
 
@@ -12086,18 +12086,59 @@ def _wd_betweens(what):
         ("raised, reads unknown, a person at 3", lambda _m: "unread", {3: (by_hand, "u")}),
         ("refused to 2", lambda m: "raise" if m < 3 else None, {}),
         ("refused, then away and back", lambda m: "raise" if m < 1 else None, {1: ("unavailable", None), 2: (old, None)}),
-        ("landed, a person at 2", lambda _m: None, {2: (by_hand, "u")}))}
+        ("landed, shown a minute later", lambda _m: "slow", {}), ("landed, a person at 2", lambda _m: None, {2: (by_hand, "u")}))}
 
 
 _wd_bw = {what: _wd_betweens(what) for what in ("switch", "pump", "valve")}
 R.check("a command that raised and arrived, at once or before the next minute, is not sent again over what a person or the device does next, by the power switch, a pump "
         "or a valve; an entity that reads unknown is told again until a person sets it; null: one refused, or away meanwhile, is told until it lands",
-        all(list(rows.values()) == [[0], [0], [0], [0], [0, 1, 2], [0, 1, 2, 3], [0, 2], [0]] for rows in _wd_bw.values()), f"{_wd_bw!r}")
+        all(list(rows.values()) == [[0], [0], [0], [0], [0, 1, 2], [0, 1, 2, 3], [0, 2], [0], [0]] for rows in _wd_bw.values()), f"{_wd_bw!r}")
+
+# Told its old value, then another that is lost, then the old one again: the lost command is over, whoever sets it next.
+_wd_un = [_wd_run(_wd_between(what, lambda m: "raise" if m == 1 else "slow", {3: (value, "u")}, lambda m: m == 1)) for what, value in (("pump", "on"), ("valve", "24"))]
+R.check("a lost command the plan took back is over: a person who sets that value later keeps it", _wd_un == [[0, 1]] * 2, f"{_wd_un!r}")
 
 
-async def _wd_cut(fail, spent=0, late=False, on_for=120):
+def _wd_sending(before, after, person):
+    """A command for 24 to an entity that read 21, which then changes from ``before`` to ``after``: (still asked for, written, theirs)."""
+    told = _wr.Standing()
+    told.sending(24.0, 21.0, by_hand=True)
+    told.saw(before, after, person, after is None, 0.25, 0.0)
+    return told.asked is not None, told.written, told.written and told.theirs
+
+
+_wd_as = [_wd_sending(*case) for case in ((21.0, 24.0, False), (21.0, 22.0, True), (21.0, 22.0, False), (21.0, None, True), (21.0, 21.0, True), (None, 21.0, False))]
+R.check("a command on its way has arrived once the entity shows it and is over where a person sets another value; null: a value nobody signed for, one that "
+        "is gone and a change that leaves the value leave it asked for",
+        _wd_as == [(False, 24.0, False), (False, 24.0, True)] + [(True, None, None)] * 4, f"{_wd_as!r}")
+
+
+async def _wd_reads(write, entity, state):
+    """What ``write`` answers where its call raises and the entity then shows ``state``."""
+    hass = FakeHass(states={entity: FakeState("20", unit="°C", attributes={"step": 0.5})})
+
+    async def call(*_a, **_kw):
+        hass.states.set(entity, state)
+        raise RuntimeError("the device did not answer in time")
+    hass.services.async_call = call
+    try:
+        return (await write(hass)).name
+    except RuntimeError:
+        return "raised"
+
+
+_wd_rd = [_wd_run(_wd_reads(lambda h, e=entity: _wd_in.write_setpoint(h, e, 24.0), entity, FakeState(state, attributes={"step": 0.5, "target_temp_step": 0.5, **attrs})))
+          for entity, state, attrs in (("number.v", "24", {}), ("number.v", "24.2", {}), ("number.v", "24.3", {}), ("number.v", "unknown", {}),
+                                       ("climate.v", "heat", {"temperature": 24.0}), ("climate.v", "heat", {"temperature": 20.0}), ("climate.v", "heat", {}))]
+_wd_rd += [_wd_run(_wd_reads(lambda h: _wd_ci._send(h, "switch.p", 1.0), "switch.p", FakeState(state))) for state in ("on", "off")]
+R.check("a set-point or a pump's restore whose call raised landed where the entity shows it, within half a step; null: any other reading, or none, raises",
+        _wd_rd == ["LANDED", "LANDED", "raised", "raised", "LANDED", "raised", "raised", "LANDED", "raised"], f"{_wd_rd!r}")
+
+
+async def _wd_cut(fail, spent=0, late=False, on_for=120, cut_at=None):
     """Three warm readings 15 minutes apart on a pump that runs: (calls, cuts counted, the cut booked, what held the last reading back). ``late``:
-    the off arrives and the call raises all the same; ``on_for``: the minutes the switch has read on at the second reading and the third."""
+    the off arrives and the call raises all the same; ``on_for``: the minutes the switch has read on at the second reading and the third;
+    ``cut_at``: an earlier cycle's cut."""
     c = _rb_coord({"switch.hp": FakeState("on", last_updated=_WD_T0 - timedelta(hours=2)), "sensor.room": FakeState("23.0", unit="°C")},
                   heat_pump_switch_entity="switch.hp", indoor_temp_entity="sensor.room")
     calls, spawned = [], []
@@ -12110,7 +12151,7 @@ async def _wd_cut(fail, spent=0, late=False, on_for=120):
             raise RuntimeError("the device did not answer")
     c.hass.services.async_call = call
     _wd._raised(c.hass, "switch.hp").extend([_wd.time.time()] * spent)
-    held = early_cutoff.CutoffState(cycle_end=_WD_T0 + timedelta(hours=1))
+    held = early_cutoff.CutoffState(cycle_end=_WD_T0 + timedelta(hours=1), cut_at=cut_at)
     wiring = early_cutoff.CutoffInputs(c.arbiter_inputs, None, c.entry, lambda job, **_kw: spawned.append(job), lambda: False)
     with _WdClock() as clock, _WdLog(), _BrSwap(early_cutoff, _exempt=lambda *_a, **_k: None, switch_age=lambda *_a: timedelta(minutes=on_for if calls else 120),
                                                 threshold=lambda *_a: 21.0, _other_zone_cold=lambda *_a: False):
@@ -12122,10 +12163,10 @@ async def _wd_cut(fail, spent=0, late=False, on_for=120):
     return len(calls), held.count, held.cut_this_cycle, held.last_held
 
 
-_wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 0, True), (True, 15), (True, 0, False, 14), (True, 0, False, 15))]
+_wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 0, True), (True, 15), (True, 0, False, 14), (True, 0, False, 15), (False, 0, False, 120, _WD_T0 - timedelta(hours=3)))]
 R.check("an early cut-off the switch did not hear is sent again at each warm reading and counted once; null: one that arrived, its call raised or not, "
         "one past the day's retries and one switched on again since stay one call; every one stays booked for the learners",
-        _wd_cu == [(1, 1, True, "already_cut"), (3, 1, True, None)] + [(1, 1, True, "already_cut")] * 3 + [(3, 1, True, None)], f"{_wd_cu!r}")
+        _wd_cu == [(1, 1, True, "already_cut"), (3, 1, True, None)] + [(1, 1, True, "already_cut")] * 3 + [(3, 1, True, None), (1, 1, True, "already_cut")], f"{_wd_cu!r}")
 
 
 R.section("Heating the frost hold began is no leg of the plan (#5079)")

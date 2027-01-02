@@ -128,12 +128,12 @@ async def command(
     if told.written == on and not again:
         told.asked = None
         return Sent.HELD
-    off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
+    off_restore.watch_switch(hass, entry, entity_id, lambda: commanded(entry).get(entity_id))
     async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
         if not (off_restore.take_stop(entry, pump) if _for_stop else await off_restore.async_arm(hass, entry, config, pump)):
             told.unsent()
             return Sent.HELD
-        told.ask(float(on), reading, by_hand=True)
+        told.sending(float(on), reading, by_hand=True)
         sent = await send_command(hass, *_service(entity_id, on), owner=entry, key=f"pump_command:{entity_id}",
                           text="Could not command pump %s: %s", args=(entity_id,), arrived=lambda: _reading(hass, entity_id) == on)
     if sent:
