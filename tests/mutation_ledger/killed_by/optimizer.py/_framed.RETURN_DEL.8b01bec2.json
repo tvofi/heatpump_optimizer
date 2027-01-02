@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_framed RETURN_DEL 8b01bec2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return opt._build_result(h, solved, savings=savings, deferred_cost=deferred_cost, fuel_cost=fuel_cost)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=18."
+}

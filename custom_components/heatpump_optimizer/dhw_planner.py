@@ -34,7 +34,7 @@ from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask,
     place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
-    walk_to_shortfall, whole_charges, with_placement_ban,
+    whole_charges, with_placement_ban,
 )
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
@@ -1947,7 +1947,9 @@ class DhwPlanner:
         last: tuple[int, int, float, float] | None = None
         temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
-            k = walk_to_shortfall(self, ctx, temps, walk_from, plan, draw_rates, requirement, unreachable)
+            self._dhw_extend_temps(temps, walk_from, plan, outdoor_temps, draw_rates, dt, humidity)
+            k = self._dhw_shortfall(
+                temps, plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, requirement, unreachable)[2]
             if k is None:
                 break
             if last is not None and k == last[0] and float(temps[k + 1]) <= last[3]:
@@ -1965,12 +1967,10 @@ class DhwPlanner:
             ceiling = np.maximum(max_temp - 1.0, float(requirement[k]))
 
             def usable(j: int) -> bool:
-                if j <= blocked.get(k, -1):
-                    return False
-                if forced_off is not None and forced_off[j]:
-                    return False
                 return bool(
-                    plan[j] < p_dhw_max - 1e-6
+                    j > blocked.get(k, -1)
+                    and not (forced_off is not None and forced_off[j])
+                    and plan[j] < p_dhw_max - 1e-6
                     and temps[j + 1] < ceiling[j] - 0.1
                 )
 

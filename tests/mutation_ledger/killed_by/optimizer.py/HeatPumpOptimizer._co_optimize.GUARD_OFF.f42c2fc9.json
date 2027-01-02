@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize GUARD_OFF f42c2fc9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if not _failed(candidate.status) and _hot_water_better(self, h, draw_rates, incumbent, candidate):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}
