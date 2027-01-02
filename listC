@@ -1,0 +1,20 @@
+3 cool winter_cold plan=share/name true=ua/first
+3 cool winter_cold plan=ua/first true=ua/first
+3 cool winter_cold plan=share/first true=ua/first
+3 sun shoulder plan=share/name true=ua/first
+3 sun shoulder plan=ua/first true=ua/first
+3 sun shoulder plan=share/first true=ua/first
+3 small winter_cold plan=share/name true=ua/first
+3 small winter_cold plan=ua/first true=ua/first
+3 small winter_cold plan=share/first true=ua/first
+3 alike winter_cold plan=share/name true=ua/first
+3 alike winter_cold plan=ua/first true=ua/first
+3 alike winter_cold plan=share/first true=ua/first
+3 sun shoulder plan=share/name true=share/name
+3 small winter_cold plan=share/name true=share/name
+8 cool winter_cold plan=share/name true=ua/first
+8 cool winter_cold plan=ua/first true=ua/first
+8 sun shoulder plan=share/name true=ua/first
+8 sun shoulder plan=ua/first true=ua/first
+3 cool winter_cold plan=ua/first true=ua/first loss=1.15
+3 sun shoulder plan=ua/first true=ua/first loss=1.15
