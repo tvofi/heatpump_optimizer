@@ -8,6 +8,8 @@ Alternative not taken: converting by the browser's zone (the helper as it was) i
 
 Combinations (`D12.md`): home zone (Stockholm, New York, Kolkata, UTC) by browser zone (the same four) by instant (winter, summer, midnight, both sides of each clock change) in `tests/card.mjs`; an unknown, unavailable or absent return entity leaves the field empty; without `time_zone` the browser's zone is used.
 
+Closes #5803
+
 Base: `fix/r13-repairs-v12-0-1` (#5800).
 
 ## Head
