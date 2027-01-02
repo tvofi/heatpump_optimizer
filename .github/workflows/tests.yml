@@ -2056,6 +2056,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      # `filter` above: an old file is fetched when git reads it. Most readers take a
+      # git command that fails for "no such file", so the last step asks git's own log.
+      - name: Record what git does
+        run: git config --global trace2.eventTarget "$RUNNER_TEMP/git-events.jsonl"
+
       # R9-CI-SKIP, step 1 of 3: identify what a heavy lane would be judged
       # on -- the three-dot diff CONTENT against the merge base (the same ref
       # `fast` resolves as GOLDEN_REF), and the merge-base commit itself.
@@ -2096,6 +2101,7 @@ jobs:
           # on a pull request, the branch head on a dispatch -- so a branch
           # that moves under this run cannot key a proof off a diff the lanes
           # never judged.
+          set -o pipefail  # a diff git could not write must not get the hash of an empty one
           DIFF=$(git diff "$MB"..."$GITHUB_SHA" | git hash-object --stdin)
           {
             echo "branch=$BRANCH"
@@ -2260,6 +2266,17 @@ jobs:
             cat "$RUNNER_TEMP/affected/affected.scripts"
             echo "CLOSURE_SCRIPTS_EOF"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Fail if an old file could not be fetched
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/git-events.jsonl"  # no record is no proof
+          jq -ers '[.[] | select(.event == "exit" and .code == 0) | .sid] as $ok
+            | [.[] | select(.event == "start" and (.argv | index("fetch.negotiationAlgorithm=noop"))) | .sid] as $asked
+            | ($asked - $ok) as $lost
+            | "old files: \($asked | length) fetch(es), \($lost | length) failed", ($lost | length == 0)' \
+            "$RUNNER_TEMP/git-events.jsonl"
 
   # One job per shard of the closure recording (tests/closure.py shard_plan):
   # each records the scripts the plan gives it and signs a receipt; `closures`
@@ -2541,6 +2558,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      # `filter` above: an old file is fetched when git reads it. Most readers take a
+      # git command that fails for "no such file", so the last step asks git's own log.
+      - name: Record what git does
+        run: git config --global trace2.eventTarget "$RUNNER_TEMP/git-events.jsonl"
+
       # THE FAST ARM. `closure-scope` already derived `skip` for this diff;
       # this step re-derives it HERE, from the same table and the same
       # three-dot diff, so the job's success is its own measurement rather
@@ -2703,6 +2725,17 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
+
+      - name: Fail if an old file could not be fetched
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/git-events.jsonl"  # no record is no proof
+          jq -ers '[.[] | select(.event == "exit" and .code == 0) | .sid] as $ok
+            | [.[] | select(.event == "start" and (.argv | index("fetch.negotiationAlgorithm=noop"))) | .sid] as $asked
+            | ($asked - $ok) as $lost
+            | "old files: \($asked | length) fetch(es), \($lost | length) failed", ($lost | length == 0)' \
+            "$RUNNER_TEMP/git-events.jsonl"
 
   # THE CI RATCHET (round-9, tvofi's request). One-way budgets over CI cost
   # and code health, graded once per merge: this job runs on the push the

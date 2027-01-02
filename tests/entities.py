@@ -26026,9 +26026,9 @@ _CI_PLANTS = {
     "a run-id group cancelling in progress": re.sub(
         r"(?m)^  cancel-in-progress: .*$", "  cancel-in-progress: true", _CI_TEXT, count=1),
     "gate skippable on merge_group": _CI_TEXT.replace(
-        "    if: ${{ !cancelled() }}\n", "    if: ${{ !cancelled() && github.event_name != 'merge_group' }}\n", 1),
+        "\n    if: ${{ !cancelled() }}\n", "\n    if: ${{ !cancelled() && github.event_name != 'merge_group' }}\n", 1),
     "gate skipped when the prelude fails": _CI_TEXT.replace(
-        "    if: ${{ !cancelled() }}\n", "    if: ${{ !cancelled() && needs.prelude.outputs.kind != '' }}\n", 1),
+        "\n    if: ${{ !cancelled() }}\n", "\n    if: ${{ !cancelled() && needs.prelude.outputs.kind != '' }}\n", 1),
     # DESIGN-P2 2.2's own guard, which A2 item 2's label kinds made wrong.
     "a unit guarded on the event, not the workset": _CI_TEXT.replace(
         "    if: contains(format(' {0} ', needs.prelude.outputs.workset), ' arch-score ')\n",
@@ -34025,6 +34025,55 @@ R.check(
             for w in _BLOBLESS_GOT.values()),
     f"missing {sorted(_BLOBLESS - set(_BLOBLESS_GOT))}, unexpected {sorted(set(_BLOBLESS_GOT) - _BLOBLESS)}; "
     f"{_BLOBLESS_GOT}",
+)
+
+# A fetch that fails leaves a git command failing, which most readers take for "no such
+# file". The four jobs whose programs read old files record git's events and end on a
+# step that refuses such a fetch. `gate` reads names alone, and fails when git does.
+_OLDREAD = {}
+for _f, _j in sorted(_BLOBLESS - {("ci.yml", "gate")}):
+    _st = _yaml.safe_load(Path(".github/workflows", _f).read_text())["jobs"][_j]["steps"]
+    _at = [n for n, s in enumerate(_st) if s.get("name") == "Record what git does"]
+    _pin = [n for n, s in enumerate(_st) if str(s.get("name", "")).startswith("Restore the ") and "base" in s["name"]]
+    _OLDREAD[_j] = (_at == [(_pin or [1])[0] + 1] and _st[-1].get("if") == "${{ !cancelled() }}",
+                    _st[_at[0]]["run"] if _at else "", _st[-1].get("run", ""))
+
+
+def _oldread_rcs() -> dict:
+    """The two steps' own text over a clone without old contents: {remote: (the reader's rc, the last step's rc)}."""
+    got = {}
+    _rec, _end = next(iter(_OLDREAD.values()))[1:]
+    with tempfile.TemporaryDirectory() as _d:
+        _env = {**os.environ, "HOME": _d, "GIT_CONFIG_NOSYSTEM": "1", "RUNNER_TEMP": _d}
+        _env.pop("GIT_CONFIG_GLOBAL", None)
+
+        def _sh(cmd: str) -> int:
+            return subprocess.run([*_GHA_RUN, cmd], cwd=_d, env=_env, capture_output=True, text=True).returncode
+        throwaway_git_init(Path(_d, "src"), "-q", "-b", "main")
+        _sh("cd src; git config uploadpack.allowFilter true; "
+            "git config uploadpack.allowAnySHA1InWant true; git config user.name t; git config user.email t@t; "
+            "for v in one two; do echo $v > f; git add f; git commit -qm $v; done")
+        for _where in ("there", "gone"):
+            _sh("rm -f git-events.jsonl .gitconfig")
+            throwaway_git_clone(f"file://{_d}/src", Path(_d, _where), "-q", "--filter=blob:none")
+            _sh(_rec)
+            if _where == "gone":
+                _sh("git -C gone remote set-url origin file://$PWD/nowhere")
+            _read = _sh(f"git -C {_where} show HEAD~1:f")
+            got[_where] = (_read != 0, _sh(_end))
+        _sh("rm -f git-events.jsonl")
+        got["unrecorded"] = (False, _sh(_end))
+    return got
+
+
+_OLDREAD_RCS = _oldread_rcs()
+R.check(
+    "a fetch of an old file that fails reddens the job that asked for it, whatever its reader made of it",
+    all(v[0] for v in _OLDREAD.values()) and len({v[1:] for v in _OLDREAD.values()}) == 1
+    and _OLDREAD_RCS["there"] == (False, 0) and _OLDREAD_RCS["gone"][0] and _OLDREAD_RCS["gone"][1] != 0
+    and _OLDREAD_RCS["unrecorded"][1] != 0
+    and "git diff \"$MB\"...\"$GITHUB_SHA\" | git hash-object" in _TESTS_YML.split("set -o pipefail  # a diff git")[1][:200],
+    f"{ {j: v[0] for j, v in _OLDREAD.items()} } {_OLDREAD_RCS}",
 )
 
 _NS_JOB = _workflow_job(_TESTS_YML, "nightly-status")

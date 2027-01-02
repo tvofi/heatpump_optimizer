@@ -153,6 +153,10 @@ jobs:
             restore || { sleep 5; restore; }
             echo "programs restored from $PINNED"
           fi
+      # `filter` above: an old file is fetched when git reads it. Most readers take a
+      # git command that fails for "no such file", so the last step asks git's own log.
+      - name: Record what git does
+        run: git config --global trace2.eventTarget "$RUNNER_TEMP/git-events.jsonl"
       - name: Derive kind, PR, base, scope and legs
         id: derive
         env:
@@ -179,6 +183,16 @@ jobs:
         run: |
           echo "::error title=deferred::run(s) $DEFER at this head can still add a source; the gate sweep re-runs this run when they complete"
           exit 1
+      - name: Fail if an old file could not be fetched
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/git-events.jsonl"  # no record is no proof
+          jq -ers '[.[] | select(.event == "exit" and .code == 0) | .sid] as $ok
+            | [.[] | select(.event == "start" and (.argv | index("fetch.negotiationAlgorithm=noop"))) | .sid] as $asked
+            | ($asked - $ok) as $lost
+            | "old files: \($asked | length) fetch(es), \($lost | length) failed", ($lost | length == 0)' \
+            "$RUNNER_TEMP/git-events.jsonl"
 
   # The housekeeping job (#3885 L5): one runner allocation and one checkout per
   # pull-request event for its two steps, which need the same grant and act at

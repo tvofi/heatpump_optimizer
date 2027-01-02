@@ -142,6 +142,11 @@ jobs:
           echo "check source restored from $PINNED: $(git diff --cached --no-renames --name-only | wc -l) file(s) differ from the pull request's copy"
           test -f .claude/workflows/policy_lint.mjs || test -f tools/policy/policy_lint.mjs
 
+      # `filter` above: an old file is fetched when git reads it. Most readers take a
+      # git command that fails for "no such file", so the last step asks git's own log.
+      - name: Record what git does
+        run: git config --global trace2.eventTarget "$RUNNER_TEMP/git-events.jsonl"
+
       # THE MERGE QUEUE (round-9 process review item 2). A `merge_group` run
       # carries no pull request in its payload, so the entry is named from the
       # tree: its number from the queue branch's name, its head as the queue
@@ -516,3 +521,14 @@ jobs:
           set -euo pipefail
           git fetch --no-tags origin '+refs/heads/handoff/audit-r*-roster:refs/remotes/origin/handoff/audit-r*-roster'
           python3 -I tools/audit/carry_audit.py check --body /tmp/pr-body.md --branch "$HEAD_REF"
+
+      - name: Fail if an old file could not be fetched
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/git-events.jsonl"  # no record is no proof
+          jq -ers '[.[] | select(.event == "exit" and .code == 0) | .sid] as $ok
+            | [.[] | select(.event == "start" and (.argv | index("fetch.negotiationAlgorithm=noop"))) | .sid] as $asked
+            | ($asked - $ok) as $lost
+            | "old files: \($asked | length) fetch(es), \($lost | length) failed", ($lost | length == 0)' \
+            "$RUNNER_TEMP/git-events.jsonl"

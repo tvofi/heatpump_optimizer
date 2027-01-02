@@ -768,7 +768,10 @@ def _git(*args: str) -> str:
 
 
 def _show(sha: str, path: str) -> str | None:
+    """The file at <sha>, None where that tree has none; a file the tree lists and git cannot read raises."""
     r = subprocess.run(["git", "show", f"{sha}:{path}"], capture_output=True, text=True)
+    if r.returncode and _git("ls-tree", "--name-only", sha, "--", path).strip():
+        r.check_returncode()
     return r.stdout if r.returncode == 0 else None
 
 
@@ -2038,6 +2041,12 @@ def _end_to_end() -> list[tuple[str, object, object]]:
         out.append(("e2e: --check-body: a diff that cannot be read exits 2", (rc_, "could not be read" in text), (2, True)))
         rc_, _, _ = run(raise_, argv=["--check-body", bodyf, "--base", base])
         out.append(("e2e: --check-body: --base without --head exits 2", rc_, 2))
+        # A file the tree lists and git cannot read, as where a fetch of it failed.
+        blob = git("rev-parse", f"{raise_}:tests/structure_budgets.json").strip()
+        os.remove(os.path.join(repo, ".git", "objects", blob[:2], blob[2:]))
+        rc_, text, _ = check_body_run(raise_, bare)
+        out.append(("e2e: --check-body: a raised file git cannot read exits 2, and is no file the head lacks",
+                    (rc_, "could not be read" in text), (2, True)))
     except (OSError, subprocess.CalledProcessError) as e:
         out.append((f"e2e: the throwaway repository could be built ({e})", False, True))
     finally:
