@@ -1,6 +1,6 @@
 # State: trial for R13-NZONE-ACTUATION, 2 January 2027
 
-Done; nothing runs. `RESULT.md` is whole, `numbers.txt` holds every table, each script names in its first lines what it needs.
+Done; nothing runs. `POC.md` is whole, `numbers.txt` holds every table, each script names in its first lines what it needs.
 
 - From the root of the hold ledger's head, `PYTHONPATH=tests/hastub`: `who.py`, `ledger_rooms.py`, `readers.py`.
 - From the power loop's prototype, likewise: `loop.py`. From the timed wish's with the thermostat's `prototype.patch`: `wish.py`.
