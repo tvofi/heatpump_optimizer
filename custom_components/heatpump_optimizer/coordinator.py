@@ -197,6 +197,7 @@ from . import solve_record
 from .fabric_learning import (
     HOUSE_LOSS_MAX_RESIDUAL,
     HOUSE_LOSS_MIN_DELTA,
+    is_dark,
     learner_entities,
     without_swapped,
     house_loss_converged,
@@ -229,7 +230,6 @@ from .accuracy import (
     delivered_ratio,
     REFIT_SETTLED_DAYS,
     heat_loss_refit,
-    utc_elapsed_seconds,
 )
 from .arbiter_record import LIVE_KEYS, live_state
 from .comfort_learning import ComfortLearner, OverrideEvent, restated, restated_options, rolled_back
@@ -279,7 +279,7 @@ from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_t
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, price_level, resolve_currency
 from .emitters import slab_reading_flags, slabs
-from .drift import not_ahead, utc_shift
+from .drift import not_ahead, opens_day, utc_elapsed_seconds, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
@@ -3842,6 +3842,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1644 (D1-s2-91): each step owns its own failure.
             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
             await _best_effort_cycle_step(lambda: day_record.async_note_cycle(self, dt_util.now()), "Day record skipped: %s", hass=self.hass)
+            await _best_effort_cycle_step(functools.partial(  # a sample only ``fold_coupling``, behind its gates, has noted as due
+                self._learned.flow_bias.coupling.async_settle, functools.partial(_await_off_loop, self.hass)), "Coupling sample skipped: %s", hass=self.hass)
             await _best_effort_cycle_step(
                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
             )
@@ -6619,14 +6621,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             await self._async_save_snapshots()
 
-        day_before = self._snapshot_ring._last_day
-        changed = self._snapshot_ring.observe_bias(
-            now, self._accuracy.temperature_bias(), healthy
-        )
-        day_counted = self._snapshot_ring._last_day != day_before
+        day_counted = self._snapshot_ring.opens(now)
+        changed = self._snapshot_ring.observe_bias(now, self._accuracy.drift.closed_day_error(dt_util.as_local(now).date()), healthy)
         if day_counted:
-            # The counted day consumed the accumulator; the next day's
-            # verdict starts from this tick's health.
             self._snapshot_ring.start_day(reason_now)
         if not changed:
             if day_counted:
@@ -6643,7 +6640,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._snapshot_ring.auto_rollback_justified
                 and not self._rollback_done_for_alarm
             ):
-                snap = self._snapshot_ring.best_restore()
+                snap = self._snapshot_ring.rollback_target()
                 if snap is not None:
                     self._apply_learner_payloads(snap.get("learners") or {})
                     self._rollback_done_for_alarm = True
@@ -6960,8 +6957,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         interval_h = ctx._config.optimization_interval / 60.0
         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
-        if actual_now is not None and indoor_frozen is None:
-            self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h)
+        self._accuracy.settle_room(now, actual_now, interval_h, indoor_frozen, boost.interval_boosted(pending or {}, self), ctx._config, ctx._current_state,
+                                   is_dark(self._solar_radiation if ctx._config.solar_radiation_entity or self._open_meteo else None, self._solar_location(), now), self._away_state.active)
 
         # v5.2.0: and the same settlement for the hot-water tank, against
         # the measured probe. `_dhw_probe_temperature` carries the whole
@@ -7361,7 +7358,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         day = when.date().isoformat()
         book = self._score_day
-        if book.get("day") and book["day"] != day:
+        if book.get("day") and opens_day(day, book["day"]):
             self._close_score_day()
             book = self._score_day
         if not book.get("day"):

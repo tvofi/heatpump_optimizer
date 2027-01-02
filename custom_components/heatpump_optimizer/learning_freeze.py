@@ -200,6 +200,16 @@ def reason(
     )
 
 
+def off_plan(why: str | None) -> bool:
+    """Whether a room sample refused for ``why`` saw other heat than the plan's.
+
+    A defrost and a still space pump are the pump's ordinary running, and a
+    reading that cannot be used (``problem:key``) says nothing of the heat.
+    """
+    return why is not None and ":" not in why and why not in (
+        REASON_DEFROSTING, REASON_SPACE_PUMP_STILL, REASON_SPACE_PUMP_MIXED)
+
+
 def _unpumped(facts: Facts, sample: Sample) -> str | None:
     """Why the space pump refuses ``sample``. A store reads its own water, so it is refused only
     over a change: a stand is as good a window for it as a run."""

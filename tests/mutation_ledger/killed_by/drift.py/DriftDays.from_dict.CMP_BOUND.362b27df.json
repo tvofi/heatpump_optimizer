@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:DriftDays.from_dict CMP_BOUND 362b27df",
+  "killed_by": "tests/features_model.py",
+  "old": "                if lead in DRIFT_LEADS_H and np.isfinite(total) and count >= 1:",
+  "reason": "CMP_BOUND (`if lead in DRIFT_LEADS_H and np.isfinite(total) and count > 1:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

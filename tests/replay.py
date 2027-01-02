@@ -4068,12 +4068,13 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: whose steady plan prices the fuse advisor's what-if reference days
 #: (``whatif.reference_days``), a seam the DHW-only day never reaches
 #: (D14-s3-03). It starts past its first plan, whose cycle runs no what-if, so
-#: half an hour (one cycle at the 30-minute step) reaches the seam. Each arm:
-#: (fixture, hours replayed).
+#: half an hour (one cycle at the 30-minute step) reaches the seam; ``coupling``
+#: closes each interval on two joined tanks (D14-s1-72). Each arm: (fixture,
+#: hours replayed).
 _SYNTHETIC = "synthetic-dhw-only.json"
 KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
                "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
-               "learner": (_SYNTHETIC, 3.0),
+               "learner": (_SYNTHETIC, 3.0), "coupling": (_SYNTHETIC, 1.5),
                "whatif": ("install-away.json", 0.5)}
 
 
@@ -4240,6 +4241,26 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
+    elif arm == "coupling":
+        # Two joined tanks' space interval, handed to the real fold in every
+        # cycle: the fold's own gates are its business, not this arm's.
+        from types import SimpleNamespace
+
+        from heatpump_optimizer import thermal_learning as tl_mod
+
+        joined = tm.ThermalParameters(
+            mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+            topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+            pump_inlet="joining_pipe", charge_offset_space_k=20.0)
+        state = tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                                buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+
+        def fold_flow_lift(self, *_a, **_k):
+            self.flow_bias.coupling.rate = (0.5, 1.0)
+            self.flow_bias.fold_coupling(0.0, 0.2, (joined, tm.ThermalModel(joined)), state, 2.0, 6.0,
+                                         SimpleNamespace(heating=lambda: False))
+
+        tl_mod.ThermalLearning.fold_flow_lift = fold_flow_lift
     elif arm == "whatif":
         cm.solve_gate.SolveGate = functools.partial(cm.solve_gate.SolveGate, landed=True)
     src = json.loads((FIXTURES / fixture).read_text())
@@ -4323,6 +4344,12 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
             reached("learner", "thermal_learning.py:_replay_interval")
             and got("learner", "loop") == 0 and got("learner", "executor") == 0,
             detail("learner")),
+        "coupling": (
+            "P10: two joined tanks' coupling sample steps the model in the "
+            "process worker, never on the loop (D14-s1-72)",
+            reached("coupling", "flow_lift.py:coupling_sample")
+            and got("coupling", "loop") == 0 and got("coupling", "executor") == 0,
+            detail("coupling")),
         "whatif": (
             "P10: the fuse advisor's what-if prices its reference days in the "
             "process worker, never on the loop (D14-s3-03)",

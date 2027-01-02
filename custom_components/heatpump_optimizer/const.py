@@ -1225,6 +1225,9 @@ BOOST_SPACE_SETTLE_TAIL_MAX_HOURS: Final = BOOST_SPACE_SETTLE_TAIL_HOURS * (1 + 
 #: The interval learners' longest sample, hours: the coordinator's sample bound
 #: and ``boost.settle_tail``'s floor, which must hold every sample a boost overlaps.
 HOUSE_LOSS_MAX_SAMPLE_HOURS: Final = 1.5
+#: Under this indoor/outdoor difference, °C, a room says almost nothing about the
+#: heat loss: dividing by it amplifies sensor noise without limit.
+HOUSE_LOSS_MIN_DELTA: Final = 6.0
 #: #20 — events per window before the p90 fully replaces the mean (ramp).
 DHW_QUANTILE_MIN_EVENTS: Final = 8
 #: #18 — day-type samples at which the blend is half day-type, half pooled.

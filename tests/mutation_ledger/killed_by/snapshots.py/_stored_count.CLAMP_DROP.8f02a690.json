@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/snapshots.py:_stored_count CLAMP_DROP 8f02a690",
+  "killed_by": "tests/features_model.py",
+  "old": "        return max(0, int(raw or 0))",
+  "reason": "CLAMP_DROP (`return (0)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

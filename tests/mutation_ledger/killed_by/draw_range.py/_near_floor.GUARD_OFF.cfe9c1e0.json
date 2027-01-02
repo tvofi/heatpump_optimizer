@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_near_floor GUARD_OFF cfe9c1e0",
+  "killed_by": "tests/features_model.py",
+  "old": "    if draw.config is not None and window_min == minimum and (draw.floor_kw is not None or floor_evidence(draw)[0] is not None):",
+  "reason": "GUARD_OFF (`if False:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

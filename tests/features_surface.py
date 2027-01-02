@@ -3062,8 +3062,14 @@ def _fab_near(got, want, tol=1e-9):
     return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
 
 
-_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
-_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
+def _fab_fold(rate, previous, now, dt_h, bounds):
+    """One interval on a fresh decay with the buffer's gates: a sensor never seen standing still."""
+    return _fab.StandbyDecay(_fab.BUFFER_COOLING_MIN_SAMPLE_HOURS, _fab.BUFFER_COOLING_MIN_DELTA).fold(
+        rate, previous, now, dt_h, bounds, 20.0)
+
+
+_fab_up = _fab_fold(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_down = _fab_fold(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
 R.check(
     "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
     _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
@@ -3071,26 +3077,24 @@ R.check(
     f"up {_fab_up} down {_fab_down}",
 )
 _fab_gates = {
-    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0), longest_h=1.5),
-    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0), longest_h=1.5),
-    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS, longest_h=3.0),
-    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS, longest_h=3.0),
-    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS, longest_h=1.5),
-    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0), longest_h=1.5),
-    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0), longest_h=1.5),
-    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS, longest_h=1.5),
-    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS, longest_h=1.5),
-    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED), longest_h=1.5),
-    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0), longest_h=1.5),
-    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19), longest_h=1.5),
+    "dt at the minimum": _fab_fold(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
+    "dt below the minimum": _fab_fold(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
+    "dt of three hours": _fab_fold(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
+    "dt not a number": _fab_fold(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
+    "tank level": _fab_fold(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
+    "tank warmed": _fab_fold(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
+    "end at the useful difference": _fab_fold(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
+    "end below the useful difference": _fab_fold(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
+    "observed at both bounds": _fab_fold(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
+    "observed under the low bound": _fab_fold(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
+    "observed over the high bound": _fab_fold(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
 }
 _FAB_GATES_WANT = {
     "dt at the minimum": (47.94701207529682, 6.838940241505936),
     "dt below the minimum": None,
-    "dt at the maximum": (2.3973506037648407, 5.0993376509412105),
-    "dt above the maximum": None,
+    "dt of three hours": (2.3973506037648407, 5.0993376509412105),
     "dt not a number": None,
-    "tank level": (0.0, 4.5),
+    "tank level": None,
     "tank warmed": None,
     "end at the useful difference": (22.907268296853875, 6.338145365937077),
     "end below the useful difference": None,
@@ -5043,9 +5047,9 @@ R.check(
 # The streak's first day is inside it: a snapshot taken that day carries the
 # day's drift, so during the alarm only an older one qualifies.
 _ms_first = _ms_ring()
-_ms_first.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_first.observe_bias(_MS_T + timedelta(days=2), 0.9, True)  # at the first tick after day 1 closed
 _ms_first.take(_MS_T + timedelta(days=1, hours=2), {"streak_day": True}, {"temperature_bias": 0.1}, True)
-for _ms_d in range(2, 2 + _ms.BIAS_TRIP_DAYS - 1):
+for _ms_d in range(3, 3 + _ms.BIAS_TRIP_DAYS - 1):
     _ms_first.observe_bias(_MS_T + timedelta(days=_ms_d), 0.9, True)
 _ms_first_pick = (_ms_first.best_restore() or {}).get("learners")
 R.check(

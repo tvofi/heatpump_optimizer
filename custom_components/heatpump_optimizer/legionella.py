@@ -26,7 +26,6 @@ from .store import QuarantiningStore, save_held
 from homeassistant.util import dt as dt_util
 
 from . import boost, fault_hold, quiet_windows
-from .accuracy import utc_elapsed_seconds
 from .const import (
     CREDIT_HOLD_MARGIN_K,
     DHW_LEGIONELLA_BOOST_MAX_HOURS,
@@ -37,7 +36,7 @@ from .const import (
     typed_number,
 )
 from .dhw_charges import shows_a_cycle
-from .drift import not_ahead, stored_instant
+from .drift import not_ahead, stored_instant, utc_elapsed_seconds
 from .disinfection import DisinfectionSwitch
 from .entry_config import EntryConfig
 from . import legionella_notices

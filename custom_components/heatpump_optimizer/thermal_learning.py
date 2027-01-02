@@ -28,7 +28,7 @@ from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
     COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
-    MeasuredCop, utc_elapsed_seconds,
+    MeasuredCop,
 )
 from .const import (
     CONF_BUFFER_COOLING_RATE, CONF_BUFFER_TANK_VOLUME,
@@ -37,19 +37,19 @@ from .const import (
     CONF_THERMAL_POWER_ENTITY, COP_BASELINE_ALPHA, COP_BASELINE_MIN_SAMPLES, COP_HEALTH_DRIFT,
     COP_HEALTH_THRESHOLD, COP_SCALE_MAX, COP_SCALE_MIN, DEFAULT_HOUSE_HEAT_LOSS_SCALE, DOMAIN,
     HEAT_LOSS_LEARNERS, HOUSE_HEAT_LOSS_SCALE_MAX, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_LOSS_MAX_SAMPLE_HOURS,
-    SOLAR_APERTURE_ALPHA, SOLAR_APERTURE_MAX, SOLAR_APERTURE_MIN, SOLAR_APERTURE_MIN_IRRADIANCE,
-    SOLAR_APERTURE_MIN_SAMPLES, VENT_CUSUM_CLIP_C, VENT_CUSUM_DRIFT_C, VENT_CUSUM_REFERENCE_HOURS,
+    SOLAR_APERTURE_MAX, SOLAR_APERTURE_MIN, SOLAR_APERTURE_MIN_IRRADIANCE, VENT_CUSUM_CLIP_C, VENT_CUSUM_DRIFT_C, VENT_CUSUM_REFERENCE_HOURS,
     VENT_CUSUM_STARVE_HOURS, VENT_CUSUM_THRESHOLD_C, buffer_cooling_rate_bounds,
     default_buffer_cooling_rate, finite_float,
 )
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .defrost import DefrostWindow, in_frost_band
-from .drift import Cusum
+from .drift import Cusum, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .external_heat import ExternalHeatState
 from .fabric_learning import (
-    HOUSE_LOSS_MIN_DELTA, carried_lower_zone, fold_buffer_cooling, fold_house_heat_loss_step,
-    fold_internal_gains, heat_loss_anchors, internal_gains_gate_open, joint_gains_moments,
+    BUFFER_COOLING_MIN_DELTA, BUFFER_COOLING_MIN_SAMPLE_HOURS, HOUSE_LOSS_MIN_DELTA, StandbyDecay,
+    carried_lower_zone, fold_house_heat_loss_step,
+    fold_aperture, fold_internal_gains, fresh_solar_aperture, heat_loss_anchors, internal_gains_gate_open, joint_gains_moments,
     learned_zone_temperature as _learned_zone_temperature, learner_entities, longest_sample_hours,
     loss_residual_rejected, opening_lower_interval, reset_joint_gains_moments, restored_gains_profile,
     slab_prior, without_swapped, zone_capacity as _zone_capacity,
@@ -88,9 +88,6 @@ COP_NOMINAL_ANCHOR_KEY: Final = "cop_nominal_anchor"
 SOLAR_APERTURE_ANCHOR_KEY: Final = "solar_aperture_anchor"
 BUFFER_VOLUME_ANCHOR_KEY: Final = "buffer_tank_volume_anchor"
 THERMAL_LEARNING_STORE_VERSION = 1
-
-def _fresh_solar_aperture() -> dict[str, float]:
-    return {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0}
 
 def _solar_aperture_product(params: ThermalParameters) -> float:
     return round(float(params.window_area * params.solar_heat_gain_coefficient * params.solar_orientation_factor), 6)
@@ -168,7 +165,9 @@ def _restore_solar_aperture(learner: ThermalLearning, stored: Mapping[str, Any])
     if _gives_way(stored, SOLAR_APERTURE_ANCHOR_KEY, _solar_aperture_product(learner._ports.params()), raw_ap.get("n")):
         learner.reset_solar_aperture()
         return
-    for key, lo in (("n", 0.0), ("mx", 0.0), ("my", -np.inf), ("cov", -np.inf), ("var", 0.0), ("scale", -np.inf)):
+    # A record without ``k`` holds moments about a zero origin, against a scale that moved: its scale stands until new ones teach.
+    moments = (("k", 0.0), ("mx", 0.0), ("my", -np.inf), ("cov", -np.inf), ("var", 0.0), ("vy", 0.0)) if "k" in raw_ap else ()
+    for key, lo in (("n", 0.0), ("scale", -np.inf), *moments):
         learner.solar_aperture[key] = _at_least(raw_ap.get(key), lo, learner.solar_aperture[key])
     learner.solar_aperture["scale"] = float(np.clip(learner.solar_aperture["scale"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))
 
@@ -406,6 +405,7 @@ class ThermalLearning:
             hass, THERMAL_LEARNING_STORE_VERSION, f"{DOMAIN}_{entry_id}_thermal_learning")
         self.buffer_cooling_rate: float = _buffer_default_rate(config, params)
         self.buffer_cooling_samples: int = 0
+        self._buffer_decay = StandbyDecay(BUFFER_COOLING_MIN_SAMPLE_HOURS, BUFFER_COOLING_MIN_DELTA)
         self._last_buffer_temp_sample: float | None = None
         self._last_buffer_sample_time: datetime | None = None
         self._buffer_heating_since_sample: bool = False
@@ -433,7 +433,7 @@ class ThermalLearning:
         #: Per (3 degC bucket, reference curve): a hot-water sample is judged against its own curve (#12).
         self.cop_baseline: dict[tuple[int, bool | str], list[float]] = {}
         self.capacity_envelope: dict[int, list[float]] = {}
-        self.solar_aperture: dict[str, float] = _fresh_solar_aperture()
+        self.solar_aperture: dict[str, float] = fresh_solar_aperture()
         self.internal_gains_profile: list[float] | None = None
         self.curve_learner = CurveLearner()
         self.freq_map = FrequencyMap()
@@ -458,7 +458,7 @@ class ThermalLearning:
         self._apply_cop_scale(self._ports.config().cop_scale)
         self.cop_samples = 0
     def reset_solar_aperture(self) -> None:
-        self.solar_aperture = _fresh_solar_aperture()
+        self.solar_aperture = fresh_solar_aperture()
         self._ports.publish(solar_aperture_scale=1.0)
 
 
@@ -692,10 +692,11 @@ class ThermalLearning:
 
         # An interval that is only *partly* externally heated does not look
         # like an outlier — it looks like a tank that cooled unusually slowly,
-        # and BUFFER_COOLING_ALPHA_UP absorbs it rather than rejecting it. So
+        # and COOLING_ALPHA_UP absorbs it rather than rejecting it. So
         # this learner in particular has to be told, not left to infer.
         frozen = self._ports.frozen(CONF_BUFFER_TANK_TEMP_ENTITY, sample=learning_freeze.Sample.STORE, since=previous_time)
         if frozen:
+            self._buffer_decay.interrupt()
             self._ports.freezes().note_freeze("buffer", frozen)
             return
 
@@ -709,13 +710,14 @@ class ThermalLearning:
         if mixing_valve.is_throttling(self._ports.params().mixing_valve_mode):
             return
 
-        if previous_temp is None or previous_time is None or heated:
+        dt_h = None if previous_time is None else utc_elapsed_seconds(now, previous_time) / 3600.0
+        if previous_temp is None or dt_h is None or heated or dt_h > self._longest_h():
+            self._buffer_decay.interrupt()
             return
 
-        dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
-        fold = fold_buffer_cooling(
+        fold = self._buffer_decay.fold(
             self.buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_bounds(),
-            self._ports.params().buffer_room_temp, longest_h=self._longest_h())
+            self._ports.params().buffer_room_temp)
         if fold is None:
             return
         observed, rate = fold
@@ -1278,10 +1280,8 @@ class ThermalLearning:
     ) -> None:
         """#36: regress the sunny-step residual against modelled Q_solar.
 
-        The slope of implied surplus power on modelled solar gain is
-        exactly (true aperture / modelled − 1); with the learned scale
-        already applied in the simulation, the residuals re-centre and
-        the regression converges to a fixed point.
+        The slope of implied surplus power on the entered solar gain is
+        exactly (true aperture / entered − 1) (``fold_aperture``).
         """
         ctx_config = self._ports.config()
         ctx_params = self._ports.params()
@@ -1300,27 +1300,10 @@ class ThermalLearning:
         y = residual * capacity / dt_h  # implied surplus power, kW
         if x <= 1e-6 or not np.isfinite(y):
             return
-        a = SOLAR_APERTURE_ALPHA
-        m = self.solar_aperture
-        m["n"] += 1.0
-        dx = x - m["mx"]
-        m["mx"] += a * dx
-        dy = y - m["my"]
-        m["my"] += a * dy
-        # EWMA covariance/variance about the running means.
-        m["cov"] += a * (dx * (y - m["my"]) - m["cov"])
-        m["var"] += a * (dx * (x - m["mx"]) - m["var"])
-        if m["n"] >= SOLAR_APERTURE_MIN_SAMPLES and m["var"] > 1e-6:
-            m["scale"] = float(
-                np.clip(
-                    m["scale"] + m["cov"] / m["var"],
-                    SOLAR_APERTURE_MIN,
-                    SOLAR_APERTURE_MAX,
-                )
-            )
-            # The step has been taken into the standing scale; the moments
-            # restart so the next correction is measured against it.
-            m["cov"] = 0.0
+        # The gain as entered and the surplus over it: ``x`` holds the scale in force, and a
+        # sample measured against it would move with every step of the scale.
+        gain = x / ctx_params.solar_aperture_scale
+        self.solar_aperture.update(fold_aperture(self.solar_aperture, gain, y + x - gain))
 
     def _fold_gains(
         self,
@@ -1488,7 +1471,7 @@ class ThermalLearning:
         dt_h = 0.0 if opened_at is None else utc_elapsed_seconds(now, opened_at) / 3600.0
         split = self._meter.slab_space_split(self._ports.commanded_split(), signals.space_heat, signals.mode_observed, self._ports.params().dhw_store.capacity_kwh_per_c)
         kw = draw_range.space_draw_kw(
-            self._ports.draw(), self._ports.mean_power(), (split.space, split.dhw),
+            self._ports.draw(), self._ports.mean_power(), (split.space, split.dhw), self._ports.params(),
             shared=self._ports.immersion_active() or signals.electric_heat.resistive_heat, space_served=split.served)
         kw = split.space * split.served if kw is None and planned else kw
         if kw is None or opening is None or opened_at is None or not 0.0 < dt_h <= self._longest_h():

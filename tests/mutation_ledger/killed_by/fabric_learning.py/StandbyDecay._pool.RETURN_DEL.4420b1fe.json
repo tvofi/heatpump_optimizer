@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:StandbyDecay._pool RETURN_DEL 4420b1fe",
+  "killed_by": "tests/features_model.py",
+  "old": "        return pooled[:2] if full else None",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

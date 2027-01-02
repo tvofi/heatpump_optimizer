@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:meter_on_kw GUARD_OFF 19e9c96c",
+  "killed_by": "tests/features_model.py",
+  "old": "    if not params.min_electrical_power:",
+  "reason": "GUARD_OFF (`if False:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_bears_top GUARD_OFF a0d79f3f",
+  "killed_by": "tests/features_model.py",
+  "old": "    if sum(1 for d, *_ in runs if d > limit) >= CEILING_OVERDRAWS:",
+  "reason": "GUARD_OFF (`if False:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

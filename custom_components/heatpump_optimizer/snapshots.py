@@ -13,8 +13,8 @@ This module is the insurance policy, three parts:
   accuracy tracker's summary and whether inputs were healthy when it was
   taken. Serialising by any other path would create a second format that
   drifts from the first — the plan forbids it.
-* **A drift alarm.** ``temperature_bias`` out of its band for five
-  consecutive days raises a repair issue: the model is now reliably wrong
+* **A drift alarm.** A day's own error (``drift.DriftDays``) out of its band
+  for five consecutive days raises a repair issue: the model is now reliably wrong
   in one direction, which accuracy noise never is.
 * **Restore.** A service call rolls the learners back to the newest
   snapshot that was taken with healthy inputs and in-band accuracy.
@@ -31,13 +31,13 @@ import json
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
 
 from .const import finite_float
-from .drift import stored_instant, utc_elapsed_seconds
+from .drift import BIAS_BAND_C as BIAS_BAND_C, opens_day, stored_instant, utc_elapsed_seconds
 from .store_schema import admitted
 
 _LOGGER = logging.getLogger(__name__)
@@ -46,10 +46,25 @@ _LOGGER = logging.getLogger(__name__)
 RING_SIZE = 8
 #: Days between snapshots.
 SNAPSHOT_INTERVAL_DAYS = 7.0
-#: |temperature_bias| beyond this is "out of band", in °C.
-BIAS_BAND_C = 0.5
 #: Consecutive out-of-band days before the alarm raises.
 BIAS_TRIP_DAYS = 5
+#: Days on end that judged nothing after which a streak or an alarm lapses: it
+#: speaks of a season that has passed, and no snapshot taken under it restores.
+BIAS_LAPSE_DAYS = 14
+
+
+def _judged_in_band(raw: Any) -> bool:
+    """Whether a stored error is a number in the band; an unreadable one is no evidence."""
+    error = finite_float(raw)
+    return error is not None and abs(error) <= BIAS_BAND_C
+
+
+def _stored_count(raw: Any) -> int:
+    """A stored count of days, 0 where it cannot be read."""
+    try:
+        return max(0, int(raw or 0))
+    except (TypeError, ValueError, OverflowError):
+        return 0
 
 
 @dataclass
@@ -62,13 +77,17 @@ class SnapshotRing:
     #: Consecutive out-of-band days, and the last day counted.
     _bias_days: int = 0
     _last_day: str = ""
+    #: Days on end, up to the last, that judged nothing.
+    _silent_days: int = 0
+    #: The last day's error that was judged, °C, or ``None``: none yet, or lapsed.
+    _judged_c: float | None = None
     #: The calendar day the current out-of-band streak began. Restore
     #: must not hand back a snapshot taken after this — it would already
     #: carry the drift the rollback is trying to undo.
     _streak_started: str = ""
     #: False if any counted drift day had unhealthy inputs.
     _drift_inputs_healthy: bool = True
-    #: Latched when the alarm has raised, until bias returns to band.
+    #: Latched when the alarm has raised, until bias returns to band or lapses.
     alarmed: bool = False
     #: Worst-of-day input health, accumulated across heartbeats until a day
     #: is counted (#42): the first freeze reason that made today's inputs
@@ -118,6 +137,9 @@ class SnapshotRing:
                 # state the alarm already distrusts; it must never enter
                 # the restore pool, however in-band its tag looks.
                 "alarmed_at_capture": self.alarmed,
+                # What the watch itself made of the state taken: what the
+                # automatic rollback goes by (``rollback_target``).
+                **({} if self._judged_c is None else {"judged_c": round(self._judged_c, 3)}),
                 "accuracy": json.loads(json.dumps(dict(accuracy or {}))),
                 "learners": json.loads(json.dumps(learners)),
                 # A factory reset's undo point (``undo_target``): the scope,
@@ -130,26 +152,32 @@ class SnapshotRing:
 
     # -- the drift alarm --------------------------------------------------------
 
+    def opens(self, now: datetime) -> bool:
+        """Whether ``now`` is on a day the watch has not counted."""
+        return opens_day(now.date().isoformat(), self._last_day)
+
     def observe_bias(
         self, now: datetime, bias: float | None, healthy: bool
     ) -> bool:
         """Fold one day's bias; True when the alarm state changed.
 
-        Counted once per calendar day: the alarm is about *days* of
-        one-sided error, and counting every 30-minute tick would trip it
-        in an afternoon.
+        ``bias`` is the closed day's own (``DriftDays.closed_day_error``),
+        read at the first tick of the next. Counted once per calendar day: the
+        alarm is about *days* of one-sided error, and counting every 30-minute
+        tick would trip it in an afternoon. A day without a bias neither
+        counts nor ends the streak: nothing was measured. ``BIAS_LAPSE_DAYS``
+        of them on end do end it.
         """
-        day = now.date().isoformat()
-        if day == self._last_day:
+        if not self.opens(now):
             return False
-        self._last_day = day
+        self._last_day = now.date().isoformat()
 
-        out_of_band = (
-            bias is not None
-            and np.isfinite(bias)
-            and abs(float(bias)) > BIAS_BAND_C
-        )
-        if not out_of_band:
+        silent = bias is None or not np.isfinite(bias)
+        self._silent_days = self._silent_days + 1 if silent else 0
+        if silent and self._silent_days < BIAS_LAPSE_DAYS:
+            return False
+        self._judged_c = None if silent else bias
+        if bias is None or not abs(float(bias)) > BIAS_BAND_C:
             self._bias_days = 0
             self._streak_started = ""
             self._drift_inputs_healthy = True
@@ -160,7 +188,8 @@ class SnapshotRing:
 
         if self._bias_days == 0:
             self._drift_inputs_healthy = True
-            self._streak_started = day
+            # ``bias`` is the day before's: the day that closed.
+            self._streak_started = (now.date() - timedelta(days=1)).isoformat()
         self._bias_days += 1
         if not healthy:
             self._drift_inputs_healthy = False
@@ -181,8 +210,15 @@ class SnapshotRing:
 
     # -- restore -----------------------------------------------------------------
 
-    def best_restore(self) -> dict[str, Any] | None:
-        """The newest snapshot worth restoring to.
+    def rollback_target(self) -> dict[str, Any] | None:
+        """The snapshot the alarm may restore by itself, or ``None``: :meth:`best_restore`'s
+        newest that the watch had judged in band. The one-interval tag is small for a wrong
+        heat loss too (D15-s2-05), so a snapshot without a judged day, one written before the
+        watch kept it included, is no evidence of a better state."""
+        return self.best_restore(judged=True)
+
+    def best_restore(self, judged: bool = False) -> dict[str, Any] | None:
+        """The newest snapshot worth restoring to; ``judged``: only one the watch had judged in band.
 
         Healthy inputs at capture time AND measured in-band accuracy — restoring to
         a snapshot that was already drifting merely rewinds the clock on
@@ -225,10 +261,8 @@ class SnapshotRing:
             # precedes every sample, so it qualifies no more than a drifting
             # one (D17-s3-03). A list or dict leaf is unreadable, not raised
             # on, in the method that must never raise (D1-s1-02).
-            bias = finite_float(accuracy.get("temperature_bias"))
-            if bias is None or abs(bias) > BIAS_BAND_C:
-                continue
-            return snap
+            if _judged_in_band(accuracy.get("temperature_bias")) and (not judged or _judged_in_band(snap.get("judged_c"))):
+                return snap
         return None
 
     def undo_target(self) -> dict[str, Any] | None:
@@ -253,6 +287,8 @@ class SnapshotRing:
             "streak_started": self._streak_started,
             "drift_inputs_healthy": self._drift_inputs_healthy,
             "alarmed": self.alarmed,
+            **({"silent_days": self._silent_days} if self._silent_days else {}),
+            **({} if self._judged_c is None else {"judged_c": round(self._judged_c, 3)}),
         }
 
     @classmethod
@@ -278,10 +314,8 @@ class SnapshotRing:
                     dropped,
                 )
             ring.snapshots = clean[-RING_SIZE:]
-        try:
-            ring._bias_days = max(0, int(data.get("bias_days", 0)))
-        except (TypeError, ValueError, OverflowError):
-            ring._bias_days = 0
+        ring._bias_days, ring._silent_days = (_stored_count(data.get(key)) for key in ("bias_days", "silent_days"))
+        ring._judged_c = finite_float(data.get("judged_c"))
         ring._last_day = str(data.get("last_day", ""))
         ring._streak_started = str(data.get("streak_started", ""))
         # Absent is an older record, healthy; unreadable is no evidence of health.

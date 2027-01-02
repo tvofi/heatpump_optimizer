@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:_aperture_slope CLAMP_DROP 405ca18f",
+  "killed_by": "tests/features_model.py",
+  "old": "    noise = max(m[\"vy\"] - fit * m[\"cov\"], 0.0) / (held - 2.0)  # of a mean of ``held`` samples, kW2",
+  "reason": "CLAMP_DROP (`noise = (m[\"vy\"] - fit * m[\"cov\"]) / (held - 2.0)  # of a mean of ``held`` samples, kW2`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

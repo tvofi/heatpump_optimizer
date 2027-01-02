@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fresh_solar_aperture RETURN_DEL f4a96504",
+  "killed_by": "tests/features_model.py",
+  "old": "    return {\"n\": 0.0, \"k\": 0.0, \"mx\": 0.0, \"my\": 0.0, \"cov\": 0.0, \"var\": 0.0, \"vy\": 0.0, \"scale\": 1.0}",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

@@ -675,6 +675,10 @@ run, the standby time constant follows from the decay itself:
 UA/C = -ln((T_end - T_ambient) / (T_start - T_ambient)) / Δt
 ```
 
+A sensor that reports in steps stands still and then falls a whole step at
+once. Its decay is therefore timed from one fall to the next, and three such
+falls make one observation. The buffer tank is read the same way.
+
 Hot water drawn during the interval can only make the tank *look* leakier than
 it is, never tighter, so observations are folded in as a **lower envelope**: the
 estimate moves quickly toward a quieter reading and only creeps upward. One
@@ -1427,7 +1431,10 @@ half hours there after its settling hour, or it waits for another night. Twelve 
 maximum, their median. Where that median is more than 15 % below the configured
 **Heat pump max power**, the plan is solved with the learned figure, because
 the pump cannot draw what the setting says; it never raises the configured
-maximum. A learned maximum lapses 45 days after its newest sample, and two
+maximum. A median that may be the pump's lowest running power instead (near the learned
+minimum, or up to twice the configured one while none is learned) waits for 48
+ordinary running intervals at full power that asked for clearly more and drew no
+more. A learned maximum lapses 45 days after its newest sample, and two
 ordinary intervals at the top set-point that draw more than 15 % above it
 clear it, so it is measured again. A probe runs
 at most every 7 days until a maximum is learned and every 30 days after. The
@@ -1580,11 +1587,24 @@ against that:
 - **A ring of weekly snapshots**, the last 8 kept, each being every learner's
   serialised state tagged with the accuracy summary and whether inputs were
   healthy at the time.
-- **A drift alarm**: the signed prediction bias out of band for **five
-  consecutive days** raises a repair issue, because a model reliably wrong in
-  one direction is not noise.
+- **A drift alarm**: each day is judged on its own, by the mean signed error of
+  the room temperatures promised 12 hours ahead. More than 0.5 °C off for
+  **five consecutive days** raises a repair issue, because a model reliably
+  wrong in one direction is not noise; one day back inside clears it. A day on
+  which too few promises could be checked neither counts nor clears.
+  Only promises over dark hours with the room at least 6 °C above outdoors
+  count, and none that a stove, an open window, a boost, a fault, or leaving or
+  coming home fell within. An hour is dark by the measured sun, or, without a
+  sun sensor or Open-Meteo, when the sun is below the horizon at home. On a day
+  with too few of them, the promises one hour ahead can still show the model to
+  be wrong, but not that it is right.
+  They are the only ones used where the integration does not run the pump or the
+  pump's draw does not follow what is asked. Two weeks on end without a judged
+  day clear the alarm.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
-  accuracy. Automatic rollback happens only when the inputs were healthy
+  accuracy. Automatic rollback takes only a snapshot from before the drift that
+  the alarm itself had judged to be in band, so in the first weeks there is a
+  notice alone. It happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners
   are innocent and rolling them back would discard good state. The
   `heatpump_optimizer.restore_learned_snapshot` service is the manual override
