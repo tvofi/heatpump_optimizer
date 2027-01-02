@@ -928,8 +928,8 @@ R.check(
 # hand-back ends it, and the arbiter's next pass serves the pump's own control. #5817: Comfort and Boost ask no
 # price, so a cycle whose prices fail carries them out. Behind a cycle that hangs a stale plan, or Off's action, is let
 # go in them. The plant reads no outdoor sensor, which sets the frost latch.
-from heatpump_optimizer import manual_plan as _LG_PINS  # noqa: E402
 from heatpump_optimizer.const import MODE_BOOST as _LG_BOOST, MODE_COMFORT as _LG_COMFORT  # noqa: E402
+_LG_PINS = _fh_coordinator.pump_arbiter.manual_plan
 
 
 async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False, off=False, pause=None):
