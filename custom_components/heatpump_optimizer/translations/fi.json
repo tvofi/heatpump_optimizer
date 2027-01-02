@@ -2790,7 +2790,7 @@
     },
     "hold_not_returned": {
       "title": "Entiteettiä ei ole palautettu",
-      "description": "Optimoija ei enää käytä entiteettiä {entity}, mutta ei ole voinut palauttaa sitä seitsemään päivään, koska se ei vastannut. Jos laite on yhä käytössäsi, aseta {entity} käsin arvoon {value}. Ilmoitus poistuu itsestään, jos optimoija yhä käyttää entiteettiä ja se vastaa jälleen; muuten voit ohittaa sen, kun arvo on asetettu tai laite on poistettu."
+      "description": "Optimoija ei enää käytä entiteettiä {entity}, mutta ei ole voinut palauttaa sitä seitsemään päivään, koska se ei vastannut. Jos laite on yhä käytössäsi, aseta {entity} käsin arvoon {value}. Ilmoitus poistuu itsestään, jos optimoija yhä käyttää entiteettiä ja se vastaa jälleen; muuten se poistuu, kun Home Assistant käynnistyy uudelleen."
     },
     "freq_watchdog": {
       "title": "Taajuusohjaus pysäytetty",

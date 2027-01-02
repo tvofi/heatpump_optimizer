@@ -2790,7 +2790,7 @@
     },
     "hold_not_returned": {
       "title": "An entity was not set back",
-      "description": "The optimizer has stopped using {entity} but could not set it back for seven days, because it did not answer. If you still have the device, set {entity} to {value} by hand. This notice clears itself if the optimizer still uses the entity and it answers again; otherwise you can ignore it once the value is set or the device is gone."
+      "description": "The optimizer has stopped using {entity} but could not set it back for seven days, because it did not answer. If you still have the device, set {entity} to {value} by hand. This notice clears itself if the optimizer still uses the entity and it answers again; otherwise it goes when Home Assistant restarts."
     },
     "freq_watchdog": {
       "title": "Frequency control stood down",

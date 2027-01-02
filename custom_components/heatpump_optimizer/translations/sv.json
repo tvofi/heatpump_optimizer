@@ -2790,7 +2790,7 @@
     },
     "hold_not_returned": {
       "title": "En entitet har inte ställts tillbaka",
-      "description": "Optimeraren använder inte längre {entity} men har inte kunnat ställa tillbaka den på sju dagar, eftersom den inte svarade. Om du har kvar enheten, ställ {entity} på {value} för hand. Meddelandet försvinner av sig självt om optimeraren fortfarande använder entiteten och den svarar igen; annars kan du ignorera det när värdet är satt eller enheten är borta."
+      "description": "Optimeraren använder inte längre {entity} men har inte kunnat ställa tillbaka den på sju dagar, eftersom den inte svarade. Om du har kvar enheten, ställ {entity} på {value} för hand. Meddelandet försvinner av sig självt om optimeraren fortfarande använder entiteten och den svarar igen; annars försvinner det när Home Assistant startas om."
     },
     "freq_watchdog": {
       "title": "Frekvensstyrningen har ställts ner",

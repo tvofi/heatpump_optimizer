@@ -547,7 +547,7 @@ async def _give_back(
                 "Restore of %s to %s on %s failed: %s", entity_id, value, reason, err):
         return None if _owe(hass, entry, key, hold) else False
     if hold.owed_since is not None:
-        issues.clear_issue(hass, _owed_issue(entry, entity_id))
+        issues.clear_issue(hass, _owed_issue(entry, hold.entity_id))
     if restorer.restored is not None:
         restorer.restored(entry, entity_id, value)
     _LOGGER.info("Restored %s to %s (%s)", entity_id, value, reason)
@@ -573,7 +573,8 @@ def _owed_issue(entry: HeatPumpOptimizerConfigEntry, entity_id: str) -> str:
 
 def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hold: Hold) -> bool:
     """A try failed: past :data:`OWED_FOR` the repair asks a person to set the value, and a hold
-    whose slot has left its entity ends there: True. Any other is kept, since its slot may be written again."""
+    whose slot has left its entity ends there: True, and nothing is written over what the person sets. Any other is kept,
+    since its slot may be written again, and its repair raised again at each try."""
     now = dt_util.utcnow()
     if hold.owed_since is None or hold.owed_since > now:
         hold.owed_since = now
@@ -582,7 +583,7 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
     shown = MODES[hold.before].options[0] if hold.before in MODES else hold.before
     if hold.entity_id.startswith(("switch.", "input_boolean.")):
         shown = "on" if hold.before else "off"
-    issues.set_issue(hass, _owed_issue(entry, hold.entity_id), True, persistent=True, translation_key=ISSUE_OWED,
+    issues.set_issue(hass, _owed_issue(entry, hold.entity_id), True, translation_key=ISSUE_OWED,
                      placeholders={"entity": hold.entity_id, "value": str(shown)})
     held = _RECORDS[entry]
     return held.armed.get(key) is not hold

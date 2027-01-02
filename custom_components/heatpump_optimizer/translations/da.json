@@ -2790,7 +2790,7 @@
     },
     "hold_not_returned": {
       "title": "En entitet er ikke sat tilbage",
-      "description": "Optimeringen bruger ikke længere {entity}, men har ikke kunnet sætte den tilbage i syv dage, fordi den ikke svarede. Hvis du stadig har enheden, så sæt {entity} til {value} manuelt. Meddelelsen forsvinder af sig selv, hvis optimeringen stadig bruger entiteten, og den svarer igen; ellers kan du ignorere den, når værdien er sat, eller enheden er væk."
+      "description": "Optimeringen bruger ikke længere {entity}, men har ikke kunnet sætte den tilbage i syv dage, fordi den ikke svarede. Hvis du stadig har enheden, så sæt {entity} til {value} manuelt. Meddelelsen forsvinder af sig selv, hvis optimeringen stadig bruger entiteten, og den svarer igen; ellers forsvinder den, når Home Assistant genstarter."
     },
     "freq_watchdog": {
       "title": "Frekvensstyring er sat ud af drift",

@@ -2790,7 +2790,7 @@
     },
     "hold_not_returned": {
       "title": "Eine Entität wurde nicht zurückgestellt",
-      "description": "Der Optimierer verwendet {entity} nicht mehr, konnte sie aber sieben Tage lang nicht zurückstellen, weil sie nicht geantwortet hat. Wenn du das Gerät noch hast, stelle {entity} von Hand auf {value}. Dieser Hinweis verschwindet von selbst, wenn der Optimierer die Entität noch verwendet und sie wieder antwortet; andernfalls kannst du ihn ignorieren, sobald der Wert gesetzt oder das Gerät entfernt ist."
+      "description": "Der Optimierer verwendet {entity} nicht mehr, konnte sie aber sieben Tage lang nicht zurückstellen, weil sie nicht geantwortet hat. Wenn du das Gerät noch hast, stelle {entity} von Hand auf {value}. Dieser Hinweis verschwindet von selbst, wenn der Optimierer die Entität noch verwendet und sie wieder antwortet; andernfalls verschwindet er beim nächsten Neustart von Home Assistant."
     },
     "freq_watchdog": {
       "title": "Frequenzregelung wurde eingestellt",
