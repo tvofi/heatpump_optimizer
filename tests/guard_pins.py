@@ -7273,7 +7273,7 @@ def _mpc_space_tick(step_minutes):
     states = {"switch.space": FakeState("off"), "sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("5.0")}
     coord = _crp_coord(states, space_circulation_pump_entity="switch.space")
     coord._plan_is_stale = lambda: False
-    coord._ctx.publish_config(coord, time_step_minutes=step_minutes)
+    coord._ctx = coord._ctx.publish_config(time_step_minutes=step_minutes)
     try:
         dt_util.freeze(_MPC_T0)
         coord._optimization_result = SimpleNamespace(

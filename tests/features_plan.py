@@ -9425,7 +9425,7 @@ def _r12sc_coord(now, extra={}, pool=None):
         {"starts_at": (now + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)}
         for h in range(24)
     ]
-    coord._ctx.publish(coord, _r12sc_cm.replace(_r12sc_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    coord._ctx = coord._ctx.publish(_r12sc_cm.replace(_r12sc_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
     return hass, coord
 
 
@@ -10101,7 +10101,7 @@ def _wm_house(state, more={}):
         "indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, "price_tiles_enabled": True,
         "main_fuse_amperes": 20, **more}))
     c._prices = [{"starts_at": (_MT_T0 + _mt_td(hours=h)).isoformat(), "total": 0.5} for h in range(24)]
-    c._ctx.publish(c, _mt_replace(c._ctx._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    c._ctx = c._ctx.publish(_mt_replace(c._ctx._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
     if state is not None:
         c._away_state = state
     return c, c._solve_record(_mt_coord.plan_step_start(_MT_T0), c._forecast_arrays(_MT_T0))

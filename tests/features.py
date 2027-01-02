@@ -2321,7 +2321,7 @@ def _r10do_slab(meter, drawn_kw, sampled=True, gap_h=0.5, *, mode=None, immersio
     coord._snapshots_loaded = True
     ctx = getattr(coord, "_ctx", coord)
     ctx._thermal_params.dhw_enabled = False
-    ctx.publish(coord, _r10do_state(
+    coord._ctx = ctx.publish(_r10do_state(
         room_temperature=21.0, outdoor_temperature=5.0, slab_temperature=23.0))
     now = _r10do_t0 + timedelta(minutes=30)
     learners_of(coord)._last_house_sample_time = now - timedelta(hours=gap_h) if sampled else None

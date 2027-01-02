@@ -3020,7 +3020,7 @@ def _cr_threshold():
 
 _cr_before = _cr_threshold()
 _cr_cfg_now = _cr_ctx._ctx._opt_config
-_cr_ctx._ctx.publish_config(_cr_ctx, comfort_temp_day=_cr_cfg_now.comfort_temp_day + 3.0,
+_cr_ctx._ctx = _cr_ctx._ctx.publish_config(comfort_temp_day=_cr_cfg_now.comfort_temp_day + 3.0,
                             comfort_temp_night=_cr_cfg_now.comfort_temp_night + 3.0)
 _cr_seen = _cr_held_ec.wiring.inputs().opt_config
 _cr_after = _cr_threshold()

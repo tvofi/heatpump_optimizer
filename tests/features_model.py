@@ -4744,7 +4744,7 @@ def _nc_unmetered_heat(rise_k, *, dhw_kw=0.0, observed_space=False, observed_mix
     learners_of(c).flow_bias.observe_temps(45.0, heat_output_kw=6.0)
     st_open = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                       lower_floor_temperature=21.0, slab_temperature=25.0)
-    _nl_cm._ctx_of(c).publish(c, replace(st_open, room_temperature=20.8, upper_floor_temperature=20.8,
+    c._ctx = _nl_cm._ctx_of(c).publish(replace(st_open, room_temperature=20.8, upper_floor_temperature=20.8,
                                           lower_floor_temperature=20.8))
     iv = LEARNERS_CODE.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
     imh = learners_of(c).measured_heat_kw()
@@ -4792,7 +4792,7 @@ def _nc_slab(rise_k, *, power_kw=2.0, heat_kw=None, observed_space=False):
         learners_of(c).flow_bias.observe_temps(45.0, heat_output_kw=heat_kw)
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
-    _nl_cm._ctx_of(c).publish(c, prior)
+    c._ctx = _nl_cm._ctx_of(c).publish(prior)
     return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))["slab_temperature"]
 
 
@@ -4851,7 +4851,7 @@ def _nc_refit_record(rise_k, dhw_kw=0.0):
                   dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
     _tl_read(c, "sensor.indoor", 20.4)
     _tl_read(c, "sensor.outdoor", 0.0)
-    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+    c._ctx = _nl_cm._ctx_of(c).publish(replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
                                           outdoor_temperature=0.0))
     _nc_tank(c, rise_k, dhw_kw=dhw_kw)
     c._measured_power = 2.0
@@ -4895,7 +4895,7 @@ def _nc_settle(rise_k, dhw_kw=0.0, *, observed_space=False, outdoor=2.0):
                   dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
     _tl_read(c, "sensor.indoor", 20.4)
     _tl_read(c, "sensor.outdoor", outdoor)
-    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+    c._ctx = _nl_cm._ctx_of(c).publish(replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
                                           outdoor_temperature=outdoor))
     _nc_tank(c, rise_k, dhw_kw=dhw_kw, observed_space=observed_space)
     c._measured_power = 3.0
@@ -4948,7 +4948,7 @@ def _nc_flow_lift(closed, following, rise_k=0.0, observed_space=False, floor_fra
                   dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw")
     _tl_read(c, "sensor.indoor", 20.4)
     _tl_read(c, "sensor.outdoor", 0.0)
-    _nl_cm._ctx_of(c).publish(c, replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
+    c._ctx = _nl_cm._ctx_of(c).publish(replace(_NL_STATE, room_temperature=20.4, upper_floor_temperature=20.4,
                                           outdoor_temperature=0.0))
     _nc_tank(c, rise_k, observed_space=observed_space)
     _nc_he.meter_of(c).tank_c = (54.0, 54.0 + rise_k)
@@ -5748,7 +5748,7 @@ def _ef_slab(layout, mean_kw):
     c._measured_power = 2.0
     prior = replace(_NL_STATE, outdoor_temperature=0.0, upper_floor_temperature=21.0,
                     lower_floor_temperature=21.0, slab_temperature=25.0)
-    _nl_cm._ctx_of(c).publish(c, prior)
+    c._ctx = _nl_cm._ctx_of(c).publish(prior)
     return _nl_at(c, lambda: _nl_aio.run(learners_of(c)._propagated_slab(prior, _NL_T1 - timedelta(minutes=30))))["slab_temperature"]
 
 
@@ -8827,7 +8827,7 @@ def _r12m_free_coord():
         **_r12m_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
     hour = _r12m_t0.replace(minute=0)
     coord._prices = [{"starts_at": (hour + timedelta(hours=h)).isoformat(), "total": 0.0} for h in range(24)]
-    coord._ctx.publish(coord, _r12m_cm.replace(_r12m_cm._ctx_of(coord)._current_state,
+    coord._ctx = coord._ctx.publish(_r12m_cm.replace(_r12m_cm._ctx_of(coord)._current_state,
                                                room_temperature=21.0, outdoor_temperature=-5.0))
     return coord
 
@@ -11322,7 +11322,7 @@ def _zk_cycle(minutes=30.0, power=1.5, metered=None, opened=True, slabs=(26.0, 2
     """One close of a house of three groups on slabs, the third thermometer dead: what the learners, the state and the slab estimate get, and the replays."""
     coord, asked = _zk_home(_zk_groups(3, **_ZK_SLABS)), []
     now = replace(coord._ctx._current_state, outdoor_temperature=-5.0, zone_temperatures=(21.0, 20.0, 19.0), zone_slab_temperatures=None)
-    coord._ctx.publish(coord, now)
+    coord._ctx = coord._ctx.publish(now)
     if opened:
         learners_of(coord)._last_house_sample, learners_of(coord)._last_house_sample_time = replace(now, zone_slab_temperatures=slabs), _zk_t0
     coord._current_action = {"power": 2.0}
