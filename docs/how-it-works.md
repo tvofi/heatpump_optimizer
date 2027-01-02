@@ -1284,14 +1284,17 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Replacing, adding or removing a sensor
-resets every learner fitted on it, because evidence fitted against one sensor
-says nothing about another:
+and learning starts again from there. Another sensor in a slot resets every
+learner fitted on the old one, because evidence fitted against one sensor says
+nothing about another:
 
-* a temperature sensor (indoor, lower floor, outdoor, supply, return, buffer,
+* a temperature sensor, also when it is added or removed (indoor, lower floor, outdoor, supply, return, buffer,
   hot water, wood tank, house loop, or the air around the buffer);
-* the power, heat, flow or energy meter or the COP reading, which the house's heat loss
-  and the pump's efficiency rest on together, and the radiator strength on the first three;
+* the meter the heat is read from, which the house's heat loss, the radiator strength
+  and the pump's efficiency rest on together: a heat energy, thermal power or flow
+  meter, and without one the power meter and the COP sensor;
+* the COP sensor or, without one, the electricity the efficiency divides by, for
+  the pump's efficiency;
 * the solar radiation sensor, for the learned solar gain.
 
 For the supply sensor that includes the learned offset

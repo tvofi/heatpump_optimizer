@@ -10261,7 +10261,7 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         zone_learning as zl,
         mixing_valve as mv,
     )
-    from heatpump_optimizer.fabric_learning import SENSOR_LEARNERS
+    from heatpump_optimizer.fabric_learning import LEARNER_SENSORS
     from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
 
     checks: dict[str, bool] = {}
@@ -10505,7 +10505,7 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and isinstance(zl.carry(p1, None, {}), dict)
         and zl.stored_splits({}, ()) == {}
         and zl.saved_splits(p1, {}) == {}
-        and zl.swapped({"heat_loss_zone_entities": None, "zone_loss_entities": {}}, {"heat_loss_zone_entities": {**dict.fromkeys(SENSOR_LEARNERS, None), "outdoor_temp_entity": None}}) == ([], [])
+        and zl.swapped({"heat_loss_zone_entities": None, "zone_loss_entities": {}}, {"heat_loss_zone_entities": {**dict.fromkeys(LEARNER_SENSORS, None), "outdoor_temp_entity": None}}) == ([], [])
     )
 
     return checks

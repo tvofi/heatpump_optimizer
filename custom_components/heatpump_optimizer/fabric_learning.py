@@ -57,11 +57,13 @@ from .const import (
 )
 from .drift import utc_elapsed_seconds
 from .thermal_model import (
+    FLOW_HEAT_KEYS,
     ThermalModel,
     ThermalParameters,
     ThermalState,
     heat_loss_basis,
     learner_newton_step,
+    probe_install,
 )
 from .zone_groups import Losses, reanchor_zone_losses, zone_anchor_pair, zone_temperatures
 
@@ -592,36 +594,36 @@ class Learner(NamedTuple):
 
 #: The room promises, how far off they were, and the drift watch's days of them.
 ROOM_BAND_KEYS = ("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days")
-_HEAT_SENSORS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
-#: What the house's replay and the COP take their heat from: a sensor's error cancels between the two: both start again or neither.
-_REPLAY_SENSORS = (*_HEAT_SENSORS, CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY, CONF_COP_ENTITY)
+#: What a row names that is no one sensor: the heat an interval is replayed on, and the pump's measured COP (:func:`_meters_read`).
+HEAT, PUMP_COP = "heat", "pump_cop"
+#: Every sensor either can rest on.
+_METERS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+           CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY, CONF_COP_ENTITY)
 LEARNERS: dict[str, Learner] = {
     "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"),
-                     (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *_REPLAY_SENSORS)),
-    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *_REPLAY_SENSORS)),
-    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY, *_REPLAY_SENSORS)),
+                     (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, HEAT)),
+    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, HEAT)),
+    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY, HEAT)),
     "curve": Learner(("curve_learner",), (CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY)),
-    "cop": Learner((CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"),
-                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_REPLAY_SENSORS)),
+    "cop": Learner((CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured"),
+                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, PUMP_COP)),
+    "envelope": Learner(("capacity_envelope",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, HEAT)),
     "flow": Learner(("flow_bias",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
     "charge_space": Learner(("flow_bias/charge_space",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
-    "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, *_HEAT_SENSORS)),
+    "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, HEAT)),
     "charge_dhw": Learner(("flow_bias/charge_dhw",), (CONF_DHW_TEMP_ENTITY,)),
     "buffer": Learner(("buffer_cooling_rate",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY)),
     "defrost": Learner(("defrost",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY), "accuracy"),
     "emitter": Learner(("emitter_output", "emitter_evidence"), (
         CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY,
         CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
-        CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY, *_HEAT_SENSORS)),
+        CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY, HEAT)),
     "room_band": Learner(ROOM_BAND_KEYS, (CONF_INDOOR_TEMP_ENTITY,), "accuracy"),
     "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,), "accuracy"),
     "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,), "accuracy"),
 }
-#: The same by sensor, for the swap check and the stored ids.
-SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {
-    sensor: tuple(dict.fromkeys(k for row in LEARNERS.values() if sensor in row.fitted for k in row.keys))
-    for sensor in dict.fromkeys(s for row in LEARNERS.values() for s in row.fitted)
-}
+#: Every sensor a learner is fitted on: the ids stored beside the learned values.
+LEARNER_SENSORS = tuple(dict.fromkeys(s for row in LEARNERS.values() for s in (*row.fitted, *_METERS) if s not in (HEAT, PUMP_COP)))
 
 
 def taught(count: Any) -> bool:
@@ -631,10 +633,24 @@ def taught(count: Any) -> bool:
 
 
 def learner_entities(config: Any) -> dict[str, str]:
-    """The ``SENSOR_LEARNERS`` ids configured now, "" where unset. The pump's return is heat with a flow meter alone: without one it teaches nothing."""
+    """The ``LEARNER_SENSORS`` ids configured now, "" where unset."""
     cfg = config or {}
-    unread = () if cfg.get(CONF_FLOW_METER_ENTITY) else (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,)
-    return {key: "" if key in unread else cfg.get(key) or "" for key in SENSOR_LEARNERS}
+    return {key: cfg.get(key) or "" for key in LEARNER_SENSORS}
+
+
+def _meters_read(ids: Mapping[str, Any]) -> dict[str, tuple[str, ...]]:
+    """The sensors ``HEAT`` and ``PUMP_COP`` rest on in the install that names ``ids``.
+
+    A heat meter's replay reads no draw and no COP; without one the heat is the draw times the COP, so an error in the COP's
+    sensor cancels in the heat loss and the two go together. The electricity counter is read beside a heat counter alone.
+    """
+    cap = probe_install(ids)
+    if cap.heat_counter:
+        metered: tuple[str, ...] = (CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY)
+    else:
+        metered = FLOW_HEAT_KEYS if cap.flow_heat else (CONF_THERMAL_POWER_ENTITY,) if cap.measured_heat else ()
+    return {HEAT: metered or (CONF_POWER_ENTITY, CONF_COP_ENTITY),
+            PUMP_COP: (CONF_COP_ENTITY,) if cap.cop_sensor else metered if cap.heat_counter else (*metered, CONF_POWER_ENTITY)}
 
 
 def sensor_changed(was: Any, now: str) -> bool:
@@ -649,14 +665,15 @@ def sensor_changed(was: Any, now: str) -> bool:
 def swapped_learners(was: Any, now: Mapping[str, Any]) -> tuple[str, ...]:
     """The evidence whose sensor changed between the stored ids ``was`` and ``now`` (:func:`sensor_changed`).
 
-    Beside a flow meter the supply is half of the measured heat, so it takes the meter's row with it.
+    A meter voids only where another takes its place: what was learned without one owes an added one nothing, and a better
+    source of heat is ``heat_loss_basis``'s to answer.
     """
     if not isinstance(was, Mapping):
         return ()
-    changed = [key for key in SENSOR_LEARNERS if sensor_changed(was.get(key), now[key])]
-    if CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY in changed and now[CONF_FLOW_METER_ENTITY]:
-        changed.append(CONF_FLOW_METER_ENTITY)
-    return tuple(dict.fromkeys(learner for key in changed for learner in SENSOR_LEARNERS[key]))
+    changed = {key for key in LEARNER_SENSORS if sensor_changed(was.get(key), now[key])}
+    replaced = {key for key in changed if was[key] and now[key]}
+    found = changed - set(_METERS) | replaced | {role for role, keys in _meters_read(now).items() if replaced & set(keys)}
+    return tuple(dict.fromkeys(key for row in LEARNERS.values() if found & set(row.fitted) for key in row.keys))
 
 
 def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any]) -> dict[str, Any]:

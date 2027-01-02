@@ -11607,7 +11607,7 @@ R.check("D14-s2-07: a charging lead over 75 K or under 0 is no sample, so the tw
 
 def _sf_gone(key):
     """The flow bias's parts still learned once ``key``'s entity is removed from the setup."""
-    was = {k: f"sensor.{k}" for k in _sf_fl.SENSOR_LEARNERS}
+    was = {k: f"sensor.{k}" for k in _sf_fl.LEARNER_SENSORS}
     old = _la_coord(entry_id="sf_gone", **was)
     _la_teach(old)
     doc = _sf_fl.without_swapped(learners_of(old).payload(), _sf_fl.learner_entities(was), _sf_fl.learner_entities({**was, key: None}))
@@ -17995,17 +17995,36 @@ _LE_ROWS = {
     _la_c.CONF_INDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "vent_cusum", "internal_gains_profile", "solar_aperture", "curve_learner", *_LE_EMITTER, *_LE_BAND},
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture", "flow_bias", "defrost", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", "curve_learner", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
-    _la_c.CONF_POWER_ENTITY: {"accuracy/draw", "defrost", "flow_bias/coupling", *_LE_COP, *_LE_EMITTER, *_LE_REPLAY},
-    **{k: _LE_COP | _LE_REPLAY for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY)}, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
-    **{k: _LE_COP | _LE_EMITTER | _LE_REPLAY | {"flow_bias/coupling"} for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
+    _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
     _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"flow_bias", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling", *_LE_EMITTER},
     **{k: _LE_EMITTER for k in (_la_c.CONF_HOUSE_FLOW_METER_ENTITY, _la_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _la_c.CONF_HOUSE_RETURN_TEMP_ENTITY, _la_c.CONF_FLOOR_RETURN_TEMP_ENTITY, _la_c.CONF_VALVE_OUTLET_TEMP_ENTITY)},
     _la_c.CONF_DHW_TEMP_ENTITY: {"flow_bias/charge_dhw", "dhw_accuracy"}, _la_c.CONF_WOOD_TANK_TOP_ENTITY: {"flow_bias/coupling"}, _la_c.CONF_WOOD_TANK_BOTTOM_ENTITY: {"flow_bias/coupling"}}
+_LE_HEAT, _LE_FLOW_ENDS = _LE_EMITTER | _LE_REPLAY | {"flow_bias/coupling", "capacity_envelope"}, (_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
 _le_ids = _la_fab.learner_entities({})
 _le_swaps = {k: set(_la_fab.swapped_learners(_le_ids, {**_le_ids, k: "sensor.new"})) for k in _le_ids}
-R.check("D2-s4-74: every sensor a learner is fitted on voids it when it is replaced or added, and nothing else; null control, the same ids void nothing",
-        _le_swaps == _LE_ROWS and _la_fab.swapped_learners(_le_ids, _le_ids) == (), f"{({k: v ^ _LE_ROWS.get(k, set()) for k, v in _le_swaps.items() if v != _LE_ROWS.get(k)})}")
+R.check("D2-s4-74: every sensor a learner is fitted on voids it when it is replaced or added, and nothing else; an added meter voids nothing, for nothing was learned on it, "
+        "and a removed one neither; null control, the same ids void nothing",
+        {k: v for k, v in _le_swaps.items() if v} == _LE_ROWS and _la_fab.swapped_learners(_le_ids, _le_ids) == ()
+        and not any(_la_fab.swapped_learners({**_le_ids, k: "sensor.old"}, _le_ids) for k in _la_fab._METERS), f"{({k: v ^ _LE_ROWS.get(k, set()) for k, v in _le_swaps.items() if v != _LE_ROWS.get(k, set())})}")
+_LE_P, _LE_Q, _LE_K, _LE_E, _LE_C, _LE_L = (_la_c.CONF_POWER_ENTITY, _la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY,
+                                            _la_c.CONF_FLOW_METER_ENTITY)
+
+
+def _le_replaced(*meters):
+    """Per slot of an install with ``meters``, what its replacement voids: h, what rests on the replayed heat; c, the COP; e, the capacity envelope."""
+    was = {**_le_ids, **dict.fromkeys(meters, "sensor.old")}
+    gone = {k: set(_la_fab.swapped_learners(was, {**was, k: "sensor.new"})) for k in meters}
+    return [("h" if _LE_HEAT - {"capacity_envelope"} <= void else "h?" if void & _LE_REPLAY else "") + ("c" if "cop_scale" in void else "") + ("e" if "capacity_envelope" in void else "")
+            for void in gone.values()]
+
+
+_LE_INSTALLS = {(_LE_P,): ["hce"], (_LE_P, _LE_E): ["hce", ""], (_LE_P, _LE_C): ["he", "hce"], (_LE_P, _LE_Q, _LE_E): ["c", "hce", ""], (_LE_P, _LE_Q, _LE_C): ["", "he", "c"],
+                (_LE_P, _LE_K, _LE_E, _LE_Q): ["", "hce", "hce", ""], (_LE_P, _LE_L, *_LE_FLOW_ENDS): ["c", "hce", "hce", "hce"], (_LE_P, *_LE_FLOW_ENDS): ["hce", "ce", ""]}
+_le_installs = {meters: _le_replaced(*meters) for meters in _LE_INSTALLS}
+R.check("D2-s4-74: a replaced meter voids what this install learns on it: a heat meter the heat loss and the COP together, whose errors on it cancel, the power meter the heat loss "
+        "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it; null controls, the electricity counter without a "
+        "heat counter and the return sensor without a flow meter void nothing", _le_installs == _LE_INSTALLS, f"{_le_installs}")
 
 
 def _le_asks():
@@ -18023,7 +18042,7 @@ def _le_asks():
             for call in (c for c in ast.walk(defs[name]) if isinstance(c, ast.Call) and getattr(c.func, "attr", getattr(c.func, "id", "")) in ("frozen", "_learning_frozen", "admitted", "_store_admitted")):
                 for arg in (n.id for a in call.args for n in ast.walk(a) if isinstance(n, ast.Name) and n.id.startswith("CONF_")):
                     sensor, found = getattr(_la_c, arg), found + 1
-                    if sensor not in _la_fab.LEARNERS[row].fitted and row not in shared.get(sensor, ()):
+                    if sensor not in (fitted := _la_fab.LEARNERS[row].fitted) and not (sensor in _la_fab._METERS and {_la_fab.HEAT, _la_fab.PUMP_COP} & set(fitted)) and row not in shared.get(sensor, ()):
                         missing.setdefault(row, set()).add(arg)
     return found, missing
 
@@ -18045,15 +18064,11 @@ def _le_meter_swap(slot, **cfg):
     return round(N.house_heat_loss_scale, 3), round(N.cop_scale, 3), round(N.splits["lower floor"].ratio, 3)
 
 
-_LE_METERS = {_la_c.CONF_POWER_ENTITY: "sensor.kw", _la_c.CONF_THERMAL_POWER_ENTITY: "sensor.q", _la_c.CONF_HEAT_ENERGY_ENTITY: "sensor.kwh", _la_c.CONF_ENERGY_ENTITY: "sensor.e", _la_c.CONF_COP_ENTITY: "sensor.cop"}
-_le_meters = {slot: _le_meter_swap(slot, **_LE_METERS) for slot in (*_LE_METERS, None, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}
-_le_flow = {_la_c.CONF_FLOW_METER_ENTITY: "sensor.l", _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r", _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.s"}
-_le_meters["with a flow meter"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, **_le_flow)
-_le_meters["the supply with one"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, **_le_flow)
-_le_meters["the supply without"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, **_LE_METERS)
-R.check("a replaced power, heat or energy meter, or COP sensor, starts the house loss, the lower floor and the COP again together, whose errors on it cancel; null controls, nothing replaced, and "
-        "a return sensor without the flow meter that makes it heat; the supply without one starts the COP alone, whose lift it is",
-        _le_meters == {**dict.fromkeys((*_LE_METERS, "with a flow meter", "the supply with one"), (1.0, 1.0, 1.0)), "the supply without": (0.8, 1.0, 0.8), None: (0.8,) * 3, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: (0.8,) * 3}, f"{_le_meters}")
+_LE_METERED = {_LE_P: "sensor.kw", _LE_Q: "sensor.q", _LE_E: "sensor.e"}
+_le_meters = [_le_meter_swap(slot, **_LE_METERED) for slot in (None, _LE_Q, _LE_P, _LE_E, _LE_C)] + [_le_meter_swap(_LE_E, **{_LE_P: "sensor.kw"})]
+R.check("... over a save and a start: a replaced heat meter starts the house loss, the lower floor and the COP again, the power meter beside it the COP; null controls, nothing "
+        "replaced, a replaced electricity counter, an added COP sensor and an added counter start nothing",
+        _le_meters == [(0.8,) * 3, (1.0,) * 3, (0.8, 1.0, 0.8), *[(0.8,) * 3] * 3], f"{_le_meters}")
 
 
 def _le_history(**new):
