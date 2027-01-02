@@ -158,7 +158,7 @@ index ccff084974..8f44ec6b67 100644
      """End the debug collection now, so Download diagnostics carries it final (#1939).
  
 diff --git a/custom_components/heatpump_optimizer/climate.py b/custom_components/heatpump_optimizer/climate.py
-index 956865e4d7..2cfb9745aa 100644
+index 956865e4d7..7286da3e52 100644
 --- a/custom_components/heatpump_optimizer/climate.py
 +++ b/custom_components/heatpump_optimizer/climate.py
 @@ -10,6 +10,7 @@ over the heat pump. Users can use this to:
@@ -197,7 +197,7 @@ index 956865e4d7..2cfb9745aa 100644
  
      # Unavailable while the indoor thermometer has not read.
      # ``native_current_temperature`` used to return ``ThermalState.room_temperature``
-@@ -162,15 +167,21 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+@@ -162,15 +167,25 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
  
      @property
      def native_target_temperature(self) -> float | None:
@@ -213,16 +213,20 @@ index 956865e4d7..2cfb9745aa 100644
 -        return target
 +        return thermostat.shown_c(self.coordinator.comfort_now(), dt_util.now(), self.coordinator.plan_mode)
 +
++    async def async_added_to_hass(self) -> None:
++        """Note each move the target makes by itself: a thermostat that mirrors this one answers it (``thermostat.ECHO``)."""
++        await super().async_added_to_hass()
++        self._note_move()
++        self.async_on_remove(self.coordinator.async_add_listener(self._note_move))
++
 +    @callback
-+    def _handle_coordinator_update(self) -> None:
-+        """Note when the target moves by itself: a thermostat that mirrors this one answers each move (``thermostat.ECHO``)."""
++    def _note_move(self) -> None:
 +        if (shown := self.native_target_temperature) != self._shown:
 +            self._shown, self._moved = shown, dt_util.utcnow()
-+        super()._handle_coordinator_update()
  
      @property
      def hvac_mode(self) -> HVACMode:
-@@ -240,6 +251,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+@@ -240,6 +255,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
              "solar_radiation_wm2": data.get("solar_radiation"),
              "dhw_setpoint": dhw_setpoint(data),
              **zone_setpoint_attributes(action),
@@ -230,7 +234,7 @@ index 956865e4d7..2cfb9745aa 100644
          }
          for key, absent in _PUBLISHED_AS_IS.items():
              attrs[key] = data.get(key, absent)
-@@ -280,11 +292,14 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+@@ -280,11 +296,14 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
      async def async_set_temperature(self, **kwargs: Any) -> None:
          temp = kwargs.get(ATTR_TEMPERATURE)
          if temp is not None:
@@ -344,9 +348,18 @@ index 5c9e148ea1..ee449247b9 100644
  
  # The buffer tank key is defined after the staleness table above, so its age
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 1d9997ab5a..8a9375ccc1 100644
+index 1d9997ab5a..7639c934fd 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -38,7 +38,7 @@ from homeassistant.components import mqtt
+ from homeassistant.config_entries import ConfigEntry
+ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
+ from homeassistant.core import HomeAssistant, callback
+-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
++from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+ from homeassistant.helpers.aiohttp_client import async_get_clientsession
+ from homeassistant.helpers.debounce import Debouncer
+ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 @@ -261,7 +261,7 @@ from .price_model import (
      fetch_error,
      pull_prices,
@@ -401,7 +414,7 @@ index 1d9997ab5a..8a9375ccc1 100644
 +        return replace(ctx._opt_config, holiday_dates=away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()))
 +
 +    def asked_view(self, zone: str = wishes.HOUSE) -> dict[str, Any]:
-+        return thermostat.view(self, self.comfort_now(), dt_util.now(), away_mode.set_back(_ctx_of(self)._opt_config, self._away_state), zone)
++        return thermostat.view(self, self.comfort_now(), self.plan_mode, dt_util.now(), away_mode.set_back(_ctx_of(self)._opt_config, self._away_state), zone)
 +
 +    def publish_asked(self) -> None:
 +        """The book's room wishes onto the configuration every reader of the comfort target has."""
@@ -826,10 +839,20 @@ index 731425cff9..c25a0273a9 100644
              h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
              caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
 diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
-index 82efad3e7a..890ab845f0 100644
+index 82efad3e7a..0eb850a670 100644
 --- a/custom_components/heatpump_optimizer/payload.py
 +++ b/custom_components/heatpump_optimizer/payload.py
-@@ -186,6 +186,7 @@ RAISED_BY_NOTHING = "none"
+@@ -42,6 +42,9 @@ from datetime import datetime
+ from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from .comfort_floor import Asked
+     from .open_meteo import SolarDiagnostics  # standalone-loaded by a test: not imported at run time
+ 
+ 
+@@ -186,6 +189,7 @@ RAISED_BY_NOTHING = "none"
  RAISED_BY_FORECAST_MARGIN = "forecast_margin"
  RAISED_BY_ROOM_LIFT = "room_lift"
  RAISED_BY_MOLD_GUARD = "mold_guard"
@@ -837,6 +860,14 @@ index 82efad3e7a..890ab845f0 100644
  
  
  class WhyNowFloor(TypedDict):
+@@ -1163,6 +1167,7 @@ class MixingValveView(TypedDict, total=False):
+ 
+ 
+ class AwayView(TypedDict, total=False):
++    asked: Mapping[str, Asked]  # the wishes this plan was made with (``thermostat.py``); absent without one
+     away_active: bool
+     away_override_active: bool
+     away_override_return_time: str | None
 diff --git a/custom_components/heatpump_optimizer/price_tiles.py b/custom_components/heatpump_optimizer/price_tiles.py
 index ba319fac3b..f3a7430e4d 100644
 --- a/custom_components/heatpump_optimizer/price_tiles.py
@@ -1016,7 +1047,7 @@ index 3cc553bcc3..b49c460f50 100644
          # The heat-source veto's owner override, written only while on.
 diff --git a/custom_components/heatpump_optimizer/thermostat.py b/custom_components/heatpump_optimizer/thermostat.py
 new file mode 100644
-index 0000000000..0f236d9065
+index 0000000000..76df97026a
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/thermostat.py
 @@ -0,0 +1,240 @@
@@ -1186,16 +1217,16 @@ index 0000000000..0f236d9065
 +    return any([book.take(wishes.ROOM, target) is not None for target in gone])
 +
 +
-+def waits_for(coord: Any, set_back: bool) -> str | None:
++def waits_for(coord: Any, mode: str, set_back: bool) -> str | None:
 +    """What a wish waits behind now; None while it is what the pump works for."""
 +    held = boost.held_for(coord)
-+    if coord.mode == MODE_OFF:
++    if mode == MODE_OFF:
 +        return "off"
 +    if set_back:
 +        return "away"
 +    if held.block_in_force(boost.CHANNEL_SPACE):
 +        return "block"
-+    return "boost" if coord.mode == MODE_BOOST or held.wish(boost.CHANNEL_SPACE) else None
++    return "boost" if mode == MODE_BOOST or held.wish(boost.CHANNEL_SPACE) else None
 +
 +
 +def note_plan(coord: Any, config: OptimizationConfig, result: Any) -> None:
@@ -1239,7 +1270,7 @@ index 0000000000..0f236d9065
 +    held.priced, held.cost = asked, None if cost_delta is None else -cost_delta
 +
 +
-+def view(coord: Any, config: OptimizationConfig, now: datetime, set_back: bool, zone: str) -> dict[str, Any]:
++def view(coord: Any, config: OptimizationConfig, mode: str, now: datetime, set_back: bool, zone: str) -> dict[str, Any]:
 +    """What ``zone`` was asked for, itself or with the house, as its entities and the card read it.
 +
 +    ``asked_reached_at`` is there once a plan answers; the cost is that of every wish."""
@@ -1247,16 +1278,16 @@ index 0000000000..0f236d9065
 +    name = next((n for n in (zone, HOUSE) if n in asked), None)
 +    if name is None:
 +        return {}
-+    wish, held, waits = asked[name], answer_of(coord), waits_for(coord, set_back)
-+    planned = waits is None and coord.mode in SOLVING_MODES
++    wish, held, waits = asked[name], answer_of(coord), waits_for(coord, mode, set_back)
++    planned = waits is None and mode in SOLVING_MODES
 +    made = planned and held.asked == asked
 +    return {
-+        "asked_temperature": shown_c(config, now, coord.mode, zone), "asked_of": name,
++        "asked_temperature": shown_c(config, now, mode, zone), "asked_of": name,
 +        "asked_until": None if wish.until is None else wish.until.isoformat(),
 +        "asked_waits_for": waits, "asked_calculating": planned and not made,
 +        **({"asked_reached_at": at.isoformat() if (at := held.reached.get(name)) else None,
 +            "asked_cost": held.cost if held.priced == asked else None} if made else {}),
-+        "scheduled_temperature": scheduled_c(config, now, coord.mode, zone),
++        "scheduled_temperature": scheduled_c(config, now, mode, zone),
 +        "asked_ends": {end: config.next_switch(now, to_day=day).isoformat() for end, day in NEXT.items()},
 +        "asked_again": wish.until is not None and zone in held.again,
 +    }
@@ -1320,7 +1351,7 @@ index 8538ab7d9c..769a39fe5f 100644
      def get(self, kind: str, target: str) -> Wish | None:
          return self.held.get((kind, target))
 diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-index 0c1ba2a4aa..e36a0ab11f 100644
+index 0c1ba2a4aa..61f455a604 100644
 --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 @@ -544,6 +544,28 @@ const STRINGS = {
@@ -1456,7 +1487,7 @@ index 0c1ba2a4aa..e36a0ab11f 100644
 +    const there = a.asked_reached_at ? L("room.there", { time: fmtExpiry(new Date(a.asked_reached_at)) }) : L(end ? "room.not_there" : "room.not_in_plan");
 +    const cost = Number(a.asked_cost);
 +    // Under a hundredth of the plan's cost it is the solver's own spread; two figures, in any currency.
-+    if (a.asked_cost === null || a.asked_cost === undefined || Math.abs(cost) <= 0.01 * Math.abs(planTotal(this.plan, "total_cost") || 0)) return there;
++    if (isUnset(a.asked_cost) || Math.abs(cost) <= 0.01 * Math.abs(planTotal(this.plan, "total_cost") || 0)) return there;
 +    return `${there} ${L(cost > 0 ? "room.more" : "room.less", { cost: String(Number(Math.abs(cost).toPrecision(2))), currency: this.plan.currency() })}`;
 +  }
 +

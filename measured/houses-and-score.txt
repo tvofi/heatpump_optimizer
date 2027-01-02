@@ -1,0 +1,70 @@
+# golden, join against prototype
+56 and 56 scenarios, 56 the same in every number
+# 56 houses, nothing asked, join against prototype
+56 houses, 0 alike in every part
+    54  heat_pump_optimizer.climate.target 21.0 -> 19.5
+   112  optimization_status.attrs.solve_time_ms
+   112  too_cold: only in the second
+   112  too_warm: only in the second
+# 56 houses, 1.5 K more: how much warmer the plan is at 8 to 18 h per zone, waits for, there at, cost
+56 houses; waits for: {'None': 50, 'off': 2, 'away': 2, 'boost': 2}
+odd: []
+without a plan: []
+(0.0, 'coord_all_features/away', [0.0, 0.0], 'away', None, None)
+(0.0, 'coord_all_features/mode_comfort', [0.0, 0.0], None, None, None)
+(0.0, 'coord_dhw/away', [0.0, 0.0], 'away', None, None)
+(0.0, 'coord_dhw/mode_comfort', [0.0, 0.0], None, None, None)
+(0.0, 'coord_grid_fee/mode_off', [0.0, 0.0], 'off', None, None)
+(0.0, 'coord_grid_fee/tuya_dhw_only', [0.0, 0.0], None, None, -0.0)
+(0.0, 'coord_minimal/mode_off', [0.0, 0.0], 'off', None, None)
+(0.0, 'coord_minimal/tuya_dhw_only', [0.0, 0.0], None, None, -0.0)
+(0.0, 'coord_pv_forecast_sensor/hybrid', [0.0, 0.0], None, None, -0.42)
+(0.0, 'coord_pv_forecast_sensor/mode_boost', [0.0, 0.0], 'boost', None, None)
+(0.0, 'coord_two_zone/hybrid', [0.0, 0.0], None, None, 0.61)
+(0.0, 'coord_two_zone/mode_boost', [0.0, 0.0], 'boost', None, None)
+(0.026437281098633747, 'coord_pv_forecast_sensor/two_tank', [0.18, 0.03], None, None, 9.0)
+(0.5005616726143778, 'coord_pv_forecast_sensor/wood', [0.5, 0.5], None, None, 26.95)
+(0.6075631447785099, 'coord_two_zone/two_tank', [1.63, 0.61], None, None, 15.12)
+(0.6075631447785099, 'coord_two_zone/wood', [1.63, 0.61], None, None, 15.12)
+(0.7975856498290597, 'coord_all_features/coil', [0.8, 0.8], None, None, 19.04)
+(1.3594911261985594, 'coord_pv_forecast_sensor/freq', [1.36, 1.36], None, '2026-01-15T10:45:00+00:00', 14.37)
+(1.4067694878365664, 'coord_pv_forecast_sensor/tuya_heat_only', [1.41, 1.41], None, '2026-01-15T10:30:00+00:00', 20.27)
+(1.4506355264671065, 'coord_pv_forecast_sensor/dhw', [1.45, 1.45], None, '2026-01-15T10:45:00+00:00', 18.22)
+(1.492334952112138, 'coord_pv_forecast_sensor/no_probe', [1.49, 1.49], None, '2026-01-15T11:45:00+00:00', 17.15)
+(1.5382545007347197, 'coord_dhw/coil', [1.54, 1.54], None, None, 23.13)
+(1.541534426385745, 'coord_minimal/combi', [1.54, 1.54], None, None, 24.18)
+(1.5558005901154388, 'coord_minimal/valve_storage', [1.56, 1.56], None, None, 32.36)
+(1.687122903238869, 'coord_all_features/quiet', [1.69, 1.69], None, '2026-01-15T10:45:00+00:00', 20.8)
+(1.7181411640663988, 'coord_grid_fee/pv', [1.72, 1.72], None, '2026-01-15T10:45:00+00:00', 33.69)
+(1.8334130919086178, 'coord_minimal/all_probes', [2.5, 1.83], None, '2026-01-15T09:15:00+00:00', 23.61)
+(1.876230809670428, 'coord_grid_fee/all_probes', [2.52, 1.88], None, '2026-01-15T09:15:00+00:00', 30.16)
+(1.9266774043165071, 'coord_all_features/two_zone', [2.21, 1.93], None, '2026-01-15T10:15:00+00:00', 19.46)
+(1.965489152180698, 'coord_minimal/pv', [1.97, 1.97], None, '2026-01-15T10:30:00+00:00', 17.24)
+(2.0794007570625865, 'coord_all_features/grid_fee', [2.08, 2.08], None, '2026-01-15T10:45:00+00:00', 23.89)
+(2.1174142847923463, 'coord_two_zone/tariff_fuse', [2.72, 2.12], None, '2026-01-15T10:15:00+00:00', 24.49)
+(2.1406147899090193, 'coord_two_zone/tuya_heat_only', [2.8, 2.14], None, '2026-01-15T10:30:00+00:00', 24.84)
+(2.1609086886421025, 'coord_two_zone/freq', [2.95, 2.16], None, '2026-01-15T10:30:00+00:00', 24.63)
+(2.202250027595113, 'coord_grid_fee/combi', [2.2, 2.2], None, None, 30.84)
+(2.2026652317462236, 'coord_grid_fee/valve_storage', [2.2, 2.2], None, None, 40.01)
+(2.2946942442934883, 'coord_dhw/two_zone', [2.97, 2.29], None, '2026-01-15T10:30:00+00:00', 24.85)
+(2.2946942442934883, 'coord_two_zone/dhw', [2.97, 2.29], None, '2026-01-15T10:30:00+00:00', 24.85)
+(2.4074525805295828, 'coord_all_features/duty', [2.41, 2.41], None, '2026-01-15T10:30:00+00:00', 17.84)
+(2.4074525805295828, 'coord_all_features/ecl110', [2.41, 2.41], None, '2026-01-15T10:30:00+00:00', 17.84)
+(2.4991556792742067, 'coord_all_features/min_mod', [2.5, 2.5], None, '2026-01-15T10:45:00+00:00', 18.22)
+(2.584341303397114, 'coord_two_zone/no_probe', [3.12, 2.58], None, '2026-01-15T10:45:00+00:00', 25.72)
+(2.664250250872783, 'coord_dhw/quiet', [2.66, 2.66], None, '2026-01-15T10:45:00+00:00', 22.77)
+(2.684425139664448, 'coord_minimal/none', [2.68, 2.68], None, '2026-01-15T10:30:00+00:00', 21.05)
+(2.684425139664448, 'coord_minimal/rooms', [2.68, 2.68], None, '2026-01-15T10:30:00+00:00', 21.05)
+(2.684425139664448, 'coord_pv_forecast_sensor/tariff_fuse', [2.68, 2.68], None, '2026-01-15T10:30:00+00:00', 21.05)
+(2.7380216160801147, 'coord_dhw/min_mod', [2.74, 2.74], None, '2026-01-15T10:45:00+00:00', 21.12)
+(2.758333144027791, 'coord_minimal/on_off', [2.76, 2.76], None, '2026-01-15T10:45:00+00:00', 23.02)
+(2.7866023744812054, 'coord_dhw/duty', [2.79, 2.79], None, '2026-01-15T10:45:00+00:00', 21.14)
+(2.7866023744812054, 'coord_dhw/ecl110', [2.79, 2.79], None, '2026-01-15T10:45:00+00:00', 21.14)
+(2.7866023744812054, 'coord_minimal/mode_economy', [2.79, 2.79], None, '2026-01-15T10:45:00+00:00', 21.23)
+(3.0322771105381925, 'coord_grid_fee/mode_economy', [3.03, 3.03], None, '2026-01-15T10:45:00+00:00', 32.16)
+(3.0425912635098378, 'coord_dhw/grid_fee', [3.04, 3.04], None, '2026-01-15T10:45:00+00:00', 26.6)
+(3.1094480057162954, 'coord_grid_fee/none', [3.11, 3.11], None, '2026-01-15T10:30:00+00:00', 26.05)
+(3.1094480057162954, 'coord_grid_fee/rooms', [3.11, 3.11], None, '2026-01-15T10:30:00+00:00', 26.05)
+(3.3724460853804565, 'coord_grid_fee/on_off', [3.37, 3.37], None, '2026-01-15T10:45:00+00:00', 28.93)
+# architecture score, join against prototype
+{  "admissible": false,  "dS": -0.027,  "missing": [],  "rises": [   "coord_footprint 2067->2106"  ],  "terms": {   "coord_footprint": -0.027  },  "verdict": "WORSENS" } 

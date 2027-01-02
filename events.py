@@ -39,7 +39,7 @@ def room(r, hour):
 
 def line(r, what):
     e = r.ents["climate.climate"]
-    e._handle_coordinator_update()
+    (getattr(e, "_note_move", None) or e._handle_coordinator_update)()
     a = r.c.asked_view() if NEW else {}
     hm = lambda s: "-" if not s else datetime.fromisoformat(s).strftime("%a %H:%M")
     say = (f"{a['asked_temperature']:g} {a['asked_of']} until {hm(a['asked_until'])}"
@@ -165,7 +165,7 @@ async def mirror():
         for _ in range(4):
             await r.cycle(5)
             e = r.ents["climate.climate"]
-            e._handle_coordinator_update()
+            (getattr(e, "_note_move", None) or e._handle_coordinator_update)()
             seen = e.native_target_temperature
             r.now += timedelta(seconds=3); r.touch()
             if seen != last:  # it answers a change, once, in its own whole degrees
@@ -319,6 +319,7 @@ async def window():
 async def down():
     """Half a degree down by day, for good; the night, another end for it then, a restart; and too warm just before the night."""
     r = await start()
+    r.now += timedelta(minutes=2); r.touch()  # a thermostat that came up a moment ago takes half a degree for an echo
     await turn(r, 20.5)
     await r.cycle(60 * 11)
     line(r, "that night")

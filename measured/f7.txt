@@ -1,0 +1,16 @@
+# f7-base
+  target 19.5 -> day room 20.82; target 22.5 -> 20.83
+RESULT f7_planned_day_room_shift=0.003 K
+RESULT f7_control_comfort_temp_day_shift=1.58 K
+# f7-base-perturb
+  target 19.5 -> day room 19.51; target 22.5 -> 21.09
+RESULT f7_planned_day_room_shift=1.58 K
+RESULT f7_control_comfort_temp_day_shift=1.58 K
+# f7-proto
+  target 19.5 -> day room 20.82; target 22.5 -> 22.41
+RESULT f7_planned_day_room_shift=1.595 K
+RESULT f7_control_comfort_temp_day_shift=1.58 K
+# f7-proto-perturb
+  target 19.5 -> day room 19.51; target 19.5 -> 21.09
+RESULT f7_planned_day_room_shift=1.58 K
+RESULT f7_control_comfort_temp_day_shift=1.58 K

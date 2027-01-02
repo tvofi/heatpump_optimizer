@@ -1,0 +1,8 @@
+no wish                                  living 19.18 (floor 19.0)  bed 18.04 (floor 16.0)  hall 17.79 (floor 17.0)  cost +0.00 (84.6)  kWh +0.00
+the house 22.5                           living 21.97 (floor 22.0)  bed 21.33 (floor 19.0)  hall 19.37 (floor 17.0)  cost +19.23 (84.6)  kWh +1.09
+  ablation: the hall asked too           living 22.08 (floor 22.0)  bed 21.48 (floor 19.0)  hall 19.53 (floor 20.0)  cost +20.06 (84.6)  kWh +1.26
+  ablation: every group the same figure  living 21.98 (floor 22.0)  bed 21.33 (floor 20.5)  hall 19.38 (floor 17.0)  cost +19.20 (84.6)  kWh +1.11
+the living room 22.5                     living 21.98 (floor 22.0)  bed 21.33 (floor 16.0)  hall 19.37 (floor 17.0)  cost +19.33 (84.6)  kWh +1.12
+the bedroom 20                           living 20.49 (floor 19.0)  bed 19.62 (floor 19.5)  hall 18.75 (floor 17.0)  cost +9.74 (84.6)  kWh +0.83
+the house 19.5                           living 19.02 (floor 19.0)  bed 17.86 (floor 16.0)  hall 17.74 (floor 17.0)  cost -0.04 (84.6)  kWh +0.03
+  ablation: every group the same figure  living 19.30 (floor 19.0)  bed 18.17 (floor 16.0)  hall 17.81 (floor 17.0)  cost +0.22 (84.6)  kWh -0.01

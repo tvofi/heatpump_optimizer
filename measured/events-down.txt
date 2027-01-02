@@ -1,0 +1,9 @@
+down: Half a degree down by day, for good; the night, another end for it then, a restart; and too warm just before the night.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:09 | turned to 20.5, at once | shows 20.5 | 20.5 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 20.5, 'cooler': True}}
+  Wed 12:09 | after the solve | shows 20.5 | 20.5 house until -, there Wed 12:00, costs -0.5 | plan 15h 20.7 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 20.5, 'cooler': True}}
+  Wed 23:09 | that night | shows 20.5 | 20.5 house until -, there Wed 23:00, costs -0.5 | plan 15h 19.9 21h 20.0 03h 20.5 | target option 21.0 | store {'house': {'until': None, 'value': 20.5, 'cooler': True}}
+  Wed 23:09 | the same figure until the morning | shows 20.5 | 20.5 house until Thu 07:00, there Wed 23:00, costs 0.4 | plan 15h 20.0 21h 20.2 03h 20.5 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 20.5, 'cooler': True}}
+  Wed 23:10 | restarted after a minute | shows 20.5 | 20.5 house until Thu 07:00, there Wed 23:00 | plan 15h 20.0 21h 20.2 03h 20.5 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 20.5, 'cooler': True}}
+  Wed 21:40 | set up | shows 21 | - | plan 15h 20.0 21h 20.3 03h 20.3 | target option 21.0 | store None
+  Wed 21:40 | too warm at 21:40, after the solve | shows 20 | 20 house until Wed 23:40, there Wed 23:15, costs 0.1 | plan 15h 20.0 21h 20.3 03h 20.3 | target option 21.0 | store {'house': {'until': '2026-01-14T23:40:00+00:00', 'value': 20.0, 'cooler': True}}

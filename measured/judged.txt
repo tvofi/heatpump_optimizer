@@ -1,0 +1,27 @@
+winter_single_no_dhw     -       no wish         {'breach': None, 'released': 0, 'room': 19.50806505619866}
+winter_single_no_dhw     -       +1.5            {'breach': None, 'released': 0, 'room': 21.0372988189512}
+winter_single_no_dhw     -       +1.5, ablation  {'breach': None, 'released': 0, 'room': 21.0372988189512}
+winter_single_no_dhw     quiet   no wish         {'breach': 0.0, 'released': 0, 'room': 19.50806505619866}
+winter_single_no_dhw     quiet   +1.5            {'breach': 0.0, 'released': 0, 'room': 20.71204286217082}
+winter_single_no_dhw     quiet   +1.5, ablation  {'breach': 1.419, 'released': 0, 'room': 20.71204286217082}
+winter_single_no_dhw     manual  no wish         {'breach': None, 'released': 0, 'room': 19.50806505619866}
+winter_single_no_dhw     manual  +1.5            {'breach': None, 'released': 0, 'room': 20.0936553562582}
+winter_single_no_dhw     manual  +1.5, ablation  {'breach': None, 'released': 12, 'room': 21.0372988189512}
+shoulder_two_zone        -       no wish         {'breach': None, 'released': 0, 'room': 20.85525333059513}
+shoulder_two_zone        -       +1.5            {'breach': None, 'released': 0, 'room': 22.207724999644753}
+shoulder_two_zone        -       +1.5, ablation  {'breach': None, 'released': 0, 'room': 22.207724999644753}
+shoulder_two_zone        quiet   no wish         {'breach': 0.0, 'released': 0, 'room': 20.85525333059513}
+shoulder_two_zone        quiet   +1.5            {'breach': 0.0, 'released': 0, 'room': 22.192282508682126}
+shoulder_two_zone        quiet   +1.5, ablation  {'breach': 0.346, 'released': 0, 'room': 22.192282508682126}
+shoulder_two_zone        manual  no wish         {'breach': None, 'released': 0, 'room': 20.85525333059513}
+shoulder_two_zone        manual  +1.5            {'breach': None, 'released': 0, 'room': 22.12636627407261}
+shoulder_two_zone        manual  +1.5, ablation  {'breach': None, 'released': 12, 'room': 22.207724999644753}
+capacity_curve           -       no wish         {'breach': 0.0, 'released': 0, 'room': 19.518679051579106}
+capacity_curve           -       +1.5            {'breach': 0.0, 'released': 0, 'room': 20.85404502038004}
+capacity_curve           -       +1.5, ablation  {'breach': 1.428, 'released': 0, 'room': 20.85404502038004}
+capacity_curve           quiet   no wish         {'breach': 0.0, 'released': 0, 'room': 19.516620964064}
+capacity_curve           quiet   +1.5            {'breach': 0.0, 'released': 0, 'room': 20.54212135975488}
+capacity_curve           quiet   +1.5, ablation  {'breach': 1.522, 'released': 0, 'room': 20.54212135975488}
+capacity_curve           manual  no wish         {'breach': 0.0, 'released': 0, 'room': 19.517934133968552}
+capacity_curve           manual  +1.5            {'breach': 0.0, 'released': 0, 'room': 19.974878146226583}
+capacity_curve           manual  +1.5, ablation  {'breach': 1.428, 'released': 12, 'room': 20.85404502038004}

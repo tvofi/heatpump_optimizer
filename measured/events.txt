@@ -1,0 +1,138 @@
+down: Half a degree down by day, for good; the night, another end for it then, a restart; and too warm just before the night.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 20.5, at once | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | after the solve | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 23:07 | that night | shows 19.5 | - | plan 15h 20.1 21h 20.1 03h 20.5 | target option 21.0 | store None
+  Wed 23:07 | the same figure until the morning | shows 20.5 | 20.5 house until Thu 07:00, there Wed 23:00, costs 0.2 | plan 15h 20.1 21h 20.2 03h 20.6 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 20.5}}
+  Wed 23:08 | restarted after a minute | shows 20.5 | 20.5 house until Thu 07:00, there Wed 23:00 | plan 15h 20.1 21h 20.2 03h 20.6 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 20.5}}
+  Wed 21:40 | set up | shows 21 | - | plan 15h 20.0 21h 20.3 03h 20.3 | target option 21.0 | store None
+  Wed 21:40 | too warm at 21:40, after the solve | shows 20 | 20 house until Wed 23:40, there Wed 23:15, costs 0.1 | plan 15h 20.0 21h 20.3 03h 20.3 | target option 21.0 | store {'house': {'until': '2026-01-14T23:40:00+00:00', 'value': 20.0, 'cooler': True}}
+press: The buttons too cold and too warm: twice, then another person the other way; and late at night.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | too cold, at once | shows 22 | 22 house until Wed 22:00, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | too cold again, at once | shows 23 | 23 house until Wed 22:00, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | another person: too warm, at once | shows 20 | 20 house until Wed 22:00, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 20.0, 'cooler': True}}
+  Wed 12:08 | after the solve | shows 20 | 20 house until Wed 22:00, there Wed 16:15, costs -0.1 | plan 15h 20.6 21h 19.8 03h 19.4 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 20.0, 'cooler': True}}
+  Wed 23:37 | set up | shows 19.5 | - | plan 15h 20.1 21h 20.0 03h 20.6 | target option 21.0 | store None
+  Wed 23:37 | too cold at 23:37, after the solve | shows 22 | 22 house until Thu 07:00, there Thu 04:45, costs 3.4 | plan 15h 21.4 21h 20.5 03h 21.0 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+habit: Too cold at the same hour three days running; a restart in between, and what the card then offers.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+    Wed 12:07 offers to keep it: False | ends {'tonight': '2026-01-14T22:00:00+00:00', 'tomorrow_morning': '2026-01-15T07:00:00+00:00'} | options 21.0 21.0
+    Thu 11:58 offers to keep it: False | ends {'tonight': '2026-01-15T22:00:00+00:00', 'tomorrow_morning': '2026-01-16T07:00:00+00:00'} | options 21.0 21.0
+    Fri 11:49 offers to keep it: True | ends {'tonight': '2026-01-16T22:00:00+00:00', 'tomorrow_morning': '2026-01-17T07:00:00+00:00'} | options 21.0 21.0
+window: A window the house notices as open, its option on, and Economy: what a wish is held to then.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | closed, no wish | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | closed, 23.0 | shows 23 | 23 house until -, there Wed 19:45, costs 15.8 | plan 15h 20.9 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | open, no wish | shows 21 | - | plan 15h 20.8 21h 20.2 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | open, 23.0 | shows 23 | 23 house until -, there Wed 20:30, costs 16.4 | plan 15h 20.9 21h 22.5 03h 22.8 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | economy, no wish | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | economy, 23.0 | shows 23 | 23 house until -, there Wed 19:45, costs 18.2 | plan 15h 20.9 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+action: The action set_room_temperature, by voice or an automation: ends by name and by time, back, and what is refused; then the button.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | {'temperature': 23.0, 'until': 'tonight'}, after the solve | shows 23 | 23 house until Wed 22:00, there Wed 19:45, costs 8.0 | plan 15h 20.9 21h 22.8 03h 22.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | {'temperature': 22.0, 'until': 'tomorrow_morning'}, after the solve | shows 22 | 22 house until Thu 07:00, there Wed 17:00, costs 7.0 | plan 15h 20.9 21h 22.0 03h 21.8 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | {'temperature': 22.0, 'until': '2026-01-01 08:00'}: ServiceValidationError room_temperature_invalid_until '2026-01-01 08:00' is not a time ahead | shows 22 | 22 house until Thu 07:00, there Wed 17:00, costs 7.0 | plan 15h 20.9 21h 22.0 03h 21.8 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | {'temperature': 22.0, 'until': 'soon'}: ServiceValidationError room_temperature_invalid_until 'soon' is not a time ahead | shows 22 | 22 house until Thu 07:00, there Wed 17:00, costs 7.0 | plan 15h 20.9 21h 22.0 03h 21.8 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | {'temperature': 22.0, 'zone': 'attic'}: ServiceValidationError room_temperature_unknown_zone No heated zone 'attic' | shows 22 | 22 house until Thu 07:00, there Wed 17:00, costs 7.0 | plan 15h 20.9 21h 22.0 03h 21.8 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | {'temperature': 30.0}: ServiceValidationError comfort_band_max_below_target A warmest acceptable temperature of 25 °C is below the 30 °C target | shows 22 | 22 house until Thu 07:00, there Wed 17:00, costs 7.0 | plan 15h 20.9 21h 22.0 03h 21.8 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | {}: ServiceValidationError room_temperature_empty Name a temperature, or active: false | shows 22 | 22 house until Thu 07:00, there Wed 17:00, costs 7.0 | plan 15h 20.9 21h 22.0 03h 21.8 | target option 21.0 | store {'house': {'until': '2026-01-15T07:00:00+00:00', 'value': 22.0}}
+  Wed 12:07 | {'active': False}, after the solve | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | the button too cold, after the solve | shows 22 | 22 house until Wed 22:00, there Wed 17:15, costs -0.3 | plan 15h 20.9 21h 21.8 03h 21.0 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 22.0}}
+rule: What a lasting setting would do instead of a wish that stays.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | as it is | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | set up | shows 22 | - | plan 15h 20.8 21h 20.2 03h 19.7 | target option 21.0 | store None
+  Wed 12:07 | day's comfort +1 | shows 22 | - | plan 15h 20.8 21h 20.2 03h 19.7 | target option 21.0 | store None
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.7 21h 20.1 03h 19.5 | target option 21.0 | store None
+  Wed 12:07 | lowest temperature +1 | shows 21 | - | plan 15h 20.7 21h 20.1 03h 19.5 | target option 21.0 | store None
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | always 22.0, at once | shows 22 | 22 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 22.0}}
+  Wed 12:07 | after the solve | shows 22 | 22 house until -, there Wed 17:15, costs 10.0 | plan 15h 20.9 21h 21.9 03h 21.8 | target option 21.0 | store {'house': {'until': None, 'value': 22.0}}
+learners: What a turn up says to the learners: the floor the heat curve is judged by, and the evidence of the turn.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+    judged by 18.0 planned at 18.0
+    judged by 18.0 planned at 22.5
+    evidence []
+app: A turn in the app: no end.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 23.0, at once | shows 23 | 23 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, there Wed 19:45, costs 16.2 | plan 15h 20.9 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 23:07 | the same night | shows 23 | 23 house until -, there Thu 03:15, costs 16.2 | plan 15h 22.9 21h 22.9 03h 22.4 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 23:07 | turned back to the schedule's own 19.5, at once | shows 19.5 | - | plan 15h 22.9 21h 22.9 03h 22.4 | target option 21.0 | store None
+  Wed 23:07 | after the solve | shows 19.5 | - | plan 15h 20.0 21h 20.1 03h 21.2 | target option 21.0 | store None
+tonight: An end from the card, over a restart and past it.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | card: 23.0 until 22:00, at once | shows 23 | 23 house until Wed 22:00, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until Wed 22:00, there Wed 19:45, costs 8.0 | plan 15h 20.9 21h 22.8 03h 22.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:08 | restarted after a minute | shows 23 | 23 house until Wed 22:00, there Wed 19:45 | plan 15h 21.0 21h 22.7 03h 22.4 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 22:02 | past the end | shows 19.5 | - | plan 15h 19.9 21h 20.4 03h 21.2 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | card: 23.0 until 22:00, at once | shows 23 | 23 house until Wed 22:00, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until Wed 22:00, there Wed 19:45, costs 8.0 | plan 15h 20.9 21h 22.8 03h 22.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 23:07 | restarted after the end | shows 19.5 | - | plan 15h 20.0 21h 20.2 03h 20.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+two: Two people within a minute, in the same and in the other direction.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | another person 20.0, at once | shows 20 | 20 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 20.0, 'cooler': True}}
+  Wed 12:07 | after the solve | shows 20 | 20 house until -, there Wed 16:30, costs -1.2 | plan 15h 20.7 21h 19.8 03h 19.3 | target option 21.0 | store {'house': {'until': None, 'value': 20.0, 'cooler': True}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | card: 23.0 until 22:00, at once | shows 23 | 23 house until Wed 22:00, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until Wed 22:00, there Wed 19:45, costs 8.0 | plan 15h 20.9 21h 22.8 03h 22.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | the same again, in the app 23.0, at once | shows 23 | 23 house until Wed 22:00, there Wed 19:45, costs 8.0 | plan 15h 20.9 21h 22.8 03h 22.6 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until Wed 22:00, there Wed 19:45, costs 8.0 | plan 15h 20.9 21h 22.8 03h 22.5 | target option 21.0 | store {'house': {'until': '2026-01-14T22:00:00+00:00', 'value': 23.0}}
+away: Away on, a turn, and the return.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | away until tomorrow noon | shows 21 | - | plan 15h 20.2 21h 18.9 03h 17.7 | target option 21.0 | store None
+  Wed 12:07 | turned to 23.0, at once | shows 23 | 23 house until -, waits for away | plan 15h 20.2 21h 18.9 03h 17.7 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, waits for away | plan 15h 20.2 21h 18.9 03h 18.4 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Thu 12:22 | home again | shows 23 | 23 house until -, there Thu 20:00, costs 28.2 | plan 15h 20.9 21h 22.8 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+boosted: In a boost, then a block, then off.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | boost of two hours | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 23.0, at once | shows 23 | 23 house until -, waits for boost | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, waits for boost | plan 15h 20.9 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 15:07 | three hours on | shows 23 | 23 house until -, there Wed 19:45, costs 16.2 | plan 15h 22.6 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | block of two hours | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 23.0, at once | shows 23 | 23 house until -, waits for block | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, waits for block | plan 15h 21.0 21h 22.8 03h 23.1 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 15:07 | three hours on | shows 23 | 23 house until -, there Wed 19:30, costs 15.7 | plan 15h 22.6 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | off, and turned to 23.0, at once | shows 23 | 23 house until -, waits for off | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, waits for off | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | on again | shows 23 | 23 house until -, there Wed 19:45, costs 15.7 | plan 15h 20.9 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+outside: Out of range, not a number, and a thermostat in Fahrenheit: 70 F is 21.1 C, 73 F is 22.8 C.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 35.0: ServiceValidationError comfort_band_max_below_target A warmest acceptable temperature of 25 °C is below the 35 °C target | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 12.0: ServiceValidationError comfort_band_min_above_target A coldest acceptable temperature of 18 °C is above the 12 °C target | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to nan: ServiceValidationError target_temperature_not_finite The target temperature is not a finite number | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 21.11111111111111, at once | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | after the solve | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | turned to 22.77777777777778, at once | shows 22.7778 | 22.7778 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 22.77777777777778}}
+  Wed 12:07 | after the solve | shows 22.7778 | 22.7778 house until -, there Wed 19:00, costs 14.8 | plan 15h 20.9 21h 22.8 03h 22.9 | target option 21.0 | store {'house': {'until': None, 'value': 22.77777777777778}}
+mirror: A wall thermostat of whole degrees repeats each change it sees; the schedule goes to night at 22:00.
+  Wed 21:52 | set up | shows 21 | - | plan 15h 20.2 21h 20.2 03h 20.4 | target option 21.0 | store None
+  Wed 22:12 | mirrored past 22:00, with the echo rule | shows 19.5 | - | plan 15h 20.0 21h 20.4 03h 20.5 | target option 21.0 | store None
+  Wed 21:52 | set up | shows 21 | - | plan 15h 20.2 21h 20.2 03h 20.4 | target option 21.0 | store None
+  Wed 22:12 | mirrored past 22:00, without the echo rule | shows 20 | 20 house until -, there Wed 22:00, costs -1.4 | plan 15h 20.0 21h 20.1 03h 20.3 | target option 21.0 | store {'house': {'until': None, 'value': 20.0}}
+update: A home that set the thermostat to 24 before the update: options and store of v12.0.0.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 24.0 | store None
+  Wed 12:07 | comfort mode | shows 24 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 24.0 | store None
+    comfort mode's set-point 24.0
+  Wed 12:07 | turned to 22.0, at once | shows 22 | 22 house until -, no plan | plan 15h 20.8 21h 20.1 03h 19.6 | target option 24.0 | store {'house': {'until': None, 'value': 22.0, 'cooler': True}}
+  Wed 12:07 | after the solve | shows 22 | 22 house until -, no plan | plan 15h 20.8 21h 20.1 03h 19.6 | target option 24.0 | store {'house': {'until': None, 'value': 22.0, 'cooler': True}}
+    comfort mode's set-point 22.0
+schedule: The action apply_schedule: a lone target, and the day's comfort after it.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | apply_schedule target alone | shows 22.5 | 22.5 house until -, there Wed 18:30, costs 12.8 | plan 15h 20.9 21h 22.5 03h 22.6 | target option 21.0 | store {'house': {'until': None, 'value': 22.5}}
+  Wed 12:07 | apply_schedule with the day's comfort | shows 22 | - | plan 15h 20.8 21h 20.2 03h 19.7 | target option 22.0 | store None
+cut: The solve is cut short, and then fails.
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | a solve cut at 20 units of work, turned to 23.0, at once | shows 23 | 23 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, there Wed 19:45, costs 18.8 | plan 15h 20.9 21h 22.8 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | set up | shows 21 | - | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store None
+  Wed 12:07 | no solve at all, turned to 23.0, at once | shows 23 | 23 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | after the solve | shows 23 | 23 house until -, calculating | plan 15h 20.8 21h 20.1 03h 19.6 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
+  Wed 12:07 | the next solve | shows 23 | 23 house until -, there Wed 19:45, costs 16.2 | plan 15h 20.9 21h 22.9 03h 23.2 | target option 21.0 | store {'house': {'until': None, 'value': 23.0}}
