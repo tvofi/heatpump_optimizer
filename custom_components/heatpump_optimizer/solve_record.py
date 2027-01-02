@@ -12,11 +12,9 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import draw_range, quiet_windows, rooms
-from .const import MOLD_SURFACE_RH_LIMIT
+from . import ceilings, draw_range, rooms
+from .const import DEFAULT_HEAT_PUMP_MIN_POWER, MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
-from .inputs import StateLookupHass, entry_reader
-from .payload import REASON_IDLE_FUSE
 from .tariff import CapacityTariff
 from .thermal_model import ThermalParameters, levels_clamped, mold_safe_room_floor, probe_install
 
@@ -61,6 +59,8 @@ class SolveReadings:
     space_blocked: bool
     dhw_blocked: bool
     away_floor_drop_c: float | None
+    #: Another automation's limit on the pump, kW; None without one, or with one its source stopped writing.
+    outside_kw: float | None
     #: The configured comfort target, which no away setback lowers, °C.
     configured_c: float
     #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
@@ -150,12 +150,12 @@ def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:
     return None if floors is None else np.asarray(np.minimum(floors, cap_c))
 
 
-def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
+def mold_floors_for(outdoor: np.ndarray, e_hpa: float | None, frsi: float) -> np.ndarray | None:
     """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
-    if rh is None or room is None or not np.isfinite(room):
+    if e_hpa is None:
         return None
     return np.array(
-        [mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
+        [mold_safe_room_floor(e_hpa, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
         dtype=float,
     )
 
@@ -169,19 +169,14 @@ def limits_for(
     An ask tightens or moves a limit that ``r`` already holds and never drops
     one, so an ask that changes nothing is bounded as the plan is.
     """
-    caps, reasons = r.caps, r.cap_reasons
-    if "power_cap_kw" in overrides:
-        caps, reasons = quiet_windows.tighten_caps(
-            caps, reasons, np.full(n_steps, float(overrides["power_cap_kw"])), REASON_IDLE_FUSE)
-    quiet = quiet_windows.compose_with_silent(
-        caps, quiet_windows.overridden_config(r.config_raw, overrides), r.quiet_states.get,
-        start, n_steps, config.dt_hours, params.max_electrical_power,
-        optimizer_active=r.optimizer_active, cap_reasons=reasons,
-        reader=entry_reader(StateLookupHass(r.quiet_states.get), EntryConfig.from_mapping(r.config_raw), now=lambda: r.taken_at),
-    )
+    lowest = params.min_electrical_power or DEFAULT_HEAT_PUMP_MIN_POWER  # a stated 0 is no level
+    stopped = r.outside_kw is not None and r.outside_kw < lowest - 1e-9
+    quiet = ceilings.fold(r, config, params, start, n_steps, overrides, 0.0 if stopped else r.outside_kw)
+    relief = ceilings.fold(r, config, params, start, n_steps, overrides, lowest) if stopped else None
     return dict(
         space_pins=r.space_pins, dhw_pins=r.dhw_pins,
         power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
+        relief=None if relief is None else (relief.caps, relief.cap_reasons), outside_kw=r.outside_kw,
         # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
         **rooms.floor_limits(r.lift, r.margins, config, start, n_steps),
         min_temp_floors=capped_floors(r.mold_floors, r.mold_cap_c(overrides)),

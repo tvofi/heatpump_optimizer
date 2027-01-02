@@ -55,7 +55,7 @@ from typing import Any, Callable, Iterable, NamedTuple, NoReturn
 import numpy as np
 from scipy.optimize import minimize
 
-from . import heat_price, mixing_valve, pv, slot_drivers, solve_lead
+from . import ceilings, heat_price, mixing_valve, pv, slot_drivers, solve_lead
 from .const import (
     DEFAULT_CYCLING_COST, DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_PRICE_RISK_LAMBDA,
@@ -2598,6 +2598,9 @@ class OptimizationResult:
     #: Absent (None) keeps ``step_duty``'s duty-cycle reading. Not a
     #: caller argument: the plan carries the floor it was solved under.
     duty_floor_kw: float | None = None
+    #: The ceilings the plan was held to, kW per step; None without one.
+    ceilings_kw: np.ndarray | None = None
+    outside_kw: float | None = None  #: The limit of another automation the plan was held to, kW.
     #: Per step, the most hot water may draw under the limits and orders this solve was given, kW
     #: (``dhw_charges.room_kw``); empty on a plan no solve bounded. ``duty_switch`` carries a charge by it.
     dhw_room_kw: list[float] = field(default_factory=list)
@@ -3070,6 +3073,9 @@ class SolveLimits:
     dhw_pins: np.ndarray | None = None
     power_caps_extra: np.ndarray | None = None
     power_caps_reasons: np.ndarray | None = None
+    #: The same two where a limit under the pump's lowest level gives way to that level (``_relieved``); None without such a limit.
+    relief: tuple[np.ndarray, np.ndarray] | None = None
+    outside_kw: float | None = None  #: The limit of another automation these ceilings hold, kW.
     min_temp_margins: np.ndarray | None = None
     min_temp_floors: np.ndarray | None = None
     space_blocked: bool = False
@@ -4401,9 +4407,7 @@ class HeatPumpOptimizer:
         price_known, pv_surplus = series.price_known, series.pv_surplus
         price_sigma, external_heat_kw = series.price_sigma, series.external_heat_kw
         space_pins, dhw_pins = limits.space_pins, limits.dhw_pins
-        power_caps_extra = limits.power_caps_extra
         space_blocked, dhw_blocked = limits.space_blocked, limits.dhw_blocked
-        off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
 
         n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)
         dt = self.config.dt_hours
@@ -4459,6 +4463,9 @@ class HeatPumpOptimizer:
                 step_datetimes, limits.room_lifts, limits.zone_lifts,
             )
         )
+        limits = ceilings.relieved(self, limits, initial_state, weather, step_hours, temp_min_bounds)
+        power_caps_extra = limits.power_caps_extra
+        off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
         away_drops = slot_drivers.away_floor_drops(self.config, step_hours, step_datetimes, limits.away_floor_drop_c)
         if inputs.held_start:
             initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, dt)
@@ -4655,6 +4662,7 @@ class HeatPumpOptimizer:
                 prices, step_hours, valve_targets, _solve,
             )
 
+        result.ceilings_kw, result.outside_kw = power_caps_extra, limits.outside_kw
         result.work_budget, result.work_spent, result.work_dropped = meter.budget, meter.spent, meter.dropped
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
         result.manual_released_space = sorted(released_space)

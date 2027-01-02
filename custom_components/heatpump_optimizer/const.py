@@ -1362,6 +1362,10 @@ CONFIDENCE_MARGIN_CAP_C: Final = 0.8
 CONF_MOLD_GUARD_ENABLED: Final = "mold_guard_enabled"
 DEFAULT_MOLD_GUARD_ENABLED: Final = False
 CONF_INDOOR_HUMIDITY_ENTITY: Final = "indoor_humidity_entity"
+#: The temperature read where the humidity is read; unset, the room temperature the plan starts from.
+CONF_INDOOR_HUMIDITY_TEMP_ENTITY: Final = "indoor_humidity_temp_entity"
+#: The most the pump may draw, set by another automation.
+CONF_POWER_LIMIT_ENTITY: Final = "power_limit_entity"
 #: Temperature factor of the worst thermal bridge: surface temperature =
 #: T_out + fRsi (T_room − T_out). 0.75 is the Swedish BBR guidance value.
 CONF_THERMAL_BRIDGE_FRSI: Final = "thermal_bridge_frsi"
@@ -1996,6 +2000,9 @@ INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((
 # Humidity drives the mold floor: a frozen sensor would hold a raised floor
 # forever, so it gets the reader's indoor-scale limit.
 INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_ENTITY] = 120.0
+INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES
+# A limit its source stops writing ends.
+INPUT_MAX_AGE_MINUTES[CONF_POWER_LIMIT_ENTITY] = 360.0
 
 # The hybrid second heat source's keys (#4001); hybrid_source.py says what each means.
 CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"

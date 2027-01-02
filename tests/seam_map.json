@@ -102,7 +102,6 @@
   "_horizon_step_starts": "core",
   "_immersion_dhw_margin": "dhw",
   "_in_step": "core",
-  "_indoor_humidity_value": "core",
   "_init_dhw_learning": "dhw",
   "_init_ecl110": "core",
   "_init_features": "core",
