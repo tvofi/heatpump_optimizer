@@ -3145,12 +3145,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # --- Active system identification (item 18) ------------------------
         self._sysid = SystemIdentification(
             SysIdConfig(
-                # The fit's intercept ridge pulls toward these CONFIGURED priors;
-                # arm() re-seeds the gains from the learned profile (#1655).
+                # The fit's intercept ridge pulls toward this CONFIGURED prior;
+                # arm() re-seeds it from the learned profile (#1655).
                 gains_prior_kw=float(ctx._thermal_params.internal_gains),
-                thermal_mass_prior=float(
-                    ctx._thermal_params.room_thermal_mass
-                ),
             )
         )
 
