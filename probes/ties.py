@@ -5,7 +5,8 @@ usage: ties.py <tree> <none|clamp|priced> <approach 0|1> [minutes] > out
 24 h, a marginal price of 27.1 per kW over 2 kW, two and three peaks, three draws a house: the day as it is, and every price moved by about
 one part in a million, which gives the solver's own spread. ``approach`` gives the solve a learned approach: what the pump draws above its
 plan in the half hour after a start and in the quarter after a stop. With ``KEEP=1`` in the environment a descent of an install that prices no
-start reads that approach as the objective does; nothing else differs. ``FEW=1`` runs sixteen houses with two draws.
+start reads that approach as the objective does; nothing else differs. ``FEW=1`` runs sixteen houses with two draws. ``BUDGET=18750`` gives every
+solve that work budget, as a computer that missed its deadline gets. On stderr: each re-solve around a served plan, its objective before and after.
 """
 import json, os, sys, time
 
@@ -56,6 +57,20 @@ if os.environ.get("KEEP"):
         return shipped(opt, space, dhw, avail, None if descent and not om._engaged(opt) else descent)
     om._shipped_and_received = reads_it
 
+real_serve = om.duty_legs.serve_solved
+
+
+def serve(space, bounds, dhw_kw, floor, rule, around):
+    def seen(served, box):
+        end, scope = around(served, box), sys._getframe(2).f_locals["scope"]
+        was, now = (float(scope[1](np.asarray(x, dtype=float), dhw_kw)) for x in (served, end))
+        print(f"AROUND {now - was:+.5f} of {was:.3f}", file=sys.stderr, flush=True)
+        return end
+    return real_serve(space, bounds, dhw_kw, floor, rule, seen)
+
+
+om.duty_legs.serve_solved = serve
+
 
 def solve(two, dhw, load, k, day, draw):
     steps = 24 * 60 // minutes
@@ -76,6 +91,8 @@ def solve(two, dhw, load, k, day, draw):
         prices=price, outdoor_temps=out, wind_speeds=wind, precipitation=rain, solar_radiation=sun, start_time=START)
     if approach:
         given = replace(given, approach=runs.Approach(entry=np.array([4.5, 4.5, 4.0, 4.0, 3.5, 3.0]), ramp=np.array([0.8, 0.5, 0.3]), age_h=0.0, bin_h=5.0 / 60.0))
+    if os.environ.get("BUDGET"):
+        given = replace(given, limits=replace(given.limits, work_budget=float(os.environ["BUDGET"])))
     res = opt.optimize(inputs=given)
     drawn = np.asarray(res.power_schedule, dtype=float) + (np.asarray(res.dhw_power_schedule, dtype=float) if res.dhw_power_schedule else 0.0)
     bill = opt._peak_billing(steps, minutes / 60.0, START)
