@@ -4681,6 +4681,10 @@ def _p2_registry(sources):
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
+                 "power_switch.py::limit": "asks whether a switch.* entity is configured for the timer",
+                 "power_switch.py::_identity": "names the switch entity the proof record belongs to",
+                 "power_switch.py::renew": "passes the configured switch to inputs.switch_reads to gate renewal",
+                 "setup_history.py::_stop_devices": "passes the configured switch to inputs.switch_reads to check whether the plan overwrote during an off",
              }),
         dict(fact="option_reparse", finding="D7-k3-M8-D",
              match=_p2_match_option_reparse, owners=[], dispositions={
