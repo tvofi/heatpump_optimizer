@@ -4174,7 +4174,7 @@ def _p2_registry(sources):
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
                  # R11-OWNER-FAULT-HOLD: when the alarm's VALUE turned on.
-                 "fault_hold.py::holding":
+                 "fault_hold.py::_since":
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
@@ -4667,7 +4667,7 @@ def _p2_registry(sources):
         dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
              match=_p2_match_unit_scale, owners=[], dispositions={}),
         dict(fact="supply_switch_reading", finding="D7-k3-M8-B",
-             match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
+             match=_p2_match_switch_slot, owners=["pump_arbiter.py::_supply_reads", "pump_arbiter.py::supply_switch"],
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
                      "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
@@ -5821,6 +5821,7 @@ _EC_RESIDUAL = {
     # field cannot serve either call. The entry is module-wide because this
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
+    "number_restore.py": "the valve's restore asks for the valve mode, which EntryConfig does not declare, as emitters.py does",
     "presets.py": "preset_from_config reads the questionnaire's answers and the settings "
                   "flow's current options into a BuildingPreset, and house_grade and setup_floors hand it "
                   "the coordinator's merged config to build the typical house it measures "

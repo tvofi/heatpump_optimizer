@@ -2137,8 +2137,13 @@ def supply_switch(inp: ArbiterInputs) -> Any:
 
 def supply_on(inp: ArbiterInputs) -> bool | None:
     """The configured power switch's reading (:func:`inputs.switch_reads`), or ``None`` unconfigured."""
-    entity = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
-    return switch_reads(inp.hass, entity) if entity else None
+    return _supply_reads(inp.hass, inp.config)
+
+
+def _supply_reads(hass: Any, config: Any) -> bool | None:
+    """:func:`supply_on` for a caller that has no cycle's inputs, as an exit has none."""
+    entity = EntryConfig.from_mapping(config).heat_pump_switch_entity
+    return switch_reads(hass, entity) if entity else None
 
 
 def _settled(inp: ArbiterInputs, now: datetime) -> bool:
@@ -2276,8 +2281,7 @@ def _row_waits(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, reas
     switch reading off (:func:`_pump_off`). With the entry unloaded or removed there may be no next try, so only the fault counts."""
     if reason != off_restore.OFF and fault_hold.stands(entry, hass, config):
         return True
-    switch = EntryConfig.from_mapping(config).heat_pump_switch_entity
-    return reason not in (off_restore.UNLOAD, off_restore.REMOVE) and bool(switch) and switch_reads(hass, switch) is False
+    return reason not in (off_restore.UNLOAD, off_restore.REMOVE) and _supply_reads(hass, config) is False
 
 
 def _slot_restored(slot: str, entry: HeatPumpOptimizerConfigEntry, entity: str, value: Any) -> None:
