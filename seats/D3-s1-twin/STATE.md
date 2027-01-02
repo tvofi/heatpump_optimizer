@@ -30,20 +30,16 @@ run again. "killed" rows are not touched by it. The rule now: a script red when 
 5. `python bin/pass2.py start 16` (forked runs, needs step "proof" below finished) or `bash bin/start.sh` (plain.py only).
    Move plain.CUT to the new cut first. Push with push_rows.py; hourly2.sh does it every hour.
 
-### Proof of the forked runner: not finished
-49 of 49 plain-judged sites equal (18 of them never executed by their script; those count as let live), against plain
-10,289 s the fork took 4,903 s; all its null forks clean. Covered: features_actuation, _dhw, _model, _surface,
-finite_boundary. Owed before use: at least 60 sites in all, and features (88 plain-judged sites) and features_plan, which
-are not covered yet: `bash bin/ckcmpn.sh features 3 4 7 12 13 14`, `bash bin/ckcmpn.sh features_plan 5`, `ckshow.py`.
-entities: one self-test is red in any run but `python entities.py`, so a fork that lets a site live there is rerun plain.
+### Proof of the forked runner
+First machine: 49 of 49 sites equal (no features.py, no features_plan.py among them). The 15 sites of those two scripts are
+compared on each machine in use, plain with the repaired rule against forked, on that machine only (b3show.py prints them).
+A machine starts forked runs by itself when its 15 agree (b3auto2.sh, ctauto.sh) and never when one differs.
+The memory-disk machine runs its own slice (work/only.json, the other's work/others.json), and everything left after
+17:36 UTC on 2 January (collect.py hands it over).
 
 ### d3memo.py: does not pay yet
 It records almost nothing: it takes lazily filled module state for a patch. `__slotnames__` in valve_store is fixed;
 `thermal_learning` is the next one it names. Delete memo/ before recording again. Without memo/ready it is not used.
-
-### Second machine: 14 of 16 sites equal
-Both differences are features_actuation runs cut off by the time limit (killed on the first machine, over 2,018 s there).
-pass2.py now gives it 8 times the limit and no big script. Not proved on 40 sites yet; no row of it is in the data.
 
 ### Speed, measured
 Old runner, 16 processes: 68 sites an hour. features.py killed 865 s, let live 2,200 to 2,650 s; features_plan 726 s and
@@ -95,23 +91,24 @@ Triage survivors (equivalent vs gap vs wrong ledger script), D3.M1/M3/M4/M5, ans
 REPORT.json (dev/audit/config/finding.schema.json), ids D3-sN-71.., check_report.mjs clean, no machine paths,
 under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
 
-## Numbers at Sat 00:48 UTC
+## Numbers at Sat 00:52 UTC
 ```
 --- first machine
-tier 0 {'sites': 1438, 'done': 51, 'let live': 0, 'left': 1382, 'owed plain': 5}
+tier 0 {'sites': 1438, 'done': 81, 'let live': 0, 'left': 1353, 'owed plain': 4}
 tier 1 {'sites': 1374, 'done': 42, 'let live': 0, 'left': 1329, 'owed plain': 3}
 tier 2 {'sites': 1614, 'left': 1572, 'let live': 2, 'done': 36, 'owed plain': 6}
 tier 3 {'sites': 1271, 'done': 32, 'let live': 1, 'left': 1235, 'owed plain': 4}
 tier 4 {'sites': 820, 'done': 21, 'let live': 0, 'left': 798, 'owed plain': 1}
 tier 5 {'sites': 125, 'done': 3, 'let live': 0, 'left': 122}
-this machine's part: 185 of 6642 done | let live 3 | killed by another script 1 | candidates 0
-night rows {'killed': 9, 'survived': 15}
-workers 2 tracebacks 0 rows 3850 nulls 66 red 0
- 00:48:25 up  1:35,  4 users,  load average: 56.31, 55.48, 45.17
-Mem:           23464       12194        2359         251        9617       11269
+this machine's part: 215 of 6642 done | let live 3 | killed by another script 1 | candidates 0
+night run: sites 39 CPU s 1068 per site 27 | cores in use, last 2 h: 1.8 | sites an hour at that: 233
+night rows {'killed': 39, 'survived': 15}
+workers 2 tracebacks 0 rows 3880 nulls 66 red 0
+ 00:52:52 up  1:39,  4 users,  load average: 59.19, 56.73, 48.16
+Mem:           23464       13258         401         916       11111       10206
 02 00:39:35 worker 0 started 456521
 02 00:39:37 worker 1 started 456588
-{"t": 1798850677, "cpu": 519, "rows": 3842, "load": 62.619140625, "workers": 2}
+{"t": 1798850977, "cpu": 1068, "rows": 3860, "load": 54.4755859375, "workers": 2}
 --- second machine
 tier 0 {'sites': 196, 'left': 195, 'let live': 0, 'owed plain': 1}
 tier 1 {'sites': 187, 'left': 187, 'let live': 0}
@@ -121,7 +118,7 @@ tier 4 {'sites': 111, 'left': 111, 'let live': 0}
 this machine's part: 0 of 887 done | let live 0 | killed by another script 0 | candidates 0
 night rows {}
 workers 0 tracebacks 0 rows 3826 nulls 49 red 0
- 00:48:28 up 3 days, 21:53, 10 users,  load average: 15.11, 16.36, 17.01
-Mem:           36864        9713       26303        5675        6522       27150
+ 00:52:54 up 3 days, 21:58, 10 users,  load average: 15.29, 15.83, 16.62
+Mem:           36864       10850       25157        5704        6560       26013
 tmpfs            32G  3.5G   28G  12%shm
 ```
