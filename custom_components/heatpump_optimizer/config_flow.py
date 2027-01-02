@@ -918,7 +918,7 @@ def _quick_setup_schema(
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather; the source's own field is the next page's (#4424)."""
     return {
-        vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,
+        vol.Optional(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,
         **_wizard_fields(vol.Optional, (CONF_PRICE_SOURCE,), {}),
         vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
     }
@@ -2053,7 +2053,7 @@ async def _setup_overview_form(
 
 #: The factory reset's one form: which scope, and the explicit confirmation.
 _FACTORY_RESET_SCHEMA: Final = vol.Schema({
-    vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),
+    vol.Optional("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),
     **setup_page.confirm_field(),
 })
 
@@ -2438,7 +2438,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             errors=errors,
             data_schema=vol.Schema(
                 _wizard_fields(
-                    vol.Required,
+                    vol.Optional,
                     (
                         CONF_TARGET_TEMP, CONF_MIN_TEMP, CONF_NIGHT_MIN_OFFSET, CONF_MAX_TEMP,
                         CONF_COMFORT_TEMP_DAY, CONF_COMFORT_TEMP_NIGHT, CONF_DAY_START_HOUR,
@@ -2516,7 +2516,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
         return self.async_show_form(
             step_id="building_extras",
             errors=errors,
-            data_schema=vol.Schema(_wizard_fields(vol.Required, _NAMEPLATE, {**self._data, **(user_input or {})})),
+            data_schema=vol.Schema(_wizard_fields(vol.Optional, _NAMEPLATE, {**self._data, **(user_input or {})})),
         )
 
     async def async_step_thermal(
@@ -2535,7 +2535,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             errors=errors,
             data_schema=vol.Schema(
                 _wizard_fields(
-                    vol.Required,
+                    vol.Optional,
                     (
                         CONF_HOUSE_THERMAL_MASS, CONF_HOUSE_HEAT_LOSS_COEFFICIENT, CONF_SLAB_THERMAL_MASS,
                         CONF_SLAB_HEAT_TRANSFER, *_NAMEPLATE, CONF_BUFFER_TANK_VOLUME,

@@ -13,7 +13,7 @@
         "data_description": {
           "name": "The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs).",
           "price_source": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
-          "weather_entity": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required.",
+          "weather_entity": "Required. Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required.",
           "scenario_savings_enabled": "Optional: compare against a counterfactual electricity price scenario after initial setup."
         }
       },
@@ -274,12 +274,12 @@
           "solar_forecast_source": "Where to get solar irradiance from. \"Weather entity\" uses your weather integration, which often does not publish irradiance at all. \"Open-Meteo\" fetches a free forecast for the location below; no account is needed.",
           "solar_location": "Coordinate used for the Open-Meteo irradiance forecast. Defaults to your Home Assistant home location. Only used when the source is Open-Meteo.",
           "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. With a floor loop, a reading more than 12 K above the room is ignored and raises a repair notice; a loop set to radiators under Lower floor heating has no such limit once the thermal values are derived from the building type, except with radiators on both floors of a two-zone house. Leave empty if there is no sensor in that loop.",
-          "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible.",
-          "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+          "lower_floor_temp_entity": "Optional. Two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible.",
+          "dhw_temp_entity": "Optional. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
           "buffer_tank_temp_entity": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
-          "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+          "heat_pump_online_entity": "Optional. For a cloud-connected pump: On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
           "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears."
         },
         "sections": {
@@ -322,14 +322,14 @@
             },
             "data_description": {
               "buffer_tank_temp_entity": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
-              "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+              "dhw_temp_entity": "Optional. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
               "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. With a floor loop, a reading more than 12 K above the room is ignored and raises a repair notice; a loop set to radiators under Lower floor heating has no such limit once the thermal values are derived from the building type, except with radiators on both floors of a two-zone house. Leave empty if there is no sensor in that loop.",
               "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
               "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears.",
               "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
-              "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+              "heat_pump_online_entity": "Optional. For a cloud-connected pump: On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours. If the optimizer has turned it off, it is turned back on when Home Assistant stops or the integration is unloaded or removed.",
-              "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
+              "lower_floor_temp_entity": "Optional. Two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
             }
           }
         }
@@ -394,7 +394,7 @@
           "dhw_min_temperature": "Hot water temperature you need",
           "dhw_legionella_temperature": "Anti-legionella temperature",
           "heat_pump_max_power": "Heat pump max power (kW)",
-          "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+          "compressor_freq_sensor": "Actual frequency sensor",
           "outdoor_temp_entity": "Outdoor temperature sensor",
           "dhw_temp_entity": "Hot water tank temperature sensor",
           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
@@ -916,7 +916,7 @@
               "price_vat": "VAT multiplier"
             },
             "data_description": {
-              "price_entity": "Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
+              "price_entity": "Optional. Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
               "price_surcharge": "Added after VAT, in the same currency as the prices.",
               "price_vat": "Applied as value × VAT + surcharge. 1.0 leaves the sensor values unchanged. Enter 1.25 for 25 % VAT, not the rate itself."
             }
@@ -943,10 +943,10 @@
             },
             "data_description": {
               "buffer_tank_temp_entity": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
-              "dhw_temp_entity": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+              "dhw_temp_entity": "Optional. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
               "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. With a floor loop, a reading more than 12 K above the room is ignored and raises a repair notice; a loop set to radiators under Lower floor heating has no such limit once the thermal values are derived from the building type, except with radiators on both floors of a two-zone house. Leave empty if there is no sensor in that loop.",
               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours. If the optimizer has turned it off, it is turned back on when Home Assistant stops or the integration is unloaded or removed.",
-              "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
+              "lower_floor_temp_entity": "Optional. Two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
             }
           },
           "space_setpoint": {
@@ -1064,7 +1064,7 @@
               "thermal_bridge_frsi": "Worst thermal bridge factor (fRsi)"
             },
             "data_description": {
-              "indoor_humidity_entity": "A relative humidity sensor in the living space. Without one the mold guard stays off regardless of the switch.",
+              "indoor_humidity_entity": "Optional. A relative humidity sensor in the living space. Without one the mold guard stays off regardless of the switch.",
               "mold_guard_enabled": "The coldest spot in the house — a window reveal, a corner behind a wardrobe — sits well below room temperature, and mold starts growing where its surface humidity stays above 80%. With this on, the optimizer will not coast the house below the temperature that keeps that spot safe, computed from the measured indoor humidity and the outdoor forecast. Needs the humidity sensor below; it never heats past your comfort target — persistent high humidity is a ventilation problem, not a heating one.",
               "mold_floor_breach_margin": "How far below the mold-safe floor the measured room may fall before the Mold Floor Breach binary sensor turns on. The warning exists because a hot-water-only mode (space heating off) cannot hold the floor, so the room can free-cool below it while the plan still promises the floor.",
               "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard."
@@ -1174,9 +1174,9 @@
               "mixing_valve_mode": "\"Set by hand\" is a valve you configure yourself; tell the integration below what you set it to. \"Read from a sensor\" means the integration can see the target but not change it. \"Commanded by the optimizer\" writes the recommended target to the valve's own controller through the control entity below.",
               "mixing_valve_target": "This is the indoor air temperature the mixing circuit holds, not a water temperature: never enter a flow temperature here. Leave at 0 to use the top of your comfort band, which is the recommended setting: the building charges first at no efficiency cost, and the tank takes only the surplus.",
               "mixing_valve_target_entity": "Optional. Reads the valve's target rather than using the fixed value above.",
-              "mixing_valve_write_entity": "Required for \"Commanded by the optimizer\": the number or climate entity your valve's controller exposes. The optimizer writes its recommended target there after each planning cycle, and only when the answer changes.",
+              "mixing_valve_write_entity": "Optional. Required for \"Commanded by the optimizer\": the number or climate entity your valve's controller exposes. The optimizer writes its recommended target there after each planning cycle, and only when the answer changes.",
               "mixing_valve_write_target_kind": "\"Indoor temperature\" is correct for a room/thermostat set-point, and is what has always been written — the safe default. \"Flow temperature\" is for a valve or heat-pump controller whose set-point is a water temperature: the optimizer derives it from the same flow curve it already uses for a dumb valve. Only choose \"Flow temperature\" once you have confirmed the entity expects a water temperature — pointed at a flow set-point, \"Indoor temperature\" would command roughly 21 °C to a device expecting 35-45 °C and badly underheat the house.",
-              "valve_outlet_temp_entity": "Temperature of the water leaving the mixing valve towards the emitters. Together with the tank sensor and the heat pump's heat or power it shows how much heat your radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. In a house with two floors, answer both emitter questions on the building preset page too; without them nothing changes."
+              "valve_outlet_temp_entity": "Optional. Temperature of the water leaving the mixing valve towards the emitters. Together with the tank sensor and the heat pump's heat or power it shows how much heat your radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. In a house with two floors, answer both emitter questions on the building preset page too; without them nothing changes."
             }
           },
           "buffer": {
@@ -1198,7 +1198,7 @@
             },
             "data_description": {
               "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there.",
-              "buffer_room_temp_entity": "A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space. When set, its live reading replaces the tank room temperature above for the buffer (and a combi tank, which is the buffer) only; while it is unavailable or stale, the number above is used. Hot water and wood tanks keep the number."
+              "buffer_room_temp_entity": "Optional. A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space. When set, its live reading replaces the tank room temperature above for the buffer (and a combi tank, which is the buffer) only; while it is unavailable or stale, the number above is used. Hot water and wood tanks keep the number."
             }
           },
           "combi": {
@@ -1241,16 +1241,16 @@
               "dhw_wood_coil_enabled": "The hot water tank's cold-water inlet passes through a coil in the wood buffer tank, so refill water arrives preheated when that tank is hot. Only takes effect when the wood tank is modelled as its own store.",
               "external_heat_decay_minutes": "How long detected external heat is assumed to keep contributing after the evidence fades. Longer holds the plan back further after a fire burns down.",
               "external_heat_detection_enabled": "Spots the tanks warming up while a power meter or a frequency sensor shows the heat pump off, or faster than the heat pump could warm them. While that is happening, planned electric hot water is held back — paying to heat water that is already being heated for free is the most expensive mistake available.",
-              "external_heat_entity": "If you have a flue thermostat or a stove switch, use it. It is trusted over the automatic detection in both directions — it can say a fire is lit, and it can say one is not. A switch or a helper toggle stays trusted until you change it. A flue probe reporting a temperature is trusted for an hour after it last reported: a probe stuck reading hot on a flat battery would otherwise hold heating back indefinitely.",
+              "external_heat_entity": "Optional. If you have a flue thermostat or a stove switch, use it. It is trusted over the automatic detection in both directions — it can say a fire is lit, and it can say one is not. A switch or a helper toggle stays trusted until you change it. A flue probe reporting a temperature is trusted for an hour after it last reported: a probe stuck reading hot on a flat battery would otherwise hold heating back indefinitely.",
               "external_heat_min_rise": "Raise this if normal operation triggers it. Missing a fire costs one unnecessary heating cycle; wrongly assuming one can leave you without hot water.",
-              "valve_outlet_temp_entity": "Temperature of the blended flow leaving the valve that mixes wood and heat-pump water. With the tank sensors it tells the plan how much of the heating a fire is covering right now, so electric heat can stand down by that much instead of all-or-nothing. Without the two-tank model the heat-pump side of that mix comes from the buffer tank temperature sensor: if it is not set, a fire earns no credit unless a combi tank's hot water probe reads.",
+              "valve_outlet_temp_entity": "Optional. Temperature of the blended flow leaving the valve that mixes wood and heat-pump water. With the tank sensors it tells the plan how much of the heating a fire is covering right now, so electric heat can stand down by that much instead of all-or-nothing. Without the two-tank model the heat-pump side of that mix comes from the buffer tank temperature sensor: if it is not set, a fire earns no credit unless a combi tank's hot water probe reads.",
               "wood_furnace_efficiency": "Share of the wood's energy that reaches the tank, percent.",
               "wood_lighting_lead_minutes": "How long before a window where wood beats the heat pump to light the furnace, so it is past its warm-up and charging the tank as the window opens. Sets the lighting window on the Wood Cheaper Than Heat Pump sensor.",
               "wood_furnace_enabled": "Off hides the wood probes, detection and fuel price; stored values are kept. A lone 500 L tank volume does not turn this on.",
               "wood_packing": "Packed is stacked (travad); loose is dumped (stjälpt) and billed at 0.60 of packed.",
               "wood_price_sek_m3": "What you pay per billed cubic metre. Empty keeps the cheaper-than-pump sensor unavailable — there is no silent default.",
-              "wood_tank_bottom_entity": "See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
-              "wood_tank_top_entity": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
+              "wood_tank_bottom_entity": "Optional. See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
+              "wood_tank_top_entity": "Optional. Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
               "wood_tank_volume": "The wood-side buffer tank, used to bound how much free heat a fire can still deliver.",
               "wood_type": "The billed species. Mixed is the default."
             }
@@ -1270,8 +1270,8 @@
             "data_description": {
               "hybrid_source_enabled": "A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank. The plan buys heat from the pump only where it is cheaper than the source; the integration never switches the source. Needs a throttling mixing valve with one tank and no wood furnace. Save, then reopen this page for its settings.",
               "hybrid_source_cost": "Fuel price per kWh of heat delivered, the source's efficiency included. Used while no cost entity is set or it has not updated recently.",
-              "hybrid_source_cost_entity": "A sensor or number holding the cost per kWh of heat; while it is fresh it wins over the number above.",
-              "hybrid_source_availability_entity": "On means the source is enabled for the season, not that the burner is firing. Not set means always available; unavailable or unknown means not available.",
+              "hybrid_source_cost_entity": "Optional. A sensor or number holding the cost per kWh of heat; while it is fresh it wins over the number above.",
+              "hybrid_source_availability_entity": "Optional. On means the source is enabled for the season, not that the burner is firing. Not set means always available; unavailable or unknown means not available.",
               "hybrid_source_capacity_kw": "0 means the source covers any demand.",
               "hybrid_source_hold_temp": "The temperature the source keeps its part of the circuit at. 0: the source only tops the flow up to the heating curve.",
               "hybrid_source_design_spread": "Flow minus return at the design point: about 5 K for floor heating, 10 K for radiators.",
@@ -1286,7 +1286,7 @@
               "lower_fan_entity": "Lower floor fan convectors: running"
             },
             "data_description": {
-              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut.",
+              "space_circulation_pump_entity": "Optional. A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut.",
               "upper_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running.",
               "lower_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running."
             }
@@ -1320,9 +1320,9 @@
             "data_description": {
               "room_source_a_kind": "A heat source heating room air directly outside the hydronic loop (masonry stove, wood stove, fireplace, air-to-air heat pump or direct electric heater). Choose a kind and add at least one sensor or switch below.",
               "room_source_a_zone": "Which floor zone this source warms in two-zone mode.",
-              "room_source_a_surface_entity": "Surface temperature probe on a masonry or thermal-mass heater.",
-              "room_source_a_power_entity": "Electrical power meter on an air-to-air heat pump or electric panel.",
-              "room_source_a_flag_entity": "On/off switch or binary sensor indicating a firing or running heat source.",
+              "room_source_a_surface_entity": "Optional. Surface temperature probe on a masonry or thermal-mass heater.",
+              "room_source_a_power_entity": "Optional. Electrical power meter on an air-to-air heat pump or electric panel.",
+              "room_source_a_flag_entity": "Optional. On/off switch or binary sensor indicating a firing or running heat source.",
               "room_source_a_surface_coeff": "Heat output per degree above room temperature (kW/°C). Pre-filled from the chosen kind.",
               "room_source_a_firing_kwh": "Delivered heat energy per typical firing batch (kWh). Pre-filled from the chosen kind.",
               "room_source_a_burn_hours": "Typical length of active combustion when firing (hours). Pre-filled from the chosen kind.",
@@ -1331,9 +1331,9 @@
               "room_source_a_rated_kw": "Rated thermal output (kW) used when only an on/off flag is configured, or to bound stored peaks.",
               "room_source_b_kind": "Optional second room-side heat source slot, configured independently of slot A.",
               "room_source_b_zone": "Which floor zone slot B warms in two-zone mode.",
-              "room_source_b_surface_entity": "Surface temperature probe for slot B.",
-              "room_source_b_power_entity": "Electrical power meter for slot B.",
-              "room_source_b_flag_entity": "On/off switch or binary sensor for slot B.",
+              "room_source_b_surface_entity": "Optional. Surface temperature probe for slot B.",
+              "room_source_b_power_entity": "Optional. Electrical power meter for slot B.",
+              "room_source_b_flag_entity": "Optional. On/off switch or binary sensor for slot B.",
               "room_source_b_surface_coeff": "Heat output per degree above room temperature for slot B (kW/°C).",
               "room_source_b_firing_kwh": "Delivered heat energy per typical firing batch for slot B (kWh).",
               "room_source_b_burn_hours": "Typical burn duration for slot B (hours).",
@@ -1426,7 +1426,7 @@
           "ecl110_displace_min": "How far the heat curve may be shifted down during expensive hours.",
           "ecl110_displace_max": "How far the heat curve may be shifted up when storing cheap heat.",
           "ecl110_pid_time_constant_hours": "Roughly how long the controller takes to act on a new offset. Used so the optimizer does not ask for changes faster than the system can follow.",
-          "heat_curve_displace_entity": "A number entity that shifts your controller's heat curve. Kind offset: a whole-curve offset, 0 meaning no shift, that the controller forgets on a restart (for example a Luxtronik SHI heating offset); turning the optimizer off, or unloading it, writes 0. Kind persistent: a curve setting the controller stores; turning the optimizer off, or unloading it, writes back the value it held before the first write.",
+          "heat_curve_displace_entity": "Optional. A number entity that shifts your controller's heat curve. Kind offset: a whole-curve offset, 0 meaning no shift, that the controller forgets on a restart (for example a Luxtronik SHI heating offset); turning the optimizer off, or unloading it, writes 0. Kind persistent: a curve setting the controller stores; turning the optimizer off, or unloading it, writes back the value it held before the first write.",
           "heat_curve_target_kind": "Offset: a temperature difference, 0 neutral, not stored by the controller. Prefer it wherever your controller has one. Persistent: a curve setting the controller stores, displaced from its own value and written back on off; every write wears the controller's memory, so writes are limited per day.",
           "heat_curve_offset_band_k": "The offset written to the entity stays within this many kelvin either way. 3 K is an estimate between a +1 to +2 step SG-Ready boost and the ±5 K user correction one controller offers (Luxtronik's).",
           "heat_curve_persistent_band_k": "The stored setting is moved at most this many kelvin either way from the value it held before the first write. 3 K is an estimate between a +1 to +2 step SG-Ready boost and the ±5 K user correction one controller offers (Luxtronik's).",
@@ -1593,7 +1593,7 @@
         "data_description": {
           "pv_system_efficiency": "Everything between sunlight and the meter: inverter losses, panel temperature, dirt, orientation. 0.8 is typical.",
           "pv_export_price": "What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs.",
-          "pv_export_price_entity": "Use this instead if your compensation follows the spot price.",
+          "pv_export_price_entity": "Optional. Use this instead if your compensation follows the spot price.",
           "pv_enabled": "Lets the plan run the heat pump on your own surplus instead of selling it for less than bought power costs.",
           "pv_peak_kw": "The array's rated peak output. Used to scale the production forecast.",
           "pv_production_entity": "Optional. A live production sensor replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled.",
@@ -1612,8 +1612,8 @@
           "after_save": "After saving"
         },
         "data_description": {
-          "away_presence_entity": "A person, device tracker, calendar, or occupancy sensor. The Plan-page toggle wins until it is turned off. A person being \"not home\" still means away when the toggle is off.",
-          "holiday_calendar_entity": "When this calendar is on, holiday comfort and holiday hot-water windows replace the weekday/weekend pair for that day. Away setback still wins if away is active.",
+          "away_presence_entity": "Optional. A person, device tracker, calendar, or occupancy sensor. The Plan-page toggle wins until it is turned off. A person being \"not home\" still means away when the toggle is off.",
+          "holiday_calendar_entity": "Optional. When this calendar is on, holiday comfort and holiday hot-water windows replace the weekday/weekend pair for that day. Away setback still wins if away is active.",
           "away_dhw_min_temperature": "The anti-legionella cycle still runs on its usual interval; it is not timed to your return.",
           "away_temperature": "The hold temperature while away. Low enough to save, high enough to protect the house and its plumbing.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
@@ -1716,31 +1716,31 @@
               "house_power_entity": "Whole-house power meter (optional)"
             },
             "data_description": {
-              "heat_pump_energy_entity": "A cumulative kWh meter of the heat pump's electricity, if you have one. It is used together with the Heat pump heat energy meter: over each span the delivered heat is divided by this meter's kWh, which counts short compressor runs that power readings between updates miss. On its own it changes nothing the plan or the learners use.",
-              "heat_pump_heat_energy_entity": "A cumulative kWh meter of the heat the pump delivers, from a heat meter. It counts the heat over each hour, short compressor runs included, so it is used instead of the thermal power meter and the water flow sensor when set. With the energy meter it makes efficiency an observation, and the house heat-loss learner reads the heat that was actually delivered. A meter that also counts hot water is split by the operating mode entity, by the time the pump spent heating the house and the tank; without one, or in a combined mode, an hour that heated the tank is not read as space heating.",
-              "heat_pump_power_entity": "Actual electrical draw. Without it the integration only knows what it asked the pump to do. With it, efficiency becomes measurable, predicted costs get a real counterpart to check against, and a wood furnace can be detected reliably. Watts or kilowatts both work.",
-              "heat_pump_thermal_power_entity": "The heat the pump delivers, from a heat meter, in watts or kilowatts. With the power meter it makes efficiency an observation rather than an inference, and the house heat-loss learner and the capacity curve read the heat that was actually delivered. When set it is used instead of the water flow sensor.",
+              "heat_pump_energy_entity": "Optional. A cumulative kWh meter of the heat pump's electricity, if you have one. It is used together with the Heat pump heat energy meter: over each span the delivered heat is divided by this meter's kWh, which counts short compressor runs that power readings between updates miss. On its own it changes nothing the plan or the learners use.",
+              "heat_pump_heat_energy_entity": "Optional. A cumulative kWh meter of the heat the pump delivers, from a heat meter. It counts the heat over each hour, short compressor runs included, so it is used instead of the thermal power meter and the water flow sensor when set. With the energy meter it makes efficiency an observation, and the house heat-loss learner reads the heat that was actually delivered. A meter that also counts hot water is split by the operating mode entity, by the time the pump spent heating the house and the tank; without one, or in a combined mode, an hour that heated the tank is not read as space heating.",
+              "heat_pump_power_entity": "Optional. Actual electrical draw. Without it the integration only knows what it asked the pump to do. With it, efficiency becomes measurable, predicted costs get a real counterpart to check against, and a wood furnace can be detected reliably. Watts or kilowatts both work.",
+              "heat_pump_thermal_power_entity": "Optional. The heat the pump delivers, from a heat meter, in watts or kilowatts. With the power meter it makes efficiency an observation rather than an inference, and the house heat-loss learner and the capacity curve read the heat that was actually delivered. When set it is used instead of the water flow sensor.",
               "heat_pump_power_source": "Whether the power meter is a real meter or a figure the pump or its integration estimates, such as an \"Estimated Power Draw\" sensor. Every learner trains on either; only metered heat over metered power is shown and graded as a measured COP. Auto reads an entity whose id contains \"estimat\" as an estimate.",
               "heat_pump_thermal_power_source": "Whether the thermal power meter is a real heat meter or a figure the pump or its integration estimates, such as an \"Estimated Heating Output\" sensor. An estimate trains the learners but never makes a measured COP. Auto reads an entity whose id contains \"estimat\" as an estimate.",
               "heat_meter_sees_dhw": "Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, hot-water runs record no measured COP.",
-              "heat_pump_cop_entity": "A sensor carrying the heat pump's instantaneous COP, such as a helper dividing a heat meter's reading by a power meter's. It must be the COP right now, not a daily or cumulative figure. Set, it is the only source the learned COP correction and the health watch read, ahead of any heat meter; readings outside 0.5 to 10 are ignored. Needs the heat pump power meter or a heat energy meter.",
+              "heat_pump_cop_entity": "Optional. A sensor carrying the heat pump's instantaneous COP, such as a helper dividing a heat meter's reading by a power meter's. It must be the COP right now, not a daily or cumulative figure. Set, it is the only source the learned COP correction and the health watch read, ahead of any heat meter; readings outside 0.5 to 10 are ignored. Needs the heat pump power meter or a heat energy meter.",
               "heat_pump_cop_source": "Whether the COP sensor is computed from real meters or is the pump's own estimate. An estimate still trains the COP correction but is not graded as a measured COP. Auto reads an entity whose id contains \"estimat\" as an estimate.",
               "heat_pump_cop_sees_dhw": "Turn on only if the COP sensor's figure also covers hot-water runs. Off, hot-water runs record no measured COP. Unset, it follows the heat reading's hot-water setting.",
-              "house_power_entity": "Total consumption at the meter. A capacity tariff is billed on the whole house, not on the heat pump alone, so without this the peak the optimizer avoids is only part of the real one."
+              "house_power_entity": "Optional. Total consumption at the meter. A capacity tariff is billed on the whole house, not on the heat pump alone, so without this the peak the optimizer avoids is only part of the real one."
             }
           },
           "compressor": {
             "name": "Compressor frequency",
             "data": {
               "compressor_freq_entity": "Compressor frequency entity",
-              "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+              "compressor_freq_sensor": "Actual frequency sensor",
               "freq_control_mode": "Frequency mode",
               "compressor_freq_min_hz": "Lowest compressor frequency",
               "compressor_freq_max_hz": "Highest compressor frequency"
             },
             "data_description": {
-              "compressor_freq_entity": "A number entity exposing the compressor frequency, typically from a Modbus or ESPHome integration. With it configured the optimizer learns a kW-per-Hz map and recommends a frequency — observation only, until you explicitly switch the mode below to control.",
-              "compressor_freq_sensor": "A sensor carrying the compressor's ACTUAL frequency, if your integration exposes one separately. Many number entities are setpoint registers that simply echo the last written value — read from an echo, the watchdog can never see divergence and the learned map follows the setpoint instead of the machine. Leave empty only if the number entity's state genuinely tracks the real frequency. Without a number entity this sensor alone is enough to observe; control needs the number.",
+              "compressor_freq_entity": "Optional. A number entity exposing the compressor frequency, typically from a Modbus or ESPHome integration. With it configured the optimizer learns a kW-per-Hz map and recommends a frequency — observation only, until you explicitly switch the mode below to control.",
+              "compressor_freq_sensor": "Optional. A sensor carrying the compressor's ACTUAL frequency, if your integration exposes one separately. Many number entities are setpoint registers that simply echo the last written value — read from an echo, the watchdog can never see divergence and the learned map follows the setpoint instead of the machine. Leave empty only if the number entity's state genuinely tracks the real frequency. Without a number entity this sensor alone is enough to observe; control needs the number.",
               "freq_control_mode": "Observe learns and recommends but never writes. Switch to control only after you have validated the entity against your real hardware: writes go via number.set_value, at most one per five minutes, clamped to the entity's own range, and a reported frequency diverging from the commanded one for three ticks stands the controller back down to observe. Control needs the number entity.",
               "compressor_freq_min_hz": "The compressor's frequency range, used when only the sensor is configured, or when the number entity does not publish its own minimum and maximum. The learned map is divided across this range.",
               "compressor_freq_max_hz": "The top of that range. A number entity's own maximum always wins over this."
@@ -1755,10 +1755,10 @@
               "house_return_temp_entity": "House circuit return temperature (optional)"
             },
             "data_description": {
-              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
-              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
-              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
-              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set."
+              "flow_meter_entity": "Optional. A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
+              "house_flow_meter_entity": "Optional. A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
+              "house_supply_temp_entity": "Optional. The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+              "house_return_temp_entity": "Optional. The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set."
             }
           }
         }
@@ -1772,7 +1772,7 @@
           "after_save": "After saving"
         },
         "data_description": {
-          "room_temperature_entities": "Up to 32 climate entities (room thermostats) or temperature sensors. A room that is unavailable, stale or out of range is left out of the average, and never raises an input problem.",
+          "room_temperature_entities": "Optional. Up to 32 climate entities (room thermostats) or temperature sensors. A room that is unavailable, stale or out of range is left out of the average, and never raises an input problem.",
           "room_lift_enabled": "Off by default. When on, a room thermostat in heat or auto mode that reads further below its own target than the house reads below yours raises the plan's minimum temperature, by at most 1 °C and never above your comfort target, rising gradually. A room that is off or cooling is ignored. It yields to Economy mode, an open window, away, a holiday, a manually planned heating slot and the two-zone model. The Room Temperature Spread sensor shows the room and the size.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
@@ -1811,7 +1811,7 @@
           "space_hysteresis_entity": "Optional. A sensor or number holding the pump's own heating start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): its controller starts heating only once the target sits that far above the water. On a flow or return set-point the lift written above the measured water at the lowest planned level is then never smaller than it, so a planned heating step is one the pump starts. A controller that publishes only the start threshold itself (a Luxtronik's Demand border, input 10107, for example) needs a template sensor of the return target minus that threshold. On a set-point step over 0.3 K it also keeps the set-point from following the water up when the pump draws more than planned; a number helper with the pump's value is enough. Enter the pump's real value. If you do not know it, leave the field empty: nothing then changes. One that is too low can keep a stopped pump off for hours, unless the lift setting covers it; one that is too high makes some pumps start more often and use more energy. Left empty or unreadable, the configured lift stands.",
           "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge already under way at the current step is kept; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
           "heat_pump_defrost_entity": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
-          "heat_pump_online_entity": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+          "heat_pump_online_entity": "Optional. For a cloud-connected pump: On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
           "heat_pump_fault_entity": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex.",
           "heat_pump_fault_text_entities": "Optional. Up to 4 entities whose state is the pump's fault description: OK, or a comma list of codes such as \"E5, P3\" - the Tuya integration's Fault Description, or the GCHV Modbus package's four HP Alarm bitmap sensors. Each fault's codes, start and end are kept for the last 200 faults and appear in Download diagnostics. Any text other than OK, normal or an idle word is recorded as a code, whatever the entity is, so pick a fault description rather than a status sensor.",
           "fault_hold": "On by default. Once the fault alarm above has been on for 10 minutes, the optimizer stops changing the heat pump's mode, set-points, compressor frequency and heat-curve offset, never switches it off, and raises a repair until the alarm clears; the plan keeps being made. Short self-clearing faults change nothing. A fault entity that also reports non-blocking warnings holds too: turn this off to keep writing through them.",
@@ -1822,7 +1822,7 @@
           "heat_pump_supply_temp_entity": "Optional. The water temperature the pump is sending out to the heating system. The optimizer reads it and learns how far your system runs from its own weather curve, for example a curve set steeper than the model's. Assigning the sensor also changes the planned hot water efficiency and cost, because the plan then counts on the pump's water being hotter than the tank it charges. On its own the learned offset is recorded only. It changes plans and costs only when \"Price the supply temperature lift\" on the heating system page is on; otherwise the learned efficiency still absorbs the extra work of pushing hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly.",
           "heat_pump_return_temp_entity": "Optional. The water temperature coming back to the pump. Note which pipe this is: it is the pump's own return. On a system where the pump feeds the floor loops directly, that is also the floor's return and may be the same sensor you already chose for the floor return temperature. Behind a buffer tank or a mixing valve it is different water entirely, and putting the pump's return into the floor return field will give a wrong estimate of the slab temperature.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next.",
-          "heater_on_power_meter": "Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. Leave empty if you do not know."
+          "heater_on_power_meter": "Optional. Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. Leave empty if you do not know."
         }
       },
       "hot_water_tank": {
@@ -1858,7 +1858,7 @@
               "dhw_inlet_temp": "Cold water inlet temperature"
             },
             "data_description": {
-              "dhw_inlet_entity": "A temperature sensor on the incoming cold water pipe. When set, its live reading is used instead of the model above.",
+              "dhw_inlet_entity": "Optional. A temperature sensor on the incoming cold water pipe. When set, its live reading is used instead of the model above.",
               "dhw_inlet_seasonal_amplitude": "How many degrees the incoming water swings around that average over the year — coldest in late February, warmest in late summer. Leave at 0 to treat it as constant.",
               "dhw_inlet_temp": "Yearly average temperature of the cold water refilling the tank. The Swedish default of 10 °C is right for most homes; change it only if you have measured yours."
             }
@@ -1883,7 +1883,7 @@
             },
             "data_description": {
               "dhw_disinfection_mode": "Observe reads the switch and never writes it. Control turns it on when an anti-legionella cycle starts and off when that cycle ends, but never turns it on while the pump's mode makes no hot water. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. One limit: if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. Control needs the switch above.",
-              "dhw_disinfection_switch_entity": "A switch or helper that starts the heat pump's own anti-legionella program. In observe mode its state is only read; in control mode the integration turns it on when a disinfection cycle starts and off when that cycle ends.",
+              "dhw_disinfection_switch_entity": "Optional. A switch or helper that starts the heat pump's own anti-legionella program. In observe mode its state is only read; in control mode the integration turns it on when a disinfection cycle starts and off when that cycle ends.",
               "dhw_elastic_legionella_enabled": "Allow the anti-legionella cycle to run early when electricity is unusually cheap, on any day once \"Earliest anti-legionella re-run\" has passed, instead of always waiting for its deadline. With a 14-day interval and the default 5 days, that is up to 9 days early. The deadline is still always honoured.",
               "dhw_free_disinfection_enabled": "A wood boiler, solar coil or immersion heater that gets the tank to the anti-legionella temperature is counted as a completed cycle either way. Off, it counts at once; on, only after the tank has held that temperature for 20 minutes, so a short peak credits nothing.",
               "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off."
@@ -1909,7 +1909,7 @@
           "after_save": "After saving"
         },
         "data_description": {
-          "vvc_pump_entity": "A switch controlling the hot water circulation (VVC) loop pump. When set, the pump only runs during your hot water time frames, plus the lead time below. With hot water off or no time frames, it is left on.",
+          "vvc_pump_entity": "Optional. A switch controlling the hot water circulation (VVC) loop pump. When set, the pump only runs during your hot water time frames, plus the lead time below. With hot water off or no time frames, it is left on.",
           "vvc_lead_minutes": "How long before a hot water time frame the circulation pump starts, so the loop is already hot when the time frame opens.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
@@ -1955,7 +1955,7 @@
           "grid_fee_mode": "The fee your grid company adds per kWh transferred. Tibber's price does not include it, and a price sensor includes it only if you added it there yourself, so with it configured the plan sees the whole marginal price. \"Time-of-use rules\" uses the schedule below; \"Live sensor\" follows an entity.",
           "grid_fee_fixed": "A flat fee added in every hour, on top of the time-of-use rules or the live sensor's value. It only applies when Grid transfer fee is Time-of-use rules or Live sensor; with None it is ignored. Take it from your grid invoice.",
           "grid_fee_rules": "One rule per line, for example \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\". Month, weekday and time parts are each optional; overlapping rules add together, which matches a base fee plus a high-load surcharge. A comma between digits is a decimal separator, so \"0,25\" reads as 0.25 and never splits a rule.",
-          "grid_fee_entity": "A sensor reporting the current fee in {currency}/kWh, for grids with dynamic fees. Its value is added to every planned hour.",
+          "grid_fee_entity": "Optional. A sensor reporting the current fee in {currency}/kWh, for grids with dynamic fees. Its value is added to every planned hour.",
           "contract_fixed_price": "If you could have a fixed-price contract, its {currency}/kWh. The Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
@@ -1981,7 +1981,7 @@
           "scenario_flat_price": "Constant counterfactual energy price in {currency}/kWh before grid fees (when using Flat price).",
           "scenario_scale": "Multiplier applied to the spot price (when using Scaled spot price).",
           "scenario_offset": "Fixed adder in {currency}/kWh added after scaling the spot price (when using Scaled spot price).",
-          "scenario_entity": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+          "scenario_entity": "Optional. Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
           "scenario_currency_factor": "Multiplier from the scenario entity's currency to {currency} (leave 1.0 when currencies match).",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
@@ -2108,7 +2108,7 @@
           "dhw_temp_entity": "Hot water tank temperature sensor",
           "heat_pump_supply_temp_entity": "Supply (flow) water temperature",
           "heat_pump_return_temp_entity": "Return water temperature",
-          "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+          "compressor_freq_sensor": "Actual frequency sensor",
           "heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
           "heat_pump_fault_entity": "Fault alarm",
           "heat_pump_fault_text_entities": "Fault text",

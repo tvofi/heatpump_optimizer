@@ -130,7 +130,7 @@ class ZoneEditor:
             options.append({"value": PICK_CLEAR, "label": "Remove all zones"})
         fields = {
             **self.extra(typed),
-            vol.Required(FIELD_PICK, default=PICK_DONE): selector.SelectSelector(
+            vol.Optional(FIELD_PICK, default=PICK_DONE): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=options, translation_key=FIELD_PICK, mode=selector.SelectSelectorMode.DROPDOWN
                 )
@@ -218,14 +218,14 @@ class ZoneEditor:
             fields[suggested(FIELD_ROOMS)] = selector.EntitySelector(
                 selector.EntitySelectorConfig(include_entities=free, multiple=True)
             )
-        fields[vol.Required(FIELD_EMITTER, default=values.get(FIELD_EMITTER, "direct"))] = selector.SelectSelector(
+        fields[vol.Optional(FIELD_EMITTER, default=values.get(FIELD_EMITTER, "direct"))] = selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=list(EMITTER_KINDS), translation_key=FIELD_EMITTER, mode=selector.SelectSelectorMode.DROPDOWN
             )
         )
         defaults = ZoneAnswer(label="")
-        fields[vol.Required(FIELD_AREA, default=values.get(FIELD_AREA, defaults.area_m2))] = _box(AREA_M2, "m²")
-        fields[vol.Required(FIELD_LOSS, default=values.get(FIELD_LOSS, defaults.loss_factor))] = _box(LOSS_FACTOR)
+        fields[vol.Optional(FIELD_AREA, default=values.get(FIELD_AREA, defaults.area_m2))] = _box(AREA_M2, "m²")
+        fields[vol.Optional(FIELD_LOSS, default=values.get(FIELD_LOSS, defaults.loss_factor))] = _box(LOSS_FACTOR)
         fields[suggested(FIELD_DAY)] = _box(TARGET_C, "°C")
         fields[suggested(FIELD_NIGHT)] = _box(TARGET_C, "°C")
         if self.at is not None:
