@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:rolled_back BOOLOP 72ccdf8d",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if learner.per_currency and data.get(\"per_currency\") is not True:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if learner.per_currency or data.get(\"per_currency\") is not True:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

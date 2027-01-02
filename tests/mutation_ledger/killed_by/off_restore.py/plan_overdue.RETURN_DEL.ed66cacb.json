@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:plan_overdue RETURN_DEL ed66cacb",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return held is not None and held.begun is not None and limit is not None and time.monotonic() - held.begun > limit * 60.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
