@@ -26,8 +26,8 @@ Four things for the repair and its check:
   sweep's stand-down and never meet `_kept_leg`.
 - `rec.kept_at == now` holds only inside one pass. The writers read the clock again, so a repair that compares it with their own
   `now` passes on a frozen clock and does nothing on a real one. The moving-clock cells show it.
-- In cell o no mode write lands, as the select already reads hot water, so the record's landed leg (`rec.leg`) is empty: the kept
-  duty comes from the sensor alone.
+- In cell o the leg that runs is the sensor's, not one of our own writes: the record holds it with `leg_observed` True and the start
+  the sensor gives.
 - The null cells keep every write they have at 0d53f2b9b139, minute and value (`kept_at_0d53f2b9b139.txt`).
 
 ## Points 1 to 4, at 0d53f2b9b139
