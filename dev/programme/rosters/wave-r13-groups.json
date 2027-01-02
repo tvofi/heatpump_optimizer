@@ -4978,9 +4978,9 @@
     "Decision 0012, \"D14's stop rule\", states three conditions without the limit of 10 medium faults; `D14.md` is the live text and the decision owes one pointer to it. Carry: R13-POLICY-standin"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
-    "commit": null,
+    "commit": "463533c559bff0b71d7bbfaf04ce4f56f1624565",
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at judge-plan.md section 8",
@@ -6235,7 +6235,8 @@
    "adr": "ADR-R13-014",
    "design": "adr",
    "carry": [
-    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-9, scorer half (issue #4672 is closed; its half in tests/structure.py is built): public_unused and the liveness of members count a load from dead code. At main 3080188d92: a helper whose one caller is dead reads as used inside its module (public_surface.py:107-140). Owner to cut: R13-ARCHSCORE-COUNTERS."
+    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D7-k1-9, scorer half (issue #4672 is closed; its half in tests/structure.py is built): public_unused and the liveness of members count a load from dead code. At main 3080188d92: a helper whose one caller is dead reads as used inside its module (public_surface.py:107-140). Owner to cut: R13-ARCHSCORE-COUNTERS.",
+    "`plan_audit.py` still holds round 12's target as `TARGET_DS`; round 14's planner needs the number of the new rule. Carry: R13-MEASURES-HONEST"
    ],
    "architect_note": "The counters read what they claim: dotted and `_view` reads of private names, loads resolved to their module, protocol declarations not counted, a reading below its record refused. Dead members named by the census are deleted here, except those a product group deletes. No move of this plan takes credit for a counter that moves here. New rows are first values; an existing row that rises needs the owner's word (`## Raise justification`). Expected readings after it: literal copies 97 to 90, attributes set in several places 70 to 74, private reach 2 to 18. Baseline, predictions and end are then read again with the corrected counters; the weights and the calibration are not touched. Decided: the three counters may be corrected, and both ends are read again.",
    "brief": "The counters read what they claim: dotted and `_view` reads of private names, loads resolved to their module, protocol declarations not counted, a reading below its record refused. Dead members named by the census are deleted here, except those a product group deletes. No move of this plan takes credit for a counter that moves here. New rows are first values; an existing row that rises needs the owner's word (`## Raise justification`). Expected readings after it: literal copies 97 to 90, attributes set in several places 70 to 74, private reach 2 to 18. Baseline, predictions and end are then read again with the corrected counters; the weights and the calibration are not touched. Decided: the three counters may be corrected, and both ends are read again."
