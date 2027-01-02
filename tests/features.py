@@ -23,6 +23,7 @@ from profiles import solve_inputs  # noqa: E402
 import numpy as np
 
 from heatpump_optimizer import away as away_mode
+from heatpump_optimizer import step_pass as _step_pass  # noqa: E402
 from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import battery as battery_view
 from heatpump_optimizer import presets, price_tiles, pv, zone_learning
@@ -79918,7 +79919,7 @@ R.check(
 
 
 # ---- R11-SEAM-actuation-writes B (D16-s2-01, D16-s2-02, D16-s2-04): the step tick re-derives each step's writes ----
-# The minute tick (pump_arbiter.supply_tick, armed by the cycle's note_supply) re-cuts the action at a plan-step
+# The minute tick (step_pass.supply_tick, armed by the cycle's note_supply) re-cuts the action at a plan-step
 # boundary and runs the step tail (disinfection follower, publish, frequency, valve, pumps) under the arbiter's
 # tail_lock; the supply switch is its second half. Driven on the r11ar plant: the production cycle (cut,
 # _apply_action, the tail under the lock), then the production tick, every assertion read from the calls the
@@ -79963,9 +79964,9 @@ async def _r11awb_cycle(c, minute, plan):
 async def _r11awb_tick(c, minute):
     _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
     held = _r11ar_pa.state_for(c)
-    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
+    wiring = getattr(held, "wiring", None) or _step_pass.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
     if held.supply is not None or hasattr(held, "wiring"):  # the base arms its tick only with a supply switch
-        await _r11ar_pa.supply_tick(held, wiring)
+        await _step_pass.supply_tick(held, wiring)
 
 
 def _r11awb_coord(switch=True, hz=None):
@@ -90740,7 +90741,7 @@ async def _sh_tick(mode):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
+    await _step_pass.supply_tick(held, _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -90875,7 +90876,7 @@ async def _sh_tick_over(**over):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
+    await _step_pass.supply_tick(held, _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -90912,7 +90913,7 @@ async def _sr_tick(restore):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
+    await _step_pass.supply_tick(held, _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return landed, wrote, held.supply_held, [c[:2] for c in inp.hass.services.calls]
 
 
@@ -91172,14 +91173,14 @@ async def _cg_release(leave):
     held = _cg_pa.state_for(coord)
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     on, _calls = await _cg_cycle(coord, boosted=False)
-    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
+    _step_pass.note_supply(held, _step_pass.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
     if leave:
         hass.states.set("select.hp_mode", FakeState("Heating", last_updated=_CG_T0 + timedelta(minutes=1)))
     seen = []
     for minute in (2, 15):
         _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
         try:
-            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
+            await _step_pass.supply_tick(held, _step_pass.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
         finally:
             _cg_dt.freeze(None)
         seen.append([c[1] for c in hass.services.calls if c[0] == "switch"])

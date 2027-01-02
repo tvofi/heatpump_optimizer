@@ -61,6 +61,7 @@ from dataclasses import replace as _br_replace
 import numpy as _br_np
 
 from heatpump_optimizer import const as _br_const
+from heatpump_optimizer import step_pass as _step_pass  # noqa: E402
 from heatpump_optimizer import coordinator as _br_co
 from plants import (  # the shared fixture plants, not local copies
     _BrSwap, _br_answer, _br_at_noon, _br_coord, _br_min, _br_rads, _br_slab, _br_start, _br_tables, _br_two)
@@ -855,7 +856,7 @@ async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, t
         held = _fh_coordinator.pump_arbiter.state_for(c)
         for _ in range(ticks):
             if held.supply_unsub is not None:  # the tick stands until the supply is handed back
-                await _start(_fh_coordinator.pump_arbiter.supply_tick(held, held.wiring))
+                await _start(_step_pass.supply_tick(held, held.wiring))
         calls = _r11ar_settle(hass)
         return {e: hass.states.get(e).state for e in _R11AR_FOUR}, [_r11ar_n(calls, e) for e in _R11AR_FOUR]
     finally:

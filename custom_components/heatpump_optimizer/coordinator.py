@@ -238,7 +238,7 @@ from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
 from .entry_tasks import EntryTasks
 from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as ProcessWorkerUnavailable
-from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
+from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, step_pass, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
@@ -2552,6 +2552,11 @@ async def _async_hand_back(coord: Any) -> bool:
     if coord._freq_fallback and not faulted:  # control stood down: the register is the pump's again (D16-s3-04)
         await off_restore.async_restore(coord.hass, coord.entry, config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
     return stale
+
+
+async def _async_row(coord: Any) -> None:
+    """The arbiter's row, the cycle's and the minute pass's."""
+    await _best_effort_cycle_step(lambda: pump_arbiter.apply(coord), "Pump arbiter apply skipped: %s")
 
 
 async def _async_owed_back(coord: Any) -> None:
@@ -5238,15 +5243,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         limit = plan_stale_limit_minutes(self.effective_config)
         return age is not None and limit is not None and age > limit
 
-    async def _async_row(self) -> None:
-        """The arbiter's row, the cycle's and the minute pass's."""
-        await _best_effort_cycle_step(lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s")
-
     async def _apply_action(self) -> None:
         """Apply current action as (heat_pump_on, displace_value)."""
         # #1644 (D1-s2-51): best-effort like the steps beside it -- an
         # arbiter raise used to fail the whole cycle and skip everything.
-        await self._async_row()
+        await _async_row(self)
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         stale = await _async_hand_back(self)
         if not self._current_action or self._mode == MODE_OFF:
@@ -5264,9 +5265,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         asked, on = dt_util.now(), self._cycle_on()
         await self._write_supply(on)
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
-        pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
+        step_pass.note_supply(pump_arbiter.state_for(self), step_pass.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
-            self._cut_action, functools.partial(self._async_step_tail, True), self._async_row, functools.partial(_async_owed_back, self),
+            self._cut_action, functools.partial(self._async_step_tail, True), functools.partial(_async_row, self), functools.partial(_async_owed_back, self),
             lambda: self._freq_mode() == FREQ_MODE_CONTROL
             and pump_arbiter.barred(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)), on, asked)
 
@@ -6224,13 +6225,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Actuate one suppression transition — and only transitions.
 
         The publish carries the nudge while the guard suppresses, at the step
-        covering now (``pump_arbiter.step_transition``). The DHW hold itself
+        covering now (``step_pass.step_transition``). The DHW hold itself
         rides ``ThermalState.peak_guard_active`` through the same
         discretionary-suppression gate external heat uses, at the next
         solve — no solve happens here.
         """
         reason = "peak_guard" if self._peak_guard.suppressing else "peak_guard_release"
-        await pump_arbiter.step_transition(
+        await step_pass.step_transition(
             pump_arbiter.state_for(self), functools.partial(self.async_publish_current_action, reason=reason), reason)
         self.async_update_listeners()
 

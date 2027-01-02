@@ -48,7 +48,7 @@ holds nothing (#775: unknowable, never 0).
 (``on_off_service``) are held like a switch.
 
 **Only a delay.** The gate never makes a write. It returns ``None`` for one it
-holds and sets :attr:`ArbiterState.supply_held`, and ``pump_arbiter.
+holds and sets :attr:`ArbiterState.supply_held`, and ``step_pass.
 supply_tick`` retries it each minute with the step's own command, or the
 action's where the plan gives none, so it lands once its minimum has passed.
 A write of ``None``, a non-plan mode, a live boost, system identification and

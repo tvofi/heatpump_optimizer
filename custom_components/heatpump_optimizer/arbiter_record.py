@@ -35,7 +35,7 @@ from .write_record import Standing
 
 if TYPE_CHECKING:
     from .inputs import InputReader
-    from .pump_arbiter import SupplyWiring
+    from .step_pass import SupplyWiring
     from .thermal_model import ThermalState
 
 
@@ -182,7 +182,7 @@ class ArbiterState:
     row_unsub: Callable[[], None] | None = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: (step start, the supply the plan commanded for that step): written by
-    #: the cycle's switch write and moved by :func:`supply_tick` (#2492).
+    #: the cycle's switch write and moved by :func:`.step_pass.supply_tick` (#2492).
     supply: tuple[datetime, bool] | None = None
     #: The step tick's listener and wiring; dropped only at unload, never by duty mode.
     #: The wiring is the coordinator's bound methods and :data:`STATES` is weak-keyed

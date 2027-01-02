@@ -4671,7 +4671,7 @@ def _p2_registry(sources):
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
                      "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
-                     "pump_arbiter.py::supply_tick", "pump_slots.py::reach", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
+                     "step_pass.py::supply_tick", "pump_slots.py::reach", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
                      "pump_arbiter.py::_supply_restorer", "pump_arbiter.py::_supply_restored")},

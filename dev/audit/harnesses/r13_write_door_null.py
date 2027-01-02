@@ -87,6 +87,10 @@ def drive(rows, lose):
     from harness import FakeEntry, FakeHass, FakeState, learners_of
     from homeassistant.util import dt as dt_util
     from heatpump_optimizer import heat_curve, pump_arbiter as arb
+    try:
+        from heatpump_optimizer import step_pass as ticks
+    except ImportError:  # a tree with the tick in the arbiter
+        ticks = arb
     from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
     from heatpump_optimizer.optimizer import OptimizationResult
     logging.disable(logging.CRITICAL)
@@ -161,9 +165,10 @@ def drive(rows, lose):
                 await coord._apply_action()
                 async with held.tail_lock:
                     await held.run_tail(coord._async_step_tail)
-            await arb.apply(coord, dt_util.now())
+            if getattr(held.wiring, "row", None) is None:  # the row's own ticker
+                await arb.apply(coord, dt_util.now())
             if held.wiring is not None:
-                await arb.supply_tick(held, held.wiring, dt_util.now())
+                await ticks.supply_tick(held, held.wiring, dt_util.now())
         return sent
 
     for name, config in rows:

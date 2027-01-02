@@ -63,6 +63,7 @@ from plants import (  # the shared fixture plants, not local copies
 )
 
 from heatpump_optimizer import boost as _ca_boost
+from heatpump_optimizer import step_pass as _step_pass  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _ca_pa
 from heatpump_optimizer import pump_mode as _ca_pm
 from heatpump_optimizer.drift import departed
@@ -370,15 +371,15 @@ async def _ca_lag(acked):
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     await _ca_read(coord, 0)
     on, _calls = await _ca_cycle(coord, boosted=False)
-    wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply, _run_supply)
-    _ca_pa.note_supply(held, wiring, on, _CA_T0)
+    wiring = _step_pass.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply, _run_supply)
+    _step_pass.note_supply(held, wiring, on, _CA_T0)
     seen = [(_ca_calls(hass), _ca_issues(hass))]
     if acked:
         _ca_mode(hass, "select.hp_mode", "Heating", minute=0)
     for minute in (1, 2):
         _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
         try:
-            await _ca_pa.supply_tick(held, wiring)
+            await _step_pass.supply_tick(held, wiring)
         finally:
             _ca_dt.freeze(None)
         seen.append((_ca_calls(hass), _ca_issues(hass)))
@@ -489,14 +490,14 @@ async def _ca_fault(state):
     held.supply_unsub = lambda: None
     await _ca_read(coord, 0)
     on, _calls = await _ca_cycle(coord)
-    wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply, _run_supply)
-    _ca_pa.note_supply(held, wiring, on, _CA_T0)
+    wiring = _step_pass.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), coord._write_supply, _run_supply)
+    _step_pass.note_supply(held, wiring, on, _CA_T0)
     seen = [(_ca_calls(hass), _ca_issues(hass))]
     for minute, alarm in ((1, state), (2, "off")):
         hass.states.set(_CA_FAULT, FakeState(alarm, last_updated=_CA_T0 + timedelta(minutes=-11 if alarm == state else minute)))
         _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
         try:
-            await _ca_pa.supply_tick(held, wiring)
+            await _step_pass.supply_tick(held, wiring)
         finally:
             _ca_dt.freeze(None)
         seen.append((_ca_calls(hass), _ca_issues(hass)))
@@ -5275,7 +5276,7 @@ async def _as_late(write_at, stale=False):
     written, held = c._current_action["power"], _pa.state_for(c)
     _ca_dt.freeze(_ca_dt.now() + timedelta(minutes=1))
     if not stale:  # a stale plan commands no supply, so nothing armed the tick
-        await _pa.supply_tick(held, held.wiring)
+        await _step_pass.supply_tick(held, held.wiring)
     return before, written, c._current_action["power"]
 
 
@@ -6649,7 +6650,7 @@ async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
 
     async def _tick():
         if held.wiring is not None and not c._entry_released:
-            await _ca_pa.supply_tick(held, held.wiring)
+            await _step_pass.supply_tick(held, held.wiring)
 
     async def _call(domain, service, data=None, **kw):
         n["call"] += 1
@@ -8895,9 +8896,10 @@ def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=Non
                 coord._last_optimization = _R11AR_T0 - timedelta(days=1)
             calls = _r11ar_settle(hass)
             if held.wiring is not None:
-                await _ca_pa.supply_tick(held, held.wiring)
+                await _step_pass.supply_tick(held, held.wiring)
             calls += _r11ar_settle(hass)
-            await _ca_pa.apply(coord)
+            if held.wiring is None:  # the row's own ticker, until a cycle arms the minute pass
+                await _ca_pa.apply(coord)
             calls += _r11ar_settle(hass)
             sent.extend((m, float(d["value"]), hass.states.get(shows).state)
                         for _dom, _svc, d in calls if (d or {}).get("entity_id") == "number.freq")
@@ -9327,7 +9329,7 @@ _sh_rec = _ca_pa.ArbiterState(supply=(_SA_T0, False), supply_held=True)
 with _ShClock() as _sh_clock:
     _sh_clock.to(9)
     _sh_gone = replace(_sh_inputs(0, state="on")(), entry_released=True)
-    _asyncio.run(_ca_pa._supply_half(_sh_rec, SimpleNamespace(inputs=lambda: _sh_gone, boosts=_sh_none), _SA_T0, _sh_clock.at))
+    _asyncio.run(_step_pass._supply_half(_sh_rec, SimpleNamespace(inputs=lambda: _sh_gone, boosts=_sh_none), _SA_T0, _sh_clock.at))
 R.check("held write: the step tick drops one whose command is gone, held until then",
         (_sh_rec.supply_held, _sh_rec.held_at) == (False, _SA_T0 + timedelta(minutes=9)), f"{_sh_rec.held_at}")
 
@@ -10012,8 +10014,11 @@ R.check("the stop is forgotten when the pump is handed back: Off, a stale plan, 
 R.check("null control: a stop that nobody handed back is there the next day", _ts_gone_by["never"][:2] == (True, False), f"{_ts_gone_by['never']}")
 
 
+_TS_NO_TANK = {"buffer_tank_volume": None, "mixing_valve_mode": None}  # an idle step stands the pump only where no tank feeds the rooms
+
+
 async def _ts_shut(held, racing=False):
-    hass, coord = _ts_coord(f"shut_{held}_{racing}", plan=1.0 if held else 0.0)
+    hass, coord = _ts_coord(f"shut_{held}_{racing}", plan=1.0 if held else 0.0, **({} if held else _TS_NO_TANK))
     _ts_circ.async_setup(hass, coord.entry, coord._ctx._config)
     closing, real, gate = [], hass.services.async_call, _asyncio.Event()
 
@@ -10108,7 +10113,7 @@ R.check("a learner of the room is refused while the pump stands, ahead of an ope
 
 async def _ts_let_go_stop(held, racing=False, reason="stop", supply=False):
     """Exercise off_restore.async_setup + circulation.async_setup (and async_let_go) together on stop or removal."""
-    extra = {"heat_pump_switch_entity": "switch.hp"} if supply else {}
+    extra = {**({"heat_pump_switch_entity": "switch.hp"} if supply else {}), **({} if held else _TS_NO_TANK)}
     hass, coord = _ts_coord(f"let_go_stop_{held}_{racing}_{reason}_{supply}", plan=1.0 if held else 0.0, **extra)
     if supply:
         hass.states.set("switch.hp", FakeState("on"))
@@ -11796,12 +11801,12 @@ async def _wd_supply_tick(answers):
         wrote.append(minute)
         if left.pop(0) == "owed":
             held.supply_told.sending(1.0)
-    wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
+    wiring = _step_pass.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
     step = _WD_T0
     held.supply = (step - timedelta(minutes=15), False)
-    with _BrSwap(_ca_pa, step_supply=lambda *_a: True):
+    with _BrSwap(_step_pass, step_supply=lambda *_a: True):
         for minute in range(6):
-            await _ca_pa._supply_half(held, wiring, step, step + timedelta(minutes=minute))
+            await _step_pass._supply_half(held, wiring, step, step + timedelta(minutes=minute))
     return wrote
 
 
@@ -11823,13 +11828,13 @@ async def _wd_tail():
 
     async def tail():
         return await _ca_pa.run_writers(held, inputs, writers)
-    wiring, told = _ca_pa.SupplyWiring(inputs, None, None, None, tail=tail), []
-    with _BrSwap(_ca_pa, step_gate=lambda *_a: True, in_step=lambda *_a: True):
+    wiring, told = _step_pass.SupplyWiring(inputs, None, None, None, tail=tail), []
+    with _BrSwap(_step_pass, step_gate=lambda *_a: True), _BrSwap(_ca_pa, in_step=lambda *_a: True):
         for minute in (0, 1, 2, 15):
             ran.append("")
             if minute == 2:
                 owes.clear()
-            await _ca_pa._step_writes(held, wiring, _WD_T0 + timedelta(minutes=minute))
+            await _step_pass._step_writes(held, wiring, _WD_T0 + timedelta(minutes=minute))
             told.append(held.step_pending)
     return ran, told
 
@@ -12126,9 +12131,9 @@ def _wd_half_gone():
 
         async def write(on, wrote=wrote):
             wrote.append(on)
-        wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
-        with _BrSwap(_ca_pa, step_supply=lambda *_a: None, _action_supply=lambda *_a, action=action: action):
-            _wd_run(_ca_pa._supply_half(held, wiring, _WD_T0, _WD_T0))
+        wiring = _step_pass.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
+        with _BrSwap(_step_pass, step_supply=lambda *_a: None, _action_supply=lambda *_a, action=action: action):
+            _wd_run(_step_pass._supply_half(held, wiring, _WD_T0, _WD_T0))
         out.append((wrote, held.supply_owed))
     return out
 
@@ -12143,10 +12148,10 @@ async def _wd_recuts():
 
     async def tail():
         return True
-    wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, None, None, recut=lambda: cuts.append(1), tail=tail)
-    with _BrSwap(_ca_pa, step_gate=lambda *_a: True):
+    wiring = _step_pass.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, None, None, recut=lambda: cuts.append(1), tail=tail)
+    with _BrSwap(_step_pass, step_gate=lambda *_a: True):
         for minute in range(4):
-            await _ca_pa._step_writes(held, wiring, _WD_T0 + timedelta(minutes=minute))
+            await _step_pass._step_writes(held, wiring, _WD_T0 + timedelta(minutes=minute))
     return len(cuts)
 
 
@@ -12331,8 +12336,8 @@ async def _wd_between(what, how, changes, want=lambda _minute: True, minutes=6):
     async def write(on):
         await _ca_pa.write_supply(c, entity, on, "plan")
     held = _ca_pa.state_for(c)
-    wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
-    with _WdClock() as clock, _WdLog(), _BrSwap(_ca_pa, step_supply=lambda *_a: True):
+    wiring = _step_pass.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
+    with _WdClock() as clock, _WdLog(), _BrSwap(_step_pass, step_supply=lambda *_a: True):
         held.supply = (_WD_T0 - timedelta(minutes=15), False)
         for minute in range(minutes):
             while late and late[0][0] == minute:
@@ -12340,7 +12345,7 @@ async def _wd_between(what, how, changes, want=lambda _minute: True, minutes=6):
             if minute in changes:
                 put(*changes[minute])
             if what == "switch":
-                await _ca_pa._supply_half(held, wiring, _WD_T0, clock.now)
+                await _step_pass._supply_half(held, wiring, _WD_T0, clock.now)
             elif what == "pump":
                 await _wd_ci.command(c.hass, c.entry, c.effective_config, _wd_ci.DHW, want(minute), "t")
             else:
@@ -13784,7 +13789,7 @@ class _SpDay(_Sp):
             else:
                 if getattr(held.wiring, "row", None) is None:  # two tickers, the row's first
                     await _ca_pa.apply(c)
-                await _ca_pa.supply_tick(held, held.wiring)
+                await _step_pass.supply_tick(held, held.wiring)
             each(self, self.m)
         return self
 
@@ -13884,11 +13889,11 @@ async def _sp_hung_row(off):
     async def step(name, *_a, **_k):
         done.append(name)
         return False
-    wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False, config={"heat_pump_switch_entity": "switch.hp"}), None,
+    wiring = _step_pass.SupplyWiring(lambda: SimpleNamespace(entry_released=False, config={"heat_pump_switch_entity": "switch.hp"}), None,
                                  lambda on: step(f"switch {on}"), None, tail=lambda **_k: step("tail"), row=lambda: step("row"))
     async with held.lock:
-        with _BrSwap(_ca_pa, step_gate=lambda *_a: True, step_supply=lambda *_a: not off):
-            await _asyncio.wait_for(_ca_pa.supply_tick(held, wiring, _R11AR_T0), 5)
+        with _BrSwap(_step_pass, step_gate=lambda *_a: True, step_supply=lambda *_a: not off):
+            await _asyncio.wait_for(_step_pass.supply_tick(held, wiring, _R11AR_T0), 5)
     return done
 
 

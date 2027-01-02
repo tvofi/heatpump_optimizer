@@ -77,6 +77,10 @@ def drive(arm, everywhere, by_hz, house=None, DAY=DAY):
     import plants
     from harness import FakeEntry, FakeState
     from heatpump_optimizer import pump_arbiter as arb
+    try:
+        from heatpump_optimizer import step_pass as ticks
+    except ImportError:  # a tree with the tick in the arbiter
+        ticks = arb
     from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
     from heatpump_optimizer.optimizer import OptimizationResult
     logging.disable(logging.CRITICAL)
@@ -148,10 +152,11 @@ def drive(arm, everywhere, by_hz, house=None, DAY=DAY):
                 coord._record_accuracy()
                 view = coord._freq_view()
                 views.append([m, repr(sorted((k, v) for k, v in view.items() if k != "map"))])
-            await arb.apply(coord)
+            if getattr(held.wiring, "row", None) is None:  # the row's own ticker
+                await arb.apply(coord)
             settle(m)
             if held.wiring is not None:
-                await arb.supply_tick(held, held.wiring)
+                await ticks.supply_tick(held, held.wiring)
             settle(m)
             if space + dhw > 0 and m >= 6:
                 got = float(hass.states.get(FREQ).state)
