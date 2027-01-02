@@ -1,0 +1,32 @@
+{"derate": 0, "house": "2z radiators/radiators 500 valve", "day": "cold", "held": 126.36571741826553, "own": 120.35371958437571, "settled": 9.535560310129357, "saving_sek": -3.523562476239535}
+{"derate": 0, "house": "2z floor/floor 500 valve", "day": "cold", "held": 128.47210696492382, "own": 128.53773616211572, "settled": 2.0932152814224296, "saving_sek": -2.1588444786143257}
+{"derate": 0, "house": "2z radiators/floor 500 valve", "day": "cold", "held": 130.66468117839744, "own": 125.5695002144652, "settled": 8.183828289776383, "saving_sek": -3.088647325844132}
+{"derate": 0, "house": "1z 90 l valve", "day": "cold", "held": 109.38919419065948, "own": 109.12765532693835, "settled": 1.4445820528305462, "saving_sek": -1.183043189109418}
+{"derate": 0, "house": "2z 90 l valve", "day": "cold", "held": 129.0241167016535, "own": 125.96326063898049, "settled": 5.298212978346836, "saving_sek": -2.237356915673825}
+{"derate": 0, "house": "2z 1000 l smart_read", "day": "cold", "held": 127.49417615253564, "own": 120.84509794505692, "settled": 12.64685636671761, "saving_sek": -5.997778159238887}
+{"derate": 0, "house": "2z pump 1.5 kW valve", "day": "cold", "held": 52.544999999999995, "own": 49.9875, "settled": 27.955326920991183, "saving_sek": -25.397826920991186}
+{"derate": 0, "house": "2z small pump gas", "day": "cold", "held": 87.575, "own": 83.07304707091458, "settled": 10.153938661762046, "saving_sek": -5.651985732676627}
+{"derate": 0, "house": "2z radiators/radiators 500 valve dhw", "day": "cold", "held": 126.36571741826553, "own": 120.35371958437571, "settled": 9.535560310129357, "saving_sek": -3.523562476239535}
+{"derate": 0, "house": "2z floor/floor 500 valve dhw", "day": "cold", "held": 128.47210696492382, "own": 128.53773616211572, "settled": 2.0932152814224296, "saving_sek": -2.1588444786143257}
+{"derate": 0, "house": "2z radiators/floor 500 valve dhw", "day": "cold", "held": 130.66468117839744, "own": 125.5695002144652, "settled": 8.183828289776383, "saving_sek": -3.088647325844132}
+{"derate": 0, "house": "1z 90 l valve dhw", "day": "cold", "held": 109.38919419065948, "own": 109.12765532693835, "settled": 1.4445820528305462, "saving_sek": -1.183043189109418}
+{"derate": 0, "house": "2z 90 l valve dhw", "day": "cold", "held": 129.0241167016535, "own": 125.96326063898049, "settled": 5.298212978346836, "saving_sek": -2.237356915673825}
+{"derate": 0, "house": "2z 1000 l smart_read dhw", "day": "cold", "held": 127.49417615253564, "own": 120.84509794505692, "settled": 12.64685636671761, "saving_sek": -5.997778159238887}
+{"derate": 0, "house": "2z pump 1.5 kW valve dhw", "day": "cold", "held": 52.544999999999995, "own": 49.9875, "settled": 27.955326920991176, "saving_sek": -25.39782692099118}
+{"derate": 0, "house": "2z small pump gas dhw", "day": "cold", "held": 87.575, "own": 83.07304707091458, "settled": 10.153938661762046, "saving_sek": -5.651985732676627}
+{"derate": 0.3, "house": "2z radiators/radiators 500 valve", "day": "cold", "held": 163.85354172663676, "own": 157.33854752635233, "settled": 10.04497329483155, "saving_sek": -3.529979094547116}
+{"derate": 0.3, "house": "2z floor/floor 500 valve", "day": "cold", "held": 188.67562732312987, "own": 188.64283323407102, "settled": 3.0963419802997016, "saving_sek": -3.063547891240848}
+{"derate": 0.3, "house": "2z radiators/floor 500 valve", "day": "cold", "held": 181.01823118136957, "own": 178.3426767027195, "settled": 8.342552376997011, "saving_sek": -5.66699789834694}
+{"derate": 0.3, "house": "1z 90 l valve", "day": "cold", "held": 134.37937784034725, "own": 135.2896322234604, "settled": 1.4456123602142048, "saving_sek": -2.355866743327346}
+{"derate": 0.3, "house": "2z 90 l valve", "day": "cold", "held": 178.72136237943369, "own": 177.1093623408563, "settled": 5.546679957964858, "saving_sek": -3.93467991938748}
+{"derate": 0.3, "house": "2z 1000 l smart_read", "day": "cold", "held": 186.05713023637554, "own": 176.6239249417822, "settled": 14.578368814675388, "saving_sek": -5.145163520082052}
+{"derate": 0.3, "house": "2z pump 1.5 kW valve", "day": "cold", "held": 52.544999999999995, "own": 49.9875, "settled": 51.83343412564834, "saving_sek": -49.27593412564834}
+{"derate": 0.3, "house": "2z small pump gas", "day": "cold", "held": 87.575, "own": 83.08607455588884, "settled": 34.06634983227405, "saving_sek": -29.57742438816289}
+{"derate": 0.3, "house": "2z radiators/radiators 500 valve dhw", "day": "cold", "held": 163.85354172663676, "own": 157.33854752635233, "settled": 10.04497329483155, "saving_sek": -3.529979094547116}
+{"derate": 0.3, "house": "2z floor/floor 500 valve dhw", "day": "cold", "held": 188.67562732312987, "own": 188.64283323407102, "settled": 3.0963419802997016, "saving_sek": -3.063547891240848}
+{"derate": 0.3, "house": "2z radiators/floor 500 valve dhw", "day": "cold", "held": 181.01823118136957, "own": 178.3426767027195, "settled": 8.342552376997011, "saving_sek": -5.66699789834694}
+{"derate": 0.3, "house": "1z 90 l valve dhw", "day": "cold", "held": 134.37937784034725, "own": 135.2896322234604, "settled": 1.4456123602142048, "saving_sek": -2.355866743327346}
+{"derate": 0.3, "house": "2z 90 l valve dhw", "day": "cold", "held": 178.72136237943369, "own": 177.1093623408563, "settled": 5.546679957964858, "saving_sek": -3.93467991938748}
+{"derate": 0.3, "house": "2z 1000 l smart_read dhw", "day": "cold", "held": 186.05713023637554, "own": 176.6239249417822, "settled": 14.578368814675388, "saving_sek": -5.145163520082052}
+{"derate": 0.3, "house": "2z pump 1.5 kW valve dhw", "day": "cold", "held": 52.544999999999995, "own": 49.9875, "settled": 51.833434125648324, "saving_sek": -49.27593412564833}
+{"derate": 0.3, "house": "2z small pump gas dhw", "day": "cold", "held": 87.575, "own": 83.08607455588884, "settled": 34.06634983227405, "saving_sek": -29.57742438816289}
