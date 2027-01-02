@@ -52,3 +52,4 @@
 1798856292 CKPT head moved on to 3caad25f11c6d1a4a9fea8dfc1703caba41220fd (sun column, checks for all named lines, closures of 34 scripts, census entries); my gate and my pins run at that head, no need to start either snapshot 5d239f7413eb
 1798856297 INBOX acked through 8
 1798856298 HB alive
+1798856298 HB waits for done-gate
