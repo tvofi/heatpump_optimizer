@@ -365,7 +365,7 @@ function uncoveredPolicyFiles(files = null) {
 // an earlier version of this comment openly invited, and it silently voids the
 // check, because the loop passes the POLICY FILE list and every policy file is
 // covered by definition. Hence the name, and hence asserting names.
-const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'coverageOverTree', 'namedDocsOverTree', 'citationPresenceOverTree', 'orphanCapsOverTree', 'requiredContextsOverTree', 'checkProvenance', 'rowFreezeOverPlan', 'ruleBindingOverTree', 'ledgerGrowthOverTree']
+const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'coverageOverTree', 'namedDocsOverTree', 'citationPresenceOverTree', 'orphanCapsOverTree', 'requiredContextsOverTree', 'checkProvenance', 'rowFreezeOverPlan', 'ruleBindingOverTree', 'ledgerGrowthOverTree', 'decisionsOverTree']
 
 // THE RECORD MODE'S CHECKS, enumerated HERE beside the corpus list rather than
 // in the mutation lane, for the reason the corpus list gives about itself: a
@@ -2038,7 +2038,52 @@ const ROW_FREEZE = { rows: 41, anchors: 354 }
 // lane empties it; the source is swapped by the acceptance, as coverage's is.
 let rowFreezeSource = () => read(DISPOSITION_FILES[0]) ?? ''
 function rowFreezeOverPlan() {
-  return checkRowFreeze(rowFreezeSource())
+  return [...checkRowFreeze(rowFreezeSource()), ...checkRulings(rulingsSource())]
+}
+// RULINGS.md is a holding area (its own header): an entry leaves once policy states
+// it or its event is over. It grew from 98 entries to 159 between two rounds
+// (#5393), so it may not pass the count the round-13 audit read.
+const RULINGS_FILE = 'dev/programme/RULINGS.md'
+const RULINGS_MAX = 159
+let rulingsSource = () => read(RULINGS_FILE) ?? ''
+function checkRulings(text, max = RULINGS_MAX) {
+  const n = text.split('\n## Superseded')[0].split('\n').filter((l) => l.startsWith('- ')).length
+  return n <= max ? [] : [{
+    severity: 'error',
+    check: 'row-freeze',
+    where: RULINGS_FILE,
+    message: `holds ${n} entries in force, over the ${max} it may hold. Retire one to dev/archive/rulings-spent-2026-12.md: an entry policy states, or one whose event is over.`,
+  }]
+}
+
+// The decisions are outside the corpus, so no check read their paths: 32 went dead
+// in the moves to dev/governance/ and tools/pr/ (#5417), and 0001 read accepted
+// beside a note saying its grant had lapsed (#5390). A path that is gone stands
+// only beside the commit that held or removed it.
+const DECISION_DIR = 'dev/governance/decisions'
+const DECISION_PATH_RE = /`((?:tools|tests|docs|dev|\.github|\.claude|custom_components)\/[\w./-]+\.\w+)`/g
+let decisionSource = () => listDir(DECISION_DIR).filter((n) => /^\d{4}-.*\.md$/.test(n)).map((n) => [`${DECISION_DIR}/${n}`, read(`${DECISION_DIR}/${n}`) ?? ''])
+function decisionsOverTree() {
+  const tracked = new Set(git(['ls-files']).split('\n'))
+  return decisionSource().flatMap(([file, text]) => checkDecision(file, text, (p) => tracked.has(p)))
+}
+function checkDecision(file, text, exists) {
+  const err = (where, message) => ({ severity: 'error', check: 'decisions', where, message })
+  const out = []
+  const head = text.slice(0, 900)
+  const over = /^status:\s*(?:superseded|revoked)/im.test(head)
+  const by = /^superseded-by:\s*\[\s*"/m.test(head)
+  if (/^superseded-by:/m.test(head) && over !== by) out.push(err(file, '`status` and `superseded-by` disagree: a superseded decision names its successor, one in force names none'))
+  if (over) return out
+  if (/\b(?:has|have) (?:also )?lapsed\b/.test(head.replace(/\n>? */g, ' '))) out.push(err(file, 'its head says it has lapsed, its status says it is in force'))
+  const lines = text.split('\n')
+  lines.forEach((line, i) => {
+    for (const [, p] of line.matchAll(DECISION_PATH_RE)) {
+      if (exists(p) || /`(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}`/.test(lines.slice(i, i + 2).join('\n'))) continue
+      out.push(err(`${file}:${i + 1}`, `path \`${p}\`: no tracked file. Name where it is now, or the commit that removed it`))
+    }
+  })
+  return out
 }
 function checkRowFreeze(planText, freeze = ROW_FREEZE) {
   let inside = false
@@ -3900,9 +3945,10 @@ const CHECKS = [
   { name: 'coverage', fn: 'coverageOverTree', what: 'every file in a policy directory is matched by a glob', fixture: '(a probe file, see assertAcceptance)' },
   { name: 'provenance', fn: 'checkProvenance', what: "the known-bad ledger's recorded_at resolves from origin/main", fixture: '(driven in assertAcceptance)' },
   { name: 'required-contexts', fn: 'requiredContextsOverTree', what: 'the corpus\'s required-context literals and recorded shape match the live ruleset', fixture: '(driven in assertAcceptance; live state, never fixtures, in production)' },
-  { name: 'row-freeze', fn: 'rowFreezeOverPlan', what: 'the plan\'s delivery table stays within its frozen row and anchor counts', fixture: '(driven in assertAcceptance)' },
+  { name: 'row-freeze', fn: 'rowFreezeOverPlan', what: 'the plan\'s delivery table and the rulings in force stay within their frozen counts', fixture: '(driven in assertAcceptance)' },
   { name: 'rule-binding', fn: 'ruleBindingOverTree', what: 'every `paths:` glob matches a tracked file, every capped policy file is bound by a rule, and every live carry destination by finding-propagation', fixture: '(driven in assertAcceptance)' },
   { name: 'ledger-growth', fn: 'ledgerGrowthOverTree', what: "the known-bad ledger holds nothing its merge base's did not", fixture: '(driven in assertAcceptance)' },
+  { name: 'decisions', fn: 'decisionsOverTree', what: 'a decision in force cites paths that exist, and its status agrees with its head', fixture: '(driven in assertAcceptance)' },
   { name: 'record', arm: 'checkRecord', what: 'every merged pull request has a disposition (refuses)', fixture: 'fixtures/policy-loop/merged-subjects.txt' },
   { name: 'render', arm: 'checkRender', what: 'disposition documents render with the same structure as their source', fixture: 'fixtures/policy-loop/render-cells-rotten.md' },
   { name: 'stats', arm: 'statsFindings', what: 'verdict and friction histograms, and what they would open', fixture: 'fixtures/policy-loop/pr-payloads.json + friction-keys.json' },
@@ -4083,7 +4129,7 @@ const REQUIRED_ROT = {
   },
 }
 
-CORPUS_CHECKS.push(checkIndex, checkDuplicates, checkBudgets, coverageOverTree, namedDocsOverTree, citationPresenceOverTree, orphanCapsOverTree, requiredContextsOverTree, checkProvenance, rowFreezeOverPlan, ruleBindingOverTree, ledgerGrowthOverTree)
+CORPUS_CHECKS.push(checkIndex, checkDuplicates, checkBudgets, coverageOverTree, namedDocsOverTree, citationPresenceOverTree, orphanCapsOverTree, requiredContextsOverTree, checkProvenance, rowFreezeOverPlan, ruleBindingOverTree, ledgerGrowthOverTree, decisionsOverTree)
 
 // SILENT ON A HEALTHY INPUT. A count-and-substring pin proves a check can still
 // refuse; it cannot prove the check is not refusing everything. Each loop mode
@@ -5209,9 +5255,34 @@ function assertAcceptance(derived) {
   if (checkRowFreeze(`# plan\n${'| r |\n'.repeat(50)}`, cap).length !== 0) regFail.push('rows outside the section were counted')
   if (checkRowFreeze(`## ${RECORD_SECTION}\n- [#9122](x/issues/9122) an issue's row\n- [#9123](x/pull/9124) r\n`, { anchors: 0 }).length !== 0) regFail.push('the freeze counted an issue-anchored or cross-linked item as a pull-request row')
   const liveSource = rowFreezeSource
+  const liveRulings = rulingsSource
+  rulingsSource = () => ''
   rowFreezeSource = () => frz(ROW_FREEZE.rows, 0)
   if (rowFreezeOverPlan().length !== 1) regFail.push('the wired freeze check does not read its source, or reads it against no freeze')
   rowFreezeSource = liveSource
+  // The rulings in force, at the count and one over; a retired entry is not counted.
+  pins += 3
+  const rul = (n) => `# r\n${'- x\n  more\n'.repeat(n)}\n## Superseded, spent\n- gone\n`
+  if (checkRulings(rul(2), 2).length !== 0) regFail.push('rulings AT the count were refused, or a retired one was counted')
+  if (checkRulings(rul(3), 2).length !== 1) regFail.push('one ruling over the count was not refused')
+  rulingsSource = () => rul(RULINGS_MAX + 1)
+  if (rowFreezeOverPlan().length !== 1) regFail.push('the wired rulings check does not read its source')
+  rulingsSource = liveRulings
+  // The decisions: each arm refuses its own defect, and the healthy twin is silent.
+  pins += 8
+  const dec = (status, by, rest) => `---\nstatus: ${status}\nsuperseded-by: [${by}]\n---\n${rest}\n`
+  const decN = (...a) => checkDecision('d.md', dec(...a), (p) => p === 'tools/a.py').length
+  if (decN('accepted', '', 'see `tools/a.py`') !== 0) regFail.push('a healthy decision was refused')
+  if (decN('accepted', '', 'see `tools/gone.py`') !== 1) regFail.push('a dead path in a decision in force was not refused')
+  if (decN('accepted', '', 'see `tools/gone.py`, deleted\nat `93ae8de4a945`') !== 0) regFail.push('a dead path beside its commit was refused')
+  if (decN('superseded', '"0007"', 'see `tools/gone.py`; the grant has lapsed') !== 0) regFail.push('a superseded decision was held to the tree')
+  if (decN('superseded', '', 'x') !== 1) regFail.push('a superseded decision with no successor was not refused')
+  if (decN('accepted', '"0007"', 'x') !== 1) regFail.push('a decision in force that names a successor was not refused')
+  if (decN('accepted', '', '> the grant has\n> also lapsed') !== 1) regFail.push('a lapsed decision that reads accepted was not refused')
+  const liveDecisions = decisionSource
+  decisionSource = () => [['d.md', dec('superseded', '', 'x')]]
+  if (decisionsOverTree().length !== 1) regFail.push('the wired decisions check does not read its source')
+  decisionSource = liveDecisions
   const liveRows = rowFileSource
   rowFileSource = () => [['9125.md', () => '- [#9125](x/pull/9125) r\n'], ['9126.txt', () => '- [#9126](x/pull/9126) r\n']]
   if (checkRecord([{ pr: '9125', subject: 's' }, { pr: '9126', subject: 's' }], recordRegionOverTree().region).length !== 1) regFail.push('the wired record region does not read the row files')

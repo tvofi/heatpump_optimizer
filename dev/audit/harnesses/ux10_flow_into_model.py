@@ -29,7 +29,7 @@ and must read the same at the head, at the merge base and in every mutant. It
 also prints the same on the planted arm (``*_PLANTED``), which is what the substitution
 moves. Two of the planted figures are honestly flat and are printed so that
 stays visible. Both the single-zone step's room rate and the two-zone step's lower
-floor carry no heat-input term. Function ``_single_zone_rates`` puts ``thermal_power``
+floor carry no heat-input term. The engine puts ``thermal_power``
 in the slab's rate, while ``_two_zone_rates`` puts it in the slab's and the upper floor's.
 Within one replay, which is what a learner takes, the room and the lower
 floor do not move; the slab and the upper floor are where it lands.
@@ -114,8 +114,10 @@ house heat-loss replay as 5.222035 kW" and "and the lower-floor replay".
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/ux10_flow_into_model.py <out-dir>
 
-It writes ``<variant>.block.txt`` into ``<out-dir>`` and prints one SCALE line
-per variant.
+It writes ``<variant>.block.txt`` into ``<out-dir>`` and prints the BLOCK and
+figure lines.
+
+Frozen evidence: its m_precedence anchor no longer occurs in flow_meter.py, so it raises.
 """
 
 import os

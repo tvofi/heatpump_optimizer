@@ -97,6 +97,8 @@ these.
 
 ### D14's stop rule
 
+The live text is `dev/governance/dimensions/D14.md`.
+
 D14 (the recurring-bug-class dimension) does not stop at zero findings —
 rounds 6-8 sit flat at roughly 15-20 production findings, so a zero-findings
 stop would never trigger. Instead: **the round's D14 finds no `open` class
