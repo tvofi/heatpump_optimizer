@@ -388,8 +388,8 @@ class _Words:
         values = {name: "-" if v is None else self.word(name, v) for name, v in part.values.items()}
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
-        if "given" in values:  # a notice's title takes its own values
-            values["notice"] = _filled(str(values["notice"]), values.pop("given"))
+        if "given" in part.values:  # a notice's title takes its own values
+            values["notice"] = _filled(str(values["notice"]), part.values["given"])
         text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
         text = _filled(text, values)
         return f"{text} ({self.where(part)})" if admin and part.where else text

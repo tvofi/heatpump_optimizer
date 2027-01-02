@@ -127,7 +127,7 @@ def up_now(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
         issue_id: (found.translation_key or issue_id, found.translation_placeholders or {})
         for (domain, issue_id), found in ir.async_get(hass).issues.items()
         if domain == DOMAIN and found.active and found.dismissed_version is None
-        and entry_id in (held.get(issue_id) or {entry_id: None}) and not any(other in issue_id for other in others)
+        and entry_id in (held.get(issue_id) or (entry_id,)) and not any(other in issue_id for other in others)
     }
 
 
