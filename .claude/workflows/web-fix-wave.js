@@ -237,12 +237,16 @@ const VERDICT_CLASSES = [
 const ROOT_CAUSE_CLASSES = ['root-cause-unanswered', 'root-cause-detectable', 'root-cause-unrecorded']
 
 // THE CLAUSE EACH CLASS ENFORCES (card E11-N-ROLE-CLAUSE, decision 0018 section
-// 3). A role contract is scorable per clause only when a block's class names
-// the clause. So each taught class is keyed here, once, to the step of its
-// role contract whose breach it reports: `<role>.md step N`, the role file
-// under dev/governance/roles/. `null` is a value: no numbered step teaches
-// that word. tools/audit/seat/review_strength.py reads this literal from the
-// tree (`--by clause`), never a copy. It refuses a map whose keys are not exactly
+// 3; card E13-ROLE-CLAUSES). A role contract is scorable per clause only when a
+// block's class names the clause. So each taught class is keyed here, once, to
+// the step of its role contract whose breach it reports: `<role>.md step N`,
+// the role file under dev/governance/roles/, `'machinery'` for CI/gate/seat
+// mechanics not enforcing a numbered review step, or `null` where neither
+// applies (`code-defect` has no numbered step in fix-review.md; `other` is the
+// catch-all; `product-tradeoff-regression` is mapped under design-review.md in
+// ROLE_VERDICT_CLAUSES so fix-review blocks are not misattributed there).
+// tools/audit/seat/review_strength.py reads this literal from the tree
+// (`--by clause`), never a copy. It refuses a map whose keys are not exactly
 // VERDICT_CLASSES, and prints a clause the role file does not number as
 // UNRESOLVED. Keyed on the class word, so no verdict subject changes and a
 // window reviewed before this map reads by clause without a re-review. Keep
@@ -257,37 +261,69 @@ const VERDICT_CLAUSES = {
   'head-moved': 'fix-review.md step 12',
   'carry-missing': 'fix-review.md step 10',
   'root-cause-unanswered': 'fix-review.md step 11',
-  'preflight-mismatch': null,
+  'preflight-mismatch': 'machinery',
   'class-open': 'fix-review.md step 6',
-  'conflict': null,
+  'conflict': 'fix-review.md step 13',
   'other': null,
   'product-tradeoff-regression': null,
   'metric-gamed': 'fix-review.md step 14',
   'architecture-unsound': 'fix-review.md step 15',
   'root-cause-detectable': 'fix-review.md step 11',
   'root-cause-unrecorded': 'fix-review.md step 11',
-  'absorb-verify': null,
-  'ci-red': null,
-  'ci-wait': null,
-  'ci-pending': null,
-  'ci-cancelled': null,
-  'red-unanswered': null,
-  'body': null,
-  'contract': null,
-  'carry': null,
-  'ungated': null,
+  'absorb-verify': 'machinery',
+  'ci-red': 'machinery',
+  'ci-wait': 'machinery',
+  'ci-pending': 'machinery',
+  'ci-cancelled': 'machinery',
+  'red-unanswered': 'fix-review.md step 11',
+  'body': 'machinery',
+  'contract': 'fix-review.md step 19',
+  'carry': 'fix-review.md step 10',
+  'ungated': 'machinery',
   'introduced-red': 'fix-review.md step 11',
-  'class-ratchet-red': null,
+  'class-ratchet-red': 'machinery',
   'code-defect': null,
-  'seat-refused': null,
+  'seat-refused': 'machinery',
+}
+
+// Per-clause verdict classes for the other three judging role contracts (card
+// E13-ROLE-CLAUSES), kept separate from VERDICT_CLASSES so the fix-review
+// prompt vocabulary and stats histogram stay unchanged. Each entry resolves via
+// dev/governance/roles/<role>.md step N in review_strength.py (--role-clauses).
+const ROLE_VERDICT_CLAUSES = {
+  'design-review.md': {
+    'seam-gap': 'design-review.md step 1',
+    'product-tradeoff-regression': 'design-review.md step 2',
+    'architecture-unsound': 'design-review.md step 2',
+    'class-open': 'design-review.md step 3',
+    'harness': 'design-review.md step 4',
+    'design-overlap': 'design-review.md step 5',
+    'simplicity': 'design-review.md step 6',
+  },
+  'plan-review.md': {
+    'triage-missing': 'plan-review.md step 1',
+    'grouping-seam': 'plan-review.md step 2',
+    'metric-gamed': 'plan-review.md step 3',
+    'target-conditions': 'plan-review.md step 4',
+    'objective-order': 'plan-review.md step 5',
+    'adr-gap': 'plan-review.md step 6',
+  },
+  'verifier.md': {
+    'harness-mismatch': 'verifier.md step 1',
+    'independent-mismatch': 'verifier.md step 2',
+    'method-flaw': 'verifier.md step 3',
+    'test-gap-disproved': 'verifier.md step 4',
+  },
 }
 
 // Non-canonical spellings reviewers have written for `ci-red` and `conflict`
-// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT), and for
-// `mutation-vacuous`, `code-defect` and `seat-refused` (#4511). Kept out of
-// VERDICT_CLASSES so the prompt teaches only canonical words; parseVerdict folds
-// these on read while keeping the raw spelling in `why`, and the posters refuse
-// them (`policy_lint.mjs --verdict-class`). Every value is in
+// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT), for
+// `mutation-vacuous`, `code-defect` and `seat-refused` (#4511), and the four
+// untaught words seen on round-12 first blocks (card E13-ROLE-CLAUSES:
+// `correctness`, `double-fix`, `stress-unmeasured`, `record-content`). Kept out
+// of VERDICT_CLASSES so the prompt teaches only canonical words; parseVerdict
+// folds these on read while keeping the raw spelling in `why`, and the posters
+// refuse them (`policy_lint.mjs --verdict-class`). Every value is in
 // VERDICT_CLASSES and no key is in VERDICT_CLASSES (pinned by
 // check-wave-script.mjs). Keep every comment above the literal:
 // policy_lint.mjs:blockClassAliases reads the text between the braces.
@@ -312,6 +348,10 @@ const VERDICT_ALIASES = {
   'tests-gap': 'mutation-vacuous',
   'bug': 'code-defect',
   'seat-stopped': 'seat-refused',
+  'correctness': 'code-defect',
+  'double-fix': 'code-defect',
+  'stress-unmeasured': 'ungated',
+  'record-content': 'contract',
 }
 
 // The SHA must be the full 40-hex head SHA, not an unconstrained \S+: an

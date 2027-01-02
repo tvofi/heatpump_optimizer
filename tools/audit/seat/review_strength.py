@@ -35,20 +35,23 @@ the wave routes it to: its word when taught, else `other` (parseVerdict's
 rule). Each subject names ONE class, so a verdict blocked for two
 reasons counts once, under the class its reviewer wrote first.
 
-THE CLAUSE (`--by clause`; card E11-N-ROLE-CLAUSE, decision 0018 section 3).
-The wave script's VERDICT_CLAUSES object, beside the list and read from the
-same `--tree` text, names for each taught class the role-contract clause its
-block enforces, `<role>.md step N`, or null where no step does. A block
-counts on its clause's row, keyed on the class word, so a window reviewed
-before the map existed reads by clause with no re-review. A clause resolves
-when `dev/governance/roles/<role>.md` at `--tree` holds a line opening
-`N. `; any other value, a section name included, is the row
-`UNRESOLVED <clause>`, also printed in the header with its class. A class
-mapped to null is `(no clause) <word>`, an untaught word `(untaught) <word>`,
-a block naming none `(no class)`, a merge `(merge)`: each its own row, none
-folded into a clause. A map whose keys are not exactly the taught classes,
+THE CLAUSE (`--by clause`; card E11-N-ROLE-CLAUSE, decision 0018 section 3;
+card E13-ROLE-CLAUSES). The wave script's VERDICT_CLAUSES object, beside the
+list and read from the same `--tree` text, names for each taught class the
+role-contract clause its block enforces, `<role>.md step N`, `'machinery'` for
+CI/gate/seat mechanics, or null where no step does. A block counts on its
+clause's row, keyed on the class word, so a window reviewed before the map
+existed reads by clause with no re-review. A clause resolves when
+`dev/governance/roles/<role>.md` at `--tree` holds a line opening `N. `;
+`'machinery'` prints `machinery`; any other value, a section name included, is
+the row `UNRESOLVED <clause>`, also printed in the header with its class. A
+class mapped to null is `(no clause) <word>`, an untaught word `(untaught)
+<word>`, a block naming none `(no class)`, a merge `(merge)`: each its own row,
+none folded into a clause. A map whose keys are not exactly the taught classes,
 or a tree with no map, refuses `--by clause` and leaves every other stratum
-read.
+read. `--role-clauses` reads `ROLE_VERDICT_CLAUSES` from the same `--tree` text
+and resolves each non-fix-review role's per-clause verdict class map
+(`design-review.md`, `plan-review.md`, `verifier.md`).
 
     real per PR = real blocks / reviewed PRs  (one PR blocked in 6 rounds
                   counts 6, so a few long PRs dominate it)
@@ -323,11 +326,63 @@ def clause_rows(clauses: dict[str, str | None], role_text) -> dict[str, str]:
     `name` under ROLES_DIR, empty or None when there is no such file."""
     rows = {}
     for cls, clause in clauses.items():
-        m = CLAUSE_RE.fullmatch(clause or "")
+        if clause is None:
+            rows[cls] = f"(no clause) {cls}"
+            continue
+        if clause == "machinery":
+            rows[cls] = "machinery"
+            continue
+        m = CLAUSE_RE.fullmatch(clause)
         text = role_text(m[1]) if m else None
-        rows[cls] = (f"(no clause) {cls}" if clause is None
-                     else clause if text and re.search(rf"^{m[2]}\. ", text, re.M) else f"UNRESOLVED {clause}")
+        rows[cls] = (clause if text and re.search(rf"^{m[2]}\. ", text, re.M)
+                     else f"UNRESOLVED {clause}")
     return rows
+
+
+def role_verdict_clauses(text: str) -> dict[str, dict[str, str | None]]:
+    """Read ROLE_VERDICT_CLAUSES from the wave script text; refuses when absent or malformed."""
+    m = re.search(r"(?:^|\n)const ROLE_VERDICT_CLAUSES = \{", text)
+    if not m:
+        raise SystemExit(f"review_strength: no ROLE_VERDICT_CLAUSES literal in {WAVE_SCRIPT}")
+    start = m.end() - 1
+    depth, in_str, i = 0, False, start
+    while i < len(text):
+        ch = text[i]
+        if not in_str and ch == "/" and i + 1 < len(text) and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            i = len(text) if nl < 0 else nl + 1
+            continue
+        if ch == "'" and (i == 0 or text[i - 1] != "\\"):
+            in_str = not in_str
+        elif not in_str:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+        i += 1
+    if depth != 0:
+        raise SystemExit(f"review_strength: unterminated ROLE_VERDICT_CLAUSES literal in {WAVE_SCRIPT}")
+    body = re.sub(r"//[^\n]*", "", text[start + 1:i])
+    entries = re.findall(r"'([a-z][a-z-]*\.md)':\s*\{([^}]*)\}", body)
+    roles: dict[str, dict[str, str | None]] = {}
+    for role, inner in entries:
+        if role in roles:
+            raise SystemExit(f"review_strength: ROLE_VERDICT_CLAUSES names {role} twice")
+        pairs = PAIR_RE.findall(inner)
+        keys = [k for k, _ in pairs]
+        if not keys or len(keys) != len(set(keys)):
+            raise SystemExit(f"review_strength: ROLE_VERDICT_CLAUSES[{role!r}] is empty or has duplicate keys")
+        roles[role] = {k: clause or None for k, clause in pairs}
+    if not roles:
+        raise SystemExit(f"review_strength: ROLE_VERDICT_CLAUSES has no role entries in {WAVE_SCRIPT}")
+    return roles
+
+
+def role_clause_rows(role_clauses: dict[str, dict[str, str | None]], role_text) -> dict[str, dict[str, str]]:
+    """Resolve every class in ROLE_VERDICT_CLAUSES using clause_rows."""
+    return {role: clause_rows(clauses, role_text) for role, clauses in role_clauses.items()}
 
 
 def tree_clauses(repo: Path, tree: str, taught: tuple[str, ...]) -> dict[str, str]:
@@ -505,6 +560,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--real-extra", default="", metavar="W[,W...]",
                     help="class words counted REAL beside REAL_CATCH (a sensitivity run)")
     ap.add_argument("--guardrail", action="store_true", help="print the guardrail's arms (widens REAL by REAL_EXTRA)")
+    ap.add_argument("--role-clauses", action="store_true",
+                    help="print ROLE_VERDICT_CLAUSES resolved against --tree's role contracts")
     ap.add_argument("--self-test", action="store_true")
     return ap
 
@@ -515,6 +572,16 @@ def main(argv: list[str]) -> int:
     if a.self_test:
         return self_test()
     repo = Path(a.repo)
+    if a.role_clauses:
+        wave_text = git(repo, "show", f"{a.tree}:{WAVE_SCRIPT}")
+        role = lambda name: git(repo, "show", f"{a.tree}:{ROLES_DIR}/{name}", check=False)
+        resolved = role_clause_rows(role_verdict_clauses(wave_text), role)
+        for role_name, rows in sorted(resolved.items()):
+            print(f"## {role_name}")
+            for cls, row in sorted(rows.items()):
+                print(f"  {cls:28} {row}")
+        if not a.window:
+            return 0
     if not a.window:
         ap.error("at least one --window NAME=FROM..UNTIL")
     used = {s for by in a.by for s in by.split("+")}
@@ -1026,9 +1093,53 @@ def _self_test_clause(R: Path, d: str, mk, verdict, check) -> None:
                             lambda name: (ROOT / ROLES_DIR / name).read_text() if (ROOT / ROLES_DIR / name).is_file() else None)
     check("the live map: every taught class has one key, and every clause it names resolves in the role contract",
           set(live_rows) == set(live) and not [r for r in live_rows.values() if r.startswith("UNRESOLVED")])
-    check("the live map: harness names fix-review.md step 2; other and conflict name no clause",
+    check("the live map: harness names fix-review.md step 2; other and code-defect name no clause; conflict names step 13; machinery classes print machinery",
           live_rows["harness"] == "fix-review.md step 2" and live_rows["other"] == "(no clause) other"
-          and live_rows["conflict"] == "(no clause) conflict")
+          and live_rows["code-defect"] == "(no clause) code-defect"
+          and live_rows["conflict"] == "fix-review.md step 13"
+          and live_rows["carry"] == "fix-review.md step 10"
+          and live_rows["red-unanswered"] == "fix-review.md step 11"
+          and live_rows["contract"] == "fix-review.md step 19"
+          and all(live_rows[w] == "machinery" for w in (
+              "absorb-verify", "body", "ci-cancelled", "ci-pending", "ci-red", "ci-wait",
+              "class-ratchet-red", "preflight-mismatch", "seat-refused", "ungated")))
+    check("clause_rows: machinery resolves to machinery; null and Preamble stay distinct (null/negative controls)",
+          clause_rows({"a": "machinery", "b": None, "c": "fix-review.md Preamble"}, lambda _: "1. one\n")
+          == {"a": "machinery", "b": "(no clause) b", "c": "UNRESOLVED fix-review.md Preamble"})
+    for why, bad in (
+            ("no ROLE_VERDICT_CLAUSES literal", "const X = {}\n"),
+            ("unterminated ROLE_VERDICT_CLAUSES", "const ROLE_VERDICT_CLAUSES = { 'a.md': { 'x': 'a.md step 1' }\n"),
+            ("empty ROLE_VERDICT_CLAUSES", "const ROLE_VERDICT_CLAUSES = {}\n"),
+            ("duplicate role", "const ROLE_VERDICT_CLAUSES = {\n  'a.md': { 'x': 'a.md step 1' },\n  'a.md': { 'y': 'a.md step 2' },\n}\n"),
+            ("duplicate class key", "const ROLE_VERDICT_CLAUSES = {\n  'a.md': { 'x': 'a.md step 1', 'x': 'a.md step 2' },\n}\n")):
+        try:
+            role_verdict_clauses(bad)
+            check(f"role_verdict_clauses refuses {why}", False)
+        except SystemExit as e:
+            check(f"role_verdict_clauses refuses {why}", "ROLE_VERDICT_CLAUSES" in str(e))
+    r_decoy = ("// const ROLE_VERDICT_CLAUSES = { 'bad.md': { 'x': 'bad.md step 1' } }\n"
+               "const ROLE_VERDICT_CLAUSES = {\n  // don't flip string state\n"
+               "  'a.md': {\n    'x': 'a.md step 1',\n    'y': 'a.md step 99',\n  },\n}\n")
+    r_parsed = role_verdict_clauses(r_decoy)
+    r_res = role_clause_rows(r_parsed, lambda _: "1. one\n")
+    check("role_verdict_clauses handles comments with apostrophes and resolves valid vs missing steps",
+          r_res == {"a.md": {"x": "a.md step 1", "y": "UNRESOLVED a.md step 99"}})
+    live_roles = role_clause_rows(
+        role_verdict_clauses(live_text),
+        lambda name: (ROOT / ROLES_DIR / name).read_text() if (ROOT / ROLES_DIR / name).is_file() else None)
+    check("live ROLE_VERDICT_CLAUSES covers design-review, plan-review and verifier with zero UNRESOLVED",
+          set(live_roles) == {"design-review.md", "plan-review.md", "verifier.md"}
+          and all(not v.startswith("UNRESOLVED") for rows_ in live_roles.values() for v in rows_.values()))
+    t_rc = mk(None, {WAVE_SCRIPT: live_text,
+                     **{f"{ROLES_DIR}/{name}": (ROOT / ROLES_DIR / name).read_text()
+                        for name in ("design-review.md", "plan-review.md", "verifier.md")}},
+              "role clauses tree", "2026-07-02T00:00:00Z")
+    out_rc = io.StringIO()
+    with contextlib.redirect_stdout(out_rc):
+        rc_roles = main(["--repo", d, "--tree", t_rc, "--role-clauses"])
+    check("--role-clauses prints all three role sections standalone",
+          rc_roles == 0 and all(f"## {name}\n" in out_rc.getvalue()
+                                for name in ("design-review.md", "plan-review.md", "verifier.md")))
 
 
 def _self_test_vocabulary(R: Path, g, verdict, check) -> None:
@@ -1416,11 +1527,15 @@ def _self_test_guardrail(R: Path, verdict, check) -> None:
     real = {v["raw_cls"]: v["real"] for v in bus if v["pr"] >= 200}
     check("dr-7/dr-13: tests-red folds cls to ci-red while raw_cls stays tests-red and real stays True",
           any(v["raw_cls"] == "tests-red" and v["cls"] == "ci-red" and v["real"] for v in bus if v["pr"] >= 200))
-    check("policy_lint --verdict-aliases emits all 20 canonical keys including required-red",
-          len(verdict_aliases()) == 20 and verdict_aliases().get("required-red") == "ci-red"
+    check("policy_lint --verdict-aliases emits all 24 canonical keys including required-red and round-12 aliases",
+          len(verdict_aliases()) == 24 and verdict_aliases().get("required-red") == "ci-red"
           and verdict_aliases().get("tests-red") == "ci-red"
           and verdict_aliases().get("merge-conflict") == "conflict"
-          and verdict_aliases().get("test-gap") == "mutation-vacuous")
+          and verdict_aliases().get("test-gap") == "mutation-vacuous"
+          and verdict_aliases().get("correctness") == "code-defect"
+          and verdict_aliases().get("double-fix") == "code-defect"
+          and verdict_aliases().get("stress-unmeasured") == "ungated"
+          and verdict_aliases().get("record-content") == "contract")
     check("load reads every guardrail word real, a taught bookkeeping word and an untaught one not",
           all(real[w] for w in words) and not any(real[w] for w in ("carry-missing", "typo-word", "zz-word")))
     t0 = when("2026-12-01T00:00Z")
