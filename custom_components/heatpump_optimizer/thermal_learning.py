@@ -641,7 +641,10 @@ class ThermalLearning:
         return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float, *, loop_still: bool = False) -> float:
-        """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
+        """Update the in-memory valve curve shift (Part 4) and return the active offset, K. A defrost in the interval
+        cooled the water the probe reads, so that read teaches nothing."""
+        if self._ports.defrost_window().peek(dt_util.now()).any_defrost or self._ports.signals().defrosting:
+            return self.valve_shift.current(now_h)
         return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h, loop_still=loop_still)
 
     def emitter_diagnostics(self) -> dict[str, Any]:
@@ -670,9 +673,9 @@ class ThermalLearning:
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
         closed = self.emitter_learner.observe(params, sample)
-        strengths, evidence = self.emitter_learner.in_use(params)
-        if strengths and (strengths, evidence) != (params.emitter_output, params.emitter_evidence):
-            self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
+        strengths = self.emitter_learner.in_use(params)
+        if strengths and strengths != params.emitter_output:
+            self._ports.publish(emitter_output=strengths)
         if closed:
             await self.async_save()
 
@@ -814,8 +817,7 @@ class ThermalLearning:
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
         self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
-        strengths, evidence = self.emitter_learner.in_use(params)
-        self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
+        self._ports.publish(emitter_output=self.emitter_learner.in_use(params))
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:

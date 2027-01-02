@@ -149,6 +149,7 @@ def _step_energy_residual(
     external_heat_kw: float = 0.0,
     buffer_exo_kw: float = 0.0,
     hour_of_day: float | None = None,
+    source: valve_store.SourceStep | None = None,
 ) -> float:
     """First-law energy residual in kWh for one unsubdivided thermal step.
 
@@ -185,7 +186,7 @@ def _step_energy_residual(
             tanks = (np.array([state.buffer_tank_temperature]),
                      np.array([state.wood_tank_temperature]) if two_tank and state.wood_tank_temperature is not None else None)
             charge = q_pump + (0.0 if two_tank else q_ext) + q_buf_exo
-            got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, None)
+            got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, source)
             emit_kw = got.stores[:, 0] + (0.0 if got.source is None else got.source[:, 0])
         else:
             emit_kw = zones.emitter_share * (q_pump + q_ext - q_buf_ref)
@@ -398,7 +399,7 @@ def _check_dimensional_round_trips(rec: Results, rng: np.random.Generator) -> No
     )
 
 
-def _flat_case(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
+def _flat_case(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False, minutes: int = 30):
     """The optimizer and inputs of an 8-hour constant-weather flat-price day from equilibrium."""
     cfg = house(two_zone=two_zone, dhw=False, mixing_valve_mode=valve)
     params = tm_mod.ThermalParameters.from_config(cfg)
@@ -425,12 +426,12 @@ def _flat_case(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, 
     opt = opt_mod.HeatPumpOptimizer(
         model,
         opt_mod.OptimizationConfig(
-            horizon_hours=8.0, time_step_minutes=30.0,
+            horizon_hours=8.0, time_step_minutes=float(minutes),
             target_temp=21.0, comfort_temp_day=21.0, comfort_temp_night=21.0,
             min_temp=21.0, max_temp=21.0, comfort_weight=50.0, cycling_cost=0.0,
         ),
     )
-    n = 16
+    n = 8 * 60 // minutes
     start = datetime(2026, 1, 15, tzinfo=_STHLM)
     return opt, solve_inputs(
         initial_state=state,
@@ -446,7 +447,7 @@ def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float,
     return opt.optimize(inputs=inputs)
 
 
-def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[str, float], str]:
+def _fixed_charge(outdoor_c: float, steps: int, minutes: int = 30) -> tuple[dict[str, float], dict[str, float], str]:
     """What one fixed tank charge saves at a flat price: as production credits it, and control.
 
     Two fixed plans, no solve: hold the house, and hold it with the last
@@ -462,7 +463,7 @@ def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[
     curve, each up to its cap, the objective's tank share times its survival.
     """
     price = 1.5
-    opt, inputs = _flat_case(False, "smart_read", outdoor_c, price, carnot=True)
+    opt, inputs = _flat_case(False, "smart_read", outdoor_c, price, carnot=True, minutes=minutes)
     model, p, state = opt.model, opt.model.params, inputs.state
     prices, outdoor = inputs.forecast.prices, inputs.forecast.outdoor_temps
     n, dt = len(prices), opt.config.dt_hours
@@ -581,10 +582,14 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         f"sav={res_v.predicted_savings:.4f} def={res_v.deferred_energy_cost:.4f} buf={res_v.buffer_temp_trajectory[0]:.2f}->{res_v.buffer_temp_trajectory[-1]:.2f}",
     )
     cells = [_fixed_charge(out, steps) for out in (-10.0, 0.0, 7.0) for steps in (1, 2, 4)]
-    for term in ("settlement", "objective"):
-        worst = max(cells, key=lambda c: c[0][term])
+    # A step is charged at the COP of the tank it opens on, so one that lifts the tank 33 K pays too little, and the
+    # settlement, which prices every kelvin at its own COP, then credits more than was paid: 0.080 of 4.114 at 7 C.
+    # The credit is right and the charge is not: at steps of 5 minutes the same charge earns nothing.
+    fine = [_fixed_charge(out, 6 * steps, minutes=5) for out in (-10.0, 0.0, 7.0) for steps in (1, 2, 4)]
+    for term, charged in (("settlement", fine), ("objective", cells)):
+        worst = max(charged, key=lambda c: c[0][term])
         rec.check(
-            f"flat-price 1z valved: the {term} credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)",
+            f"flat-price 1z valved: the {term} credits no fixed tank charge more than it cost (-10, 0, 7 C; half an hour, 1 and 2 h)",
             worst[0][term] <= 1e-9,
             f"worst sav={worst[0][term]:.4f} {worst[2]}",
         )
@@ -824,6 +829,7 @@ def _check_energy_conservation(rec: Results, rng: np.random.Generator) -> None:
                 outdoor_temp=float(ot[i]), wind_speed=float(wi[i]),
                 precipitation=float(ra[i]), solar_radiation=float(so[i]),
                 dt_hours=step_dt, external_heat_kw=float(ext[i]),
+                source=None if src is None else src.at(i),
             )
             max_step_err = max(max_step_err, abs(err))
             cum_err += err

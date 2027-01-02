@@ -400,7 +400,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # Per-zone emitter learner (EmitterLearner.load): additive payload.
         "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
         "emitter_output/prior_scales/#": Domain("real", START_MIN, START_MAX, whole=_EMITTERS, unread=(
-            "the start is derived from the configured nameplate; the load reads the stored one to part the samples from it, and keeps a seed's")),
+            "the start is derived from the configuration; the load reads the stored one to part the samples from it, and keeps a seed's")),
         "emitter_output/seed_position": _POSITION,
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),

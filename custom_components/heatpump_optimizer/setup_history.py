@@ -75,9 +75,12 @@ def _on(state: Any) -> bool:
 
 
 def loop_is_floor(config: Mapping[str, Any], params: ThermalParameters) -> bool:
-    """Whether the loop the return sensor sits in is floor heating: every zone group's, else the lower floor's, a one-zone house's only answer."""
+    """Whether the loop the return sensor sits in is floor heating: every zone group's, else the lower floor's, a one-zone house's only answer,
+    or the upper floor's where the owner says it sits there."""
     if params.zone_groups:
         return all(group.emitter_kind == "slab" for group in params.zone_groups)
+    if params.floor_return_loop == const.LOOP_UPPER:
+        return bool(config.get(const.CONF_UPPER_EMITTER) == presets.EMITTER_FLOOR)
     return bool(config.get(const.CONF_LOWER_EMITTER, presets.EMITTER_FLOOR) == presets.EMITTER_FLOOR)
 
 

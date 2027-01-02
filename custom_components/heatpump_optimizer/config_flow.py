@@ -47,6 +47,7 @@ from .const import (
     CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
     CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION, DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES,
+    CONF_FLOOR_RETURN_LOOP, LOOP_LOWER, LOOP_UPPER,
     CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_BUFFER_MAX_TEMP, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES,
     CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, CONF_MIXING_VALVE_MODE, CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY, CONF_MIXING_VALVE_WRITE_ENTITY, CONF_MIXING_VALVE_WRITE_TARGET_KIND,
@@ -1560,6 +1561,11 @@ def _single_zone(config: Mapping[str, Any]) -> bool:
     return not two_zone_from_config(config)
 
 
+def _two_zone_return(config: Mapping[str, Any]) -> bool:
+    """A loop return sensor in a house of two zones, whose loops only the owner can tell apart."""
+    return bool(config.get(CONF_FLOOR_RETURN_TEMP_ENTITY)) and two_zone_from_config(config)
+
+
 def _power_switch(config: Mapping[str, Any]) -> bool:
     """A power switch is configured: the frost hold's one actuator (``frost_hold``)."""
     return bool(config.get(CONF_HEAT_PUMP_SWITCH_ENTITY))
@@ -1649,6 +1655,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities", CONF_DHW_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_DHW_TEMP_ENTITY]), 'temperature'), group="plant"),
     _F("entities", CONF_BUFFER_TANK_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_BUFFER_TANK_TEMP_ENTITY]), 'temperature'), group="plant"),
     _F("entities", CONF_FLOOR_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOOR_RETURN_TEMP_ENTITY]), 'temperature'), group="plant"),
+    _F("entities", CONF_FLOOR_RETURN_LOOP, _STORED, _select([LOOP_LOWER, LOOP_UPPER], "floor_return_loop"), when=_two_zone_return, group="plant"),
     _F("entities", CONF_LOWER_FLOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_LOWER_FLOOR_TEMP_ENTITY]), 'temperature'), group="plant"),
     _F("entities", CONF_SPACE_SETPOINT_ENTITY, _STORED, _entity_of(['number', 'input_number', 'climate']), group="indoor"),
     _F("entities", CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT, _select(list(SPACE_SETPOINT_UNITS), 'space_setpoint_unit'), group="indoor"),
