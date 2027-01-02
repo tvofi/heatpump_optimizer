@@ -2,3 +2,4 @@
 1798893525 HB alive
 1798893531 CKPT read the review notes, starting the merges snapshot 4569ff5be841
 1798893572 CKPT both joins committed; 7 scripts running snapshot 77c5f134b7fd
+1798893578 HB waits for done-hw
