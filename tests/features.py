@@ -14963,6 +14963,7 @@ _FR_LISTED = {
     "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "combi_store", "combi_charge_below",
     "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups", "zone_emitters",
+    "space_setpoint_high_limit_c", "flow_heat_c", "heater_on_power_meter", "heat_meter_sees_dhw", "heat_pump_cop_sees_dhw", "no_cooling_circuit",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -30914,7 +30915,7 @@ R.check(
     "the outage latch's UpdateFailed carries its translation (#1546)",
     getattr(_tib_raised, "translation_key", None) == "tibber_fetch_failed"
     and getattr(_tib_raised, "translation_domain", None) == "heatpump_optimizer"
-    and getattr(_tib_raised, "translation_placeholders", None) == {"error": str(_tib_raised)},
+    and getattr(_tib_raised, "translation_placeholders", {}).get("error", "-") in str(_tib_raised),
     f"{getattr(_tib_raised, 'translation_key', None)!r}",
 )
 
@@ -42454,9 +42455,9 @@ _ET_KEYS = {
     "config_entry_not_loaded": {"entry_id"},
     "no_loaded_config_entry": set(),
     "set_thermal_params_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
-    "set_thermal_params_house_field_two_zone": {"field"},
+    "set_thermal_params_house_field_two_zone": {"field"}, "set_thermal_params_house_field_turns_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
-    "assign_entity_missing": {"entity_id"}, "assign_entity_duplicate": {"key"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
+    "setting_tank_read_as_loop": set(), "setting_disinfection_control_needs_entity": set(), "setting_valve_control_needs_entity": set(), "setting_silent_mode_fraction_uncapped": set(), "assign_entity_missing": {"entity_id"}, "assign_entity_duplicate": {"key"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -42934,7 +42935,7 @@ _ET_NOT_DRIVEN_HERE = set((
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
     # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
-    "manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
+    "set_thermal_params_house_field_turns_two_zone setting_tank_read_as_loop setting_disinfection_control_needs_entity setting_valve_control_needs_entity setting_silent_mode_fraction_uncapped manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
     "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range restore_learned_snapshot_undo_refused "
     "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range run_optimization_refresh_failed run_optimization_sign_in_refused "
     "windows_invalid_time windows_selector_without_range assign_entity_shared assign_entity_duplicate manual_plan_no_hot_water "
@@ -66199,7 +66200,7 @@ R.check(
     "R11-OWNER-FLOWCAP: the option row offers 30 to 70 degC with no default, and a stored 80 widens it and "
     "is named for stored_value_out_of_range; null control: a stored 46 widens nothing",
     len(_fl_row) == 1 and (_fl_row[0].widget.config["min"], _fl_row[0].widget.config["max"]) == (30.0, 70.0)
-    and _fl_row[0].default is _pa_cf._STORED and _fl_fit == [_FL_KEY] and _fl_fit_in == [],
+    and _fl_row[0].default is _pa_cf.STORED and _fl_fit == [_FL_KEY] and _fl_fit_in == [],
     f"{_fl_row=} {_fl_fit=} {_fl_fit_in=}",
 )
 
@@ -82932,7 +82933,7 @@ _wrr_tr_missing = []
 for _wrr_name in ("strings.json", "translations/en.json", "translations/sv.json"):
     _wrr_doc = _fi_json.loads((_wrr_tr_root / _wrr_name).read_text(encoding="utf-8"))
     _wrr_opts = _wrr_doc["selector"]["space_setpoint_unit"]["options"]
-    _wrr_ind = _wrr_doc["options"]["step"]["entities"]["sections"]["indoor"]
+    _wrr_ind = _wrr_doc["options"]["step"]["entities"]["sections"]["space_setpoint"]
     _wrr_tr_missing += [f"{_wrr_name}:unit:{u}" for u in _RT_UNITS if not _wrr_opts.get(u)]
     _wrr_tr_missing += [
         f"{_wrr_name}:{part}:{key}"
@@ -87666,12 +87667,12 @@ R.check(
     "save carries; "
     "null controls: a derate under the narrowed limit passes, a save touching "
     "neither band key is not judged on the stored pair, and min above max is "
-    "still named as such",
+    "named as such on the field the page shows (#4423)",
     _pl_pre({"heat_pump_max_power": 2.0}, _pl_stored) == {"base": "partload_derate_above_limit"}
     and _pl_pre({"heat_pump_min_power": 4.0}, _pl_stored) == {"base": "partload_derate_above_limit"}
     and _pl_pre({"heat_pump_max_power": 2.0}, {**_pl_stored, _PL_KEY: 0.30}) == {}
     and _pl_pre({"heat_pump_cop_nominal": 3.0}, {**_pl_stored, **_pl_narrow}) == {}
-    and _pl_pre({"heat_pump_max_power": 0.5}, _pl_stored) == {"base": "min_power_above_max"},
+    and _pl_pre({"heat_pump_max_power": 0.5}, _pl_stored) == {"heat_pump_max_power": "min_power_above_max"},
     f"max 5->2: {_pl_pre({'heat_pump_max_power': 2.0}, _pl_stored)}",
 )
 

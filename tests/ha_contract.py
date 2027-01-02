@@ -495,12 +495,11 @@ INVENTORY: dict[str, Entry] = {
         "message is 'Flow aborted: <reason>', as upstream"
     ),
     # -- exceptions ---------------------------------------------------------
-    "homeassistant.exceptions.HomeAssistantError": D(
-        "the three translation kwargs land on the instance as upstream, but "
-        "upstream ALSO sets args=(translation_key,) when a translated error is "
-        "raised with no message, so str(err) is the key rather than the empty "
-        "string. The stub's is empty",
-        issue="#577",
+    "homeassistant.exceptions.HomeAssistantError": F(
+        "the three translation kwargs land on the instance, a translated error "
+        "raised with no message has args=(translation_key,), and its str() is the "
+        "key's English text, as upstream; the stub reads it from the "
+        "integration's translations/en.json where upstream reads its cache"
     ),
     "homeassistant.exceptions.Unauthorized": F(
         "upstream's constructor: the class name as the message and the user id "
@@ -1182,7 +1181,6 @@ def _error_translation_kwargs():
     "homeassistant.exceptions.HomeAssistantError",
     "a translated error with no message carries the key as its message",
     cite="exceptions.py -- `if not args and translation_key and translation_domain: args = (translation_key,)`",
-    expect="real",
 )
 def _error_generated_message():
     from homeassistant.exceptions import HomeAssistantError

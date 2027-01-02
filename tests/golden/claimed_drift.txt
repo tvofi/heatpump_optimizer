@@ -73,7 +73,6 @@
 # R13-ASSISTANT-REMOVAL: config_flow moves 4 leaves, float-free, all downward:
 # the two assistant pages are gone and both menus that offered them are one
 # entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
-config_flow  # the assistant pages and their two menu entries are removed
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
@@ -941,3 +940,8 @@ config_flow  # the assistant pages and their two menu entries are removed
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
+
+# R13-SETTINGS-TABLE: config_flow moves form structure only, float-free: the set-up's sensors page names its
+# sections pricing / temperatures / plant as the options page does, and Quick setup asks the combi store. The
+# assistant's leaves, claimed by R13-ASSISTANT-REMOVAL above, are in the same scenario and in this one claim.
+config_flow  # R13-SETTINGS-TABLE: section names of the sensors page, the combi store on Quick setup; R13-ASSISTANT-REMOVAL: two assistant pages and two menu entries gone

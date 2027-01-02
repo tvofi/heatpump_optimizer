@@ -214,14 +214,14 @@
   {
    "axis": "optional_entity",
    "kind": "name",
-   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "file": "custom_components/heatpump_optimizer/setting_ranges.py",
    "pattern": "CONF_[A-Z0-9_]+_ENTITY",
    "binary": true
   },
   {
    "axis": "pv_forecast_entities",
    "kind": "name",
-   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "file": "custom_components/heatpump_optimizer/setting_ranges.py",
    "pattern": "CONF_PV_FORECAST_ENTITIES",
    "binary": true
   },
@@ -259,7 +259,7 @@
   {
    "axis": "tank_volume",
    "kind": "flow_range",
-   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "file": "custom_components/heatpump_optimizer/setting_ranges.py",
    "levels": {
     "min": 50,
     "default": 200,
@@ -271,12 +271,12 @@
     }
    ],
    "unit": "L",
-   "basis": "the hot-water tank row of the options flow: config_flow.py's CONF_DHW_TANK_VOLUME field, _number(50, 1500, 10, 'L'), its default const.py's DEFAULT_DHW_TANK_VOLUME (200.0). The buffer and wood tank rows are other options, not this axis."
+   "basis": "the hot-water tank row of the options flow: setting_ranges.py's CONF_DHW_TANK_VOLUME row, Number(50, 1500, 10, \"L\"), its default const.py's DEFAULT_DHW_TANK_VOLUME (200.0). The buffer and wood tank rows are other options, not this axis."
   },
   {
    "axis": "house_size",
    "kind": "flow_range",
-   "file": "custom_components/heatpump_optimizer/config_flow.py",
+   "file": "custom_components/heatpump_optimizer/setting_ranges.py",
    "levels": {
     "min": {
      "heated_area_m2": 20,
@@ -294,14 +294,12 @@
    "rows": [
     {
      "field": "heated_area_m2",
+     "file": "custom_components/heatpump_optimizer/config_flow.py",
      "key": "CONF_HEATED_AREA"
     },
     {
      "field": "heat_loss_kw_per_c",
-     "key": "CONF_HOUSE_HEAT_LOSS_COEFFICIENT",
-     "no_default": [
-      "_SUGGESTED"
-     ]
+     "key": "CONF_HOUSE_HEAT_LOSS_COEFFICIENT"
     }
    ],
    "basis": "the heated-area row of the building questionnaire (config_flow.py's CONF_HEATED_AREA field, _number(20, 1000, 5, 'm²'), default const.py's DEFAULT_HEATED_AREA 140.0) and the heat-loss row (CONF_HOUSE_HEAT_LOSS_COEFFICIENT over RANGE_HOUSE_HEAT_LOSS (0.01, 1.0) kW/°C, default DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT 0.15; a two-zone install splits it over the upper and lower rows, defaults 0.08 + 0.07). Each level pairs the two rows' minimum, default or maximum: a declaration, since the flow lets them vary apart."

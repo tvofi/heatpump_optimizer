@@ -4670,7 +4670,7 @@ def _p2_registry(sources):
              match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
-                     "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
+                     "config_flow.py::_power_switch", "early_cutoff.py::arm", "frost_hold.py::_active",
                      "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
@@ -5787,6 +5787,9 @@ for _ec_key in ("CONF_DHW_TEMP_ENTITY", "CONF_BUFFER_TANK_TEMP_ENTITY"):
         "store_probes asks which probes the install wires, off the mapping ArbiterInputs.config carries")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
+    "setting_rules.py": "the judge asks whether an entity, a schedule or a rule text is given at all, and which mode a form "
+                        "chose, over what a save would leave; the keys it reads raw have no parsed field that says so",
+    "slab_seed.py": "tank_read_as_loop compares which entity two slots name, and the valve's kind",
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
                         "EntryConfig gains them with the options that offer them (#4001 part 3b)",
     "away.py": "config_from_mapping builds AwayConfig, the away subsystem's own parsed "
@@ -8735,7 +8738,7 @@ for _sm in _SUBMENUS:
     )
 
 #: The slots an options page offers with no default, so that emptying one clears it.
-_CLEARABLE_SLOTS = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED}
+_CLEARABLE_SLOTS = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow.STORED}
 for key in (
     const.CONF_POWER_ENTITY,
     const.CONF_ENERGY_ENTITY,
@@ -11866,7 +11869,7 @@ for name, data in files.items():
 
 def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
     """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
-    from heatpump_optimizer import plan_breach, pump_mode, setup_check, supply_hold
+    from heatpump_optimizer import plan_breach, pump_mode, setting_rules, setup_check, supply_hold
 
     consts: dict[tuple[str, str], str] = {}
     trees: dict[str, ast.Module] = {}
@@ -11901,6 +11904,8 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
 
     def _dynamic_keys(fname: str, call: ast.Call, key_expr: ast.AST) -> set[str] | None:
         src = ast.unparse(key_expr)
+        if fname == "issues.py" and src.startswith("f'setting_{"):
+            return {f"setting_{rule.code}" for rule in setting_rules.RULES if rule.stands is not None}
         if fname == "coordinator.py" and "pump_mode_unreadable_" in src:
             return {f"pump_mode_unreadable_{c.text_key}" for c in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)}
         if fname == "coordinator.py" and "comfort_band.variant_key" in src:
@@ -12939,7 +12944,7 @@ for _extra_flow, _extra_step in (("config", "quick_setup"), ("options", "setup_c
         _flow_fields.add((_extra_flow, _extra_step, (), _ek))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
-        list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
+        list(_row.widget({})) if _row.default is config_flow.DYNAMIC else [_row.key]
     )
     for _k in _row_keys:
         _flow_fields.add(
@@ -13483,13 +13488,10 @@ R.check("null control: the disinfection repair reworded to 'six hours' is one fi
         and len(_ut_number_findings([(*_UT_NUMBER_CLAIMS[0][:3], 360.0, "planted")], _UT_STRINGS)) == 1)
 
 
-# Every raise that hands Home Assistant a translation key also passes an English message, which the exception's str()
-# returns to logs, script and automation traces and API callers. This round judged the catalogue's message, so the
-# fallback may state nothing that message does not: its literal fragments, in order, spell exactly the catalogue's
-# English message, each of the fallback's own placeholders standing for any text (the catalogue's placeholder, or a
-# word it spells out, as "three" for REFIT_SETTLED_DAYS, which the numbers row above pins). A key or message passed
-# through a parameter of the raising function is read at every call of it, as a pair. A computed message (`str(err)`,
-# `comfort_band.describe(...)`, a caller's `reason`) has no literal of its own to judge; it is counted, not matched.
+# Every raise that hands Home Assistant a translation key passes no English of its own: the exception's str() is the
+# catalogue's English message, in logs, traces and API answers alike (#5172), so a message beside the key is a second
+# text that can differ from it. The key names a catalogue message. A key passed through a parameter of the raising
+# function is read at every call of it.
 # A key built from a code (#3798: f"windows_{reason}", or a conditional of two) is judged as every catalogue key it
 # can name, and a template that names none is a finding; an exception a helper returns for its caller to raise is
 # read like one raised in place.
@@ -13505,8 +13507,8 @@ def _ut_keys(key, catalogue: dict) -> list[str] | None:
     return None
 
 
-def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, list[str]]:
-    matched, computed, out = 0, 0, []
+def _ut_raise_findings(sources: dict, catalogue: dict) -> tuple[int, list[str]]:
+    named, out = 0, []
     for name, text in sorted(sources.items()):
         tree = ast.parse(text)
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
@@ -13541,43 +13543,30 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                         out.append(f"{where}: the translation key {ast.unparse(k) if k else None} is not a literal")
                         continue
                     for key_name in keys:
-                        want = (catalogue.get(key_name) or {}).get("message")
-                        if want is None:
+                        named += 1
+                        if not (catalogue.get(key_name) or {}).get("message"):
                             out.append(f"{where}: no catalogue message for {key_name}")
-                            continue
-                        if isinstance(m, ast.Constant) and isinstance(m.value, str):
-                            parts = [m.value]
-                        elif isinstance(m, ast.JoinedStr):
-                            parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
-                        else:
-                            computed += 1
-                            continue
-                        if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
-                            matched += 1
-                        else:
-                            out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {key_name}'s message "
-                                       f"{want!r}")
-    return matched, computed, out
+                        if m is not None:
+                            out.append(f"{where}: {key_name} is passed beside a text of its own, {ast.unparse(m)[:90]!r}")
+    return named, out
 
 
 _UT_PY = {p.name: p.read_text() for p in sorted(ROOT.glob("*.py"))}
-_ut_matched, _ut_computed, _ut_bad = _ut_fallback_findings(_UT_PY, _UT_STRINGS["exceptions"])
-R.check("every raise that passes a translation key falls back to English its catalogue message states (anchor: at "
-        "least 30 literal fallbacks matched)", _ut_matched >= 30 and not _ut_bad,
-        f"{_ut_matched} matched, {_ut_computed} computed; " + "; ".join(_ut_bad[:4]))
+_ut_named, _ut_bad = _ut_raise_findings(_UT_PY, _UT_STRINGS["exceptions"])
+R.check("every raise that passes a translation key names a catalogue message and brings no second text (anchor: at "
+        "least 90 keys read)", _ut_named >= 90 and not _ut_bad, f"{_ut_named} read; " + "; ".join(_ut_bad[:4]))
 _ut_planted = dict(_UT_PY)
 _ut_planted["services.py"] = _UT_PY["services.py"].replace(
-    "settings and learned state are unchanged",
-    "nothing was changed")
+    'HomeAssistantError(translation_domain=DOMAIN, translation_key="factory_reset_not_applied"',
+    'HomeAssistantError("nothing was changed", translation_domain=DOMAIN, translation_key="factory_reset_not_applied"')
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
 _ut_planted["coordinator.py"] = _UT_PY["coordinator.py"].replace(
-    '_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}"',
-    '_raise_update_failed("update_failed", f"Planted: nothing was changed: {err}"', 1)
-R.check("null control: the factory reset's merge-base fallback ('nothing was changed'), a key the catalogue lacks and "
-        "a planted message passed through _raise_update_failed are three findings",
-        len(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]) == 3,
-        repr(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]))
+    '_raise_update_failed("update_failed"', '_raise_update_failed("planted_through_a_helper"', 1)
+R.check("null control: a text beside the factory reset's key, a key the catalogue lacks and one passed through "
+        "_raise_update_failed are three findings",
+        len(_ut_raise_findings(_ut_planted, _UT_STRINGS["exceptions"])[1]) == 3,
+        repr(_ut_raise_findings(_ut_planted, _UT_STRINGS["exceptions"])[1]))
 
 
 R.check("null control: a key template is every catalogue key it names, and one that names none is unreadable",
@@ -18882,8 +18871,7 @@ _mig_class = {
     "flow": {
         r.key for r in config_flow._OPTION_FIELDS
         if isinstance(r.widget, _mig_selector.NumberSelector)
-        or (isinstance(r.widget, config_flow._ByHass)
-            and re.search(r"\b_(money|number)\(", _mig_inspect.getsource(r.widget.of)))
+        or isinstance(r.widget, config_flow._ByHass)
     },
     "questionnaire": {
         m.schema for m, w in config_flow._questionnaire_fields({}).items()
@@ -23232,13 +23220,13 @@ try:
 except Exception as _a5_entities_exc:  # noqa: BLE001 - the A5 failure is any raise
     _a5_entities_err = f"{type(_a5_entities_exc).__name__}: {_a5_entities_exc}"
 R.check(
-    "option_resubmit nests price_entity under the credentials section",
-    isinstance(_a5_entities_posted.get("credentials"), dict)
-    and _a5_entities_posted["credentials"].get(const.CONF_PRICE_ENTITY)
+    "option_resubmit nests price_entity under the pricing section",
+    isinstance(_a5_entities_posted.get("pricing"), dict)
+    and _a5_entities_posted["pricing"].get(const.CONF_PRICE_ENTITY)
     == "sensor.ci_price"
     and const.CONF_PRICE_ENTITY not in _a5_entities_posted
-    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["credentials"]
-    and "indoor" in _a5_entities_posted
+    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["pricing"]
+    and "temperatures" in _a5_entities_posted
     and "plant" in _a5_entities_posted,
     f"posted={_a5_entities_posted!r}",
 )
@@ -23472,9 +23460,9 @@ _a8_sensor_posted = _nightly.a8_sensors_payload(
     ("weather_entity", "indoor_temp_entity"),
 )
 R.check(
-    "A8 sensors payload nests indoor under indoor; omits weather_entity",
+    "A8 sensors payload nests the indoor sensor under temperatures; omits weather_entity",
     _a8_sensor_posted
-    == {"indoor": {"indoor_temp_entity": "sensor.ci_indoor_temperature"}},
+    == {"temperatures": {"indoor_temp_entity": "sensor.ci_indoor_temperature"}},
     f"posted={_a8_sensor_posted!r}",
 )
 _a5_seed_opts = _nightly._seed_payload()["options"]
@@ -23483,11 +23471,11 @@ _a5_seed_missing = [
     for row in config_flow._OPTION_FIELDS
     if row.default
     not in (
-        config_flow._STORED,
-        config_flow._DYNAMIC,
-        config_flow._SUGGESTED,
+        config_flow.STORED,
+        config_flow.DYNAMIC,
+        config_flow.setting_ranges.SUGGESTED,
     )
-    and not isinstance(row.default, (config_flow._Computed, config_flow._Suggested))
+    and not isinstance(row.default, (config_flow.Computed, config_flow.Follows, config_flow.Suggested))
     and row.default is not None
     and row.key not in _a5_seed_opts
 ]
@@ -54071,7 +54059,7 @@ R.check(
     _pvf_k == "pv_forecast_entities"
     and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
-    and _pvf_k in {row.key for row in _pvf_cf._OPTION_FIELDS if row.default is _pvf_cf._STORED}
+    and _pvf_k in {row.key for row in _pvf_cf._OPTION_FIELDS if row.default is _pvf_cf.STORED}
     and _pvf_k in _pvf_ec.FACTORY_KEPT
     and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",

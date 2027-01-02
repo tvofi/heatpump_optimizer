@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
-  "reason": "Re-driven by `mutation_table.py --anchor` after tests/assistant.py was removed: BOOLOP is killed by tests/config_flow_steps.py."
-}

@@ -318,7 +318,10 @@ def flow_slots(repo):
     defs = [d for d in ast.walk(t) if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef))]
     fac = {d.name for d in defs if any(isinstance(r, ast.Return) and isinstance(r.value, ast.Call)
                                        and fname(r.value) == "EntitySelector" for r in ast.walk(d))}
-    inside = {id(n) for d in defs if d.name in fac for n in ast.walk(d)}
+    # The renderer of setting_ranges.py's rows: what it draws is counted there (``table_slots``).
+    drawn = [d for d in defs if d.name == "_widget"] + [
+        n for n in t.body if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", None) == "_BUILT"]
+    inside = {id(n) for d in [*(d for d in defs if d.name in fac), *drawn] for n in ast.walk(d)}
     loops = {}  # id(an _F call) -> {loop name: [the tuple's names]}
     for c in ast.walk(t):
         if isinstance(c, (ast.GeneratorExp, ast.ListComp, ast.SetComp)):
@@ -338,6 +341,42 @@ def flow_slots(repo):
     for n in ast.walk(t):
         if isinstance(n, ast.Call) and id(n) not in inside and id(n) not in rows and (fname(n) in fac or fname(n) == "EntitySelector"):
             raise Refuse(f"config_flow.py:{n.lineno}: an entity selector outside an `_F` row is in no census")
+    return keys + table_slots(repo)
+
+
+#: The field kinds of setting_ranges.py that are an entity selector: the calls, and the constants holding one.
+TABLE_ENTITY_FIELDS = ("Entity", "Slot", "FLAG", "SCENARIO_ENTITY")
+
+
+def table_slots(repo):
+    """The keys setting_ranges.py's `Row`s offer through an entity field: a `c.CONF_...` name, a comprehension's
+    loop name over a tuple of them, or a parameter of the function holding the row, read from its every call."""
+    path = repo / PKG / "setting_ranges.py"
+    if not path.exists():
+        return []
+    t = parse(path)
+    name = lambda n: n.attr if isinstance(n, ast.Attribute) else None
+    bound = {}  # id(a Row call) -> {loop or parameter name: [the keys it stands for]}
+    for n in ast.walk(t):
+        if isinstance(n, ast.GeneratorExp):
+            at = {g.target.id: [name(e) for e in g.iter.elts] for g in n.generators
+                  if isinstance(g.target, ast.Name) and isinstance(g.iter, (ast.Tuple, ast.List))}
+            bound.update({id(x): {**bound.get(id(x), {}), **at} for x in ast.walk(n.elt)})
+        elif isinstance(n, ast.FunctionDef):
+            calls = [c for c in ast.walk(t) if isinstance(c, ast.Call) and fname(c) == n.name]
+            at = {p.arg: [name(c.args[i]) for c in calls] for i, p in enumerate(n.args.args)}
+            bound.update({id(x): {**at, **bound.get(id(x), {})} for x in ast.walk(n)})
+    keys = []
+    for n in ast.walk(t):
+        if not (isinstance(n, ast.Call) and fname(n) == "Row" and len(n.args) >= 4):
+            continue
+        key, field = n.args[1], n.args[3]
+        if (fname(field) if isinstance(field, ast.Call) else getattr(field, "id", None)) not in TABLE_ENTITY_FIELDS:
+            continue
+        found = [name(key)] if name(key) else bound.get(id(n), {}).get(getattr(key, "id", None))
+        if not found or None in found:
+            raise Refuse(f"setting_ranges.py:{n.lineno}: an entity row whose key is no name")
+        keys += found
     return keys
 
 

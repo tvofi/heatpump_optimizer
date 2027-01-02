@@ -133,9 +133,9 @@ async def _refuse_token(_hass: Any, _token: str) -> str:
 def _json_safe(value: Any) -> Any:
     if value is None or isinstance(value, (bool, int, float, str)):
         return value
-    if value is cf._STORED:
+    if value is cf.STORED:
         return "<_STORED>"
-    if value is cf._DYNAMIC:
+    if value is cf.DYNAMIC:
         return "<_DYNAMIC>"
     if isinstance(value, (list, tuple)):
         return [_json_safe(v) for v in value]
@@ -399,7 +399,7 @@ def probe_option_rows(perturb: bool = False) -> dict[str, Any]:
                 "ungated": sum(1 for r in rows if r.when is None),
                 "required": sum(1 for r in rows if r.required),
                 "grouped": sum(1 for r in rows if r.group is not None),
-                "dynamic": sum(1 for r in rows if r.default is cf._DYNAMIC),
+                "dynamic": sum(1 for r in rows if r.default is cf.DYNAMIC),
             },
         )
     finally:
@@ -564,7 +564,7 @@ def probe_strings_step_parity(perturb: bool = False) -> dict[str, Any]:
             missing_steps.append(f"options.{step}")
             continue
         doc_keys = _doc_field_keys(opt_docs[step])
-        rows = [r for r in cf._OPTION_FIELDS if r.step == step and r.default is not cf._DYNAMIC]
+        rows = [r for r in cf._OPTION_FIELDS if r.step == step and r.default is not cf.DYNAMIC]
         for r in rows:
             if r.key not in doc_keys:
                 missing_fields.append(f"options.{step}.{r.key}")

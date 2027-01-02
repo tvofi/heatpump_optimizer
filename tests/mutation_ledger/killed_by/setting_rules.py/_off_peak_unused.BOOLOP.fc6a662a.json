@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:_off_peak_unused BOOLOP fc6a662a",
+  "killed_by": "tests/features_surface.py",
+  "old": "    limited = config.peak_tariff_weekdays_only or bool(peak) and not all(hour_in_windows(minute / 60, peak) for minute in range(24 * 60))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`limited = config.peak_tariff_weekdays_only or bool(peak) or not all(hour_in_windows(minute / 60, peak) for minute in range(24 * 60))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

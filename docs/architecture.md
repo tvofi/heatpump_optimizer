@@ -122,6 +122,10 @@ custom_components/heatpump_optimizer/
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
 ├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
+├── setting_ranges.py     # Every setting as data: page, default, field, range and unit, what
+│                         #   shows it, and which mode reads an assigned entity
+├── setting_rules.py      # Which settings contradict each other or switch one another off: one
+│                         #   judge for the forms, the wizard, the card's actions and every start
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── schema_lib.py         # The schema library the form and service modules share, typed as
@@ -515,15 +519,16 @@ Each bullet names the module that owns one rule, and what the rule is.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
 - **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
 - **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to any published rows by id (no zone rows are published yet, so the card reads the setup layout alone). The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
-- **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
+- **One options page template.** `setting_ranges.py` holds every setting as a row of data, and `config_flow.py` renders the options pages that edit stored fields from it. The actions, the comfort learner and the store's limits take a setting's range from the same row. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
 
 ## Where to start reading
 
 - Changing what the optimizer *wants*: `optimizer.py`, then the cost terms in
   its module docstring.
 - Changing what the house *does*: `thermal_model.py`.
-- Adding a setting: `const.py` for the key and default, `config_flow.py` for
-  the page it belongs on, then wherever it is read.
+- Adding a setting: `const.py` for the key and default, `setting_ranges.py` for
+  its row (page, field, range), `setting_rules.py` where another setting bounds
+  it or switches it off, then wherever it is read.
 - Adding an entity: the platform module, plus `strings.json`, `translations/en.json`
   and every other catalogue under `translations/` for its name. Display names come from the translation key, and
   `tests/entities.py` pins the entity counts the README publishes against the

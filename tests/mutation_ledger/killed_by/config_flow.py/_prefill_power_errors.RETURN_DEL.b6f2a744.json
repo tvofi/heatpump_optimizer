@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_prefill_power_errors RETURN_DEL b6f2a744",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return dict.fromkeys((\"base\",) if _partload_errors(dict(saved), dict(current)) else (), \"partload_derate_above_limit\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

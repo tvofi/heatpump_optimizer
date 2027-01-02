@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:_changed BOOLOP 7cb0fb5d",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return not c.same_setting(before, after) and (before, after) not in ((\"\", None), (None, \"\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return not c.same_setting(before, after) or (before, after) not in ((\"\", None), (None, \"\"))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+}

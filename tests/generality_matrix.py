@@ -69,7 +69,7 @@ from profiles import DT, house, prices, solve_inputs, weather  # noqa: E402
 
 from heatpump_optimizer import (  # noqa: E402
     comfort_band,
-    config_flow,
+    config_flow, setting_rules,
     const,
     entry_config,
     grid_fee,
@@ -602,7 +602,7 @@ async def run_config_validators(
     errs.update(await flow._plumbing_errors(data, stored))
     errs.update(comfort_band.combi_store_errors("building", config_flow._combi_store_saved(data, stored), stored))
     errs.update(await flow._metering_errors(data, data))
-    errs.update(await flow._disinfection_errors(data, data))
+    errs.update(setting_rules.refusals(data, {}))  # every pair, as a first save puts them
     errs.update(await flow._grid_fee_errors(data, data))
     errs.update(comfort_band.errors(data, data))
 

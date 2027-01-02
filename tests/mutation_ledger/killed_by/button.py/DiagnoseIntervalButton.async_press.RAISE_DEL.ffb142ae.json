@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/button.py:DiagnoseIntervalButton.async_press RAISE_DEL ffb142ae",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            raise HomeAssistantError(translation_domain=DOMAIN, translation_key=\"diagnose_interval_failed\", translation_placeholders={\"entry_ids\": self._entry.entry_id}) from err",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RAISE_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

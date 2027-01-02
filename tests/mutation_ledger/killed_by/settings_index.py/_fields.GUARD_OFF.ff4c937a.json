@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/settings_index.py:_fields GUARD_OFF ff4c937a",
-  "killed_by": "tests/features_surface.py",
-  "old": "        elif str(marker) != CONF_AFTER_SAVE:",
-  "reason": "Re-driven by `mutation_table.py --anchor` after tests/assistant.py was removed: GUARD_OFF is killed by tests/features_surface.py."
-}

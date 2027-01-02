@@ -4762,8 +4762,8 @@ def surface_sources(services: dict | None = None) -> list[dict]:
             continue  # the wood row's key, shown under the valve: one surface
         # A `_Suggested` default renders its stored value, else its literal fallback: the fallback is the default a
         # fresh entry shows, so its Default cell is compared like any literal's (carry from r10-min-power-floor).
-        d = f.default.fallback if isinstance(f.default, config_flow._Suggested) else f.default
-        value = d if isinstance(d, (bool, int, float, str)) and not isinstance(d, config_flow._Rule) else _COMPUTED
+        d = f.default.fallback if isinstance(f.default, config_flow.Suggested) else f.default
+        value = d if isinstance(d, (bool, int, float, str)) else _COMPUTED
         add("option", f.key or f"{f.step}[{f.group}]", fields(opt_steps.get(f.step, {})).get(f.key, ""), value,
             titles.get(f.step, f.step))
     for p in sorted(BLUEPRINTS_DIR.glob("*.yaml")):
@@ -4974,7 +4974,7 @@ def check_surface_coverage() -> None:
     # A `_Suggested` default's fallback is the default a fresh entry shows; read as <computed>, its Default cell
     # would be compared against nothing (fix review of r10-user-docs-verify, block 2).
     suggested = {f.key: f.default.fallback for f in config_flow._OPTION_FIELDS
-                 if isinstance(f.default, config_flow._Suggested) and f.default.fallback is not None}
+                 if isinstance(f.default, config_flow.Suggested) and f.default.fallback is not None}
     by_id = {r["id"]: r["value"] for r in rows if r["class"] == "option"}
     R.check("every _Suggested option enumerates its fallback as its default, never <computed> (anchor: one exists)",
             bool(suggested) and all(by_id.get(k) == v and v != _COMPUTED for k, v in suggested.items()),
@@ -5446,7 +5446,7 @@ def check_combi_dhw_split() -> None:
     from heatpump_optimizer import entity
 
     combi = next((ln for ln in DOCS["configuration.md"].splitlines()
-                  if ln.startswith("| Combi store (shared tank for heating and hot water) |")), "")
+                  if ln.startswith("| Combi store (shared tank for heating and hot water) |") and "layered" in ln), "")
     R.check(
         "entity and docs no longer expose the deleted one-node dhw_split attribute",
         not hasattr(entity, "COMBI_DHW_SPLIT")
@@ -5579,7 +5579,7 @@ def arbiter_slot_keys() -> dict[str, str]:
 #: for either merge order. A design choice, not a tolerance: it silences
 #: nothing but that sentence while it is still the shipped one.
 _OWNED_ELSEWHERE = {
-    "options.step.entities.sections.indoor.data_description.space_setpoint_entity":
+    "options.step.entities.sections.space_setpoint.data_description.space_setpoint_entity":
         "The optimizer never writes a recommended space set-point.",
 }
 
@@ -5626,17 +5626,17 @@ def check_flow_text_claims() -> None:
     bad = flow_write_findings(texts, slots)
     R.check("no flow help says a slot the arbiter writes is never written, unless it names Control",
             not bad, "; ".join(bad))
-    indoor = planted["options"]["step"]["entities"]["sections"]["indoor"]["data_description"]
+    indoor = planted["options"]["step"]["entities"]["sections"]["space_setpoint"]["data_description"]
     indoor["space_setpoint_unit"] = "The unit is a declaration: this integration never recommends a space set-point."
     # Planted, not read from the tree: R10-HOTFIX-FLOW-SETPOINT-STUCK has replaced
     # the shipped sentence, so only a plant still proves the exemption is all that
     # hides it.
-    owned_key = "options.step.entities.sections.indoor.data_description.space_setpoint_entity"
+    owned_key = "options.step.entities.sections.space_setpoint.data_description.space_setpoint_entity"
     indoor["space_setpoint_entity"] = _OWNED_ELSEWHERE[owned_key]
     R.check("null: the other group's sentence is found once it is not exempted",
             owned_key in flow_write_findings(planted, slots, owned={}))
     R.check("null: the pre-fix space set-point unit sentence is found",
-            "options.step.entities.sections.indoor.data_description.space_setpoint_unit"
+            "options.step.entities.sections.space_setpoint.data_description.space_setpoint_unit"
             in flow_write_findings(planted, slots))
 
 
@@ -6132,7 +6132,8 @@ def si_plan_published(install: dict, name: str, broken: bool = False) -> tuple[b
 def si_unnamed_gates(fields, reg: dict) -> list[str]:
     """Each options-field gate no row and no `not_user_facing` entry names (a lambda by its field's
     key), and each `not_user_facing` entry naming no gate."""
-    gates = {f.when.__name__ if f.when.__name__ != "<lambda>" else f"<lambda> {f.key}" for f in fields if f.when}
+    names = [(f.key, getattr(f.when, "func", f.when).__name__) for f in fields if f.when]  # a partial by its function
+    gates = {name if name != "<lambda>" else f"<lambda> {key}" for key, name in names}
     named = {r["gate"]["call"].rpartition(".")[2] for r in reg["rows"] if r["gate"].get("call")}
     return sorted(gates - named - set(reg["not_user_facing"])) + [f"stale {n}" for n in sorted(set(reg["not_user_facing"]) - gates)]
 

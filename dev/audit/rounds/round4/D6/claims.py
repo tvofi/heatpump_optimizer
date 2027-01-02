@@ -977,7 +977,7 @@ def _hc_default(key):
     """The heat_curve page's suggested default for one option key."""
     default = next(r.default for r in config_flow._OPTION_FIELDS
                    if r.step == "heat_curve" and r.key == key)
-    return default.fallback if isinstance(default, config_flow._Suggested) else default
+    return default.fallback if isinstance(default, config_flow.Suggested) else default
 
 
 eq("C69", "docs/ecl110.md",

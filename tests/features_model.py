@@ -197,11 +197,11 @@ R.check("an override of 0.3 K counts, the smallest that does; null: 0.29 K does 
 _sm_got = [_sm_cl.OverrideEvent(_SM_NOW, d, 20.0, 21.0, p).evidence() for d, p in ((5.0, 1.0), (-5.0, 1.0), (1.0, 9.0), (1.0, 0.1), (2.0, 2.0))]
 R.check("one override's evidence holds at 3 K and at a price weight from 0.5 to 2.5; null: 2 K at twice the mean is 4",
         _sm_got == [3.0, -3.0, 2.5, 0.5, 4.0], str(_sm_got))
-_sm_got = _sm_override(3.0), _sm_override(3.0, evidence=7.0), _sm_override(3.0, learned_weight=39.0)
-R.check("the weight moves 6 % a unit of evidence, by 6 units at most and never above 40",
-        [g[0] for g in _sm_got] == [5.9, 6.8, 40.0], str(_sm_got))
-_sm_got = [_sm_cl.ComfortLearner(learned_weight=w).effective_weight for w in (100.0, 0.1, 7.0)]
-R.check("the weight a plan reads stays between 1 and 40", _sm_got == [40.0, 1.0, 7.0], str(_sm_got))
+_sm_got = _sm_override(3.0), _sm_override(3.0, evidence=7.0), _sm_override(3.0, learned_weight=19.0)
+R.check("the weight moves 6 % a unit of evidence, by 6 units at most and never above the 20 the settings offer",
+        [g[0] for g in _sm_got] == [5.9, 6.8, 20.0], str(_sm_got))
+_sm_got = [_sm_cl.ComfortLearner(learned_weight=w).effective_weight for w in (100.0, 0.01, 7.0)]
+R.check("the weight a plan reads stays in the range the settings offer (#5397)", _sm_got == [20.0, 0.1, 7.0], str(_sm_got))
 _sm_got = [_sm_quiet(*a) for a in ((0.5, 2.0, 1.0), (0.6, 2.0, 1.0), (0.0, 0.0, 1.0), (0.0, 2.0, 0.0), (0.0, 2.0, 10.0))]
 R.check("a quiet day counts up to a quarter of the band; past it, without a band or without a day nothing moves; ten days count as seven",
         _sm_got == [(5.0, -0.35, True), (5.0, 0.0, False), (5.0, 0.0, False), (5.0, 0.0, False), (4.265, -0.45, True)], str(_sm_got))
@@ -7801,7 +7801,7 @@ _s7_rise = _pl_coord.HeatPumpOptimizerCoordinator._max_pump_rise(_s7_fk, "buffer
 _s7_cop = max(_s7_m.compute_cop(-10.0), 1.0)
 _s7_rise_want = float(_hm_tm.delivered_heat_kw(_s7_p, _s7_cop, 4.0)) / _s7_p.buffer_tank_thermal_mass
 _s7_u = float(_s7_m.effective_heat_loss_coefficient(_s7_p.house_heat_loss_base))
-_s7_w = _pl_sav._thermostat_weight(_NS_P6(get_comfort_temp=lambda _h: 21.0), _s7_m, -10.0, _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc), _s7_u)
+_s7_w = _pl_sav._thermostat_weight(_NS_P6(get_comfort_temp=lambda _h, _when=None: 21.0), _s7_m, -10.0, _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc), _s7_u)
 _s7_dem = max(0.0, _s7_u * 31.0 - _s7_p.internal_gains)
 _s7_w_want = min(4.0, max(0.0, _hm_tm.power_for_heat_kw(_s7_p, max(float(_s7_m.compute_cop(-10.0)), 1e-3), _s7_dem)))
 _s7_sid = _pl_sid.SystemIdentification()

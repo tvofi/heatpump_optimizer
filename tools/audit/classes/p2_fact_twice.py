@@ -187,12 +187,12 @@ def f04(T):
                                 ("a form answer from the stored override, not a topology verdict: `" if ui
                                  else "raw two_zone_mode decides two-zone: `") + _txt(src, n)[:60] + "`"))
             # (c) options rows of a mode-dependent field (checks HOUSE_ONLY; ZONE_ONLY is declared above but unused here)
-            if isinstance(n, ast.Call) and _callname(n) == "_F" and len(n.args) >= 2 and isinstance(n.args[1], ast.Name):
-                key = n.args[1].id
+            if isinstance(n, ast.Call) and _callname(n) in ("_F", "Row") and len(n.args) >= 2 and isinstance(n.args[1], (ast.Name, ast.Attribute)):
+                key = n.args[1].attr if isinstance(n.args[1], ast.Attribute) else n.args[1].id
                 if key in HOUSE_ONLY:
-                    gated = any(k.arg == "when" for k in n.keywords)
+                    gated = any(k.arg in ("when", "shown_if") for k in n.keywords)
                     out.append(site("F04_zone_fact", file, n, f"_OPTION_FIELDS.{key}", not gated,
-                                    "when= gates it on the zone mode" if gated else "single-zone field offered in every zone mode"))
+                                    "a gate shows it by the zone mode" if gated else "single-zone field offered in every zone mode"))
             # (d) service fields that move a mode-dependent parameter
             if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "_THERMAL_PARAM_FIELDS" for t in n.targets) \
                     and isinstance(n.value, ast.Dict):
@@ -228,7 +228,7 @@ def f05(T):
                     continue
                 if fn.name == "declared_modulation":
                     continue
-                if isinstance(par.get(n), ast.Call) and _callname(par[n]) == "_F":
+                if isinstance(par.get(n), ast.Call) and _callname(par[n]) in ("_F", "Row"):
                     continue  # the options row that stores it
                 if isinstance(par.get(n), ast.alias) or isinstance(par.get(n), ast.ImportFrom):
                     continue

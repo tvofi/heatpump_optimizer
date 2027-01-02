@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:<module> CMP_BOUND 35419ddf",
+  "killed_by": "tests/features_surface.py",
+  "old": "         lambda config: config.pv_enabled and config.pv_peak_kw <= 0 and not config.get(c.CONF_PV_FORECAST_ENTITIES)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`lambda config: config.pv_enabled and config.pv_peak_kw < 0 and not config.get(c.CONF_PV_FORECAST_ENTITIES)),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

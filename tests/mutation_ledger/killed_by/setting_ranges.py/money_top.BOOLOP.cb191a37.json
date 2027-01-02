@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_ranges.py:money_top BOOLOP cb191a37",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return next(row.field.high for row in OPTION_ROWS if row.key == key and isinstance(row.field, Money))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return next(row.field.high for row in OPTION_ROWS if row.key == key or isinstance(row.field, Money))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

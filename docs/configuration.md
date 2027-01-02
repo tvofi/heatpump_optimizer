@@ -125,7 +125,7 @@ After the optional sensors the flow asks **Finish setup now?** with three answer
 ### The Quick setup screen
 
 **Quick setup (recommended)** asks the whole house on one page: five yes/no
-questions, the two wood-tank probes, and the six building questions from
+questions, a combi store if the house has one, the two wood-tank probes, and the six building questions from
 [Describe your building](#describe-your-building). What each answer means is
 in [setup.md](setup.md#quick-setup-recommended).
 
@@ -138,6 +138,8 @@ in [setup.md](setup.md#quick-setup-recommended).
 | Wood buffer tank | off | A second tank the wood furnace heats. On is kept without a sensor; changed to off later, it clears the tank's volume and both sensors below. |
 | Wood tank top sensor (optional) | none | Says how much a fire has left. Alone it is read as 5 °C colder than it shows, because a top probe over-reads a stratified tank; with the bottom sensor the two are averaged. |
 | Wood tank bottom sensor (optional) | none | See the top sensor. Alone it gives no remaining-energy estimate. |
+| Combi store (shared tank for heating and hot water) | Two separate tanks | One tank that serves the rooms and the taps, and how its water lies. It needs hot water on and a throttling mixing valve: any other answer shows the *Mixing valve* field beside it, and the page is refused until the valve fits. |
+| Mixing valve | No mixing valve | Shown when a combi store is chosen: *Set by hand* stands for any valve here. A valve the optimizer reads or commands is chosen later under [Heating system and heat storage](#heating-system-and-heat-storage), where its entity is named. |
 | What the house is built from | Timber frame on a concrete slab | As on [Describe your building](#describe-your-building). |
 | Roughly when it was built | 1980–2005 | As above. |
 | Foundation | Slab on ground | As above. |
@@ -642,7 +644,7 @@ are on their own pages under **Savings, grid & solar → Grid tariffs & fuse pro
 | Months the capacity tariff applies | empty | e.g. `Nov-Mar` | Empty means every month. Outside these months a peak contributes nothing, and the plan knows it. |
 | Peak hours | empty | e.g. `07:00-19:00` | Empty means every hour counts in full. Outside these hours a peak counts at the factor below. |
 | Weekends are off-peak | off | on/off | Many tariffs only bill weekday peaks. |
-| What off-peak hours count at | 1.0 | 0.0–1.0, 0.05 steps | 1.0 treats every hour alike. 0.5 is the common half-rate night; 0 makes off-peak peaks free. |
+| What off-peak hours count at | 1.0 | 0.0–1.0, 0.05 steps | 1.0 treats every hour alike. 0.5 is the common half-rate night; 0 makes off-peak peaks free. At 1.0, peak hours or free weekends would change nothing, so entering them asks for less. |
 | Peaks on different days | on | on/off | Most Swedish tariffs count the highest hour of each of three different days, so a cold morning with three high hours is one peak, not three. Turn off only if your invoice averages the highest hours regardless of day. |
 
 ### Away and holiday mode
@@ -748,13 +750,13 @@ did not show, because its switch was off, is kept when the switch is turned on.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Price sensor | none | a price sensor | Required when the source is an entity. Typical attributes are `raw_today` and `raw_tomorrow`. A newly chosen sensor is read before saving and refused if it carries no price series; an unchanged one is not re-read. |
-| VAT multiplier | 1.0 | 0–2 | Applied to entity-sourced prices as value × VAT + surcharge. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
+| VAT multiplier | 1.0 | 0–2 | Applied to entity-sourced prices as value × VAT + surcharge. Enter 1.25 for 25 % VAT, not the rate itself: a value under 0.5 is refused, and one stored earlier raises a repair notice. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
 | Surcharge per kWh | 0 | 0–2, scaled up for a small-unit currency | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
 | Indoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on [Optional sensors](#2--optional-sensors). Clearing it leaves the plan on its own model. |
 | Outdoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Hot water tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Buffer tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
-| Floor or radiator loop return temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
+| Floor or radiator loop return temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. The buffer tank's own sensor is refused here when the tank holds 100 L or more or stands behind a throttling mixing valve, because the loop's water is then not the tank's; one stored earlier raises a repair notice and is not read for the floor. |
 | Lower floor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. Two-zone houses only. |
 | Heat pump on/off switch | the setup value | a `switch`, `input_boolean` or `climate` | As on Optional sensors. |
 | Space-heating set-point entity | none | `number` / `input_number` / `climate` | Optional. Used to notice when the entity cannot be read. Written only with **Pump duty control** at Control, and then with the plan's own number, or during a space boost or Boost mode on a flow or return set-point the entity's own maximum (see below), never a recommended optimum. |
@@ -1351,7 +1353,7 @@ catalog below keys off.
 | Mixing valve | No mixing valve | No mixing valve · Set by hand · Read from a sensor · Commanded by the optimizer | *Set by hand* is a valve you set yourself and tell the integration about. *Read from a sensor* means it can see the target but not change it. *Commanded* writes the recommended target through the control entity below. |
 | Room temperature the mixing circuit holds | 0 °C | 0–30 | This is the indoor temperature, not a water temperature: never enter a flow temperature here. A value above the top of your comfort band raises a repair notice (it can be deliberate, for example slab charging, so nothing is refused or changed). **0 means "use the top of your comfort band"**, which is the recommended setting: the building charges first at no efficiency cost, and the tank takes only the surplus. |
 | Valve target sensor | none | a temperature `sensor` or `number`, or an `input_number` | Reads the valve's target instead of using the fixed value above. |
-| Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*. Written after each planning cycle, and only when the answer changes. |
+| Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*: that answer is refused without it. Written after each planning cycle, and only when the answer changes. |
 | What the control entity expects | Indoor temperature | Indoor temperature / Flow temperature | A declaration, not a write. *Indoor temperature* — a room set-point — is what has always been written, and the safe default. *Flow temperature* is for a valve or heat-pump controller whose set-point is a water temperature, derived from the same flow curve the model already uses for a dumb valve. Choosing *Flow temperature* requires the two-zone model; *Indoor temperature* works with one zone or two. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. |
 | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
 | Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
@@ -1684,7 +1686,7 @@ what consuming actually costs you.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | I have solar panels | off | on/off | Lets the plan run the heat pump on your own surplus instead of selling it for less than bought power costs. |
-| Installed capacity | 0.0 kWp | 0–100 | The array's rated peak, used to scale the production forecast. |
+| Installed capacity | 0.0 kWp | 0–100 | The array's rated peak, used to scale the production forecast. 0 is refused with solar panels on, unless a forecast sensor is chosen. |
 | Overall system efficiency | 0.80 | 0.3–1.0, 0.01 steps | Everything between sunlight and the meter: inverter losses, panel temperature, dirt, orientation. |
 | Export compensation per kWh | 0.0 | 0–10, scaled up for a small-unit currency | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
 | Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. A newly chosen sensor with no readable price is refused. |
@@ -1765,7 +1767,7 @@ reads SEK, that is a label, not a constraint.
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
 | Fixed transfer fee | 0.0 per kWh | 0–5, scaled up for a small-unit currency | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
-| Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. A newly chosen sensor with no readable value is refused. |
+| Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. A newly chosen sensor with no readable value is refused, and so is Live sensor with none chosen; an entry already stored that way raises a repair notice. |
 | Fixed contract price to compare | 0.0 per kWh | 0–10, scaled up for a small-unit currency | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
 
 ### Scenario savings
@@ -1831,7 +1833,12 @@ changes, and closing the dialog cancels.
   imply it), the hot-water tank (including combi tank layout and buffer
   volume), room-source kinds and zones, valve and wood-furnace layout, the
   price and solar-forecast sources and the Tibber token, the plant diagram,
-  the heat-curve MQTT wiring, the pre-fill device and the main fuse.
+  the heat-curve MQTT wiring, the pre-fill device and the main fuse. So are
+  the highest water temperatures you entered for the heating, what each heat
+  and power meter measures, and *No cooling circuit*.
+  A mode that reads an assigned entity stays on with it: a live grid fee, solar
+  panels, a second heat source, the detection of a fire, scenario savings, the
+  mold guard with a humidity sensor. So do the panels' size and the second source's cost and limits.
 - **Learned values**: every learner starts again from the settings: the heat
   loss scale and lower-floor ratio, the comfort weight, COP, buffer and hot
   water cooling, the hot water profile and draws, defrost, the heat curve, the
