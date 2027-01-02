@@ -10107,7 +10107,7 @@ def _wm_house(state, more={}):
 async def _wm_floors(state, more={}):
     """The mold floor each solve is handed, °C: the live plan, two card asks, the degree tiles, the cap tile and the fuse advisor."""
     c, record = _wm_house(state, {"heat_pump_max_power": 16.0, **more})  # a pump the fuse advisor's cap binds
-    c._optimization_result, handed = object(), [record.inputs]
+    c._optimization_result, handed = _MtNs(timestamps=()), [record.inputs]
 
     async def _keep(_hass, _optimizer, inputs):
         handed.append(inputs)
