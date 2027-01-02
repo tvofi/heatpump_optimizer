@@ -1,2 +1,0 @@
-SEAM weak custom_components/heatpump_optimizer/solve_gate.py:217 _GATES (the value reaches its key: SolveGate.extras = self._maybe_run_fuse_advisor; SolveGate.unplanned -> SolveGate.extras = self._maybe_run_fuse_advisor)
-RESULT registries=5 weak_registries=46 seams=1

@@ -1,3 +1,0 @@
-guarded  pump_arbiter.py:1139 space_setpoint <- 5.0
-guarded  pump_arbiter.py:1163 space_setpoint <- 5.0
-RESULT seams=2 instances=0
