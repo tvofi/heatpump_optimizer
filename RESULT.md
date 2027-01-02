@@ -1,4 +1,4 @@
-Design done: a09e4aef29d47159af53bb2177038dda99b5a5cb
+Design done: 31558c940bf278e54fcb8641c410d522bb61e286
 # R13-HYBRID-SOURCE: who makes the hot water, one answer
 Note: `design.md` on `refs/heads/design/r13-hybrid-source`; the prototype, its probes and their output are under `spike/`. Base `ec1084575a6c`, the hot-water step in progress. The step pass has no branch yet; section 7 names what to re-read when it has one.
 
