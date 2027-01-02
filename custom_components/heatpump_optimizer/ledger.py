@@ -112,10 +112,10 @@ PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "
 #: The running sums the stored house keeps per room (``saving_house._told``).
 HOUSE_SUMS = 9
 
-#: The share of a month's settled intervals in which the thermostat's house drew heat, and the least a saving is stated for:
-#: a thermostat that stood still nine hours in ten had nothing to save on, and what is left is how the windows stood.
-REFERENCE_HEATS_META = "reference_heats"
-LEAST_HEATED = 0.1
+#: The heat the house lost beyond what the model knows and the heat it was given, kWh an interval, and the share of the
+#: second from which a month states no saving: where so much went unseen, which of the two houses lost it is a guess.
+HEAT_UNSEEN_META, HEAT_GIVEN_META = "heat_unseen", "heat_given"
+MOST_UNSEEN = 0.25
 
 #: What the settlement books, each named as ``add_savings_settlement``'s keyword; the first two are ``saving_house.settled``'s.
 SETTLEMENT_KEYS = ("baseline_kw", "stored_kw_th", "comfort_kw", "steady_cop")
@@ -677,8 +677,9 @@ class MonthlyLedger:
             **{key: pending.get(key) for key in SETTLEMENT_KEYS},
         )
         if settled:
-            if (heats := pending.get("reference_heats")) is not None:
-                self.observe_meta_mean(when, REFERENCE_HEATS_META, heats)
+            for name in (HEAT_UNSEEN_META, HEAT_GIVEN_META):
+                if (kwh := pending.get(name)) is not None:
+                    self.observe_meta_mean(when, name, kwh)
             self._book_fuel(when, pending.get("fuel") or {}, dt)
             if first:
                 self._entry(when, "meta", FUEL_ACCOUNT_META, {"sum": 1.0, "count": 1})
@@ -998,9 +999,9 @@ def build_savings_row(
     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
     below_floor = not old_basis and below_meter_floor(
         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
-    heats = ledger.meta_mean(key, REFERENCE_HEATS_META)
-    idle = not old_basis and heats is not None and heats < LEAST_HEATED
-    stated = None if old_basis or below_floor or unpriced or idle else saved
+    unseen = (ledger.meta_mean(key, HEAT_UNSEEN_META) or 0.0) > MOST_UNSEEN * (ledger.meta_mean(key, HEAT_GIVEN_META) or 0.0)
+    heat_unseen = unseen and not old_basis
+    stated = None if old_basis or below_floor or unpriced or heat_unseen else saved
     return {
         "month": key,
         "baseline_sek": baseline_sek,
@@ -1009,7 +1010,7 @@ def build_savings_row(
         "savings_pct": savings_pct(baseline_sek, stated),
         "old_basis": old_basis,
         "below_meter_floor": below_floor,
-        "reference_idle": idle,
+        "heat_unseen": heat_unseen,
         "estimated": estimated,
         "meter_calibration": None if calibration is None else round(calibration, 3),
         "calibration_basis": calibration_basis,
@@ -1023,7 +1024,7 @@ def savings_wait_reason(rows: Sequence[Any]) -> str | None:
     """Why published ``rows`` state no open saving, ``None`` where they do.
 
     With an open (``estimated``) row, which of ``build_savings_row``'s four
-    causes withholds it: ``old_basis``, ``reference_idle``, ``below_meter_floor``, else
+    causes withholds it: ``old_basis``, ``heat_unseen``, ``below_meter_floor``, else
     ``fuel_unpriced`` (unpriced fuel hours, or a wood or hybrid month booked
     before its fuel basis). Without one, ``open_month_coverage`` while closed
     months have rows (``MIN_COVERAGE_HOURS``), ``settled_savings_month`` with none.
@@ -1035,8 +1036,8 @@ def savings_wait_reason(rows: Sequence[Any]) -> str | None:
         return None
     if row.get("old_basis"):
         return "old_basis"
-    if row.get("reference_idle"):
-        return "reference_idle"
+    if row.get("heat_unseen"):
+        return "heat_unseen"
     return "below_meter_floor" if row.get("below_meter_floor") else "fuel_unpriced"
 
 

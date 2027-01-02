@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, Callable, Mapping, NamedTuple
 import numpy as np
 
 from .drift import stored_instant, utc_elapsed_seconds, utc_shift
-from .ledger import HOUSE_SUMS
+from .ledger import HEAT_GIVEN_META, HEAT_UNSEEN_META, HOUSE_SUMS
 from .thermal_model import ThermalState, WeatherSeries
 
 if TYPE_CHECKING:
@@ -54,12 +54,14 @@ Taught = list[list[float]]
 
 
 class Step(NamedTuple):
-    """One interval: the gap at its end, the thermostat's mean kW, and the heat the real house gained beyond its, kWh."""
+    """One interval: the gap at its end, the thermostat's mean kW, the heat the real house gained beyond its, kWh, what the
+    rooms are like, and the heat the real house lost beyond what the model foresaw, kWh."""
 
     gap: dict[str, Any]
     kw: float
     stored_kwh: float
     taught: Taught | None
+    unseen_kwh: float
 
 
 def _plus(a: Any, b: Any, sign: float = 1.0) -> Any:
@@ -153,7 +155,7 @@ def step(
         moved, taught = _unshared(_rooms(opt), moved, (foreseen, opening, closing, start, end), taught, hours)
     heat = opt._stored_thermal_energy
     gained = heat(_without_wood(closing)) - heat(_without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
-    return Step(moved, float(np.mean(kw)), gained, taught)
+    return Step(moved, float(np.mean(kw)), gained, taught, heat(_without_wood(foreseen)) - heat(_without_wood(closing)))
 
 
 def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mapping[str, Any], closing: ThermalState,
@@ -172,10 +174,12 @@ def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mappi
     fuel_kw = sum(float(kw) for kw, _cost in (pending.get("fuel") or {}).values() if kw is not None)
     source, known = ran
     ran_as = {**diag["planned"], "precipitation": diag["rain"], "external_heat_kw": fuel_kw, "valve_target": pending.get("valve_target"), "source": source}
-    now = step(opt, gap, opening, closing, ran_as, hours, target,
-               fire=pending.get("wood_heated") is True or not known, taught=(house or {}).get("taught"))
+    fire = pending.get("wood_heated") is True or not known
+    now = step(opt, gap, opening, closing, ran_as, hours, target, fire=fire, taught=(house or {}).get("taught"))
+    given = (fuel_kw + float(ran_as["electrical_power"]) * float(pending.get("steady_cop") or 0.0)) * hours
+    seen = {} if fire else {HEAT_UNSEEN_META: now.unseen_kwh, HEAT_GIVEN_META: given}
     return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap, "taught": now.taught},
-            "reference_heats": float(now.kw > 0.0), "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
+            **seen, "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
 
 
 def guarded(pending: Mapping[str, Any], settle: Callable[[], dict[str, Any]]) -> dict[str, Any]:
