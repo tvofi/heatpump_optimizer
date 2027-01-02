@@ -161,9 +161,15 @@ def parse(first):
     return m and (m[1] or m[3] or m[5] or "Stopped:", m[2] or m[4] or m[6] or "")
 
 
+def marked(tip):
+    """Whether `done` made this record's result. A later sign of life carries the mark on while RESULT.md stays as it was."""
+    have(tip)
+    return bool(re.search(r"^Read: \d+\nResult: done$", git("log", "-1", "--format=%B", tip), re.M))
+
+
 def result(tip):
-    """The first line of a finished record, "" while its seat holds it: only `done` marks its commit."""
-    return first_line(files(tip)) if re.search("^Result: done$", git("log", "-1", "--format=%B", tip), re.M) else ""
+    """The first line of a finished record, "" while its seat holds it."""
+    return first_line(files(tip)) if marked(tip) else ""
 
 
 def verdict(first, brief, at):
@@ -224,7 +230,9 @@ def board(now=None):
         jid = n[:-3]
         tip = recs.pop(jid, None)
         if flaws(read(names[n])):
-            out.append(f"BROKEN {jid} - its header: {flaws(read(names[n]))}")
+            out.append(f"BROKEN {jid} {(tip or '-')[:12]} its header: {flaws(read(names[n]))}")
+            if not tip:
+                continue
         if not tip:
             out.append(f"OPEN {jid} -")
             continue
@@ -263,6 +271,7 @@ def take(model):
 
 def holder(tip):
     """The seat named in the claim, the record's first commit."""
+    have(tip)
     return (re.findall(r"^Seat: (\S+)$", git("log", "--first-parent", "--format=%B", tip), re.M) or ["unknown"])[-1]
 
 
@@ -291,7 +300,8 @@ def say(jid, text, folder=None, result=False, work=None, out=lambda m: None):
         if said[read_to:]:
             raise Refused("a message is unread: say first, then done")
         verdict(first_line(new), read(names[jid + ".md"]), at)
-    c = commit(tree({**old, **new, **{n: b for n, b in old.items() if n=="BRIEF.md"}}), f"{text}\n\nRead: {read_to}" + "\nResult: done" * result, at[ref], work)
+    stands = result or (marked(at[ref]) and new.get("RESULT.md", old.get("RESULT.md"))==old.get("RESULT.md"))
+    c = commit(tree({**old, **new, **{n: b for n, b in old.items() if n=="BRIEF.md"}}), f"{' '.join(text.split())}\n\nRead: {read_to}" + "\nResult: done" * stands, at[ref], work)
     if not push((ref, at[ref], c)):
         raise Refused(f"{jid}'s record moved under this seat: another writer, or it was closed")
     for m in said[read_to:]:

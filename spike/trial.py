@@ -146,6 +146,9 @@ def t_holder():
         pass
     print("a say cut off after its push; the next two show:", jobs.say("x", "again"), jobs.say("x", "again"), end=" | ")
     print("done then:", refused(jobs.say, "x", "done", res, True))
+    jobs.say("x", "one more word"); print("a bare say after done:", jobs.board(), end=" | ")
+    jobs.say("x", "Result: done", folder(d, "x2", RESULT="Done: " + "b" * 40 + "\n")); print("a say with another result:", jobs.board(), end=" | ")
+    me("two"); os.chdir(d + "/c1"); print("a stranger in a new clone:", refused(jobs.say, "x", "hello")); me("one"); os.chdir(d + "/c0")
     bad = ({"Rank": "CP"}, {"Silent": "1h"}, {"Kind": "fixx"}, {"Model": "opsu"}, {"Kind": "fix-review", "Head": "abc"}, {"Kind": "design-review", "Head": "a" * 40})
     print("a wrong header refused at add:", sum(refused(jobs.add, "bad", brief(d, "bad", **{**ok, **h})) is not None for h in bad), "of 6", end=" | ")
     q = jobs.refs(jobs.Q)[jobs.Q]; names = jobs.files(q)

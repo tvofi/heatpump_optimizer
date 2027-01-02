@@ -1,17 +1,17 @@
 trial.py on a scratch origin: design, deliver, holder
 
 board, both returned:
-   RETURNED review-r13-a 24b76e1d2ab4 Design review: approve a330caa8010888ccc87f9f69be7829c2c00dd1a7
-   RETURNED review-r13-b 2dee913cccdc Design review: approve f5ffbb2817648f66f4141dc1eab23c42659abb15
+   RETURNED review-r13-a 5871ab2ca3c9 Design review: approve f8d81bffeb45f346c6aa33df1a935302551f39a5
+   RETURNED review-r13-b c5894913c47b Design review: approve 6e8d1a20e63c8318debd99bab637da265aaa0d4f
 board, one closed:
-   RETURNED review-r13-b 2dee913cccdc Design review: approve f5ffbb2817648f66f4141dc1eab23c42659abb15
+   RETURNED review-r13-b c5894913c47b Design review: approve 6e8d1a20e63c8318debd99bab637da265aaa0d4f
 design-verdict written by the close: ['r13-a'] | the other still owed: True
 close on a moved design: the design moved under the review | still owed: True
 the same id again: review-r13-a has been used: one job, one record
 a closed seat speaks: review-r13-a is closed: stop
-a verdict on another head: the result names b81b075b81f6, the job asked about d590b2698300
+a verdict on another head: the result names d4d0d5f49224, the job asked about 0c2759cd8255
 messages: ['1 STOP', '2 NOTE two'] then []
-46 minutes later: ['SILENT review-7 154d697c1f37 47 min']
+46 minutes later: ['SILENT review-7 23f6383494a8 46 min']
 origin gone: exit 2 UNREAD
 taken first: b-first
 close before confirm: verdict/7 does not hold this verdict: confirm it first | still owed: True
@@ -24,20 +24,21 @@ close on a moved design: the design moved under the review
 the same, called void: closed | verdict branches: [] | board: []
 asked before its pull request: verdict/8 does not hold this verdict: confirm it first | once signed on verdict/8: closed
 unfinished work kept by the archive: True | by a branch: False
-a claim that crossed a close: ['STRAY late f3b011ea49c6 its job is closed'] | the seat: late is closed: stop | closed: [] refs/jobs/done/late-stray...
+a claim that crossed a close: ['STRAY late 4b581f37af83 its job is closed'] | the seat: late is closed: stop | closed: [] refs/jobs/done/late-stray...
 a claim whose answer was lost: once | the board: []
 an origin that takes no push: origin takes no push: denied by a rule
 the seat that wrote the head asks for work: NO-JOB | another seat: own
-the log: close review-z 1f51f1ce3a95a31c935207f8cce3cb251447991d [design-review r13-z] void: the design moved: Design review: approve 1d40f7d9c42d7fd70be13358b094dad6589b5eaf
+the log: close review-z 76d804787336c1c77c1c30c5f8e04cf7377640d7 [design-review r13-z] void: the design moved: Design review: approve d5e1bee67964e8f28598a824c35fb2433f0bfcb2
 another seat's done: x is held by another seat | the holder's done with a message unread: a message is unread: say first, then done
 a say cut off after its push; the next two show: ['1 STOP'] [] | done then: None
-a wrong header refused at add: 6 of 6 | one broken brief in the queue: ['BROKEN bad - its header: Rank Silent', 'OPEN bad -', 'OPEN good -', 'RETURNED x 50821ad2cb11 Done: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] take gives good
+a bare say after done: ['RETURNED x 5969bc05bdcb Done: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] | a say with another result: [] | a stranger in a new clone: x is held by another seat
+a wrong header refused at add: 6 of 6 | one broken brief in the queue: ['BROKEN bad - its header: Rank Silent', 'OPEN good -'] take gives good
 the record holds its brief: True
 
-tell, race and closerace, before the last four changes to jobs.py (who holds the job, when a message counts as read, the brief in the record, the check of the header)
-tell: two writers, 30 messages each: 60 kept, numbers in order True, each 0.10 s in the middle, 3.49 s at most
+tell, race and closerace, before the last change to jobs.py (a sign of life after done)
+tell: two writers, 30 messages each: 60 kept, numbers in order True, each 0.07 s in the middle, 2.41 s at most
 race: 60 jobs, two seats at once: 30+30 claims, held twice 0, never held 0, 8 s
-close against say: 25 jobs, words written 31, lost 0, closes refused and read again 11, left in the queue 0, job branches left 0
+close against say: 25 jobs, words written 36, lost 0, closes refused and read again 15, left in the queue 0, job branches left 0
 
 On the base, with bus.sh as it is: a reviewer on a machine with an empty state folder hands in its verdict
   bus.sh push-verdict 7 VERDICT.md ev
@@ -67,8 +68,8 @@ the same, after: 768.5 MB in 267.9 s | the archive, only when asked for: 800.2 M
   (both clones bring the whole history of main along, through the design branches)
 what their objects that main lacks take on disk (git rev-list --objects --disk-usage --not main): before 147650434 bytes, after 760351 bytes, the queue with its whole log
 
-replay.py again, 60 real jobs, none of them a review, before the same four changes (the last line is the size on disk, no fetch was measured; the label in replay.py says so now)
+replay.py again, 60 real jobs, none of them a review, before the same change (the last line is the size on disk, no fetch was measured)
 results a close refused, then called void: 0
 60 real jobs, 192 branches -> 1 branch and 60 archived records; their results: {'no result line': 60}; design verdicts written by the close: 0
-commits lost 0, results that differ 0, a close takes 0.38 s in the middle, 0.64 s at most (add, record and close: 70 s)
-what a clone that has main fetches for them: before 63174895 bytes, after 178466 bytes, the queue with its whole log
+commits lost 0, results that differ 0, a close takes 0.37 s in the middle, 0.59 s at most (add, record and close: 65 s)
+what their objects that main lacks take on disk: before 73311985 bytes, after 178433 bytes, the queue with its whole log
