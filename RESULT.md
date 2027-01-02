@@ -1,5 +1,5 @@
 INCOMPLETE
-R13-PAUSE, design review while it is made. Read at `169c0d1ff6` (design/r13-pause-wip): draft note and prototype. Not frozen, so no verdict yet; as it stands points 1 to 4 would be `revise`. Change and test for each point: FOUND.md.
+R13-PAUSE, design review while it is made. Read at `169c0d1ff6` (design/r13-pause-wip): draft note and prototype. Still the newest head at 01:48Z and not frozen, so no verdict yet; as it stands points 1 to 4 would be `revise`. Change and test for each point: FOUND.md.
 
 ## Findings, heaviest first
 1. **Blocking.** Optimizer Off, a tap on Pause, a tap to take it back: the optimizer is on and the pump is written to. `pause.comes_back`, `async_set_mode`. Should: Off again, nothing written. Run on the design's rig: mode `auto`, `number.dhw 40`, `number.flow 25`, `switch.hp off`.
