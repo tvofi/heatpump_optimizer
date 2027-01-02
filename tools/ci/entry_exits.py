@@ -193,9 +193,9 @@ ROWS = (
 
 
 def copied(dst: Path) -> Path:
-    """The files of HOLDS, as a repository of its own. Not a clone: that reads ROOT's objects, and a step
+    """The tracked files of HOLDS, as a repository of its own. Not a clone: that reads ROOT's objects, and a step
     that does is started for every diff."""
-    ls = subprocess.run(["git", "ls-files", "-z", "-c", "-o", "--exclude-standard", "--", *HOLDS], cwd=ROOT, capture_output=True,
+    ls = subprocess.run(["git", "ls-files", "-z", "--", *HOLDS], cwd=ROOT, capture_output=True,
                         text=True, check=True).stdout
     for rel in filter(None, ls.split("\0")):
         if (ROOT / rel).is_file():
