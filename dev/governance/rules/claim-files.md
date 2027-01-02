@@ -1,5 +1,5 @@
 ---
-description: Claim-file conflicts are prevented by the claimnotes merge driver, not repaired after the fact
+description: The claimnotes merge driver prevents claim-file conflicts locally; GitHub has none
 paths:
   - "tests/golden/**"
 ---

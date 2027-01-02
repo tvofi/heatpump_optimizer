@@ -117,6 +117,7 @@ standing-seat liveness step keep the seats alive.
 - [`carry_fold.py`](instruments/carry_fold.py.md) — the orchestrator's pre-merge writer for a body's `Carry: <GROUP>` items, asserting each id landed after the fold
 - [`roster_sync.py`](instruments/roster_sync.py.md) — derives the factual half of a roster group's `resume` from pull-request state
 - [`roster_queue.py`](instruments/roster_queue.py.md) — the `roster-drain` beat row's queue runner
+- [`seat_name.sh`](instruments/seat_name.sh.md) — the git name a tool or the hook commits under, with the plain base and one stderr line when `seats.py` gives none; never a stop
 - [`seat_venv.sh`](instruments/seat_venv.sh.md) — builds the seat interpreter venvs reproducibly and installs the `shims/`
 - [`selftest_wiring.py`](instruments/selftest_wiring.py.md) — refuses a self-testing file under `tools/` (widened from `tools/audit/seat/` by #2444's forward-carry) that no workflow `run:` line, comments removed, invokes with its self-test (`--check`, `--self-test`)
 - [`tick_loop.sh`](instruments/tick_loop.sh.md) — the tick's driver loop (tvofi approved, 2026-10-18)

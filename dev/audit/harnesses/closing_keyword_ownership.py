@@ -86,8 +86,8 @@ CLAUSE_END = re.compile(r"[.!?]\s+")
 # rather than another arm.
 ARM_LINE = re.compile(r"several (?:references in one clause|issues)")
 
-# The twelve instances the round-1 reviewer's rule returned (evidence/class-probe.txt
-# at review/2342). Eleven of them are the six seams; the last two are the shapes
+# The instances the round-1 reviewer's rule returned (evidence/class-probe.txt
+# at review/2342). All but the last two are the six seams; the last two are the shapes
 # whose scope this harness argues for, kept beside them so the difference is
 # visible rather than asserted.
 REVIEWER = [

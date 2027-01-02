@@ -113,7 +113,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 18 services, entry migrations
+├── __init__.py           # Setup and unload, the 16 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -121,10 +121,11 @@ custom_components/heatpump_optimizer/
 │                         #   non-finite numeric leaves
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
-├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
-├── assistant.py          # Pure AI setup assistant core: catalog projection,
-│                         #   shape guard, redacted brief table, hpo-suggest/1 parser
-├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
+├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
+├── setting_ranges.py     # Every setting as data: page, default, field, range and unit, what
+│                         #   shows it, and which mode reads an assigned entity
+├── setting_rules.py      # Which settings contradict each other or switch one another off: one
+│                         #   judge for the forms, the wizard, the card's actions and every start
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── schema_lib.py         # The schema library the form and service modules share, typed as
@@ -360,7 +361,7 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 18 services: schemas, handlers and registration
+├── services.py           # The domain's 16 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -377,7 +378,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 18 service definitions
+├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── da.json           # Danish
@@ -394,7 +395,7 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
+and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `price_feed`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
 `store`, `supply_hold`, `tank_memory`, `thermal_learning`, `weather_feed`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
@@ -472,12 +473,11 @@ declared Python 3.13, and it is comfortably above the 2024.6.0 that
 `runtime_data` needs.
 
 **The floor is now 2025.6.0, set by an API again.** The eight actions that change an
-installation's configuration or learned state, plus the two read-only AI setup
-assistant actions (`export_tuning_brief` and `suggest_settings`), are registered
+installation's configuration or learned state are registered
 admin-only, through
 Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
-`supports_response` and drops the handler's return value, so nine of those
-ten actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` and drops the handler's return value, so seven of those
+eight actions would lose the response an automation reads; at 2025.6.0 it passes
 `supports_response` through and returns the response. 2025.6.0's own metadata
 says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 
@@ -523,15 +523,16 @@ Each bullet names the module that owns one rule, and what the rule is.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
 - **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
 - **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to any published rows by id (no zone rows are published yet, so the card reads the setup layout alone). The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
-- **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
+- **One options page template.** `setting_ranges.py` holds every setting as a row of data, and `config_flow.py` renders the options pages that edit stored fields from it. The actions, the comfort learner and the store's limits take a setting's range from the same row. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
 
 ## Where to start reading
 
 - Changing what the optimizer *wants*: `optimizer.py`, then the cost terms in
   its module docstring.
 - Changing what the house *does*: `thermal_model.py`.
-- Adding a setting: `const.py` for the key and default, `config_flow.py` for
-  the page it belongs on, then wherever it is read.
+- Adding a setting: `const.py` for the key and default, `setting_ranges.py` for
+  its row (page, field, range), `setting_rules.py` where another setting bounds
+  it or switches it off, then wherever it is read.
 - Adding an entity: the platform module, plus `strings.json`, `translations/en.json`
   and every other catalogue under `translations/` for its name. Display names come from the translation key, and
   `tests/entities.py` pins the entity counts the README publishes against the

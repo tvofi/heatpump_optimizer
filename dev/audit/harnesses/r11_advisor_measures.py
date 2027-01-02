@@ -292,7 +292,7 @@ def _ends(opt, params, asked, j, pv):
 
 def arm_pvloop():
     """The truth the pv arm's range is read against: a schedule ask's closed loop on the house with and
-    without the surplus, beside the estimate's two ends at the loop's first solve."""
+    without the surplus, beside the estimate's two ends."""
     from concurrent.futures import ProcessPoolExecutor
 
     opt, params = seams.build()

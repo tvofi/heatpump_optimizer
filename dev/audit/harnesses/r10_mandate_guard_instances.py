@@ -7,7 +7,7 @@
 guard: #201 comment 6546832523 as first posted (read from the API's edit
 history, so no copy of the text is kept here). The same text with the
 group's name replaced is tested too, each handed to the tree's
-`gh_comment.py post --dry-run` for #201. One line per body:
+`gh_comment.py post --dry-run` for the record issue. One line per body:
 `RESULT body=<field|field-without-word> rc=<rc> last=<its last line>`.
 Defect present: the field text exits 0. Fixed: it exits 2 (REFUSED) and the
 null body exits 0. The fixed tree reads the live #201 thread for its grants.

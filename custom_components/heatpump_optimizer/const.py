@@ -19,9 +19,10 @@ CONFIG_ENTRY_VERSION: Final = 7
 # The minor version: 2 stores each key in its one place (``entry_config.placed``).
 # 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
 # 4 migrates dhw_combi_tank_enabled to combi_store as two ordinary tanks (R12-OWNER-COMBI-LAYERED).
+# 5 marks a comfort weight set before comfort was priced per currency (#5184).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 4
+CONFIG_ENTRY_MINOR_VERSION: Final = 5
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -256,13 +257,14 @@ FLOW_UNIT_TO_KG_S: Final = {
 # the same physical plant in °F (#961); a device-class-less sensor can carry
 # the bare spellings some hubs publish. degC is the identity row so a metric
 # read passes through unchanged, bit-for-bit.
+_FAHRENHEIT_TO_C: Final = (-32.0, 5.0 / 9.0)
 TEMPERATURE_UNIT_TO_C: Final = {
     "°C": (0.0, 1.0),
     "C": (0.0, 1.0),
     "degC": (0.0, 1.0),
-    "°F": (-32.0, 5.0 / 9.0),
-    "F": (-32.0, 5.0 / 9.0),
-    "degF": (-32.0, 5.0 / 9.0),
+    "°F": _FAHRENHEIT_TO_C,
+    "F": _FAHRENHEIT_TO_C,
+    "degF": _FAHRENHEIT_TO_C,
     "K": (-273.15, 1.0),
 }
 
@@ -776,9 +778,6 @@ SERVICE_DEBUG_COLLECT: Final = "debug_collect"
 SERVICE_RESET_HEAT_LOSS: Final = "reset_heat_loss_learners"
 #: R10-FACTORY-RESET — one entry's settings, learners or both to their defaults.
 SERVICE_FACTORY_RESET: Final = "factory_reset"
-#: R11-AI-SETUP-ASSISTANT — export tuning brief and validate pasted assistant suggestions.
-SERVICE_EXPORT_TUNING_BRIEF: Final = "export_tuning_brief"
-SERVICE_SUGGEST_SETTINGS: Final = "suggest_settings"
 MANUAL_PLAN_STORE_VERSION: Final = 1
 # A full solve is seconds of CPU. Dragging a slider must not trigger one per
 # pixel, so simulation requests are rate-limited to this interval.
@@ -1488,6 +1487,7 @@ CONF_RAIN_HEAT_LOSS_MULTIPLIER: Final = "rain_heat_loss_multiplier"  # multiplie
 CONF_OPTIMIZATION_INTERVAL: Final = "optimization_interval"  # minutes
 CONF_PRICE_WEIGHT: Final = "price_weight"
 CONF_COMFORT_WEIGHT: Final = "comfort_weight"
+CONF_COMFORT_WEIGHT_OLD_SCALE: Final = "comfort_weight_old_scale"  # no field: set by the migration to 7.5, dropped by comfort_learning.restated_options
 
 # Defaults
 DEFAULT_TARGET_TEMP: Final = 21.0

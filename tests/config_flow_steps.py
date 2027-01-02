@@ -129,7 +129,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, room_source, setting_ranges, setting_rules, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -699,7 +699,7 @@ def shows(result, step_id):
     return result.get("type") == "form" and result.get("step_id") == step_id
 
 
-FINISH_SETUP_OPTIONS = ("quick_setup", "assistant_setup", "temperature", "finish_now")
+FINISH_SETUP_OPTIONS = ("quick_setup", "temperature", "finish_now")
 
 
 def offers_finish_setup(result):
@@ -999,7 +999,7 @@ async def duplicate_and_null_control():
         flat_invalid
         and nested_ok
         and const.CONF_WEATHER_ENTITY not in nested
-        and nested.get("indoor", {}).get(const.CONF_INDOOR_TEMP_ENTITY)
+        and nested.get("temperatures", {}).get(const.CONF_INDOOR_TEMP_ENTITY)
         == "sensor.indoor"
         and lifted.get(const.CONF_INDOOR_TEMP_ENTITY) == "sensor.indoor"
         and lifted.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY)
@@ -2150,11 +2150,10 @@ async def options_pv_forecast_list():
 
 async def page_save_table():
     """Every options page saves through its one row of ``_SAVES``, and a page
-    writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
+    writes what that row returns, nothing else."""
     R.section("options: every page's save is one row of the save table")
     saves = config_flow._SAVES
-    # zone_groups has no registry rows; its save row is the assistant's.
-    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"} | {"zone_groups"}
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
     R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
             set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
     calls = []
@@ -2642,11 +2641,6 @@ async def combi_store_rule() -> None:
     _res, errors, _opts = await save("thermal_model", weak, {const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0})
     check("opt_thermal_model", "happy", "a true outlet limit is saved", not errors, str(errors))
 
-    flow, _e, _ = fresh_options({**weak, **at55})
-    form = await flow._render_assistant_review(submitted={const.CONF_BUFFER_MAX_TEMP: 50.0})
-    said = form.get("description_placeholders") or {}
-    check("opt_assistant", "error", "the assistant's review carries the figures of a refusal it repeats",
-          (said.get("store_needed"), said.get("store_max")) == ("69", "50"), str(said)[:300])
     root = pathlib.Path(config_flow.__file__).parent
     for path in (root / "strings.json", *sorted((root / "translations").glob("*.json"))):
         options = json.loads(path.read_text(encoding="utf-8"))["options"]
@@ -3829,7 +3823,7 @@ async def entity_clear_survives_the_flow_manager():
     R.section("options: a cleared entity picker survives the flow manager")
     rows = [
         row for row in config_flow._OPTION_FIELDS
-        if row.default is config_flow._STORED
+        if row.default is config_flow.STORED
     ]
     pages = list(dict.fromkeys(row.step for row in rows))
     check(
@@ -4607,7 +4601,7 @@ async def residual_statement_branches():
     try:
         config_flow._USER_SENSORS_GROUPS = (
             (
-                "indoor",
+                "temperatures",
                 (const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY),
             ),
         )
@@ -4625,7 +4619,7 @@ async def residual_statement_branches():
         "user_sensors",
         "happy",
         "the flat fields and the sections are one table: rebound to one group, both hold exactly its two pickers",
-        set(one_sections) == {"indoor"}
+        set(one_sections) == {"temperatures"}
         and one_flat == {const.CONF_INDOOR_TEMP_ENTITY, const.CONF_OUTDOOR_TEMP_ENTITY},
         f"sections={sorted(one_sections)} flat={sorted(one_flat)}",
     )
@@ -4633,7 +4627,7 @@ async def residual_statement_branches():
         "user_sensors",
         "happy",
         "the intact grouping table hides nothing: only the three sections, holding every flat field",
-        set(intact) == {"indoor", "solar", "plant"} and in_sections == intact_flat and len(intact_flat) == 14
+        set(intact) == {"temperatures", "solar", "plant"} and in_sections == intact_flat and len(intact_flat) == 14
         and all(value.options == {"collapsed": False} for value in intact.values()),
         f"keys={sorted(intact)} missing={sorted(intact_flat - in_sections)}",
     )
@@ -5610,16 +5604,6 @@ async def options_cross_page_save_scope():
                 flow.hass.states.set(entity_id, state)
             result = await recover(flow, page, answers, rest=((page, dict(SAVE_CLOSE)),))
             recovered = result.get("type") == "create_entry"
-        if _nightly.empty_submit_refused(page, result):
-            # R11-HOTFIX-AI-ASK-SILENT: the assistant page offers no setting and
-            # refuses an empty submit on the page; the user pastes a reply and
-            # saves its review, on the same flow.
-            from heatpump_optimizer import assistant as _assistant_mod
-            reply = json.dumps({"format": "hpo-suggest/1", "items": [
-                {"key": const.CONF_PRICE_WEIGHT, "value": 2.5, "reason": "r"}]})
-            result = await recover(flow, page, {_assistant_mod.ANSWER_FIELD: reply}, rest=(
-                (page, {const.CONF_PRICE_WEIGHT: 2.5, const.CONF_AFTER_SAVE: config_flow.AFTER_SAVE_CLOSE}),))
-            recovered = result.get("type") == "create_entry"
         clobbered = {
             key: entry.options.get(key)
             for key, value in CROSS_PAGE_SEED.items()
@@ -5748,7 +5732,7 @@ async def registry_drives_every_page():
     Flow = config_flow.HeatPumpOptimizerOptionsFlow
     pages = [p.step for p in config_flow._OPTION_PAGES]
     rows = getattr(config_flow, "_OPTION_FIELDS", ())
-    dynamic_rule = getattr(config_flow, "_DYNAMIC", None)
+    dynamic_rule = config_flow.DYNAMIC
 
     # The table against the code. Deriving the root menu and submenus from one column made
     # "the menus partition the pages" true by construction. The invariant with
@@ -5759,7 +5743,7 @@ async def registry_drives_every_page():
         for name in dir(Flow)
         if name.startswith("async_step_")
     } - {"init", "back", "zone_group", config_flow.setup_page.APPLY_STEP,
-         *(f"take_over_{k}" for k in config_flow.setup_page.setup_check.SUGGESTED_SPECS),
+         *(f"take_over_{k}" for k in config_flow.setup_page.setup_check.SUGGESTED_KEYS),
          *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
@@ -5772,7 +5756,7 @@ async def registry_drives_every_page():
     )
 
     # Transient controls a page renders that are NOT registry rows (including the pre-fill
-    # page's device pick and assistant/factory_reset/find_setting/quick_setup): (#1067 W1067-G7b-1). It is read once, to decide where
+    # page's device pick and factory_reset/find_setting/quick_setup): (#1067 W1067-G7b-1). It is read once, to decide where
     # that visit's suggestions come from, and never stored -- so it has no
     # ``_F`` row, no default and no entry in ``_ABSENT_FALLBACKS``. The check
     # below would otherwise refuse it. This is a design choice stated rather
@@ -5798,8 +5782,6 @@ async def registry_drives_every_page():
     # The zone list's pick opens a zone or finishes; the groups it saves are
     # the editor's draft, never a posted field.
     transient["zone_groups"] = {"zone_pick"}
-    from heatpump_optimizer import assistant as _assistant_mod
-    transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
     # building pages': the questionnaire's one field list serves two flows by
     # design (``_questionnaire_fields``), and the two wood probes are the
@@ -5912,7 +5894,7 @@ async def registry_drives_every_page():
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
-    roster = set(config_flow._FLOW_OPTIONAL_ENTITY_KEYS)
+    roster = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow.STORED}
     check(
         "registry",
         "happy",
@@ -6671,7 +6653,7 @@ async def self_check():
             sensors_schema(nested)
         except (vol.Invalid, vol.MultipleInvalid):
             nested_ok = False
-        caught = not (nested_ok and isinstance(nested.get("indoor"), dict))
+        caught = not (nested_ok and isinstance(nested.get("temperatures"), dict))
         outcomes.append(
             (
                 "user_sensors nest is identity",
@@ -7137,7 +7119,7 @@ _NOOP_ALT = {
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
 # The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
+_NOOP_STATIC_SKIP = ("config_flow.py", "setting_ranges.py", "setting_rules.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7277,8 +7259,8 @@ def _noop_candidates():
     """Every unstored key an untouched page can post, with the value it posts."""
     out = {}
     for row in config_flow._OPTION_FIELDS:
-        fallback = config_flow._absent_fallback(row)
-        if fallback is not config_flow._STORED:
+        fallback = setting_ranges.absent_value(row)
+        if fallback is not config_flow.STORED:
             out[row.key] = fallback
     out.update(config_flow._QUESTIONNAIRE_DEFAULTS)
     return out
@@ -7287,9 +7269,9 @@ def _noop_candidates():
 def _noop_computed(base):
     """The ``_Computed`` defaults ``_omit_unstored_computed`` drops, at ``base``."""
     return {
-        row.key: row.default.of(dict(base), FakeHass())
+        row.key: config_flow._computed(row, dict(base), FakeHass())
         for row in config_flow._OPTION_FIELDS
-        if isinstance(row.default, config_flow._Computed)
+        if isinstance(row.default, (config_flow.Computed, config_flow.Follows))
     }
 
 
@@ -7699,7 +7681,7 @@ async def untouched_option_pages_do_not_reload():
     # returns, each at the default it shows, so those keys are read from the
     # builder rather than from the row's own empty key.
     def _dynamic_keys(row):
-        if row.default is not config_flow._DYNAMIC:
+        if row.default is not config_flow.DYNAMIC:
             return []
         return [str(getattr(k, "schema", k)) for k in row.widget(minimal)]
 
@@ -7707,7 +7689,7 @@ async def untouched_option_pages_do_not_reload():
         page.step for page in config_flow._OPTION_PAGES
         if any(
             row.key in config_flow._ABSENT_IS_NOT_DEFAULT and row.key not in minimal
-            and config_flow._absent_fallback(row) is not config_flow._STORED
+            and setting_ranges.absent_value(row) is not config_flow.STORED
             and not (
                 no_dhw
                 and row.key in config_flow._DHW_PRESENCE_PAIR_DEFAULTS
@@ -8228,7 +8210,7 @@ async def options_modbus_prefill():
     power = await submit(flow_low, step, {const.CONF_HEAT_PUMP_MAX_POWER: 1.0})
     check(
         f"opt_{step}", "error", "a maximum power below the stored minimum is refused",
-        shows(power, step) and power.get("errors") == {"base": "min_power_above_max"}
+        shows(power, step) and power.get("errors") == {const.CONF_HEAT_PUMP_MAX_POWER: "min_power_above_max"}
         and entry_low.options == {const.CONF_HEAT_PUMP_MIN_POWER: 2.0},
         f"errors={power.get('errors')} options={entry_low.options}",
     )
@@ -8633,6 +8615,7 @@ async def config_flow_quick_setup():
             const.CONF_HEATED_AREA,
             const.CONF_UPPER_EMITTER,
             const.CONF_LOWER_EMITTER,
+            const.CONF_COMBI_STORE,
         },
         f"keys={sorted(rendered_keys(form))}",
     )
@@ -8758,9 +8741,9 @@ async def options_quick_setup():
     )
     check(
         "opt_quick_setup", "happy",
-        "the page asks exactly the questions the initial flow's quick setup asks",
+        "the page asks the initial flow's quick-setup questions, less the combi store its own page holds",
         shows(form, "quick_setup")
-        and rendered_keys(form) == rendered_keys(initial_form)
+        and rendered_keys(form) | {const.CONF_COMBI_STORE} == rendered_keys(initial_form)
         and after_save_offered,
         f"keys={sorted(rendered_keys(form))} after_save={after_save_offered}",
     )
@@ -9416,7 +9399,7 @@ async def every_price_source_is_read_before_it_is_saved():
     pages = {
         const.CONF_PRICE_ENTITY: ("entities", {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}, series),
         const.CONF_GRID_FEE_ENTITY: ("grid_fees", {const.CONF_GRID_FEE_MODE: "entity"}, number),
-        const.CONF_PV_EXPORT_PRICE_ENTITY: ("solar_pv", {const.CONF_PV_ENABLED: True}, number),
+        const.CONF_PV_EXPORT_PRICE_ENTITY: ("solar_pv", {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0}, number),
         const.CONF_SCENARIO_ENTITY: ("scenario_savings", {
             const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_TEMPLATE,
             const.CONF_SCENARIO_TEMPLATE: const.SCENARIO_TEMPLATE_ENTITY, const.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, series),
@@ -9527,7 +9510,7 @@ async def refused_fields_are_named():
         form = await flow.async_step_thermal_model(None)
     finally:
         si.async_get_cached_translations = real
-    low, high = config_flow.option_range(const.CONF_HEAT_PUMP_MAX_POWER)
+    low, high = setting_ranges.option_range(const.CONF_HEAT_PUMP_MAX_POWER)
     named = (form.get("description_placeholders") or {}).get("refused_fields")
     check(
         "opt_thermal_model", "error", "a stored value out of range is named by label and by the range declared, not widened",
@@ -9574,9 +9557,9 @@ async def refused_fields_are_named():
     for path in ("strings.json", *(f"translations/{lang}.json" for lang in ("en", *TRANSLATED_LANGS))):
         doc = json.loads((pathlib.Path(config_flow.__file__).parent / path).read_text(encoding="utf-8"))
         texts[path] = [key for flow_type in ("config", "options") for key in (
-            "stored_value_out_of_range", "scenario_invalid_number", "assistant_brief_failed")
+            "stored_value_out_of_range", "scenario_invalid_number")
             if key in doc[flow_type]["error"] and "{refused_fields}" not in doc[flow_type]["error"][key]]
-    check("_translations", "happy", "every catalogue's three errors read the placeholder", not any(texts.values()), f"{texts}")
+    check("_translations", "happy", "every catalogue's two errors read the placeholder", not any(texts.values()), f"{texts}")
 
 
 async def device_prefill_preview_texts():
@@ -10157,7 +10140,7 @@ def _page_stored_entities(step, base):
         for row in config_flow._page_rows(
             step, {**base, const.CONF_WOOD_FURNACE_ENABLED: True, const.CONF_HYBRID_SOURCE_ENABLED: True}
         )
-        if row.default is config_flow._STORED
+        if row.default is config_flow.STORED
     ]
     return {row.key: _stored_seed(row, i) for i, row in enumerate(rows)}
 
@@ -10323,7 +10306,7 @@ async def options_cleared_price_entity_is_refused():
         "error",
         "clearing the stored price entity under an entity source is price_entity_required",
         shows(result, "entities")
-        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "credentials": "price_entity_required"}
+        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "pricing": "price_entity_required"}
         and entry.options == stored,
         f"type={result.get('type')} errors={result.get('errors')} "
         f"stored={entry.options.get(const.CONF_PRICE_ENTITY)!r}",
@@ -10349,11 +10332,11 @@ async def options_cleared_price_entity_is_refused():
 # number field or that has no row, rather than answering another row's range or None (simulate_plan reads it).
 _or_weight = next(r.widget.config for r in config_flow._OPTION_FIELDS if r.key == const.CONF_COMFORT_WEIGHT)
 R.check("option_range reads the options table's own number selector for its key",
-        config_flow.option_range(const.CONF_COMFORT_WEIGHT) == (_or_weight["min"], _or_weight["max"])
-        and config_flow.option_range(const.CONF_MIN_TEMP) != config_flow.option_range(const.CONF_MAX_TEMP))
+        setting_ranges.option_range(const.CONF_COMFORT_WEIGHT) == (_or_weight["min"], _or_weight["max"])
+        and setting_ranges.option_range(const.CONF_MIN_TEMP) != setting_ranges.option_range(const.CONF_MAX_TEMP))
 for _or_key in (const.CONF_PREFILL_OFFER, "no_such_option_key"):
     try:
-        config_flow.option_range(_or_key)
+        setting_ranges.option_range(_or_key)
         _or_raised = False
     except KeyError:
         _or_raised = True
@@ -10663,10 +10646,10 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The pre-fill page's uncapped-schedule rule, on the stored fraction.
     windows = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
-    same(lambda v: config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
-         config_flow._silent_schedule_errors(windows, {}), "config_flow._silent_schedule_errors")
+    same(lambda v: setting_rules.refusals(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
+         setting_rules.refusals(windows, {}), "setting_rules.refusals on the silent schedule")
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused",
-            config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
+            setting_rules.refusals(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
             == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"})
 
     R.check("R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area",
@@ -10796,11 +10779,6 @@ async def helper_boundaries():
     alike = [const.same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
     check("_helpers", "error", "a boolean is never a number's other type; null: 5 as text or a float, and True twice, are",
           mixed == [False] * 4 and alike == [True] * 3, f"{mixed} {alike}")
-    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, const.same_setting)
-            for old, new in ((1, True), (5, "5"), (True, True))]
-    check("_helpers", "error", "the assistant's review keeps True posted over a stored 1; null: it drops \"5\" over 5",
-          kept == [{"k": True}, {}, {}], repr(kept))
-
     # The widened bound, 1.5 from a declared 0: only a real number is a grid, and its base too.
     grid = [config_flow._on_grid(0.0, 1.5, 0.0, step, math.floor)
             for step in (True, float("nan"), "1", np.float32(1), np.int64(1), 0, "any", 1, 1.0)]
@@ -10914,8 +10892,8 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, the set-up check, Quick setup, assistant, reset, find and all_settings",
-          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "assistant", "factory_reset",
+          "the pages with no registry row are the overview, the set-up check, Quick setup, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "factory_reset",
                                         "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
@@ -11226,7 +11204,7 @@ async def options_all_settings():
           suggested and all(values.get(k) == "" for k in suggested), f"{suggested} -> {[values.get(k) for k in suggested]}")
     # A text or choice nobody saved prints what its row falls back to; a time the
     # user emptied prints empty, so the two read apart in a support request.
-    rows = [r for r in config_flow._OPTION_FIELDS if isinstance(r.default, config_flow._Suggested)]
+    rows = [r for r in config_flow._OPTION_FIELDS if isinstance(r.default, setting_ranges.Suggested)]
     fallback = {r.key: r.default.fallback for r in rows if r.default.fallback not in (None, "")}
     unsaved = FakeEntry(data={k: v for k, v in BASE_ENTRY_DATA.items() if k not in fallback})
     fresh = {s.key: s.value for s in index_of(options_over(unsaved, FakeHass()))}
@@ -11348,17 +11326,19 @@ async def options_settings_index_private():
     real = config_flow._OPTION_FIELDS
     text_widget = selector.TextSelector(selector.TextSelectorConfig())
     planted = "zz-planted-4244"
+    computed, drawn = config_flow._WORKED_OUT, {
+        "home_echo": lambda cur, hass: f"near {hass.config.latitude}",
+        "latitude": lambda cur, hass: planted,
+        "planted_echo": lambda cur, hass: f"copy {planted}"}
+    config_flow._WORKED_OUT = {**computed, **drawn}
     config_flow._OPTION_FIELDS = (*(r for r in real if r.key != const.CONF_SOLAR_LOCATION), *(
-        config_flow._F("solar_pv", key, config_flow._Computed(of), text_widget) for key, of in (
-            ("home_echo", lambda cur, hass: f"near {hass.config.latitude}"),
-            ("latitude", lambda cur, hass: planted),
-            ("planted_echo", lambda cur, hass: f"copy {planted}"))))
+        config_flow._F("solar_pv", key, config_flow.Computed(key), text_widget) for key in drawn))
     try:
         flow, _entry, hass = fresh_options()
         hass.config.latitude = 60.987654
         text = text_lines(await flow.async_step_all_settings(None))[0]
     finally:
-        config_flow._OPTION_FIELDS = real
+        config_flow._OPTION_FIELDS, config_flow._WORKED_OUT = real, computed
     check("opt_all_settings", "happy",
           "a default drawn from the home coordinates or from a redacted key is removed from every line",
           "[home_echo]: near **REDACTED**" in text and "[planted_echo]: copy **REDACTED**" in text
@@ -11373,7 +11353,7 @@ async def options_settings_index_perturbed():
     flow, *_ = fresh_options()
     base_text = text_lines(await flow.async_step_all_settings(None))[0]
     real = config_flow._OPTION_FIELDS
-    dropped = next(r for r in real if r.step == "comfort" and r.when is None and r.default is not config_flow._DYNAMIC)
+    dropped = next(r for r in real if r.step == "comfort" and r.when is None and r.default is not config_flow.DYNAMIC)
     config_flow._OPTION_FIELDS = tuple(r for r in real if r is not dropped)
     try:
         cut_text, cut_lines = text_lines(await flow.async_step_all_settings(None))
@@ -11450,7 +11430,7 @@ async def options_settings_index_optional_slots():
     from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
 
     R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
-    slots = config_flow._FLOW_OPTIONAL_ENTITY_KEYS
+    slots = tuple(dict.fromkeys(row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow.STORED))
     wrong = {}
     for key in slots:
         absent = fresh_options(pre_options={key: None})[0]
@@ -11927,6 +11907,7 @@ _ENTRY_WRITERS = {
     ("__init__.py", "async_migrate_entry"): "the effective mapping keeps its entity slots",
     ("coordinator.py", "_note_tibber_account"): "writes whose token it is alone",
     ("coordinator.py", "_async_rewrite_entry"): "a factory reset keeps the entity slots and the price source",
+    ("coordinator.py", "_async_restate_comfort"): "writes the comfort weight and drops its mark",
     ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
     ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
     ("debugger.py", "async_command"): "writes the debug-collection switch alone",
@@ -12154,12 +12135,20 @@ async def hot_water_step_suggests_what_the_model_runs():
         check("dhw", "happy", "a stored no beside a tank sensor is suggested back",
               schema_default(again, key) is False, str(schema_default(again, key)))
 
-        for sensor, typed in ((True, False), (False, True)):
-            flow, page = await _to_hot_water_step(sensor)
-            refused = await submit(flow, "dhw", {**_shown_values(page), key: typed, const.CONF_DHW_WINDOWS: "nonsense"})
-            check("dhw", "error", f"a refused hot water page keeps the typed {typed}",
-                  bool(refused.get("errors")) and schema_default(refused, key) is typed,
-                  f"{refused.get('errors')} {schema_default(refused, key)}")
+        flow, page = await _to_hot_water_step(False)
+        refused = await submit(flow, "dhw", {**_shown_values(page), key: True, const.CONF_DHW_WINDOWS: "nonsense"})
+        check("dhw", "error", "a refused hot water page keeps the typed True",
+              bool(refused.get("errors")) and schema_default(refused, key) is True,
+              f"{refused.get('errors')} {schema_default(refused, key)}")
+        # D17-s2-73: hot water answered off leaves its other fields unread.
+        for name, bad in ((const.CONF_DHW_WINDOWS, {const.CONF_DHW_WINDOWS: "nonsense"}),
+                          (const.CONF_DHW_MIN_TEMP, {const.CONF_DHW_MIN_TEMP: 50.0, const.CONF_DHW_SETPOINT: 52.0})):
+            flow, page = await _to_hot_water_step(True)
+            went_on = await submit(flow, "dhw", {**_shown_values(page), key: False, **bad})
+            check("dhw", "happy", f"without hot water a faulty {name} neither stops the page nor is stored",
+                  not went_on.get("errors") and went_on.get("step_id") == "weather_sensitivity"
+                  and flow._data.get(key) is False and name not in flow._data,
+                  f"{went_on.get('step_id')} {went_on.get('errors')} {flow._data.get(name)}")
     finally:
         config_flow.async_get_clientsession = real
 
@@ -12454,7 +12443,7 @@ async def emptied_fields_store_what_their_row_declares():
     section_of = "opt_emptied"
     def number_only_suggested(row):
         return _number_config(row) is not None and (
-            row.default is config_flow._SUGGESTED or isinstance(row.default, config_flow._Suggested))
+            row.default is setting_ranges.SUGGESTED or isinstance(row.default, setting_ranges.Suggested))
     texts_ = [r for r in config_flow._OPTION_FIELDS if _is_text_row(r) and r.step != "modbus_prefill"]
     numbers = [r for r in config_flow._OPTION_FIELDS if number_only_suggested(r)]
     seeds = [{}, {const.CONF_WOOD_FURNACE_ENABLED: True}, _HYBRID_ON,
@@ -12527,7 +12516,7 @@ async def switched_slots_keep_what_the_form_did_not_show():
                 ({const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}, const.CONF_SPACE_SETPOINT_UNIT, "indoor", "flow"),
                 *((_room_kind(s, "none"), f"room_source_{s}_kind", "none", kind)
                   for s in "ab" for kind in ("masonry", "air-to-air"))]
-    slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None]
+    slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow.STORED and r.when is not None]
     kinds = {const.CONF_HYBRID_SOURCE_ENABLED: "the hybrid source", const.CONF_WOOD_FURNACE_ENABLED: "the wood furnace",
              const.CONF_SPACE_SETPOINT_UNIT: "a water set-point"}
     cross_page = [
@@ -12916,7 +12905,7 @@ async def options_room_source_steps():
 
 
 def _brc_cf_pins() -> None:
-    from heatpump_optimizer import assistant as ast_mod, config_flow as cf_mod, const as C
+    from heatpump_optimizer import config_flow as cf_mod, const as C
     assert cf_mod._combi_store_shown({C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED}) is None
     # B2: saving another field on Building keeps combi_store unasked and does not write combi_charge_below
     _b2_entry = FakeEntry(data={
@@ -12958,8 +12947,6 @@ def _brc_cf_pins() -> None:
     assert _n3_errs.get(C.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw", _n3_errs
     errs_cf = _combi_errs({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 55.0, C.CONF_DHW_SETPOINT: 50.0}, {})
     assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)
-    res_as = ast_mod.parse_setup_answer("{}")
-    assert res_as is not None
 
 _brc_cf_pins()
 sys.exit(asyncio.run(main()))

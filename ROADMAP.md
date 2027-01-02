@@ -10,8 +10,7 @@ For what the integration does today and what it does not, see the
 
 Split a house into a few zone groups, for example a ground floor and an upper
 floor. Each group has its own thermal state in the model, and the number of
-groups is not fixed at two: groups are indexed, so a house can have as many as
-it needs.
+groups is not fixed at two: groups are indexed, up to 32.
 
 This is stage A, the work of development round 12. The model, the solver, the
 learners and the setup form to define zone groups are in place. What is still

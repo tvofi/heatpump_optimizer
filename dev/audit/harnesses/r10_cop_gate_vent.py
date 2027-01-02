@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R10-COP-GATE item E (carries L1/L2, 8 and 9): the ventilation freeze.
 
-Four arms, all through production symbols at the tree under test:
+Seven arms, all through production symbols at the tree under test:
 
   cusum    drift.Cusum with the coordinator's constants (VENT_CUSUM_*),
            fed a synthetic 30-min residual series for 30 days x seeds:

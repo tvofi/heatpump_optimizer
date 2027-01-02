@@ -191,7 +191,7 @@ def build(name: str, seed: int):
 
 
 def followed(name: str, seed: int, loss: float, every: int, learn: int) -> dict[str, float | int]:
-    """Follow a day at ``every`` minutes (30..120, multiple of 15) from a settled start under the 25 Dec single-number rule."""
+    """Follow a day at ``every`` minutes (15..120, multiple of 15) from a settled start under the 25 Dec single-number rule."""
     import numpy as np
     from heatpump_optimizer import optimizer as om, thermal_model as tm, zone_solver as zs
     from heatpump_optimizer.dhw_planner import hot_water_breach_cost

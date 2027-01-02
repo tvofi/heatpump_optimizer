@@ -1,7 +1,7 @@
 ---
-status: accepted
+status: superseded
 supersedes: []
-superseded-by: []
+superseded-by: ["0007"]
 ---
 
 # 0001 — The session policy-merge grant

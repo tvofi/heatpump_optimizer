@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_step_keys RETURN_DEL a85b32b6",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return {row.key for row in _OPTION_FIELDS if row.step == step}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

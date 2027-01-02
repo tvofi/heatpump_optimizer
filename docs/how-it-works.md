@@ -147,9 +147,13 @@ What the space heating solve minimizes:
 | capacity tariff | The month's peak charge exposure, × `price_weight` |
 | terminal cost | The value of heat left stored at the end of the horizon |
 
-Every term except the comfort penalties is denominated in money. The comfort
+Every term is in the currency of your prices. The comfort
 terms are the exchange rate between money and warmth, and `comfort_weight`
-(default 5) is the dial that sets it.
+(default 5) is the dial that sets it. Their constants are written in Swedish kronor and multiplied
+by what a krona is worth in your currency, from a fixed table of exchange rates
+(`currency.price_level`). So the same house and day cost about the same in any
+currency with a rate; the plans can differ in detail, because the solver stops
+at a fixed tolerance. An unknown currency code counts as kronor.
 
 **Comfort bounds are soft, not hard.** A hard band could make a cold morning
 infeasible — there is no schedule that holds 19 °C if the pump cannot deliver

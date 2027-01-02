@@ -22,8 +22,8 @@ that routes the experiment elsewhere.
             maximum behind a configured 5.0 kW, through the production fold;
             the learned top and where the probe draws went
 
-Synthetic inputs only. Run from a worktree root (any tree; an arm whose
-symbols the tree lacks prints ``absent``):
+Synthetic inputs only. Run from a worktree root (any tree; the store arm
+prints ``absent`` on a tree without the ceiling store):
   PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/ceiling_probe.py
 """
 from __future__ import annotations

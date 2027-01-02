@@ -15,7 +15,7 @@ at it. It prints each "still leaves unset" and "unset and no card" gap. Pass
 with it: the eval ref is the null control, printing the gaps the head's
 ``objective.json`` must close.
 
-``plants``: one met and one unmet plant per criteria file under
+``plants``: met and unmet plants per criteria file under
 ``dev/governance/dimensions/criteria/``. Each applies the statement's own
 rule (D10 Q1's command over a planted copy of ``quality_scale.yaml``, D4
 P2's WCAG ratio, D5 C5's word count, D9 B1's 60 s budget times F = 5).

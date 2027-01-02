@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -120,12 +120,12 @@ whose controller takes nothing over MQTT never touches the topics.
 
 ### 3 · The finish menu — Finish setup now?
 
-After the optional sensors the flow asks **Finish setup now?** with four answers when adding a fresh entry: **Quick setup (recommended)**, **AI setup assistant**, **Continue setup** and **Finish setup now**, and a fifth, **AI setup assistant with an AI Task entity**, when Home Assistant has an AI Task entity that supports Generate data. **Quick setup** and its pre-fill return to this menu; **AI setup assistant** exports a redacted setup brief and parses a pasted `hpo-suggest/1` JSON answer to pre-fill **Quick setup** with suggested values (suggestions may be wrong, you review them before saving, and comfort and hot-water temperatures are never proposed); **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
+After the optional sensors the flow asks **Finish setup now?** with three answers when adding a fresh entry: **Quick setup (recommended)**, **Continue setup** and **Finish setup now**. **Quick setup** and its pre-fill return to this menu; **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
 
 ### The Quick setup screen
 
 **Quick setup (recommended)** asks the whole house on one page: five yes/no
-questions, the two wood-tank probes, and the six building questions from
+questions, a combi store if the house has one, the two wood-tank probes, and the six building questions from
 [Describe your building](#describe-your-building). What each answer means is
 in [setup.md](setup.md#quick-setup-recommended).
 
@@ -138,6 +138,8 @@ in [setup.md](setup.md#quick-setup-recommended).
 | Wood buffer tank | off | A second tank the wood furnace heats. On is kept without a sensor; changed to off later, it clears the tank's volume and both sensors below. |
 | Wood tank top sensor (optional) | none | Says how much a fire has left. Alone it is read as 5 °C colder than it shows, because a top probe over-reads a stratified tank; with the bottom sensor the two are averaged. |
 | Wood tank bottom sensor (optional) | none | See the top sensor. Alone it gives no remaining-energy estimate. |
+| Combi store (shared tank for heating and hot water) | Two separate tanks | One tank that serves the rooms and the taps, and how its water lies. It needs hot water on and a throttling mixing valve: any other answer shows the *Mixing valve* field beside it, and the page is refused until the valve fits. |
+| Mixing valve | No mixing valve | Shown when a combi store is chosen: *Set by hand* stands for any valve here. A valve the optimizer reads or commands is chosen later under [Heating system and heat storage](#heating-system-and-heat-storage), where its entity is named. |
 | What the house is built from | Timber frame on a concrete slab | As on [Describe your building](#describe-your-building). |
 | Roughly when it was built | 1980–2005 | As above. |
 | Foundation | Slab on ground | As above. |
@@ -171,23 +173,6 @@ package, so they are on the page under *Changing settings later*, not here. Wher
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
 | Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
-
-### The AI setup assistant screen
-
-Available from **Finish setup now?** when adding a new entry (see [AI setup assistant](#ai-setup-assistant) for disclaimers, privacy scope, and model guidance).
-
-| Setting | Default | What it means |
-|---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON reply from an external AI assistant to pre-fill **Quick setup** with suggested values, or leave empty to return to **Finish setup now?**. |
-
-### AI setup assistant via an entity
-
-This is the same screen without the pasting: describe your house (optional, not stored), pick an **AI Task entity**, and the reply pre-fills **Quick setup** the same way. Leave the entity empty to go back. The entity is asked once per submit, with a 60-second limit; if it is unavailable or does not answer in time, the screen says so and nothing is saved.
-
-| Setting | Default | What it means |
-|---|---|---|
-| Describe your house (optional) | *(empty)* | Optional free text added to the prompt shown. Not stored. |
-| AI Task entity | *(empty)* | The entity to ask. Only entities that support Generate data are offered. Home Assistant sends the prompt shown and your description to it; its provider, or your own local model, receives it and applies its own retention. |
 
 ### 4 · Temperature settings
 
@@ -383,7 +368,7 @@ another home. To move to another account, use **Reconfigure**.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **31 pages** in a three-level menu whose first level has seven
+There are **30 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Four of the pages save
@@ -406,7 +391,6 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | Set-up check | What ten days of your sensors' history say about what is entered: what does not fit, what fits, and what cannot be judged and why |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
 | Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
-| AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
 | All settings as text | Every current setting, one line each, to read or copy |
 
 | Find a setting | What lives there |
@@ -636,9 +620,9 @@ warmth.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours and allows more swing. |
-| How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. |
+| How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. The same number buys about the same warmth in every currency. |
 | Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. Above 72 minutes, a silence counts as a power outage only after one and a quarter intervals. |
-| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
+| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at what 0.1 SEK is worth in your currency instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
 | Caution with guessed prices | 0.0 | 0.0–2.0 | Beyond the published horizon prices come from your learned daily shape. This adds a premium proportional to how wrong those guesses have tended to be. 0 trusts them at face value. |
 | Hold a safety margin where the model is unsure | off | on/off | Raises the comfort floor by the model's own expected error at that horizon, capped at 0.8 °C and shrinking as accuracy improves. |
 | Compressor replacement cost | 0 | 0–100 000, scaled up for a small-unit currency | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
@@ -662,7 +646,7 @@ are on their own pages under **Savings, grid & solar → Grid tariffs & fuse pro
 | Months the capacity tariff applies | empty | e.g. `Nov-Mar` | Empty means every month. Outside these months a peak contributes nothing, and the plan knows it. |
 | Peak hours | empty | e.g. `07:00-19:00` | Empty means every hour counts in full. Outside these hours a peak counts at the factor below. |
 | Weekends are off-peak | off | on/off | Many tariffs only bill weekday peaks. |
-| What off-peak hours count at | 1.0 | 0.0–1.0, 0.05 steps | 1.0 treats every hour alike. 0.5 is the common half-rate night; 0 makes off-peak peaks free. |
+| What off-peak hours count at | 1.0 | 0.0–1.0, 0.05 steps | 1.0 treats every hour alike. 0.5 is the common half-rate night; 0 makes off-peak peaks free. At 1.0, peak hours or free weekends would change nothing, so entering them asks for less. |
 | Peaks on different days | on | on/off | Most Swedish tariffs count the highest hour of each of three different days, so a cold morning with three high hours is one peak, not three. Turn off only if your invoice averages the highest hours regardless of day. |
 
 ### Away and holiday mode
@@ -768,13 +752,13 @@ did not show, because its switch was off, is kept when the switch is turned on.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Price sensor | none | a price sensor | Required when the source is an entity. Typical attributes are `raw_today` and `raw_tomorrow`. A newly chosen sensor is read before saving and refused if it carries no price series; an unchanged one is not re-read. |
-| VAT multiplier | 1.0 | 0–2 | Applied to entity-sourced prices as value × VAT + surcharge. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
+| VAT multiplier | 1.0 | 0–2 | Applied to entity-sourced prices as value × VAT + surcharge. Enter 1.25 for 25 % VAT, not the rate itself: a value under 0.5 is refused, and one stored earlier raises a repair notice. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
 | Surcharge per kWh | 0 | 0–2, scaled up for a small-unit currency | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
 | Indoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on [Optional sensors](#2--optional-sensors). Clearing it leaves the plan on its own model. |
 | Outdoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Hot water tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
 | Buffer tank temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
-| Floor or radiator loop return temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
+| Floor or radiator loop return temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. The buffer tank's own sensor is refused here when the tank holds 100 L or more or stands behind a throttling mixing valve, because the loop's water is then not the tank's; one stored earlier raises a repair notice and is not read for the floor. |
 | Lower floor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. Two-zone houses only. |
 | Heat pump on/off switch | the setup value | a `switch`, `input_boolean` or `climate` | As on Optional sensors. |
 | Space-heating set-point entity | none | `number` / `input_number` / `climate` | Optional. Used to notice when the entity cannot be read. Written only with **Pump duty control** at Control, and then with the plan's own number, or during a space boost or Boost mode on a flow or return set-point the entity's own maximum (see below), never a recommended optimum. |
@@ -1069,15 +1053,17 @@ writes, at every 15-minute plan step:
   a leg counts the idle steps after it. When a re-plan changes the step being
   served, the pump leaves neither a hot-water leg nor a heating leg entered
   from hot water before its shortest length, and enters no duty the plan gives
-  less than that duty's shortest leg. A leg the plan made long enough starts
-  however late the plan came, and its shortest length then carries it into the
-  next step. A limit or an order that leaves the step no hot water ends the leg
-  at once: the main fuse, a power limit, an off window, a hand-set plan, or hot
-  water blocked or switched off. Heating that is kept on while the plan asks
-  for hot water alone is asked for at its lowest level, not at the heating
-  ceiling. A boost, a block, a disinfection cycle and a mode the plan does not
-  command are never held. The plan prices the heating minutes this moves to hot
-  water as heat the house does not get.
+  less than that duty's shortest leg. A hot-water leg the plan made long enough
+  starts however late the plan came, and its shortest length then carries it
+  into the next step. Heating with hot water after it starts only while its
+  shortest leg is left, so a late plan does not cut a charge in two. A limit or
+  an order that leaves the step no hot water ends the leg at once: the main
+  fuse, a power limit, an off window, a hand-set plan, or hot water blocked or
+  switched off. Heating that is kept on while the plan asks for hot water alone
+  is asked for at its lowest level, not at the heating ceiling. A boost, a
+  block, a disinfection cycle and a mode the plan does not command are never
+  held. The plan prices the heating minutes this moves to hot water as heat the
+  house does not get.
   Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The
@@ -1371,7 +1357,7 @@ catalog below keys off.
 | Mixing valve | No mixing valve | No mixing valve · Set by hand · Read from a sensor · Commanded by the optimizer | *Set by hand* is a valve you set yourself and tell the integration about. *Read from a sensor* means it can see the target but not change it. *Commanded* writes the recommended target through the control entity below. |
 | Room temperature the mixing circuit holds | 0 °C | 0–30 | This is the indoor temperature, not a water temperature: never enter a flow temperature here. A value above the top of your comfort band raises a repair notice (it can be deliberate, for example slab charging, so nothing is refused or changed). **0 means "use the top of your comfort band"**, which is the recommended setting: the building charges first at no efficiency cost, and the tank takes only the surplus. |
 | Valve target sensor | none | a temperature `sensor` or `number`, or an `input_number` | Reads the valve's target instead of using the fixed value above. |
-| Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*. Written after each planning cycle, and only when the answer changes. |
+| Valve control entity | none | `number`, `input_number` or `climate` | Required for *Commanded by the optimizer*: that answer is refused without it. Written after each planning cycle, and only when the answer changes. |
 | What the control entity expects | Indoor temperature | Indoor temperature / Flow temperature | A declaration, not a write. *Indoor temperature* — a room set-point — is what has always been written, and the safe default. *Flow temperature* is for a valve or heat-pump controller whose set-point is a water temperature, derived from the same flow curve the model already uses for a dumb valve. Choosing *Flow temperature* requires the two-zone model; *Indoor temperature* works with one zone or two. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C. |
 | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
 | Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
@@ -1663,11 +1649,6 @@ While zones are stored they replace the one-zone or two-zone choice, which is
 then hidden on *Two-zone model*. **Remove all zones** brings it back, with its
 earlier settings.
 
-The AI setup assistant in the options can propose zones once room thermometers
-are configured. The prompt gives it your rooms and zones as numbers, never their
-names or entity ids, so tell it yourself which room is which. You approve or
-refuse the proposed zones as a whole on the review page.
-
 ### Hot water tank and inlet
 
 Tank size, daily draw, inlet water, heavy hot water days and the disinfection extras. The
@@ -1709,7 +1690,7 @@ what consuming actually costs you.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | I have solar panels | off | on/off | Lets the plan run the heat pump on your own surplus instead of selling it for less than bought power costs. |
-| Installed capacity | 0.0 kWp | 0–100 | The array's rated peak, used to scale the production forecast. |
+| Installed capacity | 0.0 kWp | 0–100 | The array's rated peak, used to scale the production forecast. 0 is refused with solar panels on, unless a forecast sensor is chosen. |
 | Overall system efficiency | 0.80 | 0.3–1.0, 0.01 steps | Everything between sunlight and the meter: inverter losses, panel temperature, dirt, orientation. |
 | Export compensation per kWh | 0.0 | 0–10, scaled up for a small-unit currency | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
 | Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. A newly chosen sensor with no readable price is refused. |
@@ -1790,7 +1771,7 @@ reads SEK, that is a label, not a constraint.
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
 | Fixed transfer fee | 0.0 per kWh | 0–5, scaled up for a small-unit currency | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
-| Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. A newly chosen sensor with no readable value is refused. |
+| Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. A newly chosen sensor with no readable value is refused, and so is Live sensor with none chosen; an entry already stored that way raises a repair notice. |
 | Fixed contract price to compare | 0.0 per kWh | 0–10, scaled up for a small-unit currency | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
 
 ### Scenario savings
@@ -1839,23 +1820,6 @@ nothing over MQTT never touches these topics. See
 | Most writes a day to a stored parameter | 12 | 0–48 | Kind persistent only: writes in one local day, the write back on off included, one always kept for it; 0 or 1 writes nothing. 12 rests partly on forum figures and estimates; see [heat-curve.md](heat-curve.md#kind-persistent-a-stored-curve-parameter). |
 | Least time between writes to a stored parameter | 60 min | 15–360, 15 steps | Kind persistent only: after a write, the next waits at least this long. 60 min is an estimate of three radiator response times. |
 
-### AI setup assistant
-
-Copies a redacted configuration brief and prompt for an external AI assistant and lets you paste back up to 12 `hpo-suggest/1` JSON suggestions. Suggestions are reviewed individually before saving, and every page's own validation and save sequence runs atomically before any option changes.
-
-- **Suggestions may be wrong.** Verify every proposed value against your house and plant before saving.
-- **You review every change.** Leaving the review form unchanged or clearing proposed fields writes nothing.
-- **What leaves Home Assistant (copy/paste).** Only the redacted brief and prompt leave Home Assistant to whichever assistant you paste them into — never your Tibber token, entry name, coordinates, entity IDs, or personal entities.
-- **What leaves Home Assistant (AI Task entity).** Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Nothing is sent unless you pick an entity and submit.
-- **No comfort or hot-water temperatures.** Comfort temperatures and domestic hot-water temperature set-points are never proposed (`not-suggestible`).
-
-| Setting | Default | What it means |
-|---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Submitting with both this field and the AI Task entity empty is refused with an error; close the dialog to leave. |
-| AI Task entity | *(empty)* | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick one instead of pasting to ask it directly; with a single capable entity it is preselected, and a reply you paste beside it is used instead; choosing a different entity as well as pasting a reply is refused. The same review follows. |
-
-As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability. An AI Task entity must support Generate data and honour a structured output, and each request has a 60-second limit; the context and model-size figures remain estimates.
-
 ### Reset to factory defaults
 
 Returns the entry to the state of a fresh installation. Pick the scope and
@@ -1873,7 +1837,12 @@ changes, and closing the dialog cancels.
   imply it), the hot-water tank (including combi tank layout and buffer
   volume), room-source kinds and zones, valve and wood-furnace layout, the
   price and solar-forecast sources and the Tibber token, the plant diagram,
-  the heat-curve MQTT wiring, the pre-fill device and the main fuse.
+  the heat-curve MQTT wiring, the pre-fill device and the main fuse. So are
+  the highest water temperatures you entered for the heating, what each heat
+  and power meter measures, and *No cooling circuit*.
+  A mode that reads an assigned entity stays on with it: a live grid fee, solar
+  panels, a second heat source, the detection of a fire, scenario savings, the
+  mold guard with a humidity sensor. So do the panels' size and the second source's cost and limits.
 - **Learned values**: every learner starts again from the settings: the heat
   loss scale and lower-floor ratio, the comfort weight, COP, buffer and hot
   water cooling, the hot water profile and draws, defrost, the heat curve, the
@@ -1970,27 +1939,27 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-18 services are registered under the `heatpump_optimizer` domain. The fourteen
+16 services are registered under the `heatpump_optimizer` domain. The twelve
 that act on a specific config entry also accept an `entry_id`: optional on
-thirteen, where omitting it applies the call to every loaded entry (or requires
-`entry_id` on `export_tuning_brief` and `suggest_settings` when multiple entries
-are loaded), and required on `factory_reset`. Of those fourteen,
+eleven, where omitting it applies the call to every loaded entry, and required
+on `factory_reset`. Of those twelve,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — `export_tuning_brief` and `suggest_settings` are read-only AI setup
-assistant actions (staging at most an in-memory proposal), and the other six
+entry — and the other six
 act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
-Ten services need an administrator: `set_thermal_parameters`,
+Eight services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect` (all three of its actions, `status` included),
-`reset_heat_loss_learners`, `restore_learned_snapshot`,
-`export_tuning_brief` and `suggest_settings`. A call from a
+`reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
 before. The other eight are open to every user.
+
+There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
+any automation or script that calls it.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
@@ -2015,8 +1984,6 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `diagnose_interval` | `entry_id` | optional |
 | `debug_collect` | `action` (required), `entry_id` | optional |
 | `set_boost` | `channel` (required), `duration` or `extend`, `active`, `block`, `entry_id` | — |
-| `export_tuning_brief` | `entry_id` | always |
-| `suggest_settings` | `answer`, `ai_task_entity` (exactly one of the two), `stage`, `entry_id` | always |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -2236,10 +2203,6 @@ on its seventh day, against under 2 MB without the minute readings. The forecast
 rows come on top: about 1.1 to 1.8 kB for each plan, which at 48 plans a day is roughly
 8 to 13 MB more written on the seventh day. So leave the option off when no bug report
 needs it.
-
-**`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
-
-**`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON answer against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts exactly one of `answer` and `ai_task_entity` (an AI Task entity asked with the same prompt `export_tuning_brief` returns, 60-second limit, the reply then validated as a pasted `answer` would be), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
 
 ---
 

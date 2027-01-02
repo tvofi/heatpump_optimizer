@@ -2,7 +2,7 @@
 
 grid_fee._parse_cyclic_range owns the cyclic range for the grid-fee rules
 (D7-s2-59). dhw_schedule._parse_day_selector parses a hot-water weekday
-range with its own wrap, ``(lo + k) % 7 for k in range((hi - lo) % 7 + 1)``.
+range with the shared wrap, ``(lo + k) % 7 for k in range((hi - lo) % 7 + 1)``.
 This drives both with every ordered pair of weekdays, each spelt in its own
 module's tokens, and counts the pairs whose day sets differ.
 

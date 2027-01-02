@@ -27,10 +27,9 @@ covered. Three of those five blocks were introduced by the previous round's fix.
 resolved a basename only when exactly one tracked file matched. That reads as
 caution and is an allowlist of spellings the check can see: a destination named
 after any capped policy file made the citation ambiguous and left every cap in
-silence, for the cost of one file. Measured — `docs/COMMON.md` cited as
-`COMMON.md`, `docs/fixer.md` as `fixer.md`, `docs/gate-scoping.md` as
-`gate-scoping.md`, all reporting nothing, against `docs/Zednotes.md` reporting
-one.
+silence, for the cost of one file. Measured with files planted
+under `docs/` and cited by name: `COMMON.md`, `fixer.md` and `gate-scoping.md`
+all reporting nothing, against `Zednotes.md` reporting one.
 
 **Three. A hand-kept copy of a list production also keeps.** The mutation lane
 needs the names of the corpus checks. A second copy of that list is this defect

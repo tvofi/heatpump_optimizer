@@ -58,7 +58,7 @@ def main():
                                         capture_output=True, text=True, check=True).stdout)
 
     def last_run(rows, at):
-        """The (conclusion, red step names) of the self-test job last concluded before <at>, else None."""
+        """The (name, conclusion, time, red step names) of the self-test job last concluded before <at>, else None."""
         mine = [r for r in rows if r[0] == mt.SELFTESTS and r[2] <= at]
         return max(mine, key=lambda r: r[2]) if mine else None
 

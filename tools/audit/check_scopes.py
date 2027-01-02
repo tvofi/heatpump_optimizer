@@ -614,19 +614,23 @@ def population(axes, tree, show):
         required=True. A name in neither stays: its absence is not shown
         unreachable."""
         calls = [n for n in ast.walk(ast.parse(show(f))) if isinstance(n, ast.Call)]
-        named = lambda args: {a.id for a in args if isinstance(a, ast.Name)}
+        named = lambda args: {a.attr if isinstance(a, ast.Attribute) else a.id for a in args if isinstance(a, (ast.Name, ast.Attribute))}
         marked = lambda c: any(k.arg == "required" and isinstance(k.value, ast.Constant) and k.value.value is True for k in c.keywords)
         attr = lambda c, a: isinstance(c.func, ast.Attribute) and c.func.attr == a
         rows = {c.func.id for c in calls if marked(c) and isinstance(c.func, ast.Name)}
         req = set().union(*(named(c.args[:1]) if attr(c, "Required") else named(c.args) for c in calls if attr(c, "Required") or marked(c)))
         opt = set().union(*(named(c.args[:1]) if attr(c, "Optional") else named(c.args) for c in calls
                             if attr(c, "Optional") or (not marked(c) and isinstance(c.func, ast.Name) and c.func.id in rows)))
-        used = {n.id for n in ast.walk(ast.parse(show(f))) if isinstance(n, ast.Name) and re.fullmatch(pattern, n.id)}
+        used = {n for n in named(ast.walk(ast.parse(show(f)))) if re.fullmatch(pattern, n)}
         return used - (req - opt)
 
     def number(f, node):
-        """A literal number, or a Name bound to one in `f` or its const.py."""
+        """A literal number, or a name bound to one in `f` or its const.py (`c.NAME` reads as NAME)."""
         mod = ast.parse(show(f))
+        if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "_model" and node.args:
+            node = node.args[0]  # setting_ranges.py's mark for a figure the form suggests and the wizard proposes
+        if isinstance(node, ast.Attribute):
+            node = ast.Name(node.attr)
         const = f.rpartition("/")[0] + "/const.py" if "/" in f else "const.py"
         if isinstance(node, ast.Name):
             found = module_assign(mod, node.id)
@@ -644,7 +648,7 @@ def population(axes, tree, show):
     def flow_range_levels(ax):
         """The levels the record declares (`levels`, each of min, default and max) for the options-flow
         rows they were taken from, read against every value `file` presents for each row's `key`. The
-        bounds are every `_number(lo, hi, ...)` widget beside the key (a dict's value for it, or an
+        bounds are every `_number(lo, hi, ...)` or `Number(lo, hi, ...)` widget beside the key (a dict's value for it, or an
         argument of a call that carries it), `lo` and `hi` literal or a starred range constant; they
         must agree. The defaults are every other value paired with the key: a dict's value for it, the
         argument after it in a call (the `_F` row's default), and the `default=` keyword of a call that
@@ -656,7 +660,6 @@ def population(axes, tree, show):
         f, lv = ax["file"], ax.get("levels") or {}
         if not lv or set(lv) - {"min", "default", "max"}:
             raise ValueError(f"levels {sorted(lv)} are not among min, default and max, the levels a flow row reads")
-        mod = ast.parse(show(f))
         def bounds(call):
             args = []
             for a in call.args:
@@ -668,12 +671,15 @@ def population(axes, tree, show):
                 else:
                     args.append(a)
             return number(f, args[0]), number(f, args[1])
-        is_num = lambda n: isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "_number"
+        is_num = lambda n: isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("_number", "Number")
+        whole = ast.parse(show(f))
         for row in ax.get("rows") or [{}]:
             key = row.get("key")
-            if set(row) - {"field", "key", "no_default"}:
-                raise ValueError(f"row {key} carries {sorted(set(row) - {'field', 'key', 'no_default'})}, which the reader does not read (field, key, no_default)")
-            is_key = lambda n: isinstance(n, ast.Name) and n.id == key
+            if set(row) - {"field", "file", "key", "no_default"}:
+                raise ValueError(f"row {key} carries {sorted(set(row) - {'field', 'file', 'key', 'no_default'})}, which the reader does not read (field, file, key, no_default)")
+            f = row.get("file") or ax["file"]
+            mod = ast.parse(show(f)) if "file" in row else whole
+            is_key = lambda n: (isinstance(n, ast.Name) and n.id == key) or (isinstance(n, ast.Attribute) and n.attr == key)
             found, presented = set(), []
             for n in ast.walk(mod):
                 if isinstance(n, ast.Dict):

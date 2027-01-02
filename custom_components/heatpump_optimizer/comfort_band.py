@@ -34,8 +34,20 @@ from dataclasses import dataclass, field as _field
 from typing import Any, Final
 
 from .const import (
+    CONF_HEAT_PUMP_MIN_POWER,
+    CONF_HEAT_PUMP_MAX_POWER,
+    CONF_COMPRESSOR_FREQ_MIN_HZ,
+    CONF_COMPRESSOR_FREQ_MAX_HZ,
+    DEFAULT_HEAT_PUMP_MIN_POWER,
+    DEFAULT_HEAT_PUMP_MAX_POWER,
+    DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+    DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
+    COMBI_CHARGE_BELOW_UNIFORM,
+    COMBI_STORE_MODES,
+    COMBI_STORE_UNIFORM,
     COMBI_STORE_VALUES,
     CONF_BUFFER_MAX_TEMP,
+    CONF_COMBI_CHARGE_BELOW,
     CONF_COMBI_STORE,
     CONF_DHW_INLET_TEMP,
     CONF_DHW_TANK_VOLUME,
@@ -131,6 +143,13 @@ def range_errors(candidate: Mapping[str, Any], current: Mapping[str, Any], field
     return {fields[0][0]: code} if floor > ceiling or (strict and floor == ceiling) else {}
 
 
+#: The Hz range and the power range, each ``((floor key, default), (ceiling key, default))``: an inverted power floor
+#: inverts the solver's bounds (min == max: fixed speed); an empty Hz range leaves ``FrequencyMap.observe`` nothing to
+#: learn (#4417).
+POWER_RANGE: Final = ((CONF_HEAT_PUMP_MIN_POWER, DEFAULT_HEAT_PUMP_MIN_POWER), (CONF_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MAX_POWER))
+FREQ_RANGE: Final = ((CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ), (CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ))
+
+
 def dhw_deadband(
     candidate: Mapping[str, Any], current: Mapping[str, Any]
 ) -> tuple[float, float, float]:
@@ -156,6 +175,13 @@ COMBI_STORE_NOTE: Final = {
     "de": "Der Kombispeicher wird auf höchstens {held} °C gehalten, begrenzt durch „Maximale Pufferspeichertemperatur“ oder „Maximale Vorlauftemperatur der Wärmepumpe“. Das ergibt etwa {tap} °C am Hahn; „Benötigte Warmwassertemperatur“, {minimum} °C, erfordert {needed} °C im Speicher. Erhöhe die Grenze, die ihn hält, wenn deine Anlage das zulässt, oder senke die Warmwassertemperatur.",
     "fi": "Yhdistelmävaraaja pidetään enintään {held} °C:ssa; rajana on Puskurivaraajan enimmäislämpötila tai Lämpöpumpun suurin menoveden lämpötila. Se antaa hanaan noin {tap} °C; Tarvitsemasi lämpimän veden lämpötila, {minimum} °C, vaatii varaajaan {needed} °C. Nosta rajaa, joka sitä pitää, jos laitteistosi sallii, tai laske lämpimän veden lämpötilaa.",
 }
+
+
+def combi_store_keys(choice: Any) -> dict[str, Any]:
+    """What an answer on the combi store stores: the kind, and the level a hot-water charge starts below (F4b)."""
+    if choice not in COMBI_STORE_MODES:
+        return {}
+    return {CONF_COMBI_STORE: choice, CONF_COMBI_CHARGE_BELOW: COMBI_CHARGE_BELOW_UNIFORM if choice == COMBI_STORE_UNIFORM else 0.0}
 
 
 def combi_store_needs(params: ThermalParameters) -> float:
@@ -373,6 +399,31 @@ def violations(
 def errors(candidate: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
     """The config flow's view: field to error key."""
     return {v.field: v.code for v in violations(candidate, current)}
+
+
+def accepted(config: Mapping[str, Any]) -> dict[str, tuple[float | None, float | None]]:
+    """What each field of a pair takes while the others stay as ``config`` has them: ``{key: (low, high)}``, ``None`` unbounded.
+
+    For the error beside a refused field (#4423). A field's own range is the form's to add.
+    """
+    def eff(key: str, default: Any) -> float:
+        return effective(config, {}, key, default)
+
+    target = eff(CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP)
+    minimum, maximum = eff(CONF_MIN_TEMP, DEFAULT_MIN_TEMP), eff(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
+    night_limit = round(minimum - eff(CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET), 2)
+    ranges: dict[str, tuple[float | None, float | None]] = {CONF_MIN_TEMP: (None, target), CONF_MAX_TEMP: (target, None)}
+    every_day = (eff(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY), eff(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))
+    for (day_key, night_key, start_key, end_key), floored in (
+        ((CONF_COMFORT_TEMP_DAY, CONF_COMFORT_TEMP_NIGHT, CONF_DAY_START_HOUR, CONF_DAY_END_HOUR), True), *_SCHEDULE_PAIRS,
+    ):
+        warmest = min(eff(day_key, every_day[0]), maximum)
+        ranges[day_key] = (minimum if floored else None, maximum)
+        ranges[night_key] = (night_limit if floored and night_limit <= warmest else None, warmest)
+        ranges[end_key] = (eff(start_key, every_day[1]) + 1, None)
+    for (floor, ceiling), apart in ((POWER_RANGE, 0), (FREQ_RANGE, 1)):
+        ranges[floor[0]], ranges[ceiling[0]] = (None, eff(*ceiling) - apart), (eff(*floor) + apart, None)
+    return ranges
 
 
 def describe(found: list[BandViolation]) -> str:

@@ -1,7 +1,7 @@
 """D9 metric 8 (#346): can the gate detect a 2x regression confined to ONE
 scenario, and does it stay quiet on a multi-start basin flip?
 
-Metric: the sweep of tests/stress.py is run three times over its own
+Metric: the sweep of tests/stress.py is run four times over its own
 ``sweep_combinations()`` with its own ``Calibration``/``build_case``, and
 after each run EVERY per-scenario rule the file owns is evaluated over the
 committed ``tests/stress_budgets.json``:

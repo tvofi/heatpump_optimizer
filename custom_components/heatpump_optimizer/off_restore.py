@@ -19,7 +19,7 @@ factory and edits nothing here.
 written entity is returned to its baseline once). A writer of several
 entities whose baseline is a computed row registers a release function
 instead (:func:`register_release`), armed as a neutral entry. Restores run
-in registration order, and :func:`async_cycle` runs them from every cycle:
+in registration order, and :func:`async_cycle` runs them from every cycle, and each minute while one is in flight:
 all of them while the mode is Off, which retries a restore that failed and
 catches a write that raced the mode change, those registered
 ``stale=True`` while the plan is stale, when the cycle stops actuating, and
@@ -837,7 +837,7 @@ async def async_cycle(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, off: bool, stale: bool,
     cooling: bool = False,
 ) -> int:
-    """Once per cycle: restore what is still armed while the optimizer has let go.
+    """Once per cycle, and each minute one is in flight: restore what is still armed while the optimizer has let go.
 
     ``off`` (the mode is Off) restores every armed key, which retries a
     restore that failed at the mode change (D16-s3-04). ``stale`` (the plan

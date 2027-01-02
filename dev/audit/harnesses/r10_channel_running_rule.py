@@ -16,7 +16,7 @@ counts, per reader, the steps (or periods) it calls heating on a step
   published slot lists; ``slot_steps_declared_off``);
 - ``optimizer.classify_space_steps`` / ``classify_dhw_steps`` (a non-idle
   reason on such a step; ``reason_steps_declared_off``);
-- ``sensor.DHWScheduleSensor.native_value`` on a payload carrying only
+- ``sensor.DHWScheduleSensor.native_value`` on a payload carrying
   ``dhw_schedule`` (a period counted from a raw draw; ``sensor_periods_declared_off``).
 
     PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/r10_channel_running_rule.py [--perturb]

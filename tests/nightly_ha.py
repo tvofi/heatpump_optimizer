@@ -1269,12 +1269,11 @@ def check_a5_byte_unchanged(checks: Checks, before: dict, after: dict) -> None:
 
 
 # Options pages whose untouched submit is refused on the page with the named
-# error, nothing written (R11-HOTFIX-AI-ASK-SILENT): the assistant page offers
-# no setting, and an empty submit says what to fill instead of leaving silently.
+# error, nothing written.
 # The pre-fill page refuses a source that suggests nothing (D4-s2-02), which is
 # every untouched submit on an install without the Modbus package.
 EMPTY_SUBMIT_REFUSED: dict[str, str] = {
-    "assistant": "assistant_no_source", "modbus_prefill": "prefill_nothing_suggested",
+    "modbus_prefill": "prefill_nothing_suggested",
 }
 
 
@@ -1329,15 +1328,15 @@ def option_resubmit(step: str, current: dict) -> dict:
     are flat. Home Assistant validates the shown schema before the handler
     runs, so a flat resubmit is ``InvalidData`` on every grouped page.
     Five pages save nothing and show no after-save choice, so each posts
-    ``{}``: ``setup_overview``, ``factory_reset``, ``find_setting``,
-    ``all_settings``, and ``assistant``. ``setup_overview`` and
+    ``{}``: ``setup_overview``, ``factory_reset``, ``find_setting`` and
+    ``all_settings``. ``setup_overview`` and
     ``all_settings`` return their menu (``menu_overview_setup``).
     ``find_setting`` returns the first menu (#4244). ``factory_reset`` is
     unconfirmed and returns ``menu_learning_system`` (#3047).
     ``tests/config_flow_steps.py`` validates every page's shown schema against
     this payload, so an unlisted empty-submit page fails there too.
     """
-    if step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings"):
         return {}
     cf = _prod_mod("config_flow")
     const = _prod_mod("const")
@@ -1346,17 +1345,17 @@ def option_resubmit(step: str, current: dict) -> dict:
     for row in cf._page_rows(step, current):
         if row.group:
             nested.setdefault(row.group, {})
-        if row.default is cf._DYNAMIC:
+        if row.default is cf.DYNAMIC:
             continue
         value = current.get(row.key)
         if value is None:
             continue
-        if isinstance(row.default, cf._Computed):
+        if isinstance(row.default, (cf.Computed, cf.Follows)):
             # The frontend posts what the form shows, in the widget's own
             # shape. The peak-window select shows the stored whole number 60
             # as the option text '60', and real Home Assistant validates that
             # text, never the stored int.
-            value = row.default.of(current, None)
+            value = cf._computed(row, current, None)
         if row.group:
             nested[row.group][row.key] = value
         else:
@@ -3465,11 +3464,11 @@ def _live_option_defaults() -> dict:
             sys.path.insert(0, path)
     from heatpump_optimizer import config_flow as cf
 
-    skip = {cf._STORED, cf._DYNAMIC, cf._SUGGESTED}
+    skip = {cf.STORED, cf.DYNAMIC, _prod_mod("setting_ranges").SUGGESTED}
     out: dict = {}
     for row in cf._OPTION_FIELDS:
         default = row.default
-        if default in skip or isinstance(default, (cf._Computed, cf._Suggested)):
+        if default in skip or isinstance(default, (cf.Computed, cf.Follows, cf.Suggested)):
             continue
         if default is None:
             continue

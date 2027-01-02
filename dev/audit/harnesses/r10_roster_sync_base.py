@@ -17,7 +17,7 @@ same fixture, offline, against two trees:
         and a plain beat without --apply still derives nothing (the null
         control that `--apply` is the switch).
 
-The fixture is built twice in throwaway repositories (`tests/throwaway_git.py`),
+The fixture is built three times in throwaway repositories (`tests/throwaway_git.py`),
 so the two runs share no state. `--base` names an already-exported tree; the
 default exports the merge base with `git archive`. No network, no gh: the
 pull-request read is a recorded fixture.

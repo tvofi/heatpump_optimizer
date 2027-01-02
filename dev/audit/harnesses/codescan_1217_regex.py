@@ -215,7 +215,7 @@ def main() -> int:
                                    "antigravity", "MacOS/x")]
                   for k, g in pumps.items()}
     corpus = {
-        # #78: 3-token tails behind the Frameworks/ and Contents/ prefixes (old is exponential past ~14).
+        # #78: tails of up to four tokens behind the Frameworks/ and Contents/ prefixes (old is exponential past ~14).
         "78": [p + "".join(t) for p in ("/Antigravity.app/Contents/Frameworks/", "/Antigravity.app/Contents/", "")
                for L in range(0, 5) for t in itertools.product(["/", "a", " ", "MacOS/", "claude", "\n"], repeat=L)]
         # the string parse's own seams: `Google `, the bundle's head dirs, the Frameworks/ and named tails.

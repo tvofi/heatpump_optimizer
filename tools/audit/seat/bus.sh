@@ -83,7 +83,9 @@
 # roster branch as last fetched: P40, P207). It refuses a `mutation-vacuous` verdict omitting a survivor
 # the evidence's driver output reports (survivor_list.py). And it refuses a `blocked` verdict whose class
 # word the wave script does not teach, naming the taught word of an alias (policy_lint.mjs
-# --verdict-class; HPO_VERDICT_RELAYED=1, cloud_relay.sh's, lifts this one check). The push runs
+# --verdict-class; HPO_VERDICT_RELAYED=1, cloud_relay.sh's, lifts this one check). It refuses a verdict
+# with no well-formed `Docs:` line where the change alters the meaning of product or tool code
+# (docs_gate; fix-review.md step 19), a relayed one too. The push runs
 # with a 500 MB http.postBuffer: a ~30 MB evidence/ once failed HTTP 400 at git's 1 MB (#2563).
 #
 # NONCE VISIBILITY. The record lives in `$S` — `$HPO_BUS_STATE` else
@@ -347,6 +349,21 @@ carry_gate() { # verdict-file -> rc 0 when each finding item routes, else why, n
   return 1
 }
 
+docs_mint() { # nonce [reviewed head of a delta review] -> notes that the nonce's reviewer was dispatched under the docs-line rule
+  printf '%s %s\n' "$1" "${2:--}" >> "$S/docs-nonces"
+}
+docs_gate() { # verdict-file head -> rc 0 when its `Docs:` line is well formed or not owed, else why
+  # review_packet.py decides, so the packet's heading and this refusal agree. A nonce with no
+  # docs-nonces line was minted before the rule: its reviewer never read the step, so its verdict posts.
+  local rh
+  rh=$(awk -v n="$(verdict_nonce "$1")" '$1 == n { print $2; exit }' "$S/docs-nonces" 2>/dev/null)
+  [ -n "$rh" ] || return 0  # mut:docsinflight
+  git fetch -q --no-write-fetch-head "$REMOTE" main 2>/dev/null || :
+  git cat-file -e "$2^{commit}" 2>/dev/null || git fetch -q --no-write-fetch-head "$REMOTE" "$2" 2>/dev/null || :
+  [ "$rh" != - ] || rh=
+  python3 -I "$ROOT/tools/audit/seat/review_packet.py" docs-line "$1" --head "$2" --main origin/main ${rh:+--reviewed-head "$rh"} 2>&1
+}
+
 # Names that differ only by case collide on a case-insensitive checkout (ancestors count: file
 # `a` against dir `A/x`). Prints "<one> and <other>" for the first pair, rc 0; rc 1 if none.
 case_collision_names() { # reads one path per line on stdin
@@ -396,6 +413,7 @@ push_verdict() { # pr verdict-file evidence-dir -> proposes the verdict on revie
   # repair answers them in one round (fix-review.md step 1; tvofi 2026-11-07; #3262's four blocks).
   why=$(python3 -I "$ROOT/tools/audit/seat/survivor_list.py" check "$v" "$ev") \
     || die "push-verdict: $(tr '\n' ' ' <<< "$why")"
+  why=$(docs_gate "$v" "$hsha") || die "push-verdict: $(tr '\n' ' ' <<< "$why")"  # mut:docsline
   t=$(mktemp -d) || die "push-verdict: no temporary directory"
   mkdir -p "$t/w/evidence" && cp "$v" "$t/w/VERDICT.md" && cp -R "$ev"/. "$t/w/evidence/" \
     || { rm -rf "$t"; die "push-verdict: could not stage the verdict and its evidence"; }
@@ -527,7 +545,7 @@ adopt_from_main() { # pr comment-id main-sha: adopt's body, run as main's copy
   [[ $n =~ ^[0-9a-f]{32}$ ]] || die "adopt: could not mint a nonce"
   printf '\nbus-adopted: #%s comment %s by %s (id %s), review-commit %s, main %s (decision 0017)\nbus-nonce: %s\n' \
     "$pr" "$cid" "$login" "$uid" "$c" "$m" "$n" >> "$t/v/VERDICT.md"
-  mkdir -p "$S" && printf '%s %s %s %s %s %s\n' "$pr" "$head" "outside:$login" "$n" "$(date -u +%FT%TZ)" - >> "$S/dispatched" \
+  mkdir -p "$S" && docs_mint "$n" && printf '%s %s %s %s %s %s\n' "$pr" "$head" "outside:$login" "$n" "$(date -u +%FT%TZ)" - >> "$S/dispatched" \
     || die "adopt: cannot record in $S"
   push_verdict "$pr" "$t/v/VERDICT.md" "$t/v/ev"
 }
@@ -1082,6 +1100,9 @@ with open(p,"a",encoding="utf-8") as fh:
   else
     n=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
     [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch: could not mint a nonce"
+    # The packet says whether this round's scope is the delta (review_scope); without one it is the whole change.
+    [ "$prc" = 0 ] && grep -q '^## Review scope: delta' "$pk" && v=$rh || v=
+    mkdir -p "$S" && docs_mint "$n" "$v" || die "dispatch: cannot record in $S"
   fi
   mkdir -p "$S" && printf '%s %s %s %s %s %s\n' "$pr" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
     || die "dispatch: cannot record in $S"
@@ -1140,7 +1161,7 @@ dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic
   fi
   n=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
   [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch-handoff: could not mint a nonce"
-  mkdir -p "$S" && printf 'topic:%s %s %s %s %s %s\n' "$t" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
+  mkdir -p "$S" && docs_mint "$n" && printf 'topic:%s %s %s %s %s %s\n' "$t" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
     || die "dispatch-handoff: cannot record in $S"
   # A known PR keys the new record at once. Else a reviewer dispatched after the PR opened stays
   # HELD-NOPR (open_pr.sh ran rekey before it existed).
@@ -1518,8 +1539,8 @@ P
 printf '%s|' "$@" >> "$BUS_TEST_PACKS"; echo >> "$BUS_TEST_PACKS"
 [ -z "${BUS_PACK_REFUSE:-}" ] || { echo "review_packet: REFUSE head-note: planted" >&2; exit 1; }
 [ -z "${BUS_PACK_UNAVAILABLE:-}" ] || { echo "review_packet: UNAVAILABLE: planted: no gh" >&2; exit 3; }
-while [ $# -gt 0 ]; do case $1 in --head) h=$2; shift 2 ;; --out) o=$2; shift 2 ;; *) shift ;; esac; done
-mkdir -p "$(dirname "$o")" && printf '# Review packet\nhead: %s\n' "${BUS_PACK_HEAD:-$h}" > "$o"
+while [ $# -gt 0 ]; do case $1 in --head) h=$2; shift 2 ;; --out) o=$2; shift 2 ;; --reviewed-head) d=delta; shift 2 ;; *) shift ;; esac; done
+mkdir -p "$(dirname "$o")" && printf '# Review packet\nhead: %s\n## Review scope: %s (planted)\n' "${BUS_PACK_HEAD:-$h}" "${d:-full}" > "$o"
 P
   export BUS_TEST_PACKS=$W/packs
   # The head classifier stub (merge_train.py classify --stage <s>, the line classify_cmd prints): GREEN
@@ -1790,6 +1811,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   [ $rc = 0 ] && [[ $hn =~ ^[0-9a-f]{32}$ ]] && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ] \
     && grep -q "^topic:ht1 $h1 cmsg_H $hn .* sonnet\$" "$W/state/dispatched" && ! grep -q "^ht1 " "$W/state/dispatched"
   expect "dispatch-handoff at the handoff tip mints a nonce and records it under topic:<topic>, never under a pull-request number" $?
+  grep -qx -- "$hn -" "$W/state/docs-nonces"; expect "docs line: a handoff dispatch notes its nonce, so its review owes the line" $?
   out=$(seat dispatch-handoff ht1 "$h1" cmsg_H2); rc=$?
   [ $rc != 0 ] && outhas -q "already has a reviewer dispatched at $h1" && [ "$(grep -c . "$W/state/dispatched")" = "$((n + 1))" ]
   expect "a second reviewer at the same handoff head is refused and records nothing" $?
@@ -2163,14 +2185,15 @@ B
   # `git fetch` rewrites FETCH_HEAD even when the ref is unchanged, so the
   # script's own fetch would overwrite any plant placed ahead of it and the case
   # would pass with the defect in place. So a git wrapper on
-  # PATH performs the unrelated fetch after the first fetch it sees, in this
+  # PATH performs the unrelated fetch after the first fetch it sees that writes
+  # FETCH_HEAD (docs_gate's own, earlier, writes none), in this
   # checkout, once per run: the exact state another writer leaves behind.
   # The assertion is the PARENT SHA of the built commit, read off the ref, never
   # whether the push was accepted: a refused push IS today's behaviour on the
   # bug, and a case that passes on refusal proves nothing.
   mkdir -p "$W/shim"
   printf '%s\n' '#!/bin/bash' \
-    'if [ "${1:-}" = fetch ] && [ ! -e "$BUS_ST_WINDOW" ]; then' \
+    'if [ "${1:-}" = fetch ] && [ "${3:-}" != --no-write-fetch-head ] && [ ! -e "$BUS_ST_WINDOW" ]; then' \
     '  : > "$BUS_ST_WINDOW"' \
     '  "$BUS_ST_REAL" "$@"' \
     '  rc=$?' \
@@ -3069,7 +3092,7 @@ print(json.dumps(pr))' "$@"
   throwaway_git_init "$A/src" -q -b main; ag() { git -C "$A/src" -c user.name=t -c user.email=t@t "$@"; }
   ag remote add origin "$A/origin.git"; ag remote add fork "$A/gh/bankaifan/hpo.git"
   mkdir -p "$A/src/tests" "$A/src/.github" "$A/src/dev/governance/config" "$A/src/custom_components/x"
-  cp -R "$ROOT/tools" "$A/src/tools"; cp "$ROOT/tests/layout.py" "$ROOT/tests/layout.json" "$ROOT/tests/closure.py" "$ROOT/tests/throwaway_git.sh" "$ROOT/tests/mutation_table.py" "$ROOT/tests/closures.json" "$A/src/tests/"
+  cp -R "$ROOT/tools" "$A/src/tools"; cp "$ROOT/tests/layout.py" "$ROOT/tests/layout.json" "$ROOT/tests/closure.py" "$ROOT/tests/throwaway_git.sh" "$ROOT/tests/mutation_table.py" "$ROOT/tests/closures.json" "$ROOT/tests/comment_ratchet.py" "$A/src/tests/"
   cp "$ROOT/.github/CODEOWNERS" "$A/src/.github/"; echo a > "$A/src/custom_components/x/a.py"; echo r > "$A/src/README.md"
   printf '{"contributors": []}\n' > "$A/src/dev/governance/config/outside_contributors.json"
   ag add -A -f .; ag commit -q -m "main, no contributor yet"; ag push -q origin main
@@ -3088,7 +3111,7 @@ print(json.dumps(pr))' "$@"
   aset() { # head verdict-first-line [comment-first-line] [extra file in the review commit]: the pull ref, the fork's review commit, the API's answers
     local h=$1 vf=$2 cf=${3:-$2} extra=${4:-}
     git -C "$A/src" push -q -f origin "$h:refs/pull/7/head"
-    rm -rf "$A/rc"; mkdir -p "$A/rc/ev"; printf '%s\n\nRESULT measured\n' "$vf" > "$A/rc/VERDICT.md"; printf 'measured at %s\n' "$h" > "$A/rc/ev/run.log"
+    rm -rf "$A/rc"; mkdir -p "$A/rc/ev"; printf '%s\n\nRESULT measured\n%s\n' "$vf" "${ADOPT_DOCS-Docs: none: a fixture | none | none}" > "$A/rc/VERDICT.md"; printf 'measured at %s\n' "$h" > "$A/rc/ev/run.log"
     [ -z "$extra" ] || { mkdir -p "$A/rc/$(dirname "$extra")"; echo x > "$A/rc/$extra"; }
     AC=$(cd "$A/rc" && export GIT_DIR="$A/src/.git" GIT_INDEX_FILE="$A/rc.index" GIT_WORK_TREE="$A/rc" && rm -f "$A/rc.index" \
          && git add -A -f . && git -c user.name=t -c user.email=t@t commit-tree "$(git write-tree)" -m "verdict 7 $h")
@@ -3113,6 +3136,10 @@ G
                  HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r HPO_BUS_BODYLINT="$A/bin/lint" HPO_BUS_CARRYAUDIT="$A/bin/carryaudit" \
                  HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" HOME=$W HPO_IDENTITY_DIR=${BUS_ID:-$W/noid} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
   atip() { git -C "$A/origin.git" rev-parse -q --verify refs/heads/review/7 2>/dev/null || echo none; }
+  ADOPT_DOCS= aset "$AH" "Fix review: merge $AH"
+  out=$(adopt_run adopt 7 31); rc=$?
+  [ $rc != 0 ] && outhas -q "no .Docs:. line, and the change alters the meaning of custom_components/x/a.py" && [ "$(atip)" = none ]
+  expect "adopt: a contributor's verdict without the docs line its change owes is refused, and proposes nothing" $?
   aset "$AH" "Fix review: merge $AH"
   out=$(adopt_run adopt 7 31); rc=$?
   [ $rc = 0 ] || printf '%s\n' "$out" | tail -n 5
@@ -3161,6 +3188,104 @@ G
   # probe's echo dies on the closed pipe and pipefail fails it.
   ! grep -nE '^[^#]*(echo|printf)[^|#]*"\$[A-Za-z_0-9]+" *\| *grep +(-[A-Za-z]*q|"\$@")' "$ROOT/tools/audit/seat/bus.sh"
   expect "no probe pipes a captured output into grep -q under pipefail (job 132617815989)" $?
+  # THE DOCS LINE (fix-review.md step 19), in a repository of its own: main holds the code each head changes.
+  local DW=$W/docs dn dh dm drh dd
+  throwaway_git_init "$DW/origin.git" -q --bare; throwaway_git_init "$DW/seat" -q
+  dg() { git -C "$DW/seat" -c user.name=t -c user.email=t@t "$@"; }
+  drun() { (cd "$DW/seat" && HPO_BUS_STATE=$DW/state HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r HPO_BUS_LEDGER=$DW/ledger/cloud-relay.log \
+            HPO_BUS_GH="bash $W/ghstub" HPO_BUS_PACKER="bash ${DPACK:-$W/packer}" HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" \
+            HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W HPO_IDENTITY_DIR=$W/noid bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }  # home-ok: as run above
+  dhead() { # <base> <shell edit> -> a commit on <base> holding the edit, on the remote
+    dg checkout -q --detach "$1" && (cd "$DW/seat" && eval "$2") && dg add -A && dg commit -q -m edit && dg push -q origin "HEAD:refs/heads/h-$(dg rev-parse --short HEAD)" && dg rev-parse HEAD; }
+  dpost() { # <head> <nonce> <word> <Docs line(s), or nothing> -> push-verdict's output and rc
+    mkdir -p "$DW/ev"; printf 'measured at %s\n' "$1" > "$DW/ev/run.log"
+    { if [ "$3" = merge ]; then printf 'Fix review: merge %s\n' "$1"; else printf 'Fix review: blocked %s harness: planted\n' "$1"; fi
+      printf '\nbus-nonce: %s\n' "$2"; [ -z "$4" ] || printf '%s\n' "$4"; } > "$DW/v.md"
+    drun push-verdict 7 "$DW/v.md" "$DW/ev"; }
+  dnonce() { drun dispatch 7 "$@" | sed -n 's/^bus-nonce: //p'; }
+  drefused() { [ "$rc" != 0 ] && outhas -q "$1" && outhas -qF 'Docs: <facts> | <words searched> | <sentences, or none>' && ! dg ls-remote --exit-code origin refs/heads/review/7 >/dev/null; }
+  dtook() { [ "$rc" = 0 ] && dg push -q origin :refs/heads/review/7; }
+  dg remote add origin "$DW/origin.git"; mkdir -p "$DW/seat/tools" "$DW/seat/tests" "$DW/seat/custom_components/p"
+  printf 'from os import sep\n\nLIMIT = 3\n\n\ndef f():\n    """Say it."""\n    return [LIMIT, sep]\n\n\ndef g(a, b):\n    return a + b\n' > "$DW/seat/tools/x.py"
+  printf 'from os import sep\n\nOTHER = sep\n' > "$DW/seat/tools/y.py"; printf 'LIMIT = 1\n' > "$DW/seat/tests/t.py"
+  printf '#!/bin/bash\n# say it\necho one\n' > "$DW/seat/tools/z.sh"; printf '{"title": "See https://a.example/x"}\n' > "$DW/seat/custom_components/p/strings.json"
+  dg add -A; dg commit -q -m base; dg push -q origin HEAD:refs/heads/main; dg fetch -q origin main; dm=$(dg rev-parse HEAD)
+  dh=$(dhead "$dm" 'sed -i.b "s/LIMIT = 3/LIMIT = 4/" tools/x.py; rm tools/x.py.b'); dn=$(dnonce "$dh" cmsg_D)
+  out=$(dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "tools/x.py"; expect "docs line: a merge verdict on a changed default without the line is refused, naming the file and the shape, and review/7 does not move" $?
+  out=$(dpost "$dh" "$dn" blocked ""); rc=$?
+  drefused "no .Docs:. line"; expect "docs line: a blocked verdict without it is refused too" $?
+  out=$(HPO_VERDICT_RELAYED=1 dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "no .Docs:. line"; expect "docs line: a relayed verdict owes it too" $?
+  while IFS= read -r dd; do
+    out=$(dpost "$dh" "$dn" merge "$dd"); rc=$?
+    drefused "malformed"; expect "docs line: refused as malformed: '$dd'" $?
+  done <<'D'
+Docs: default of LIMIT 3 to 4
+Docs: default of LIMIT 3 to 4 | LIMIT
+Docs: default of LIMIT 3 to 4 | | none
+Docs: default of LIMIT 3 to 4 | none | none
+Docs: default of LIMIT 3 to 4 | LIMIT |
+Docs: | LIMIT | none
+Docs: none | none | none
+Docs: none: | none | none
+Docs: none: none | none | none
+Docs: none: None. | none | none
+Docs: none: --- | none | none
+Docs: none: <why> | none | none
+Docs: <facts> | <words searched> | <sentences, or none>
+D
+  out=$(dpost "$dh" "$dn" merge "$(printf 'Docs: a default | LIMIT | none\nDocs: another | LIMIT | none')"); rc=$?
+  drefused "malformed"; expect "docs line: two of them are refused" $?
+  out=$(dpost "$dh" "$dn" merge 'Docs: default of LIMIT 3 to 4 | LIMIT, limit, three | README.md "| limit | 3 |"'); rc=$?
+  dtook; expect "docs line null control: a whole line posts, a quoted table row in its last field included" $?
+  out=$(dpost "$dh" "$dn" blocked 'Docs: none: LIMIT is read by no screen | none | none'); rc=$?
+  dtook; expect "docs line null control: no noticeable fact, with its reason, posts" $?
+  while IFS= read -r dd; do
+    out=$(dpost "$dh" "$dn" merge "$dd"); rc=$?
+    dtook; expect "docs line null control: a reason with a word in it posts: '$dd'" $?
+  done <<'D'
+Docs: none: `LIMIT` is read by no screen | none | none
+Docs: none: "x" is internal | none | none
+Docs: none: (internal) | none | none
+Docs: None: internal | none | none
+D
+  # In flight: the record of a nonce minted before the rule has no docs-nonces line.
+  printf '7 %s cmsg_old %s 2026-12-31T00:00:00Z -\n' "$dh" "$N0" >> "$DW/state/dispatched"
+  out=$(dpost "$dh" "$N0" merge ""); rc=$?
+  dtook; expect "docs line: a verdict whose nonce was minted before the rule still posts without it" $?
+  while IFS='~' read -r dd want tt; do
+    dh=$(dhead "$dm" "$tt"); dn=$(dnonce "$dh" cmsg_D); out=$(dpost "$dh" "$dn" merge ""); rc=$?
+    if [ "$want" = free ]; then dtook; expect "docs line null control: $dd owes none" $?; else drefused "$want"; expect "docs line: $dd owes it" $?; fi
+  done <<'D'
+a change of comments and docstrings~free~printf '# a note\nfrom os import sep\n\nLIMIT = 3  # three\n\n\ndef f():\n    """Say more."""\n    return [LIMIT, sep]\n\n\ndef g(a, b):\n    return a + b\n' > tools/x.py; printf '#!/bin/bash\n# say more\necho one\n' > tools/z.sh
+a change of layout~free~printf 'from os import sep\nLIMIT = 3\ndef f():\n    """Say it."""\n    return [\n        LIMIT,\n        sep]\ndef g(a,\n      b):\n    return (a + b)\n' > tools/x.py
+a change of tests only~free~echo 'LIMIT = 2' > tests/t.py
+a pure move of a function to another file~free~printf 'from os import sep\nfrom tools.y import g\n\nLIMIT = 3\n\n\ndef f():\n    """Say it."""\n    return [LIMIT, sep]\n' > tools/x.py; printf 'from os import sep\n\nOTHER = sep\n\n\ndef g(a, b):\n    return a + b\n' > tools/y.py
+a file renamed whole~tools/w.sh~git mv tools/z.sh tools/w.sh
+a generated closure table~free~mkdir -p tools/ci; echo '{}' > tools/ci/selftest_closures.json
+a tool's own page~free~echo text > tools/x.md
+a move that also changes the function~tools/x.py~printf 'from os import sep\nfrom tools.y import g\n\nLIMIT = 3\n\n\ndef f():\n    """Say it."""\n    return [LIMIT, sep]\n' > tools/x.py; printf 'from os import sep\n\nOTHER = sep\n\n\ndef g(a, b):\n    return a - b\n' > tools/y.py
+an import pointed at another module~tools/x.py~sed -i.b 's/from os import sep/from ntpath import sep/' tools/x.py; rm tools/x.py.b
+top-level statements put in another order~tools/y.py~printf 'OTHER = sep\n\nfrom os import sep\nOTHER = 1\n' > tools/y.py
+a link in a string table, which no code reader compares~strings.json~sed -i.b 's,a.example/x,a.example/y,' custom_components/p/strings.json; rm custom_components/p/strings.json.b
+Python that does not parse~tools/x.py~echo 'def (' > tools/x.py
+a shell tool's printed word~tools/z.sh~printf '#!/bin/bash\n# say it\necho two\n' > tools/z.sh
+a new tool~tools/n.py~echo 'print(1)' > tools/n.py
+D
+  # A delta review answers for its delta: the earlier head's own change was answered for in its own review.
+  drh=$(dhead "$dm" 'echo "print(2)" > tools/n.py'); dh=$(dhead "$drh" 'echo "print(2)  # two" > tools/n.py'); dn=$(dnonce "$dh" cmsg_D --reviewed-head "$drh")
+  out=$(dpost "$dh" "$dn" merge ""); rc=$?
+  dtook; expect "docs line null control: a delta review whose delta is a comment owes none" $?
+  # The packet's scope decides: one that reads the whole change answers for the whole change.
+  printf '%s\n' 'while [ $# -gt 0 ]; do case $1 in --head) h=$2; shift 2 ;; --out) o=$2; shift 2 ;; *) shift ;; esac; done' \
+    'mkdir -p "$(dirname "$o")" && printf "# Review packet\nhead: %s\n## Review scope: full (planted)\n" "$h" > "$o"' > "$DW/fullpacker"
+  dh=$(dhead "$drh" 'echo "print(2)  # whole" > tools/n.py'); dn=$(DPACK=$DW/fullpacker dnonce "$dh" cmsg_D --reviewed-head "$drh"); out=$(dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "tools/n.py"; expect "docs line: a later round whose packet scope is the whole change owes what the whole change owes" $?
+  dh=$(dhead "$drh" 'echo "print(3)" > tools/n.py'); dn=$(dnonce "$dh" cmsg_D --reviewed-head "$drh"); out=$(dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "tools/n.py"; expect "docs line: a delta review whose delta changes the code owes it" $?
+  dh=$(dhead "$drh" 'rm tools/n.py'); dn=$(dnonce "$dh" cmsg_D --reviewed-head "$drh"); out=$(dpost "$dh" "$dn" merge ""); rc=$?
+  drefused "tools/n.py"; expect "docs line: a delta that takes the reviewed change back owes it, though the pull request no longer holds the file" $?
   [ -n "${BUS_KEEP:-}" ] && echo "kept $W" || rm -rf "$W"
   printf 'bus self-test: %s checks, %s failed\n' "$((pass + fail))" "$fail"
   [ "$fail" = 0 ]

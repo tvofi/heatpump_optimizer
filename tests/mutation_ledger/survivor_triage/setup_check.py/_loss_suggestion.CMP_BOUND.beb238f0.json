@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_loss_suggestion CMP_BOUND beb238f0",
+  "old": "    yield Suggestion(key, cand, entered, \"house_heat_loss\", \"up\" if cand > entered else \"down\", why_refused=why)",
+  "reason": "Equivalent (CMP_BOUND). The function returns unless entered > 0, and returns whenever abs(cand - entered) <= AGREE_TOLERANCE * entered (positive), so cand != entered holds at the yield; cand > entered and cand >= entered select the same branch.",
+  "verdict": "equivalent"
+}

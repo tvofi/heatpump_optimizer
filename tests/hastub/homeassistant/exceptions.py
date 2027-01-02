@@ -7,6 +7,18 @@ inheritance for tests to exercise that path honestly.
 """
 
 
+import functools
+import json
+from pathlib import Path
+
+
+@functools.cache
+def _english_exceptions(domain):
+    """The ``exceptions`` block of the integration's English catalogue."""
+    path = Path(__file__).resolve().parents[3] / "custom_components" / domain / "translations" / "en.json"
+    return json.loads(path.read_text(encoding="utf-8")).get("exceptions", {}) if path.exists() else {}
+
+
 class HomeAssistantError(Exception):
     """Base class for Home Assistant errors.
 
@@ -20,10 +32,31 @@ class HomeAssistantError(Exception):
 
     def __init__(self, *args, **kwargs) -> None:
         """Initialize a Home Assistant error, keeping the translation kwargs."""
-        super().__init__(*args)
         self.translation_domain = kwargs.get("translation_domain")
         self.translation_key = kwargs.get("translation_key")
         self.translation_placeholders = kwargs.get("translation_placeholders")
+        self.generate_message = bool(not args and self.translation_key and self.translation_domain)
+        super().__init__(*((self.translation_key,) if self.generate_message else args))
+
+    def __str__(self) -> str:
+        """The message given, else the English text of the translation key (upstream ``exceptions.py:57-85``).
+
+        Upstream reads the text from its translation cache
+        (``helpers.translation.async_get_exception_message``: the last full
+        stop goes, a placeholder nobody filled leaves the text as it is, an
+        unknown key reads as itself). The stub reads the same catalogue from
+        the integration's ``translations/en.json``.
+        """
+        if not self.generate_message:
+            return super().__str__()
+        text = _english_exceptions(self.translation_domain).get(self.translation_key, {}).get("message")
+        if not text:
+            return self.translation_key
+        text = text.rstrip(".")
+        try:
+            return text.format(**self.translation_placeholders) if self.translation_placeholders else text
+        except KeyError:
+            return text
 
 
 class ServiceValidationError(HomeAssistantError):

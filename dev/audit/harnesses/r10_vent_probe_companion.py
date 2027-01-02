@@ -4,7 +4,7 @@ Both finder instruments read flat across the fix, because each is keyed to
 the instance rather than the property.
 
   dev/audit/rounds/round10/D14/sweep-P5/probe_vent_bias.py builds a bare
-      ``drift.Cusum(threshold, drift, side=-1)`` -- the primitive's default,
+      ``drift.Cusum(threshold, drift, side=-1)``,
       which the fix leaves alone (the COP-health watch uses it);
 
   dev/audit/rounds/round10/D14/sweep-P5/enumerate.py marks a Cusum an

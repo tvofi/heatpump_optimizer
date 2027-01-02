@@ -5,9 +5,9 @@ one sized on the configured loss (``emitters.emitter_ends``). Each position
 predicts what the emitters draw from the tank; the tank's own fall and the
 pump's heat say what they drew (R12-OWNER-EMITTER-CONDUCTANCE).
 
-The position moves only where a truer figure warms somebody: a floor is cold,
-and the store is what holds the heat back. Pure: the coordinator hands each
-cycle's readings in and publishes ``position`` to ``ThermalParameters``.
+The position moves only where a floor is cold; a rise without
+``valve_flow_written`` also needs the store holding the heat back. A prototype
+copy: only ``r12_emitter_rows.py`` imports it.
 """
 
 from __future__ import annotations

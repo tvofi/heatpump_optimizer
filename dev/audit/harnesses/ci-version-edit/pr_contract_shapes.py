@@ -6,7 +6,7 @@ Usage (from a checkout of this repository):
 
 Builds a standalone scratch repository whose main is the measured commit. It
 constructs one pull-request head per shape and runs, in a checkout of that
-head, every `pr-contract` step of .github/workflows/governance.yml (as the
+head, every `pr-contract` step (now in pr-contract.yml) of .github/workflows/governance.yml (as the
 measured commit has it) whose `run:` invokes tools/audit/prepr.sh -- the
 workflow's own commands, not a copy. Prints one row per shape with the
 combined exit status. A row is REFUSED when any such step exits non-zero.

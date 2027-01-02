@@ -1,8 +1,8 @@
 #!/bin/sh
 # R10-CI-LAYOUT P2b, unit U4: the design's static null control (DESIGN-P2
 # section 10) over the called governance.yml, with its closed map. For the
-# input control, the caller passes no `with:` and no `secrets:`, so the callee
-# must declare no input a caller can leave out.
+# input control, every key the caller's `with:`
+# passes must be an input the callee declares.
 #
 #   sh dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh [BASE]   (BASE default: origin/main)
 #

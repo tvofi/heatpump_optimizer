@@ -30,6 +30,8 @@ boundary; the 12 dry boundary cases cannot move under any multiplier.
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/eg_b11_equiv_6840.py <out-dir>
 
 It writes ``equiv_6840_{head,mutant,control}.json`` into ``<out-dir>``.
+
+Frozen evidence: the stub's _price_series returns three values, not four, so the head arm fails.
 """
 
 import json, os, subprocess, sys, tempfile

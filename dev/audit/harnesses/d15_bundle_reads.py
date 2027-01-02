@@ -69,7 +69,8 @@ def load(path):
 
 
 def reason_word(reason):
-    """The reason when the tree emits it, else a class name; never a bundle string."""
+    """The reason when the tree emits it, else a class name; for `x:key` only
+    the key is checked, so a bundle's prefix `x` passes."""
     if reason is None:
         return "None"
     if reason in WORDS:

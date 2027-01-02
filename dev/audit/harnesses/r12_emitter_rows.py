@@ -1,6 +1,6 @@
 """R12-OWNER-EMITTER-CONDUCTANCE: what the emitters' evidence does to a house, before and after, in a closed loop.
 
-The product's solver at its 15 minutes and its own ``emitter_evidence.EmitterEvidence``, against
+The product's solver at its 15 minutes and its own copy ``emitter_evidence_p1.EmitterEvidence``, against
 an own plant: one-minute steps, own emitters, own valve curve, rooms read in 0.5 K steps, the pump's
 heat read 15 % high (``_heat_low``: 15 % low). 72 h, a plan every 6 h, three starts.
 

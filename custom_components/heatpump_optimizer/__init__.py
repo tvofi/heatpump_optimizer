@@ -28,8 +28,10 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_COMFORT_WEIGHT_OLD_SCALE,
     CONFIG_ENTRY_MINOR_VERSION,
     CONFIG_ENTRY_VERSION,
+    DEFAULT_COMFORT_WEIGHT,
     DOMAIN,
 )
 from .emitters import unknown_kinds
@@ -214,6 +216,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         effective = repaired(effective, repairs)
         if minor < 4:
             effective = (await _async_lazy(hass, "thermal_model")).store_as_two_tanks(effective)
+        if minor < 5 and EntryConfig.from_mapping(effective).comfort_weight != DEFAULT_COMFORT_WEIGHT:
+            effective[CONF_COMFORT_WEIGHT_OLD_SCALE] = True
         data, options = placed(effective)
         hass.config_entries.async_update_entry(
             entry,
@@ -342,6 +346,8 @@ async def async_setup_entry(
     unknown = unknown_kinds(config)
     (await _async_lazy(hass, "issues")).set_issue(
         hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
+    issues_mod, rules = await _async_lazy(hass, "issues"), await _async_lazy(hass, "setting_rules")
+    issues_mod.sync_setting_faults(hass, entry.entry_id, rules.standing(config))
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(
         hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)
@@ -467,3 +473,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
+    faultless = (await _async_lazy(hass, "setting_rules")).standing({})
+    (await _async_lazy(hass, "issues")).sync_setting_faults(hass, entry.entry_id, faultless)
