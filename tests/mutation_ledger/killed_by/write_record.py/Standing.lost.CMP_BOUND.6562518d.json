@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_record.py:Standing.lost CMP_BOUND 6562518d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            return now - self.written_at >= NOT_HELD_RETRY_S",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return now - self.written_at > NOT_HELD_RETRY_S`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

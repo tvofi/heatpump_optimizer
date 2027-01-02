@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/climate.py:HeatPumpOptimizerClimate.hvac_action GUARD_OFF 8c8eb38c",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if action is None:  # the pump was given back: what it does is its own curve's",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the pump was given back: what it does is its own curve's`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

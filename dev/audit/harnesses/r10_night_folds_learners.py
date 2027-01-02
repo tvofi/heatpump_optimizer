@@ -28,6 +28,8 @@ the hour profile, on the order of that error rather than of the profile).
 Null control: the dark arm of every pair reads the same at both ends.
 Perturbation: the sunlit arm -- set the interval's irradiance to 600 W/m2 and
 the fold must stop, or the harness is measuring nothing.
+
+Frozen evidence: _async_learn_lower_floor_loss is gone from the coordinator, so it raises.
 """
 import asyncio
 import sys

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:Ring.put BOOLOP a8c080f1",
+  "killed_by": "tests/features_surface.py",
+  "old": "        self.cells[name][q % QUARTERS] = max(lo, min(hi, round(units) + (held if add and held != NONE else 0)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.cells[name][q % QUARTERS] = max(lo, min(hi, round(units) + (held if add or held != NONE else 0)))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

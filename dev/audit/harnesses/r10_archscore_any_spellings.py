@@ -19,6 +19,8 @@ with C14 off (``FOLLOW_ANNOTATED = False``) every spelling reads 0.
 
 Root: the working directory; the tree is copied to a private temp dir, never edited in place.
 Instrumented: ``tools/audit/archscore/metrics/untyped_payload_keys.py`` (``is_any``, ``any_aliases``).
+
+Frozen evidence: the text it edits in payload.py has moved, so it stops after the baseline line.
 """
 from __future__ import annotations
 

@@ -19,6 +19,9 @@ restore step restores from a base that holds its graders at either location.
             with the merge base's graders and then with HEAD's: the refusal
             must be unchanged. Expected: every row `same`.
 
+  The `ci` and `shadow` arms raise on a tree after the move: the briefs' folder
+  and the `delivery-status` job they read are gone.
+
   ci        THIS pull request's own CI: per base-restoring job, HEAD's tree
             with the job's restore pathspecs checked out from the merge base,
             then the job's grading commands. Expected: every rc equal to
@@ -81,7 +84,8 @@ COMMANDS = [
     ("preflight", "if test -f tools/audit/preflight.sh; then bash tools/audit/preflight.sh < $T/body.md; else bash tools/pr/preflight.sh < $T/body.md; fi"),
     ("delivery_status --check", "python3 -I -S tests/delivery_status.py --check"),
 ]
-# One data file per grader that reads one, deleted for the `neither` arm.
+# Data files deleted for the `neither` arm; paths from before the move no longer
+# exist, so nothing is deleted for those.
 NEITHER = [".claude/workflows/policy_budgets.json", ".claude/workflows/fixtures/required-contexts.json",
            "dev/audit/config/rotation.json", "dev/audit/config/bugclasses.json", ".claude/rules/gate-scoping.md"]
 # Rows whose text differs for a reason the arm does not measure; the rc must
@@ -302,7 +306,8 @@ def arm_restore(base: str, tmp: Path) -> int:
     return bad
 
 
-# The grading commands each base-restoring job runs (COMMANDS' names).
+# The grading commands each base-restoring job ran when written (COMMANDS' names);
+# governance.yml has no `delivery-status` job now.
 JOBS = {
     "governance.yml:policy-docs": ["rules_sync --check", "codeowners_gap --check", "policy_lint", "fragments_sync",
                                    "policy_lint --report", "policy_lint --hooks", "field_coverage"],
@@ -351,7 +356,8 @@ def arm_ci(base: str, tmp: Path) -> int:
 
 def arm_shadow(base: str, tmp: Path) -> int:
     """The #1886 round-1 plants: a pristine copy at an unowned new path beside
-    a grown file in use. policy_lint must refuse, as it refuses the growth alone."""
+    a grown file in use. policy_lint must refuse, as it refuses the growth alone.
+    The plants' briefs paths predate the move, so this arm raises now."""
     pairs = moves(json.loads((ROOT / "tests/layout.json").read_text()))
     plants = {
         "COMMON.md grown, its copy at the new path": (["tools/audit/briefs/COMMON.md"], 150, True),

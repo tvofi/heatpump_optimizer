@@ -61,7 +61,7 @@ precedence:
 | **Comfort** or **Boost: running without a plan** | Neither plan sensor has a plan, but a supply switch is assigned, and comfort mode, boost mode or a running boost still switches the pump on. |
 | **Fallback: pump's own curve** | Neither plan sensor has a plan and nothing above applies, so the optimizer actuates nothing and the pump follows its own heating curve. |
 | **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would treat it as having no plan. |
-| **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
+| **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the integration's own rule to stop acting on an old plan. The chart gives way to a line that says so, and the plan's figures go until a new one is made. |
 | **External heat detected** | The External Heat Source sensor is on: something other than the heat pump, such as a stove, is warming the tanks, and planned heating is held back while they stay warm enough. |
 | **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |
 | **Idle** | The plan is current and nothing is heating at this moment. |
@@ -305,8 +305,11 @@ Every string the card draws lives in one table inside the card file, in English,
 Swedish, German, Finnish, Norwegian Bokmål and Danish — the same keys in every language, with no translated entry
 missing.
 The active language follows `hass.language`: `sv-SE` selects Swedish, `de-DE` (`de-AT`, `de-CH`) German, `fi-FI` Finnish, `nb-NO` Norwegian Bokmål, and `da-DK` Danish. Any language without a dictionary renders in English, and any missing key falls back to English rather than blank. Switching the Home Assistant
-language re-renders the card without a reload. Times in axis labels and slot
-descriptions are formatted for that same language.
+language re-renders the card without a reload.
+
+Numbers and clock times follow the number format and time format of your Home Assistant profile, like Home
+Assistant's own cards: `0,95` and `13:00` for a Swedish reader, `0.95` and `01:00 PM` for an American one. A price
+under 0.20 per kWh is written with three decimals, any other with two.
 
 Deliberately not translated: entity ids, config keys, service and attribute
 names, reason codes, and the messages the card writes to the browser console.
@@ -556,7 +559,9 @@ sounds about right" into an informed decision.
 
 Each answer is a real optimization solve on the Home Assistant host. Both temperature sliders are debounced in the card on one shared timer, so two drags cannot race and report a stale price. The solve is also rate-limited in the integration, so dragging cannot trigger one per pixel. It
 runs against a *copy* of your configuration, so an exploratory drag never
-disturbs actual operation.
+disturbs actual operation. The copy is held to everything the plan itself is held
+to: a manual plan, the main fuse, the pump's learned capacity, free heat and a
+fired stove. An answer with nothing changed therefore costs the same as the plan.
 
 The overlay is a native `<dialog>` shown with `showModal()`, so it renders in
 the browser's top layer and cannot be clipped by a dashboard column or hidden
@@ -671,7 +676,7 @@ On a device too slow to calculate the price of a degree after every plan, the ro
 when its figure was calculated, or that it is being calculated.
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
-fuse size and compressor frequency. These advisors are off by default, so the card never
+fuse size and compressor frequency, and the mixing valve's setting if you have such a valve and turned its sensor off. The first four are off by default, so the card never
 reads their advice. A row goes once its advisor is there (for the fuse size,
 once the monthly peak sensor publishes its advice), and a wood furnace or
 compressor frequency sensor that is already configured is asked only to turn
@@ -715,7 +720,7 @@ figure of its own.* The page shows, top to bottom:
   **Stale** once the plan is past the limit the header's own status pill uses.
   **Still learning** lists default-enabled sensors waiting for evidence, with reasons in words. They cover savings (first month with a booked saving), heat pump COP (power meter plus runtime), prediction accuracy (first scored interval), and optimization score (first scored day). Home Assistant hides an unavailable entity's attributes, so the
   card cannot read the sensor's own `waiting_for` code and the reason is keyed
-  by the sensor. A sensor that has a value is not listed; with nothing waiting
+  by the sensor. The Input Problem sensor's `waiting_for` attribute lists them all. A sensor that has a value is not listed; with nothing waiting
   the block is absent.
 - **Inputs.** One row per input the integration has read, with its age. A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag. It also shows age and limit, so "2 h 10 min ago, limit 1 h" reads at a glance. A healthy input says how long ago it reported. The rows
   come from the Input Problem sensor's `problems` and `input_ages_minutes`
@@ -801,6 +806,8 @@ keyboard takes focus, so the whole page is usable without a pointer. An
 empty slot is a sensor this setup could use and does not have; it is shown
 on purpose.
 
+Where the dialog is too narrow for three columns, as on a phone, the cards stack in one column with the pipes down its left side. A layout you have arranged yourself keeps three columns and scrolls sideways. The layout editor keeps three columns too, and there a finger moves boxes and does not scroll, so arrange the drawing on a wider screen; on a narrow dialog the editor draws its cards at their narrowest width, so a long name may be shortened.
+
 The layout editor works unchanged: dragging boxes and drawing or removing connections re-renders the schematic live. Decorations get out of the way while editing, hiding pipe dots and flow chevrons so pipes are easier to grab. Only a drawing that matches a supported
 layout can be saved, and the page says which one it matched, or what the
 closest one is missing. Colors follow your Home Assistant theme in both
@@ -860,10 +867,6 @@ pump gives no heat, as in a defrost. On desktop the diagram scales cleanly to fi
 dialog; on tablet and phone viewports it keeps a legible minimum width and
 scrolls sideways, with a hint above the drawing while it does.
 
-Administrators also see an **AI setup assistant** section below the diagram. **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`), while the reply box and **Validate** run deterministic checks without changing settings (`suggest_settings`). **Apply** stages accepted changes for five minutes and links to integration settings, where **Configure** opens the single-use review form. Proposals expired after five minutes or opened elsewhere must be applied again. Suggestions may be wrong, you review every
-value before saving, and comfort and hot-water temperatures are never proposed.
-**Ask** appears when an AI Task entity can generate data and sends the brief to the selected entity. While a call runs every button disables, and the status line then shows the suggestion count or why none was usable.
-
 ## The process view as its own card
 
 This card is optional: it puts the process view on a dashboard in addition to
@@ -919,7 +922,7 @@ as on a phone, the drawing keeps its size and scrolls sideways, with a hint abov
 ### What it does not do
 
 The card only shows. It changes no setting, starts nothing and has no
-buttons. Assigning sensors, the plumbing answers and the AI setup assistant stay on
+buttons. Assigning sensors and the plumbing answers stay on
 the Setup tab of the main card. It redraws when a value it shows has changed.
 The flow dashes stand still while the card is scrolled out of sight, and always
 when your system asks for reduced motion.

@@ -11,7 +11,7 @@ cycle at a fixed fraction of Carnot. Its condensing temperature sits above
 the supply water by ``Q / UA_COND`` and its evaporating temperature sits
 below the air by ``Q_evap / UA_EVAP``. It adds a constant auxiliary draw (fan,
 controls). The cycle fraction is calibrated so the plant equals the model's
-COP at the band's midpoint; only ratios are printed. Four parts:
+COP at the band's midpoint; only ratios are printed. Three parts:
 
 1. ``partload``: COP against electrical power across the configured band at a
    fixed lift (outdoor 5 degC, supply water 35 degC), as a ratio to the

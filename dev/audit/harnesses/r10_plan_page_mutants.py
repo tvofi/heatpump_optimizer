@@ -6,7 +6,7 @@ tools/audit/seat/plan_page.py, tools/plan/replan.py (the freshness rule the
 page shares), tools/audit/seat/state_docs.py (which publishes the page) or
 tools/audit/seat/plan_phases.py (the round's phases section the page draws).
 The driver applies one, runs `plan_page.py --self-test` (and the mutated
-file's own `--self-test` too, and every one for M0), restores
+file's own `--self-test` too, and three of the four for M0), restores
 the file byte for byte, and refuses to start on a file with uncommitted edits.
 Metric, one line per mutant:
 

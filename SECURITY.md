@@ -8,7 +8,7 @@ Report it through GitHub's private advisory form:
 
 https://github.com/tvofi/heatpump_optimizer/security/advisories/new
 
-That is the Security tab, then Advisories, then Report a vulnerability.
+That is the Security and quality tab, then Advisories, then Report a vulnerability.
 
 Include the affected version (`VERSION` at the repository root), what happens, and enough to reproduce it.
 

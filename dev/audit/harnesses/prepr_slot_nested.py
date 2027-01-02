@@ -18,7 +18,7 @@ a private HPO_GATE_LOCK_DIR; it never sets HPO_SLOT_LABEL itself:
            still be waiting at the bound AND slot-status must list its ticket
            in the queue, so the arm differs from `nested` by evidence, not by a
            timeout the other arm also misses.
-  warn     the outer take fails (unusable lock dir): no slot, no label (:4192).
+  warn     the outer take fails (unusable lock dir): no slot, no label (take_slot).
            The nested call must not queue either, it only warns.
   static   prepr's `--self-test` branch (what step 3h's nested run executes)
            makes no real take_slot call (the stubbed rows that drive the function in a subshell are not calls), so it cannot queue in any arm.

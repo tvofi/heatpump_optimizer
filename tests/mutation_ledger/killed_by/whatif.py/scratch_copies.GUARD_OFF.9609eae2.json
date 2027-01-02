@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:scratch_copies GUARD_OFF 9609eae2",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if \"min_temp\" in overrides and widen_by:  # economy or an open window lowers an asked floor as it lowers the plan's",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # economy or an open window lowers an asked floor as it lowers the plan's`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

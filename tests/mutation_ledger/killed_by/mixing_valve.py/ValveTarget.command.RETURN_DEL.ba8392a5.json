@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:ValveTarget.command RETURN_DEL ba8392a5",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            return Sent.OWED",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

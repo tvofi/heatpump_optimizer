@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_value_due RETURN_DEL 5b6e785a",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return not recorded or _differs(slot, recorded[0], value) or _loop_wants(held, slot, value)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

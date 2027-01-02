@@ -1,7 +1,7 @@
 # The fixer's contract (the standing gate protocol as a checklist)
 
-You own one PR group: one subsystem, at most five findings, at most about 400
-production lines. You work in your own worktree branched from `origin/main`.
+You own one PR group, one subsystem, cut and sized by the approved plan; no
+line count bounds it. You work in your own worktree branched from `origin/main`.
 Read only your roster group (`jq`). Run a job outliving your turn as a
 background task, whose exit wakes you; never end a turn on a detached one.
 Wait on CI through one `seat/ci-watch.sh` or `seat/proof_watch.py` (the 60 s

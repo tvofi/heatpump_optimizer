@@ -325,7 +325,7 @@ const withoutFeature = (page, feature) => page.evaluate(feature => {
   [...document.styleSheets].forEach(visit);
   return { dropped, skipped, applied };
 }, feature);
-/** What layout gives every element but the progress line: its display and its box on the page, read at rest. */
+/** What layout gives every HTML element but the progress line: its display and its box on the page, read at rest. */
 const layoutOf = page => page.evaluate(async () => {
   // A reveal in flight carries a transform: read once every clock-driven animation and transition has finished.
   await Promise.all(document.getAnimations().filter(a => a.timeline instanceof DocumentTimeline && a.playState === "running").map(a => a.finished.catch(() => {})));

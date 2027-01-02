@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_no_measured_cop GUARD_OFF 5975b9f8",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not data.get(\"measured_power_available\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

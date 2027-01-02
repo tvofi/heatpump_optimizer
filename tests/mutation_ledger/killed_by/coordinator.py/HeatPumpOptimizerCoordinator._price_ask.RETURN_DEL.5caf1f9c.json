@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._price_ask RETURN_DEL 5caf1f9c",
+  "killed_by": "tests/features_cycle.py",
+  "old": "                    return {\"monthly_held_cost_delta\": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

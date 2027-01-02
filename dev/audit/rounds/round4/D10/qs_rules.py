@@ -366,10 +366,11 @@ def silver() -> None:
          "README '## Quick start — the first 30 minutes' walks every "
          "config-flow field; docs/configuration.md repeats them in tables")
 
-    avail = grep_count(r"def available\(self\) -> bool", pkg_files())
+    # An entity's availability is its base's, over the gates it declares (R13-SEAM-ENTITIES).
+    avail = grep_count(r"def available\(self\) -> bool|(?m:^    _gates = )", pkg_files())
     rule("entity-unavailable", "silver", "done" if avail >= 5 else "todo",
-         "grep -c 'def available(self) -> bool' package",
-         f"available() overrides={avail}, plus CoordinatorEntity's "
+         "grep -cE 'def available(self) -> bool|^    _gates = ' package",
+         f"availability gates and overrides={avail}, plus CoordinatorEntity's "
          f"last_update_success default")
 
     codeowners = json_at("manifest.json").get("codeowners", [])

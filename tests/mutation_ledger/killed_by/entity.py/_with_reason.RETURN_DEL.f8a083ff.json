@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:_with_reason RETURN_DEL f8a083ff",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return attributes if missing is None else {\"waiting_for\": missing, **(attributes or {})}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

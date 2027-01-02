@@ -21,7 +21,7 @@ off this page:
 
 **Nothing in the tree recorded the change.** `docs/decisions/` held nine
 records and none was about the merge method; five seat instructions still said
-`merge_method squash`; `.claude/workflows/policy_lint.mjs` still asserted
+`merge_method squash`; `tools/policy/policy_lint.mjs` still asserted
 "Squash-only `main` is the same set either way"; and three independent
 enumerators of `main`'s merged-pull-request set were keyed on a trailing
 `(#N)` that no longer appears.
@@ -119,7 +119,7 @@ in which the assumption was actually written down somewhere in this tree.
    parameter.
 
    So a closing keyword in a pull-request **title** now reaches `main` as a
-   commit message, and a seat that writes `tools/audit/briefs/orchestrator.md`
+   commit message, and a seat that writes `dev/governance/roles/orchestrator.md`
    section 4's negated form into a title has the same problem the section was
    written for.
 
@@ -150,9 +150,9 @@ in which the assumption was actually written down somewhere in this tree.
   that lands this record: `.claude/workflows/web-fragments.md` and its four
   `web-*.js` copies (`fragments_sync.mjs` refuses drift between them, and prints
   the count itself: `across 4 script(s)`),
-  `.claude/workflows/audit-merge.js`, and
-  `tools/audit/briefs/orchestrator.md` section 4.
-- `tools/audit/briefs/fixer.md` and `tests/structure.py` keep the instruction
+  `.claude/workflows/audit-merge.js` (deleted at `93ae8de4a945`), and
+  `dev/governance/roles/orchestrator.md` section 4.
+- `dev/governance/roles/fixer.md` and `tests/structure.py` keep the instruction
   to put a re-record reason in the commit message, and lose the squash reason
   for it, per point 2 and the first bullet above.
 - **Residual sites, named here rather than filed as an issue**, because a
@@ -186,7 +186,7 @@ in which the assumption was actually written down somewhere in this tree.
   which this file is matching against itself — unavoidable, harmless, and the
   reason the raw count is not the useful one. Excluding this file leaves
   **10** lines, of which **9** are residual sites and **1** is not:
-  `docs/plan-2026-09-open-issues.md`'s `#616` row, which the first pattern also
+  `dev/programme/plan-2026-09-open-issues.md`'s `#616` row, which the first pattern also
   matches and which is *history* — a record of a merged pull request, correctly
   left alone under this record's own three-way rule. Note that 8 patterns yield
   9 site lines: the first matches **two** sites, and it is also what reaches
@@ -197,12 +197,12 @@ in which the assumption was actually written down somewhere in this tree.
   would be tuned on today's text, so the next edit drops a site with no marker
   — the same failure rebuilt inside the countermeasure.
 
-  Of the 9 site lines, **six** are in `.claude/workflows/policy_lint.mjs` — four
+  Of the 9 site lines, **six** are in `tools/policy/policy_lint.mjs` — four
   `recorded_at` provenance messages and two fixture-vacuous strings; **one** is
   the same sentence in `tests/features.py`; and **two** are in
   `tests/entities.py`, a check **name** and its failure message, a pinned
   surface with the method-independent statement already in the comment above
-  them. Two more have no sentence worth grepping and are named by file: `.claude/workflows/carry-752.json`,
+  them. Two more have no sentence worth grepping and are named by file: `dev/archive/carries/carry-752.json`,
   whose brief uses "a squash" as the name for what `git merge-tree` simulates —
   the simulation it prescribes is right under either method, and the file is
   another seat's carry — and `docs/decisions/0003`'s closing sentence, *"none of
@@ -221,11 +221,11 @@ in which the assumption was actually written down somewhere in this tree.
   live instruction out of the table and watching both assertions stay green,
   and then found two lines that had fallen through it (`main` squash-merges,
   and a prescription resting on the squash's three-way merge — both in
-  `docs/plan-2026-09-open-issues.md`, both repaired in that pull request's
+  `dev/programme/plan-2026-09-open-issues.md`, both repaired in that pull request's
   round 2). A later seat re-running the enumerator gets the population and
   the buckets it is handed; the reading is what it must redo.
 - This record is excluded from the policy corpus by name in
-  `.claude/workflows/policy_lint.mjs`'s `CORPUS_EXCLUDED`, which is the line an
+  `tools/policy/policy_lint.mjs`'s `CORPUS_EXCLUDED`, which is the line an
   ADR owes the moment a capped file cites it — and a capped file cites this
   one, which is the point. `docs/decisions/` is `@tvofi`'s in
   `.github/CODEOWNERS`.

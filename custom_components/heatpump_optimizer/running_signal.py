@@ -179,6 +179,12 @@ def running_now(sig: Signal) -> bool | None:
     return sig.tracker.settled if sig.tracker.pending is None else None
 
 
+def held_until(sig: Signal, now: datetime) -> Edge:
+    """(up to when, the settled class): that class is known to have held until a pending change's first reading, else to ``now``."""
+    pending = sig.tracker.pending
+    return now if pending is None else pending[1], sig.tracker.settled
+
+
 def _publish(sig: Signal, edge: Edge | None) -> None:
     if edge is not None:
         for hear in list(sig.subscribers):

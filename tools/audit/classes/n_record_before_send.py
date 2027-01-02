@@ -20,6 +20,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from service_calls import DOOR_SENDS, sender  # noqa: E402
+
 SEND_CALLS = {"publish", "async_publish", "async_delete_issue", "write_setpoint_c", "write_setpoint"}
 
 
@@ -32,10 +35,7 @@ def _is_send_call(call: ast.Call) -> bool:
     nm = _call_name(call)
     if nm in SEND_CALLS:
         return True
-    if (isinstance(call.func, ast.Attribute) and call.func.attr == "async_call"
-            and isinstance(call.func.value, ast.Attribute) and call.func.value.attr == "services"):
-        return True
-    return False
+    return sender(call.func, set(DOOR_SENDS)) is not None  # the door's names, whatever the module calls them by import
 
 
 def _self_attr(node: ast.AST) -> str | None:

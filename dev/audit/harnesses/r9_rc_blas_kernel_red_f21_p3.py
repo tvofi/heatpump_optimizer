@@ -42,7 +42,7 @@ is made by measurement:
                         `two_zone_enabled`; this is the null arm and needs no
                         tolerance and no kernel.
 
-  threads_identical  -- every two-zone figure re-solved with the BLAS thread
+  threads_identical  -- two two-zone figures re-solved with the BLAS thread
                         variables pinned to 1, the k1725 harness's own
                         preamble: the mover is the kernel, not run-to-run
                         threading.

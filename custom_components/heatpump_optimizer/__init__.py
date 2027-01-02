@@ -28,8 +28,10 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_COMFORT_WEIGHT_OLD_SCALE,
     CONFIG_ENTRY_MINOR_VERSION,
     CONFIG_ENTRY_VERSION,
+    DEFAULT_COMFORT_WEIGHT,
     DOMAIN,
 )
 from .emitters import unknown_kinds
@@ -213,6 +215,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         effective = repaired(effective, repairs)
         if minor < 4:
             effective = (await _async_lazy(hass, "thermal_model")).store_as_two_tanks(effective)
+        if minor < 5 and EntryConfig.from_mapping(effective).comfort_weight != DEFAULT_COMFORT_WEIGHT:
+            effective[CONF_COMFORT_WEIGHT_OLD_SCALE] = True
         data, options = placed(effective)
         hass.config_entries.async_update_entry(
             entry,
@@ -316,6 +320,7 @@ async def async_setup_entry(
     except Exception:  # noqa: BLE001 - version is cosmetic, never block setup
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
+    await coordinator_module.async_begin(coordinator)
     await coordinator.async_config_entry_first_refresh()
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):
@@ -444,7 +449,8 @@ async def async_unload_entry(
         final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
         await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
-        await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
+        for record in ("room_record", "day_record"):
+            await (await _async_lazy(hass, record)).async_flush(coordinator)
         await (await _async_lazy(hass, "boost")).persist_room_source(
             coordinator, coordinator.effective_config, throttle=False,
         )
@@ -457,7 +463,7 @@ async def async_unload_entry(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, the off-restore record and the entry's repairs, when the entry is deleted.
+    """Drop a leftover reload handover, the off-restore and day records and the entry's repairs, when the entry is deleted.
 
     The unload's deferred hand-back is written first, and a power switch still
     held off (its restore failed, or the entry was not loaded): a removal is final.
@@ -469,4 +475,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
+    await (await _async_lazy(hass, "day_record")).async_forget(hass, entry)
     (await _async_lazy(hass, "issues")).withdraw(hass, entry.entry_id)

@@ -59,10 +59,12 @@ pr_code_in_handoff() { # <sha> <topic>: after the fetch of handoff/<topic>; PR_H
   [ "$1" != "$PR_BT" ] || pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT); it is the tip of handoff-body/$2: that is the BODY sha; pass the CODE sha"  # mut:body
   pr_refuse "code sha $1 is not an ancestor of origin/handoff/$2 ($PR_HT), and it is not the tip of handoff-body/$2 (${PR_BT:-absent})"  # mut:ancestor
 }
-merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the claim-file and ledger merge drivers there, then merge <ref> as tvofi (git's status)
+pr_seat_name() { . "$PR_ARGS_DIR/seat_name.sh" && seat_name tvofi; }  # set SEAT_WHO, the name a commit of these tools carries: tvofi and this session's hash, or tvofi alone
+merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the claim-file and ledger merge drivers there, then merge <ref> as pr_seat_name (git's status)
   local w=$1 r=$2; shift 2
+  pr_seat_name
   ( cd "$w" && python3 tests/env_drift.py --install-merge-driver >/dev/null && python3 tools/merge/ledger_merge.py --install >/dev/null ) || return 1  # mut:mdinstall
-  git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
+  git -c user.name="$SEAT_WHO" -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
 }
 PR_CONFLICT_RC=76  # a merge stopped on a conflict: neither BUSY (75) nor a refusal (1); cloud_relay.sh holds that update until its handoff, body or main moves
 merge_or_conflict() { # <worktree> <ref> <what> [git merge args]: merge_main_with_drivers; a merge stopped on conflicting paths prints
@@ -595,8 +597,9 @@ pr_pushers() { # [<root>] [<rev>]: the census; one line per seam, exit 1 on any 
 # The `copyin` helper carries ref_privacy.py for the same reason. handoff_push.sh's guard
 # fails closed without it, so its reap arms never reached a push (#2668's CI).
 pr_args_self_test() (
-  local src seat t f=0 n=0 o m base code side body i reapsha UNREL
-  src=$PR_ARGS_DIR
+  local src seat t f=0 n=0 o m base code side body i reapsha who g UNREL
+  src=$PR_ARGS_DIR; export HPO_SEATS_PY=$src/../../ci/seats.py  # the arms run copies
+  unset CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID; export CLAUDE_CODE_SESSION_ID=cse_0123; who="tvofi $(python3 -I -c 'import hashlib; print(hashlib.sha256(b"0123").hexdigest()[:12])')"  # a known session
   t=$(mktemp -d) || { echo "pr_args self-test: no temporary directory"; return 1; }
   # The programs under test are copied from a snapshot of them taken here, never from the live
   # checkout: a job step that moves the checkout mid-run (tick_loop.sh's restart onto origin/main)
@@ -605,7 +608,7 @@ pr_args_self_test() (
   # topic_grammar.py, which roster_lib.py and handoff_push.sh load, and worktree_gc.sh, update_pr.sh's holder read: an arm naming one not listed fails
   # at its cp, never reads the tree.
   seat=$t/seat; mkdir "$seat" && (cd "$src" && cp -p delivery_row.sh gh_read.py handoff_push.sh open_pr.sh \
-    pr_args.sh pr_cap.py ref_privacy.py content_guard.py remerge_main.sh roster_lib.py toolchain.py topic_grammar.py update_pr.sh "$seat/" \
+    pr_args.sh pr_cap.py ref_privacy.py content_guard.py remerge_main.sh roster_lib.py seat_name.sh toolchain.py topic_grammar.py update_pr.sh "$seat/" \
     && cp -p ../worktree_gc.sh "$seat/") \
     || { echo "pr_args self-test: no snapshot of the programs under test"; rm -rf "$t"; return 1; }
   # The pusher stubs the reap arms drive read this directory ($T is open_pr's topic).
@@ -665,7 +668,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   # line), a fresh state root, the output in $t/out and the status in $t/rc.
   copyin() { # <mutant|->: copies of the scripts, less the named mutant's line
     local g
-    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh pr_cap.py ref_privacy.py content_guard.py gh_read.py topic_grammar.py toolchain.py; do
+    for g in open_pr.sh update_pr.sh handoff_push.sh remerge_main.sh delivery_row.sh pr_args.sh seat_name.sh pr_cap.py ref_privacy.py content_guard.py gh_read.py topic_grammar.py toolchain.py; do
       if [ "$1" = - ]; then cp "$seat/$g" "$m/tools/audit/seat/$g"
       else grep -v "# mut:$1\$" "$seat/$g" > "$m/tools/audit/seat/$g"; fi
     done
@@ -2231,6 +2234,31 @@ STUB
   cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
   git -C "$t/s$i/pr/upd-fix-x" merge-base --is-ancestor "$code" HEAD && [ -z "$(git -C "$t/s$i/pr/upd-fix-x" status --porcelain)" ]
   ck "null control: a run whose merge is clean keeps the merged code head under its HEAD, nothing aborted or reset" $?
+  # update_pr.sh's own check of the name its merge carries, run as it stands over one commit of each name.
+  throwaway_git_init "$t/nm" -q -b main; grep '# mut:updauthor$' "$seat/update_pr.sh" > "$t/nm.sh"
+  nm() { ( . "$seat/pr_args.sh"; cd "$t/nm" && git commit -q --allow-empty -m x --author="$1 <x@x>" && . "$t/nm.sh" ) >/dev/null 2>&1; }
+  [ "$(wc -l < "$t/nm.sh" | tr -d ' ')" = 1 ] && nm "$who" && ( unset CLAUDE_CODE_SESSION_ID; nm tvofi )
+  ck "update_pr: a head under this seat's name passes, with a session id and without one" $?
+  ! nm tvofi && ! nm "tvofi 000000000000" && ! nm Other && ! nm "hpo-fixer ${who#tvofi }"
+  ck "update_pr: a head under the bare name, another session's or another person's is refused" $?
+  grep -qxF "$who" <<< "$(git -C "$t/s$i/pr/upd-fix-x" log --merges --format=%an)"
+  ck "update_pr: its merge of the code head names this session's hash as author" $?
+  # A name these tools cannot get stops nothing: each does its work as tvofi and says so, whichever way seats.py is broken.
+  . "$seat/seat_name.sh"
+  for g in absent fails slow; do
+    HPO_SEATS_PY=$(seat_name_fake $g "$t"); export HPO_SEATS_PY
+    git -C "$t/nm" checkout -q -B side HEAD && git -C "$t/nm" commit -q --allow-empty -m side && git -C "$t/nm" checkout -q main \
+      && mkdir -p "$t/nm/tests" "$t/nm/tools/merge" && : > "$t/nm/tests/env_drift.py" && : > "$t/nm/tools/merge/ledger_merge.py"
+    ( unset GIT_AUTHOR_NAME GIT_COMMITTER_NAME; . "$seat/pr_args.sh"; merge_main_with_drivers "$t/nm" side --no-ff -q ) > "$t/out" 2>&1 \
+      && [ "$(git -C "$t/nm" log -1 --format='%an|%cn|%s')" = "tvofi|tvofi|Merge branch 'side'" ] && [ "$(grep -c '^seat name: .* plain name tvofi' "$t/out")" = 1 ]
+    ck "merge_main_with_drivers: with a seats.py that is $g the merge is made as tvofi, and one line says so" $?
+    # The head update_pr.sh starts from lacks the code head, whatever an arm above pushed: its stub pushes nothing.
+    cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
+    ! grep -q '^author wrong' "$t/out" && grep -qxF tvofi <<< "$(git -C "$t/s$i/pr/upd-fix-x" log --merges --format=%an)" \
+      && [ "$(git -C "$t/s$i/pr/upd-fix-x" log -1 --format=%an -- dev/programme/delivery/5.md)" = tvofi ] && [ "$(grep -c '^seat name: ' "$t/out")" = 1 ]
+    ck "update_pr: with a seats.py that is $g the merge and the row are made as tvofi and pass its name check" $?
+  done
+  export HPO_SEATS_PY=$src/../../ci/seats.py
   : > "$DRV_LOG"; cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
   [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
   ck "update_pr: its merge of the code head installs the claim-file and ledger merge drivers first" $?
@@ -2252,7 +2280,7 @@ STUB
   fi
   rmrun() { # <mutant|-> <branch>: remerge_main.sh on <branch> in worktree $t/rmw; the output in $t/out
     local g; git -C "$t/rmm" worktree remove --force "$t/rmw" 2>/dev/null; rm -rf "$t/rmw"; git -C "$t/rmm" worktree prune
-    for g in remerge_main.sh pr_args.sh gh_read.py toolchain.py; do grep -v "# mut:$1\$" "$seat/$g" > "$t/rmm/tools/audit/seat/$g"; done
+    for g in remerge_main.sh pr_args.sh seat_name.sh gh_read.py toolchain.py; do grep -v "# mut:$1\$" "$seat/$g" > "$t/rmm/tools/audit/seat/$g"; done
     git -C "$t/rmm" fetch -q origin "$2" && git -C "$t/rmm" worktree add -q -B "$2" "$t/rmw" "origin/$2" \
       && PATH="$t/rmgit:$PATH" bash "$t/rmm/tools/audit/seat/remerge_main.sh" 7 "$t/rmw" "$2" "$t/body.md" > "$t/out" 2>&1
     echo $? > "$t/rc"
@@ -2275,6 +2303,14 @@ STUB
   rmrun - rc; ! grep -qF "MERGE CONFLICT" "$t/out" && [ "$(git -C "$t/rmw" rev-parse HEAD^2)" = "$(git -C "$t/rmm" rev-parse origin/main)" ] \
     && [ "$(git -C "$t/rmw" rev-parse HEAD^1)" = "$(git -C "$t/rmm" rev-parse origin/rc)" ]
   ck "null control: remerge_main on a clean merge keeps that merge (HEAD's parents origin/rc and origin/main), nothing aborted" $?
+  [ "$(git -C "$t/rmw" log -1 --format='%an|%cn')" = "$who|$who" ]
+  ck "remerge_main: its merge names this session's hash as author and committer" $?
+  for g in absent fails slow; do
+    HPO_SEATS_PY=$(seat_name_fake $g "$t") rmrun - rc
+    ! grep -q "REMERGE FAILED 7 at [^p]" "$t/out" && [ "$(git -C "$t/rmw" log -1 --format='%an|%cn|%p' | tr ' ' '|')" = "tvofi|tvofi|$(git -C "$t/rmw" rev-parse --short HEAD^1)|$(git -C "$t/rmw" rev-parse --short HEAD^2)" ] \
+      && [ "$(grep -c '^seat name: ' "$t/out")" = 1 ]
+    ck "remerge_main: with a seats.py that is $g its merge is made as tvofi, and one line says so" $?
+  done
   : > "$DRV_LOG"; rmrun - rc
   [ "$(grep -c -E '^env_drift.py --install-merge-driver$|^ledger_merge.py --install$' "$DRV_LOG")" = 2 ]
   ck "remerge_main: its merge of origin/main installs the claim-file and ledger merge drivers first" $?
@@ -2283,7 +2319,7 @@ STUB
   # A detached worktree is checked out onto the branch (-B): app_push.sh refuses a worktree whose HEAD is not the branch's tip.
   rmdet() { # <sed expression|->: remerge_main.sh on rc from a worktree detached at origin/rc, the expression applied to its copy
     local g; git -C "$t/rmm" worktree remove --force "$t/rmw" 2>/dev/null; rm -rf "$t/rmw"; git -C "$t/rmm" worktree prune; git -C "$t/rmm" branch -qD rc 2>/dev/null
-    for g in remerge_main.sh pr_args.sh gh_read.py toolchain.py; do cp "$seat/$g" "$t/rmm/tools/audit/seat/$g"; done
+    for g in remerge_main.sh pr_args.sh seat_name.sh gh_read.py toolchain.py; do cp "$seat/$g" "$t/rmm/tools/audit/seat/$g"; done
     [ "$1" = - ] || { sed -i.bak "$1" "$t/rmm/tools/audit/seat/remerge_main.sh" && rm -f "$t/rmm/tools/audit/seat/remerge_main.sh.bak"; }
     git -C "$t/rmm" fetch -q origin rc && git -C "$t/rmm" worktree add -q --detach "$t/rmw" origin/rc \
       && PATH="$t/rmgit:$PATH" bash "$t/rmm/tools/audit/seat/remerge_main.sh" 7 "$t/rmw" rc "$t/body.md" > "$t/out" 2>&1

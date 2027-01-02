@@ -53,6 +53,8 @@ tools/audit/seat/cloud-setup.sh (carry 11: a check read under each kernel class)
 
 EXPECTED RESULT mutants=37
 EXPECTED RESULT survived=0
+
+Frozen evidence: mutant M-paths' pattern no longer occurs, so the run aborts.
 """
 from __future__ import annotations
 

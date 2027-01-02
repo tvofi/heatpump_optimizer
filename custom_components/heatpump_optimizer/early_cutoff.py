@@ -88,6 +88,7 @@ from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
 from .supply_hold import tank_reason
+from .write_record import Sent
 from .zone_solver import zone_configs
 
 if TYPE_CHECKING:
@@ -115,6 +116,8 @@ class CutoffState:
     room: str | None = None
     cycle_end: datetime | None = None
     cut_this_cycle: bool = False
+    #: The off write of this cycle's cut did not arrive, so a switch that still reads on is cut again.
+    unheard: bool = False
     #: When the last cut ended (UTC), or last kept the pump off: the next cycle's
     #: write resumes it, and :func:`allow_on` may refuse that write.
     cut_end: datetime | None = None
@@ -186,7 +189,7 @@ async def arm(
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
     held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
     if held.cut_this_cycle:
-        held.cut_end, held.cut_this_cycle = dt_util.as_utc(now), False
+        held.cut_end, held.cut_this_cycle, held.unheard = dt_util.as_utc(now), False, False
     room = _thermometer(inp, cfg)
     if room != held.room:
         release(held)
@@ -301,8 +304,8 @@ def _planned_room(plan: Any, now: datetime, groups: bool = False) -> list[float]
 
 
 def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | None:
-    """The short-cycle guards: once per cycle, a minimum run, a minimum stop."""
-    if held.cut_this_cycle:
+    """The short-cycle guards: once per cycle unless unheard, a minimum run, a minimum stop."""
+    if held.cut_this_cycle and not held.unheard:
         return "already_cut"
     switch = supply_switch(inp)
     # A cut stops heat: a switch that is on, or a climate in its heat mode. Its
@@ -313,6 +316,8 @@ def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | 
     run = switch_age(switch, now)
     if run is None or run < MIN_ON:
         return "min_on"
+    if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_utc(now) - held.cut_at:
+        return "already_cut"  # it changed since the cut, so the off arrived late and what it reads now is somebody's
     if held.cycle_end is None or held.cycle_end - dt_util.as_utc(now) < MIN_OFF:
         return "min_off"
     return None
@@ -362,7 +367,8 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         return
     held.cut_this_cycle = True
     held.cut_at = dt_util.as_utc(now)
-    held.count += 1
+    held.count += not held.unheard
+    held.unheard = False
     switch = str(EntryConfig.from_mapping(inp.config).heat_pump_switch_entity)
     held.last = {"at": now.isoformat(), "room_c": room, "threshold_c": limit, "switch": switch}
     _LOGGER.info(
@@ -370,7 +376,12 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         "switching %s off until the next plan cycle",
         room, limit, MARGIN_K, switch,
     )
-    wiring.spawn(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"), stop=True)
+    wiring.spawn(_cut(held, inp, switch), stop=True)
+
+
+async def _cut(held: CutoffState, inp: ArbiterInputs, switch: str) -> None:
+    """Switch the pump off. The cut stays booked where the call raised, as the off may have arrived."""
+    held.unheard = await switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff") is Sent.OWED
 
 
 def diagnostics_view(held: CutoffState) -> dict[str, Any]:

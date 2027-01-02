@@ -29,7 +29,7 @@ and the flat arm ``no-rise``: the select's state alone decided the step.
                   at the fix (the null control: a select that is the device's
                   reading still decides).
   --assumed       the select carries ``assumed_state``: ``yes`` at base, ``no`` at
-                  the fix (one end closes ``unknown``).
+                  the fix (one end closes ``unmeasured``).
   --climate off   the DHW set-point is a climate in ``off`` with no action:
                   ``yes`` at base, ``no`` at the fix (``space-instead``).
   --mode-heating  the select reads ``Heating``: ``no`` everywhere (the finder's

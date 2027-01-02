@@ -44,7 +44,7 @@ import sys  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
 from collections import Counter  # noqa: E402
-from collections.abc import Mapping  # noqa: E402
+from collections.abc import Callable, Mapping  # noqa: E402
 from dataclasses import replace  # noqa: E402
 from datetime import datetime  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -65,7 +65,7 @@ for _p in (str(TESTS_DIR / "hastub"), str(TESTS_DIR), str(CUSTOM_DIR)):
         sys.path.insert(0, _p)
 
 from harness import FakeEntry, FakeHass, Results  # noqa: E402
-from profiles import DT, house, prices, solve_inputs, weather  # noqa: E402
+from profiles import DT, SOLVE_SHAPES, house, prices, solve_inputs, weather  # noqa: E402
 
 from heatpump_optimizer import (  # noqa: E402
     comfort_band,
@@ -315,6 +315,11 @@ def _flow_range_levels(obj_spec: Mapping[str, Any]) -> dict[str, dict[str, Any]]
     return out
 
 
+def combi_store_of(kind: object) -> str:
+    """How a tank of this ``COMBI_TANK_PRESETS`` kind is stored: a tank in a tank is its own way, every other kind is layered."""
+    return const.COMBI_STORE_TANK_IN_TANK if kind == const.COMBI_STORE_TANK_IN_TANK else const.COMBI_STORE_LAYERED
+
+
 def row_to_config(
     row: Mapping[str, str], obj_spec: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -343,7 +348,7 @@ def row_to_config(
             continue
         val = row[axis]
         for key in const_names:
-            cfg[key] = val
+            cfg[key] = combi_store_of(val) if key == const.CONF_COMBI_STORE else val
 
     # Continuous flow-range axes sourced from objective.json.
     ranges = _flow_range_levels(obj_spec)
@@ -546,14 +551,30 @@ COMBI_PLANTS: dict[str, dict[str, Any]] = {
 }
 
 
+#: How each house of ``SOLVE_SHAPES`` must be planned to be the shape it is named for.
+SHAPE_PLANNED: dict[str, Callable[[ThermalParameters], bool]] = {
+    "zone-groups": lambda p: p.nzone_active and p.several_zones,
+    "valve-hold": mixing_valve.can_schedule_store,
+    "wood-coil": lambda p: p.dhw_coil_active,
+    "one-store": lambda p: p.one_store,
+}
+
+
+def combi_row_not_one_store(row: Mapping[str, str], params: ThermalParameters) -> str | None:
+    """Why a row that names a combi tank is not run as one, or ``None``: with hot water, a real store and no wood coil it is one store."""
+    able = params.dhw_enabled and params.buffer_is_store and not params.dhw_coil_active
+    if "combi_tank" not in row or not able or params.one_store:
+        return None
+    return f"combi_row_run_as_two_tanks:{row['combi_tank']}"
+
+
 def two_tanks(cfg: Mapping[str, Any]) -> dict[str, Any]:
     """``cfg``'s combi store as the two ordinary tanks it is planned as: its buffer and potable litres split between them, one loss rate."""
     volume = float(cfg[const.CONF_BUFFER_TANK_VOLUME]) + float(cfg.get(const.CONF_COMBI_POTABLE_VOLUME_L, const.DEFAULT_COMBI_POTABLE_VOLUME_L))
     rate = cfg.get("buffer_cooling_rate") or default_buffer_cooling_rate(volume)
-    kind = cfg.get(const.CONF_DHW_COMBI_TANK_TYPE)
     return {
         **cfg,
-        const.CONF_COMBI_STORE: const.COMBI_STORE_TANK_IN_TANK if kind == const.COMBI_STORE_TANK_IN_TANK else const.COMBI_STORE_LAYERED,
+        const.CONF_COMBI_STORE: combi_store_of(cfg.get(const.CONF_DHW_COMBI_TANK_TYPE)),
         const.CONF_DHW_TANK_VOLUME: const.COMBI_UPPER_SHARE * volume,
         const.CONF_BUFFER_TANK_VOLUME: (1.0 - const.COMBI_UPPER_SHARE) * volume,
         "buffer_cooling_rate": rate,
@@ -635,10 +656,11 @@ def execute_row(
     plant: Mapping[str, Any] | None = None,
     since_h: float = 20.0,
     upgraded: bool = False,
+    planned: Callable[[ThermalParameters], bool] = lambda p: p.one_store,
 ) -> tuple[bool, str, bool]:
     """Execute one covering-array vector.
 
-    ``plant`` is laid over the row's config, an empty value removing its key.
+    ``plant`` is laid over the row's config, an empty value removing its key; the house must then be ``planned`` so.
     Returns ``(passed, detail, was_expected_refusal)``.
     """
     cfg = {k: v for k, v in {**row_to_config(row, obj_spec), **(plant or {})}.items() if v is not None}
@@ -663,6 +685,8 @@ def execute_row(
     ec = entry_config.EntryConfig.from_mapping(merged)
     params = ThermalParameters.from_config(merged)
     fee_obj = grid_fee.GridFeeSchedule.from_config(merged)
+    if (why := combi_row_not_one_store(row, params)) is not None:
+        return False, why, False
     preset = presets.preset_from_config(merged, merged)
     derived = presets.derive(preset)
     if not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in derived.values() if isinstance(v, (int, float))):
@@ -758,8 +782,8 @@ def execute_row(
         opt_detail = f"{opt_detail} {store_detail}"
     if not ok_opt:
         return False, f"opt_fail:{opt_detail}", False
-    if plant is not None and not params.one_store:
-        return False, "plant_without_a_combi_store", False
+    if plant is not None and not planned(params):
+        return False, "plant_not_planned_as_named", False
 
     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
     mapped_slots = sum(1 for s in setup.get("slots", []) if s.get("entity"))
@@ -860,14 +884,29 @@ def run_matrix(
             else:
                 accepted += 1
 
-    combi_failed = 0
+    extra_failed = 0
     for name, plant, since, upgraded in combi_rows():
         try:
             ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since, upgraded=upgraded)
         except Exception as exc:
             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
         results.check(f"combi store, {name}", ok and not refused, detail)
-        combi_failed += not ok or refused
+        extra_failed += not ok or refused
+    groups = SOLVE_SHAPES["zone-groups"]
+    shapes = {name: (shape, SHAPE_PLANNED[name]) for name, shape in SOLVE_SHAPES.items()}
+    for name in set(SOLVE_SHAPES) - {"zone-groups"}:  # and zone groups with each of the others
+        shapes[f"{name} in zone groups"] = (
+            {**SOLVE_SHAPES[name], "config": {**SOLVE_SHAPES[name]["config"], **groups["config"]}},
+            lambda p, own=SHAPE_PLANNED[name]: own(p) and SHAPE_PLANNED["zone-groups"](p))
+    for name, (shape, planned) in sorted(shapes.items()):
+        mode = const.TWO_ZONE_MODE_ON if shape["two_zone"] else const.TWO_ZONE_MODE_OFF
+        plain = {const.CONF_TOPOLOGY_LAYOUT: None, const.CONF_MIXING_VALVE_MODE: None, const.CONF_COMBI_STORE: None, const.CONF_DHW_COMBI_TANK_TYPE: None}
+        try:
+            ok, detail, refused = execute_row(0, {**{k: v for k, v in combi_base.items() if k != "combi_tank"}, "two_zone_mode": mode}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant={**plain, **shape["config"]}, planned=planned)
+        except Exception as exc:
+            ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
+        results.check(f"solve shape, {name}", ok and not refused, detail)
+        extra_failed += not ok or refused
 
     passed_rows = [row for row, ok in zip(rows, row_ok) if ok]
     cov_lv, cov_pr, _, _ = verify_coverage(axes, passed_rows)
@@ -879,7 +918,7 @@ def run_matrix(
 
     elapsed = time.monotonic() - t0
     passed = sum(row_ok)
-    failed = len(row_ok) - passed + combi_failed
+    failed = len(row_ok) - passed + extra_failed
     print(
         f"RESULT generality_matrix rows={len(rows)} passed={passed} failed={failed} "
         f"accepted={accepted} expected_refused={expected_ref} "
@@ -1563,7 +1602,7 @@ def run_self_test() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="All-pairs generality matrix runner.")
-    parser.add_argument("--all", action="store_true", help="Run with full 24h/15m optimizer horizon.")
+    parser.add_argument("--all", action="store_true", help=f"Run each row over {FULL_HORIZON_H:g} h in steps of {FULL_STEP_MIN} min.")
     parser.add_argument("--houses", action="store_true", help="Build and summarize accepted whole houses.")
     parser.add_argument("--emit-houses", type=Path, help="Write whole-house JSON summary to PATH.")
     parser.add_argument("--emit-ledger", type=Path, help="Write full level+pair TSV witness ledger.")

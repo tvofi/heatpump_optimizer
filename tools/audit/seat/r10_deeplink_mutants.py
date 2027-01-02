@@ -144,7 +144,7 @@ P = "/config/integrations/integration/heatpump_optimizer"
 # A navigation in a pressed act branch: the Health page's Show, which R10-UX-HEALTH
 # converted from the bare `navigateTo(SETTINGS_PATH)` this anchor first named.
 NAV = '      openHaLink(host, "entities", null);\n      return;\n    } else if (act === "diagnostics")'
-DIAG = '<button type="button" class="fact-act" data-act="diagnostics">'
+DIAG = '${actButton("diagnostics", "health.act_diagnostics")}'
 LOOP = '  onButton(root, ".fact-act", async (btn, ev) => {'
 DISMISS = "      dismissFeedback();\n      host._render();\n      return;"
 ACT = "    const act = btn.dataset.act;"

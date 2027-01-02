@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:quarters CLAMP_DROP b786110d",
+  "killed_by": "tests/features_surface.py",
+  "old": "        edge = min(end, (q + 1) * float(STEP_S))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`edge = (end)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

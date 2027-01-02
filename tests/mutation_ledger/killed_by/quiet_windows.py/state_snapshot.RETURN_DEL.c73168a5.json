@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:state_snapshot RETURN_DEL c73168a5",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return {eid: get_state(eid) for eid in sorted(night_mode_write_ids(prefix).values())} if prefix else {}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

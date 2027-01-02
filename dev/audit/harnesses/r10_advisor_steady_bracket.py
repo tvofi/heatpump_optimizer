@@ -34,7 +34,7 @@ OUTDOOR: flat (default, -5) or diurnal (-5 + 4 sin, coldest at 03:00).
 
 Fixture: ``_solve_coord`` of tests/features.py, hours 01..23 step 2, the what-if
 asked at the solve's instant: the two tile degrees and the six panel asks, 96
-schedule figures. The last line times ``reference_day``, the only work the
+schedule figures. The line before ERRORS times ``reference_day``, the only work the
 schedule branch adds to a what-if (item pass-wall of the design).
 """
 from __future__ import annotations

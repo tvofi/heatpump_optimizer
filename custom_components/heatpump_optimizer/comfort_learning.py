@@ -25,16 +25,20 @@ resettable, because an invisible self-adjusting objective would be alarming.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from .const import finite_float
+from .const import CONF_COMFORT_WEIGHT, CONF_COMFORT_WEIGHT_OLD_SCALE, DEFAULT_COMFORT_WEIGHT, finite_float
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
+
+if TYPE_CHECKING:
+    from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,6 +120,8 @@ class ComfortLearner:
     overrides: int = 0
     last_update: datetime | None = None
     history: list[dict[str, Any]] = field(default_factory=list)
+    #: The weights are on the currency's own scale (``currency.price_level``), not on the krona's.
+    per_currency: bool = True
 
     # -- evidence -----------------------------------------------------------
 
@@ -227,6 +233,10 @@ class ComfortLearner:
 
     # -- reporting / persistence -------------------------------------------
 
+    def weight_in_force(self, learning: bool) -> float:
+        """What the plan prices comfort at: the learned weight only while learning is on."""
+        return self.effective_weight if learning else self.configured_weight
+
     @property
     def effective_weight(self) -> float:
         return float(
@@ -252,14 +262,16 @@ class ComfortLearner:
                 self.last_update.isoformat() if self.last_update else None
             ),
             "history": self.history[-40:],
+            "per_currency": self.per_currency,
         }
 
     @classmethod
     def from_dict(
-        cls, data: dict[str, Any] | None, configured_weight: float
+        cls, data: dict[str, Any] | None, configured_weight: float, old_scale: bool = False
     ) -> "ComfortLearner":
+        """The learner ``data`` holds. ``old_scale`` is the entry's mark on its own weight; a record of that weight outranks it."""
         learner = cls(
-            configured_weight=configured_weight, learned_weight=configured_weight
+            configured_weight=configured_weight, learned_weight=configured_weight, per_currency=not old_scale
         )
         if not isinstance(data, dict):
             return learner
@@ -296,6 +308,7 @@ class ComfortLearner:
         # learned against the old one is about a different question.
         if stored_configured is None or abs(stored_configured - configured_weight) > 1e-6:
             return learner
+        learner.per_currency = data.get("per_currency") is True
         try:
             weight = float(np.clip(  # the update path's own clip
                 float(data.get("learned_weight", configured_weight)), COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX))
@@ -305,6 +318,41 @@ class ComfortLearner:
             return learner
         learner.learned_weight, learner.evidence, learner.overrides = weight, evidence, overrides
         return learner
+
+
+def _on_scale(weight: float, level: float) -> float:
+    """The weight that costs at ``level`` (``currency.price_level``) what ``weight`` did on the krona's, no further from it than the default."""
+    return weight if level == 1.0 else sorted((weight, round(weight / level, 1), DEFAULT_COMFORT_WEIGHT))[1]
+
+
+def restated(learner: ComfortLearner, level: float) -> ComfortLearner:
+    """``learner`` with its weights of before the currency's own scale put on it (#5184)."""
+    if learner.per_currency:
+        return learner
+    return replace(learner, configured_weight=_on_scale(learner.configured_weight, level),
+                   learned_weight=_on_scale(learner.learned_weight, level), per_currency=True)
+
+
+def rolled_back(learner: ComfortLearner, data: dict[str, Any], level: float) -> ComfortLearner:
+    """The learner a snapshot's ``data`` holds, over ``learner``'s own configured weight, which a rollback never moves.
+
+    A record of before the currency's own scale is put on it first, so that the
+    weight it is matched by means what the one in force does. While ``learner``
+    itself is from before, both still wait for :func:`restated`.
+    """
+    if learner.per_currency and data.get("per_currency") is not True:
+        weights = {k: _on_scale(w, level) for k in ("configured_weight", "learned_weight") if (w := finite_float(data.get(k))) is not None}
+        data = {**data, **weights, "per_currency": True}
+    return ComfortLearner.from_dict(data, learner.configured_weight, not learner.per_currency)
+
+
+def restated_options(
+    options: Mapping[str, Any], config: EntryConfig, weight: float, level: float
+) -> dict[str, Any] | None:
+    """``options``, which ``config`` is read from, with the restated ``weight`` and without the mark; None where they stand, as at the krona's level."""
+    if level == 1.0 or (weight == config.comfort_weight and not config.comfort_weight_old_scale):
+        return None
+    return {**{k: v for k, v in options.items() if k != CONF_COMFORT_WEIGHT_OLD_SCALE}, CONF_COMFORT_WEIGHT: weight}
 
 
 #: The fields ``record_override`` writes into one history row, beside its stamp.

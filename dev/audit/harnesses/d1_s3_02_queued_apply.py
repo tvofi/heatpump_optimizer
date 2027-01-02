@@ -4,6 +4,8 @@ The suite's latch-before-apply check stays green if ArbiterInputs is snapshotted
 before those waits. This file is the window the guard's comment names.
 
     PYTHONPATH=tests/hastub:tests python3 dev/audit/harnesses/d1_s3_02_queued_apply.py
+
+Frozen evidence: production now weakly references the entry this stub fakes, so it raises.
 """
 from __future__ import annotations
 

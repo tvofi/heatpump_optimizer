@@ -86,7 +86,7 @@ PLAN_READERS = ("tests/card.mjs", "tests/setup_qa_render.mjs", "tests/card_drift
 INVOCATION = re.compile(r'^\s*run(?:_always)? ("\$PYTHON"|node) (tests/\S+)(.*)$')
 
 # Each fixed site, as (file, fixed text, the host-zone read it replaced).
-# A mutant is killed when a zone other than UTC reads it red.
+# A mutant is killed when a zone reads it red.
 MUTANTS = {
     # The instant arm's naive leaves, read as UTC whatever zone the store's
     # loader reads them in: round 2's finite_boundary leak.
