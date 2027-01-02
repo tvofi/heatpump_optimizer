@@ -304,8 +304,8 @@ class ComfortLearner:
             overrides = max(0, int(data.get("overrides", 0)))
         except (TypeError, ValueError, OverflowError):
             return learner
-        if weight == _FORMER_MIN and configured_weight < _FORMER_MIN:
-            weight = configured_weight  # raised by the former bound, not learned
+        if weight == _FORMER_MIN:  # under a lower typed weight it was raised by the former bound, not learned
+            weight = min(weight, configured_weight)
         learner.learned_weight, learner.evidence, learner.overrides = weight, evidence, overrides
         return learner
 
