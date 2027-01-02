@@ -8957,6 +8957,7 @@
    "custom_components/heatpump_optimizer/ledger.py",
    "custom_components/heatpump_optimizer/legionella.py",
    "custom_components/heatpump_optimizer/legionella_notices.py",
+   "custom_components/heatpump_optimizer/link_log.py",
    "custom_components/heatpump_optimizer/lockstep.py",
    "custom_components/heatpump_optimizer/log_latch.py",
    "custom_components/heatpump_optimizer/manual_plan.py",
