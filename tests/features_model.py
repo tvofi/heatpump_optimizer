@@ -18406,13 +18406,6 @@ R.check("one zone and zone groups have no such answer: a stored one moves nothin
         and len({_oe_em.read_fields(_oe_replace(_ek_house("floor", "floor", groups=True), floor_return_loop=a)) for a in (None, "upper")}) == 1
         and [_oe_P.from_config({"two_zone_mode": mode, "floor_return_loop": a}).floor_return_loop for mode, a in (("on", "upper"), ("on", "sideways"), ("on", "lower"), ("off", "upper"))]
         == ["upper", None, "lower", None])
-from heatpump_optimizer import setup_history as _ek_sh  # noqa: E402
-_ek_answers = {"two_zone_mode": "on", "upper_floor_emitter": "floor", "lower_floor_emitter": "radiators"}
-_ek_shown = [(next((x["label"], x["place"]) for x in _ze_topo.describe_setup({**_ek_answers, **a})["slots"] if x["key"] == "floor_return_temp_entity"),
-              _ze_topo.describe_setup({**_ek_answers, **a}).get("return_zone"), _ek_sh.loop_is_floor({**_ek_answers, **a}, _oe_P.from_config({**_ek_answers, **a})))
-             for a in ({}, {"floor_return_loop": "upper"})]
-R.check("the setup names the sensor by the loop it sits in and draws it there, and the set-up check judges it as that loop's",
-        _ek_shown == [(("Radiator loop return", "floor_loop"), None, False), (("Floor loop return", "upper_zone"), "upper_zone", True)], f"{_ek_shown}")
 
 
 def _ek_thaw(shift=8.0, pump=True, outlet=True, defrosted=True):

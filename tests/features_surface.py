@@ -16099,5 +16099,17 @@ R.check(
 )
 
 
+R.section("R13-EMITTER-KNOWN: the setup draws the return sensor at the loop it sits in")
+from heatpump_optimizer import setup_history as _ek_sh  # noqa: E402
+from heatpump_optimizer import topology as _ek_topo  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _ek_P  # noqa: E402
+_ek_answers = {"two_zone_mode": "on", "upper_floor_emitter": "floor", "lower_floor_emitter": "radiators"}
+_ek_shown = [(next((x["label"], x["place"]) for x in _ek_topo.describe_setup({**_ek_answers, **a})["slots"] if x["key"] == "floor_return_temp_entity"),
+              _ek_topo.describe_setup({**_ek_answers, **a}).get("return_zone"), _ek_sh.loop_is_floor({**_ek_answers, **a}, _ek_P.from_config({**_ek_answers, **a})))
+             for a in ({}, {"floor_return_loop": "upper"})]
+R.check("the setup names the sensor by the loop it sits in and draws it there, and the set-up check judges it as that loop's",
+        _ek_shown == [(("Radiator loop return", "floor_loop"), None, False), (("Floor loop return", "upper_zone"), "upper_zone", True)], f"{_ek_shown}")
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 
