@@ -43,8 +43,8 @@ FROM R13-HOT-WATER-STEP, by number
 bar  tests/optimality.py, dhw|two|winter_moderate|winter_cold, raised to 0.012 there: the second descent would close it (105.84 to 105.17), and is not built for want of a gain in a lived day. The bar stays as recorded there
 
 WHAT OTHER GROUPS MUST KNOW
-R13-SEAM-SPEED     no solver work is added by this group
+R13-SEAM-SPEED     no solver work is added by this group; R13-SOLVE-RECORD's rows are 1.08 to 1.12 times v12.0.0's (its RESULT.md, "Not met")
 R13-SEAM-PINS      every start is inside the pins before it is ranked
-R13-THERMOSTAT     the pull is measured from the shipped day temperature on day steps (`_band_targets`); a wish moves the target, never the band
+R13-THERMOSTAT     the band is counted from at most the shipped day temperature, on every step; a wish above 21 moves the target and not the band, one at 21 or below moves both, as today
 R13-SAVING-HOUSE   commit 4 sets how the reference starts and its pump; REFERENCE_BASIS is 8 after it
-R13-WHAT-IF-DAY-WARMTH  +0.24 K and +2.8 % for 22 against 21, mean of 68 cells; nothing where the pump runs flat out
+R13-WHAT-IF-DAY-WARMTH  +0.24 K and +2.8 % for 22 against 21, mean of 68 cells; +0.52 K and +7.4 % for 23, 20 cells; nothing where the pump runs flat out; below 21 as today, where 8 of 68 cells at 20 are warmer than at 21

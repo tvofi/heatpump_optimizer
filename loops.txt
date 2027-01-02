@@ -109,7 +109,7 @@ refd: 306 plans, 268 the same to the bit, score +2.64, better 15, worse 20; eval
    +1.286 of 191.7  2z 500 l dhw|tariff|0  null -0.357  work 87831->79863  saving 16.47->15.48
    +3.000 of 146.3  1z combi dhw|tariff|0  null +0.220  work 78204->75804  saving 36.05->21.07
 
-DAY TEMPERATURE
+DAY TEMPERATURE (arm band here is the first round's two-sided form; at 22 the one-sided line gives the same plans to the bit, at 20 those of base)
 spread of three targets 0.01 K apart: median 0.015 K, 90 % 0.112, max 0.505
 at 21 within 0.01 (targets that are not 21; at 21 itself see the arm band above): cells with the same plans 6 of 68
 20.0 base: 68 cells, warmer by 0.05 8, cooler by 0.05 43, mean -0.129 K, paid +1.9 %; lowest [(-0.41, '3 groups dhw', 'moderate'), (-0.38, '1z 35 l', 'cold'), (-0.38, '1z 500 l', 'cold'), (-0.38, '1z no tank', 'cold')]; highest [(0.14, '1z 35 l dhw', 'moderate'), (0.14, '1z 500 l dhw', 'moderate'), (0.14, '1z no tank dhw', 'moderate')]
@@ -129,3 +129,6 @@ judge: 192 plans, 82 the same to the bit, score -6724.27, better 106, worse 0; e
    -776.981 of 17079.5  2z small pump valve dhw|flat|1  null -49.993  work 9581->9581  saving -27.69->-26.28
    -620.287 of 17199.1  2z small pump valve dhw|moderate|0  null -50.084  work 9405->9405  saving -18.22->-17.03
    -619.481 of 17149.0  2z small pump valve dhw|moderate|1  null -50.084  work 9405->9405  saving -18.23->-17.05
+
+THE PINNED DAY
+The pinned day, read. The work meter gives the descents to the best-ranked starts. Moved starts rank first, so the unmoved start that led to 112.82 was never descended, and the day ended at 115.54. Run after the first descent, from its two lowest ends, the pinned days come out at 112.42 and 107.97 (flat: 108.45). So the blocker is solved, the optimality cell reads 0 (105.84 to 105.17), and the lived day still shows no gain. The prototype keeps it as `late`.

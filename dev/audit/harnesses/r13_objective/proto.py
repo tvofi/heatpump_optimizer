@@ -88,21 +88,7 @@ put("    return cfg.peak_price_per_kw > 0 and cfg.peak_count > 1 and", '''    if
         return cfg.peak_price_per_kw > 0
     return cfg.peak_price_per_kw > 0 and cfg.peak_count > 1 and''')
 # the pull towards the day temperature
-put("                   np.maximum(comfort_targets - temp_min_bounds, 1.0))\n", '''                   np.maximum((_band_targets(self.config, h, comfort_targets) if "band" in _ARM else comfort_targets) - temp_min_bounds, 1.0))
-''')
-put("def _comfort_bounds(\n", '''def _band_targets(config: OptimizationConfig, h: Any, targets: np.ndarray) -> np.ndarray:
-    """``targets`` with the shipped day temperature on the day's steps, away and holidays as they are."""
-    rows = np.atleast_2d(np.array(targets, dtype=float))
-    whens = h.timestamps if h.timestamps is not None else [None] * len(h.step_hours)
-    for own, row in zip(zone_configs(config) if np.ndim(targets) > 1 else [config], rows):
-        for i, (hour, when) in enumerate(zip(h.step_hours, whens)):
-            _, _, start, end = own._comfort_pair(when)
-            if start <= hour < end and own.in_force_at(when) is own and own.holiday_setback(hour, when) is None:
-                row[i] = 21.0
-    return rows if np.ndim(targets) > 1 else rows[0]
-
-
-def _comfort_bounds(
+put("                   np.maximum(comfort_targets - temp_min_bounds, 1.0))\n", '''                   np.maximum((np.minimum(comfort_targets, 21.0) if "band" in _ARM else comfort_targets) - temp_min_bounds, 1.0))
 ''')
 # one list of stores: the surviving share in the caps; a tank that is no store in neither side
 put('''        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
