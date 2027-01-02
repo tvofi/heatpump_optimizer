@@ -1,0 +1,58 @@
+MUTANT null: survives (5 s)
+MUTANT rename-while-old-stands: KILLED by 1: #5244: the value the old silent switch had goes to the old one, and never to its replacement  [('off', 'off', 'on')] (7 s)
+MUTANT rename-ignores-registry: KILLED by 2: entities renamed while they are held go back to what they read before, though the plan moves none of them after  [{('s', 'o (
+MUTANT follow-keeps-old-registry-id: survives (5 s)
+MUTANT rename-registry-any: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'another (9 s)
+MUTANT cycle-not-held-by-fault: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a latche (
+MUTANT cycle-does-not-follow: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a cycle (5 s
+MUTANT cycle-forgets-not-ours: KILLED by 1: #5243: what a fault kept an unload from giving back is given back once the alarm clears, by the next cycle though the duty (4 
+MUTANT owe-no-issue: KILLED by 3: an entity deleted for good ends with a repair naming it and its value after seven days, and is owed no more where its slot (6 s)
+MUTANT owe-ends-held-too: KILLED by 2: an entity deleted for good ends with a repair naming it and its value after seven days, and is owed no more where its slot (5 s)
+MUTANT back-to-ignored: KILLED by 1: a hot-water set-point changed in the options is the one Off gives the tank, though no pass ran since  [{'s': 50.0, 'd': 50. (6 s)
+MUTANT leave-fixed-same-entity: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a curve (5
+MUTANT unload-timer-not-stopped: KILLED by 1: a setup ends the timer an unload left, also while that waits for a slow device: what the plan holds stays and no timer runs 
+MUTANT unload-no-second-timer: survives (5 s)
+MUTANT doubt-not-saved: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a call n (5 s)
+MUTANT landed-not-saved: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a call t (5 s)
+MUTANT remove-forgets-left: survives (4 s)
+MUTANT supply-blocked-in-cooling: KILLED by 1: #5242: a pump switched off for an idle step is switched on once when its mode is turned to cooling; null: a block of both c
+MUTANT row-fault-not-waited: KILLED by 1: #5243: what a fault kept an unload from giving back is given back once the alarm clears, by the next cycle though the duty (4 s)
+MUTANT row-off-waits-for-fault: survives (5 s)
+MUTANT silent-ours-without-windows: survives (4 s)
+MUTANT row-not-waiting-for-power: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'the arbi
+MUTANT recorded-any-entity: KILLED by 19: #5238: an entity taken out of its slot while the plan holds it is given back as the new configuration starts, unavailable a (4 s
+MUTANT slot-restored-any-entity: survives (5 s)
+MUTANT space-edit-after-raise: KILLED by 1: a heating set-point that arrived by a call that raised is not taken for a person's: Off gives the person's own back; null: (5 
+MUTANT everyday-with-disinfection: survives (5 s)
+MUTANT standdown-not-returned: KILLED by 1: #5241: when frequency control stands down the register goes back to what it read before the first write; #5245: under a lat (5
+MUTANT standdown-into-a-fault: survives (7 s)
+MUTANT watchdog-under-a-fault: KILLED by 1: #5241: when frequency control stands down the register goes back to what it read before the first write; #5245: under a lat (5
+MUTANT disinfection-withdrawn: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'an ON th (5
+MUTANT fault-not-read-unloaded: KILLED by 1: #5243: what a fault kept an unload from giving back is given back once the alarm clears, by the next cycle though the duty (5
+MUTANT migrated-sensor-mode: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'the row (5 s)
+MUTANT migrated-mode-not-rested: KILLED by 2: a hold of each kind stored by v12.0.0 before the update is given back after it: at Off, at a disable, after a plan has run (
+MUTANT migrated-own-silent-lost: KILLED by 1: a hold of each kind stored by v12.0.0 before the update is given back after it: at Off, at a disable, after a plan has run (
+silent-ours-without-windows rc=1   FAIL ruling B: only duty control keeps the arbiter's holds over a reload; observe and duty off do not; null: with no silent window control keeps neither the silent s
+unload-no-second-timer rc=0
+row-off-waits-for-fault rc=0
+remove-forgets-left rc=0
+slot-restored-any-entity rc=0
+everyday-with-disinfection rc=0
+standdown-into-a-fault rc=0
+follow-keeps-old-registry-id rc=0
+everyday-with-disinfection features_cycle rc=0
+follow-keeps-old-registry-id features_cycle rc=0
+remove-forgets-left features_cycle rc=0
+remove-forgets-left features_surface rc=0
+everyday-with-disinfection features_surface rc=0
+follow-keeps-old-registry-id features_surface rc=0
+row-off-waits-for-fault features_cycle rc=0
+silent-ours-without-windows features_cycle rc=0
+slot-restored-any-entity features_cycle rc=0
+row-off-waits-for-fault features_surface rc=0
+standdown-into-a-fault features_cycle rc=0
+silent-ours-without-windows features_surface rc=0
+slot-restored-any-entity features_surface rc=0
+unload-no-second-timer features_cycle rc=0
+standdown-into-a-fault features_surface rc=0
+unload-no-second-timer features_surface rc=0
