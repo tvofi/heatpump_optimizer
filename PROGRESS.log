@@ -13,3 +13,4 @@
 1798863384 HB alive
 1798863564 CKPT upgrade, downgrade, join measured snapshot b3623bc44966
 1798863568 HB waits for done-join
+1798863718 HB waits for done-mut2
