@@ -187,7 +187,7 @@ section.band { padding-block: 88px 8px; scroll-margin-top: 64px }
   @keyframes bar-up { from { transform: scaleY(0) } to { transform: none } }
 }
 
-/* the illustrative chart: the mark's two colours, plus the card's green for the house */
+/* the illustrative chart: the mark's two colours, plus a green for the house (the card draws the house in the heat's orange) */
 .chart { position: relative; aspect-ratio: 720 / 380 }
 .chart > svg, .chart .lay, .chart .lay > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible }
 .chart .g { stroke: var(--c-grid, var(--line)); stroke-width: 1; opacity: .55 }
@@ -439,7 +439,7 @@ footer a { padding-block: 9px }
     </div>
   </div>
   <figure class="shot rv">
-    <div class="stage"><img src="img/card/card-plan-chart.png" data-repo="docs/img/card/card-plan-chart.png" width="1864" height="1522" loading="lazy" alt="The dashboard card's plan chart: 24 hours of spot price, space-heating heat price, forecast temperature and solar, over the heating and hot-water slots the optimizer chose"></div>
+    <div class="stage"><img src="img/card/card-plan-chart.png" data-repo="docs/img/card/card-plan-chart.png" width="1864" height="1578" loading="lazy" alt="The dashboard card's plan chart: 24 hours of spot price, space-heating heat price, forecast temperature and solar, over the heating and hot-water slots the optimizer chose"></div>
     <figcaption data-src="README.md#heat-pump-cost-optimizer-for-home-assistant">The next 24 hours as the optimizer sees them — price, forecast, solar, and the slots it picked for heating and for hot water.</figcaption>
   </figure>
   <div class="gallery rv" id="gallery">

@@ -35,7 +35,7 @@ A vertical "now" marker marks the current time across all three panels. Hovering
 One colour stands for one thing. Heat is orange: the planned space heating and
 the house's temperature. Hot water is plum, and its heating is striped, so it is
 told from space heating without the colour. The electricity price has the blue
-of its tile, outdoors a lighter blue, and the sun is ochre.
+of its tile, outdoors a blue of its own, and the sun is ochre.
 
 The colours are chosen per panel, with a light and a dark set, so that every
 pair of series in one panel stays apart for readers with deuteranopia,

@@ -11755,7 +11755,7 @@ const slotHit = (card, key) => {
       if (h < from || h > to) wrong.push(`${what}, ${theme}: ${tok[theme]}, hue ${h.toFixed(0)}`);
     }
   }
-  // On the dark card heat is lit enough for text; the light card's orange reads 4.3:1 there.
+  // On the dark card heat is lit enough for text; the light card's orange reads 4.41:1 there.
   const lum = (h) => [1, 3, 5].reduce((sum, i, k) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return sum + [0.2126, 0.7152, 0.0722][k] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0);
   const onDark = (lum(toks["--hpo-heat"].dark) + 0.05) / (lum(toks["--hpo-plot"].dark) + 0.05);
   if (onDark < 4.5) wrong.push(`heat on the dark panel ${onDark.toFixed(2)}:1`);
