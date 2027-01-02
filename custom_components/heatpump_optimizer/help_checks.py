@@ -406,16 +406,20 @@ def _plan_keeps(ev: Evidence, kind: str, figure: str, lowest: str, limit: str) -
     # Both ways: a full tank whose sensor is dead is planned from a cold one, and "falls" far below.
     if not all(map(ev.proved, read)):
         return _calculated(gap, causes)
-    low, floor = ev(lowest), ev(limit)
-    under = low is not None and floor is not None and low < floor - _UNDER_K
     if gap is None:
-        return one(LOOK if under else SHOWN, "under" if under else "no_limit", low=low, lo=floor)
+        return _no_figure(ev(lowest), ev(limit))
     if gap == 0.0:
         return _kept(ev, kind, figure, read)
     return one(
         LOOK if gap > ev("C.notice_above_k") else SHOWN,
         "breach" if causes else "breach_unknown", gap=gap, causes=causes,
     )
+
+
+def _no_figure(low: float | None, floor: float | None) -> list[Part]:
+    """No breach published: still say so when the plan goes under its lowest."""
+    under = low is not None and floor is not None and low < floor - _UNDER_K
+    return one(LOOK if under else SHOWN, "under" if under else "no_limit", low=low, lo=floor)
 
 
 def _calculated(gap: float | None, causes: Any) -> list[Part]:
