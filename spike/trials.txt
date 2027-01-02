@@ -1,0 +1,24 @@
+trial.py on a scratch origin (design, deliver, tell, race, closerace)
+
+board, both returned:
+   RETURNED review-r13-a 0250158e15b1 Design review: approve d1986e323d4028b6e9e7200a4e025a457f51dbdb
+   RETURNED review-r13-b 0257c9edbc24 Design review: approve 6436b640509e2c01a9543ac21bcd98ef15be6da9
+board, one closed:
+   RETURNED review-r13-b 0257c9edbc24 Design review: approve 6436b640509e2c01a9543ac21bcd98ef15be6da9
+design-verdict written by the close: ['r13-a'] | the other still owed: True
+close on a moved design: the design moved under the review | still owed: True
+the same id again: review-r13-a has been used: one job, one record
+a closed seat speaks: review-r13-a is closed: stop
+a verdict on another head: the result names c8beadaf367f, the job asked about 72b036637755
+messages: ['1 STOP', '2 NOTE two'] then []
+46 minutes later: ['SILENT review-7 bbd8d29e79af 46 min']
+origin gone: exit 2 UNREAD git ls-remote:  do
+taken first: b-first
+close before confirm: verdict/7 does not hold this verdict: confirm it first | still owed: True
+close after confirm: closed | left: ['OPEN a-later -']
+a job that stopped: [['RETURNED', 'Stopped: the base does not build']]
+close on a moved design: the design moved under the review
+the same, called void: closed | verdict branches: [] | board: []
+the log: close review-z 2930d6862570b0b54ab16461035324c70e20b421 void: the design moved: Design review: approve e45a315f375e1c19ad37a97839e8e769d8b491a8
+tell: two writers, 30 messages each: 60 kept, numbers in order True, each 0.20 s in the middle, 6.71 s at most
+race: 60 jobs, two seats at once: 30+30 claims, held twice 0, never held 0, 20 s
