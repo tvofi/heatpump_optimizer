@@ -5,7 +5,7 @@ Group R13-SEAM-NOTICES, all ten findings (#5093 #5097 #5112 #5200 #5231 #5232 #5
 ## Runs, whose and where
 All are this seat's own; nothing had arrived on probe/pre-t-srv-notices.
 - Scoped gate (GATE_SCOPE=auto) at 8d6d9b087f: 45 scripts passed, 1 scoped out, rc 0, stress and cycle_lane among them. The head differs from that tree by three checks in tests/features_surface.py, pins, and one harness line. At the head itself: entities, features_surface, harness_headers and structure pass, and cycle_lane passes.
-- Pins: 53 sites pinned since the last head, `mutation_table.py --scope changed --max 0` rc 0.
+- Pins: 55 sites pinned since the last head, `mutation_table.py --scope changed --max 0` rc 0.
 - Three LINE_REVERT proofs: repairs.py:80, coordinator.py:2763, power_guard.py:130, each PROOF, run one amend earlier on the same production code.
 - prepr.sh scoped, code steps skipped as ordered: every step passed but pr-body, which wanted a path in Forward-carry; with it added, --body-check passes whole.
 - Architecture score: dS +1.0042. No budget raised, three recorded down.
@@ -20,7 +20,7 @@ All are this seat's own; nothing had arrived on probe/pre-t-srv-notices.
 - T1: checks added for each mutant named. T2: corrected. T3: a limit, named in the body.
 
 ## For the reviewer
-- `pump_arbiter.hold` takes the record and the inputs, no longer the coordinator; eleven test calls and one harness follow.
+- `pump_arbiter.hold` takes the record and the inputs, no longer the coordinator; ten test calls and one harness follow.
 - Six reds of the earlier rework were found and corrected: four in tests/entities.py, one each in features_plan and features_actuation. Three were the code's own, for example a function that took the whole learner.
 - `ir.async_ignore_issue` is guarded, since tests/ha_floor_names.json can only be re-recorded with access to Home Assistant's own repository. If it is recorded later, the guard can go.
 - The red history of the branch was not read in this box (boxlint).
