@@ -86,6 +86,9 @@ standing-seat liveness step keep the seats alive.
 - [`open_pr.sh`](instruments/open_pr.sh.md) — opens a draft PR from `handoff/<topic>` as `hpo-author`, adds its own delivery row, re-pushes, prints N and the head
 - [`orchestrator_tick.py`](instruments/orchestrator_tick.py.md) — the heartbeat's dispatch list
 - [`owed_unactioned.py`](instruments/owed_unactioned.py.md) — says which tick owed lines have outlived a sweep with no live acknowledgement
+- [`p3/make_packs.py`](instruments/p3_make_packs.py.md) — splits a round's judged register into seam packs and looks up records by id (`find`)
+- [`p3/merged_bodies.py`](instruments/p3_merged_bodies.py.md) — writes stand-in body files for last round's merged groups (`settle --bodies`)
+- [`p3/plan_check.py`](instruments/p3_plan_check.py.md) — refuses a P3 plan that drops, doubles, or misstates findings, cards, items, targets, spread, or privacy
 - [`plan_audit.py`](instruments/plan_audit.py.md) — P3's measuring half (R10-FLOW-AUDIT-PLAN, R11-ARCH-OBJECTIVE), beside the `audit-plan` workflow
 - [`plan_page.py`](instruments/plan_page.py.md) — renders the round's plan page (HTML) from `tools/plan/replan.py`'s plan.json, the roster through `roster_lib`
 - [`plan_table.py`](instruments/plan_table.py.md) — renders the plan artifact from a wave-groups roster

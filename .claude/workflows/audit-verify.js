@@ -28,7 +28,7 @@
 //            no class and a new class without `nearest` and `differs`. Its
 //            `check` then lists what the round owes (OWED).
 //   Issues   the register, rotation.json's yield, one issue DRAFT per class and
-//            the draft roster `.claude/workflows/wave-r<N>-groups.json`. Filing
+//            the draft roster `<round folder>/roster/wave-r<N>-groups.json`. Filing
 //            is the Mac seat's as tvofi (decision 0011): only `args.file: true`
 //            lets the writer run `gh`.
 //            The round record (the folded ledger, the register section, the
@@ -59,7 +59,7 @@
 export const meta = {
   name: 'audit-verify',
   description: 'One verifier per dimension carrying three lenses, a refute sends the finding disputed, one judge (dedup, scripted re-runs, classes), class sweep, issue drafts',
-  phases: ['Read the register', 'Panels', 'Judge', 'Class sweep', 'Fold the register', 'Issues and register', 'Round record'],
+  phases: [{ title: 'Read the register' }, { title: 'Panels' }, { title: 'Judge' }, { title: 'Class sweep' }, { title: 'Fold the register' }, { title: 'Issues and register' }, { title: 'Round record' }],
 }
 
 const round = args?.round ?? 10
@@ -353,7 +353,7 @@ if (typeof fold.check_rc === 'number' && fold.check_rc !== 0) log(`the register 
 phase('Issues and register')
 const writer = await agent(
   `Record the outcome of audit round ${round} verification. In ${repo} on ${branch}: update the Round ${round} register tables in dev/programme/register/audit-2026-09.md with each verdict from ${JSON.stringify(verdicts)} and each finding's panel ${JSON.stringify(tally)} (killed at panel: ${JSON.stringify(killed)}); add today's date to the section header; commit ${ROUND_DIR}/ verifier, judge, judge-batch and sweep reports. dev/audit/config/bugclasses.json is already folded (the fold step): do not edit it. In dev/audit/config/rotation.json set rounds["${round}"].yield for each dimension to exactly ${JSON.stringify(sortedYield)} (a dimension's map replaces its yield whole; keys sorted, two-space indent, trailing newline).
-One issue per class, not per finding (PLAN section 8.1). Classes: ${JSON.stringify(classes)}. Write ${ROUND_DIR}/ISSUES.json: per class {class, title: "[R${round}-<class>] <mechanism>", labels: ["audit", "round-${round}", "class:<class>", "sev:<highest severity in the class>"], body}, the body carrying the class mechanism, each finding (id, severity, harness, verdict), each sweep instance, the enumerator command, and "RCA: owed" when rca is true or "RCA: not triggered (N=<n>)". Write the draft roster .claude/workflows/wave-r${round}-groups.json: one group per class with its issue (null until filed), its file set from the sweep, after dependencies, and the RCA flag; run node tools/policy/brief_lint.mjs and read its exit code and error lines, not the summary.
+One issue per class, not per finding (PLAN section 8.1). Classes: ${JSON.stringify(classes)}. Write ${ROUND_DIR}/ISSUES.json: per class {class, title: "[R${round}-<class>] <mechanism>", labels: ["audit", "round-${round}", "class:<class>", "sev:<highest severity in the class>"], body}, the body carrying the class mechanism, each finding (id, severity, harness, verdict), each sweep instance, the enumerator command, and "RCA: owed" when rca is true or "RCA: not triggered (N=<n>)". Write the draft roster ${ROUND_DIR}/roster/wave-r${round}-groups.json: one group per class with its issue (null until filed), its file set from the sweep, after dependencies, and the RCA flag; run node tools/policy/brief_lint.mjs ${ROUND_DIR}/roster/wave-r${round}-groups.json and read its exit code and error lines, not the summary.
 ${fileIssues ? `Filing is on (args.file): as tvofi, for each class run gh issue list --search "\\"[R${round}-<class>]\\" in:title" and skip one that exists, else create it; put the numbers in ISSUES.json, the register rows and the roster.` : 'Do not file issues, push, or open a pull request: filing and pushing are the Mac seat\'s (decision 0011). Commit on the branch and stop.'}
 Return JSON {issues: [{class, number}], issues_path, roster, brief_lint_rc}.`,
   { label: 'register', schema: { type: 'object', required: ['issues'], properties: { issues: { type: 'array', items: { type: 'object' } } } } },

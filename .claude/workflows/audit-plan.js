@@ -1,54 +1,65 @@
 // P3 of every audit round (decision 0015), between `audit-verify` and the fix
-// wave: one architect/planner seat, then one architecture-plan reviewer.
+// wave: the architect/planner, its read-only survey seats, its attackers, then
+// one architecture-plan reviewer.
 //
-//   Input    `audit-verify`'s class-grouped draft roster, the verified register
-//            and issue drafts, the D7 brief, bugclasses, and the fork's own
-//            measurements. The draft roster is an input and is never
-//            dispatched as it stands (`architect-planner.md`, Inputs).
-//   Plan     `architect-planner.md` steps 1-9: the component view and quality
-//            scenarios at the fork, every verified finding triaged once
-//            (keep/merge/defer/refuse), groups by owning seam, ADRs, the moves
-//            to the programme target with a predicted dS per metric, each
-//            move's fitness functions, the roster and the risks.
-//   Publish  dev/audit/rounds/round<N>/PLAN/ (PLAN.md, PLAN.json, ADRs) and the
-//            roster `.claude/workflows/wave-r<N>-groups.json` on the constant
-//            ref `plan/r<N>`.
-//   Review   `plan-review.md` attacks the plan at that published SHA and names
-//            the SHA it answered for; only `Plan review: approve` sends it to
-//            the owner. Two revise rounds at most (each re-published, each
-//            re-reviewed at its own SHA), then the owner receives the open
-//            points, never a third. P4 executes that plan and records
-//            deviations against it (`orchestrator.md` section 2b).
+//   Read     the fork's own measurements, last round's settlement, the open
+//            cards, the live roster (read, never written) and one pack of
+//            findings per seam, all as files: no prompt carries the register.
+//   Survey   one read-only seat per pack or question; each answers with a file
+//            and its counts, and a pack that lost a finding refuses.
+//   Plan     `architect-planner.md` steps 1-9. The judgement, the ADRs and the
+//            plan are one architect's: with args.architect "session" that is
+//            the calling session, which writes the plan between two runs.
+//   Attack   adversarial seats against the architect's own draft.
+//   Publish  plan_check.py, brief_lint, objective-check, ref privacy, then the
+//            constant ref `plan/r<N>` with dev/audit/rounds/round<N>/PLAN/.
+//   Review   `plan-review.md` at the published SHA, two revisions at most.
 //
-//   /audit-plan with args {round: 11, repo: "<abs path>", fork: "<sha>", branch: "<register branch>"}
+//   /audit-plan with args {round, repo, fork, work, previous_sha, stage}
 //
-// args.draft overrides the draft roster path; args.target_ds overrides the
-// programme target the plan is projected against. The workflow pushes the plan
-// ref and never a pull request: opening one is the orchestrator's (decision
-// 0011). Its plan is machine-read by tools/audit/seat/plan_audit.py, whose
-// `ledger` reconciles each group's `## Architecture score` block against
-// PLAN.json's moves at the stamp.
+// `stage` is one of read, survey, attack, publish, review, or all. `work` is an
+// absolute folder that holds packs/, tasks/<seat>.md (one question each, the
+// seats named in args.seats and args.attacks), items.json (the owner's planned items, the facts with two
+// owners, the late lanes) and the seats' answers. `delta: true` with `late`
+// (ids) updates a published plan when late lanes are judged. The workflow
+// pushes the plan ref and never a pull request (decision 0011).
 export const meta = {
   name: 'audit-plan',
-  description: 'P3: the architect/planner seat and the plan reviewer between audit-verify and the fix wave; the roster draft, ADRs and move plan on plan/r<N>',
-  phases: ['Read the draft', 'Plan the architecture', 'Publish the plan', 'Plan review', 'Record the verdict'],
+  description: 'P3: survey seats per seam, the architect/planner, attackers and the plan reviewer; the roster draft, ADRs and move plan on plan/r<N>',
+  phases: [{ title: 'Read' }, { title: 'Survey' }, { title: 'Plan' }, { title: 'Attack' }, { title: 'Publish' }, { title: 'Review' }],
 }
 
-const round = args?.round ?? 11
-const repo = args?.repo
-const branch = args?.branch ?? `claude/audit-r${round}-register`
-const fork = args?.fork
-const draft = args?.draft ?? `.claude/workflows/wave-r${round}-groups.json`
-const targetDs = Number(args?.target_ds ?? 22.7)
+const need = (k, re, what) => {
+  const v = args?.[k]
+  if (v === undefined || v === null || (re && !re.test(String(v)))) throw new Error(`args.${k} is required: ${what}`)
+  return v
+}
+const round = Number(need('round', /^\d+$/, 'the round; there is no default, a stale one planned the wrong round'))
+const repo = need('repo', /^\//, 'the absolute path of a worktree at the plan\'s base')
+const fork = String(need('fork', /^[0-9a-f]{7,40}$/, 'the round\'s fork SHA, the finders\' baseline'))
+const work = need('work', /^\//, 'the absolute working folder outside the repository')
+const previousSha = String(need('previous_sha', /^[0-9a-f]{40}$/, `the 40-hex commit of plan/r${round - 1}; a missing earlier plan refuses, it is never read as a first plan`))
+const stage = String(args?.stage ?? 'all')
+const stages = ['read', 'survey', 'attack', 'publish', 'review']
+if (stage !== 'all' && !stages.includes(stage)) throw new Error(`args.stage ${stage}: one of ${stages.join(', ')}, all`)
+const runs = (s) => stage === 'all' || stage === s
+const session = args?.architect === 'session'
+const delta = args?.delta === true
+const late = (args?.late ?? []).join(',')
+if (delta && !late) throw new Error('args.late is required with delta: the late findings\' ids')
+const tools = args?.tools ?? 'tools/audit/seat/p3'
+const cap = Math.max(1, Math.min(4, Number(args?.seats_at_once ?? 4)))
 const planDir = `dev/audit/rounds/round${round}/PLAN`
 const planRef = `plan/r${round}`
-const worktree = `${repo}/../audit-r${round}-plan`
-if (!repo) throw new Error('args.repo is required')
-if (!fork || !/^[0-9a-f]{7,40}$/.test(String(fork))) throw new Error('args.fork is required: the round\'s fork SHA')
+// Beside the plan: replan.py and roster_lib read the round off the basename.
+// The live roster is dev/programme/rosters/ on handoff/audit-r<N>-roster and
+// is the orchestrator's to write, never this workflow's.
+const draft = `${planDir}/roster/wave-r${round}-groups.json`
+const register = `${planDir}/REGISTER.json`
+const contract = 'dev/governance/roles/architect-planner.md'
 
-// A workflow script imports nothing, so a collection read off a reply is
-// parsed when it came back as JSON text and refused when it is not the
-// collection named -- never read as empty (R10-TICK (e,h), audit-verify.js).
+// A reply's collection is parsed when it came back as JSON text and refused
+// when it is not the collection named: never read as empty (R10-TICK (e,h)).
 const replyField = (v, kind, what) => {
   let x = v
   if (typeof x === 'string') {
@@ -58,138 +69,138 @@ const replyField = (v, kind, what) => {
   if (got !== kind) throw new Error(`${what}: the reply is ${got === 'undefined' ? 'missing' : `a ${got}`}, not an ${kind}`)
   return x
 }
-
-phase('Read the draft')
-const draftRead = await agent(
-  `In ${repo}, work in a fresh worktree off ${branch}: git worktree add --force ${worktree} ${branch} (if it already exists, reuse it and reset it to origin/${branch}). Read dev/governance/roles/architect-planner.md, dev/governance/roles/plan-review.md, dev/audit/README.md and the D7 brief dev/governance/dimensions/D7.md there.
-Read the class-grouped draft roster ${draft} and the verified register (dev/audit/rounds/round${round}/JUDGE.json and ISSUES.json, or the register section dev/programme/register/). This draft roster is P2's output and is NOT the round's roster: it is your input.
-Measure the fork ${fork} once into the plan's evidence: run
-  python3 tools/audit/seat/plan_audit.py snapshot --ref ${fork} --instrument ${fork} --out ${planDir}/holdouts/fork.json
-(it takes minutes; run it detached with tools/audit/seat/daemonize.py and wait on its exit, then read the file). It records the fork's score vector and gate-only tripwires, structure budgets, behaviour inventory, mutation kill rate and change coupling -- the holdouts the plan must not regress.
-If dev/audit/rounds/round${round - 1}/PLAN/PLAN.json carries an \`objective\` block, settle it (decision 0018): python3 tools/audit/seat/plan_audit.py settle --plan dev/audit/rounds/round${round - 1}/PLAN/PLAN.json --record dev/audit/yardstick/round${round - 1}/OBJECTIVE.json --json ${planDir}/PREVIOUS-SETTLEMENT.json, and return that path as previous_settlement (null when there is no such block: a first plan).
-Return JSON {draft_path, groups: [{group, issues, fixes, findings, severity, files, after, architect_note}], findings: [{id, dimension, severity, title, class, seam}], holdouts_path, previous_settlement}. Refuse, by returning an empty groups array, if the draft roster is absent or carries no group: audit-verify must run first.`,
-  { label: 'plan/read', schema: { type: 'object', required: ['groups', 'findings'], properties: { groups: { type: 'array', items: { type: 'object' } }, findings: { type: 'array', items: { type: 'object' } }, holdouts_path: { type: 'string' } } } },
-)
-if (!draftRead) throw new Error('the draft read failed (agent returned null); relaunch')
-const groups = replyField(draftRead.groups, 'array', 'plan/read: groups')
-const findings = replyField(draftRead.findings, 'array', 'plan/read: findings')
-for (const g of groups) if (!g || typeof g.group !== 'string' || !g.group) throw new Error('plan/read: a draft group has no `group` id')
-if (!groups.length) throw new Error(`the draft roster ${draft} is empty or absent: audit-verify's "Issues and register" phase writes it, and P3 does not invent one`)
-log(`draft roster: ${groups.length} class group(s), ${findings.length} verified finding(s), fork holdouts ${draftRead.holdouts_path ?? '(unreported)'}`)
-
-phase('Plan the architecture')
-const architecture = await agent(
-  `You are the architect/planner of audit round ${round}, in ${worktree} (from ${repo}). Read dev/governance/roles/architect-planner.md and follow it in full; this call is steps 1-4 (component view at the fork ${fork}, quality scenarios, triage, groups by owning seam), the next call is steps 5-9.
-The draft roster (P2's, never dispatched): ${JSON.stringify(groups)}. The verified findings: ${JSON.stringify(findings)}. The fork's measurements, including the score vector the target is read against: ${planDir}/holdouts/fork.json.
-Triage EVERY verified finding exactly once as keep, merge (same root at one seam, name the canonical id), defer (to which round and why) or refuse (back to the judge, with the reason). Group by owning seam, not by file or class: each group carries its findings, size, seam, hot files and an architect note, and its edges come from the prerequisite graph, never file order.
-Write ${planDir}/COMPONENTS.md and ${planDir}/SCENARIOS.md. Return JSON {components: [name], scenarios: [{quality, scenario, sensitivity, tradeoff}], triage: [{id, verdict, into, round, reason}]}. Every finding id above must appear exactly once.`,
-  { label: 'plan/architect', phase: 'Plan the architecture', schema: { type: 'object', required: ['components', 'scenarios', 'triage'], properties: { components: { type: 'array', items: { type: 'object' } }, scenarios: { type: 'array', items: { type: 'object' } }, triage: { type: 'array', items: { type: 'object', required: ['id', 'verdict'] } } } } },
-)
-if (!architecture) throw new Error('the architect failed (agent returned null); relaunch')
-const triage = replyField(architecture.triage, 'array', 'plan/architect: triage')
-const triaged = new Set(triage.map((t) => t.id))
-const dropped = findings.map((f) => f.id).filter((id) => !triaged.has(id))
-if (dropped.length) throw new Error(`the triage dropped ${dropped.length} verified finding(s) (${dropped.slice(0, 8).join(', ')}); every finding appears once, as keep, merge, defer or refuse`)
-const dupes = [...new Set(triage.map((t) => t.id).filter((id, i, all) => all.indexOf(id) !== i))]
-if (dupes.length) throw new Error(`the triage names ${dupes.length} finding(s) more than once (${dupes.slice(0, 8).join(', ')}); each is kept, merged, deferred or refused exactly once`)
-
-const moves = await agent(
-  `You are the architect/planner of audit round ${round}, continuing in ${worktree} after your triage ${JSON.stringify(triage)}: architect-planner.md steps 5-9 (ADRs, the moves to the programme target, fitness functions, the roster, the risks).
-Target: score.py --diff ${fork} <the round's stamp> reads dS >= ${targetDs} with the counters on, admissible end to end, at least three scored classes improving, and no metric supplying more than 40% of the dS. Plan findings first; where they fall short add refactor groups with no finding, each carrying its evidence and the scenario it serves. Every move names its metric(s), predicted dS per metric, its ADR and its fitness functions (structure budgets, gate-only tripwires, the behaviour inventory, mutation kill rate, change coupling, and any counter its metric can be gamed through). Never plan a move that deletes behaviour, renames or splits to dodge a counter, or edits the scorer.
-EVERY group gets one move entry, including a finding group expected to be score-neutral ("metrics: {}, dS: 0"): the stamp's move ledger reconciles each merged PR's own Architecture score block against this plan, and a group with no entry reads as a dS no move explains.
-Decision 0018's objective ranks the work and the target is its floor (architect-planner.md, the objective paragraph; the grammar is tools/audit/seat/instruments/plan_audit.py.md): return an objective block {baseline: {record: "dev/audit/yardstick/round${round - 1}/OBJECTIVE.json", tree}, terms: {<each term of dev/audit/config/objective.json>: {direction: up|down|hold with basis, or undecided with builder, the only value for a term NO-READ in that record}}, groups: {<every group>: {rank, removes, escapes, classes, cards, examined_by}}, edges: [{from, to, adr}] for every rank-1 group waiting on a rank-2 group, dispositions: {<each MISSED line of ${draftRead.previous_settlement ?? 'no previous settlement (a first plan)'}>: <group or card>}}. Write no hour, chain or date into it: the check projects them.
-Write the ADRs as ${planDir}/ADR-*.md (context, decision, alternatives, consequences, scenarios served) and ${planDir}/PLAN.md. Return JSON {groups: [{group, findings, size, seam, hot_files, after, architect_note}], moves: [{group, adr, metrics: {metric: predicted dS}, dS}], projected_dS, objective, critical_chain: [group], depth, hours, risks: [{risk, check}]}.`,
-  { label: 'plan/moves', phase: 'Plan the architecture', schema: { type: 'object', required: ['groups', 'moves', 'projected_dS', 'objective'], properties: { groups: { type: 'array', items: { type: 'object', required: ['group'] } }, moves: { type: 'array', items: { type: 'object', required: ['group', 'metrics'] } }, projected_dS: { type: 'number' }, objective: { type: 'object' } } } },
-)
-if (!moves) throw new Error('the move plan failed (agent returned null); relaunch')
-const planGroups = replyField(moves.groups, 'array', 'plan/moves: groups')
-const planMoves = replyField(moves.moves, 'array', 'plan/moves: moves')
-if (!planGroups.length) throw new Error('the plan returned no group; a round with verified findings cannot hand off an empty roster')
-const planned = new Set(planMoves.map((m) => m.group))
-const unplanned = planGroups.map((g) => g.group).filter((g) => !planned.has(g))
-if (unplanned.length) throw new Error(`the plan leaves ${unplanned.length} group(s) with no move entry (${unplanned.slice(0, 8).join(', ')}); the move ledger reconciles every merged group, so a neutral group is "metrics: {}, dS: 0"`)
-if (Number(moves.projected_dS) < targetDs) log(`PROJECTED SHORT: ${moves.projected_dS} < ${targetDs}; the plan must say so with its options, not shrink the target quietly`)
-const planJson = {
-  round, fork, target_dS: targetDs, draft,
-  components: architecture.components, scenarios: architecture.scenarios, triage,
-  groups: planGroups, moves: planMoves, projected_dS: moves.projected_dS,
-  critical_chain: moves.critical_chain ?? [], depth: moves.depth ?? null, hours: moves.hours ?? null,
-  risks: moves.risks ?? [], holdouts: draftRead.holdouts_path ?? null,
-  objective: moves.objective,
+const sha40 = (v, what) => {
+  if (!/^[0-9a-f]{40}$/.test(String(v))) throw new Error(`${what} returned ${JSON.stringify(v)}, not a 40-hex commit`)
+  return String(v)
 }
-const writePlan = await agent(
-  `In ${worktree}, write ${planDir}/PLAN.json with exactly this content (it is the plan the move ledger reads at the stamp):\n${JSON.stringify(planJson, null, 1)}\nThen set objective.pin in that file to {roster_path: "${draft}", roster_blob: <git hash-object ${draft}, after you write it>, start: <now, to the minute, as YYYY-MM-DDTHH:MM:00Z>, durations_blob: <git rev-parse HEAD:tools/plan/durations.json>}.
-Also write the round's roster draft to ${draft} in the form audit-verify writes it (one entry per group, with its issues, findings, severity, files, after, size and architect note; resume.stage "planned", resume.branch "handoff/R${round}-<topic>" per group). Run node tools/policy/brief_lint.mjs and return its exit code and error lines, not the summary.`,
-  { label: 'plan/write', phase: 'Plan the architecture', schema: { type: 'object', required: ['brief_lint_rc'], properties: { brief_lint_rc: { type: 'integer' } } } },
-)
-if (!writePlan) throw new Error('the plan write failed (agent returned null); relaunch')
-if (writePlan.brief_lint_rc !== 0) throw new Error(`the roster draft fails brief_lint (rc=${writePlan.brief_lint_rc}); fix it before review`)
+const SEAT = { type: 'object', required: ['file', 'asked', 'answered'], properties: { file: { type: 'string' }, asked: { type: 'integer' }, answered: { type: 'integer' }, note: { type: 'string' } } }
+const judged = args?.judged ?? `dev/audit/rounds/round${round}/JUDGE.json`
+const ground = `Read-only on the repository at ${repo}; write only your own answer file. Open a finding's record by id, never the whole register: python3 ${tools}/make_packs.py find --register ${judged} <id> [<id> ...]. Run no test, no solver, no whole-tree scan. Names of other seats' files are not yours to read. Your final reply is only the small JSON object; everything else goes in the file.`
 
-phase('Publish the plan')
-const publish = await agent(
-  `In ${worktree}, commit ${planDir}/ and ${draft} with the subject "audit round ${round}: P3 plan" (no footer, no session link). Before any push, run the objective check at that commit (decision 0018): python3 tools/audit/seat/plan_audit.py objective-check --ref <the commit> --plan ${planDir}/PLAN.json --register dev/audit/rounds/round${round}/JUDGE.json${draftRead.previous_settlement ? ` --previous ${draftRead.previous_settlement}` : ''} --write, commit the ${planDir}/PROJECTION.json it writes, and run the same command without --write at the new commit. A non-zero exit is returned with its FAIL lines and nothing is pushed. Then publish that commit as the constant ref ${planRef}: run tools/audit/seat/ref_privacy.py guard --ref ${planRef} first, then git push origin HEAD:refs/heads/${planRef} and read back origin's tip. A refused or failed push is returned, never forced. Do not open a pull request.
-Return JSON {sha: <the published commit, 40 hex>, objective_rc: <the last objective-check exit code>, objective_fails: [<its FAIL lines>], pushed: <bool>, readback: <string>, command: <the exact command line the orchestrator runs if pushed is false>}.`,
-  { label: 'plan/publish', phase: 'Publish the plan', schema: { type: 'object', required: ['sha', 'objective_rc'], properties: { sha: { type: 'string' }, objective_rc: { type: 'integer' }, objective_fails: { type: 'array', items: { type: 'string' } }, pushed: { type: 'boolean' }, readback: { type: 'string' }, command: { type: 'string' } } } },
-)
-if (!publish) throw new Error('the plan publish failed (agent returned null); relaunch')
-if (!/^[0-9a-f]{40}$/.test(String(publish.sha))) throw new Error(`the plan publish returned ${JSON.stringify(publish.sha)}, not a 40-hex commit`)
-// An absent objective_rc is the schema's refusal (`required`); a reported
-// non-zero one stops P3 here, before the review reads an unchecked plan.
-if (publish.objective_rc !== undefined && publish.objective_rc !== 0) throw new Error(`the objective check refused the plan (rc=${publish.objective_rc}): ${JSON.stringify(publish.objective_fails ?? [])}; the plan is not published`)
-let planSha = String(publish.sha)
-log(`plan ${planRef} published at ${planSha}${publish.pushed === false ? ` (NOT PUSHED; the orchestrator runs: ${publish.command ?? '(no command returned)'})` : ''}`)
-
-// The reviewer reviews the plan at its published SHA, and says which SHA it
-// answered for: a verdict on a tree the ref no longer holds is not this plan's
-// verdict (`plan-review.md`, "at that SHA").
-phase('Plan review')
-const reviewed = (v, sha, n) => {
-  if (String(v.sha) !== sha) throw new Error(`plan/review-${n} answered for ${JSON.stringify(v.sha)}, the plan ref is at ${sha}; a review of another tree is not this plan's verdict`)
-  return v
+// Seats run `cap` at a time: the machine is shared.
+const fleet = async (title, seats) => {
+  const out = new Array(seats.length).fill(null)
+  let next = 0
+  const lane = async () => {
+    while (next < seats.length) {
+      const i = next
+      next += 1
+      const s = seats[i]
+      out[i] = await agent(`Your task is the file ${work}/tasks/${s.id}.md: read it whole and do it.\n${ground}\nWrite your answer to ${work}/${s.out} and return JSON {file, asked: <how many rows your input holds, counted by a command>, answered: <how many your file answers, counted the same way>, note: <at most 60 words>}.`,
+        { label: `${title.toLowerCase()}/${s.id}`, phase: title, schema: SEAT, model: s.model ?? 'opus', effort: s.effort ?? 'medium' })
+    }
+  }
+  await parallel(Array.from({ length: cap }, () => lane))
+  const dead = seats.filter((_, i) => !out[i]).map((s) => s.id)
+  if (dead.length) throw new Error(`${title}: ${dead.length} seat(s) returned nothing (${dead.join(', ')}); resume this run, a silent seat is not an empty answer`)
+  const lost = seats.filter((s, i) => out[i].asked !== out[i].answered || (s.rows !== undefined && out[i].asked !== s.rows))
+    .map((s) => s.id)
+  if (lost.length) throw new Error(`${title}: ${lost.join(', ')} did not answer every row of its pack; each finding is answered once`)
+  return out.map((o, i) => ({ id: seats[i].id, file: o.file, note: o.note ?? '' }))
 }
-const review = (n, sha) => agent(
-  `You are the architecture-plan reviewer of audit round ${round}, never the architect. In ${repo}, read the plan as published: git fetch origin ${planRef} then git worktree add --force ${repo}/../audit-r${round}-review-${n} FETCH_HEAD (reuse and reset it if it exists). The plan is that tree -- ${planDir}/PLAN.json, PLAN.md and the ADRs -- at ${planRef} = ${sha}. Read dev/governance/roles/plan-review.md and attack the plan at that tree, one line per point:
-1. recount the triage (every verified finding once, with a reason);
-2. attack the three largest groups and the three on the critical chain (is the owning seam real in the code? is any edge a file order edge?);
-3. re-derive each move's predicted dS from its prototype or prediction (a prediction resting on a renamed or split count, a deleted feature or a scorer change is metric-gamed);
-4. check the target's conditions: admissible end to end, the spread rule, the holdouts named, fitness functions per move;
-5. check the time and the objective: re-run python3 tools/audit/seat/plan_audit.py objective-check --ref ${sha} --plan ${planDir}/PLAN.json --register dev/audit/rounds/round${round}/JUDGE.json${draftRead.previous_settlement ? ` --previous ${draftRead.previous_settlement}` : ''} (it must print OBJECTIVE PASS), the critical chain and the hot-file order; attack three ranks and three keyed effects in the code, the rank-1 groups with most predicted dS per finding first; read the floor cost against point 4's cheap test;
-6. check the ADRs against the scenarios.
-Return JSON {verdict: "approve"|"revise", sha: "${sha}", points: [string]}.`,
-  { label: `plan/review-${n}`, phase: 'Plan review', schema: { type: 'object', required: ['verdict', 'sha', 'points'], properties: { verdict: { type: 'string', enum: ['approve', 'revise'] }, sha: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } } } },
-)
-let verdict = reviewed(await review(1, planSha), planSha, 1)
-let revisions = 0
-while (verdict.verdict === 'revise' && revisions < 2) {
-  revisions += 1
-  const revised = await agent(
-    `You are the architect/planner of audit round ${round}, in ${worktree}. The plan reviewer returned revise at ${planSha} with these points: ${JSON.stringify(verdict.points)}. Address each one in ${planDir}/ (the ADRs and PLAN.md; update PLAN.json's moves, objective block and projected dS if a prediction changes), re-run the roster's brief_lint, then commit with the subject "audit round ${round}: P3 plan revision ${revisions}", re-run objective-check --write at that commit as the publish step did, commit PROJECTION.json, and only once the check without --write passes at the new commit push it as the constant ref ${planRef} after tools/audit/seat/ref_privacy.py guard --ref ${planRef}, with git push origin HEAD:refs/heads/${planRef}; read back the ref's tip. Do not argue a point away without a measurement: the reviewer's next pass reads the plan, not your reply. Return JSON {sha: <the pushed commit, 40 hex>, addressed: [string]}.`,
-    { label: `plan/revise-${revisions}`, phase: 'Plan review', schema: { type: 'object', required: ['sha', 'addressed'], properties: { sha: { type: 'string' }, addressed: { type: 'array', items: { type: 'string' } } } } },
-  )
-  if (!revised) throw new Error(`the revision ${revisions} failed (agent returned null); relaunch`)
-  if (!/^[0-9a-f]{40}$/.test(String(revised.sha))) throw new Error(`revision ${revisions} returned ${JSON.stringify(revised.sha)}, not a 40-hex commit`)
-  planSha = String(revised.sha)
-  verdict = reviewed(await review(revisions + 1, planSha), planSha, revisions + 1)
+// A seat is {id, out, rows?, model?, effort?}; its task is the file
+// work/tasks/<id>.md, so no prompt text passes through another agent.
+const seatList = (name) => {
+  const seats = replyField(args?.[name], 'array', `args.${name}`)
+  if (!seats.length) throw new Error(`args.${name} names no seat`)
+  for (const s of seats) if (!s?.id || !s?.out) throw new Error(`args.${name}: a seat without its id or its answer's file`)
+  return seats
 }
-const ownerDecision = verdict.verdict !== 'approve'
-if (ownerDecision) log(`plan review did not approve after ${revisions} revision(s): the open points go to the owner, never to a third round: ${JSON.stringify(verdict.points)}`)
 
-phase('Record the verdict')
-const handoff = await agent(
-  `Record the P3 verdict of audit round ${round} in ${worktree}. The reviewer's last verdict is ${JSON.stringify(verdict)} at ${planSha}${ownerDecision ? ' and it is NOT an approval: the owner decides with these open points, so say so in the file and the commit body' : ''}.
-Write ${planDir}/REVIEW.md whose first line is exactly "Plan review: ${verdict.verdict} ${planSha}", followed by every point. Commit it with the subject "audit round ${round}: P3 plan verdict" (no footer, no session link) and push it as the constant ref ${planRef}: run tools/audit/seat/ref_privacy.py guard --ref ${planRef} first, then git push origin HEAD:refs/heads/${planRef} and read back the ref's tip. A refused or failed push is returned, never forced. Do not open a pull request.
-Return JSON {ref: "${planRef}", sha: <the pushed verdict commit, 40 hex>, reviewed: "${planSha}", pushed: <bool>, readback: <string>, command: <the exact command line the orchestrator runs if pushed is false>}.`,
-  { label: 'plan/verdict', phase: 'Record the verdict', schema: { type: 'object', required: ['ref', 'sha'], properties: { ref: { type: 'string' }, sha: { type: 'string' }, reviewed: { type: 'string' }, pushed: { type: 'boolean' }, readback: { type: 'string' }, command: { type: 'string' } } } },
-)
-if (!handoff) throw new Error('the plan verdict record failed (agent returned null); relaunch')
-if (!/^[0-9a-f]{40}$/.test(String(handoff.sha))) throw new Error(`the verdict record returned ${JSON.stringify(handoff.sha)}, not a 40-hex commit`)
-log(`plan ${planRef}: reviewed ${planSha}, verdict recorded at ${handoff.sha}${handoff.pushed === false ? ` (NOT PUSHED; orchestrator runs: ${handoff.command ?? '(no command returned)'})` : ''}`)
+const result = { round, fork, plan_dir: planDir, draft }
 
-return {
-  round, fork, draft, draft_groups: groups.length, findings: findings.length,
-  triage, groups: planGroups, moves: planMoves, projected_dS: moves.projected_dS,
-  target_ds: targetDs, target_met: Number(moves.projected_dS) >= targetDs,
-  review: verdict, revisions, owner_decision: ownerDecision,
-  plan: { ref: planRef, sha: handoff.sha, reviewed: planSha, pushed: handoff.pushed !== false, command: handoff.command ?? null },
-  holdouts: draftRead.holdouts_path ?? null,
+if (runs('read')) {
+  phase('Read')
+  const read = await agent(
+    `In ${repo}, prepare P3 of audit round ${round}. Every step is a command; judge nothing.
+1. Snapshot the fork: python3 tools/audit/seat/plan_audit.py snapshot --ref ${fork} --instrument ${fork} --out ${work}/fork.json (minutes: detached, on the machine args name for computing if any: ${args?.compute ?? 'this one'}).
+2. Last round's plan is on plan/r${round - 1}, not on main: list its folder with git ls-tree -r --name-only ${previousSha} -- dev/audit/rounds/round${round - 1}/ | grep -i /plan/ (round 12's is plan/, lower case), and git show its PLAN.json and PROJECTION.json into ${work}/prev/. If either is absent, return settled false with the reason: never call it a first plan.
+3. python3 ${tools}/merged_bodies.py --roster dev/programme/rosters/wave-r${round - 1}-groups.json --out ${work}/prev/bodies; then python3 tools/audit/seat/plan_audit.py settle --plan ${work}/prev/PLAN.json --record dev/audit/yardstick/round${round - 1}/OBJECTIVE.json --bodies ${work}/prev/bodies --json ${work}/PREVIOUS-SETTLEMENT.json.
+4. python3 tools/audit/check_scopes.py --repo . --round ${round} --open-cards, its last line to ${work}/cards.json.
+5. The live roster, read only: git show origin/handoff/audit-r${round}-roster:dev/programme/rosters/wave-r${round}-groups.json > ${work}/live-roster.json.
+6. python3 ${tools}/make_packs.py --register ${judged} --out ${work}/packs.
+Return JSON {settled, cards: <count>, open_groups: <count>, findings: <count>, settlement: <its last line>, reason}.`,
+    { label: 'read/inputs', phase: 'Read', model: 'sonnet', effort: 'low', schema: { type: 'object', required: ['settled', 'cards', 'open_groups', 'findings'], properties: { settled: { type: 'boolean' }, cards: { type: 'integer' }, open_groups: { type: 'integer' }, findings: { type: 'integer' }, settlement: { type: 'string' }, reason: { type: 'string' } } } })
+  if (!read) throw new Error('the read failed (agent returned null); relaunch')
+  if (!read.settled) throw new Error(`last round's plan is not settled: ${read.reason ?? '(no reason)'}; P3 does not start on predictions nobody read`)
+  if (!read.findings || !read.open_groups) throw new Error(`the read found ${read.findings} finding(s) and ${read.open_groups} open group(s); an empty input is a wrong path, not an empty round`)
+  log(`read: ${read.findings} findings, ${read.cards} cards, ${read.open_groups} open groups; ${read.settlement ?? ''}`)
+  result.read = read
 }
+
+if (runs('survey')) {
+  phase('Survey')
+  result.survey = await fleet('Survey', seatList('seats'))
+}
+
+if (stage === 'all' && !session) {
+  phase('Plan')
+  const plan = await agent(
+    `You are the architect/planner of audit round ${round}, in ${repo}. Read ${contract} and follow it whole, then decisions 0015 and 0018 and plan_audit.py's page. Your inputs are files: ${work}/survey/ (your seats' answers; weigh them, the judgement is yours), ${work}/packs/, ${work}/cards.json, ${work}/live-roster.json, dev/audit/rounds/round${round}/roster/wave-r${round}-groups.json (audit-verify draft seed, if present), ${work}/items.json, ${work}/fork.json, ${work}/PREVIOUS-SETTLEMENT.json.
+The target is the number the contract states for round ${round}, read there and nowhere else, and it is a floor: past it every cheap sound move is planned. Refactoring and deduplication need no finding. Each fact, rule, default, ranking or text has one owner that the rest read, or a named check that compares them. Every surviving finding, open card, open group and owner item is placed exactly once. Late lanes are named with the files they may touch, the groups that may start and those that wait.${delta ? ` This is an update as a delta: place each of ${late} once, say what moved and why in PLAN.json's delta block, recompute score, order and closing date, and never reshape a started group without naming it there.` : ''}
+Write ${planDir}/ (PLAN.md, PLAN.json, ADR-*.md, COMPONENTS.md, SCENARIOS.md, REGISTER.json with ids, verdicts and classes only) and the draft roster ${draft}. Loop on python3 ${tools}/plan_check.py until it prints PLAN CHECK PASS. Return JSON {done: <bool>, projected_dS, open: [string]}.`,
+    { label: 'plan/architect', phase: 'Plan', effort: 'high', schema: { type: 'object', required: ['done', 'projected_dS'], properties: { done: { type: 'boolean' }, projected_dS: { type: 'number' }, open: { type: 'array', items: { type: 'string' } } } } })
+  if (!plan?.done) throw new Error('the architect did not finish the plan; relaunch from the survey\'s files')
+  result.plan = plan
+}
+
+if (runs('attack')) {
+  phase('Attack')
+  result.attack = await fleet('Attack', seatList('attacks'))
+  if (stage === 'all' && !session) {
+    const fixed = await agent(
+      `You are the architect of round ${round} in ${repo}. Your attackers' points are in ${result.attack.map((a) => a.file).join(', ')}. Answer each one in ${planDir}/ATTACK.md with what changed or the measurement that refutes it, change the plan, and run plan_check.py to PASS. Return JSON {points, answered}.`,
+      { label: 'plan/answer', phase: 'Attack', effort: 'high', schema: { type: 'object', required: ['points', 'answered'], properties: { points: { type: 'integer' }, answered: { type: 'integer' } } } })
+    if (!fixed || fixed.points !== fixed.answered) throw new Error('the architect left attack points unanswered')
+  }
+}
+
+const checks = (ref) => `python3 ${tools}/plan_check.py --plan ${planDir}/PLAN.json --register ${register} --cards ${work}/cards.json --live-roster ${work}/live-roster.json --roster ${draft} --items ${work}/items.json --contract ${contract} --fork-json ${work}/fork.json --tree ${planDir}${delta ? ` --previous ${work}/before/PLAN.json --late ${late}` : ''} ; node tools/policy/brief_lint.mjs ${draft} ; python3 tools/audit/seat/plan_audit.py objective-check --ref ${ref} --plan ${planDir}/PLAN.json --register ${register} --previous ${work}/PREVIOUS-SETTLEMENT.json`
+if (runs('publish')) {
+  phase('Publish')
+  const pub = await agent(
+    `In ${repo}, ${delta ? `first git fetch origin ${planRef}, mkdir -p ${work}/before and git show FETCH_HEAD:${planDir}/PLAN.json > ${work}/before/PLAN.json; then ` : ''}commit ${planDir}/ only, subject "audit round ${round}: P3 plan${delta ? ' update' : ''}" (no footer, no session link, nothing under dev/programme/rosters/ or .claude/). Run at that commit, each on its own: ${checks('<the commit>')} --write. Commit the PROJECTION.json it writes and run all three again at the new commit without --write. Any non-zero exit: return its FAIL lines and push nothing. Then python3 tools/audit/seat/ref_privacy.py guard --ref ${planRef}, git push origin HEAD:refs/heads/${planRef} (never forced), and read back origin's tip. No pull request, no comment.
+Return JSON {sha, plan_rc, lint_rc, objective_rc, fails: [string], pushed, readback, command}.`,
+    { label: 'plan/publish', phase: 'Publish', model: 'sonnet', effort: 'low', schema: { type: 'object', required: ['sha', 'plan_rc', 'lint_rc', 'objective_rc', 'pushed', 'readback'], properties: { sha: { type: 'string' }, plan_rc: { type: 'integer' }, lint_rc: { type: 'integer' }, objective_rc: { type: 'integer' }, fails: { type: 'array', items: { type: 'string' } }, pushed: { type: 'boolean' }, readback: { type: 'string' }, command: { type: 'string' } } } })
+  if (!pub) throw new Error('the publish failed (agent returned null); relaunch')
+  for (const k of ['plan_rc', 'lint_rc', 'objective_rc']) if (pub[k] !== 0) throw new Error(`${k} is ${pub[k]}: ${JSON.stringify(pub.fails ?? [])}; the plan is not published`)
+  result.sha = sha40(pub.sha, 'the publish')
+  if (pub.pushed && String(pub.readback).trim().slice(0, 40) !== result.sha) throw new Error(`origin reads ${pub.readback}, the plan is ${result.sha}`)
+  log(`${planRef} at ${result.sha}${pub.pushed ? '' : ` NOT PUSHED; the orchestrator runs: ${pub.command ?? '(no command returned)'}`}`)
+}
+
+// The reviewer answers for a SHA; a verdict on a tree the ref no longer holds
+// is not this plan's verdict (`plan-review.md`).
+if (runs('review')) {
+  phase('Review')
+  let at = sha40(result.sha ?? args?.sha, 'args.sha (the published plan)')
+  const review = async (n) => {
+    const v = await agent(
+      `You are the architecture-plan reviewer of audit round ${round}, never the architect. git fetch origin ${planRef} in ${repo} and read the plan from a detached worktree at ${at}. Follow dev/governance/roles/plan-review.md, one line per point; beside its six: an open card, open roster group or owner item placed not once; a fact left with two owners and no check; a cheap sound move left over past the floor; a late lane whose groups start too early. Re-run ${checks(at)}. Return JSON {verdict: "approve"|"revise", sha: "${at}", points: [string]}.`,
+      { label: `review/${n}`, phase: 'Review', schema: { type: 'object', required: ['verdict', 'sha', 'points'], properties: { verdict: { type: 'string', enum: ['approve', 'revise'] }, sha: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } } } })
+    if (!v) throw new Error('the reviewer returned nothing; an absent verdict approves nothing')
+    if (String(v.sha) !== at) throw new Error(`review ${n} answered for ${JSON.stringify(v.sha)}, the plan is at ${at}`)
+    return v
+  }
+  let verdict = await review(1)
+  // With the session as architect each revision is a run of its own; it says how many came before.
+  let revisions = session ? Number(args?.revisions ?? 0) : 0
+  while (verdict.verdict === 'revise' && revisions < 2 && !session) {
+    revisions += 1
+    const r = await agent(
+      `You are the architect of round ${round} in ${repo}. The reviewer returned revise at ${at}: ${JSON.stringify(verdict.points)}. Answer each in ${planDir}/ with a change or a measurement, never an argument; then publish as before: ${checks('<the commit>')}, all three zero, ref_privacy guard, push to ${planRef} unforced, read back. Return JSON {sha, addressed: [string]}.`,
+      { label: `review/revise-${revisions}`, phase: 'Review', effort: 'high', schema: { type: 'object', required: ['sha', 'addressed'], properties: { sha: { type: 'string' }, addressed: { type: 'array', items: { type: 'string' } } } } })
+    at = sha40(r?.sha, `revision ${revisions}`)
+    verdict = await review(revisions + 1)
+  }
+  result.review = verdict
+  result.revisions = revisions
+  // plan-review.md: the owner decides after two revise rounds, never before.
+  result.owner_decision = verdict.verdict !== 'approve' && revisions >= 2
+  const rec = await agent(
+    `In ${repo}, write ${planDir}/REVIEW.md, first line exactly "Plan review: ${verdict.verdict} ${at}", then each point of ${JSON.stringify(verdict.points)}${result.owner_decision ? ' and that the owner decides with these open points' : ''}. Commit "audit round ${round}: P3 plan verdict", ref_privacy guard, push to ${planRef} unforced, read back. Return JSON {sha}.`,
+    { label: 'review/record', phase: 'Review', model: 'sonnet', effort: 'low', schema: { type: 'object', required: ['sha'], properties: { sha: { type: 'string' } } } })
+  result.verdict_sha = sha40(rec?.sha, 'the verdict record')
+}
+
+return result

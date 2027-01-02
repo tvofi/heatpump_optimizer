@@ -1,0 +1,3 @@
+# `p3/plan_check.py`
+
+- `p3/plan_check.py` — checks a P3 `PLAN.json` and draft roster against `JUDGE.json`, open cards, the live roster, `items.json`, and `dev/governance/roles/architect-planner.md`. Verifies every surviving finding, open card, open roster group, owner item, and two-owner fact is placed once, checks the target (literal for round 13, computed from `fork.json` via `tools/audit/archscore/score.py` from round 14 without `duplication_copies`), spread, late lanes, delta reshaping, and privacy. Refusal: any check violation or missing `--fork-json` from round 14; `--self-test` reads the real `architect-planner.md` and is run in `governance.yml` step `p3-move-ledger-and`.

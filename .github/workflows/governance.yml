@@ -861,6 +861,12 @@ jobs:
           set -o pipefail
           python3 -I tools/audit/seat/plan_audit.py --self-test | tee "$RUNNER_TEMP/pa-self-test.txt"
           grep -Eq '^plan_audit self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/pa-self-test.txt"
+          python3 -I tools/audit/seat/p3/plan_check.py --self-test | tee "$RUNNER_TEMP/pc-self-test.txt"
+          grep -Eq '^plan_check self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/pc-self-test.txt"
+          python3 -I tools/audit/seat/p3/make_packs.py --self-test | tee "$RUNNER_TEMP/mp-self-test.txt"
+          grep -Eq '^make_packs self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/mp-self-test.txt"
+          python3 -I tools/audit/seat/p3/merged_bodies.py --self-test | tee "$RUNNER_TEMP/mb-self-test.txt"
+          grep -Eq '^merged_bodies self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/mb-self-test.txt"
 
       # A tracked script, workflow or decision record that depends on a temp
       # or machine path (2026-10-03: a temp cleanup took three seat scripts'
