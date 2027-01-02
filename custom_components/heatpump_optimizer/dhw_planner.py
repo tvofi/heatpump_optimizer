@@ -32,7 +32,7 @@ from scipy.optimize import linprog
 from . import pv, solve_lead, work
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask,
+    beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask, padded,
     place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
     whole_charges, with_placement_ban,
 )

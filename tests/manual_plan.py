@@ -22,6 +22,7 @@ import asyncio
 import math
 import sys
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
@@ -101,7 +102,7 @@ from heatpump_optimizer.coordinator import (
     _record_manual_release,
 )
 from heatpump_optimizer.dhw_charges import forced_off_with, legionella_charge, place_legionella_step
-from heatpump_optimizer import quiet_windows as _qw
+from heatpump_optimizer import optimizer, quiet_windows as _qw
 from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.sensor import MonthlyPeakSensor, _quiet_windows_attributes
 from heatpump_optimizer.services import (
@@ -1283,6 +1284,80 @@ def test_naive_expiry(R: Results) -> None:
     R.check("a naive expiry in the past is rejected as a plan error", rejected)
 
 
+def test_release_rule(R: Results) -> None:
+    R.section("The steps a breach frees: the fewest that keep the line, latest first")
+    from heatpump_optimizer.manual_plan import pinned_off, pinned_on, release_for
+
+    on, off, free = 1.0, 0.0, float("nan")
+    R.check("a pin is on, off or neither, one by one and as a row",
+            [pinned_on(on), pinned_off(off), pinned_on(free), pinned_off(free)] == [True, True, False, False]
+            and pinned_off(np.array([on, off, free])).tolist() == [False, True, False])
+
+    def freed(pins, short, lag, *, gain=3.0, start=4.5):
+        """What goes for the steps ``short`` in a house ``start`` K over its floor that loses 1 K a step, and has
+        the ``gain`` K of a heated step ``lag`` steps later."""
+        n = len(pins)
+
+        def over(ran):
+            return start - np.arange(1, n + 1) + gain * np.r_[np.zeros(lag), np.cumsum(ran)][:n]
+        return release_for(np.array(pins), np.isin(np.arange(n), short), over).tolist()
+
+    allday, cold = [off] * 10, range(4, 10)
+    for what, got, want in (
+        ("a house that answers within the step needs no run-up", freed(allday, cold, 0), [4, 5, 6, 7, 8, 9]),
+        ("one that answers a step later needs one step", freed(allday, cold, 1), [3, 4, 5, 6, 7, 8, 9]),
+        ("a slow floor needs a longer one", freed(allday, cold, 3), [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+        ("where no run-up keeps the line, every step before it goes", freed(allday, cold, 1, gain=0.5), list(range(10))),
+        ("a breach after the off steps frees the last of them", freed([off] * 4 + [free] * 6, [6], 0, start=5.5), [3]),
+        ("as many as it takes", freed([off] * 4 + [free] * 6, [6, 7, 8], 0, start=5.5), [2, 3]),
+        ("a step forced on is never freed, and the run-up goes on before it",
+         freed([off, off, off, on, free, free], [5], 1, start=0.5), [1, 2]),
+        ("each breach has its own run-up, judged without the other's heat", freed(allday, [3, 8], 1, start=3.5), [2, 3, 6, 7, 8]),
+        ("a breach no off step comes before frees nothing", freed([free, free, off, off], [0, 1], 1, start=0.5), []),
+        ("no breach frees nothing", freed(allday, [], 1), []),
+    ):
+        R.check(what, got == want, f"{got}, not {want}")
+
+
+def test_release_is_the_run_up(R: Results) -> None:
+    R.section("A breach frees the run-up it needs, not the whole off block")
+    # The coast to the floor is the user's: the steps before the need stay off.
+    for what, channel, bundle in (
+        ("space heating", "space", _build_optimizer("winter_typical", "winter_cold")),
+        ("hot water", "dhw", _build_optimizer("winter_typical", "winter_cold", dhw_temperature=54.0)),
+    ):
+        ordered = _solve(bundle, **{f"{channel}_pins": np.zeros(N)})
+        gone = getattr(ordered, f"manual_released_{channel}")
+        power = ordered.power_schedule if channel == "space" else ordered.dhw_power_schedule
+        held = gone[0] if gone else 0
+        R.check(f"{what}: the hours before the run-up stay off", held >= 8 and sum(power[:held]) == 0.0,
+                f"first freed step {held}, {sum(power[:held]) / 4:.1f} kWh before it")
+    R.check("hot water: and the tank is as warm as it is owed",
+            bool(np.all(np.array(ordered.dhw_temp_trajectory[1:]) >= np.array(ordered._dhw_requirement) - 0.5)))
+
+
+def test_only_the_pin_module_reads_a_pin(R: Results) -> None:
+    R.section("What a pin value means is asked of manual_plan, never compared")
+    import ast
+    from pathlib import Path
+
+    def comparisons(tree):
+        """Lines that compare something with 0.5 inside a function that handles pins."""
+        found = set()
+        for fn in (n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))):
+            names = (getattr(n, "id", getattr(n, "attr", getattr(n, "arg", None))) for n in ast.walk(fn))
+            if any("pin" in name for name in names if name):
+                found |= {c.lineno for c in ast.walk(fn) if isinstance(c, ast.Compare)
+                          and any(isinstance(v, ast.Constant) and v.value == 0.5 for v in (c.left, *c.comparators))}
+        return sorted(found)
+
+    R.check("the reading finds a comparison", comparisons(ast.parse("def f(pins):\n    return pins[0] < 0.5")) == [2])
+    package = Path(integ.__file__).parent
+    found = {path.name: lines for path in sorted(package.glob("*.py"))
+             if path.name != "manual_plan.py" and (lines := comparisons(ast.parse(path.read_text())))}
+    R.check("no other module compares a pin with 0.5", not found, str(found))
+
+
 def test_give_up_is_per_channel(R: Results) -> None:
     R.section("Abandoning an unsafe plan does not discard the safe channel")
 
@@ -1291,25 +1366,13 @@ def test_give_up_is_per_channel(R: Results) -> None:
     # exactly the expensive hours the user excluded, and would then report those
     # slots as released for safety -- which would not be true.
     winter = _build_optimizer("winter_typical", "winter_cold")
-    original = HeatPumpOptimizer._safety_release_steps
 
-    def dhw_never_satisfied(self, result, temp_min_bounds, space_pins, dhw_pins):
+    def dhw_never_satisfied(pins, short, over):
         """Insist hot water is always breaching, and space never is."""
-        if dhw_pins is None:
-            return [], []
-        free = [
-            i
-            for i in range(len(dhw_pins))
-            if not math.isnan(float(dhw_pins[i])) and float(dhw_pins[i]) < 0.5
-        ]
-        return ([], free[:1])
+        return np.flatnonzero(pins < 0.5)[:1 if over.func is optimizer._tank_over else 0]
 
-    space_pins = np.zeros(N)
-    HeatPumpOptimizer._safety_release_steps = dhw_never_satisfied
-    try:
-        out = _solve(winter, space_pins=space_pins, dhw_pins=np.zeros(N))
-    finally:
-        HeatPumpOptimizer._safety_release_steps = original
+    with mock.patch.object(optimizer, "release_for", dhw_never_satisfied):
+        out = _solve(winter, space_pins=np.zeros(N), dhw_pins=np.zeros(N))
 
     R.check(
         "the breaching channel is abandoned",
@@ -1337,26 +1400,15 @@ def test_release_always_resolves(R: Results) -> None:
     # to be unsafe, reported as if the unsafe part had been dropped.
     winter = _build_optimizer("winter_typical", "winter_cold")
 
-    original = HeatPumpOptimizer._safety_release_steps
     calls: list[int] = []
 
-    def never_satisfied(self, result, temp_min_bounds, space_pins, dhw_pins):
+    def never_satisfied(pins, short, over):
         """Insist on one more release every round, so the cap is always hit."""
         calls.append(1)
-        if space_pins is None:
-            return [], []
-        free = [
-            i
-            for i in range(len(space_pins))
-            if not math.isnan(float(space_pins[i])) and float(space_pins[i]) < 0.5
-        ]
-        return (free[:1], [])
+        return np.flatnonzero(pins < 0.5)[:1]
 
-    HeatPumpOptimizer._safety_release_steps = never_satisfied
-    try:
+    with mock.patch.object(optimizer, "release_for", never_satisfied):
         stubborn = _solve(winter, space_pins=np.zeros(N))
-    finally:
-        HeatPumpOptimizer._safety_release_steps = original
 
     R.check("a plan that never converges still terminates", len(calls) > 0)
     # Having given up, every forced-off step must have been abandoned, not just
@@ -2595,6 +2647,9 @@ def _run() -> int:
     test_silent_ceiling_level(R)
     test_safety_release(R)
     test_naive_expiry(R)
+    test_release_rule(R)
+    test_release_is_the_run_up(R)
+    test_only_the_pin_module_reads_a_pin(R)
     test_give_up_is_per_channel(R)
     test_release_always_resolves(R)
     test_no_override_identical(R)
