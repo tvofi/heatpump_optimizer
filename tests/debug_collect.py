@@ -3909,7 +3909,8 @@ async def _home_download():
         dt_util.freeze(None)
 
 
-_home = asyncio.run(_home_download())["debug"]["replay"]
+_whole = asyncio.run(_home_download())
+_home = _whole["debug"]["replay"]
 _home_data = _home["entry"]["data"]
 R.check(
     "the replay half keeps each setting written in a grammar, written again from what it "
@@ -3933,6 +3934,13 @@ R.check(
     and [replay_doc.structured("dso_product", one) for one in ("none", "exempelnat_effekt", "effekt_2026", "anna_2026")]
     == ["none", None, "effekt_2026", None],
     str(_home_data.get("dso_product")),
+)
+R.check(
+    "the configuration a download states, as it runs and as it was set up, has a grid tariff by "
+    "its kind and year too, and no part of the file has another word of it",
+    [_whole[part].get("dso_product") for part in ("config", "config_setup")] == ["effekt_2026"] * 2
+    and "exempelnat" not in json.dumps(_whole) and "dso_product" not in diagnostics_mod.config_view({}, {})["config"],
+    str([_whole[part].get("dso_product") for part in ("config", "config_setup")]),
 )
 _pump, _outdoor = (_home["states"][f"{domain}.{role}"] for domain, role in (
     ("select", "heat_pump_mode"), ("sensor", "outdoor_temp")))

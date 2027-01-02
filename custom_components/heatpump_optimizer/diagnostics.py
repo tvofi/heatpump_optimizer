@@ -82,7 +82,7 @@ from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, f
 from . import plan_rows, pump_arbiter, replay_doc, room_record, solve_gate
 from .const import (
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
-    CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+    CONF_DSO_PRODUCT, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
 )
 from .drift import stored_age_seconds
 from .inputs import OUTRANKS_STALE, describe_problem, health_summary
@@ -340,10 +340,13 @@ def _published_sections(coord: Any, now: datetime) -> dict[str, Any]:
 def config_view(
     data: Mapping[str, Any], options: Mapping[str, Any]
 ) -> dict[str, Any]:
-    """The live config, the setup data under it, and what options changed."""
+    """The live config, the setup data under it, and what options changed; a grid tariff by
+    kind and year, as the replay half states it."""
+    live, setup = ({key: replay_doc.structured(key, value) if key == CONF_DSO_PRODUCT else value
+                    for key, value in config.items()} for config in ({**data, **options}, data))
     return {
-        "config": {**data, **options},
-        "config_setup": dict(data),
+        "config": live,
+        "config_setup": setup,
         "config_overridden_by_options": sorted(
             k for k in options if k not in data or options[k] != data[k]
         ),
