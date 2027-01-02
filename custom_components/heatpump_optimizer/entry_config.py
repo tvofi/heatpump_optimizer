@@ -173,10 +173,10 @@ def _setting(parse: Parse) -> Any:
 
 def _from_table(cls: type) -> type:
     """``cls`` with each ``_setting`` field defaulted from the table, before ``dataclass`` reads it."""
-    for name in cls.__annotations__:
-        slot = cls.__dict__.get(name)
+    for name, slot in cls.__dict__.items():
         if isinstance(slot, Field) and slot.default is MISSING and "parse" in slot.metadata:
-            setattr(cls, name, _key(field_default(name), slot.metadata["parse"]))
+            default = field_default(name)
+            slot.default = slot.metadata["parse"](default, default)
     return cls
 
 

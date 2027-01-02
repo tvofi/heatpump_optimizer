@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_ranges.py:field_default RETURN_DEL 50edde90",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return setup_default(key) if value is STORED else value",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
