@@ -1,0 +1,50 @@
+--- a/.claude/workflows/audit-plan.js
++++ b/.claude/workflows/audit-plan.js
+@@ -74,7 +74,8 @@
+   return String(v)
+ }
+ const SEAT = { type: 'object', required: ['file', 'asked', 'answered'], properties: { file: { type: 'string' }, asked: { type: 'integer' }, answered: { type: 'integer' }, note: { type: 'string' } } }
+-const ground = `Read-only on the repository at ${repo}; write only your own answer file. Open a finding's record by id, never the whole register: python3 ${work}/find.py <id> [<id> ...]. Run no test, no solver, no whole-tree scan. Names of other seats' files are not yours to read. Your final reply is only the small JSON object; everything else goes in the file.`
++const judged = args?.judged ?? `dev/audit/rounds/round${round}/JUDGE.json`
++const ground = `Read-only on the repository at ${repo}; write only your own answer file. Open a finding's record by id, never the whole register: python3 ${tools}/make_packs.py find --register ${judged} <id> [<id> ...]. Run no test, no solver, no whole-tree scan. Names of other seats' files are not yours to read. Your final reply is only the small JSON object; everything else goes in the file.`
+ 
+ // Seats run `cap` at a time: the machine is shared.
+ const fleet = async (title, seats) => {
+@@ -92,7 +93,7 @@
+   await parallel(Array.from({ length: cap }, () => lane))
+   const dead = seats.filter((_, i) => !out[i]).map((s) => s.id)
+   if (dead.length) throw new Error(`${title}: ${dead.length} seat(s) returned nothing (${dead.join(', ')}); resume this run, a silent seat is not an empty answer`)
+-  const lost = seats.filter((s, i) => s.rows !== undefined && (out[i].asked !== s.rows || out[i].answered !== s.rows))
++  const lost = seats.filter((s, i) => out[i].asked !== out[i].answered || (s.rows !== undefined && out[i].asked !== s.rows))
+     .map((s) => s.id)
+   if (lost.length) throw new Error(`${title}: ${lost.join(', ')} did not answer every row of its pack; each finding is answered once`)
+   return out.map((o, i) => ({ id: seats[i].id, file: o.file, note: o.note ?? '' }))
+@@ -158,7 +159,7 @@
+ if (runs('publish')) {
+   phase('Publish')
+   const pub = await agent(
+-    `In ${repo}, commit ${planDir}/ only, subject "audit round ${round}: P3 plan${delta ? ' update' : ''}" (no footer, no session link, nothing under dev/programme/rosters/ or .claude/). Run at that commit, each on its own: ${checks('<the commit>')} --write. Commit the PROJECTION.json it writes and run all three again at the new commit without --write. Any non-zero exit: return its FAIL lines and push nothing. Then python3 tools/audit/seat/ref_privacy.py guard --ref ${planRef}, git push origin HEAD:refs/heads/${planRef} (never forced), and read back origin's tip. No pull request, no comment.
++    `In ${repo}, ${delta ? `first git fetch origin ${planRef}, mkdir -p ${work}/before and git show FETCH_HEAD:${planDir}/PLAN.json > ${work}/before/PLAN.json; then ` : ''}commit ${planDir}/ only, subject "audit round ${round}: P3 plan${delta ? ' update' : ''}" (no footer, no session link, nothing under dev/programme/rosters/ or .claude/). Run at that commit, each on its own: ${checks('<the commit>')} --write. Commit the PROJECTION.json it writes and run all three again at the new commit without --write. Any non-zero exit: return its FAIL lines and push nothing. Then python3 tools/audit/seat/ref_privacy.py guard --ref ${planRef}, git push origin HEAD:refs/heads/${planRef} (never forced), and read back origin's tip. No pull request, no comment.
+ Return JSON {sha, plan_rc, lint_rc, objective_rc, fails: [string], pushed, readback, command}.`,
+     { label: 'plan/publish', phase: 'Publish', model: 'sonnet', effort: 'low', schema: { type: 'object', required: ['sha', 'plan_rc', 'lint_rc', 'objective_rc', 'pushed', 'readback'], properties: { sha: { type: 'string' }, plan_rc: { type: 'integer' }, lint_rc: { type: 'integer' }, objective_rc: { type: 'integer' }, fails: { type: 'array', items: { type: 'string' } }, pushed: { type: 'boolean' }, readback: { type: 'string' }, command: { type: 'string' } } } })
+   if (!pub) throw new Error('the publish failed (agent returned null); relaunch')
+@@ -182,7 +183,8 @@
+     return v
+   }
+   let verdict = await review(1)
+-  let revisions = 0
++  // With the session as architect each revision is a run of its own; it says how many came before.
++  let revisions = session ? Number(args?.revisions ?? 0) : 0
+   while (verdict.verdict === 'revise' && revisions < 2 && !session) {
+     revisions += 1
+     const r = await agent(
+@@ -193,7 +195,8 @@
+   }
+   result.review = verdict
+   result.revisions = revisions
+-  result.owner_decision = verdict.verdict !== 'approve'
++  // plan-review.md: the owner decides after two revise rounds, never before.
++  result.owner_decision = verdict.verdict !== 'approve' && revisions >= 2
+   const rec = await agent(
+     `In ${repo}, write ${planDir}/REVIEW.md, first line exactly "Plan review: ${verdict.verdict} ${at}", then each point of ${JSON.stringify(verdict.points)}${result.owner_decision ? ' and that the owner decides with these open points' : ''}. Commit "audit round ${round}: P3 plan verdict", ref_privacy guard, push to ${planRef} unforced, read back. Return JSON {sha}.`,
+     { label: 'review/record', phase: 'Review', model: 'sonnet', effort: 'low', schema: { type: 'object', required: ['sha'], properties: { sha: { type: 'string' } } } })

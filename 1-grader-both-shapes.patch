@@ -1,0 +1,80 @@
+--- a/tools/policy/check-wave-script.mjs
++++ b/tools/policy/check-wave-script.mjs
+@@ -2235,7 +2235,76 @@
+ })
+ 
+ console.log('-- P3: the architect, the plan reviewer, and the plan ref (R10-FLOW-AUDIT-PLAN)')
+-await block('the P3 plan workflow', async () => {
++const P3_SRC = fs.readFileSync(path.join(STAY, 'audit-plan.js'), 'utf8')
++// Two shapes of one workflow. CI runs the base's copy of this grader on a branch's workflow, so this copy knows
++// both until the one that hands files between seats is on main; then the second half below goes.
++const P3_BY_FILES = /const previousSha = /.test(P3_SRC)
++if (P3_BY_FILES) await block('the P3 plan workflow, by files', async () => {
++  // Round 13's workflow hands files between seats. Each refusal against a planted fault, with agent() stubbed.
++  const src = P3_SRC.replace('export const meta', 'const meta')
++  const AsyncFunction = (async () => {}).constructor
++  const S = 'a'.repeat(40)
++  const P = 'b'.repeat(40)
++  const seats = [{ id: 's1', out: 'survey/s1.tsv', rows: 3 }, { id: 's2', out: 'survey/s2.md' }]
++  const base = { seats, attacks: seats, round: 13, repo: '/r', fork: '9b111749abb', work: '/w', previous_sha: P }
++  const good = {
++    'read/inputs': { settled: true, cards: 2, open_groups: 3, findings: 9 },
++    'survey/s1': { file: 'f', asked: 3, answered: 3 }, 'survey/s2': { file: 'g', asked: 1, answered: 1 },
++    'attack/s1': { file: 'f', asked: 3, answered: 3 }, 'attack/s2': { file: 'g', asked: 1, answered: 1 },
++    'plan/architect': { done: true, projected_dS: 23 }, 'plan/answer': { points: 2, answered: 2 },
++    'plan/publish': { sha: S, plan_rc: 0, lint_rc: 0, objective_rc: 0, pushed: true, readback: S },
++    'review/1': { verdict: 'approve', sha: S, points: [] }, 'review/record': { sha: P },
++  }
++  const drive = async (args, over = {}) => {
++    const table = { ...good, ...over }
++    const calls = []
++    const agent = async (prompt, o) => { calls.push([o.label, prompt]); const v = table[o.label]; return typeof v === 'function' ? v(prompt) : v === undefined ? null : v }
++    const parallel = (fs) => Promise.all(fs.map((f) => f().catch(() => null)))
++    const fn = new AsyncFunction('args', 'agent', 'parallel', 'phase', 'log', src)
++    try { return { out: await fn(args, agent, parallel, () => {}, () => {}), calls } } catch (e) { return { err: e.message, calls } }
++  }
++  const refuses = async (name, want, args, over) => { const r = await drive(args, over); t(`${name} -> ${want}`, (r.err ?? '').includes(want), r.err ?? 'it passed') }
++
++  const whole = await drive(base)
++  t('the sound round runs to its verdict', whole.out?.verdict_sha === P && whole.out.review.verdict === 'approve', whole.err)
++  t('no prompt carries the live roster as a path to write', whole.calls.every(([, p]) => !/write[^.]*dev\/programme\/rosters\/wave/i.test(p)))
++  t('the contract is the only source of the target', whole.calls.every(([, p]) => !/22\.[27]/.test(p)))
++  for (const k of ['round', 'repo', 'fork', 'work', 'previous_sha']) await refuses(`no ${k}`, `args.${k} is required`, { ...base, [k]: undefined })
++  await refuses('a fork that is no sha', 'args.fork is required', { ...base, fork: 'main' })
++  await refuses('a stage it does not know', 'args.stage', { ...base, stage: 'moves' })
++  await refuses('a delta with no late finding', 'args.late is required', { ...base, delta: true })
++  await refuses('last round not settled', 'is not settled', base, { 'read/inputs': { ...good['read/inputs'], settled: false, reason: 'absent' } })
++  await refuses('an empty register', 'an empty input is a wrong path', base, { 'read/inputs': { ...good['read/inputs'], findings: 0 } })
++  await refuses('a null read', 'the read failed', base, { 'read/inputs': null })
++  await refuses('a seat list cut off', 'does not parse as JSON', { ...base, seats: '[{"id":' })
++  await refuses('a seat list that is an object', 'not an array', { ...base, seats: {} })
++  await refuses('no seat', 'names no seat', { ...base, seats: [] })
++  await refuses('a seat with no answer file', 'without its id', { ...base, seats: [{ id: 's1' }] })
++  await refuses('a silent survey seat', 'returned nothing (s2)', base, { 'survey/s2': null })
++  await refuses('a pack that lost a finding', 's1 did not answer every row', base, { 'survey/s1': { file: 'f', asked: 3, answered: 2 } })
++  await refuses('a seat that read a shorter pack', 's1 did not answer every row', base, { 'survey/s1': { file: 'f', asked: 2, answered: 2 } })
++  await refuses('an unfinished plan', 'did not finish the plan', base, { 'plan/architect': { done: false, projected_dS: 1 } })
++  await refuses('attack points unanswered', 'unanswered', base, { 'plan/answer': { points: 3, answered: 2 } })
++  for (const k of ['plan_rc', 'lint_rc', 'objective_rc']) await refuses(`${k} of 1`, `${k} is 1`, base, { 'plan/publish': { ...good['plan/publish'], [k]: 1 } })
++  await refuses('a short sha published', 'not a 40-hex commit', base, { 'plan/publish': { ...good['plan/publish'], sha: 'abc' } })
++  await refuses('an origin that reads another commit', 'origin reads', base, { 'plan/publish': { ...good['plan/publish'], readback: P } })
++  await refuses('a verdict on another tree', 'answered for', base, { 'review/1': { verdict: 'approve', sha: P, points: [] } })
++  await refuses('a silent reviewer', 'an absent verdict approves nothing', base, { 'review/1': null })
++  const two = await drive(base, { 'review/1': { verdict: 'revise', sha: S, points: ['x'] }, 'review/revise-1': { sha: P, addressed: ['x'] }, 'review/2': { verdict: 'revise', sha: P, points: ['x'] }, 'review/revise-2': { sha: S, addressed: ['x'] }, 'review/3': { verdict: 'revise', sha: S, points: ['x'] } })
++  t('two revisions at most, then the owner', two.out?.revisions === 2 && two.out.owner_decision === true && !two.calls.some(([l]) => l === 'review/revise-3'), two.err)
++  const sess = await drive({ ...base, architect: 'session', stage: 'survey' })
++  t('the survey stage alone starts no architect', sess.out && !sess.calls.some(([l]) => l.startsWith('plan/')), sess.err)
++  await refuses('a seat with no stated row count that answered fewer rows than it was asked', 's2 did not answer every row', base, { 'survey/s2': { file: 'g', asked: 53, answered: 50 } })
++  const again = { 'review/1': { verdict: 'revise', sha: S, points: ['x'] } }
++  const back = await drive({ ...base, architect: 'session', stage: 'review', sha: S }, again)
++  t('a first revise goes back to the session that is the architect, not to the owner', back.out?.owner_decision === false && back.out.review.verdict === 'revise', J(back.out ?? back.err))
++  const last = await drive({ ...base, architect: 'session', stage: 'review', sha: S, revisions: 2 }, again)
++  t('after two revisions the owner decides, with the session as architect too', last.out?.owner_decision === true, J(last.out ?? last.err))
++  t('no seat is told to run a program of the working folder: none is delivered there', whole.calls.every(([, p]) => !/python3 \/w\//.test(p)), whole.calls.find(([, p]) => /python3 \/w\//.test(p))?.[0])
++  const upd = await drive({ ...base, stage: 'publish', delta: true, late: ['A-7'] })
++  t('an update takes the plan before it from the published ref', /git show \S+PLAN\.json > \/w\/before\/PLAN\.json/.test(upd.calls.find(([l]) => l === 'plan/publish')?.[1] ?? ''), upd.err ?? 'no step writes before/PLAN.json')
++})
++else await block('the P3 plan workflow', async () => {
+   // audit-plan.js imports nothing, so drive its real body with the agent
+   // stubbed per label, the way the wave and verification scripts are driven.
+   const psrc = fs.readFileSync(path.join(STAY, 'audit-plan.js'), 'utf8')

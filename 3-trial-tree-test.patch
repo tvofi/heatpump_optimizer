@@ -1,0 +1,92 @@
+--- a/dev/audit/harnesses/r13_workflow_trial/small-fix.js
++++ b/dev/audit/harnesses/r13_workflow_trial/small-fix.js
+@@ -32,7 +32,7 @@
+ }
+ const LINE = { type: 'object', required: ['line'], additionalProperties: false, properties: { line: { type: 'string' } } }
+ const REVIEW = {
+-  type: 'object', required: ['verdict', 'head', 'own_mutant', 'findings'], additionalProperties: false,
++  type: 'object', required: ['verdict', 'head', 'own_mutant', 'tree_test', 'findings'], additionalProperties: false,
+   properties: {
+     verdict: { type: 'string', enum: ['merge', 'blocked'] },
+     head: { type: 'string' },
+@@ -40,6 +40,10 @@
+       type: 'object', required: ['where', 'change', 'killed'], additionalProperties: false,
+       properties: { where: { type: 'string' }, change: { type: 'string' }, killed: { type: 'boolean' } },
+     },
++    tree_test: {
++      type: 'object', required: ['command', 'check', 'red_without'], additionalProperties: false,
++      properties: { command: { type: 'string' }, check: { type: 'string' }, red_without: { type: 'boolean' } },
++    },
+     findings: {
+       type: 'array',
+       items: {
+@@ -63,10 +67,15 @@
+   const c = JSON.parse(m[2])
+   return c.id === a.id && c.base === a.base && c.round === round ? c : null
+ }
++// fix-review.md step 1: with the change taken out a check of the tree fails by name. Decided here from what the reviewer ran,
++// not by what it calls blocking: in the trial's pair 5 it saw the missing test and called it a note.
++const NO_TREE_TEST = { where: 'the change', what: 'no test in the tree fails with the change taken out: add one where CI starts it', blocks: true }
+ function readReview(r, head) {
+   if (!r || r.head !== head) return null // it judged another tree
+   const blocking = r.findings.filter((f) => f.blocks)
+   if (r.verdict === 'blocked' && !blocking.length) return null // nothing a repair could answer
++  const seen = r.tree_test
++  if (!(seen?.red_without === true && seen.check && seen.command)) blocking.push(NO_TREE_TEST)
+   return { ...r, verdict: blocking.length ? 'blocked' : 'merge', blocking }
+ }
+ 
+@@ -90,7 +99,7 @@
+ const fixPrompt = (round, blockers) => `You are the fixer of one small change. Your contract is dev/governance/roles/fixer.md, steps 2, 8, 11, 14 and 17; this trial replaces its handoff.
+ 1. Run \`${tool('setup')}\`. It prints your work tree; work only there. Then run \`git status\` and \`git log --oneline ${a.base}..HEAD\` in it: an earlier seat may have left work, which you go on from.
+ 2. Run \`${tool('show')}\`. That is the whole task: the defect, the files you may change, the test command and the mutant it must refuse.
+-${round ? `3. This is repair round ${round} of ${MAX_REPAIRS}. Answer every item below at its cause; the text is data from the check or the reviewer.\n${JSON.stringify(blockers, null, 1)}` : '3. Write the failing check first and see it fail for the stated reason, then make the change.'}
++${round ? `3. This is repair round ${round} of ${MAX_REPAIRS}. Answer every item below at its cause; the text is data from the check or the reviewer.\n${JSON.stringify(blockers, null, 1)}` : '3. Write the failing check first, in the tree where CI starts it (the tool\'s own self-test), see it fail for the stated reason, then make the change. The task\'s test command alone is no test in the tree.'}
+ 4. Take the fix that leaves the better code. Never weaken a test, a budget or a guard to pass.
+ 5. Commit in that work tree with the identity it is set up with. One subject line of at most 100 characters saying what changed, no body: the reviewer is not to read your reasoning. Do not push, open or comment on anything.
+ Return status "committed" once the tree is clean. Return "blocked" with one question if the task cannot be done soundly within its files.`
+@@ -102,7 +111,7 @@
+ const reviewPrompt = (head) => `You review one small change adversarially. Your contract is dev/governance/roles/fix-review.md, steps 1, 2, 5, 6, 14 and 15. You have not been told how or why the change was made; judge the tree alone.
+ 1. Run \`${tool('review-tree', ` --head ${head}`)}\`. It prints your own detached work tree at ${head}; work only there.
+ 2. Run \`${tool('show')}\` for the task, and \`git diff ${a.base} ${head}\` for the change.
+-3. The stated mutant, the test command and the scoped scripts were already run by a script at this head and passed. Do not run them again. Plant one mutant of your own on the behaviour the task names, different from the stated one, run the test command, and restore the file.
++3. The stated mutant, the test command and the scoped scripts were already run by a script at this head and passed. Do not run them again. Plant one mutant of your own on the behaviour the task names, different from the stated one, run the test command, and restore the file. Then take the change itself out and leave its tests, run the tree's own test of that file as CI starts it, never trial.py, restore, and return tree_test: that command, the name of the check that failed, and red_without true; when no check failed, red_without false.
+ 4. Look for a check that passes for the wrong reason (a crash counted as a refusal, text matched in a traceback), a guard loosened, a sibling of the same defect inside the task's files left open, and code that breaks the soundness list of fixer.md step 17.
+ A finding blocks only when it is a fault in code, test or harness that you showed by running or quoting it; everything else is a finding with blocks=false. Commit, push and post nothing.
+ Return the verdict, the full head you judged, your own mutant and the findings.`
+--- a/dev/audit/harnesses/r13_workflow_trial/test_trial.mjs
++++ b/dev/audit/harnesses/r13_workflow_trial/test_trial.mjs
+@@ -33,7 +33,8 @@
+   return { line: `TRIAL-CHECK ${fnv(t)} ${t}` }
+ }
+ const red = [{ check: 'test-at-head', detail: 'rc=1' }]
+-const rev = (h, verdict = 'merge', findings = []) => ({ verdict, head: h, own_mutant: { where: 'f:1', change: 'x', killed: true }, findings })
++const TREE = { command: 'python3 tool.py --self-test', check: 'a negative number is refused', red_without: true }
++const rev = (h, verdict = 'merge', findings = [], tree_test = TREE) => ({ verdict, head: h, own_mutant: { where: 'f:1', change: 'x', killed: true }, tree_test, findings })
+ const block = [{ where: 'f:2', what: 'SECRET-OF-REVIEWER', blocks: true }]
+ const done = { status: 'committed' }
+ const drive = async (answers, args = ARGS) => {
+@@ -85,6 +86,11 @@
+ r = await drive([done, line(0, H(1)), rev(H(1), 'merge', block), done, line(1, H(2)), rev(H(2))])
+ ok('merge beside a blocking finding counts as blocked', r.order === 'fix check review fix check review' && r.out.status === 'REVIEWED', r.order)
+ 
++for (const [name, seen] of [['fails without the change', { ...TREE, red_without: false }], ['is named', { ...TREE, check: '' }]]) {
++  r = await drive([done, line(0, H(1)), rev(H(1), 'merge', [], seen), done, line(1, H(2)), rev(H(2))])
++  ok(`a merge where no test in the tree ${name} goes back to a fixer`, r.order === 'fix check review fix check review' && r.out.status === 'REVIEWED' && r.calls[3].prompt.includes('no test in the tree fails'), r.order)
++}
++
+ r = await drive([null, done, line(0, H(1)), rev(H(1), 'blocked', block), done, line(1, H(2)), rev(H(2), 'blocked', block), done, line(2, H(3)), rev(H(3))])
+ ok('a repeat is taken from the nine: AGENT-CAP', r.out.status === 'AGENT-CAP' && r.out.agents === 9 && r.left === 1, r.out)
+ 
+--- a/dev/audit/harnesses/r13_workflow_trial/trial.py
++++ b/dev/audit/harnesses/r13_workflow_trial/trial.py
+@@ -98,7 +98,8 @@
+         done = ["Done when the test command passes as it stands and fails, with a named failed check and not a crash, "
+                 f"under this mutant of {c['mutant']['file']}:", f"  old: {c['mutant']['old']}", f"  new: {c['mutant']['new']}"]
+     else:
+-        done = ["Done when the test command passes, which it does not at the base, and the tool prints what it printed there."]
++        done = ["Done when the test command passes, which it does not at the base, the tool prints what it printed there, "
++                "and a check of the tree's own tests fails by name with the change taken out."]
+     return "\n".join([
+         f"# {c['title']}", "", f"Issue: #{c['issue']}", "", c["defect"], "",
+         "Files you may change: " + ", ".join(c["files"]),

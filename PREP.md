@@ -77,3 +77,29 @@ turn a merge without it into a block. The script decides, not the reviewer's wor
 ## Left out on purpose
 brief_lint.mjs's default folder (D5-s10-03) is R13-CHECKS-SAY-RED's, built at cea670e7c1. The rule texts that name .claude/workflows/wave-*-groups.json
 (brief-citations.md, delivery-status-tracking.md) are policy and outside this group's files.
+
+## Runs
+- The grader's new half on the architect's copy: 33 passed, 4 failed. Red:
+  - a seat with no stated row count that answered fewer rows than it was asked -> s2 did not answer every row
+  - a first revise goes back to the session that is the architect, not to the owner
+  - no seat is told to run a program of the working folder: none is delivered there
+  - an update takes the plan before it from the published ref
+- The same checks on the repaired copy: 37 passed, 0 failed.
+- The whole new grader on the repaired workflow and the changed audit-verify.js: 399 passed, 0 failed.
+- The whole new grader on main's two workflows: 383 passed, 0 failed.
+- The number plan_check.py reads out of the contract, by round:
+  - main {12: 22.7, 13: 22.2, 14: 22.2}
+  - handoff-wip/r13-policy-standin {12: None, 13: 22.2, 14: None}
+- The trial's test with two new checks: today's script ok   a fixer that returns nothing twice: NO-RESULT
+trial_test_failures=2, the changed script ok   a fixer that returns nothing twice: NO-RESULT
+trial_test_failures=0.
+- R13-CHECKS-SAY-RED's wiring check with the three tools in place:
+  - UNWIRED tools/audit/seat/p3/plan_check.py: no workflow run line names its self-test
+  - UNCONTROLLED tools/audit/seat/p3/make_packs.py: no self-test, and no tool with one drives it; give it one or delete it
+  - UNCONTROLLED tools/audit/seat/p3/merged_bodies.py: no self-test, and no tool with one drives it; give it one or delete it
+
+## Patches beside this file, each applied with git apply
+- 1-grader-both-shapes.patch, against main: the first pull request.
+- 2-audit-plan-repairs.patch, against the architect's copy: faults a (the prompt; the find verb is yours to write), c, d and e.
+- 2-audit-verify-roster-path.patch, against main: the path and the lint. The architect's input and `phases` are not in it.
+- 3-trial-tree-test.patch, against handoff-wip/r13-workflow-trial: the trial's script, its task text and its test.
