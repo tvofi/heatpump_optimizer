@@ -1,6 +1,25 @@
 INCOMPLETE. Live design review of R13-SEAM-OBJECTIVE, findings for the designer. Read against the draft a38709f9a2 and the prototype 63118c3f11, on R13-SEAM-SOLVE-RECORD's head 80fbac41a8 (this group's ground, GROUPS `after`).
 "Measured" = a number from your own files or a probe; "read" = from the code.
 
+## Round 2 (01:30Z): what my probes changed
+
+F3 is NOT blocking any more; its half (b) is withdrawn, I was wrong. Measured on your prototype with `ref,refd`: a house run by the reference's own thermostat for four days, then scored as a plan (1z and 2z small pump with hot water, -20 to -4 C, daily swing x1 and x2, 36 cases). Where the pump stands at its limit the saving is 0.00. Else at most 0.22 SEK of 68 (one zone) and 0.95 of 62 (two zones, valve). Starting the held walk under the same limit moves it by 0.06 at most, so the full-pump start does no harm. What stays is (a): one function for the reference tank's flat kW, not a second copy.
+  For commit 6's test: "a saving of 0" needs a tolerance. The rest is heat made in other hours, booked at the refill price; 1.5 % of the reference's bill covers the worst case above.
+
+F6 is measured and stands [blocking: class open]. The same end state, buffer 5 K colder, your prototype with `surv`; SEK charged by the objective / by the settlement:
+  500 l behind a valve, one zone 2.15 / 2.15, two zones 2.16 / 2.16 (the null control: your change is right there)
+  35 l behind a valve (the default tank), one or two zones 0 / 0.10; 90 l behind a valve 0 / 0.26
+  two zones without a valve: 35 l 0 / 0.10, 90 l 0 / 0.26, 500 l 0 / 1.43; one zone without a valve 0 / 0 at every size
+  So "priced alike, per kind of tank" is false after commit 5 in five kinds of house. Say which side moves. If the objective takes the row, the plans of the default tank move: name those houses in the null control. If the settlement drops it, their booked saving moves.
+
+F2, seen: your loop now raises the threshold by the executed hours. Two points left [blocking: evidence for commit 3].
+  (a) You raise the month's threshold. The product raises today's alone until three days stand above it (`peak_today`, `tariff._window_thresholds`); with the month's raised, tomorrow's peak is free in the evening's plans.
+  (b) Your lived rows carry no peak charge. With 25 x (peak - 3.0) added, heat left settled as you do, the chosen set against the base:
+      2z 500 l valve -3.23 | 2z 500 l valve dhw +0.90 | 2z no tank dhw -0.81 | 1z no tank dhw +3.52 SEK, sum +0.4
+      The first plan's score fell by 2.7 to 3.6 in all four. So the gain of first plans (-105 over 32 houses) is not seen in a lived day, and your `nohinge` row puts the whole +3.52 on the smoothing. Commit 3 needs the rest of this loop, or leaves the set. 1z no tank dhw with `peak_today` fed is running here; its figure comes next.
+
+F9 [evidence] `2z gas|tariff` in your hinge0 gains 0.104 K h above the ceiling; the note names no house that gets warmer than its limit. Name it with its cost.
+
 ## Round 1 (01:15Z)
 
 F1 [blocking: brief not met, class open] Two continuations stay. The brief: "one descent stage for both solve paths ... the second continuation is removed here and nowhere else". The draft renames `_with_continuation` to `_smoothed` and keeps `_with_group_continuation`: two before, two after. That function IS the second one: SOLVE-RECORD's STATE.md names it and leaves it to you alone.
