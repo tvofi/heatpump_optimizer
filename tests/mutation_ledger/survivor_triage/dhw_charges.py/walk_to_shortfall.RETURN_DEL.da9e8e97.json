@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall RETURN_DEL da9e8e97",
-  "old": "    return None",
-  "reason": "Equivalent (RETURN_DEL on trailing `return None` at end of walk_to_shortfall). Removing the final statement `return None` falls off the end of the function and still returns `None` identically.",
-  "verdict": "equivalent"
-}
