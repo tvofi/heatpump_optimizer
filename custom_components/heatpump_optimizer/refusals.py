@@ -40,7 +40,7 @@ class kept(partial[Any]):  # noqa: N801 - reads as the partial it is at each reg
     Still a ``functools.partial``, which is how Home Assistant finds out that the handler is a coroutine.
     """
 
-    async def __call__(self, call: Any) -> Any:  # type: ignore[override]
+    async def __call__(self, call: Any) -> Any:
         try:
             return await self.func(*self.args, call)
         except HomeAssistantError as err:
