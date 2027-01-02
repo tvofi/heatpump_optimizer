@@ -13,7 +13,7 @@ running_level.py runs the card's own function and the program's on the same 64 o
 | main | 0 | 4 |
 | card helpers 013acfd5ac, and joined | 20 | 0 |
 
-The 20 are the steps where the pump runs and space heating's share is above 0.05 and at most 0.1 kW. The change cures main's 4 and opens these. In the 50 plans stored under tests/golden (share_count.py: 3864 steps, the pump runs in 1839) the new level hides 7 steps in 4 plans, all of them space heating, and cures 27 steps in 6 plans where main shows heat with the pump off. So the branch is better than main here and still not the program's rule. Counted before the published values are rounded. The builder has not been told.
+The 20 are the steps where the pump runs and space heating's share is above 0.05 and at most 0.1 kW. The change cures main's 4 and opens these. In the 50 plans stored under tests/golden (share_count.py: 3864 steps, the pump runs in 1839) the new level hides 7 steps in 4 plans, all of them space heating, and cures 27 steps in 6 plans where main shows heat with the pump off. So the branch is better than main here and still not the program's rule. The finding it answers, D7-s3-03, is measured on ten steps with one power each, so its harness cannot see a step that two channels share. Counted before the published values are rounded. The builder has not been told.
 Smallest change: show a channel's step where the published `heat_pump_on` is true and its own draw is above 0.05, and hold that number to `CHANNEL_ACTIVE_KW`. The plan's row step-counts-as-running names one owner, const.py at 0.05 kW; the tree has two lines for two questions, 0.1 in const.py and 0.05 in thermal_model.py.
 
 ## 2. The group's score is already earned by the settings table
