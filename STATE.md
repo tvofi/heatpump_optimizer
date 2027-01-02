@@ -1,15 +1,20 @@
 # STATE: design of R13-SAFE-STOP (name: safe-stop)
 
-Written 2027-01-02T00:32Z. **Still nothing measured.** The prototype is built and parses; its runs wait in a queue for a test server to fall under its start limit.
+Written 2027-01-02T01:20Z. The note is whole on `refs/heads/design/r13-safe-stop-wip`; the live reviewer's objections are answered in it as they come.
 
-Base: hold ledger `fc364c14c2fa5af9d7c5e3237999941c4bd63f77` (the write door is in it), main `4989674191b5`.
-Work in progress: `refs/heads/design/r13-safe-stop-wip`: the note's draft, `spike/spike.patch` (applies to that base), `spike/rig.py` (a house, its relay and its Home Assistant, minute by minute), `spike/recipes.md` (the makers' documents).
+Base: hold ledger `01e5fb170141d663d9c2b0d023be54d8eb9190a4`, main `33fe6194ce6a`. First measured at `fc364c14c2fa`, then the spike was carried over and the runs repeated; no figure changed by it.
 
-Settled by reading the code:
-1. Only an orderly stop gives a switched-off pump back. After a crash, a power cut or a lost network it stays off.
-2. The off that stands is sent again by the cycle only, also where a person turned the switch off.
-3. A timed switch alone does not bring room heat back where the mode select or the heating set-point is driven too. Both are therefore put back before such an off. The hold stays: ending it would read the owner's value anew at every switch-on, when some pumps still report a number of their own.
-4. That put-back starts an arbiter pass, which could write the plan's value again before the off lands. So both run under the arbiter's lock, and an off just sent counts as off.
-5. An on order of our own, exactly N minutes after an off, must not count as the switch coming back. The time is dropped before an on is sent.
+Measured with `spike/rig.py` (the parts are named on its command line):
+- null control, twelve houses, field empty: every call of the day identical on base and spike
+- a crash in every minute of the day; every kind of house with the field set
+- steady days with relay times 30, 60, 120, 240 and cycles of 30, 60, 120 min
+- late, lost and refused orders; a slow reading; a person's off; a hung solver; a long early cut-off; crash and restart
+- what every held device stands on in a pause
+- a switch-on by the minute tick with a late reading
 
-Next: the runs (`python rig.py` names them), then the note's figures.
+What the measurements changed: the off is sent every quarter of N, not every third (two lost orders in a row gave a start); the tank's set-point is lent back too; the heating circulation pump is named as not covered; no off after our own on (the spike sent one in the same minute).
+
+Running: all parts once more on the final spike; the architecture score; the repository's own actuation suite on both trees.
+Not measured: any real relay or pump. The field's form, the lines of the settings check and their texts are designed, not built.
+
+Next: the objections, the last figures, then the note on `refs/heads/design/r13-safe-stop`.
