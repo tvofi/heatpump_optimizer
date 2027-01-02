@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_slots.py:own_value RETURN_DEL b95e8d99",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return pump_mode.standing(hass.states.get(entity)) or pump_mode.resolve(read)",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 1."
+}

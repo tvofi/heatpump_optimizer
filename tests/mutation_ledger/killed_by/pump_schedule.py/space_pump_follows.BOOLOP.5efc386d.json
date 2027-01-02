@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_follows BOOLOP 5efc386d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        curve_driven=curve and abs(finite_float(action.get(\"displace_value\"), 0.0)) > 0.01,",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`curve_driven=curve or abs(finite_float(action.get(\"displace_value\"), 0.0)) > 0.01,`) took it from 0 failing checks to 1."
+}

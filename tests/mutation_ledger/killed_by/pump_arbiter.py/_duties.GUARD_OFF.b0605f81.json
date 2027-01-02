@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_duties GUARD_OFF b0605f81",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if not _controls(inp) or held.step_cut not in (None, plan_step_start(now)):",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: GUARD_OFF (`if False:`) took it from 0 failing checks to 1."
+}

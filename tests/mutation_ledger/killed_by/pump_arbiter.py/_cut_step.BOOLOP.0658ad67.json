@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_cut_step BOOLOP 0658ad67",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if not inp.entry_released and step_gate(inp, now):",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`if not inp.entry_released or step_gate(inp, now):`) took it from 0 failing checks to 2."
+}

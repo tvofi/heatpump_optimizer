@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_tank_turn RETURN_DEL 1ed909c1",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return inp.disinfecting or duty != \"space\" and bool(asked or begun or _tap_short(inp))",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 3."
+}

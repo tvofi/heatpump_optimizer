@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.supply_owed RETURN_DEL 7e819d81",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return self.supply_told.asked is not None",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 3."
+}

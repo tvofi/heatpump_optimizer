@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.turn_on GUARD_OFF 945abd2c",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if self.waits:",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: GUARD_OFF (`if False:`) took it from 0 failing checks to 1."
+}

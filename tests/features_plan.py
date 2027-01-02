@@ -43,6 +43,7 @@ from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
 from heatpump_optimizer import boost as boost_mod
+from heatpump_optimizer import step_pass as _step_pass  # noqa: E402
 from heatpump_optimizer import duty_legs as _ds_legs
 from heatpump_optimizer import duty_switch as _ds_mod
 from heatpump_optimizer import frost_hold as _ml_frost_hold
@@ -1956,7 +1957,7 @@ R.check(
 _rb_t0 = _SA_T0 + _rb_td(minutes=3)
 
 
-# pump_arbiter.step_transition: where the step's tail ran, the transition does
+# step_pass.step_transition: where the step's tail ran, the transition does
 # not publish again; at a step already cut, it publishes and runs no tail.
 async def _rb_transition(cut):
     held = _rb_pa.ArbiterState()
@@ -1973,10 +1974,10 @@ async def _rb_transition(cut):
     async def _write(_on):
         return None
 
-    held.wiring = _rb_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply, tail=_tail)
+    held.wiring = _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply, tail=_tail)
     if cut:
         held.step_cut = _rb_pa.plan_step_start(_rb_t0)
-    await _rb_pa.step_transition(held, _publish, "peak_guard", _rb_t0)
+    await _step_pass.step_transition(held, _publish, "peak_guard", _rb_t0)
     return ran, published
 
 

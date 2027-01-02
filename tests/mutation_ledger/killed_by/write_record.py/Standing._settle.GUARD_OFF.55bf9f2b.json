@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_record.py:Standing._settle GUARD_OFF 55bf9f2b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if self.asked is not None and after is not None and after != before and (person or _near(after, tolerance, self.asked[0])):",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: GUARD_OFF (`if False:`) took it from 0 failing checks to 3."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/step_pass.py:_supply_due BOOLOP 9d60fcfc",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return _action_supply(inp) if on is None and (held.supply_held or held.supply_owed) else on",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`return _action_supply(inp) if on is None or (held.supply_held or held.supply_owed) else on`) took it from 0 failing checks to 2."
+}

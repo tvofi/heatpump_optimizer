@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:served_plan CMP_BOUND e5a44bc8",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            on and (k >= len(dhw) or kept[k] == dhw[k] or planned_draw_runs(plan.power_schedule[k], modulation_floor=floor))",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: CMP_BOUND (`on and (k > len(dhw) or kept[k] == dhw[k] or planned_draw_runs(plan.power_schedule[k], modulation_floor=floor))`) took it from 0 failing checks to 1."
+}

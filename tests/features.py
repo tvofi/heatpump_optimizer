@@ -23,6 +23,7 @@ from profiles import solve_inputs  # noqa: E402
 import numpy as np
 
 from heatpump_optimizer import away as away_mode
+from heatpump_optimizer import step_pass as _step_pass  # noqa: E402
 from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import battery as battery_view
 from heatpump_optimizer import presets, price_tiles, pv, zone_learning
@@ -65856,8 +65857,8 @@ R.check(
     "an experiment's zero step and a missing plan never write hot water only",
     all(
         ("select", "select_option", "DHW (Hot Water)") not in c.writes()
-        and ("number", "set_value", 48.0) in c.writes()
-        for c in (_pa_sysid, _pa_noplan)
+        and ("number", "set_value", tank) in c.writes()  # no switch here: the idle step gates the tank (#5186)
+        for c, tank in ((_pa_sysid, 40.0), (_pa_noplan, 48.0))
     ),
     f"{_pa_sysid.writes()} / {_pa_noplan.writes()}",
 )
@@ -66040,7 +66041,7 @@ R.check(
     "R10-HOTFIX-BOOST-FLOW-CEILING: on an idle plan and a band-top plan a boost writes the entity's "
     "maximum, 60; null control: with no boost a band-top step writes the heating flow, 55, and an idle "
     "one the gate, 25",
-    _pa_bl_idle == {None: [25], "channel": [60], "mode": [60]}
+    _pa_bl_idle == {None: [40, 25], "channel": [60], "mode": [60]}  # 40: the tank's gate, with no switch (#5186)
     and _pa_bl_top == {None: [55], "channel": [60], "mode": [60]},
     f"{_pa_bl_idle=} {_pa_bl_top=}",
 )
@@ -68354,7 +68355,7 @@ R.check(
 )
 _pa_mbs = _PaCoord(_PA_MODBUS, duties="s")
 _pa_mbs._thermal_params = _r9f12_tp(
-    dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0
+    dhw_enabled=True, dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0
 )
 _pa_settled(_pa_mbs, 1)
 _p8_sp.evaluate(_pa_mbs, lambda pump: _pa.dhw_gated(_pa_mbs, pump))
@@ -68402,7 +68403,7 @@ _pa_settled(_pa_idle_d, 89)
 _pa_run(_pa_idle_d, 91)
 R.check(
     "below the plan's room temperature the hot-water-only lease keeps counting across idle steps",
-    _pa_idle_d.writes() == [("select", "select_option", "Heating + DHW"), ("number", "set_value", 35.0)],
+    _pa_idle_d.writes() == [("select", "select_option", "Heating + DHW"), ("number", "set_value", 48.0), ("number", "set_value", 35.0)],
     f"{_pa_idle_d.writes()}",
 )
 
@@ -68827,7 +68828,7 @@ _pa_wire = Coord(_pa_wire_hass, _StoreFakeEntry(data={
     "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
     "heat_pump_mode_entity": "select.pump_mode", "dhw_setpoint_entity": "number.dhw_set",
     "space_setpoint_entity": "number.water_set", "space_setpoint_unit": "flow",
-    "pump_duty_mode": "control",
+    "pump_duty_mode": "control", "dhw_enabled": True,
 }, entry_id="pa_wire"))
 _pa_wire_t0 = dt_util.now().replace(second=0, microsecond=0) - timedelta(minutes=1)
 _pa_wire._optimization_result = _PaNS(
@@ -79918,7 +79919,7 @@ R.check(
 
 
 # ---- R11-SEAM-actuation-writes B (D16-s2-01, D16-s2-02, D16-s2-04): the step tick re-derives each step's writes ----
-# The minute tick (pump_arbiter.supply_tick, armed by the cycle's note_supply) re-cuts the action at a plan-step
+# The minute tick (step_pass.supply_tick, armed by the cycle's note_supply) re-cuts the action at a plan-step
 # boundary and runs the step tail (disinfection follower, publish, frequency, valve, pumps) under the arbiter's
 # tail_lock; the supply switch is its second half. Driven on the r11ar plant: the production cycle (cut,
 # _apply_action, the tail under the lock), then the production tick, every assertion read from the calls the
@@ -79963,9 +79964,9 @@ async def _r11awb_cycle(c, minute, plan):
 async def _r11awb_tick(c, minute):
     _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
     held = _r11ar_pa.state_for(c)
-    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
+    wiring = getattr(held, "wiring", None) or _step_pass.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
     if held.supply is not None or hasattr(held, "wiring"):  # the base arms its tick only with a supply switch
-        await _r11ar_pa.supply_tick(held, wiring)
+        await _step_pass.supply_tick(held, wiring)
 
 
 def _r11awb_coord(switch=True, hz=None):
@@ -80366,12 +80367,12 @@ R.check(
     f"{_r11awg_tb}",
 )
 R.check(
-    "D16-s2-01 (note 10b): with no tick queued the cycle sends none of the action cut at the solve, and the tick after it "
-    "cuts again and writes the newer step (displace 9); 10c's experiment is the null control",
+    "D16-s2-01 (note 10b): with no tick queued the cycle's own row cuts again, so the cycle sends the newer step (displace 9) and "
+    "nothing of the action cut at the solve; 10c's experiment is the null control",
     _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 9.0
               and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set")))
-    and _r11ar_ok(_r11awg_tbo, lambda r: r[2].get("displace_value") == 2.0
-                  and not {"mqtt:ecl110/displace/set", "number.freq"} & set(_r11awb_vals(r[1])[0])),
+    and _r11ar_ok(_r11awg_tbo, lambda r: r[2].get("displace_value") == 9.0 and _r11awb_vals(r[1])[0].get("number.freq") == 60.0
+                  and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
     f"{_r11awg_tbn} {_r11awg_tbo}",
 )
 
@@ -80380,8 +80381,8 @@ _r11awg_tc = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(16, 14, 16, overri
 _r11awg_tcn = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(16, 14, 16, override=False)))
 R.check(
     "D16-s2-01 (note 10c): a tick after the experiment's override is refused by the gate (no re-cut, no tail): the "
-    "experiment's action stays and nothing but it is published",
-    _r11ar_ok(_r11awg_tc, lambda r: r[0] == [] and r[2].get("mode") == "system_identification"
+    "experiment's action stays and nothing but it is published; the row's own set-point is the tick's only write",
+    _r11ar_ok(_r11awg_tc, lambda r: [d["entity_id"] for _do, _s, d in r[0]] == ["number.water_set"] and r[2].get("mode") == "system_identification"
               and r[2].get("displace_value") == 7.0),
     f"{_r11awg_tc}",
 )
@@ -89967,7 +89968,7 @@ async def _sa_guarded(guard=None):
             await tick(now)
         writes = [service for domain, service, _d in hass.services.calls if domain == "switch"]
         held = _sa_pa.state_for(coord)
-        armed_before = held.supply_unsub is not None and not dropped
+        armed_before = held.supply_unsub is not None and dropped == ticks[:-1]  # the row's own ticker ends where the pass begins
         if guard == "unload":
             await _sa_pa.release(coord)
         return writes, armed_before, dropped == ticks and held.supply_unsub is None, held.supply_held
@@ -90176,7 +90177,7 @@ async def _mb_run(lead=True, duty="control", mode_entity=True, switch="off", via
         async def _refuse(call):
             raise RuntimeError("select refused")
         hass.services.async_register("select", "select_option", _refuse)
-    data = {**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": duty}
+    data = {**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": duty, "dhw_enabled": True}
     if mode_entity:
         data["heat_pump_mode_entity"] = "select.pump_mode"
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"mb{next(_PA_IDS)}"))  # a fresh store each run
@@ -90740,7 +90741,7 @@ async def _sh_tick(mode):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
+    await _step_pass.supply_tick(held, _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -90875,7 +90876,7 @@ async def _sh_tick_over(**over):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
+    await _step_pass.supply_tick(held, _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -90901,7 +90902,7 @@ async def _sr_tick(restore):
                                   "action": {"heat_pump_on": False}})
     coord, held = _SrCoord(), _sa_pa.ArbiterState(supply=(_SA_T0, False), supply_held=True)
     entry = _DfEntry(data=dict(inp.config), entry_id=f"sr{next(_DF_IDS)}")
-    entry.runtime_data = coord
+    entry.runtime_data, coord.arbiter_inputs = coord, lambda: inp
     _sa_pa._STATES[coord] = held
     landed = None
     if restore:
@@ -90912,7 +90913,7 @@ async def _sr_tick(restore):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
+    await _step_pass.supply_tick(held, _step_pass.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return landed, wrote, held.supply_held, [c[:2] for c in inp.hass.services.calls]
 
 
@@ -91172,14 +91173,14 @@ async def _cg_release(leave):
     held = _cg_pa.state_for(coord)
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     on, _calls = await _cg_cycle(coord, boosted=False)
-    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
+    _step_pass.note_supply(held, _step_pass.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
     if leave:
         hass.states.set("select.hp_mode", FakeState("Heating", last_updated=_CG_T0 + timedelta(minutes=1)))
     seen = []
     for minute in (2, 15):
         _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
         try:
-            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
+            await _step_pass.supply_tick(held, _step_pass.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
         finally:
             _cg_dt.freeze(None)
         seen.append([c[1] for c in hass.services.calls if c[0] == "switch"])
@@ -93138,11 +93139,11 @@ R.check(
     "control's inputs carry; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
-    and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "carried", "learned_payload", "planner_fields", "record_for",
+    and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "plans", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "carried", "detach",
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
                      "drop_run", "heating_level_kw", "learned_payload", "note_asked", "note_charge", "note_mode_write", "note_pass", "planner_fields",
-                     "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+                     "plans", "record_for", "restore_learned", "served_leg", "served_plan", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),

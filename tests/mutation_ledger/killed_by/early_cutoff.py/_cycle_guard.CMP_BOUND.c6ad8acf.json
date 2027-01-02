@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:_cycle_guard CMP_BOUND c6ad8acf",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_utc(now) - held.cut_at:",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: CMP_BOUND (`if held.cut_this_cycle and held.cut_at is not None and run <= dt_util.as_utc(now) - held.cut_at:`) took it from 0 failing checks to 1."
+}

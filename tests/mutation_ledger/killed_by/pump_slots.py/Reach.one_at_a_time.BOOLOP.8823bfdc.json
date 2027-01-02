@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_slots.py:Reach.one_at_a_time BOOLOP 8823bfdc",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return {pump_mode.MODE_HEAT, pump_mode.MODE_DHW} <= self.modes and pump_mode.MODE_HEAT_DHW not in self.modes",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`return {pump_mode.MODE_HEAT, pump_mode.MODE_DHW} <= self.modes or pump_mode.MODE_HEAT_DHW not in self.modes`) took it from 0 failing checks to 2."
+}

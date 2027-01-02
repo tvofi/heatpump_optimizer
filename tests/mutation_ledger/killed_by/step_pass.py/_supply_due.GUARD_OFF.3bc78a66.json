@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/step_pass.py:_supply_due GUARD_OFF 3bc78a66",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if inp.entry_released:",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: GUARD_OFF (`if False:`) took it from 0 failing checks to 1."
+}

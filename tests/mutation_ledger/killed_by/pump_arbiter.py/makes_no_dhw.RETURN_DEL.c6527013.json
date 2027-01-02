@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:makes_no_dhw RETURN_DEL c6527013",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return bool(_live(coord, signals).makes_no_dhw)",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 1."
+}

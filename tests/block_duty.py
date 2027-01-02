@@ -1030,8 +1030,9 @@ def _dhw_snap(*, action=None, disinfecting=False, configured=55.0, cycle=True,
     temperature is the one its owner states, never a copy in this script.
     """
     snap = _snap(
-        config={"pump_duty_mode": "control", "dhw_setpoint_entity": entity},
-        params=ThermalParameters(dhw_setpoint=configured, dhw_legionella_temp=disinfection,
+        # With a supply switch, which rests the pump: with none an idle step gates the tank (#5186).
+        config={"pump_duty_mode": "control", "dhw_setpoint_entity": entity, "heat_pump_switch_entity": "switch.hp"},
+        params=ThermalParameters(dhw_enabled=True, dhw_setpoint=configured, dhw_legionella_temp=disinfection,
                                  dhw_legionella_enabled=cycle, dhw_min_temp=40.0),
         action=action, disinfecting=disinfecting,
     )
@@ -1374,8 +1375,8 @@ def hysteresis_checks() -> None:
           lambda: tm.dhw_start_below_c(55.0, 0.5) == 54.5)
 
     # 4. The step targets, on real parameters.
-    cyc = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=True)
-    nocyc = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
+    cyc = ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=True)
+    nocyc = ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
     check("precondition: the cycle is 60 over a 55 set-point, and absent where disabled",
           lambda: cyc.dhw_cycle_temp == 60.0 and nocyc.dhw_cycle_temp is None)
     check("the step target is the everyday set-point, or the cycle's on a cycle step",
@@ -1402,8 +1403,8 @@ def hysteresis_checks() -> None:
           == tm.dhw_step_target_c(cyc, True) == 60.0)
 
     # 5b. One owner, read by the write: the two values, the two bounds and the entity's step.
-    hot = ThermalParameters(dhw_setpoint=72.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
-    hot_cycle = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=72.0, dhw_legionella_enabled=True)
+    hot = ThermalParameters(dhw_enabled=True, dhw_setpoint=72.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
+    hot_cycle = ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=72.0, dhw_legionella_enabled=True)
     check("the everyday step target never exceeds the charge limit (dhw_max_temp, 70 over a 72 set-point)",
           lambda: hot.dhw_max_temp == 70.0 and tm.dhw_step_target_c(hot, False) == 70.0)
     check("the cycle's step target never exceeds the tank's hard maximum (70 over a 72 disinfection temperature)",
@@ -1436,7 +1437,7 @@ def hysteresis_checks() -> None:
     check("a set-point entity with no state has no grid, and the target is then the one before any step",
           lambda: inputs_mod.setpoint_grid(FakeHass({}), "number.dhw") is None
           and inputs_mod.setpoint_grid(FakeHass({}), None) is None
-          and tm.dhw_step_target_c(ThermalParameters(dhw_setpoint=58.0), False, None) == 58.0)
+          and tm.dhw_step_target_c(ThermalParameters(dhw_enabled=True, dhw_setpoint=58.0), False, None) == 58.0)
 
     grid_of = inputs_mod.SetpointGrid
     check("a grid holds a write at its caller's floor, which is no part of the entity's range, and at the "
@@ -1447,7 +1448,7 @@ def hysteresis_checks() -> None:
           and grid_of("°C", 1.0, None, None).bounded(20.0) == 20.0)
 
     # 5c. The planner judges against what is written: a stepped entity.
-    stepped = ThermalParameters(dhw_setpoint=58.0, dhw_legionella_temp=62.0, dhw_legionella_enabled=True)
+    stepped = ThermalParameters(dhw_enabled=True, dhw_setpoint=58.0, dhw_legionella_temp=62.0, dhw_legionella_enabled=True)
     five = _dhw_snap(configured=58.0, disinfection=62.0, attrs=_step(5))
     five_cycle = _dhw_snap(configured=58.0, disinfection=62.0, attrs=_step(5), disinfecting=True)
     check("precondition: an everyday 58 on a 5 degC step is written 55, its cycle of 62 written 60",

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_live RETURN_DEL 6fb9edf8",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return own(coord, replace(signals, mode=mode, mode_owned=False, mode_observed=signals.mode_observed or mode.known))",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 9."
+}

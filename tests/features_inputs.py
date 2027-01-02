@@ -2171,7 +2171,6 @@ from homeassistant.util import dt as _ep_dt  # noqa: E402
 from harness import FakeEntry as _EpEntry  # noqa: E402
 from heatpump_optimizer import heat_energy as _ep_he  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _ep_pa  # noqa: E402
-from heatpump_optimizer import pump_signals as _ep_ps  # noqa: E402
 import asyncio as _ep_aio  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from plants import _PA_T0, _PA_TUYA, _PaCoord  # noqa: E402
@@ -2228,16 +2227,12 @@ _ep_null = {
 _ep_frost = (_ep_row("hot_water", False, frost=True), _ep_row("heating", False, frost=True, disinfecting=True))
 _ep_dhw = (_ep_row("hot_water", False, served="dhw"), _ep_row("heating", False, served="dhw"))
 R.check(
-    "carry fdea0996 (#4243): with dhw_enabled False and the role reading hot water, the heating pass writes what "
-    "a held disinfection writes on each of 3 selects (Heating + DHW and the configured set-point; no mode where "
-    "Heating + DHW is not offered), never Heating or the lowered gate the base writes; a frost hold likewise; "
-    "null controls (hot water planned, the role reading idle or defrost, unmapped, params that do not say) "
-    "write the role-reading-heating row, and a hot-water pass is unchanged",
-    _ep_own == _ep_dis and _ep_own["all three"][0] == _ML_HD and _ep_own["no Heating + DHW"][0] is None
-    and _ep_base["all three"][0] == _ML_H and _ep_base["Heating + DHW only"][0] == _ML_HD
-    and _ep_base["Heating + DHW only"][1] != _ep_own["Heating + DHW only"][1]
-    and all(v == _ep_base["all three"] for v in _ep_null.values())
-    and _ep_frost[0] == _ep_frost[1] and _ep_dhw[0] == _ep_dhw[1] and _ep_dhw[0][0] == _ML_D,
+    "carry fdea0996 (#4243): with dhw_enabled False nothing cuts the pump's own charge: on each of 3 selects a pump that "
+    "heats is sent no mode and no hot-water set-point (#5092), whatever the role reads, under a frost hold and a "
+    "hot-water pass too; null control: with hot water planned, or params that do not say, a heating pass writes Heating and 48",
+    all(v == (None, None, None) for rows in (_ep_own, _ep_dis, _ep_base) for v in rows.values())
+    and _ep_null.pop("hot water planned") == _ep_null.pop("params silent") == (_ML_H, 48.0, None)
+    and all(v == (None, None, None) for v in (*_ep_null.values(), *_ep_frost, *_ep_dhw)),
     f"own={_ep_own} dis={_ep_dis} base={_ep_base} null={_ep_null} frost={_ep_frost} dhw={_ep_dhw}",
 )
 
@@ -2252,15 +2247,12 @@ _ep_d12 = {
                      "cooling select": {"options": _EP_COOL, "sel_state": "Cooling"}}.items()
 }
 R.check(
-    "carry fdea0996 D12 rows: with no mode select the own charge writes the disinfection's (None, 48, None), "
-    "not the lowered gate; on a flow-unit space set-point it writes (Heating + DHW, 48, 55) where heating "
-    "writes Heating; on a cooling select it writes nothing; each null row (hot water planned) is the base's",
-    _ep_d12["no mode select"]["own"] == _ep_d12["no mode select"]["disinfection"] == (None, 48.0, None)
-    and _ep_d12["no mode select"]["null"] == _ep_d12["no mode select"]["role heating"] == (None, 30.0, None)
-    and _ep_d12["flow-unit space set-point"]["own"] == _ep_d12["flow-unit space set-point"]["disinfection"]
-    == (_ML_HD, 48.0, 55.0)
-    and _ep_d12["flow-unit space set-point"]["null"] == _ep_d12["flow-unit space set-point"]["role heating"]
-    == (_ML_H, 48.0, 55.0)
+    "carry fdea0996 D12 rows: with hot water off the own charge gets no set-point with no mode select, the space set-point "
+    "alone (55) on a flow unit, and nothing on a cooling select; each null row (hot water planned) is the gate 30, and "
+    "Heating with 48 and 55",
+    all(_ep_d12["no mode select"][k] == (None, None, None) and _ep_d12["flow-unit space set-point"][k] == (None, None, 55.0)
+        for k in ("own", "disinfection", "role heating"))
+    and _ep_d12["no mode select"]["null"] == (None, 30.0, None) and _ep_d12["flow-unit space set-point"]["null"] == (_ML_H, 48.0, 55.0)
     and all(v == (None, None, None) for v in _ep_d12["cooling select"].values()),
     str(_ep_d12),
 )
@@ -2289,9 +2281,9 @@ def _ep_lead(duty_state, dhw_enabled):
 
 _ep_ld = {k: _ep_lead(*k) for k in (("hot_water", False), ("heating", False), ("hot_water", True))}
 R.check(
-    "carry fdea0996 D12 row: the switch-on lead write (_lead_mode -> _mode_for) into a heating step under the "
-    "own charge writes Heating + DHW on Tuya; null: the role reading heating, and hot water planned, write Heating",
-    _ep_ld == {("hot_water", False): ["Heating + DHW"], ("heating", False): ["Heating"],
+    "carry fdea0996 D12 row: with hot water off the switch-on lead write (_lead_mode -> _mode_for) into a heating step "
+    "leaves a mode that heats alone; null: with hot water planned it writes Heating",
+    _ep_ld == {("hot_water", False): [], ("heating", False): [],
                ("hot_water", True): ["Heating"]},
     str(_ep_ld),
 )
@@ -2366,28 +2358,6 @@ R.check(
     "select under a dhw reading is the half hour on hot water); null: no role reading, the select's heating",
     _ep_cycle("dhw") == (0.0, 0.5) and _ep_cycle(None) == (0.5, 0.0),
     f"{_ep_cycle('dhw')} {_ep_cycle(None)}",
-)
-
-class _EpReader:
-    """A reader whose duty role reads ``duty``, counting the reads."""
-
-    def __init__(self, text):
-        self.reads, self.text = 0, text
-        self.hass = FakeHass({"sensor.op": FakeState(text)} if text else {})
-
-    def read_state(self, key, valid):
-        self.reads += 1
-        return SimpleNamespace(ok=self.text is not None and valid(self.text), text=self.text, entity_id="sensor.op")
-
-
-_ep_rd = {(t, e): _EpReader(t) for t in ("hot_water", "heating", "no_request", "defrost", None) for e in (False, True)}
-_ep_pred = {k: _ep_ps.own_charge(r, k[1]) for k, r in _ep_rd.items()}
-R.check(
-    "carry fdea0996: pump_signals.own_charge is the role reading dhw on an install planning no hot water, and "
-    "nothing else of the 10 (role reading x dhw_enabled) cells; an install planning hot water never reads the role",
-    [k for k, v in _ep_pred.items() if v] == [("hot_water", False)]
-    and all(r.reads == 0 for k, r in _ep_rd.items() if k[1]),
-    str(_ep_pred),
 )
 
 # The modulation floor's set-point (pump_arbiter._floor_on_c, which inlines the former _or_hold):

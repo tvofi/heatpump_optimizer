@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:served_plan RETURN_DEL b4060c48",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return served",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 1."
+}

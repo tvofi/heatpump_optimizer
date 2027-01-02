@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate BOOLOP 4610e102",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    lapsed = commands and _leased(inp, held, served, now, asked) != served",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`lapsed = commands or _leased(inp, held, served, now, asked) != served`) took it from 0 failing checks to 6."
+}

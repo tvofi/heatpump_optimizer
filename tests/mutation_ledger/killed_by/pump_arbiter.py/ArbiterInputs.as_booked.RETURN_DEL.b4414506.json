@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:ArbiterInputs.as_booked RETURN_DEL b4414506",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return replace(self, plan=self.booked) if self.refused else self",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 9."
+}

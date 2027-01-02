@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_cut_step GUARD_OFF 0658ad67",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if not inp.entry_released and step_gate(inp, now):",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: GUARD_OFF (`if False:`) took it from 0 failing checks to 1."
+}

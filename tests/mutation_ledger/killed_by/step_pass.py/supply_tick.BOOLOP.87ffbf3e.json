@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/step_pass.py:supply_tick BOOLOP 87ffbf3e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if wiring.row is not None and not held.lock.locked():  # a row in a call that does not return keeps neither supply nor tail",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`if wiring.row is not None or not held.lock.locked():  # a row in a call that does not return keeps neither supply nor tail`) took it from 0 failing checks to 1."
+}

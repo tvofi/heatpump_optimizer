@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:lead_kw GUARD_OFF a47e6d56",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    if step and {pump, serves} - {\"\", step} and not holds(coord.entry, \"arbiter_write:mode\"):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

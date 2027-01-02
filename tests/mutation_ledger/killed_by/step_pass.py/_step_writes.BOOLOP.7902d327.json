@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/step_pass.py:_step_writes BOOLOP 7902d327",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        held.again = held.step_cut == step and not kept",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: BOOLOP (`held.again = held.step_cut == step or not kept`) took it from 0 failing checks to 1."
+}

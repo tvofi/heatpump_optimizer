@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_async_tell_let_go BOOLOP 2d2b4be8",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if _plan_let_go(coord) and not (coord.data or {}).get(\"plan_stale\"):",
+  "reason": "Measured on the block of tests/features_cycle.py that pins it, run alone: BOOLOP (`if _plan_let_go(coord) or not (coord.data or {}).get(\"plan_stale\"):`) took it from 0 failing checks to 1."
+}

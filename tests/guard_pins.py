@@ -9124,7 +9124,7 @@ def _late_run_pins() -> dict[str, bool]:
         rec = duty_switch._Record(None, None, leg=(mode, five, None))
         rec.charge_kw = None if charge is None else (charge[0], five + timedelta(minutes=charge[1]))
         of = of if of is not plan or not runs else SimpleNamespace(**{**vars(plan), "heat_pump_on_schedule": list(runs)})
-        got = duty_switch.carried(rec, of, five + timedelta(minutes=minute), cfg)
+        got = duty_switch.plans(rec, of, five + timedelta(minutes=minute), cfg)["plan"]
         return None if got is of else (got.dhw_power_schedule, got.heat_pump_on_schedule, of.dhw_power_schedule)
 
     still = [0.0, 0.0]
@@ -9133,14 +9133,14 @@ def _late_run_pins() -> dict[str, bool]:
         and [carries(10), carries(-1), carries(5, charge=None), carries(5, charge=(0.0, 0)), carries(5, charge=(2.0, -1)),
              carries(5, mode=duty_switch.pump_mode.MODE_HEAT), carries(5, runs=(True, True)),
              carries(5, of=SimpleNamespace(**{**vars(plan), "dhw_power_schedule": []}))] == [None] * 8
-        and duty_switch.carried(duty_switch._Record(None, None), plan, five, cfg) is plan
-        and duty_switch.carried(duty_switch._Record(None, None), None, five, cfg) is None)
+        and duty_switch.plans(duty_switch._Record(None, None), plan, five, cfg)["plan"] is plan
+        and duty_switch.plans(duty_switch._Record(None, None), None, five, cfg)["plan"] is None)
 
     def room(*kw, blocked=False):
         """The hot water a 2 kW charge is carried at where the plan's bounds leave ``kw``; None for the plan itself."""
         rec = duty_switch._Record(None, None, leg=(duty_switch.pump_mode.MODE_DHW, five, None), charge_kw=(2.0, five))
         of = SimpleNamespace(**{**vars(plan), "dhw_room_kw": list(kw)})
-        got = duty_switch.carried(rec, of, five, cfg, blocked)
+        got = duty_switch.plans(rec, of, five, cfg, blocked)["plan"]
         return None if got is of else got.dhw_power_schedule[0]
 
     bare = SimpleNamespace(**{k: v for k, v in vars(plan).items() if k != "dhw_room_kw"})
@@ -9658,7 +9658,7 @@ def _r12_kernel_time_pins() -> dict[str, bool]:
     )
 
     # pump_arbiter.py: _leased exact cap boundary
-    arb_inp = SimpleNamespace(state=SimpleNamespace(outdoor_temperature=5.0), plan=None)
+    arb_inp = SimpleNamespace(state=SimpleNamespace(outdoor_temperature=5.0), plan=None, reach=SimpleNamespace(one_at_a_time=False))
     arb_held = arb_mod.ArbiterState(dhw_since=t0)
     with mock.patch.object(arb_mod, "_below_plan", return_value=True):
         arb_ok = arb_mod._leased(
@@ -15267,7 +15267,7 @@ def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
         optimal_setpoints=[21.0, 21.0],
         dhw_setpoint_schedule=[55.0, 55.0],
     )
-    inp = SimpleNamespace(
+    inp = pa.ArbiterInputs(
         hass=hass,
         config=EntryConfig.from_mapping({}),
         params=ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_min_temp=45.0),
@@ -15275,16 +15275,16 @@ def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
         action={"dhw_reason": ""},
         disinfecting=False,
         plan_stale=False,
-        inputs_unhealthy=False,
-        target_temperature=21.0,
         state=SimpleNamespace(),
         mode="optimize",
         entry_released=False,
+        thermal=None,
+        measured_power_kw=None,
     )
     held_b = SimpleNamespace(active=lambda ch, _now: ch == boost.CHANNEL_DHW)
     r_eff = ds._Record(hass, None)
     r_eff.run_step, r_eff.run_open = t0, True
-    eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)) is inp
+    eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)).plan is plan
 
     return {
         "r12-4951-r9 duty_switch _step_fresh bounds": fresh_ok,

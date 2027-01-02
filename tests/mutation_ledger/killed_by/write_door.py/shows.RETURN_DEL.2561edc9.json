@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_door.py:shows RETURN_DEL 2561edc9",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return reads is not None and abs(reads - sent) <= tolerance",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 2."
+}

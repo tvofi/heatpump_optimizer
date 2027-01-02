@@ -56,7 +56,7 @@ the gate, not by this check. Option `--record` writes it; never edit it by hand.
 The seam rule (design revision 1, step A): take the distinct production
 modules a span names (imports and module aliases; `const`, `coordinator`, the
 package `__init__` and the coordinator's solve step, `solve_pipeline`,
-`solve_record` and `fuse_advisor`, excluded). The seam holding the most wins,
+`solve_record` and `fuse_advisor`, and `step_pass`, excluded). The seam holding the most wins,
 breaking ties to the first of ORDER. Any unlisted module counts as `surface`,
 and a span naming none goes to `cycle`.
 
@@ -140,8 +140,8 @@ SEAMS = {
 ORDER = ("inputs", "model", "plan", "dhw", "actuation", "surface")
 ALL_SEAMS = ORDER + ("cycle",)
 MOD2SEAM = {m: s for s, ms in SEAMS.items() for m in ms.split()}
-# The coordinator and the solve step moved out of it: a span naming only these is the cycle seam's.
-EXCLUDED = frozenset({"const", "coordinator", "__init__", "solve_pipeline", "solve_record", "fuse_advisor"})
+# The coordinator, the solve step moved out of it and the minute pass, which drives every seam: a span naming only these is the cycle seam's.
+EXCLUDED = frozenset({"const", "coordinator", "__init__", "solve_pipeline", "solve_record", "fuse_advisor", "step_pass"})
 
 
 def _prod_module(path: str) -> str | None:

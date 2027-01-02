@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.ticks RETURN_DEL 94e95b93",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return passes or self.row_unsub is not None",
+  "reason": "Measured on the block of tests/features_cycle.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 1."
+}

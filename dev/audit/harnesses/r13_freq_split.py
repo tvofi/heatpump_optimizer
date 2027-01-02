@@ -77,6 +77,10 @@ def drive(arm, everywhere, by_hz, house=None, DAY=DAY):
     import plants
     from harness import FakeEntry, FakeState
     from heatpump_optimizer import pump_arbiter as arb
+    try:
+        from heatpump_optimizer import step_pass as ticks
+    except ImportError:  # a tree with the tick in the arbiter
+        ticks = arb
     from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
     from heatpump_optimizer.optimizer import OptimizationResult
     logging.disable(logging.CRITICAL)
@@ -128,10 +132,21 @@ def drive(arm, everywhere, by_hz, house=None, DAY=DAY):
         while owed and owed[0][0] <= m:
             hass.states.get(MODE).state = owed.pop(0)[1]
 
+    take, minute = hass.services.async_call, [0]
+
+    async def lands(*args, **kw):
+        """A mode lands as its call returns, so a later writer of the same pass reads it; the meter reads the rest next minute."""
+        answer = await take(*args, **kw)
+        if "select" in args:
+            settle(minute[0])
+        return answer
+    hass.services.async_call = lands
+
     async def day():
         nonlocal wrong
         held = arb.state_for(coord)
         for m in range(15 * n):
+            minute[0] = m
             now = t0 + timedelta(minutes=m)
             clock.freeze(now)
             space, dhw = DAY[m // 15]
@@ -148,10 +163,11 @@ def drive(arm, everywhere, by_hz, house=None, DAY=DAY):
                 coord._record_accuracy()
                 view = coord._freq_view()
                 views.append([m, repr(sorted((k, v) for k, v in view.items() if k != "map"))])
-            await arb.apply(coord)
+            if getattr(held.wiring, "row", None) is None:  # the row's own ticker
+                await arb.apply(coord)
             settle(m)
             if held.wiring is not None:
-                await arb.supply_tick(held, held.wiring)
+                await ticks.supply_tick(held, held.wiring)
             settle(m)
             if space + dhw > 0 and m >= 6:
                 got = float(hass.states.get(FREQ).state)

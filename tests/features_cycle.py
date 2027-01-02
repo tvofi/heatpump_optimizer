@@ -61,6 +61,7 @@ from dataclasses import replace as _br_replace
 import numpy as _br_np
 
 from heatpump_optimizer import const as _br_const
+from heatpump_optimizer import step_pass as _step_pass  # noqa: E402
 from heatpump_optimizer import coordinator as _br_co
 from plants import (  # the shared fixture plants, not local copies
     _BrSwap, _br_answer, _br_at_noon, _br_coord, _br_min, _br_rads, _br_slab, _br_start, _br_tables, _br_two)
@@ -844,6 +845,7 @@ async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, t
         c._cut_action()
 
     c._async_read_inputs, c.async_run_optimization, hass.services.async_call = _reads, _solved, _call
+    c.data, told, c.async_update_listeners = {"plan_stale": False}, [], lambda: told.append(c.data.get("plan_stale"))
     try:
         c._last_optimization = now - (timedelta(hours=10) if stale else timedelta(minutes=5))
         if before is not None:
@@ -855,9 +857,11 @@ async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, t
         held = _fh_coordinator.pump_arbiter.state_for(c)
         for _ in range(ticks):
             if held.supply_unsub is not None:  # the tick stands until the supply is handed back
-                await _start(_fh_coordinator.pump_arbiter.supply_tick(held, held.wiring))
+                await _start(_step_pass.supply_tick(held, held.wiring))
         calls = _r11ar_settle(hass)
-        return {e: hass.states.get(e).state for e in _R11AR_FOUR}, [_r11ar_n(calls, e) for e in _R11AR_FOUR]
+        for _ in range(3):  # three minutes more of the hand-back alone
+            await _start(_fh_coordinator._async_owed_back(c))
+        return {e: hass.states.get(e).state for e in _R11AR_FOUR}, [_r11ar_n(calls, e) for e in _R11AR_FOUR], told, held.ticks()
     finally:
         for task in tasks:
             task.cancel()
@@ -877,6 +881,11 @@ R.check(
     "... null control: with the plan five minutes old, or with no cycle in flight (the next cycle hands back itself), "
     "the same tick writes neither the supply nor the frequency, and the supply stays off",
     all(r[0]["switch.hp"] == "off" and r[1][:2] == [0, 0] for r in _fh_hung_null), f"{_fh_hung_null!r}",
+)
+R.check(
+    "... and the hand-back publishes that the plan is too old, once in four minutes, and the arbiter's row keeps a ticker; null control: "
+    "nothing is published with the plan five minutes old or with no cycle in flight",
+    _fh_hung[2:] == ([True], True) and [r[2] for r in _fh_hung_null] == [[], []], f"{_fh_hung[2:]} {[r[2:] for r in _fh_hung_null]}",
 )
 _fh_hung_off = [_asyncio.run(_fh_hung_scn("displace", stale=False, off=True, ticks=n))[0] for n in (0, 2)]
 R.check(

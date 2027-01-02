@@ -3934,7 +3934,7 @@ _P2_CYCLE = {
 #: Steps pinned in `_P2_FENCED` (subset of the cycle's fenced calls; #1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "_async_hand_back", "_async_restate_comfort", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "_async_hand_back", "_async_restate_comfort", "_async_tell_let_go", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",
@@ -4671,7 +4671,7 @@ def _p2_registry(sources):
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
                      "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
-                     "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
+                     "step_pass.py::supply_tick", "pump_slots.py::reach", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
                      "pump_arbiter.py::_supply_restorer", "pump_arbiter.py::_supply_restored")},
@@ -5170,7 +5170,7 @@ _p2_unfenced = _p2_fails(_p2_scan(
         _P2_FENCE_RECORD, "await self._record_accuracy()")}, _P2_REGISTRY))
 _P2_TAIL_DEF = "    async def _async_step_tail("
 _P2_TAIL_RETURN = (
-    "        return await pump_arbiter.run_writers("
+    "        return await step_pass.run_writers("
     "pump_arbiter.state_for(self), self.arbiter_inputs, [\n")
 # The last writer of that list, which closes the tail.
 _P2_TAIL_END = 'lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])\n'

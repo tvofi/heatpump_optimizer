@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_mode.py:standing RETURN_DEL 8b62c93c",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return next((key for key in (MODE_HEAT_DHW, MODE_HEAT) if option_for(state, key)), None)",
+  "reason": "Measured on the block of tests/features_actuation.py that pins it, run alone: RETURN_DEL (`pass`) took it from 0 failing checks to 5."
+}
