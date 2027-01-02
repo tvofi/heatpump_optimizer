@@ -1,0 +1,35 @@
+slot_zone_groups | KILLED 1: every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)  [[('on', 'buffer
+slot_fire_and_or | KILLED 1: every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)  [[('off', 'dhw_t
+slot_dhw_no_fire | KILLED 1: every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)  [[('on', 'dhw_te
+slot_valve_read_only | KILLED 1: every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)  [[('on', 'mi
+slot_freq_true_only | KILLED 4: every row both ways: in use, a missing, dead or unreadable sensor is a problem; not in use it is none (D12-s2-72)  [[('on', 'com
+slot_value_withheld | KILLED 25: the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)  [{'dhw_inlet_current': 
+silence_all_meters | KILLED 1: a live sensor of one machine is never called dead: four days at one value after a day and a half of change  [{'compressor_freq_se
+silence_steps_strict | KILLED 2: null: what stands at nothing, or at a standby draw up to the running threshold, is never refused for its age
+silence_stand_at_rest | KILLED 1: a stand counts only over the standby threshold, drawn or fed in  [[9.0, 9.0, 9.0, 9.0]]
+silence_factor_first | KILLED 1: one that has stood at a running figure for longer than half a day is given twice that stand  [[24.5, 24.5]]
+group_first_learns | KILLED 1: a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)  [[[(21.0, True), 
+group_learn_quorum | KILLED 2: with one of a zone's two rooms dead the plan starts from the other and no learner takes it; with both dead nothing stands for it;
+group_all_rooms | KILLED 4: a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)  [[[(21.0, True), (20
+pv_row_by_row | KILLED 1: one row past what any roof gives says the unit of the list is wrong: none of it counts, and 150 kW still does (D1-s3-75)  [{'period': 
+pv_sample_unscaled | ANCHOR 2
+target_hold_implausible | SURVIVED rc 0 : the optimizer stops actuating the pump until it clears
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-06-01T19:00:00+00:00 is ahead of the clock; bounded to 2026-06-01T12:00:00+00:00
+
+target_hold_forever | KILLED 1: with no target configured the last one read stands for six hours, and no longer or when the entity is gone: 0 is the comfort cei
+target_last_over_typed | KILLED 1: a lost valve target hands the plan back the configured one, and a returned one is read again (D1-s2-03)  [[27.0, 27.0, 28.0] 
+cycle_share_any | KILLED 2: a closing read that fails leaves the mean of a cycle metered for half its time or more, and none of one metered for less (D1-s2-02) 
+cycle_silent_counts | KILLED 1: a meter that fell silent is not metered since its last change: a cycle with no change has no mean, one with a late change that b
+stove_rating_raises | KILLED 1: the rating given for a stored source bounds the heat planned from it, and without one its own release does (D17-s1-72)  [[8.848,
+store_zero_unseen | SURVIVED rc 0 : the optimizer stops actuating the pump until it clears
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-06-01T19:00:00+00:00 is ahead of the clock; bounded to 2026-06-01T12:00:00+00:00
+
+store_zero_no_meter | SURVIVED rc 0 : the optimizer stops actuating the pump until it clears
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-06-01T19:00:00+00:00 is ahead of the clock; bounded to 2026-06-01T12:00:00+00:00
+
+zones_start_21 | KILLED 1: zones whose thermometers read late start at the house's first reading, not at the built-in 21; one read before keeps what it had  [[[
+carry_drops_seen | KILLED 1: what the plan starts on keeps the living room's reading where the learners' baseline holds the model's; an unread zone is the model
+slab_returns_true | KILLED 4: positive control: a pump that rests at the read is planned otherwise than on the reading alone  [[22.0, 22.0, 22.0] [22.0, 22.0, 2
+curve_low_open | KILLED 1: the heat curve learns from water between 0 and 75 °C, both ends in, and from nothing colder or hotter (D2-s2-78)
+offer_price | KILLED 1: the scenario's price history is the price entity's only while the prices come from it (D12-s2-71)
+dhw_kept | KILLED 1: a lost hot water sensor leaves no reading behind  [[54.0, 54.0]]
