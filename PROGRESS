@@ -1,0 +1,4 @@
+job: r13-job-g13-p5
+scope: G13 section 5 (E13-ESCAPE-FIELDS)
+base: 8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348
+status: reading scorecard.py, loop_ledger.py, roster tools, and baseline round outputs
