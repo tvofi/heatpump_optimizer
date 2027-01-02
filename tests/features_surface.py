@@ -16781,8 +16781,8 @@ R.check("nothing writes the record again after its removal, though the unload wa
 
 
 async def _dyr_kept_right():
-    """Tries on a full disk, then the saves once it has room; reads of the file; rows kept after a clock set back and a
-    restart; the reasons of a document whose one code has no text, with the energy beside them."""
+    """Tries on a full disk until one lands. Reads of the file. Rows kept after a clock set back and a restart. What is
+    read of a document with one code that has no text."""
     c = _dyr_meter_house()
     await _dyr_filled(c, 1)
     rec, plain, tries, reads = _dyr.record_of(c), _ss_store.QuarantiningStore.async_save, [0], [0]
