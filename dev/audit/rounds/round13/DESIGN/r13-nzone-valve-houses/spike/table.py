@@ -4,7 +4,7 @@ import numpy as np
 J, U = {}, {}
 for name in sys.argv[1:]:
     for line in open(name):
-        m = re.match(r"(.+) w(\d+) ([PRNF]) (\w+) +J +([\d.]+) under +([\d.]+)", line)
+        m = re.match(r"(.+) w(\d+) ([PRNMDWF]) (\w+) +J +([\d.]+) under +([\d.]+)", line)
         if m:
             c, w, a, r = m[1], int(m[2]), m[3], m[4]
             J.setdefault(c, {}).setdefault((a, r), {})[w] = float(m[5]); U.setdefault(c, {}).setdefault((a, r), {})[w] = float(m[6])

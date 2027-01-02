@@ -1,0 +1,19 @@
+small-wanted w0 learned stands  0.99 1.01 1.01 1.01 sd 0.27 0.57 0.57 0.57 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w0 R stands   J  1290.056 under  63.606 coldest -5.30 cpu 5
+one-at-17 w0 learned stands  1.00 1.00 1.00 1.00 sd 0.26 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+one-at-17 w0 R stands   J   246.674 under  24.509 coldest -1.28 cpu 4
+small-wanted w1 learned stands  0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w1 R stands   J   925.861 under  43.372 coldest -4.31 cpu 14
+one-at-17 w1 learned stands  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w1 R stands   J   168.246 under  10.509 coldest -0.78 cpu 11
+small-wanted w2 learned stands  0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w2 R stands   J  1905.668 under  85.854 coldest -6.70 cpu 2
+one-at-17 w2 learned stands  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w2 R stands   J   552.014 under  50.128 coldest -2.46 cpu 2
+small-wanted w3 learned stands  0.99 1.00 1.00 1.00 sd 0.27 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w3 R stands   J  1549.033 under  73.621 coldest -6.10 cpu 3
+one-at-17 w3 learned stands  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.14 1.14 1.14]
+one-at-17 w3 R stands   J   345.363 under  36.079 coldest -1.87 cpu 3
+small-wanted w4 learned stands  0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w4 R stands   J   972.137 under  45.676 coldest -4.53 cpu 14
+one-at-17 w4 learned stands  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]

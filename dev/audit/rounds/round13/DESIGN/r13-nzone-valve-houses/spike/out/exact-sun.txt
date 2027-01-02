@@ -1,0 +1,8 @@
+sun w1 R exact     J   128.010 under   1.462 coldest -0.32 cpu 10
+sun w1 P exact     J   133.497 under   3.501 coldest -0.57 cpu 12
+sun w1 F exact     J   131.755 under   1.560 coldest -0.34 cpu 17
+sun w1 D exact     J   126.876 under   1.491 coldest -0.32 cpu 27
+sun w2 R exact     J   174.197 under   6.316 coldest -0.68 cpu 9
+sun w2 P exact     J   174.068 under   9.955 coldest -0.70 cpu 11
+sun w2 F exact     J   185.241 under   6.555 coldest -0.68 cpu 15
+sun w2 D exact     J   172.735 under   6.362 coldest -0.68 cpu 24

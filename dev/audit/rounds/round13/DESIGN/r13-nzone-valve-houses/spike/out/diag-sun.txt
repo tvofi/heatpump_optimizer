@@ -1,0 +1,18 @@
+sun w0 learned ideal   1.03 0.99 0.99 0.99 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 0.99 0.99 0.99]
+sun w0 R ideal    J   131.752 under   3.627 coldest -0.40 cpu 13
+sun w0 F ideal    J   143.691 under   3.935 coldest -0.40 cpu 18
+sun w0 learned kept    1.03 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 0.99 0.99 0.99]
+sun w0 R kept     J   130.230 under   3.590 coldest -0.40 cpu 31
+sun w0 F kept     J   132.972 under   3.801 coldest -0.40 cpu 37
+sun w1 learned ideal   1.04 0.99 0.99 0.99 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 0.99 0.99 0.99]
+sun w1 R ideal    J   128.093 under   1.329 coldest -0.29 cpu 13
+sun w1 F ideal    J   131.546 under   1.779 coldest -0.35 cpu 18
+sun w1 learned kept    1.04 0.99 0.99 0.99 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.   1.   1.  ]
+sun w1 R kept     J   116.660 under   2.266 coldest -0.33 cpu 31
+sun w1 F kept     J   131.655 under   1.513 coldest -0.32 cpu 36
+sun w2 learned ideal   1.04 0.99 0.99 0.99 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 0.99 0.99 0.99]
+sun w2 R ideal    J   174.445 under   6.312 coldest -0.68 cpu 11
+sun w2 F ideal    J   185.177 under   6.604 coldest -0.68 cpu 16
+sun w2 learned kept    1.03 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.   1.   1.  ]
+sun w2 R kept     J   178.534 under   8.809 coldest -0.68 cpu 28
+sun w2 F kept     J   185.526 under   6.622 coldest -0.68 cpu 33

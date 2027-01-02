@@ -1,0 +1,3 @@
+equal w0 learned stands  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w0 R stands   J   414.722 under  45.074 coldest -1.87 cpu 2
+small-open w0 learned stands  1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01]

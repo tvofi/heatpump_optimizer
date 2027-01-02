@@ -60,3 +60,105 @@ one-at-17 w1 R main     J   171.156 under  11.870 coldest -0.94 cpu 25
 one-at-17 w1 learned valve   0.99 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
 one-at-17 w1 R valve    J   162.543 under   8.683 coldest -0.78 cpu 37
 one-at-17 w1 learned shift   1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w1 R shift    J   160.938 under   5.924 coldest -0.78 cpu 47
+one-at-17 w1 learned opening 1.18 0.96 0.96 0.96 sd 0.26 0.60 0.60 0.60 windows 239 days 0-9 loss [1.69 1.52 1.52 1.52]
+one-at-17 w1 R opening  J   191.420 under  13.996 coldest -0.69 cpu 51
+small-open w2 learned main    1.24 0.95 0.95 0.95 sd 0.28 0.71 0.71 0.71 windows 239 days 0-9 loss [1.55 1.35 1.35 1.35]
+small-open w2 P main     J  1105.207 under  46.237 coldest -4.72 cpu 1
+small-open w2 N main     J  1104.777 under  46.201 coldest -4.72 cpu 2
+small-open w2 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01]
+small-open w2 R all      J  1105.619 under  46.300 coldest -4.72 cpu 10
+small-open w2 P all      J  1102.972 under  46.244 coldest -4.72 cpu 13
+small-open w2 R main     J  1133.534 under  46.927 coldest -4.81 cpu 14
+small-open w2 learned valve   1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.01 1.   1.   1.  ]
+small-open w2 R valve    J  1097.892 under  46.237 coldest -4.72 cpu 25
+small-open w2 learned shift   1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01]
+small-open w2 R shift    J  1105.619 under  46.300 coldest -4.72 cpu 33
+small-open w2 learned opening 1.24 0.95 0.95 0.95 sd 0.28 0.71 0.71 0.71 windows 239 days 0-9 loss [1.55 1.35 1.35 1.35]
+small-open w2 R opening  J  1133.534 under  46.927 coldest -4.81 cpu 35
+sun w2 learned main    1.15 0.94 0.94 0.94 sd 0.20 0.72 0.72 0.72 windows 239 days 0-9 loss [1.2  1.12 1.12 1.12]
+sun w2 P main     J   176.220 under   8.945 coldest -0.68 cpu 4
+sun w2 N main     J   176.038 under   8.912 coldest -0.67 cpu 5
+sun w2 learned all     1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.01 1.01 1.01]
+sun w2 R all      J   178.507 under   6.421 coldest -0.68 cpu 18
+sun w2 P all      J   176.685 under   8.414 coldest -0.68 cpu 20
+sun w2 R main     J   188.950 under   5.833 coldest -0.68 cpu 24
+sun w2 learned valve   1.17 0.96 0.96 0.96 sd 0.19 0.70 0.70 0.70 windows 239 days 0-9 loss [1.13 0.96 0.96 0.96]
+sun w2 R valve    J   171.697 under   6.403 coldest -0.68 cpu 35
+sun w2 learned shift   1.16 0.97 0.97 0.97 sd 0.19 0.70 0.70 0.70 windows 239 days 0-9 loss [1.13 0.98 0.98 0.98]
+sun w2 R shift    J   179.476 under   6.444 coldest -0.68 cpu 47
+sun w2 learned opening 1.18 0.96 0.96 0.96 sd 0.19 0.70 0.70 0.70 windows 239 days 0-9 loss [1.22 1.15 1.15 1.15]
+sun w2 R opening  J   187.508 under   5.833 coldest -0.68 cpu 53
+small-wanted w2 learned main    0.98 0.99 0.99 0.99 sd 0.28 0.58 0.58 0.58 windows 239 days 0-9 loss [1.14 1.14 1.14 1.14]
+small-wanted w2 P main     J  1905.668 under  85.854 coldest -6.70 cpu 1
+small-wanted w2 N main     J  1903.833 under  85.771 coldest -6.69 cpu 2
+small-wanted w2 learned all     0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w2 R all      J  1905.668 under  85.854 coldest -6.70 cpu 4
+small-wanted w2 P all      J  1905.668 under  85.854 coldest -6.70 cpu 4
+small-wanted w2 R main     J  1905.668 under  85.854 coldest -6.70 cpu 5
+small-wanted w2 learned valve   0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w2 R valve    J  1905.668 under  85.854 coldest -6.70 cpu 7
+small-wanted w2 learned shift   0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w2 R shift    J  1905.668 under  85.854 coldest -6.70 cpu 9
+small-wanted w2 learned opening 0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w2 R opening  J  1905.668 under  85.854 coldest -6.70 cpu 10
+equal w2 learned main    1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w2 P main     J   904.853 under  78.783 coldest -2.77 cpu 1
+equal w2 N main     J   903.492 under  78.690 coldest -2.77 cpu 2
+equal w2 learned all     1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w2 R all      J   904.853 under  78.783 coldest -2.77 cpu 4
+equal w2 P all      J   904.853 under  78.783 coldest -2.77 cpu 4
+equal w2 R main     J   904.853 under  78.783 coldest -2.77 cpu 5
+equal w2 learned valve   1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w2 R valve    J   904.853 under  78.783 coldest -2.77 cpu 7
+equal w2 learned shift   1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w2 R shift    J   904.853 under  78.783 coldest -2.77 cpu 8
+equal w2 learned opening 1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w2 R opening  J   904.853 under  78.783 coldest -2.77 cpu 10
+one-at-17 w2 learned main    0.72 1.01 1.01 1.01 sd 0.26 0.57 0.57 0.57 windows 239 days 0-9 loss [0.86 1.18 1.18 1.18]
+one-at-17 w2 P main     J   552.014 under  50.128 coldest -2.46 cpu 1
+one-at-17 w2 N main     J   550.875 under  50.038 coldest -2.46 cpu 2
+one-at-17 w2 learned all     1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w2 R all      J   552.014 under  50.128 coldest -2.46 cpu 4
+one-at-17 w2 P all      J   552.014 under  50.128 coldest -2.46 cpu 4
+one-at-17 w2 R main     J   552.014 under  50.128 coldest -2.46 cpu 6
+one-at-17 w2 learned valve   1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w2 R valve    J   552.014 under  50.128 coldest -2.46 cpu 7
+one-at-17 w2 learned shift   1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w2 R shift    J   552.014 under  50.128 coldest -2.46 cpu 9
+one-at-17 w2 learned opening 1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w2 R opening  J   552.014 under  50.128 coldest -2.46 cpu 11
+small-open w4 learned main    1.41 0.91 0.91 0.91 sd 0.28 0.74 0.74 0.74 windows 239 days 0-9 loss [1.9  1.45 1.45 1.45]
+small-open w4 P main     J   799.257 under  38.279 coldest -4.09 cpu 2
+small-open w4 N main     J   798.943 under  38.267 coldest -4.09 cpu 3
+small-open w4 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]
+small-open w4 R all      J   785.216 under  38.181 coldest -4.09 cpu 14
+small-open w4 P all      J   788.538 under  38.287 coldest -4.09 cpu 18
+small-open w4 R main     J   818.711 under  38.961 coldest -4.18 cpu 20
+sun w4 learned main    1.14 0.94 0.94 0.94 sd 0.20 0.72 0.72 0.72 windows 239 days 0-9 loss [1.21 1.17 1.17 1.17]
+sun w4 P main     J   106.604 under   2.720 coldest -0.34 cpu 5
+sun w4 N main     J   106.567 under   2.695 coldest -0.34 cpu 7
+sun w4 learned all     1.04 1.00 1.00 1.00 sd 0.21 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.02 1.02 1.02]
+sun w4 R all      J   116.369 under   1.908 coldest -0.28 cpu 22
+sun w4 P all      J   101.990 under   3.219 coldest -0.35 cpu 24
+sun w4 R main     J   125.284 under   1.508 coldest -0.31 cpu 31
+small-wanted w4 learned main    1.09 0.79 0.79 0.79 sd 0.27 0.72 0.72 0.72 windows 239 days 0-9 loss [1.75 1.3  1.3  1.3 ]
+small-wanted w4 P main     J  1001.797 under  55.196 coldest -4.52 cpu 2
+small-wanted w4 N main     J  1000.957 under  55.162 coldest -4.52 cpu 2
+small-wanted w4 learned all     0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w4 R all      J   946.033 under  45.952 coldest -4.41 cpu 14
+small-wanted w4 P all      J  1001.757 under  55.196 coldest -4.52 cpu 16
+small-wanted w4 R main     J   991.669 under  51.557 coldest -4.49 cpu 21
+equal w4 learned main    0.95 0.87 0.87 0.87 sd 0.25 0.66 0.66 0.66 windows 239 days 0-9 loss [1.4  1.29 1.29 1.29]
+equal w4 P main     J   217.547 under  27.035 coldest -1.08 cpu 3
+equal w4 N main     J   216.863 under  26.920 coldest -1.07 cpu 4
+equal w4 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w4 R all      J   182.424 under  14.832 coldest -0.93 cpu 10
+equal w4 P all      J   198.365 under  22.534 coldest -0.90 cpu 11
+equal w4 R main     J   206.104 under  20.757 coldest -1.15 cpu 18
+one-at-17 w4 learned main    0.63 0.87 0.87 0.87 sd 0.27 0.66 0.66 0.66 windows 239 days 0-9 loss [1.01 1.47 1.47 1.47]
+one-at-17 w4 P main     J   166.244 under  16.780 coldest -0.77 cpu 3
+one-at-17 w4 N main     J   166.084 under  16.743 coldest -0.77 cpu 5
+one-at-17 w4 learned all     1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w4 R all      J   151.693 under   7.381 coldest -0.92 cpu 17
+one-at-17 w4 P all      J   176.148 under  16.574 coldest -0.77 cpu 19

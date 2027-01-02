@@ -1,0 +1,1 @@
+sun w1 learned all     1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.03 1.03 1.03]
