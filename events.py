@@ -316,7 +316,24 @@ async def window():
             line(r, f"{name}, {wish or 'no wish'}")
 
 
-ALL = [press, habit, window, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
+async def down():
+    """Half a degree down by day, for good; the night, another end for it then, a restart; and too warm just before the night."""
+    r = await start()
+    await turn(r, 20.5)
+    await r.cycle(60 * 11)
+    line(r, "that night")
+    await r.call("set_room_temperature", {"temperature": 20.5, "until": "tomorrow_morning"})
+    await r.settle()
+    line(r, "the same figure until the morning")
+    await r.restart(1)
+    line(r, "restarted after a minute")
+    r = await start(T0.replace(hour=21, minute=40))
+    await r.c.async_press(False)
+    await r.settle()
+    line(r, "too warm at 21:40, after the solve")
+
+
+ALL = [down, press, habit, window, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
 if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)

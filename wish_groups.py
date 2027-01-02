@@ -62,8 +62,8 @@ for name, asked, ways in (
     ("  ablation: every group the same figure", {HOUSE: Asked(22.5, TEN)}, lambda z, own: ((HOUSE, 0.0),) if z.heated else ()),
     ("the living room 22.5", {"zone_living": Asked(22.5, TEN)}, None),
     ("the bedroom 20", {"zone_bed": Asked(20.0, TEN)}, None),
-    ("the house 19.5", {HOUSE: Asked(19.5, TEN)}, None),
-    ("  ablation: every group the same figure", {HOUSE: Asked(19.5, TEN)}, lambda z, own: ((HOUSE, 0.0),) if z.heated else ()),
+    ("the house 19.5", {HOUSE: Asked(19.5, TEN, True)}, None),
+    ("  ablation: every group the same figure", {HOUSE: Asked(19.5, TEN, True)}, lambda z, own: ((HOUSE, 0.0),) if z.heated else ()),
 ):
     air, held, cost, kwh = solve(asked, ways)
     first = first or (cost, kwh)

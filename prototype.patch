@@ -1016,10 +1016,10 @@ index 3cc553bcc3..b49c460f50 100644
          # The heat-source veto's owner override, written only while on.
 diff --git a/custom_components/heatpump_optimizer/thermostat.py b/custom_components/heatpump_optimizer/thermostat.py
 new file mode 100644
-index 0000000000..b1e05cf3d8
+index 0000000000..0f236d9065
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/thermostat.py
-@@ -0,0 +1,238 @@
+@@ -0,0 +1,240 @@
 +"""A turn of the thermostat: what a person asked of a room, until when, and what the house answers.
 +
 +A turn is a wish (``wishes.ROOM``), the house's or a zone group's, kept in the store of the others.
@@ -1119,9 +1119,11 @@ index 0000000000..b1e05cf3d8
 +            return False
 +        if abs(value - scheduled_c(config, now, mode, zone)) < SAME_C:
 +            return release(book, zone)
++    held = book.get(wishes.ROOM, zone)  # another end for the same figure is no new turn
++    cooler = held.cooler if held is not None and held.value == value else value < scheduled_c(config, now, mode, zone)
 +    if zone == HOUSE:  # the last one who turned wins, in every room
 +        release(book, HOUSE)
-+    book.put(wishes.Wish(wishes.ROOM, zone, None, until, value, value < scheduled_c(config, now, mode, zone)))
++    book.put(wishes.Wish(wishes.ROOM, zone, None, until, value, cooler))
 +    return True
 +
 +

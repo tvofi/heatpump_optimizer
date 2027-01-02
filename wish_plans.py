@@ -9,7 +9,8 @@ emitter. Per wish: room and price against the same house without it, and the day
 Run: PYTHONPATH=tests:tests/hastub python3 wish_plans.py [--shard i/n] [--arms a,b] [--only name,name] [--ablate start|end|both]
   --ablate end      heat is stored for the configured target also beyond a plan that ends under a wish without an end
   --ablate start    the heat a thermostat already has when the wish begins counts up to the configured target only
-plans-0.tsv was made before both rules, so it reads as `both` does; plans-ends.tsv holds the prototype and the two ablations.
+plans-0.tsv was made before both rules, so it reads as `both` does; plans-ends.tsv has both, and a turn down that still raises the night;
+plans-last.tsv is the prototype as it stands, a turn down warming no hour.
 """
 import logging, os, sys, time
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -46,7 +47,7 @@ def solve(name, arm, budget=None):
             box["wish"] = min(now + by, config.max_temp)
             if until is not None and when.tzinfo is not None:
                 until = until.replace(tzinfo=when.tzinfo)
-            self.config = replace(config, asked={HOUSE: Asked(now + by, until)})
+            self.config = replace(config, asked={HOUSE: Asked(now + by, until, by < 0)})
         if budget is not None:
             inputs = replace(inputs, limits=replace(inputs.limits, work_budget=budget))
         t0 = time.process_time()
