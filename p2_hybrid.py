@@ -54,4 +54,5 @@ async def main():
     hours = float(sys.argv[1]) if len(sys.argv) > 1 else 30
     await run("left_alone", False, hours)
     await run("reload", True, hours)
-asyncio.run(main())
+if __name__ in ("__main__",):
+    asyncio.run(main())

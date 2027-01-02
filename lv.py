@@ -32,7 +32,7 @@ class NoNetwork:
         C.pull_prices, K._fetch_tibber_prices = self.pull, self.fetch
 
 import contextlib, copy, pickle
-CACHE = Path(os.environ.get("LV_CACHE", "/srv/ci/fix/lv-life-work/cache"))
+CACHE = Path(os.environ.get("LV_CACHE", Path(__file__).resolve().parent / "cache"))
 
 def canned(kind):
     """Every solve after the first answers with that first plan: what a probe of saves and awaits needs of one."""
