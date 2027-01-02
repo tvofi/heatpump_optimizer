@@ -1,7 +1,10 @@
 {
   "job_id": "r13-trial-g3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T10:17:22Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-input-ranking-agy"
+  ],
+  "updated_at": "2027-01-02T11:49:36Z",
+  "note": "commit 64be378105c6ada8ec622a85c65ac22ea55b7626 atop 84ab3bdb48 (35 files, +1644/-2511); failing_first_issues.py after rc=0 'OK: all 6 issue checks passed'; config_flow_steps.py rc=0 'ALL 1452 checks PASSED'; guard_pins.py rc=0 'ALL 1247 GUARD PIN CHECKS PASSED'; structure.py rc=2 'table with this change, and say in the commit which rows moved.'; typing_ruler.py rc=1 '1 of 15 typing-ruler source checks FAILED'; ref_privacy.py guard rc=0 'REF_PRIVACY RC=0'; ref_privacy.py body-lines rc=0 'RC=0'; card.mjs wrapper rc=-1 (600s timeout) 'ALL CARD CHECKS PASSED'; features_surface.py wrapper rc=-1 (600s timeout) 'ALL 1475 FEATURE CHECKS (surface) PASSED'; doc_claims.py wrapper rc=-1 (600s timeout) 'No weather forecast available \u2014 using current conditions. Predictive optimization will be limited.'; NOT RUN: entities.py, features.py, env_drift.py --all, mutation_table.py, features_plan.py/features_model.py/finite_boundary.py, card/features_surface/doc_claims with unpiped rc=0, structure.py re-run after topology.py:870, closure.py check, archscore/score.py --diff, card_browser.mjs/card_drift.mjs, r13_input_worth.py, tests/run.sh/replay.py/stress.py, probe/agy-g3 push"
 }
