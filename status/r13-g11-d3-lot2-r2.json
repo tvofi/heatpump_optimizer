@@ -1,7 +1,9 @@
 {
-  "id": "r13-g11-d3-lot2-r2",
-  "state": "claimed",
+  "job_id": "r13-g11-d3-lot2-r2",
+  "state": "cancelled",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T15:21:09Z",
-  "note": "dispatched on cloud-6"
+  "previous_state": "claimed",
+  "updated_at": "2027-01-02T17:15:14Z",
+  "note": "G54: stop test-gap lot2-r2 to free cloud-6 slot while other jobs wait; 100 rows saved",
+  "claimed_at": "2027-01-02T15:21:09Z"
 }

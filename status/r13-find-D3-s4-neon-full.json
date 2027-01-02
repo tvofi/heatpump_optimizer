@@ -1,6 +1,9 @@
 {
-  "state": "claimed",
+  "job_id": "r13-find-D3-s4-neon-full",
+  "state": "cancelled",
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:59:10Z",
-  "note": "claimed by cloud-1"
+  "previous_state": "claimed",
+  "updated_at": "2027-01-02T17:15:14Z",
+  "note": "G54: stop test-gap finder D3-s4 to free cloud-1 slot; progress saved at probe/r13-find-D3-s4-neon",
+  "claimed_at": "2026-12-31T20:59:10Z"
 }

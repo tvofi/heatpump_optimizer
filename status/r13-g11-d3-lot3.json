@@ -1,7 +1,9 @@
 {
-  "id": "r13-g11-d3-lot3",
-  "state": "claimed",
+  "job_id": "r13-g11-d3-lot3",
+  "state": "cancelled",
   "worker": "cloud-5",
-  "updated_at": "2027-01-02T11:53:41Z",
-  "note": "claimed by cloud-5"
+  "previous_state": "claimed",
+  "updated_at": "2027-01-02T17:15:14Z",
+  "note": "G54: cloud-5 dead since 11:53Z; lot3 already finished via lot3-r2; cancel",
+  "claimed_at": "2027-01-02T11:53:41Z"
 }

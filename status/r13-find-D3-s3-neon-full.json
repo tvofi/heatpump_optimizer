@@ -1,7 +1,9 @@
 {
   "job_id": "r13-find-D3-s3-neon-full",
-  "state": "claimed",
+  "state": "cancelled",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T21:11:47Z",
-  "note": "claimed by cloud-6"
+  "previous_state": "claimed",
+  "updated_at": "2027-01-02T17:15:14Z",
+  "note": "G54: cancel stale Dec-31 test-gap finder claim on cloud-6",
+  "claimed_at": "2026-12-31T21:11:47Z"
 }
