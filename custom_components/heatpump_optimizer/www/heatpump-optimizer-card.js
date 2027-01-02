@@ -6259,13 +6259,18 @@ function serviceFailureText(hass, err) {
   return (err && err.message) || String(err);
 }
 
-function isoToDatetimeLocal(iso) {
+/** An instant as a datetime-local field writes it: on the clock of `timeZone`, else the browser's. */
+function isoToDatetimeLocal(iso, timeZone) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(
-    d.getHours()
-  )}:${p(d.getMinutes())}`;
+  const at = timeZone
+    ? Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+        timeZone, hourCycle: "h23", year: "numeric", month: "numeric",
+        day: "numeric", hour: "numeric", minute: "numeric",
+      }).formatToParts(d).map((part) => [part.type, part.value]))
+    : { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes() };
+  return `${at.year}-${p(at.month)}-${p(at.day)}T${p(at.hour)}:${p(at.minute)}`;
 }
 
 const DEFAULTS = {
@@ -11227,10 +11232,11 @@ class PlanSource {
       swOn ? " checked" : ""
     }> ${esc(L("away.toggle"))}</label>`;
     if (swOn) {
-      const raw = dtId ? this.hass.states[dtId].state : "";
-      const iso = raw && raw !== "unknown" && raw !== "unavailable" ? raw : "";
+      // The home's clock: set_away reads the field's offset-less time in it.
+      // "unknown" and "unavailable" are no instant, and leave the field empty.
+      const iso = dtId ? this.hass.states[dtId].state : "";
       html += `<label>${esc(L("away.return"))} <input type="datetime-local" data-away-return value="${esc(
-        iso.replace("Z", "").slice(0, 16)
+        isoToDatetimeLocal(iso, (this.hass.config || {}).time_zone)
       )}"></label>`;
     }
     if (resolved && !swOn) {

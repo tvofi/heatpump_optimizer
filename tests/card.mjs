@@ -20786,6 +20786,7 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
     st[ids[1]] = { state: "2026-01-20T17:30:00Z", attributes: { unique_id: "entry_away_return" } };
     st[ids[2]] = { state: "off", attributes: { unique_id: "entry_away_mode" } };
     const c = build(st);
+    c.hass = { states: st, config: { time_zone: "UTC" } };
     c._onCardClick({});
     return (/data-away-return value="([^"]*)"/.exec(html(c)) || [])[1];
   };
@@ -21276,6 +21277,65 @@ print(json.dumps({
   const quiet = ["onDown", "onMove", "onUp", "onClick", "onKeyDown"].every((name) => closed[name]({ stopPropagation: () => asked.push(name), preventDefault: () => asked.push(name), key: "Enter", target: { dataset: { edge: "buffer_tank>lower_zone", hitEdge: "buffer_tank>lower_zone" } } }) === undefined);
   check("a gesture over the system drawing does nothing while its editor is closed", quiet && !asked.length, asked.join());
   check("an icon button's tooltip and spoken name are one text, escaped", fn("nameAttrs")("header.close") === ' title="Close" aria-label="Close"', fn("nameAttrs")("header.close"));
+}
+
+// The Away return time is the home's own clock: Home Assistant publishes the
+// instant in UTC, and set_away reads a time without an offset in the home's zone.
+{
+  // [home zone, instant as the datetime entity publishes it, the home's clock then]
+  const cases = [
+    ["Europe/Stockholm", "2027-01-05T17:00:00+00:00", "2027-01-05T18:00"], // winter
+    ["Europe/Stockholm", "2027-07-05T16:00:00+00:00", "2027-07-05T18:00"], // summer
+    ["Europe/Stockholm", "2027-01-05T23:00:00+00:00", "2027-01-06T00:00"], // midnight
+    ["Europe/Stockholm", "2027-03-28T00:30:00+00:00", "2027-03-28T01:30"], // before the clock jumps
+    ["Europe/Stockholm", "2027-03-28T01:30:00+00:00", "2027-03-28T03:30"], // after it
+    ["Europe/Stockholm", "2027-10-31T00:30:00+00:00", "2027-10-31T02:30"], // first 02:30
+    ["Europe/Stockholm", "2027-10-31T01:30:00+00:00", "2027-10-31T02:30"], // second 02:30
+    ["America/New_York", "2027-01-05T23:00:00+00:00", "2027-01-05T18:00"],
+    ["America/New_York", "2027-07-05T22:00:00+00:00", "2027-07-05T18:00"],
+    ["America/New_York", "2027-03-14T06:30:00+00:00", "2027-03-14T01:30"],
+    ["America/New_York", "2027-03-14T07:30:00+00:00", "2027-03-14T03:30"],
+    ["America/New_York", "2027-11-07T05:30:00+00:00", "2027-11-07T01:30"],
+    ["America/New_York", "2027-11-07T06:30:00+00:00", "2027-11-07T01:30"],
+    ["Asia/Kolkata", "2027-01-05T12:30:00+00:00", "2027-01-05T18:00"],
+    ["Asia/Kolkata", "2027-07-05T12:30:00+00:00", "2027-07-05T18:00"],
+    ["Asia/Kolkata", "2027-03-28T01:30:00+00:00", "2027-03-28T07:00"],
+    ["Asia/Kolkata", "2027-10-31T01:30:00+00:00", "2027-10-31T07:00"],
+    ["UTC", "2027-01-05T18:00:00+00:00", "2027-01-05T18:00"],
+    ["UTC", "2027-07-05T18:00:00+00:00", "2027-07-05T18:00"],
+    ["UTC", "2027-03-28T01:30:00+00:00", "2027-03-28T01:30"],
+    ["UTC", "2027-10-31T01:30:00+00:00", "2027-10-31T01:30"],
+  ];
+  const hostZone = process.env.TZ;
+  const wrongShown = [], wrongSent = [];
+  // The browser's own zone is varied apart from the home's: it decides nothing here.
+  for (const browser of ["UTC", "Europe/Stockholm", "America/New_York", "Asia/Kolkata"]) {
+    process.env.TZ = browser;
+    for (const [home, instant, clock] of cases) {
+      const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+      st["switch.heat_pump_optimizer_away"] = { state: "on", attributes: {} };
+      st["datetime.heat_pump_optimizer_away_return"] = { state: instant, attributes: {} };
+      const sent = [];
+      const c = build(st);
+      c.hass = { states: st, config: { time_zone: home },
+        callService: async (domain, service, data) => { sent.push([service, data.return_time]); } };
+      c._onCardClick({});
+      const shown = (/data-away-return value="([^"]*)"/.exec(collect(c.shadowRoot).join("\n")) || [])[1];
+      if (shown !== clock) wrongShown.push(`${browser}|${home} ${instant} -> ${shown}`);
+      // The date alone is moved on: what is sent keeps the home's hour.
+      const field = c.shadowRoot.querySelector(".away-strip input[type=\"datetime-local\"]");
+      const moved = String(shown).replace(/-(\d\d)T/, (_, d) => `-${String(Number(d) + 1).padStart(2, "0")}T`);
+      field.value = moved;
+      field.dispatchEvent({ type: "change", stopPropagation() {} });
+      const wanted = clock.replace(/-(\d\d)T/, (_, d) => `-${String(Number(d) + 1).padStart(2, "0")}T`);
+      if (sent.join() !== `set_away,${wanted}`) wrongSent.push(`${browser}|${home} ${instant} -> ${sent.join()}`);
+    }
+  }
+  if (hostZone === undefined) delete process.env.TZ; else process.env.TZ = hostZone;
+  check("the away return field shows the home's own clock, whatever the browser's zone, on both clock-change nights",
+    wrongShown.length === 0, wrongShown.slice(0, 4).join("; "));
+  check("moving only the date of the away return sends the home's same hour",
+    wrongSent.length === 0, wrongSent.slice(0, 4).join("; "));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
