@@ -1,11 +1,11 @@
 # R13-FIRST-HOUR, live review: read at design/r13-first-hour-wip bbc14f77d9
 
-Fourth sending, 01:42Z. Your note says that nothing of this had arrived at 01:34Z. That was my sending: the first one was empty. The files have been here since 01:36Z at the latest. Each point says what was run and what was only read. 2, 3 and 4 are as they were in 15a071d81c.
+Fifth sending, 01:44Z. Your note says that nothing of this had arrived at 01:34Z. That was my sending: the first one was empty. The files have been here since 01:36Z at the latest. Each point says what was run and what was only read. 2, 3 and 4 are as they were in 15a071d81c.
 Taken in your new draft: the line "Nothing steers your heat pump yet" stands on the last page, on the card and on Health; what `lab/` printed is there; the floor loop's row exists where the steps name it.
 
 ## 1. Steering: the other half, and who counts as steered
 - Read: a home that chose its switch on the sensors page is steered from the first plan on (a new home starts in Automatic, `coordinator.py`, `self._mode`). The last page does not say so before the press. One sentence from the same owner: "From the first plan on it steers your heat pump through <names>. To look first, choose Off."
-- Read: `help_page.paths` (c226d3c9c0) also counts `circulation` and `disinfection` as commanded. A home that gave only its circulation pump or its disinfection switch would not get the line, though its heating is not steered. Ask for power_switch, heat_curve, pump_control, compressor_speed, mixing_valve.
+- Read: `help_page.paths` (c226d3c9c0) also counts `circulation` as commanded, the hot-water loop's pump included, and `disinfection` where its mode writes. A home that gave only one of these would not get the line, though its heating is not steered. Ask for power_switch, heat_curve, pump_control, compressor_speed, mixing_valve.
 - Write down whether the line on the card stays when the box goes (all three there, hidden, day 15). It should, or the home that did every step is the one that is no longer told.
 
 ## 2. The page can stop the hand-back of the pump, and now every home's start
@@ -24,7 +24,7 @@ Read: title, hours, what_if, show_stats, show_boost, show_scenario_savings, seri
 Smallest change: leave such a home's card out and print one line in its place: "<home> has not started yet. Home Assistant tries again by itself; the reason stands under Settings, Devices & services."
 
 ## 5. `floor_heated` says yes for a house without a heated floor
-Read: it asks `zone_entries`, which reads floor heating for every house of zone groups (`emitters.told_entries`: "each group carries its own kind"). So a house of zone groups with radiators only is told as third step "floor return: the heat held in the floor is guessed", and with your new draft it also gains the row "Floor loop return" on the Setup page. What was printed is below. Where there are groups, ask whether any of `p.zone_groups` has `emitter_kind` slab. Zone groups, listed rooms and the heat curve are still missing from `lab/steps.py` and from "every kind of house".
+Run on your new draft: a house of three zone groups with radiators only reads `floor_heated` True, is told as third step "floor return: the heat held in the floor is guessed", and gains the row "Floor loop return" on the Setup page. The predicate asks `zone_entries`, which reads floor heating for every house of zone groups (`emitters.told_entries`: "each group carries its own kind"). Where there are groups, ask whether any of `p.zone_groups` has `emitter_kind` slab. Zone groups, listed rooms and the heat curve are still missing from `lab/steps.py`. I ran them over 110 to 353 of their 512 subsets: one list of three and no wrong tick (printed below).
 
 ## 6. Smaller
 - "Hide" is one key for the browser: with two homes on the page, hiding one hides both. Put the home in the key.
