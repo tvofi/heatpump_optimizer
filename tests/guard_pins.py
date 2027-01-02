@@ -9495,6 +9495,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r13_floor_raise_pins().items():
         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
+    for name, ok in _r13_step_kernel_pins().items():
+        R.check(f"R13-SEAM-STEP-KERNEL {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -16498,11 +16500,11 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
     src = SourceStep(capacity_kw=10.0, hold_temp_c=None, design_spread_k=5.0)
     # Circuit 1: tank=50 > flow=40 -> share=1.0 -> st=+2.0, src=0.0
     st_eq, _ = valve_store.series_lift([(np.array([2.0]), np.array([20.0]))], np.array([40.0]), np.array([50.0]), lambda d: d, src, 10.0)
-    # Two circuits summing to drawn=0.0 with tank=20 < return=30 -> share=-1.0
-    src_neg = SourceStep(capacity_kw=10.0, hold_temp_c=None, design_spread_k=5.0)
-    # Single tank_c=20, c1 q=-1 (st=+1), c2 q=+1 (st=-1) -> drawn=0.0 exact
+    # Two circuits summing to drawn=0.0 with tank=20 < return=30 -> share=-1.0, which a source without a limit keeps
+    src_neg = SourceStep(capacity_kw=float("inf"), hold_temp_c=None, design_spread_k=5.0)
+    # Single tank_c=20, c1 q=-2 (st=+2), c2 q=+2 (st=-2) -> drawn=0.0 exact
     st_neg, _ = valve_store.series_lift(
-        [(np.array([-1.0]), np.array([20.0])), (np.array([2.0]), np.array([20.0]))],
+        [(np.array([-2.0]), np.array([20.0])), (np.array([2.0]), np.array([20.0]))],
         np.array([40.0]), np.array([20.0]), lambda d: np.array([-1.0]), src_neg, 10.0,
     )
     vs_933_ok = float(st_eq[0][0]) == 2.0 and float(st_neg[0][0]) == -2.0 and float(st_neg[1][0]) == 2.0
@@ -19841,6 +19843,97 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
         "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
             stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
             and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
+    }
+
+
+def _r13_step_kernel_pins() -> dict[str, bool]:
+    """The one owner of a slab in series, of its rest and of a node's draw, at their edges: figures by hand."""
+    from heatpump_optimizer import emitters as em, valve_store as vs, zone_groups as zg
+
+    def zones(**slab: float) -> zg.ZoneArrays:
+        return zg.zone_arrays((zg.ZoneGroupSpec("air", "air"), zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", **slab)))
+
+    def through(of: zg.ZoneArrays, fed: np.ndarray, ua: np.ndarray) -> np.ndarray:
+        return vs.through_slab(fed, ua, of.k_slab, of.is_slab)
+
+    plain, held = zones(slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.5), zones(slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.0)
+    air, unfed, shut = np.array([20.0, 21.0]), np.array([7.0, 8.0]), np.zeros(2)
+    circuits = [vs.DrawingCircuit(0.2, 40.0, 0.0, 0.3), vs.DrawingCircuit(0.5, 40.0, 0.0, 0.0), vs.DrawingCircuit(0.1, 40.0, 0.0, 0.0)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        series, kw = through(plain, np.array([1.0, 1.0]), np.array([1.0, 1.0])), through(plain, np.array([0.0, 40.0]), np.array([0.0, 1.0]))
+        none = through(held, shut, shut)
+        rest = vs.slab_at_rest(plain, np.array([0.0, 1.0]), np.array([0.0, 40.0]), air, unfed)
+        loose = vs.slab_at_rest(held, shut, shut, air, unfed)
+        drawn = vs.node_draw([(0, False), (1, True), (1, False)], circuits, [15.0, 40.0, 30.0], air, np.array([0.0, 25.0]), np.array([1.0, 2.0]))
+        two = ThermalParameters.from_config({"mixing_valve_mode": "none", "zone_emitters": {"house": [{"kind": "floor"}, {"kind": "radiators"}]}})
+        own = em.house_emitters(two)
+        idle, lit = own.circuits[0]._replace(share=0.0), own.circuits[1]._replace(share=1.0)
+        with mock.patch.object(vs, "house_emitters", return_value=own._replace(circuits=(idle, lit), masses=(30.0, 0.2))):
+            sure = vs.direct_limits(two, 2.0).sure
+        # Two circuits at 17 and 23 C that take 1 kW/K of a curve at 27 C. By column: 3 kW heat the cold one alone; 8 kW bring the
+        # water to 24 C; the tank alone gives more; what one got of the tank alone it keeps; not behind, left as it was; nothing at all.
+        had = vs.ZoneDelivery(np.array([[1.0, 4.0, 0.5, 2.0, 1.0, 0.0], [1.0, 2.0, 0.0, 1.0, 1.0, 0.0]]), np.array([[0.5, 1.0, 0.5, 0.5, 0.5, 0.0], [0.5, 1.0, 0.0, 0.5, 0.5, 0.0]]))
+        one = vs._at_one_water(had, np.array([[10.0], [4.0]]), np.array([[17.0], [23.0]]), 27.0,
+                               np.array([[2.0, 2.0, 2.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 3.0, 0.0, 0.0]]), np.array([True] * 4 + [False, True]), lambda d: d)
+        # One circuit has all of it, the source's part to the bit: 0.7 kW stays, 0.3 becomes the 2 kW the tank alone gives.
+        sole = vs._at_one_water(vs.ZoneDelivery(np.array([[0.6, 0.2]]), np.array([[0.1, 0.1]])), np.array([[9.0]]), np.array([[20.0]]), 30.0,
+                                np.array([[0.5, 2.0]]), np.array([True, True]), lambda d: d)
+        warm = vs._at_one_water(had, np.zeros((2, 1)), np.array([[27.0], [30.0]]), 27.0, np.zeros((2, 6)), np.array([True] * 6), lambda d: d)
+        # 2 kW of the source and 2 of the tank for the cold one, whatever the curve books for the warm one; 1 where the tank has no more; 14 asked is all.
+        spare = [vs._at_one_water(vs.ZoneDelivery(np.array([[2.0], [-1.0]]), np.array([[kw], [1.0]])), np.array([[10.0], [4.0]]), np.array([[17.0], [23.0]]), 27.0,
+                                  np.zeros((2, 1)), np.array([True]), lambda d, most=most: np.minimum(d, most)) for kw, most in ((1.0, 9.0), (1.0, 1.0), (30.0, 9.0))]
+    lifts = [vs.series_lift([(2.0, 24.0)], 35.0, 26.0, None, vs.SourceStep(kw, None, 5.0), 15.0) for kw in (0.5, 4.0)]
+    dark, unlit = vs.series_lift([(2.0, 30.0), (1.0, 20.0)], 35.0, 40.0, None, vs.SourceStep(0.0, None, 5.0), 5.0)
+    shut_slab = tuple(zg.ZoneGroupSpec(name, name, emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=kw) for name, kw in (("a", 0.5), ("b", 0.0)))
+    with mock.patch.object(vs, "zone_conductances", return_value=[0.5, 0.5]):
+        curve = vs._curve_circuits(replace(ThermalParameters(), zone_groups=shut_slab))
+    floors = {"two_zone_mode": "on", "zone_emitters": {"upper": [{"kind": "radiators"}], "lower": [{"kind": "floor"}]}}
+    still, behind = ThermalState(), ThermalModel(ThermalParameters.from_config({"mixing_valve_mode": "manual", **floors}))
+    direct = ThermalModel(ThermalParameters.from_config({"mixing_valve_mode": "none", **floors}))
+    lifted = ThermalModel(replace(ThermalParameters.from_config({"mixing_valve_mode": "manual", "zone_emitters": {"house": [{"kind": "floor"}]}}), two_zone_enabled=False))
+    air_c = [getattr(direct.simulate_step(still, 1.0, -5.0, wind_speed=wind, dt_hours=0.25), "room_temperature", math.nan) for wind in (0.0, 8.0)]
+    whole = ThermalModel(replace(direct.params, two_zone_enabled=False))
+    shared = [whole.simulate_step(still, 1.0, -5.0, dt_hours=0.25, room_heat_kw=own).room_temperature for own in ((0.3, 0.4), (0.7,), (0.0,))]
+    settled = vs._settled_groups(behind, still, (-6.0, 3.0, 0.0, 120.0), vs._valve_draw_circuits(behind, still, -6.0, 3.0, 0.0), 36.0)
+    asked = []
+    with mock.patch.object(vs, "nzone_valve_delivery", side_effect=vs.nzone_valve_delivery) as again:
+        for cap, room in ((500.0, 20.0), (math.inf, 20.0), (0.05, 90.0), (0.05, 20.0)):
+            begun = ThermalState(room_temperature=room, slab_temperature=room, buffer_tank_temperature=30.0)
+            after = lifted.simulate_step(begun, 0.0, -5.0, dt_hours=0.01, source=vs.SourceStep(cap, None, 5.0))
+            asked.append((again.call_count, after is not None))
+    bare = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("air", "air"),)), np.array([20.0]), np.array([23.0]))
+    alone = zg.house_temperatures(zg.zone_arrays((zg.ZoneGroupSpec("s", "s", emitter_kind="slab", slab_mass_kwh_per_k=7.3, slab_transfer_kw_per_k=0.5),)),
+                                  np.array([20.0]), np.array([23.7]))
+    return {
+        "valve_store.through_slab: in series with the slab, 0 without one or with one that passes nothing": (
+            np.allclose(series, [0.0, 1.0 / 3.0]) and np.allclose(kw, [0.0, 40.0 / 3.0]) and none.tolist() == [0.0, 0.0]),
+        "valve_store.slab_at_rest: between the water and the air, as it was where nothing holds it": (
+            np.allclose(rest, [7.0, (40.0 + 0.5 * 21.0) / 1.5]) and loose.tolist() == [7.0, 8.0]),
+        "valve_store.node_draw: summed by what each circuit heats, a bent one under its node drawing at the least excess": (
+            np.allclose(drawn[0], [em.bent(0.2, 0.1, 0.3), 0.1]) and np.allclose(drawn[1], [0.0, 0.5])
+            and np.allclose(drawn[2], [1.0 + 15.0 * em.bent(0.2, 0.1, 0.3), 2.0 + 3.0]) and np.allclose(drawn[3], [0.0, 20.0])),
+        "emitters.in_series: two equal conductances pass half of one": em.in_series(1.0, 1.0) == 0.5,
+        "valve_store.direct_limits: sure by the lightest thing a circuit heats, one with no share asking nothing": np.isclose(sure, 0.2 / 2.0, rtol=1e-6),
+        "valve_store.series_lift: a source under its need heats the circuits, one over it the store beside them": (
+            np.allclose([float(one[0][0]) for one in lifts], [0.0, -2.0]) and np.allclose([float(one[1][0]) for one in lifts], [0.5, 4.0])),
+        "valve_store.series_lift: a source of 0 kW is off, and a tank over the lift gives all": (
+            [float(kw) for kw in (*dark, *unlit)] == [2.0, 1.0, 0.0, 0.0]),
+        "valve_store._at_one_water: the heat goes where one water brings it, and no circuit under what the tank alone gave it": (
+            np.allclose(one.stores + one.source, [[3.0, 7.0, 2.0, 1.0, 1.5, 0.0], [0.0, 1.0, 0.0, 3.0, 1.5, 0.0]])
+            and np.allclose(one.source.sum(axis=0), had.source.sum(axis=0)) and np.array_equal(one.stores[:, 4], had.stores[:, 4])
+            and not (warm.stores + warm.source).any()),
+        "valve_store._at_one_water: the source heats the circuits before the tank, and the tank adds no more than it can back": (
+            np.allclose([(one.stores + one.source)[:, 0] for one in spare], [[4.0, 0.0], [3.0, 0.0], [10.0, 4.0]])),
+        "valve_store._at_one_water: a single circuit's source stays as it was, its store makes up what the tank alone gives": (
+            sole.source.tolist() == [[0.1, 0.1]] and sole.stores.tolist() == [[0.6, 2.0 - 0.1]]),
+        "valve_store._curve_circuits: a slab that passes nothing is no part of the curve's series": [one[2] for one in curve] == [0.25, 0.5],
+        "zone_physics._unvalved_drive: wind alone, with no rain, cools a house": air_c[1] < air_c[0] - 1e-3,
+        "zone_physics._held_list: two floors' own heat in a house of one zone is their sum": np.isclose(shared[0], shared[1]) and shared[0] > shared[2] + 1e-3,
+        "valve_store._nzone_steady: a house held at a tank level has a state": settled[0] is not None,
+        "valve_store.nzone_valve_delivery: the delivery without the source is worked out only where a capped source leaves the circuits behind": (
+            asked == [(0, True), (0, True), (0, True), (1, True)]),
+        "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
     }
 
 

@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_nzone_steady RETURN_DEL 555e5130",
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:node_draw RETURN_DEL 2b3dbcfd",
   "killed_by": "tests/guard_pins.py",
-  "old": "    return air, slab",
+  "old": "    return ua_air, ua_slab, kw_air, kw_slab",
   "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }

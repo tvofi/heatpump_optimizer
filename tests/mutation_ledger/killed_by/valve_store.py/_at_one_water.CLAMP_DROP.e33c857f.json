@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_at_one_water CLAMP_DROP e33c857f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return got._replace(stores=np.where(behind, np.maximum(got.stores, unaided_kw - lifted), got.stores))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return got._replace(stores=np.where(behind, (got.stores), got.stores))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

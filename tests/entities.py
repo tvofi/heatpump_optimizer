@@ -3862,6 +3862,17 @@ def _p2_match_node(types, pattern, pre):
     return m
 
 
+def _p2_match_series(n, parents):
+    """``a * b / (a + b)``, as an operator or as ``np.divide``: the quotient of a product by a sum that shares a term."""
+    over = ((n.left, n.right) if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div)
+            else n.args[:2] if isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "divide" else ())
+    if len(over) != 2 or not all(isinstance(e, ast.BinOp) for e in over):
+        return False
+    top, low = over
+    return (isinstance(top.op, ast.Mult) and isinstance(low.op, ast.Add)
+            and bool({ast.unparse(top.left), ast.unparse(top.right)} & {ast.unparse(low.left), ast.unparse(low.right)}))
+
+
 def _p2_match_channel_line(n, parents):
     """The channel line, 0.05 kW, however it is spelt (D8-s1-01): EVERY
     comparison against the literal 0.05, chained or not and whatever its
@@ -4767,6 +4778,17 @@ def _p2_registry(sources):
                  "ledger.py::build_savings_row":
                      "reads the row's own baseline_name and actual_name",
              }),
+        # D7-s4-01 (#5406): two conductances in series, a * b / (a + b), whatever their names.
+        dict(fact="conductances_in_series", finding="D7-s4-01", match=_p2_match_series,
+             owners=["valve_store.py::through_slab", "emitters.py::in_series"],
+             dispositions={
+                 "valve_store.py::coupling_flux_kw":
+                     "two tanks' capacities, kWh/K: the heat that evens them out",
+                 "heat_energy.py::HeatEnergyMeter._fold_dhw_step":
+                     "a share of the time seen, not a conductance",
+                 "thermal_model.py::saturation_vapor_pressure":
+                     "the Magnus fit's own fraction",
+             }),
     ]
 
 
@@ -4893,6 +4915,10 @@ _P2_CENSUSES = {
     "buffer_modelled_publish": (
         "tests/features_plan.py",
         "#4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty"),
+    # D2-s1-01 (#5114): a step and its batch twin are one law, to the last bit.
+    "one_zone_step_parity": (
+        "tests/features_surface.py",
+        "a one-zone house stepped ends on the floats of the same schedule run whole"),
 }
 
 
@@ -5049,6 +5075,9 @@ _P2_PLANTS["plan_spend"] = (
 )
 _P2_PLANTS["adopted_currency_passed"] = (
     "\n\ndef _p2_plant(hass, feed):\n    return figure_currency(hass, feed)\n"
+)
+_P2_PLANTS["conductances_in_series"] = (
+    "\n\ndef _p2_plant(ua, k_slab):\n    return ua * k_slab / (ua + k_slab)\n"
 )
 _P2_PLANTS["meter_floor_rows"] = (
     "\n\ndef _p2_plant(booked, metered):\n    return below_meter_floor(booked, metered)\n"

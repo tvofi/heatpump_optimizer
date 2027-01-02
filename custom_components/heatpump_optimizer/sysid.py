@@ -57,7 +57,8 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import zone_heat, bent, house_emitters, House, opened_house, slabs, zone_conductances
+from .emitters import zone_heat, house_emitters, House, opened_house, slabs, zone_conductances
+from .valve_store import node_draw, slab_at_rest, through_slab
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -238,7 +239,7 @@ def _held_linear_terms(
     """Steady-state balance matrix, total heat shares, and slab heat shares for linear emitters."""
     if valved:
         ua = np.array(zone_conductances(p))
-        gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
+        gives = np.where(zones.is_slab, through_slab(ua, ua, zones.k_slab, zones.is_slab), ua)
         return base_bal + np.diag(gives), gives, gives
     if h is not None and not h.alone:
         every, beside = zone_heat(h, [c.share for c in h.circuits])
@@ -267,24 +268,18 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
     if valved and h is not None and (bool(h.bend) or not h.alone):
         k_n = len(zones.c_air)
         air, slab, driver = np.full(k_n, observed), np.full(k_n, observed), observed + 15.0
+        places = [(c.zone, c.slab is not None) for c in h.circuits]
         for _ in range(30):
-            ua_air, ua_slab = np.zeros(k_n), np.zeros(k_n)
-            for c in h.circuits:
-                nd = float(air[c.zone] if c.slab is None else slab[c.zone])
-                u_eff = bent(c.ua, max(driver - nd, 0.1), c.bend)
-                if c.slab is None:
-                    ua_air[c.zone] += u_eff
-                else:
-                    ua_slab[c.zone] += u_eff
-            series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
-            gives = ua_air + series
+            ua_air, ua_slab, _, _ = node_draw(places, h.circuits, [driver] * len(places), air, slab, np.zeros(k_n))
+            gives = ua_air + through_slab(ua_slab, ua_slab, zones.k_slab, zones.is_slab)
             driver, air = _solve_held(base_bal + np.diag(gives), gives)
-            slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
+            slab = slab_at_rest(zones, ua_slab, ua_slab * driver, air, air)
         heat = gives * (driver - air)
     else:
         balance, gives, slab_share = _held_linear_terms(p, zones, h, base_bal, valved)
         driver, air = _solve_held(balance, gives)
         heat = gives * (driver - air) if valved else gives * driver
+        # Written from the heat, not by ``slab_at_rest``: the same figure, another last bit.
         slab = air + np.divide(heat if valved else slab_share * driver, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))
     tank = driver if valved else ThermalState.buffer_tank_temperature
     stood = p.buffer_tank_heat_loss_coefficient * (driver - p.buffer_room_temp) if valved else 0.0

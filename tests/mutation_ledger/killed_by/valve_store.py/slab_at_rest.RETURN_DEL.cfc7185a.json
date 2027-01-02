@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_prep_lift RETURN_DEL 96b6483b",
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:slab_at_rest RETURN_DEL cfc7185a",
   "killed_by": "tests/guard_pins.py",
-  "old": "    return lift_c, prep, bool(np.any(np.isfinite(source.capacity_kw)))",
+  "old": "    return rest",
   "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }

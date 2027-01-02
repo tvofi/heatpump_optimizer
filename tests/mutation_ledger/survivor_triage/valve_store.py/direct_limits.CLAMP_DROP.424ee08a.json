@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:direct_limits CLAMP_DROP 424ee08a",
-  "old": "    sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt_hours, 1e-6)).min()))",
-  "reason": "Equivalent (CLAMP_DROP). NumPy float64 division by 0.0 yields +inf (no exception), and min(ua, +inf) equals ua, matching min(ua, c_node / 1e-6) for every physical positive c_node.",
-  "verdict": "equivalent"
-}

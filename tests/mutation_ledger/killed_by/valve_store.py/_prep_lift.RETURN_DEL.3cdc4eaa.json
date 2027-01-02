@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_prep_lift RETURN_DEL 3cdc4eaa",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return lift_c, prep, math.isfinite(source.capacity_kw), [bool(np.all(pos)) for _, _, pos, _, _ in prep]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
