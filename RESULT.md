@@ -6,7 +6,7 @@ The shape holds: one queue, one record, one way out. The first six points are an
 
 ## Blocks
 
-Part 1, the record and design reviews:
+Part 1, the record and design reviews. 24, 3, 4 and 18 were tried together on a copy of the prototype (part1-changes.patch: 48 lines come, 8 go; part1-probe.py): their tests pass, and the designer's trials design, deliver, closerace, race and tell too.
 - 24 (Shape 3, 4). A reviewer that writes one more sign of life after `done`: the verdict leaves the board and the pass never closes it, so it is unseen again. It came with the answer to 1. The result must stand while RESULT.md is the one `done` pushed. Run.
 - 3 (Shape 3). A seat that types another's id: `say` and `done` never compare the seat with the claim. Its `done` is accepted, and the holder's STOP is shown to it and counts as read. Both must refuse. Run.
 - 4 (Shape 3). A seat whose call is cut after the push: a message counts as read before it is printed, and never comes again. Mark what the call before printed. Run.

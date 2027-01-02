@@ -7,6 +7,8 @@ Your section answers the first version's six; here they are 1, 2, 9, 5, 6 and 11
 
 ## Open, blocks
 
+The changes of 24, 3, 4 and 18 were tried together on a copy of your prototype: part1-changes.patch beside this file, 48 lines come and 8 go in `spike/jobs.py`. part1-probe.py runs their tests through the command line, all pass; your trials design, deliver, closerace, race and tell pass on it too. One difference to know: a message counts as read only when the command has printed it, so code that calls `say()` as a function gets it again.
+
 24. **NEW, from the answer to 1. Part 1. A sign of life after `done` takes the verdict back.** Run: `done`: RETURNED. Then `say "one more word"`, no folder: the board is empty, the pass never closes it, and the verdict is unseen again. Today's wait_for.sh knows the case and sends no sign of life once `done` is posted; `say` and `wait` of the note have no such stop.
     Change: the result stands while RESULT.md at the tip is the one `done` pushed; only a `say` that changes RESULT.md takes it back. Test: `done`, then a bare `say`: still RETURNED; `done`, then `say` with another RESULT.md: held.
 
@@ -14,9 +16,9 @@ Your section answers the first version's six; here they are 1, 2, 9, 5, 6 and 11
    Change: `say` and `done` refuse when the first commit's `Seat:` is another; `unknown` passes. Test: the second seat is refused and the message is still unread for the first.
 
 4. **Part 1. A message counts as read before the seat has seen it.** Run, still so: `say` writes `Read: <n>` and pushes, then prints. Cut in between, by a tool's time limit for instance, the next `say` prints nothing, and the lead sees it as read. `done` has the same order: a STOP that arrives meanwhile is printed after the result is final.
-   Change: `say` marks as read what the call BEFORE it printed, so a cut call shows a message twice, never not at all; `done` refuses while one is unread. Test: the cut; mutation: the order.
+   Change: after printing, the call notes in the seat's own box how many it has shown, and the next call carries that number as `Read:`. A cut call shows a message again, never not at all; `done` refuses while one is unread. Test: the cut; mutation: the order.
 
-18. **Part 1. One wrong header stops everybody.** `add` checks the id and nothing else. Run, still so: a brief with `Rank: CP`: `take` ends in a traceback for every seat of that model, though a good job is open. `Silent: 1h` on a held job: `board` ends in a traceback, prints nothing and exits 1, the code for "something owed". A wrong Subject or a short Head shows only at `done`, when the review is spent.
+18. **Part 1. One wrong header stops everybody.** `add` checks the id and nothing else. Run, still so: a brief with `Rank: CP`: `take` ends in a traceback for every seat of that model, though a good job is open. `Silent: 1h` on a held job: `board` ends in a traceback, prints nothing and exits 1, the code for "something owed". A wrong Subject or a short Head shows only at `done`, when the review is spent. And the words of Kind are fixed nowhere: the note writes `fix review` and `design review`, the trials `review` and `design-review`, while 1b and step 8 will ask by that word.
     Change: `add` refuses a Kind it does not know, a Rank or Silent that is no number, a Head that is not 40 hex, and a design review whose `design/<Subject>` is not at that Head. Whatever else goes wrong in `board` is exit 2. Test: each refused at `add`; one broken brief in the queue is a line on the board, and the others still go out.
 
 6. **What is left, part 1.** cloud_dispatch.py:448-452 tells each design reviewer to run `bus.sh push-design-verdict`, which 1b removes, while prompts change in part 3. Move that prompt to 1b. And part 3: replan.py:1023-1056 takes `dispatch/<topic>` as its sign that a group is being worked on; it is not in the list.

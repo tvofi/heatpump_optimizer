@@ -1,0 +1,128 @@
+--- a/spike/jobs.py
++++ b/spike/jobs.py
+@@ -115,16 +115,40 @@
+     return m[1].strip() if m else default
+ 
+ 
++def wrong(brief):
++    """What is wrong with a brief's header, "" when nothing is."""
++    kind = header(brief, "Kind").replace("-", " ")
++    if kind not in ("fix", "tool", "design", "finder", "triage", "review", "fix review", "design review") or not header(brief, "Model"):
++        return f"no such Kind or no Model: {kind!r}"
++    bad = [k for k in ("Rank", "Silent") if not re.fullmatch(r"\d+", header(brief, k, "1"))]
++    if "review" in kind and not re.fullmatch("[0-9a-f]{40}", header(brief, "Head")):
++        bad.append("Head")
++    return " and ".join(bad) and f"{' and '.join(bad)} cannot be read"
++
++
++def seen(jid, n=None):
++    """How many messages this seat's box has printed: written after the printing, so a call that is cut shows them again."""
++    p = os.path.join(git("rev-parse", "--absolute-git-dir"), f"jobs-read-{jid}")
++    if n is not None:
++        with open(p, "w") as f:
++            f.write(str(n))
++    return int(open(p).read()) if os.path.exists(p) else 0
++
++
+ def add(jid, path):
+     brief = open(path, encoding="utf-8").read()
+     if not ID.fullmatch(jid):
+         raise Refused(f"{jid}: small letters, digits, . and -")
++    if why := wrong(brief):
++        raise Refused(f"{jid}: {why}")
+ 
+     def edit(names, at):
+         if jid + ".md" in names or JOB + jid in at or DONE + jid in at:
+             raise Refused(f"{jid} has been used: one job, one record")
++        if header(brief, "Kind").startswith("design") and "review" in header(brief, "Kind") and at.get("refs/heads/design/" + header(brief, "Subject"))!=header(brief, "Head"):
++            raise Refused(f"{jid}: design/{header(brief, 'Subject')} is not at that Head")
+         return {**names, jid + ".md": blob(brief)}, f"add {jid}", []
+-    lead(edit, JOB + jid, DONE + jid)
++    lead(edit, JOB + jid, DONE + jid, "refs/heads/design/*")
+ 
+ 
+ def tell(jid, text):
+@@ -147,8 +171,9 @@
+ 
+ 
+ def result(tip):
+-    """The first line of a finished record, "" while its seat holds it: only `done` marks its commit."""
+-    return first_line(files(tip)) if re.search("^Result: done$", git("log", "-1", "--format=%B", tip), re.M) else ""
++    """The first line of a finished record, "" while its seat holds it: it stands while RESULT.md is the one `done` pushed."""
++    last = git("rev-list", "--first-parent", "-1", "--grep=^Result: done$", tip)
++    return first_line(files(tip)) if last and files(last)["RESULT.md"]==files(tip)["RESULT.md"] else ""
+ 
+ 
+ def verdict(first, brief, at):
+@@ -208,6 +233,9 @@
+             continue
+         jid = n[:-3]
+         tip = recs.pop(jid, None)
++        if bad := wrong(read(names[n])):
++            out.append(f"BROKEN {jid} {(tip or '-')[:12]} {bad}")
++            continue
+         if not tip:
+             out.append(f"OPEN {jid} -")
+             continue
+@@ -237,7 +265,7 @@
+     """The first open job of this model that nobody holds, by its rank: creating its branch is the claim."""
+     at = refs(Q, JOB + "*")
+     briefs = {n[:-3]: read(b) for n, b in files(at.get(Q)).items() if n.endswith(".md") and JOB + n[:-3] not in at}
+-    for jid in sorted((j for j, b in briefs.items() if header(b, "Model")==model and seat() not in header(b, "Not").split()), key=lambda j: (int(header(briefs[j], "Rank", "50")), j)):
++    for jid in sorted((j for j, b in briefs.items() if header(b, "Model")==model and not wrong(b) and seat() not in header(b, "Not").split()), key=lambda j: (int(header(briefs[j], "Rank", "50")), j)):
+         c = commit(tree({}), f"take {jid}\n\nSeat: {seat()}\nFrom: {at[Q]} {os.getpid()} {time.time_ns()}")
+         if push((JOB + jid, None, c)):
+             return jid, briefs[jid]
+@@ -253,6 +281,10 @@
+     if ref not in at or jid + ".md" not in names:
+         raise Refused(f"{jid} is closed: stop")
+     old = files(at[ref])
++    m = re.search(r"^Seat: (\S+)$", git("log", "--first-parent", "--max-parents=0", "--format=%B", at[ref]), re.M)
++    holder = m[1] if m else "unknown"
++    if "unknown" not in (holder, seat()) and holder!=seat():
++        raise Refused(f"{jid} is held by another seat")
+     new = {}
+     for root, _, fs in os.walk(folder or ""):
+         for f in fs:
+@@ -260,9 +292,11 @@
+             new[os.path.relpath(p, folder)] = blob(open(p, encoding="utf-8").read())
+     if result:
+         verdict(first_line(new), read(names[jid + ".md"]), at)
+-    read_to = int((re.findall(r"^Read: (\d+)$", git("log", "-1", "--first-parent", "--format=%B", at[ref]), re.M) or ["0"])[0])
++    read_to = seen(jid)
+     said = read(names[jid + ".say"]).splitlines() if jid + ".say" in names else []
+-    c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}" + "\nResult: done" * result, at[ref], work)
++    if result and said[read_to:]:
++        raise Refused("not handed in, read this first: " + " | ".join(said[read_to:]), len(said))
++    c = commit(tree({**old, **new}), f"{text}\n\nRead: {read_to}" + "\nResult: done" * result, at[ref], work)
+     if not push((ref, at[ref], c)):
+         raise Refused(f"{jid}'s record moved under this seat: another writer, or it was closed")
+     return said[read_to:]
+@@ -275,7 +309,8 @@
+             print(f"CLAIMED {jid}\n\n{brief}" if jid else brief)
+         elif a[0] in ("say", "done"):
+             for m in say(a[1], a[2] if a[0]=="say" else "done", a[3] if a[0]=="say" and len(a) > 3 else a[2] if a[0]=="done" else None, a[0]=="done", a[4] if a[0]=="say" and len(a) > 4 else None):
+-                print("MESSAGE", m)
++                print("MESSAGE", m, flush=True)
++                seen(a[1], seen(a[1]) + 1)
+         elif a[0]=="board":
+             lines = board()
+             print("\n".join(lines) or "nothing owed")
+@@ -286,11 +321,16 @@
+             {"add": add, "tell": tell, "close": close}[a[0]](*a[1:])
+         return 0
+     except Refused as e:
+-        print(f"REFUSED {e}")
++        print(f"REFUSED {e.args[0]}", flush=True)
++        if len(e.args) > 1:
++            seen(a[1], e.args[1])
+         return 1
+     except Unread as e:
+         print(f"UNREAD {e}")
+         return 2
++    except Exception as e:
++        print(f"UNREAD {type(e).__name__}: {e}")
++        return 2
+ 
+ 
+ if __name__=="__main__":
