@@ -479,11 +479,11 @@ _RESTORES: WeakKeyDictionary[Any, asyncio.Event] = WeakKeyDictionary()
 # cancel the pump ran at nameplate power and maximum displace until the
 # plan-stale gate. The same weak-map discipline as ``_STATES``.
 _PLAN_BASES: WeakKeyDictionary[Any, CurrentAction] = WeakKeyDictionary()
-# The operation mode each base was adopted in (``base_mode``).
-_BASE_MODES: WeakKeyDictionary[Any, str] = WeakKeyDictionary()
+# The fixed mode whose own action each base is (``base_mode``).
+_BASE_MODES: WeakKeyDictionary[Any, str | None] = WeakKeyDictionary()
 
 
-def adopt_plan(coord: Any, action: CurrentAction) -> None:
+def adopt_plan(coord: _BoostCoord, action: CurrentAction, fixed: str | None = None) -> None:
     """Adopt ``action`` as the plan base the cycle overlays onto (#1752).
 
     Every whole-dict writer of the running action -- the solve, the fixed
@@ -492,9 +492,9 @@ def adopt_plan(coord: Any, action: CurrentAction) -> None:
     so a cancelled or expired boost disappears on the next cycle whatever
     that cycle's solve outcome is. The slot itself is written by the
     coordinator's ``adopt_action`` (#1739): the state transition has one
-    owner.
+    owner. ``fixed`` names the mode whose own action it is, not a plan's.
     """
-    _PLAN_BASES[coord], _BASE_MODES[coord] = action, coord.mode
+    _PLAN_BASES[coord], _BASE_MODES[coord] = action, fixed
     coord.adopt_action(action)
 
 
@@ -504,16 +504,18 @@ def plan_base(coord: Any) -> CurrentAction | None:
 
 
 def base_mode(coord: Any) -> str | None:
-    """The operation mode :func:`plan_base` was adopted in; None before any. It is not the mode in force where
-    a mode was chosen and no cycle has come to its end since."""
+    """The fixed mode whose own action :func:`plan_base` is; None for a plan's, and before any. It is not the mode
+    in force where a mode was chosen and no cycle has come to its end since."""
     return _BASE_MODES.get(coord)
 
 
-async def carry_out(coord: Any, action: Callable[[], CurrentAction], actuate: Callable[[], Awaitable[Any]]) -> None:
+async def carry_out(
+    coord: _BoostCoord, mode: str, action: Callable[[], CurrentAction], actuate: Callable[[], Awaitable[Any]],
+) -> None:
     """Comfort and Boost in a cycle whose reads failed, as where no price covers now. Neither asks a price, so the
     mode's ``action`` is adopted and written as in any cycle. A timed pause in it ends on time (#5817)."""
-    if coord.mode in (MODE_COMFORT, MODE_BOOST):
-        adopt_plan(coord, action())
+    if mode in (MODE_COMFORT, MODE_BOOST):
+        adopt_plan(coord, action(), mode)
         await actuate()
 
 

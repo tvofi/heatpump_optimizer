@@ -961,12 +961,12 @@ async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False, off=False, p
         for m in [_MODE_OFF] * off + [mode] * (mode is not None):
             await c.async_set_mode(m, refresh=False)
             if m == _MODE_OFF:
-                _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
+                _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action(), m)
                 await c._actuate_plan()
         if pause is not None:
             dhw = _LG_PINS.PIN_OFF if pause == "both" else None
             row = _LG_PINS.apply_fixed_pin(c._fixed_mode_action(), _LG_PINS.FixedPins(_LG_PINS.PIN_OFF, dhw, dhw is None), 0.0, 2.0)
-            _fh_coordinator.boost.adopt_plan(c, row)
+            _fh_coordinator.boost.adopt_plan(c, row, mode)
             await c._actuate_plan()
         await _start(c._async_update_data())
         if hung:
@@ -1017,7 +1017,7 @@ async def _lg_gone_scn(mode, adopted):
     c._last_optimization = _fh_dt.now() - timedelta(hours=10)
     if adopted is not None:
         c._mode = adopted
-        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
+        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action(), adopted)
     c._mode = mode
     return _fh_coordinator._plan_let_go(c)
 
@@ -1027,6 +1027,32 @@ R.check(
     "#5817: in Comfort and Boost a stale plan's action and Off's are let go; null controls: neither Comfort's nor "
     "Boost's own is, and in Off nothing, which hands back by itself",
     _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4], f"{_lg_gone!r}",
+)
+
+
+async def _lg_base_scn(way):
+    """The mode the base is noted under: after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    plan = _fh_coordinator.boost.base_mode(c)
+    await c.async_set_mode(_LG_COMFORT, refresh=False)
+
+    async def _reads():
+        if way == "failed":
+            raise _fh_update_failed("no price covers now")
+
+    c._async_read_inputs = _reads
+    try:
+        c._pipeline.effects.fixed_mode() if way == "solve" else await c._async_update_data()
+    except _fh_update_failed:
+        pass
+    return plan, _fh_coordinator.boost.base_mode(c)
+
+
+_lg_bases = {w: _asyncio.run(_lg_base_scn(w)) for w in ("cycle", "solve", "failed")}
+R.check(
+    "#5817: a plan's action is noted under no fixed mode, and Comfort's own under Comfort on each way it is adopted",
+    _lg_bases == dict.fromkeys(("cycle", "solve", "failed"), (None, _LG_COMFORT)), f"{_lg_bases!r}",
 )
 _lg_calls = []
 _fh_coordinator.frost_hold.let_go(_fh_coordinator.pump_arbiter.ArbiterState(), lambda: _lg_calls.append(1), True)
