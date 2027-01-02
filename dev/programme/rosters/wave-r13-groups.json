@@ -4699,7 +4699,7 @@
     "Step 2 of the gate design (the smallest trial) is built and reviewed \"merge\" at handoff-wip/r13-gate-trial 53a9d71a08 (probe/pre-t-review-r13-gate-1a) and is in no pull request. The review's note, also in #5040: in tools/ci/gate.py told() prints outside the try of shadow(); one try around the whole of told() is worth doing before the trial runs. After the merge: run the trial of design section 2 (a draft pull request, never merged) and record whether it passed. Step 3 (one timed full set) and a new approved design for step 4 precede step 4."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
     "commit": "0875fa9d26dcabd0adacbb5033cac146ce5ca599",
     "last_step": "",
@@ -5124,7 +5124,7 @@
     "From the Forward-carry of #5038 (probe/pre-t-review-r13-loops-end-5), not in the roster: (1) no self-test row holds the RENEW line against a full disk; (2) a lone surrogate in head_ref or name raises past _say and the hook's print. handoff-wip/r13-loops-end-p2 (9252fb3197) changes beatd.py, its page and train.sh only: settle both there or say why not."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
