@@ -2731,9 +2731,9 @@ def select_pr_jobs(
     passes: dict[str, int] = {"pass1": 0, "pass2": 0, "pass3": 0, "pass4": 0}
     spent = 0.0
 
-    def _try_add(job: dict[str, Any], cost: float, pass_name: str, *, allow_first: bool = False) -> bool:
+    def _try_add(job: dict[str, Any], cost: float, pass_name: str) -> bool:
         nonlocal spent
-        if chosen_jobs and spent + cost > budget_s and not allow_first:
+        if spent + cost > budget_s:  # a house that is longer than all the seconds there are is the night's
             return False
         chosen_jobs.append(job)
         spent += cost
@@ -2754,7 +2754,7 @@ def select_pr_jobs(
         for _again, h, tax in sorted(ranked, key=lambda row: row[0]):  # a house of each kind first
             hid = str(h["id"])
             job = {"kind": "curated", "id": hid, "entry": dict(h), "axis_a": tax["axis_a"], "axis_b": tax["axis_b"]}
-            if _try_add(job, 2.0, "pass1", allow_first=(not chosen_jobs)):
+            if _try_add(job, 2.0, "pass1"):
                 seen_cur.add(hid)
         return {
             "jobs": chosen_jobs,
