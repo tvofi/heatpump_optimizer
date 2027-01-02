@@ -2413,7 +2413,7 @@
       "scenario_invalid_number": "Syötä kelvollinen luku: {refused_fields}.",
       "too_many_pv_forecast_entities": "Valitse enintään 8 aurinkotuotannon ennusteanturia.",
       "pv_forecast_unreadable": "Anturin attribuuteissa ei ole luettavaa ennustesarjaa (forecast, detailedForecast, detailedHourly tai watts). Pelkän tilan näyttävä anturi ei anna ennustejaksoa.",
-      "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement.",
+      "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh), tai sen arvot ovat liian suuria ilmoitetulle yksikölle: yli 150 kW, usein watteja kW-merkinnällä. Aseta anturille forecast_unit tai unit_of_measurement.",
       "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen.",
       "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
       "assistant_brief_failed": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle. Tarkistettava tallennettu arvo: {refused_fields}. Korjaa se ja yritä uudelleen.",
