@@ -4158,9 +4158,9 @@ def sweep_combinations() -> list[dict]:
         dict(season="winter", building="typical_slab", dhw=True, hours=16, cycling=0.5,
              stop_probability=0.5, label="winter/1z/dhw/priced-stop"),
     ])
-    # Every other kind of house there is (house_kind), a summer day each but for
-    # the small tanks below. A day of 24 hours, as a home plans it: under 16 the
-    # solver runs its starts in another way.
+    # Every other kind of house there is (house_kind), a summer day each. A day of
+    # 24 hours, as a home plans it: under 16 the solver runs its starts in
+    # another way.
     _groups = SOLVE_SHAPES["zone-groups"]
     _stores = {
         "tank": {"dhw": False, "config": {**_valve, "mixing_valve_mode": "manual"}, "state": {"buffer_tank_temperature": 32.0}},
@@ -4171,8 +4171,9 @@ def sweep_combinations() -> list[dict]:
         **{name: {"dhw": True, **{k: SOLVE_SHAPES[name][k] for k in ("config", "state")}} for name in ("wood-coil", "one-store")},
     }
     for zones, two_zone, more, names in (
+        ("1z", False, {"config": {}, "state": {}}, ("small-tank",)),
         ("2z", True, {"config": {}, "state": {}}, ("small-tank", "one-store")),
-        ("groups", False, _groups, ("tank", "wood-tank", "wood-coil", "one-store")),
+        ("groups", False, _groups, tuple(_stores)),
     ):
         for name in names:
             combinations.append(
@@ -4183,7 +4184,9 @@ def sweep_combinations() -> list[dict]:
     # Little water behind a valve (#5434): the walk takes four to nine sub-steps
     # a step, and a winter day of it is the dearest solve there is, 42 s here for
     # two zones. So the day is whole and the solve is cut short: the rows see
-    # what each evaluation costs, and summer/2z/small-tank how many there are.
+    # what each evaluation costs. How many there are is fixed by the budget; only
+    # the summer days above show that, and a heating day that takes more of them
+    # in a house with a small tank is not seen.
     _CUT_SHORT = solve_work.LEAST_UNITS / 16
     for label, two_zone, name, more in (
         ("1z/small-tank", False, "small-tank", {}),
@@ -4198,10 +4201,11 @@ def sweep_combinations() -> list[dict]:
                  state={**_stores[name]["state"], **more.get("state", {})},
                  **({"hybrid_cost": 1.2} if "hybrid" in label else {}), label=f"winter/{label}")
         )
-    # A day with heating for the other kinds of house with a store.
+    # A day with heating for the other kinds of house with a store or zone groups.
     # Above they stand in summer, where a quick solve is over after two
     # evaluations; quick_population reads it on these.
-    for label in ("summer/2z/space/valve-direct-slab", "summer/wood-coil/dhw", "summer/one-store/dhw"):
+    for label in ("summer/2z/space/valve-direct-slab", "summer/2z/space/wood-two-tank", "summer/zone-groups/dhw",
+                  "summer/wood-coil/dhw", "summer/one-store/dhw"):
         summer = next(c for c in combinations if c["label"] == label)
         combinations.append({**summer, "season": "shoulder", "label": label.replace("summer", "shoulder")})
     return combinations
@@ -4448,10 +4452,11 @@ if __name__ == "__main__":
         "a sweep of one no-valve plant must leave the valve axes unsampled",
     )
 
-    _walked: dict[str, int] = {}
+    _walked: dict[str, int] = {}  # by kind, the solves a work budget cuts short left out
     for _opt, _inputs in built_plants(sweep_combinations()).values():
-        _kind = house_kind(_opt.model.params)
-        _walked[_kind] = max(_walked.get(_kind, 0), sub_steps(_opt))
+        if _inputs.limits.work_budget is None:
+            _kind = house_kind(_opt.model.params)
+            _walked[_kind] = max(_walked.get(_kind, 0), sub_steps(_opt))
     R.check(
         "the sweep walks several sub-steps a step behind a small tank, a kind of its own for each kind of zones (#5434)",
         {kind for kind, steps in _walked.items() if steps > 1}
@@ -4462,8 +4467,8 @@ if __name__ == "__main__":
         season="summer", two_zone=False, dhw=True, label="x",
         **{k: SOLVE_SHAPES["wood-coil"][k] for k in ("config", "state")})])["x"][0].model.params
     R.check(
-        "every kind of house house_kind can name is in the sweep, or cannot be built; "
-        "one that left the sweep is named",
+        "every kind of house house_kind can name is in the sweep with a solve no budget "
+        "cuts short, or cannot be built; one that left the sweep is named",
         not unswept_kinds(_walked)
         and unswept_kinds(set(_walked) - {"zone groups, a tank"}) == ["zone groups, a tank"]
         and not set(UNBUILT_KINDS) & set(_walked)
