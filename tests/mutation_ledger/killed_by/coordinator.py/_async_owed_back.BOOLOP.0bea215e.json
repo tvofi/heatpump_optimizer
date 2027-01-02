@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_async_owed_back BOOLOP 0bea215e",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    refused = not coord.last_update_success and isinstance(coord.last_exception, ConfigEntryAuthFailed)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`refused = not coord.last_update_success or isinstance(coord.last_exception, ConfigEntryAuthFailed)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}
