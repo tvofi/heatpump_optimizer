@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:Ring.recent BOOLOP f0d16ca8",
+  "killed_by": "tests/features_surface.py",
+  "old": "        kept = [v != NONE and v * QUARTERS + place > self.last - QUARTERS for place, v in enumerate(self.cells[\"lap\"])]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kept = [v != NONE or v * QUARTERS + place > self.last - QUARTERS for place, v in enumerate(self.cells[\"lap\"])]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

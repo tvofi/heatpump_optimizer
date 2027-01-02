@@ -2506,7 +2506,7 @@ R.check(
 # hot-water block unconditionally, so a space-heating plan on a no-DHW
 # install advertised a hot-water schedule nobody configured. The gate is
 # the payload's own `dhw_enabled`, the flag the DHW entities' availability
-# already rides on (`_DHWEntityMixin`). The fixture below is deliberately
+# already rides on (`entity.HOT_WATER`). The fixture below is deliberately
 # hostile: the DHW values ARE in the payload, so only the gate can keep
 # them off the entity.
 _DHW_BLOCK_KEYS = (
@@ -3396,7 +3396,7 @@ R.check(
 )
 # And the null control: with the reading good, it is available as before, so
 # the gate is not simply switching the entity off.
-_mixed_ok = sensor.MixedHotWaterSensor(FakeCoordinator(DATA), ENTRY)
+_mixed_ok = sensor.MixedHotWaterSensor(FakeCoordinator(DATA, _config={const.CONF_DHW_TEMP_ENTITY: "sensor.tank"}), ENTRY)
 R.check(
     "and it is still available when the tank really is being read",
     _mixed_ok.available,
@@ -3889,12 +3889,16 @@ def _p2_match_channel_line(n, parents):
 
 
 def _p2_match_literal_domain(domains):
-    """``*.async_call("<domain>", ...)``: an entity write naming its domain
+    """``*.async_call("<domain>", ...)``, or the write door's ``call`` and ``send_command``,
+    which take ``hass`` first: an entity write naming its domain
     as a literal rather than taking it from the entity."""
     def m(n, parents):
-        return (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-                and n.func.attr == "async_call" and n.args
-                and isinstance(n.args[0], ast.Constant) and n.args[0].value in domains)
+        if not isinstance(n, ast.Call):
+            return False
+        at = {"async_call": 0, "call": 1, "send_command": 1}.get(getattr(n.func, "attr", getattr(n.func, "id", None)))
+        return (at is not None and len(n.args) > at
+                and isinstance(n.args[at], ast.Constant) and n.args[at].value in domains)
+    m.live = True  # no writer spells one any more; the plant in _P2_PLANTS shows that the rule still finds one
     return m
 
 
@@ -3930,7 +3934,8 @@ _P2_CYCLE = {
 #: Steps pinned in `_P2_FENCED` (subset of the cycle's fenced calls; #1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "_async_hand_back", "_async_restate_comfort", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "_async_hand_back", "_async_restate_comfort", "_back", "boost.carry_out", "day_record.async_note_cycle", "early_cutoff.arm",
+    "pump_arbiter.apply", "room_record.async_note_and_refresh",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",
@@ -4227,11 +4232,7 @@ def _p2_registry(sources):
              match=_p2_match_literal_domain(
                  {"select", "switch", "input_select", "input_boolean", "number", "input_number"}),
              owners=["pump_arbiter.py::on_off_service"],
-             dispositions={
-                 "coordinator.py::HeatPumpOptimizerCoordinator._command_frequency":
-                     "the compressor_freq slot is number-only "
-                     "(config_flow's _entity_of('number'))",
-             }),
+             dispositions={}),
         # #1644 (D1-s2-51, D1-s2-91): a cycle step owns its own failure. The
         # owner is the fence; `requires` names the steps it must still hold.
         dict(fact="fenced_cycle_step", finding="D1-s2-51",
@@ -4515,9 +4516,9 @@ def _p2_registry(sources):
              dispositions={}),
         dict(fact="evidence_attributes", finding="R10-CLONE-2238",
              match=_p2_match_node(
-                 ast.Assign, r"\['waiting_for'\] = self\._waiting_for$",
+                 ast.Assign, r"\['waiting_for'\] = (self|entity)\._missing\(\)$",
                  lambda n: isinstance(n.targets[0], ast.Subscript)),
-             owners=["sensor.py::_WaitsForEvidenceMixin._evidence_attributes"],
+             owners=["sensor.py::_evidence_attributes"],
              dispositions={}),
         dict(fact="ranked_peak_lists", finding="R10-CLONE-2238",
              match=_p2_match_node(
@@ -4622,6 +4623,8 @@ def _p2_registry(sources):
                  lambda n: getattr(n.func, "attr", None) == "fromisoformat"
                  and getattr(n.func.value, "id", None) == "datetime"),
              owners=["drift.py::stored_instant"], dispositions={
+                 "drift.py::_parsed":
+                     "stored_instant's own parse, kept between its calls; its one caller applies the zone and the range",
                  "price_model.py::_noon":
                      "synthesises '{day}T12:00:00' from an ISO day string; cannot overflow UTC",
                  "price_model.py::_entries_by_day":
@@ -5110,7 +5113,7 @@ _P2_PLANTS.update({
         ("plan_window_count", "n",
          "return metering_windows(np.zeros(n)).size"),
         ("evidence_attributes", "self, attrs",
-         "attrs['waiting_for'] = self._waiting_for"),
+         "attrs['waiting_for'] = self._missing()"),
         ("ranked_peak_lists", "ranked",
          "return [kw for kw, _ in ranked]"),
         ("window_partition", "window_minutes, dt_hours",
@@ -6832,7 +6835,7 @@ for _cls in (
 ):
     R.check(
         f"{_cls.__name__} is available again once hot water is configured",
-        _cls(_dhw_on_fake, ENTRY).available,
+        _cls(FakeCoordinator(DATA, _config={const.CONF_DHW_TEMP_ENTITY: "sensor.tank"}), ENTRY).available,
         "the gate must be able to open, or it is not a gate",
     )
 
@@ -6882,14 +6885,14 @@ R.check(
 )
 
 # D8-02 (#1461): the setpoint advisor is the one hot-water sensor not wrapped
-# in _DHWEntityMixin, so a no-DHW install ships it enabled-by-default while its
+# in the hot-water gates, so a no-DHW install ships it enabled-by-default while its
 # available (which needs dhw_advisor.recommended_setpoint) is False forever.
 # The wrap is the fix: the gate then provides both the availability gate and the
 # registry default, which the sibling #1398 block above already pins for the
 # other five.
 R.check(
     "the setpoint advisor is wrapped in the DHW gate like its siblings (#1461)",
-    issubclass(sensor.DHWSetpointAdvisorSensor, sensor._DHWEntityMixin),
+    set(_entity_base.HOT_WATER) <= set(sensor.DHWSetpointAdvisorSensor._gates),
     "the one hot-water sensor outside the gate ships enabled on a no-DHW install",
 )
 
@@ -6901,11 +6904,26 @@ R.check(
 # default where the probe is configured. So the population is not a list: it
 # is every entity every platform in PLATFORM_LIST registers whose subject is
 # hot water, by its translation key or by the dhw_ config slot it reads
-# (``READING_SOURCES`` via ``_reading_key``). Each takes its availability and
-# registry default from ``DHWEntityMixin`` unless named below with its reason.
+# (``READING_SOURCES`` via its reading gate). Each takes its availability and
+# registry default from ``entity.HOT_WATER`` unless named below with its reason.
 from heatpump_optimizer import boost as _boost_mod
 from heatpump_optimizer.coordinator import READING_SOURCES as _READING_SOURCES
-from heatpump_optimizer.entity import DHWEntityMixin as _DHWGate
+
+
+def _gated(entity, *gates) -> bool:
+    """Whether the entity declares every one of ``gates``."""
+    return set(gates) <= set(entity._gates)
+
+
+def _reading_key(entity) -> str:
+    """The ``reading_ok`` key the entity's reading gate asks, or ""."""
+    return next((g.reads[1] for g in entity._gates if g.reads[:1] == ("reading_ok",)), "")
+
+
+def _gate_slots(entity) -> tuple:
+    """The config slots the entity's input gates ask."""
+    return tuple(s for g in entity._gates if g.configured for s in g.reads)
+
 
 #: Hot-water entities that keep a registry default of their own, and why.
 _DHW_GATE_EXCEPTIONS = {
@@ -6918,7 +6936,7 @@ _DHW_GATE_EXCEPTIONS = {
 
 def _dhw_subject(entity) -> bool:
     key = getattr(entity, "_attr_translation_key", None) or ""
-    slot = _READING_SOURCES.get(getattr(entity, "_reading_key", ""), "")
+    slot = _READING_SOURCES.get(_reading_key(entity), "")
     return "dhw" in key or slot.startswith("dhw_")
 
 
@@ -6949,12 +6967,12 @@ R.check(
 )
 _outside = sorted(
     n for n, e in _fam_on.items()
-    if n not in _DHW_GATE_EXCEPTIONS and not isinstance(e, _DHWGate)
+    if n not in _DHW_GATE_EXCEPTIONS and not _gated(e, *_entity_base.HOT_WATER)
 )
 R.check(
     "every hot-water entity takes the one gate (#1461, #1527)",
     not _outside,
-    f"outside DHWEntityMixin: {_outside}",
+    f"without the hot-water gates: {_outside}",
 )
 _static = sorted(
     n for n, e in _fam_on.items()
@@ -6989,22 +7007,22 @@ R.check(
 )
 _probe_off = sorted(
     n for n, e in _fam_on.items()
-    if getattr(e, "_dhw_probe_slot", "") and registry_default(e)
+    if _gate_slots(e) and registry_default(e)
 )
 R.check(
     "a probe-keyed entity stays off by default until its probe is configured (#1335)",
-    not _probe_off and any(getattr(e, "_dhw_probe_slot", "") for e in _fam_on.values()),
+    not _probe_off and any(_gate_slots(e) for e in _fam_on.values()),
     f"on without the probe: {_probe_off}",
 )
 _slot_mismatch = sorted(
     n for n, e in _fam_on.items()
-    if _READING_SOURCES.get(getattr(e, "_reading_key", ""), "").startswith("dhw_")
-    and getattr(e, "_dhw_probe_slot", "") != _READING_SOURCES[e._reading_key]
+    if _READING_SOURCES.get(_reading_key(e), "").startswith("dhw_")
+    and _gate_slots(e) != (_READING_SOURCES[_reading_key(e)],)
 )
 R.check(
     "a hot-water entity reading a probe keys its default on that probe's slot",
     not _slot_mismatch,
-    f"_dhw_probe_slot disagrees with READING_SOURCES: {_slot_mismatch}",
+    f"the probe slot disagrees with READING_SOURCES: {_slot_mismatch}",
 )
 
 # The overlay end of #1527: an unavailable switch is not called by Home
@@ -8162,6 +8180,7 @@ def _plan_covering_now(outdoor, stale=False):
     now = dt_util.utcnow()
     return {
         "plan_stale": stale,
+        "optimization_status": "optimal",
         "horizon": horizon(
             space=[
                 {"t": (now - timedelta(minutes=5)).isoformat(), "outdoor": outdoor},
@@ -8442,15 +8461,15 @@ try:
         }
         for h in range(48)
     ]
-    _solve_calls = []
-    _solve_series = _solve_coord._mold_floor_series
+    _solve_used = []
+    _solve_series, _solve_build = _solve_coord._mold_floor_series, _solve_coord._solve_record
 
-    def _record_solve_series(outdoor):
-        floors = _solve_series(outdoor)
-        _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
-        return floors
+    def _solve_recorded(*args):
+        record = _solve_build(*args)
+        _solve_used.append(record.inputs.limits.min_temp_floors)  # what the solver is handed, its cap included
+        return record
 
-    _solve_coord._mold_floor_series = _record_solve_series
+    _solve_coord._solve_record = _solve_recorded
 
     async def _solve_once():
         await _solve_coord._update_current_state()
@@ -8458,8 +8477,6 @@ try:
         _solve_coord.data = _solve_coord._build_data_dict()
 
     asyncio.run(_solve_once())
-    _solve_used = [floors for outdoor, floors in _solve_calls if len(outdoor) > 1]
-    _solve_calls.clear()
     _solve_entity = binary_sensor.MoldFloorBreachBinarySensor(
         _solve_coord, FakeEntry(data=_solve_config)
     )
@@ -14406,7 +14423,7 @@ R.check(
 )
 R.check(
     "Block DHW is gated like the DHW boost switch",
-    isinstance(dhw_block_sw, _DHWGate) and not isinstance(space_block_sw, _DHWGate),
+    _gated(dhw_block_sw, *_entity_base.HOT_WATER) and not space_block_sw._gates,
 )
 _block_persisted = []
 _block_held = _boost_mod.held_for(dhw_block_sw.coordinator)
@@ -15158,7 +15175,7 @@ R.check(
 # (the recommendation is computed and thrown away), available-but-unknown
 # where they have none. Default and availability now follow
 # mixing_valve.is_throttling(mixing_valve_mode), the gate its sibling
-# opt-in readouts take (ConfiguredInputMixin / DHWEntityMixin shape).
+# opt-in readouts take.
 class _ThrottleMode:
     mixing_valve_mode = "manual"
 
@@ -15208,10 +15225,9 @@ R.check(
 # a wider class -- an entity whose default and availability should follow an
 # input the user configures. The population is derived, not listed: every
 # entity the ordinary install ships disabled by default, plus every entity
-# whose ``_reading_key`` names a READING_SOURCES slot the ordinary install
-# leaves empty. Each takes ``ConfiguredInputMixin`` (or the hot-water gate),
+# whose reading gate names a READING_SOURCES slot the ordinary install
+# leaves empty. Each takes a gate the configuration answers,
 # or is named below with the reason its default stays its own.
-from heatpump_optimizer.entity import ConfiguredInputMixin as _InputGate
 
 _ord_config = _ord_coord._config
 _INPUT_GATE_EXCEPTIONS = {
@@ -15224,7 +15240,7 @@ _INPUT_GATE_EXCEPTIONS = {
     # Feature opt-ins keyed on an options-page choice rather than an input
     # entity slot; their default is #1335's static off, not yet ruled to
     # follow the choice (R8-P2 hand-back). ValveTargetRecommendationSensor
-    # was the fourth: its rule landed (#1644) as sensor._MixingValveGate,
+    # was the fourth: its rule landed (#1644) as sensor._THROTTLING_VALVE,
     # so it left this list for the gated set below.
     "MonthlyPeakSensor": "opt-in: capacity tariff choice",
     "PowerHeadroomSensor": "opt-in: capacity tariff or main fuse",
@@ -15239,7 +15255,7 @@ _INPUT_GATE_EXCEPTIONS = {
 }
 _input_population = {}
 for _e in _ord_entities:
-    _slot = _READING_SOURCES.get(getattr(_e, "_reading_key", ""), "")
+    _slot = _READING_SOURCES.get(_reading_key(_e), "")
     if not _ord_default_on(_e) or (_slot and not _ord_config.get(_slot)):
         _input_population[type(_e).__name__] = _e
 R.check(
@@ -15253,9 +15269,7 @@ R.check(
 _ungated = sorted(
     n for n, e in _input_population.items()
     if n not in _INPUT_GATE_EXCEPTIONS
-    and not isinstance(
-        e, (_InputGate, _DHWGate, sensor._MixingValveGate)
-    )
+    and not any(g.configured for g in e._gates)
     and not isinstance(e, button.DebugFinalizeButton)  # enabled always, so a collection started later finds it
 )
 R.check(
@@ -15266,14 +15280,14 @@ R.check(
 _stale_exc = sorted(
     n for n in _INPUT_GATE_EXCEPTIONS
     if n not in _input_population
-    or isinstance(_input_population[n], (_InputGate, _DHWGate))
+    or any(g.configured for g in _input_population[n]._gates)
 )
 R.check(
     "every named input-gate exception is still in the census and still ungated",
     not _stale_exc,
     f"stale: {_stale_exc}",
 )
-_input_members = [e for e in _input_population.values() if isinstance(e, _InputGate)]
+_input_members = [e for e in _input_population.values() if _gate_slots(e) and not _gated(e, *_entity_base.HOT_WATER)]
 _static_inputs = sorted(
     type(e).__name__ for e in _input_members
     if any("_attr_entity_registry_enabled_default" in k.__dict__ for k in type(e).__mro__)
@@ -15285,13 +15299,13 @@ R.check(
 )
 _slot_bad = sorted(
     type(e).__name__ for e in _input_members
-    if getattr(e, "_reading_key", "")
-    and _READING_SOURCES.get(e._reading_key) not in e._input_slots
+    if _reading_key(e)
+    and _READING_SOURCES.get(_reading_key(e)) not in _gate_slots(e)
 )
 R.check(
     "an input-gated entity reading a probe is keyed on that probe's slot",
     not _slot_bad,
-    f"_input_slots disagrees with READING_SOURCES: {_slot_bad}",
+    f"the input gate disagrees with READING_SOURCES: {_slot_bad}",
 )
 # Both ends per member: with none of its slots configured it is off and
 # unavailable (the null control -- a payload that satisfies every other
@@ -15303,7 +15317,7 @@ for _e in _input_members:
     if _bare.entity_registry_enabled_default or _bare.available:
         _off_wrong.append(_cls.__name__)
     _lit = _cls(
-        FakeCoordinator(DATA, _config={_cls._input_slots[0]: "configured"}), ENTRY
+        FakeCoordinator(DATA, _config={_gate_slots(_e)[0]: "configured"}), ENTRY
     )
     if not (_lit.entity_registry_enabled_default and _lit.available):
         _on_wrong.append(_cls.__name__)
@@ -15737,26 +15751,25 @@ R.check(
 
 # The census the fact needs (sweep-P2 F18). Every waits-for-evidence sensor
 # the platform builds is available exactly when it has a value, on the empty,
-# the default and the rich payload. That is the mixin's contract: "not
+# the default and the rich payload. That is the evidence gate's contract: "not
 # measured yet" is unavailable, never unknown. The census asserts its reach:
 # every subclass the module defines is built here.
 _wfe_classes = {
     _c for _c in vars(sensor).values()
-    if isinstance(_c, type) and issubclass(_c, sensor._WaitsForEvidenceMixin)
-    and _c is not sensor._WaitsForEvidenceMixin
+    if isinstance(_c, type) and any(g.reads == ("evidence",) for g in getattr(_c, "_gates", ()))
 }
 _wfe_seen, _wfe_bad = set(), []
 _wfe_runtime = getattr(ENTRY, "runtime_data", None)
 for _wfe_data in ({}, DATA, _ATTR_RICH):
     for _wfe in collect(sensor, _wfe_data):
-        if isinstance(_wfe, sensor._WaitsForEvidenceMixin):
+        if type(_wfe) in _wfe_classes:
             _wfe_seen.add(type(_wfe))
             if _wfe.available and _wfe.native_value is None:
                 _wfe_bad.append(f"{type(_wfe).__name__}@{len(_wfe_data)} keys")
 ENTRY.runtime_data = _wfe_runtime
 R.check(
     "waits_for_evidence census: every waits-for-evidence sensor is available only with a value",
-    _wfe_classes and _wfe_seen == _wfe_classes and not _wfe_bad,
+    len(_wfe_classes) >= 5 and _wfe_seen == _wfe_classes and not _wfe_bad,
     f"available and unknown: {_wfe_bad}; not built: "
     f"{sorted(c.__name__ for c in _wfe_classes - _wfe_seen)}",
 )
@@ -16128,6 +16141,9 @@ _ATTR_KEYSET_IS_DATA_DRIVEN = frozenset({
 })
 
 
+import inspect as _attr_inspect  # noqa: E402
+
+
 def _published_attr_keys(entities) -> dict[str, set[str]]:
     """class name -> the attribute keys those entities actually published."""
     found: dict[str, set[str]] = {}
@@ -16138,6 +16154,10 @@ def _published_attr_keys(entities) -> dict[str, set[str]]:
         # AttributeError raised *inside* the property and would report a
         # broken publisher as one that publishes nothing.
         attrs = entity.extra_state_attributes
+        if not entity.available and "waiting_for" not in _attr_inspect.getsource(type(entity)):
+            # A shut gate's reason is on every gated entity and never published:
+            # Home Assistant drops an unavailable entity's attributes.
+            attrs = {k: v for k, v in (attrs or {}).items() if k != "waiting_for"}
         if not attrs:
             continue
         name = type(entity).__name__
@@ -16160,7 +16180,6 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "hours_until_return", "recovery_active", "return_time", "source"
     }),
     "ComfortWeightSensor": frozenset({"configured", "learned", "overrides"}),
-    "DebugFinalizeButton": frozenset({"waiting_for"}),
     "CompressorStartsSensor": frozenset({
         "lifetime", "month", "wear_price_per_start"
     }),
@@ -16253,6 +16272,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     "MixedHotWaterSensor": frozenset({
         "litres_40c", "shower_minutes", "tank_temperature"
     }),
+    "LastOptimizationSensor": frozenset({"plan_stale", "plan_stale_limit_minutes"}),
     "ModelRestartAdvisorSensor": frozenset({
         "current_scale", "drift_alarm", "refit", "restore"
     }),
@@ -24739,9 +24759,11 @@ R.check(
     "wrapping import_module ran the import on the loop (A14)",
 )
 # The package root no longer exposes a PEP 562 __getattr__ facade or _lazy
-# helper (#4674). The #588 probe must still execute a relative import_module
-# whose caller frame carries __init__.py's filename so Home Assistant's
-# detector attributes it to this integration even when coordinator is cached.
+# helper (#4674). The #588 probe must still execute an import_module whose
+# caller frame carries __init__.py's filename, of a module that is not loaded.
+# Up to 2026.12 Home Assistant's detector ignores a name that is a sys.modules
+# key as written. From 2027.1 it also ignores a relative name whose absolute
+# form is one.
 import importlib as _probe_importlib  # noqa: E402
 
 _probe_calls: list[tuple[str, str | None, str]] = []
@@ -24769,8 +24791,27 @@ finally:
         sys.modules.pop("custom_components.heatpump_optimizer", None)
 R.check(
     "the blocking probe runs a relative import attributed to __init__.py",
-    _probe_calls == [(".coordinator", integration.__package__, integration.__file__)],
+    len(_probe_calls) == 1 and _probe_calls[0][0].startswith(".")
+    and _probe_calls[0][1:] == (integration.__package__, integration.__file__),
     f"calls={_probe_calls!r}",
+)
+
+
+def _probe_unseen(name: str, package: str | None) -> list[str]:
+    """The releases whose loop detector ignores this import (block_async_io._check_import_call_allowed)."""
+    return [release for release, key in (
+        ("2026.12", name), ("2027.1", _probe_importlib.util.resolve_name(name, package))) if key in sys.modules]
+
+
+R.check(
+    "the blocking probe imports a module neither the 2026.12 nor the 2027.1 detector takes for loaded",
+    [_probe_unseen(*call[:2]) for call in _probe_calls] == [[]],
+    f"ignored by {[_probe_unseen(*call[:2]) for call in _probe_calls]}",
+)
+R.check(
+    "null control: a loaded sibling under its relative name is ignored by the 2027.1 detector alone",
+    _probe_unseen(".coordinator", integration.__package__) == ["2027.1"],
+    f"{_probe_unseen('.coordinator', integration.__package__)}",
 )
 
 # tools/audit/preflight.sh refuses a closing keyword the orchestrator did not
@@ -49019,7 +49060,11 @@ R.check(
 # that seam is closed in price_model and pinned by tests/features.py.
 # D7-s2-61 emptied it: the two coordinator power reads now parse through
 # inputs.state_power_kw, so their float() is inputs.py's.
-_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {}
+_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {
+    ("off_restore.py", "shown", "float(on)"): (None, "a switch's flag as 1.0 or 0.0, which has no unit"),
+    ("write_door.py", "shows", "finite_float(getattr(state, 'attributes', {}).get(attribute, getattr(state, 'state', None)))"): (
+        None, "compared with the value just sent to the same entity, in the unit that entity takes"),
+}
 
 
 def _p8_state_obj(n, objs):
@@ -51269,7 +51314,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "_judged"): 1,
-        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1,
         ("curve_learning.py", "record_miss"): 1,
         # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
         ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
@@ -51301,10 +51346,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
         ("supply_hold.py", "note_cooling"): 1,
-        # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
-        # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
-        # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_to_heat"): 1,
         # D9-s2-02: once per cause among the newest 64, in a dict the rule
         # does not read as a latch; one dropped warns again if it returns.
         ("coordinator.py", "_best_effort_cycle_step"): 1,
@@ -51350,14 +51391,13 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.
-        ("off_restore.py", "async_forget"): 2,
+        ("off_restore.py", "async_forget"): 2, ("day_record.py", "async_forget"): 1,
         ("services.py", "handle_apply_manual_plan"): 1,
     },
     "one record per failed call, an event and not a held condition (the "
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
     "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
-        ("circulation.py", "command"): 1,
         ("disinfection.py", "release"): 1,
     },
 }
@@ -51577,6 +51617,44 @@ R.check(
              ("levels.py", "at_kw_debug")} & set(_r10_log_verdict(_r10_log_planted)),
     f"mismatch {_r10_log_verdict(_r10_log_found)}; read {sum(_r10_log_found.values())} sites",
 )
+
+
+def _r13_past_the_door(sources):
+    """Each service call, or the bound method handed on, outside ``write_door.py`` (ADR-R13-001), as
+    (module, function). One that returns a response is a read and no command."""
+    found = []
+
+    def walk(name, node, fn):
+        for child in ast.iter_child_nodes(node):
+            inner = child.name if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+            read = isinstance(child, ast.Call) and isinstance(child.func, ast.Attribute) and child.func.attr == "async_call" \
+                and any(k.arg == "return_response" and getattr(k.value, "value", None) is True for k in child.keywords)
+            if isinstance(child, ast.Attribute) and child.attr == "async_call" or isinstance(child, ast.Constant) and child.value == "async_call":
+                found.append((name, inner))
+            for part in ([*child.args, *child.keywords] if read else [child]):
+                walk(name, part, inner)
+
+    for name, source in sources.items():
+        if name != "write_door.py":
+            walk(name, ast.parse(source), "<module>")
+    return found
+
+
+_r13_door_planted = _r13_past_the_door({"write_door.py": "async def call(h):\n    await h.services.async_call('a', 'b')\n", "planted.py": (
+    "async def direct(h):\n    await h.services.async_call('a', 'b', {}, blocking=True)\n"
+    "async def handed(h):\n    return partial(h.services.async_call, 'a')\n"
+    "async def aliased(h):\n    services = h.services\n    await services.async_call('a', 'b')\n"
+    "async def named(h):\n    await getattr(h.services, 'async_call')('a')\n"
+    "async def no_response(h):\n    await h.services.async_call('a', 'b', return_response=False)\n"
+    "async def reads(h):\n    return await h.services.async_call('a', 'b', return_response=True)\n"
+    "async def inside(h):\n    return await h.services.async_call('a', await h.services.async_call('c', 'd'), return_response=True)\n")})
+R.check("every command to a device leaves through write_door.py: no other module makes a service call that returns no response (ADR-R13-001); "
+        "null: the planted calls are found, direct, handed on, aliased and by name, and a read is not",
+        not (_r13_door := _r13_past_the_door(_r10_sources))
+        and [fn for _name, fn in _r13_door_planted] == ["direct", "handed", "aliased", "named", "no_response", "inside"],
+        f"tree {_r13_door}; planted {_r13_door_planted}")
+
+
 def _r12_latch_owners(sources):
     """The barrier above trusts ``log_held``, which latches only with an owner: without one it
     logs every call. A carrier is ``log_held``, ``async_call_held`` or a function handing them its
@@ -52139,13 +52217,13 @@ R.check(
 
 # R10-CLONE-2238 (#2238, class P2) P6: an evidence sensor's attributes -- its
 # payload block, ``waiting_for`` and one insight report -- are built once, by
-# _WaitsForEvidenceMixin._evidence_attributes; the three sensors that
+# sensor._evidence_attributes; the three sensors that
 # published them on their own copy publish the owner's dict (the frequency
 # advisor carries no report, and is the sibling the P2 registry returned).
 from unittest import mock as _c2238_mock  # noqa: E402
 
 with _c2238_mock.patch.object(
-    sensor._WaitsForEvidenceMixin, "_evidence_attributes", create=True,
+    sensor, "_evidence_attributes",
     side_effect=lambda *_a: {"c2238": "sentinel"},
 ):
     _c2238_p6 = [
@@ -53217,8 +53295,8 @@ _mp_contract = sensor.ContractComparisonSensor(
 R.check(
     "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
     "not for a settled month",
-    _mp_contract._waiting_for == "contract_comparison_configuration",
-    repr(_mp_contract._waiting_for),
+    _mp_contract._missing() == "contract_comparison_configuration",
+    repr(_mp_contract._missing()),
 )
 
 
@@ -53242,30 +53320,6 @@ R.check(
     repr(_mp_narratives),
 )
 
-
-# The mixin's contract for a subclass that names no precondition: it fails
-# loud on `available` rather than reading as available with no evidence. A
-# subclass is a reachable input (the mixin is a base every waits-for-evidence
-# sensor builds on); every in-tree one overrides `_waiting_for`. Six since
-# MonthlySavingsSensor left the mixin: it stays available while it waits.
-class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
-    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
-
-
-try:
-    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
-except NotImplementedError:
-    _mp_bare_available = "NotImplementedError"
-_mp_wfe_inherit = sorted(
-    c.__name__ for c in _wfe_classes
-    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
-)
-R.check(
-    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
-    "and every in-tree subclass overrides it",
-    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 6 and not _mp_wfe_inherit,
-    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
-)
 
 # >>> R11-CL-CENSUS: pure definitions (formerly exec'd by r11_confounded_learner_census.py, now out of tree).
 from collections import defaultdict  # noqa: E402
@@ -53654,7 +53708,6 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_view'): ('non_parameter', 'diagnostic learning summary view; learns no parameter'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
@@ -53672,8 +53725,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate._as_it_stands'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('coordinator.py', '_capture_whatif'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
+    ('coordinator.py', '_solve_readings'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
@@ -53851,6 +53907,8 @@ _R11_CL_REGISTRY = {
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('pump_slots.py', 'observed'): ('non_parameter', 'pump arbiter mode telemetry'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('day_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('day_record.py', 'DayRecord.note_settled'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),

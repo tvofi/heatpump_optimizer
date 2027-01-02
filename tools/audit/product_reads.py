@@ -59,7 +59,8 @@ PROFILE_AXES = {"price_shape": "prices", "climate": "weather"}
 RERUN_SOURCES = ("simulation", "property-test")
 UNHELD_ENTITY = "sensor.product_reads_unheld"
 HOLD_MODULES = ("pump_arbiter", "off_restore", "coordinator", "inputs", "heat_curve", "store", "log_latch", "pv_forecast",
-                "price_model", "disinfection", "pump_mode")
+                "price_model", "disinfection", "pump_mode", "circulation", "number_restore", "pump_slots", "supply_hold",
+                "write_door", "day_record")
 
 
 class Refuse(Exception):
@@ -181,7 +182,10 @@ def launch(spec):
     real_call = harness.FakeServices.async_call
 
     def call(self, domain, service, data=None, **kw):  # a plain function, so the frame is the caller's (n1)
-        site = _site(sys._getframe(1), repo)
+        frame = sys._getframe(1)
+        while frame.f_back and os.path.basename(frame.f_code.co_filename) == "write_door.py":
+            frame = frame.f_back  # the door sends for its caller: the write is that one's
+        site = _site(frame, repo)
         sym = symbol_map.get(site)
         pi = open_passes[-1] if open_passes else None
         ps, hass = (rec["passes"][pi]["state"], hasses[pi]) if pi is not None else (None, None)

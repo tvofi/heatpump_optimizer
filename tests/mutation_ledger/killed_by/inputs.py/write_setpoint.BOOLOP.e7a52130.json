@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:write_setpoint BOOLOP e7a52130",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if low is not None and sent < low:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if low is not None or sent < low:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
