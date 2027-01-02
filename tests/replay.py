@@ -1573,7 +1573,7 @@ def controls() -> list[tuple[str, bool, str]]:
     sensors = json.loads((ROOT / "custom_components" / "heatpump_optimizer"
                           / "strings.json").read_text())["entity"]["sensor"]
     options = {v for k, v in vars(const).items() if k.startswith("CONF_")}
-    made = mixing_valve.recommend_target(comfort_min=18.0, comfort_max=21.5).target
+    made = mixing_valve.recommend_target(21.5).target
     res.append(("control:no_default:setpoint_keys_are_published_config",
                 made == 21.5 and all(k in sensors and set(o) <= options
                                      for k, o in SETPOINT_KEYS.items()),

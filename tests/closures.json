@@ -8450,6 +8450,7 @@
    "dev/audit/harnesses/r12_whatif_fit.py",
    "dev/audit/harnesses/r12_zone_plan_plant.py",
    "dev/audit/harnesses/r13_comfort_money.py",
+   "dev/audit/harnesses/r13_entity_gate.py",
    "dev/audit/harnesses/r13_loop_reading_null.py",
    "dev/audit/harnesses/r13_setpoint_climb.py",
    "dev/audit/harnesses/r13_two_floor_valve_null.py",

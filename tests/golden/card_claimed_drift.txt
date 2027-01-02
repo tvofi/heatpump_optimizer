@@ -30,6 +30,8 @@
 # between attributes, in 49 states (the 48 of before and advisor_feedback). editor_schema does not move.
 # This branch holds R13-CARD-DRAWINGS too: against a base without it, every state also carries that group's style
 # sheet, the setup pages its frame and savings_page its replay.
+# R13-SEAM-ENTITIES: a mixing valve whose advice sensor was turned off gets a row in the
+# advisor's list of things to turn on (#5401).
 no_plan  # the style sheet only: the what-if status words bring their ground, the drawing takes the plot's
 no_plan_expanded  # the style sheet, and blanks between the attributes of the dialog's buttons
 plan_inline  # the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
@@ -54,12 +56,12 @@ reduced_motion  # the chart and the style sheet as in plan_inline
 setup_single_buffer  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
 setup_two_tank  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
 setup_coil  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
-advisor_page  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+advisor_page  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the added mixing-valve row
 savings_page  # percents one way, line names with their capitals, the replay's hours in the reader's clock, amounts kept on one line; the style sheet; blanks between button attributes
 savings_empty  # the style sheet, and blanks between the attributes of the dialog's buttons
 health_page  # the chart and the style sheet as in plan_inline; blanks between button attributes
 setup_not_published  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the added mixing-valve row
 advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
 layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
 layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed

@@ -156,24 +156,17 @@ class TargetRecommendation:
     reason: str
 
 
-def recommend_target(
-    *,
-    comfort_min: float,
-    comfort_max: float,
-    price_ratio: float | None = None,
-) -> TargetRecommendation:
-    """What to set a dumb valve to.
+def recommend_target(comfort_max: float) -> TargetRecommendation:
+    """What to set a dumb valve to: the top of the comfort band.
 
-    For most houses the answer is **high**, and the reasoning is worth stating
-    because it is not obvious. A high target keeps the valve open until the house
-    reaches its comfort ceiling, so the slab charges first -- roughly 15 kWh
-    across a 3 K band, stored at room temperature with *no COP penalty at all*.
-    Only then does the valve throttle and the tank take the overflow, and tank
-    heat is stored hot and therefore costs COP. Slab first, tank second, is the
-    cheap order; setting the target low inverts it.
-
-    A narrow comfort band is the case where that reasoning weakens: there is
-    little slab to charge, so the tank is doing most of the work either way.
+    The answer is **high**, and the reasoning is worth stating because it is
+    not obvious. A high target keeps the valve open until the house reaches its
+    comfort ceiling, so the slab charges first -- roughly 15 kWh across a 3 K
+    band, stored at room temperature with *no COP penalty at all*. Only then
+    does the valve throttle and the tank take the overflow, and tank heat is
+    stored hot and therefore costs COP. Slab first, tank second, is the cheap
+    order; setting the target low inverts it. A narrow band or a flat price
+    makes the gain smaller, never the answer another one.
 
     Note what a high target gives up. The valve was the thing preventing
     overshoot, and at the ceiling it is no longer doing that -- what stands
@@ -182,25 +175,6 @@ def recommend_target(
     refusing them. Hence the recommendation stays at the comfort ceiling and
     never above it.
     """
-    band = max(comfort_max - comfort_min, 0.0)
-    if band < 1.0:
-        return TargetRecommendation(
-            target=comfort_max,
-            reason=(
-                "Your comfort band is too narrow to store much in the building "
-                "itself, so the tank does most of the work. The target still "
-                "goes to the top of the band."
-            ),
-        )
-    if price_ratio is not None and price_ratio > 0.9:
-        return TargetRecommendation(
-            target=comfort_max,
-            reason=(
-                "Prices are nearly flat, so there is little to gain from storing "
-                "heat at all. The target is at the top of the band, which costs "
-                "nothing and leaves the building free to coast."
-            ),
-        )
     return TargetRecommendation(
         target=comfort_max,
         reason=(
