@@ -1,7 +1,7 @@
 {
   "id": "r13-g11-d3-lot4-r2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T16:17:01Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-02T16:49:12Z",
+  "note": "85c811a6aef67eef537a2c3ef57bd9077d35ffe8 - clean baseline tests/features.py timed out after 1800s on shared 4-core host; non-FF push not forced (remote ref already holds checkpoint 3/505 rows)"
 }
