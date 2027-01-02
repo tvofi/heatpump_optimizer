@@ -59,6 +59,8 @@ def house(kind="mixed", **more):
         cfg.update(building_type="two_zone")
     if kind == "valve fixed":
         cfg["mixing_valve_mode"] = "manual"
+    if kind == "space pump":
+        cfg["space_circulation_pump_entity"] = "switch.cp"
     if kind == "helper":
         cfg["heat_pump_switch_entity"] = "input_boolean.hp"
     return {k: v for k, v in {**cfg, **more}.items() if v is not None}
@@ -72,6 +74,8 @@ class World:
         self.hass = P._r11ar_hass()
         self.hass.states.set("sensor.dhw", FakeState("44.0", unit="°C"))
         self.sw = cfg.get("heat_pump_switch_entity")
+        if cfg.get("space_circulation_pump_entity"):
+            self.hass.states.set("switch.cp", FakeState("on", last_updated=T0 - timedelta(hours=5)))
         if self.sw:
             self.hass.states.set(self.sw, FakeState("on", last_updated=T0 - timedelta(hours=5)))
         self.real, self.real_on, self.ends, self.tell = self.hass.services.async_call, True, None, None
@@ -222,7 +226,7 @@ def figures(w, days):
 
 
 async def steady(kind="switch only", days=2, option=None, **kw):
-    w = await World(house(kind, **{OPT: option}), days=days, **kw).up()
+    w = await World(house(kind, **{OPT: option, "optimization_interval": kw.get("cycle", 30)}), days=days, **kw).up()
     await w.run(days * 1440)
     return figures(w, days)
 
@@ -412,7 +416,7 @@ def part_hung():
 
 async def cut(n=30, cycle=120):
     """An early cut-off at 10:05 in a heating block: it stands until the next cycle at 12:00."""
-    w = await World(house("switch only", **{OPT: n}), timer=n, proof=n, cycle=cycle).up()
+    w = await World(house("switch only", **{OPT: n, "optimization_interval": cycle}), timer=n, proof=n, cycle=cycle).up()
     await w.run(4 * 60 + 5)
     from heatpump_optimizer import early_cutoff as EC
     EC.state_for(w.c).cut_at = D.as_utc(w.now)
@@ -491,17 +495,42 @@ async def tank(kind, n=120, days=2):
             "writes a day": {k: sum(1 for c in w.calls if c[1] == k) / days for k in ("select.pump_mode", "number.water_set", "number.dhw_set")}}
 
 
+async def left(kind, n=120, mild=None):
+    """Every held device in the paused minutes of a day: what it stands on, the value before, for how many minutes."""
+    w = await World(house(kind, **{OPT: n}), timer=120, proof=n).up()
+    if mild is not None:
+        w.c._weather_outdoor = lambda *a, **k: mild
+    rows = {}
+    for _ in range(1440):
+        await w.minute()
+        if w.trace[-1][0]:
+            continue
+        for key, hold in (await OR._armed_record(w.hass, w.entry)).armed.items():
+            state = w.hass.states.get(hold.entity_id) or w.hass.states.get(f"mqtt:{hold.entity_id}")
+            at = f"{getattr(state, 'state', None)} (before {hold.before})"
+            rows.setdefault(key, {})[at] = rows.setdefault(key, {}).get(at, 0) + 1
+    return rows
+
+
+def part_left():
+    print("\n## What each held device stands on in the 660 paused minutes")
+    for label, n in (("option unset", None),) + ((("option", 120),) if TO else ()):
+        for key, seen in sorted(go(left("space pump", n)).items()):
+            print(f"{label:13} {key:28}", seen)
+
+
 def part_tank():
+    part_left()
     print("\n## The hot-water set-point in a pause, two days")
     for kind in ("mode and water", "mixed"):
         print(f"{kind} | option unset:", go(tank(kind, n=None)))
         if TO:
-            print(f"{kind} | option, the tank not lent:", go(tank(kind)))
+            print(f"{kind} | option:", go(tank(kind)))
             key = "pump_arbiter_dhw_setpoint"
             kept = OR.HOLDS[key]
-            OR.HOLDS[key] = OR.Kind(kept.name, kept.exits | {OR.TIMED})
+            OR.HOLDS[key] = OR.Kind(kept.name, kept.exits - {OR.TIMED})
             try:
-                print(f"{kind} | option, the tank lent too:", go(tank(kind)))
+                print(f"{kind} | option, the tank not lent:", go(tank(kind)))
             finally:
                 OR.HOLDS[key] = kept
 
@@ -522,6 +551,22 @@ async def _day(kind, n):
     w = await World(house(kind, **{OPT: n}), timer=120, proof=n).up()
     await w.run(1440)
     return w
+
+
+async def flip(lag, n=120):
+    """07:15, between two cycles, the minute tick switches the pump on; the switch's reading comes ``lag`` loop turns late."""
+    w = World(house("switch only", **{OPT: n}), timer=120, proof=n, lag=lag)
+    w.plan = P._r11ar_plan("-" * 5 + "s" * 7 + "-" * 36)
+    await w.up()
+    await w.run(110)
+    return {"orders from 07:10": [(m, s[5:]) for m, k, s, _ in w.calls if k == SW and 70 <= m < 110],
+            "minutes on from 07:15 to 07:45": sum(1 for t in w.trace[75:105] if t[0])}
+
+
+def part_flip():
+    print("\n## The minute tick switches the pump on at 07:15 (minute 75)")
+    for lag in (0, 60):
+        print("the reading is", "late:" if lag else "at once:", go(flip(lag)))
 
 
 PARTS = {k[5:]: v for k, v in list(globals().items()) if k.startswith("part_")}
