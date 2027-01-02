@@ -30,3 +30,5 @@ Renewal: a helper is never judged polled. The span is counted from the asking an
 
 ## Unread
 The rows new in this head (zone groups, 90 minutes) were read, not repeated. The notice, the options page, the experiments' exit and the re-plan on a change are not in the prototype. No slow machine.
+
+Left: the three points to change, one sentence each in the note, or a ruling that the builder carries them; the two decisions for the owner; the rows new in this head repeated by someone other than their author.
