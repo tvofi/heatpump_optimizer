@@ -1834,7 +1834,7 @@ def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, 
     floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
     books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
     single = {(True, False): pump_mode.MODE_HEAT, (False, True): pump_mode.MODE_DHW}
-    shown, serves = (key if key in single.values() else "" for key in (
+    shown, serves = (key if key and key in single.values() else "" for key in (
         pump_mode.shown(_slot_state(inp, "mode"), signals, strict=True).key, _mode_for(inp, served)))
     return single.get(books, ""), shown or serves, serves
 
@@ -2021,10 +2021,9 @@ class SupplyWiring:
     run: Callable[[Any], Awaitable[None]]
     #: Cut the action again for the step covering now; called only where :func:`step_gate` holds.
     recut: Callable[[], None] = lambda: None
-    #: The step-derived writers' one tail (:func:`run_writers`); returns
-    #: whether a write is still owed.
+    #: The step-derived writers' one tail (:func:`run_writers`); returns whether a write is still owed.
     tail: Callable[..., Awaitable[bool]] | None = None
-    #: Whether the pump is in the other duty than the step's, whose frequency the tail then corrects.
+    #: Whether frequency control has a pump in the other duty than the step's (:func:`barred`), which the tail then corrects.
     kept: Callable[[], bool] = lambda: False
 
 
@@ -2043,13 +2042,11 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
-    """At a step boundary, the step half (:func:`_step_writes`, every install, a
-    new step, a pending target or a pump in the other duty), then the supply half (a switch configured).
+    """The step half (:func:`_step_writes`: a new step, a write owed, a pump in the other duty), then the supply half.
 
-    The cycle writes once per interval, so a step change would otherwise
-    reach the pump up to one interval late (#2492). Only a change, a held write
-    or one the cooling gate refused (``cooling_asked``) is written: an early
-    cut-off holds until the next cycle, as ``early_cutoff`` documents.
+    The cycle writes once per interval, so a step change would otherwise reach the pump up to one interval late (#2492).
+    The supply half writes only a change, a held write or one the cooling gate refused (``cooling_asked``): an early
+    cut-off holds until the next cycle.
     """
     now = now or dt_util.now()
     if held.tail_lock.locked():
@@ -2096,9 +2093,8 @@ async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, 
 async def step_transition(
     held: ArbiterState, publish: Callable[[], Awaitable[None]], reason: str, now: datetime | None = None,
 ) -> None:
-    """A transition between ticks (the peak guard's): at a step the tick has not
-    reached, its re-cut and tail under ``reason`` (class N-stale-step-actuation);
-    else ``publish``."""
+    """A transition between ticks (the peak guard's): at a step the tick has not reached, its re-cut and tail under
+    ``reason`` (class N-stale-step-actuation); else ``publish``."""
     now = now or dt_util.now()
     async with held.tail_lock:
         if held.wiring is None or held.step_cut == plan_step_start(now) \
@@ -2109,9 +2105,8 @@ async def step_transition(
 def _action_supply(inp: ArbiterInputs) -> bool | None:
     """The action's supply where the cycle would write it in a plan mode, or ``None``.
 
-    The retry for a held write :func:`step_supply` gives no command for (an
-    empty plan): a mode left, a stale plan or no action drops it, as the
-    cycle would write nothing.
+    The retry for a held write :func:`step_supply` gives no command for (an empty plan): a mode left, a stale plan or
+    no action drops it, as the cycle would write nothing.
     """
     if inp.mode not in SOLVING_MODES or inp.plan_stale or not inp.action:
         return None

@@ -5270,7 +5270,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
         pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
-            self._cut_action, functools.partial(self._async_step_tail, True), self._freq_barred), on, asked)
+            self._cut_action, functools.partial(self._async_step_tail, True), lambda: self._freq_mode() == FREQ_MODE_CONTROL
+            and pump_arbiter.barred(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)), on, asked)
 
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
@@ -7742,10 +7743,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._freq_last_write = now
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", target, entity_id)
         return barred
-
-    def _freq_barred(self) -> bool:
-        """Whether frequency control serves a pump in the other duty than the step's (:func:`pump_arbiter.barred`)."""
-        return self._freq_mode() == FREQ_MODE_CONTROL and pump_arbiter.barred(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
 
     def _freq_view(self) -> FreqControl:
         """#61's publication: the map, the stage, and what control WOULD do.
