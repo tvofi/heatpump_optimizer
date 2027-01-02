@@ -353,33 +353,6 @@ def _exchange_matrix(p: ThermalParameters) -> tuple[tuple[float, ...], ...]:
     return ((0.0, float(p.inter_zone_transfer)), (float(p.inter_zone_transfer), 0.0)) if p.two_zone_enabled else ((0.0,),)
 
 
-def make_sample(
-    p: ThermalParameters, hour: float, *, tank_c: float | None, outlet_c: float | None,
-    rooms_c: tuple[float | None, ...], outdoor_c: float, pump_heat_kw: float | None,
-    pump_on: bool, has_heat_meter: bool, has_outlet: bool,
-    water_moves: tuple[bool, ...] | None = None,
-    thermostat_open: tuple[float | None, ...] | None = None,
-    separable: tuple[bool, ...] | None = None,
-    refused: bool = False, room_frozen: bool = False, reading_valid: bool = True,
-    unmetered_heat: bool = False, store_stopped_reason: str | None = None,
-) -> Sample:
-    """Build a :class:`Sample` using ``p``'s tank capacity, standing loss, and exchange."""
-    k = len(zone_specs(p))
-    return Sample(
-        hour=hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=outdoor_c,
-        pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=has_heat_meter, has_outlet=has_outlet,
-        tank_capacity_kwh_per_k=buffer_capacity(p),
-        tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
-        house_loss_scale=float(p.house_heat_loss_scale),
-        exchange_kw_per_k=_exchange_matrix(p),
-        water_moves=(True,) * k if water_moves is None else water_moves,
-        thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
-        separable=(True,) * k if separable is None else separable,
-        refused=refused, room_frozen=room_frozen, reading_valid=reading_valid,
-        unmetered_heat=unmetered_heat, store_stopped_reason=store_stopped_reason,
-    )
-
-
 def _nzone_vectors(params: ThermalParameters, state: Any, watch: Any) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
     groups = params.zone_groups
     temps = tuple(state.zone_temperatures or ())
@@ -440,9 +413,12 @@ def build_cycle_sample(
         params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling, flags.store_frozen,
     )
     rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
-    return make_sample(
-        params, meter.hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
+    return Sample(
+        hour=meter.hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
         pump_heat_kw=store_heat_kw(meter.heat_kw, meter.served), pump_on=meter.pump_on, has_heat_meter=meter.has_meter, has_outlet=has_outlet,
+        tank_capacity_kwh_per_k=buffer_capacity(params),
+        tank_loss_kw=float(buffer_loss_kw(params, tank_c)) if tank_c is not None else 0.0,
+        house_loss_scale=float(params.house_heat_loss_scale), exchange_kw_per_k=_exchange_matrix(params),
         water_moves=water_moves, thermostat_open=calls, separable=separable,
         refused=refused, room_frozen=flags.room_frozen,
         reading_valid=tank_c is not None and outlet.ok_value is not None,

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:held_runs CLAMP_DROP eea44cd5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    least = np.clip(1.001 * MIN_RUNNING_DRAW_KW - beside, lo, plan)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`least = (1.001 * MIN_RUNNING_DRAW_KW - beside)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

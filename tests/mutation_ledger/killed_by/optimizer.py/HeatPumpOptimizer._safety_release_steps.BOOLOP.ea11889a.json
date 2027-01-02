@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps BOOLOP ea11889a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if dhw_pins is not None and req is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if dhw_pins is not None or req is not None:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -329,8 +329,8 @@ def play1(kind, name, w, arm):
             for a, b in r.work_dropped.items(): drop[a] = drop.get(a, 0) + b
             if first is None:       # the day is scored on the user's own floors, not on the reserve a shortened plan keeps above them
                 own = opt if units is None else O.HeatPumpOptimizer(TM.ThermalModel(p), cfg)
-                if units is not None: own.optimize(inputs=dataclasses.replace(asks, limits=dataclasses.replace(asks.limits, work_budget=1.0)))
-                first = (own, SEEN[0]); req = None if own._dhw_requirement is None else np.array(own._dhw_requirement, float)
+                own_plan = r if units is None else own.optimize(inputs=dataclasses.replace(asks, limits=dataclasses.replace(asks.limits, work_budget=1.0)))
+                first = (own, SEEN[0]); owed = (own_plan if hasattr(own_plan, "_dhw_requirement") else own)._dhw_requirement; req = None if owed is None else np.array(owed, float)
             z = np.zeros(n); sp = np.asarray(r.power_schedule, float); hw = np.asarray(r.dhw_power_schedule, float) if len(r.dhw_power_schedule or ()) else z
             ex = np.asarray(r.source_kw_schedule, float) if r.source_kw_schedule is not None else z; vt = r.valve_target_schedule if len(r.valve_target_schedule or ()) else None
         k = i - k0; qx = 0.0

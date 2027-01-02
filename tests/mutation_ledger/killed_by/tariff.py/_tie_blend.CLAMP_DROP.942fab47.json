@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_tie_blend CLAMP_DROP 942fab47",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    t = np.minimum(np.maximum((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`t = (np.maximum((_PEAK_TIE_BAND - gap) / half, 0.0))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

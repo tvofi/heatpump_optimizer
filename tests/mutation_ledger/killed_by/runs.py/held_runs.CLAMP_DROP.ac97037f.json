@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:held_runs CLAMP_DROP ac97037f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return list(zip(np.where(on, least, plan).tolist(), np.where(on, np.maximum(hi, plan), plan).tolist()))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return list(zip(np.where(on, least, plan).tolist(), np.where(on, (hi), plan).tolist()))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
