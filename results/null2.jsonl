@@ -31,3 +31,5 @@
 {"part": "null", "house": "F 1z+water+buffer+wood, cold", "minutes": 30, "plan": 62.22, "today": 0.66, "page": 0.0, "more": 0.0, "restated_more": 0.0, "restated": 0.0, "restated_low": 0.0}
 {"part": "null", "house": "F 1z+water+buffer+wood, cold", "minutes": 45, "plan": 62.22, "today": -0.04, "page": 0.0, "more": 0.0, "restated_more": 0.0, "restated": 0.0, "restated_low": 0.0}
 {"part": "null", "house": "I 2z+water+buffer+wood, cold", "minutes": 0, "plan": 65.49, "today": 0.0, "page": 0.0, "more": 0.0, "restated_more": 0.0, "restated": 0.0, "restated_low": 0.0}
+{"part": "null", "house": "I 2z+water+buffer+wood, cold", "minutes": 15, "plan": 65.49, "today": -0.86, "page": 0.0, "more": 0.0, "restated_more": 0.0, "restated": 0.0, "restated_low": 0.0}
+{"part": "null", "house": "I 2z+water+buffer+wood, cold", "minutes": 30, "plan": 65.49, "today": -3.58, "page": 0.0, "more": 0.0, "restated_more": 0.0, "restated": 0.0, "restated_low": 0.0}

@@ -1,0 +1,12 @@
+{"house": "G 2z heat only, spring", "at": "own", "spend": [3.21, 4.4, 4.38, 4.39, 4.38, 4.38, 4.38, 4.38, 4.38]}
+{"house": "G 2z heat only, spring", "at": "warmest", "page": 1.44, "spend_first": 2.27, "lived": 1.51, "spend": [5.48, 5.9, 5.94, 5.91, 5.92, 5.83, 5.94, 5.88, 5.89]}
+{"house": "G 2z heat only, spring", "at": "cheapest", "page": 1.36, "spend_first": -1.41, "lived": -1.06, "spend": [1.8, 2.97, 3.31, 3.31, 3.32, 3.33, 3.32, 3.32, 3.32]}
+{"house": "A 1z heat only, mild", "at": "own", "spend": [22.03, 21.74, 22.34, 21.79, 21.76, 22.49, 21.85, 21.75, 21.76]}
+{"house": "A 1z heat only, mild", "at": "warmest", "page": 3.45, "spend_first": 5.36, "lived": 3.1, "spend": [27.39, 25.27, 25.22, 25.11, 24.95, 24.9, 25.27, 25.06, 25.02]}
+{"house": "A 1z heat only, mild", "at": "cheapest", "page": -3.41, "spend_first": -5.44, "lived": -3.45, "spend": [16.6, 18.07, 18.55, 17.92, 18.22, 18.47, 18.2, 19.13, 18.25]}
+{"house": "H 1z+water, flat price", "at": "own", "spend": [73.42, 81.51, 84.2, 78.67, 82.53, 81.34, 84.16, 80.37, 81.73]}
+{"house": "H 1z+water, flat price", "at": "warmest", "page": 6.37, "spend_first": 16.23, "lived": 4.02, "spend": [89.65, 86.11, 86.02, 85.66, 85.91, 85.94, 85.95, 85.62, 86.18]}
+{"house": "H 1z+water, flat price", "at": "cheapest", "page": -4.45, "spend_first": -14.16, "lived": -3.35, "spend": [59.27, 77.92, 81.98, 75.72, 81.79, 78.27, 79.38, 77.8, 78.75]}
+{"house": "C 1z+water light, cold dear", "at": "own", "spend": [52.85, 55.68, 62.8, 57.62, 65.48, 61.47, 63.49, 60.59, 61.3]}
+{"house": "C 1z+water light, cold dear", "at": "warmest", "page": 2.77, "spend_first": 5.07, "lived": -0.29, "spend": [57.92, 59.22, 59.06, 61.61, 60.06, 61.43, 63.52, 59.4, 61.35]}
+{"house": "C 1z+water light, cold dear", "at": "cheapest", "page": -3.93, "spend_first": -6.17, "lived": -4.29, "spend": [46.68, 54.42, 53.32, 58.3, 59.95, 56.62, 59.3, 59.18, 54.62]}
