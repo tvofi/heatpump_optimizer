@@ -1,4 +1,6 @@
-# Findings on design/r13-one-record, read at 75aa7124c92b, where it is frozen
+# Findings on design/r13-one-record, written at 75aa7124c92b
+
+**At e680d237d2af, where the note is frozen now, two are open:** 24 as written below, and what is left of 7 (the word is `handoff` there, with the same effect). All others are answered in the text, in the prototype or on the builder's list. Two more for the builder, from a run on that prototype: `holder` reads the claim before it is fetched, so a stranger, and a holder in a new clone, get `bad object` and exit 2: `have` belongs before it. And a broken brief is listed twice, as BROKEN and as OPEN.
 
 Each: who meets it, what happens, the smallest change, the test. "Run" means on the note's own spike/jobs.py at that commit or on the base's own code.
 Your section answers the first version's six; here they are 1, 2, 9, 5, 6 and 11. The numbers below are those of the later versions.
