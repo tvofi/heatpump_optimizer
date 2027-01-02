@@ -4,10 +4,8 @@ This module serves the custom card's JavaScript from a static path and, when
 Lovelace is running in storage mode, registers the resource automatically so
 users do not have to add it by hand.
 
-Both steps are defensive. The static-path helper prefers the modern
-``async_register_static_paths`` API but falls back to the deprecated
-synchronous call on older Home Assistant releases. The resource
-registration is wrapped in a broad ``try/except`` because Lovelace internals
+Both steps are defensive. A failed static-path registration is logged, and
+the resource registration is wrapped in a broad ``try/except`` because Lovelace internals
 are not a stable public API and must never break integration setup.
 """
 from __future__ import annotations
@@ -35,7 +33,7 @@ def _www_dir() -> str:
 
 
 async def _register_static_path(hass: HomeAssistant, www_dir: str) -> None:
-    """Register the static path, preferring the modern async API.
+    """Register the static path.
 
     Caching is deliberately left off. The cache-busting ``?v=`` query only
     helps when we own the resource entry, which is not the case in YAML mode
@@ -50,22 +48,6 @@ async def _register_static_path(hass: HomeAssistant, www_dir: str) -> None:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(URL_BASE, www_dir, False)]
         )
-        return
-    except (ImportError, AttributeError):
-        # Older Home Assistant: fall back to the deprecated sync call.
-        try:
-            # Looked up by name: the current stubs no longer declare it,
-            # which is the same fact the AttributeError arm handles.
-            getattr(hass.http, "register_static_path")(
-                URL_BASE, www_dir, False
-            )
-        except Exception:  # noqa: BLE001
-            _LOGGER.warning(
-                "Could not register static path %s for the Heat Pump "
-                "Optimizer card",
-                URL_BASE,
-                exc_info=True,
-            )
     except Exception:  # noqa: BLE001
         _LOGGER.warning(
             "Unexpected error registering static path %s", URL_BASE, exc_info=True
@@ -80,13 +62,9 @@ async def _register_lovelace_resource(hass: HomeAssistant, url: str) -> None:
             _LOGGER.debug("Lovelace not initialised yet; skipping resource")
             return
 
-        # Support both the object-style and dict-style `lovelace` data that
-        # different Home Assistant versions expose.
-        mode = getattr(lovelace, "mode", None)
+        # Home Assistant 2026.12 names the resource mode ``resource_mode``.
+        mode = getattr(lovelace, "resource_mode", getattr(lovelace, "mode", None))
         resources = getattr(lovelace, "resources", None)
-        if resources is None and isinstance(lovelace, dict):
-            mode = lovelace.get("mode", mode)
-            resources = lovelace.get("resources")
 
         if resources is None:
             _LOGGER.info(

@@ -29,7 +29,7 @@
 # names and nothing else — measured, not assumed: the real hassfest exits 0
 # on a tier this register does not support.
 #
-# Totals: 50 done (2 vacuous) · 4 exempt · 0 todo. Counted
+# Totals: 47 done (2 vacuous) · 7 exempt · 0 todo. Counted
 # from this file, not carried:
 #   python3 -c "import yaml,collections;r=yaml.safe_load(open(__import__('sys').argv[1]))['rules'];\
 #   print(collections.Counter(v if isinstance(v,str) else v['status'] for v in r.values()))" <this file>

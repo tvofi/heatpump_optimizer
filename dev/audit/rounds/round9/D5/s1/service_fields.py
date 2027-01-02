@@ -7,7 +7,7 @@ Metric (one line): fields (entry_id aside) a registered service schema accepts t
 "## Services" section of docs/configuration.md never names in backticks in that service's
 table row or its **`service`** paragraph.
 Count key: the voluptuous schema each handler is registered with by
-services.async_register_services (read back from FakeServices._schemas) -- the keys a call
+services.async_setup_services (read back from FakeServices._schemas) -- the keys a call
 is validated against, not services.yaml and not the docs.
 Command (from the repository root):
     PYTHONPATH=tests/hastub /home/claude/venv314/bin/python \
@@ -60,7 +60,7 @@ if "--perturb" in sys.argv:
         *[rebuilt if v is base else v for v in s.validators])
 
 hass = FakeHass()
-services.async_register_services(hass)
+services.async_setup_services(hass)
 text = open("docs/configuration.md", encoding="utf-8").read()
 sec = text.split("\n## Services", 1)[1].split("\n## Where else", 1)[0]
 total_fields, undocumented = 0, []

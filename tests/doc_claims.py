@@ -1977,7 +1977,7 @@ def _exception_keys(path: pathlib.Path) -> set[str]:
 # A rule the integration does not meet is ``exempt`` with its reason, and the
 # row is tied to the code that makes it so: mend the code and the row goes red.
 _NOT_MET = "Not met, on purpose:"
-_FLOOR_GUARDED = frozenset({"async_start_reauth", "last_reported"})
+_FLOOR_GUARDED = frozenset({"async_start_reauth", "last_reported", "register_static_path"})
 
 
 def _rule_row(rule: str) -> tuple[str, str]:
@@ -2021,15 +2021,27 @@ def unmet_rules(trees: dict[str, ast.Module] | None = None) -> set[str]:
     return unmet
 
 
+def _floor_shim(node: ast.AST) -> str | None:
+    """What ``node`` does for a Home Assistant older than the floor, if anything."""
+    if isinstance(node, ast.Attribute) and node.attr == "register_static_path":
+        return node.attr
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and len(node.args) > 1):
+        return None
+    name, arg = node.func.id, node.args[1]
+    if name in ("hasattr", "getattr") and isinstance(arg, ast.Constant) and arg.value in _FLOOR_GUARDED:
+        return arg.value
+    if name == "isinstance" and ast.unparse(node.args[0]) == "lovelace" and ast.unparse(arg) == "dict":
+        return "dict-style lovelace"
+    return None
+
+
 def floor_guards(trees: dict[str, ast.Module] | None = None) -> list[str]:
-    """``hasattr``/``getattr`` probes for what hacs.json's floor always has."""
+    """Every shim in the package for what hacs.json's floor always has."""
     return [
-        f"{name}:{n.lineno} {n.args[1].value}"
+        f"{name}:{n.lineno} {_floor_shim(n)}"
         for name, tree in (_PKG_TREES if trees is None else trees).items()
         for n in ast.walk(tree)
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
-        and n.func.id in ("hasattr", "getattr") and len(n.args) > 1
-        and isinstance(n.args[1], ast.Constant) and n.args[1].value in _FLOOR_GUARDED
+        if _floor_shim(n)
     ]
 
 
@@ -2068,10 +2080,16 @@ def check_quality_rules() -> None:
         "no guard for a Home Assistant older than hacs.json's floor",
         not floor_guards(), str(floor_guards()),
     )
+    shims = (
+        "a = getattr(s, 'last_reported', None)\nb = hasattr(s, 'other')\n"
+        "h.http.register_static_path(u)\ngetattr(h, 'register_static_path')\nisinstance(lovelace, dict)"
+    )
     R.check(
-        "the floor-guard census sees a guard (null control)",
-        floor_guards(_fixture("a = getattr(s, 'last_reported', None)\nb = hasattr(s, 'other')"))
-        == ["m.py:1 last_reported"],
+        "the floor-guard census sees each kind of shim (null control)",
+        sorted(floor_guards(_fixture(shims)))
+        == ["m.py:1 last_reported", "m.py:3 register_static_path",
+            "m.py:4 register_static_path", "m.py:5 dict-style lovelace"],
+        str(floor_guards(_fixture(shims))),
     )
 
 
@@ -3541,7 +3559,8 @@ def check_service_count_comments() -> None:
     from heatpump_optimizer.const import DOMAIN
 
     hass = FakeHass()
-    asyncio.run(integ._async_register_services(hass))
+    from heatpump_optimizer import services
+    integ._async_register_services(hass, services)
     registered = len(hass.services.async_services().get(DOMAIN, {}))
     R.check("the registration path registers services (anchor)", registered > 0, str(registered))
     stale = []
