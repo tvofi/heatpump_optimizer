@@ -2,7 +2,7 @@
 # R10-TRAIN-RAISE-HOLD (#2401): the mutation drive for Train.raise_hold, the
 # one reading of a budget raise merge_train.py's approve and
 # queue_pre_flight.py share. Each mutant removes one predicate of the fix,
-# runs both self-tests, restores the files, and prints each self-test's last
+# runs its self-tests, restores the files, and prints each self-test's last
 # line and its FAIL lines: a killed mutant prints failures, a survivor
 # "0 failed" twice. P1 is the defect itself (the path decides); Q1 is
 # pre-flight's own. The CI mutation lane does not cover these files: its

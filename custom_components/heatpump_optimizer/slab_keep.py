@@ -18,7 +18,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from .drift import utc_elapsed_seconds
-from .emitters import held_slabs, modelled_slabs, read_fields
+from .emitters import held_slabs, modelled_slabs, slab_fields
 from .slab_seed import kept, recorded
 from .store import EntryRecord, QuarantiningStore, save_held
 
@@ -54,9 +54,10 @@ class SlabKeep(EntryRecord):
             _LOGGER.debug("Could not load the slab estimate: %s", err)
             raw = None
         seeds: dict[str, float] = {}
-        for key, slab in recorded(params):
+        held = recorded(params)
+        for key, slab in held:
             restored = kept(raw, key, slab, "at" in store.bounded, now, state, params)
-            seeded = read_fields(params) if key == "slab_c" else (slab.field,)
+            seeded = slab_fields(params) if len(held) == 1 else (slab.field,)
             seeds.update(dict.fromkeys(seeded, state.room_temperature + 1.0 if restored is None else restored))
         return {field: seeds[field] for field in fields}
 

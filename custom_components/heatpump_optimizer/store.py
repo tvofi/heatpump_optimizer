@@ -486,13 +486,10 @@ class QuarantiningStore(Store[_StorePayload]):
     async def async_save(self, data: Any) -> None:
         """Save, once this store's read in flight, if any, has landed.
 
-        A save of a whole payload built from memory that runs before the
-        startup read lands replaces the persisted state with the fresh
-        defaults that read is about to install (round 9, D1-s2-52: five
-        coordinator writers lost persisted learned state this way; R6's
-        mode setter hit it before them). Waiting here, in the store itself,
-        is the property rather than a per-writer discipline: no save this
-        type can express clobbers its own pending read. Nor a newer
+        A document built from memory before the startup read lands replaces
+        the persisted state with the defaults that read is about to
+        overwrite (D1-s2-52). So ``data`` may be a function, called after the
+        wait; a writer passes one, or waits before building. Nor a newer
         release's document the last load could not read: the loader starts
         afresh in memory, and reinstalling that release finds it intact
         (#1869). A reading task does not wait: Home Assistant saves a
@@ -509,7 +506,7 @@ class QuarantiningStore(Store[_StorePayload]):
                 log_held(self._issue_hass, f"store_unread_{self._store_key}", True, _UNREAD[self._store_key])
             _LOGGER.debug("%s: a newer release's or an unread document is kept; not saved", self._store_key)
             return
-        await super().async_save(data)
+        await super().async_save(data() if callable(data) else data)
 
     def keeps_document(self) -> bool:
         """Whether the document on disk is one no save may replace: a newer release's, or one not read."""

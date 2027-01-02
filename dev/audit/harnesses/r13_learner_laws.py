@@ -12,6 +12,9 @@ Arms, each against the production symbol:
     ``fabric_learning.StandbyDecay``, learned over true rate per sensor step, in a room of 20 C
     and in air of 5 C that swings by 5 over the day; ``--perturb`` reads every interval alone,
     as before (``coarse`` held False).
+  * ``--refused`` -- D2-s4-02: 30 days of half-hour cycles through ``DhwProfileLearner.async_learn_dynamics``
+    and ``ThermalLearning.async_learn_buffer``, every fourth unheated interval refused (a defrost); learned
+    over true rate per sensor step. ``--perturb`` lets the timing run on over a refused interval.
   * ``--drift`` -- D15-s2-05: a closed loop. A plant losing ``k`` times the model's heat,
     re-planned hourly for four days on a forecast whose error grows to 2 K a day on; the
     smallest and largest |daily mean error| of the room promise, one hour and
@@ -36,7 +39,7 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -99,6 +102,60 @@ def buffer() -> None:
           f"{sum(1 for (step, *_), ratio in cells.items() if step >= 0.5 and not 0.8 <= ratio <= 1.2)}")
 
 
+def refused_ratios(step: float, tank_true: float) -> list[tuple[float, int]]:
+    """Learned over true rate, the mean of the last 15 days, and the observations made, from a start at
+    the true rate: the hot-water tank's and the 300 l buffer's."""
+    import asyncio
+    from unittest import mock
+
+    from heatpump_optimizer import dhw_learning
+    from plants import _t2_coord, learners_of
+
+    c = _t2_coord(dhw_enabled=True, dhw_temp_entity="sensor.tank", buffer_tank_volume=300.0, buffer_tank_temp_entity="sensor.buf")
+    tank, house, refused, heated = c._dhw_learner, learners_of(c), False, False
+
+    async def quiet(*_a: object, **_k: object) -> None:
+        return None
+
+    for decay in (tank.standby.decay, house._buffer_decay) if PERTURB else ():
+        decay.interrupt = lambda stop=decay.interrupt: None if refused else stop()
+    tank.async_save_profile = tank.async_save_draws = house.async_save = quiet
+    tank._heating_active = lambda: heated
+    tank._frozen = c._learning_frozen = lambda *_a, **_k: "defrost" if refused else None
+    buffer_true = default_buffer_cooling_rate(300.0)
+    temps, rates, unheated, out = [55.0, 50.0], (tank_true, buffer_true), 0, []
+    tank.standby.apply(tank_true)
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    for i in range(30 * 48):
+        read = [round(t / step) * step if step else t for t in temps]
+        unheated += not heated
+        refused = not heated and unheated % 4 == 0
+        heated = False
+        for k, (low, top) in enumerate(((45.0, 55.0), (35.0, 50.0))):
+            if temps[k] < low:
+                temps[k], heated = top, True
+        c._current_action = {"power": 2.0 if heated else 0.0}
+        with mock.patch.object(dhw_learning.dt_util, "now", lambda at=start + timedelta(minutes=30 * i): at):
+            asyncio.run(tank.async_learn_dynamics(read[0]))
+            asyncio.run(house.async_learn_buffer(read[1]))
+        temps = [20.0 + (t - 20.0) * float(np.exp(-rate / 25.0 * 0.5)) for t, rate in zip(temps, rates)]
+        if i >= 15 * 48:
+            out.append((tank.standby.rate / tank_true, house.buffer_cooling_rate / buffer_true))
+    means = [float(v) for v in np.mean(out, axis=0)]
+    return [(means[0], tank.standby.samples), (means[1], house.buffer_cooling_samples)]
+
+
+def refused() -> None:
+    worst = 0.0
+    for step in (0.0, 0.1, 0.5, 1.0):
+        for tank_true in (0.2, 0.3, 0.5):
+            ratios = refused_ratios(step, tank_true)
+            worst = max([worst, *(ratio for ratio, _ in ratios)] if step >= 0.5 else [worst])
+            print(f"step={step} tank={tank_true}C/h learned/true(observations) "
+                  + " ".join(f"{name}={ratio:.3f}({n})" for name, (ratio, n) in zip(("tank", "buffer"), ratios)))
+    print(f"RESULT refused_largest_learned_over_true={worst:.2f}")
+
+
 def closed_loop(cell: tuple[float, float]) -> tuple[tuple[float, float], dict[float, list[float]]]:
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -150,6 +207,6 @@ def drift_lead() -> None:
 
 
 if __name__ == "__main__":
-    arms = {"--rules": rules, "--buffer": buffer, "--drift": drift_lead}
+    arms = {"--rules": rules, "--buffer": buffer, "--refused": refused, "--drift": drift_lead}
     for arm in [a for a in arms if a in sys.argv] or ["--rules", "--buffer"]:
         arms[arm]()

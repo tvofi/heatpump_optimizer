@@ -13917,10 +13917,15 @@ R.check("the floor return reads the lower slab of two; the upper is seeded and m
         _sh_read.slabs[0][0] == 0.7 * 28.0 + 0.3 * 22.0 and abs(_sh_read.slabs[0][1] - _sh_want[1]) < 1e-6
         and _sh_read.slabs[1][0] == 0.7 * 28.0 + 0.3 * _sh_read.slabs[0][0] and _sh_read.slabs[1][1] not in (_sh_read.slabs[0][1], _sh_read.slabs[1][0]),
         f"{_sh_read.slabs}")
-_sh_above = _sh_life((_FL_FLOOR, _FL_RAD), returned=27.0)
-R.check("where only the upper floor has a slab, the floor return is that slab's reading, and it is the house's slab",
-        _sh_above.slabs[0] == (0.7 * 28.0 + 0.3 * 22.0,) * 2 and list(_sh_above.kept) == ["slab_c"]
-        and _sh_above.view == {"slab_temperature": _sh_above.slabs[0][0], "upper_slab_temperature": "absent"}, f"{_sh_above.slabs} {_sh_above.kept} {_sh_above.view}")
+# #5176: the help text puts the sensor in the lower floor's loop, so above radiators it says nothing of the one slab upstairs.
+_sh_above, _sh_bare = (_sh_life((_FL_FLOOR, _FL_RAD), returned=reading, cycles=3) for reading in (38.0, None))
+_sh_above_back, _sh_bare_back = (_sh_life((_FL_FLOOR, _FL_RAD), saved=_sh_record, returned=reading) for reading in (38.0, None))
+R.check("where only the upper floor has a slab, the floor return is not that slab's reading: state, record and view are as without the sensor",
+        _sh_bare.slabs[0] == (22.0, 22.0) and len(set(_sh_bare.slabs)) == 3 and list(_sh_above.kept) == ["slab_c"]
+        and (_sh_above.slabs, _sh_above.kept, _sh_above.view, _sh_above.battery) == (_sh_bare.slabs, _sh_bare.kept, _sh_bare.view, _sh_bare.battery),
+        f"{_sh_above.slabs} {_sh_bare.slabs} {_sh_above.kept} {_sh_above.view}")
+R.check("a restart of such a house takes the kept slab back, with the sensor as without it",
+        _sh_above_back.slabs == _sh_bare_back.slabs and 22.0 < _sh_bare_back.slabs[0][0] == _sh_bare_back.slabs[0][1], f"{_sh_above_back.slabs} {_sh_bare_back.slabs}")
 _sh_none = _sh_life((_FL_RAD, _FL_RAD), returned=27.0)
 R.check("a house of radiators has no slab to read, keep or show",
         _sh_none.slabs[0] == (22.0, None) and _sh_none.kept == {} and _sh_none.battery == {} and not _sh_none.read["slab_temperature"], f"{vars(_sh_none)}")
@@ -13928,7 +13933,7 @@ R.check("a second slab is published beside the first, only where there are two; 
         _sh_read.view == dict(zip(("slab_temperature", "upper_slab_temperature"), _sh_read.slabs[1]))
         and _sh_life((_FL_RAD, _FL_FLOOR)).view["upper_slab_temperature"] == "absent"
         and [_sh_read.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature")] == [True, False]
-        and _sh_above.read["upper_slab_temperature"] is True
+        and not any(_sh_above.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature"))
         and {n: c["temperature"] for n, c in _sh_read.battery.items()} == {"slab": round(_sh_read.slabs[1][0], 2), "upper_slab": round(_sh_read.slabs[1][1], 2)},
         f"{_sh_read.view} {_sh_read.read} {_sh_read.battery}")
 
@@ -17646,6 +17651,54 @@ _ll_longest = _ll_learners(_ll_t2())._longest_h()
 _ll_gates = (_ll_gate(0.5), _ll_gate(0.5, heated=True), _ll_gate(_ll_longest)[1], _ll_gate(_ll_longest + 0.01)[1])
 R.check("D2-s4-02: both tanks learn from a quiet fall, neither from a heated one; the buffer's longest cycle counts, a longer gap does not",
         _ll_gates == ((1, 1), (0, 0), 1, 0), f"{_ll_gates}")
+
+
+def _ll_broken(how=None):
+    """``(interval, observed rate)`` a tank and a buffer read off a stepped fall of 1 C an hour, the
+    interval after the third fall refused, heated or 30 hours long (``how``)."""
+    c = _ll_t2(dhw_enabled=True, dhw_temp_entity="sensor.tank", buffer_tank_volume=300.0, buffer_tank_temp_entity="sensor.buf")
+    tank, house, step, real, seen = c._dhw_learner, _ll_learners(c), [0], _ll_dhw.dt_util.now, []
+
+    async def quiet(*_a, **_k):
+        return None
+
+    def heard(decay):
+        fold, out = decay.fold, []
+
+        def read(*args):
+            got = fold(*args)
+            out.extend([] if got is None else [(step[0], round(got[0], 6))])
+            return got
+        decay.fold = read
+        seen.append(out)
+
+    heard(tank.standby.decay)
+    heard(house._buffer_decay)
+    tank.async_save_profile = tank.async_save_draws = house.async_save = quiet
+    tank._heating_active = lambda: how == "heated" and step[0] == 7
+    tank._frozen = c._learning_frozen = lambda *_a, **_k: "defrost" if how == "refused" and step[0] == 7 else None
+    try:
+        for step[0] in range(14):
+            c._current_action = {"power": 2.0 if tank._heating_active() else 0.0}
+            _ll_dhw.dt_util.now = lambda: _LL_D0 + _ll_td(hours=0.5 * step[0] + 30.0 * (how == "gap" and step[0] >= 7))
+            _ll_aio.run(tank.async_learn_dynamics(50.0 - step[0] // 2))
+            _ll_aio.run(house.async_learn_buffer(50.0 - step[0] // 2))
+    finally:
+        _ll_dhw.dt_util.now = real
+    return seen
+
+
+def _ll_hourly(*ends):
+    """The standby rate of falls of 1 C, an hour each and ending at ``ends``, in a room of 20 C."""
+    return round(25.0 * sum(float(_ll_np.log((end - 19.0) / (end - 20.0))) for end in ends) / len(ends), 6)
+
+
+_ll_breaks = {how: _ll_broken(how) for how in (None, "refused", "gap", "heated")}
+R.check("D2-s4-02: a refused, a missing or a heated interval between two falls of a stepped sensor ends the timing in both tanks: "
+        "the next fall only marks, so none is read over too few hours; null: unbroken, the third timed fall makes the observation",
+        _ll_breaks == {None: [[(8, _ll_hourly(48.0, 47.0, 46.0))]] * 2, "refused": [[(10, _ll_hourly(48.0, 47.0, 45.0))]] * 2,
+                       "gap": [[(10, _ll_hourly(48.0, 47.0, 45.0))]] * 2, "heated": [[(12, _ll_hourly(48.0, 47.0, 44.0))]] * 2},
+        f"{_ll_breaks}")
 _ll_zero = _ll_fab.StandbyDecay(0.25, 5.0)
 for _ll_pair in ((30.0, 30.0, 0.5), (30.0, 29.5, 0.5), (29.5, 29.5, 0.0)):
     _ll_zero.fold(0.3, 20.0 + _ll_pair[0], 20.0 + _ll_pair[1], _ll_pair[2], (0.05, 3.0), 20.0)
@@ -17675,6 +17728,57 @@ R.check("D2-s4-02: a stepped fall counts at the highest plausible rate, over the
 _ll_least = [_ll_fab.StandbyDecay(0.25, 5.0).fold(0.3, 20.0 + end + 0.05, 20.0 + end, 0.5, (0.05, 3.0), 20.0) for end in (5.0, 4.9)]
 R.check("D2-s4-02: a fall ending at the least useful difference is read, one under it is not",
         _ll_least[0] is not None and _ll_least[1] is None, f"{_ll_least}")
+
+R.section("#5184: a comfort weight from before the currency's own scale is restated once")
+from heatpump_optimizer.comfort_learning import ComfortLearner as _CmLearner  # noqa: E402
+from heatpump_optimizer import comfort_learning as _cm_cl  # noqa: E402
+
+_CM_EUR, _CM_JPY = 0.088, 15.3
+
+
+def _cm_restated(level, configured, learned=None, **record):
+    """(configured, learned) after one and after two calls, from a stored record of before the scale."""
+    learner = _CmLearner.from_dict({"configured_weight": configured, "learned_weight": learned or configured, **record}, configured)
+    out = []
+    for _ in range(2):
+        learner = _cm_cl.restated(learner, level)
+        out.append((learner.configured_weight, learner.learned_weight))
+    return out
+
+
+_cm_rows = {  # level, configured, learned -> both after it: the weight that costs the same, never past the default 5
+    (_CM_EUR, 0.2, 1.0): (2.3, 5.0), (_CM_EUR, 0.5, 1.0): (5.0, 5.0), (_CM_EUR, 3.0, 3.0): (5.0, 5.0),
+    (_CM_EUR, 5.0, 5.0): (5.0, 5.0), (_CM_EUR, 10.0, 12.0): (10.0, 12.0), (_CM_EUR, 5.0, 1.0): (5.0, 5.0),
+    (_CM_JPY, 20.0, 20.0): (5.0, 5.0), (_CM_JPY, 2.0, 2.0): (2.0, 2.0), (1.5, 9.0, 6.0): (6.0, 5.0),
+    (1.0, 0.5, 1.0): (0.5, 1.0), (1.0, 12.0, 30.0): (12.0, 30.0), (1.0, 0.27, 3.27): (0.27, 3.27)}
+_cm_got = {row: _cm_restated(*row) for row in _cm_rows} if hasattr(_cm_cl, "restated") else {}
+R.check("#5184: each weight becomes the one that costs the same, no further than the default, and a second call moves nothing; "
+        "a level of 1 moves none", _cm_got == {row: [want, want] for row, want in _cm_rows.items()},
+        repr({r: (v, _cm_rows[r]) for r, v in _cm_got.items() if v != [_cm_rows[r]] * 2}) if _cm_got else "no restated")
+
+
+def _cm_mark(data, weight, **kw):
+    try:
+        return _CmLearner.from_dict(data, weight, **kw).per_currency
+    except (TypeError, AttributeError) as err:
+        return repr(err)
+
+
+_cm_rec = {"configured_weight": 0.5, "learned_weight": 1.0}
+_cm_marks = {  # a record of the weight in force says which scale it is on; without one the entry does
+    "old record": _cm_mark(_cm_rec, 0.5), "old record, entry says old": _cm_mark(_cm_rec, 0.5, old_scale=True),
+    "marked record, entry says old": _cm_mark({**_cm_rec, "per_currency": True}, 0.5, old_scale=True),
+    "no record": _cm_mark(None, 0.5), "no record, entry says old": _cm_mark(None, 0.5, old_scale=True),
+    "weight set since": _cm_mark(_cm_rec, 2.0), "weight set since, entry says old": _cm_mark(_cm_rec, 2.0, old_scale=True)}
+R.check("#5184: the scale is read from a record of the weight in force, else from the entry; what is saved carries it",
+        list(_cm_marks.values()) == [False, False, True, True, False, True, False]
+        and _CmLearner().as_dict().get("per_currency") is True, repr(_cm_marks))
+_cm_kept = [_cm_cl.restated(_CmLearner.from_dict(_cm_rec, 0.5), level).per_currency for level in (1.0, _CM_EUR)] if _cm_got else []
+R.check("#5184: a configuration that names no level prices in kronor, as every caller before it",
+        getattr(OptimizationConfig(), "money_level", None) == 1.0)
+R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
+        _cm_kept == [True, True], repr(_cm_kept))
+
 
 R.section("R13-SEAM-LEARN-EVIDENCE: one answer per interval, marks between reads, one row per learner, the count rule")
 

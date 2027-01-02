@@ -71,7 +71,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    every red `prepr.sh` step 6d predicts is repaired before the handoff
    (a red `UNDER-SCOPED` or `INHERITED CLAIMS` is answered by naming it), and
    the body passes `tools/pr/prepr.sh`, run on a committed tree, and answers each
-   line it prints from a changed instrument's bare
+   D12-matrix line and each line it prints from a changed instrument's bare
    self-test. **Prepr runs scoped** (tvofi, 2026-11-15):
    `PREPR_SKIP_CLOSURES=1`, plus `PREPR_SKIP_CODE=1` for a text-only delta
    since the last clean run; a full run only where the change reaches what
@@ -88,7 +88,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
 
    `GOLDEN_MODE=drift` against the merge base always (`CLAUDE.md` rule 3);
    `python3 tests/structure.py` before every push.
-6. Hand off to the adversarial fix reviewer. **After any rebase or merge,
+6. Do `fix-review.md` step 19's reading yourself, then hand off to the adversarial fix reviewer. **After any rebase or merge,
    steps 2–8 are re-executed** (past the handoff, where its delta reaches):
    the evidence describes one tree, and either makes a new one — **the body
    included**, because a figure that is a function of `origin/main`'s tip is
