@@ -13859,6 +13859,24 @@ R.check(
 )
 
 
+async def _sp_resolved(probe):
+    """A hot-water step whose plan is solved again five minutes into it, the tank at 40 with a probe or none: the select's and the switch's writes."""
+    h = _SpDay("Heating", duties="sdd-----", tank=40.0, hysteresis=5.0, **({"dhw_temp_entity": "sensor.tank"} if probe else {}))
+    h.hass.states.set("sensor.tank", FakeState("40.0", unit="°C"))
+
+    def each(house, minute):
+        if minute == 20:
+            new = house.c._optimization_result = _r11ar_plan("dd------", _R11AR_T0 + timedelta(minutes=15))
+            new.dhw_reasons, new.heat_pump_on_schedule = ["partial"] * 2 + [""] * 6, [True] * 2 + [False] * 6
+    await h.day(50, each=each)
+    return [(m, v) for m, e, v in h.sent if e in (_SP_MODE, "switch.hp")]
+
+
+_sp_re = [_sp(_sp_resolved, probe) for probe in (False, True)]
+R.check("a charge is carried through a re-solve in the middle of its step, with no tank probe as with one: one mode, and the switch off only as the plan goes idle",
+        _sp_re == [[(1, "Heating"), (1, "turn_on"), (15, "DHW (Hot Water)"), (45, "turn_off")]] * 2, f"{_sp_re!r}")
+
+
 async def _sp_read_late():
     """An unload while the stored record is being read: what is on disk after, and after the read has landed."""
     stored, opened, go = {"written": {"dhw_setpoint": [50.0, _R11AR_T0.isoformat()]}}, [], _asyncio.Event()
