@@ -253,17 +253,23 @@ def obeyed(ev: Evidence) -> list[Part]:
     return one(FINE, "delivered", ("+V.pump_duty.ledger.steps",), n=delivered, m=len(steps))
 
 
-def _pump_signal(ev: Evidence, name: str, bad: bool) -> list[Part]:
-    health = ev(f"H.{_PUMP_SENSORS[name]}")
-    if not health:
+def _signal(ev: Evidence, name: str, setting: str, judge: Callable[[bool], Part]) -> list[Part]:
+    """What one of the pump's own sensors says, by ``judge``; nothing where it is not set up."""
+    sensor, value = ev(f"H.{setting}"), ev(f"D.heat_pump_signals.{name}")
+    if not sensor:
         return []
-    value = (ev("D.heat_pump_signals") or {}).get(name)
-    if not health["ok"] or value is None:
-        return [part(CANNOT, "silent", sensor=name)]
-    if value is bad:
-        return [part(LOOK, name, where=ev("C.fault_text") if name == "fault" else None)]
-    proof = (f"!H.{_PUMP_SENSORS[name]}.ok", f"D.heat_pump_signals.{name}")
-    return [part(FINE, f"{name}_ok", proof)]
+    return [part(CANNOT, "silent", sensor=name) if not sensor["ok"] or value is None else judge(value)]
+
+
+def _pump_signal(ev: Evidence, name: str, bad: bool) -> list[Part]:
+    setting = _PUMP_SENSORS[name]
+
+    def judge(value: bool) -> Part:
+        if value is bad:
+            return part(LOOK, name, where=ev("C.fault_text") if name == "fault" else None)
+        return part(FINE, f"{name}_ok", (f"!H.{setting}.ok", f"D.heat_pump_signals.{name}"))
+
+    return _signal(ev, name, setting, judge)
 
 
 def _pump_mode(ev: Evidence) -> list[Part]:
@@ -576,12 +582,8 @@ def starts_row(ev: Evidence) -> list[Part]:
 
 
 def _heater(ev: Evidence, name: str) -> list[Part]:
-    sensor, on = ev(f"H.heat_pump_{name}_entity"), ev(f"D.heat_pump_signals.{name}")
-    if not sensor:
-        return []
-    if not sensor["ok"] or on is None:
-        return [part(CANNOT, "silent", sensor=name)]
-    return [part(LOOK if on else SHOWN, "on" if on else "off_now", sensor=name)]
+    return _signal(ev, name, f"heat_pump_{name}_entity",
+                   lambda on: part(LOOK if on else SHOWN, "on" if on else "off_now", sensor=name))
 
 
 def electric(ev: Evidence) -> list[Part]:
