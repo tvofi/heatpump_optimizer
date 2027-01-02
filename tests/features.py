@@ -86513,9 +86513,9 @@ async def _ls_fixed_cycle(mode):
     seen = []
     real = boost_mod.adopt_plan
 
-    def _spy(c, action):
+    def _spy(c, action, *fixed):
         seen.append("price" in action)
-        real(c, action)
+        real(c, action, *fixed)
 
     boost_mod.adopt_plan = _spy
     try:
