@@ -1,0 +1,37 @@
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 21bd8172f9..01214fd69e 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -458,6 +458,9 @@ class _SpanPlan(NamedTuple):
+     reach: _Reach
+ 
+ 
++TRIAL: dict[str, Any] = {}
++
++
+ def _direct_span(
+     span: _Span, now: np.ndarray, stores: tuple[np.ndarray, np.ndarray | None], plan: _SpanPlan, books: dict[int, np.ndarray],
+ ) -> np.ndarray:
+@@ -623,6 +626,10 @@ def _run_span(span: _Span, state: _SpanState, plan: _SpanPlan) -> tuple[_SpanSta
+     """Walk one span of shared-start schedules and return updated state plus the recorded arrays."""
+     now, buffer, wood = state[0][:, span.came], state[1][span.came], None if state[2] is None else state[2][span.came]
+     books: dict[int, np.ndarray] = defaultdict(lambda: np.zeros((span.last - span.first, len(buffer))))
++    if TRIAL.get("ceil") is not None:
++        import room_trial
++        ended, tracks = room_trial.open_span(span, (now, buffer, wood), plan, books, TRIAL)
++        return ended, (slice(span.first + 1, span.last + 1), *tracks, books, span.of)
+     ended, tracks = (_valved_span if plan.throttled else _standing_span)(span, (now, buffer, wood), plan, books)
+     return ended, (slice(span.first + 1, span.last + 1), *tracks, books, span.of)
+ 
+@@ -738,6 +745,11 @@ def simulate_nzone(
+     throttled = plant.throttled
+     two_tank = two_tank_active(p, start)
+     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
++    if TRIAL.get("ceil") is not None:
++        import room_trial
++        n_sub = room_trial.substeps(model, zones, dt_hours, TRIAL)
++        if TRIAL["ceil"].ndim == 3:
++            apart = room_trial.parted3(TRIAL["ceil"])
+     dt = dt_hours / n_sub
+     sky, ext_arr, ops, laws, rise = plant.horizon_ops(model, weather, n, dt)
+ 
