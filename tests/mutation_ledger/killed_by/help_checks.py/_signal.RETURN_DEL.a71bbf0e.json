@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_signal RETURN_DEL a71bbf0e",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return [part(CANNOT, \"silent\", sensor=name) if not sensor[\"ok\"] or value is None else judge(value)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
