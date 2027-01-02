@@ -63,14 +63,16 @@ async def call(
 
     A call that raises raises here: the caller's restore, latch or form tells it. One that raised and is in force
     all the same (``arrived``: the entity reads the value sent) landed, so nobody sends it again over what happens next.
+    One that read the value before the call says nothing: it may be yet to show an earlier write this one takes back.
     """
     entity_id = data.get("entity_id")
     if entity_id is not None and not delivers_to(hass.states.get(entity_id)):
         return Sent.OWED
+    already = arrived()
     try:
         await hass.services.async_call(domain, service, data, blocking=True)
     except Exception:
-        if arrived():
+        if arrived() and not already:
             return Sent.LANDED
         _note_raise(hass, str(entity_id or data.get("topic")))
         raise

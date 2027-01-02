@@ -4716,7 +4716,7 @@ R.check(
 
 
 async def _lf_supply_seq():
-    hass = FakeHass({"switch.hp": FakeState("off")})
+    hass = FakeHass({"switch.hp": FakeState("on")})
     entry = FakeEntry(entry_id="lf_supply")
     real, state = hass.services.async_call, {"fail": True}
 
@@ -4730,7 +4730,7 @@ async def _lf_supply_seq():
         await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
     state["fail"] = False
     await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
-    state["fail"] = hass.states.set("switch.hp", FakeState("off")) is None  # a switch that shows the command took it
+    state["fail"] = True
     await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
 
 
@@ -4914,8 +4914,8 @@ import logging as _r4409_log  # noqa: E402
 
 
 async def _r4409_freq():
-    other = FakeState("60", attributes={"min": 20.0, "max": 120.0})  # never the command: one it shows has landed
-    c = _rb_coord({"number.freq": other}, compressor_freq_entity="number.freq", freq_control_mode="control")
+    c = _rb_coord({"number.freq": FakeState("45", attributes={"min": 20.0, "max": 120.0})},
+                  compressor_freq_entity="number.freq", freq_control_mode="control")
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_r4409_samples + 1):
@@ -4948,7 +4948,6 @@ async def _r4409_freq():
         state["fail"] = True
         c._freq_last_write = None
         c._freq_watchdog.commanded = None
-        c.hass.states.set("number.freq", other)
         r_again = await c._command_frequency()
     finally:
         log.removeHandler(cap)
@@ -11311,6 +11310,29 @@ async def _wd_stop():
 
 _wd_st = _wd_run(_wd_stop())
 R.check("a pump whose off raised and arrived is told on again when that is asked next", _wd_st == (["LANDED", "HELD", "LANDED", "LANDED"], "on"), f"{_wd_st!r}")
+
+
+async def _wd_read_before():
+    """A number whose call raises: what the door answers where it takes the value all the same, and where it read it before the call."""
+    said = []
+    for first, arrives in (("24", True), ("22", False), ("24", False)):
+        hass, _calls = _wd_hass({"number.n": FakeState(first, attributes={"min": 10, "max": 40, "step": 1})})
+
+        async def refuses(*_a, hass=hass, arrives=arrives, **_k):
+            if arrives:
+                hass.states.get("number.n").state = "22"
+            raise RuntimeError("no answer")
+        hass.services.async_call = refuses
+        try:
+            said.append((await _wd_in.write_setpoint(hass, "number.n", 22.0)).name)
+        except RuntimeError:
+            said.append("raised")
+    return said
+
+
+_wd_rb = _wd_run(_wd_read_before())
+R.check("a call that raised has landed where the entity took its value, not where it read that value before the call: it may be yet to show the write before",
+        _wd_rb == ["LANDED", "raised", "raised"], f"{_wd_rb!r}")
 R.check("an entity that holds each value and loses it again gets it six times a day, no more",
         _wd_s["lost each hour"].count(True) == _wr.RESENDS_PER_DAY == 6, f"{_wd_s['lost each hour']!r}")
 
