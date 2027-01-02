@@ -18,7 +18,7 @@ def weather(name):
     sp.OUT = BASE["OUT"] + d; sp.SUN = BASE["SUN"] * s; sp.PRICE = 1 + (BASE["PRICE"] - 1) * p
 
 
-PF = "pmax ct tmax wmax ks band link fire cl need res news travel tick standing head reserve every pulse least".split()
+PF = "pmax ct tmax wmax ks band link fire cl need res news travel tick standing head reserve every pulse least most shift order".split()
 class P(ctypes.Structure):
     _fields_ = [(n, ctypes.c_double) for n in PF]
 
@@ -32,7 +32,7 @@ def lib():
     return _L
 
 
-RULES = dict(need=0., res=.1, news=0., travel=3., tick=1, standing=1, reserve=0, every=0., pulse=0., least=.5)
+RULES = dict(need=0., res=.1, news=0., travel=3., tick=1, standing=1, reserve=0, every=0., pulse=0., least=.5, most=0., shift=0., order=1.)
 NEVER = 1e9
 
 
@@ -72,11 +72,12 @@ def endheat(h, lay, a, b, cop):
     return (left + (0 if lay == "direct" else (a[2][0] - b[2][0]) * sp.C_TANK)) * sp.PRICE.mean() / cop
 
 
-def house(h, lay, arm, kind, cmd, model, cop, loss=1., days=2, every=None, snaps=False, need=0., warm=False, events=None, coast=None, believed=None, **rules):
+def house(h, lay, arm, kind, cmd, model, cop, loss=1., days=2, every=None, snaps=False, need=0., warm=False, events=None, coast=None, believed=None, able=None, **rules):
     """Planned again every `every` hours from the true state, as spike.house_loop. arm product: today's code, every valve open.
     arm rule: the approved plan, its ceilings held by thermostats (kind 1) or by our open-or-shut law (kind 2).
     coast: (hours, C): a bare valve may be shut only if its room, left shut for so long from the lowest temperature at which we
     shut it, would stay above C by the learned loss and the forecast. Asked at each plan, so the plan knows it: else the room is open.
+    able: rooms a limit would open even if they alone were lowered are open rooms in the plan.
     believed: the least opening the plan reckons with; None: 0.9 for a valve that never shuts, 0 for one that may.
     events: {(room, column of vs): hour} at which a sensor dies, a valve sticks or falls silent."""
     every = every or EVERY; part = int(round(every / sp.DT)); kind = np.array(kind); rule = arm == "rule"
@@ -87,7 +88,7 @@ def house(h, lay, arm, kind, cmd, model, cop, loss=1., days=2, every=None, snaps
     for b in range(days * N // part):
         i0 = b * part % N
         if b * part % (N // 4) == 0: stand = None
-        can = kind > 0
+        can = (kind > 0) & (True if able is None else np.array(able, bool))
         if coast:
             o = sp.OUT[(i0 + np.arange(int(coast[0] * 2))) % N].mean()
             can = can & ((kind == 1) | (o + (h["want"] + 1 - o) * np.exp(-coast[0] * h["ua"] * z / h["cap"]) >= coast[1]))

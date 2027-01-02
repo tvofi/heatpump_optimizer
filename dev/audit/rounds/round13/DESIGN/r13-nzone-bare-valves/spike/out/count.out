@@ -1,0 +1,14 @@
+house; the law wants every bare room lowered                stay lowered      in very cold weather
+4 rooms, unproven                                                  u3 u4                     u3 u4
+5 rooms, unproven                                                  u4 u5                     u4 u5
+1 room, 1 radiator, unproven                                        none                      none
+1 room, 2 radiators, unproven                                       none                      none
+1 room, position                                                      p1                      none
+3 rooms, one with 2 radiators, unproven                              big                       big
+slab of 5 loops and 3 radiators, unproven                       u1 u2 u3                     u2 u3
+slab of 3 loops and 3 radiators, unproven                           slab                      slab
+2 proven, 2 unproven                                         p1 p2 u1 u2                     p2 u2
+2 position, 3 unproven                                       p1 p2 u2 u3                     u2 u3
+3 thermostats, 2 unproven                                          u1 u2                     u1 u2
+5 proven                                                  p1 p2 p3 p4 p5                     p4 p5
+21824 houses of up to five rooms: 0 over a limit while a lowered room could still be opened
