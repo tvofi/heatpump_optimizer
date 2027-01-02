@@ -85,7 +85,7 @@ RESULTS: list[tuple[str, bool, str]] = []
 #: The writers that mint or sign with a credential of their own (design row P5b), and the two
 #: files the sibling command also returns that are no writer.
 CREDENTIALED = ("tools/pr/app_push.sh", "tools/pr/app_comment.sh", "tools/pr/app_approve.sh", "tools/audit/seat/body_patch.sh",
-                "tools/audit/seat/bus.sh", "tools/release/stamp.py")
+                "tools/audit/seat/bus.sh", "tools/release/stamp.py", "tools/pr/approve_bot_runs.sh")
 NOT_WRITERS = {"tools/pr/app_mint.sh": "sourced by its callers, each an arm of its own",
                "tools/audit/seat/remerge_main_selftest.py": "a test of remerge_main.sh, whose mint stub records that no mint is made"}
 SIBLING = ["git", "grep", "-l", "-E", "mint_token|openssl dgst -sha256 -sign|GIT_SSH_COMMAND", "--", "tools"]
@@ -426,8 +426,25 @@ def w_stamp(td, rel):
         stamp.push_key_problem(str(key), str(hosts)) is None and stamp.push_key_problem(str(missing), str(hosts)) is not None)
 
 
+def w_approve_runs(td, rel):
+    """Its key comes from two variables, not an identity directory, and it exits 0 when they are absent."""
+    td.mkdir(parents=True)
+    stubs, log = stub_bin(td, ("gh", "curl", "ssh", "sleep"))
+    env = launcher_env(td, stubs)
+    argv, refusal = ["bash", str(ROOT / rel), str(td / "approved")], "HPO_RUNS_APPID is not set"
+    rc, out = run(argv, env=env, timeout=120)
+    arm(f"P5b: {rel} stops on its own fail-closed line before any call, in the launcher's environment",
+        rc == 0 and refusal in out and log.read_text() == "", f"rc {rc}: {out[-200:]!r} log {log.read_text()[:100]!r}")
+    key = td / "throwaway.pem"
+    subprocess.run(["openssl", "genrsa", "-out", str(key), "2048"], capture_output=True, check=True)
+    rc, out = run(argv, env={**env, "RUNS_PEM": key.read_text(), "RUNS_APPID": "424242", "REPO": "o/r"}, timeout=120)
+    arm(f"P5b null: {rel} with a throwaway key no longer stops on that line (the refusal is the absent key's)",
+        refusal not in out, f"rc {rc}: {out[-200:]!r}")
+
+
 WRITER_ARMS: dict = {"tools/pr/app_push.sh": w_app_push, "tools/pr/app_comment.sh": w_app_comment, "tools/pr/app_approve.sh": w_app_approve,
-                     "tools/audit/seat/body_patch.sh": w_body_patch, "tools/audit/seat/bus.sh": w_bus, "tools/release/stamp.py": w_stamp}
+                     "tools/audit/seat/body_patch.sh": w_body_patch, "tools/audit/seat/bus.sh": w_bus, "tools/release/stamp.py": w_stamp,
+                     "tools/pr/approve_bot_runs.sh": w_approve_runs}
 
 
 def main(argv: list[str]) -> int:
