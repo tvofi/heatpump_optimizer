@@ -1,0 +1,1 @@
+probe(agy-g52): server rebalance, d3 pieces <=10m on burst3, load checkpoint
