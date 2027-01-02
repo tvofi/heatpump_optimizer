@@ -109,6 +109,8 @@ OWED_FOR = timedelta(days=7)
 ISSUE_OWED = "hold_not_returned"
 #: The entities that read one of two values.
 _ON_OFF = ("switch.", "input_boolean.")
+#: A set-point is held in this, whatever unit its entity takes.
+_CELSIUS = " °C"
 
 #: The exits of :data:`HOLDS`, which are also the reasons the log gives.
 OFF, UNLOAD, GRACE, REMOVE, STALE, COOLING, STOP = (
@@ -121,15 +123,17 @@ _CLOSING_REASONS = (UNLOAD, STOP, REMOVE)
 
 @dataclass(frozen=True)
 class Kind:
-    """One row of :data:`HOLDS`: what the owner of the house calls the thing, and the exits that give it back."""
+    """One row of :data:`HOLDS`: what the owner of the house calls the thing, the exits that give it back, and the
+    unit of its value where that may not be the entity's own."""
 
     name: str
     exits: frozenset[str] = frozenset((OFF, UNLOAD, REMOVE))
+    unit: str = ""
 
 
-def _given_on(name: str, *also: str) -> Kind:
+def _given_on(name: str, *also: str, unit: str = "") -> Kind:
     """A row given back on Off, at the unload, on removal, and on ``also``; with :data:`GRACE` the unload waits for a setup first."""
-    return Kind(name, frozenset((OFF, UNLOAD, REMOVE, *also)))
+    return Kind(name, frozenset((OFF, UNLOAD, REMOVE, *also)), unit)
 
 
 #: Which exit gives which hold back, in the order they are given back: the power switch
@@ -140,17 +144,17 @@ def _given_on(name: str, *also: str) -> Kind:
 HOLDS: dict[str, Kind] = {
     "pump_arbiter_supply": _given_on("the heat pump's power switch", STALE, COOLING, STOP),
     "pump_arbiter_mode": _given_on("the heat pump's mode", GRACE),
-    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE),
+    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE, unit=_CELSIUS),
     "pump_arbiter_silent": _given_on("the heat pump's silent switch", GRACE),
     "pump_arbiter_night_start_hour": _given_on("the heat pump's night mode", GRACE),
     "pump_arbiter_night_start_minute": _given_on("the heat pump's night mode", GRACE),
     "pump_arbiter_night_end_hour": _given_on("the heat pump's night mode", GRACE),
     "pump_arbiter_night_end_minute": _given_on("the heat pump's night mode", GRACE),
-    "pump_arbiter_space": _given_on("the heating set-point"),
+    "pump_arbiter_space": _given_on("the heating set-point", unit=_CELSIUS),
     "heat_curve": _given_on("the heat-curve entity", STALE, COOLING),
     "heat_curve_mqtt": _given_on("the heat curve's MQTT topic", STALE, COOLING),
     "compressor_frequency": _given_on("the compressor frequency", STALE),  # the compressor serves hot water in cooling too
-    "mixing_valve_target": _given_on("the mixing valve", STALE, COOLING),
+    "mixing_valve_target": _given_on("the mixing valve", STALE, COOLING, unit=_CELSIUS),
     "circulation_space": _given_on("the heating circulation pump", STALE, COOLING),
     "circulation_dhw": _given_on("the hot-water circulation pump"),
 }
@@ -588,6 +592,13 @@ def _owed_issue(entry: HeatPumpOptimizerConfigEntry, entity_id: str) -> str:
     return f"{ISSUE_OWED}_{entry.entry_id}_{entity_id}"
 
 
+def _in_words(key: str, hold: Hold) -> str:
+    """The value before, as a person sets it by hand."""
+    if hold.entity_id.startswith(_ON_OFF):
+        return "on" if hold.before else "off"
+    return str(MODES[hold.before].options[0]) if hold.before in MODES else f"{hold.before}{HOLDS.get(key, _PLAIN).unit}"
+
+
 def _not_owed(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, hold: Hold) -> None:
     """``hold`` was given back, or its entity is commanded again: nothing is asked of a person."""
     if hold.owed_since is not None:
@@ -604,11 +615,8 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
         hold.owed_since = now
     if now - hold.owed_since < OWED_FOR:
         return False
-    shown = MODES[hold.before].options[0] if hold.before in MODES else hold.before
-    if hold.entity_id.startswith(_ON_OFF):
-        shown = "on" if hold.before else "off"
     issues.set_issue(hass, _owed_issue(entry, hold.entity_id), True, translation_key=ISSUE_OWED,
-                     placeholders={"entity": hold.entity_id, "value": str(shown)})
+                     placeholders={"entity": hold.entity_id, "value": _in_words(key, hold)})
     held = _RECORDS[entry]
     return held.armed.get(key) is not hold
 
@@ -656,7 +664,7 @@ async def _restore_one(
         restorer, was = _restorer(key, config), hold.as_row()
         if restorer is None:
             _LOGGER.warning("No writer left for %s: %s keeps the optimizer's value; set it to %s by hand",
-                            key, hold.entity_id, hold.before)
+                            key, hold.entity_id, _in_words(key, hold))
             done: bool | None = None
         else:
             async with writing(hass, entry, key):  # an unload waits for this restore too
@@ -983,7 +991,7 @@ async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     now, past = _holds_of(store, raw)
     for key, hold in (*now.items(), *past):
         _LOGGER.warning("Removed with %s still displaced by %s: set it to %s by hand",
-                        hold.entity_id, HOLDS.get(key, _PLAIN).name, hold.before)
+                        hold.entity_id, HOLDS.get(key, _PLAIN).name, _in_words(key, hold))
     for key in hold_migration.older(raw):
         _LOGGER.warning("Removed with %s still armed: what it wrote keeps the optimizer's value", key)
     try:

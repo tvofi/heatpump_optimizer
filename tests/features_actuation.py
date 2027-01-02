@@ -12303,7 +12303,7 @@ async def _hl_deleted(days, configured, again=False):
 
 _hl_dl = {(d, c): _hl_run(_hl_deleted(d, c)) for d in (6, 8) for c in (True, False)}
 _hl_dl_again = _hl_run(_hl_deleted(8, True, again=True))
-_HL_SAID = [{"entity": "number.valve", "value": "22.0"}]
+_HL_SAID = [{"entity": "number.valve", "value": "22.0 °C"}]
 R.check("an entity deleted for good ends with a repair naming it and its value after seven days, and is owed no more where its slot is empty; one still "
         "configured stays owed, and is given back and the repair cleared when it answers; null: at six days there is no repair and both are owed",
         {k: v[:3] for k, v in _hl_dl.items()} == {(6, True): ([], ["mixing_valve_target"], []), (6, False): ([], ["mixing_valve_target"], []),
