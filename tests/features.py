@@ -72698,7 +72698,7 @@ def _z1524_run(
     ``true_gains`` adds free heat (kW) the declaration does not carry,
     ``true_slab_*`` scale the slab the experiment is told about, ``drift``
     ramps the room reading (K/h), ``cop_ratio`` scales COP and ``outdoor_bias``
-    shifts outdoor_temp (#4564). ``wind_bias`` stands the plant in a 3 m/s
+    shifts outdoor_temp (#4564). ``wind_bias`` stands the plant in a 1.5 m/s
     wind and tells the experiment one that much off (m/s). The plant is a continuous house (R9 N-fit-integrator): one-minute steps between
     readings taken every ``cadence`` hours, never the fit's own Euler map.
     ``learned`` (#1655) arms on the declaration carrying the free-heat
@@ -72714,7 +72714,7 @@ def _z1524_run(
     derived.pop("heating_response_hours", None)
     cfg.update(derived)
     declared = ThermalParameters.from_config(cfg)
-    wind = 3.0 if wind_bias else 0.0
+    wind = 1.5 if wind_bias else 0.0
     declared.wind_sensitivity = declared.wind_sensitivity if wind_bias else 0.0
     plant = ThermalModel(
         _z1524_replace(
@@ -72755,7 +72755,7 @@ def _z1524_run(
     ) if learned else declared)
     when, base, peak = _z1524_night, st.upper_floor_temperature, 0.0
     stepped = False  # whether the pump was ever driven above the hold power
-    while sid.active:
+    while sid.active and "waiting for calmer weather" not in sid.result.reason:  # such a night stays armed
         reading = st.upper_floor_temperature + drift * (
             (when - _z1524_night).total_seconds() / 3600.0
         )
