@@ -369,6 +369,18 @@ def option_for(state: Any, key: str) -> str | None:
     return next((o for o in options if resolve(o) == key), None)
 
 
+def offered(state: Any) -> frozenset[str]:
+    """The device modes ``state``'s select offers, none for no select."""
+    options = (getattr(state, "attributes", None) or {}).get("options") or ()
+    return frozenset(key for key in map(resolve, options) if key is not None)
+
+
+def standing(state: Any) -> str | None:
+    """The mode that leaves the pump to its own thermostats as ``state``'s select offers it: Heating + DHW, else Heating, which
+    keeps a house from standing in hot water only (#5236); or ``None``."""
+    return next((key for key in (MODE_HEAT_DHW, MODE_HEAT) if option_for(state, key)), None)
+
+
 def heating_for(state: Any, key: str | None) -> str | None:
     """The heating mode the cooling mode ``key`` returns to, as ``state``'s select offers it, or ``None``."""
     return next((h for h in HEATING_FOR.get(key or "", ()) if option_for(state, h)), None)

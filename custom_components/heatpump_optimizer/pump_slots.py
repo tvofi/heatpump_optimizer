@@ -7,6 +7,7 @@ written is :mod:`pump_arbiter`'s.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
@@ -50,6 +51,30 @@ def entities(config: Any) -> dict[str, Any]:
         "space_setpoint": cfg.space_setpoint_entity,
         "silent": silent if quiet_windows.silent_control_usable(silent) else None,
     }
+
+
+@dataclass(frozen=True)
+class Reach:
+    """What the house lets a command reach (ADR-R13-002): read once per snapshot, and asked by every row."""
+
+    #: The hot-water option is on.
+    hot_water: bool
+    #: A power switch is configured; without one the pump runs through an idle step.
+    switch: bool
+    #: The device modes the select offers, none without a select.
+    modes: frozenset[str]
+
+    @property
+    def one_at_a_time(self) -> bool:
+        """The select offers each duty alone and never both (#5236)."""
+        return {pump_mode.MODE_HEAT, pump_mode.MODE_DHW} <= self.modes and pump_mode.MODE_HEAT_DHW not in self.modes
+
+
+def reach(hass: HomeAssistant, config: Any, params: Any) -> Reach:
+    """The house's :class:`Reach` under ``config`` and the solve's ``params``."""
+    cfg = EntryConfig.from_mapping(config)
+    mode = hass.states.get(cfg.heat_pump_mode_entity) if cfg.heat_pump_mode_entity else None
+    return Reach(getattr(params, "dhw_enabled", True), bool(cfg.heat_pump_switch_entity), pump_mode.offered(mode))
 
 
 def slot_entity(config: Any, slot: str) -> Any:
@@ -110,13 +135,12 @@ def as_held(value: Any) -> Any:
 
 
 def own_value(slot: str, hass: HomeAssistant, entity: str) -> Any:
-    """What a slot goes back to, read before its first write: a select that offers Heating + DHW to that, the pump's own
-    two thermostats in charge; an unread silent switch to off; any other to its reading."""
+    """What a slot goes back to, read before its first write: a select to the mode that leaves the pump to itself
+    (:func:`pump_mode.standing`), where it offers one; an unread silent switch to off; any other to its reading."""
     read = as_held(slot_reading(hass, slot, entity))
     if slot != "mode":
         return 0.0 if read is None and slot == "silent" else read
-    both = pump_mode.option_for(hass.states.get(entity), pump_mode.MODE_HEAT_DHW)
-    return pump_mode.MODE_HEAT_DHW if both else pump_mode.resolve(read)
+    return pump_mode.standing(hass.states.get(entity)) or pump_mode.resolve(read)
 
 
 def cools(hass: HomeAssistant, entity: str) -> bool:
