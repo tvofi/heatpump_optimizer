@@ -1,0 +1,7 @@
+sun w6 learned main    1.19 0.88 0.88 0.88 sd 0.24 0.77 0.77 0.77 windows 239 days 0-9 loss [1.35 1.11 1.11 1.11]
+sun w6 P main     J    98.174 under   1.198 coldest -0.33 cpu 5
+sun w6 N main     J    98.180 under   1.173 coldest -0.33 cpu 7
+sun w6 learned all     1.03 1.00 1.00 1.00 sd 0.24 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.01 1.01 1.01]
+sun w6 W all      J    93.237 under   0.903 coldest -0.26 cpu 21
+sun w8 learned main    1.13 0.94 0.94 0.94 sd 0.20 0.72 0.72 0.72 windows 239 days 0-9 loss [1.21 1.18 1.18 1.18]
+sun w8 P main     J   102.944 under   2.250 coldest -0.32 cpu 5

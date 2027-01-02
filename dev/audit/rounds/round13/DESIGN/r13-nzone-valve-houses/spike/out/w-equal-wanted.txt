@@ -1,0 +1,23 @@
+equal w0 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w0 W all      J   414.722 under  45.074 coldest -1.87 cpu 2
+small-wanted w0 learned all     1.01 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.17 1.17 1.17 1.17]
+small-wanted w0 W all      J  1285.087 under  63.667 coldest -5.30 cpu 4
+equal w1 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w1 W all      J   184.692 under   9.279 coldest -0.81 cpu 8
+small-wanted w1 learned all     0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w1 W all      J   913.110 under  44.038 coldest -4.28 cpu 14
+equal w2 learned all     1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w2 W all      J   904.853 under  78.783 coldest -2.77 cpu 2
+small-wanted w2 learned all     0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15]
+small-wanted w2 W all      J  1905.668 under  85.854 coldest -6.70 cpu 2
+equal w3 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+equal w3 W all      J   619.351 under  62.981 coldest -2.35 cpu 2
+small-wanted w3 learned all     1.00 1.00 1.00 1.00 sd 0.27 0.57 0.57 0.57 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w3 W all      J  1549.033 under  73.621 coldest -6.10 cpu 2
+equal w4 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w4 W all      J   182.424 under  14.832 coldest -0.93 cpu 6
+small-wanted w4 learned all     0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w4 W all      J   946.148 under  45.952 coldest -4.41 cpu 13
+equal w5 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w5 W all      J   270.573 under  30.949 coldest -1.39 cpu 3
+small-wanted w5 learned all     1.00 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]

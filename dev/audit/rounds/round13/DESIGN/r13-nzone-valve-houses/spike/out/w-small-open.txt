@@ -1,0 +1,11 @@
+small-open w0 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]
+small-open w0 W all      J   930.058 under  42.041 coldest -4.42 cpu 14
+small-open w1 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01]
+small-open w1 W all      J   753.577 under  37.172 coldest -4.00 cpu 13
+small-open w2 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01]
+small-open w2 W all      J  1105.551 under  46.295 coldest -4.72 cpu 10
+small-open w3 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01]
+small-open w3 W all      J  1001.246 under  44.198 coldest -4.58 cpu 10
+small-open w4 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]
+small-open w4 W all      J   774.933 under  38.230 coldest -4.10 cpu 14
+small-open w5 learned all     1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]

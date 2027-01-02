@@ -5,3 +5,9 @@ sun w1 learned stands  1.02 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 da
 sun w1 R stands   J   126.656 under   1.429 coldest -0.28 cpu 16
 sun w1 M stands   J   126.532 under   1.335 coldest -0.28 cpu 28
 sun w2 learned stands  1.02 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.   1.   1.  ]
+sun w2 R stands   J   179.321 under   6.344 coldest -0.68 cpu 14
+sun w2 M stands   J   179.057 under   6.262 coldest -0.67 cpu 25
+sun w3 learned stands  1.01 1.00 1.00 1.00 sd 0.23 0.67 0.67 0.67 windows 239 days 0-9 loss [1.01 1.01 1.01 1.01]
+sun w3 R stands   J   137.835 under   4.881 coldest -0.55 cpu 16
+sun w3 M stands   J   137.724 under   4.814 coldest -0.54 cpu 27
+sun w4 learned stands  1.02 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.   1.   1.  ]

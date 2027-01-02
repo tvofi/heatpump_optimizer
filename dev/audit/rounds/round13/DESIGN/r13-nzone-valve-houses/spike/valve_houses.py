@@ -261,7 +261,7 @@ def proof(cell, seed, arms=None):
             print(f"{cell} w{seed} learned {cfg:8s}{strengths(h, plant, warm[cfg])} loss {np.round(warm[cfg]['z'], 2)}", flush=True)
         w = warm[cfg]
         r = loop(h, ARM.get(a, "product"), f, cop, plant, cfg, w["z"], copy.deepcopy(w["lr"]), w["calls"], w["hour"], tank0=38.05 if a in "NM" else 38.0, vs=w["vs"])
-        print(f"{cell} w{seed} {a} {cfg:8s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r['low']:+.2f} cpu {time.process_time() - t0:.0f}", flush=True)
+        print(f"{cell} w{seed} {a} {cfg:8s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} cpu {time.process_time() - t0:.0f}", flush=True)
 
 
 BUDGET = {"exact": {}, "one_m20": dict(emerr=(.8, 1, 1, 1)), "one_p25": dict(emerr=(1.25, 1, 1, 1)), "rest_m10": dict(emerr=(1, .9, .9, .9)),
@@ -277,7 +277,7 @@ def budget(cell, seed):
             continue
         for a, arm in (("R", "rule"),) + ((("P", "product"), ("F", "first"), ("D", "falls")) if name == "exact" else ()):
             r = loop(h, arm, f, cop, plant, "ideal", z, fixed=dict(emerr=em * np.array(e.get("emerr", 1.0)), cl=cl, sh=e.get("sh", 0.0), over=1e3))
-            print(f"{cell} w{seed} {a} {name:9s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r['low']:+.2f} cpu {time.process_time() - t0:.0f}", flush=True)
+            print(f"{cell} w{seed} {a} {name:9s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} cpu {time.process_time() - t0:.0f}", flush=True)
 
 
 def check():

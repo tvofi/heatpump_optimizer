@@ -1,8 +1,8 @@
 """Reads the outputs of valve_houses.py: per cell and arm the rise over today's code (P main), against the null pair."""
-import re, sys
+import os, re, sys
 import numpy as np
 J, U = {}, {}
-for name in sys.argv[1:]:
+for name in filter(os.path.exists, sys.argv[1:]):
     for line in open(name):
         m = re.match(r"(.+) w(\d+) ([PRNMDWF]) (\w+) +J +([\d.]+) under +([\d.]+)", line)
         if m:

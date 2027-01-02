@@ -1,1 +1,14 @@
 sun w1 learned all     1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.03 1.03 1.03]
+sun w1 W all      J   109.662 under   1.545 coldest -0.29 cpu 16
+sun w0 learned all     1.03 1.00 1.00 1.00 sd 0.23 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]
+sun w0 W all      J   133.662 under   3.787 coldest -0.40 cpu 15
+sun w2 learned all     1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.01 1.01 1.01]
+sun w2 W all      J   174.175 under   6.493 coldest -0.68 cpu 13
+sun w3 learned all     1.03 1.00 1.00 1.00 sd 0.23 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]
+sun w3 W all      J   136.705 under   4.921 coldest -0.55 cpu 14
+sun w5 learned all     1.05 0.99 0.99 0.99 sd 0.21 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.01 1.01 1.01]
+sun w5 W all      J   110.835 under   2.870 coldest -0.29 cpu 17
+sun w7 learned all     1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01]
+sun w7 W all      J   123.946 under   2.818 coldest -0.28 cpu 15
+sun w4 learned all     1.04 1.00 1.00 1.00 sd 0.21 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.02 1.02 1.02]
+sun w4 W all      J   104.378 under   1.699 coldest -0.27 cpu 16

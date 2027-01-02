@@ -1,0 +1,21 @@
+one-at-17 w0 learned all     1.01 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.18 1.17 1.17 1.17]
+one-at-17 w0 W all      J   244.690 under  24.955 coldest -1.28 cpu 4
+one-at-17 w1 learned all     1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w1 W all      J   160.532 under   6.079 coldest -0.78 cpu 11
+one-at-17 w2 learned all     1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w2 W all      J   552.014 under  50.128 coldest -2.46 cpu 2
+one-at-17 w3 learned all     1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.14 1.14 1.14]
+one-at-17 w3 W all      J   345.363 under  36.079 coldest -1.87 cpu 2
+one-at-17 w4 learned all     1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w4 W all      J   151.587 under   6.941 coldest -0.92 cpu 12
+one-at-17 w5 learned all     1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+one-at-17 w5 W all      J   176.003 under  12.740 coldest -1.08 cpu 8
+one-at-17 w7 learned all     1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+one-at-17 w7 W all      J   201.290 under  14.562 coldest -1.14 cpu 7
+one-at-17 w6 learned main    0.63 0.86 0.86 0.86 sd 0.27 0.67 0.67 0.67 windows 239 days 0-9 loss [1.05 1.52 1.52 1.52]
+one-at-17 w6 P main     J   152.868 under  15.391 coldest -0.58 cpu 3
+one-at-17 w6 N main     J   152.778 under  15.370 coldest -0.58 cpu 5
+one-at-17 w6 learned all     0.99 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w6 W all      J   129.884 under   5.115 coldest -0.73 cpu 17
+one-at-17 w8 learned main    0.63 0.87 0.87 0.87 sd 0.27 0.66 0.66 0.66 windows 239 days 0-9 loss [1.01 1.48 1.48 1.48]
+one-at-17 w8 P main     J   160.636 under  16.486 coldest -0.75 cpu 3
