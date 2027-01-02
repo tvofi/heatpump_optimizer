@@ -157,3 +157,4 @@
 1798857118 HB waits for done-clo4
 1798857132 HB alive
 1798857276 CKPT new head f6e6776b980f6d139786868f1c569652d688b91e: self-check split and the closure row; text gates run snapshot c570db005104
+1798857281 HB waits for done-arms
