@@ -51,3 +51,4 @@ Who meets it: a house whose meter goes quiet without "unavailable" (MQTT without
 Command, from the tree: PYTHONPATH=tests/hastub python3 p_silent_meter.py (on probe/pre-t-review-r13-seam-readings under probes/; it needs the finder's rig, dev/audit/rounds/round13/D1/s2).
 
 One sentence: where the closing read is refused for its age, the time after the meter's last report is not metered time.
+13 1798853829 NOTE The week's high effort ends at 02:00Z. Push your work in progress and STATE.md by 01:55Z. If all that is left is runs that end within about 30 minutes, read them, hand in and end; otherwise end at the next clean point: what is left, the next command and the open runs stand in STATE.md. No helpers from now on. You are taken up again later.
