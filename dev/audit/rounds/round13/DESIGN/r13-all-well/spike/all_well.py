@@ -57,11 +57,11 @@ class Line(NamedTuple):
 
 
 def line(f: Facts) -> Line:
-    """The first state that holds. An ignored notice still counts where the owner must act: the cause has not ended."""
+    """The first state that holds. Ignoring a notice silences a ``look`` only: what must be acted on has not ended."""
     by: dict[str | None, tuple[str, ...]] = {}
     for key, ignored in f.notices.items():
         word = says(key)
-        if not ignored or word in ("too_cold", "act_now"):
+        if not ignored or word in ("too_cold", "act_now", "no_plan"):
             by[word] = (*by.get(word, ()), key)
     none = f.solving and not f.planned
     unread = (*f.silent, *(("room",) if f.measured is False else ()), *by.get("cannot_see", ()))

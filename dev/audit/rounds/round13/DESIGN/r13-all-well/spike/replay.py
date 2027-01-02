@@ -99,6 +99,7 @@ def physics(arm):
 
 def judge(arm, world, rule, extra=None):
     X, X2, FL, TW, TR, bad, gaps, away = world; lay = np.array([LAY.index(l) for _, _, l in cells])
+    if arm.startswith('room'): bad = bad & (lay != 3)               # a house without a room sensor has none to lose
     wrong = np.zeros((366, M)); false = np.zeros((366, M)); short = np.zeros((366, M)); spoke = []; clear = []; kinds = {}
     for j in range(M):
         cold = cw.Cold(); other = cw.Cold(); since = began = ended = None; listed = lay[j] == 1
@@ -139,7 +140,8 @@ def judge(arm, world, rule, extra=None):
             s = said(heard, planned, not start, meas, tuple(sil), tuple(sorted(up.items())), bool(away[d, j]), rule)
             asks = s in aw.ASKS; gap = bool(gaps[:, i, j].any())
             if b and not asks: wrong[d, j] += .5
-            if not b and asks and ended is None or not b and asks and t - (ended or 0) > 24:
+            right = s == 'too_cold' and (TR[c, j] < floor or extra == 'zone' and lay[j] == 2 and X2[c, j] < floor)                 # the pump is back and the house still is too cold: no false word
+            if not b and asks and not right and (ended is None or t - ended > 24):
                 (short if gap else false)[d, j] += .5
                 if not gap: kinds[s] = kinds.get(s, 0) + .5
             if b and asks and began is not None: spoke.append((t - began, lay[j])); began = None

@@ -1,0 +1,122 @@
+{
+  "en": {
+    "name": "House Status",
+    "state": {
+      "too_cold": "The house is too cold. Check the heat pump.",
+      "act_now": "Something needs you now.",
+      "off": "The optimizer is off. The heat pump runs on its own.",
+      "starting": "Making the plan. Until then the heat pump runs on its own.",
+      "no_plan": "No plan in force. The heat pump runs on its own.",
+      "cannot_see": "Cannot see everything: a reading is missing or too old.",
+      "look": "Something needs a look.",
+      "room_not_measured": "No fault seen. The room temperature is not measured.",
+      "away": "All is well. Kept cooler while you are away.",
+      "learning": "All is well. Still learning your house.",
+      "well": "All is well."
+    },
+    "next_day": "Next day indoors",
+    "hot_water_ready": "Hot water ready",
+    "heating_next": "Heating next",
+    "resting": "The heating rests"
+  },
+  "sv": {
+    "name": "Husets läge",
+    "state": {
+      "too_cold": "Huset är för kallt. Kontrollera värmepumpen.",
+      "act_now": "Något behöver åtgärdas nu.",
+      "off": "Optimeraren är av. Värmepumpen styr sig själv.",
+      "starting": "Gör planen. Så länge styr värmepumpen sig själv.",
+      "no_plan": "Ingen plan gäller. Värmepumpen styr sig själv.",
+      "cannot_see": "Kan inte se allt: ett mätvärde saknas eller är för gammalt.",
+      "look": "Något behöver ses över.",
+      "room_not_measured": "Inget fel syns. Rumstemperaturen mäts inte.",
+      "away": "Allt är bra. Hålls svalare medan du är borta.",
+      "learning": "Allt är bra. Lär sig fortfarande ditt hus.",
+      "well": "Allt är bra."
+    },
+    "next_day": "Inomhus nästa dygn",
+    "hot_water_ready": "Varmvatten klart",
+    "heating_next": "Värmer härnäst",
+    "resting": "Värmen vilar"
+  },
+  "de": {
+    "name": "Zustand des Hauses",
+    "state": {
+      "too_cold": "Das Haus ist zu kalt. Wärmepumpe prüfen.",
+      "act_now": "Jetzt ist ein Eingreifen nötig.",
+      "off": "Der Optimierer ist aus. Die Wärmepumpe regelt selbst.",
+      "starting": "Der Plan entsteht. Bis dahin regelt die Wärmepumpe selbst.",
+      "no_plan": "Kein Plan in Kraft. Die Wärmepumpe regelt selbst.",
+      "cannot_see": "Nicht alles ist zu sehen: Ein Messwert fehlt oder ist zu alt.",
+      "look": "Etwas sollte geprüft werden.",
+      "room_not_measured": "Kein Fehler zu sehen. Raumtemperatur nicht gemessen.",
+      "away": "Alles in Ordnung. Während der Abwesenheit kühler.",
+      "learning": "Alles in Ordnung. Lernt dein Haus noch kennen.",
+      "well": "Alles in Ordnung."
+    },
+    "next_day": "Innen am nächsten Tag",
+    "hot_water_ready": "Warmwasser bereit",
+    "heating_next": "Heizt wieder",
+    "resting": "Die Heizung ruht"
+  },
+  "fi": {
+    "name": "Talon tila",
+    "state": {
+      "too_cold": "Talo on liian kylmä. Tarkista lämpöpumppu.",
+      "act_now": "Jokin vaatii toimia nyt.",
+      "off": "Optimoija on pois päältä. Lämpöpumppu ohjaa itseään.",
+      "starting": "Suunnitelmaa tehdään. Siihen asti pumppu ohjaa itseään.",
+      "no_plan": "Suunnitelmaa ei ole voimassa. Lämpöpumppu ohjaa itseään.",
+      "cannot_see": "Kaikkea ei nähdä: mittausarvo puuttuu tai on liian vanha.",
+      "look": "Jokin kaipaa tarkistusta.",
+      "room_not_measured": "Vikaa ei näy. Huonelämpötilaa ei mitata.",
+      "away": "Kaikki on hyvin. Poissaolon ajan viileämpi.",
+      "learning": "Kaikki on hyvin. Opettelee vielä taloasi.",
+      "well": "Kaikki on hyvin."
+    },
+    "next_day": "Sisällä seuraava vuorokausi",
+    "hot_water_ready": "Lämmin vesi valmis",
+    "heating_next": "Lämmittää seuraavaksi",
+    "resting": "Lämmitys lepää"
+  },
+  "nb": {
+    "name": "Husets tilstand",
+    "state": {
+      "too_cold": "Huset er for kaldt. Sjekk varmepumpen.",
+      "act_now": "Noe må gjøres nå.",
+      "off": "Optimaliseringen er av. Varmepumpen styrer selv.",
+      "starting": "Lager planen. Så lenge styrer varmepumpen selv.",
+      "no_plan": "Ingen plan gjelder. Varmepumpen styrer selv.",
+      "cannot_see": "Kan ikke se alt: en måling mangler eller er for gammel.",
+      "look": "Noe bør sjekkes.",
+      "room_not_measured": "Ingen feil å se. Romtemperaturen måles ikke.",
+      "away": "Alt er bra. Holdes kjøligere mens du er borte.",
+      "learning": "Alt er bra. Lærer fortsatt huset ditt å kjenne.",
+      "well": "Alt er bra."
+    },
+    "next_day": "Inne neste døgn",
+    "hot_water_ready": "Varmtvann klart",
+    "heating_next": "Varmer neste gang",
+    "resting": "Oppvarmingen hviler"
+  },
+  "da": {
+    "name": "Husets tilstand",
+    "state": {
+      "too_cold": "Huset er for koldt. Tjek varmepumpen.",
+      "act_now": "Noget skal gøres nu.",
+      "off": "Optimeringen er slået fra. Varmepumpen kører selv.",
+      "starting": "Laver planen. Så længe kører varmepumpen selv.",
+      "no_plan": "Ingen plan gælder. Varmepumpen kører selv.",
+      "cannot_see": "Kan ikke se alt: en måling mangler eller er for gammel.",
+      "look": "Noget bør ses efter.",
+      "room_not_measured": "Ingen fejl at se. Rumtemperaturen måles ikke.",
+      "away": "Alt er godt. Holdes køligere, mens du er væk.",
+      "learning": "Alt er godt. Lærer stadig dit hus at kende.",
+      "well": "Alt er godt."
+    },
+    "next_day": "Inde næste døgn",
+    "hot_water_ready": "Varmt vand klar",
+    "heating_next": "Varmer næste gang",
+    "resting": "Opvarmningen hviler"
+  }
+}
