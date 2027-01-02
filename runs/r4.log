@@ -1,0 +1,6 @@
+S5 mixed refused 5 lend at renewal 0 {'refused': 5, 'paused min': 535, 'not covered': 535, 'first/last not covered': (126, 660), 'state then': [('Heating + DHW', 25.0)], 'writes after 08:00': {'select.pump_mode': 1, 'number.water_set': 2, 'number.dhw_set': 3}}
+S5 mixed refused 5 lend at renewal 1 {'refused': 5, 'paused min': 535, 'not covered': 30, 'first/last not covered': (126, 155), 'state then': [('Heating + DHW', 25.0)], 'writes after 08:00': {'select.pump_mode': 1, 'number.water_set': 3, 'number.dhw_set': 3}}
+S5 mixed refused 20 lend at renewal 0 {'refused': 16, 'paused min': 510, 'not covered': 510, 'first/last not covered': (151, 660), 'state then': [('Heating + DHW', 25.0)], 'writes after 08:00': {'select.pump_mode': 1, 'number.water_set': 2, 'number.dhw_set': 3}}
+S5 mixed refused 20 lend at renewal 1 {'refused': 16, 'paused min': 510, 'not covered': 30, 'first/last not covered': (151, 180), 'state then': [('Heating + DHW', 25.0)], 'writes after 08:00': {'select.pump_mode': 1, 'number.water_set': 3, 'number.dhw_set': 3}}
+button, prototype ([(60, 'turn_off'), (120, 'turn_off')], 30)
+button, owed off  ([(60, 'turn_off'), (100, 'turn_off'), (130, 'turn_off')], 10)

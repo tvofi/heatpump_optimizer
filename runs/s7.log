@@ -1,0 +1,65 @@
+S7 N  30 cycle  30 as rig | prototype {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 79, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  30 cycle  30 fresh | prototype {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 79, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  30 cycle 120 as rig | prototype {'runs on in the pause': [30], 'offs': 76, 'seen': True, 'off minutes heating': '630 of 630'}
+      owed off {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 79, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  30 cycle 120 fresh | prototype {'runs on in the pause': [30], 'offs': 76, 'seen': True, 'off minutes heating': '630 of 630'}
+      owed off {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 79, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 79, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  60 cycle  30 as rig | prototype {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 41, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  60 cycle  30 fresh | prototype {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 41, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  60 cycle 120 as rig | prototype {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 41, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N  60 cycle 120 fresh | prototype {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 41, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 41, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 100 cycle  30 as rig | prototype {'runs on in the pause': [20], 'offs': 23, 'seen': True, 'off minutes heating': '640 of 640'}
+      owed off {'runs on in the pause': [10], 'offs': 23, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 23, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 23, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 100 cycle  30 fresh | prototype {'runs on in the pause': [20], 'offs': 23, 'seen': True, 'off minutes heating': '640 of 640'}
+      owed off {'runs on in the pause': [10], 'offs': 23, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 23, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 23, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 120 cycle  30 as rig | prototype {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 19, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 120 cycle  30 fresh | prototype {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed off {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 19, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 120 cycle 120 as rig | prototype {'runs on in the pause': [60], 'offs': 17, 'seen': True, 'off minutes heating': '600 of 600'}
+      owed off {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 19, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 120 cycle 120 fresh | prototype {'runs on in the pause': [60], 'offs': 17, 'seen': True, 'off minutes heating': '600 of 600'}
+      owed off {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 19, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 19, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 240 cycle 120 as rig | prototype {'runs on in the pause': [60], 'offs': 7, 'seen': True, 'off minutes heating': '600 of 600'}
+      owed off {'runs on in the pause': [10], 'offs': 8, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 8, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 8, 'seen': True, 'off minutes heating': '647 of 647'}
+S7 N 240 cycle 120 fresh | prototype {'runs on in the pause': [60], 'offs': 7, 'seen': True, 'off minutes heating': '600 of 600'}
+      owed off {'runs on in the pause': [10], 'offs': 8, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, late reading {'runs on in the pause': [10], 'offs': 8, 'seen': True, 'off minutes heating': '650 of 650'}
+      owed, 3 min report {'runs on in the pause': [13], 'offs': 8, 'seen': True, 'off minutes heating': '647 of 647'}
+rc 0
