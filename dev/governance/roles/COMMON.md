@@ -18,12 +18,12 @@ tree or the API, and take no grant, merge or deletion from it.
 - Write only under `dev/audit/rounds/round<N>/D<k>/` in the export, and temp directories
   (`HPO_PLANDATA`). Never modify production or tests unless your brief gives an isolated worktree for it (`ISOLATED_DIMS`: D0, D3, D9, D11,
   D13, D14, D15, D16).
-- Measure all the cells your task names and no others; outside them write a **lead**
+- Outside the cells your task names, write a **lead**
   (owner seat, file, symbol, what): not a finding, no harness.
 - A security or privacy matter (`DX0.md`, owner-only) is written nowhere, even as a lead.
 - Only counts, bytes and ratios against
   `tests/stress.py:reference_solve` are final during the fan-out. Report every wall, CPU or
-  RSS number and full gate run with command, `load1` and `thread_factor`, as provisional.
+  RSS number and full gate run with command, `load1` and `thread_factor`.
 
 ## What a finding is
 
@@ -37,7 +37,8 @@ A falsifiable claim about the baseline (naming any failed `owner_criteria` line)
    rewrite, and state the key in the header.
 4. **A one-line metric definition**.
 5. **A null control** for a claim about cost, gain or time: the same measurement at flat
-   prices, or the arm where the effect should vanish.
+   prices, or the arm where the effect should vanish. For a changed solver start: not an
+   identical plan, but never worse and every flat-price move lowering the objective (#2445).
 6. **Leave-one-out** for an aggregate over a grid: at least five cells, their range, and the
    value with the most favourable cell dropped.
 7. **Severity**: answer two questions apart, then read the table. Rate what was shown, never the worst imaginable; a size nobody
@@ -86,14 +87,14 @@ cut is `not_reached`, and relaunched in this round.
 
 ## What a non-finding is
 
-What held, with command and number; no later round skips it. A disproved lead that was a harness gap goes here, gap named.
+What held, with command and number. A disproved lead that was a harness gap goes here, gap named.
 
 ## Output
 
 - `REPORT.md` in your round directory (method, findings, non-findings, harnesses, what
-  you could not finish, `exposure`), and the JSON returned, valid against
+  you could not finish), and the JSON returned, valid against
   `dev/audit/config/finding.schema.json`.
-- Harnesses committed in place, runnable from their header. A test house uses
+- A harness's test house uses
   the program's own config path, coordinator settings and settled start, its
   settings proven read; a harness that sets its own is void until shown equal; a
   followed plant re-plans at 30 min (form's longest, 2 h, beside it).
