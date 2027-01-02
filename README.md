@@ -353,8 +353,8 @@ number ends in `-beta.` and a figure. You are offered one only if you ask for it
    switch on. The trial version is then offered like any other update.
 
 To go back, restore the backup from step 1. Turning the switch off installs
-nothing by itself, and the Marketplace documentation says to restore a backup
-rather than install an earlier version after an update. Restoring also undoes
+nothing by itself, and the Marketplace documentation says to go back by
+restoring a backup, not by installing another version. Restoring also undoes
 every other change made in Home Assistant since the backup.
 
 ### Manual
