@@ -12296,8 +12296,8 @@ async def _hl_replaced(key):
     hass, entry = _hl_plant()
     await _hl_start(hass, entry)
     old, told = _HL_KEYS[key], _hl_read(hass)[_HL_KEYS[key]]
-    await _hl_gone(hass, entry, False)
     new = hass.states._states.pop(old)
+    await _hl_gone(hass, entry, False)
     own = "on" if new.state in ("on", "off") else "24" if "valve" in old else "60"
     hass.states.set(old + "_b", FakeState(own, attributes=dict(new.attributes)))
     entry.data[key] = old + "_b"
