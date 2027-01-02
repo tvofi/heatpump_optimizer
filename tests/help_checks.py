@@ -79,13 +79,13 @@ def _hp_steps(*verdicts):
     return {**_HP_DUTY, "V__pump_duty__ledger__steps": [{"verdict": v} for v in verdicts], "C__dhw_start": 45.0}
 
 
-_HP_FIRE = {"C__detect": True, "D__external_heat__source": "tank"}
+_HP_FIRE = {"D__external_heat__source": "inferred"}
 _HP_COP = {"D__measured_cop": 3.1, "D__measured_cop_at": "2026-01-15T10:00:00+00:00"}
 _HP_BAC = {"D__dhw_enabled": True, "D__dhw_legionella_enabled": True}
 _HP_CHECK = {"at": "2026-01-15T10:00:00+00:00", "findings": [], "judged": 3, "unjudged": 2}
 _HP_STEP2 = [
     ("other_heat", "A", {}, [("not_in_this_house", "none")]),
-    ("other_heat", "A", {"D__external_heat__source": "tank"}, [("not_in_this_house", "none")]),
+    ("other_heat", "A", {"D__external_heat__source": "disabled", "D__external_heat__dhw_rise_c_per_h": 0.0}, [("not_in_this_house", "none")]),
     ("other_heat", "A", {**_HP_FIRE, "D__external_heat_suppressing": True}, [("look_here", "waits")]),
     ("other_heat", "A", {**_HP_FIRE, "D__external_heat__active": True}, [("shown", "ignored")]),
     ("other_heat", "A", {**_HP_FIRE, "D__external_heat__dhw_rise_c_per_h": 0.0}, [("fine", "none_seen")]),
