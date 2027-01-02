@@ -18,7 +18,32 @@
 # checks, not the run's overall exit. Needs root (unshare -m, mount --bind).
 #
 # HPO_NIGHTLY_HA_VENV overrides the venv directory.
+#   nightly_ha_local.sh --self-test   the refusals and the docker shim, offline over stubs; nothing is installed or mounted
 set -euo pipefail
+self_test() {
+  local w self n=0 bad=0 rc out
+  self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0"); w=$(mktemp -d); mkdir "$w/bin" "$w/src" "$w/dst"
+  ck() { n=$((n + 1)); if [ "$2" = "$3" ]; then echo "  ok   $1"; else bad=$((bad + 1)); echo "  FAIL $1: $2, not $3"; fi; }
+  has() { if grep -qF -- "$2" <<< "$1"; then echo yes; else echo no; fi; }
+  printf '#!/bin/bash\necho 1000\n' > "$w/bin/id"
+  printf '#!/bin/bash\nprintf "%%s\\n" "$@"\n' > "$w/bin/unshare"
+  # the shim as the run below writes it
+  sed -n "/^cat > .*docker. <<'SHIM'\$/,/^SHIM\$/p" "$self" | sed '1d;$d' > "$w/bin/docker"; chmod +x "$w"/bin/*
+  rc=0; bash "$self" > /dev/null 2>&1 || rc=$?; ck "no version is refused" "$rc" 2
+  rc=0; out=$(PATH="$w/bin:$PATH" bash "$self" 2026.1.0 2>&1) || rc=$?
+  ck "a user who is not root is refused by name" "$rc $(has "$out" 'REFUSE needs root')" "2 yes"
+  rc=0; out=$("$w/bin/docker" pull x 2>&1) || rc=$?; ck "the shim refuses any other docker command" "$rc" 2
+  out=$(PATH="$w/bin:$PATH" "$w/bin/docker" run --rm --add-host a.example:127.0.0.9 -e K=v -v "$w/src:$w/dst:ro" --entrypoint python3 image driver.py --flag)
+  ck "the shim binds the mount" "$(has "$out" "mount --bind '$w/src' '$w/dst';")" yes
+  ck "the shim empties the environment and passes -e on" "$(has "$out" 'exec env -i') $(has "$out" ' K=v ')" "yes yes"
+  ck "the shim hands on the arguments after the image" "$(tail -n 2 <<< "$out" | paste -sd' ' -)" "driver.py --flag"
+  out=$(sed -n "s/^mount --bind '\([^']*\)' \/etc\/hosts;.*/\1/p" <<< "$out")
+  ck "the shim writes the --add-host entry" "$(tail -n 1 "$out")" "127.0.0.9 a.example"
+  rm -f "$out"; rm -rf "${w:?}"
+  echo "nightly_ha_local self-test: $n checks, $bad failed"
+  [ "$bad" = 0 ]
+}
+if [ "${1:-}" = --self-test ]; then self_test; exit; fi
 [ $# -ge 1 ] || { sed -n '2p' "$0"; exit 2; }
 version=$1; shift
 [ "$(id -u)" = 0 ] || { echo "nightly_ha_local: REFUSE needs root for unshare -m" >&2; exit 2; }

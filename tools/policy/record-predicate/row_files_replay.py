@@ -168,13 +168,13 @@ def self_test() -> int:
             or plan_path(hist) != old):
         print(f"FAIL: no commit on {tip[:7]}'s history still resolves at the old plan path")
         return 1
-    print(f"ok: plan_path({hist[:7]})={plan_path(hist)}; a new-path-only read misses it")
+    print(f"  ok   plan_path({hist[:7]})={plan_path(hist)}; a new-path-only read misses it")
     head = out("rev-parse", "HEAD")
     if git("cat-file", "-e", f"{head}:{new}").returncode == 0:
         if plan_path(head) != new:
             print(f"FAIL: HEAD has {new} and plan_path returned {plan_path(head)}")
             return 1
-        print(f"ok: plan_path(HEAD)={new}")
+        print(f"  ok   plan_path(HEAD)={new}")
     return 0
 
 

@@ -18710,7 +18710,7 @@
    "git": []
   },
   "small-controls": {
-   "run_sha": "7bf468aaa79932568e1a5e3145800f3c8a0557d77b7b1e79b03abe23ca4693db",
+   "run_sha": "91a0b20e83a20e7b7d79e51d3d19681b9e4220b02ae5db077fe859a0726ab8d4",
    "files": [
     "tests/ci_ratchet.py",
     "tests/host_probe.py",
@@ -18755,7 +18755,7 @@
    "git": []
   },
   "state-doc-writer": {
-   "run_sha": "78e714c49c75381ec173e957096d960d7899d651c3167a99cbf70097d17ee208",
+   "run_sha": "90648bf835bec2cdeaf7feb4992ef8c3f7a5bef165418cf8d49ae9ad9fd940fa",
    "files": [
     ".github/CODEOWNERS",
     "dev/audit/config/scopes.json",

@@ -1475,7 +1475,7 @@ jobs:
         run: |
           set -o pipefail
           python3 -I tools/audit/seat/state_docs.py --self-test | tee "$RUNNER_TEMP/state-docs-self-test.txt"
-          grep -Eq '^state_docs self-test: all checks passed$' "$RUNNER_TEMP/state-docs-self-test.txt"
+          grep -Eq '^state_docs self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/state-docs-self-test.txt"
 
       # Decision 0017: admission, the three path classes, class O in both forms
       # against every writer under the owner's account, the approve subcommand,
@@ -1686,10 +1686,17 @@ jobs:
           python3 -I tools/ci/shards.py --self-test | tee "$RUNNER_TEMP/shards-self-test.txt"
           grep -Eq '^shards self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/shards-self-test.txt"
 
-      - name: Show the held-run approver refusing its fixtures
+      # The wrapper every step here runs in, which refuses a self-test without
+      # its tally (#5793), and three controls no step started (#5336, #5441).
+      - name: Show the step wrapper, the host probe, the autofix census, the local nightly shim and the held-run approver refusing their fixtures
         id: small-controls
         if: ${{ !cancelled() && steps.scope.outputs.small-controls == 'true' }}
-        run: bash tools/pr/approve_bot_runs.sh --self-test
+        run: |
+          bash tools/ci/selftest_step.sh --self-test
+          python3 tests/host_probe.py --self-test
+          bash tools/audit/seat/autofix_statuses.sh --self-test
+          bash tools/audit/seat/nightly_ha_local.sh --self-test
+          bash tools/pr/approve_bot_runs.sh --self-test
 
       - name: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
         id: gate-predicate
