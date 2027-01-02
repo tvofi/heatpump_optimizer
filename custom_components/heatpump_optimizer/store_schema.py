@@ -664,6 +664,18 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"house/{f}": Domain("text", whole="a bad cell nulls the house columns")
            for f in ("outdoor", "return", "power", "space")},
     },
+    # day_record.py: the newest settled quarter's number, the reason codes, how long each action
+    # held that quarter, a comma-joined column per field.
+    "day_record": {
+        # Not an ``epoch_s``: a row ahead of the clock is out of the page's two weeks, and its quarter overwrites it.
+        "last": Domain("int", 0, whole="the tally is of the quarter it names, and no row is two weeks older"),
+        "codes/#": Domain("text", whole="a code is its place in the list, so a bad one empties the ring"),
+        "tally": Domain("text", null=True),
+        "columns/lap": Domain("text", whole="without it no row has a time"),
+        **{f"columns/{name}": _TEXT for name in (
+            "on", "space", "dhw", "cost", "price", "metered", "room", "lower", "outdoor", "tank", "buffer",
+            "mode", "why_space", "why_dhw")},
+    },
     # fault_log.py: closed rows [start_s, end_s, code, late], the open row
     # [start_s, code] and the per-code tally [count, total_s, last_end_s].
     "fault_log": {
