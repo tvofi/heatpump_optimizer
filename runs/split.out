@@ -1,0 +1,45 @@
+## healthy
+   19710 days  ALLWELL
+    3563 days  ALLWELL room 0.5 K under floor
+    1538 days  ALLWELL room 1.0 K under floor
+     495 days  ALLWELL room 2.0 K under floor
+     808 days  ALLWELL tank<35
+   10983 days  ALLWELL tank<40
+   26280 days  fine
+    1031 days  says away
+    6570 days  says room_not_measured
+   18679 days  says well
+## hot water never heated
+    1279 days  ALLWELL
+     186 days  ALLWELL room 0.5 K under floor
+      72 days  ALLWELL room 1.0 K under floor
+      21 days  ALLWELL room 2.0 K under floor
+    1103 days  ALLWELL tank<25
+    1093 days  ALLWELL tank<25 for >4h
+    1145 days  ALLWELL tank<30
+    1133 days  ALLWELL tank<30 for >4h
+    1200 days  ALLWELL tank<35
+    1189 days  ALLWELL tank<35 for >4h
+    1249 days  ALLWELL tank<40
+    1246 days  ALLWELL tank<40 for >4h
+    1682 days  fine
+      91 days  says away
+     402 days  says room_not_measured
+    1188 days  says well
+## pump stops, no signal
+     616 days  ALLWELL
+     389 days  ALLWELL room 0.5 K under floor
+     325 days  ALLWELL room 1.0 K under floor
+     218 days  ALLWELL room 2.0 K under floor
+     371 days  ALLWELL tank<25
+     355 days  ALLWELL tank<25 for >4h
+     426 days  ALLWELL tank<30
+     398 days  ALLWELL tank<30 for >4h
+     504 days  ALLWELL tank<35
+     464 days  ALLWELL tank<35 for >4h
+     569 days  ALLWELL tank<40
+     538 days  ALLWELL tank<40 for >4h
+    1018 days  fine
+      38 days  says away
+     402 days  says room_not_measured
+     578 days  says well
