@@ -4969,7 +4969,8 @@
     "Moved from R12-OWNER-STATELESS-DOCS (built, on main at a3524eab85): Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator): - Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change. - Before any move, each still-owed item in the handover and the carry files gets its owner on the roster. - Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy. - The six permanent rulings of R3 are promoted; none is cut before its new home has landed. - Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered. - Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last. The same is asked by R12-CLASS-CLOSE-GOV: b1 (cut of 26 December): the six permanent rulings in dev/programme/RULINGS.md (lines 38, 186, 208 with 287, 338, 388, 414) go into policy, with the three homeless rules and the round-tied and wrong lines in policy, decision and dimension files (survey ref 23fe5d9eac36, RESULT.md). At main 3080188d92 the moves are done (3092440c68, e5f88abab7). Not done, by grep over CLAUDE.md and dev/governance: the three rules stand only in dev/programme/HANDOVER.md (:29 commit author from the environment, :98 no git stash, :100 no killing by name pattern), and the six rulings only in dev/programme/RULINGS.md (:38 a denial is not laundered through the mandate, :158 no wider CI capacity, :180 a re-routed pull request is not closed, :308 extra care on security in outside pull requests, :365 no session footers, :392 the migration script and release notes). Survey: audit/r12-stateless-docs 23fe5d9eac. The owner reads policy text before it merges. Owner to cut: R13-POLICY-TEXTS.",
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4625. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: for the owner Owner to cut: R13-GOV-INSTRUMENTS.",
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Two clauses of the six clarifications (tvofi, 26 December, \"Yes\"), not in the policy text yet. D15.md: every known real install is replayed each round in its own configuration, options as its user runs them, against the previous release. COMMON.md: a harness that sets its own settings is void until shown equal, and the settings of each house are proven read. Paid by cutting other prose, no cap raise; the owner reads it before it merges. At main 3080188d92: D15.md lists the installs but does not say \"against the previous release\"; COMMON.md:111-113 has the configuration path, the settled start and the 30 minutes, not these two. Owner to cut: R13-POLICY-TEXTS.",
-    "From R12-TEXT-dev-docs (handoff-wip/r13-text-dev-docs 1e6cf57f7fbf): `orchestrator.md`'s path `docs/decisions/0010` and, in `CLAUDE.md`, the Delivery-status sentence stand beside lines this group changes and are corrected with them. The ruling of 2026-11-15 says the automatic delivery-rows pull request merges with the stamp batch; the record job merges on its own guard. The ruling stays as quoted: either the job waits for the stamp, or the disagreement goes to the owner."
+    "From R12-TEXT-dev-docs (handoff-wip/r13-text-dev-docs 1e6cf57f7fbf): `orchestrator.md`'s path `docs/decisions/0010` and, in `CLAUDE.md`, the Delivery-status sentence stand beside lines this group changes and are corrected with them. The ruling of 2026-11-15 says the automatic delivery-rows pull request merges with the stamp batch; the record job merges on its own guard. The ruling stays as quoted: either the job waits for the stamp, or the disagreement goes to the owner.",
+    "Decision 0012, \"D14's stop rule\", states three conditions without the limit of 10 medium faults; `D14.md` is the live text and the decision owes one pointer to it. Carry: R13-POLICY-standin"
    ],
    "resume": {
     "stage": "in-progress",
@@ -5117,7 +5118,7 @@
    "brief": "F9: a loop ends when its work ends.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
@@ -5340,7 +5341,7 @@
     "last_step": "",
     "next_step": "approved at 0b422d248b0e; joined with the release on handoff-wip/r13-removal-main, its pull request goes first",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/ASSISTANT-STUDY.md | set-files files ['custom_components/heatpump_optimizer/assistant.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/zone_answers.py', 'custom_components/heatpump_optimizer/services.yaml', 'custom_components/heatpump_optimizer/strings.json', 'docs/configuration.md']; hot_files [] -> ['config_flow.py', 'strings.json'] | set-field class ui -> production",
-    "pr": null
+    "pr": 5811
    }
   },
   {
@@ -6079,7 +6080,7 @@
     "last_step": "",
     "next_step": "frozen at f6e6776b980f, in final review",
     "note": "P3 draft, plan/r13",
-    "pr": null
+    "pr": 5812
    },
    "severity": "low",
    "size": "M",
@@ -11546,7 +11547,9 @@
    "carry": [
     "From R13-SEVERITY-TEXT (head 5841b72fa8): the approved definition of severity also names steps outside that group. effect, reach and effect_size as fields of dev/audit/config/finding.schema.json; the finding report of audit-find.js; the votes and verdicts of audit-verify.js; and the check that computes the level from them. DEFINITION.md on probe/pre-t-study-r13-severity lists the edits. Build them before the finders of round 14 start. Control: the judged findings of round 13 get the levels of PLAN/source/RERATED.tsv.",
     "From R13-AUDIT-severity-text (approved at a964df2d1536, its body's forward-carry): D1, D2, D4, D12 and D16 now name input levels a finder covers, one of them uncrossed (D4: a limit a sentence names, in a house that raises it). No enumerator of `tools/audit/enumerate.py` prints those levels, so a finder's coverage of them is claimed and not counted. Print them as an audit universe, or write in the dimension which command lists them. Control: with one level removed from the brief's list the count moves by one.",
-    "Night findings of 2 January for this group (R13-AUDIT-UNIVERSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The audit-universe ledger reads green with no judge record and leaves cells unrun. Source: probe/pre-t-par-b-audit-universe@2b031f76069 RESULT.md."
+    "Night findings of 2 January for this group (R13-AUDIT-UNIVERSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The audit-universe ledger reads green with no judge record and leaves cells unrun. Source: probe/pre-t-par-b-audit-universe@2b031f76069 RESULT.md.",
+    "The schema and vote fields named above need a stage before round 14's finders; the carry and its control stand in that group's entry. Carry: R13-AUDIT-UNIVERSE",
+    "The carried levels marked uncrossed are printed by no step's enumerator, so a coverage row can close without them. Carry: R13-AUDIT-UNIVERSE"
    ],
    "architect_note": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.",
    "brief": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted."
@@ -11624,9 +11627,9 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
-    "commit": null,
+    "commit": "15423b9ab7a3cabb560d1fcc6de6d5e1b0bc1eb1",
     "last_step": "",
     "next_step": "after the owner approves the plan: the fixer",
     "note": "P3 draft, plan/r13",
