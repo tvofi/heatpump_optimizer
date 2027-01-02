@@ -427,6 +427,12 @@ def normalize_power_kw(value: float, unit: Any) -> float | None:
     return value * factor
 
 
+def has_power_unit(hass: Any, entity_id: str | None) -> bool:
+    """Whether ``entity_id`` declares a unit in :data:`~.const.POWER_UNIT_TO_KW`; an entity not chosen, or not loaded yet, is not refused."""
+    state = hass.states.get(entity_id) if entity_id else None
+    return state is None or str(state_unit(state)).strip() in POWER_UNIT_TO_KW
+
+
 def normalize_flow_kg_s(value: float, unit: Any) -> float | None:
     """Convert a water flow reading to kg/s using the entity's declared unit.
 

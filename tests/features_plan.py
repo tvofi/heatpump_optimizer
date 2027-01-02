@@ -46,6 +46,7 @@ from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import duty_legs as _ds_legs
 from heatpump_optimizer import duty_switch as _ds_mod
 from heatpump_optimizer import frost_hold as _ml_frost_hold
+from heatpump_optimizer import moisture
 from heatpump_optimizer import optimizer as _dsp_om
 from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -54,7 +55,7 @@ from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
 from heatpump_optimizer import dhw_start as _bl_start
 from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES, FrequencyMap
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
-from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP, ThermalState as _UnState
+from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP, ThermalState as _UnState, vapor_pressure
 
 R = Results("Feature modules: the plan seam")
 
@@ -1561,7 +1562,8 @@ def _ifr_humidity(**cfg):
     c = _ifr_coord(indoor_humidity_entity="sensor.rh", **cfg)
     stamp = _ifr_now - timedelta(hours=10)
     c.hass.states.set("sensor.rh", FakeState("55.0", last_updated=stamp, last_reported=stamp))
-    return c._indoor_humidity_value()
+    air = moisture.live_air(_br_co._live_reader(c), c._ctx._config, 21.0)
+    return air and air[0]
 
 
 _ifr_rh = (_ifr_humidity(), _ifr_humidity(staleness_watchdog_enabled=False))
@@ -9755,8 +9757,10 @@ R.check(
 )
 
 _r12sc_out = np.array([-20.0, 10.0])
-_r12sc_mf = _r12sc_cm.solve_record.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
-_r12sc_no_mf = [_r12sc_cm.solve_record.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
+_r12sc_mf = _r12sc_cm.solve_record.mold_floors_for(_r12sc_out, vapor_pressure(21.0, 60.0), 0.7)
+_r12sc_no_mf = [_r12sc_cm.solve_record.mold_floors_for(_r12sc_out, moisture.MoistureMean().while_read(moisture.live_air(
+    SimpleNamespace(read=lambda key, entity_id, rh=rh: SimpleNamespace(ok_value=rh)), SimpleNamespace(indoor_humidity_entity="s", indoor_humidity_temp_entity=None), room)), 0.7)
+    for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
 _r12sc_cap = float(np.mean(_r12sc_mf))
 _r12sc_capped = _r12sc_cm.solve_record.capped_floors(_r12sc_mf, _r12sc_cap)
 R.check(
@@ -13949,7 +13953,7 @@ from heatpump_optimizer import solve_record as _fr_wi  # noqa: E402
 from heatpump_optimizer.zone_solver import ZoneComfort as _FrZone  # noqa: E402
 
 _FR_HOME = dict(target_temp=21.0, min_temp=19.5, max_temp=23.0)
-_fr_mold = _fr_wi.capped_floors(_fr_wi.mold_floors_for(np.full(96, -6.0), 65.0, 20.6, 0.75), 21.0)
+_fr_mold = _fr_wi.capped_floors(_fr_wi.mold_floors_for(np.full(96, -6.0), vapor_pressure(20.6, 65.0), 0.75), 21.0)
 
 
 _FR_T0 = datetime(2026, 1, 15, 14, 0, tzinfo=timezone.utc)
@@ -14047,5 +14051,376 @@ R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's p
         all(abs(_cm_cost[k, k] - 1.0) < 0.02 for k in (1 / 16, 16.0)) and _cm_cost[1 / 16, 1.0] > 1.05, repr(_cm_cost))
 R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
         _cm_starts == [_CM_START * _cm_level("EUR"), 0.3, 0.0, 0.3], repr(_cm_starts))
+
+# ---------------------------------------------------------------------------
+# R13-CAPS-AND-FLOORS: another automation's power limit, what the main fuse holds, and the mold floor's slow mean
+# ---------------------------------------------------------------------------
+R.section("R13-CAPS-AND-FLOORS: power limit, main fuse and the mold floor's mean")
+from unittest import mock as _cf_mock  # noqa: E402
+from heatpump_optimizer import ceilings as _cf_ceil, config_flow as _cf_flow, issues as _cf_issues, power_limit as _cf_pl  # noqa: E402
+from heatpump_optimizer import solve_lead as _cf_lead, solve_record as _cf_sr, sysid as _cf_sysid, thermal_model as _cf_tm  # noqa: E402
+from plants import _r9f13_make as _cf_plant  # noqa: E402
+
+_CF_ONOFF = {"compressor_modulation": "on_off", "heat_pump_min_power": 3.0, "heat_pump_max_power": 3.0, "power_limit_entity": "input_number.limit"}
+_CF_MOD = {**_CF_ONOFF, "compressor_modulation": "modulating", "heat_pump_min_power": 1.0, "heat_pump_max_power": 5.0}
+_CF_HOT = {"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_windows": "06:00-09:00,17:00-22:00"}
+
+
+def _cf_limit(coord, kw, unit="kW", entity="input_number.limit", **stamps):
+    coord.hass.states.set(entity, FakeState("unavailable" if kw is None else str(kw), attributes={"unit_of_measurement": unit} if unit else {}, **stamps))
+
+
+def _cf_house(name, cfg, limit=None, room=None, tank=None, hour=None):
+    at = _R9F13_NOW if hour is None else _R9F13_NOW.replace(hour=hour, minute=0)
+    _sa_dt.freeze(at)
+    hass, entry, coord = _cf_plant(f"cf {name}", cfg)
+    entry.async_create_background_task = lambda _h, job, name=None, **_k: job.close()
+    if limit is not None:
+        _cf_limit(coord, limit)
+    if room is not None:
+        state = coord._ctx._current_state
+        coord._ctx = replace(coord._ctx, _current_state=replace(
+            state, room_temperature=room, upper_floor_temperature=room, lower_floor_temperature=room,
+            dhw_temperature=state.dhw_temperature if tank is None else tank))
+    return at, coord
+
+
+def _cf_record(coord, at):
+    return coord._solve_record(_br_co.plan_step_start(at), coord._forecast_arrays(at))
+
+
+def _cf_solve(coord, at, **limits):
+    rec = _cf_record(coord, at)
+    opt = _br_co.HeatPumpOptimizer(_br_co.ThermalModel(rec.params), rec.config)
+    return opt.optimize(inputs=replace(rec.inputs, limits=replace(rec.inputs.limits, **limits))), rec, opt
+
+
+def _cf_caps(rec):
+    limits = rec.inputs.limits
+    return None if limits.power_caps_extra is None else np.asarray(limits.power_caps_extra)
+
+
+try:
+    # The limit in the plan and in a what-if, and how long it binds.
+    _cf_spans, _cf_same = {}, {}
+    for _cf_i in (15, 30, 120):
+        _cf_at, _cf_c = _cf_house(f"span {_cf_i}", {**_CF_MOD, "optimization_interval": _cf_i}, 2.0)
+        _cf_rec = _cf_record(_cf_c, _cf_at)
+        _cf_spans[_cf_i] = 15 * int(np.sum(_cf_caps(_cf_rec) == 2.0))
+        _cf_early = (_cf_at - _br_co.plan_step_start(_cf_at)).total_seconds() / 60.0
+        _cf_same[_cf_i] = _cf_caps(_cf_rec)[-1] == 5.0 and set(np.asarray(_cf_rec.inputs.limits.power_caps_reasons)[:4]) == {"idle_power_limit"} \
+            and 0 <= _cf_spans[_cf_i] - _cf_early - max(3 * _cf_i, 90) < 15
+    R.check("a limit of 2 kW binds from the asking for as long as the plan may stay in force, at every interval, and says why",
+            all(_cf_same.values()), f"minutes held {_cf_spans}")
+    _cf_whatif = _br_co._solve_inputs(_br_co._capture_whatif(_cf_c, _cf_rec.horizon, _cf_rec.params, _cf_at), _cf_rec.horizon, _cf_rec.config, _cf_rec.params,
+                                      _cf_c._ctx._current_state, _br_co.plan_step_start(_cf_at), {}).limits
+    R.check("the plan and the card's what-if hold the same ceilings", np.array_equal(_cf_whatif.power_caps_extra, _cf_caps(_cf_rec))
+            and _cf_whatif.outside_kw == 2.0, f"{_cf_whatif.power_caps_extra[:8]}")
+    _cf_at, _cf_none = _cf_house("no source", {k: v for k, v in _CF_MOD.items() if k != "power_limit_entity"})
+    R.check("without a limit's entity no ceiling stands and nothing is published (null)",
+            _cf_caps(_cf_record(_cf_none, _cf_at)) is None and "power_limit" not in _cf_none._build_data_dict())
+
+    # What counts as a limit, and when it ends.
+    def _cf_read(kw, entity="input_number.limit", unit="kW", held_min=1.0, reported_min=None):
+        _at, coord = _cf_house("reads", {**_CF_MOD, "power_limit_entity": entity})
+        stamp = lambda m: _sa_dt.utcnow() - timedelta(minutes=m)  # noqa: E731
+        _cf_limit(coord, kw, unit, entity, last_updated=stamp(held_min), last_reported=stamp(held_min if reported_min is None else reported_min))
+        told = coord._build_data_dict()["power_limit"]
+        return told["limit_kw"], told["problem"]
+
+    _cf_reads = {
+        "0 is a limit": (_cf_read(0), (0.0, None)), "watts": (_cf_read(2000, unit="W"), (2.0, None)),
+        "unavailable": (_cf_read(None), (None, "unavailable")), "no unit": (_cf_read(2, unit=None), (None, "unknown_unit")),
+        "written 5 h ago": (_cf_read(2, held_min=300), (2.0, None)), "written 7 h ago": (_cf_read(2, held_min=420), (None, "stale")),
+        "a helper renewed, last 5 h ago": (_cf_read(2, held_min=600, reported_min=300), (2.0, None)),
+        "a polled sensor silent 20 min": (_cf_read(2, "sensor.limit_a", held_min=90, reported_min=20), (2.0, None)),
+        "a polled sensor silent 40 min": (_cf_read(2, "sensor.limit_b", held_min=90, reported_min=40), (None, "stale")),
+    }
+    R.check("a limit ends with its source: unavailable, without a power unit, or too old for the way it is written; the sensor says which",
+            all(got == want for got, want in _cf_reads.values()), repr({k: g for k, (g, w) in _cf_reads.items() if g != w}))
+
+    # Under the lowest level: stopped, then the lowest level two hours before a floor; never for what may not be heated.
+    _cf_rows = {}
+    for _cf_hour, _cf_room, _cf_tank, _cf_off, _cf_want in (
+            (17, 21.0, 30.0, {"dhw_blocked": True}, 0.0), (17, 21.0, 30.0, {}, 3.0), (23, 21.0, 50.0, {}, 0.0),
+            (12, 15.0, 50.0, {"space_blocked": True}, 0.0), (12, 15.0, 50.0, {}, 3.0),
+            (17, 15.0, 30.0, {"dhw_blocked": True, "space_blocked": True}, 0.0), (17, 15.0, 50.0, {"dhw_blocked": True}, 3.0),
+            (17, 21.0, 30.0, {"space_blocked": True}, 3.0), (16, 21.0, 30.0, {"person": "dhw"}, 0.0), (12, 17.5, 55.0, {"person": "space"}, 0.0)):
+        _cf_at, _cf_c = _cf_house(f"relief {_cf_hour} {_cf_room} {_cf_tank} {sorted(_cf_off)}", {**_CF_ONOFF, **_CF_HOT}, 0, _cf_room, _cf_tank, _cf_hour)
+        if (_cf_who := _cf_off.get("person")) is not None:
+            boost_mod.held_for(_cf_c).blocked[_cf_who] = _cf_at + timedelta(hours=2)
+        _cf_plan = _cf_solve(_cf_c, _cf_at, **{k: v for k, v in _cf_off.items() if k != "person"})[0]
+        _cf_rows[_cf_hour, _cf_room, _cf_tank, repr(_cf_off)] = (float(np.max(_cf_plan.ceilings_kw[:4])), _cf_want)
+    R.check("a limit of 0 gives way at once for a cold room or a cold tank, and not for one the pump's mode or a person keeps from its heat",
+            all(got == want for got, want in _cf_rows.values()), repr({k: v for k, v in _cf_rows.items() if v[0] != v[1]}))
+
+    _cf_at, _cf_c = _cf_house("two hours ahead", {**_CF_ONOFF, "min_temp": 19.0}, 0.5, 20.0)
+    _cf_plan, _cf_rec, _cf_opt = _cf_solve(_cf_c, _cf_at)
+    _cf_off_rows = _cf_opt.model.simulate_trajectory_batch(
+        _cf_rec.inputs.state, np.zeros((1, 96)), _dsp_om._horizon_weather(_cf_rec.inputs.forecast, 96), dt_hours=0.25, step_hours=np.arange(96) * 0.25)
+    _cf_kw = np.add(_cf_plan.power_schedule, _cf_plan.dhw_power_schedule or 0.0)
+    _cf_gives = _cf_plan.gives_way_at
+    _cf_step = None if _cf_gives is None else _cf_plan.timestamps.index(_cf_gives)
+    _cf_leaves = int(np.argmax(np.asarray(_cf_off_rows["room"])[0][1:] < 19.0))
+    _cf_life = int(np.sum(np.asarray(_cf_rec.inputs.limits.power_caps_extra) < 3.0))
+    R.check("under the lowest level the plan keeps the pump off until two hours before the stopped house leaves its floor",
+            _cf_step is not None and abs(_cf_leaves - 8 - _cf_step) <= 1 and float(np.max(_cf_kw[:min(_cf_step, _cf_life)], initial=0.0)) == 0.0,
+            f"gives way at step {_cf_step}, the stopped house leaves at {_cf_leaves}, limit holds {_cf_life} steps")
+
+    _cf_at, _cf_c = _cf_house("full fuse", {**_CF_ONOFF, "fuse_guard_enabled": True, "main_fuse_amperes": 16, "house_power_entity": "sensor.house"}, 0, 15.0)
+    _cf_c._measured_house_power = 10.9
+    _cf_plan = _cf_solve(_cf_c, _cf_at)[0]
+    R.check("the main fuse never gives way, and is the reason named", float(np.max(_cf_plan.power_schedule)) == 0.0
+            and "idle_fuse" in set(_cf_plan.space_reasons), f"{max(_cf_plan.power_schedule)} {set(_cf_plan.space_reasons)}")
+
+    _cf_at, _cf_c = _cf_house("own level", _CF_MOD, 2.5)
+    _cf_plan, _cf_rec, _ = _cf_solve(_cf_c, _cf_at)
+    R.check("a limit over the pump's own lowest level stays that limit, with nothing to give way and no step off",
+            _cf_rec.inputs.limits.relief is None and _cf_plan.ceilings_kw[0] == 2.5 and _cf_plan.gives_way_at is None
+            and _cf_ceil.lowest_kw(SimpleNamespace(min_electrical_power=0.0)) == _br_const.DEFAULT_HEAT_PUMP_MIN_POWER)
+
+    # A plan landing in the middle of a step it lets the pump run keeps it on: the ceilings read are the plan's own.
+    _cf_at, _cf_c = _cf_house("landing", _CF_ONOFF, 0, 15.0)
+    _cf_plan, _cf_rec, _cf_opt = _cf_solve(_cf_c, _cf_at)
+    _cf_held = replace(_cf_rec.inputs.limits, held_kw=np.array([[0.0], [3.0], [0.0]]) if _cf_lead._SPACE == 1 else np.array([[3.0], [0.0], [0.0]]))
+    R.check("a plan that lands in the middle of a step it lets the pump run keeps the pump on",
+            _cf_lead.landed(copy.deepcopy(_cf_plan), _cf_held, _cf_opt).power_schedule[0] == 3.0
+            and float(_cf_rec.inputs.limits.power_caps_extra[0]) == 0.0, f"{_cf_plan.power_schedule[:3]}")
+
+    # What a month's cost leaves out.
+    _cf_at, _cf_c = _cf_house("month", _CF_MOD, 1.5)
+    _cf_r = _cf_record(_cf_c, _cf_at).readings
+    _cf_limit(_cf_c, 5.0)
+    _cf_wide = _cf_record(_cf_c, _cf_at).readings
+    R.check("a limit that binds is something a month's cost leaves out; one at the pump's maximum is not",
+            _cf_r.passing(5.0) and _cf_r.lasting().outside_kw is None and not _cf_wide.passing(5.0))
+
+    # When a change asks for a new plan: cycles the coordinator runs by itself after one write.
+    async def _cf_cycles(case, kw):
+        _at, coord = _cf_house(f"cycles {case} {kw}", _CF_ONOFF)
+        _cf_limit(coord, None)
+        coord.hass.states.set("sensor.indoor", FakeState("19.6"))
+        jobs, failing = [], [False]
+        coord.entry.async_create_background_task = lambda _h, job, name=None, **_k: jobs.append((name or "", job))
+
+        async def solve(_hass, optimizer, inputs):
+            if failing[0]:
+                raise RuntimeError("no")
+            return _br_co.optimize_in_process(optimizer, inputs)
+
+        def asked():
+            names = [name for name, _job in jobs]
+            for _name, job in jobs:
+                job.close()
+            jobs.clear()
+            return any("refresh" in name for name in names)
+
+        with _cf_mock.patch.object(_br_co, "_await_optimize", solve):
+            await coord._async_update_data()
+            asked()
+            failing[0] = case == "fail"
+            if case in ("comfort", "boost", "off"):
+                coord._mode = case
+            _cf_limit(coord, kw)
+            _sa_dt.freeze(_at + timedelta(seconds=5))
+            for ids, heard in coord.hass.state_listeners:
+                if "input_number.limit" in ids:
+                    heard(None)
+            count = 0
+            while asked() and count < 5:
+                count += 1
+                _sa_dt.freeze(_at + timedelta(seconds=5 + 5 * count))
+                await coord._async_update_data()
+        return count, coord._optimization_result.outside_kw
+
+    _cf_loops = {(case, kw): _asyncio.run(_cf_cycles(case, kw)) for case, kw in (
+        ("auto", 0), ("auto", 5), ("fail", 0), ("comfort", 0), ("boost", 0), ("off", 0))}
+    R.check("one write of 0 kW asks for one cycle, one that breaks nothing for none; none in Comfort, Boost or Off, and one after which solves fail",
+            _cf_loops == {("auto", 0): (1, 0.0), ("auto", 5): (0, None), ("fail", 0): (1, None),
+                          ("comfort", 0): (0, None), ("boost", 0): (0, None), ("off", 0): (0, None)}, repr(_cf_loops))
+
+    def _cf_asks(source, interval=30, plan_kw=3.0, top=3.0, low=3.0, until=7200, every=10):
+        """The seconds at which a source asks; each ask lands a plan at once, held to the limit of then."""
+        config, limit, said, asks = SimpleNamespace(power_limit_entity="x", optimization_interval=interval), _cf_pl.PowerLimit(), [None], []
+        reader = SimpleNamespace(read_state_power_kw=lambda *_a, **_k: said[0])
+        params = SimpleNamespace(min_electrical_power=low, max_electrical_power=top)
+
+        def landed(at):
+            held = limit.held_kw(reader, config)
+            kw = plan_kw if held is None else 0.0 if held < low else min(plan_kw, held)
+            return SimpleNamespace(timestamps=[at + timedelta(minutes=15 * i) for i in range(20)], power_schedule=[kw] * 20, dhw_power_schedule=None, outside_kw=held)
+
+        plan, again = None, until
+        for t in range(0, until, every):
+            _sa_dt.freeze(at := _R9F13_NOW + timedelta(seconds=t))
+            moved, said[0] = said[0] != source(t), source(t)
+            if plan is None:
+                plan = landed(at)
+            if moved or t >= again:
+                if limit.asks(config, _cf_pl.Facts(reader, params, plan, False)):
+                    asks.append(t)
+                    plan = landed(at)
+                again = until if limit._waiting_s is None else t + limit._waiting_s
+        return asks
+
+    _cf_ask = {"full and 0 in turn": len(_cf_asks(lambda t: 0 if t // 10 % 2 else 5)), "set to 0 and lifted": _cf_asks(lambda t: 0 if 2000 <= t < 5000 else None),
+               "stands at 2": _cf_asks(lambda t: 2.0, low=1.0, top=5.0, plan_kw=2.0), "0 under 0.5": _cf_asks(lambda t: 0.5 if t < 900 else 0)}
+    R.check("a source that swings every 10 s asks a few times an hour, one set to 0 and lifted once each; every limit under the lowest level is the same",
+            _cf_ask["full and 0 in turn"] <= 10 and _cf_ask["set to 0 and lifted"] == [2000, 5000] and _cf_ask["stands at 2"] == [] and _cf_ask["0 under 0.5"] == [],
+            repr(_cf_ask))
+    _cf_dips = _cf_asks(lambda t: 0 if 600 <= t < 660 or 1200 <= t < 1260 else 5, interval=120, until=10000)
+    R.check("at an interval of two hours a second one-minute dip holds the pump half an hour after the last lift, not two hours",
+            _cf_dips[:3] == [600, 660, 1200] and len(_cf_dips) == 4 and _cf_dips[3] == 660 + 1800, repr(_cf_dips))
+
+    # The main fuse over a boost, the Comfort mode and an experiment: the supply switch's own calls.
+    _CF_FUSE = {**{k: v for k, v in _CF_ONOFF.items() if k != "power_limit_entity"}, "heat_pump_switch_entity": "switch.hp", "dhw_enabled": True,
+                "dhw_tank_volume": 200.0, "fuse_guard_enabled": True, "main_fuse_amperes": 16, "house_power_entity": "sensor.house"}
+
+    async def _cf_switched(case, house_w, outdoor="5.0", cfg=_CF_FUSE, limit=None, indoor="19.0"):
+        _at, coord = _cf_house(f"fuse {case} {house_w} {outdoor} {limit}", cfg, limit)
+        for row in coord._weather_forecast:
+            row["temperature"] = float(outdoor)
+        for entity, value in (("sensor.outdoor", outdoor), ("sensor.indoor", indoor), ("switch.hp", "off")):
+            coord.hass.states.set(entity, FakeState(value))
+        coord.hass.states.set("sensor.house", FakeState(house_w, attributes={"unit_of_measurement": "W"}))
+
+        async def solve(_hass, optimizer, inputs):
+            return _br_co.optimize_in_process(optimizer, inputs)
+
+        with _cf_mock.patch.object(_br_co, "_await_optimize", solve):
+            await coord._async_update_data()
+            coord.hass.services.calls.clear()
+            if (channel := {"boost rooms": "space", "boost tank": "dhw"}.get(case)) is not None:
+                boost_mod.held_for(coord).until[channel] = _at + timedelta(hours=2)
+            elif case in ("boost", "comfort"):
+                coord._mode = case
+            elif case == "experiment":
+                async def step(_hass, _experiment, **_k):
+                    return 3.0
+                coord._sysid.phase = "step"
+                coord._learning_frozen = lambda *_a, **_k: None
+                with _cf_mock.patch.object(_br_co, "_sysid_step_off_loop", step), _cf_mock.patch.object(type(coord._sysid), "active", True):
+                    await coord._run_system_identification(np.ones(96))
+                return coord._current_action.get("mode") == "system_identification", coord._sysid.result.reason
+            _sa_dt.freeze(_at + timedelta(minutes=1))
+            await coord._async_update_data()
+        calls = [call[1] for call in coord.hass.services.calls if call[0] == "switch"]
+        action = coord._current_action
+        return calls[-1:] or [None], action.get("space_reason") if case != "boost tank" else action.get("dhw_reason")
+
+    _cf_sw = {(case, house): _asyncio.run(_cf_switched(case, house)) for case in ("boost rooms", "boost tank", "boost", "comfort") for house in ("10900", "2000")}
+    R.check("with the main fuse full an on/off pump stays off under a boost of the rooms, of the tank, the Boost mode and Comfort, and the action says the fuse",
+            all(_cf_sw[case, "10900"] == (["turn_off"], "idle_fuse") for case in ("boost rooms", "boost tank", "boost", "comfort")), repr(_cf_sw))
+    R.check("with room under the fuse each of them runs (control)",
+            all(_cf_sw[case, "2000"][0] == ["turn_on"] for case in ("boost rooms", "boost tank", "boost", "comfort")), repr(_cf_sw))
+    _cf_ex = {house: _asyncio.run(_cf_switched("experiment", house)) for house in ("10900", "2000")}
+    R.check("a measuring experiment stands down where the fuse leaves less than its level, and runs with room",
+            _cf_ex["10900"][0] is False and "fuse" in str(_cf_ex["10900"][1]) and _cf_ex["2000"][0] is True, repr(_cf_ex))
+    _cf_signal = SimpleNamespace(space_blocked=False)
+    R.check("an experiment stands down under another automation's limit",
+            "limits" in str(_cf_sysid.hold_reason(_cf_signal, None, {"indoor_temp_entity": "sensor.a"}, _R9F13_NOW, 2.0))
+            and "limits" not in str(_cf_sysid.hold_reason(_cf_signal, None, {"indoor_temp_entity": "sensor.a"}, _R9F13_NOW, None)))
+    _cf_frost = [_asyncio.run(_cf_switched("plan", "2000", out, {**_CF_ONOFF, "heat_pump_switch_entity": "switch.hp"}, 0, "22.0")) for out in ("-15.0", "5.0")]
+    R.check("the frost hold stands above a limit of 0", _cf_frost[0][0] == ["turn_on"] and _cf_frost[1][0] != ["turn_on"], repr(_cf_frost))
+
+    # A boost held to what a modulating pump has room for, on the action and on the mapped level.
+    _cf_held = boost_mod.BoostState(until={"space": _R9F13_NOW + timedelta(hours=1)}, fuse=_cf_ceil.FuseRoom(2.0, 1.0))
+    _cf_act = {"power": 0.0, "mode": "idle"}
+    boost_mod.overlay(_cf_act, _cf_held, max_power=5.0, max_temp=23.0, ecl_max=4.0)
+    _cf_inp = SimpleNamespace(action={}, plan=None, params=SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0), fuse_kw=2.0, config={})
+    R.check("a boost draws what the fuse leaves, in the action and in the flow set-point's level",
+            _cf_act["power"] == 2.0 and _cf_act["power_normalized"] == 0.4 and _sa_pa._level_kw(_cf_inp, _R9F13_NOW, True) == 2.0
+            and boost_mod.within_fuse({"power_normalized": 0.7, "dhw_power": 4.0}, _cf_held.fuse, 5.0, 0.0) == {"power_normalized": 0.4, "dhw_power": 2.0}, repr(_cf_act))
+
+    # A person's boost passes the limit, says so, and what it costs.
+    _cf_at, _cf_c = _cf_house("told", {**_CF_ONOFF, **_CF_HOT}, 0.5, 21.0, 50.0)
+    _cf_plan = _cf_solve(_cf_c, _cf_at)[0]
+    _cf_c._pipeline.hub.commit(_cf_plan, _cf_record(_cf_c, _cf_at).band, _cf_at)
+    _cf_until = _cf_at + timedelta(hours=2)
+    boost_mod.held_for(_cf_c).until["space"] = _cf_until
+    boost_mod.adopt_plan(_cf_c, {"power": 0.0, "mode": "idle"})
+    _cf_c._overlay_boost()
+    _cf_data = _cf_c._build_data_dict()
+    _cf_over = _cf_data["power_limit"]["boost"]
+    _cf_cost = sum(2.5 * p * max(0.0, (min(_cf_until, t + timedelta(minutes=15)) - max(_cf_at, t)).total_seconds()) / 3600.0
+                   for t, p in zip(_cf_plan.timestamps, _cf_plan.prices))
+    R.check("a boost over the limit is published with its energy and its cost at the prices of its steps",
+            _cf_over is not None and _cf_over["power_kw"] == 3.0 and _cf_over["energy_kwh"] == 5.0 and abs(_cf_over["cost"] - _cf_cost) < 0.01, f"{_cf_over} {_cf_cost}")
+    with _cf_mock.patch.object(_cf_issues, "create_issue") as _cf_raised, _cf_mock.patch.object(_cf_issues, "clear_issue") as _cf_cleared:
+        for _ in range(2):
+            _cf_issues.note_power_limit(_cf_c.hass, _cf_c.entry, _cf_data)
+        _cf_keys = [(call.args[2], call.kwargs["translation_key"]) for call in _cf_raised.call_args_list]
+        _cf_text = [call.kwargs["translation_placeholders"] for call in _cf_raised.call_args_list]
+        _cf_issues.note_power_limit(_cf_c.hass, _cf_c.entry, None)
+        _cf_gone = {call.args[1] for call in _cf_cleared.call_args_list}
+    _cf_eid = _cf_c.entry.entry_id
+    R.check("two plans under one limit make one notice, a boost over it one more, and both clear with the entry",
+            _cf_keys == [(f"power_limit_under_lowest_{_cf_eid}", "power_limit_under_lowest"), (f"boost_over_power_limit_{_cf_eid}", "boost_over_power_limit")] * 2
+            and _cf_gone == {k for k, _ in _cf_keys}, repr((_cf_keys, _cf_gone)))
+    _cf_catalog = json.loads((_ds_pkg / "strings.json").read_text())["issues"]
+    _cf_shown = {k: _cf_catalog[k]["description"].format(**text) for (_, k), text in zip(_cf_keys, _cf_text)}
+    R.check("and each text takes the figures it is given", "0.5 kW" in _cf_shown["power_limit_under_lowest"] and "5.0 kWh" in _cf_shown["boost_over_power_limit"]
+            and _sa_dt.as_local(_cf_until).strftime("%H:%M") in _cf_shown["boost_over_power_limit"], repr(_cf_shown))
+    _cf_c._mode = "comfort"
+    _cf_quiet = _cf_c._build_data_dict()["power_limit"]
+    R.check("no plan speaks in Comfort, so nothing says the limit stops the pump", _cf_quiet["stops_pump"] is False and _cf_data["power_limit"]["stops_pump"] is True)
+
+    # The options page.
+    _cf_hass = FakeHass({"input_number.bare": FakeState("2"), "sensor.w": FakeState("2000", attributes={"unit_of_measurement": "W"})})
+    _cf_page = lambda entity: _asyncio.run(_cf_flow.HeatPumpOptimizerOptionsFlow._silent_window_errors(  # noqa: E731
+        SimpleNamespace(hass=_cf_hass), {"power_limit_entity": entity, "silent_mode_windows": ""}, {}))
+    R.check("the options page refuses a limit without a power unit, and takes one with it or one not loaded yet",
+            _cf_page("input_number.bare") == {"power_limit_entity": "power_limit_no_unit"} and _cf_page("sensor.w") == {} == _cf_page("sensor.later") == _cf_page(None),
+            repr([_cf_page(e) for e in ("input_number.bare", "sensor.w", "sensor.later", None)]))
+
+    # The mold floor's slow mean.
+    def _cf_mean(series, hours=0.25):
+        mean, t = moisture.MoistureMean(), 0.0
+        for air in series:
+            mean.take_in(air, t)
+            t += 3600.0 * hours
+        return mean
+
+    _cf_out = np.array([0.0])
+    _cf_floor = lambda e: float(_cf_sr.mold_floors_for(_cf_out, e, 0.75)[0])  # noqa: E731
+    _cf_steady = _cf_mean([(50.0, 21.0)] * 400)
+    R.check("a steady humidity gives the floor of its reading to the last bit",
+            _cf_steady.e_hpa == vapor_pressure(21.0, 50.0), f"{_cf_steady.e_hpa!r} {vapor_pressure(21.0, 50.0)!r}")
+    _cf_dry, _cf_wet = _cf_floor(vapor_pressure(21.0, 50.0)), _cf_floor(vapor_pressure(21.0, 65.0))
+    _cf_shower = _cf_floor(_cf_mean([(50.0, 21.0)] * 200 + [(80.0, 21.0)] * 4).e_hpa)
+    _cf_damp = _cf_floor(_cf_mean([(50.0, 21.0)] * 200 + [(65.0, 21.0)] * 288).e_hpa)
+    R.check("an hour of shower lifts the floor by less than 0.6 K, three damp days by over nine tenths of the step",
+            0.0 < _cf_shower - _cf_dry < 0.6 and _cf_damp - _cf_dry > 0.9 * (_cf_wet - _cf_dry), f"{_cf_shower - _cf_dry:.2f} {(_cf_damp - _cf_dry) / (_cf_wet - _cf_dry):.2f}")
+    _cf_back, _cf_ahead, _cf_old = (moisture.MoistureMean() for _ in range(3))
+    _cf_back.restore(json.loads(json.dumps(_cf_steady.kept())), 1e9)
+    _cf_ahead.restore([10.0, 5e9, 24.0], 1e9)
+    _cf_ahead.take_in((65.0, 21.0), 1e9 + 3600.0)
+    _cf_old.restore(None, 1e9)
+    R.check("the mean survives its store, one stamped ahead of the clock goes on at once, and a store without it starts anew",
+            _cf_back.kept() == _cf_steady.kept() and _cf_ahead.e_hpa > 10.0 and _cf_old.e_hpa is None, repr((_cf_back.kept(), _cf_ahead.e_hpa)))
+    _CF_MOLD = {"mold_guard_enabled": True, "indoor_humidity_entity": "sensor.rh"}
+
+    def _cf_mold(temp, **cfg):
+        _at, coord = _cf_house(f"mold {temp}", {**_CF_MOLD, **cfg})
+        coord.hass.states.set("sensor.rh", FakeState("60"))
+        if temp is not None:
+            coord.hass.states.set("sensor.beside", FakeState(temp, attributes={"unit_of_measurement": "°C"}))
+        return coord._mold_floor_series(_cf_out, np.inf)
+
+    _cf_beside = {"indoor_humidity_temp_entity": "sensor.beside"}
+    _cf_floors = [_cf_mold(None), _cf_mold("18.0", **_cf_beside), _cf_mold("unavailable", **_cf_beside)]
+    R.check("the humidity is paired with the temperature beside it; a dead thermometer there gives no floor",
+            _cf_floors[2] is None and float(_cf_floors[0][0]) == _cf_floor(vapor_pressure(21.0, 60.0)) and float(_cf_floors[1][0]) == _cf_floor(vapor_pressure(18.0, 60.0)),
+            repr(_cf_floors))
+    _cf_bad = {}
+    _cf_figures = [round(_cf_tm.mold_safe_room_floor(vapor_pressure(21.0, 50.0), 0.0, frsi), 1) for frsi in (0.75, 0.65)]
+    for _cf_path in (_ds_pkg / "strings.json", *sorted((_ds_pkg / "translations").glob("*.json"))):
+        _cf_mark = "." if _cf_path.stem in ("strings", "en") else ","
+        _cf_help = json.loads(_cf_path.read_text())["options"]["step"]["comfort"]["sections"]["mold"]["data_description"]["thermal_bridge_frsi"]
+        if missing := [f for f in _cf_figures if f"{f:.1f}".replace(".", _cf_mark) not in _cf_help]:
+            _cf_bad[_cf_path.name] = missing
+    R.check("the temperature factor's help text names the floors its own function gives, in every language", not _cf_bad and _cf_figures == [18.1, 20.9], repr((_cf_figures, _cf_bad)))
+finally:
+    _sa_dt.freeze(None)
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

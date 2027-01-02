@@ -4556,9 +4556,9 @@ def _p2_registry(sources):
                      "masks the 24-hour draw profile by each hour's window coverage, "
                      "the day-agnostic profile the weekday pattern multiplies; no instant",
                  # The planner's own fallback, which its per-step chain resolves.
-                 "dhw_planner.py::DhwPlanner._effective_dhw_windows":
+                 "dhw_schedule.py::effective_windows":
                      "the fallback set the planner's per-step windows_for_day chain "
-                     "(_dhw_windows_at) resolves; windows_in_force is that chain for a clock; "
+                     "(windows_at_step) resolves; windows_in_force is that chain for a clock; "
                      "every consumer of its return is the flat-consumers census's",
                  # Stats tables keyed by the flat windows' labels.
                  "dhw_learning.py::DhwProfileLearner.async_fold_draw_stats":
@@ -5283,7 +5283,7 @@ R.check(
 
 # D17-s3-51's consumers census (R11-SEAM-entity-service). dhw_window_in_force's
 # rule matches the flat set's attribute loads, function by function. So a
-# value that leaves a dispositioned site -- a return (`_effective_dhw_windows`),
+# value that leaves a dispositioned site -- a return (`effective_windows`),
 # a local, a same-module parameter -- reached an instant test unread: the
 # planner's next window read the flat union on a weekend. This follows every
 # flat value from those loads to the call that consumes it. A resolver
@@ -5295,7 +5295,7 @@ R.check(
 # same site rides its disposition.
 _FW_ATTRS = ("dhw_windows", "dhw_demand_windows")
 _FW_WRAPS = ("list", "tuple", "sorted")
-_FW_RESOLVERS = ("windows_for_day", "_dhw_windows_at", "windows_in_force")
+_FW_RESOLVERS = ("windows_for_day", "windows_at_step", "windows_in_force")
 _FW_DISPOSITIONS = {
     "thermal_model.py::ThermalParameters.dhw_demand_windows -> <Return>":
         "the flat set itself (a source)",
@@ -5305,7 +5305,7 @@ _FW_DISPOSITIONS = {
         "the draw mask's cache key; no instant",
     "thermal_model.py::ThermalParameters._windowed_draw_pattern -> overlap_fraction":
         "each hour's coverage of the day-agnostic 24-hour profile; no instant",
-    "dhw_planner.py::DhwPlanner._effective_dhw_windows -> <Return>":
+    "dhw_schedule.py::effective_windows -> <Return>":
         "the planner's fallback set (a source)",
     "dhw_planner.py::DhwPlanner._build_dhw_requirements -> _dhw_window_floors":
         "entered: its per-step chain resolves the set",
@@ -5426,7 +5426,7 @@ R.check(
     "parameters, is a resolver or a dispositioned no-instant read; none stale, "
     "and the walk found its two sources (its own precondition)",
     not _fw_stray and not _fw_stale
-    and {"_effective_dhw_windows", "dhw_demand_windows"} <= _fw_srcs,
+    and {"effective_windows", "dhw_demand_windows"} <= _fw_srcs,
     f"SEAM {[(k, _fw_out[k]) for k in _fw_stray]} STALE {_fw_stale} sources={sorted(_fw_srcs)}",
 )
 # Null controls: the pre-fix countdown, a flat set returned and tested by a
@@ -8929,6 +8929,7 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HOLIDAY_CALENDAR_ENTITY: _HOUSEHOLD,
     const.CONF_AWAY_PRESENCE_ENTITY: _HOUSEHOLD,
     const.CONF_AWAY_RETURN_ENTITY: _HOUSEHOLD,
+    const.CONF_POWER_LIMIT_ENTITY: "a limit another automation writes, not a reading of the plant",
     const.CONF_SPACE_SETPOINT_ENTITY: _MODE_BOUND,
     const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: _MODE_BOUND,
     const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: _MODE_BOUND,

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 from typing import Any
+from weakref import WeakKeyDictionary
 
 from .const import CONF_INDOOR_HUMIDITY_ENTITY, CONF_INDOOR_HUMIDITY_TEMP_ENTITY, finite_float
 from .entry_config import EntryConfig
@@ -48,6 +49,13 @@ class MoistureMean:
             self.e_hpa += min(1.0, gone / self.hours) * (e_hpa - self.e_hpa)
         self.at = at
 
+    def while_read(self, air: tuple[float, float] | None) -> float | None:
+        """The mean while the air is read (:func:`live_air`), hPa, the reading itself before a first one is taken in; None
+        without a live reading, so no floor stands on an old one."""
+        if air is None:
+            return None
+        return vapor_pressure(air[1], air[0]) if self.e_hpa is None else self.e_hpa
+
     def kept(self) -> list[float] | None:
         return None if self.e_hpa is None else [self.e_hpa, self.at, self.hours]
 
@@ -58,3 +66,11 @@ class MoistureMean:
         """
         if isinstance(raw, list) and len(raw) == 3 and None not in (values := [finite_float(v) for v in raw]):
             self.e_hpa, self.at, self.hours = values[0], min(values[1], now), min(max(values[2], 0.0), MOISTURE_MEAN_HOURS)
+
+
+_MEANS: WeakKeyDictionary[Any, MoistureMean] = WeakKeyDictionary()
+
+
+def mean_of(coord: Any) -> MoistureMean:
+    """This coordinator's mean, created on first use and kept in the learners' document."""
+    return _MEANS.setdefault(coord, MoistureMean())

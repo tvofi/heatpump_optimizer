@@ -1,7 +1,7 @@
 """The ceilings on the pump: one fold of everything that sets one, and when a limit no level fits under gives way."""
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 import numpy as np
 
 from . import quiet_windows, runs
+from .dhw_schedule import effective_windows, window_floors
 from .const import DEFAULT_HEAT_PUMP_MIN_POWER
 from .payload import REASON_IDLE_FUSE, REASON_IDLE_POWER_LIMIT
 
@@ -38,6 +39,29 @@ def lowest_kw(params: ThermalParameters) -> float:
     return params.min_electrical_power or DEFAULT_HEAT_PUMP_MIN_POWER
 
 
+class FuseRoom(NamedTuple):
+    """What the main fuse leaves the pump in this cycle, kW (``None``: no fuse guard), beside the pump's own lowest level.
+
+    A boost, the Comfort mode and an experiment draw what a person or the code chose, not what a plan was bounded
+    to, so each is held to this. Under the lowest level no draw fits: what was asked waits, and runs when there is room.
+    """
+
+    left_kw: float | None = None
+    lowest_kw: float = 0.0
+
+    @property
+    def full(self) -> bool:
+        return self.left_kw is not None and self.left_kw < self.lowest_kw - LEVEL_SLACK_KW
+
+    def held(self, kw: float) -> float:
+        return kw if self.left_kw is None else min(kw, self.left_kw)
+
+
+def fuse_room(left_kw: np.ndarray | None, params: ThermalParameters) -> FuseRoom:
+    """The room in this cycle, from what the fuse leaves per step (``solve_record.fuse_caps``)."""
+    return FuseRoom(None if left_kw is None else float(left_kw[0]), lowest_kw(params))
+
+
 def fold(
     r: SolveReadings, config: OptimizationConfig, params: ThermalParameters, start: datetime, n_steps: int,
     overrides: Mapping[str, Any], outside_kw: float | None,
@@ -60,31 +84,35 @@ def fold(
 
 def relieved(
     optimizer: Any, limits: SolveLimits, state: ThermalState, weather: WeatherSeries, step_hours: np.ndarray,
-    floors: np.ndarray, tank_floors: Callable[[], np.ndarray],
+    floors: np.ndarray, step_weekdays: np.ndarray | None, holiday_flags: np.ndarray | None,
 ) -> SolveLimits:
     """``limits`` with its ceilings those of ``relief`` from :data:`GIVES_WAY_AHEAD` before the stopped house or its tank leaves the floor; itself without one.
 
-    ``floors`` are the comfort floors and ``tank_floors`` the store's, both the solve's own. What the pump's mode
-    or a person's block keeps from its heat is not asked: no ceiling warms what may not be heated.
+    ``floors`` are the solve's own comfort floors. What the pump's mode or a person's block keeps from its heat is
+    not asked: no ceiling warms what may not be heated.
     """
-    relief = limits.relief
+    relief, dt, params = limits.relief, optimizer.config.dt_hours, optimizer.model.params
     if relief is None:
         return limits
-    off, dt, params = np.zeros(len(step_hours)), optimizer.config.dt_hours, optimizer.model.params
-    short = np.zeros(len(step_hours), dtype=bool)
+    short, off = np.zeros(len(step_hours), dtype=bool), np.zeros(len(step_hours))
     if relief.rooms and not limits.space_blocked:
-        rows = optimizer.model.simulate_trajectory_batch(state, off[None], weather, dt_hours=dt, step_hours=step_hours)
-        if params.nzone_active:
-            heated = np.array([group.emitter_share > 0.0 for group in params.zone_groups])
-            short = (rows["zone_air"][0][heated, 1:] < floors[heated]).any(axis=0)
-        else:
-            short = (np.minimum(rows["upper"], rows["lower"]) if params.two_floors else rows["room"])[0][1:] < floors
+        short = short | _rooms_short(params, optimizer.model.simulate_trajectory_batch(
+            state, off[None], weather, dt_hours=dt, step_hours=step_hours), floors)
     if relief.tank and params.dhw_enabled and not limits.dhw_blocked:
         tank = optimizer.model.simulate_trajectory_with_dhw(state, off, off, weather, step_hours=step_hours, dt_hours=dt).dhw
-        short = short | (tank[1:] < tank_floors())
+        short = short | (tank[1:] < window_floors(params, effective_windows(params)[0], step_hours, step_weekdays, dt, holiday_flags)[2])
     last = max(0, (int(np.argmax(short)) if short.any() else len(off)) - runs.steps_at_least(GIVES_WAY_AHEAD, dt))
     assert limits.power_caps_extra is not None and limits.power_caps_reasons is not None
     assert relief.caps is not None and relief.reasons is not None
     return replace(limits, power_caps_extra=np.concatenate([limits.power_caps_extra[:last], relief.caps[last:]]),
                    power_caps_reasons=np.concatenate([limits.power_caps_reasons[:last], relief.reasons[last:]]),
                    gives_way_step=last if last < len(off) else None)
+
+
+def _rooms_short(params: ThermalParameters, rows: Mapping[str, np.ndarray], floors: np.ndarray) -> np.ndarray:
+    """Where the first of ``rows``' trajectories has a heated zone under its floor, per step."""
+    if params.nzone_active:
+        heated = np.array([group.emitter_share > 0.0 for group in params.zone_groups])
+        return np.asarray((rows["zone_air"][0][heated, 1:] < floors[heated]).any(axis=0))
+    air = np.minimum(rows["upper"], rows["lower"]) if params.two_floors else rows["room"]
+    return np.asarray(air[0][1:] < floors)
