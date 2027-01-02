@@ -1,21 +1,21 @@
-diff -ruN a/custom_components/heatpump_optimizer/away.py b/custom_components/heatpump_optimizer/away.py
+diff --git a/custom_components/heatpump_optimizer/away.py b/custom_components/heatpump_optimizer/away.py
+index 53f56e55d2..de4a33739f 100644
 --- a/custom_components/heatpump_optimizer/away.py
 +++ b/custom_components/heatpump_optimizer/away.py
-@@ -505,8 +505,12 @@
+@@ -504,7 +504,11 @@ def _planned_fields(
      if zones is None:
          zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
      fields: dict[str, Any] = _solve_fields(opt_config, zones, state, widen_by)
 -    if state is None or not state.active or (until := _planned_end(opt_config, state)) is None:
 +    if _setback_target(opt_config, state) is None:
-         return fields
++        return fields
 +    assert state is not None
 +    fields["asked"] = {}  # nobody is home to be warm: what was asked waits
 +    if (until := _planned_end(opt_config, state)) is None:
-+        return fields
+         return fields
      return {**_solve_fields(opt_config, zones, None, widen_by), "away_until": until, "away_band": fields}
  
- 
-@@ -517,7 +521,8 @@
+@@ -516,7 +520,8 @@ def delivered_band(
      holds them: set back while away, the configured ones from the planned end of it."""
      config = replace(opt_config, holiday_dates=holidays, **_planned_fields(opt_config, state, ()))
      return config.max_temp, max(
@@ -25,7 +25,7 @@ diff -ruN a/custom_components/heatpump_optimizer/away.py b/custom_components/hea
          for when in utc_step_starts(now, 96, timedelta(minutes=15)))
  
  
-@@ -607,9 +612,9 @@
+@@ -606,9 +611,9 @@ def press(coord: Any, state: AwayState, active: bool | None, return_time: Any, n
      return replace(state, next_return_iso=None if on or until is None else until.isoformat())
  
  
@@ -38,22 +38,23 @@ diff -ruN a/custom_components/heatpump_optimizer/away.py b/custom_components/hea
              and view.get("away_override_return_time") == state.return_iso(wish))
  
  
-@@ -684,6 +689,11 @@
-         if updater is not None:
-             updater(coord.entry, options=options)
+@@ -685,6 +690,11 @@ async def _migrate_helpers(
      return payload
-+
-+
+ 
+ 
 +def set_back(opt_config: OptimizationConfig, state: AwayState | None) -> bool:
 +    """Whether the plan is set back now: away, and not yet heating for the return."""
 +    return _setback_target(opt_config, state) is not None
- 
- 
++
++
  def comfort_lookup(
-diff -ruN a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
+     opt_config: OptimizationConfig,
+     hass: Any,
+diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
+index 90dd3e5f72..81dd7df00f 100644
 --- a/custom_components/heatpump_optimizer/boost.py
 +++ b/custom_components/heatpump_optimizer/boost.py
-@@ -672,9 +672,14 @@
+@@ -672,9 +672,14 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
      """What ``persist`` stores: an install that never boosted stores what it always did."""
      payload: dict[str, Any] = {}
      for wish in held.book.held.values():
@@ -68,7 +69,7 @@ diff -ruN a/custom_components/heatpump_optimizer/boost.py b/custom_components/he
      if held.cool_off:
          payload["block_cool_off"] = True
      # #1935: the settling tail, the boosted time it was priced on, and the
-@@ -723,9 +728,27 @@
+@@ -723,11 +728,29 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime) -> No
      if isinstance(away := raw.get(AWAY_KEY), Mapping) and held.book.get(wishes.AWAY, wishes.HOUSE) is None:
          held.book.put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, _parse_until(away.get("until"))))
          held.book.lapse(now)
@@ -83,8 +84,8 @@ diff -ruN a/custom_components/heatpump_optimizer/boost.py b/custom_components/he
      held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
      held.cool_off = raw.get("block_cool_off") is True
      _restore_settle(held, raw, now)
-+
-+
+ 
+ 
 +def _stored_room(target: str, record: Any, now: datetime) -> wishes.Wish | None:
 +    """A stored room wish; None where its figure or its end is missing or outside its declaration."""
 +    if not isinstance(record, Mapping) or "until" not in record or not admitted("boost", {wishes.ROOM: {target: record}}):
@@ -92,14 +93,17 @@ diff -ruN a/custom_components/heatpump_optimizer/boost.py b/custom_components/he
 +    until, value = _parse_until(record["until"]), record.get("value")
 +    if value is None or (until is None and record["until"] is not None):
 +        return None
-+    return wishes.Wish(wishes.ROOM, target, None, until, float(value))
- 
- 
++    return wishes.Wish(wishes.ROOM, target, None, until, float(value), record.get("cooler") is True)
++
++
  def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
-diff -ruN a/custom_components/heatpump_optimizer/button.py b/custom_components/heatpump_optimizer/button.py
+     """A stored boost's (``block_<channel>``: block's) length; absent or outside its declaration, two hours."""
+     hours = (payload or {}).get("hours")
+diff --git a/custom_components/heatpump_optimizer/button.py b/custom_components/heatpump_optimizer/button.py
+index ccff084974..8f44ec6b67 100644
 --- a/custom_components/heatpump_optimizer/button.py
 +++ b/custom_components/heatpump_optimizer/button.py
-@@ -24,6 +24,7 @@
+@@ -24,6 +24,7 @@ feedback that the press landed rather than inviting a second one.
  from __future__ import annotations
  
  import logging
@@ -107,7 +111,7 @@ diff -ruN a/custom_components/heatpump_optimizer/button.py b/custom_components/h
  
  from homeassistant.components.button import ButtonEntity
  from homeassistant.const import EntityCategory
-@@ -41,7 +42,9 @@
+@@ -41,7 +42,9 @@ from .coordinator import (
  )
  from .services import not_run_error
  from .solve_gate import async_optimize_now
@@ -118,7 +122,7 @@ diff -ruN a/custom_components/heatpump_optimizer/button.py b/custom_components/h
  
  _LOGGER = logging.getLogger(__name__)
  
-@@ -71,6 +74,8 @@
+@@ -71,6 +74,8 @@ async def async_setup_entry(
          DiagnoseIntervalButton(coordinator, entry),
      ]
      buttons.append(DebugFinalizeButton(coordinator, entry))
@@ -127,12 +131,10 @@ diff -ruN a/custom_components/heatpump_optimizer/button.py b/custom_components/h
      async_add_entities(buttons)
  
  
-@@ -256,6 +261,25 @@
-                 translation_key="diagnose_interval_failed",
-                 translation_placeholders={"entry_ids": self._entry.entry_id},
+@@ -258,6 +263,25 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
              ) from err
-+
-+
+ 
+ 
 +class FeelButton(_OptimizerButtonBase):
 +    """Too cold, or too warm: a degree on, for the rest of the day or the night (``thermostat.pressed_c``)."""
 +
@@ -150,13 +152,16 @@ diff -ruN a/custom_components/heatpump_optimizer/button.py b/custom_components/h
 +    async def async_press(self) -> None:
 +        if await self.coordinator.async_press(self._warmer, self._place):
 +            publish_then_refresh(self)
- 
- 
++
++
  class DebugFinalizeButton(_OptimizerButtonBase):
-diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/heatpump_optimizer/climate.py
+     """End the debug collection now, so Download diagnostics carries it final (#1939).
+ 
+diff --git a/custom_components/heatpump_optimizer/climate.py b/custom_components/heatpump_optimizer/climate.py
+index 956865e4d7..2cfb9745aa 100644
 --- a/custom_components/heatpump_optimizer/climate.py
 +++ b/custom_components/heatpump_optimizer/climate.py
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,7 @@ over the heat pump. Users can use this to:
  from __future__ import annotations
  
  import logging
@@ -164,7 +169,7 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
  from functools import partial
  from typing import Any
  
-@@ -20,8 +21,9 @@
+@@ -20,8 +21,9 @@ from homeassistant.components.climate import (
      HVACMode,
  )
  from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
@@ -175,7 +180,7 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
  
  from .const import (
      MODE_AUTO,
-@@ -35,6 +37,7 @@
+@@ -35,6 +37,7 @@ from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, comman
  from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
  from .entity import PayloadFlagMixin
  from .entry_config import EntryConfig
@@ -183,7 +188,7 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
  
  _LOGGER = logging.getLogger(__name__)
  
-@@ -137,6 +140,8 @@
+@@ -137,6 +140,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
          config = EntryConfig.from_mapping(coordinator.effective_config)
          self._attr_min_temp = config.min_temperature
          self._attr_max_temp = config.max_temperature
@@ -192,7 +197,7 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
  
      # Unavailable while the indoor thermometer has not read.
      # ``native_current_temperature`` used to return ``ThermalState.room_temperature``
-@@ -162,16 +167,22 @@
+@@ -162,15 +167,21 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
  
      @property
      def native_target_temperature(self) -> float | None:
@@ -207,18 +212,17 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
 -        target: float | None = self.coordinator.target_temperature
 -        return target
 +        return thermostat.shown_c(self.coordinator.comfort_now(), dt_util.now(), self.coordinator.plan_mode)
- 
++
 +    @callback
 +    def _handle_coordinator_update(self) -> None:
 +        """Note when the target moves by itself: a thermostat that mirrors this one answers each move (``thermostat.ECHO``)."""
 +        if (shown := self.native_target_temperature) != self._shown:
 +            self._shown, self._moved = shown, dt_util.utcnow()
 +        super()._handle_coordinator_update()
-+
+ 
      @property
      def hvac_mode(self) -> HVACMode:
-         return MODE_TO_HVAC.get(live_mode(self.coordinator), HVACMode.AUTO)
-@@ -240,6 +251,7 @@
+@@ -240,6 +251,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
              "solar_radiation_wm2": data.get("solar_radiation"),
              "dhw_setpoint": dhw_setpoint(data),
              **zone_setpoint_attributes(action),
@@ -226,7 +230,7 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
          }
          for key, absent in _PUBLISHED_AS_IS.items():
              attrs[key] = data.get(key, absent)
-@@ -280,11 +292,12 @@
+@@ -280,11 +292,14 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
      async def async_set_temperature(self, **kwargs: Any) -> None:
          temp = kwargs.get(ATTR_TEMPERATURE)
          if temp is not None:
@@ -240,13 +244,16 @@ diff -ruN a/custom_components/heatpump_optimizer/climate.py b/custom_components/
 +            if await self.coordinator.async_turn(float(temp), dial=True):
 +                self._shown, self._moved = self.native_target_temperature, None  # this move is a person's
 +                publish_then_refresh(self)
++            else:  # what the app drew goes back to what is shown
++                self.async_write_ha_state()
  
      async def async_set_preset_mode(self, preset_mode: str) -> None:
          mode_map = {
-diff -ruN a/custom_components/heatpump_optimizer/comfort_floor.py b/custom_components/heatpump_optimizer/comfort_floor.py
+diff --git a/custom_components/heatpump_optimizer/comfort_floor.py b/custom_components/heatpump_optimizer/comfort_floor.py
+index 1f6de3aef6..8de9910685 100644
 --- a/custom_components/heatpump_optimizer/comfort_floor.py
 +++ b/custom_components/heatpump_optimizer/comfort_floor.py
-@@ -8,19 +8,35 @@
+@@ -8,17 +8,39 @@ steps that the room lift's share of that floor holds, and #5066 what raised it.
  from __future__ import annotations
  
  from collections.abc import Sequence
@@ -265,25 +272,29 @@ diff -ruN a/custom_components/heatpump_optimizer/comfort_floor.py b/custom_compo
  BAND_GAP_C = 0.5
 +#: Whose wish it is when it names no zone group.
 +HOUSE = "house"
- 
- 
++
++
 +class Asked(NamedTuple):
-+    """What a person asked a room to be, °C, and the instant it ends; None: when it is taken back."""
++    """What a person asked a room to be, °C, the instant it ends (None: when it is taken back), and
++    whether it was a turn down from the schedule's target. A turn down warms no hour, a turn up cools none."""
 +
 +    value: float
 +    until: datetime | None
++    cooler: bool = False
++
++    def over(self, scheduled: float) -> float:
++        """The target of a step whose schedule says ``scheduled``."""
++        return min(scheduled, self.value) if self.cooler else max(scheduled, self.value)
 +
 +
-+def asked_floor(low: float, asked: float, scheduled: float) -> float:
-+    """The floor under a wish: just under it where it is warmer than the schedule's target, else ``low``.
-+    A cooler one never goes under the lowest temperature a person set, and never raises a night's floor."""
-+    return max(low, asked - BAND_GAP_C) if asked > scheduled else low
-+
-+
++def asked_floor(low: float, target: float, scheduled: float, gap: float) -> float:
++    """The floor of a step: just under a target that a wish makes warmer than the schedule's, else ``low``,
++    the lowest temperature a person set."""
++    return max(low, target - gap) if target > scheduled else low
+ 
+ 
  def raised_floor(
-     low: np.ndarray, high: np.ndarray, margins: np.ndarray | None,
-     floors: np.ndarray | None, n_steps: int,
-@@ -59,6 +75,7 @@
+@@ -59,6 +81,7 @@ class FloorRaise(NamedTuple):
      configured: np.ndarray  # °C, the band's own floor before any raise
      raised_by: np.ndarray  # ``payload.RAISED_BY_*``
      room_lifts: np.ndarray | None  # °C of the floor the room lift alone raised (#3616); None without a lift
@@ -291,7 +302,7 @@ diff -ruN a/custom_components/heatpump_optimizer/comfort_floor.py b/custom_compo
  
      def at(self, row: int, step: int) -> tuple[float, str]:
          """The configured floor and its raise at ``step``, of group ``row`` where each has its own."""
-@@ -83,21 +100,23 @@
+@@ -83,21 +106,23 @@ def raised_by(
  
  def solve_floor(
      low: np.ndarray, high: np.ndarray, margins: np.ndarray | None, unlifted: np.ndarray | None,
@@ -320,10 +331,11 @@ diff -ruN a/custom_components/heatpump_optimizer/comfort_floor.py b/custom_compo
  
  
  def mark_room_floor(
-diff -ruN a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index 5c9e148ea1..ee449247b9 100644
 --- a/custom_components/heatpump_optimizer/const.py
 +++ b/custom_components/heatpump_optimizer/const.py
-@@ -1897,6 +1897,7 @@
+@@ -1897,6 +1897,7 @@ SERVICE_RUN_OPTIMIZATION: Final = "run_optimization"
  SERVICE_SET_MODE: Final = "set_mode"
  SERVICE_SET_THERMAL_PARAMS: Final = "set_thermal_parameters"
  SERVICE_SET_AWAY: Final = "set_away"
@@ -331,10 +343,11 @@ diff -ruN a/custom_components/heatpump_optimizer/const.py b/custom_components/he
  SERVICE_SET_BOOST: Final = "set_boost"
  
  # The buffer tank key is defined after the staleness table above, so its age
-diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 1d9997ab5a..8a9375ccc1 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -262,7 +262,7 @@
+@@ -261,7 +261,7 @@ from .price_model import (
      fetch_error,
      pull_prices,
  )
@@ -343,7 +356,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
  from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
  from .plan_slots import paid_prices, solar_share
  from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
-@@ -2592,7 +2592,7 @@
+@@ -2591,7 +2591,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
      """What the learners ask of ``coord``, each looked up when they ask: a fold publishes what the next one reads."""
      return thermal_learning.LearningPorts(
          params=lambda: _ctx_of(coord)._thermal_params, config=lambda: _ctx_of(coord)._config,
@@ -352,7 +365,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
          state=lambda: _ctx_of(coord)._current_state, model=lambda: coord._thermal_model,
          publish=lambda **fields: _publish_params(coord, **fields),
          frozen=lambda *keys, **asked: coord._learning_frozen(*keys, **asked), freezes=lambda: coord._learner_freezes,
-@@ -3179,7 +3179,7 @@
+@@ -3178,7 +3178,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          # Literal dicts: tests/entities.py reads the action sensor's produced modes.
          row: dict[str, Any] = {
              MODE_COMFORT: {"mode": "comfort", "power_normalized": 0.7, "heat_pump_on": True,
@@ -361,7 +374,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
                             "displace_value": min(4.0, self._ecl110_displace_max),
                             "space_reason": REASON_COMFORT_MODE, "dhw_reason": REASON_COMFORT_MODE},
              MODE_BOOST: {"mode": "boost", "power_normalized": 1.0, "heat_pump_on": True,
-@@ -3299,30 +3299,48 @@
+@@ -3298,30 +3298,48 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """The user's configured target: never a solve's away setback (D1-s3-04)."""
          return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
  
@@ -432,7 +445,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
      @property
      def price_rows(self) -> int:
          return len(self._prices or ())
-@@ -3935,7 +3953,8 @@
+@@ -3933,7 +3951,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """
          handover, self._reload_handover = self._reload_handover, None
          await boost.session_restored(self)
@@ -442,7 +455,31 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
              _LOGGER.debug(
                  "First refresh republishes the pre-reload plan; the real "
                  "solve follows in the background"
-@@ -4121,7 +4140,9 @@
+@@ -3988,6 +4007,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             copy.deepcopy(ctx._opt_config),
+             **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
+             price_risk_lambda=ctx._config.price_risk_lambda,
++            asked_gap_c=ctx._opt_config.asked_gap_c + self._window_relax_c(),
+             baseline_load_kw=self._baseline_house_load(n_steps),
+             cycling_cost=self._effective_cycling_cost(),
+             **duty_switch.planner_fields(self, ctx._config),
+@@ -4021,11 +4041,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     def _floor_widening(self) -> tuple[float, ...]:
+         """Economy's wider band, then #26's (gated) open-window relax: while
+         a window is detected open, holding the comfort floor heats the street."""
+-        relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
+-        return tuple(by for on, by in (
+-            (self._mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
+-            (relax, OPEN_WINDOW_RELAX_C),
+-        ) if on)
++        return tuple(by for by in (ECONOMY_MIN_TEMP_WIDENING if self._mode == MODE_ECONOMY else 0.0, self._window_relax_c()) if by)
++
++    def _window_relax_c(self) -> float:
++        return OPEN_WINDOW_RELAX_C if self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled else 0.0
+ 
+     def _solve_record(self, solve_now: datetime, horizon: Any) -> solve_record.SolveRecord:
+         """Everything one scheduled solve plans with, built on the loop.
+@@ -4119,7 +4138,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          self._adopt_system_identification()
          # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
          solve_gate.gate_for(self).asked = price_tiles.asked_under(self.plan_mode, self._prices, record.config)
@@ -453,7 +490,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
                                              (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
          await _best_effort_cycle_step(
              self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
-@@ -5151,6 +5172,7 @@
+@@ -5149,6 +5170,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          self._pipeline.cut(by)
  
      def _overlay_boost(self) -> None:
@@ -461,7 +498,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
          boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
                                               float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self._mode == MODE_OFF, no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
  
-@@ -5622,6 +5644,7 @@
+@@ -5620,6 +5642,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          data = {
              **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config, away_mode.wish_of(self)),
              **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
@@ -469,7 +506,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
              **hybrid_source.coordinator_payload(
                  ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
                  thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
-@@ -7520,6 +7543,11 @@
+@@ -7518,6 +7541,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              await _publish_uncycled(self, {**self.data, "insight": self._insight_view()})
          return report
  
@@ -481,7 +518,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
      async def _maybe_refresh_price_tile(self, record: solve_record.SolveRecord) -> None:
          """#39 (gated): refresh at most one tile after a scheduled solve (``price_tiles.due``)."""
          if not getattr(self, "_ctx", self)._config.price_tiles_enabled:
-@@ -7725,12 +7753,12 @@
+@@ -7723,12 +7751,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """Publish the comfort weight in a new configuration when the learner moves."""
          ctx = _ctx_of(self)
          CoordinatorContext.publish_config(ctx, self, comfort_weight=self._comfort_learner.weight_in_force(ctx._config.comfort_learning_enabled))
@@ -499,7 +536,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
          """
          ctx = getattr(self, "_ctx", self)
          if not ctx._config.comfort_learning_enabled:
-@@ -7738,10 +7766,10 @@
+@@ -7736,10 +7764,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          if frozen := self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT):
              _LOGGER.debug("Setpoint override not learned from: %s", frozen)
              return
@@ -513,7 +550,7 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
          self._apply_comfort_weight()
      def _record_quiet_comfort_period(self) -> None:
          """Feed the learner the "nobody complained" half of the signal."""
-@@ -7755,7 +7783,7 @@
+@@ -7753,7 +7781,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                   evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE) is not None:
              return
          result = self._optimization_result
@@ -522,38 +559,64 @@ diff -ruN a/custom_components/heatpump_optimizer/coordinator.py b/custom_compone
              return
  
          self._comfort_learner.observe_quiet_period(
-@@ -8036,7 +8064,7 @@
-     ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-         """One what-if solve of ``overrides``, unsolved: scratch copies, inputs, and wood spend."""
-         if held_start:  # the steady pair, whose difference is a month's figure
--            snap = snap.lasting()
-+            snap, config = snap.lasting(), replace(config, asked={})
-         scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides, snap.widen_by)
-         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, len(horizon.prices), snap.dt_hours, solve_at)
-         if wood_err:
-diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+@@ -7880,7 +7908,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # like every other figure in it.
+             slab_max=slab_settlement_caps(
+                 params,
+-                ctx._opt_config.target_temp,
++                ctx._opt_config.lasting_target(),
+                 ctx._current_state.outdoor_temperature,
+             ),
+         )
+@@ -7971,8 +7999,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             def _scratch(
+                 asked: Mapping[str, Any], held_start: bool = False, lasting: bool = False,
+             ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
+-                readings = ask.readings.lasting() if held_start or lasting else ask.readings
+-                return self._whatif_solve(asked, ask.config, ask.params, ask.state, ask.horizon, ask.start, held_start, readings)
++                config, readings = ask.config, ask.readings
++                if held_start or lasting:  # a wish is for today
++                    config, readings = replace(config, asked={}), readings.lasting()
++                return self._whatif_solve(asked, config, ask.params, ask.state, ask.horizon, ask.start, held_start, readings)
+ 
+             async def _month_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
+                 return await ask.part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
+@@ -7997,8 +8027,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 # sides, at this instant on these arrays; anything else by the pair.
+                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
+                 # The plan whose purchase price is the far end of a schedule's range: without what ends today.
+-                bought = simulated if days is None or not snap.passing(
+-                    scratch.model.params.max_electrical_power) else await _month_solve(_scratch(overrides, lasting=True)[:2])
++                bought = simulated if days is None or not (ask.config.asked or snap.passing(
++                    scratch.model.params.max_electrical_power)) else await _month_solve(_scratch(overrides, lasting=True)[:2])
+             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
+                 _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
+                 return whatif.keep(slot, {"error": str(err), "rate_limited": False})
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 731425cff9..c25a0273a9 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
-@@ -76,7 +76,7 @@
+@@ -76,7 +76,7 @@ from .fd_gradient import (
      run_once as _run_once,
  )
  from .manual_plan import _pin_is_free
 -from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
-+from .comfort_floor import HOUSE, Asked, FloorRaise, asked_floor, mark_room_floor, solve_floor, stacked_raises
++from .comfort_floor import BAND_GAP_C, HOUSE, Asked, FloorRaise, asked_floor, mark_room_floor, solve_floor, stacked_raises
  from .payload import (
      CurrentAction,
      IDLE_REASONS,
-@@ -2632,6 +2632,9 @@
+@@ -2641,6 +2641,10 @@ class OptimizationConfig:
      zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
      zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
      zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
 +    #: What a person asked of a room, by zone group or ``HOUSE`` (``wishes.ROOM``), and whose this configuration reads, the nearest first.
 +    asked: Mapping[str, Asked] = field(default_factory=dict)
 +    asked_as: tuple[tuple[str, float], ...] = ((HOUSE, 0.0),)
++    asked_gap_c: float = BAND_GAP_C  # how far under a warmer wish its floor lies: an open window widens it, economy does not
  
      horizon_hours: float = 24.0
      time_step_minutes: float = 15.0
-@@ -2789,10 +2792,21 @@
+@@ -2798,10 +2802,26 @@ class OptimizationConfig:
              return self
          return replace(self, **self.away_band, away_until=None)
  
@@ -561,33 +624,37 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
 -        self, hour: float, when: datetime | None = None
 -    ) -> float:
 -        """Get comfort temperature for a given hour of day."""
-+    def asked_c(self, when: datetime | None) -> float | None:
-+        """What a person asked for a step at ``when``, °C, inside the band; None: nothing."""
-+        for name, apart in self.asked_as if when is not None else ():
++    def asked_at(self, when: datetime | None) -> Asked | None:
++        """What a person asked for a step at ``when``, without a time for good, inside the band; None: nothing."""
++        for name, apart in self.asked_as:
 +            wish = self.asked.get(name)
-+            if wish is not None and (wish.until is None or when.timestamp() < wish.until.timestamp()):  # type: ignore[union-attr]
-+                return min(max(wish.value + apart, self.min_temp), self.max_temp)
++            if wish is not None and (wish.until is None or (when is not None and when.timestamp() < wish.until.timestamp())):
++                return wish._replace(value=min(max(wish.value + apart, self.min_temp), self.max_temp))
 +        return None
++
++    def lasting_target(self) -> float:
++        """The target heat is stored for beyond a plan: what was asked for good, else the configured one."""
++        asked = self.asked_at(None)
++        return self.target_temp if asked is None else asked.value
 +
 +    def get_comfort_temp(self, hour: float, when: datetime | None = None) -> float:
 +        """The comfort target at an hour of day: what a person asked for while that lasts, else the schedule's."""
-+        asked = self.asked_c(when)
-+        return self.scheduled_temp(hour, when) if asked is None else asked
++        asked, scheduled = None if when is None else self.asked_at(when), self.scheduled_temp(hour, when)
++        return scheduled if asked is None else asked.over(scheduled)
 +
 +    def scheduled_temp(self, hour: float, when: datetime | None = None) -> float:
 +        """The schedule's own target for a given hour of day."""
          day, night, start, end = self._comfort_pair(when)
          if start <= hour < end:
              return day
-@@ -2801,15 +2815,32 @@
+@@ -2810,14 +2830,30 @@ class OptimizationConfig:
      def get_temp_bounds(
          self, hour: float, when: datetime | None = None
      ) -> tuple[float, float]:
 -        """Get temperature bounds for a given hour; a holiday setback below the floor wins."""
 +        """The floor and the ceiling at an hour of day, the floor just under a warmer wish while that lasts."""
 +        low, high = self.scheduled_bounds(hour, when)
-+        asked = self.asked_c(when)
-+        return low if asked is None else asked_floor(low, asked, self.scheduled_temp(hour, when)), high
++        return asked_floor(low, self.get_comfort_temp(hour, when), self.scheduled_temp(hour, when), self.asked_gap_c), high
 +
 +    def scheduled_bounds(self, hour: float, when: datetime | None = None) -> tuple[float, float]:
 +        """The schedule's own floor, and the ceiling; a holiday setback below the floor wins. What judges the
@@ -601,7 +668,7 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
 -        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
 +        floor = floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback)
 +        return floor, self.max_temp
- 
++
 +    def next_switch(self, now: datetime, *, to_day: bool) -> datetime:
 +        """When the schedule next goes to the day, or to the night, in local time."""
 +        for ahead in range(8):
@@ -610,11 +677,10 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
 +            if at > now:
 +                return at
 +        raise AssertionError("a day has a switch")
-+
+ 
      def holiday_setback(self, hour: float, when: datetime | None) -> float | None:
          """The saved holiday target for ``hour``'s period on a holiday date, else None."""
-         if when is None or when.date() not in self.holiday_dates:
-@@ -3378,7 +3409,8 @@
+@@ -3387,7 +3423,8 @@ def _comfort_bounds(
      margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
      unlifted = None if room_lifts is None else _padded_nonneg(  # the margins less the lift, clipped at 0
          (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps)
@@ -624,7 +690,16 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
      return comfort_targets, temp_min_bounds, temp_max_bounds, floor_raise
  
  
-@@ -4436,7 +4468,7 @@
+@@ -4363,7 +4400,7 @@ class HeatPumpOptimizer:
+ 
+         # Per-step valve target schedule, set by the hold-candidate pass below
+         # and read by every solve and re-simulation through the closure.
+-        valve_targets: np.ndarray | None = None
++        valve_targets = asked_targets = self._asked_valve_targets(comfort_targets, temp_min_bounds > floor_raise.unasked)
+ 
+         # Solve, then check the solved trajectory against the hard safety lines,
+         # release any forced-off pin that would breach one, and solve again.
+@@ -4445,7 +4482,7 @@ class HeatPumpOptimizer:
              # released. Bounded so a physically infeasible plan cannot spin.
              for _ in range(_SAFETY_REPAIR_ROUNDS):
                  rel_s, rel_d = self._safety_release_steps(
@@ -633,7 +708,7 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
                  )
                  if not rel_s and not rel_d:
                      break
-@@ -4453,7 +4485,7 @@
+@@ -4462,7 +4499,7 @@ class HeatPumpOptimizer:
                  # leaves the house or the tank below its limit: the user asked
                  # for timing, not for the heating to be unsafe.
                  rel_s, rel_d = self._safety_release_steps(
@@ -642,7 +717,25 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
                  )
                  if rel_s or rel_d:
                      # Only the breaching channel is abandoned: the other's pins were never unsafe,
-@@ -4532,7 +4564,7 @@
+@@ -4510,7 +4547,7 @@ class HeatPumpOptimizer:
+             and np.isfinite(result.objective_value)
+         ):
+             schedule = self._derive_hold_schedule(
+-                np.asarray(result.power_schedule), prices, temp_min_bounds
++                np.asarray(result.power_schedule), prices, temp_min_bounds, asked_targets
+             )
+             if schedule is not None:
+                 valve_targets = schedule
+@@ -4520,7 +4557,7 @@ class HeatPumpOptimizer:
+                                   result.objective_value, candidate.objective_value)
+                     result = candidate
+                 else:
+-                    valve_targets = None
++                    valve_targets = asked_targets
+ 
+         if repair_caps is not None:
+             result = self._repair_throttled_buffer_caps(
+@@ -4541,7 +4578,7 @@ class HeatPumpOptimizer:
  
          room_gaps = self._publish_breach_reports(
              result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
@@ -651,7 +744,68 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
          )
          tank_gaps = None if result._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
              result._dhw_requirement, result.dhw_temp_trajectory)
-@@ -5555,6 +5587,8 @@
+@@ -4620,8 +4657,8 @@ class HeatPumpOptimizer:
+         """The comfort target the stored heat and the reference are held to: the
+         house's, or with zone groups each group's own."""
+         if not self.model.params.nzone_active:
+-            return self.config.target_temp
+-        return tuple(own.target_temp for own in zone_configs(self.config))
++            return self.config.lasting_target()
++        return tuple(own.lasting_target() for own in zone_configs(self.config))
+ 
+     def _build_comfort_bounds(
+         self,
+@@ -4794,11 +4831,22 @@ class HeatPumpOptimizer:
+         """
+         return None if pins is None else _padded(pins, n_steps)
+ 
++    def _asked_valve_targets(self, targets: np.ndarray, raised: np.ndarray) -> np.ndarray | None:
++        """The room a valve this integration writes holds at each step: the one set, or a warmer target where a wish
++        ``raised`` the floor, which the set one would hold back; None where there is none."""
++        params = self.model.params
++        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or not params.valve_write_configured:
++            return None
++        fixed = float(params.mixing_valve_target or params.comfort_ceiling)
++        held = np.atleast_2d(np.where(raised, np.maximum(targets, fixed), fixed)).max(axis=0)
++        return held if bool((held > fixed).any()) else None
++
+     def _derive_hold_schedule(
+         self,
+         power: np.ndarray,
+         prices: np.ndarray,
+         temp_min_bounds: np.ndarray,
++        asked_targets: np.ndarray | None = None,
+     ) -> np.ndarray | None:
+         """A candidate valve-target schedule: hold between charging and peak.
+ 
+@@ -4853,7 +4901,7 @@ class HeatPumpOptimizer:
+ 
+         params = self.model.params
+         default_target = params.mixing_valve_target or params.comfort_ceiling
+-        targets = np.full(n, float(default_target))
++        targets = np.full(n, float(default_target)) if asked_targets is None else asked_targets.copy()
+         floors = np.asarray(temp_min_bounds, dtype=float)
+         if floors.ndim > 1:
+             floors = floors.max(axis=0)
+@@ -5338,7 +5386,7 @@ class HeatPumpOptimizer:
+ 
+     def _settlement_caps(
+         self, outdoor_temps: np.ndarray, dhw_cap: float | None = None,
+-        humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None,
++        humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None, target: Target | None = None,
+     ) -> dict[str, float]:
+         """Temperatures above which stored heat is worth nothing.
+ 
+@@ -5355,7 +5403,7 @@ class HeatPumpOptimizer:
+             tuple(float(np.mean(column)) for column in np.asarray(room_heat_kw, dtype=float).T)
+             if room_heat_kw is not None and len(room_heat_kw) else None
+         )
+-        caps = zone_caps(p, self.target, out_mean, room_means)
++        caps = zone_caps(p, self.target if target is None else target, out_mean, room_means)
+         slab_cap = max((caps[z.slab] for z in zone_table(p) if z.slab is not None), default=max(caps.values()))
+         # The buffer tank needs its own ceiling, and it is much higher than the
+         # slab's.
+@@ -5564,6 +5612,8 @@ class HeatPumpOptimizer:
  
          A horizon under a day prices no day: the energy is nan.
          """
@@ -660,10 +814,22 @@ diff -ruN a/custom_components/heatpump_optimizer/optimizer.py b/custom_component
          series, dt = inputs.forecast, self.config.dt_hours
          n_steps = min(len(series.prices), len(series.outdoor_temps), self.config.n_steps)
          day = min(n_steps, int(round(24.0 / dt)))
-diff -ruN a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+@@ -5687,6 +5737,10 @@ class HeatPumpOptimizer:
+         held_over = self._deferred_energy_cost(
+             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
+             caps=None, humidity=h.humidity, source_price=source_price)
++        if self.config.asked:  # the thermostat starts where it was asked to stand, and so does what its heat is worth
++            first = np.maximum(self.target, _baseline_target(reference_targets, 0, self.target))
++            caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw,
++                                         target=tuple(first.tolist()) if first.ndim else float(first))
+         return end - self._start_gap_cost(
+             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
+             caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
+diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+index 82efad3e7a..890ab845f0 100644
 --- a/custom_components/heatpump_optimizer/payload.py
 +++ b/custom_components/heatpump_optimizer/payload.py
-@@ -186,6 +186,7 @@
+@@ -186,6 +186,7 @@ RAISED_BY_NOTHING = "none"
  RAISED_BY_FORECAST_MARGIN = "forecast_margin"
  RAISED_BY_ROOM_LIFT = "room_lift"
  RAISED_BY_MOLD_GUARD = "mold_guard"
@@ -671,10 +837,11 @@ diff -ruN a/custom_components/heatpump_optimizer/payload.py b/custom_components/
  
  
  class WhyNowFloor(TypedDict):
-diff -ruN a/custom_components/heatpump_optimizer/price_tiles.py b/custom_components/heatpump_optimizer/price_tiles.py
+diff --git a/custom_components/heatpump_optimizer/price_tiles.py b/custom_components/heatpump_optimizer/price_tiles.py
+index ba319fac3b..f3a7430e4d 100644
 --- a/custom_components/heatpump_optimizer/price_tiles.py
 +++ b/custom_components/heatpump_optimizer/price_tiles.py
-@@ -327,12 +327,13 @@
+@@ -327,12 +327,13 @@ def tile_base(record: Any, overrides: Mapping[str, float]) -> Any:
      whole horizon, so the set-back schedule before the return moves by the
      same degree. A tile that moves no schedule gets ``record`` itself.
      """
@@ -691,10 +858,11 @@ diff -ruN a/custom_components/heatpump_optimizer/price_tiles.py b/custom_compone
  
  
  def monthly_figure(overrides: Mapping[str, float], answer: Mapping[str, Any]) -> float | None:
-diff -ruN a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index be0cc6dc5d..b493162ce4 100644
 --- a/custom_components/heatpump_optimizer/services.py
 +++ b/custom_components/heatpump_optimizer/services.py
-@@ -38,7 +38,7 @@
+@@ -38,7 +38,7 @@ from . import mixing_valve
  from . import quiet_windows, room_source
  from . import settings_index
  from . import setup_slots
@@ -703,7 +871,7 @@ diff -ruN a/custom_components/heatpump_optimizer/services.py b/custom_components
  from .currency import MAX_MONEY_SCALE
  from .drift import utc_shift
  from .const import (
-@@ -80,6 +80,7 @@
+@@ -80,6 +80,7 @@ from .const import (
      SERVICE_RESTORE_SNAPSHOT,
      SERVICE_RUN_OPTIMIZATION,
      SERVICE_SET_AWAY,
@@ -711,7 +879,7 @@ diff -ruN a/custom_components/heatpump_optimizer/services.py b/custom_components
      SERVICE_SET_BOOST,
      SERVICE_SET_MODE,
      SERVICE_SET_THERMAL_PARAMS,
-@@ -204,6 +205,16 @@
+@@ -204,6 +205,16 @@ SERVICE_SCHEMA_SET_AWAY = vol.All(
      _set_away_requires_a_field,
  )
  
@@ -728,7 +896,7 @@ diff -ruN a/custom_components/heatpump_optimizer/services.py b/custom_components
  # The card's boost row: one channel of one entry, started for ``duration``
  # minutes, extended by ``extend`` minutes, or cancelled with ``active: false``.
  # Neither length given starts the switch's two hours; both is refused here.
-@@ -649,6 +660,22 @@
+@@ -649,6 +660,22 @@ async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
          await coord.async_set_away(**kwargs)
  
  
@@ -751,7 +919,7 @@ diff -ruN a/custom_components/heatpump_optimizer/services.py b/custom_components
  def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
      """``call``'s ``key`` in minutes as a length; refused outside the boost's bounds."""
      minutes = call.data.get(key)
-@@ -1182,6 +1209,16 @@
+@@ -1182,6 +1209,16 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
  
      updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
  
@@ -768,24 +936,25 @@ diff -ruN a/custom_components/heatpump_optimizer/services.py b/custom_components
      if not updates:
          return {"updated": {}, "reason": "nothing to apply"}
  
-@@ -1625,6 +1662,13 @@
-         SERVICE_SET_AWAY,
+@@ -1626,6 +1663,13 @@ def async_register_services(hass: HomeAssistant) -> None:
          partial(handle_set_away, hass),
          schema=SERVICE_SCHEMA_SET_AWAY,
-+    )
+     )
 +    hass.services.async_register(
 +        DOMAIN,
 +        SERVICE_SET_ROOM_TEMPERATURE,
 +        partial(handle_set_room_temperature, hass),
 +        schema=SERVICE_SCHEMA_SET_ROOM_TEMPERATURE,
 +        supports_response=SupportsResponse.OPTIONAL,
-     )
++    )
      hass.services.async_register(
          DOMAIN,
-diff -ruN a/custom_components/heatpump_optimizer/services.yaml b/custom_components/heatpump_optimizer/services.yaml
+         SERVICE_SET_BOOST,
+diff --git a/custom_components/heatpump_optimizer/services.yaml b/custom_components/heatpump_optimizer/services.yaml
+index d85963f6a7..a676b7c501 100644
 --- a/custom_components/heatpump_optimizer/services.yaml
 +++ b/custom_components/heatpump_optimizer/services.yaml
-@@ -24,6 +24,34 @@
+@@ -24,6 +24,34 @@ set_away:
      return_time:
        selector:
          text: null
@@ -820,10 +989,11 @@ diff -ruN a/custom_components/heatpump_optimizer/services.yaml b/custom_componen
  set_boost:
    fields:
      channel:
-diff -ruN a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index 3cc553bcc3..b49c460f50 100644
 --- a/custom_components/heatpump_optimizer/store_schema.py
 +++ b/custom_components/heatpump_optimizer/store_schema.py
-@@ -199,6 +199,9 @@
+@@ -199,6 +199,9 @@ _ESTIMATOR = "the comfort estimator is one state: an unreadable part restarts it
  #: ``_stored_peaks`` drops a bad peak with its label (``PeakTracker`` slices the labels to the peaks).
  _PEAKS = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
  
@@ -833,21 +1003,23 @@ diff -ruN a/custom_components/heatpump_optimizer/store_schema.py b/custom_compon
  _ACCURACY: dict[str, Domain | str] = {
      # A sample is one interval's row: an unreadable stamp drops it (AccuracySample.from_dict).
      "samples/#/t": _AT._replace(whole="an unreadable stamp drops its sample row"),
-@@ -560,6 +563,10 @@
+@@ -560,6 +563,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
          "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
          "block_dhw/until": _AT, "block_space/until": _AT,
          "away_house/until": Domain("instant", ahead_h=10 * 366 * 24),
 +        # thermostat.py: what a person asked of the house or a zone group; no end is written as null.
 +        "room/~": _TEXT, "room/*/until": Domain("instant", ahead_h=10 * 366 * 24, null=True),
-+        "room/*/value": Domain("real", 5.0, 35.0),
++        "room/*/value": Domain("real", 5.0, 35.0), "room/*/cooler": _FLAG,
 +        "presses/#/0": _AT._replace(whole=_PRESS), "presses/#/1": _TEXT._replace(whole=_PRESS), "presses/#/2": _FLAG._replace(whole=_PRESS),
          # boost.supply_link's mark: the block wrote OFF over cooling.
          "block_cool_off": _FLAG,
          # The heat-source veto's owner override, written only while on.
-diff -ruN a/custom_components/heatpump_optimizer/thermostat.py b/custom_components/heatpump_optimizer/thermostat.py
---- a/custom_components/heatpump_optimizer/thermostat.py
+diff --git a/custom_components/heatpump_optimizer/thermostat.py b/custom_components/heatpump_optimizer/thermostat.py
+new file mode 100644
+index 0000000000..b1e05cf3d8
+--- /dev/null
 +++ b/custom_components/heatpump_optimizer/thermostat.py
-@@ -0,0 +1,239 @@
+@@ -0,0 +1,238 @@
 +"""A turn of the thermostat: what a person asked of a room, until when, and what the house answers.
 +
 +A turn is a wish (``wishes.ROOM``), the house's or a zone group's, kept in the store of the others.
@@ -914,7 +1086,7 @@ diff -ruN a/custom_components/heatpump_optimizer/thermostat.py b/custom_componen
 +
 +def asked_of(book: wishes.Wishes) -> dict[str, Asked]:
 +    """The room wishes of ``book`` as a solve reads them."""
-+    return {w.target: Asked(w.value, w.until) for w in book.held.values() if w.kind == wishes.ROOM and w.value is not None}
++    return {w.target: Asked(w.value, w.until, w.cooler) for w in book.held.values() if w.kind == wishes.ROOM and w.value is not None}
 +
 +
 +def of_zone(config: OptimizationConfig, zone: str) -> OptimizationConfig:
@@ -930,8 +1102,8 @@ diff -ruN a/custom_components/heatpump_optimizer/thermostat.py b/custom_componen
 +
 +def shown_c(config: OptimizationConfig, now: datetime, mode: str, zone: str = HOUSE) -> float:
 +    """What ``zone``'s thermostat shows, °C: what was asked while that lasts, else the schedule's, in Comfort mode its one target."""
-+    asked = of_zone(config, zone).asked_c(now)
-+    return scheduled_c(config, now, mode, zone) if asked is None else asked
++    asked = of_zone(config, zone).asked_at(now)
++    return scheduled_c(config, now, mode, zone) if asked is None else asked.value
 +
 +
 +def settle(
@@ -949,7 +1121,7 @@ diff -ruN a/custom_components/heatpump_optimizer/thermostat.py b/custom_componen
 +            return release(book, zone)
 +    if zone == HOUSE:  # the last one who turned wins, in every room
 +        release(book, HOUSE)
-+    book.put(wishes.Wish(wishes.ROOM, zone, None, until, value))
++    book.put(wishes.Wish(wishes.ROOM, zone, None, until, value, value < scheduled_c(config, now, mode, zone)))
 +    return True
 +
 +
@@ -1034,14 +1206,13 @@ diff -ruN a/custom_components/heatpump_optimizer/thermostat.py b/custom_componen
 +
 +def _reached_at(config: OptimizationConfig, result: Any, zone: str) -> datetime | None:
 +    """The first instant at which every heated room of ``zone`` is within the band's gap of what was asked, before that ends."""
-+    start = result.timestamps[0]
-+    wish, hour = config.asked[zone], start.hour + start.minute / 60.0
++    start, wish = result.timestamps[0], config.asked[zone]
 +    there = np.ones(1 + len(result.timestamps), dtype=bool)
 +    for own, track in _rooms_of(config, result, zone):
-+        if (goal := own.asked_c(start)) is None:
++        if (goal := own.asked_at(start)) is None:
 +            continue
 +        air = np.asarray(track, dtype=float)[:there.size]
-+        there[:air.size] &= air >= goal - BAND_GAP_C - 0.05 if goal >= own.scheduled_temp(hour, start) else air <= goal + BAND_GAP_C + 0.05
++        there[:air.size] &= air <= goal.value + BAND_GAP_C + 0.05 if goal.cooler else air >= goal.value - BAND_GAP_C - 0.05
 +    if not there.any():
 +        return None
 +    at = utc_shift(start, timedelta(hours=int(np.argmax(there)) * config.dt_hours))
@@ -1087,10 +1258,11 @@ diff -ruN a/custom_components/heatpump_optimizer/thermostat.py b/custom_componen
 +        "asked_ends": {end: config.next_switch(now, to_day=day).isoformat() for end, day in NEXT.items()},
 +        "asked_again": wish.until is not None and zone in held.again,
 +    }
-diff -ruN a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
+diff --git a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
+index 8da9c422aa..9eaebbcf5b 100644
 --- a/custom_components/heatpump_optimizer/whatif.py
 +++ b/custom_components/heatpump_optimizer/whatif.py
-@@ -89,6 +89,7 @@
+@@ -89,6 +89,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
      ("comfort_weight", float),
      ("day_start_hour", int),
      ("day_end_hour", int),
@@ -1098,10 +1270,11 @@ diff -ruN a/custom_components/heatpump_optimizer/whatif.py b/custom_components/h
      ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
  )
  OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
-diff -ruN a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
+diff --git a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
+index 8538ab7d9c..769a39fe5f 100644
 --- a/custom_components/heatpump_optimizer/wishes.py
 +++ b/custom_components/heatpump_optimizer/wishes.py
-@@ -10,12 +10,13 @@
+@@ -10,12 +10,13 @@ from weakref import WeakKeyDictionary
  from homeassistant.core import callback
  from homeassistant.helpers.event import async_call_later
  
@@ -1116,24 +1289,26 @@ diff -ruN a/custom_components/heatpump_optimizer/wishes.py b/custom_components/h
  #: Laid on the action in hand; the end of any other kind needs a new plan.
  ON_THE_ACTION = (BOOST, BLOCK)
  
-@@ -28,6 +29,8 @@
+@@ -28,6 +29,10 @@ class Wish:
      target: str
      start: datetime | None
      until: datetime | None
 +    #: What was asked for, where a kind has a figure: a room's °C.
 +    value: float | None = None
++    #: A room's: asked as a turn down from the schedule (``comfort_floor.Asked``).
++    cooler: bool = False
  
      @property
      def length(self) -> timedelta | None:
-@@ -39,6 +42,7 @@
+@@ -39,6 +44,7 @@ class Wish:
          """The wish as the store keeps it."""
          length = self.length
          return {**({} if self.until is None else {"until": self.until.isoformat()}),
-+                **({} if self.value is None else {"value": self.value}),
++                **({} if self.value is None else {"value": self.value}), **({"cooler": True} if self.cooler else {}),
                  **({} if length is None else {"hours": length.total_seconds() / 3600.0})}
  
      def ended(self, now: datetime) -> bool:
-@@ -52,6 +56,8 @@
+@@ -52,6 +58,8 @@ class Wishes:
      held: dict[tuple[str, str], Wish] = field(default_factory=dict)
      #: A clock stepped back shortened one: what is held is not what is stored.
      shortened: bool = False
@@ -1142,10 +1317,11 @@ diff -ruN a/custom_components/heatpump_optimizer/wishes.py b/custom_components/h
  
      def get(self, kind: str, target: str) -> Wish | None:
          return self.held.get((kind, target))
-diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 0c1ba2a4aa..e36a0ab11f 100644
 --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-@@ -544,6 +544,28 @@
+@@ -544,6 +544,28 @@ const STRINGS = {
      "away.toggle": "Away",
      "away.return": "Return",
      "away.status_presence": "Away (presence)",
@@ -1174,7 +1350,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
      "boost.dhw": "Hot water boost",
      "boost.space": "Heating boost",
      "boost.pill": "{hours} h",
-@@ -2842,6 +2864,28 @@
+@@ -2842,6 +2864,28 @@ const STRINGS = {
      "away.toggle": "Abwesend",
      "away.return": "Zurück",
      "away.status_presence": "Abwesend (Anwesenheit)",
@@ -1203,7 +1379,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
      "boost.dhw": "Warmwasser-Boost",
      "boost.space": "Heiz-Boost",
      "boost.pill": "{hours} h",
-@@ -14553,6 +14597,111 @@
+@@ -14553,6 +14597,112 @@ class BoostStrip {
    }
  }
  
@@ -1277,8 +1453,9 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
 +    if (a.asked_reached_at === undefined) return "";  // no plan is made in this mode
 +    const there = a.asked_reached_at ? L("room.there", { time: fmtExpiry(new Date(a.asked_reached_at)) }) : L(end ? "room.not_there" : "room.not_in_plan");
 +    const cost = Number(a.asked_cost);
-+    if (a.asked_cost === null || a.asked_cost === undefined || Math.abs(cost) < 0.5) return there;
-+    return `${there} ${L(cost > 0 ? "room.more" : "room.less", { cost: Math.abs(cost).toFixed(0), currency: this.plan.currency() })}`;
++    // Under a hundredth of the plan's cost it is the solver's own spread; two figures, in any currency.
++    if (a.asked_cost === null || a.asked_cost === undefined || Math.abs(cost) <= 0.01 * Math.abs(planTotal(this.plan, "total_cost") || 0)) return there;
++    return `${there} ${L(cost > 0 ? "room.more" : "room.less", { cost: String(Number(Math.abs(cost).toPrecision(2))), currency: this.plan.currency() })}`;
 +  }
 +
 +  /** Wire the row's buttons inside `root`. A tap never opens the dialog. */
@@ -1315,7 +1492,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
  /** The header's status pill: `{ key, tone, text, title }`, or null.
   *
   * Precedence is the order an owner asks in: a plan they pinned by hand, no
-@@ -22655,6 +22804,7 @@
+@@ -22655,6 +22805,7 @@ class HeatpumpOptimizerCard extends PlanCard {
      this.histSource = new HistorySource(this);
      // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
      this.boostStrip = new BoostStrip(this);
@@ -1323,7 +1500,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
      // Whether the score breakdown panel is open (#2). Instance state, not
      // DOM state, so it survives the shadow-root rebuild every refresh does.
      this._scoreOpen = false;
-@@ -22919,6 +23069,7 @@
+@@ -22919,6 +23070,7 @@ class HeatpumpOptimizerCard extends PlanCard {
        JSON.stringify(this.plan.attrRaw("wood_fuel", null)),
        this.plan.awaySignature(),
        this.boostStrip.signature(),
@@ -1331,7 +1508,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
        // A dark-mode toggle redraws the whatif result colours (D4-s1-01)
        // without any plan data changing.
        isDarkMode(this._hass),
-@@ -23049,7 +23200,7 @@
+@@ -23049,7 +23201,7 @@ class HeatpumpOptimizerCard extends PlanCard {
        headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
      // The boost row sits between the tiles and the chart, and on the dialog's
      // plan page after the away strip; "" with no boost switch.
@@ -1340,7 +1517,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
  
      // The dialog is a sibling of ha-card, not a child, so a click inside it
      // never bubbles into the card's own open-on-click handler. Rendered
-@@ -23071,7 +23222,7 @@
+@@ -23071,7 +23223,7 @@ class HeatpumpOptimizerCard extends PlanCard {
                : page === "health"
                ? healthPageHtml(this)
                : anyData
@@ -1349,7 +1526,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
                  : this.plan.noPlanHtml();
        dialog = this.dialog.html({
          title: this._title(),
-@@ -23149,6 +23300,7 @@
+@@ -23149,6 +23301,7 @@ class HeatpumpOptimizerCard extends PlanCard {
      const card = this.shadowRoot.querySelector("ha-card");
      if (card && expandable) card.addEventListener("click", this._onCardClick);
      if (card) this.boostStrip.bind(card);
@@ -1357,7 +1534,7 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
  
      this.dialog.sync(this.shadowRoot, {
        // The page inside is the host's: the setup page's own wiring, and its
-@@ -23156,6 +23308,7 @@
+@@ -23156,6 +23309,7 @@ class HeatpumpOptimizerCard extends PlanCard {
        attachBody: (dlg) => {
          this.plan.bindAwayStrip(dlg);
          this.boostStrip.bind(dlg);
@@ -1365,10 +1542,11 @@ diff -ruN a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js 
          this.layoutEditor.attach(dlg);
          this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
          this.setup.applyNote(dlg);
-diff -ruN a/custom_components/heatpump_optimizer/zone_solver.py b/custom_components/heatpump_optimizer/zone_solver.py
+diff --git a/custom_components/heatpump_optimizer/zone_solver.py b/custom_components/heatpump_optimizer/zone_solver.py
+index b562ac00f1..d4d636f3ae 100644
 --- a/custom_components/heatpump_optimizer/zone_solver.py
 +++ b/custom_components/heatpump_optimizer/zone_solver.py
-@@ -27,10 +27,10 @@
+@@ -27,10 +27,10 @@ from typing import TYPE_CHECKING, Any
  import numpy as np
  
  from .batchmath import rounded_hinge, row_sums
@@ -1381,7 +1559,7 @@ diff -ruN a/custom_components/heatpump_optimizer/zone_solver.py b/custom_compone
  
  if TYPE_CHECKING:
      from .optimizer import OptimizationConfig, _Horizon
-@@ -232,7 +232,12 @@
+@@ -232,7 +232,12 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
      held to, a mode and an override included; ``()`` on a house without groups.
      Where the plan reaches a return, each also has its own set-back fields for
      the steps before it (``away_band``)."""
@@ -1395,7 +1573,7 @@ diff -ruN a/custom_components/heatpump_optimizer/zone_solver.py b/custom_compone
      if (gone := _until_return(config)) is config:
          return own
      return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, entry)})
-@@ -609,4 +614,5 @@
+@@ -609,4 +614,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
          h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
          temp_max_bounds=bound(h.temp_max_bounds), away_floor_drops=bound_if(h.away_floor_drops),
          floor_raise=None if h.floor_raise is None else FloorRaise(

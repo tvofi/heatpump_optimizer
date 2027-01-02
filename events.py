@@ -300,7 +300,23 @@ async def learners():
         type(r.c._comfort_learner).record_override = keep
 
 
-ALL = [press, habit, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
+async def window():
+    """A window the house notices as open, its option on, and Economy: what a wish is held to then."""
+    for name, extra, mode, tripped in (("closed", {}, None, False), ("open", {"open_window_relax_enabled": True}, None, True), ("economy", {}, "economy", False)):
+        r = await start(**extra)
+        r.c._learned.vent_cusum.tripped = tripped
+        if mode:
+            await r.c.async_set_mode(mode)
+        for wish in (None, 23.0):
+            if wish:
+                await r.ents["climate.climate"].async_set_temperature(temperature=wish)
+            r.c._learned.vent_cusum.tripped = tripped
+            r.touch()
+            await r.settle()
+            line(r, f"{name}, {wish or 'no wish'}")
+
+
+ALL = [press, habit, window, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
 if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)

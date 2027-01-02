@@ -5,10 +5,11 @@ emitter. Per wish: room and price against the same house without it, and the day
   on <until>     room 19-22 h with / without the wish, the first hour within half a degree, the warmest room
   after          room of the later hours with / without
   cost, kwh      predicted cost and bought energy, the wish less the plan without it
-  saving         the plan's own 24 h saving with the wish, the same with the start's heat valued at the start's own target, without the wish
-Run: PYTHONPATH=tests:tests/hastub python3 wish_plans.py [--shard i/n] [--arms a,b] [--only name,name] [--ablate x]
-  --ablate end      the end's target stays the schedule's for a wish that outlasts the plan
-  --ablate none     nothing (the default is the prototype as it is)
+  saving         the plan's own 24 h saving with the wish and without it
+Run: PYTHONPATH=tests:tests/hastub python3 wish_plans.py [--shard i/n] [--arms a,b] [--only name,name] [--ablate start|end|both]
+  --ablate end      heat is stored for the configured target also beyond a plan that ends under a wish without an end
+  --ablate start    the heat a thermostat already has when the wish begins counts up to the configured target only
+plans-0.tsv was made before both rules, so it reads as `both` does; plans-ends.tsv holds the prototype and the two ablations.
 """
 import logging, os, sys, time
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -25,7 +26,7 @@ from heatpump_optimizer.comfort_floor import HOUSE, Asked
 START = datetime(2026, 1, 15, 16)
 G.START = START
 C = O.HeatPumpOptimizer
-ORIG, GAP = C.optimize, C._start_gap_cost
+ORIG, CAPS = C.optimize, C._settlement_caps
 TEN = START.replace(hour=22)
 #: arm -> (degrees from the schedule's target in force at the start, until)
 ARMS = {
@@ -35,15 +36,7 @@ ARMS = {
 
 
 def solve(name, arm, budget=None):
-    box = {"alt": 0.0}
-
-    def gap(self, state, weather, targets, prices, outdoor, caps, *rest):
-        """The start's side as it is, and with its heat valued up to the target of the first step."""
-        cost = GAP(self, state, weather, targets, prices, outdoor, caps, *rest)
-        first = O._baseline_target(targets, 0, self.target)
-        own = O.zone_caps(self.model.params, first, float(np.mean(outdoor)), None)
-        box["alt"] = GAP(self, state, weather, targets, prices, outdoor, {k: max(v, own.get(k, v)) for k, v in caps.items()}, *rest) - cost
-        return cost
+    box = {}
 
     def opt(self, *, inputs):
         config, when = self.config, inputs.start_time or START
@@ -70,13 +63,13 @@ def solve(name, arm, budget=None):
                    spent=getattr(r, "work_spent", 0), power=np.array(r.power_schedule, float))
         return r
 
-    C.optimize, C._start_gap_cost = opt, gap
+    C.optimize = opt
     try:
         G.capture(name, G.SCENARIOS[name])
     except (SystemExit, Exception) as e:
         box.setdefault("err", repr(e)[:80])
     finally:
-        C.optimize, C._start_gap_cost = ORIG, GAP
+        C.optimize = ORIG
     return box
 
 
@@ -91,7 +84,7 @@ def row(name, arm, b, base):
     same = float(np.max(np.abs(b["power"] - base["power"])))
     print("ROW", name, arm, f(b["wish"]), f(air[:, late].mean()), f(base["air"][:, late].mean()), f((near[0] + 1) * dt) if len(near) else "-", f(air.max()),
           f(air[:, k:].mean()) if air.shape[1] > k else "-", f(base["air"][:, k:].mean()) if air.shape[1] > k else "-",
-          f(b["cost"] - base["cost"]), f(base["cost"]), f(b["kwh"] - base["kwh"]), f(b["saved"]), f(b["saved"] + b["alt"]), f(base["saved"]), b["starts"], base["starts"],
+          f(b["cost"] - base["cost"]), f(base["cost"]), f(b["kwh"] - base["kwh"]), f(b["saved"]), f(base["saved"]), b["starts"], base["starts"],
           f(b["dhw"]), f(base["dhw"]), f(b["dhwb"] - base["dhwb"]), f(b["s"]), f(base["s"]), f"{same:.1e}", sep="\t", flush=True)
 
 
@@ -99,8 +92,13 @@ if __name__ == "__main__":
     a = sys.argv
     i, n = map(int, a[a.index("--shard") + 1].split("/")) if "--shard" in a else (0, 1)
     arms = a[a.index("--arms") + 1].split(",") if "--arms" in a else ["up_tonight", "half_tonight", "up_stays", "down_tonight", "down_stays"]
+    off = a[a.index("--ablate") + 1] if "--ablate" in a else ""
+    if off in ("end", "both"):
+        O.OptimizationConfig.lasting_target = lambda self: self.target_temp
+    if off in ("start", "both"):
+        C._settlement_caps = lambda self, *rest, target=None, **named: CAPS(self, *rest, **named)
     names = a[a.index("--only") + 1].split(",") if "--only" in a else list(G.SCENARIOS)
-    print("HEAD name arm wish late base_late reach_h top after base_after cost_added base_cost kwh_added saved saved_start_target base_saved starts base_starts dhw_low base_dhw_low dhw_breach_added s base_s power_moved", flush=True)
+    print("HEAD name arm wish late base_late reach_h top after base_after cost_added base_cost kwh_added saved base_saved starts base_starts dhw_low base_dhw_low dhw_breach_added s base_s power_moved", flush=True)
     for name in names[i::n]:
         base = solve(name, None)
         if "air" not in base or not base["air"].size:
