@@ -223,8 +223,8 @@ def lived(house: Rooms, days: list[Weather], law: Judge | None, every: int = 6, 
 TURNING = [weather(-3, 1.5), weather(-3, 1.5), weather(3, 0.0), weather(6, 0.0, 1.5), weather()]
 
 
-def chosen(wants=(21.0, 17.5), *, sun=(1.0, 1.0), slabs=(), share=1.0, emitter=(1.0, 1.0), mode="climate", hours=12.0, hot_water=False, **params) -> tuple:
-    """The product's own house with a thermostat in each room, every one chosen for control: its optimizer and the inputs of a half-hourly winter solve."""
+def chosen(wants=(21.0, 17.5), *, sun=(1.0, 1.0), slabs=(), share=1.0, emitter=(1.0, 1.0), mode="climate", hours=12.0, minutes=30.0, hot_water=False, **params) -> tuple:
+    """The product's own house with a thermostat in each room, every one chosen for control: its optimizer and the inputs of a winter solve, half-hourly if not told otherwise."""
     from datetime import datetime
 
     from harness import UTC
@@ -241,8 +241,8 @@ def chosen(wants=(21.0, 17.5), *, sun=(1.0, 1.0), slabs=(), share=1.0, emitter=(
         adjacency=((f"g{k + 1}", 0.08),) if k + 1 < count else (), actuation_slot=ZoneActuationSlot((f"climate.r{k}",), (), mode, share),
     ) for k, want in enumerate(wants))
     p = ThermalParameters(zone_groups=groups, mixing_valve_mode=params.pop("mixing_valve_mode", "none"), dhw_enabled=hot_water, **params)
-    optimizer = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(horizon_hours=hours, time_step_minutes=30.0))
-    clock = np.arange(int(2 * hours)) / 2.0
+    optimizer = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(horizon_hours=hours, time_step_minutes=minutes))
+    clock = np.arange(round(hours * 60.0 / minutes)) * minutes / 60.0
     air = np.array(wants) + np.where(np.array(wants) < 20.0, 1.0, 0.0)
     return optimizer, solve_inputs(
         initial_state=with_zone_temperatures(p, ThermalState(outdoor_temperature=-4.0), air, air + 3.0), prices=1.0 + np.sin(clock / 24 * 4 * np.pi),
