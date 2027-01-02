@@ -1,0 +1,888 @@
+Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+heatpump_optimizer_hy_23_140588787606336_hybrid_source: 2 stored field(s) unreadable, read as absent: ['/enabled', '/manual']
+heatpump_optimizer_hy_23_140588787606336_hybrid_source: 2 stored field(s) unreadable, read as absent: ['/enabled', '/manual']
+heatpump_optimizer_hy_25_140588787606336_hybrid_source: the stored document is a list, not a mapping; read as none
+heatpump_optimizer_hy_25_140588787606336_hybrid_source: the stored document is a list, not a mapping; read as none
+Heat-curve entity number.w3_offset does not hold 2.0 after a rewrite: resent every 6 h until it holds
+Heat-curve entity number.w3_stored write failed: device timeout
+Heat-curve entity number.w3_stored does not hold 24.0 after a rewrite: resent every 6 h until it holds
+Heat-curve entity number.w3_stored write failed: device timeout
+Heat-curve entity number.w3_offset write failed: the entity stopped reading before the call
+Heat-curve entity number.w3_stored write failed: the entity stopped reading before the call
+Heat-curve entity number.w3_offset write failed: the entity stopped reading before the call
+Heat-curve entity number.w3_offset write failed: device timeout
+Heat-curve entity number.w3_stored write failed: device timeout
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Defrost derate: 12 stored bucket value(s) were unreadable or outside what the learner writes; those restart unlearned and the rest are kept
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-02-01T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T02:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T02:00:00+00:00
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned buffer_cooling_rate starts again: its temperature sensor changed
+Learned flow_bias/charge_space starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned hot-water record not used: the tank sensor changed
+Learned hot-water record not used: the tank sensor changed
+Learned flow_bias/charge_dhw starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned curve_learner starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned buffer_cooling_rate starts again: its temperature sensor changed
+Learned flow_bias/charge_space starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/coupling starts again: its temperature sensor changed
+Learned flow_bias/charge_dhw starts again: its temperature sensor changed
+Learned hot-water record not used: the tank sensor changed
+Learned hot-water record not used: the tank sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Learned vent_cusum starts again: its temperature sensor changed
+Learned solar_aperture starts again: its temperature sensor changed
+Learned internal_gains_profile starts again: its temperature sensor changed
+Learned cop_scale starts again: its temperature sensor changed
+Learned cop_baseline_measured starts again: its temperature sensor changed
+Learned cop_health_cusum_measured starts again: its temperature sensor changed
+Learned capacity_envelope starts again: its temperature sensor changed
+Learned flow_bias starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned defrost starts again: its temperature sensor changed
+Lower floor loss learning simulation failed: planted
+Learned g2 loss ratio 1.200 (400 samples) cannot be expressed against the newly configured g2 loss: resetting to the configuration
+Learned loss ratio of g1 reset to the configuration: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: its temperature sensor changed
+Learned loss ratio of g1 reset to the configuration: its temperature sensor changed
+Learned loss ratio of g2 reset to the configuration: its temperature sensor changed
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned loss ratio of g1 reset to the configuration: reset on request
+Learned loss ratio of g2 reset to the configuration: reset on request
+Learned house_heat_loss_scale reset to the configuration: reset on request
