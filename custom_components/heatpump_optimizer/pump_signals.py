@@ -650,10 +650,9 @@ def read(
 _BOOSTER_UNSUBS: WeakKeyDictionary[Any, list[Any]] = WeakKeyDictionary()
 
 
-def record_immersion(events: list[str], now: datetime) -> None:
-    """Append one immersion/booster rescue timestamp, keeping the last 20 (#4434)."""
-    events.append(now.isoformat())
-    del events[:-20]
+def record_immersion(events: list[str], now: datetime) -> list[str]:
+    """``events`` with one immersion/booster rescue timestamp more, the last 20 of them (#4434)."""
+    return [*events, now.isoformat()][-20:]
 
 
 def booster_rising_edge(old_raw: Any, new_raw: Any) -> bool:

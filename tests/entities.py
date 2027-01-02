@@ -49,6 +49,7 @@ _COUNTS_IMPORT = "import('./" + _layout_locate(".claude/workflows/counts.mjs") +
 from harness import (
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
+    notice_key,
     EagerHass,
     EndedTask,
     FakeCoordinator,
@@ -4767,12 +4768,38 @@ def _p2_registry(sources):
                  "ledger.py::build_savings_row":
                      "reads the row's own baseline_name and actual_name",
              }),
+        # D12-s1-71: whether a disinfection cycle runs. Six readers added hot
+        # water to the answer themselves and six others did not.
+        dict(fact="disinfection_runs", finding="D12-s1-71",
+             match=_p2_match_node(
+                 (ast.Attribute,), r"\.dhw_legionella_enabled$", lambda n: n.attr == "dhw_legionella_enabled"),
+             also=_p2_match_node(
+                 (ast.BoolOp,), r"(?s)dhw_enabled.*legionella_cycle_active|legionella_cycle_active.*dhw_enabled",
+                 lambda n: isinstance(n.op, ast.And)),
+             owners=["thermal_model.py::ThermalParameters.legionella_cycle_active"],
+             dispositions={
+                 "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view":
+                     "publishes the stored answer beside the cycle's own state",
+             }),
+        # D10-s2-71: a notice's registry id carries its entry, so only the
+        # module that spells the id writes the registry.
+        dict(fact="notice_registry_write", finding="D10-s2-71",
+             match=_p2_match_node(
+                 (ast.Call,), r"^(ir|issue_registry)\.async_(create|delete)_issue\(",
+                 lambda n: getattr(n.func, "attr", None) in ("async_create_issue", "async_delete_issue")),
+             owners=["issues.py::create_issue", "issues.py::clear_issue"], dispositions={}),
     ]
 
 
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # D12-s2-78: every hot-water finding of the set-point check asks whether there is hot water.
+    "hot_water_findings_off": (
+        "tests/features_surface.py", "hot-water finding census: each hot-water check stands on a house with hot water"),
+    # D17-s3-74: a payload that omits a signal leaves that signal's state alone.
+    "omitted_signal_keeps_state": (
+        "tests/features_surface.py", "omitted-signal census: every notification detector answers nothing"),
     # R12-OWNER-LEARNED-EDITS (#4926, #4927, #4928, nominal COP): every numeric
     # options-page setting matches its repair rule on reload and action.
     "options_edit_learned_settings": (
@@ -5006,7 +5033,7 @@ R.check(
     f"CENSUS-MISSING {_p2_census_gone}",
 )
 
-# NULL CONTROLS: covered registry facts (`_P2_PLANTS`, 17 of 32) handed a new sibling outside their owner must fail,
+# NULL CONTROLS: covered registry facts (`_P2_PLANTS`) handed a new sibling outside their owner must fail,
 # and each refusal must fire on its own planted skip. Plants go into a copy
 # of one module's source; the rest of the tree is the scan above, cached.
 _p2_px = _p2_proxies(_P2_SOURCES)
@@ -5015,6 +5042,10 @@ _P2_PLANTS = {
           "        return 1\n    return 0\n"
     for fact in ("two_zone_enabled", "wood_furnace_on", "dhw_enabled")
 }
+_P2_PLANTS["disinfection_runs"] = (
+    "\n\ndef _p2_plant(params):\n    return params.dhw_enabled and params.legionella_cycle_active\n"
+)
+_P2_PLANTS["notice_registry_write"] = "\n\ndef _p2_plant(hass):\n    ir.async_delete_issue(hass, DOMAIN, 'x')\n"
 _P2_PLANTS["state_age"] = "\n\ndef _p2_plant(state, now):\n    return now - state.last_updated\n"
 _P2_PLANTS["on_threshold_kw"] = (
     "\n\ndef _p2_plant(p):\n    return max(0.1, p.min_electrical_power * 0.5)\n"
@@ -11888,7 +11919,7 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
     def _resolve_static(fname: str, node: ast.AST) -> set[str] | None:
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             return {node.value}
-        for owner in (fname, "const.py"):  # a name of its own, or one imported from const
+        for owner in (fname, "const.py", "arbiter_record.py"):  # a name of its own, or one imported from either
             if isinstance(node, ast.Name) and (owner, node.id) in consts:
                 return {consts[(owner, node.id)]}
         if isinstance(node, ast.IfExp):
@@ -11976,11 +12007,12 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
             fn = node.func
             name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
             is_notice_report = name == "report" and isinstance(fn, ast.Attribute) and "notice" in ast.unparse(fn.value).lower()
-            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue") and not is_notice_report:
+            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue", "Finding") and not is_notice_report:
                 continue
             if fname == "issues.py" and name in ("create_issue", "async_create_issue"):
                 continue
-            if fname == "setpoint_check.py" and name == "set_issue" and len(node.args) >= 2 and isinstance(node.args[1], ast.Name) and node.args[1].id == "issue_id":
+            # The writer's own forwards: each ``report`` and ``Finding`` call names its key itself.
+            if fname == "issues.py" and name == "set_issue" and len(node.args) >= 2 and ast.unparse(node.args[1]) in ("issue_id", "found.issue_id"):
                 continue
             if name == "set_issue" and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is False:
                 continue
@@ -11993,6 +12025,8 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
                 key_expr = node.args[4]
             elif name in ("create_issue", "_create_issue", "async_create_issue") and len(node.args) >= 3:
                 key_expr = node.args[2]
+            elif name == "Finding":
+                key_expr = node.args[0]
             elif len(node.args) >= 2:
                 key_expr = node.args[1]
             else:
@@ -20175,7 +20209,7 @@ _pre_coord = _pre_entry.runtime_data
 asyncio.run(_pre_coord._update_current_state())
 _band_issues = [
     i for i in getattr(_pre_hass, "issues", [])
-    if i[1] == "comfort_band_contradiction"
+    if notice_key(i[1]) == "comfort_band_contradiction"
 ]
 R.check(
     "a stored contradiction raises a repair issue instead",
@@ -20196,7 +20230,7 @@ R.check(
     "and correcting the band clears it across the reload",
     not [
         i for i in getattr(_pre_hass, "issues", [])
-        if i[1] == "comfort_band_contradiction"
+        if notice_key(i[1]) == "comfort_band_contradiction"
     ],
 )
 _window_rejected = None
@@ -20274,7 +20308,7 @@ for _hol_dhw in (True, False):
             except ServiceValidationError:
                 _hol_slider = False
             asyncio.run(_hol_coord._update_current_state())
-            _hol_issue = any(i[1] == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
+            _hol_issue = any(notice_key(i[1]) == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
             # apply_schedule refuses only what it introduces, so it saves on both.
             _hol_want = (True, _hol_ok, not _hol_ok)
             if (_hol_sched, _hol_slider, _hol_issue) != _hol_want:
@@ -22902,7 +22936,7 @@ def _nightly_a4_outage(endless: bool = False) -> dict:
     checks = _nightly.Checks()
     with _hs_mock.patch.object(coordinator_module, "pull_prices", _pull), \
             _hs_mock.patch.object(coordinator_module, "async_get_clientsession", lambda hass: None), \
-            _hs_mock.patch.object(_nightly, "_a4_issue_raised", lambda hass, key: any(i[1] == key for i in hass.issues)), \
+            _hs_mock.patch.object(_nightly, "_a4_issue_raised", lambda hass, key: any(notice_key(i[1]) == key for i in hass.issues)), \
             _hs_mock.patch.object(_nightly, "_a4_records", lambda hass, entry: [
                 {"entity_id": e, "state": "1" if walk.last_update_success else "unavailable"} for e in ("sensor.a", "button.b")]), \
             _hs_mock.patch.object(sys, "stdout", _io.StringIO()):
@@ -25286,10 +25320,10 @@ if callable(_f2_create):
         learn_more_url="https://example.invalid/doc",
     )
 _f2_default = [
-    i for i in getattr(_f2_hass, "issues", []) if i[1] == "f2_default"
+    i for i in getattr(_f2_hass, "issues", []) if notice_key(i[1]) == "f2_default"
 ]
 _f2_explicit = [
-    i for i in getattr(_f2_hass, "issues", []) if i[1] == "f2_explicit"
+    i for i in getattr(_f2_hass, "issues", []) if notice_key(i[1]) == "f2_explicit"
 ]
 R.check(
     "a repair notice raised through the helper carries the documentation link",
@@ -53698,6 +53732,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_rescue'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),

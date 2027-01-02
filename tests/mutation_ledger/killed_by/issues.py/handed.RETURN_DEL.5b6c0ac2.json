@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:handed RETURN_DEL 5b6c0ac2",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return notice_id(issue_id, entry_id) in _HANDED.get(hass, ())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -3005,7 +3005,7 @@
     },
     "pump_write_ignored": {
       "title": "Värmepumpen behåller inte en inställning som optimeraren skrev",
-      "description": "Optimeraren skrev ett värde till värmepumpen och skrev det igen, men pumpen visar fortfarande något annat: {entity} visar {observed}, optimeraren satte {value}. Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. Om ingen ändrade det, kontrollera att pumpens entitet tar emot värdet (dess intervall, molnanslutningen, den lokala nyckeln, skrivbehörigheten)."
+      "description": "Optimeraren skrev ett värde till värmepumpen och skrev det igen, men pumpen visar fortfarande något annat: {entity} visar {observed}, optimeraren satte {value}. Så länge Optimeraren aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. Stäng av Optimeraren aktiv först om du vill ändra pumpen för hand. Om ingen ändrade det, kontrollera att pumpens entitet tar emot värdet (dess intervall, molnanslutningen, den lokala nyckeln, skrivbehörigheten)."
     },
     "store_version": {
       "title": "Sparad inlärning kunde inte läsas",

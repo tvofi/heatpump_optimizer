@@ -32,7 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
-from harness import with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
+from harness import ENTRY_IDS, notice_key, with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -161,7 +161,7 @@ def _runup_stops_at_the_ordinary_floor() -> bool:
     A high ordinary floor is already the heat the plan owes. Continuing
     the walk writes earlier run-up floors below that, including negatives.
     """
-    params = ThermalParameters()
+    params = ThermalParameters(dhw_enabled=True)
     opt = HeatPumpOptimizer(
         ThermalModel(params),
         OptimizationConfig(
@@ -354,8 +354,8 @@ def _write_failed_notice_is_memoised() -> bool:
     calls: list[str] = []
     ir = legionella_mod.ir  # the registry ``issues.set_issue`` writes
     original = ir.async_create_issue, ir.async_delete_issue
-    ir.async_create_issue = lambda *a, **k: calls.append(f"create {a[2]}")
-    ir.async_delete_issue = lambda hass, dom, iid: calls.append(f"delete {iid}")
+    ir.async_create_issue = lambda *a, **k: calls.append(f"create {notice_key(a[2])}")
+    ir.async_delete_issue = lambda hass, dom, iid: calls.append(f"delete {notice_key(iid)}")
     try:
         # Observe mode, nothing owned: release writes nothing, so the
         # switch's sticky ``failed`` flag is what each cycle reports.
@@ -889,7 +889,7 @@ def _step_notice(everyday, disinfection, step, *, hold=False, cycle=True, dhw=Tr
         dhw_blocked=lambda: False,
     )
     asyncio.run(guard.async_observe(None, None))
-    raised = [i for i in getattr(hass, "issues", []) if i[1] == _STEP_ISSUE]
+    raised = [i for i in getattr(hass, "issues", []) if notice_key(i[1]) == _STEP_ISSUE]
     return raised[-1][2].get("translation_placeholders") if raised else None
 
 
@@ -904,9 +904,12 @@ def _slider_count(*, hold=False, on_step=None, steps=_SLIDER_STEPS, rows=_slider
     return driven, raised
 
 
+ENTRY_IDS.update(("guard-pins-ceiling", "guard-pins-draws", "guard-pins-edge", "guard-pins-lgm", "guard-pins-step", "guard-pins-write-failed"))
+
+
 def _standing_ids(hass):
     """The issue ids standing on the stub registry (``hass.issues``)."""
-    return {i[1] for i in getattr(hass, "issues", [])}
+    return {notice_key(i[1]) for i in getattr(hass, "issues", [])}
 
 
 def _unreachable_yields_to_the_step_notice() -> bool:
@@ -961,7 +964,7 @@ def _off_step_notice_is_deduplicated() -> bool:
     calls: list[int] = []
     ir = legionella_mod.ir
     original = ir.async_create_issue
-    ir.async_create_issue = lambda *a, **k: calls.append(a[2])
+    ir.async_create_issue = lambda *a, **k: calls.append(notice_key(a[2]))
     try:
         asyncio.run(guard.async_observe(None, None))
         asyncio.run(guard.async_observe(None, None))
@@ -2228,7 +2231,7 @@ def _crp_pin_fafb0d2c():
     coord = _crp_coord()
     raised_at = []
     with mock.patch.object(
-            co.ir, "async_create_issue",
+            co.issues.ir, "async_create_issue",
             lambda *a, **k: raised_at.append(coord._solve_failures)):
         for _ in range(8):
             co._note_solve_failure(coord, RuntimeError("pin"))
@@ -3790,8 +3793,8 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     c._learner_snapshot_payloads = lambda: {}
     c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
     c._async_save_snapshots = save
-    with mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
-         mock.patch.object(coordinator_mod.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
+    with mock.patch.object(coordinator_mod.issues.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
+         mock.patch.object(coordinator_mod.issues.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
         for iso, reason, bias in ticks:
             state["reason"], state["bias"] = reason, bias
             with mock.patch.object(coordinator_mod.dt_util, "now", lambda iso=iso: datetime.fromisoformat(iso)):
@@ -3961,7 +3964,7 @@ def _lrn_cop_health(seq):
     raised = []
     c._raise_cop_issue = lambda b: raised.append(b)
     with mock.patch.object(coordinator_mod.dt_util, "now", lambda: _LRN_T0), \
-         mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a: None):
+         mock.patch.object(coordinator_mod.issues.ir, "async_delete_issue", lambda *a: None):
         for cop in seq:
             learners_of(c)._observe_cop_health(float(cop))
     entry = next(iter(learners_of(c).cop_baseline.values()))
@@ -6335,9 +6338,9 @@ def _act_pin_e880fd35():
     tick; the change to expired raises the notice once."""
     coord = _crp_coord()
     touched = []
-    with mock.patch.object(coordinator_mod.ir, "async_delete_issue",
+    with mock.patch.object(coordinator_mod.issues.ir, "async_delete_issue",
                            lambda *a, **k: touched.append("delete")), \
-            mock.patch.object(coordinator_mod.ir, "async_create_issue",
+            mock.patch.object(coordinator_mod.issues.ir, "async_create_issue",
                               lambda *a, **k: touched.append("create")):
         coord._pump_signals = SimpleNamespace(mode_source="sensor")
         for _ in range(3):
@@ -15570,7 +15573,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     seen_iss: list[tuple] = []
     with mock.patch.object(issues, "set_issue", lambda *a, **k: seen_iss.append(("set", a[1], k.get("entry_id")))), \
          mock.patch.object(issues, "clear_issue", lambda *a, **k: seen_iss.append(("clr", a[1], a[2]))):
-        issues.note_shortened(None, "e1", issues.SHORTENED_NOTICE_AFTER - 1)
+        issues.note_shortened(FakeHass(), "e1", issues.SHORTENED_NOTICE_AFTER - 1)
         issues.note_shortened(None, "e1", issues.SHORTENED_NOTICE_AFTER)
         issues.note_shortened(None, "e1", 0)
     iss_ok = (

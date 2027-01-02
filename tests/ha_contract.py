@@ -722,9 +722,13 @@ INVENTORY: dict[str, Entry] = {
         "removes by (domain, issue_id) and is a no-op when absent. Upstream's "
         "needs the same hass-backed store"
     ),
+    "homeassistant.helpers.issue_registry.async_ignore_issue": U(
+        "marks a row ignored, kept over a create of the same id and lost with a "
+        "delete; an absent id raises KeyError. Upstream's needs the hass-backed store"
+    ),
     "homeassistant.helpers.issue_registry.IssueRegistry": S(
-        "the raised issues under upstream's key, (domain, issue_id); the values are the "
-        "stub's recorded kwargs, not upstream's IssueEntry, and nothing reads them",
+        "the raised issues under upstream's key, (domain, issue_id); each value holds the "
+        "recorded kwargs and the IssueEntry fields production reads",
         absent=("async_get_or_create", "async_ignore"),
     ),
     "homeassistant.helpers.issue_registry.async_get": U(
@@ -2712,6 +2716,33 @@ def _issue_stores_docs_link():
     hass = _Hass()
     async_create_issue(hass, "d", "i", learn_more_url="https://example.invalid/doc")
     assert hass.issues[0][2]["learn_more_url"] == "https://example.invalid/doc"
+
+
+@contract(
+    "homeassistant.helpers.issue_registry.async_ignore_issue",
+    "an ignored row stays ignored when it is created again, and a deleted one forgets it",
+    cite="helpers/issue_registry.py -- async_get_or_create replaces the entry, dismissed_version kept",
+    expect="stub",
+)
+def _issue_ignored():
+    from homeassistant.helpers import issue_registry as ir
+
+    class _Hass:
+        pass
+
+    def answer():
+        return ir.async_get(hass).issues[("d", "i")].dismissed_version is not None
+
+    hass = _Hass()
+    ir.async_create_issue(hass, "d", "i", severity="warning")
+    seen = [answer()]
+    ir.async_ignore_issue(hass, "d", "i", True)
+    ir.async_create_issue(hass, "d", "i", severity="error")
+    seen.append(answer())
+    ir.async_delete_issue(hass, "d", "i")
+    ir.async_create_issue(hass, "d", "i", severity="warning")
+    seen.append(answer())
+    assert seen == [False, True, False], seen
 
 
 @contract(

@@ -175,7 +175,7 @@ def limited_answer(held: WhatIfState, now: datetime) -> dict[str, Any] | None:
     """The last answer, marked, while the user's slot is spent; else None."""
     if (
         held.last_at is not None
-        and utc_elapsed_seconds(now, held.last_at)
+        and 0.0 <= utc_elapsed_seconds(now, held.last_at)
         < SIMULATE_MIN_INTERVAL_SECONDS
     ):
         return {

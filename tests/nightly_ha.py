@@ -1610,7 +1610,7 @@ def check_a4_recovered(
 def _a4_issue_raised(hass, issue_id: str) -> bool:
     from homeassistant.helpers import issue_registry as ir
 
-    return (PACKAGE_NAME, issue_id) in ir.async_get(hass).issues
+    return any(domain == PACKAGE_NAME and key.startswith(f"{issue_id}_") for domain, key in ir.async_get(hass).issues)
 
 
 def check_a4_bridged(
@@ -3236,7 +3236,8 @@ def _check_plan(checks: Checks, hass, entry) -> None:
         f"{len(setpoints)} setpoints in the plan",
     )
     raised = {
-        key for (domain, key) in ir.async_get(hass).issues if domain == PACKAGE_NAME
+        repair for (domain, key) in ir.async_get(hass).issues for repair in SOLVE_REPAIRS
+        if domain == PACKAGE_NAME and key.startswith(f"{repair}_")
     }
     checks.check(
         "plan:no_solve_repair",

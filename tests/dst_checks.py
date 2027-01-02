@@ -765,9 +765,8 @@ R.check(
 )
 
 # A backward clock step (NTP step, or the fold itself seen from the far
-# side) puts ``now`` before the latch: staleness must clamp at 0, never
-# publish a negative age. The plan-age seam already clamps; this is the
-# weather seam's own arm.
+# side) puts ``now`` before the latch: an age is then unknown, neither 0 nor
+# negative, at the plan seam and the weather seam alike (D1-s2-74).
 _JMP = datetime(2026, 10, 24, 12, 0, tzinfo=timezone.utc)
 _jc = _age_coord()
 try:
@@ -780,13 +779,13 @@ try:
 finally:
     dt_util.freeze(None)
 R.check(
-    "a backward clock step publishes 0 h staleness, not a negative age",
-    _jw == 0.0,
+    "a backward clock step makes the staleness unknown, neither 0 h nor a negative age",
+    _jw is None,
     f"weather_stale_hours={_jw}",
 )
 R.check(
-    "the plan age stays clamped at 0 after the same step",
-    _ja == 0.0,
+    "the plan age is unknown after the same step",
+    _ja is None,
     f"plan age {_ja}",
 )
 
@@ -1769,7 +1768,7 @@ _echo_at = datetime(2026, 10, 25, 2, 59, tzinfo=STHLM)
 _echo_now = datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1)
 _echo_held = _arbiter.state_for(_arb_coord)
 _echo_held.written["dhw_setpoint"] = (60.0, _echo_at)
-_arbiter.hold(_arb_coord, _echo_now)
+_arbiter.hold(_arbiter.state_for(_arb_coord), _arb_coord.arbiter_inputs(), _echo_now)
 R.check(
     "a pump write read back a true 60 s later across the fold is past its 20 s echo grace",
     _echo_held.misses.get("dhw_setpoint") == 1,
@@ -1778,7 +1777,7 @@ R.check(
 _echo_held.written.clear()
 _echo_held.misses.clear()
 _echo_held.written["dhw_setpoint"] = (60.0, _PLAIN_LAST)
-_arbiter.hold(_arb_coord, _PLAIN_NOW)
+_arbiter.hold(_arbiter.state_for(_arb_coord), _arb_coord.arbiter_inputs(), _PLAIN_NOW)
 R.check(
     "NULL CONTROL: a plain-hour write read back an hour later is past its grace",
     _echo_held.misses.get("dhw_setpoint") == 1,
@@ -3093,7 +3092,7 @@ _kt_snaps_mod = __import__("heatpump_optimizer.snapshots", fromlist=["SnapshotRi
 _kt_snaps = _kt_snaps_mod.SnapshotRing(snapshots=[{"taken_at": _kt_p7_t0.isoformat()}])
 _kt_snap_due_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(days=_kt_snaps_mod.SNAPSHOT_INTERVAL_DAYS, minutes=-30))
 _kt_hc_age = _kt_hc._age_s({"written_at": _kt_p7_t0.isoformat()}, _kt_p7_t20)
-_kt_not_mod = __import__("heatpump_optimizer.notifier", fromlist=["floor_return_silence", "FLOOR_RETURN_SILENT_MINUTES"])
+_kt_not_mod = __import__("heatpump_optimizer.issues", fromlist=["floor_return_silence", "FLOOR_RETURN_SILENT_MINUTES"])
 _kt_not_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES - 30))
 _, _kt_not_alert = _kt_not_mod.floor_return_silence(
     [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}], _kt_p7_t0, _kt_not_at,

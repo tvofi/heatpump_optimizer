@@ -94,7 +94,7 @@ class SnapshotRing:
         last = stored_instant(self.snapshots[-1].get("taken_at"))
         if last is None:
             return True
-        return utc_elapsed_seconds(now, last) >= SNAPSHOT_INTERVAL_DAYS * 86400.0
+        return not 0.0 <= utc_elapsed_seconds(now, last) < SNAPSHOT_INTERVAL_DAYS * 86400.0
 
     def take(
         self,

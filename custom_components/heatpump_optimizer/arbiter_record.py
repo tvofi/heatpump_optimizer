@@ -213,6 +213,8 @@ class ArbiterState:
     #: and whether its ``ISSUE_RETURN`` is raised; never persisted.
     cooling_returned: datetime | None = None
     return_unheld: bool = False
+    #: The entity whose writes the load before this one said the pump ignores, until a pass judges it; never persisted.
+    ignored: str | None = None
     #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
     last_pass: draw_range.PassRecord | None = None
     #: The floor set-point a sweep's levels are mapped on, read at its first
@@ -315,6 +317,22 @@ NIGHT_KEYS = {
 }
 #: The slots a release returns to what each read before the first write (``ArbiterState.night_before``).
 OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
+
+
+ISSUE_IGNORED = "pump_write_ignored"
+
+
+def keep_ignored(held: ArbiterState, hass: Any, entry_id: str | None, controls: bool) -> None:
+    """Under control, what the load before said of an ignored write stands until :func:`judge_ignored`, over a pass that writes nothing too."""
+    if controls and issues.keep(hass, ISSUE_IGNORED, entry_id):
+        held.ignored = issues.placeholder(hass, ISSUE_IGNORED, entry_id, "entity") or ""
+
+
+def judge_ignored(held: ArbiterState, hass: Any, entry_id: str | None, taken: set[Any], written: list[Any]) -> None:
+    """Take the kept notice down once its entity is ``taken``, or none the settings have ``written``."""
+    if held.ignored is not None and not held.retry and (held.ignored in taken or held.ignored not in written):
+        held.ignored = None
+        issues.clear_issue(hass, ISSUE_IGNORED, entry_id)
 
 
 def state_for(coord: Any) -> ArbiterState:

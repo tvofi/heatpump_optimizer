@@ -168,7 +168,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows, setpoint_check
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -192,6 +192,7 @@ from .const import (
     SPACE_SETPOINT_WATER_UNITS,
 )
 from .arbiter_record import (
+    ISSUE_IGNORED as ISSUE_IGNORED,
     NIGHT_KEYS as _NIGHT_KEYS,
     OWN_MODES as _OWN_MODES,
     SLOTS as _SLOTS,
@@ -210,17 +211,17 @@ from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
-    service as _service, slot_entity as _slot_entity,
+    service as _service, slot_entity as _slot_entity, written_entities,
 )
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
+    InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, read_setpoints, reads_back, setpoint_grid, switch_reads,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
-from .drift import utc_elapsed_seconds, utc_shift
+from .drift import not_ahead, utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
 from .thermal_model import (
     configured_flow_heat_c,
@@ -266,7 +267,6 @@ FLOW_HOLD_C = 35.0
 #: not ``thermal_model.FLOW_MIN_LIFT_K``, which is the floor's default lift
 #: and may change on its own.
 RETURN_SUPPLY_OFFSET_K = 5.0
-ISSUE_IGNORED = "pump_write_ignored"
 #: How long an ignored write waits before it is sent again.
 RETRY_MINUTES = 5.0
 
@@ -1282,6 +1282,20 @@ def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:
     return pump_mode.MODE_HEAT_DHW if pump_mode.option_for(mode_state, pump_mode.MODE_HEAT_DHW) else None
 
 
+def check_setpoints(coord: Any) -> None:
+    """Read the set-point entities and say what is wrong with them; a balky one must not break a solve.
+
+    A reading that is this arbiter's own write is a step decision, not a mis-set point (:func:`dhw_gated`).
+    """
+    try:
+        config = coord.effective_config
+        issues.sync_findings(coord.hass, setpoint_check.evaluate(
+            read_setpoints(coord.hass, config), config, coord.thermal_params, lambda pump: dhw_gated(coord, pump)),
+            coord.entry.entry_id)
+    except Exception as err:  # noqa: BLE001 - never break a solve
+        _LOGGER.debug("Set-point consistency check skipped: %s", err)
+
+
 def dhw_gated(coord: Any, reading: float | None) -> bool:
     """Whether ``reading`` is the arbiter's own hot-water write, still as written.
 
@@ -1391,28 +1405,29 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
     return observed(inp.hass, inp.config, slot)
 
 
-def hold(coord: Any, now: datetime) -> None:
+def hold(held: ArbiterState, inp: ArbiterInputs, now: datetime) -> None:
     """Drop the record of every slot the pump does not hold, so it is rewritten.
 
     The first differing reading is rewritten at once; one that still differs
     after that rewrite is warned about and retried every few minutes. Until the pump :func:`_settled` none is a miss.
     """
-    held = state_for(coord)
-    inp = coord.arbiter_inputs()
-    settled = _settled(inp, now)
-    for slot, (value, at) in list(held.written.items()):
-        observed = _observed(inp, slot)
+    settled, taken = _settled(inp, now), set()
+    for slot, (value, sent) in list(held.written.items()):
+        observed, at = _observed(inp, slot), not_ahead(sent, now) or now
+        held.written[slot] = value, at
         if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
             continue
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
+            taken.add(_slot_entity(inp.config, slot))
             _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
-                issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
+                issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
             _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+    arbiter_record.judge_ignored(held, inp.hass, inp.entry_id, taken, written_entities(inp.config))
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
@@ -1732,6 +1747,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if inp.mode == MODE_OFF:
             duty_switch.drop_run(rec, False)
             return
+    arbiter_record.keep_ignored(held, inp.hass, inp.entry_id, mode == DUTY_CONTROL)
     booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
     commands = mode == DUTY_CONTROL and not _pump_off(inp, held) and not _fault_stands(inp, held, faulted)
@@ -1745,7 +1761,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     if lapsed:
         served = boost.unblocked(boost.held_for(coord), None, now)
     await _adopt(inp, coord.entry, held, now)
-    hold(coord, now)
+    hold(held, inp, now)
     _hold_sweep(held, inp)
     _note_served(held, inp, served, now)
     await _command(coord, inp, desired(coord, inp, served, now, frost=held.frost_holding), now)
@@ -2163,7 +2179,7 @@ async def release(coord: Any) -> None:
     held = state_for(coord)
     release_supply(held)
     held.wiring = None
-    fault_hold.release(coord.hass, coord.entry)
+    fault_hold.release(coord.entry)
     if held.loaded:
         await _persist(coord)
 

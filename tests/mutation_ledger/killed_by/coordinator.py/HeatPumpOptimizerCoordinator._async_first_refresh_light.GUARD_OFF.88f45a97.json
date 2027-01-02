@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_first_refresh_light GUARD_OFF 88f45a97",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if handover.get(\"last_optimization\") is None: unplanned()",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False: unplanned()`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

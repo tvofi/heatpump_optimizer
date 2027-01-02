@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -22,7 +22,7 @@ from .const import (
 from .disinfection import DisinfectionSwitch
 from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
-from .issues import clear_issue, set_issue
+from .issues import clear_found_switches, clear_issue, handed, keep, row, set_issue
 from .pump_arbiter import cycle_write
 from .thermal_model import ThermalParameters
 
@@ -66,7 +66,7 @@ class OffStepNotice:
     def check(self, params: ThermalParameters, config: dict[str, Any]) -> None:
         """Raise, rewrite or clear the notice for the parameters in force."""
         target = float(params.dhw_legionella_temp)
-        cycle = bool(params.dhw_enabled and params.legionella_cycle_active)
+        cycle = params.legionella_cycle_active
         write = cycle_write(self.hass, config, params) if cycle else None
         margin = credit_margin_k(config)
         signature = None
@@ -125,7 +125,7 @@ def ceiling(
         and setpoint == float(DEFAULT_DHW_SETPOINT)
     )
     active = (
-        bool(params.dhw_enabled and params.legionella_cycle_active)
+        params.legionella_cycle_active
         and legionella > setpoint
         and not stock
     )
@@ -195,14 +195,18 @@ def mark_unreachable(
     )
 
 
-def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
+def reverted(
+    hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool, ahead: Callable[[], bool]
+) -> bool:
     """Say so once the pump reverted the ON or refused the bound's last write.
 
-    Cleared when an ON holds or control stops; ``raised`` is the state last
-    said, the one now said is returned.
+    Cleared when an ON holds, when control stops or no cycle is ``ahead``;
+    ``raised`` is the state last said, the one now said is returned.
     """
     refused = switch.controlling and switch.unhonoured
-    if refused == raised or not (refused or switch.memo is True or not switch.controlling):
+    if switch.controlling and not refused and switch.memo is not True and ahead():
+        return raised or keep(hass, "dhw_disinfection_reverted", entry_id, switch.entity_id)  # no ON has held or failed yet
+    if refused == raised:
         return raised
     set_issue(
         hass,
@@ -214,20 +218,28 @@ def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, rai
     return refused
 
 
-def write_failed(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
-    """Say that a write to the switch raised; returns whether it stands."""
-    if switch.failed == raised:
+def write_failed(
+    hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool, ahead: Callable[[], bool]
+) -> bool:
+    """Say that a write to the switch raised; returns whether it stands.
+
+    A load that has sent none keeps what the load before said while a cycle is
+    ``ahead`` under control: an ON is sent in a boost alone.
+    """
+    if switch.failed is None and switch.controlling and ahead():
+        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id, switch.entity_id)
+    if bool(switch.failed) == raised:
         return raised
     # Not persistent: the write is retried every cycle, and the notice
     # goes with the first one that lands.
     set_issue(
         hass,
         "dhw_disinfection_write_failed",
-        switch.failed,
+        bool(switch.failed),
         placeholders={"entity_id": str(switch.failed_entity)},
         entry_id=entry_id,
     )
-    return switch.failed
+    return bool(switch.failed)
 
 
 def unverified(hass: HomeAssistant, entry_id: str, target: float) -> None:
@@ -244,3 +256,17 @@ def unverified(hass: HomeAssistant, entry_id: str, target: float) -> None:
         placeholders={"target": f"{target:.0f}"},
         entry_id=entry_id,
     )
+
+
+def judge_handed(hass: HomeAssistant, entry_id: str, lost: list[str], probe: bool, attempted: bool) -> None:
+    """Take down what an update gave this entry of another's (``issues.adopt``), its own record once read.
+
+    ``unverified`` is said only without a tank sensor and ``unreachable`` only with one, each of a booked
+    attempt, but for a cycle that was cut off (``_moved``): that one goes with this entry's next good cycle.
+    """
+    clear_found_switches(hass, entry_id, lost)
+    cut = getattr(row(hass, "dhw_legionella_unreachable", entry_id), "translation_key", None) == "dhw_legionella_unreachable_moved"
+    for issue_id, mine in (("dhw_legionella_unverified", attempted and not probe),
+                           ("dhw_legionella_unreachable", probe and (attempted or cut))):
+        if not mine and handed(hass, issue_id, entry_id):
+            clear_issue(hass, issue_id, entry_id)

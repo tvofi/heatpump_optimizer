@@ -22,7 +22,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from harness import SEPARATE_TANK, LEARNERS_CODE, FakeEntry, FakeHass, FakeState, Results, UTC, learners_of, minutes_ago
+from harness import notice_key, SEPARATE_TANK, LEARNERS_CODE, FakeEntry, FakeHass, FakeState, Results, UTC, learners_of, minutes_ago
 from plants import _t2_coord
 from profiles import solve_inputs
 
@@ -6137,7 +6137,7 @@ def _al_logged(run):
 def _al_fees(coord):
     coord._prices, coord._known_prices_for = [1], lambda starts: [1.0] * len(starts)
     prices = coord._price_series(8, _AL_T0, 0)[0]
-    return prices.tolist(), sorted(i[1] for i in getattr(coord.hass, "issues", []) if i[1].startswith("grid_fee"))
+    return prices.tolist(), sorted(notice_key(i[1]) for i in getattr(coord.hass, "issues", []) if notice_key(i[1]).startswith("grid_fee"))
 
 
 def _al_fee_case(before, after):
@@ -6791,7 +6791,7 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
 
 
 R.section("one sensor as the pump return and the floor loop return: owned by setup_check, silent in setpoint_check")
-from heatpump_optimizer import setpoint_check as _rs  # noqa: E402
+from heatpump_optimizer import inputs as _rs_inputs, setpoint_check as _rs  # noqa: E402
 from heatpump_optimizer import const as _rsc  # noqa: E402
 from heatpump_optimizer import mixing_valve as _rsmv  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _RsParams  # noqa: E402
@@ -6800,12 +6800,9 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _RsParams  # n
 def _rs_run(pump="sensor.ret", floor="sensor.ret", **plant):
     hass = FakeHass()
     config = {_rsc.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: pump, _rsc.CONF_FLOOR_RETURN_TEMP_ENTITY: floor}
-    coord = type("_RsCoord", (), {
-        "hass": hass, "effective_config": {k: v for k, v in config.items() if v},
-        "thermal_params": _RsParams(**plant), "entry": FakeEntry(data={}),
-    })()
-    _rs.evaluate(coord)
-    return any(i[:2] == (_rsc.DOMAIN, "return_sensor_shared") for i in getattr(hass, "issues", []))
+    found = _rs.evaluate(
+        _rs_inputs.read_setpoints(hass, config), {k: v for k, v in config.items() if v}, _RsParams(**plant))
+    return not found or any(f.issue_id == "return_sensor_shared" for f in found)
 
 
 # setup_check.same_sensor is the sole owner of shared pump/loop return (tests/setup_check.py);

@@ -641,6 +641,16 @@ class FakeCoordinator:
         self.pressed.append("reset_heat_loss")
 
 
+#: Every entry id a test built, longest first when read.
+ENTRY_IDS: set = set()
+
+
+def notice_key(issue_id: str) -> str:
+    """The notice a registry id is, less the entry that owns it (``issues.notice_id``): one a test built."""
+    return next((issue_id.removesuffix(f"_{e}") for e in sorted(ENTRY_IDS, key=len, reverse=True)
+                 if issue_id.endswith(f"_{e}")), issue_id)
+
+
 class FakeEntry:
     def __init__(
         self,
@@ -653,6 +663,7 @@ class FakeEntry:
         self.data = dict(data or {})
         self.options = dict(options or {})
         self.entry_id = entry_id
+        ENTRY_IDS.add(entry_id)
         self.version = 1
         self.minor_version = 1
         self.domain = "heatpump_optimizer"

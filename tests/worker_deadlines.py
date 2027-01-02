@@ -25,7 +25,7 @@ from dataclasses import replace
 from pathlib import Path as _Path
 from types import SimpleNamespace
 
-from harness import FakeHass
+from harness import notice_key, FakeHass
 import harness as _harness
 import numpy as np
 
@@ -562,7 +562,7 @@ def pace_kept(R, make_coord, plan) -> None:
     _issues.clear_issue = lambda _hass, key, entry_id=None: told.append((key, False))
     try:
         for count in (47, 48, 49, 0):
-            _issues.note_shortened(None, "e", count)
+            _issues.note_shortened(coord.hass, "e", count)
     finally:
         _issues.set_issue, _issues.clear_issue = saved
     R.check(
@@ -707,7 +707,7 @@ def run(R, _parent: int) -> None:
             and type(_wt_raised).__name__ == "UpdateFailed"
             and getattr(_wt_raised, "translation_key", None) == "process_worker_timeout"
             and _wt_hass.jobs == [_coord._run_in_process]
-            and [i for i in _wt_hass.issues if i[1] == "solve_worker_fallback"] == [],
+            and [i for i in _wt_hass.issues if notice_key(i[1]) == "solve_worker_fallback"] == [],
             f"raised {_wt_raised!r}; returned {_wt_plan!r}; jobs={_wt_hass.jobs!r} "
             f"issues={_wt_hass.issues!r}",
         )

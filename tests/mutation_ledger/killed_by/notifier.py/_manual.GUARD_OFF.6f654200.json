@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:_manual GUARD_OFF 6f654200",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if plan is None:  # in force it is published by every solving mode, and by no other",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # in force it is published by every solving mode, and by no other`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import notice_key, SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -137,7 +137,7 @@ def _bb_unheld(passes, reads="off"):
                  _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
         for _pass in range(passes):
             held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
-            _bb_arb.hold(owner, _R9F13_NOW)
+            _bb_arb.hold(_bb_arb.state_for(owner), owner.arbiter_inputs(), _R9F13_NOW)
     return len(told), "mode" in held.written
 
 
@@ -361,7 +361,7 @@ def _ca_calls(hass):
 
 
 def _ca_issues(hass, ids=(_CA_COOLING, _CA_KEPT, "pump_fault_hold")):
-    return sorted({i[1] for i in getattr(hass, "issues", []) if i[1] in ids})
+    return sorted({notice_key(i[1]) for i in getattr(hass, "issues", []) if notice_key(i[1]) in ids})
 
 
 def _ca_run(coro):
@@ -3613,7 +3613,7 @@ _ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no m
 
 def _ml_raised(hass, issue_id):
     """The (translation key, placeholders) ``issue_id`` was raised with, or None."""
-    got = [i[2] for i in getattr(hass, "issues", []) if i[1] == issue_id]
+    got = [i[2] for i in getattr(hass, "issues", []) if notice_key(i[1]) == issue_id]
     return (got[-1].get("translation_key"), dict(got[-1].get("translation_placeholders") or {})) if got else None
 
 
@@ -5487,6 +5487,7 @@ R.check(
 def _as_notice(failures):
     from homeassistant.helpers import issue_registry as ir
     _hass, coord = _ca_coord("Heating")
+    coord._pump_signals = _ml_replace(coord._pump_signals, mode_source=_ml_ps.MODE_SOURCE_LIVE)
     coord._pump_mode_expired_notice, tries, real = True, [], ir.async_delete_issue
 
     def delete(*_a):
@@ -5986,7 +5987,7 @@ def _as_first_pass(after_s):
     coord.device("number.water_set", "25")
     held = _pa.state_for(coord)
     held.written["space_setpoint"] = (38.0, _PA_T0 - timedelta(minutes=1))
-    _pa.hold(coord, _PA_T0 + timedelta(seconds=after_s))
+    _pa.hold(_pa.state_for(coord), coord.arbiter_inputs(), _PA_T0 + timedelta(seconds=after_s))
     return "space_setpoint" in held.written, held.dropped.get("space_setpoint"), held.misses.get("space_setpoint")
 
 
@@ -6006,7 +6007,7 @@ def _as_grace(age_s):
     coord.device("number.water_set", "25")
     held = _pa.state_for(coord)
     held.written["space_setpoint"] = (38.0, _PA_T0)
-    _pa.hold(coord, _PA_T0 + timedelta(seconds=age_s))
+    _pa.hold(_pa.state_for(coord), coord.arbiter_inputs(), _PA_T0 + timedelta(seconds=age_s))
     return "space_setpoint" in held.written, held.misses.get("space_setpoint")
 
 

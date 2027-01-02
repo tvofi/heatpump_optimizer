@@ -27,7 +27,7 @@ import numpy as np
 from harness import FakeEntry, FakeHass
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.entry_config import EntryConfig
-from heatpump_optimizer.setpoint_check import ConfigNotices
+from heatpump_optimizer.issues import ConfigNotices
 from heatpump_optimizer.open_meteo import IrradianceSeries, OpenMeteoSolar
 from heatpump_optimizer.optimizer import OptimizationConfig
 from heatpump_optimizer.price_model import PriceShapeLearner

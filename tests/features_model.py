@@ -40,7 +40,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
+from harness import notice_key, record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -10572,7 +10572,7 @@ def _la_notice(hours, kwh=30.0):
     finally:
         _la_dt.freeze(None)
     assert round(said.call_args.args[1], 6) == 20.0, said.call_args  # the log's per cent, as the notice's
-    issue = [i[2] for i in c.hass.issues if i[1] == "cop_degradation"][0]
+    issue = [i[2] for i in c.hass.issues if notice_key(i[1]) == "cop_degradation"][0]
     return issue["translation_key"], issue["translation_placeholders"].get("cost_month")
 
 
@@ -15088,7 +15088,7 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     hass.states.set("select.mode", FakeState(mode or "Heating"))
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
-    raised = any(i[1] == "floor_return_implausible" for i in getattr(hass, "issues", []))
+    raised = any(notice_key(i[1]) == "floor_return_implausible" for i in getattr(hass, "issues", []))
     return coord._current_state.slab_temperature, coord._current_state.floor_return_temperature, raised
 
 

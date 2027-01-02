@@ -188,17 +188,16 @@ def stored_instant(
     return result
 
 
-def stored_age_seconds(raw: Any, now: datetime) -> float | None:
-    """Seconds from a stored instant to ``now``, or ``None``.
+def age_seconds(stamp: datetime | None, now: datetime) -> float | None:
+    """Seconds from ``stamp`` to ``now``, or ``None``: no stamp has no age, and one ahead of
+    ``now`` has an unknowable one, never 0 (#775's rule)."""
+    age = None if stamp is None else utc_elapsed_seconds(now, stamp)
+    return age if age is not None and age >= 0.0 else None
 
-    An instant that does not parse has no age, and one ahead of ``now`` has an
-    unknowable one, never 0 (#775's rule).
-    """
-    when = stored_instant(raw)
-    if when is None:
-        return None
-    age = utc_elapsed_seconds(now, when)
-    return age if age >= 0.0 else None
+
+def stored_age_seconds(raw: Any, now: datetime) -> float | None:
+    """:func:`age_seconds` of a stored instant; one that does not parse has no age."""
+    return age_seconds(stored_instant(raw), now)
 
 
 #: Evidence lines a detector keeps, newest last.

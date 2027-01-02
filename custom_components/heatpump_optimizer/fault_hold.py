@@ -20,8 +20,7 @@ Off clears it, so the first consult after On re-seeds it from the entity's
 
 **The one writer of the latch and of the ``pump_fault_hold`` repair**; every
 writer that suspends itself consults :func:`holding` or :func:`gate`. The
-repair is one domain-wide id, as ``pump_write_ignored`` is: it is cleared only
-when no entry holds. The solver keeps planning; only actuation stops.
+repair is the entry's own. The solver keeps planning; only actuation stops.
 """
 from __future__ import annotations
 
@@ -58,7 +57,6 @@ class FaultLatch:
     since: datetime | None = None
     holding: bool = False
     entity: str | None = None
-    hass: Any = None
 
 
 _STATES: WeakKeyDictionary[Any, FaultLatch] = WeakKeyDictionary()
@@ -86,7 +84,7 @@ def holding(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any, *, off:
     cfg = EntryConfig.from_mapping(config)
     if off or not cfg.fault_hold or not cfg.heat_pump_fault_entity:
         latch.since = None
-        return _move(latch, hass, False)
+        return _move(latch, hass, entry.entry_id, False)
     now = dt_util.as_utc(now or dt_util.now())
     reading = InputReader(hass, config).read_bool(CONF_HEAT_PUMP_FAULT_ENTITY, max_age_minutes=UNBOUNDED)
     if reading.flag is False and reading.ok:
@@ -94,28 +92,22 @@ def holding(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any, *, off:
     elif reading.flag and reading.ok and latch.since is None:
         changed = getattr(hass.states.get(reading.entity_id), "last_changed", None)
         latch.since = min(dt_util.as_utc(changed), now) if changed is not None else now
-    latch.entity, latch.hass = reading.entity_id, hass
-    return _move(latch, hass, latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds())
+    latch.entity = reading.entity_id
+    return _move(latch, hass, entry.entry_id, latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds())
 
 
-def _move(latch: FaultLatch, hass: Any, on: bool) -> bool:
+def _move(latch: FaultLatch, hass: Any, entry_id: str, on: bool) -> bool:
     """Set the hold; raise the repair on its rising edge, clear it on its falling one."""
     if on and not latch.holding:
         since = latch.since.isoformat() if latch.since is not None else ""
         _LOGGER.warning("%s has reported a fault since %s: the optimizer stops actuating the pump "
                         "until it clears", latch.entity, since)
-        issues.set_issue(hass, ISSUE, True, placeholders={"entity": str(latch.entity), "since": since})
+        issues.set_issue(hass, ISSUE, True, placeholders={"entity": str(latch.entity), "since": since},
+                         entry_id=entry_id)
     elif latch.holding and not on:
-        latch.holding = False
-        _clear(hass)
+        issues.clear_issue(hass, ISSUE, entry_id)
     latch.holding = on
     return on
-
-
-def _clear(hass: Any) -> None:
-    """Clear the domain-wide repair once no entry holds."""
-    if not any(other.holding and other.hass is hass for other in list(_STATES.values())):
-        issues.clear_issue(hass, ISSUE)
 
 
 def consult(entry: HeatPumpOptimizerConfigEntry, inp: Any, now: datetime | None = None) -> bool:
@@ -145,8 +137,8 @@ def gate(entry: HeatPumpOptimizerConfigEntry, held_state: Any, inp: Any, value: 
     return None
 
 
-def release(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> bool:
-    """Unload: whether the entry was holding; drop its latch and, if last, the repair.
+def release(entry: HeatPumpOptimizerConfigEntry) -> bool:
+    """Unload: whether the entry was holding; drop its latch. The repair stays (``issues.release``).
 
     A holding latch is remembered (:func:`unload_holds`) until the entry's
     next consult, so the unload's second restore leaves the row owed too.
@@ -155,7 +147,6 @@ def release(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> bool:
     was = latch is not None and latch.holding
     if was:
         _RELEASED_HOLDING.add(entry)
-        _clear(hass)
     return was
 
 

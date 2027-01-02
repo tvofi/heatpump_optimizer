@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_slots.py:written_entities RETURN_DEL d1ad9286",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return [slot_entity(config, slot) for slot in (*SLOTS, *NIGHT_KEYS) if silent or slot not in OWN_VALUE_SLOTS]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

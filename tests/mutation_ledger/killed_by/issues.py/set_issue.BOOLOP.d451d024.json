@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:set_issue BOOLOP d451d024",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if fixable and entry_id is not None:  # a fix flow answers for this entry",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if fixable or entry_id is not None:  # a fix flow answers for this entry`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

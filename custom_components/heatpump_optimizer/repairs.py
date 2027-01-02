@@ -36,10 +36,16 @@ from .const import (
 )
 from .currency import adopted_currency, figure_currency
 from .inputs import write_setpoint
-from .issues import clear_issue
+from .issues import clear_issue, notice_id
 from .price_model import price_feed
 from .schema_lib import vol
-from .setpoint_check import ISSUE_DHW, ISSUE_SPACE
+from .setpoint_check import ISSUE_DHW
+
+
+def _raised_for(data: dict[str, str | int | float | None] | None) -> str | None:
+    """The entry a fixable notice was raised for (``issues.set_issue``), ``None`` for one of the domain's."""
+    entry_id = (data or {}).get("entry_id")
+    return None if entry_id is None else str(entry_id)
 
 
 class DhwSetpointRepairFlow(RepairsFlow):
@@ -71,7 +77,7 @@ class DhwSetpointRepairFlow(RepairsFlow):
         value = data.get("value", target)
         if entity_id and value is not None:
             await write_setpoint(self.hass, str(entity_id), float(value))
-        clear_issue(self.hass, ISSUE_DHW)
+        clear_issue(self.hass, ISSUE_DHW, _raised_for(data))
         return self.async_create_entry(data={})
 
 
@@ -215,12 +221,11 @@ async def async_create_fix_flow(
     issue_id: str,
     data: dict[str, str | int | float | None] | None,
 ) -> RepairsFlow:
-    if issue_id == ISSUE_DHW:
+    entry_id = _raised_for(data)
+    if issue_id == notice_id(ISSUE_DHW, entry_id):
         return DhwSetpointRepairFlow()
-    if issue_id == ISSUE_COMBI_STORE_LAYERED:
+    if issue_id == notice_id(ISSUE_COMBI_STORE_LAYERED, entry_id):
         return CombiStoreRepairFlow()
-    if issue_id == "scenario_external_offer":
+    if issue_id == scenario_offer.ISSUE_EXTERNAL_OFFER:
         return ScenarioExternalOfferRepairFlow()
-    if issue_id == ISSUE_SPACE:
-        return ConfirmRepairFlow()
     return ConfirmRepairFlow()
