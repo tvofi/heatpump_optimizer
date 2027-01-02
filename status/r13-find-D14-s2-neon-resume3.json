@@ -1,6 +1,57 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "2b37d40f96f8f32794a4f4e95c4a3a18ca6992a3",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D14-s2-neon"
+  ],
+  "note": "D14.M1=88/88, M2=55/88 (33 not_reached: 29 D14-s1 + 4 obstacles I1/I5/P5/P9), M3=54/88 (34 not_reached: 29 D14-s1 + 5 obstacles I1/I5/P2/P5/P9), M4=54/88, M5=88/88",
+  "checks": [
+    {
+      "cmd": "features_block.py (RC2..F1.4)",
+      "rc": 0,
+      "last_line": "ALL 7 FEATURES BLOCK PASSED"
+    },
+    {
+      "cmd": "tests/arch_score_head.py",
+      "rc": 0,
+      "last_line": "ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/doc_claims.py",
+      "rc": -1,
+      "last_line": "No weather forecast available \u2014 using current conditions. Predictive optimization will be limited."
+    },
+    {
+      "cmd": "features_block.py (R9-P5)",
+      "rc": -1,
+      "last_line": "killed at 600s system command limit"
+    },
+    {
+      "cmd": "tests/optimality.py",
+      "rc": 0,
+      "last_line": "ALL 116 OPTIMALITY CHECKS PASSED"
+    },
+    {
+      "cmd": "node tests/card.mjs",
+      "rc": 0,
+      "last_line": "ALL CARD CHECKS PASSED"
+    },
+    {
+      "cmd": "check_scopes.py --self-test",
+      "rc": 0,
+      "last_line": "SELF-TEST passed (every perturbed scope refused)"
+    },
+    {
+      "cmd": "tests/class_ratchet.py --self-test",
+      "rc": 1,
+      "last_line": "subprocess.TimeoutExpired: ... timed out after 900 seconds"
+    }
+  ],
+  "not_run": [
+    "29 D14-s1-owned classes",
+    "I1 mutation_table.py --scope changed",
+    "P9 card_browser.mjs (playwright 1260 vs 1255)"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2027-01-01T03:37:11Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-02T10:29:27Z"
 }
