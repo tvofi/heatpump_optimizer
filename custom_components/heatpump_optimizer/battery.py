@@ -244,13 +244,13 @@ def build(
 
     # The view reports the same house the dynamics simulate, so every loss
     # figure carries the learned corrections: the overall scale on both
-    # zones, and the learned split on the lower one. That split's docstring
+    # zones, and each zone's learned split. ``lower_floor_heat_loss_learned``
     # says every consumer of the dynamics must go through it. Raw configured
     # values here showed autonomy figures for a house the model itself no
     # longer believes in. Both default to 1.0, so a fresh install is
     # unchanged.
     loss_scale = params.house_heat_loss_scale
-    if params.two_zone_enabled:
+    if params.two_floors:
         components.append(
             StorageComponent(
                 name="upper_floor",
@@ -277,11 +277,11 @@ def build(
         components.append(
             StorageComponent(
                 name="house",
-                capacity_kwh_per_c=params.room_thermal_mass,
+                capacity_kwh_per_c=sum(zone.thermal_mass_kwh_per_k for zone in params.zones),
                 temperature=state.room_temperature,
                 min_temperature=comfort_min,
                 max_temperature=comfort_max,
-                loss_kw_per_c=params.heat_loss_coefficient * loss_scale,
+                loss_kw_per_c=params.house_heat_loss_base * loss_scale,
                 ambient_temperature=state.outdoor_temperature,
             )
         )

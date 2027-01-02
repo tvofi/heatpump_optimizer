@@ -29,7 +29,7 @@ import numpy as np
 from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C, FloorRaise
 from .const import ECONOMY_ABSOLUTE_FLOOR
-from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
+from .emitters import floor_slabs, house_emitters, zone_heat
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 
 if TYPE_CHECKING:
@@ -119,6 +119,28 @@ def _band_edges(config: OptimizationConfig, zone: ZoneComfort) -> tuple[float, f
     return low, high
 
 
+def _own_targets(config: OptimizationConfig, zone: ZoneComfort) -> dict[str, float]:
+    """The targets ``zone``'s own day and night decide, inside its bounds: a night one down to its night floor.
+
+    The minimum a group states is the day's. Its night floor lies the house's allowance under it
+    (``get_temp_bounds``), and so may its night target; a minimum ``with_house_band`` worked out allows nothing more.
+    """
+    bottom, top = _band_edges(config, zone)
+    night_bottom = bottom if zone.min_c is None or zone.from_house else bottom - config.night_min_offset
+    out: dict[str, float] = {}
+    house = schedule_targets(config)
+    for own, low, (everyday, weekend, holiday, *day_only) in (
+            (zone.day_c, bottom, _DAY_TARGETS), (zone.night_c, night_bottom, _NIGHT_TARGETS)):
+        if own is None:
+            continue
+        moved = own - house[everyday]
+        out |= {name: min(max(house[name] + moved, low), top) for name in (weekend, *day_only) if name in house}
+        out[everyday] = min(max(own, low), top)
+        if holiday in house:
+            out[holiday] = min(house[holiday], out[everyday])
+    return out
+
+
 def own_figures(
     config: OptimizationConfig, zone: ZoneComfort, away_target: float | None, widen_by: tuple[float, ...],
 ) -> dict[str, float]:
@@ -135,24 +157,7 @@ def own_figures(
     stored maximum: the guard's series arrives cut at the house's target.
     """
     low, high = zone.min_c, zone.max_c
-    bottom, top = _band_edges(config, zone)
-
-    def inside(value: float) -> float:
-        return min(max(value, bottom), top)
-
-    out: dict[str, float] = {} if low is None else {"min_temp": low}
-    house = schedule_targets(config)
-    for own, (everyday, weekend, holiday, *day_only) in ((zone.day_c, _DAY_TARGETS), (zone.night_c, _NIGHT_TARGETS)):
-        if own is None:
-            continue
-        moved = own - house[everyday]
-        out[everyday] = inside(own)
-        if weekend in house:
-            out[weekend] = inside(house[weekend] + moved)
-        if holiday in house:
-            out[holiday] = min(house[holiday], out[everyday])
-        for name in day_only:
-            out[name] = inside(house[name] + moved)
+    out = {**({} if low is None else {"min_temp": low}), **_own_targets(config, zone)}
     mold_cap = out.get("target_temp", high)
     if away_target is not None:
         out = {name: min(value, away_target) for name, value in out.items()}
@@ -315,10 +320,10 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
                       for g, slab, ua, area, solar, near in zip(
                           groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(), arrays.solar_share.tolist(), neighbours))
     else:
-        names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient,))
+        names = ("upper", "lower") if p.two_zone_enabled else ("room",)
         table = tuple(Zone(name, "room", slab.cap if slab is not None else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
                            slab.transfer if slab is not None else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, True, near)
-                      for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), losses, neighbours))
+                      for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), p.zone_heat_losses, neighbours))
     _ZONE_TABLE_MEMO[:] = [key, table]
     return table
 
@@ -329,12 +334,8 @@ def per_zone(target: Target, zones: Sequence[Zone]) -> tuple[float, ...]:
 
 def zone_state(p: ThermalParameters, state: ThermalState) -> tuple[list[float], list[float]]:
     """Each row's air and slab temperature in ``state``; a row without a slab repeats a figure nothing reads."""
-    if p.nzone_active:
-        air, slab = zone_temperatures(p, state)
-        return air.tolist(), slab.tolist()
-    air_c = [state.upper_floor_temperature, state.lower_floor_temperature] if p.two_zone_enabled else [state.room_temperature]
-    slabs = floor_slabs(p)
-    return air_c, list(circuit_nodes(slabs, state))
+    air, slab = zone_temperatures(p, state)
+    return air.tolist(), slab.tolist()
 
 
 def zone_room_heat(zones: Sequence[Zone], columns: Sequence[float]) -> tuple[float, ...]:
