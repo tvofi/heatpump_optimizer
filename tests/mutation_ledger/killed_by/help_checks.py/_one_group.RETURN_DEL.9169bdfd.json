@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_one_group RETURN_DEL 9169bdfd",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return part(LOOK if low else SHOWN, \"group_below\" if low else \"group_now\", where=group[\"sensor\"], n=n, c=celsius, lo=lowest)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:obeyed BOOLOP cb67b483",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if ev(\"C.paths\") is not None and not _usable(ev):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if ev(\"C.paths\") is not None or not _usable(ev):`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

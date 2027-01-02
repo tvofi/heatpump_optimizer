@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_calculated RETURN_DEL 63e56fd9",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return one(CANNOT, \"breach_calculated\" if causes else \"breach_calculated_unknown\", gap=gap, causes=causes)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

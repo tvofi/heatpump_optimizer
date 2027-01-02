@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_plan_keeps CMP_BOUND fdbd3236",
+  "killed_by": "tests/help_checks.py",
+  "old": "        LOOK if gap > ev(\"C.notice_above_k\") else SHOWN,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`LOOK if gap >= ev(\"C.notice_above_k\") else SHOWN,`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

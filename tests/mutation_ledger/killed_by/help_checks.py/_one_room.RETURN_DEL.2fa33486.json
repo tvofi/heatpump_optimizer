@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_one_room RETURN_DEL 2fa33486",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return part(SHOWN, \"room\" if wanted is not None else \"room_bare\", n=n, c=celsius, wanted=wanted)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

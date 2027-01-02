@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:options_step GUARD_OFF 7f0fa22d",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if (coord := getattr(flow._entry, \"runtime_data\", None)) is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:rooms BOOLOP 12775a2d",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if two and ev(\"D.reading_ok.lower_floor_temperature\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if two or ev(\"D.reading_ok.lower_floor_temperature\"):`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

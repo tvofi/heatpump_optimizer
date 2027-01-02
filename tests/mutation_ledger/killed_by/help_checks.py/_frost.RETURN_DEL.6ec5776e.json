@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_frost RETURN_DEL 6ec5776e",
+  "killed_by": "tests/help_checks.py",
+  "old": "        return [part(LOOK if ev.symptom in \"BEG\" else SHOWN, code)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

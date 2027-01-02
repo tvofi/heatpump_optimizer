@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:hot_water BOOLOP 1c7037b8",
+  "killed_by": "tests/help_checks.py",
+  "old": "    low = need is not None and celsius < need",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`low = need is not None or celsius < need`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

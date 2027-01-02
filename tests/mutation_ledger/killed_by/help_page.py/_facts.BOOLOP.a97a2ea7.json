@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_facts BOOLOP a97a2ea7",
+  "killed_by": "tests/help_checks.py",
+  "old": "        \"health_read\": bool(health and health.readings),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`\"health_read\": bool(health or health.readings),`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_nearest RETURN_DEL 66ceefca",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return min(pairs, key=lambda pair: pair[0] - pair[1], default=(None, None))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

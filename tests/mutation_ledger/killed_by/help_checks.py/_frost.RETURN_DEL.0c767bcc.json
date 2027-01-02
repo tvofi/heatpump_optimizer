@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_frost RETURN_DEL 0c767bcc",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return [part(FINE, \"frost_off\", (\"V.frost_hold.reading_c\",))]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

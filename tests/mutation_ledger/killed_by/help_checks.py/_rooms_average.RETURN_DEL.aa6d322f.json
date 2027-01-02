@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_rooms_average RETURN_DEL aa6d322f",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return part(LOOK, \"average_low\", c=average, lo=lowest) if low else part(SHOWN, \"average_only\", c=average)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

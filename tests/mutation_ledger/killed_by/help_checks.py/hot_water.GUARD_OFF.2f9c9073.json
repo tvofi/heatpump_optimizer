@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:hot_water GUARD_OFF 2f9c9073",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if not ev(\"C.tank_read\"):  # the sensor the store itself reads, whichever setting it stands under",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the sensor the store itself reads, whichever setting it stands under`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
