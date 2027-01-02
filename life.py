@@ -149,6 +149,8 @@ def live(tree, house, cycles, out, disk, bad, seed):
             text = f"{value:.4f}"
             if rnd.random() < bad:
                 text = rnd.choice(MISSPOKEN)
+                if name in ("solar", "fee", "export") and text == "1e300":
+                    text = "1e400"  # no range bounds these three, on either tree: one such reading would hide all that follows
                 told += 1
             hass.states.set(f"sensor.{name}", FakeState(text, last_updated=t, unit=u or None))
         hass.states.set("binary_sensor.stove", FakeState("on" if 17 < h < 21 else "off", last_updated=t))
@@ -198,7 +200,7 @@ def live(tree, house, cycles, out, disk, bad, seed):
         json.dump(storage._DISK, f)
     learnt = json.loads(storage._DISK.get(next((k for k in storage._DISK if "thermal_learning" in k), ""), "{}"))
     print(f"{house}: {cycles} quarter-hours, {plans} with a plan, {told} misspoken readings, {len(hass.services.calls)} calls, {len(entities)} entities, "
-          f"{len(storage._DISK)} stores, samples { {k: v for k, v in learnt.items() if k.endswith('samples')} }, units {' '.join(unit.values())}")
+          f"{len(storage._DISK)} stores, samples { {k: v for k, v in learnt.items() if k.endswith('samples')} }, units {' '.join(unit.values())}, cpu {sum(os.times()[:2]):.0f} s")
 
 
 def timeless(value):
