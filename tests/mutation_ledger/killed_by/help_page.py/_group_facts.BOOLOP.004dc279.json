@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_group_facts BOOLOP 004dc279",
+  "killed_by": "tests/help_checks.py",
+  "old": "        if sensor and sensor == cfg.indoor_temp_entity:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if sensor or sensor == cfg.indoor_temp_entity:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

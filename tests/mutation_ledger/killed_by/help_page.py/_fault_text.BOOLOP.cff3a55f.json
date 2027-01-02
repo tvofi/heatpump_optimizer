@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_fault_text BOOLOP cff3a55f",
+  "killed_by": "tests/help_checks.py",
+  "old": "    said = [s.state for s in states if s is not None and s.state not in (*_UNREAD, \"\")]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`said = [s.state for s in states if s is not None or s.state not in (*_UNREAD, \"\")]`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_no_figure RETURN_DEL c195395c",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return one(LOOK if under else SHOWN, \"under\" if under else \"no_limit\", low=low, lo=floor)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

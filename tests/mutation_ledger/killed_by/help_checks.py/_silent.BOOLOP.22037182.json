@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_silent BOOLOP 22037182",
+  "killed_by": "tests/help_checks.py",
+  "old": "    out = [part(SHOWN, \"quiet\", role=role) for role, r in readings.items() if not r[\"ok\"] and r[\"quiet\"]]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`out = [part(SHOWN, \"quiet\", role=role) for role, r in readings.items() if not r[\"ok\"] or r[\"quiet\"]]`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

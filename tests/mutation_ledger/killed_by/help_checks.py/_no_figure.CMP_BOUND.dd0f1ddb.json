@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_no_figure CMP_BOUND dd0f1ddb",
+  "killed_by": "tests/help_checks.py",
+  "old": "    under = low is not None and floor is not None and low < floor - _UNDER_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`under = low is not None and floor is not None and low <= floor - _UNDER_K`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

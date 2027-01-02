@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_start.py:steps_of BOOLOP 03e6c2a1",
+  "killed_by": "tests/help_checks.py",
+  "old": "        if mould is not None and i < len(mould):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if mould is not None or i < len(mould):`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

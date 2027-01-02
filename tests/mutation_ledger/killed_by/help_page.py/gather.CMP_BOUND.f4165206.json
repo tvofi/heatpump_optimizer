@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:gather CMP_BOUND f4165206",
+  "killed_by": "tests/help_checks.py",
+  "old": "            data[\"plan_stale\"] = data[\"plan_age_minutes\"] > src.stale_limit_min",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`data[\"plan_stale\"] = data[\"plan_age_minutes\"] >= src.stale_limit_min`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
