@@ -2834,8 +2834,7 @@
         "efficiency_no_meter": "Es ist kein Stromzähler für die Pumpe eingerichtet.",
         "efficiency_unmeasured": "Nicht gemessen: Die Zähler gaben nichts her, woran man es beurteilen könnte.",
         "efficiency_last": "{cop}, gemessen am {at}. Bisher zu wenig zum Vergleichen.",
-<<<<<<< HEAD
-        "efficiency_as_before": "{cop}, wie früher bei gleichem Wetter.",
+        "efficiency_as_before": "{cop}, was die Pumpe bei gleichem Wetter sonst liefert.",
         "copy_report": "Kopieren Sie dies, wenn Sie um Hilfe bitten. Es nennt keinen Sensor, keinen Raum und keine Person:",
         "name_prices": "Strompreise",
         "name_forecast": "Wetter- und Sonnenprognose",
@@ -2855,10 +2854,6 @@
         "notices_no_record": "Nicht bekannt, bis die Sensoren einmal gelesen wurden.",
         "notices_open": "{notice}. Es steht unter Reparaturen in Home Assistant.",
         "notices_none": "Keine."
-=======
-        "efficiency_as_before": "{cop}, was die Pumpe bei gleichem Wetter sonst liefert.",
-        "copy_report": "Kopieren Sie dies, wenn Sie um Hilfe bitten. Es nennt keinen Sensor, keinen Raum und keine Person:"
->>>>>>> r13-help-page-2
       }
     },
     "help_symptom": {

@@ -2834,8 +2834,7 @@
         "efficiency_no_meter": "Pumpulle ei ole määritetty sähkömittaria.",
         "efficiency_unmeasured": "Ei mitattu: mittarit eivät antaneet mitään, mistä sen voisi arvioida.",
         "efficiency_last": "{cop}, mitattu {at}. Vertailtavaa on toistaiseksi liian vähän.",
-<<<<<<< HEAD
-        "efficiency_as_before": "{cop}, kuten ennen samassa säässä.",
+        "efficiency_as_before": "{cop}, minkä pumppu tavallisesti antaa samassa säässä.",
         "copy_report": "Kopioi tämä, jos haluat pyytää apua. Siinä ei mainita anturia, huonetta eikä henkilöä:",
         "name_prices": "Sähkön hinnat",
         "name_forecast": "Sää- ja aurinkoennuste",
@@ -2855,10 +2854,6 @@
         "notices_no_record": "Ei tiedossa ennen kuin anturit on luettu kerran.",
         "notices_open": "{notice}. Se on Home Assistantin Korjaukset-kohdassa.",
         "notices_none": "Ei mitään."
-=======
-        "efficiency_as_before": "{cop}, minkä pumppu tavallisesti antaa samassa säässä.",
-        "copy_report": "Kopioi tämä, jos haluat pyytää apua. Siinä ei mainita anturia, huonetta eikä henkilöä:"
->>>>>>> r13-help-page-2
       }
     },
     "help_symptom": {

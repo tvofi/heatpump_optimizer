@@ -2834,8 +2834,7 @@
         "efficiency_no_meter": "Det er ikke satt opp en strømmåler for pumpen.",
         "efficiency_unmeasured": "Ikke målt: målerne ga ingenting å bedømme det på.",
         "efficiency_last": "{cop}, målt {at}. For lite så langt å sammenligne med.",
-<<<<<<< HEAD
-        "efficiency_as_before": "{cop}, som før i samme vær.",
+        "efficiency_as_before": "{cop}, det pumpen pleier å gi i samme vær.",
         "copy_report": "Kopier dette hvis du vil be om hjelp. Det nevner ingen sensor, ikke noe rom og ingen person:",
         "name_prices": "Strømpriser",
         "name_forecast": "Vær- og solprognose",
@@ -2855,10 +2854,6 @@
         "notices_no_record": "Ikke kjent før sensorene er lest én gang.",
         "notices_open": "{notice}. Det står under Reparasjoner i Home Assistant.",
         "notices_none": "Ingen."
-=======
-        "efficiency_as_before": "{cop}, det pumpen pleier å gi i samme vær.",
-        "copy_report": "Kopier dette hvis du vil be om hjelp. Det nevner ingen sensor, ikke noe rom og ingen person:"
->>>>>>> r13-help-page-2
       }
     },
     "help_symptom": {

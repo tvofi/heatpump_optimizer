@@ -2834,8 +2834,7 @@
         "efficiency_no_meter": "No electricity meter for the pump is set up.",
         "efficiency_unmeasured": "Not measured: the meters gave nothing to judge it by.",
         "efficiency_last": "{cop}, measured {at}. Too little so far to compare.",
-<<<<<<< HEAD
-        "efficiency_as_before": "{cop}, as before in the same weather.",
+        "efficiency_as_before": "{cop}, what this pump usually gives in the same weather.",
         "copy_report": "To ask for help, copy this. It names no sensor, room or person:",
         "name_prices": "Electricity prices",
         "name_forecast": "Weather and sun forecast",
@@ -2855,10 +2854,6 @@
         "notices_no_record": "Not known until the sensors have been read once.",
         "notices_open": "{notice}. It stands under Repairs in Home Assistant.",
         "notices_none": "None."
-=======
-        "efficiency_as_before": "{cop}, what this pump usually gives in the same weather.",
-        "copy_report": "To ask for help, copy this. It names no sensor, room or person:"
->>>>>>> r13-help-page-2
       }
     },
     "help_symptom": {
