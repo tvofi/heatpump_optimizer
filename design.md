@@ -1,7 +1,7 @@
 # Design: R13-HOT-WATER-WISH, hot water by a chosen time and the water heater entity
 
 Measured on `869c7fca3aa2` (timed-wish's working head, which holds the wish record) with hot-water-step's prototype (`760f1c82d32e`, arm `rowsw`) laid on for
-every plan. Neither is merged: section 7 says what to read again. `spike/` holds the prototype (`prototype.patch`), the harnesses and the outputs; it never merges.
+every plan. On timed-wish's later head `bccde33e9013` (its record unchanged) the prototype joins with one line to settle by hand and `due.py` and `block.py` give the same. Neither is merged: section 7 says what to read again. `spike/` holds the prototype (`prototype.patch`), the harnesses and the outputs; it never merges.
 Group entry: `plan/r13`, ADR-R13-003. Issue #4242; no finding, so no finder's harness: the fixture is synthetic, `spike/wish.py`.
 Its reporter's case: 45 C by 10:40 on Friday, set-point 55, idle 40, a pump that needs the tank to fall before it starts, and no hold afterwards.
 
@@ -48,7 +48,7 @@ Rules added, each with its reason. **One step ahead, an hour once late** (3): a 
 
 The documented work-round (a week window for one evening, then taking it out again) in `docs/configuration.md` and `README.md`. No code: nothing did this before.
 
-## 4. Measured (one price day a house, -8 C unless named, 45 C asked for 19:00)
+## 4. Measured (first price day, -8 C unless named, 45 C asked for 19:00)
 
 | kind of house (`wish.py plans`) | tap at 19:00 | the day's cost, SEK | K h of rooms under 20.5 C |
 |---|---|---|---|
@@ -62,6 +62,8 @@ The documented work-round (a week window for one evening, then taking it out aga
 | away (floors 20, no use), tank still warm | 46.8 both | 0 | 0 |
 
 - **Null**: with no wish the plan is bit for bit the unpatched tree's in 21 of 21 houses (`wish.py null`) and the whole captured result in 43 of 43 scenarios (`matrix.py null`).
+- **Three price days** (six houses, `out/days.txt`): met in all 18. A day costs 0.6 to 2.0 SEK more with a tank of its own, 0.8 to 1.7 layered, 7 to 9 mixed (the whole store must be warm). Rooms: 5 K h less cold to 1.9 more.
+  A **full** tank is not reached where the pump waits for a 10 K fall: 48.4 to 48.8 of 50 C. Point 6 says so; no charge is invented.
 - **The scenarios of `tests/golden.py` with hot water, and houses of 1, 3 and 5 zone groups** (`matrix.py`): the wish is met in 43 of 43, disinfection due, 48 h and 6 h horizons, wood coil, fuse guard, tariffs, negative prices, the away setback and external heat among them; the savings' reference never moves.
   The hot water itself is 0.1 to 0.5 kWh more. The day's bill moves by up to 6 SEK either way in two-zone houses, and that is not the wish: 45.0 C gives 75.31 SEK, 45.1 C gives 68.55, no wish 70.10 (`hop.py`). The rooms' descent ends elsewhere at any small change, which R13-SEAM-OBJECTIVE owns; `hop.py` goes to it as a test.
 - **How long it holds.** Two showers, 1.3 kWh each, half an hour apart (`wish.py shower`; own tank): holding the hour costs 2.36 SEK over the next 1.75 h, and the second shower starts at 44.9 C; ending when reached costs
@@ -85,8 +87,8 @@ The documented work-round (a week window for one evening, then taking it out aga
 the circulation pump (`vvc_should_run_at`; it runs its lead time up to the wish and stops when the wish is met), the block's release (`_window_open`). Without, on purpose: `dhw_learning.py`, `dhw_draws.py` and `setup_history.py`, which describe the household's habit, not one evening.
 `tests/entities.py` counts these readers (`_FW_DISPOSITIONS`): each new one gets its line.
 
-Together with: **boost**, hotter, wins; **block**: released inside the wish as inside a window; **pins** win and the shortfall is shown; **disinfection due** and a **48 h horizon**: in `matrix.py`; **Away**: an explicit wish acts, and pressing Away later leaves it (one charge at most); **wood coil**: its heat counts
-first, in `matrix.py`; **summer time**: instants, and a bare time in the skipped hour reads as the return time's parser does. Price area and currency do not enter.
+Together with: **boost**, hotter, wins; **block**: released inside the wish as inside a window (`block.py`); **pins** win and the shortfall is shown; **disinfection due** and a **48 h horizon**: in `matrix.py`; **Away**: an explicit wish acts, and pressing Away later leaves it (one charge at most); **wood coil**: its heat counts
+first, in `matrix.py`; **summer time**: instants, and a bare time in the skipped hour reads as the return time's parser does. A **mixed tank nobody has said is mixed** is planned as layered, so its expected temperature is too high until the standing notice is answered (ruled). Price area and currency do not enter.
 
 ## 7. Evidence, commits, order
 
@@ -102,8 +104,8 @@ the files touched (first try: `_dhw_next_window_hours` to `dhw_schedule.py`, whe
 
 **Read again when they merge**: R13-TIMED-WISH (`_store_payload`, `_adopt_stored`, `next_end`, which gains `now` here); R13-HOT-WATER-STEP (`settle`'s servable needs: the late ask was measured on its prototype, repeat it); R13-SEAM-OBJECTIVE and R13-SEAM-PINS (`_dhw_window_floors`' signature: pass the horizon, not one more argument);
 R13-THERMOSTAT (the `value` field); R13-SEAM-LIFECYCLE (`PLATFORM_LIST`). Order as in HOT-FILES.
-**Carries out**: R13-FAMILY-VIEW, the card's button and the chart's mark; R13-QUICK-SOLVE, the price of a wish before it is pressed (0.03 to 7.9 SEK, so worth showing). None in.
-**Not run**: `tests/run.sh`, `tests/stress.py`, the golden lane, a real Home Assistant, a second price day, EUR and NOK areas, a store that loops its circulation, the speed on a Pi (one comparison a step, no further solve).
+**Carries out**: R13-FAMILY-VIEW, the card's button and the chart's mark; R13-QUICK-SOLVE, the price of a wish before it is pressed (0 to 9 SEK, so worth showing). None in.
+**Not run**: `tests/run.sh`, `tests/stress.py`, the golden lane, a real Home Assistant, EUR and NOK areas, a store that loops its circulation, the speed on a Pi (one comparison a step, no further solve).
 
 ## 8. What a home sees, and what the owner decides
 
