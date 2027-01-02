@@ -802,9 +802,9 @@ def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
 def running_kw(draw: DrawRange | None, drawn_kw: float, params: Any) -> float:
     """``drawn_kw`` where it is more than standby (:func:`above_standby_kw`), else ``0.0``.
 
-    Under :func:`meter_on_kw` the two readers part on purpose: the minimum may be entered too
-    high, or ``drawn_kw`` be the mean of a cycle the pump ran part of, so its heat is booked; or
-    a standby is not learned yet, so no start is counted. So they do under ``RUNNING_FLOOR_KW``
+    Under :func:`meter_on_kw` the two readers part on purpose. Heat is booked, since the minimum
+    may be entered too high, or ``drawn_kw`` be the mean of a cycle the pump ran part of. No
+    start is counted, since it may be a standby not learned yet. They part too under ``RUNNING_FLOOR_KW``
     with a minimum below twice that, where a run is counted and no heat booked."""
     return float(drawn_kw) if drawn_kw >= above_standby_kw(draw, params) else 0.0
 

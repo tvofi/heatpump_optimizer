@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:_aperture_slope CLAMP_DROP 9fe59f67",
-  "killed_by": "tests/features_model.py",
-  "old": "    held = min(m[\"k\"], 1.0 / (steady + (SOLAR_APERTURE_ALPHA - steady) * (1.0 - SOLAR_APERTURE_ALPHA) ** (2.0 * past)))",
-  "reason": "CLAMP_DROP (`held = (m[\"k\"])`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
-}

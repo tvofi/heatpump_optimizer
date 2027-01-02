@@ -149,7 +149,7 @@ class DriftDays:
 
     def follow(self, now: datetime, clean: bool, decided: bool, away: bool) -> None:
         """Close one interval: ``clean``, the room moved in it by the plan's heat and the house's
-        loss alone; ``decided``, the plan decides the pump's heat in this house: where it does
+        loss alone; ``decided``, the plan decides the pump's heat in this house. Where it does
         not, the pump's own choices would be most of a long promise's error. Leaving and coming home
         (``away`` turns) put a new plan in force, which the promises before it do not know."""
         since = not_ahead(self.clean_since, now)
@@ -173,7 +173,7 @@ class DriftDays:
 
     def closed_day_error(self, today: date) -> float | None:
         """The mean error of the day before ``today``, °C, by the longest lead of which
-        ``DRIFT_MIN_PROMISES`` settled; ``None`` where that day says nothing: no such lead, or
+        ``DRIFT_MIN_PROMISES`` settled. ``None`` where that day says nothing: no such lead, or
         a small error of the short one where the long one is the judge."""
         by_lead = self.days.get((today - timedelta(days=1)).isoformat(), {})
         judged = next(((lead, total / count) for lead in DRIFT_LEADS_H for total, count in [by_lead.get(lead, (0.0, 0))]

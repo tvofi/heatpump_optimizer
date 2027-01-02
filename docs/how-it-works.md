@@ -475,44 +475,6 @@ Building first, tank second, is the cheap order. The cost of that choice is that
 the valve does not prevent the house overheating — the optimizer's comfort
 limits do.
 
-### How strong the emitters are, before anything is measured
-
-Behind a mixing valve the plan has to know how much heat the radiators or floor
-loops give at each water temperature. Until the house has shown it, there are two
-figures to go by:
-
-- what the emitters must give for the house to hold 21 °C when it is −15 °C
-  outside, with radiators at 55 °C water, fan convectors at 45 °C and floor
-  heating at 35 °C, or the size you entered;
-- what the heat pump's full output implies.
-
-The plan takes the **weaker** of the two for each zone. If it believed in emitters
-stronger than they are, it would send water too cool and leave the rooms cold; the
-opposite mistake costs some efficiency. So a house with radiators and a large heat
-pump is planned with a warmer tank than its pump's size alone would suggest, and
-a floor whose loops fit the pump is planned by the pump's figure. A size you
-enter for every emitter in a zone is used as it stands.
-
-With a tank sensor, a sensor after the valve and the heat pump's heat or power,
-the plan measures the real strength within days and moves from this start towards
-it. Where the optimizer writes the valve's water temperature, it never asks for
-more than 45 °C with a floor loop behind the valve, or 55 °C without one.
-
-A heat loss learned beside the heat pump's figure may have grown to make up for it.
-Such a value stays, and its count starts over once, so the next dark hours can
-correct it quickly.
-
-Until the emitters are measured, a room warmer than expected can mean two things:
-the house loses less heat than you configured, or its emitters are stronger than
-the plan believes. What tells them apart is how much heat the house got. The
-learning reads that from a sensor in a tank of 100 litres or more, or from a heat
-meter on the house circuit, and then follows the house both ways. Without either
-it does not go below the heat loss you configured, nor below the configured share
-of a floor, so no room is planned too cold. The price is that a house better
-insulated than configured is planned as configured until its emitters are
-measured. In a house with two floors, each floor is taken to get the share of the
-heat you configured for it.
-
 **Storing hot is not free.** A heat pump loses efficiency the hotter it must
 push water, and that penalty is the whole economics of a thermal store: it
 decides whether moving heat into a cheap hour pays. The model accounts for it,

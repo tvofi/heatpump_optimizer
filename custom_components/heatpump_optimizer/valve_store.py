@@ -26,7 +26,7 @@ from .const import (
 )
 from .emitters import (
     emitter_circuits,
-    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, loop_running, steepening, valve_ua, zone_conductances, zone_heat,
+    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -979,10 +979,11 @@ def nzone_flow_set(
         flows = _bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
     else:
         flows = _straight_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
-    if p.emitters_rated or not p.valve_flow_written:
+    if (p.emitter_evidence <= 0.0 and not p.emitter_output) or not p.valve_flow_written:
         return flows
-    cap = _written_flow_cap(p)
-    return [min(f, cap) for f in flows]
+    limit, today = _written_flow_cap(p), replace(p, emitter_evidence=0.0, emitter_output=())
+    base = nzone_flow_set(today, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw)
+    return [min(f, max(limit, b)) for f, b in zip(flows, base)]
 
 
 def _nzone_steady(
@@ -1205,12 +1206,9 @@ class ValveCurveShift:
 
     def observe(
         self, outlet: float | None, tank: float | None, rooms: Sequence[float | None],
-        target: float, curve: float, *, mode: str, max_flow_c: float, now_h: float, running: bool,
+        target: float, curve: float, *, mode: str, max_flow_c: float | None, now_h: float,
     ) -> str | None:
-        """Fold one cycle's outlet sample; returns its owner without touching shift unless ``"shift"``.
-
-        Water colder than the curve is a valve set low or water that stands, so it is folded only where the loop is
-        seen ``running``. Warmer water has the one cause."""
+        """Fold one cycle's outlet sample; returns its owner without touching shift unless ``"shift"``."""
         if mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
             return None
         owner = valve_sample_owner(outlet, tank, rooms, target)
@@ -1218,16 +1216,14 @@ class ValveCurveShift:
             return owner
         lb = outlet - curve
         regulating = outlet <= tank - VALVE_REGULATING_MARGIN_K
-        if lb < 0.0 and not running:
-            if regulating:  # either cause ends a shift upwards; water as cool as its tank shows neither
-                self.shift_k = min(self.shift_k, 0.0)
-            return "shift"
         active = self.current(now_h)
         if not regulating and lb <= 0.0:
             if active < lb:
                 self.shift_k = float(max(VALVE_SHIFT_MIN_K, lb))
             return "shift"
-        raw = min(lb if regulating else max(active, lb), max_flow_c - curve)
+        raw = lb if regulating else max(active, lb)
+        if max_flow_c is not None and curve + raw > max_flow_c:
+            raw = max_flow_c - curve
         self.shift_k = float(min(VALVE_SHIFT_MAX_K, max(VALVE_SHIFT_MIN_K, raw)))
         if regulating or lb >= active:
             self.updated_at_h = now_h
@@ -1265,8 +1261,7 @@ def observe_valve_shift(
     p = model.params
     if p.nzone_active or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
         return 0.0
-    running = loop_running(reader)
-    if not shift.loop_ready(loop_still or running is False, now_h):
+    if not shift.loop_ready(loop_still or loop_stopped(reader), now_h):
         return 0.0
     target = p.mixing_valve_target or p.comfort_ceiling
     outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
@@ -1284,6 +1279,6 @@ def observe_valve_shift(
     curve = model.flow_target_for_indoor(target, state.outdoor_temperature)
     shift.observe(
         None if defrosted else outlet.ok_value, tank_c, rooms, target, curve,
-        mode=p.mixing_valve_mode, max_flow_c=p.buffer_max_temp, now_h=now_h, running=bool(running),
+        mode=p.mixing_valve_mode, max_flow_c=p.buffer_max_temp, now_h=now_h,
     )
     return shift.current(now_h, outlet_fresh=outlet.ok_value is not None)

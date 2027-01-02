@@ -5252,8 +5252,10 @@ _p2_tail_unfenced = {
     k: (_p2_fails(_p2_scan({**_P2_SOURCES, "coordinator.py": src}, _P2_REGISTRY)), _p2_fence_fails(src))
     for k, src in _p2_tail_planted.items()
 }
-# The step gone, fence and call: nothing strays, so only ``requires`` answers.
-_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_TAIL_UNFENCES["hand_back"][0], "pass"))
+# The step gone, fence and call, from the cycle and from the minute tick: nothing strays, so only ``requires`` answers.
+_P2_HAND_BACK = _P2_TAIL_UNFENCES["hand_back"][0]
+_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_HAND_BACK, "pass").replace(
+    _P2_HAND_BACK.replace("_async_hand_back, self)", "_async_hand_back, coord)"), "pass"))
 _p2_new_fence_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
     _P2_TAIL_RETURN,
     '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
@@ -54001,10 +54003,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
     ('thermal_learning.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('thermal_learning.py', 'ThermalLearning._propagated_slab'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'), ('thermal_learning.py', 'ThermalLearning.measured_heat_kw')), "replays the slab on the meter's slab split and interval heat"),
-    ('thermal_learning.py', 'ThermalLearning._replay_fabric'): ('non_parameter', 'replays one interval for the fabric learners, which fold behind their own guards'),
     ('thermal_learning.py', 'ThermalLearning._replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('thermal_learning.py', 'ThermalLearning._replay_interval'): ('non_parameter', "runs the replay step with the interval's heat; folds nothing"),
-    ('thermal_learning.py', '_probed_tank_c'): ('non_parameter', "the tank probe's reading, behind the store gate; its callers fold behind their own guards"),
     ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'unplanned_charge'),), "the freeze evidence is the meter's own answer for the interval"),
     ('thermal_learning.py', 'ThermalLearning._space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),

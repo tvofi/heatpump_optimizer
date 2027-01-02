@@ -6,11 +6,13 @@ that zone's air; floor heating heats that zone's slab (:func:`floor_slabs`).
 
 A circuit gives ``ua * x * (x / 30 K) ** bend``, ``x`` being its flow less what it
 heats: a straight line for floors and fan convectors, 1.3 as the whole power for radiators.
+The nameplate figure is a straight line for every kind, so the bend grows with the evidence.
 
-Two figures say how strong a circuit is before the house has shown it: its first figure, by its
-told size or sized on the configured loss (:func:`emitter_ends`), and the pump's nameplate output
-over 15 K. Behind a throttling valve the plan starts at the weaker (:func:`start_uas`), and
-``emitter_learning``'s strengths carry it on from there (ADR-R13-008)."""
+The nameplate output over 15 K makes a house's emitters several times too strong
+where the pump is large for the house; the figure sized on the house's own loss
+is the other end. ``ThermalParameters.emitter_evidence`` says how far this house has shown
+itself to be from the nameplate (R12-OWNER-EMITTER-CONDUCTANCE); once ``emitter_learning`` publishes
+strengths, they carry the conductance, starting at the nameplate's, and the evidence the bend (#5067)."""
 
 from __future__ import annotations
 
@@ -146,8 +148,8 @@ def zone_ids(two_zone: bool) -> tuple[str, ...]:
 Told = tuple[tuple[Emitter, ...], ...]
 
 
-def zone_entries(p: ThermalParameters) -> Told:
-    """What the house says each zone has, which is what the model runs it on: the configured list, else the one kind its floor's answer names.
+def told_entries(p: ThermalParameters) -> Told:
+    """What the house says each zone has: the configured list, else the one kind its floor's answer names.
 
     A house that never answered for both floors has radiators above and floor heating
     below; one zone without an answer has floor heating. So has a house of zone
@@ -159,6 +161,16 @@ def zone_entries(p: ThermalParameters) -> Told:
         kinds = p.upper_floor_emitter, p.lower_floor_emitter
     listed = dict(p.zone_emitters)
     return tuple([listed.get(zone) or (Emitter(kind),) for zone, kind in zip(zone_ids(p.two_zone_enabled), kinds)])
+
+
+def floor_kinds(told: Told) -> Told:
+    """What the model runs each zone on: every zone runs the emitters it is told."""
+    return told
+
+
+def zone_entries(p: ThermalParameters) -> Told:
+    """Each zone's emitters as the model runs them (:func:`floor_kinds`)."""
+    return floor_kinds(told_entries(p))
 
 
 def _form_places(two_zone: bool) -> dict[str, str]:
@@ -363,6 +375,13 @@ def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
     return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
 
 
+def setup_heat_share(ratio: float, upper: str, lower: str) -> float:
+    """The share the setup stores for the upper floor with ``ratio`` of the area: its part of the heat where the
+    model runs both floors as told, else the radiators' part, as the model of before reads it."""
+    told = (Emitter(upper),), (Emitter(lower),)
+    return ratio if floor_kinds(told) == told else _radiators_part(ratio, (upper, lower))
+
+
 def _radiators_part(ratio: float, kinds: tuple[str | None, str | None]) -> float:
     return sum([part for part, kind in zip((ratio, 1.0 - ratio), kinds) if kind == EMITTER_RADIATORS], 0.0)
 
@@ -401,9 +420,10 @@ class House(NamedTuple):
     (:func:`circuit_nodes`); ``direct``, whether it drinks raw tank water, around the valve; ``masses`` it heats, kWh/K.
     ``alone`` where each zone has one circuit, so its heat is the zone's. ``bend`` is the largest of theirs.
 
-    ``ua`` is every circuit's conductance behind a valve, kW/K, and ``c_buf`` the tank's capacity, kWh/K.
+    ``ua`` is every circuit's conductance behind a valve, kW/K, and ``curve_ua`` the one the trajectory's curve
+    is asked with, which ``through`` carries to each zone's air. ``c_buf`` is the tank's capacity, kWh/K.
     ``stiffness`` is the fastest rate no weather changes, 1/h, and ``air`` what each zone's air exchanges beside
-    its loss, kW/K, over which mass."""
+    its loss, kW/K, over which mass. ``today`` is the nameplate's house, where the plan's flow is written and evidence counts."""
 
     floors: Floors
     circuits: tuple[Circuit, ...]
@@ -413,13 +433,16 @@ class House(NamedTuple):
     alone: bool
     bend: float
     ua: float
+    curve_ua: float
+    through: tuple[float, ...]
     c_buf: float
     stiffness: float = 0.0
     air: tuple[tuple[float, float], ...] = ()
+    today: House | None = None
 
 
 def evidence_stay(p: ThermalParameters) -> str | None:
-    """Why this house's plan spends no learned strength, whatever its tank shows, or None.
+    """Why this house keeps the nameplate conductance whatever its tank shows, or None.
 
     Each is a plant whose draw the evidence cannot read, or whose split between the
     emitters nobody has told, so a truer total would steer it nowhere better."""
@@ -454,11 +477,6 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
     return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
 
 
-def nzone_start_uas(p: ThermalParameters) -> list[float]:
-    """Each zone group's kW/K before any sample: the weaker of its two figures, as :func:`start_uas`."""
-    return [min(nameplate, nzone_first_ua(p, group) or nameplate) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]
-
-
 def nzone_nameplate_uas(p: ThermalParameters) -> list[float]:
     """Each zone group's part of the nameplate conductance, kW/K, by its ``emitter_share``."""
     total = sum(group.emitter_share for group in p.zone_groups)
@@ -488,7 +506,7 @@ def _entry_circuits(p: ThermalParameters, floors: Floors) -> list[tuple[int, Emi
 
 
 def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """Each circuit's kW/K by the pump's nameplate, and its first figure, by its size or sized on the
+    """Each circuit's kW/K at evidence 0, the nameplate's, and at 1, by its size or sized on the
     configured loss. One zone's follow a 0 where the upper floor's would be."""
     power, design_dt, load = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored, configured_loss(p) * DESIGN_LIFT_K
     entries, none = _entry_circuits(p, floor_slabs(p)), () if p.two_zone_enabled else (0.0,)
@@ -496,52 +514,41 @@ def emitter_ends(p: ThermalParameters) -> tuple[tuple[float, ...], tuple[float, 
             (*none, *(_first_value(one, share * load, slab) for _, one, share, slab in entries)))
 
 
-def start_uas(p: ThermalParameters) -> tuple[float, ...]:
-    """Each circuit's kW/K before any sample: a zone's first figures, or its nameplate ones where those sum to less.
-
-    Neither is measured, and a belief too strong leaves the rooms cold where one too weak costs money. A zone
-    whose every size is told keeps its first figure: that is a fact about the emitter, the nameplate one about the pump.
-    A zone that loses nothing has no first figure."""
-    entries = _entry_circuits(p, floor_slabs(p))
-    rated, firsts = (end[-len(entries):] for end in emitter_ends(p))
-    out: list[float] = []
-    for zone in range(len(heat_shares(p))):
-        mine = [k for k, entry in enumerate(entries) if entry[0] == zone]
-        told = all(entries[k][1].size is not None for k in mine)
-        weaker = firsts if told or 0.0 < sum(firsts[k] for k in mine) <= sum(rated[k] for k in mine) else rated
-        out.extend(weaker[k] for k in mine)
-    return tuple(out)
-
-
-def _runs_on_law(p: ThermalParameters) -> bool:
-    """Whether the emitters draw from the tank by their own law: behind a valve that throttles, but for the nameplate's own curve."""
-    return not p.emitters_rated and mixing_valve.is_throttling(p.mixing_valve_mode)
-
-
 def _raw_uas_and_bends(
     p: ThermalParameters, entries: Sequence[tuple[int, Emitter, float, Slab | None]], ids: tuple[str, ...],
-) -> tuple[list[float], list[float]]:
-    """Each circuit's kW/K before its water is asked for, and its bend. Behind a valve that is the first figure times its zone's
-    learned strength, or :func:`start_uas` while the zone has none; else the heat is split by share, on straight lines."""
-    if p.nzone_active or not _runs_on_law(p):
-        power, design_dt = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored
-        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries)
-    learned = dict(p.emitter_output) if evidence_stay(p) is None else {}
-    firsts = emitter_ends(p)[1][-len(entries):]
-    return ([(first * learned[ids[zone]] if ids[zone] in learned else start) * p.emitter_open_part
-             for (zone, _, _, _), first, start in zip(entries, firsts, start_uas(p))],
-            [LAWS[one.kind].bend for _, one, _, _ in entries])
+) -> tuple[list[float], list[float], bool]:
+    power, design_dt, e = p.max_electrical_power * p.cop_nominal_floored, p.emitter_design_delta_t_floored, p.emitter_evidence
+    if evidence_stay(p) is not None:
+        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
+    learned = dict(p.emitter_output)
+    if learned:
+        firsts = emitter_ends(p)[1][-len(entries):]
+        return (
+            [float(first_ua) * float(learned.get(ids[zone], 1.0)) * p.emitter_open_part for (zone, _, _, _), first_ua in zip(entries, firsts)],
+            [LAWS[one.kind].bend * e for _, one, _, _ in entries],
+            True,
+        )
+    if e <= 0.0:
+        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries), False
+    return (
+        [a ** (1.0 - e) * b ** e * p.emitter_open_part for a, b in zip(*emitter_ends(p))][-len(entries):],
+        [LAWS[one.kind].bend * e for _, one, _, _ in entries],
+        True,
+    )
 
 
 def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
-    """The one owner of what the emitters take: every circuit, at the figure
-    and the bend :func:`_raw_uas_and_bends` gives it.
+    """The one owner of what the emitters take: every circuit, using learned
+    per-zone multipliers (``p.emitter_output``) when present, else the nameplate
+    figure moved towards the first value by ``p.emitter_evidence`` on a log
+    scale. At 0, or where :func:`evidence_stay` names a reason, the nameplate
+    expression itself.
 
     A circuit whose water stands gives nothing. The others keep their conductance
     behind a valve, scaled by ``p.emitter_open_part``; without one the pump's
     heat goes to them."""
     entries, ids = _entry_circuits(p, floor_slabs(p)), zone_ids(p.two_zone_enabled)
-    uas, bends = _raw_uas_and_bends(p, entries, ids)
+    uas, bends, used = _raw_uas_and_bends(p, entries, ids)
     water_map = dict(p.zone_water_moves)
     moves = [
         water_map.get(ids[zone], True) and (one.kind != EMITTER_FAN_CONVECTORS or ids[zone] not in p.still_fans)
@@ -549,27 +556,23 @@ def emitter_circuits(p: ThermalParameters) -> tuple[Circuit, ...]:
     ]
     if p.still_fans or p.zone_water_moves:
         uas = [ua * moving for ua, moving in zip(uas, moves)]
-    total = sum(uas) if moved(p) else 0.0
+    reweighted = bool(used or p.still_fans or p.zone_water_moves or p.emitter_open_part != 1.0)
+    total = sum(uas)
     return tuple(
-        Circuit(zone, one.kind, ua / total if total else share, ua, bend, slab, moving)
+        Circuit(zone, one.kind, ua / total if reweighted and total else share, ua, bend, slab, moving)
         for (zone, one, share, slab), ua, bend, moving in zip(entries, uas, bends, moves))
 
 
 def moved(p: ThermalParameters) -> bool:
     """Whether the circuits give anything but the nameplate figure."""
-    return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (not p.nzone_active and _runs_on_law(p))
-
-
-def starts_apart(p: ThermalParameters) -> bool:
-    """Whether a house without a learned strength runs on another figure than the pump's nameplate."""
-    return not p.emitter_output and _runs_on_law(p) and valve_ua(p) != valve_ua(replace(p, emitters_rated=True))
+    return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (
+        (bool(p.emitter_output) or p.emitter_evidence > 0.0) and evidence_stay(p) is None
+    )
 
 
 def valve_ua(p: ThermalParameters, circuits: tuple[Circuit, ...] | None = None) -> float:
-    """Every emitter's conductance behind a valve, kW/K: the circuits', or the zone groups' own; the nameplate's
-    whole output at the design flow-to-zone difference where nothing moves it."""
-    if p.nzone_active and _runs_on_law(p):
-        return float(circuit_total(zone_conductances(p)))
+    """Every emitter's conductance behind a valve, kW/K, backed out of the nameplate output at the
+    design flow-to-zone difference until the house's own evidence moves it (:func:`emitter_circuits`)."""
     return sum(c.ua for c in circuits or emitter_circuits(p)) if moved(p) else nameplate_ua(p)
 
 
@@ -594,23 +597,29 @@ def house_emitters(p: ThermalParameters) -> House:
     """This house's :class:`House`. A slab feeds around the valve in the layout that says so."""
     key = (
         p.two_zone_enabled, p.nzone_active, p.slab_fed_direct, p.mixing_valve_mode, p.valve_flow_written,
-        p.emitters_rated, p.emitter_output, p.upper_floor_emitter, p.lower_floor_emitter, p.zone_emitters,
+        p.emitter_evidence, p.emitter_output, p.upper_floor_emitter, p.lower_floor_emitter, p.zone_emitters,
         p.still_fans, p.room_thermal_mass, p.slab_thermal_mass, p.slab_heat_transfer_floored,
         p.upper_floor_thermal_mass, p.lower_floor_thermal_mass, p.upper_floor_area_ratio, p.heated_area_m2,
         p.upper_slab_fit, p.upper_floor_heat_loss, p.lower_floor_heat_loss, p.heat_loss_coefficient,
         p.buffer_tank_thermal_mass, p.buffer_max_temp, p.max_electrical_power, p.cop_nominal_floored,
         p.emitter_design_delta_t_floored, p.radiator_power_fraction, p.one_store, p.second_source,
-        p.emitter_open_part, p.zone_water_moves, p.zone_open_parts, p.zone_groups,
+        p.emitter_open_part, p.zone_water_moves, p.zone_open_parts,
     )
     if (hit := _HOUSE_CACHE.get(key)) is not None:
         return hit
     floors, circuits, direct = floor_slabs(p), emitter_circuits(p), p.two_zone_enabled and p.slab_fed_direct
+    ua = valve_ua(p, circuits)
+    curve_ua = circuit_total([c.ua for c in circuits]) if p.two_zone_enabled else ua
     house = House(
         floors, circuits, tuple([c.zone if c.slab is None else len(floors) + c.zone for c in circuits]),
         tuple([direct and c.slab is not None for c in circuits]), tuple(circuit_masses(p, circuits)),
-        len(circuits) == len(floors), max([c.bend for c in circuits]), valve_ua(p, circuits), buffer_capacity(p))
+        len(circuits) == len(floors), max([c.bend for c in circuits]), ua, curve_ua, (), buffer_capacity(p))
     stiffness, air = _stiffness(p, house)
-    return _cache_put(_HOUSE_CACHE, key, house._replace(stiffness=stiffness, air=air))
+    written = p.valve_flow_written and (p.emitter_evidence > 0.0 or bool(p.emitter_output)) and evidence_stay(p) is None
+    out = house._replace(
+        through=tuple(through_slabs(house, [c.share * curve_ua for c in circuits])), stiffness=stiffness, air=air,
+        today=house_emitters(replace(p, emitter_evidence=0.0, emitter_output=())) if written else None)
+    return _cache_put(_HOUSE_CACHE, key, out)
 
 
 def _stiffness(p: ThermalParameters, house: House) -> tuple[float, tuple[tuple[float, float], ...]]:
@@ -656,23 +665,32 @@ def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
 
 
 def zone_conductances(p: ThermalParameters) -> list[float]:
-    """Each zone's conductance behind a valve, kW/K, in the zones' order: for groups their learned
-    conductances, or :func:`nzone_start_uas` behind a valve and shares of the nameplate total without; else the sum of its circuits.
+    """Each zone's conductance behind a valve, kW/K, in the zones' order: learned
+    conductances or shares of the nameplate total for groups, or the sum of its circuits.
     Closed circuits (``zone_water_moves`` false) draw 0.0; partially calling groups scale
     by ``zone_open_parts`` (or ``emitter_open_part`` when unset)."""
     if p.nzone_active:
-        learned = dict(p.emitter_output) if _runs_on_law(p) and not p.one_store and not p.second_source else {}
+        learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.one_store and not p.second_source else {}
         moves = dict(p.zone_water_moves)
         open_parts = dict(p.zone_open_parts)
         out: list[float] = []
-        for group, unlearned in zip(p.zone_groups, nzone_start_uas(p) if _runs_on_law(p) else nzone_nameplate_uas(p)):
+        for group, nameplate in zip(p.zone_groups, nzone_nameplate_uas(p)):
             if not moves.get(group.group_id, True):
                 out.append(0.0)
                 continue
-            whole = nzone_first_ua(p, group) * float(learned[group.group_id]) if group.group_id in learned else unlearned
-            out.append(whole * open_parts.get(group.group_id, p.emitter_open_part))
+            if group.group_id in learned:
+                part = open_parts.get(group.group_id, p.emitter_open_part)
+                out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
+            else:
+                out.append(nameplate * p.emitter_open_part)
         return out
     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
+
+
+def through_slabs(house: House, uas: list[float]) -> list[Any]:
+    """The conductance from the water to each zone's air, kW/K: its circuits', one that heats a slab in series with it."""
+    return zone_heat(house, [
+        ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
 
 
 def circuit_masses(p: ThermalParameters, circuits: tuple[Circuit, ...]) -> list[float]:
@@ -713,28 +731,23 @@ def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig, two_zone: bool
 LOOP_MIN_FLOW_KG_S: Final = 0.02
 
 
-def loop_running(reader: Any) -> bool | None:
-    """Whether the space loop's water reads as moving now, None where nothing shows it (#4239, note 2; #5016).
+def loop_stopped(reader: Any) -> bool:
+    """Whether the space loop reads stopped now (#4239, note 2; #5016).
 
-    The space circulation pump's entity and the house circuit's flow meter are asked: either one that reads off, or
-    below :data:`LOOP_MIN_FLOW_KG_S`, says it stands, and unreadable entities say nothing.
+    True when the space circulation pump reads off or the house circuit flow
+    meter reads below :data:`LOOP_MIN_FLOW_KG_S`; unreadable entities say nothing.
     """
     read_bool = getattr(reader, "read_bool", None)
-    pump = read_bool(CONF_SPACE_PUMP_ENTITY) if callable(read_bool) else None
-    seen = pump.flag if pump is not None and pump.ok else None
-    if seen is False:
-        return False
+    if read_bool is not None:
+        pump = read_bool(CONF_SPACE_PUMP_ENTITY)
+        if pump.ok and pump.flag is False:
+            return True
     read_flow = getattr(reader, "read_flow_kg_s", None) or getattr(reader, "read", None)
     if read_flow is None:
-        return seen
+        return False
     try:
         flow = read_flow(CONF_HOUSE_FLOW_METER_ENTITY)
     except KeyError:
-        return seen
+        return False
     val = getattr(flow, "ok_value", getattr(flow, "value", None))
-    return val >= LOOP_MIN_FLOW_KG_S if flow.ok and val is not None else seen
-
-
-def loop_stopped(reader: Any) -> bool:
-    """Whether the space loop reads stopped now: :func:`loop_running`'s no, never its silence."""
-    return loop_running(reader) is False
+    return bool(flow.ok and val is not None and val < LOOP_MIN_FLOW_KG_S)
