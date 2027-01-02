@@ -145,3 +145,4 @@
 1798858009 HB alive
 1798858618 HB alive
 1798858888 CKPT new frozen head 009d3d72242dfd3d70c03a82b290d50b733e146f; d998f31dcc had three reds of its own (darkness rule's module), repaired snapshot 7e1c925d7516
+1798859219 CKPT frozen head 4c0dd1585af395d530cf26602e4dd1848d9cd092; final gate, entities, revert proof and null control run on it snapshot 7c254a72f120
