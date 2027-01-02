@@ -29,10 +29,11 @@ Closes #5460
 - **Two installations (#5200).** Each has its own notice, and one's Fix takes down its own.
 - **Removal (#5231).** Every notice of the entry goes with it, also one restored from before a restart.
 - **A feature switched off (#5232).** The two disinfection notices and the efficiency notice go when nothing can clear them any more.
-- **The clock set back (#5310).** The age of the plan, of the weather and of the last disinfection is unknown, not 0.
-- **The manual plan (#5112).** An update without plan data no longer sends the same message twice.
+- **The clock set back (#5310).** The age of the plan, of the weather and of the last disinfection is unknown, not 0. Six more limits on elapsed time no longer last the step longer: the peak guard's spacing of meter events, the what-if's, the weekly snapshot, the silent floor sensor, a write waiting for its echo, and a cooling mode sent back.
+- **The manual plan (#5112).** An update without plan data, or a time in Off, no longer sends the same message twice. An override taken back and set again to the same end is told again, as on main.
 - **Electric rescues in summer (#5321).** Each is saved when it is recorded.
-- **An update from v12.0.1.** A persistent notice that named no entry is handed to each entry once, with its text. Whether the user had ignored it is not carried over.
+- **An update from v12.0.0.** A notice that named no entry is handed to each enabled entry once, with its text, and stays ignored where it was. An entry whose own stores do not bear it out takes it down, also after a second start before the first whole cycle has ended.
+- **A notice whose evidence takes longer than a cycle** (a dead mode entity, a silent sensor, an ignored write, a refused disinfection switch, no plan yet) stands over a reload until a reading says its cause is gone, and goes when the person changes the setting it names.
 
 `setpoint_check` takes readings and settings and returns findings; the arbiter reads the entities and `issues` writes (#5460). It names no `hass` and imports without Home Assistant, so it leaves the one-name exception list of `tests/doc_claims.py`. The test of D6-s6-03 stays and holds: what it asked of the release is now asked of the next whole cycle.
 
