@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:PowerLimit.held_kw CMP_BOUND 19ec1c7c",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return None if said is None else min([said, *(kw for t, kw in self._lows if at - t < self._memory_s(config))])",
+  "reason": "CMP_BOUND (`return None if said is None else min([said, *(kw for t, kw in self._lows if at - t <= self._memory_s(config))])`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

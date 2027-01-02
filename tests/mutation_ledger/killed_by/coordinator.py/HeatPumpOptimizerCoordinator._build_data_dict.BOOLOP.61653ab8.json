@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._build_data_dict BOOLOP 61653ab8",
+  "killed_by": "tests/features_plan.py",
+  "old": "                ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data[\"mode\"] in SOLVING_MODES and not data[\"plan_stale\"] else None,",
+  "reason": "BOOLOP (`ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data[\"mode\"] in SOLVING_MODES or not data[\"plan_stale\"] else None,`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

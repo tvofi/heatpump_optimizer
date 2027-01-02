@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:assign_dropping_stamp BOOLOP 89d86048",
-  "killed_by": "tests/features_model.py",
-  "old": "    if \"_stamp\" in params.__dict__ and name[0] != \"_\":  # a new object has none: nothing more per field it is built with",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if \"_stamp\" in params.__dict__ or name[0] != \"_\":  # a new object has none: nothing more per field it is built with`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:within_fuse RETURN_DEL 912a24b7",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return override_kw",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

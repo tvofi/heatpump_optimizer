@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:stored_instant GUARD_OFF 95d77ffd",
+  "killed_by": "tests/open_meteo.py",
+  "old": "    elif isinstance(raw, str) and (text := raw.strip()):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/open_meteo.py from rc=0 failed=0 to rc=1 failed=5."
+}
