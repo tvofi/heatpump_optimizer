@@ -12125,7 +12125,7 @@ async def _wd_heard(entity, *states):
     return told.written
 
 
-_wd_hd = [_wd_run(_wd_heard(*case)) for case in (("switch.p", "off", "on"), ("climate.p", "off", "heat"), ("switch.p", "on", "off"), ("climate.p", "heat", "off"), ("switch.p", "off", "unknown"))]
+_wd_hd = [_wd_run(_wd_heard(*case)) for case in (("switch.p", "off", "on"), ("climate.p", "off", "fan_only"), ("switch.p", "on", "off"), ("climate.p", "heat", "off"), ("switch.p", "off", "unknown"))]
 R.check("a switch and a climate entity are heard to have taken an on; null: one that goes off or unknown has not", _wd_hd == [1.0, 1.0, None, None, None], f"{_wd_hd!r}")
 
 
