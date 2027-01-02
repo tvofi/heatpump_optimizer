@@ -1,0 +1,14 @@
+library 0.3.0
+204            raises NordPoolEmptyResponseError   requests 1 waited 0 s
+500            raises NordPoolError                requests 4 waited 21 s
+slow 500       raises NordPoolError                requests 4 waited 53 s
+401            raises NordPoolError                requests 4 waited 21 s
+times out      raises TimeoutError                 requests 1 waited 8 s
+no connection  raises ClientConnectionError        requests 1 waited 0 s
+library 0.4.0
+204            raises NordPoolEmptyResponseError   requests 1 waited 0 s
+500            raises NordPoolError                requests 4 waited 21 s
+slow 500       raises NordPoolError                requests 4 waited 53 s
+401            raises NordPoolError                requests 4 waited 21 s
+times out      raises TimeoutError                 requests 1 waited 8 s
+no connection  raises ClientConnectionError        requests 1 waited 0 s

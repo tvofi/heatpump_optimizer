@@ -1,0 +1,75 @@
+Dropped 77 price row(s) exceeding 1000 per kWh (largest magnitude 3.83e+03)
+Dropped 33 price row(s) exceeding 1000 per kWh (largest magnitude 3.83e+03)
+Dropped 33 price row(s) exceeding 1000 per kWh (largest magnitude 3.83e+03)
+[0] control: my copy of the action's mapping against the recorded answer
+recorded areas ['SE3', 'SE4'] rows 96 equal to mine: True
+first {'start': '2025-09-30T22:00:00+00:00', 'end': '2025-09-30T22:15:00+00:00', 'price': 556.68} last end 2025-10-01T22:00:00+00:00 | tomorrow rows 96
+
+[1] what setup and the cycle say to each shape, 136 quarters from 14:05 to the end of tomorrow
+Nord Pool, HACS              form: accepted                 cycle: rows 192           quarters known 136
+Nord Pool, Home Assistant    form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+ENTSO-E, HACS                form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+Energi Data Service, HACS    form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+Stromligning, HACS           form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+EPEX Spot, HACS              form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+Frank Energie, HACS          form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+GE-Spot, HACS                form: price_entity_no_series   cycle: entity_no_series   quarters known 0
+
+[2] the same homes with the row rule's names as a table (trial only)
+Nord Pool, HACS              quarters known 136  equal to the HACS Nord Pool prices: True
+Nord Pool, Home Assistant    quarters known   0  equal to the HACS Nord Pool prices: False
+ENTSO-E, HACS                quarters known 136  equal to the HACS Nord Pool prices: True
+Energi Data Service, HACS    quarters known 136  equal to the HACS Nord Pool prices: True
+Stromligning, HACS           quarters known 136  equal to the HACS Nord Pool prices: True
+EPEX Spot, HACS              quarters known 136  equal to the HACS Nord Pool prices: True
+Frank Energie, HACS          quarters known 136  equal to the HACS Nord Pool prices: True
+GE-Spot, HACS                quarters known 136  equal to the HACS Nord Pool prices: True
+
+[3] the action's answer through the feed object
+both days, per MWh told (0.001): taken True quarters 136 largest difference to the HACS sensor 8.881784197001252e-16
+unit not told, SEK: kept by the plausibility bound 115 of 192 (bound 1000 per kWh), median 707 SEK per kWh
+unit not told, EUR: kept by the plausibility bound 192 of 192 (bound 1000 per kWh), median 79 EUR per kWh
+
+[4] half an hour later tomorrow is not answered (service down), today is
+take as built                                    taken True, quarters known 134 -> 38 of 134
+take that keeps what the answer does not reach   taken True, quarters known 134 -> 134 of 134
+null control, a whole answer: rows equal to the built take: True
+the HACS sensor losing tomorrow for a while, as built: 134 -> 38
+
+[5] which date is asked: the delivery day is Oslo's, not the home's
+Europe/Helsinki   restart at 00:30, asks by the home's date: 2025-10-02 -> price for now: False
+Europe/Helsinki   restart at 00:30, asks by the Oslo's date: 2025-10-01 -> price for now: True
+Europe/Stockholm  restart at 00:30, asks by the home's date: 2025-10-02 -> price for now: True
+Europe/Stockholm  restart at 00:30, asks by the Oslo's date: 2025-10-02 -> price for now: True
+
+[6] the answer dressed as the attributes the reader knows: no new reader, no new unit rule
+both days: 136 quarters, largest difference to the HACS sensor 8.881784197001252e-16
+before tomorrow is out (empty list): 40 quarters known, no failure
+both lists empty: 'Price entity published no today/tomorrow series'
+OMIE shape (start, end, price per kWh): 136 quarters, equal prices: True
+OMIE read with Nord Pool's unit: first price 0.1008 instead of 0.8779, no failure
+EnergyZero and easyEnergy shape (timestamp, price per kWh): 'Price entity published no today/tomorrow series'
+
+[7] clock changes: the delivery day has 92 or 100 quarters
+2027-03-28 92 quarters, each step its own price: True | last step ends the delivery day: 29 00:00
+2026-10-25 100 quarters, each step its own price: True | last step ends the delivery day: 26 00:00
+
+[8] a series whose sensor names no unit, or one the grammar does not know
+SEK per kWh, no unit           form: accepted, rows kept 96 of 96, median in the plan 0.84 SEK/kWh
+ore per kWh, no unit           form: accepted, rows kept 96 of 96, median in the plan 84.18 SEK/kWh
+SEK per MWh, no unit           form: accepted, rows kept 63 of 96, median in the plan 660.68 SEK/kWh
+EUR per MWh, no unit           form: accepted, rows kept 96 of 96, median in the plan 76.53 EUR/kWh
+ore per kWh, says 'ore/kWh'    form: accepted, rows kept 96 of 96, median in the plan 0.84 SEK/kWh
+ore per kWh, says only 'ore'   form: accepted, rows kept 96 of 96, median in the plan 84.18 SEK/kWh
+unit texts the grammar reads: 20 of 21 | not read: ['Kč/kWh']
+
+[9] what the cycle's own error rule tells the home when the action fails
+TimeoutError           -> price_feed_stale_network     the text names Tibber: True
+ClientConnectionError  -> price_feed_stale_network     the text names Tibber: True
+HomeAssistantError     -> price_feed_stale             the text names Tibber: False
+
+[10] the smallest asked source, a whole day through the feed object as built (cycle 30 min, out at 12:57)
+service up                   calls 2: 00:05 for the 01, 13:05 for the 02 | failed 0 | tomorrow in the plan at 13:05 | fewest quarters known in any cycle 46
+service down 13:00 to 14:20  calls 5: 00:05 for the 01, 13:05 for the 02, 13:35 for the 02, 14:05 for the 02, 14:35 for the 02 | failed 3 | tomorrow in the plan at 14:35 | fewest quarters known in any cycle 40
+prices equal to the HACS sensor's: True 136 quarters
+rc 0

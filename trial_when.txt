@@ -1,0 +1,34 @@
+minutes from publication to the first plan with tomorrow's last quarter; requests to Nord Pool a day
+cycle 30 published 12:57 2025.6.0  Tibber, as today                                      late mean  13.5 max   27 | requests mean   0.0 max 0
+cycle 30 published 12:57 2026.12.4 Tibber, as today                                      late mean  13.5 max   27 | requests mean   0.0 max 0
+cycle 30 published 12:57 2025.6.0  the integration's own hourly store                    late mean  16.5 max   30 | requests mean   0.0 max 0
+cycle 30 published 12:57 2026.12.4 the integration's own hourly store                    late mean  45.5 max   87 | requests mean   0.0 max 0
+cycle 30 published 12:57 2025.6.0  action, both days, every cycle                        late mean  13.5 max   27 | requests mean  96.0 max 96
+cycle 30 published 12:57 2026.12.4 action, both days, every cycle                        late mean  13.5 max   27 | requests mean  27.0 max 28
+cycle 30 published 12:57 2025.6.0  action, only for a day not held, tomorrow from 12:45  late mean  13.5 max   27 | requests mean   1.4 max 2
+cycle 30 published 12:57 2026.12.4 action, only for a day not held, tomorrow from 12:45  late mean  13.5 max   27 | requests mean   1.2 max 2
+cycle 30 published 13:42 2025.6.0  Tibber, as today                                      late mean  13.5 max   27 | requests mean   0.0 max 0
+cycle 30 published 13:42 2026.12.4 Tibber, as today                                      late mean  13.5 max   27 | requests mean   0.0 max 0
+cycle 30 published 13:42 2025.6.0  the integration's own hourly store                    late mean  31.5 max   45 | requests mean   0.0 max 0
+cycle 30 published 13:42 2026.12.4 the integration's own hourly store                    late mean  40.5 max   81 | requests mean   0.0 max 0
+cycle 30 published 13:42 2025.6.0  action, both days, every cycle                        late mean  13.5 max   27 | requests mean  96.0 max 96
+cycle 30 published 13:42 2026.12.4 action, both days, every cycle                        late mean  13.5 max   27 | requests mean  28.3 max 30
+cycle 30 published 13:42 2025.6.0  action, only for a day not held, tomorrow from 12:45  late mean  13.5 max   27 | requests mean   2.9 max 3
+cycle 30 published 13:42 2026.12.4 action, only for a day not held, tomorrow from 12:45  late mean  13.5 max   27 | requests mean   2.6 max 3
+cycle 15 published 12:57 2025.6.0  Tibber, as today                                      late mean   6.0 max   12 | requests mean   0.0 max 0
+cycle 15 published 12:57 2026.12.4 Tibber, as today                                      late mean   6.0 max   12 | requests mean   0.0 max 0
+cycle 15 published 12:57 2025.6.0  the integration's own hourly store                    late mean   9.0 max   15 | requests mean   0.0 max 0
+cycle 15 published 12:57 2026.12.4 the integration's own hourly store                    late mean  38.0 max   72 | requests mean   0.0 max 0
+cycle 15 published 12:57 2025.6.0  action, both days, every cycle                        late mean   6.0 max   12 | requests mean 192.0 max 192
+cycle 15 published 12:57 2026.12.4 action, both days, every cycle                        late mean   6.0 max   12 | requests mean  53.9 max 56
+cycle 15 published 12:57 2025.6.0  action, only for a day not held, tomorrow from 12:45  late mean   6.0 max   12 | requests mean   1.8 max 2
+cycle 15 published 12:57 2026.12.4 action, only for a day not held, tomorrow from 12:45  late mean   6.0 max   12 | requests mean   1.7 max 2
+cycle 15 published 13:42 2025.6.0  Tibber, as today                                      late mean   6.0 max   12 | requests mean   0.0 max 0
+cycle 15 published 13:42 2026.12.4 Tibber, as today                                      late mean   6.0 max   12 | requests mean   0.0 max 0
+cycle 15 published 13:42 2025.6.0  the integration's own hourly store                    late mean  24.0 max   30 | requests mean   0.0 max 0
+cycle 15 published 13:42 2026.12.4 the integration's own hourly store                    late mean  33.0 max   66 | requests mean   0.0 max 0
+cycle 15 published 13:42 2025.6.0  action, both days, every cycle                        late mean   6.0 max   12 | requests mean 192.0 max 192
+cycle 15 published 13:42 2026.12.4 action, both days, every cycle                        late mean   6.0 max   12 | requests mean  56.6 max 59
+cycle 15 published 13:42 2025.6.0  action, only for a day not held, tomorrow from 12:45  late mean   6.0 max   12 | requests mean   4.8 max 5
+cycle 15 published 13:42 2026.12.4 action, only for a day not held, tomorrow from 12:45  late mean   6.0 max   12 | requests mean   4.6 max 5
+rc 0
