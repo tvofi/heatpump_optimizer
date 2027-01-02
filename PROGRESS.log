@@ -27,3 +27,4 @@
 1798853817 CKPT merged learn-evidence fe63815685; whole suite running on that tree snapshot 113cb650c0fc
 1798853908 INBOX acked through 3
 1798854033 INBOX acked through 4
+1798854382 CKPT E2 reproduced (loss at its cap x3.00); cure: trust reopened once for stores without the new mark; measuring snapshot edfe3978fc92
