@@ -125,6 +125,8 @@ class SwitchContext:
     #: A backup heater or the hot-water booster element reads on.
     electric_heat: bool = False
     fault: bool = False
+    #: The frost hold serves the pass (``frost_hold``): no plan and no person asks for its heating.
+    frost_held: bool = False
     #: The power-feedback loop moved the space target off today's open-loop one.
     loop_moved: bool = False
 
@@ -507,6 +509,9 @@ class _Record:
     #: Whether :attr:`leg` keeps a duty the actual-duty role observed under
     #: way (:func:`_kept_leg`): it then holds only while that role reads it.
     leg_observed: bool = False
+    #: Whether :attr:`leg` is heating the frost hold began and neither the plan nor a person has asked for since
+    #: (:func:`note_asked`): :func:`_kept_leg` gives it no shortest run.
+    leg_frost: bool = False
     #: The observed duty and its start a pass's :func:`_kept_leg` kept, and
     #: that pass's time: what :func:`note_mode_write` records a write of it by.
     observed_keep: tuple[str, datetime, datetime] | None = None
@@ -582,12 +587,18 @@ def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: Switc
     entering = new == pump_mode.MODE_DHW and (rec.leg is None or rec.leg[0] != new) and seen is None
     if rec.leg is None or rec.leg[0] != new:
         rec.leg = (new, when, old if rec.leg is None else rec.leg[0]) if seen is None else (new, seen, None)
-        rec.leg_observed = seen is not None
+        rec.leg_observed, rec.leg_frost = seen is not None, ctx.frost_held
     if not rec.loaded:
         return
     _approach_write(rec, when, new, entering, ctx)
     running = running_signal.running_now(rec.signal) is True
     rec.dirty = rec.learner.mode_write(when, old, new, running, ctx, opens=seen is None) or rec.dirty
+
+
+def note_asked(rec: _Record, served: str | None, frost_held: bool) -> None:
+    """This pass serves ``served``: heating with no frost hold is the plan's or a person's from here on."""
+    if served == "space" and not frost_held:
+        rec.leg_frost = False
 
 
 async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
@@ -812,9 +823,10 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     """``wanted``, or the single duty the pump is in while the minimum legs keep it.
 
     A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
-    leg entered from hot water while younger than ``rule.heat_min``. Nor is
-    the leg left for a duty the plan (``legs``, from the step starting at
-    ``start``) gives less than that duty's minimum, within
+    leg entered from hot water while younger than ``rule.heat_min``, unless it
+    is the frost hold's alone (:attr:`_Record.leg_frost`). Nor is the leg left
+    for a duty the plan (``legs``, from the step starting at ``start``) gives
+    less than that duty's minimum, within
     ``duty_legs.LEG_TOLERANCE_MINUTES`` (:func:`_planned_minutes`). Hot water the
     plan made long enough is entered however late the plan or the pass came:
     its minimum carries it into the next step (#5079). A minimum of 0 keeps
@@ -828,7 +840,7 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
         return wanted
     current, since, previous, seen = leg
     age_min = utc_elapsed_seconds(now, since) / 60.0
-    keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
+    keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW and not rec.leg_frost else 0.0
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
     if 0.0 <= age_min < keep or duty_legs.short_of(_planned_minutes(legs, start, now, wanted), need):
         rec.observed_keep = (current, since, now) if seen else None
