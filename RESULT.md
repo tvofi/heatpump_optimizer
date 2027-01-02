@@ -1,7 +1,7 @@
 Done
 Design review: approve 480e21cd34916129842e4e3cebde9f9f2d07fb42
 R13-QUICK-SOLVE, `design.md` on design/r13-quick-solve. Its first frozen head, 36f520844f, drew a revise; the delta to this one settles nearly all of it. FOUND.md keeps every point with its proof.
-The rows of the 70 new asks are beside the note and were not counted again here.
+Its new rows (`prototype/new/solves.jsonl`) counted again here: 71 new asks, 36 held back, 2 of the 35 sure ones off; nothing asked, 30 homes, score between -0.20 and +0.06 of today's plan. The note says 70, 35, 2 of 35; 30 homes, within 0.2.
 
 ## Decisions still open: no build before each is quoted
 1. `decision: orchestrator` ADR-R13-007 gives the quick solve three users; the note leaves it the page alone. For the answer to a wish that is right: run, "a degree warmer" read 0.00 a day for 3.21 in two zones. The room ceilings are moved to whole solves without a measurement, and R13-NZONE-ROOM-LAW plans on quick ones.
