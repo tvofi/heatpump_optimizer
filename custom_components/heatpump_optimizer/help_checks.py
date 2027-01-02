@@ -331,25 +331,29 @@ def your_choice(ev: Evidence) -> list[Part]:
 
 
 def _room_zone(ev: Evidence, key: str, zone: str) -> Part:
-    grouped = ev("C.zone_groups")
-    celsius, lowest = ev(f"D.{key}"), ev("C.house_group_floor" if grouped else "C.room_floor")
-    if ev(f"D.reading_ok.{key}") and grouped and not (lowest is not None and celsius < lowest):
-        return part(SHOWN, "zone_now", zone=zone, c=celsius)
-    if ev(f"D.reading_ok.{key}"):
-        low = lowest is not None and celsius < lowest
-        return part(
-            LOOK if low else SHOWN, "below" if low else "now",
-            zone=zone, c=celsius, lo=lowest, wanted=ev("D.comfort_temp_day"),
-        )
-    average = (ev("D.rooms") or {}).get("average")
+    """One floor's own reading against the lowest in force: the house's, or that of the zone group the sensor stands for."""
+    if not ev(f"D.reading_ok.{key}"):
+        return _rooms_average(ev)
+    grouped, celsius = ev("C.zone_groups"), ev(f"D.{key}")
+    lowest = ev("C.house_group_floor" if grouped else "C.room_floor")
+    if lowest is not None and celsius < lowest:
+        return part(LOOK, "below", zone=zone, c=celsius, lo=lowest)
     if grouped:
-        lowest = None  # the rooms of several groups have no one lowest
-    if average is not None:
-        low = lowest is not None and average < lowest
-        if ev("H.indoor_temp_entity"):
-            return part(LOOK if low else SHOWN, "average", c=average, lo=lowest)
-        return part(LOOK, "average_low", c=average, lo=lowest) if low else part(SHOWN, "average_only", c=average)
-    return part(CANNOT, "no_sensor" if not ev("H.indoor_temp_entity") else "silent")
+        return part(SHOWN, "zone_now", zone=zone, c=celsius)
+    return part(SHOWN, "now", zone=zone, c=celsius, lo=lowest, wanted=ev("D.comfort_temp_day"))
+
+
+def _rooms_average(ev: Evidence) -> Part:
+    """What stands in for a house sensor that does not read: the rooms' average, or nothing."""
+    average, has_sensor = (ev("D.rooms") or {}).get("average"), bool(ev("H.indoor_temp_entity"))
+    if average is None:
+        return part(CANNOT, "silent" if has_sensor else "no_sensor")
+    # the rooms of several groups have no one lowest
+    lowest = None if ev("C.zone_groups") else ev("C.room_floor")
+    low = lowest is not None and average < lowest
+    if has_sensor:
+        return part(LOOK if low else SHOWN, "average", c=average, lo=lowest)
+    return part(LOOK, "average_low", c=average, lo=lowest) if low else part(SHOWN, "average_only", c=average)
 
 
 def rooms(ev: Evidence) -> list[Part]:
