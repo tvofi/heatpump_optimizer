@@ -1,10 +1,10 @@
 row	command	return code	verdict	count line or first FAIL line	log name
-G11-01001	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
-G11-01004	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
-G11-01007	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
-G11-01009	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
-G11-01011	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
-G11-01012	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01001	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL estimate_recovery_hours caps at 24 h, guards step_hours=0, returns 0 at exact 0.05 K gap, and stops at exact target  [cap=24.0 two=24.0 z=24.0 tiny=0.0 calls=0 eq1=24.0]	logs/G11-01001.log
+G11-01004	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL outside Control no pass reads a charge: the duty role, else the newest class or planned draw, decides  [{'planned draw': (None, None), 'stopped': (None, None), 'the duty role': (None, None)}]	logs/G11-01004.log
+G11-01007	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, and commanded afresh once configured again  [{'circulation_space': ([('turn_off', 'switch.p')], []), 'circulation_dhw': ([('turn_off', 'switch.p')], [])}]	logs/G11-01007.log
+G11-01009	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its class with a read-back hot-water mode reports; never on the plan, the mode left standing or an assumed state (#4404)  [{'warm, unsettled': True, 'warm, sto	logs/G11-01009.log
+G11-01011	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	"FAIL each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at each limit it holds  [{'no proven tank, or the plan overridden': ((True, False, 'kept'), (False, True, 'kept'), (True, False, 'changed')), 'no zone read': (""ValueError('min() iterable argumen"	logs/G11-01011.log
+G11-01012	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds  [(29.0, 36.0, 1.0, 40.0, None, 40.0, 40.0, None, 34.7, 40.0, None, None, 0.0, 0.18, 1.5, -1.5)]	logs/G11-01012.log
 G11-01013	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
 G11-01014	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
 G11-01015	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
