@@ -14,9 +14,11 @@ mean, so a cycle with a gap reads the mean of what was metered.
 **A cycle** runs from one read of the inputs to the next
 (:meth:`CycleDraw.close`), the window the interval learners replay. A cycle
 whose closing read fails keeps the mean of what was metered, where that is at
-least half of it (:data:`METERED_SHARE`), and has none otherwise. The closing reading stands for the cycle
-where nothing was metered before it, and where it is not the reading in force:
-a change went unheard, so when the draw moved is not known.
+least half of it (:data:`METERED_SHARE`), and has none otherwise. A meter that
+fell silent, with no change to say when, is not metered since its last one.
+The closing reading stands for the cycle where nothing was metered before it,
+and where it is not the reading in force: a change went unheard, so when the
+draw moved is not known.
 
 **Its readers** (:func:`mean_kw`) are the slab estimate, the interval power the
 fabric learners replay and the settled interval's energy and cost. What asks
@@ -73,6 +75,8 @@ class CycleDraw:
     def close(self, at: datetime, kw: float | None) -> None:
         """End the cycle at its closing read ``kw`` and open the next."""
         heard = kw is not None and kw == self._kw
+        if kw is None:
+            self._kw = None  # refused with no change heard: since when it was silent is not known
         self.note(at, kw)
         if kw is None and self._opened is not None:
             heard = self._metered_s >= METERED_SHARE * utc_elapsed_seconds(at, self._opened)

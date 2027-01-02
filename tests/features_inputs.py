@@ -7631,8 +7631,22 @@ def _sr_mean(read_min, cycle_min=30):
 
 R.check("a closing read that fails leaves the mean of a cycle metered for half its time or more, and none of one metered for less (D1-s2-02)",
         [_sr_mean(m) for m in (29, 15, 14.9, 0)] == [3.0, 3.0, None, None], str([_sr_mean(m) for m in (29, 15, 14.9, 0)]))
+
+
+def _sr_silent(last_min):
+    """The mean of a cycle whose meter last changed, 2 to 3 kW, at ``last_min`` and is refused for its age at the close."""
+    cycle = _sr_cd.CycleDraw()
+    cycle.close(_FR_NOW, 2.0)
+    cycle.note(_FR_NOW + timedelta(minutes=last_min), 3.0)
+    cycle.close(_FR_NOW + timedelta(minutes=30), None)
+    return cycle.closed
+
+
+R.check("a meter that fell silent is not metered since its last change: a cycle with no change has no mean, one with a late change that before it",
+        [_sr_silent(m) for m in (0, 14, 20)] == [None, None, 2.0], str([_sr_silent(m) for m in (0, 14, 20)]))
 _sr_open = _sr_cd.CycleDraw()
 _sr_open.note(_FR_NOW, 3.0)
+_sr_open.note(_FR_NOW + timedelta(minutes=29), None)
 _sr_open.close(_FR_NOW + timedelta(minutes=30), None)
 R.check("the first cycle, whose start nobody saw, has no mean to keep", _sr_open.closed is None)
 
