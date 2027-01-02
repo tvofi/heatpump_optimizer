@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-4",
-  "updated_at": "2027-01-02T12:36:12Z",
-  "note": "claimed by cloud-4"
+  "state": "done",
+  "worker_conv": "ab3b4367a467d4cb3abf3f339a196226",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-ha-rules-e",
+    "refs/heads/probe/agy-g15"
+  ],
+  "updated_at": "2027-01-02T14:16:38Z",
+  "note": "done by cloud-4: 96d11111ba (probe 9284242569); 8 harnesses rc=0 at base+head; entities=3528 doc_claims=502 structure rc=0; archscore +0.0000; ref_privacy/policy_lint rc=0"
 }
