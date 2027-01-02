@@ -37,7 +37,7 @@ F1 (twice) and F2 to F4 are fixed in this head. F1 came back because the first r
 | 512df56888d5 | entities |
 | the same tree, before its commit | the card suite: passes; each of its three new checks red alone on its fault |
 | 387337d0b221 (the head less 20 test lines) | the whole browser lane, the drift gate with its claims, features_surface, doc claims, structure, no-copies, arch_score_head, class_ratchet, deployment_shape, comment ratchet, layout, closure selftest, the CI caps of the card counters (16, 3, 0, all at cap), archscore (dS +1.1979 against main, +0.0000 against the approved head) |
-| 35a397450c20 (before the shared mean) | features.py is still running; no package Python changes since |
+| 35a397450c20 (before the shared mean) | features.py: 6453 checks pass; no package Python changes since |
 | 4fca91e5d502 and 35a397450c20 | the browser lane on one server with the same fonts: six reds at the approved head, five after, the same five names with the same details. The sixth, the phone receipt check, is green |
 
 The browser lane's five reds there are the P9 grid, the P40 page figures and three process-view checks; they are as on the approved head.

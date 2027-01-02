@@ -4,7 +4,6 @@ Done: everything in the brief, at the head named in RESULT.md.
 
 Next
 - refs/heads/handoff-wip/r13-card-drawings is at 9dea0c7ff8, past the 8946bc1f8b43 held here: merge it, run the card suite, the drift gate, the browser lane (HPO_PAGES_OUT=docs/img/card) and the body check.
-- features.py's result at 35a397450c20.
 
 Ruled out
 - `white-space: nowrap` on the receipt's figures: it cuts the cost column on a phone.
