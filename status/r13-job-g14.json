@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-4",
-  "updated_at": "2027-01-02T12:36:09Z",
-  "note": "claimed by cloud-4"
+  "state": "done",
+  "worker_conv": "d7a9b21e5711959e2ea846088f594a72",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-tank-cold-alarm-agy",
+    "refs/heads/probe/agy-g14"
+  ],
+  "updated_at": "2027-01-02T17:06:01Z",
+  "note": "done by cloud-4: ff3dddf75f (probe cc25c2217c); features(6454) features_surface(1658) entities(3535) doc_claims(493) structure plan_view card_drift(50/50) mutant_run(7/7) archscore(+0.0000) tmp_paths rc=0"
 }
