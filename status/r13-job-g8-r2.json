@@ -1,7 +1,8 @@
 {
   "job_id": "r13-job-g8-r2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T13:47:37Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [],
+  "updated_at": "2027-01-02T15:31:41Z",
+  "note": "BLOCKED on non-fast-forward push rejection: refs/heads/handoff-wip/r13-safe-stop-agy already exists on origin at 1fdd7cf40fcd2c33dc327f713441eddccde91fc1 (local ready at 35c1c7860ebaf97f83f4d301794e63396ef98d9f atop 9e4fa3f13fad, 11 commits); after-behavioral rc=0 'ALL_AFTER_OK'; _ss_safe_stop rc=0 'ALL 37 SS_SAFE_STOP PASSED'; config_flow_steps rc=0 'ALL 1447 checks PASSED'; setup_check rc=0 'ALL 407 SETUP CHECK CHECKS PASSED'; structure.py rc=1 (class_excess_loc 13906>13905); mypy 8 changed files rc=0 'Success: no issues found in 8 source files'; typing_ruler rc=1 (23 pre-existing errors); golden --only config_flow strict rc=1 (heat_pump_switch_return_minutes); doc_claims 4 fixes rc=0; git push rc=1 'rejected (fetch first)'; TIMED OUT (600s): golden drift, features_surface, doc_claims, entities; NOT RUN: features.py, features_cycle.py, full features_actuation.py, mutation_table, derive_closures.sh"
 }
