@@ -1,2 +1,3 @@
 Done: briefs, earlier readings, builder's body read. Next: diff read, own houses at both ends. Ruled out: nothing.
 Done: production diff read whole; 97 houses of my own, whole plans at both ends: 0 move (only solve_time_ms). Running: whole days of the row that moves, a second set at 24 h with the other table rows, the nudge control. Next: mutants, finding harnesses at both ends, join with R13-SEAM-SOLVE-RECORD, downgrade.
+Done: 12 houses of the moved row walked two days closed loop: within the solver's own spread, mean -0.2 % of cost. 400 random houses through every rewritten reader: one zone and two floors unchanged. 26 mutants in the change's own checks. Running: the joined tree's suites, the survivors in the full scripts.
