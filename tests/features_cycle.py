@@ -1022,11 +1022,11 @@ async def _lg_gone_scn(mode, adopted):
     return _fh_coordinator._plan_let_go(c)
 
 
-_lg_gone = [[_asyncio.run(_lg_gone_scn(m, k)) for k in (None, _MODE_OFF, _LG_COMFORT, _LG_BOOST)] for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF)]
+_lg_gone = [[_asyncio.run(_lg_gone_scn(m, k)) for k in (None, _MODE_OFF, _LG_COMFORT, _LG_BOOST)] for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF, "auto")]
 R.check(
     "#5817: in Comfort and Boost a stale plan's action and Off's are let go; null controls: neither Comfort's nor "
-    "Boost's own is, and in Off nothing, which hands back by itself",
-    _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4], f"{_lg_gone!r}",
+    "Boost's own is, and in Off nothing, which hands back by itself; in Auto whatever is in hand",
+    _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4, [True] * 4], f"{_lg_gone!r}",
 )
 
 
