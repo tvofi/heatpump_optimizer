@@ -15815,10 +15815,11 @@ R.section("R13-SETTINGS-TABLE — one table of settings, one judge on every door
 import ast as _st_ast  # noqa: E402
 import copy as _st_copy  # noqa: E402
 import json as _st_json  # noqa: E402
+import time as _st_time  # noqa: E402
 
 from heatpump_optimizer import comfort_learning as _st_learn, quick_setup as _st_qs  # noqa: E402
 from heatpump_optimizer import slab_seed as _st_slab, store_schema as _st_schema  # noqa: E402
-from heatpump_optimizer import grid_fee as _st_gf, issues as _st_issues, settings_index as _st_index  # noqa: E402
+from heatpump_optimizer import debugger as _st_debug, grid_fee as _st_gf, issues as _st_issues, settings_index as _st_index  # noqa: E402
 from homeassistant.helpers import issue_registry as _st_registry  # noqa: E402
 from heatpump_optimizer import setting_ranges as _st_rng, setting_rules as _st_rules  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _StEntry  # noqa: E402
@@ -16034,6 +16035,7 @@ _st_models = [r for r in _st_rng.OPTION_ROWS if isinstance(r.default, _st_rng.Su
 R.check("the wizard proposes the model's own figure for a measured setting, and the form's default for the rest",
         bool(_st_models) and all(_st_rng.setup_default(r.key) == r.default.setup and r.default.fallback is None for r in _st_models)
         and _st_rng.setup_default("price_vat") == 1.0 and _st_rng.setup_default("wood_price_sek_m3") is None, str(len(_st_models)))
+R.check("the recorder's stopwatch reads milliseconds", 1900.0 < _st_debug._elapsed_ms(_st_time.monotonic() - 2.0) < 60_000.0, "")
 R.check("a multiplier of exactly the lowest is taken, stored or typed",
         not _st_rules.standing({**_ST_BASE, "price_source": "entity", "price_vat": _st_rules.PRICE_VAT_LOWEST})["price_vat_is_a_rate"], "")
 _st_rows_sold = {name: {**_st_gf.apply_catalog(name)} for name in _st_gf.SWEDEN_CATALOG}
