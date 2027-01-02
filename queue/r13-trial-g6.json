@@ -1,0 +1,14 @@
+{
+  "id": "r13-trial-g6",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r13-wood-advice",
+  "pr": null,
+  "head": "463533c559bf",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-trial-g6.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-wood-advice-agy"
+  ],
+  "created_at": "2027-01-02T10:32:08Z"
+}
