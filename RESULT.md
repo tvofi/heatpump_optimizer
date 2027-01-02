@@ -24,13 +24,13 @@ It holds. R13-ALL-WELL already waits for R13-CARD-HOUSE, so the line and the hou
 
 ## How it looks at 320 px
 
-Drawn in headless Chromium for a house with one zone and a tank, in six languages, with text at 100, 150 and 200 %. The last button ends at most 276, 476, 659 px below the card's top when the house stands under the buttons. A 320 x 568 screen shows about 504 px of it under a header of 56 px (assumed). So with normal text the house has room above the buttons, with text at 200 % the buttons alone fill the screen. That is why the draft puts the buttons first. On a phone 390 px wide the figures are 276, 368, 589 px. Nothing runs past the card's edge (0 places), once the line's figures may wrap. Every control is at least 44 px high. The lowest contrast of any text is 4.8 to 1 in light and 6.1 to 1 in dark.
+Drawn in headless Chromium for a house with one zone and a tank, in six languages, with text at 100, 150 and 200 %. The last button ends at most 276, 476, 659 px below the card's top when the house stands under the buttons. A 320 x 568 screen shows about 504 px of it under a header of 56 px (assumed). So with normal text the house has room above the buttons, with text at 200 % the buttons alone fill the screen. That is why the draft puts the buttons first. On a phone 390 px wide the figures are 276, 368, 589 px. Nothing runs past the card's edge (0 places), once the line's figures may wrap. Every control is at least 44 px high. The words on the buttons are this trial's own translations; longer words move these figures. The lowest contrast of any text is 4.8 to 1 in light and 6.1 to 1 in dark.
 
 ## Traps
 
 - **A pause reads as "off" in the line.** The all-well note asks each group that adds a state of the house to add its row there. The pause note does not list R13-ALL-WELL among its neighbours. Whichever lands second adds the row.
 - **A pause pressed in Off ends in Auto** (`comes_back` in the pause prototype), so the button must be gone in Off. The pause's own review has run this and asks that the press is refused there.
-- **The figures of the all-well line do not wrap.** With large text they run out of the card at 320 px, in Swedish by 13 px at 150 % and 102 px at 200 % (drawn). `white-space: normal` on `.aw-fig` repairs it, tried here. It belongs to R13-ALL-WELL, whose line stands in the full card too.
+- **The figures of the all-well line do not wrap.** With large text they run out of the card at 320 px, in Swedish by 13 px at 150 % and 102 px at 200 % (drawn). `white-space: normal` on `.aw-fig` repairs it, tried here. The newer all-well head still has the rule that stops the wrapping. It belongs to R13-ALL-WELL, whose line stands in the full card too.
 - A wish for warmth waits while Off, away, a boost or a block is in force (`asked_waits_for`). The answer must say so, or the press looks dead.
 - In Comfort mode the answer has no time, so the sentence must work without one.
 - Hot water by a time can only be asked with the action `set_hot_water_by`. Setting the temperature on the water heater asks for it now.
@@ -54,6 +54,6 @@ Drawn in headless Chromium for a house with one zone and a tank, in six language
 
 ## Heads
 
-Card blocks `4fca91e5d502`; all-well `f42d3fac787c`, its newer `27e9a17063cd` not read; hot water `f43e4d25e1d9`; pause note `169c0d1ff64d`, its prototype read at `60e249c98d76`; thermostat `831e49ed933b`; timed wish `4cc350532583`.
+Card blocks `4fca91e5d502`; all-well `f42d3fac787c`, its newer `27e9a17063cd` read only for the line's style and its press; hot water `f43e4d25e1d9`; pause note `169c0d1ff64d`, its prototype read at `60e249c98d76`; thermostat `831e49ed933b`; timed wish `4cc350532583`.
 
-Left to do: look at the pictures, which `draw.mjs` makes again; read all-well at `27e9a17063cd` and the pause prototype after `60e249c98d76`; settle the open questions; write the design note.
+Left to do: look at the pictures, which `draw.mjs` makes again; read all-well at `27e9a17063cd` and the pause prototype after `60e249c98d76` in full; settle the open questions; turn `design.md` from a draft into the design note.
