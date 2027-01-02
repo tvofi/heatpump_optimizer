@@ -16157,7 +16157,7 @@ function savingsPartsHtml(rows, cur) {
   const line = (key, sek) => `<tr><td>${esc(L(`savings.part_${key}`))}</td><td class="num">${fmtNum(sek, 2)}</td></tr>`;
   const signed = (up, down, sek) => line(sek < 0 ? down : up, sek);
   const fuel = Object.entries(row.fuel_sek || {}).map(([source, sek]) => line(source, -sek)).join("");
-  return `<table class="savings-table savings-parts">
+  return `<table class="savings-table savings-parts" style="margin-top: var(--hpo-space-3, 12px)">
     <thead><tr><th>${esc(L("savings.parts_title", { month: row.month }))}</th><th class="num">${esc(cur)}</th></tr></thead>
     <tbody>${line("hours", row.cheaper_hours_sek)}${signed("energy", "more", row.less_energy_sek)}${
       signed("cooler", "warmer", row.cooler_rooms_sek)}${signed("left", "taken", row.stored_heat_sek)}${fuel}</tbody>

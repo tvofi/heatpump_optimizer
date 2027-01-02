@@ -631,7 +631,7 @@ status banner above the table.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/savings-dark.png">
-  <img alt="The Savings tab: a table of months with the baseline, what was paid, the difference and its percentage, and a bar per month" src="img/card/savings-light.png">
+  <img alt="The Savings tab: a table of months with the baseline, what was paid, the difference and its percentage, and a bar per month; under it, the newest month's saving in parts" src="img/card/savings-light.png">
 </picture>
 
 ## The advisor page
