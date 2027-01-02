@@ -8442,8 +8442,8 @@ try:
     _solve_calls = []
     _solve_series = _solve_coord._mold_floor_series
 
-    def _record_solve_series(outdoor):
-        floors = _solve_series(outdoor)
+    def _record_solve_series(outdoor, *cap):
+        floors = _solve_series(outdoor, *cap)
         _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
         return floors
 
