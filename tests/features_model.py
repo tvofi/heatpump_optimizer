@@ -17031,6 +17031,10 @@ _wx_windy = _wx_waits(_wx_slab, (6.0, 0.0))
 R.check("a night the weather alone keeps from adoption waits for a calmer one, the press unspent",
         _wx_windy[0] == _oe_sys.PHASE_ARMED and "calmer" in _wx_windy[1], str(_wx_windy))
 R.check("... and a calm night of the same house begins its step", _wx_waits(_wx_slab, (0.0, 0.0))[0] == _oe_sys.PHASE_STEP)
+with mock.patch.object(_oe_sys.SystemIdentification, "_unadoptable", lambda *a: "never adoptable"):
+    _wx_never = _wx_waits(_wx_slab, (6.0, 0.0))
+R.check("... null control: a night a calm sky would refuse too is not waited for, windy as it is",
+        _wx_never == (_oe_sys.PHASE_ABORTED, "never adoptable"), str(_wx_never))
 
 
 def _wx_coordinator_house():

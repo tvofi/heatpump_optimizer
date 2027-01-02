@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:<module> CONST 80762271",
+  "killed_by": "tests/features_model.py",
+  "old": "WEATHER_PRIOR_REL_SD = 0.5",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`WEATHER_PRIOR_REL_SD = 1.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
