@@ -1,1 +1,4 @@
+CMD: python3 tests/env_drift.py --claims-only 27852e18712c4f2e0e40818a3e94bd0d82678026
+START 2027-01-02T14:38:19Z host=<runner> head=de4f179cacce944d0b9befce6761129cb510ec2e
 claims hygiene: 27852e18712c4f2e0e40818a3e94bd0d82678026 ok
+END 2027-01-02T14:38:19Z rc=0

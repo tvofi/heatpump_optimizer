@@ -1,3 +1,5 @@
+CMD: python3 tests/config_flow_steps.py
+START 2027-01-02T14:39:17Z host=<runner> head=de4f179cacce944d0b9befce6761129cb510ec2e
 Invalid per-day DHW window 'x' for dhw_windows_mon (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_tue (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
 Invalid per-day DHW window 'x' for dhw_windows_wed (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule
@@ -1706,3 +1708,4 @@ RESULT options_close_round_trips=1
 RESULT duplicate_aborts=1
 
 ALL 1451 checks PASSED
+END 2027-01-02T14:40:17Z rc=0

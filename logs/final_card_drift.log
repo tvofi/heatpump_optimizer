@@ -1,6 +1,8 @@
+CMD: node tests/card_drift.mjs 27852e18712c4f2e0e40818a3e94bd0d82678026
+START 2027-01-02T14:58:11Z host=<runner> head=de4f179cacce944d0b9befce6761129cb510ec2e
  heatpump-optimizer-card  v12.0.0 
  heatpump-optimizer-card  v12.0.0 
-card_drift: 27852e18712c4f2e0e40818a3e94bd0d82678026 = 27852e18712c, tree = 357502ec2b54, 51 states
+card_drift: 27852e18712c4f2e0e40818a3e94bd0d82678026 = 27852e18712c, tree = de4f179cacce, 51 states
   identical  no_plan
   identical  no_plan_expanded
   identical  plan_inline
@@ -54,3 +56,4 @@ card_drift: 27852e18712c4f2e0e40818a3e94bd0d82678026 = 27852e18712c, tree = 3575
   identical  history_pending
 
 card_drift: identical in all 51 states
+END 2027-01-02T14:58:17Z rc=0

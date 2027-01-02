@@ -1,0 +1,42 @@
+START 2027-01-02T14:08:20Z host=<runner> head=7b0de2704e97801bc992c4432105146f80639437 shard=3/3
+  73 unpinned site(s) of 13690 candidate sites, 2 at the ratchet base 27852e18712c4f2e0e40818a3e94bd0d82678026; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 6 production file(s) whose code this diff adds or modifies
+pin drivers: 1 of 1 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN SHARD 3/3 -- 26 of 71 site(s), split by anchor
+PIN KILLED -- 26 new unpinned site(s) against 27852e18712c4f2e0e40818a3e94bd0d82678026 to drive
+  26 mutant(s) over 6 file(s); drivers in play: tests/features_surface.py
+  null control: custom_components/heatpump_optimizer/ledger.py:54 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/ledger.py:54 NULL_COMMENT survived every driver
+  baseline tests/features_surface.py: rc=0 failed=0 134s
+  null control custom_components/heatpump_optimizer/ledger.py:54 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  pinned   custom_components/heatpump_optimizer/ledger.py:515 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:680 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:976 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:994 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1007 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1013 CLAMP_DROP -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1013 RETURN_DEL -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1019 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1023 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1023 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1025 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1031 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1038 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1038 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1043 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1043 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1046 RETURN_DEL -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1057 BOOLOP -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1062 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1062 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/ledger.py:1062 CMP_BOUND -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:288 CONST -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:327 GUARD_OFF -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:333 RETURN_DEL -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:346 BOOLOP -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:386 BOOLOP -- killed by tests/features_surface.py
+
+PIN KILLED: 26 pinned, 0 left unpinned
+END 2027-01-02T14:34:49Z rc=0
