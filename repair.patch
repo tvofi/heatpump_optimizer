@@ -1,0 +1,35 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index cefbe32428..1b287a7f2e 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -7716,7 +7716,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             return False
+         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
+         kw, limit, duty, step = await pump_arbiter.lead_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
+-        target, barred = self._freq_watchdog.due(duty, step, kw, limit, lambda draw: self._learned.freq_map.recommend(draw, hz_min, hz_max), dt_util.now()), duty != step
++        target, barred = self._freq_watchdog.due(duty, step, kw, limit, lambda draw: self._learned.freq_map.recommend(draw, hz_min, hz_max), dt_util.now(), number_restore._number_reading(self.hass, entity_id)), duty != step
+         hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)  # the rounding below stays inside (D16-s1-03)
+         if target is None or hz_min > hz_max:
+             return barred  # True: the step's own duty is still to come, and its write with it
+diff --git a/custom_components/heatpump_optimizer/freq_control.py b/custom_components/heatpump_optimizer/freq_control.py
+index d79aa953f6..df31671346 100644
+--- a/custom_components/heatpump_optimizer/freq_control.py
++++ b/custom_components/heatpump_optimizer/freq_control.py
+@@ -379,7 +379,7 @@ class FrequencyWatchdog:
+     last_due: dict[str, tuple[float, datetime]] = field(default_factory=dict)
+ 
+     def due(
+-        self, duty: str, step: str, kw: float, limit_kw: float, recommend: Callable[[float], float | None], now: datetime,
++        self, duty: str, step: str, kw: float, limit_kw: float, recommend: Callable[[float], float | None], now: datetime, stands: float | None = None,
+     ) -> float | None:
+         """The frequency for a pump in ``duty``, in a plan step of ``step`` that books ``kw`` and allows ``limit_kw``.
+ 
+@@ -394,7 +394,7 @@ class FrequencyWatchdog:
+         last, booked = self.last_due.get(duty, (None, start))
+         if not 0.0 <= utc_elapsed_seconds(start, booked) <= FREQ_KEPT_STEPS * PLAN_STEP_MINUTES * 60.0:
+             last = None
+-        kept, limit = self.commanded if last is None else last, recommend(limit_kw)
++        kept, limit = (stands if self.commanded is None else self.commanded) if last is None else last, recommend(limit_kw)
+         return None if kept is None or limit is None else min(kept, limit)
+ 
+     def note_command(self, hz: float) -> None:
