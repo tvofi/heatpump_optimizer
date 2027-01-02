@@ -15570,6 +15570,9 @@ check("without an indoor reading the corner now label is absent",
         s["binary_sensor.heat_pump_optimizer_away_mode"] = { state: "off", attributes: { source: "none" } };
         // The boost row: pills on one channel, +1 h and Stop on the other.
         s["switch.heat_pump_optimizer_dhw_boost"] = { state: "off", attributes: {} };
+        // The room row: both buttons, the three ends and the way back.
+        s["button.heat_pump_optimizer_too_cold"] = { state: "unknown", attributes: { asked_temperature: 23, asked_of: "house", asked_until: null, scheduled_temperature: 21,
+          asked_ends: { tonight: "2026-01-15T22:00:00+00:00", tomorrow_morning: "2026-01-16T07:00:00+00:00" } } };
         s["switch.heat_pump_optimizer_boost_space"] = { state: "on", attributes: {
           started_at: new Date(Date.now() - 3600000).toISOString(),
           finishes_at: new Date(Date.now() + 3 * 3600000).toISOString(), duration: "4:00:00" } };
@@ -16490,6 +16493,78 @@ check("without an indoor reading the corner now label is absent",
     check("R12-S5 history: a render that calls ensure does not loop on a refusing API",
       renders === first && loop.calls.length === first, `${renders} render(s), ${loop.calls.length} call(s), ${first} chunk(s)`);
   } finally { ctx.Date = savedDate; }
+}
+
+// --- The room row (R13-THERMOSTAT, #5168) -----------------------------------
+// Too cold and too warm, what was asked and its end, all read off the buttons' own attributes; a press is a
+// button press, an end or the way back is `set_room_temperature` with this card's entry id. Null control: no button, no row.
+{
+  const now = vm.runInContext("Date.now()", ctx);
+  const at = (h) => new Date(now + h * 3600000).toISOString();
+  const COLD = "button.heat_pump_optimizer_too_cold";
+  const idle = (o = {}) => ({ state: "unknown", attributes: { ...o } });
+  const ask = (o = {}) => idle({ asked_temperature: 23, asked_of: "house", asked_until: at(5), asked_waits_for: null, asked_calculating: false,
+    asked_reached_at: at(2), asked_late: false, asked_cost: null, scheduled_temperature: 21, asked_ends: { tonight: at(5), tomorrow_morning: at(14) }, asked_again: false, ...o });
+  const withRooms = (extra) => ({ ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...extra });
+  const dump = (c) => collect(c.shadowRoot).join("\n");
+  const lines = (c) => (dump(c).split('room-strip">')[1] || "").split("boost-strip")[0].match(/class="boost-line">[^<]*/g)?.map((t) => t.slice(19)) || [];
+  const wired = (states, reject = null) => {
+    const c = build(states), calls = [];
+    c._hass.callWS = async () => ({ config_entry_id: "E1" });
+    c._hass.callService = async (domain, service, data) => { calls.push([domain, service, data]); if (reject) throw reject; };
+    c.hass = { ...c._hass };
+    return { c, calls };
+  };
+  const press = async (c, sel) => {
+    const btn = c.shadowRoot.querySelector(sel);
+    if (btn) btn.dispatchEvent({ type: "click", stopPropagation() {} });
+    for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+    return !!btn;
+  };
+
+  check("room: without the buttons there is no row (null control)", !/room-strip/.test(dump(build(withRooms({})))));
+  const quiet = dump(build(withRooms({ [COLD]: idle() })));
+  check("room: nothing asked draws the two buttons, no end and no answer", /data-room-press="button.heat_pump_optimizer_too_cold"/.test(quiet)
+    && /data-room-press="button.heat_pump_optimizer_too_warm"/.test(quiet) && !/data-room-end/.test(quiet));
+  const asked = dump(build(withRooms({ [COLD]: ask() })));
+  check("room: a wish shows its figure, the ends the integration names with the one in force marked, Always and the way back",
+    /23° until /.test(asked) && /aria-pressed="true"[^>]*data-room-end="tonight"/.test(asked) && /aria-pressed="false"[^>]*data-room-end="tomorrow_morning"/.test(asked)
+    && /aria-pressed="false"[^>]*data-room-end="always"/.test(asked) && /Follow the schedule \(21°\)/.test(asked));
+  const says = Object.fromEntries(Object.entries({
+    there: {}, late: { asked_late: true }, calculating: { asked_calculating: true, asked_reached_at: undefined }, never: { asked_reached_at: null },
+    endless: { asked_reached_at: null, asked_until: null }, away: { asked_waits_for: "away" }, again: { asked_again: true }, no_plan: { asked_reached_at: undefined },
+    valve: { asked_stopped_by: "valve", asked_stopped_at: 21 }, stopped: { asked_stopped_by: "Living", asked_stopped_room: "Bath", asked_stopped_at: 20.8, asked_stopped_max: 25 },
+    over: { asked_over: "house", asked_over_at: 25.4 }, dear: { asked_cost: 812.34 }, saves: { asked_cost: -812.34 }, spread: { asked_cost: 0 },
+  }).map(([name, o]) => [name, lines(build(withRooms({ [COLD]: ask(o) }))).join("|")]));
+  const want = { there: /^There at about [^|]*\.$/, late: /^There only at about .* after it ends\.$/, calculating: /^Calculating/, never: /^Not quite there before it ends\.$/,
+    endless: /^Not quite there within a day\.$/, away: /^Waits until you are home$/, again: /\|Third day you ask/, no_plan: /^$/, valve: /No warmer than 21°: the mixing valve/,
+    stopped: /Bath gets no warmer than 20\.8°: Living would pass its warmest, 25°/, over: /Room gets up to 25\.4°, over its warmest/, dear: /About 810 \w+ more than without it/,
+    saves: /Saves about 810 /, spread: /^There at about [^|]*\.$/ };
+  const wrong = Object.keys(want).filter((k) => !want[k].test(says[k]));
+  check("room: each answer is the integration's own, in one sentence each", !wrong.length, JSON.stringify(wrong.map((k) => [k, says[k]])));
+
+  const { c, calls } = wired(withRooms({ [COLD]: ask() }));
+  const found = [await press(c, `[data-room-press="${COLD}"]`), await press(c, '[data-room-end="always"]'), await press(c, "[data-room-back]")];
+  check("room: a press is the button's, an end sends the end alone, the way back active false, each to this card's entry",
+    found.every(Boolean) && JSON.stringify(calls.map(([d, s, x]) => [`${d}.${s}`, x])) === JSON.stringify([["button.press", { entity_id: COLD }],
+      ["heatpump_optimizer.set_room_temperature", { until: "always", entry_id: "E1" }], ["heatpump_optimizer.set_room_temperature", { active: false, entry_id: "E1" }]])
+    && !c.dialog.expanded, JSON.stringify(calls));
+  const refused = wired(withRooms({ [COLD]: ask() }), new Error("No such end"));
+  await press(refused.c, '[data-room-end="always"]');
+  check("room: a refused call says why", lines(refused.c).some((t) => t.includes("No such end")), JSON.stringify(lines(refused.c)));
+
+  // A house of rooms: a pair each, named as the integration names them, of this card's own heat pump alone.
+  const room = (zone, name, o) => ({ [`button.heat_pump_optimizer_too_cold_zone_${zone.replace("-", "_")}`]: { state: "unknown", attributes: { zone, zone_name: name, ...o } } });
+  const other = { "button.other_house_too_cold_zone_attic": { state: "unknown", attributes: { zone: "attic", zone_name: "Attic" } } };
+  const follow = ask().attributes;
+  const rooms = dump(build(withRooms({ ...other, ...room("living", "Living", follow), ...room("bath-2", "Bath", follow) })));
+  const names = (t) => [...t.matchAll(/data-room-row="([^"]+)"/g)].map((m) => m[1]).join(",");
+  check("room: a wish of the whole house is one row above its rooms; another heat pump's room is not here",
+    names(rooms).startsWith("house,living,bath-2") && !rooms.includes("Attic") && /All rooms/.test(rooms) && rooms.split('data-room-end="always"').length === 2, names(rooms));
+  const one = wired(withRooms({ ...room("living", "Living", {}), ...room("bath-2", "Bath", { ...follow, asked_of: "zone_bath-2" }) }));
+  await press(one.c, '[data-room-end="tomorrow_morning"]');
+  check("room: a room's own wish is moved by its id", JSON.stringify(one.calls.map((x) => x[2])) === JSON.stringify([{ until: "tomorrow_morning", zone: "bath-2", entry_id: "E1" }]),
+    JSON.stringify(one.calls));
 }
 
 // --- The boost row (R11-OWNER-BOOST-DURATION) -------------------------------
