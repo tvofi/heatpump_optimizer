@@ -111,3 +111,4 @@
 1798888766 CKPT clean series of six commits on the bundle head; scoped gate running on it snapshot 944f62e7ee6e
 1798888886 HB alive
 1798888916 HB waits for done-update
+1798889200 HB waits for done-gb
