@@ -782,7 +782,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `reset_heat_loss_learners` | Return the learned house heat loss scale, the lower floor loss ratio, or both to 1.0 and re-plan; the other learners are left alone | Optional |
 | `factory_reset` | Return one entry's settings, learned values or both to a fresh installation, keeping the sensors and the house's wiring; `restore_learned_snapshot` undoes it | Optional |
 | `diagnose_interval` | Attribute the last interval's temperature error input by input | Optional |
-| `troubleshoot` | Say why the house is cold or dear, or the pump still | Optional |
+| `troubleshoot` | Say why the house is cold or dear, or the pump still | Always |
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |

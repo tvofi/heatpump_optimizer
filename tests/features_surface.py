@@ -16475,6 +16475,14 @@ _hpr_age = lambda ago, limit: (lambda d: (round(d["plan_age_minutes"]), d.get("p
     data={**_hp_live.data, "plan_stale": None, "plan_age_minutes": 0.0, "last_optimization": _hp_dt.now() - timedelta(minutes=ago)}, stale_limit_min=limit)).tree["D"])
 R.check("the plan's age and staleness are measured when asked: stale past the limit and not at it, without a limit not judged, and a time ahead has no age",
         [_hpr_age(45, 60.0), _hpr_age(61, 60.0), _hpr_age(-10, 60.0), _hpr_age(45, None)] == [(45, False), (61, True), (0, None), (45, None)], f"{_hpr_age(45, 60.0)} {_hpr_age(61, 60.0)}")
+_hp_dt.freeze(_hpr_t0)
+try:
+    _hpr_exact = [_hpr_age(60, 60.0), _hpr_age(60.5, 60.0)]
+finally:
+    _hp_dt.freeze(None)
+R.check("a plan exactly as old as it may be is not stale", [s for _a, s in _hpr_exact] == [False, True], f"{_hpr_exact}")
+_hpr_bare = _hpr_zsrc._replace(inputs=_hp_replace(_hpr_zsrc.inputs, params=_hp_replace(_hpr_zinp.params, zone_groups=(_hpr_cellar, _hp_replace(_hpr_bath, sensor_entity=None)))))
+R.check("a group with no thermometer of its own, beyond the first, is listed as none", _hp_page.gather(_hpr_bare).tree["C"]["groups"] == [], "")
 _hpr_src = _hp_page.source_of(_hp_live)
 _hpr_wd = lambda data: _hp_page.gather(_hpr_src._replace(data=data)).tree["D"].get("comfort_temp_day", "absent")
 R.check("the wanted temperature is the one in force, where the payload has one at all",
