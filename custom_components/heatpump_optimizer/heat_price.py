@@ -13,13 +13,16 @@ factor at the compressor's level, space and hot water together where both run
 (#4656), and the one COP the hybrid source sensor prices pump heat at. A step
 with no space draw keeps factor 1. Hot water is priced alike, at
 ``dhw_heat_cops``.
+
+What a tank's heat is worth at a plan's end is decided here too: ``tank_stores``
+lists the tanks that count and ``tank_span_per_cop`` prices their heat.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
-from typing import Any
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -29,6 +32,38 @@ from .cop_law import derated_cop
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
+
+
+#: Among the settlement's caps: the share of the buffer tank's heat the next hours get to spend.
+BUFFER_KEPT = "buffer_kept"
+
+
+class TankStore(NamedTuple):
+    """A tank whose heat counts at a plan's end: its cap's name, the state's field, and the share of its heat that outlives the plan."""
+
+    name: str
+    field: str
+    kwh_per_k: float
+    kept: float = 1.0
+
+
+def tank_stores(params: Any, caps: Mapping[str, float] | None, *, hot_water: bool = False, wood: bool = False) -> tuple[TankStore, ...]:
+    """The one list of the tanks whose heat counts once a plan has ended, for the plan's
+    score, the saving and the month (#5089).
+
+    A buffer tank that is no store (no valve, or too small) is not on it: nothing can charge
+    it on purpose. One that is counts for the share ``caps`` say is spent before it leaks
+    away, or whole without caps, where the month's steps have to add up. ``wood`` asks for the
+    wood tank, which fire fills and no pump: the reported figures count it, the score does not.
+    """
+    tanks = []
+    if wood and params.several_zones and params.two_tank_modelled:
+        tanks.append(TankStore("wood", "wood_tank_temperature", params.wood_tank_thermal_mass))
+    if params.buffer_is_store:
+        tanks.append(TankStore("buffer", "buffer_tank_temperature", params.buffer_tank_thermal_mass, (caps or {}).get(BUFFER_KEPT, 1.0)))
+    if hot_water:
+        tanks.append(TankStore("dhw", "dhw_temperature", params.dhw_store.capacity_kwh_per_c))
+    return tuple(tanks)
 
 
 def _per_cop_curve(cop_at: Callable[[float], float], low: float, high: float) -> Callable[[float], float]:

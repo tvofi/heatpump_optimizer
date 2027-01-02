@@ -459,7 +459,7 @@ def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[
 
     The control prices each tank kelvin at the COP the simulation charges at
     that temperature (a fine midpoint sum), and the slab and room at the plain
-    curve, each up to its cap, the objective's tank share times its survival.
+    curve, each up to its cap, the tank's share times its survival.
     """
     price = 1.5
     opt, inputs = _flat_case(False, "smart_read", outdoor_c, price, carnot=True)
@@ -498,10 +498,7 @@ def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[
         + p.room_thermal_mass * (min(ends[1].room_temperature, caps["room"]) - min(ends[0].room_temperature, caps["room"]))
     ) / model.compute_cop(outdoor_c)
     survival = opt._buffer_survival(outdoor, None, caps["buffer"], None)
-    control = {
-        "settlement": price * (mass + tank) - paid,
-        "objective": price * (mass + survival * tank) - paid,
-    }
+    control = dict.fromkeys(("settlement", "objective"), price * (mass + survival * tank) - paid)
     return booked, control, f"out={outdoor_c:.0f} steps={steps} paid={paid:.3f} buf={low:.2f}->{high:.2f}"
 
 

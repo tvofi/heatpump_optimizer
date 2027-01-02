@@ -29674,7 +29674,7 @@ _opt_end_c = _dc_replace(_base_end, buffer_tank_temperature=48.0)
 _d_c = _opt5._deferred_energy_cost(
     _base_end, _opt_end_c, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
-_exp_buf = _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
+_exp_buf = _mass_buf * 2.0 * _caps5["buffer_kept"] / _m5.compute_cop(-5.0, flow_temp=49.0)
 R.check(
     "and a buffer deficit at the flow-derated COP of the temperatures it spans",
     abs((_d_c - _d_a) - _exp_buf) < 1e-4,
