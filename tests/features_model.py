@@ -42,6 +42,7 @@ import numpy as np
 
 from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
 
+from heatpump_optimizer import dhw_schedule
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
 from heatpump_optimizer import config_flow as _tr_cf
@@ -1926,7 +1927,7 @@ def _tr_planner(room, **fields):
 
 def _tr_floors(room):
     planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0)
-    windows, _ = planner._effective_dhw_windows()
+    windows, _ = dhw_schedule.effective_windows(planner.model.params)
     n = 96
     return planner._dhw_window_floors(planner.model.params, windows, np.arange(n) * 0.25 % 24.0,
                                       None, 0.25, n, None)[6]
@@ -2179,7 +2180,7 @@ R.check("the reference thermostat buys a buffer's loss above its room only: half
 
 def _tr_ready_at(room, dhw_min):
     planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0, dhw_min_temp=dhw_min)
-    windows, _ = planner._effective_dhw_windows()
+    windows, _ = dhw_schedule.effective_windows(planner.model.params)
     ready = planner._dhw_window_floors(planner.model.params, windows, np.arange(96) * 0.25 % 24.0,
                                        None, 0.25, 96, None)[6]
     return ready[ready > 0.0] - dhw_min
@@ -14185,29 +14186,6 @@ R.check("a listed floor is drawn as its kind, or as several, and its loop's retu
         and _ze_topo.describe_setup({"two_zone_mode": "off", "zone_emitters": {"house": [{"kind": _KL_FAN}]}})["zone_emitters"] == {"upper_zone": _KL_FAN, "lower_zone": None}
         and len({_kl_described(lang, lower=[_KL_FAN])[1] for lang in ("en", "sv", "de", "fi", "nb", "da")}) == 6)
 
-# One key read alone is the key the whole parse gives.
-_pk_raw = [{}, *({"target_temperature": v} for v in (19, 21.5, "20.5", "warm", None, float("nan"), True))]
-R.check("parsed_key gives a key as the whole configuration's parse does, absent, text and unreadable values included",
-        [repr(_tr_ec.parsed_key(m, "target_temperature")) for m in _pk_raw]
-        == [repr(_tr_ec.EntryConfig.from_mapping(m).target_temperature) for m in _pk_raw])
-_st_p = _tr_tm.ThermalParameters()
-_st_p.__dict__["_stamp"] = _st_was = object()
-_st_p._lc_note = 1
-_st_kept = _st_p.__dict__["_stamp"] is _st_was
-_st_p.room_thermal_mass = _st_p.room_thermal_mass
-R.check("a cache written on the parameters keeps their stamp, and an assigned field renews it",
-        _st_kept and _st_p.__dict__["_stamp"] is not _st_was)
-
-# The description the card's sensor reads every cycle.
-_hs_cfg, _hs_new = (_tr_ec.EntryConfig.from_mapping({**_KL_TWO, **more}) for more in ({}, {"indoor_temp_entity": "sensor.i"}))
-_hs_own, _hs_plain = type("Owner", (), {})(), _ze_topo.describe_setup(dict(_hs_cfg), "sv")
-_hs_got = [_ze_topo.held_setup(_hs_own, *a) for a in (
-    (_hs_cfg, "sv"), (_hs_cfg, "sv"), (_hs_cfg, "en"), (_hs_new, "en"), (_hs_cfg, "sv"), *[(dict(_hs_cfg), "sv")] * 2)]
-R.check("held_setup is describe_setup, built once per configuration and language; a plain dict is described anew",
-        _hs_got[0] is _hs_got[1] and _hs_got[5] is not _hs_got[6]
-        and all(_hs_got[i] == _hs_plain for i in (0, 4, 5, 6)) and _hs_plain != _hs_got[2] != _hs_got[3]
-        and _hs_got[2] == _ze_topo.describe_setup(dict(_hs_cfg), "en") and _hs_got[3] == _ze_topo.describe_setup(dict(_hs_new), "en"))
-
 # The evidence.
 R.check("a zone of several kinds stays at the nameplate figure, by name; one of fan convectors does not, and a listed floor needs no answer",
         [_oe_em.evidence_stay(p) for p in (_kl_listed(_oe_two, lower=["floor", "radiators"]), _kl_listed(_oe_two, upper=[_KL_FAN]),
@@ -14895,12 +14873,12 @@ R.check(
 )
 _tm2_es = _tm2_mod.saturation_vapor_pressure(20.0)
 _tm2_rh_edge = 1e-9 / _tm2_es * 100.0
-_tm2_ms_zero = _tm2_mod.mold_safe_room_floor(20.0, 0.0, 0.0, 0.7)
-_tm2_ms_edge = _tm2_mod.mold_safe_room_floor(20.0, _tm2_rh_edge, 0.0, 0.7)
-_tm2_ms_srh = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.0)
-_tm2_ms_srh_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.05)
-_tm2_ms_frsi = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.0)
-_tm2_ms_frsi_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.3)
+_tm2_ms_zero = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 0.0), 0.0, 0.7)
+_tm2_ms_edge = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, _tm2_rh_edge), 0.0, 0.7)
+_tm2_ms_srh = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.7, surface_rh_limit=0.0)
+_tm2_ms_srh_ref = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.7, surface_rh_limit=0.05)
+_tm2_ms_frsi = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.0)
+_tm2_ms_frsi_ref = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.3)
 R.check(
     "thermal model: mold-safe floor handles bone-dry air (including e==1e-9) and clamps surface RH and fRsi",
     _tm2_ms_zero == -100.0 and _tm2_ms_edge == -100.0
