@@ -54898,7 +54898,7 @@ class _T3SavingStore:
         return None
 
     async def async_save(self, data):
-        self.saved.append(data)
+        self.saved.append(data() if callable(data) else data)
 
     async def async_wait_for_read(self) -> None:
         """The fake never holds a read in flight (D1-s2-52's wait)."""
@@ -54930,6 +54930,7 @@ _t3_sv_declared = {
     for node in _ast_s5.walk(
         _ast_s5.parse(
             _textwrap_s5.dedent(inspect.getsource(_Coord._async_save_ledger))
+            + _textwrap_s5.dedent(inspect.getsource(type(_t3_sv._fuse).as_stored))
         )
     )
     if isinstance(node, _ast_s5.Constant) and isinstance(node.value, str)
@@ -57693,7 +57694,7 @@ class _T6Store:
         return self.payload
 
     async def async_save(self, data):
-        self.saved.append(data)
+        self.saved.append(data() if callable(data) else data)
 
 
 _T6_SAVES = (
@@ -92643,7 +92644,7 @@ class _DsSaves:
         return None
 
     async def async_save(self, data):
-        self.saved.append(json.loads(json.dumps(data)))
+        self.saved.append(json.loads(json.dumps(data() if callable(data) else data)))
 
 
 # The pass ages the latches: a usable direction left alone for sixty days is
