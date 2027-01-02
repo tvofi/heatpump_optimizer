@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:Wishes._lapse CMP_BOUND 81454e20",
+  "killed_by": "tests/boost_duration.py",
+  "old": "            if utc_elapsed_seconds(wish.until, now) > length.total_seconds():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(wish.until, now) >= length.total_seconds():`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

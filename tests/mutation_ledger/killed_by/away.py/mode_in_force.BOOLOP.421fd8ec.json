@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:mode_in_force BOOLOP 421fd8ec",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return MODE_AUTO if state.active and mode in (MODE_COMFORT, MODE_BOOST) else mode",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return MODE_AUTO if state.active or mode in (MODE_COMFORT, MODE_BOOST) else mode`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

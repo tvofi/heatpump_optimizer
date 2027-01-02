@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:zones_read CMP_BOUND 3dbf6c1a",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        air = rooms.measured_c([r for r in listed if r.entity_id in group.rooms], False) if group.emitter_share > 0.0 else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`air = rooms.measured_c([r for r in listed if r.entity_id in group.rooms], False) if group.emitter_share >= 0.0 else None`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

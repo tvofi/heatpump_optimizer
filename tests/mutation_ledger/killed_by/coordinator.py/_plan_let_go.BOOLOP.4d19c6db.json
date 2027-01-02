@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_plan_let_go BOOLOP 4d19c6db",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    gone = coord._plan_is_stale() or getattr(coord, \"_last_optimization\", 0) is None and off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`gone = coord._plan_is_stale() or getattr(coord, \"_last_optimization\", 0) is None or off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

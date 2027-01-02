@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.takes_over BOOLOP 75174024",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        self.void = same_away and handover.get(\"plan_stale\") is True",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.void = same_away or handover.get(\"plan_stale\") is True`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:Wishes.next_wake RETURN_DEL 2cefb10f",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return min(due, key=lambda w: (w.at.timestamp(), not w.cycle), default=None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=3."
+}

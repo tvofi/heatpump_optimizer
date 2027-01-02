@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:zones_read BOOLOP 37e7a3c7",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        two = getattr(snap.params, \"two_floors\", False) and snap.reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`two = getattr(snap.params, \"two_floors\", False) or snap.reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

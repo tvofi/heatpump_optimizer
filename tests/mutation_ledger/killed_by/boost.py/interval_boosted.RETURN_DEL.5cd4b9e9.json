@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:interval_boosted RETURN_DEL 5cd4b9e9",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    return start is not None and utc_elapsed_seconds(start, now) < 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:EndTimer.arm CLAMP_DROP 1663aba4",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        self._drop = async_call_later(hass, max(0.0, utc_elapsed_seconds(end, now)), _due)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self._drop = async_call_later(hass, (0.0), _due)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

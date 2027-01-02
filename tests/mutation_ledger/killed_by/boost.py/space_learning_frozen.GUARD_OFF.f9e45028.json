@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:space_learning_frozen GUARD_OFF f9e45028",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if space_boost_active(coord, now) or held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_SPACE, block=True):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}
