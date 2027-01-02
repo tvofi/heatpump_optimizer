@@ -1,6 +1,6 @@
 The hot-water plan bought steps it did not need, and the objective read a charge the tank never gets. This change gives the charge one owner, lets a last pass settle the finished plan, and lets the ledger name a pump only on evidence.
 
-- **One charge (#5115).** `thermal_model.dhw_charge_kw` applies the COP, the taper, the share left below and the outlet limit. Every tank walk and the objective read it. `dhw_charges_kw` walks the plan's own tank once per space schedule, as arrays, so a schedule scores the same alone and beside others. The fixed mid temperature in `_with_dhw_power` is gone.
+- **One charge (#5115).** `thermal_model.dhw_charge_kw` applies the COP, the taper, the share left below and the outlet limit. Every tank walk and the objective read it. `dhw_charges.dhw_charges_kw` walks the plan's own tank once per space schedule, as arrays, so a schedule scores the same alone and beside others. The fixed mid temperature in `_with_dhw_power` is gone.
 - **A last pass (#5327, #5330, #5333).** `dhw_charges.settle` drops whole steps, moves one of the four dearest to a cheaper hour, or adds heat ahead of a miss. It keeps a change only where the plan gets cheaper by the commit's own cost, starts included, the tap misses no more, no ceiling breaks, and the pump still starts every charge it started before.
 - **Less work (#5437).** The least-run stage walks its reference only as far as its checks read.
 - **`no-rise` waits.** A hot-water step on a flat tank is named only where the plan's own tank was to rise by 0.5 °C and the real one is still flat one step later. A step the plan keeps flat closes on what the pump did.
@@ -17,11 +17,17 @@ Closes #5437
 
 ## Head
 
-@HEAD@, on the solve record's branch at @SOLVE@ and main at @MAIN@. R13-SEAM-SOLVE-RECORD merges first.
+aa53bd83c6013f8fe40f752fccb9e93f595ea25e, on the solve record's branch at 7638c5c400 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first.
 
 ## Mutation proof
 
-@PROOF@
+The last act of `ship_charges` taken back to the one before this change, so the last pass never runs:
+
+```
+PROOF custom_components/heatpump_optimizer/dhw_charges.py:628 LINE_REVERT: killed by tests/guard_pins.py, which the diff changed; green on the head and on an inert edit
+```
+
+The mutation table passes with an empty pool: every line this change adds is pinned, four of them by a triage as ties.
 
 ## Null control
 
@@ -50,7 +56,7 @@ The finders' harnesses, main 4989674191b5 then head. At the head they run throug
 | own tank, 68 houses, three price seeds | 204 | 0 | 0 | -0.07 |
 | layered, tank in tank, uniform; one and two zones; limit none, 45, 55 °C; three seeds | 162 | 0 | 28 | -0.15 |
 | coil in the wood tank, three seeds | 36 | 0 | 0 | -0.11 |
-| a start costs 1 | 48 | 0 | 0 | +0.15 |
+| a start costs 1 (starts not in the bill) | 48 | 0 | 0 | +0.15 |
 | a disinfection cycle due, all four stores | 32 | 0 | 0 | +0.04 |
 | start hysteresis 2, 4, 8 K, two seeds | 192 | 1 | 0 | -0.02 |
 | part-load derate 0.3 | 24 | 1 | 2 | +0.29 |
@@ -65,6 +71,36 @@ The finders' harnesses, main 4989674191b5 then head. At the head they run throug
 
 ## Architecture score
 
-@ARCH@
+`python3 tools/audit/archscore/score.py --diff`: dS +0.0000 NULL against the solve record's branch, read before the final clean-up. Against main `coord_footprint` rises 2070 to 2076, all of it from the predecessor; `duplication_copies` stays 0 and `params_over_10` does not rise.
 
-@TAIL@
+## Red checks
+
+- `tests/features_surface.py`, "an engaged solve plans the served heating as runs": fails alike on the solve record's branch at 7638c5c400 without this change. It is that change's to repair.
+- `tests/replay.py`, `cycle_cost` in two cells: over the CPU budget on the box used. In the hot-water-only cell the predecessor is over it too: 3.30, this change 3.65, budget 2.71. The other cell was not run without this change. No budget is raised.
+
+## Two room plans that got dearer
+
+- `tariff_plus_two_zone`: the bill goes from 72.32 to 75.29 SEK and the objective from 92.02 to 94.04. The hot water is cheaper, 9.18 to 8.75: the charge at 17:00 is gone. The old room plan beside the new hot water scores 91.59, so a better plan exists. The room solve's seven starts miss it; with the old room plan as an eighth start it reaches 91.56.
+- `dhw|two|winter_moderate|winter_cold` in `tests/optimality.py`: 105.62 to 106.74, and 105.55 from a further start. Its bar goes from 0.004 to 0.012. From ten starts of that house the new plan is 0.36 lower on average (live review).
+- Of 68 own-tank plans 2 score worse by more than 0.05; the mean is 0.67 better.
+
+The start set is R13-SEAM-OBJECTIVE's.
+
+## Other limits moved
+
+- `tests/features_plan.py`: one work count may take 12 000 tank steps, was 10 000. It takes 11 058; 8 548 before.
+- `docs/img/model/make_model_figures.py` allows the planner's own 0.05 °C under the minimum. The figure's new plan reads 44.99 °C.
+
+## Forward-carry
+
+- The room solve's start set misses better plans beside a changed hot-water plan (the section above). Carry: R13-SEAM-OBJECTIVE
+- The help page's sentence on hot water goes when both changes are on main. Carry: R13-HELP-PAGE
+
+## Friction
+
+`none`
+
+## Contribution licence
+
+- [ ] I certify the three points of the contributing guide's licence section.
+Third-party: `none`
