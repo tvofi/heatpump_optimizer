@@ -71,6 +71,7 @@ from .const import (
     finite_float,
 )
 from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
+from .entry_config import ENTRY_KEYS
 from .issued_forecasts import TRACE_GAP
 
 if TYPE_CHECKING:
@@ -1059,7 +1060,7 @@ class DebugCollector:
             return None, _unread(err)
         build = partial(replay_document, wants, registry, history,
                         time_zone=self._hass.config.time_zone, schema=schema,
-                        conf=replay_doc.conf_keys(vars(const)))
+                        conf=ENTRY_KEYS)
         return (lambda since: build((since, end))), None
 
 

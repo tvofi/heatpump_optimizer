@@ -343,29 +343,31 @@ def flow_slots(repo):
 
 def wiring_slots(repo):
     """The keys entry_config.py's FACTORY_KEPT keeps for the reason its one comprehension gives (an
-    entity assignment): the const.py names that comprehension's startswith/endswith tests select,
-    and the dict entries FACTORY_KEPT spreads that give the same reason. Another test is refused."""
+    entity assignment): the const.py names whose key its startswith/endswith tests select from
+    ENTRY_KEYS, every ``CONF_*`` name's (replay_doc.conf_keys), and the dict entries FACTORY_KEPT
+    spreads that give the same reason. Another test is refused."""
     t = parse(repo / PKG / "entry_config.py")
     fk = const_assign(t, "FACTORY_KEPT")
     comps = [c for c in ast.walk(fk) if isinstance(c, ast.DictComp)] if fk else []
-    if len(comps) != 1 or not isinstance(comps[0].value, ast.Constant) or not isinstance(comps[0].generators[0].target, ast.Tuple):
-        raise Refuse("entry_config.py: no FACTORY_KEPT holding one comprehension over (name, key): re-read the entity rule")
+    held = const_assign(t, "ENTRY_KEYS")
+    if len(comps) != 1 or not isinstance(comps[0].value, ast.Constant) or not isinstance(comps[0].generators[0].target, ast.Name) \
+            or ast.unparse(comps[0].generators[0].iter) != "sorted(ENTRY_KEYS)" \
+            or held is None or ast.unparse(held) != "replay_doc.conf_keys(vars(const))":
+        raise Refuse("entry_config.py: no FACTORY_KEPT holding one comprehension over ENTRY_KEYS: re-read the entity rule")
     c = comps[0]
-    reason, (nv, kv) = c.value.value, [e.id for e in c.generators[0].target.elts]
+    reason, kv = c.value.value, c.generators[0].target.id
     tests = []
     for e in [x for i in c.generators[0].ifs for x in (i.values if isinstance(i, ast.BoolOp) else [i])]:
-        if isinstance(e, ast.Call) and fname(e) == "isinstance" and getattr(e.args[0], "id", None) == kv:
-            continue
         if not (isinstance(e, ast.Call) and fname(e) in ("startswith", "endswith") and isinstance(e.func.value, ast.Name)
-                and e.func.value.id in (nv, kv) and len(e.args) == 1 and isinstance(e.args[0], (ast.Constant, ast.Tuple))):
+                and e.func.value.id == kv and len(e.args) == 1 and isinstance(e.args[0], (ast.Constant, ast.Tuple))):
             raise Refuse(f"entry_config.py:{e.lineno}: FACTORY_KEPT's entity rule holds a test this census cannot read")
-        tests.append((e.func.value.id == nv, fname(e), ast.literal_eval(e.args[0])))
+        tests.append((fname(e), ast.literal_eval(e.args[0])))
     keys = []
     for n in parse(repo / PKG / "const.py").body:
         tg = n.targets[0] if isinstance(n, ast.Assign) and len(n.targets) == 1 else getattr(n, "target", None)
         v = getattr(n, "value", None)
         if isinstance(tg, ast.Name) and isinstance(v, ast.Constant) and isinstance(v.value, str) \
-                and all(getattr(tg.id if on_name else v.value, how)(arg) for on_name, how, arg in tests):
+                and tg.id.startswith("CONF_") and all(getattr(v.value, how)(arg) for how, arg in tests):
             keys.append(tg.id)
     for d in [x for x in ast.walk(fk) if isinstance(x, ast.Dict)]:
         for k, v in zip(d.keys, d.values):

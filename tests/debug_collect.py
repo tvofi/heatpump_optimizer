@@ -923,6 +923,7 @@ from homeassistant.components.recorder import history as ha_history  # noqa: E40
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import replay_doc  # noqa: E402
+from heatpump_optimizer.entry_config import ENTRY_KEYS  # noqa: E402
 from heatpump_optimizer.const import PRICE_SOURCE_ENTITY  # noqa: E402
 from heatpump_optimizer.coordinator import CoordinatorDiagnostics, HeatPumpOptimizerCoordinator  # noqa: E402
 
@@ -1263,9 +1264,9 @@ R.check(
 R.check(
     "the download's entry allowlist is the one the export reads out of const.py, values "
     "wrapped onto a second line included",
-    replay_doc.conf_keys(vars(const_mod)) == CONF and len(CONF) > 50
+    ENTRY_KEYS == CONF and len(CONF) > 50
     and {"heat_pump_capacity_limited_entity", "internal_gains_learning_enabled"} <= CONF,
-    f"{len(replay_doc.conf_keys(vars(const_mod)))} against {len(CONF)}",
+    f"{len(ENTRY_KEYS)} against {len(CONF)}",
 )
 
 
@@ -1306,14 +1307,13 @@ _hg_params = ThermalParameters.from_config(dict(_hg_cfg))
 _hg_full = presets_mod.house_grade(_hg_params, 1.0, _hg_cfg)
 _hg_conf_names = {v for k, v in vars(const_mod).items() if k.startswith("CONF_") and isinstance(v, str)}
 _hg_read = _hg_cfg.read & _hg_conf_names
-_hg_kept = replay_doc.conf_keys(vars(const_mod))
 R.check(
     "every entry key the house grade reads travels in the replay document's allowlist",
-    bool(_hg_read) and set(_hg_answers) <= _hg_read and _hg_read <= _hg_kept,
-    f"read {sorted(_hg_read)}; missing {sorted(_hg_read - _hg_kept)}",
+    bool(_hg_read) and set(_hg_answers) <= _hg_read and _hg_read <= ENTRY_KEYS,
+    f"read {sorted(_hg_read)}; missing {sorted(_hg_read - ENTRY_KEYS)}",
 )
 _hg_replayed = presets_mod.house_grade(
-    _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k in _hg_kept})
+    _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k in ENTRY_KEYS})
 _hg_bare = presets_mod.house_grade(
     _hg_params, 1.0, {k: v for k, v in _hg_cfg.items() if k not in _hg_read})
 R.check(

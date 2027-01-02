@@ -21,7 +21,7 @@ from dataclasses import dataclass, field, fields
 from types import MappingProxyType
 from typing import Any
 
-from . import mixing_valve
+from . import mixing_valve, replay_doc
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float, typed_number
 from .plan_step import PLAN_STEP_MINUTES
@@ -610,12 +610,10 @@ _WIRING: dict[str, str] = {
     "against a fuse the house does not have",
     const.CONF_MAIN_FUSE_PHASES: "the house's main fuse",
 }
+#: The entry's keys: the string each ``CONF_*`` name of ``const`` is bound to.
+ENTRY_KEYS: frozenset[str] = replay_doc.conf_keys(vars(const))
 FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
-    **{
-        key: "an entity assignment"
-        for name, key in vars(const).items()
-        if name.startswith("CONF_") and isinstance(key, str) and key.endswith(("_entity", "_entities"))
-    },
+    **{key: "an entity assignment" for key in sorted(ENTRY_KEYS) if key.endswith(("_entity", "_entities"))},
     **_WIRING,
 })
 
