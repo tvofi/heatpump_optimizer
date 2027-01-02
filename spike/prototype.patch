@@ -1,0 +1,185 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 12cc9493fa..95a8ce236b 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -3249,7 +3249,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
+             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+-            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
++            draw=self._accuracy.draw, **self._legionella.arbiter_view(), source_heats_tank=hybrid_source.makes_hot_water(self), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
+ 
+     def diagnostics_state(self) -> CoordinatorDiagnostics:
+@@ -4030,7 +4030,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             **{**self._model_corrections(now),
+                **self._dhw_plan_fields(now),
+                **solve_record.band_fields(band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp())),
+-               **dhw_bands},
++               **dhw_bands, **hybrid_source.tank_fields(self)},
+         )
+         state = replace(
+             copy.deepcopy(ctx._current_state),
+@@ -4063,6 +4063,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx = getattr(self, "_ctx", self)
+         n = len(horizon.prices)
+         band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
++        _rec = duty_switch.record_for(self)
++        hybrid_source.note_tank(self, ctx._config, ctx._thermal_params, _live_reader(self), cooling=bool(self._pump_signals.mode.cooling),
++                                pump_heats=bool(_rec.solved_charge if _rec.charge is None else _rec.charge))
+         config, params, state = self._solve_hubs(n, banded=True, band=band)
+         space_pins, dhw_pins = self._manual_pins(solve_now, n)
+         # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
+diff --git a/custom_components/heatpump_optimizer/hybrid_source.py b/custom_components/heatpump_optimizer/hybrid_source.py
+index aac1acb17c..e17b148dc2 100644
+--- a/custom_components/heatpump_optimizer/hybrid_source.py
++++ b/custom_components/heatpump_optimizer/hybrid_source.py
+@@ -27,6 +27,7 @@ import numpy as np
+ 
+ from . import heat_price
+ from .const import (
++    CONF_DHW_TEMP_ENTITY,
+     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
+     CONF_HYBRID_SOURCE_COST_ENTITY,
+     CONF_HYBRID_SOURCE_ENABLED,
+@@ -42,7 +43,7 @@ from .const import (
+ from .entry_config import EntryConfig
+ from .inputs import UNBOUNDED
+ from .payload import HybridSource, HybridSourceView, SpaceForecastStep
+-from .thermal_model import ThermalParameters, partload_factor
++from .thermal_model import ThermalParameters, partload_factor, store_short_of_tap
+ from .valve_store import SecondSource, SourceStep
+ from .wood_fuel import cheaper_steps, wood_furnace_on
+ 
+@@ -124,6 +125,10 @@ class Observed:
+     reading: Any = None
+     interval: tuple[float, float] | None = None
+     settled: tuple[float, float] | None = None
++    #: why the pump makes the hot water now; ``None``: the source does
++    hot_water: str | None = "not_asked"
++    #: a tank the source let fall: (the tank at the pump's last charge since, the coldest after it); ``None``: trusted
++    fall: tuple[float, float] | None = None
+ 
+ 
+ _DEFAULT_OBSERVED = Observed()
+@@ -177,6 +182,54 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
+     return settled
+ 
+ 
++#: A rise this far with no hot water from the pump is the source at work, K: over a probe's settling after a draw, under a source's band.
++SEEN_RISE_K = 3.0
++#: What a solve plans with while the source holds the tank: no use, no target for it, no loss.
++HELD_TANK: dict[str, Any] = {
++    "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0, "dhw_cooling_rate": 0.0}
++
++
++def fall_after(fall: tuple[float, float] | None, tank_c: float | None, short: bool, pump_heats: bool) -> tuple[float, float] | None:
++    """The record of a tank the source let fall, after one reading; ``None`` while the source is trusted.
++
++    It is trusted again once the tank, charged by the pump since, has cooled, turned above the need and risen
++    ``SEEN_RISE_K`` with no hot water from the pump: a source that starts only under the need never is."""
++    if tank_c is None:
++        return fall
++    if short:
++        return -math.inf, tank_c
++    if fall is None:
++        return None
++    top, low = (tank_c, tank_c) if pump_heats else (fall[0], min(fall[1], tank_c))
++    return None if low < top and tank_c - low >= SEEN_RISE_K else (top, low)
++
++
++def note_tank(coord: Any, config: Mapping[str, Any] | None, params: Any, reader: Any, *,
++              cooling: bool, pump_heats: bool) -> None:
++    """Once a solve, before it: whether the source makes the hot water now, on this cycle's readings."""
++    if not (offered(config) and config.get(CONF_HYBRID_SOURCE_OWNS_DHW)):
++        return
++    reading, _ = _read_inputs(config, reader)
++    why = _reading_reason(config, flags_of(coord), reading, cooling=cooling)
++    tank = reader.read(CONF_DHW_TEMP_ENTITY).ok_value
++    short = tank is not None and store_short_of_tap(params, tank)
++    fall = None if why is not None else fall_after(observed(coord).fall, tank, short, pump_heats)
++    if why is None:
++        why = ("no_hot_water" if not params.dhw_enabled else "shared_tank" if params.one_store else "tank_unread" if tank is None
++               else "tank_short" if short else "handed_back" if fall is not None else None)
++    observe(coord, hot_water=why, fall=fall)
++
++
++def makes_hot_water(coord: Any) -> bool:
++    """The one answer: the source makes the hot water now."""
++    return observed(coord).hot_water is None
++
++
++def tank_fields(coord: Any) -> dict[str, Any]:
++    """The solve's hot-water parameters: ``HELD_TANK`` while the source makes it, else none."""
++    return HELD_TANK if makes_hot_water(coord) else {}
++
++
+ def refusal(config: Mapping[str, Any] | None) -> str | None:
+     """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
+ 
+@@ -503,6 +556,9 @@ def view_from_parts(
+         "cost_per_kwh": cost,
+     }
+     out.update(metrics)
++    if config.get(CONF_HYBRID_SOURCE_OWNS_DHW):
++        out["makes_hot_water"] = observed_state.hot_water is None
++        out["hot_water_reason"] = observed_state.hot_water
+     return out
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+index 82efad3e7a..12cacd86f6 100644
+--- a/custom_components/heatpump_optimizer/payload.py
++++ b/custom_components/heatpump_optimizer/payload.py
+@@ -1242,6 +1242,8 @@ class HybridSource(TypedDict, total=False):
+     planned_pump_heat_kwh: float
+     fuel_cost: float | None
+     source_alone_cost: float | None
++    makes_hot_water: bool
++    hot_water_reason: str | None
+ 
+ 
+ class HybridSourceView(TypedDict, total=False):
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index 358546a7ea..e83f3369e8 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -366,6 +366,7 @@ class ArbiterInputs:
+     house_measured: bool = True
+     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
+     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
++    source_heats_tank: bool = False  # the other heat source makes the hot water now (``hybrid_source.makes_hot_water``)
+ 
+     @property
+     def entry_id(self) -> str | None:
+@@ -1143,7 +1144,7 @@ def _idle_row(coord: Any, inp: ArbiterInputs, now: datetime, row: PumpCommand) -
+     """
+     reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
+     space_off, dhw_off = boost.blocks(boost.held_for(coord), now)
+-    charges = row.mode is not None or dhw_off or bool (supply_on(inp) and reading.known and reading.dhw)
++    charges = row.mode is not None or dhw_off or inp.source_heats_tank or bool (supply_on(inp) and reading.known and reading.dhw)
+     if charges and _disinfecting(inp, "space") == "space":
+         row = replace(row, dhw_setpoint=_bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"))
+     if space_off and row.space_setpoint is not None and not _flow_unit(inp.config):
+@@ -1340,7 +1341,7 @@ def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
+     """A sweep's pass with the tank below the pump's hot-water start
+     temperature (:func:`_dhw_start_below_c`; never with none read)."""
+     tank, below = finite_float(getattr(inp.state, "dhw_temperature", None)), _dhw_start_below_c(inp)
+-    return _experiment_kind(inp) == KIND_SWEEP and tank is not None and below is not None and tank < below
++    return _experiment_kind(inp) == KIND_SWEEP and not inp.source_heats_tank and tank is not None and below is not None and tank < below
+ 
+ 
+ def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, outdoor_k: float = 0.0) -> bool:
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index 1554df29d6..ff5f4de136 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -866,7 +866,7 @@ class ThermalParameters:
+         cached = self._dhw_ua_cache
+         if cached is not None and cached[0] == key:
+             return cached[1]
+-        rate = float(
++        rate = 0.0 if self.dhw_cooling_rate == 0.0 else float(
+             np.clip(self.dhw_cooling_rate, DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX)
+         )
+         value = rate * self.dhw_tank_thermal_mass / DHW_COOLING_REFERENCE_DELTA

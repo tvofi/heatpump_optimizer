@@ -1,0 +1,46 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 1168b2f093..ca44faa22a 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -5690,7 +5690,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
+         data["wood_fuel"] = wood_fuel_from_parts(
+             ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
+-            current_state=ctx._current_state, result=result,
++            tank_c=wood_mean_temperature(*(_live_reader(self).read(key).ok_value for key in (CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY))), result=result,
+             local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
+         )
+         if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
+diff --git a/custom_components/heatpump_optimizer/wood_fuel.py b/custom_components/heatpump_optimizer/wood_fuel.py
+index 13436c1b07..27b40a6785 100644
+--- a/custom_components/heatpump_optimizer/wood_fuel.py
++++ b/custom_components/heatpump_optimizer/wood_fuel.py
+@@ -641,7 +641,7 @@ def wood_fuel_from_parts(
+     external_heat: Any,
+     opt_config: Any,
+     thermal_params: Any,
+-    current_state: Any,
++    tank_c: float | None,
+     result: Any,
+     local_tz: tzinfo,
+     partload_at: PartloadAt | None = None,
+@@ -649,8 +649,8 @@ def wood_fuel_from_parts(
+     """The published wood-fuel view from the coordinator's parts (#1739).
+ 
+     Every input is passed by the coordinator's one call site: the external
+-    heat detector, the optimization and thermal parameters, the thermal state
+-    and the plan. Pump heat is priced at ``heat_price.space_heat_cops``, the
++    heat detector, the optimization and thermal parameters, the wood tank as its
++    probes read it (``external_heat.wood_mean_temperature``), and the plan. Pump heat is priced at ``heat_price.space_heat_cops``, the
+     COP the hybrid source sensor and the chart's space heat price read.
+     Nothing reaches a private.
+     ``local_tz`` has no default: without it "today" would be the UTC day.
+@@ -674,7 +674,7 @@ def wood_fuel_from_parts(
+         ),
+         timestamps=list(result.timestamps) if result is not None else [],
+         forecast_kw=forecast_kw,
+-        wood_tank_temperature=getattr(current_state, "wood_tank_temperature", None),
++        wood_tank_temperature=tank_c,
+         comfort_min=getattr(opt_config, "min_temp", None),
+         local_tz=local_tz,
+     )

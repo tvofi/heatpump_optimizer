@@ -2,7 +2,8 @@
 
 Command (root of a tree with prototype.patch): PYTHONPATH=tests:tests/hastub python3 spike/handback.py --hours 48 --seeds 2
 Arms: always (the pump plans all of it, the option ignored: today), none (no memory), finish (the pump ends the charge it
-began), latch (the source is trusted again once the tank rises SEEN_RISE_K with no hot water from the pump).
+began), rise (the source is trusted again once the tank rises 3 K with no hot water from the pump), latch (the prototype,
+hybrid_source.fall_after: the same rise, but from a turning point above the minimum after a charge of the pump).
 Sources: ok (50 to 60 C), out (stops at hour 4), back (out from hour 4 to 28), low (42 to 55 C: starts under the 45 C minimum),
 weak (3 kW, 48 to 56 C).
 Metrics: the pump's hot-water kWh, SEK and starts; K h of tank under the minimum inside the use windows; lowest tank; source kWh.
@@ -55,6 +56,17 @@ def house(windows, out_c):
     return p, made["optimizer"].config, st
 
 
+def record_after(arm, rec, tank, short, pump):
+    """The arms the design refuses, and the prototype's own; None: the source is trusted."""
+    if arm == "latch":
+        return hs.fall_after(rec, tank, short, pump)
+    if arm == "none":
+        return tank if short else None
+    if short or (rec is not None and pump):
+        return tank
+    return None if arm == "finish" or rec is None or tank - rec >= 3.0 else min(rec, tank)
+
+
 def life(arm, source, seed, hours, windows, out_c, every):
     p, cfg, st = house(windows, out_c)
     price, outdoor = series(seed, out_c, hours * 4 + 96)
@@ -68,7 +80,7 @@ def life(arm, source, seed, hours, windows, out_c, every):
         if arm == "always":
             now_held = False
         else:
-            lowest = hs.lowest_after(lowest, tank, store_short_of_tap(p, tank), pump, arm)
+            lowest = record_after(arm, lowest, tank, store_short_of_tap(p, tank), pump)
             now_held = lowest is None
         if plan is None or now_held != held or age >= every:
             q = replace(p, **hs.HELD_TANK) if now_held else p
@@ -105,7 +117,7 @@ def life(arm, source, seed, hours, windows, out_c, every):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--arms", default="always,none,finish,latch"); a.add_argument("--sources", default="ok,weak,out,back,low")
+    a = argparse.ArgumentParser(); a.add_argument("--arms", default="always,none,finish,rise,latch"); a.add_argument("--sources", default="ok,weak,out,back,low")
     a.add_argument("--hours", type=int, default=48); a.add_argument("--seeds", type=int, default=1); a.add_argument("--windows", default="day,set")
     a.add_argument("--out", type=float, default=8.0); a.add_argument("--every", type=int, default=2)
     a = a.parse_args()
