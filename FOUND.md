@@ -1,5 +1,5 @@
 INCOMPLETE
-Live design review of R13-INPUT-RANKING, read at design/r13-input-ranking-wip a647879b82. Prototype applied to b98e37619a and run; "read" marks what was only read. Points 1 to 9 are as first sent; 10 to 14 and "Small" are new. Blocking first. Line numbers are those of design.md. The patch also applies to the settings table at 9f84a6059e.
+Live design review of R13-INPUT-RANKING, at the note as handed in, design/r13-input-ranking 9d9f026184. Prototype applied to b98e37619a and run; "read" marks what was only read. Points 1 to 9 are as first sent; 10 to 14 and "Small" came later. Blocking first. Line numbers are those of design.md. The patch also applies to the settings table at 9f84a6059e.
 
 ## 1. Blocking: the first setup tells every home something false about the power meter, and its own last page says the opposite
 The sensors page prints `offered(keys)`, which takes a key's FIRST row, so the meter stands second of seven: "How fast the house loses heat is not learned." (most). That row is true only where `learner_unmetered` answers: a switch AND a set-point, or a pump declared on/off. Neither is asked anywhere in the first setup, and no prefill role sets one: no home can be in that row there.
@@ -46,13 +46,13 @@ Run: a home with a switch and the pump's own efficiency (COP) sensor, and one wi
 Counted over every row of the settings table at b98e37619a: 120 rows start empty, and 88 of them have no text that begins with "Optional" (line 38 says 42 of 72). Test 3 as written ("every empty-by-default text") takes all 120. Say which rows the rule is for, or the builder of commit (3) meets twice the texts, in six languages.
 
 ## 12. New: the typed "recommended" has no end
-The brief says it goes. Line 14 counts three field texts with it among today's answers that disagree; line 44 deletes none of them, and line 76 keeps the one for online. Say in commit (3) that all three go, or which one stays and why.
+The brief says it goes. Line 14 counts three field texts with it among today's answers that disagree; line 44 deletes none of them, and line 75 keeps the one for online. Say in commit (3) that all three go, or which one stays and why.
 
 ## 13. New: another group plans on the lines this one deletes
-design/r13-all-well-wip line 88 pays for its new lines in `sensor.py` by moving the sensor-gap helpers to `topology.py`, "beside `rank_sensor_gaps`". Both are deleted here, and "Hot files" (line 70) does not name R13-ALL-WELL. Say which lands first. If this group does, the room in `sensor.py` is already there.
+design/r13-all-well-wip line 88 pays for its new lines in `sensor.py` by moving the sensor-gap helpers to `topology.py`, "beside `rank_sensor_gaps`". Both are deleted here, and "Hot files" (line 68) does not name R13-ALL-WELL. Say which lands first. If this group does, the room in `sensor.py` is already there.
 
-## 14. New, at a647879b82: the floor return sensor is in "some", and your own runs say it is worth nothing
-Lines 33 and 75: with half the error -28 to -23 a month, with the whole error -83 to 2,331. A row that changes sign asks people to buy a sensor and strap it to a pipe for nothing, and the same field is the one where the pump's own return sensor makes the plan stop heating. "Stands last of some" does not tell anyone that. Smallest change: `little`, after the meter, in INPUTS and in line 33's "the next four".
+## 14. New: the floor return sensor is in "some", and your own runs say it is worth next to nothing
+Lines 33 and 74: with half the error -28 to 117 a month, with the whole error -83 to 2,331. A row that changes sign asks people to buy a sensor and strap it to a pipe for nothing, and the same field is the one where the pump's own return sensor makes the plan stop heating. "Stands last of some" does not tell anyone that. Smallest change: `little`, after the meter, in INPUTS and in line 33's "the next four".
 
 ## Small
 - "Extra a month" is three simulated days times ten. Say so beside the table.
