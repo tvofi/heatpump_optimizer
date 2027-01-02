@@ -7715,8 +7715,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
-        kw, duty, step = await pump_arbiter.lead_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
-        target, barred = self._freq_watchdog.due(duty, step, self._learned.freq_map.recommend(kw, hz_min, hz_max)), duty != step
+        kw, limit, duty, step = await pump_arbiter.lead_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
+        target, barred = self._freq_watchdog.due(duty, step, kw, limit, lambda draw: self._learned.freq_map.recommend(draw, hz_min, hz_max), dt_util.now()), duty != step
         hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)  # the rounding below stays inside (D16-s1-03)
         if target is None or hz_min > hz_max:
             return barred  # True: the step's own duty is still to come, and its write with it

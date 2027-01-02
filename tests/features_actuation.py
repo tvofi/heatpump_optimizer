@@ -8873,7 +8873,7 @@ def _al_freq(tank, signals=None, action=None, **plant):
     coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, _ca_pa.pump_signals.PumpSignals(**(signals or {}))
     learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
-    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active), due=lambda shown, step, hz: hz)
+    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active), due=lambda shown, step, kw, limit, recommend, now: recommend(kw))
     _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
     try:
         _asyncio.run(Coord._command_frequency(coord))
@@ -8932,14 +8932,15 @@ R.check(
 
 
 def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=None, options=("Heating", _DHW_AL, _BOTH_AL),
-            deaf=(), fails=False, calls=None, turns=None, swept=(), stale=999, **cfg):
+            deaf=(), fails=False, calls=None, turns=None, swept=(), stale=999, room=(), off=(), **cfg):
     """The production coordinator minute by minute on ``duties`` at 20 Hz per kW, ``new`` the plan of a cycle at minute ``at``.
 
     (minute, Hz, mode of the pump) of each frequency write, and (minute, Hz) of each change of the published one. The step tick
     runs ahead of the arbiter's pass, a disinfection holds through the ``cycle`` minutes, and the clock moves at every reading.
     The pump takes a mode as it is written; in the ``deaf`` minutes the call changes nothing, or ``fails``. ``calls``: their minutes.
     ``turns``: the modes the pump goes over to by itself, by minute. "S" in ``duties`` heats with 3 kW,
-    as does the power sweep a cycle in the ``swept`` minutes starts. The plan is too old from the minute ``stale``."""
+    as does the power sweep a cycle in the ``swept`` minutes starts. The plan is too old from the minute ``stale``. ``room``: the
+    plan's limit of each step, kW. The optimizer is set to Off at the first minute of ``off`` and back at the second."""
     hass, data = _r11ar_hass(options=options), {**_r11ar_config(), "heat_pump_min_power": 1.0, "heat_pump_max_power": 4.0, **cfg}
     entry = FakeEntry(data={k: v for k, v in data.items() if v is not None}, entry_id=f"fk_{next(_R11AR_IDS)}")
     shows, take, asks = data.get("heat_pump_mode_entity") or "select.pump_mode", hass.services.async_call, [] if calls is None else calls
@@ -8948,6 +8949,7 @@ def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=Non
     coord, tick, sent, shown = _r11ar_coord(hass, entry), _cs_itertools.count(), [], []
     coord._mode, coord._optimization_result = _PA_AUTO, _r11ar_plan(duties.lower())
     coord._optimization_result.power_schedule = [3.0 if c == "S" else kw for c, kw in zip(duties, coord._optimization_result.power_schedule)]
+    coord._optimization_result.dhw_room_kw = list(room)
     learners_of(coord).freq_map.recommend = lambda kw, lo, hi: min(max(20.0 * kw, lo), hi) if kw > 0.0 else None
     held, inputs, real, clock = _ca_pa.state_for(coord), coord.arbiter_inputs, (_ca_dt.now, _ca_dt.utcnow), [0]
     if cycle:
@@ -8977,6 +8979,8 @@ def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=Non
             m = clock[0]
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m))
             hass.states.get(shows).state = (turns or {}).get(m, hass.states.get(shows).state)
+            if m in off:
+                await coord.async_set_mode(_PA_OFF if m == off[0] else _PA_AUTO, refresh=False)
             turned = new is not None and m == at
             if turned:
                 coord._optimization_result = _r11ar_plan(new)
@@ -9093,6 +9097,43 @@ R.check(
         "told hot water, still in the heating the step books": ([(0, 30.0, "Heating")], [(0, 30.0), (8, None), (15, 30.0)]),
     },
     f"{_fk_turns}",
+)
+
+
+_fk_back = {0: _DHW_AL, 15: "Heating"}
+_fk_limits = {
+    "over to hot water by itself, the step limited to 1.6 kW": _r11ar_try(
+        lambda: _fk_day("dsss", minutes=29, turns={**_fk_back, 21: _DHW_AL}, room=(4.0, 1.6, 1.6, 1.6), **_fk_sensor)),
+    "the same with no limit": _r11ar_try(
+        lambda: _fk_day("dsss", minutes=29, turns={**_fk_back, 21: _DHW_AL}, room=(4.0,) * 4, **_fk_sensor)),
+    "still in heating in a hot-water step limited to 2.2 kW": _r11ar_try(
+        lambda: _fk_day("Sd", minutes=29, room=(4.0, 2.2), **_fk_sensor)),
+    "still in hot water 45 minutes on, in a step limited to 1.6 kW": _r11ar_try(
+        lambda: _fk_day("dsss", minutes=59, turns={0: _DHW_AL}, room=(4.0, 4.0, 4.0, 1.6), **_fk_sensor)),
+    "still in hot water where the plan allows none": _r11ar_try(
+        lambda: _fk_day("ds", minutes=29, turns={0: _DHW_AL}, room=(4.0, 0.0), **_fk_sensor)),
+    "over in the last minute of the second step after the one that booked it": _r11ar_try(
+        lambda: _fk_day("dsss", minutes=56, turns={**_fk_back, 44: _DHW_AL}, **_fk_sensor)),
+    "over a minute later": _r11ar_try(lambda: _fk_day("dsss", minutes=56, turns={**_fk_back, 45: _DHW_AL}, **_fk_sensor)),
+    "over after Off and on again": _r11ar_try(
+        lambda: _fk_day("dsss", minutes=29, every=7, off=(17, 19), turns={**_fk_back, 27: _DHW_AL}, **_fk_sensor)),
+}
+R.check(
+    "#5209: a pump in the other duty is held to the limit of the running step, whatever frequency stands, and is sent its own duty's "
+    "last frequency no later than two steps after the one that booked it, and none from before Off",
+    {k: v[0] if isinstance(v, tuple) else v for k, v in _fk_limits.items()} == {
+        "over to hot water by itself, the step limited to 1.6 kW": [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (21, 32.0, _DHW_AL)],
+        "the same with no limit": [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (21, 40.0, _DHW_AL)],
+        "still in heating in a hot-water step limited to 2.2 kW": [(0, 60.0, "Heating"), (15, 44.0, "Heating")],
+        "still in hot water 45 minutes on, in a step limited to 1.6 kW": [(0, 40.0, _DHW_AL), (45, 32.0, _DHW_AL)],
+        "still in hot water where the plan allows none": [(0, 40.0, _DHW_AL), (15, 30.0, _DHW_AL)],
+        "over in the last minute of the second step after the one that booked it": [
+            (0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (44, 40.0, _DHW_AL)],
+        "over a minute later": [(0, 40.0, _DHW_AL), (15, 30.0, "Heating")],
+        "over after Off and on again": [
+            (0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (17, 70.0, "Heating"), (21, 30.0, "Heating")],  # 70: handed back at Off
+    },
+    f"{_fk_limits}",
 )
 
 
