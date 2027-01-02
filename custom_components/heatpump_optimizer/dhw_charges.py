@@ -656,14 +656,13 @@ class _Yardstick:
     def tried(self, plan: np.ndarray, kept: _Judged, top: np.ndarray) -> _Judged | None:
         """``plan`` walked from the first step where it leaves ``kept``; ``None`` from the stretch in which it misses more
         or passes ``top``."""
-        temps, pos = kept.temps.copy(), int(np.argmax(plan != kept.plan))
-        while pos < plan.size:
-            end = min(pos + _TRIED_AT_ONCE, plan.size)
+        temps = kept.temps.copy()
+        for pos in range(int(np.argmax(plan != kept.plan)), plan.size, _TRIED_AT_ONCE):
+            end = pos + _TRIED_AT_ONCE
             self.planner._dhw_extend_temps(
                 temps, pos, plan[:end], self.ctx.outdoor_temps, self.tank[1], self.ctx.dt, self.ctx.humidity)
             if np.any(temps[pos + 1: end + 1] > top[pos:end]) or self._missed(temps[: end + 1]) > kept.missed + 1e-6:
                 return None
-            pos = end
         return self._judged(plan, temps)
 
     def _missed(self, temps: np.ndarray) -> float:

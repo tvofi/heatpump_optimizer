@@ -1813,21 +1813,19 @@ class DhwPlanner:
 
         for slot in map(int, weak):
             read_to(slot)
-            trial, candidate, pos = plan.copy(), base.copy(), slot
+            trial, candidate = plan.copy(), base.copy()
             trial[slot] = run_power
-            while pos < size:
+            for pos in range(slot, size, _DHW_MIN_RUN_CHUNK):
                 end = min(pos + _DHW_MIN_RUN_CHUNK, size)
                 read_to(end)
                 walk(candidate, pos, end, trial)
                 if refused(candidate, base, pos + 1, end + 1):
+                    # Zeroing a slot only lowers the trajectory, so the reference
+                    # past it describes a plan that no longer exists.
+                    plan[slot], known = 0.0, slot
                     break
-                pos = end
-            if pos == size:
-                plan, base, known = trial, candidate, size
             else:
-                # Zeroing a slot only lowers the trajectory, so the reference
-                # past it describes a plan that no longer exists.
-                plan[slot], known = 0.0, min(known, slot)
+                plan, base, known = trial, candidate, size
         repaired: np.ndarray = np.clip(plan, 0.0, p_dhw_max)
         return repaired
 
