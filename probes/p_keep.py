@@ -45,7 +45,7 @@ async def case(label, key, cfg, before, dead, raise_at, change, after_states=Non
         coord._legionella.disinfect.failed, coord._legionella.disinfect.failed_entity = True, "switch.disinfect"
         await at(coord, raise_at[-1])
     elif by_hand:
-        issues.set_issue(hass, key, True, entry_id="01HOUSE")
+        issues.set_issue(hass, key, True, placeholders={"entity_id": "switch.disinfect"}, entry_id="01HOUSE")
     up = rows(key)
     dt_util.freeze(T0 + timedelta(minutes=raise_at[-1] + 1))
     change = dict(change)

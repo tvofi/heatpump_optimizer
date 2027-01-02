@@ -1,24 +1,24 @@
 INCOMPLETE
-Live review of r13-seam-notices. Newest head read and run: 01a849b88d; merge base 33fe6194ce. No `Fix done:` yet; gate, mutation table and closures not run.
+Live review of r13-seam-notices. Newest head read: 52fecf952d; its production is that of 54921e2a64, where the last runs were made. Merge base 33fe6194ce. No `Fix done:`, so no verdict.
 
-Findings (FOUND.tsv has times and how each was closed)
-- N1-N7 and N9 settled, each by my own run at the head named in FOUND.tsv. N8 settled in part, its rest is N10.
-- N10 open, blocking: at the update a second house is handed `dhw_legionella_unreachable` and `_unverified`, and they stand wherever it has an attempt of its own. A house without a tank sensor books one at the end of every cycle, so it shows the other pump's numbers for good; one with a sensor is told it has none (p_adopt4.py).
-- N11 open, blocking, new with the repair of N8: an entry's own `dhw_legionella_unreachable_moved` books no attempt and is deleted by any saved setting or restart. Base: stays (p_cutoff.py).
-- N12 open, blocking unless recorded: `dhw_disinfection_reverted` and `_write_failed` go on naming a switch the person has replaced, until the next disinfection cycle. Base: gone with the save (p_keep.py refused-swapped failed-swapped).
-- Notes: four places write past `set_issue`. The other notes of 00:28Z are settled at 1cd3b19ece.
+Findings (FOUND.tsv has times, commands and how each was closed)
+- N13 open, blocking, new with 54921e2a64: `issues.settle` (issues.py:262) judges what the update handed over only while `_HANDED` (issues.py:52, in memory) names it, at the end of a whole cycle. Two pumps updated from v12.0.0 with `accuracy_drift`, `cop_degradation` and `freq_watchdog` raised: if Home Assistant starts once more before the second pump's first whole cycle has ended, that well house shows all three on days 0, 1, 7 and 30; with one start, none (p_adopt5.py). At 123b499378 the same two starts leave none (my run).
+- N1 to N12 settled, each by my own run at the head FOUND.tsv names. Run again on the rework (54921e2a64) and still right: N4, N10, N11, N12 and the first case of N8.
+- tests/structure.py refused 01a849b88d (two functions without a seam, six budgets over); it passes at 54921e2a64 with no budget above the merge base.
+- Note, tests: the group's own tests do not see the call of `issues.adopt` at set-up or of `issues.withdraw` at a removal left out, nor N12's repair undone; the other six are in FOUND.tsv, T1. The rest of the suite was not run against them.
+- Note, text: fi.json:2965, 'Aseta pumpuksi {target} °C' says 'set as the pump'.
+- Note: four places write past `set_issue` (legionella.py for a lost switch, pump_arbiter, store.py, the hand-over); harmless, the registry is what is read.
 
 What the message path (design da1a06c1d66e) needs
 - The id by entry: met, but `store_version_*`, whose id ends in the store's name.
-- Kept over a reload: met at 01a849b88d but for N11; N10 and N12 would hold a message up that is not true.
-- `set_issue` the one writer: not met in four places; harmless, the registry is what is read.
+- Kept over a reload: met from 123b499378 on. N13 would hold up a message that is not true in a second house.
+- `set_issue` the one writer: not met in the four places above.
 - `translation_key` the text's key: met.
 - For the design itself: after a restart `dhw_disinfection_reverted`, `_write_failed`, `pump_mode_cooling*` and `solve_shortened` can come back later than its three hours, so one fault can give two messages. Most notices do not name the house; with two entries the message must.
 
-Every notice: NOTICES.tsv (comes, goes, reload, restart, house, text), 32 rows for all ids.
+Every notice: NOTICES.tsv (comes, goes, reload, restart, house, text), 32 rows for all ids. All six languages read whole.
 
 Followed to the end and found right
-price_feed_stale; solve_worker_fallback; solve_failures where the optimizer solves; the stored-configuration notices; plan_below_*; pump_fault_hold over a reload; withdraw at a removal; a light, failed or released cycle clears nothing; adopt runs before the coordinator and is judged at load for drift, efficiency, frequency and lost switches; a disabled entry; the ignored mark over a reload and at the update; floor_return_silent over reloads and restarts in the message path; the finder's harness: three deletes are left, all its own calls and none an unload's.
+price_feed_stale; solve_worker_fallback; solve_failures where the optimizer solves; the stored-configuration notices; plan_below_*; pump_fault_hold over a reload; withdraw at a removal; a light, failed or released cycle clears nothing; adopt runs before the coordinator; a disabled entry; the ignored mark over a reload and at the update; floor_return_silent over reloads and restarts in the message path; the finder's harness: three deletes are left, all its own calls and none an unload's.
 
-Not read
-The notices' sentences in Danish, Norwegian and Finnish beyond names and placeholders (Swedish, German and English read whole; no mismatch in any quoted page or control name).
+Left: N13; N1, N2, N3, N5, N6, N7, N9 and the rest of N8 run again on the reworked code; not probed there: an entry's own `freq_watchdog` after a change to observe, its own `accuracy_drift` after the release, `accuracy_drift_rolled_back` in the update's own run; scoped gate, mutation table, closures and the verdict once `Fix done:` names a head.
