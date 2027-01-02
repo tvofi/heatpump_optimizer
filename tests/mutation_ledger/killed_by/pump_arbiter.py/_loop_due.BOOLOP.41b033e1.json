@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_loop_due BOOLOP 41b033e1",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    rec.due, rec.base_c = None if out is None or (recorded is not None and recorded[0] == out) else out, base",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`rec.due, rec.base_c = None if out is None or (recorded is not None or recorded[0] == out) else out, base`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
