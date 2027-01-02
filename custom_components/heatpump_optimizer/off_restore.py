@@ -162,18 +162,28 @@ HOLDS: dict[str, Kind] = {
     "mixing_valve_target": _given_on("the mixing valve", STALE, COOLING, unit=_CELSIUS),
     "circulation_space": _given_on("the heating circulation pump", STALE, COOLING),
     "circulation_dhw": _given_on("the hot-water circulation pump"),
+    "room_thermostat/": _given_on("a room's thermostat", GRACE, STALE, COOLING, unit=_CELSIUS),
 }
 #: The row of a key :data:`HOLDS` does not name.
 _PLAIN = Kind("an entity the optimizer wrote")
 
 
+def _kind(key: str) -> Kind:
+    if key in HOLDS:
+        return HOLDS[key]
+    for prefix, row in HOLDS.items():
+        if prefix.endswith("/") and key.startswith(prefix):
+            return row
+    return _PLAIN
+
+
 def _exits(key: str) -> frozenset[str]:
-    return HOLDS.get(key, _PLAIN).exits
+    return _kind(key).exits
 
 
 def _names(keys: Iterable[str]) -> str:
     """``keys`` in words, for the log; the disinfection switch has a record of its own but is waited for too."""
-    return " and ".join(sorted({"the disinfection switch" if k == "disinfection" else HOLDS[k].name if k in HOLDS else k for k in keys}))
+    return " and ".join(sorted({"the disinfection switch" if k == "disinfection" else _kind(k).name if _kind(k) is not _PLAIN else k for k in keys}))
 
 
 @dataclass
@@ -244,6 +254,7 @@ class Restorer:
 
 
 Factory = Callable[[EntryConfig], Restorer]
+FamilyFactory = Callable[[EntryConfig, str], Restorer]
 Writer = Callable[[HomeAssistant, str, Any], Awaitable[Any]]
 #: ``restored(entry, entity_id, value)``: told each restore write that succeeded.
 Restored = Callable[[Any, str, Any], None]
@@ -252,6 +263,8 @@ BeforeStop = Callable[[HomeAssistant, Any, Any], Awaitable[None]]
 
 #: Hold key -> its writer's factory. Filled at import by each writer's module.
 _FACTORIES: dict[str, Factory] = {}
+#: Runtime key prefix (ending in ``/``) -> factory given ``(config, suffix)``.
+_FAMILIES: dict[str, FamilyFactory] = {}
 
 
 def register_consumer(key: str, factory: Factory) -> None:
@@ -259,9 +272,20 @@ def register_consumer(key: str, factory: Factory) -> None:
     _FACTORIES[key] = factory
 
 
+def register_family(prefix: str, factory: FamilyFactory) -> None:
+    """``factory(config, item_id)`` serves every runtime key ``f"{prefix}{item_id}"`` (POC item 2)."""
+    _FAMILIES[prefix] = factory
+
+
 def _restorer(key: str, config: Any) -> Restorer | None:
+    cfg = EntryConfig.from_mapping(config)
     factory = _FACTORIES.get(key)
-    return None if factory is None else factory(EntryConfig.from_mapping(config))
+    if factory is not None:
+        return factory(cfg)
+    for prefix, fam_factory in _FAMILIES.items():
+        if key.startswith(prefix):
+            return fam_factory(cfg, key[len(prefix):])
+    return None
 
 
 @dataclass
@@ -665,7 +689,7 @@ def _in_words(key: str, hold: Hold) -> str:
     """The value before, as a person sets it by hand."""
     if hold.entity_id.startswith(_ON_OFF):
         return "on" if hold.before else "off"
-    return str(MODES[hold.before].options[0]) if hold.before in MODES else f"{hold.before}{HOLDS.get(key, _PLAIN).unit}"
+    return str(MODES[hold.before].options[0]) if hold.before in MODES else f"{hold.before}{_kind(key).unit}"
 
 
 def _not_owed(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, hold: Hold) -> None:
@@ -708,8 +732,18 @@ async def async_restore(
     for key, hold in list(held.left):
         sent += still() and await _restore_one(hass, entry, config, held, key, hold, reason)
     keys = held.armed.keys() | held.writing.keys()  # a write in flight may not have armed yet
-    for key in sorted([k for k in HOLDS if k in keys] + [k for k in keys if k not in HOLDS], key=lambda k: k in held.writing):
-        if still() and (reason in _exits(key) if only is None else key in only):
+    selected = [
+        key for key in sorted([k for k in HOLDS if k in keys] + [k for k in keys if k not in HOLDS], key=lambda k: k in held.writing)
+        if (reason in _exits(key) if only is None else key in only)
+    ]
+    family_batch = [k for k in selected if reason in (REMOVE, STOP) and any(k.startswith(p) for p in _FAMILIES)]
+    if family_batch and still():
+        results = await asyncio.gather(*(_restore_one(hass, entry, config, held, k, None, reason) for k in family_batch))
+        sent += sum(1 for ok in results if ok)
+    for key in selected:
+        if key in family_batch:
+            continue
+        if still():
             sent += await _restore_one(hass, entry, config, held, key, None, reason)
     held.restores += sent
     held.last_restore = reason if sent else held.last_restore
@@ -1124,7 +1158,7 @@ async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     now, past = _holds_of(store, raw)
     for key, hold in (*now.items(), *past):
         _LOGGER.warning("Removed with %s still displaced by %s: set it to %s by hand",
-                        hold.entity_id, HOLDS.get(key, _PLAIN).name, _in_words(key, hold))
+                        hold.entity_id, _kind(key).name, _in_words(key, hold))
     for key in hold_migration.older(raw):
         _LOGGER.warning("Removed with %s still armed: what it wrote keeps the optimizer's value", key)
     try:

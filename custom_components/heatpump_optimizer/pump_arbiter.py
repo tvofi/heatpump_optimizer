@@ -363,6 +363,10 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+    #: C14: shift added to open-loop flow target and subtracted from measured water (0.0 when uncontrolled).
+    room_shift_c: float = 0.0
+    #: POC item 8: when the power loop steers water directly, no shift is added to ``_flow_target``.
+    power_loop_active: bool = False
     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
 
@@ -758,10 +762,16 @@ def _flow_target(
         duty = None  # comfort has no plan step to map: a hot-water pin leaves its hold (#4452)
     if duty in ("space", "both"):
         m = _map_inputs(inp, now, boosted, sweep_floor_c, settle, rec)
+        base_target = flow_setpoint_for_level(
+            flow_anchor.asked_kw(m.level_kw, m.low_kw, rec is not None and rec.kept_at == now),
+            m.low_kw, m.high_kw, m.heat_c, m.floor_c,
+        )
+        # C14 + POC item 8: shift open-loop target for plan step only; never when boosted or under power loop.
+        shift_c = inp.room_shift_c if (not boosted and not inp.power_loop_active and inp.room_shift_c > 0.0) else 0.0
         return _bounded(
             inp,
             "space_setpoint",
-            flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, rec is not None and rec.kept_at == now), m.low_kw, m.high_kw, m.heat_c, m.floor_c),
+            base_target + shift_c,
             _gate_floor_c(inp.config),
             lo=min(m.floor_c, m.heat_c),
             hi=m.heat_c,
@@ -809,9 +819,13 @@ def _map_inputs(
     # The level map's top is one the pump takes: under the high limit and any combi-store ceiling.
     stop_c = _combi_heat_stop_c(inp)
     heat_c = min(_heat_ceiling_c(inp.config) if boost_c is None else boost_c, _space_limit_c(inp) or math.inf, math.inf if stop_c is None else stop_c)
-    live = _flow_inlet_c(inp)
+    shift_c = inp.room_shift_c if inp.room_shift_c > 0.0 else 0.0
+    raw_live = _flow_inlet_c(inp)
+    live = None if raw_live is None else raw_live - shift_c
+    raw_side = _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS)
+    side = None if raw_side is None else raw_side - shift_c
     anchor = live if settle is None else settle.anchor_c(
-        live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
+        live, side, now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
     floor_c = min(_floor_on_c(inp, c) for c in (live, anchor)) if sweep_floor_c is None else sweep_floor_c
     return MapInputs(_level_kw(inp, now, boost_c is not None, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
 
@@ -1210,8 +1224,13 @@ def _hold_sweep(held: ArbiterState, inp: ArbiterInputs) -> None:
     """
     if _experiment_kind(inp) != KIND_SWEEP:
         held.sweep_floor_c = None
-    elif held.sweep_floor_c is None:
-        held.sweep_floor_c = _floor_on_c(inp, _flow_inlet_c(inp))
+        held.sweep_shift_c = 0.0
+    else:
+        shift_c = inp.room_shift_c if inp.room_shift_c > 0.0 else 0.0
+        if held.sweep_floor_c is None or shift_c != held.sweep_shift_c:
+            raw_inlet = _flow_inlet_c(inp)
+            held.sweep_floor_c = _floor_on_c(inp, None if raw_inlet is None else raw_inlet - shift_c)
+            held.sweep_shift_c = shift_c
 
 
 def sweep_band_k(inp: ArbiterInputs) -> float | None:
@@ -1219,13 +1238,16 @@ def sweep_band_k(inp: ArbiterInputs) -> float | None:
     ``None`` where no flow set-point is driven. What ``sysid`` gates a sweep on."""
     if not flow_setpoint_driven(inp.config):
         return None
-    return _heat_ceiling_c(inp.config) - _floor_on_c(inp, _flow_inlet_c(inp))
+    shift_c = inp.room_shift_c if inp.room_shift_c > 0.0 else 0.0
+    raw_inlet = _flow_inlet_c(inp)
+    return _heat_ceiling_c(inp.config) - _floor_on_c(inp, None if raw_inlet is None else raw_inlet - shift_c)
 
 
 def _note_served(held: ArbiterState, inp: ArbiterInputs, served: str | None, now: datetime) -> None:
     """Hand :func:`flow_anchor.note` this commanding pass: its duty, its inlet and its metered power."""
     held.served = flow_anchor.note(
-        held.served, served, now, FEEDBACK_START_HOLD, _flow_inlet_c(inp), finite_float(inp.measured_power_kw), ran_kw(inp))
+        held.served, served, now, FEEDBACK_START_HOLD, _flow_inlet_c(inp), finite_float(inp.measured_power_kw), ran_kw(inp),
+        shift_c=inp.room_shift_c)
 
 
 def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served | None:

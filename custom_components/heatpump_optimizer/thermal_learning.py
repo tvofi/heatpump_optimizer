@@ -1361,7 +1361,7 @@ class ThermalLearning:
         self._void(learners, [z for z in self.splits if z != LOWER and HEAT_LOSS_LEARNERS[1] in learners], "reset on request")
         await self.async_save()
 
-    def fold_flow_lift(self, split: tuple[float, float], since: datetime | None = None) -> None:
+    def fold_flow_lift(self, split: tuple[float, float], since: datetime | None = None, *, shift_c: float = 0.0) -> None:
         """#1067: fold this interval's supply-vs-curve residual into the bias.
 
         Six gates, and each is somebody else's question already answered:
@@ -1425,7 +1425,7 @@ class ThermalLearning:
         curve = curve_supply_temp(self._ports.model(), st.outdoor_temperature, self._ports.target_c())
         if curve is None:
             return
-        self.flow_bias.observe(supply, curve)
+        self.flow_bias.observe(supply, curve, shift_c=shift_c)
         _LOGGER.debug(
             "Flow-curve bias: supply %.1f °C against a curve of %.1f °C; "
             "bias now %.2f K (%d samples)",

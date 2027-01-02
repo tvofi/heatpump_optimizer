@@ -387,13 +387,18 @@ class FlowCurveBias:
         self.span_cop = (weighted / elec if elec > 0.0 else None) if turned else None
         self._span = (0.0, 0.0) if turned else (weighted, elec)
 
-    def observe(self, measured_supply: float, curve_supply: float) -> None:
-        """Fold one (measured, curve) pair into the bias."""
+    def observe(self, measured_supply: float, curve_supply: float, *, shift_c: float = 0.0) -> None:
+        """Fold one (measured, curve) pair into the bias.
+
+        Physical ``measured_supply > FLOW_SUPPLY_MAX_C`` is checked BEFORE subtracting ``shift_c``
+        (Point 2 carry), so an implausible reading cannot slip past the cap once reduced.
+        """
         if not np.isfinite(measured_supply) or not np.isfinite(curve_supply):
             return
         if measured_supply > FLOW_SUPPLY_MAX_C:
             return
-        residual = float(measured_supply) - float(curve_supply)
+        sample = float(measured_supply) - (float(shift_c) if np.isfinite(shift_c) and shift_c > 0.0 else 0.0)
+        residual = sample - float(curve_supply)
         if self.samples < FLOW_BIAS_MIN_SAMPLES:
             blended = (self.bias_k * self.samples + residual) / (
                 self.samples + 1

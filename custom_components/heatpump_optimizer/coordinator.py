@@ -241,7 +241,7 @@ from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as Proce
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
-from . import room_alloc, room_record, rooms, slab_keep, slab_seed, tank_memory
+from . import room_actuation, room_alloc, room_record, rooms, slab_keep, slab_seed, tank_memory
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif, work
@@ -3231,7 +3231,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
+            room_shift_c=room_actuation.shift_in_force(self),
+            power_loop_active=bool(ctx._config.get("space_setpoint_power_feedback", False)))
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -5133,13 +5135,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._ecl110_last_payload = legacy_payload
             self._ecl110_current_displace = float(displace_int)
 
-    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
+    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True, apply_room_shift: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
-        the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
+        the peak guard's nudge while it suppresses; at a step ``boundary`` only a change.
+
+        C14 + Note 2: ``apply_room_shift`` is True only for the plan's own step, never for boost,
+        manual plan, or climate-entity calls."""
         if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
             return
         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
-        await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+        shift_c = room_actuation.shift_in_force(self) if apply_room_shift else 0.0
+        await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge + shift_c,
                                                 heat_pump_on=self._cycle_on(), reason=reason, boundary=boundary, still=still)
 
     def _cycle_on(self) -> bool:
@@ -5157,7 +5163,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, [
             lambda: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
             lambda: heat_curve.owed_after(self.entry, _best_effort_cycle_step(functools.partial(
-                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s")),
+                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step,
+                apply_room_shift=not boost.space_boost_active(self) and self._mode in SOLVING_MODES), "ECL110 publish skipped: %s")),
             lambda: _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s"),
             lambda: _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s"),
             lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])
@@ -6949,7 +6956,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             pending = None
         if pending is not None and pending.get("split") is not None:
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
-            self._learned.fold_flow_lift(pending["split"], opened)  # #1067: the closing interval's supply residual, on its split
+            self._learned.fold_flow_lift(pending["split"], opened, shift_c=pending.get("shift_in_force", 0.0))  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=opened,
                                                  evidence=self._learned.space_evidence(pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
             draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
