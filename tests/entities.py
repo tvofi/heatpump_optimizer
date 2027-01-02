@@ -4181,7 +4181,8 @@ def _p2_registry(sources):
                      "no age is taken, and state_stamp moves with a re-reported 'off'",
                  "pump_signals.py::_stood_since":
                      "when the pump entered the duty a change names, the segment's "
-                     "start, as read_duty hands it at a read",
+                     "start, as read_duty hands it at a read, and when a state that just "
+                     "ended began: how long it stood, where a re-report is no beginning",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
