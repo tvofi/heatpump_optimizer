@@ -178,16 +178,43 @@ def raises(cells):
         finally:
             inside[0] -= 1
             count["ms"] = count.get("ms", 0.0) + 1e3 * (time.thread_time() - began)
-    with mock.patch.object(tm.ThermalModel, "extend_dhw_temps", w_extend), mock.patch.object(tm.ThermalModel, "simulate_dhw_step", w_step), \
-            mock.patch.object(dp.DhwPlanner, "_apply_dhw_min_run", w_min):
+    last, build = {"steps": 0, "ms": 0.0, "on": 0, "all": 0.0}, dp.DhwPlanner._build_dhw_requirements
+    settle = getattr(dc, "settle", None)
+
+    def w_settle(*a, **k):
+        last["on"] += 1
+        began = time.thread_time()
+        try:
+            return settle(*a, **k)
+        finally:
+            last["on"] -= 1
+            last["ms"] += 1e3 * (time.thread_time() - began)
+
+    def w_all(self, temps, from_step, plan, *a, **k):
+        if last["on"]:
+            last["steps"] += max(0, len(plan) - int(from_step))
+        return w_extend(self, temps, from_step, plan, *a, **k)
+
+    def w_build(self, *a, **k):
+        began = time.thread_time()
+        try:
+            return build(self, *a, **k)
+        finally:
+            last["all"] += 1e3 * (time.thread_time() - began)
+    with mock.patch.object(tm.ThermalModel, "extend_dhw_temps", w_all), mock.patch.object(tm.ThermalModel, "simulate_dhw_step", w_step), \
+            mock.patch.object(dp.DhwPlanner, "_apply_dhw_min_run", w_min), mock.patch.object(dp.DhwPlanner, "_build_dhw_requirements", w_build), \
+            mock.patch.object(dc, "settle", w_settle, create=True):
         for name in cells or ["winter_single_dhw", "horizon_48h", "dhw_schedule_off"]:
             b = golden.make(**golden.SCENARIOS[name])
             count.update(extend=0, step=0, builds=0, ms=0.0)
+            last.update(steps=0, ms=0.0, all=0.0)
+            began = time.thread_time()
             r = b["optimizer"].optimize(inputs=solve_inputs(
                 initial_state=b["state"], prices=b["prices"], outdoor_temps=b["outdoor"], wind_speeds=b["wind"], precipitation=b["rain"],
                 solar_radiation=b["solar"], start_time=golden.START))
             print(f"RESULT raises[{name}] tank steps walked inside the least-run stage {count['extend'] + count['step']} ({count['extend']} asked, {count['step']} taken) "
-                  f"in {count['builds']} builds, {count['ms']:.1f} ms; status {r.status} cost {float(r.predicted_cost):.6f}", flush=True)
+                  f"in {count['builds']} builds, {count['ms']:.1f} ms; the last pass walks {last['steps']} steps in {last['ms']:.1f} ms of {last['all']:.1f} ms the builds take "
+                  f"and {1e3 * (time.thread_time() - began):.0f} ms the solve takes; status {r.status} cost {float(r.predicted_cost):.6f}", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Two days in the house itself, planned again every hour: what the plans of one tree do to hot water, rooms and money against another's.
+"""A day and a half in the house itself, planned again every three hours: what the plans of one tree do to hot water, rooms and money against
+another's.
 
   python3 house_loop.py KIND FIRST COUNT OUT.jsonl        in each tree, from its root (it needs dev/audit/harnesses/r13_hot_water_step.py)
   python3 house_loop.py --against BASE.jsonl HEAD.jsonl   the comparison
 
 KIND mixed: one tank whose charge also warms the heating's half (a uniform combi store, 0.7 of a charge below).
 KIND others: a tank of its own, a layered combi, a tank in a tank, no hot water, in turn.
+KIND often: one zone; a tank of its own, a layered combi and a mixed one in turn, for LOOP_EVERY=2 LOOP_HOURS=24: a plan made anew every half hour
+must not put its charges off or break them up.
 The house is the plan's own model with other taps than planned (each hour's draw times a random factor of mean 1, the same in both trees), and
 its pump starts a charge only on a tank under its start temperature where the house has such a pump. A disinfection cycle falls due on the way.
 """
@@ -23,7 +26,7 @@ for _n in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 sys.path[:0] = [".", "tests", "custom_components", "tests/hastub", "dev/audit/harnesses"]
 import numpy as np  # noqa: E402
 
-DT, DAY, EVERY, HOURS = 0.25, 96, 4, 48
+DT, DAY, EVERY, HOURS = 0.25, 96, int(os.environ.get("LOOP_EVERY", 12)), int(os.environ.get("LOOP_HOURS", 36))
 
 
 def drawn(kind, k):
@@ -31,11 +34,13 @@ def drawn(kind, k):
     import r13_hot_water_step as hs
     rng = random.Random(f"{kind}{k}")
     pick = rng.choice
-    store = "uniform" if kind == "mixed" else ("own", "layered", "tank_in_tank", "dry")[k % 4]
+    store = "uniform" if kind == "mixed" else ("own", "layered", "uniform")[k % 3] if kind == "often" else ("own", "layered", "tank_in_tank", "dry")[k % 4]
     h = hs.house("own" if store == "dry" else store, pick((False, True)), pick((200.0, 250.0, 300.0)), pick((0.1, 0.15, 0.22)), pick((3.0, 4.0, 6.0)),
-                 pick((None, 55.0, 60.0)), pick((-12.0, -4.0, 4.0)), since_h=pick((130.0, 145.0, 100.0)))
+                 pick((None, 55.0, 60.0)), pick((-12.0, -4.0, 4.0)), since_h=pick((140.0, 150.0, 100.0)))
     if store == "dry":
         h["dry"] = True
+    if kind == "often":
+        h["two"] = False
     h["hyst"] = pick((None, 5.0))
     if kind == "mixed" and pick((False, False, True)):
         h["derate"] = 0.2

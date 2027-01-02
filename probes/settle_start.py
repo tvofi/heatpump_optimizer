@@ -72,7 +72,7 @@ def told(h, seed, hyst, running, tank, steps=False):
           f"as the pump runs it {b['missed'].sum():.2f} -> {a['missed'].sum():.2f}, deepest {b['missed'].max():.2f} -> {a['missed'].max():.2f} K; cycle {b['cycle']} -> {a['cycle']}")
     if steps:
         moved = np.flatnonzero(b["plan"] != a["plan"])
-        for i in range(max(0, int(moved[0]) - 2), min(96, int(moved[-1]) + 10)):
+        for i in range(max(0, int(moved[0]) - 2), min(96, int(moved[-1]) + 10)) if moved.size else ():
             print(f"   step {i:2d} plan {b['plan'][i]:.2f} -> {a['plan'][i]:.2f} kW, opens at {b['temps'][i]:.2f} -> {a['temps'][i]:.2f}, as the pump runs it {a['real'][i]:.2f};"
                   f" starts under {rule.start_below[i]:.2f}, need at its end {rule.need[i]:.2f}")
 
