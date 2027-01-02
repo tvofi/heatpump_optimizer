@@ -1049,15 +1049,17 @@ writes, at every 15-minute plan step:
   a leg counts the idle steps after it. When a re-plan changes the step being
   served, the pump leaves neither a hot-water leg nor a heating leg entered
   from hot water before its shortest length, and enters no duty the plan gives
-  less than that duty's shortest leg. A leg the plan made long enough starts
-  however late the plan came, and its shortest length then carries it into the
-  next step. A limit or an order that leaves the step no hot water ends the leg
-  at once: the main fuse, a power limit, an off window, a hand-set plan, or hot
-  water blocked or switched off. Heating that is kept on while the plan asks
-  for hot water alone is asked for at its lowest level, not at the heating
-  ceiling. A boost, a block, a disinfection cycle and a mode the plan does not
-  command are never held. The plan prices the heating minutes this moves to hot
-  water as heat the house does not get.
+  less than that duty's shortest leg. A hot-water leg the plan made long enough
+  starts however late the plan came, and its shortest length then carries it
+  into the next step. Heating with hot water after it starts only while its
+  shortest leg is left, so a late plan does not cut a charge in two. A limit or
+  an order that leaves the step no hot water ends the leg at once: the main
+  fuse, a power limit, an off window, a hand-set plan, or hot water blocked or
+  switched off. Heating that is kept on while the plan asks for hot water alone
+  is asked for at its lowest level, not at the heating ceiling. A boost, a
+  block, a disinfection cycle and a mode the plan does not command are never
+  held. The plan prices the heating minutes this moves to hot water as heat the
+  house does not get.
   Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The
