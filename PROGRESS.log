@@ -10,3 +10,4 @@
 1798850843 INBOX acked through 1
 1798851330 HB alive
 1798851579 INBOX acked through 2
+1798851818 CKPT L1 repaired: last saves are taken once the first refresh succeeded; check added snapshot c28befd7888c
