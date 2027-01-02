@@ -4631,6 +4631,8 @@ def _p2_registry(sources):
                  lambda n: getattr(n.func, "attr", None) == "fromisoformat"
                  and getattr(n.func.value, "id", None) == "datetime"),
              owners=["drift.py::stored_instant"], dispositions={
+                 "drift.py::_parsed":
+                     "stored_instant's own parse, kept between its calls; its one caller applies the zone and the range",
                  "price_model.py::_noon":
                      "synthesises '{day}T12:00:00' from an ISO day string; cannot overflow UTC",
                  "price_model.py::_entries_by_day":
