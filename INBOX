@@ -30,3 +30,10 @@ Real 24 h solves of one house, the same rows labelled W and labelled kW:
 In one sentence: one row over the limit says the unit of the whole list is wrong, and a winter list never reaches 1000.
 Shown by: probes/p_pv_unit.py on my result ref, run as `p_pv_unit.py <tree>`.
 The valve target's row (mode none) is now checked by real solves in six more houses (two zones, zone groups, combined tanks): 24 C, 29 C and a dead sensor give the same schedule in each, and behind a writing valve they differ and it is named.
+11 1798851248 NOTE Note 11 (not blocking), head 044abdd3fa. pv_forecast.py:294-295: for a solar list past the 150 kW the panels' page answers pv_forecast_no_unit, and that text denies what the person sees.
+
+Who meets it: somebody who picks a sensor whose list is in watts and labelled kW (your own test at tests/features_inputs.py, "the page refuses a winter list in watts labelled kilowatts": kW, 200/800/300). The page then says (strings.json:2416 and six languages): "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor." The sensor has a unit, kW, and kW stands in that very list. Nothing says that the values are too high for it, so the cause stays hidden. docs/configuration.md:1715 names what falls back to the built-in model and does not name this either. The merge base takes such a list without a word.
+
+Shown by: the test line above with strings.json:2416. One sentence is enough: the text (and the docs row) should also cover values too high for the unit the list names.
+
+Settled by my own runs at 044abdd3fa: note 9 (one single zone group and the humidity sensor with the mould guard off are no longer named; two groups, two floors, a valve, a buffer probe and the guard on still are) and note 10 (a list in watts labelled kW: none of it counts, the plan is the one without a forecast; labelled W: as before). Solcast, Open-Meteo watts, the documented template form and lists with sunrise and sunset stamps to the second are all taken as on main. The golden comparison of your own commits at 742df3265f against 397aae14c6: 57 of 57 unmoved.
