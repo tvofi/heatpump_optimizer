@@ -18399,13 +18399,16 @@ R.check("#5260: each stretch pays its own fee on its own bought share, with or w
         all(got == [(0.5, 0.1), (0.5, 0.175), (1.0, 0.5)] for got in _hs_got.values()), str(_hs_got))
 
 
-def _hs_month(base, power, stored=0.0, comfort=0.0, prices=(1.0,), now=_ms_at(3, 1, 0), hours=30, **more):
-    """January's row of ``hours`` hours at ``prices`` in turn: kW drawn, and heat stored and comfort given up in kW of heat."""
+def _hs_month(base, power, stored=0.0, comfort=0.0, prices=(1.0,), now=_ms_at(3, 1, 0), hours=30, room=1.0, **more):
+    """January's row of ``hours`` hours at ``prices`` in turn: kW drawn, ``room`` the share of it for the rooms, the heat
+    stored and the comfort given up."""
     led = _ms_l.MonthlyLedger()
     for h in range(hours):
         drew = power[h % len(power)] if isinstance(power, tuple) else power
         led.observe_spot_and_settle_savings(_ms_at(1, 1 + h // 24, h % 24), prices[h % len(prices)], {
             "baseline_kw": base, "power": drew, "stored_kw_th": stored, "comfort_kw": comfort, "steady_cop": 3.0, **more}, drew, 1.0)
+        for line, kwh in (("space", drew * room), ("dhw", drew * (1.0 - room))):
+            led.add(_ms_at(1, 1 + h // 24, h % 24), line, kwh=kwh, sek=kwh)
     return led.savings_months(now)[0]
 
 
@@ -18425,6 +18428,15 @@ _hs_got = _hs_parts(_hs_month(1.5, 1.4, 0.0, 0.4))
 R.check("cooler rooms are never worth more than the kWh not bought", _hs_got == ([0.0, 3.0, 0.0, 0.0], 0.0), str(_hs_got))
 _hs_got = _hs_parts(_hs_month(1.5, 1.5, 0.0, -0.4))
 R.check("warmer rooms keep their sign, and the electricity they took is the rest", _hs_got == ([0.0, -12.0, 0.0, 12.0], 0.0), str(_hs_got))
+_hs_got = [_hs_parts(_hs_month(1.5, 0.9, 0.0, -0.4, room=room)) for room in (1.0, 0.25, 0.0)]
+R.check("warmer rooms cost no more than the room heat bought: all of it, a quarter, and nothing in summer, where the sun warms them",
+        _hs_got == [([0.0, -12.0, 0.0, 30.0], 0.0), ([0.0, -6.75, 0.0, 24.75], 0.0), ([0.0, 0.0, 0.0, 18.0], 0.0)], str(_hs_got))
+_hs_got = _hs_parts(_hs_month(1.5, 1.4, 0.0, 0.1, room=0.0))
+R.check("null control: that bound leaves cooler rooms alone, with no room heat bought at all", _hs_got == ([0.0, 3.0, 0.0, 0.0], 0.0), str(_hs_got))
+_hs_led = _ms_l.MonthlyLedger()
+_hs_led.observe_spot_and_settle_savings(_ms_at(1, 1, 0), 1.0, {"baseline_kw": 2.0, "power": 1.0, "comfort_kw": -0.5}, 1.0, 1.0)
+_hs_got = _hs_parts(_hs_led.savings_months(_ms_at(3, 1, 0))[0])
+R.check("a month that did not book what its heat was for claims no warmer rooms", _hs_got == ([0.0, 0.0, 0.0, 1.0], 0.0), str(_hs_got))
 _hs_got = _hs_parts(_hs_month(1.0, 1.0))
 R.check("null control: a pump that draws what the thermostat would saves nothing, in every part", _hs_got == ([0.0] * 4, 0.0), str(_hs_got))
 _hs_got = _hs_parts(_hs_month(1.0, (2.0, 0.0), prices=(1.0, 3.0)))
@@ -18453,7 +18465,6 @@ for _hs_i in range(200):
     _hs_gaps.append(_hs_parts(_hs_row)[1])
 R.check("the parts sum to the saving to the cent in 200 drawn months, open and closed, with two fuels and prices below zero",
         len(_hs_gaps) == 200 and not any(_hs_gaps), str([g for g in _hs_gaps if g]))
-
 
 # -- R13-MESSAGE-PATH (ADR-R13-011): one table of what the owner is told, and the cold alarm ----------------------
 R.section("R13-MESSAGE-PATH: the message table, what is told once, and the cold alarm")

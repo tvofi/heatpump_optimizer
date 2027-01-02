@@ -2177,4 +2177,25 @@ R.check("#5492 null control: with no peak fee the same month end books no capaci
         "capacity" not in _ms_settle(_ms_pending(_ms_at(1, 31, 23, 45)), 0.5)._month_reports["2026-01"]["lines"])
 
 
+R.section("R13-HONEST-SAVING: the month-end settlement closes the month's last metering window itself (#5492)")
+
+
+def _hs_month_end():
+    """The cycle across the end of January, settlement first as it runs: January's receipt and ledger line of the capacity fee."""
+    coord = _ms_coord(peak_tariff_enabled=True, peak_tariff_price_per_kw=100.0, peak_tariff_peaks_averaged=1,
+                      peak_tariff_window_minutes=60)
+    for at, kw in ((_ms_at(1, 31, 20), 2.0), (_ms_at(1, 31, 23, 45), 10.0)):
+        coord._peak_tracker.observe(at, kw, coord._capacity_tariff())
+    _ms_settle(_ms_pending(_ms_at(1, 31, 23, 45)), 0.5, coord=coord)
+    coord._peak_tracker.observe(_ms_at(2, 1, 0, 15), 1.0, coord._capacity_tariff())
+    _ms_settle(_ms_pending(_ms_at(2, 1, 0, 15)), 0.5, coord=coord)
+    return [lines.get("capacity", {}).get("sek") for lines in (coord._month_reports["2026-01"]["lines"], coord._ledger.months["2026-01"]["lines"])]
+
+
+R.check("#5492: the frozen receipt and the ledger hold the same capacity fee, the window of the last hour in both",
+        _hs_month_end() == [1000.0, 1000.0], repr(_hs_month_end()))
+R.check("#5492 null control: with no peak fee the same month end books no capacity line",
+        "capacity" not in _ms_settle(_ms_pending(_ms_at(1, 31, 23, 45)), 0.5)._month_reports["2026-01"]["lines"])
+
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

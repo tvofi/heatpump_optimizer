@@ -9,7 +9,7 @@ pump draws what the plain thermostat would.
 RESULT houses: scenarios that state a saving in the plan arm.
 RESULT worst_gap: the furthest the parts are from the saving they make up, in any row. 0 wanted.
 RESULT null_parts: rows of the thermostat arm with a part that is not 0. 0 wanted.
-RESULT capped: houses and arms whose cooler rooms are worth less than their comfort money.
+RESULT capped: houses and arms whose cooler or warmer rooms are not worth their whole comfort money.
 RESULT moved: rows that differ between the trees once the three new keys are off. 0 wanted.
 
 Command:
@@ -58,7 +58,10 @@ def settled(ledger, result, prices, surplus, config, thermostat):
         pending = {**step, "power": kw, "paid_pieces": pieces, "pv_export_price": config.pv_export_price, "grid_fee": 0.0}
         if thermostat:
             pending.update(stored_kw_th=0.0, comfort_kw=0.0)
-        led.observe_spot_and_settle_savings(T0 + timedelta(hours=i * dt), float(prices[i]), pending, kw * dt, dt)
+        when = T0 + timedelta(hours=i * dt)
+        led.observe_spot_and_settle_savings(when, float(prices[i]), pending, kw * dt, dt)
+        for line, drawn in (("dhw", min(water, kw)), ("space", kw - min(water, kw))):
+            led.add(when, line, kwh=drawn * dt, sek=drawn * dt * float(prices[i]))
     return ledger.build_savings_row(led, "2026-01", LATER)
 
 
