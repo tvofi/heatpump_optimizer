@@ -4525,13 +4525,14 @@ def selftest() -> int:
         planned.parent.mkdir(parents=True)
         planned.write_text(json.dumps({
             "closing": {"p50": "2026-02-01", "p80": "2026-02-03", "start": "2026-01-19T00:00:00Z"},
-            "groups": [{"group": "R2-X", "absorbs": ["R2-Y"]}]}), encoding="utf-8")
+            "groups": [{"group": "R2-X", "absorbs": ["R2-Y"]}, {"group": "R2-Q"}]}), encoding="utf-8")
         git_("add", "-A")
         git_("commit", "-q", "-m", "records")
         git_("update-ref", "refs/remotes/origin/main", "HEAD")
         mine = {"groups": [{"group": "R2-X", "size": "M", "design": "owed", "resume": {"stage": "not-started"}},
                            {"group": "R2-Y", "size": "S", "design": "owed", "resume": {"stage": "absorbed"}},
                            gone("R2-NEW", "XL", shas[2]),
+                           {"group": "R2-Q", "size": "S", "resume": {"stage": "not-started"}},
                            {"group": "R3-Z", "size": "M", "design": "owed", "resume": {"stage": "not-started"}}]}
         fixed = {"closing": {"2": {
             "size_weights": {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0},
@@ -4550,7 +4551,7 @@ def selftest() -> int:
                and got["notes"]["groups"] == ["R2-X"]
                and got["accounts"]["rows"] == [{"left": 0.25, "resets_at": "2026-01-22T00:00:00Z"},
                                                {"left": 1.0, "resets_at": "2026-01-24T00:00:00Z"}]
-               and got["approved"]["groups"] == ["R2-X", "R2-Y"], str(got))
+               and got["approved"]["groups"] == ["R2-Q", "R2-X", "R2-Y"], str(got))
         own = closing_inputs(td, 2, mine, fixed, {**kept_cap, "doc": {**kept_cap["doc"],
                              "measured_at": "2026-01-20T12:00:00Z"}}, d20)
         expect("closing inputs: once the plan runs, its own merges replace the earlier pace hour by hour",
