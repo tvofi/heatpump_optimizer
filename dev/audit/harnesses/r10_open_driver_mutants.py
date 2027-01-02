@@ -51,6 +51,8 @@ nothing mutated, must print failed=0. A pattern not found exactly once aborts.
 
 EXPECTED RESULT mutants=33
 EXPECTED RESULT survived=0
+
+Frozen evidence: mutant M-launch's pattern no longer occurs, so the run aborts.
 """
 from __future__ import annotations
 

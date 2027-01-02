@@ -7,7 +7,7 @@
 runs settle; this prints the two numbers that rule rests on, over the last N
 (default 25) first-parent merges of origin/main, read through `gh api`:
 
-  GAP <sha> <seconds> <run>   per commit (each SHA given, else each commit of
+  GAP <sha> <seconds> <run>   per commit (each SHA given and each commit of
       each merged branch): the widest wait from the latest completion of a
       run that finished before a run started to that run's start, with that
       run's name. A wait past the settle window defeats a time-only rule.
