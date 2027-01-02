@@ -100,4 +100,6 @@ Reason: the additions are small and sit in groups that are planned already. The 
 | v13.0 beta 2 | 14 January |
 | v13.0.0 | 17 January |
 
+- R13-NZONE-VALVE-HOUSES moved after R13-NZONE-ACTUATION (its design review measured no gain for a home before the first valve write).
+
 The roster draft of the plan (`roster/` in this folder) is not copied to `main`: the live roster is `dev/programme/rosters/wave-r13-groups.json`, and the draft stays on `plan/r13`.

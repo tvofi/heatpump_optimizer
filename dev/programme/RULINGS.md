@@ -702,6 +702,9 @@ orchestrator's wording.
   increase the likelihood of orchestration slips"
 - 2027-01-01 (the re-read check): "Fix all the gaps, now. Always in the same
   turn"
+- 2027-01-02, decided by the orchestrator on the recommendation after no answer,
+  not a ruling of tvofi, who can change it: P835 dropped, and record/autofix
+  waiting for each release.
 
 ## Superseded, spent or expired
 
