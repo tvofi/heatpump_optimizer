@@ -929,6 +929,24 @@ def book_metered(
             "total_cost": (space_kwh + dhw_kwh) * price}
 
 
+def _room_share(ledger: MonthlyLedger, key: str) -> float:
+    """The rooms' share of the month's metered kWh, 0 where none is booked."""
+    rooms, water = (max(0.0, ledger.line(key, name)["kwh"]) for name in ("space", "dhw"))
+    return rooms / (rooms + water) if rooms > 0 else 0.0
+
+
+def _saving_parts(
+    saved: float, hours_sek: float, stored_sek: float, comfort_sek: float, room_heat_sek: float,
+) -> SavingsMonth:
+    """A stated saving, before its fuel, as cheaper hours, cooler rooms and the rest; ``stored_sek`` is the fourth part."""
+    fewer_kwh = saved - stored_sek - hours_sek
+    # A pump too small leaves the thermostat cold as well: no more than the kWh not bought and the heat kept.
+    cooler = min(comfort_sek, max(fewer_kwh + stored_sek, 0.0))
+    # The sun warms rooms as well: warmer ones cost no more than the room heat bought.
+    cooler = round(max(cooler, min(0.0, -room_heat_sek)), 2)
+    return {"cheaper_hours_sek": hours_sek, "cooler_rooms_sek": cooler, "less_energy_sek": round(fewer_kwh - cooler, 2)}
+
+
 def build_savings_row(
     ledger: MonthlyLedger,
     key: str,
@@ -975,11 +993,9 @@ def build_savings_row(
     if stated is not None:
         baseline = ledger.line(key, baseline_name)
         hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
-        extra["cheaper_hours_sek"] = round(hours * line_factor, 2)
-        fewer_kwh = stated - stored_sek - extra["cheaper_hours_sek"] + sum(extra.get("fuel_sek", {}).values())
-        # A pump too small leaves the thermostat cold as well: no more than the kWh not bought and the heat kept.
-        extra["cooler_rooms_sek"] = round(min(comfort_sek, max(fewer_kwh + stored_sek, 0.0)), 2)
-        extra["less_energy_sek"] = round(fewer_kwh - extra["cooler_rooms_sek"], 2)
+        fuel_off = stated + sum(extra.get("fuel_sek", {}).values())
+        extra |= _saving_parts(fuel_off, round(hours * line_factor, 2), stored_sek, comfort_sek,
+                               actual_sek * _room_share(ledger, key))
     return {
         "month": key,
         "baseline_sek": baseline_sek,

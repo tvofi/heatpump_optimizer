@@ -360,7 +360,8 @@ class SavingsMonth(TypedDict, total=False):
     comfort_sek: float
     # ``savings_sek`` in parts, on rows that state one: these, ``stored_heat_sek``
     # and less ``fuel_sek``. The metered kWh at the thermostat's mean price less at
-    # their own; ``comfort_sek``, no more than kWh not bought plus heat kept; the rest.
+    # their own; ``comfort_sek``, no more than kWh not bought plus heat kept, nor below
+    # minus the room heat bought; the rest.
     cheaper_hours_sek: NotRequired[float]
     cooler_rooms_sek: NotRequired[float]
     less_energy_sek: NotRequired[float]
