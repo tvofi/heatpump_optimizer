@@ -1828,8 +1828,8 @@ def barred(coord: Any, split: tuple[float, float]) -> bool:
     """Whether the pump's mode serves one duty now and ``split`` books only the other, whose draw is then no command (#5209).
 
     A minimum leg, a held disinfection and a sweep's stand-down for a cold tank serve another duty than the step's. The
-    duty is the one a pass at this instant serves, read on copies of what it latches. A shared step runs its legs at one
-    level (#4654), a frost hold ends with the supply, and an action cut for another step has no duty to compare with.
+    duty is the one a pass at this instant serves, read on copies of what it latches. A shared step's action books both
+    (one level, #4654), a frost hold ends with the supply, an action cut for another step has no duty to compare with.
     """
     held, rec, booked, now = state_for(coord), duty_switch.record_for(coord), coord.arbiter_inputs(), dt_util.now()
     if not _controls(booked) or held.frost_holding or held.step_cut not in (None, plan_step_start(now)):
@@ -1839,7 +1839,7 @@ def barred(coord: Any, split: tuple[float, float]) -> bool:
     other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}.get(_mode_for(inp, served) or "")
     floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
     books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
-    return books == other and step_duty(inp.plan, now) != "both"
+    return books == other
 
 
 def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:

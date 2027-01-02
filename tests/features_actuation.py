@@ -8993,7 +8993,8 @@ _fk_edges = {
     "hot water and heating under the plan's floor, the heating kept": _r11ar_try(
         lambda: _fk_barred((0.3, 2.0), _fk_heat, space=(1.5, 0.3), dhw=(0.0, 2.0),
                            change=lambda c, _h: setattr(c._optimization_result, "duty_floor_kw", 1.0))),
-    "a shared step in its hot water": _r11ar_try(lambda: _fk_barred((1.5, 0.0), space=(0.0, 1.5), dhw=(0.0, 2.0))),
+    "a shared step in its hot water": _r11ar_try(lambda: _fk_barred((1.5, 2.0), space=(0.0, 1.5), dhw=(0.0, 2.0))),
+    "a sweep on a cold tank in a shared step": _r11ar_try(lambda: _fk_barred((3.0, 0.0), space=(0.0, 1.5), dhw=(0.0, 2.0), change=_fk_sweep)),
     "the action of the step before": _r11ar_try(lambda: _fk_barred((1.5, 0.0), _fk_charge, change=lambda _c, h: setattr(h, "step_cut", _fk_step0))),
     "the action of this step": _r11ar_try(lambda: _fk_barred((1.5, 0.0), _fk_charge, change=lambda _c, h: setattr(h, "step_cut", _fk_step1))),
     "hot water as a frost hold ends": _r11ar_try(lambda: _fk_barred((0.0, 2.0), change=lambda _c, h: setattr(h, "frost_holding", True), **_fk_tank)),
@@ -9005,7 +9006,8 @@ _fk_edges = {
 }
 _fk_held = {
     "heating, the charge 8 minutes old", "hot water, the heating kept", "both booked, a run the pump cannot start, the charge kept",
-    "hot water and heating under the plan's floor, the heating kept", "the action of this step", "a sweep on a cold tank", "a disinfection in its lease"}
+    "hot water and heating under the plan's floor, the heating kept", "the action of this step", "a sweep on a cold tank",
+    "a sweep on a cold tank in a shared step", "a disinfection in its lease"}
 R.check(
     "#5209: the step's draw is withheld only where the mode serves the other duty alone: not once the leg is old enough, in a shared or an "
     "idle step, for a run dropped, for the step before, at a frost hold's end, or on the baseline; and reading it latches nothing",
