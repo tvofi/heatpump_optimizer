@@ -269,6 +269,8 @@ custom_components/heatpump_optimizer/
 ├── pump_slots.py         # The arbiter's slots: entity, reading, difference, writing service
 ├── arbiter_record.py     # The arbiter's held record per coordinator and
 │                         #   its store: what it wrote, reloaded on restart
+├── power_loop.py         # The water set-point that follows the planned power on
+│                         #   the measured draw, and the level a run holds
 ├── flow_anchor.py        # The space flow floor's inlet: the sensors it reads,
 │                         #   and the space loop's own water for a settle span
 │                         #   after a hot-water -> space swap

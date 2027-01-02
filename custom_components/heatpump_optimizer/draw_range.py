@@ -1035,6 +1035,7 @@ def is_running_space(
     frozen: bool,
     distorted: bool,
     defrost: bool,
+    copied: bool = False,
 ) -> bool:
     """One interval is a running sample: the compressor running the space
     level the plan asked for, and nothing else on the meter.
@@ -1050,10 +1051,11 @@ def is_running_space(
     * no resistive element and no capped compressor on the meter
       (``distorted``);
     * no defrost in the interval just closed, where a flag can say so
-      (``defrost``).
+      (``defrost``);
+    * an ask of the plan's own, not one copied from the draw (``copied``).
     """
     return (
-        drawn_kw is not None
+        not copied and drawn_kw is not None
         and drawn_kw > RUNNING_FLOOR_KW
         and planned_draw_runs(space_kw, modulation_floor=0.0)
         and not planned_draw_runs(dhw_kw, modulation_floor=0.0)
@@ -1084,6 +1086,16 @@ def is_plan_idle_reading(drawn_kw: float, split: tuple[float, float], min_kw: fl
         and not planned_draw_runs(*split)
         and IDLE_MARGIN * drawn_kw < min_kw
     )
+
+
+def _is_idle(
+    drawn_kw: float | None, split: tuple[float, float], params: Any, command: Any, span: Span | None, *, blocked: bool,
+) -> bool:
+    """One interval's meter reading is an idle one, by the rule of its surface: :func:`is_plan_idle_reading` where no flow
+    set-point drives the install (``span.plan_idle``), else :func:`is_idle_reading`."""
+    if span is None or not span.plan_idle:
+        return is_idle_reading(split[1], command, blocked=blocked)
+    return drawn_kw is not None and is_plan_idle_reading(drawn_kw, split, float(params.min_electrical_power), blocked=blocked)
 
 
 def fold(
@@ -1138,6 +1150,7 @@ def fold(
     window, where it would read as a pump that ignores its ask. A
     ``span.charged`` interval (a dwell that saw hot water) moves only the
     approach's run clock: a charge before a space run leaves the run an entry.
+    So does a ``span.copied`` one, whose ask the draw set.
     """
     sweep = draw.map.commit_runs(keep=not (frozen or distorted))
     if span is not None and span.charged:
@@ -1145,17 +1158,13 @@ def fold(
         return
     experiment_s = span.start_s if span is not None and span.experiment else None
     blocked = frozen or distorted or defrost
-    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
+    own_ask = span is None or not span.copied
+    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost, copied=not own_ask)
     kind = None if span is None else note_approach(
-        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
+        draw, drawn_kw, split, params, span, sample=own_ask and not sweep and (running or not blocked))
     reading = None if kind else drawn_kw
-    if span is not None and span.plan_idle:
-        idle = reading is not None and is_plan_idle_reading(
-            reading, split, float(params.min_electrical_power), blocked=blocked)
-    else:
-        idle = is_idle_reading(split[1], command, blocked=blocked)
     _fold_window(
-        draw, reading, split, params, idle=idle, running=running,
+        draw, reading, split, params, idle=_is_idle(reading, split, params, command, span, blocked=blocked), running=running,
         command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)
 
 
@@ -1208,6 +1217,8 @@ class Span(NamedTuple):
     #: false): an interval the plan asked nothing of is an idle reading
     #: (``is_plan_idle_reading``), not only one held at the gate.
     plan_idle: bool = False
+    #: The ask was copied from the pump's own draw (:func:`copied`).
+    copied: bool = False
 
 
 def inside_approach(draw: DrawRange | None) -> float | None:
@@ -1362,6 +1373,8 @@ class SolveBand:
     #: The learned approach's entry energy above the floor this solve booked
     #: per run out of a pause, kWh (``solve_approach``), or ``None``.
     approach_kwh: float | None = None
+    #: The level of the run in hand, kW (``solve_record.run_level``): the solve's lowest, never the arbiter's band.
+    run_level_kw: float | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -1379,7 +1392,21 @@ class SolveBand:
             "learned_min_kw": None if self.learned_min_kw is None else round(self.learned_min_kw, 3),
             "min_samples": self.min_samples,
             "approach_kwh": None if self.approach_kwh is None else round(self.approach_kwh, 3),
+            **({} if self.run_level_kw is None else {"run_level_kw": round(self.run_level_kw, 3)}),
         }
+
+
+def level_of(plan: Any) -> float | None:
+    """The level ``plan`` was solved on, kW (``solve_record.run_level``), off the band stamped on it; ``None``: the house's own solve."""
+    level: float | None = (getattr(plan, "solve_band", None) or {}).get("run_level_kw")
+    return level
+
+
+def copied(plan: Any, split: tuple[float, float]) -> bool:
+    """Whether the heating asked in ``split`` is the level ``plan`` took from the running pump (:func:`level_of`).
+
+    Such an ask is the draw's own copy: that the two agree is no evidence that the pump follows what it is asked."""
+    return level_of(plan) is not None and planned_draw_runs(split[0], modulation_floor=0.0)
 
 
 def solve_band(

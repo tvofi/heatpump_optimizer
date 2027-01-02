@@ -129,6 +129,8 @@ class Evidence:
     charge_open: bool = False
     #: ``accuracy``: ``MeasuredCop.scale_response`` reads the ask ignored
     ask_ignored: bool = False
+    #: The interval's ask was copied from the pump's own draw (``draw_range.copied``): the two agree by construction.
+    ask_copied: bool = False
     #: ``room_source``: whether the caller accounts for (or ignores) room-source heat
     room_heat: str = ROOM_HEAT_UNSEEN
 
@@ -174,7 +176,7 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
      lambda f, e: e.unplanned_charge),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
-    (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
+    (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored or e.ask_copied),
     # ``_unpumped`` holds these two for every other kind; the ratio skips the shared reasons.
     (REASON_SPACE_PUMP_STILL, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: f.space_pump == PUMP_STILL),
     (REASON_SPACE_PUMP_MIXED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: f.space_pump == PUMP_MIXED),

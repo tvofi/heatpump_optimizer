@@ -61,6 +61,7 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
+from . import solve_record
 from .const import (
     MOLD_SURFACE_RH_LIMIT,
     SIMULATE_MIN_INTERVAL_SECONDS,
@@ -342,6 +343,12 @@ class WhatIfSnapshot:
     moved_from_c: float
     #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant. None: at its own.
     taken_at: datetime | None = None
+    #: The level the plan in force was solved on, kW, since the answer is a difference from that plan; ``None`` for a background ask.
+    run_level_kw: float | None = None
+
+    def level_kw(self, held_start: bool, params: Any, caps: np.ndarray | None) -> float | None:
+        """The level this ask is solved on: none from a held start, nor under a limit of its own below it (``solve_record.run_level``)."""
+        return None if held_start else solve_record.run_level(self.run_level_kw, self.config_raw, params, caps)
 
     def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
         """Where the ask caps its mold floor, °C: at the configured target like the live plan, moved

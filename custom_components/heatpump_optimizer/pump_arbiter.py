@@ -864,7 +864,10 @@ def _loop_pass(inp: ArbiterInputs, now: datetime, base: float, switch: Any, writ
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool, switch: Any = None) -> float | None:
     """The space water target under the power loop (:func:`power_loop.step`), else ``base``, today's open-loop target."""
-    written = held.written.get("space_setpoint")
+    written, run = held.written.get("space_setpoint"), held.loop.run
+    if on and run is not None and _grid(inp, "space_setpoint") is None:  # the entity is gone: nothing to write, and the run waits for it
+        run.ask_k = None
+        return None
     p = _loop_pass(inp, now, base, switch, written and written[0]) if on and base is not None else None
     if p is None:
         held.loop.run = None

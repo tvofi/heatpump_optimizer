@@ -1089,6 +1089,46 @@ def _in_cop_end(c):
     return round(learners_of(c).cop_scale, 4), m.scale_response, m.refusal, m.probe.base, m.probe.restore_due
 
 
+# A pump that stands at 2.2 kW whatever it is asked. In ``share`` of the intervals the plan had taken that level from the
+# draw (``solve_record.run_level``), so the ask is its copy; in the others it asks 1.0 to 1.9 kW.
+def _in_levelled(share, marked):
+    """The evidence, the COP scale, the pairs in the window and the refusals, with the copied asks ``marked`` as such or not."""
+    rng, c, refused = _in_random.Random(11), _in_cop({}, pairs=()), []
+    for k in range(672):
+        on_level = rng.random() < share
+        asked, drawn = 2.2 * rng.uniform(0.99, 1.01) if on_level else rng.uniform(1.0, 1.9), 2.2 * rng.uniform(0.99, 1.01)
+        c._optimization_result = _InNs(solve_band={"run_level_kw": 2.2} if on_level and marked else {})
+        c._current_action, c._measured_power, c._current_state.outdoor_temperature = {"power": asked, "dhw_power": 0.0}, drawn, 8.0
+        split = c._commanded_split()
+        _in_drm.fold(c._accuracy.draw, drawn, split, c._thermal_params, frozen=False, distorted=False, defrost=False,
+                     span=_in_drm.Span(k * 1800.0, (k + 1) * 1800.0, copied=_in_drm.copied(c._optimization_result, split)))
+        learners_of(c)._learn_cop(c._accuracy.draw)
+        if on_level:
+            refused.append(learners_of(c).measured_cop.refusal)
+    return _in_drm.ask_evidence(c._accuracy.draw), round(learners_of(c).cop_scale, 4), len(c._accuracy.draw.samples), set(refused)
+
+
+_in_lv = {(share, marked): _in_levelled(share, marked) for share, marked in ((0.9, True), (1.0, True), (0.9, False), (0.0, True))}
+R.check(
+    "#5064: a level the plan copied from the draw proves nothing on whether the pump follows: with 90 % such intervals a pump that ignores its ask reads does_not_follow on the "
+    "others alone, with every one copied there is no pair and the COP scale stays; null: counted as asks the same intervals do not read does_not_follow, and move the scale",
+    _in_lv[0.9, True][0] == _in_lv[0.0, True][0] == _in_drm.ASK_IGNORED and _in_lv[0.9, True][3] == {_in_acc.COP_REFUSED_NO_EVIDENCE}
+    and _in_lv[1.0, True][1:] == (1.0, 0, {_in_acc.COP_REFUSED_NO_EVIDENCE}) and _in_lv[0.9, False][0] != _in_drm.ASK_IGNORED and _in_lv[0.9, False][1] != 1.0,
+    f"{_in_lv}")
+_in_cp = {k: _in_drm.copied(_InNs(solve_band=band), split) for k, band, split in (
+    ("on the level", {"run_level_kw": 2.2}, (2.2, 0.0)), ("a stop", {"run_level_kw": 2.2}, (0.0, 0.0)), ("hot water", {"run_level_kw": 2.2}, (0.0, 2.2)),
+    ("no level", {}, (2.2, 0.0)))}
+R.check("#5064: only heating asked by a plan on a level is copied", _in_cp == {"on the level": True, "a stop": False, "hot water": False, "no level": False}
+        and not _in_drm.copied(None, (2.2, 0.0)), f"{_in_cp}")
+_in_wd = []
+for _in_copied in (False, True):
+    _in_c = _in_cop({}, pairs=())
+    _in_c._settle_defrost(_in_acc.AccuracySample(when=_IN_NOW, predicted_power_kw=2.2, actual_power_kw=2.2, outdoor_temp=1.0, humidity=90.0, ask_copied=_in_copied),
+                          _InNs(observed=False))
+    _in_wd.append(sum(map(sum, _in_c._defrost.counts)))
+R.check("#5064: nor does the defrost derate read a copied ask's draw as heat delivered; null: another ask's it does", _in_wd == [1, 0], f"{_in_wd}")
+
+
 _in_n2_th = dict(_in_n2_null, **{_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"})
 _in_cop_runs = {k: _in_cop_end(_in_cop(cfg)) for k, cfg in
                 (("flow", _in_n2), ("thermal", _in_n2_th), ("one probe", _in_n2_null))}
