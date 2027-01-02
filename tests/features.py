@@ -55558,8 +55558,8 @@ R.check(
 
 # -- #1330 (D7-02): the ADOPTION side of the sysid seam ----
 # A >2 h cadence gap in a DECLARED two-state plant once rerouted the fit to a
-# one-state regression, the model class the experiment exists to replace, and
-# the adoption surface admitted it -- the round-5 D7 harness reads that cell
+# one-state regression. That is the model class the experiment exists to
+# replace, and the adoption surface admitted it. The round-5 D7 harness reads that cell
 # at +7.29 % UA bias, admitted at confidence 0.436, at the merge base (RESULT
 # gap_settle_bias_heavy_old). The gap is refused BY NAME. The check reads the
 # PRODUCTION adoption predicate (`completed and confidence >= 0.3`, plus the
@@ -72698,7 +72698,7 @@ def _z1524_run(
     ``true_gains`` adds free heat (kW) the declaration does not carry,
     ``true_slab_*`` scale the slab the experiment is told about, ``drift``
     ramps the room reading (K/h), ``cop_ratio`` scales COP and ``outdoor_bias``
-    shifts outdoor_temp (#4564); ``wind_bias`` stands the plant in a 3 m/s
+    shifts outdoor_temp (#4564). ``wind_bias`` stands the plant in a 3 m/s
     wind and tells the experiment one that much off (m/s). The plant is a continuous house (R9 N-fit-integrator): one-minute steps between
     readings taken every ``cadence`` hours, never the fit's own Euler map.
     ``learned`` (#1655) arms on the declaration carrying the free-heat
