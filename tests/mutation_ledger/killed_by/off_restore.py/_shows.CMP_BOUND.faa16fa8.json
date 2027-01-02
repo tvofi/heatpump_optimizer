@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_shows CMP_BOUND faa16fa8",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return any(read is not None and abs(read - value) <= 0.1 for read in (finite_float(text), read_setpoint(hass, entity_id)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return any(read is not None and abs(read - value) < 0.1 for read in (finite_float(text), read_setpoint(hass, entity_id)))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}
