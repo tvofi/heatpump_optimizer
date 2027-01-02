@@ -206,7 +206,7 @@ gantt
 | R13-LEAD-exam | C | 4 | not-started | - | opus/opus | - | F10. |  |
 | R13-HA-DEPS | C | 1 | in-progress | - | opus/opus | - | Home Assistant dependencies, two pull requests. |  |
 | R13-HELP-PAGE | A | 2 | in-progress | - | opus/opus | - | The approved page without AI, 28 rows, in its own four steps. |  |
-| R13-ASSISTANT-REMOVAL | A | 1 | in-progress | #5105, #5205, #5224, #5265, #5324, #5647 | opus/opus | - | The old assistant goes as designed (697059b1e8): two modules, its services, texts and docs. |  |
+| R13-ASSISTANT-REMOVAL | A | 1 | carries-open | #5105, #5205, #5224, #5265, #5324, #5647 | opus/opus | - | The old assistant goes as designed (697059b1e8): two modules, its services, texts and docs. |  |
 | R13-CARD-HOUSE | A | 2 | in-progress | #5284, #5285, #5286, #5287, #5290, #5293, #5306 | opus/opus | - | The card as approved, in house.md's own steps, each shipping alone: 1 to 4, 7, then 6, for one zone and two floors. |  |
 | R13-PROCESS-VIEW-LOOSE-PIPE | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
 | R13-SETUP-BOX-SPACE | A | 2 | absorbed | - | opus/opus | - | INPUT for the architect planner (P3), not an approved product group. |  |
@@ -219,7 +219,7 @@ gantt
 | R13-HOTFIX-LIVE-1 | IN | 1 | carries-open | **#5064**, **#5065**, **#5066**, **#5067**, **#5070** | opus/opus | - | Three faults reported from a live installation on v12.0.0, each with its own pull request and released at once as a hotfix: the flow set-point that climbs wi... |  |
 | R13-DOCS-CHANGE-FIRST | C | 1 | carries-open | - | opus/opus | - | "Yes, build the simpler form". |  |
 | R13-FIX-TWO-FLOOR-VALVE | CORE | 1 | done | #5138 | opus/opus | - | Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. |  |
-| R13-STRESS-GUARD | C | 1 | in-progress | #5249, #5365, #5366, #5367, #5368, #5369, #5370, #5371 | opus/opus | - | The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as... |  |
+| R13-STRESS-GUARD | C | 1 | carries-open | #5249, #5365, #5366, #5367, #5368, #5369, #5370, #5371 | opus/opus | - | The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as... |  |
 | R13-MEASURES-HONEST | C | 1 | in-progress | #4677, #4733, #5217, #5351, #5440, #5443, #5444, #5445, #5446, #5447, #5448, #5449, #5450, #5451, #5453, #5455, #5458, #5459, #5507 | opus/opus | - | The counters read what they claim: dotted and `_view` reads of private names, loads resolved to their module, protocol declarations not counted, a reading be... |  |
 | R13-CHECKS-SAY-RED | C | 1 | in-progress | #4560, #4623, #4633, #4639, #4731, #4737, #5085, #5216, #5336, #5339, #5340, #5352, #5353, #5354, #5355, #5356, #5357, #5359, #5360, #5361, #5362, #5363, #5386, #5394, #5419, #5423, #5424, #5441, #5442, #5463, #5464, #5481, #5482, #5497, #5509, #5793, #5794, #5795 | opus/opus | - | A check that did nothing, or lost its verdict, is not green. |  |
 | R13-REPLAY-HOME | CORE | 1 | in-progress | #3758, #5206, #5266, #5320, #5335, #5341, #5344, #5345, #5376, #5381, #5382, #5411, #5413, #5414, #5415, #5420, #5421, #5428, #5429, #5430, #5470, #5471, #5472, #5476 | opus/opus | - | One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one i... |  |

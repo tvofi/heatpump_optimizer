@@ -31,12 +31,12 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-LOOPS-end (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-HA-DEPS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HELP-PAGE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-ASSISTANT-REMOVAL (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-ASSISTANT-REMOVAL (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-CARD-HOUSE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HOT-WATER-STEP (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HOTFIX-LIVE-1 (stage carries-open, branch `handoff-wip/r13-hotfix-setpoint-climb`): `git fetch origin handoff-wip/r13-hotfix-setpoint-climb && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-DOCS-CHANGE-FIRST (stage carries-open, branch `handoff-wip/r13-docs-change-first`): `git fetch origin handoff-wip/r13-docs-change-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R13-STRESS-GUARD (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-STRESS-GUARD (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-MEASURES-HONEST (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-CHECKS-SAY-RED (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-REPLAY-HOME (stage in-progress): no branch pushed yet, so nothing to fetch
