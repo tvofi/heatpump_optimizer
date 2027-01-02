@@ -105,7 +105,6 @@ class PageSource(NamedTuple):
     early_cutoff: Mapping[str, Any]
     switch_priced: bool
     currency: str | None
-    mode: str | None = None
 
 
 def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
@@ -128,7 +127,6 @@ def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
         early_cutoff=early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
         switch_priced=duty_switch.record_for(coord).learner.directions["dhw_space"].usable,
         currency=coord.currency,
-        mode=coord.mode,
     )
 
 
@@ -342,8 +340,7 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
         "frost_hold": frost_hold.diagnostics_view(src.held, src.inputs),
     }
     data = dict(src.data)
-    if src.mode is not None:  # the mode in force, which the last published payload may be behind
-        data["mode"] = src.mode
+    data["mode"] = src.inputs.mode  # the mode in force, which the last published payload may be behind
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
