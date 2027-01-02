@@ -25,7 +25,7 @@ _DAY_S = 86400.0
 #: The rooms' plan stood still: heat bought within this share of the plan in hand, and the coldest room within so many K.
 STILL_SHARE, STILL_K = 0.02, 0.1
 #: Two descents end at nearly the same score within this share of it, and buy different amounts beyond this one.
-NEAR_SCORE, APART_SHARE = 0.03, 0.05
+NEAR_SCORE, APART_SHARE = 0.03, 0.03
 #: How far under the floor asked for a room may stay, K.
 MET_K = 0.1
 
@@ -52,12 +52,12 @@ class PlanInHand:
 
     @classmethod
     def of(cls, result: Any, params: Any) -> PlanInHand | None:
-        """The plan ``result`` ships for the house of ``params``; ``None`` without one of two steps."""
-        if result is None or len(result.timestamps) < 2:
+        """The plan ``result`` ships for the house of ``params``; ``None`` without one of two steps, or for other rooms than these."""
+        if result is None or len(result.timestamps) < 2 or not (tracks := room_tracks(result, params)):
             return None
         first, second = (stamp.timestamp() for stamp in result.timestamps[:2])
         return cls(first, second - first, np.array(result.power_schedule, dtype=float),
-                   np.min(room_tracks(result, params), axis=0)[1:], bool(result.valve_target_schedule))
+                   np.min(tracks, axis=0)[1:], bool(result.valve_target_schedule))
 
     def at(self, start: datetime, n_steps: int, dt_hours: float) -> PlanInHand | None:
         """This plan on the grid of ``n_steps`` of ``dt_hours`` from ``start``, its coldest rooms only as far as it reaches."""

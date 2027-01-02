@@ -10112,7 +10112,8 @@ async def _wm_floors(state, more={}):
     async def _keep(_hass, _optimizer, inputs):
         handed.append(inputs)
         raise RuntimeError("the inputs are the measurement")
-    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep):
+    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep), _wm_mock.patch.object(
+            _mt_coord, "_await_off_loop", lambda hass, _fn, *job: _keep(hass, *job)):  # a degree tile's reference
         for ask in ({"power_cap_kw": 9.0}, {"target_temp": 18.0}):
             await c.async_simulate(ask, limited=False)
         for turn in range(3):
@@ -12906,8 +12907,8 @@ try:
     _sm_after_busy = _sm_busy.run(1), _sm_busy.gate.slow
     _sm_busy.at += 24 * 3600.0
     _sm_next_day = _sm_busy.run(1), _sm_busy.gate.slow
-    R.check("one what-if cut off by a busy hour paces the machine for a day, no longer: then every what-if runs whole again",
-            list(_sm_booked) == ["target_minus_1"] and _sm_after_busy == ([["reference"]], True) and _sm_next_day[1] is False and _sm_next_day[0] != [["reference"]],
+    R.check("one what-if cut off by a busy hour paces the machine for a day, no longer",
+            list(_sm_booked) == ["target_minus_1"] and _sm_after_busy == ([["reference"]], True) and _sm_next_day == ([["reference"]], False),
             f"{_sm_after_busy} {_sm_next_day}")
 
     # A solve done, the next one ended by the user's Off, then a cycle that solves nothing.
@@ -12993,12 +12994,12 @@ try:
             and all(cap > top for *_, cap, top in _sm_free.values())
             and _sm_verdicts[0] == _sm_verdicts[1] and None not in _sm_verdicts[0], f"{_sm_free} {_sm_verdicts}")
 
-    # NULL CONTROL: every what-if fits, so the rotation, the full solves and the published view are v11.1.1's.
+    # NULL CONTROL: every what-if fits, so the rotation and the published view are v11.1.1's; a degree tile solves on no machine (#5503).
     _sm_null = _SmHouse("sm_null", 5.0, 6.0)
     _sm_nran = _sm_null.run(3)
     _sm_nview = _sm_null.co._insight_view()["price_tiles"]
-    R.check("where every what-if fits, a degree tile is a full solve, the cap's first turn solves nothing and no tile carries a status",
-            _sm_nran == [["solve"], ["solve"], []] and not _sm_null.gate.slow
+    R.check("where every what-if fits, a degree tile still solves nothing (#5503), the cap's first turn solves nothing and no tile carries a status",
+            _sm_nran == [["reference"], ["reference"], []] and not _sm_null.gate.slow
             and _sm_nview == _sm_tiles.published(_sm_tiles.book(_sm_null.co), _NP_NOW.date()) and len(_sm_nview) == 2
             and all("status" not in t for t in _sm_nview.values()), f"{_sm_nran} {_sm_nview}")
 
@@ -13029,7 +13030,7 @@ try:
     _sm_ten = _SmHouse("sm_ten", 10.0, 12.0, {"main_fuse_amperes": 25, "heat_pump_max_power": 16.0})
     _sm_tran = _sm_ten.run(2)
     R.check("a 10-second plan is not slow and its fuse advice runs whole in one cycle",
-            _sm_tran == [["solve", "held", "held"], ["solve"]] and not _sm_ten.gate.slow, f"{_sm_tran} {_sm_ten.gate.plan_s}")
+            _sm_tran == [["solve", "held", "held"], ["reference"]] and not _sm_ten.gate.slow, f"{_sm_tran} {_sm_ten.gate.plan_s}")
     _sm_view = _sm_a.co._insight_view()["price_tiles"]
     _sa_dt.freeze(_NP_NOW + timedelta(hours=24))
     _sm_old = _sm_a.co._insight_view()["price_tiles"]
@@ -13057,7 +13058,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
     """One main solve of a house with an ``amps`` A main fuse, then one fuse-advisor pass as that cycle runs it.
 
     ``top`` overrides the record's pump maximum with ``top(cap)``; ``rule`` False makes ``whatif.can_bind`` keep every ask.
-    ``solves`` counts both kinds: the what-if's in the worker and the steady pair's held ones.
+    ``solves`` counts the what-if's in the worker, the steady pair's held ones and a degree tile's reference.
     """
     house = _SmHouse(name, 1.0, 1.0, {"main_fuse_amperes": amps, **extra})
     co, asked, solves = house.co, [], []
@@ -13084,6 +13085,8 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
         if fn is _np_cm.optimize_in_process:
             solves.append("held")
             return _sm_solve(*args)
+        if fn is _sm_whatif.reference_cost:
+            solves.append("reference")
         return fn(*args)
 
     co.async_simulate = ask
@@ -14042,8 +14045,9 @@ R.check("a plan over a day and a half ends with the step a day before, once, not
         _qs_at(1, _qs_in_hand(np.arange(144), _QS_T0), steps=144) == [*range(4, 144), *range(48, 52)])
 R.check("a plan of half hours is read on a grid of quarters by its own step",
         _qs_at(0.5, _qs_in_hand(np.arange(48), _QS_T0, dt_hours=0.5))[:5] == [1.0, 1.0, 2.0, 2.0, 3.0])
-R.check("no plan, and a plan of one step, is none",
-        _qs_plan.PlanInHand.of(None, None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0]), None) is None)
+_qs_other = SimpleNamespace(timestamps=[_QS_T0, _QS_T0 + timedelta(minutes=15)], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[])
+R.check("no plan, a plan of one step, and one that knows none of the house's rooms, is none",
+        _qs_plan.PlanInHand.of(_qs_other, SimpleNamespace(zone_groups=())) is None and _qs_plan.PlanInHand.of(None, None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0]), None) is None)
 
 _qs_usual = [np.array([2.0, 9.0]), np.array([1.0, 1.0]), np.array([0.5, 2.0])]
 _qs_extra, _qs_bounds = (np.array([3.0, 3.0]),), [(0.0, 4.0), (0.5, 4.0)]
@@ -14068,7 +14072,7 @@ R.check("sure: a plan that moved, by what it buys or by its coldest room, either
         _qs_sure() and _qs_sure(0.9) and _qs_sure(1.0, 21.2) and _qs_sure(1.0, 20.8) and not _qs_sure(1.0) and not _qs_sure(1.019, 21.09)
         and not _qs_sure(0.981, 20.91))
 R.check("not sure: a room stays under the floor asked for", _qs_sure(short_k=0.09) and not _qs_sure(short_k=0.11))
-_qs_split, _qs_far, _qs_same = [(100.0, 10.0), (102.9, 11.0)], [(100.0, 10.0), (103.1, 11.0)], [(100.0, 10.0), (100.5, 10.4)]
+_qs_split, _qs_far, _qs_same = [(100.0, 10.0), (102.9, 11.0)], [(100.0, 10.0), (103.1, 11.0)], [(100.0, 10.0), (100.5, 10.3)]
 R.check("not sure: two descents of one search end near the same score with plans that buy different amounts; null: a worse one, a like one, "
         "two searches that differ, a score under zero",
         not _qs_sure(searches=[_qs_same, _qs_split]) and _qs_sure(searches=[_qs_far]) and _qs_sure(searches=[_qs_same])

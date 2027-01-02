@@ -40869,8 +40869,7 @@ R.check(
 
 
 async def _pt_degree_at_seam(room):
-    """Both degree tiles' figures from a real solve and its real what-ifs,
-    with the live house at ``room`` (its slab a kelvin above)."""
+    """Both degree tiles' figures from a real solve and its what-ifs, the live house at ``room`` (its slab a kelvin above)."""
     coord = _solve_coord()
     live = getattr(coord, "_ctx", coord)._current_state
     live.room_temperature = live.upper_floor_temperature = live.lower_floor_temperature = room
@@ -40882,7 +40881,8 @@ async def _pt_degree_at_seam(room):
         # As the tile rotation asks: the steady figure for the cap alone.
         answer = await coord.async_simulate(
             dict(overrides), limited=False, base=record, steady="power_cap_kw" in overrides)
-        out[name] = (price_tiles.monthly_figure(overrides, answer), answer.get("monthly_cost_delta"))
+        whole = await coord.async_simulate(dict(overrides), limited=False)  # a tile solves nothing, so the card's ask gives the plan's spend
+        out[name] = (price_tiles.monthly_figure(overrides, answer), whole.get("monthly_cost_delta"))
     return out
 
 
