@@ -10,3 +10,4 @@
 1798873597 CKPT join resolved; builder's several-hours set running with starts counted snapshot c533a82eb633
 1798873602 HB waits for done-peaks
 1798873773 CKPT cause arms done; writing the result snapshot 2dcaac5795dd
+1798873806 HB waits for done-q2
