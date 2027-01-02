@@ -12926,6 +12926,7 @@ _brc_cf_pins()
 
 def _ss_cf_pins() -> None:
     """R13-SAFE-STOP: heat_pump_switch_return_minutes sits beside the switch, 30..240, empty = None."""
+    from heatpump_optimizer import config_flow as cf_mod, const as C
     key = getattr(C, "CONF_HEAT_PUMP_SWITCH_RETURN_MINUTES", "heat_pump_switch_return_minutes")
     rows = [r for r in cf_mod._OPTION_FIELDS if r.key == key]
     assert len(rows) == 1, f"expected one {key} row in _OPTION_FIELDS, got {rows}"
