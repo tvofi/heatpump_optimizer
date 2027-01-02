@@ -9545,11 +9545,11 @@ for _ts_heat in (False, True):
                 _ca_run(_ts_pass(_ts_c))
                 _ts_today = _ts_heat or _ts_out < 0.0 or _ts_t < 20.3
                 _ts_grid.append((_ts_today, _rf_sent(_ts_h)[-1][0] == "turn_on", _ts_vol, _ts_t, _ts_out, _ts_circ._standing(_ts_c.entry).alone))
-R.check("the new stop only adds a stop: wherever today's rule stops the pump the command is stop, and without the entered volume the two agree",
-        len(_ts_grid) == 24 and not any(on and not today for today, on, *_rest in _ts_grid)
-        and all(on == today for today, on, vol, *_rest in _ts_grid if vol is None)
-        and [row[3:] for row in _ts_grid if row[0] != row[1]] == [(24.0, 5.0, True)]
-        and [row[-1] for row in _ts_grid if not row[0]] == [False] * sum(not row[0] for row in _ts_grid), f"{_ts_grid}")
+R.check("without the entered volume the command is the idle rule's; behind the 500 L tank, which gives the rooms heat on a step the plan books none "
+        "(#5104), the pump stands for the tank stop alone",
+        len(_ts_grid) == 24 and all(on == today for today, on, vol, *_rest in _ts_grid if vol is None)
+        and [row[3:] for row in _ts_grid if row[2] and not row[1]] == [(24.0, 5.0, True)] * 2
+        and not any(row[-1] for row in _ts_grid if row[2] is None or row[1]), f"{_ts_grid}")
 
 
 async def _ts_let_go(how):
@@ -12687,6 +12687,39 @@ R.check(
     "under its plan gets Heating back after the lease; null control: Heating + DHW where it is offered",
     _sp_dis == {"single": "DHW (Hot Water)", "tuya": "Heating + DHW", "cold house": "Heating"}, f"{_sp_dis!r}",
 )
+
+
+R.section("R13-SEAM-STEP-PASS: an idle step stands the space pump, and only where nothing else gives the rooms heat")
+
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _SpOptimizer  # noqa: E402
+
+
+def _sp_circ(name, duty="-", displace=-3.3, before=None, states=None, **extra):
+    """What the space pump is told on a mild day with the rooms at 22 °C over a floor of 20, on a step of ``duty`` cut by the
+    optimizer's own cutter. The plan names a displace, as every solve does."""
+    hass, coord = _ts_coord(f"sp_{name}", {"sensor.indoor": FakeState("22.0", unit="°C"), **(states or {})}, 0.0,
+                            **{"mixing_valve_mode": None, "buffer_tank_volume": None, **extra})
+    plan = coord._optimization_result = _r11ar_plan(duty * 96, _TS_T0)
+    plan.displace_schedule = [displace] * 96
+    coord._current_action = _SpOptimizer(coord._thermal_model, coord._ctx._opt_config).get_current_action(plan, _TS_T0)
+    _ca_run(_ts_pass(coord, before=None if before is None else (lambda: before(coord))))
+    return _rf_sent(hass)[-1][0]
+
+
+_SP_CURVE = dict(heat_curve_displace_entity="number.curve", states={"number.curve": FakeState("0")})
+_sp_stands = {k: _sp_circ(f"stand_{i}", **v) for i, (k, v) in enumerate({
+    "idle": {}, "hot water only": dict(duty="d"), "the curve at rest": dict(displace=0.0, **_SP_CURVE)}.items())}
+R.check("#5104, #5103: with no heat-curve output an idle step stands the pump though the plan names a displace, and so does a step for hot water only",
+        set(_sp_stands.values()) == {"turn_off"}, f"{_sp_stands}")
+_sp_runs = {k: _sp_circ(f"run_{i}", **v) for i, (k, v) in enumerate({
+    "heating": dict(duty="s"), "both": dict(duty="b"), "a curve the plan drives": _SP_CURVE, "freezing": dict(states={"sensor.outdoor": FakeState("-1.0", unit="°C")}),
+    "near its floor": dict(states={"sensor.indoor": FakeState("20.2", unit="°C")}), "a lost thermometer": dict(states={"sensor.indoor": FakeState("unavailable")}),
+    "500 L with no valve": dict(buffer_tank_volume=500.0), "500 L behind a valve, under the top": dict(buffer_tank_volume=500.0, mixing_valve_mode="manual"),
+    "combi store": dict(combi_store="layered", dhw_enabled=True, mixing_valve_mode="manual"), "wood furnace": dict(wood_furnace_enabled=True),
+    "outside heat": dict(before=lambda c: setattr(c, "_external_heat_active", True)), "space boost": dict(before=_ts_boost), "fault held": dict(before=_ts_fault),
+    "second source": dict(before=lambda c: _ts_cm.hybrid_source.adopt(c, _ts_cm.hybrid_source.HybridFlags(manual=True)), hybrid_source_enabled=True)}.items())}
+R.check("null control: the pump runs on a step that gives the house heat, and on an idle one wherever a tank, a fire, a second source or an override "
+        "does, the house is cold or nothing reads it", set(_sp_runs.values()) == {"turn_on"}, f"{_sp_runs}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

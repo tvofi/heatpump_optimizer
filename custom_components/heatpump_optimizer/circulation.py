@@ -34,7 +34,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import away, off_restore, pump_schedule, rooms
+from . import away, heat_curve, off_restore, pump_schedule, rooms
 from .const import CONF_OUTDOOR_TEMP_ENTITY
 from .entry_config import EntryConfig
 from .inputs import InputHealth
@@ -180,6 +180,8 @@ class SpaceFacts:
     external_heat: bool
     #: boost, a fixed mode, a fault hold or a second source heating: the plan does not decide
     overridden: bool
+    #: the heat pump serves the house now, whatever the plan books: a leg kept, a frost hold, its own thermostats
+    served: bool = False
 
 
 def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
@@ -197,12 +199,21 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
 
 
+def _fed(config: Any, space: SpaceFacts) -> bool:
+    """Whether heat reaches the rooms, or may, that no step of the plan books: then no slot is provably idle. So is a house
+    no thermometer reads this cycle: its temperature is held or planned, which is no reason to stop a pump."""
+    unread = space.health is not None and pump_schedule.read_zones(
+        space.state, space.health, space.listed, space.params.two_zone_enabled).room_temperature is None
+    return (space.served or space.overridden or space.external_heat or unread
+            or pump_schedule.fed_by_a_store(space.params, config))
+
+
 async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts) -> Sent:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
     held = _standing(entry)
     on, reason = pump_schedule.space_pump_follows(
         space.result, space.action, space.now, space.opt_config.dt_hours, space.rails,
-        space.state.outdoor_temperature)
+        space.state.outdoor_temperature, curve=heat_curve.commanded(config), fed=_fed(config, space))
     held.tank = pump_schedule.tank_stop(_house(EntryConfig.from_mapping(config), space), held.tank, space.now) \
         if pump_schedule.tank_between(space.params, config) else pump_schedule.TankStop()
     held.alone = on and held.tank.holds
