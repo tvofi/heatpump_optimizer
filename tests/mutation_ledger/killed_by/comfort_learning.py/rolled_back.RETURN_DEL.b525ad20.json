@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:rolled_back RETURN_DEL b525ad20",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return ComfortLearner.from_dict(data, learner.configured_weight, not learner.per_currency)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}
