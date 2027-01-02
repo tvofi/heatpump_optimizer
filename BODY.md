@@ -1,10 +1,10 @@
 Fourteen faults in how optional sensors are read, and the rules that let them in.
 
-**When a sensor matters.** A house without hot water was told its tank sensor was missing, and one on Tibber that its old price sensor had a strange unit. `slot_use.SLOT_IN_USE` now says, per slot, when anything stands on it; the problem record, the price-unit notices and the export price ask it. A slot not in use still delivers its reading, so a wrong row can hide a notice and never a sensor (#5094, #5095). The two compressor frequency slots answer each for its own entity (#5096).
+**When a sensor matters.** A house without hot water was told its tank sensor was missing, and one on Tibber that its old price sensor had a strange unit. `slot_use.SLOT_IN_USE` now says, per slot, when anything stands on it; the problem record, the price-unit notices and the export price ask it, and the saved scenario's price history no longer takes hours from a price entity the home has left. A slot not in use still delivers its reading, so a wrong row can hide a notice and never a sensor (#5094, #5095). The two compressor frequency slots answer each for its own entity (#5096).
 
-**How old a reading may be.** A house meter whose every report differs could not be told from one that reports only on change, and had no age limit: one dead at 6.4 kW was planned as 6.4 kW for ever. It is now refused after a day at one figure, or twice the longest stand it has shown, once it has been heard for a day. Time at nothing or at a standby draw counts for neither, and a figure of ten of the meter's own steps or fewer is not judged: a meter in whole kilowatts shows an empty house as 1 kW for a week. Only the house meter is judged so: what one machine shows it may hold for as long as it runs steadily, so a dead pump, flow, COP or frequency sensor still has no limit, as on main. A lost valve target hands the plan back the configured one (#5140). Every entity is read by one reader that takes the caller's clock and has none of its own (#5469).
+**How old a reading may be.** A house meter whose every report differs could not be told from one that reports only on change, and had no age limit: one dead at 6.4 kW was planned as 6.4 kW for ever. It is now refused after a day at one figure, or twice the longest stand it has shown, once it has been heard for a day. Time at nothing or at a standby draw counts for neither, and a figure of ten of the meter's own steps or fewer is not judged: a meter in whole kilowatts shows an empty house as 1 kW for a week. Only the house meter is judged so: what one machine shows it may hold for as long as it runs steadily, so a dead pump, flow, COP or frequency sensor still has no limit, as on main. A lost valve target hands the plan back the configured one (#5140). Where none was typed the last one read stands for six hours, because an empty figure means the comfort ceiling to the plan. Every entity is read by one reader that takes the caller's clock and has none of its own (#5469).
 
-**What a reading may be.** A solar reading over 150 kW and a flow temperature under 0 °C are no readings (#5267, #5275). One forecast row over that says the unit of the whole list is wrong, so none of it counts and the panels' page refuses it. A heat meter that does not see hot water gives no heat in a hot-water run, and such a run still counts as nothing put into the store (#5106). The rating given for a stove bounds the heat planned from it (#5165).
+**What a reading may be.** A reading of the panels' production or forecast over 150 kW and a flow temperature under 0 °C are no readings (#5267, #5275); the solar radiation meter still has no upper limit, as on main. One forecast row over that says the unit of the whole list is wrong, so none of it counts and the panels' page refuses it. A heat meter that does not see hot water gives no heat in a hot-water run, and such a run still counts as nothing put into the store (#5106). The rating given for a stove bounds the heat planned from it (#5165).
 
 **What the plan makes of it.** A zone without a thermometer of its own is read by its rooms, so a room at its target asks for no lift (#5279); the plan starts from those that read, and the learners take the zone only while all of them do. The slab gets one verdict per cycle, on that cycle's mode (#5315). A cycle whose closing read fails keeps the mean of what was metered, if that is half of it or more; a meter that fell silent, with no change to say when, counts as metered up to its last change (#5091). Both room sources go through one reader and are tested alike (#5364). One `clamp` in `const.py` gives the low end for a number that is none (#5404); it replaces the hand-written ones in the files this change touches, the others stay.
 
@@ -31,7 +31,7 @@ The class issues: #3748 loses two more ways in here (the valve target, and the h
 
 ## Head
 
-faee397a26cf4a4ad802545490b245a8a4930880
+37b07e8a7bac790a54387e4044dd3b0d7f86c0bc
 
 ## Mutation proof
 
@@ -54,28 +54,30 @@ Nine of the fixes taken out by hand, all at once (the slot table answers yes to 
   FAIL a thermal power meter that does not see hot water gives no heat in a hot-water run, and its reading in every other (D17-s1-73)
   FAIL the heat curve learns from water between 0 and 75 °C, both ends in, and from nothing colder or hotter (D2-s2-78)
   FAIL a closing read that fails leaves the mean of a cycle metered for half its time or more, and none of one metered for less (D1-s2-02)
+  FAIL a meter that fell silent is not metered since its last change: a cycle with no change has no mean, one with a late change that before it
   FAIL a lost valve target hands the plan back the configured one, and a returned one is read again (D1-s2-03)
+  FAIL with no target configured the last one read stands for six hours, and no longer or when the entity is gone: 0 is the comfort ceiling
   FAIL a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)
   FAIL with one of a zone's two rooms dead the plan starts from the other and no learner takes it; with both dead nothing stands for it; the first zone stays the house sensor's, and read by its rooms is the plan's alone
   FAIL the state then holds the living room's temperature, and the learners' gate is shut for that zone alone
   FAIL what the plan starts on keeps the living room's reading where the learners' baseline holds the model's; an unread zone is the model's
   FAIL the rating given for a stored source bounds the heat planned from it, and without one its own release does (D17-s1-72)
   FAIL one clamp: inside, past either end, and not a number, which is the low end wherever it is asked (D7-s3-79)
-23 of 456 FEATURE CHECKS (inputs) FAILED
+25 of 459 FEATURE CHECKS (inputs) FAILED
 ```
 
 The slab's verdict put back before this cycle's mode is read:
 
 ```
   FAIL the floor return seeds the slab by this cycle's mode: in the first heating cycle after hot water, and not in the first hot-water one (D2-s1-73)
-1 of 456 FEATURE CHECKS (inputs) FAILED
+1 of 459 FEATURE CHECKS (inputs) FAILED
 ```
 
 Room source B fed from A's sensors, by hand (`_SLOT_CONF["a"]` for every slot), which no check noticed before:
 
 ```
   FAIL room source A reads A's surface, power and flag and B reads B's, by kind (D7-s3-10)
-1 of 456 FEATURE CHECKS (inputs) FAILED
+1 of 459 FEATURE CHECKS (inputs) FAILED
 ```
 
 Every site of the new code is pinned under `tests/mutation_ledger/killed_by/`.
@@ -111,7 +113,7 @@ What changes for a user: fewer false sensor problems, and a dead house meter is 
 
 ## Red checks
 
-None on GitHub yet. On the machine these runs were made on, `tests/replay.py` ends red at its CPU budgets; main does too: on `synthetic-dhw-only.json` it reads 3.09 to 3.17 and 0.244 to 0.250 there, this head 3.14 and 0.248, against budgets of 2.708 and 0.184. Every other check of that script passes.
+None on GitHub yet. On the machine these runs were made on, `tests/replay.py` ends red at its CPU budgets; main does too: on `synthetic-dhw-only.json` it reads 3.09 to 3.17 and 0.244 to 0.250 there, this head 3.11 to 3.14 and 0.238 to 0.248, against budgets of 2.708 and 0.184. Every other check of that script passes.
 
 ## Forward-carry
 
@@ -121,6 +123,8 @@ None on GitHub yet. On the machine these runs were made on, `tests/replay.py` en
 - A fan's off flag keeps its last word (row 11, `custom_components/heatpump_optimizer/inputs.py`). Kept so: it is pushed when it changes and rests for months, and `unavailable` says it is gone. Carry: dismissed: pushed on change
 - `read_groups` in `custom_components/heatpump_optimizer/inputs.py` now answers each zone's temperature and whether a learner may take it; the branch that publishes zones gives it an age at the same place, so the two are to be joined there. Carry: R13-NZONE-PUBLISH
 - Some 70 hand-written clamps are left in files other open branches hold; `clamp` in `custom_components/heatpump_optimizer/const.py` is theirs to use. Carry: R13-ONE-FACT-ONE-OWNER
+
+- Two branches after this one meet it in two places. The humidity now comes from the forecast row that covers the hour, and whether the grid fee is live is worked out in `custom_components/heatpump_optimizer/inputs.py` (`record_secondary`). The weather feed's object should take over both, so each keeps one owner. Carry: R13-SEAM-FEEDS
 
 ## Friction
 

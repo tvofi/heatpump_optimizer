@@ -8,10 +8,10 @@ Done
 - slot_use.py: one table of when anything stands on a slot. inputs.py: one reader with the caller's clock; a house meter that never repeats is held to its own record.
 - Null control: dev/audit/harnesses/r13_seam_readings.py houses, 73 installs, 0 plan inputs moved.
 - prework rows 3 (house meter), 8 and 9.
-- Live review, notes 1 to 12: all settled; those on behaviour have a check in the tree, note 8 (files) and 11 (wording) none.
+- Live review, notes 1 to 12, and the second reader's two notes: all settled; those on behaviour have a check in the tree, note 8 (files) and 11 (wording) none.
 
 Next
-- nothing of this group; the base branch has to merge first.
+- nothing of this group; the base branch has to merge first. A second reader found faults in that base's own change (probe/pre-t-par-c-replay-home); they are repaired there, and this branch takes them by a merge.
 
 Ruled out
 - an age limit for what one machine shows (pump, flow, COP, frequency): a live one that runs steadily looks the same as a dead one.
