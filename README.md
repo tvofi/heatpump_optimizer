@@ -700,7 +700,7 @@ recovery heat in the cheapest hours before it. Both are also driven by the
 channel: the planner's DHW ceiling, or nameplate space heat with the comfort
 ceiling and full curve displace. Turned on from the switch, a boost lasts two hours. The dashboard card's boost row starts a 2-, 4-, 6- or 8-hour boost, adds an hour, or stops it via `set_boost` (15 minutes to 8 hours, never past 8 hours from start). While on, each
 switch publishes `started_at`, `finishes_at` and `duration`. They expire on
-their own and do not switch the optimizer into the global boost mode. A space
+their own, on the minute, and do not switch the optimizer into the global boost mode. A boost that cannot act stays pressed and its time runs on: the switch says what it waits for in `boost_waits`, `off` for the optimizer's Off and `pump_mode` while the heat pump's own mode does not make that heat. Two boosts share what the heat pump can draw, hot water first. A space
 boost pauses the house learners for a settling tail after it ends: 12 hours
 after a two-hour boost, less after a shorter one, and up to about 20 hours
 after one of eight hours. Without hot water
@@ -708,7 +708,7 @@ configured, DHW Boost and Block DHW are unavailable and disabled by default,
 and apply no heat.
 
 **Block DHW** and **Block Space Heating** are the opposite, for two hours: the blocked duty is held at zero and the pump arbiter drops it. The
-later press wins when a block and a boost share a channel. A safety floor holds the block off while it acts, and the switch says why. That covers a due anti-legionella cycle or disinfection hold, the tank at its minimum inside a demand window, or the room at the economy floor. It also covers the house below plan in cold weather, a measurement experiment, or a stale plan. The block then resumes for
+later press wins when a block and a boost share a channel. A safety floor holds the block off while it acts, and the switch says why. That covers a due anti-legionella cycle or disinfection hold, a tank with a temperature sensor at its minimum inside a demand window, or the room at the economy floor. With zone groups that is any heated group at its own floor. It also covers the house below plan in cold weather, a measurement experiment, or a stale plan. The block then resumes for
 what is left of its period. Frost hold, fault hold and the supply minimum
 run/pause keep acting over a block. A block of one duty does not switch the heat pump's supply off. Blocking every duty the install has (both switches, or the card's block panel) does switch supply off. That is the only way it stops cooling, so cooling stops only through a configured supply switch. The `set_boost` service with `block: true` and `channel: all`
 blocks heating, cooling and hot water together for 15 to 480 minutes (`extend`

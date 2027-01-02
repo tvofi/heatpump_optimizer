@@ -1987,7 +1987,8 @@ unchanged. Turning it off also clears the return time. `return_time` is an ISO
 datetime, or empty to clear; omit it to leave the stored time. Setting a time
 while the override is off stores it without turning away on. The Away switch
 and the Away Expected Return datetime call this service; they are not a second
-store.
+store. In `comfort` and `boost` an empty house is planned as `auto` plans it,
+until somebody is back; the chosen mode stays selected.
 
 **`set_mode`** takes `mode`: `auto` (full optimization), `comfort` (hold the
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
