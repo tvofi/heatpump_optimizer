@@ -1189,12 +1189,20 @@ def _ml_entered(minimum, late, wanted="dhw"):
     return late + served.index(wanted) if wanted in served else None, served.count(wanted)
 
 
-_ml_late_runs = {(m, late, duty): _ml_entered(m, late, duty) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13) for duty in ("dhw", "space")}
+_ml_late_runs = {(m, late): _ml_entered(m, late) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13)}
 R.check(
-    "#5079: a run the plan gives a whole step starts at once however late the plan came, hot water or heating after it, "
-    "and its minimum carries it into the next step",
-    all(got == (late, max(15 - late, m)) for (m, late, _duty), got in _ml_late_runs.items()),
+    "#5079: a hot-water run the plan gives a whole step starts at once however late the plan came, and its minimum "
+    "carries it into the next step",
+    all(got == (late, max(15 - late, m)) for (m, late), got in _ml_late_runs.items()),
     str({k: v for k, v in _ml_late_runs.items() if v != (k[1], max(15 - k[1], k[0]))}),
+)
+# Hot water runs, and ``late`` minutes into a step the plan makes it heating, with hot water again after it.
+_ml_late_heat = {(m, late): _ml_entered(m, late, "space") for m in (0, 10, 15) for late in (0, 1, 2, 5, 6, 7, 13)}
+R.check(
+    "#5079: heating before more hot water is entered only with its shortest run left, give or take a pass a minute late: "
+    "5 min of it would cut one charge in two; null control, with the minimum at 0 it is entered with 2 min left",
+    all(got == ((late, max(15 - late, m)) if 15 - max(late - 1, 0) >= m else (None, 0)) for (m, late), got in _ml_late_heat.items()),
+    str(_ml_late_heat),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
