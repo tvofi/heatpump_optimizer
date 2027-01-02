@@ -12,7 +12,7 @@
 // itself. The grant is `issues: write` on the one `record` job, owner-approved;
 // the informational lanes (`--sunset`, and the histogram's own printing) keep
 // their `|| true` and stay informational. This script is the deliberate path,
-// and it is the only step in that job that runs unsuppressed.
+// and it runs unsuppressed (alongside its fixture-refusal self-test step).
 //
 // THE TRIGGER TEXT IS THE HISTOGRAM'S OWN LINE, not a re-derivation. This
 // script does not recount friction and does not classify verdicts: it parses
@@ -324,7 +324,7 @@ export function decideComment(existingComments, marker) {
 // Any gh JSON call's three outcomes, decided from the TEXT rather than from an
 // absence of error -- push.sh's measured reason: gh exits 0 with empty output
 // for `--jq` filters that match nothing, so a filter bug and "no such issue"
-// print the same bytes. `null` is a POSITIVE statement that the call answered;
+// print the same bytes. The parsed JSON value confirms the call answered;
 // the string 'unknown' means it did not, and a caller that files on 'unknown'
 // is the flaky-API double-file.
 export function jsonCall(rc, stdout) {
@@ -792,7 +792,7 @@ export function selfTest() {
     else { fail += 1; console.log(`  FAIL ${what} (got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)})`) }
   }
 
-  // The trigger line, exactly as printFindings emits it: two leading spaces,
+  // Fixture trigger line (prefix matching printFindings' would-open format): two leading spaces,
   // severity padded to 7, the [stats] check tag, the (window) where.
   const LINE = (key, kind, n) =>
     `  INFO    [stats] (window): would open "[policy] recurring friction: ${key}" -- ${kind} at ${n} in this window, threshold 3. Not opened here: a seat measures and files, a report does not.`
@@ -803,7 +803,7 @@ export function selfTest() {
   const CENSUS = (rows) =>
     `${rows.map(([kind, prs, ent, key]) => `CENSUS\t${kind}\t${prs}\t${ent}\t${key}`).join('\n')}\nCENSUS: ${rows.length} key(s)`
   const THRESHOLD_LINE = '\nthreshold: 3 or more of one key in the window opens "[policy] recurring friction: <key>". Nothing is opened here.'
-  // Mirrors cmdStats' own line, including the block-class half of the grammar
+  // Mirrors the prefix of cmdStats' own line (omitting trailing `; retries=N`), including the block-class half of the grammar
   // it prints (#1240): the lane reads only the PR count out of it, but a
   // fixture that drifted from what policy_lint prints would pin nothing about
   // the real output.
@@ -1226,7 +1226,7 @@ export function selfTest() {
   const self = fileURLToPath(import.meta.url)
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'friction-window-'))
   try {
-    // tests/throwaway_git.py is the one way a tracked script makes a throwaway
+    // tests/throwaway_git.py is the Python helper for making a throwaway
     // repository; it returns the environment every git call here runs under.
     const env = JSON.parse(execFileSync('python3', ['-c',
       'import json, sys; sys.path.insert(0, sys.argv[2]); from throwaway_git import throwaway_git_init; print(json.dumps(throwaway_git_init(sys.argv[1], "-q", "-b", "main")))',

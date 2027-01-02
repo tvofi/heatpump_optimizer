@@ -72,7 +72,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CORPUS_CHECK_NAMES, LOOP_CHECK_NAMES, CHECKS } from './policy_lint.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-// `ROOT` belongs to the entry-point control below alone: it starts the entry as
+// `ROOT` anchors the entry-point control and `recordWriteFault` git reads: it starts the entry as
 // a child process, and that child must resolve its own fixtures from the
 // repository the lane is measuring rather than from whatever cwd called the lane.
 const ROOT = path.resolve(HERE, '..', '..')
@@ -109,8 +109,8 @@ function sweep() {
 // written for. A check rewritten as `const checkDuplicates = (files) => {`
 // reaches CRASH here, measured; a signature merely broken across lines still
 // mutates correctly, because a JS character class matches newlines and the
-// argument capture spans them. `export ` is optional because counts.mjs exports
-// its check at the point of definition and policy_lint.mjs does not.
+// argument capture spans them. `export ` is optional because both counts.mjs
+// and policy_lint.mjs export mutated functions at the point of definition.
 function mutateReturn(src, name, file) {
   const all = src.match(new RegExp(`^(?:export )?function ${name}\\(`, 'gm')) || []
   if (all.length !== 1) {

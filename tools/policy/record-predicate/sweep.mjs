@@ -9,7 +9,7 @@
 // on that ground (#679). So a candidate is MEASURED before it is written: over
 // every first-parent head on `main` in a range, with each head's window rebuilt
 // the way `.github/workflows/governance.yml` does, it reports every pull request
-// the candidate refuses that the shipped predicate accepts.
+// the candidate refuses that `today` accepts (policy_lint uses `speaksFor`).
 //
 // A refusal reported here is one of two things and the script cannot tell them
 // apart: a real gap, or a legitimate disposition written in a shape the
@@ -19,7 +19,7 @@
 // `today` is in the table as the instrument's OWN null control, and it is read
 // in the ABSOLUTE column, never the difference column. This is a correction:
 // the difference column is `newlyRefused`, which is defined AGAINST the shipped
-// predicate, and `today` IS the shipped predicate -- so `today`'s difference is
+// predicate, and `today` is the baseline `() => true` predicate here -- so `today`'s difference is
 // `[]` for every possible input, whatever the region is. A fix review blocked
 // this file for advertising that empty row as a control (#762): it replaced the
 // region body with a three-line truncation, keeping `sectionFound` true, and the
@@ -73,7 +73,7 @@ const SECTION = 'Delivery status'
 // The candidates. Each answers, for one LINE of the region and one pull request
 // number: may this line disposition that number?
 //
-// `cand` is what shipped. The other three are the alternatives it was chosen
+// `cand` is the anchor-only candidate (policy_lint's `checkRecord` uses `speaksFor`). The other three are alternatives
 // over, kept here because a later seat proposing one of them should see its
 // number rather than re-derive the argument.
 const A_PULL = /^\s*[-*]\s+\[#(\d+)\]\((?:[^()\s]*\/pull\/)(\d+)\)/
@@ -84,7 +84,7 @@ const anchorAny = (l) => { const m = A_ANY.exec(l); return m ? m[1] : null }
 const anchorCell = (l) => { const m = A_CELL.exec(l); return m ? m[1] : null }
 
 export const PREDICATES = {
-  // the shipped `#N` anywhere test, and this harness's own null control
+  // historical `#N` anywhere baseline, and this harness's own null control
   today: () => true,
   // shipped from #752: a row anchored `- [#M](.../pull/M)` speaks for #M alone
   cand: (l, pr) => { const a = anchorPull(l); return !a || a === pr },
@@ -98,7 +98,7 @@ export const PREDICATES = {
 
 // ---------------------------------------------------------------------------
 // Pure over its inputs, so `--self-test` drives it with no repository and no
-// network. Mirrors `policy_lint.mjs`'s `recordRegion`, INCLUDING the part that
+// network. Mirrors the plan-and-handover portion of `policy_lint.mjs`'s `recordRegion` (omitting `dev/programme/delivery/<N>.md`), INCLUDING the part that
 // is easy to get wrong: the plan contributes the one section, the handover
 // contributes all of itself, and a missing section is reported as its own fact
 // rather than as an empty region -- an empty region reads as "every merge
@@ -274,7 +274,7 @@ function selfTest() {
   eq('cand accepts the row it is anchored to', newlyRefused(live, ['748'], PREDICATES.cand), [])
   // THE INSTRUMENT'S OWN CONTROL, in the form that can fail. Asserting
   // `newlyRefused(..., today) === []` is vacuous: `newlyRefused` is a difference
-  // against the shipped predicate and `today` IS that predicate, so it holds for
+  // against the `today` baseline and `today` IS that baseline, so it holds for
   // every input including a region this reader destroyed. #762's fix review
   // demonstrated exactly that. The absolute form asks whether the region reader
   // actually produced these lines, so both arms are driven here: intact, and

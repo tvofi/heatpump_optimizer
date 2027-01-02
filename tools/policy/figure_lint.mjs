@@ -222,8 +222,8 @@ export function candidates(section) {
 
 // --- lexing ------------------------------------------------------------------
 
-// A shell-shaped lexer that EXPANDS NOTHING. Quotes and backslashes group; `$(`
-// and a backtick group opaquely so a substitution never splits a token. The
+// A shell-shaped lexer that EXPANDS NOTHING. Quotes, backslashes, and `$(`
+// group opaquely (backticks are not handled as a group). The
 // output is words plus, per word, whether it was quoted -- a quoted `--x` is
 // data, not a flag.
 export function lex(cmd) {
@@ -261,7 +261,7 @@ export function segments(cmd) {
   let cur = []
   for (const w of words) {
     if (!w.quoted && (w.text === '|' || w.text === '&&' || w.text === '||' || w.text === ';')) { out.push(cur); cur = []; continue }
-    // `a;b` and `a|b` written without spaces still separate.
+    // Words ending in `;` or `|` (e.g. `a;` or `a|`) still separate.
     if (!w.quoted && /^[^|;&]+[|;]$/.test(w.text)) { cur.push({ ...w, text: w.text.slice(0, -1) }); out.push(cur); cur = []; continue }
     cur.push(w)
   }

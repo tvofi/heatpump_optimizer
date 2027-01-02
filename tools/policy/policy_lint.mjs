@@ -85,7 +85,7 @@ import { inspectRender } from './render_md.mjs'
 import { DEPENDABOT_AUTHORS, dependabotManifests, dependencyBumpProblems, parseCommits } from './dependabot_contract.mjs'
 
 // brief_lint's CODE_EXTS has no `mdc`, because a wave roster never cites one.
-// Half this corpus's citations are `.cursor/rules/*.mdc`, so they are matched
+// Some corpus citations are `.cursor/rules/*.mdc`, so they are matched
 // here rather than by widening a regex the roster linter depends on.
 const MDC_PATH_RE = /(?<![\w./-])\.?(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.mdc\b/g
 // ...and the same for `file.mdc:120`, which PATHLINE_RE cannot see for the same
@@ -140,7 +140,7 @@ function isMcpTool(symbol) {
 }
 
 // The budget file's own keys are the second allowlist. A rule that governs the
-// caps has to name them, and they live under `.claude/`, which the grep below
+// caps has to name them, and `BUDGET_FILE` lives under `dev/governance/config/`, excluded via the move map in the grep below
 // excludes wholesale for a reason the comment above states. Sourced FROM the
 // file rather than hand-listed, so it cannot drift: a key that is renamed stops
 // being citable in the same commit that renames it.
@@ -208,8 +208,7 @@ function symbolAtRef(ref, symbol) {
 // resolvePathToken resolves a bare basename against ANY tracked file sharing it. That
 // is right for "does this path exist" and wrong for "is line N inside it":
 // A citation like `README.md:400` would be measured against whichever same-named
-// file the listing happened to yield. A line range is only checked where the
-// basename is unambiguous.
+// file the listing happened to yield. Ambiguous basenames are checked against all candidates.
 let _byBase = null
 function candidatesFor(token) {
   if (!_byBase) {
@@ -248,7 +247,7 @@ const POLICY_GLOBS = [
   // through. Widening this list is the owner's decision; this entry was made
   // by the owner's instruction in the pull request that added it.
   /^AGENTS\.md$/,
-  // `.cursor/rules/*.mdc` is NOT here: it is generated from `.claude/rules/`
+  // `.cursor/rules/*.mdc` is NOT here: it is generated from `dev/governance/rules/`
   // by rules_sync.mjs, whose --check byte-compares it. Linting a generated copy
   // reports every finding twice, doubles every ledger entry, and -- since the
   // bodies are identical by construction -- makes `duplicates` refuse every copy.
@@ -319,7 +318,7 @@ const POLICY_DIRS = [
 // Deliberate exclusions: write-once evidence under briefs/, and generated copies.
 const POLICY_DIR_EXCLUDE = [
   /^tools\/audit\/briefs\/.*\.(json|txt|png|svg)$/,
-  // Generated from `.claude/rules/` and byte-compared by `rules_sync --check`,
+  // Generated from `dev/governance/rules/` and byte-compared by `rules_sync --check`,
   // which is a stronger guarantee than linting it a second time would give.
   /^\.cursor\/rules\/[a-z0-9-]+\.mdc$/,
   // Generated from dev/governance/rules/ (D1). The source is the measured copy.
@@ -372,8 +371,8 @@ const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'co
 // second copy is the same defect one level up, and a regex over this file's
 // source re-derives the enumeration from spelling.
 //
-// `cmdRecordDispositions` prints four lines -- `RECORD:`, `TABLES:`, `CAPS:`
-// and `RENDER:` -- and each is driven inside `assertAcceptance` against a
+// `cmdRecordDispositions` prints `RECORD:`, `TABLES:`, `CAPS:`, `RENDER:`,
+// `RECORD_ENUM:`, `RECORD_CLASS:`, `KNOWN-BAD:`, and `TOTAL:` -- driven inside `assertAcceptance` against a
 // fixture under fixtures/policy-loop/, so a check emptied outright is already
 // refused THERE. That is not the question this list is for. The corpus lane's
 // whole argument is that an acceptance cannot derive its own drive loop, and
@@ -381,7 +380,7 @@ const CORPUS_CHECK_NAMES = ['checkIndex', 'checkDuplicates', 'checkBudgets', 'co
 // drive which is supposed to catch an emptied `checkTableSplit` is the drive
 // that runs. #683. `checkRender` is the fourth (#682).
 //
-// An entry carries its FILE and its mutation KIND, because two of the five are
+// An entry carries its FILE and its mutation KIND, because some entries are
 // not functions in this module:
 //
 //   - `checkCounts` and the regex list its `caps` rule scans both live in
@@ -402,8 +401,8 @@ const LOOP_CHECK_NAMES = [
   { name: 'checkRecord', file: 'policy_lint.mjs', kind: 'return' },
   { name: 'checkTableSplit', file: 'policy_lint.mjs', kind: 'return' },
   { name: 'checkRender', file: 'policy_lint.mjs', kind: 'return' },
-  // The fifth loop output: the conditional fetch-failure skip line, printed by
-  // both `--record` and `--stats` (enumSkipLine). It produces no findings, so
+  // The conditional fetch-failure skip line, printed by `--record`, `--stats`,
+  // `--sunset`, and `--record-known-bad` (enumSkipLine). It produces no findings, so
   // the acceptance drives its SHAPE directly -- the one output whose deletion
   // leaves every count green and only the marker's own pin red.
   { name: 'enumSkipLine', file: 'policy_lint.mjs', kind: 'return' },
@@ -521,7 +520,7 @@ const CORPUS_EXCLUDED = new Set([
   // not exist. The fourth is 0005 citing `docs/plan-2026-09-governance-audit.md`
   // and is a TRUE positive: that plan is archived on a branch and is not in this
   // tree. The fifth is 0006 citing `POLICY_GLOBS`, which exists a few lines
-  // above here. `git grep -w POLICY_GLOBS` finds three tracked files, and
+  // above here. `git grep -w POLICY_GLOBS` finds matching tracked files, and
   // `symbolElsewhere` below excludes all three by three different clauses of
   // its own inline list: this file by `:!.claude`, ADR 0002 by `...spec` (a
   // policy file cannot satisfy a citation, and once ADRs are policy files --
@@ -599,10 +598,10 @@ const CORPUS_EXCLUDED = new Set([
   'docs/decisions/0012-process-diet-and-round-cadence.md',
   // The verdict-identity record (the owner's ruling of 2026-09-24): verdicts
   // post as the `hpo-approver` App, budget files are code-owned. Named one by
-  // one per the rule above; cited by no capped file, so TOTAL stays at 0.
+  // one per the rule above (cited by dev/audit/README.md).
   'docs/decisions/0013-verdicts-post-as-the-approver-app.md',
   // Round-evidence exclusions (finder reports and round baselines) are DATA,
-  // not source: they live in .claude/workflows/corpus_excluded.json and are
+  // not source: they live in dev/governance/config/corpus_excluded.json and are
   // merged into this set below. They are not here because the `policy-docs`
   // job's restore step (#1403) rewrites this file from the base commit before
   // grading. So a round could not ship its evidence and its exclusions in the
@@ -656,7 +655,7 @@ function roundEvidenceExclusions() {
 
 // Widening the scan past `.md` brought in every `.txt` a policy file cites, and
 // in this tree every one of them is DATA rather than a document: the two claim
-// files, `tests/requirements-ci.txt`, and the round-2 and wave-5 evidence dumps. A
+// files, `tests/requirements-ci.txt`, and wave-5 evidence dumps. A
 // directory rule rather than seven more names, because the property is where
 // the repository keeps data, and a name list would go stale on the next fixture.
 //
@@ -679,7 +678,7 @@ const CORPUS_EXCLUDED_PREFIX = [
 // location-dependent extension is data here" -- and round three established
 // that a DOCUMENT is never excused by location, so that list deliberately does
 // not apply to one. Generated output is the other case: `.cursor/rules/*.mdc`
-// is produced from `.claude/rules/` by rules_sync.mjs and byte-compared by
+// is produced from `dev/governance/rules/` by rules_sync.mjs and byte-compared by
 // `--check`, so it cannot carry a word its source does not have, and its source
 // IS measured. Excluding it is not a hole; measuring it would double-count the
 // corpus. This applies whatever the extension, which is exactly why it is
@@ -689,8 +688,8 @@ const GENERATED_PREFIX = ['.cursor/rules/', '.claude/rules/', '.agents/skills/']
 
 // AN ALLOWLIST OF DOCUMENT EXTENSIONS CANNOT BE COMPLETE, and three review
 // rounds proved it one extension at a time: `.MD` and `.txt`, then `.rst`, then
-// `.mdx/.adoc/.org/.text/.mdown/.mkd/.rest/.asciidoc`, then `.mdc` -- which is
-// NINE real files in this tree. Each round closed the named ones and shipped a
+// `.mdx/.adoc/.org/.text/.mdown/.mkd/.rest/.asciidoc`, then `.mdc` (generated
+// under `.cursor/rules/`). Each round closed the named ones and shipped a
 // body claiming the rest were covered. The list that must be complete is
 // therefore the other one.
 //
@@ -759,8 +758,8 @@ const PATH_RE = /[A-Za-z0-9_./-]+\.[A-Za-z0-9]+\b/g
 const BARE_RE = /(?<![A-Za-z0-9_./-])[A-Za-z0-9_/-]{2,}(?![A-Za-z0-9_./-])/g
 const NOT_A_DOCUMENT_NAME = new Set(['LICENSE', 'NOTICE', 'VERSION'])
 
-// A `.txt` in THIS tree is data -- the two claim files, `requirements-ci`, the
-// round-2 and wave-5 dumps -- while `.txt` is a document format elsewhere. That
+// A `.txt` in THIS tree is data -- the two claim files, `requirements-ci`, and
+// wave-5 dumps -- while `.txt` is a document format elsewhere. That
 // is the one extension whose answer depends on WHERE it sits, which is why the
 // exclusion is a directory prefix rather than another extension list, and why
 // `.txt` is the only extension this predicate treats as location-dependent.
@@ -775,8 +774,8 @@ const corpusExcluded = (rel) =>
 // into a file that has no cap leaves the corpus and buys headroom in every cap
 // at once. Measured: 40 lines of CLAUDE.md into a new `docs/POLICY-NOTES.md`
 // freed 644 tokens across all four with zero deletion. Also, `coverage` misses it
-// because `docs/` is not a policy directory. `.claude/rules/ratchet-budgets.md`
-// asserts "only a deletion lowers it", and without this that sentence is false.
+// because `docs/` is not a policy directory; `ratchet-budgets.md` forbids
+// lowering a cap for prose that moved rather than was deleted.
 //
 // The move has to stay REACHABLE to be worth making, so the corpus must name
 // its destination. Any `.md` the corpus names, that is tracked and has no cap
@@ -816,7 +815,7 @@ function bareNameCandidates(text) {
 // A CITATION BY BASENAME IS A CITATION, and reading it as anything else was the
 // last way out of the corpus. `tracked.has` compares WHOLE PATHS, so
 // `POLICY-NOTES.md` -- prose moved into `docs/POLICY-NOTES.md` and cited the way
-// `CLAUDE.md` cites all thirty documents it indexes, the way this branch's own
+// `CLAUDE.md` cites the documents it indexes, the way this branch's own
 // `brief-citations.md` calls a resolvable citation -- matched no tracked path
 // and was dropped BEFORE any exclusion ran. Measured by the round-six review:
 // the same prose reported rc=0 cited as `POLICY-NOTES.md` and rc=1 cited as

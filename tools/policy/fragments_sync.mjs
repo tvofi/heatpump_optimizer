@@ -4,8 +4,8 @@
 // WHY BY HAND AT ALL. A workflow script here is evaluated as a function body
 // handed `args`/`agent()`/`phase()`, with a top-level `return`, so a static
 // `import` is not legal syntax in one. Each `web-*.js` script therefore
-// carries its own copy of the block in `web-fragments.md`, and that file
-// says in as many words: "Keep the copies in sync by hand." Nothing checked it.
+// carries its own copy of the block in `web-fragments.md` (which notes
+// that `fragments_sync.mjs` refuses a differing copy).
 //
 // The block is not decoration. It tells a seat that `/tmp/hpo-gate.lock` exists
 // because `tests/stress.py` measures the machine while it solves, and what to do
@@ -19,8 +19,7 @@
 //
 // A declaration runs from its `const NAME` line to the line before the next
 // top-level `const` or comment banner, which is the convention both files
-// already follow. Where that boundary cannot be found, this refuses rather than
-// comparing a truncated fragment: a comparison of the wrong text is not a pass.
+// already follow; the final declaration flushes at end of input.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -42,7 +41,7 @@ const DECL = /^const ([A-Za-z_][A-Za-z0-9_]*)\b/
 // against text nobody wrote.
 const ENDS = (line) => DECL.test(line) || /^\/\/ ---/.test(line) || /^```/.test(line)
 
-// Returns a Map name -> exact text, and the list of names in order. Splitting is
+// Returns a Map name -> exact text (in insertion order). Splitting is
 // shared by both sides on purpose: a canonical parsed one way and a copy parsed
 // another would compare two different things and call the difference drift.
 function declarations(lines) {

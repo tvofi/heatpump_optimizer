@@ -159,7 +159,7 @@ else {
 }
 
 // ---- shape 2: the push to main (HEAD IS origin/main) ----------------------
-// governance.yml runs on `push: branches: [main]`. Instances 1 and 2.
+// governance.yml runs on `workflow_call` (called by `ci.yml` on `push: main`) and `schedule`. Instances 1 and 2.
 const pm = build('push-main', (d) => {
   const h = git(d, ['rev-parse', 'HEAD']).out.trim()
   const r = git(d, ['update-ref', 'refs/remotes/origin/main', h])
@@ -264,8 +264,8 @@ else {
   // A TOKEN IN THE CHILD'S ENV, so these rows measure the same thing whether or
   // not the seat running the matrix has one. `--record` exits 2 with
   // GITHUB_TOKEN unset (the unenumerated-window guard), which is a different
-  // refusal from the bad-ref one these rows are about: without this, the
-  // bad-ref row would pass for the wrong reason and its null control -- a
+  // refusal from the bad-ref one these rows are about: requireSince runs first
+  // for the bad-ref row, and this lets its null control -- a
   // resolving ref over an empty window, rc=0, unmarked -- would be
   // unsatisfiable offline. The value is a fixture, not a credential; the
   // windows below reach no network, the bad one because it does not resolve and
