@@ -44,7 +44,8 @@ def line(r, what):
     hm = lambda s: "-" if not s else datetime.fromisoformat(s).strftime("%a %H:%M")
     say = (f"{a['asked_temperature']:g} {a['asked_of']} until {hm(a['asked_until'])}"
            + (f", waits for {a['asked_waits_for']}" if a["asked_waits_for"] else "") + (", calculating" if a["asked_calculating"] else "")
-           + f", there {hm(a['asked_reached_at'])}" + (f", costs {a['asked_cost']:.1f}" if a["asked_cost"] is not None else "")) if a else "-"
+           + (f", there {hm(a['asked_reached_at'])}" if "asked_reached_at" in a else "" if a["asked_calculating"] or a["asked_waits_for"] else ", no plan")
+           + (f", costs {a['asked_cost']:.1f}" if a.get("asked_cost") is not None else "")) if a else "-"
     kept = next((json.loads(d).get("room") for k, d in storage._DISK.items() if "boost" in k), None)
     print(f"  {r.now:%a %H:%M} | {what} | shows {e.native_target_temperature:g} | {say} | plan 15h {room(r, 15):.1f} 21h {room(r, 21):.1f} 03h {room(r, 3):.1f}"
           f" | target option {r.cfg().get('target_temperature')} | store {kept}", flush=True)
@@ -268,6 +269,19 @@ async def action():
     line(r, "the button too cold, after the solve")
 
 
+async def habit():
+    """Too cold at the same hour three days running; a restart in between, and what the card then offers."""
+    r = await start()
+    for day in range(3):
+        if day:
+            await r.cycle(60 * 24 - 10)
+            await r.restart(1)
+        await next(e for k, e in r.ents.items() if k.startswith("button") and "too_cold" in k).async_press()
+        await r.settle()
+        a = r.c.asked_view()
+        print("   ", f"{r.now:%a %H:%M}", "offers to keep it:", a.get("asked_again"), "| ends", a.get("asked_ends"), "| options", r.cfg().get("target_temperature"), r.cfg().get("comfort_temp_day"))
+
+
 async def learners():
     """What a turn up says to the learners: the floor the heat curve is judged by, and the evidence of the turn."""
     r = await start()
@@ -286,7 +300,7 @@ async def learners():
         type(r.c._comfort_learner).record_override = keep
 
 
-ALL = [press, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
+ALL = [press, habit, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
 if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)

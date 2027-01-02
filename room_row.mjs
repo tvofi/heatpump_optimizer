@@ -15,17 +15,18 @@ const THEMES = {
   dark: "--primary-color:#03a9f4;--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--primary-background-color:#111111;--card-background-color:#1c1c1c;--divider-color:rgba(225,225,225,.12);--error-color:#db4437;--warning-color:#ffa600;--success-color:#43a047;",
 };
 const asked = (o) => ({ asked_temperature: 23, asked_of: "house", asked_until: at(10), asked_waits_for: null, asked_calculating: false,
-  asked_reached_at: at(7.75), asked_cost: 8, scheduled_temperature: 21, ...o });
+  asked_reached_at: at(7.75), asked_cost: 8, scheduled_temperature: 21, asked_ends: { tonight: at(10), tomorrow_morning: at(19) }, ...o });
 const house = (a) => ({ "button.heat_pump_optimizer_too_cold": a || {}, "button.heat_pump_optimizer_too_warm": a || {} });
 const CASES = [
   ["nothing asked", house()],
   ["23 until tonight", house(asked({}))],
-  ["just pressed", house(asked({ asked_calculating: true, asked_reached_at: null, asked_cost: null }))],
+  ["just pressed", house(asked({ asked_calculating: true, asked_reached_at: undefined, asked_cost: undefined }))],
   ["a third press at this hour", house(asked({ asked_temperature: 22, asked_cost: 3.4, asked_again: true }))],
   ["always", house(asked({ asked_until: null, asked_cost: 16.2 }))],
   ["cooler until morning", house(asked({ asked_temperature: 19, asked_until: at(19), asked_reached_at: at(3), asked_cost: -4.1 }))],
-  ["away", house(asked({ asked_until: null, asked_waits_for: "away", asked_reached_at: null, asked_cost: null }))],
+  ["away", house(asked({ asked_until: null, asked_waits_for: "away", asked_reached_at: undefined, asked_cost: undefined }))],
   ["a slow slab", house(asked({ asked_reached_at: null, asked_cost: 5.4 }))],
+  ["Comfort mode: no plan", house(asked({ asked_until: null, asked_reached_at: undefined, asked_cost: undefined }))],
   ["two groups, one asked", Object.fromEntries([["living", "Living room", asked({ asked_temperature: 22.5, asked_of: "zone_living" })], ["bedroom", "Bedroom", {}]]
     .flatMap(([id, name, a]) => ["cold", "warm"].map((w) => [`button.heat_pump_optimizer_too_${w}_zone_${id}`, { ...a, friendly_name: `Too ${w}: ${name}` }])))],
 ];
