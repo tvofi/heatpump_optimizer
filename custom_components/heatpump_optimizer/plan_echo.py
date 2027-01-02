@@ -86,13 +86,12 @@ class PlanEcho:
         if install.plan_writes_power():
             self.restore_due = self.restore_due or self.echo is None
             self.echo = self.ratio
-        if self.echo is not None:
-            if abs(self.ratio - self.echo) <= self._band(ECHO_BAND):
-                return
+        if self.echo is None:
+            if self.rows >= ECHO_ROWS:
+                self._judge()
+        elif abs(self.ratio - self.echo) > self._band(ECHO_BAND):
             self._restart()
             self.reseeded = False
-        if self.rows >= ECHO_ROWS:
-            self._judge()
 
     def holds(self, install: InstallCapability) -> bool:
         """Whether no interval may fold: the draw is the plan's echo, or the configured scale is owed."""
