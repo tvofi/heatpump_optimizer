@@ -36,7 +36,7 @@ def home(spec, days):
     outside = lambda i: mean + 2.5 * np.sin((i % 48 / 2 - 9) / 24 * 2 * np.pi) + 1.5 * np.sin(i / 150)
     st = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=float(outside(0)), dhw_temperature=45.0)
     c._weather_forecast = [{"wind_speed": 0.0, "precipitation": 0.0}]
-    c._current_state = st
+    c._current_state = bel = st
     cfgo = OptimizationConfig(horizon_hours=H, time_step_minutes=30)
     out, day, was, t1, cost, kwh, low, under = [], [], L.cop_scale, time.time(), 0.0, 0.0, 99.0, []
     for i in range(days * 48):
@@ -46,20 +46,23 @@ def home(spec, days):
         outs = np.array([outside(i + k) for k in range(2 * H)])
         st = replace(st, outdoor_temperature=float(outs[0]))
         plan = HeatPumpOptimizer(c._thermal_model, cfgo).optimize(inputs=profiles.solve_inputs(
-            initial_state=st, prices=prices, outdoor_temps=outs, wind_speeds=np.zeros(2 * H), precipitation=np.zeros(2 * H),
+            initial_state=replace(bel, outdoor_temperature=float(outs[0])), prices=prices, outdoor_temps=outs, wind_speeds=np.zeros(2 * H), precipitation=np.zeros(2 * H),
             solar_radiation=np.zeros(2 * H), start_time=datetime(2027, 1, 5) + timedelta(minutes=30 * i)))
         ask = float(plan.power_schedule[0])
-        prior = st
+        prior = replace(bel, outdoor_temperature=float(outs[0]))
         c._current_state = prior
         st = truth.simulate_step(st, ask, outs[0], dt_hours=0.5)
         metered = gain * ask * (1 + 0.01 * rng.standard_normal())
-        c._current_state = replace(st, outdoor_temperature=float(outside(i + 1)))
+        bel = replace(bel, room_temperature=st.room_temperature, outdoor_temperature=float(outside(i + 1)), buffer_tank_temperature=st.buffer_tank_temperature)
+        c._current_state = bel
         c._current_action, c._measured_power = {"power": ask, "dhw_power": 0.0}, metered
         now = t0 + timedelta(minutes=30 * (i + 1))
         dt.now = lambda now=now: now
         try:
             dr.fold(c._accuracy.draw, metered, (ask, 0.0), p, frozen=False, distorted=False, defrost=False)
-            asyncio.run(L.async_learn(prior, slab_unsensed=False))
+            carried = asyncio.run(L.async_learn(prior, slab_unsensed=True))
+            bel = replace(bel, **{k: v for k, v in carried.items() if hasattr(bel, k)})
+            c._current_state = bel
         finally:
             dt.now = real
         if fix and abs(math.log(L.cop_scale / was)) > 0.06 and abs(L.cop_scale - 1.0) < 1e-9:
@@ -76,7 +79,7 @@ def home(spec, days):
         low = min(low, st.room_temperature)
         hour = (i % 48) / 2
         under.append((max(0.0, cfgo.get_temp_bounds(hour)[0] - st.room_temperature) * 0.5, i // 48))
-    print(NAME, spec, f"comfort {cfgo.comfort_temp_day} day {cfgo.comfort_temp_night} night, floor {p.min_temperature if hasattr(p, "min_temperature") else cfgo}: scale/loss room low-high by day", "; ".join(out),
+    print(NAME, spec, f"comfort {cfgo.comfort_temp_day} day {cfgo.comfort_temp_night} night, floor {cfgo.min_temp} day {cfgo.min_temp - cfgo.night_min_offset} night: scale/loss room low-high by day", "; ".join(out),
           f"| lowest {low:.2f}, under the floor {sum(u for u, _ in under):.1f} K h in {sum(u > 0 for u, _ in under) / 2:.1f} h, by day {[round(sum(u for u, k in under if k == d), 1) for d in range(days)]}; {kwh:.0f} kWh, cost {cost:.0f}, loss folds {L.house_heat_loss_samples}, cop folds {L.cop_samples}, {time.time() - t1:.0f} s", flush=True)
 
 

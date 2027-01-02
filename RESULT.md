@@ -2,5 +2,6 @@ INCOMPLETE
 
 # Review R13-COP-LEARNER at 3facc7a1c2a6aff5d9d1608a8fc09ffe2eee05d3
 
-Blocking so far: a pump that delivers its heating, beside hot water at a power of its own, can be called an echo for good after a summer (random homes 50023 and 50123 of 200, own-power homes 13 and 46 of 60): the scale stands at 1.0 all the next winter where main relearns it. One watch for each duty cures 13 and 50023 (prototype).
-Done: 200 homes, null control of my own, eight mutants (one survives). Running: on/off homes, the loss loop, the earlier probes, entities.
+Verdict to be: request-changes. Blocking: after a summer of hot water at the pump's own power a pump that delivers its heating can be held at the configured scale for good (probes p24, t50023, own_homes). One watch for each duty cures it (prototype, cure.patch).
+Home 40 is chance: 40 other walks, 5 worse and 4 better than main, means equal; 120 on/off homes at the maximum, none worse, 19 better.
+Running: the loss loop, entities again, the prototype over the 200 homes, the join's tests.

@@ -1,0 +1,85 @@
+--- custom_components/heatpump_optimizer/accuracy.py
++++ custom_components/heatpump_optimizer/accuracy.py
+@@ -1321,6 +1321,7 @@
+     held: Deque[CopInterval] = field(default_factory=deque)
+     #: The heat-ask probe: its verdict, and the scale it owes meanwhile.
+     probe: ScaleProbe = field(default_factory=ScaleProbe)
++    echo_hot: PlanEcho = field(default_factory=PlanEcho)
+     echo: PlanEcho = field(default_factory=PlanEcho)  #: whether the draw only echoes the plan (#5133)
+ 
+     @property
+@@ -1369,10 +1370,10 @@
+         self.ratio_ewma = 0.9 * before + 0.1 * ratio
+         return before
+ 
+-    def take(self, row: CopInterval, in_force: float, max_kw: float, install: InstallCapability) -> float:
++    def take(self, row: CopInterval, in_force: float, max_kw: float, install: InstallCapability, hot: bool = False) -> float:
+         """:meth:`walk_ratio`, and ``echo``'s reading (#5133): not of both duties at once, nor of ``probe``'s experiment."""
+         if row.reference[0] is not None and self.probe.base is None:
+-            self.echo.feed(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
++            (self.echo_hot if hot else self.echo).feed(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
+         return self.walk_ratio(row.ratio)
+ 
+     @staticmethod
+@@ -1393,8 +1394,9 @@
+         one where ``echo`` owes it, and the probe starts over. A frozen or unread cycle since the last
+         one (``refusal``) read no interval, nor does this one where not ``read`` (an experiment's: the
+         step the last row earned is not taken inside it)."""
+-        if self.echo.restore_due:
+-            self.echo.restore_due, self.probe.restore_due = False, True
++        if self.echo.restore_due or self.echo_hot.restore_due:
++            self.echo.restore_due = self.echo_hot.restore_due = False
++            self.probe.restore_due = True
+         return self.probe.owed_scale(
+             configured, now, read and self.refusal not in (COP_REFUSED_FROZEN, COP_REFUSED_NO_POWER))
+ 
+@@ -1536,7 +1538,7 @@
+     def as_dict(self) -> dict[str, Any]:
+         """The measurement and what ``probe`` stores; a refusal describes one interval."""
+         at = None if self.at is None else self.at.isoformat()
+-        return {"cop": self.cop, "curve_dhw": self.curve_dhw, "dhw_temp": self.dhw_temp, "at": at, **self.probe.as_dict(), **self.echo.as_dict()}
++        return {"cop": self.cop, "curve_dhw": self.curve_dhw, "dhw_temp": self.dhw_temp, "at": at, **self.probe.as_dict(), **self.echo.as_dict(), **{'echo_hot': v for v in self.echo_hot.as_dict().values()}}
+ 
+     @classmethod
+     def from_dict(cls, raw: Any) -> MeasuredCop:
+@@ -1546,6 +1548,7 @@
+         record = cls._stored_measurement(raw)
+         record.probe = ScaleProbe.from_dict(raw)
+         record.echo = PlanEcho.from_dict(raw)
++        record.echo_hot = PlanEcho.from_dict({'echo': raw.get('echo_hot')} if isinstance(raw, dict) else None)
+         return record
+ 
+     @classmethod
+--- custom_components/heatpump_optimizer/thermal_learning.py
++++ custom_components/heatpump_optimizer/thermal_learning.py
+@@ -1081,11 +1081,15 @@
+         # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate
+         # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
+         row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now())
+-        ewma = self.measured_cop.take(row, self.cop_scale, params.max_electrical_power, probe_install(ctx_config))
++        ewma = self.measured_cop.take(row, self.cop_scale, params.max_electrical_power, probe_install(ctx_config), self._hot_duty())
+         if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
+             return refusal
+         return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)
+ 
++    def _hot_duty(self) -> bool:
++        space, hot = self._ports.commanded_split()
++        return hot > space
++
+     def _fold_cop_evidence(
+         self, commanded: float, electrical_kw: float, heat_kw: float | None,
+         reference: tuple[float | None, bool, float | None], read_scale: float | None = None,
+@@ -1113,11 +1117,11 @@
+         observed_cop, target_scale = cop_evidence(modelled_cop, commanded, electrical_kw, heat_kw, scale, observed_cop)
+         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
+             return COP_REFUSED_OBSERVED
+-        if self.measured_cop.echo.holds(install):
++        if (self.measured_cop.echo_hot if self._hot_duty() else self.measured_cop.echo).holds(install):
+             return COP_REFUSED_OFF_ASK
+ 
+         self._apply_cop_scale(cop_scale_step(self.cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP))
+-        self.measured_cop.echo.last = math.log(self.cop_scale)
++        self.measured_cop.echo.last = self.measured_cop.echo_hot.last = math.log(self.cop_scale)
+         self.cop_samples += 1
+         _LOGGER.debug(
+             "Learned COP: commanded %.2f kW drew %.2f kW, implying COP %.2f "
