@@ -6,9 +6,11 @@ Read at main 33fe6194ce6a, plan c789cdac7bd3, roster 9a6fa3a5d829, and the branc
 
 1. `apply_edits.py TREE --check` lists which of the false sentences still stand in TREE; `apply_edits.py TREE [part of a file name]` writes the true ones. It reads `edits_*.py` beside it. Each edit is (finding, file, false words, true words, note). It matches the words whatever the line breaks are, so moved lines and new wrapping do no harm.
 2. MISSING means another group has changed the sentence. Read what stands there now. Write a new edit only if it is still false.
-3. `text-docs-2.patch` holds the files no branch in flight touches (SECURITY.md, RELEASE_NOTES.md). It can go in whenever the group opens.
+3. `text-docs-2.patch` holds the files no branch in flight touches (SECURITY.md, RELEASE_NOTES.md, docs/img/model/hydronic-single-buffer.svg). It can go in whenever the group opens.
 4. Everything else waits for the groups named under "What waits for which group". ADR-R13-018: text follows behaviour, and this group is last.
 5. After the edits: `python3 tests/doc_claims.py`, `python3 tests/entities.py`, the landing-page test, and the scoped gate.
+
+6. Not done here: no test of the repository has been run with the edits in place. They were matched by words against main and 31 heads, nothing more. Run step 5 before the handoff, and read each changed paragraph once as a whole.
 
 ## Traps
 

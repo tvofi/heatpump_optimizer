@@ -19,6 +19,7 @@ Read at main 33fe6194ce6a, plan c789cdac7bd3, roster 9a6fa3a5d829, and the branc
 ## Followed and found right
 The release note corrections against the merges #4968, #4289, #4120, #4174, #4169 and #4112; the carries on the pump duty verdict, the 30 degree ceiling, "every 5 minutes" and the size of forecast rows are closed at main.
 
+Not run: any test of the repository with the edits in place. The edits are matched by words only.
 Not checked by me: the Marketplace and GitHub tab wordings (the judge's hand reading), that #4136 is in v10.2.5, and the entry version 7.2 to 7.3.
 
 Left: six carries and the act-wrong-first facts unread (named in PREP.md), #4379 not started, pictures to be taken again after the last card group, the generated table in docs/setup.md.
