@@ -1,0 +1,37 @@
+94c26a12f483601548fd569f0e57822ca9e401bb
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/edge.py
+START: 2027-01-02T13:01:01Z
+=== horizon / resolution edge cases ===
+  ok  1-step horizon                         n=  1 kWh=   0.00 sav=  16.0% optimal
+  ok  1-hour horizon                         n=  4 kWh=   3.00 sav=  10.0% optimal
+  ok  48-hour horizon                        n=192 kWh=  89.92 sav=  50.4% optimal
+  ok  5-min steps                            n= 24 kWh=  16.50 sav=  18.0% optimal
+=== degenerate price curves ===
+  ok  all-identical prices                   n= 96 kWh=  56.37 sav=  19.9% optimal
+  ok  all-zero prices                        n= 96 kWh=  63.06 sav=-- optimal
+  ok  all-negative prices                    n= 96 kWh= 107.19 sav=-- optimal
+  ok  single huge spike                      n= 96 kWh=  63.41 sav=  71.2% optimal
+=== extreme weather ===
+  ok  extreme cold -25C                      n= 96 kWh= 104.98 sav=  21.9% optimal
+  ok  storm 25 m/s                           n= 96 kWh=  79.78 sav=  38.3% optimal
+  ok  very warm +30C                         n= 96 kWh=   0.00 sav=  24.0% optimal
+=== initial states outside the band ===
+  ok  start cold 15C                         n= 96 kWh=  64.27 sav=  48.6% optimal
+  ok  start hot 26C                          n= 96 kWh=  13.35 sav=  43.3% optimal
+  ok  start empty tank 15C                   n= 96 kWh=  32.09 sav=  45.4% optimal
+  ok  legionella overdue                     n= 96 kWh=  33.67 sav=  50.4% optimal
+=== config extremes ===
+  ok  1500 L tank                            n= 96 kWh=  32.40 sav=  55.3% optimal
+  ok  band collapsed (min==target)           n= 96 kWh=  75.41 sav=  32.2% optimal
+  ok  very wide band 10-30                   n= 96 kWh=  34.39 sav=  50.3% optimal
+=== two-tank topology nulls (issue #40) ===
+  ok  unusable wood tank: byte-equal plan    kWh=  52.42
+  ok  warm wood tank displaces HP energy     kWh=  43.48 <   52.42
+  ok  room lift: floor held, more heat       min=19.594->20.000 C kWh=6.27->8.40
+  ok  room lift: a pin is why it is gated    released 0 unlifted, 6 with the lift forced in
+  ok  room lift: named, plan unmoved         room_floor=42 comfort_floor=9 of 51
+
+ALL EDGE CASES PASS
+
+ELAPSED: 52s
+0

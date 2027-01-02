@@ -1,0 +1,26 @@
+94c26a12f483601548fd569f0e57822ca9e401bb
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/typing_ruler.py
+START: 2027-01-02T13:07:35Z
+
+=== typing ruler, source-only (no toolchain needed) ===
+  ok   every recorded typing count is a finite non-negative integer
+  ok   type_ignores did not grow
+  ok   the typing job's hashed lock installs the recorded pins
+  ok   no mypy configuration exists to suppress error codes from
+  ..   census recorded  [0 errors across 0 codes at 842b535ee455]
+  ok   guard 5: a failing pinned run reddens a check here
+  ok   guard 5: a passing pinned run does not
+  ok   guard 5: guard 2 refuses an unpinned interpreter rather than measuring
+  ok   the budget barrier refuses every non-finite or malformed count
+  ok   and both lanes refuse a NaN budget before comparing
+  ok   the lock check refuses a lock that disagrees with the budget
+  ok   guard 2 accepts the lock's homeassistant and refuses another, none, or a lock without the pin
+  ok   the requirement lines name homeassistant unversioned and no stubs package
+  ok   the ruler block holds no versioned homeassistant, so an HA bump leaves the budget file alone
+  ok   guard 5: unset prints how to enable it and fails nothing
+  ..   census NOT checked here (HPO_TYPING_PYTHON unset)  [the mypy census is checked only by CI's `typing` job; point HPO_TYPING_PYTHON at a pinned interpreter to check it before pushing -- `uv venv --python 3.14 .venv-typing && uv pip install --python .venv-typing/bin/python -r <(python3 tests/typing_ruler.py --print-requirements)`]
+
+ALL 14 typing-ruler source checks PASSED
+
+ELAPSED: 0s
+0

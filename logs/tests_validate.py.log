@@ -1,0 +1,36 @@
+94c26a12f483601548fd569f0e57822ca9e401bb
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/validate.py
+START: 2027-01-02T13:07:35Z
+=== WINTER, single zone, space + DHW ===
+winter typical, cold               optimal  34.39kWh base= 124.89 cost=  31.46 sav= 50.3% room 16.9-20.9 dhw>= 45.6 peak%=0.00 dhwpeak%=0.14 starts=16 kW= 6.0   166ms
+winter extreme prices              optimal  40.39kWh base= 242.97 cost=  57.61 sav= 63.1% room 17.1-20.9 dhw>= 45.0 peak%=0.00 dhwpeak%=0.15 starts=17 kW= 6.0   152ms
+winter mild, windy+rain            optimal  27.50kWh base=  66.87 cost=  24.86 sav= 53.3% room 19.5-21.7 dhw>= 45.7 peak%=0.00 dhwpeak%=0.16 starts=13 kW= 6.0   795ms
+winter flat price (control)        optimal  56.50kWh base= 101.84 cost=  76.31 sav= 20.0% room 17.5-20.9 dhw>= 45.5 peak%=nan dhwpeak%=nan starts=15 kW= 6.0   812ms
+=== WINTER, TWO ZONE, space + DHW ===
+2zone winter typical               optimal  69.08kWh base= 147.55 cost=  70.10 sav= 45.5% room 17.7-21.3 dhw>= 45.6 peak%=0.00 dhwpeak%=0.14 starts=13 kW= 6.0  1321ms
+2zone winter extreme               optimal  70.67kWh base= 289.61 cost= 113.28 sav= 57.6% room 17.9-21.3 dhw>= 45.0 peak%=0.00 dhwpeak%=0.15 starts=14 kW= 6.0  1523ms
+2zone winter mild                  optimal  26.97kWh base=  72.86 cost=  26.56 sav= 54.6% room 17.7-22.1 dhw>= 45.7 peak%=0.00 dhwpeak%=0.16 starts=12 kW= 6.0  1753ms
+2zone flat price (control)         optimal  75.19kWh base= 119.50 cost=  98.74 sav= 17.4% room 17.8-20.9 dhw>= 45.5 peak%=nan dhwpeak%=nan starts=10 kW= 5.4  1575ms
+=== SUMMER, DHW only (no space heating demand) ===
+summer warm, DHW only              optimal   0.00kWh base=   4.35 cost=   1.63 sav= 35.4% room 21.0-25.7 dhw>= 45.3 peak%=nan dhwpeak%=0.31 starts=14 kW= 1.2   106ms
+summer negative prices             optimal   0.00kWh base=   2.40 cost=   0.90 sav= 16.2% room 21.0-25.7 dhw>= 45.0 peak%=nan dhwpeak%=0.72 starts=16 kW= 1.1   103ms
+summer cool rainy                  optimal   2.30kWh base=   6.71 cost=   2.12 sav= 43.4% room 20.5-21.1 dhw>= 45.1 peak%=0.00 dhwpeak%=0.29 starts=12 kW= 3.7   997ms
+summer flat price (control)        optimal   0.00kWh base=  10.36 cost=   4.61 sav= 12.7% room 21.0-25.7 dhw>= 45.3 peak%=nan dhwpeak%=nan starts=14 kW= 1.2   109ms
+2zone summer warm                  optimal   0.00kWh base=   4.78 cost=   1.63 sav= 38.6% room 21.0-26.5 dhw>= 45.3 peak%=nan dhwpeak%=0.31 starts=14 kW= 1.2    99ms
+=== VALVE + STORAGE (the tank is a planning store) ===
+valve winter typical               optimal  50.48kWh base= 143.57 cost=  49.85 sav= 44.1% room 17.1-21.7 dhw>= 45.6 peak%=0.00 dhwpeak%=0.14 starts=14 kW= 6.0  3286ms
+valve winter extreme               optimal  53.75kWh base= 277.01 cost=  82.90 sav= 58.1% room 17.3-21.6 dhw>= 45.0 peak%=0.00 dhwpeak%=0.15 starts=17 kW= 6.0  4113ms
+valve summer warm                  optimal   0.00kWh base=   2.06 cost=   1.63 sav= 21.1% room 21.1-27.3 dhw>= 45.3 peak%=nan dhwpeak%=0.31 starts=14 kW= 1.2   289ms
+valve summer flat (control)        optimal   0.00kWh base=   5.92 cost=   4.61 sav= 22.2% room 21.1-27.3 dhw>= 45.3 peak%=nan dhwpeak%=nan starts=14 kW= 1.2   267ms
+=== SHOULDER SEASON ===
+april shoulder                     optimal   8.56kWh base=  19.66 cost=   8.36 sav= 44.0% room 20.7-21.7 dhw>= 45.1 peak%=0.33 dhwpeak%=0.80 starts=15 kW= 2.4  1059ms
+2zone april shoulder               optimal  10.69kWh base=  22.78 cost=   9.19 sav= 46.6% room 20.2-21.5 dhw>= 45.1 peak%=0.26 dhwpeak%=0.80 starts=15 kW= 5.9  1280ms
+=== SPACE HEATING ONLY (DHW disabled) ===
+winter, no DHW                     optimal  36.00kWh base= 110.06 cost=  23.28 sav= 52.2% room 17.1-20.9 dhw>=    - peak%=0.00 dhwpeak%=nan starts= 2 kW= 6.0    78ms
+summer, no DHW                     optimal   0.00kWh base=   2.29 cost=   0.00 sav= 48.3% room 21.0-25.7 dhw>=    - peak%=nan dhwpeak%=nan starts= 0 kW= 0.0    58ms
+2zone winter, no DHW               optimal  66.85kWh base= 132.72 cost=  57.42 sav= 48.2% room 17.6-21.5 dhw>=    - peak%=0.00 dhwpeak%=nan starts= 4 kW= 6.0  1062ms
+
+NO ISSUES
+
+ELAPSED: 22s
+0

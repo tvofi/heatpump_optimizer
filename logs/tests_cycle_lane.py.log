@@ -1,0 +1,39 @@
+94c26a12f483601548fd569f0e57822ca9e401bb
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/cycle_lane.py
+START: 2027-01-02T12:58:22Z
+
+=== Stress and economics ===
+RESULT winter/1z/space real_yields=8 floor=6 ok
+RESULT winter/1z/space solves=1 record=1 limit=1 ok
+RESULT winter/1z/space payload_b=36195 record=87349 limit=131024 ok
+RESULT winter/1z/space retained_b_per_cycle=49 record=87 limit=512 ok
+RESULT winter/1z/space yields=470 record=454 limit=302.7 ok
+RESULT winter/1z/space loop_calls=12820 record=8621 limit=12932 ok
+RESULT winter/1z/dhw real_yields=10 floor=7 ok
+RESULT winter/1z/dhw solves=2 record=2 limit=2 ok
+RESULT winter/1z/dhw payload_b=40956 record=90590 limit=135885 ok
+RESULT winter/1z/dhw retained_b_per_cycle=34 record=56 limit=512 ok
+RESULT winter/1z/dhw yields=696 record=472 limit=314.7 ok
+RESULT winter/1z/dhw loop_calls=12966 record=8716 limit=13074 ok
+RESULT winter/2z/dhw real_yields=9 floor=7 ok
+RESULT winter/2z/dhw solves=1 record=1 limit=1 ok
+RESULT winter/2z/dhw payload_b=44847 record=94345 limit=141518 ok
+RESULT winter/2z/dhw retained_b_per_cycle=32 record=38 limit=512 ok
+RESULT winter/2z/dhw yields=748 record=764 limit=509.3 ok
+RESULT winter/2z/dhw loop_calls=13483 record=9071 limit=13606 ok
+RESULT heavy_old/shoulder real_yields=8 floor=6 ok
+RESULT heavy_old/shoulder solves=1 record=1 limit=1 ok
+RESULT heavy_old/shoulder payload_b=40472 record=91236 limit=136854 ok
+RESULT heavy_old/shoulder retained_b_per_cycle=43 record=32 limit=512 ok
+RESULT heavy_old/shoulder yields=499 record=442 limit=294.7 ok
+RESULT heavy_old/shoulder loop_calls=12946 record=8709 limit=13064 ok
+RESULT winter/cycle real_yields=9 floor=7 ok
+RESULT winter/cycle solves=1 record=1 limit=1 ok
+RESULT winter/cycle payload_b=44848 record=94345 limit=141518 ok
+RESULT winter/cycle retained_b_per_cycle=33 record=62 limit=512 ok
+RESULT winter/cycle yields=748 record=764 limit=509.3 ok
+RESULT winter/cycle loop_calls=13483 record=9071 limit=13606 ok
+ALL 30 checks PASSED
+
+ELAPSED: 159s
+0

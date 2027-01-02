@@ -1,0 +1,280 @@
+94c26a12f483601548fd569f0e57822ca9e401bb
+CMD: nice -n 18 node tests/card.mjs
+START: 2027-01-02T13:08:00Z
+ heatpump-optimizer-card  v12.0.0 
+defined elements: heatpump-optimizer-card, heatpump-optimizer-process-card, heatpump-optimizer-card-editor, heatpump-optimizer-process-card-editor
+customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true},{"type":"heatpump-optimizer-process-card","name":"Heat Pump Optimizer Process Card","description":"Draws your heating system as a live process view (BETA): tanks, valves, pumps, flows and temperatures. It only reads.","preview":true}]
+  ok    the card carries a dictionary for every language the integration ships, and no other
+  ok    every card language is key-for-key with en and keeps en's placeholders
+  ok    and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+  ok    a region-tagged hass.language reaches every card dictionary, de-DE included, and an unknown one falls back to en
+  ok    no navigation token in the card's code outside navigateTo
+  ok    renders an <svg>
+  ok    draws polyline/path data
+  ok    draws heating bars
+  ok    legend has all eight series
+  ok    shows a cost or energy summary
+  ok    default entity ids match a real install
+  ok    toggling a series changes the chart
+  ok    toggle persisted to localStorage
+  ok    discovers renamed entities by plan_kind
+  ok    falls back to name-suffix discovery
+  ok    resolves a pre-#1333 device-prefixed id with no marker
+  ok    the pre-#1333 pair resolves to the ids it was given
+  ok    the post-#1333 pair resolves to the ids it was given
+  ok    reports missing entities clearly
+  ok    explicit config is honoured
+  ok    collapsed card offers an expand affordance
+  ok    no dialog is rendered until asked for
+  ok    clicking the card opens a dialog
+  ok    the dialog uses showModal-capable markup
+  ok    expanding survives the properties Lovelace writes onto the element
+  ok    and the layout editor is still the card's own, not Lovelace's
+  ok    the dialog carries its own chart
+  ok    the dialog carries its own legend and close button
+  ok    the enlarged chart labels more of the time axis
+  ok    a legend click stops propagating to the card
+  ok    a legend click does not expand the card
+  ok    toggling inside the popup keeps it open
+  ok    closing removes the dialog
+  ok    the empty state is not clickable
+  ok    solar series has data
+  ok    the solar axis does not share the power scale
+  ok    solar is drawn in the price panel, topping out at its share of it
+  ok    solar gets no W/m2 axis title of its own
+  ok    hiding solar leaves the plot width as it was
+  ok    an emptied panel is dropped and the others take its height
+  ok    discovers a renamed solar sensor by plan_kind
+  ok    a missing solar sensor degrades cleanly
+  ok    the popup scales the legend up
+  ok    the popup scales the legend chips and dots
+  ok    the popup chart uses a larger in-viewBox font
+  ok    reason codes render as readable text
+  ok    a repeated reason is not repeated in the tooltip
+  ok    idle steps get no reason label
+  ok    an unknown reason code still shows something
+  ok    UX-1 an idle step is explained, as an inference
+  ok    UX-1 the explanation names the step's own quarter hour
+  ok    UX-1 a dear idle step gives its price rank within the horizon
+  ok    UX-1 it names the run it coasts on and the next run
+  ok    UX-1 it names the solar surplus ahead
+  ok    UX-1 both channels idle share one block and one price line
+  ok    UX-1 nothing is claimed the published fields cannot show
+  ok    UX-1 a step in the cheaper half claims no price reason
+  ok    UX-1 an active step is not explained here
+  ok    UX-1 a running step with no published reason is not explained
+  ok    UX-1 a step the pump's mode blocks is reasonHtml's, not this
+  ok    UX-1 a hidden channel is not explained
+  ok    UX-1 a hot-water step compares the tank with the published minimum
+  ok    UX-1 no tank line when the minimum is not published
+  ok    UX-1 no tank line when the tank is below the minimum
+  ok    UX-1 a step with nothing to say says nothing
+  ok    UX-5 a published sub-code says because and replaces the inferred lines
+  ok    UX-5 an idle step with no sub-code still says likely because
+  ok    UX-5 an idle sub-code is not also a reason label
+  ok    UX-1 hovering the fixture's dearest idle step explains it
+  ok    UX-1 hovering an idle hot-water step names its own coast and next run
+  ok    UX-1 and compares the tank with the published minimum
+  ok    the estimated stretch of the horizon is shaded
+  ok    the tooltip says a price is estimated
+  ok    a fully published horizon is not shaded
+  ok    every series, band, wash and grid rule stays inside its own panel (estimated prices, R9-UI-4)
+  ok    the schedule editor is available without extra configuration
+  ok    and it is reachable in the expanded view specifically
+  ok    what_if: false still hides the panel
+  ok    the what-if panel appears when enabled
+  ok    the panel offers heating hour editors
+  ok    the panel offers hot water window editors
+  ok    it distinguishes simulating from saving
+  ok    the temperature sliders have a section of their own
+  ok    each slider has its own readout
+  ok    the hot water slider writes its own draft field, not the comfort one
+  ok    moving either slider uses the one shared debounce
+  ok    the hot water readout follows its own slider
+  ok    a stored minimum above the ceiling is clamped to it
+  ok    and the clamp is visible rather than silent
+  ok    the slider's maximum comes from the published ceiling
+  ok    the deadband is described from the setpoint actually in force
+  ok    a null ceiling falls back instead of collapsing to zero
+  ok    a null comfort target falls back instead of reading as 0 °C
+  ok    the comfort target comes from the plan, not a stray thermostat
+  ok    the heating hours are pre-filled from the plan
+  ok    the hot water windows are pre-filled from the plan
+  ok    dragging does not call the service immediately
+  ok    the label follows the slider straight away
+  ok    the simulator calls the right service
+  ok    the simulator sends the dragged temperature
+  ok    the simulator leaves out the settings the user has not changed
+  ok    a cheaper answer is reported as a monthly saving
+  ok    #2257: a schedule estimate's money is the range between its two pricings and says what it is: at the day's average weather and price, without the optimizer's load shifting
+  ok    #2257: two pricings that round to one amount, or no second pricing, show one number, still as the estimate
+  ok    #2257: a dearer schedule estimate orders its range small to large
+  ok    #2257: an answer priced by the two held plans has no second pricing and reads as steady state, one number
+  ok    #2257: an answer without the steady figure shows no money at all, never the plan's own spend
+  ok    what-if money: every sign pairing of the two pricings reads its own side
+  ok    what-if: a null tank minimum, room minimum and start count print nothing
+  ok    what-if: a null baseline prints the minimum with no change against 0
+  ok    what-if: a rate-limited answer with no figure claims no previous estimate
+  ok    what-if: a rate-limited answer with a figure still calls it the previous estimate
+  ok    what-if: an empty answer that was not rate-limited is still no answer
+  ok    what-if clamp: a lowered draft is the minimum you chose, not your saved one
+  ok    what-if clamp: a saved minimum above the ceiling is said, not lowered silently
+  ok    what-if clamp: a saved minimum above the ceiling is the one quoted, whatever was dragged
+  ok    what-if clamp: a minimum at or under the ceiling has no note
+  ok    the comfort consequence is reported alongside the money
+  ok    the hot water consequence is reported too
+  ok    editing an hour does not simulate on its own
+  ok    editing an hour updates the draft
+  ok    a window can be added
+  ok    the added window is rendered
+  ok    a window can be removed
+  ok    the right window was removed
+  ok    applying sends the edited hours
+  ok    applying sends the edited windows
+  ok    all windows can be removed
+  ok    an empty schedule is sent explicitly, not omitted
+  ok    an invalid window is rejected without calling the service
+  ok    reset restores the live schedule
+  ok    the add control stops propagating to the card
+  ok    the reset control stops propagating to the card
+  ok    the apply control stops propagating to the card
+  ok    the edit control stops propagating to the card
+  ok    the refused-simulation rows run in every STRINGS language
+  ok    a refused simulation ("invalid_windows: bad") reads the en no-answer line, not the server's text
+  ok    a refused simulation ("no_plan") reads the en no-answer line, not the server's text
+  ok    a refused simulation ("no_prices") reads the en no-answer line, not the server's text
+  ok    a refused simulation ("invalid_wood_slots") reads the en no-answer line, not the server's text
+  ok    a refused simulation ("wood_fuel_not_ready") reads the en no-answer line, not the server's text
+  ok    a refused simulation ("solver blew up") reads the en no-answer line, not the server's text
+  ok    a refused simulation ("") reads the en no-answer line, not the server's text
+  ok    null control: an accepted simulation renders its summary in en
+  ok    a refused simulation ("invalid_windows: bad") reads the sv no-answer line, not the server's text
+  ok    a refused simulation ("no_plan") reads the sv no-answer line, not the server's text
+  ok    a refused simulation ("no_prices") reads the sv no-answer line, not the server's text
+  ok    a refused simulation ("invalid_wood_slots") reads the sv no-answer line, not the server's text
+  ok    a refused simulation ("wood_fuel_not_ready") reads the sv no-answer line, not the server's text
+  ok    a refused simulation ("solver blew up") reads the sv no-answer line, not the server's text
+  ok    a refused simulation ("") reads the sv no-answer line, not the server's text
+  ok    null control: an accepted simulation renders its summary in sv
+  ok    a refused simulation ("invalid_windows: bad") reads the de no-answer line, not the server's text
+  ok    a refused simulation ("no_plan") reads the de no-answer line, not the server's text
+  ok    a refused simulation ("no_prices") reads the de no-answer line, not the server's text
+  ok    a refused simulation ("invalid_wood_slots") reads the de no-answer line, not the server's text
+  ok    a refused simulation ("wood_fuel_not_ready") reads the de no-answer line, not the server's text
+  ok    a refused simulation ("solver blew up") reads the de no-answer line, not the server's text
+  ok    a refused simulation ("") reads the de no-answer line, not the server's text
+  ok    null control: an accepted simulation renders its summary in de
+  ok    a refused simulation ("invalid_windows: bad") reads the fi no-answer line, not the server's text
+  ok    a refused simulation ("no_plan") reads the fi no-answer line, not the server's text
+  ok    a refused simulation ("no_prices") reads the fi no-answer line, not the server's text
+  ok    a refused simulation ("invalid_wood_slots") reads the fi no-answer line, not the server's text
+  ok    a refused simulation ("wood_fuel_not_ready") reads the fi no-answer line, not the server's text
+  ok    a refused simulation ("solver blew up") reads the fi no-answer line, not the server's text
+  ok    a refused simulation ("") reads the fi no-answer line, not the server's text
+  ok    null control: an accepted simulation renders its summary in fi
+  ok    a refused simulation ("invalid_windows: bad") reads the nb no-answer line, not the server's text
+  ok    a refused simulation ("no_plan") reads the nb no-answer line, not the server's text
+  ok    a refused simulation ("no_prices") reads the nb no-answer line, not the server's text
+  ok    a refused simulation ("invalid_wood_slots") reads the nb no-answer line, not the server's text
+  ok    a refused simulation ("wood_fuel_not_ready") reads the nb no-answer line, not the server's text
+  ok    a refused simulation ("solver blew up") reads the nb no-answer line, not the server's text
+  ok    a refused simulation ("") reads the nb no-answer line, not the server's text
+  ok    null control: an accepted simulation renders its summary in nb
+  ok    a refused simulation ("invalid_windows: bad") reads the da no-answer line, not the server's text
+  ok    a refused simulation ("no_plan") reads the da no-answer line, not the server's text
+  ok    a refused simulation ("no_prices") reads the da no-answer line, not the server's text
+  ok    a refused simulation ("invalid_wood_slots") reads the da no-answer line, not the server's text
+  ok    a refused simulation ("wood_fuel_not_ready") reads the da no-answer line, not the server's text
+  ok    a refused simulation ("solver blew up") reads the da no-answer line, not the server's text
+  ok    a refused simulation ("") reads the da no-answer line, not the server's text
+  ok    null control: an accepted simulation renders its summary in da
+  ok    a failed simulation is reported, not swallowed
+  ok    the expanded card offers a save button
+  ok    admin gate: admin what-if panel offers Save
+  ok    admin gate: non-admin what-if panel omits Save but keeps Apply
+  ok    admin gate: non-admin double press never calls apply_schedule
+  ok    the first press does not call the service
+  ok    the first press asks for confirmation
+  ok    the first press says what saving will do
+  ok    the second press calls apply_schedule
+  ok    it sends every setting that was changed
+  ok    the button returns to its resting label
+  ok    the confirmation is armed
+  ok    editing a slot disarms the confirmation
+  ok    so the next press only re-arms, it does not save
+  ok    an unchanged draft still confirms on the second press
+  ok    an empty comfort period is refused before it is saved
+  ok    a day that ends at 00:00 is saved as hour 24
+  ok    and a stored hour 24 is shown as 00:00, not 23:00
+  ok    an ordinary entry: with nothing changed the what-if sends no setting and the save calls no service
+  ok    a silent fraction of 0.4 beside an off row: with nothing changed the what-if sends no setting and the save calls no service
+  ok    a silent fraction of 0.4 beside a silent row: with nothing changed the what-if sends no setting and the save calls no service
+  ok    a day comfort of 14 °C: with nothing changed the what-if sends no setting and the save calls no service
+  ok    a day end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  ok    a day start and end of 0: with nothing changed the what-if sends no setting and the save calls no service
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/ci/agy/g19-settings-table/repo/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+  File "/srv/ci/agy/g19-settings-table/repo/tests/hastub/homeassistant/config_entries.py", line 47, in <module>
+    import voluptuous as vol
+ModuleNotFoundError: No module named 'voluptuous'
+node:internal/errors:984
+  const err = new Error(message);
+              ^
+
+Error: Command failed: python3 -c import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s
+S={'simulate_plan':s.SERVICE_SCHEMA_SIMULATE_PLAN,'apply_schedule':s.SERVICE_SCHEMA_APPLY_SCHEDULE}
+def judge(c):
+    try: return {'taken':S[c['service']](c['data'])}
+    except s.vol.Invalid as err: return {'refused':str(err)}
+print(json.dumps([judge(c) for c in json.load(sys.stdin)]))
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/ci/agy/g19-settings-table/repo/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+  File "/srv/ci/agy/g19-settings-table/repo/tests/hastub/homeassistant/config_entries.py", line 47, in <module>
+    import voluptuous as vol
+ModuleNotFoundError: No module named 'voluptuous'
+
+    at genericNodeError (node:internal/errors:984:15)
+    at wrappedFn (node:internal/errors:538:14)
+    at checkExecSyncError (node:child_process:891:11)
+    at execFileSync (node:child_process:927:15)
+    at file:///srv/ci/agy/g19-settings-table/repo/tests/card.mjs:1551:29 {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    '',
+    'Traceback (most recent call last):\n' +
+      '  File "<string>", line 1, in <module>\n' +
+      "    import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s\n" +
+      '                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n' +
+      '  File "/srv/ci/agy/g19-settings-table/repo/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>\n' +
+      '    from homeassistant.config_entries import ConfigEntry\n' +
+      '  File "/srv/ci/agy/g19-settings-table/repo/tests/hastub/homeassistant/config_entries.py", line 47, in <module>\n' +
+      '    import voluptuous as vol\n' +
+      "ModuleNotFoundError: No module named 'voluptuous'\n"
+  ],
+  pid: 4073657,
+  stdout: '',
+  stderr: 'Traceback (most recent call last):\n' +
+    '  File "<string>", line 1, in <module>\n' +
+    "    import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s\n" +
+    '                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n' +
+    '  File "/srv/ci/agy/g19-settings-table/repo/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>\n' +
+    '    from homeassistant.config_entries import ConfigEntry\n' +
+    '  File "/srv/ci/agy/g19-settings-table/repo/tests/hastub/homeassistant/config_entries.py", line 47, in <module>\n' +
+    '    import voluptuous as vol\n' +
+    "ModuleNotFoundError: No module named 'voluptuous'\n"
+}
+
+Node.js v20.20.2
+
+ELAPSED: 3s
+1

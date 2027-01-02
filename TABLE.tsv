@@ -1,0 +1,46 @@
+script	exit_code	count_line	seconds	machine
+tests/env_drift.py --claims-only	0	claims hygiene: 463533c559bff0b71d7bbfaf04ce4f56f1624565 ok	0	hpo-burst2
+tests/closure.py selftest	0	ALL 188 closure shrink pins PASSED	7	hpo-burst2
+tests/block_duty.py	0	ALL 286 BLOCK DUTY CHECKS PASSED	18	hpo-burst2
+tests/boost_duration.py	0	ALL 75 BOOST DURATION CHECKS PASSED	1	hpo-burst2
+tests/backtest.py	0	ALL 25 BACKTEST CHECKS PASSED	79	hpo-burst2
+tests/class_ratchet.py	0	RESULT classes=27 controls_run=25 void=1 failed=0	84	hpo-burst2
+tests/config_flow_steps.py	0	ALL 1448 checks PASSED	64	hpo-burst2
+tests/debug_collect.py	0	ALL 238 DEBUG COLLECT CHECKS PASSED	4	hpo-burst2
+tests/deployment_shape.py	0	ALL DEPLOYMENT SHAPE CHECKS PASSED	5	hpo-burst2
+tests/cycle_lane.py	0	ALL 30 checks PASSED	159	hpo-burst2
+tests/edge.py	0	ALL EDGE CASES PASS	52	hpo-burst2
+tests/finite_boundary.py	0	ALL 167 FINITE BOUNDARY CHECKS PASSED	186	hpo-burst2
+tests/frontend.py	0	ALL FRONTEND CHECKS PASSED	0	hpo-burst2
+tests/doc_claims.py	0	ALL 494 checks PASSED	368	hpo-burst2
+tests/guard_pins.py	0	ALL 1248 GUARD PIN CHECKS PASSED	43	hpo-burst2
+tests/ha_contract.py	0	ALL 4 convention checks PASSED	0	hpo-burst2
+tests/manual_plan.py	0	ALL 187 manual plan checks PASSED	19	hpo-burst2
+tests/md_tables.mjs	0	RESULT doc_misrendered_lines=0 count	0	hpo-burst2
+tests/open_meteo.py	0	ALL OPEN-METEO CHECKS PASSED	0	hpo-burst2
+tests/setup_check.py	0	ALL 399 SETUP CHECK CHECKS PASSED	39	hpo-burst2
+tests/solar_alignment.py	0	ALL SOLAR ALIGNMENT CHECKS PASSED	1	hpo-burst2
+tests/structure.py	0	STRUCTURE RATCHET PASSED	41	hpo-burst2
+tests/typing_ruler.py	0	ALL 14 typing-ruler source checks PASSED	0	hpo-burst2
+tests/validate.py	0	NO ISSUES	22	hpo-burst2
+tests/wood_advisor.py	0	ALL 38 wood-advisor checks PASSED	1	hpo-burst2
+tests/plan_view.py	0	plan reason codes, price provenance and slot energy OK	3	hpo-burst2
+tests/card.mjs	1	Error: Command failed: python3 -c import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s	3	hpo-burst2
+tests/card_drift.mjs	0	card_drift: identical in all 51 states	5	hpo-burst2
+tests/golden.py	0	ok    winter_single_no_dhw is byte-identical to 463533c559bff0b71d7bbfaf04ce4f56f1624565 here	261	hpo-burst2
+tests/entities.py	1	3 of 3527 ENTITY CHECKS FAILED	1089	hpo-burst2
+tests/arch_score.py	0	ALL 660 ARCHITECTURE SCORE CHECKS PASSED	1249	hpo-burst2
+tests/features_model.py	1	1 of 1232 FEATURE CHECKS (MODEL SEAM) FAILED	419	hpo-burst2
+tests/features_surface.py	0	ALL 1466 FEATURE CHECKS (surface) PASSED	178	hpo-burst2
+tests/features.py	0	ALL 6456 FEATURE CHECKS PASSED	1613	hpo-burst2
+tests/features_actuation.py	0	ALL 769 FEATURE CHECKS (ACTUATION SEAM) PASSED	260	hpo-burst2
+tests/features_dhw.py	0	ALL 226 FEATURE CHECKS (DHW SEAM) PASSED	97	hpo-burst2
+tests/features_inputs.py	0	ALL 414 FEATURE CHECKS (inputs) PASSED	36	hpo-burst2
+tests/features_cycle.py	1	1 of 123 FEATURE CHECKS (CYCLE SEAM) FAILED	6	hpo-burst2
+tests/env_drift.py	0	ok    winter_single_no_dhw is byte-identical to 463533c559bff0b71d7bbfaf04ce4f56f1624565 here	115	hpo-burst2
+tests/features_plan.py	0	ALL 715 FEATURE CHECKS (PLAN SEAM) PASSED	1436	hpo-burst2
+tests/arch_score_head.py	0	ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED	93	hpo-burst2
+tests/optimality.py	0	ALL 116 OPTIMALITY CHECKS PASSED	117	hpo-burst2
+tests/boost_drift_replay.py	0	ALL 46 BOOST DRIFT CHECKS PASSED	183	hpo-burst2
+tests/stress.py	0	ALL 158 STRESS CHECKS PASSED	470	hpo-burst2
+tests/harness_headers.py	0	ALL 123 HARNESS HEADER CHECKS PASSED	141	hpo-burst2
