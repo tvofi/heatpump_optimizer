@@ -113,9 +113,9 @@ _STAYS = {
 #: coldest, degC. Half of the rooms shut, or all at 25 % through an equal percentage valve.
 FIGURES = {"position": ((2.0, 168), (10, 6, 5), (6, 0)), "switch": ((5.0, 168), (11, 7, 6), (3, 3))}
 _LOWERS = {
-    "position": "When it is {from_c:.0f} °C or warmer, now and in the forecast for the next {days:.0f} days, this integration turns the valve down to {mild:.0f} % open at the lowest. "
+    "position": "When it is {from_c:.0f} °C or warmer, now and in the forecast for the next {days:g} days, this integration turns the valve down to {mild:.0f} % open at the lowest. "
                 "Otherwise it stays at least {cold:.0f} % open. Below {very:.0f} °C at most half of the rooms are turned down at the same time. That helps the other rooms, not {{room}}.",
-    "switch": "This integration shuts the valve only when it is {from_c:.0f} °C or warmer, now and in the forecast for the next {days:.0f} days, "
+    "switch": "This integration shuts the valve only when it is {from_c:.0f} °C or warmer, now and in the forecast for the next {days:g} days, "
               "and never more than half of the house's radiators at the same time.",
 }
 _WARNING = (
@@ -293,8 +293,6 @@ def judge(house: House, rooms: Sequence[BareRoom]) -> list[Order]:
 
     One room that is ``_mixed_up`` opens every valve: nobody knows which one is its own."""
     known = [_known(house, room) for room in rooms]
-    if not known:
-        return []
     if any(map(_mixed_up, known)):
         known = [one._replace(stands_open="cold_room") for one in known]
     # The house's other radiators are one more row, which is never lowered and answers to nobody.
