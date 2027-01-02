@@ -1,6 +1,6 @@
 # Update 2: one owner for each fact
 
-Source: main 307d9a2dff98 against the plan's base 080843615d9, the round's open branches as they stood on 2 January, and the roster at 36911486dce2. Lists and constants were found with a script and the pairs then read by hand. Against Update 1: no group added, no group cut again, one edge added, five carries. Product paths are under `custom_components/heatpump_optimizer/`.
+Source: main 307d9a2dff98 against the plan's base 080843615d9, the round's open branches as they stood on 2 January, and the roster at 36911486dce2. Lists and constants were found with a script and the pairs then read by hand. Against Update 1: no group added, no group cut again, one edge added, five carries (on the roster, `dev/programme/rosters/wave-r13-groups.json`). Product paths are under `custom_components/heatpump_optimizer/`.
 
 Did the plan use the rule? For the product yes: 18 facts have an owner and a group. For our own tools, tests and records only in part: three groups (records, one record, done from main), and no search for the rest.
 

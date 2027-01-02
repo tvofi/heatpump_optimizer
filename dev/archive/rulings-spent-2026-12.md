@@ -568,7 +568,7 @@ spent with round 13's finders, judge and plan:
 - 2027-01-01 (a map from each document part to its code): "Yes, build the
   simpler form": the reviewer reads the change first, `fix-review.md` step 19
 
-spent with v12.0.1:
+spent with v12.1.0:
 
 - 2027-01-01: "When all hotfixes are in, stamp a patch release."; "No, combine
   all hotfixes in the patch release, including set point"; "The urgent fix goes
