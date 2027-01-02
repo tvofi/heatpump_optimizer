@@ -2637,21 +2637,26 @@ EOS
   LSTATE=$(mktemp -d)
   got=$(lreds 0)
   st "$got" "0::520" "an all-green 520-commit branch reads each commit once: 520 calls, the total_count read with it (the merge base made 520 and then one more for the total)"
+  # The rows below count which reads are kept, and 40 commits show it as 520 do: thirteen more
+  # passes over all 520 were a third of this self-test's time (R13-OWNER-CI-TIME).
+  long_shas=$(printf '%s\n' $long_shas | tail -n 40)
+  GIT_DIR="$LONG/.git" git update-ref refs/remotes/origin/long "$(printf '%s\n' $long_shas | sed -n 1p)"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)   # the pass above kept this tip's read: no ref pointed at it then
   got=$(lreds 3600); got2=$(lreds 3600)
   st "$got2" "0::1" "a second run in the hour reads the branch tip alone: every other commit's runs were final and are kept"
-  oldest=$(printf '%s\n' $long_shas | sed -n 100p)
+  oldest=$(printf '%s\n' $long_shas | sed -n 30p)
   printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$oldest.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600); got2=$(lreds 3600)
-  st "$got" "0:closures:520" "a red on an ancestor commit is named on the cold read"
+  st "$got" "0:closures:40" "a red on an ancestor commit is named on the cold read"
   st "$got2" "0:closures:1" "and on the warm read, from the kept lines (no answered red lost)"
   pending=$(printf '%s\n' $long_shas | sed -n 7p)
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"in_progress","conclusion":null}]}' >"$LFIX/$pending.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
-  st "$got2" "0:closures:2" "a commit with a run still pending is read again each time (never kept), as is the tip; the other 518 are kept"
+  st "$got2" "0:closures:2" "a commit with a run still pending is read again each time (never kept), as is the tip; the other 38 are kept"
   got=$(lreds 0)
-  st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the 2 above is the cache's"
+  st "$got" "0:closures:40" "null control: with the keeping off (TTL 0) every commit is read, so the 2 above is the cache's"
   # The kept reads' age is set, not waited for: main's run 47443200354 read 520 calls here when the
   # TTL-0 pass above took over 30 s on a loaded runner, so every file it wrote was too old by the
   # time this pass read it. Each kept file is stamped 5 s before a clock `date +%s` answers from.
@@ -2667,7 +2672,7 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   lage 5; got=$(PATH="$LCLOCK:$PATH" lreds 30)
   st "$got" "0:closures:2" "a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)"
   lage 40; got=$(PATH="$LCLOCK:$PATH" lreds 30)
-  st "$got" "0:closures:520" "and a read 40 s old is read again under the same bound and clock (null control: the bound bites)"
+  st "$got" "0:closures:40" "and a read 40 s old is read again under the same bound and clock (null control: the bound bites)"
   unset FAKE_NOW
   # A commit carrying no check run yet (just pushed, CI not queued) has no final runs: its read
   # is never kept, so a red that lands on it within the hour is named on the next read.
@@ -2678,7 +2683,7 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   printf '{"total_count":0,"check_runs":[]}' >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600)
-  st "$got" "0::520" "a commit with no check run yet is read cold with the other 519 (no red stands)"
+  st "$got" "0::40" "a commit with no check run yet is read cold with the other 39 (no red stands)"
   printf '{"total_count":1,"check_runs":[{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$zero.json"
   got2=$(lreds 3600)
   st "$got2" "0:closures:2" "a red landing on that commit in the hour is named on the warm read: it and the tip alone are read again, never kept"
