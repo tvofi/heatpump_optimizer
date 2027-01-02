@@ -3810,4 +3810,41 @@ R.check(
     f"kept={_wkept!r}",
 )
 
+# R13-DAY-RECORD: two weeks of running and hot-water times tell when someone is home, so no bundle carries them.
+_DYR_MARK = {"day_record": "1111,2222,3333", "room_history": "4444,5555,6666"}
+
+
+async def _dyr_bundle():
+    """(stores whose cells the bundle holds, whether the store self-test judged the day record)."""
+    storage._DISK.clear()
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / ".storage").mkdir()
+        for name, text in _DYR_MARK.items():
+            (Path(folder) / ".storage" / debugger.store_keys("dbg")[name]).write_text(
+                json.dumps({"version": 1, "data": {"columns": {"on": text}}}), encoding="utf-8")
+        hass, pending, coord = FakeHass(), [], _WorkCoord()
+        hass.config.path = lambda *p: str(Path(folder, *p))
+        coord.data, coord.outage, coord.optimization_running = {"problem_inputs": []}, 0, False
+        coord.diagnostics_state = lambda: _SN_dc(tibber_outage_cycles=0)
+        collector = debugger.DebugCollector(hass, "dbg", pending.append)
+        collector.record(coord, {"mode": "auto"}, datetime(2026, 1, 12, tzinfo=timezone.utc))
+        collector.finalize(coord)
+        for save in pending:
+            await save
+        text = json.dumps(await collector.async_bundle(coord), default=str)
+    return [n for n, mark in _DYR_MARK.items() if mark in text], debugger.store_keys("dbg")["day_record"] in str(collector.self_tests)
+
+
+from unittest import mock  # noqa: E402
+
+_dyr_kept = asyncio.run(_dyr_bundle())
+with mock.patch.object(debugger, "WITHHELD", frozenset()):
+    _dyr_shown = asyncio.run(_dyr_bundle())
+R.check(
+    "the debug bundle carries no cell of the day record, and its store self-test still judges the file; positive control, "
+    "without the rule the bundle carries it",
+    _dyr_kept == (["room_history"], True) and _dyr_shown == (["day_record", "room_history"], True),
+    f"{_dyr_kept} {_dyr_shown}",
+)
+
 sys.exit(R.close("DEBUG COLLECT CHECKS"))
