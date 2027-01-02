@@ -1,3 +1,3 @@
 # State
 
-Fault matrix and refused token done. Healthy weeks, suites and cold-alarm seeds run. Left: real core, own mutants, null control, translations, body.
+Running: mutants over whole suites, healthy weeks, three houses with a lowered floor. Left: null control, body, verdict.
