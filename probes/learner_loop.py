@@ -10,7 +10,12 @@ Both trees: PYTHONPATH=custom_components:tests:tests/hastub, this file's first a
   scatter  <true> <comma list of the draw's scatter, one standard deviation> <days> [seeds]
   cycling  <true> <comma list of litres between pump and house> <fixed|inverter> <days> [seeds]   (a thermostat's own on and off, 5 K, minute by minute)
   two      <true> <scatter of heating> <scatter of hot water> <days between restarts, 0 never> <summer days> <winter days> [hot water asks: moving|flat|max] [seeds]
-           (both kinds deliver the heat asked; 4 hot-water intervals a day, 26 of heating in winter)"""
+           (both kinds deliver the heat asked; 4 hot-water intervals a day, 26 of heating in winter)
+  season   <true> <swing, a share> <period, days> <days> [seeds]   (the entered curve is off by more in cold weather than in warm)
+  walked   <power|heat> <gain or true> <comma list of scales v12.0.0 had learned> <days> [intervals a day]
+  step     <comma list of true before:true after> <days before> <days after> [seeds]   (another pump, a flow temperature set otherwise)
+  apart    <true of heating> <true of hot water> <comma list of days, heating season first> [hot-water intervals a day] [seeds]
+  any of them with real as the last word: the real coordinator, its stores and its order of calls (real_house.py)"""
 import sys
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -107,7 +112,9 @@ def replaced(true, gain):
                 if i == 30 * 30:
                     was = h.state()
                     h.restart()
-                    if move:
+                    if move and hasattr(h, "config"):
+                        h.restart(heat_pump_max_power=TOP + 1.5)
+                    elif move:
                         h.p = limits(TOP + 1.5)
                 ask = ask_of(h)
                 kind = a if i < 900 else b
@@ -154,7 +161,7 @@ def maximum(true, share, days, seeds=3):
             h.cycle(T0 + timedelta(days=i // 30, minutes=30 * (i % 30)), ask, drew)
             if i % 150 == 149:
                 path.append(round(h.scale, 3))
-        print(NAME, f"heat-led, true {true}, {share} of the intervals at the maximum, seed {seed}: each 5 days {path}; {h.state()}; first verdict {h.first}", flush=True)
+        print(NAME, f"heat-led, true {true}, {share} of the intervals at the maximum, seed {seed}: each 5 days {path}; {h.state()}{watch(h)}; first verdict {h.first}", flush=True)
 
 
 def contrasts_of(h):
@@ -247,6 +254,93 @@ def two(true, sd_space, sd_hot, period, summer, winter, asks="moving", seeds=2):
         print(NAME, f"true {true}, scatter heating {sd_space} hot water {sd_hot}, hot-water asks {asks}, restart each {period or 'never'} d, seed {seed}: each 10 days {path}; {at_end}", flush=True)
 
 
+def season(true, swing, period, days, seeds=3):
+    """A heat-led pump whose entered curve is off by more in cold weather than in warm: the true scale swings round the mean."""
+    for seed in range(1, seeds + 1):
+        h, path, worst = House(seed), [], 0.0
+        for i in range(days * 30):
+            now_true = true * (1 + swing * np.sin(2 * np.pi * i / (30.0 * period)))
+            ask = ask_of(h)
+            h.cycle(T0 + timedelta(days=i // 30, minutes=30 * (i % 30)), ask, ask * h.scale / now_true)
+            if i >= 30 * period:
+                worst = max(worst, abs(float(np.log(h.scale / now_true))))
+            if i % 300 == 299:
+                path.append(f"{h.scale:.3f}/{now_true:.2f}")
+        print(NAME, f"heat-led, true {true} +-{swing:.0%} each {period:.0f} d, seed {seed}: each 10 days scale/true {path}; worst after the first period {worst:.3f}; {h.state()}{watch(h)}; first verdict {h.first}", flush=True)
+
+
+def walked(kind, number, starts, days, a_day=30, seeds=1):
+    """The first start of this tree on what v12.0.0 had learned: kind power (number: the gain) or heat (number: the true scale)."""
+    for start in starts:
+        for seed in range(1, seeds + 1):
+            h, path = House(seed), []
+            if hasattr(h, "updated"):
+                h.updated(start)
+            else:
+                h.scale = start
+            for i in range(days * a_day):
+                ask = ask_of(h)
+                h.cycle(T0 + timedelta(days=i // a_day, minutes=30 * (i % a_day)), ask, ask * h.scale / number if kind == "heat" else number * ask)
+                if i % (5 * a_day) == 5 * a_day - 1:
+                    path.append(round(h.scale, 3))
+            print(NAME, f"{kind}-led ({number}), updated at scale {start}, seed {seed}: each 5 days {path}; {h.state()}{watch(h)}; first verdict {h.first}", flush=True)
+
+
+def watch(h):
+    """The passive watch's state, on a tree that has one."""
+    e = getattr(h.cop, "echo", None)
+    if e is None or not hasattr(e, "began_scale"):
+        return ""
+    r = lambda v: None if v is None else round(v, 3)  # noqa: E731
+    return f"; watch: echo {r(e.echo)}, began {r(e.began_scale)}/{r(e.began_ratio)}, now {r(e.scale)}/{r(e.ratio)}, rows {e.rows}, reseeded {e.reseeded}"
+
+
+def step(pairs, before, after, seeds=2, a_day=30, stored=False):
+    """A heat-led pump whose true scale steps once, from a to b, and stays: another pump, a flow temperature set otherwise, a nominal COP typed anew."""
+    for a, b in pairs:
+        for seed in range(1, seeds + 1):
+            h, path, was = House(seed), [], None
+            if stored:
+                h.updated(a)
+            for i in range((before + after) * a_day):
+                now_true = a if i < before * a_day else b
+                if i == before * a_day:
+                    was = round(h.scale, 3)
+                ask = ask_of(h)
+                h.cycle(T0 + timedelta(days=i // a_day, minutes=30 * (i % a_day)), ask, ask * h.scale / now_true)
+                if i >= before * a_day and (i + 1 - before * a_day) % (5 * a_day) == 0:
+                    path.append(round(h.scale, 3))
+            print(NAME, f"heat-led, true {a} for {before} d ({'stored by v12.0.0' if stored else 'learned'} {was}), then {b}, seed {seed}: each 5 days after {path}; {h.state()}{watch(h)}", flush=True)
+
+
+def apart(true, true_hot, seasons, hot_day=4, seeds=2):
+    """Both kinds deliver the heat asked, each with its own true scale (radiators at 50 C beside a tank the model prices right)."""
+    for seed in range(1, seeds + 1):
+        h, path, day, err, rows = House(seed), [], 0, 0.0, 0
+        for k, days in enumerate(seasons):
+            for _ in range(int(days)):
+                space = 26 if k % 2 == 0 else 0
+                for i in range(space + hot_day):
+                    hot = i >= space
+                    ask = float(h.rng.uniform(0.3, 0.8) * TOP) if hot else ask_of(h)
+                    if not hot:
+                        err, rows = err + abs(float(np.log(h.scale / true))), rows + 1
+                    h.cycle(T0 + timedelta(days=day, minutes=30 * i), ask, min(TOP, ask * h.scale / (true_hot if hot else true)), hot)
+                day += 1
+                if day % 5 == 0:
+                    path.append(round(h.scale, 3))
+        print(NAME, f"heat-led, heating true {true}, hot water true {true_hot}, seasons {seasons} (heating first), seed {seed}: each 5 days {path}; "
+              f"mean error while heating {err / max(rows, 1):.3f}; {h.state()}{watch(h)}", flush=True)
+
+
+if "real" in sys.argv:
+    sys.argv.remove("real")
+    sys.modules["m6"] = sys.modules[__name__]
+    from real_house import RealHouse
+
+    class House(RealHouse):  # noqa: F811
+        def __init__(self, seed=1, top=TOP):
+            super().__init__(seed, top)
 A = sys.argv[2:]
 nums = lambda s: [float(x) for x in s.split(",")]  # noqa: E731
 if sys.argv[1] == "restart":
@@ -255,6 +349,14 @@ elif sys.argv[1] == "replaced":
     replaced(float(A[0]), float(A[1]))
 elif sys.argv[1] == "kinds":
     kinds(A[0], float(A[1]), nums(A[2]), A[3])
+elif sys.argv[1] == "season":
+    season(float(A[0]), float(A[1]), float(A[2]), int(A[3]), int(A[4]) if len(A) > 4 else 3)
+elif sys.argv[1] == "step":
+    step([tuple(float(x) for x in q.split(":")) for q in A[0].split(",")], int(A[1]), int(A[2]), int(A[3]) if len(A) > 3 else 2, stored="stored" in A)
+elif sys.argv[1] == "apart":
+    apart(float(A[0]), float(A[1]), nums(A[2]), int(A[3]) if len(A) > 3 else 4, int(A[4]) if len(A) > 4 else 2)
+elif sys.argv[1] == "walked":
+    walked(A[0], float(A[1]), nums(A[2]), int(A[3]), int(A[4]) if len(A) > 4 else 30)
 elif sys.argv[1] == "two":
     two(float(A[0]), float(A[1]), float(A[2]), int(A[3]), int(A[4]), int(A[5]), A[6] if len(A) > 6 else "moving", int(A[7]) if len(A) > 7 else 2)
 elif sys.argv[1] == "scatter":
