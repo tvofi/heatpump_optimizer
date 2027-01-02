@@ -96,7 +96,6 @@ READERS = {
     "tests/run.sh": "prose",
     "tests/stress.py": "prose",
     "tools/audit/round4/D11/governance_cost.py": "fixture",
-    "tools/audit/seat/ancestry_calls.sh": "fixture",
     "tools/audit/seat/body_patch.sh": "fixture",
     "tools/audit/seat/churn_guard_selftest.py": "fixture",
     "tools/audit/seat/ci-watch.sh": "ruleset",

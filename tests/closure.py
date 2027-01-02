@@ -663,11 +663,6 @@ INERT_EXCEPT = (
     # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it;
     # ci_predict's self-test-reads arm names it UNDER-SCOPED. Same route as owed_watch.py.
     "tools/audit/seat/owed_unactioned.py",
-    # R11-HOTFIX-CLOSURES-VERIFY-EIGHT: tests/entities.py parses verify_eight.py's `worker`
-    # to pin that it mutates early_cutoff.py only through source_swapped (0cd09e404c), so
-    # every run reads it. inert_reads alone left it UNDER-SCOPED: `check` compares a
-    # recording against the closure list only. Same route as owed_watch.py.
-    "tools/audit/seat/verify_eight.py",
     # R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that
     # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base
     # too. Same route as owed_watch.py.
@@ -732,12 +727,6 @@ INERT_EXCEPT = (
     # ended skip-merge-failed (INERT and read). Same route as topic_grammar.py:
     # tools/audit/seat/ stays INERT, this file joins the recorded closure.
     "tools/audit/seat/gh_calls.py",
-    # R11-D12-CAUSE-LANGUAGE-POLICY (#4222): tests/entities.py's bytecode-swap
-    # census parses verify_eight.py's `worker` from source (0cd09e404c), so the
-    # run opens this file. CI's closures job 149347394803 on #4222 was
-    # UNDER-SCOPED on it and closures-autofix ended skip-merge-failed (INERT
-    # and read). Same route as gh_calls.py: it joins the recorded closure.
-    "tools/audit/seat/verify_eight.py",
     # R10-TICK-LEVELS P2: roster_sync.py (already a recorded read above) imports
     # the topic grammar's one owner in-process, so tests/entities.py's load of it
     # opens this file. CI's closures job 128825445404 was UNDER-SCOPED on it and
