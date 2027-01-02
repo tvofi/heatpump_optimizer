@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:simulate_nzone RETURN_DEL 437d6b9e",
-  "killed_by": "tests/validate.py",
-  "old": "    return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks, stood_1d)",
-  "reason": "Re-anchored after stood_1d was added to _assemble_nzone_run; verified by `mutation_table.py --anchor --scripts tests/validate.py`: RETURN_DEL (`pass`) killed by tests/validate.py (baseline rc=0 failed=0)."
-}

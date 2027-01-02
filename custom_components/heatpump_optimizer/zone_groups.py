@@ -486,7 +486,7 @@ def sum_circuits(values: np.ndarray) -> Any:
     ``np.sum`` pairs its terms by the array's memory layout, so one row would
     sum to another float alone than inside a batch.
     """
-    return reduce(add, values)
+    return values[0] + values[1] if len(values) == 2 else reduce(add, values)
 
 
 def sum_groups(values: np.ndarray) -> Any:

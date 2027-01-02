@@ -22,6 +22,8 @@ from typing import Any
 
 import numpy as np
 
+from . import work
+
 _LOGGER = logging.getLogger(__name__)
 
 #: Slept each time a run ends beside others, seconds. A run is Python-heavy and
@@ -96,10 +98,10 @@ class _Shared:
         return self.lanes[self.index].ask(self.asks, rows, args)
 
 
-#: Maximum rows evaluated in one concatenated batch call (one 24h/15m
-#: gradient batch plus its base row), keeping concurrent lanes from multiplying
+#: Maximum rows evaluated in one concatenated batch call (four 24h/15m
+#: gradient batches, each with its base row), keeping concurrent lanes from multiplying
 #: ``simulate_trajectory_batch`` peak memory.
-MAX_BATCH_ROWS = 97
+MAX_BATCH_ROWS = 388
 
 
 def _evaluate_chunk(lanes: Sequence[_Lane]) -> None:
@@ -256,3 +258,16 @@ def ranked_starts(
     if not scored:
         raise ValueError("no usable starting point")
     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
+
+
+def side_by_side(works: Sequence[Callable[[Any], Any]]) -> list[Any]:
+    """Each work's result, one batch for what all ask. Under a budget they run one after the other, since each takes its share of
+    what the ones before it left. The first that raised raises here."""
+    if work.current().budget is None:
+        ran = run_together(works)
+    else:
+        ran = [run_together([one])[0] for one in works]
+    for outcome in ran:
+        if isinstance(outcome, Exception):
+            raise outcome
+    return ran

@@ -1579,6 +1579,8 @@ def controls() -> list[tuple[str, bool, str]]:
                                      for k, o in SETPOINT_KEYS.items()),
                 f"recommend_target(comfort_max=21.5)={made}; keys {sorted(SETPOINT_KEYS)}"))
     hpa = dict(entity_id="sensor.hpa", key="heat_pump_action")
+    pair("calls:limit", calls_offenders(101, 100) + calls_offenders(0, 100), calls_offenders(100, 100))
+    res.append(("control:calls:counted in every thread, other packages' calls left out", *package_calls_control()))
     pair("agreement:attribute",
          inv_agreement([rec(**hpa, state="off", attributes={"heat_pump_on": True})], None),
          inv_agreement([rec(**hpa, state="hot_water", attributes={"heat_pump_on": True})], None))
@@ -3582,6 +3584,54 @@ def inject_cost(cm, kind: str | None) -> None:
     cm.HeatPumpOptimizerCoordinator._async_update_data = doubled
 
 
+#: The fixture whose cycles' package calls are counted (#5432); the limit is in ``WORK_BUDGETS`` and may only fall.
+COUNTED_FIXTURE = "synthetic-dhw-only.json"
+WORK_BUDGETS = ROOT / "tests" / "work_budgets.json"
+
+
+class PackageCalls:
+    """Counts the integration's function calls in every thread while it is open: no clock, so a busy box reads what an idle one does."""
+
+    def __init__(self, package: Path) -> None:
+        self.calls, self.package, self.tool = 0, f"{package}{os.sep}", sys.monitoring.PROFILER_ID
+
+    def _started(self, code, _offset) -> object:
+        if not code.co_filename.startswith(self.package):
+            return sys.monitoring.DISABLE
+        self.calls += 1
+        return None
+
+    def __enter__(self) -> "PackageCalls":
+        sys.monitoring.use_tool_id(self.tool, "package calls")
+        sys.monitoring.register_callback(self.tool, sys.monitoring.events.PY_START, self._started)
+        sys.monitoring.set_events(self.tool, sys.monitoring.events.PY_START)
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        sys.monitoring.set_events(self.tool, 0)
+        sys.monitoring.free_tool_id(self.tool)
+
+
+def package_calls_control() -> tuple[bool, str]:
+    """Whether the counter sees a package function in this thread and in another, and no function outside the package."""
+    from heatpump_optimizer import work
+
+    with PackageCalls(Path(work.__file__).parent) as counter:
+        work.current()
+        elsewhere = threading.Thread(target=work.current)
+        elsewhere.start()
+        elsewhere.join()
+        calls_offenders(1, 1)
+    return counter.calls == 2, f"{counter.calls} calls"
+
+
+def calls_offenders(calls: int | None, held: int) -> list[str]:
+    """What is wrong with a replayed day of ``calls`` calls under the limit ``held``: more than it, or none counted."""
+    if not calls:
+        return ["no call was counted"]
+    return [f"{calls} calls over the {held} of {WORK_BUDGETS.name}: find what repeats its work"] if calls > held else []
+
+
 def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None) -> dict:
     import tracemalloc
     from stress import reference_solve  # first: it pins BLAS threads before numpy loads
@@ -3604,7 +3654,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
 
     worker = InProcessWorker()
     cm._ensure_worker = lambda: worker
-    inject_cost(cm, inject)
+    counter = PackageCalls(Path(integration.__file__).parent) if inject == "calls" else None
+    inject_cost(cm, None if counter else inject)
     probe = None
     if fixture.get("measure"):  # tools/replay/install_replay.py's figures
         import install_replay
@@ -3798,7 +3849,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             })
         # Cycle 0 is traced for coverage, odd cycles for memory, even ones
         # timed: a tracer or tracemalloc inside a timed cycle would be timed.
-        mode = "trace" if cycles == 0 else ("memory" if cycles % 2 else "cpu")
+        # The counting run does nothing else in any cycle.
+        mode = "calls" if counter else "trace" if cycles == 0 else ("memory" if cycles % 2 else "cpu")
         if mode == "trace":
             sys.setprofile(lambda frame, event, arg: traced.add(frame.f_code.co_filename)
                            if event == "call" else None)
@@ -3808,7 +3860,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         began_thread, exec_before = time.thread_time(), _EXEC_CPU[0]
         injected_before = _INJECTED_CPU[0]
         try:
-            data = asyncio.run(coord._async_update_data())
+            with counter or contextlib.nullcontext():
+                data = asyncio.run(coord._async_update_data())
             coord.data = data
             coord.last_update_success = True
         except Exception as err:  # noqa: BLE001 - a raise is the observation
@@ -3837,7 +3890,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         elif mode == "memory":
             peaks.append(tracemalloc.get_traced_memory()[1])
             tracemalloc.stop()
-        else:
+        elif mode == "trace":
             sys.setprofile(None)
         if cycles % COST_REF_EVERY == COST_REF_EVERY - 1:
             ref_cpu.append(reference_solve()[1])
@@ -3878,6 +3931,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
              if inject in ("cpu", "loop") and clean > 0 else {})
     ref_ms = sorted(ref_cpu)[len(ref_cpu) // 2]
     # The budget is the job's, graded in main() over every run (``job_cost``).
+    if counter:
+        return {"fixture": path.name, "cycles": cycles, "calls": counter.calls, "failed": results["cycle"]}
     results["cycle_cost"] = uncovered_files(traced)
     measured = {} if probe is None else {
         "plan": plan, "read": sorted(probe.read),
@@ -4410,7 +4465,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fixture", action="append", type=Path)
     ap.add_argument("--step-minutes", type=int)
     ap.add_argument("--one", type=Path, help=argparse.SUPPRESS)
-    ap.add_argument("--inject-cost", choices=("cpu", "memory", "loop"), help=argparse.SUPPRESS)
+    ap.add_argument("--inject-cost", choices=("cpu", "memory", "loop", "calls"), help=argparse.SUPPRESS)
     ap.add_argument("--kernels", choices=tuple(KERNEL_ARMS), help=argparse.SUPPRESS)
     ap.add_argument("--kernel-checks", nargs="+", choices=tuple(KERNEL_ARMS), metavar="ARM",
                     help="run only these P10 arms' checks; rc 1 when one fails")
@@ -4471,6 +4526,13 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {kind} doubled: cost {hot['cost']}")
                     hots[kind] = hot
         ran.append((path, out, hots))
+    R.section("the replayed day's calls may only fall")
+    counted = replay_one(R, FIXTURES / COUNTED_FIXTURE, None, "calls")
+    if counted is not None:
+        held = json.loads(WORK_BUDGETS.read_text())["replayed_day"][COUNTED_FIXTURE]
+        print(f"  {COUNTED_FIXTURE}: {counted['calls']} calls in {counted['cycles']} cycles, limit {held}")
+        wrong = calls_offenders(counted["calls"], held) + counted["failed"]
+        R.check(f"{COUNTED_FIXTURE}: no more package calls than the limit", not wrong, " | ".join(wrong))
     grade_ran(R, ran, remeasure=lambda p: replay_one(R, p, args.step_minutes, None, "confirmation"))
     # The arms prove the instrument sees a doubling: the skip list names only
     # committed fixtures and leaves at least one to them, so the full lane
