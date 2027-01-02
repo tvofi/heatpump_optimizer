@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:<module> CONST f25d5aaa",
+  "killed_by": "tests/features_model.py",
+  "old": "_SHUT = 1e-9",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/physics_metamorphic.py, whole): CONST (`_SHUT = 0.0e-9`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

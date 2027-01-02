@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share GUARD_OFF c327563b",
+  "old": "    if np.minimum.reduce(beside, axis=None) >= 0.0:",
+  "reason": "Equivalent (GUARD_OFF). The guard saves work: with every `beside` at 0 or over, r1 holds in every row and the last line gives the same ones.",
+  "verdict": "equivalent"
+}

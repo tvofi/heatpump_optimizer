@@ -146,8 +146,8 @@ def zone_ids(two_zone: bool) -> tuple[str, ...]:
 Told = tuple[tuple[Emitter, ...], ...]
 
 
-def told_entries(p: ThermalParameters) -> Told:
-    """What the house says each zone has: the configured list, else the one kind its floor's answer names.
+def zone_entries(p: ThermalParameters) -> Told:
+    """Each zone's emitters, which the model runs as told: the configured list, else the one kind its floor's answer names.
 
     A house that never answered for both floors has radiators above and floor heating
     below; one zone without an answer has floor heating. So has a house of zone
@@ -161,14 +161,9 @@ def told_entries(p: ThermalParameters) -> Told:
     return tuple([listed.get(zone) or (Emitter(kind),) for zone, kind in zip(zone_ids(p.two_zone_enabled), kinds)])
 
 
-def floor_kinds(told: Told) -> Told:
-    """What the model runs each zone on: every zone runs the emitters it is told."""
-    return told
-
-
-def zone_entries(p: ThermalParameters) -> Told:
-    """Each zone's emitters as the model runs them (:func:`floor_kinds`)."""
-    return floor_kinds(told_entries(p))
+def names_floor_heating(p: ThermalParameters) -> bool:
+    """Whether the house itself was told of floor heating, by a floor's answer or in its list of emitters, whatever its zone groups say."""
+    return EMITTER_FLOOR in (p.upper_floor_emitter, p.lower_floor_emitter, *(one.kind for _zone, entries in p.zone_emitters for one in entries))
 
 
 def _form_places(two_zone: bool) -> dict[str, str]:
@@ -361,13 +356,6 @@ def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
     return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
 
 
-def setup_heat_share(ratio: float, upper: str, lower: str) -> float:
-    """The share the setup stores for the upper floor with ``ratio`` of the area: its part of the heat where the
-    model runs both floors as told, else the radiators' part, as the model of before reads it."""
-    told = (Emitter(upper),), (Emitter(lower),)
-    return ratio if floor_kinds(told) == told else _radiators_part(ratio, (upper, lower))
-
-
 def _radiators_part(ratio: float, kinds: tuple[str | None, str | None]) -> float:
     return sum([part for part, kind in zip((ratio, 1.0 - ratio), kinds) if kind == EMITTER_RADIATORS], 0.0)
 
@@ -461,6 +449,11 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
     law = LAWS[EMITTER_FLOOR if is_slab else EMITTER_RADIATORS]
     want = (p.heat_loss_coefficient * group.ua_share / total_loss) * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
     return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
+
+
+def nzone_start_uas(p: ThermalParameters) -> list[float]:
+    """Each zone group's kW/K before any sample: the weaker of its two figures, the nameplate's where a group loses nothing."""
+    return [min(nameplate, nzone_first_ua(p, group) or nameplate) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]
 
 
 def nzone_nameplate_uas(p: ThermalParameters) -> list[float]:
@@ -673,10 +666,15 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
 
 
+def in_series(ua: float, k_slab: float) -> float:
+    """The conductance of a circuit and the slab it heats, one behind the other, kW/K; ``valve_store.through_slab`` for arrays."""
+    return ua * k_slab / (ua + k_slab)
+
+
 def through_slabs(house: House, uas: list[float]) -> list[Any]:
     """The conductance from the water to each zone's air, kW/K: its circuits', one that heats a slab in series with it."""
     return zone_heat(house, [
-        ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
+        ua if c.slab is None else in_series(ua, c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
 
 
 def circuit_masses(p: ThermalParameters, circuits: tuple[Circuit, ...]) -> list[float]:

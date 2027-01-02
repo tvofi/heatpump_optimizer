@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:buffer_loss_law RETURN_DEL 5d7c6ab7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return lambda tank_temp: coefficient * (tank_temp - room)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

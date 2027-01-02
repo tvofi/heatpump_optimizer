@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_valved_span CLAMP_DROP 3825d7ce",
+  "killed_by": "tests/features_surface.py",
+  "old": "        begun, flows = _walked(span, range(at, at + 1 if bounded else min(count, at + plan.reach.steps(n_sub))), state, plan, bounded, books)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`begun, flows = _walked(span, range(at, at + 1 if bounded else (count)), state, plan, bounded, books)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

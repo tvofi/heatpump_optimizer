@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_bound_at CMP_BOUND 6778912b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        bound |= tank_bounded_draw(drawn, charge, loss, c.c_buf, tanks, coldest, dt) < drawn",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`bound |= tank_bounded_draw(drawn, charge, loss, c.c_buf, tanks, coldest, dt) <= drawn`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

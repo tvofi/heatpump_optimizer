@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop_law CLAMP_DROP 2fe3c497",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return lambda T_buf: np.maximum(cop, 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return lambda T_buf: (cop)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

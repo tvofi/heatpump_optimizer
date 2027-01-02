@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys GUARD_OFF 5c35341b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        elif _stored(value) != kept or key not in _KEYS:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

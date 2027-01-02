@@ -36,8 +36,8 @@ from __future__ import annotations
 import copy
 import logging
 import math
-from collections.abc import Mapping, Sequence
-from dataclasses import astuple, dataclass, field, replace
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Any, NamedTuple, cast
 
@@ -58,6 +58,7 @@ from .valve_store import (
     nzone_flow_set, zone_bypasses_valve,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
+from .room_law import RoomLaw
 from .const import (
     WATER_SPECIFIC_HEAT as _WATER_SPECIFIC_HEAT,
     BUFFER_STORE_MIN_VOLUME,
@@ -130,7 +131,7 @@ from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups, 
 from .zone_physics import (
     WalkTrail,
     PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
-    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks, assign_dropping_stamp,
+    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -189,7 +190,6 @@ def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict
 class ThermalParameters:
     """Parameters for the two-zone thermal model with DHW."""
 
-    __setattr__ = assign_dropping_stamp  # by which a prepared plant is found (``zone_physics``)
     room_thermal_mass: float = DEFAULT_HOUSE_THERMAL_MASS
     slab_thermal_mass: float = DEFAULT_SLAB_THERMAL_MASS
     heat_loss_coefficient: float = DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT
@@ -2117,7 +2117,7 @@ def _step_floats(n_steps: int, series: Any, absent: float | None = 0.0) -> list[
     return [absent] * n_steps if series is None else np.asarray(series, dtype=float).tolist()
 
 
-def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather: WeatherSeries) -> PumpHeat:
+def nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather: WeatherSeries) -> PumpHeat:
     """The pump's heat from ``power``, ``[B, n]`` kW, for the zone groups' step:
     the COP at the step's weather and, behind a valve, at the tank it charges."""
     p, throttled = model.params, model.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES
@@ -2135,16 +2135,17 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
             if can_cache:
                 setattr(model, "_direct_cop_cache", (copy.deepcopy(p), cop_key, cops))
         known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
-        direct_heat: PumpHeat = lambda i, tank, rows: cast(np.ndarray, known[i][rows])  # noqa: E731
-        setattr(direct_heat, "known", known)
-        return direct_heat
+        return PumpHeat(lambda i, rows: lambda tank: cast(np.ndarray, known[i][rows]), known)
     runs = by_step.any(axis=1).tolist()
 
-    def heat(i: int, tank: np.ndarray, rows: Any) -> np.ndarray:
-        return cast(np.ndarray, by_step[i][rows] if not runs[i] else delivered_heat_kw(  # idle: no heat, whatever the COP
-            p, model._batch_cop(outdoor[i], humidity[i], tank, throttled), by_step[i][rows], factor=None if factors is None else factors[i][rows]))
+    def at(i: int, rows: Any) -> Callable[[np.ndarray], np.ndarray]:
+        kw = by_step[i][rows]
+        if not runs[i]:  # idle: no heat, whatever the COP
+            return lambda tank: kw
+        cop, part = model._batch_cop_law(outdoor[i], humidity[i], throttled), None if factors is None else factors[i][rows]
+        return lambda tank: cast(np.ndarray, delivered_heat_kw(p, cop(tank), kw, factor=part))
 
-    return heat
+    return PumpHeat(at)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2740,6 +2741,7 @@ class WeatherSeries:
     #: The heat the hot-water plan's charges leave in the buffer tank, kW (:func:`charge_below_kw`); ``None`` off.
     store_below_kw: np.ndarray | None = None
     step_hours: Sequence[float] | np.ndarray | None = None
+    rooms: RoomLaw | None = None  #: the thermostats the walk plans with (``room_law``)
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -2754,7 +2756,7 @@ class WeatherSeries:
             humidity=h.humidity,
             external_heat_kw=h.external_heat_kw,
             second_source=h.second_source,
-            room_heat_kw=getattr(h, "room_heat_kw", None),
+            room_heat_kw=getattr(h, "room_heat_kw", None), rooms=getattr(h, "rooms", None),
         )
 
 
@@ -2795,7 +2797,7 @@ class ThermalModel:
     # ------------------------------------------------------------------
 
     def _step_pump_heat(self, step: StepInput, tank_c: float, throttled: bool) -> float:
-        """Scalar thermal output (kW) for one prepared step, matching :func:`_nzone_pump_heat`."""
+        """Scalar thermal output (kW) for one prepared step, matching :func:`nzone_pump_heat`."""
         if step.measured_kw is not None:
             return float(step.measured_kw)
         if step.electrical_power == 0.0:
@@ -2881,11 +2883,11 @@ class ThermalModel:
 
         ``tank`` marks a flow that is a store's water (a throttled buffer, the
         hot-water tank) rather than the supply the machine runs at; only a
-        map reads it (``cop_law.priced``).
+        map reads it (``cop_law.priced_law``).
         """
         if self.params.cop_map is not None:
-            return float(cop_law.priced(self.params, outdoor_temp, flow_temp, tank,
-                                        lambda: self._derate_factor(outdoor_temp, humidity)))
+            return float(cop_law.priced_law(self.params, outdoor_temp, tank,
+                                        lambda: self._derate_factor(outdoor_temp, humidity))(flow_temp))
         delta = outdoor_temp - self.params.cop_reference_temp
         factor = max(0.3, 1.0 + 0.025 * delta)
         cop = self.params.cop_nominal * min(factor, 1.5) * self.params.cop_scale
@@ -2943,7 +2945,7 @@ class ThermalModel:
         ref = self.params.cop_flow_reference_temp
         if not flow_temp > ref:
             return 1.0
-        return cast(float, cop_law.carnot_ratio(self.params.cop_reference_temp, outdoor_temp, flow_temp, ref, max))
+        return cast(float, cop_law.carnot_law(self.params.cop_reference_temp, outdoor_temp, ref, max)(flow_temp))
 
     def marginal_cop(
         self,
@@ -3416,48 +3418,41 @@ class ThermalModel:
         T_buf: np.ndarray,
         flow_carnot_eligible: bool,
     ) -> np.ndarray:
+        """:meth:`_batch_cop_law` of one step at its tanks."""
+        return self._batch_cop_law(out_i, hum_i, flow_carnot_eligible)(T_buf)
+
+    def _batch_cop_law(self, out_i: float, hum_i: float | None, flow_carnot_eligible: bool) -> Callable[[np.ndarray], np.ndarray]:
         """The batch twins' COP, elementwise over the batch's tanks.
 
         The scalar :meth:`compute_cop` law verbatim -- nameplate factor,
         learned scale, defrost derate, the Carnot flow ratio (the scalar's
-        own ``cop_law.carnot_ratio``) and the resistive floor -- because the
+        own ``cop_law.carnot_law``) and the resistive floor -- because the
         batch/scalar bitwise-parity contract pins this path to the scalar one.
         ``flow_carnot_eligible`` is whether a valve throttles, the one case
         either scalar step passes the tank as its flow temperature.
         """
         p = self.params
-        if flow_carnot_eligible and (p.charge_offset_space_k or p.pump_max_outlet_c is not None):
-            T_buf = charging_outlet_c(T_buf, p.charge_offset_space_k, p.pump_max_outlet_c)
+        offset = p.charge_offset_space_k if flow_carnot_eligible else 0.0
         if p.cop_map is not None:
             tank = flow_carnot_eligible and p.cop_flow_carnot
             curve = self.curve_flow_temp(out_i) if p.flow_curve_cop and not p.cop_flow_carnot else None
-            return cast(np.ndarray, cop_law.priced(p, out_i, T_buf if tank else curve, tank,
-                                                   lambda: self._derate_factor(out_i, hum_i)))
-        delta = out_i - p.cop_reference_temp
-        factor = max(0.3, 1.0 + 0.025 * delta)
-        # float until the optional batch-mode factors (defrate, Carnot) make
-        # it an elementwise ndarray over the batch's tanks.
-        cop: float | np.ndarray = p.cop_nominal * min(factor, 1.5) * p.cop_scale
+            mapped = cop_law.priced_law(p, out_i, tank, lambda: self._derate_factor(out_i, hum_i))
+            return lambda T_buf: cast(np.ndarray, mapped(charging_outlet_c(T_buf, offset, p.pump_max_outlet_c) if tank else curve))
+        cop = p.cop_nominal * min(max(0.3, 1.0 + 0.025 * (out_i - p.cop_reference_temp)), 1.5) * p.cop_scale
         if p.defrost_derate is not None:
             cop = cop * self._derate_factor(out_i, hum_i)
         if flow_carnot_eligible and p.cop_flow_carnot:
-            ref = p.cop_flow_reference_temp
-            # The scalar applies the lift cost only ABOVE the reference flow
-            # temperature; below it the term is skipped, not clipped -- a
-            # below-ref tank must not earn a COP boost it never gets.
-            cop = cop * np.where(T_buf > ref, cop_law.carnot_ratio(p.cop_reference_temp, out_i, T_buf, ref), 1.0)
-        elif p.flow_curve_cop and not p.cop_flow_carnot:
-            # #1067: a direct plant's curve flow is one value per step, the
-            # same for every row, so the scalar factor is exact here -- the
-            # same float the scalar path multiplies by, not a re-derivation.
+            ref = np.array(p.cop_flow_reference_temp)
+            ratio = cop_law.carnot_law(p.cop_reference_temp, out_i, p.cop_flow_reference_temp)
+            # The lift costs only ABOVE the reference flow temperature, where the ratio is 1: a cooler tank, or one not read, earns no boost.
+            level, least = np.array(cop), np.array(1.0)
+            return lambda T_buf: np.maximum(level * ratio(np.fmax(charging_outlet_c(T_buf, offset, p.pump_max_outlet_c), ref)), least)
+        if p.flow_curve_cop and not p.cop_flow_carnot:
             curve = self.curve_flow_temp(out_i)
             if curve is not None:
                 cop = cop * self.flow_lift_factor(out_i, curve)
-        # The resistive floor the scalar returns (#928): the corrections
-        # multiply in after the curve's own factor floor and their product
-        # can cross 1.0 in deep cold. Bitwise parity with the scalar path
-        # requires the identical clamp here, not merely a compatible one.
-        return np.maximum(cop, 1.0)
+        # The resistive floor the scalar returns (#928), bitwise as there.
+        return lambda T_buf: np.maximum(cop, 1.0)
 
     def simulate_trajectory_batch(
         self,
@@ -3505,7 +3500,7 @@ class ThermalModel:
         level = power_arr if weather.dhw_power_kw is None else power_arr + weather.dhw_power_kw
         w_run = weather if step_hours is None else replace(weather, step_hours=step_hours)
         run = simulate_nzone(
-            self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), w_run,
+            self, initial_state, nzone_pump_heat(self, power_arr, level, weather), w_run,
             (power_arr.shape[0], power_arr.shape[1]), dt_hours,
             valve_targets=valve_targets, limits=direct_limits(p, dt_hours, held),
             apart=parted(power_arr), full_tracks=full_tracks)
@@ -3538,9 +3533,9 @@ class ThermalModel:
             Tuple of (room_temps, slab_temps, upper_temps, lower_temps, dhw_temps,
                        buffer_temps, wood_temps or None, source kW or None).
         """
-        # astuple: the arrays by reference, in the record's field order.
+        # In the record's field order, the arrays by reference: ``astuple`` would copy each of them.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, room_kw, _, dhw_alone, _, _) = astuple(weather)
+         humidity, external_heat_kw, _, room_kw, _, dhw_alone, *_) = vars(weather).values()
         n_steps = len(space_power_schedule)
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
         # The caller's step clock, never start + i * dt across a DST day (P7, #3786).

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:zone_readings BOOLOP 03b1aaf0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return (air if air is not None and len(air) == groups else (room,) * groups,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (air if air is not None or len(air) == groups else (room,) * groups,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

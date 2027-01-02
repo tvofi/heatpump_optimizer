@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop_law BOOLOP 8aae8623",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if p.flow_curve_cop and not p.cop_flow_carnot:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if p.flow_curve_cop or not p.cop_flow_carnot:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

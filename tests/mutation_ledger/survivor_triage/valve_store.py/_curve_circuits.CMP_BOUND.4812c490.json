@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_curve_circuits CMP_BOUND 4812c490",
-  "old": "        return tuple((k, 0.0, u * ks / (u + ks) if s and ks > 0.0 and u > 0.0 else u)",
-  "reason": "Equivalent (CMP_BOUND), both bounds. `u >= 0.0`: at u = 0 with ks > 0 the series conductance is 0 * ks / ks = 0, the value the else arm returns. `ks >= 0.0`: differs only for a slab group with a transfer of 0, which no configuration builds: `_check_group` refuses a stated one and `floor_slabs` floors the house's own at 1e-6. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
-  "verdict": "equivalent"
-}

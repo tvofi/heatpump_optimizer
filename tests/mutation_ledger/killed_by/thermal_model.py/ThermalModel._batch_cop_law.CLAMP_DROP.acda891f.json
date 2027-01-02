@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop_law CLAMP_DROP acda891f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        cop = p.cop_nominal * min(max(0.3, 1.0 + 0.025 * (out_i - p.cop_reference_temp)), 1.5) * p.cop_scale",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cop = p.cop_nominal * (max(0.3, 1.0 + 0.025 * (out_i - p.cop_reference_temp))) * p.cop_scale`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

@@ -164,7 +164,8 @@ def install():
 
     def batch(self, initial_state, power_matrix, *a, **kw):
         m = np.asarray(power_matrix)
-        if S["in_min"] > 0:
+        # One row is no gradient: a start that ended asks its own value while another beside it still descends.
+        if S["in_min"] > 0 and m.ndim == 2 and len(m) > 1:
             S["batch_rows"] += int(m.shape[0]) if m.ndim == 2 else 1
             S["batch_calls"] += 1
         t0 = time.perf_counter()

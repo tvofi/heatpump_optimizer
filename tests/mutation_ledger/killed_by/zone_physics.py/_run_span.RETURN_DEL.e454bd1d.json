@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_run_span RETURN_DEL e454bd1d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return ended, (slice(span.first + 1, span.last + 1), *tracks, books, span.of)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=19."
+}

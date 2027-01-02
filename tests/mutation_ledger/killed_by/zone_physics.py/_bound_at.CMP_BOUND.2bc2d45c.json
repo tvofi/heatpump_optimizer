@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_bound_at CMP_BOUND 2bc2d45c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    bound = tank_charge_rate(p, rate, pump, tanks, c.c_buf, dt, joined)[1] > 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`bound = tank_charge_rate(p, rate, pump, tanks, c.c_buf, dt, joined)[1] >= 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

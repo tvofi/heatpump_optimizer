@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:priced_law.cop_at CLAMP_DROP 1cb48f91",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        cop = law(ref if supply_c is None else np.fmax(supply_c, ref) if tank else supply_c) * params.cop_scale",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cop = law(ref if supply_c is None else (supply_c) if tank else supply_c) * params.cop_scale`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

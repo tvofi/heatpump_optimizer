@@ -139,7 +139,7 @@ from .const import (
     CONF_COMFORT_WEIGHT,
     DEFAULT_TARGET_TEMP,
     DEFAULT_MIN_TEMP,
-    DEFAULT_NIGHT_MIN_OFFSET,
+    DEFAULT_NIGHT_MIN_OFFSET, NIGHT_MIN_OFFSET_MAX,
     DEFAULT_MAX_TEMP,
     DEFAULT_COMFORT_TEMP_DAY,
     DEFAULT_COMFORT_TEMP_NIGHT,
@@ -1729,7 +1729,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- comfort
     _F("comfort", CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP, _number(15, 28, 0.5, '°C', slider=True), required=True, group="band"),
     _F("comfort", CONF_MIN_TEMP, DEFAULT_MIN_TEMP, _number(14, 25, 0.5, '°C', slider=True), required=True, group="band"),
-    _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, 3, 0.1, 'K', slider=True), required=True, group="band"),
+    _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, NIGHT_MIN_OFFSET_MAX, 0.1, 'K', slider=True), required=True, group="band"),
     _F("comfort", CONF_MAX_TEMP, DEFAULT_MAX_TEMP, _number(18, 28, 0.5, '°C', slider=True), required=True, group="band"),
     _F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
     _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),

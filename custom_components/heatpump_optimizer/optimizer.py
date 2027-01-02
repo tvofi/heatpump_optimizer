@@ -70,6 +70,7 @@ from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
 from .published_plan import dhw_plan_info
+from .room_law import RoomLaw
 from .entry_config import EntryConfig
 from .fd_gradient import (
     BlasThreadController,
@@ -133,7 +134,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
-from .emitters import house_emitters, opened_house
+from .emitters import opened_house
 from .valve_store import (
     HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -153,7 +154,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, plan_breach, runs, work
-from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
+from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, scored_outcomes, side_by_side
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1049,7 +1050,6 @@ def _level_held_state(
     outdoor, wind, rain, _ = weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     p = model.params
-    house = house_emitters(p)
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
 
     def need(h: ThermalState) -> float:
@@ -1060,8 +1060,7 @@ def _level_held_state(
         h = held_zones(model, state, weather0, tuple(
             min(own, temp) for own in target) if isinstance(target, tuple) else temp)
         if valved and (h_need := need(h)) > 0.0:
-            h.buffer_tank_temperature = valve_hold_temperature(
-                model, h, h_need, outdoor, wind, rain, house)
+            h.buffer_tank_temperature = valve_hold_temperature(model, h, h_need, outdoor, wind, rain)
         return h
 
     def unreachable(h: ThermalState) -> bool:
@@ -1573,6 +1572,11 @@ class _Descents:
             self.batch, self.memo = self.law, self._law_memo
 
 
+def _moved_start(pair: tuple[Any, Any], start: np.ndarray, bounds: list[tuple[float, float]], maxiter: int, shared: Any) -> np.ndarray:
+    """Where one start of the continuation ends, its batches asked beside the other starts'."""
+    return np.asarray(_lbfgsb_run(pair[0], shared(pair[1]), start, bounds, (), maxiter).x, dtype=float)
+
+
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
@@ -1582,7 +1586,8 @@ def _with_continuation(
         return cands
     opt._breach_width_k = _CONTINUATION_WIDTH_K
     try:
-        moved = [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
+        with _one_blas_thread():  # as in ``_multi_start_minimize``
+            moved = side_by_side([partial(_moved_start, pair, start, bounds, maxiter) for start in cands])
     finally:
         opt._breach_width_k = 0.0
     if score_batch is not None:
@@ -1610,16 +1615,9 @@ def _with_group_continuation(
 def _gil_yield() -> None:
     """Release the GIL for one scheduler tick, from INSIDE a solve.
 
-    A single L-BFGS-B run is tens of milliseconds of contiguous Python (each
-    objective evaluation simulates the horizon, each batched gradient runs one
-    vectorized batch), so it holds the GIL even on an executor thread and
-    starves a co-located event loop. The between-run ``sleep``s cannot bound
-    that hold: they sit *between* runs, and the gap is set by the longest
-    run, not by what happens between runs (round 6 D9-01). A zero-length
-    sleep drops and re-acquires the GIL with no measurable delay, which is
-    exactly the yield a loop's 1 ms heartbeat needs, and it changes no
-    number. Inert on the shipped path, where the solve runs in a separate
-    interpreter, but that path does not need the yield.
+    One L-BFGS-B run is tens of milliseconds of contiguous Python, which starves a co-located event loop
+    even from an executor thread; the sleeps between runs cannot bound that. It changes no number, and the shipped
+    path, which solves in another interpreter, does not need it.
     """
     _time_mod.sleep(0)
 
@@ -1673,7 +1671,7 @@ def _multi_start_minimize(
 
     try:
         with _one_blas_thread():  # runs that overlap would give back each other's count
-            outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
+            outcomes = run_in_order(descend, len(starts))
         # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
         ended, last_error = scored_outcomes(
             outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,
@@ -2667,11 +2665,11 @@ class OptimizationConfig:
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
     unwidened_min_temp: float | None = None  # °C before solve_bands widening; None: unwidened
-    #: The comfort fields in force before ``away_until`` (``away.solve_bands``); None: no return in the plan.
-    away_until: datetime | None = None
-    away_band: Mapping[str, Any] = field(default_factory=dict)
+    away_until: datetime | None = None  # the return in the plan (``away.solve_bands``); None: there is none
+    away_band: Mapping[str, Any] = field(default_factory=dict)  # the comfort fields in force before it
     zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
     zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
+    home_fields: Mapping[str, Any] = field(default_factory=dict)  # a house with groups: its comfort fields before any mode
     zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
 
     horizon_hours: float = 24.0
@@ -2688,8 +2686,7 @@ class OptimizationConfig:
     # Priced as the plan's start count (``runs.start_count``) on candidates
     # committed to runs after a relaxed solve (``_commit_runs``), rather than
     # as a minimum-runtime constraint: that would make it a MILP, which is not
-    # affordable inside a 30-second Home Assistant update on the hardware
-    # this usually runs on.
+    # affordable in the 60 s a whole plan may take on a Raspberry Pi 4.
     #: Currency the user configured for one compressor start; every solve
     #: prices ``start_price``, which reads it.
     #: Mirrors ``const.DEFAULT_CYCLING_COST`` rather than restating it, so the
@@ -2953,6 +2950,7 @@ class _Horizon:
     #: booking it as savings. ``None`` means none.
     external_heat_kw: np.ndarray | None = None
     room_heat_kw: np.ndarray | None = None
+    rooms: RoomLaw | None = None  #: the thermostats ``room_alloc`` plans with; no other solve sets it
     #: The priced source and its cost per kWh of heat per step
     #: (``valve_store.priced_source``, #4001); ``None`` off.
     second_source: SecondSource | None = None
@@ -3911,7 +3909,7 @@ class HeatPumpOptimizer:
         and with zone groups, whose pump still takes one.
         Both zones map the one power schedule onto the band in force.
         """
-        if self.model.params.nzone_active or not self.model.params.two_zone_enabled:
+        if not self.model.params.two_floors:
             return [], []
         upper = self._power_to_setpoints(power, times)
         return upper, list(upper)

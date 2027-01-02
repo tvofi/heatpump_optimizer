@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop_law RETURN_DEL 702cb9d8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            return lambda T_buf: cast(np.ndarray, mapped(charging_outlet_c(T_buf, offset, p.pump_max_outlet_c) if tank else curve))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

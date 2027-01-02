@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_run_span GUARD_OFF 4b00f0f6",
-  "old": "        if plan.store_below_kw is None:",
-  "reason": "Equivalent (GUARD_OFF, `if False:`). The loop it skips only cools the standing tank, by the law and in the order simulate_nzone's `stood_1d` does, and keeps the wood tank as it was; no direct pump heat reads the tank, so nothing else moves. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
-  "verdict": "equivalent"
-}

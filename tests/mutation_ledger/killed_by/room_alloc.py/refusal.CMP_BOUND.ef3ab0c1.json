@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:refusal CMP_BOUND ef3ab0c1",
+  "killed_by": "tests/features_plan.py",
+  "old": "        (\"minimum_flow\", sum(shares) < 1.0),",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): CMP_BOUND (`(\"minimum_flow\", sum(shares) <= 1.0),`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat GUARD_OFF ab2c440c",
-  "old": "            if can_cache:",
-  "reason": "Equivalent (GUARD_OFF). Nothing is kept, so each call works the COPs out again from the same parameters and weather, to the same floats. The guard saves time, no result. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
-  "verdict": "equivalent"
-}

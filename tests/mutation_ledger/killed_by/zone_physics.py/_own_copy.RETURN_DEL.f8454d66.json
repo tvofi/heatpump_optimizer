@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_own_copy RETURN_DEL f8454d66",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return own, attrgetter(\"two_zone_enabled\", *(n for n in inside if not n.startswith(\"_\")))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

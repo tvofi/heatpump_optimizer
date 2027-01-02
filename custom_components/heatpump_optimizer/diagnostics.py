@@ -79,7 +79,7 @@ from homeassistant.util import dt as dt_util
 
 from . import heat_curve
 from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
-from . import plan_rows, pump_arbiter, replay_doc, room_record, solve_gate
+from . import plan_rows, pump_arbiter, replay_doc, room_alloc, room_record, solve_gate
 from .const import (
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
@@ -420,6 +420,8 @@ def _solve_pace_view(coord: Any) -> dict[str, Any]:
 _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     ("pump_duty", pump_arbiter.diagnostics_view),
     ("solve_pace", _solve_pace_view),
+    # The room law's last run, which nothing acts on; null in a house without a room chosen for control.
+    ("room_plan", lambda c: room_alloc.diagnostics_view(c, c.thermal_params.zone_groups)),
     ("early_cutoff", lambda c: early_cutoff.diagnostics_view(early_cutoff.state_for(c))),
     ("fault_hold", lambda c: fault_hold.diagnostics_view(c.entry)),
     ("frost_hold", lambda c: frost_hold.diagnostics_view(pump_arbiter.state_for(c), c.arbiter_inputs())),

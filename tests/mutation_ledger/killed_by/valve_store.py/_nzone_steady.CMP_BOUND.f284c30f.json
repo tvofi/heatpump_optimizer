@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_nzone_steady CMP_BOUND f284c30f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                     out=zone_temperatures(p, state)[1], where=zones.is_slab & (slab_ua + zones.k_slab > 0.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`out=zone_temperatures(p, state)[1], where=zones.is_slab & (slab_ua + zones.k_slab >= 0.0))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

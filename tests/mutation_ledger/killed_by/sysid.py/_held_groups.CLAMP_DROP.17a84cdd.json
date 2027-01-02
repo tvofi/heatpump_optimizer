@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_groups CLAMP_DROP 17a84cdd",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                u_eff = bent(c.ua, max(driver - nd, 0.1), c.bend)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`u_eff = bent(c.ua, (driver - nd), c.bend)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:split_zones BOOLOP 9f7d6c32",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if inputs_set(key, config) and (key == LOWER or zone.sensor_entity))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if inputs_set(key, config) or (key == LOWER or zone.sensor_entity))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

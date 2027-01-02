@@ -542,6 +542,8 @@ def solve_bands(
     """
     zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
     config = _planned_fields(opt_config, state, widen_by, zones)
+    if zones:
+        config["home_fields"] = _setback_fields(opt_config, None)  # what holds again when the mode ends (``room_alloc``)
     floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_curve_circuits BOOLOP a86fa100",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return tuple((k, 0.0, in_series(u, ks) if s and ks > 0.0 else u)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return tuple((k, 0.0, in_series(u, ks) if s or ks > 0.0 else u)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

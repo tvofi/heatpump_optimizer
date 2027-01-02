@@ -214,6 +214,19 @@ SCHEMA: dict[str, list[tuple[tuple[str, ...], str]]] = {
         (("*", "loop_calls"), MAX),
         (("*", "yields"), MIN),
     ],
+    # Exact counts of work (R13-SEAM-SPEED, tvofi 2027-01-01: a listed house's
+    # time "may only go down"): the replayed day's calls, and per kind of house
+    # a gradient's sub-steps and a plan's seconds on a Pi 4.
+    "tests/work_budgets.json": [
+        (("_comment",), FREE),
+        (("replayed_day", "*"), MAX),
+        (("houses", "*", "sub_steps"), MAX),
+        (("houses", "*", "sub_step_rows"), MAX),
+        (("houses", "*", "calls"), MAX),
+        (("houses", "*", "gradients"), MAX),
+        (("houses", "*", "pi4_s"), MAX),
+        (("houses", "*", "*"), FREE),
+    ],
     "tests/typing_budgets.json": [
         (("_comment",), FREE),
         (("recorded_at",), FREE),

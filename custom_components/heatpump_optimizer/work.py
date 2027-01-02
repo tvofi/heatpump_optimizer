@@ -11,7 +11,7 @@ what is left. Dropped in this order: cap-repair rounds, the arms of a branched s
 dropped: the hot-water build, the serving arm's passes, the pins' safety re-solves, the final walk.
 
 THE NEXT BUDGET (:class:`Pace`, :func:`budget`). It counts one entry's solves, not hours, and is judged by what the
-machine did per second in the last solve it finished.
+machine did per second in the last solve of its kind it finished: a unit costs a shortened solve up to twice as much.
 
 THE RESERVE (:func:`reserve_k`). A shortened plan keeps above every comfort floor what a day 2 K colder than its forecast
 takes before a later plan can help. A full solve gets no reserve and is as it was.
@@ -50,6 +50,8 @@ _LEAST_EVALUATIONS = 2
 DEADLINE_S = 1800.0
 #: The first budget of a machine whose speed and need are unknown, and the least one, units.
 FIRST_UNITS, LEAST_UNITS = 75000.0, 18750.0
+#: The most a full solve, whose starts share their batches, does in a second over a shortened one, which runs them in turn.
+_BESIDE_GAIN = 2.1
 #: A budget by speed is what the machine does in this share of the deadline.
 _PACED_SHARE = 2.0 / 3.0
 #: Hours of shortened plans between two tries of a full solve that is not expected to finish, by kills so far.
@@ -160,7 +162,7 @@ class Pace(NamedTuple):
 
     #: Units the last finished full solve took; 0 where none has finished.
     need: float = 0.0
-    #: Units per second of the last finished solve, full or shortened; 0 where none has finished.
+    #: Units per second of the last finished full solve; 0 where none has finished.
     speed: float = 0.0
     #: Full solves killed since a full one last finished.
     kills: int = 0
@@ -168,24 +170,36 @@ class Pace(NamedTuple):
     row: int = 0
     #: Shortened plans since the last kill of a full solve.
     waited: int = 0
+    #: Units per second of the last finished shortened solve; 0 where none has finished.
+    short_speed: float = 0.0
 
 
 def stored_pace(stored: Any) -> Pace:
     """The :class:`Pace` an entry's store holds (``Pace._asdict``); a field it lacks, or holds as no number of its kind, starts anew."""
     held = stored if isinstance(stored, Mapping) else {}
-    return Pace(**{name: type(blank)(max(blank, finite_float(held.get(name), blank))) for name, blank in Pace()._asdict().items()})
+    old = "short_speed" not in held  # written by a release whose every solve ran its starts in turn, and took longer for it
+    if old:
+        held = {**held, "short_speed": held.get("speed")}
+    pace = Pace(**{name: type(blank)(max(blank, finite_float(held.get(name), blank))) for name, blank in Pace()._asdict().items()})
+    return pace._replace(kills=min(pace.kills, 1)) if old else pace  # a full solve is tried after two hours, not after a day
 
 
 def _fits(pace: Pace) -> bool:
-    """Whether the full solve is expected inside the deadline; an unknown one is not."""
-    return pace.need > 0.0 and pace.speed > 0.0 and pace.need / pace.speed <= DEADLINE_S
+    """Whether the full solve is expected inside the deadline; an unknown one is not. Judged by what the last one did in a
+    second, or by less where a shortened one since then shows that the machine has slowed down. How much the starts gain
+    beside each other differs by house, so the most they may gain is trusted after one kill and no gain after the next."""
+    gain = _BESIDE_GAIN if pace.kills < 2 else 1.0
+    speed = min(pace.speed, gain * pace.short_speed) if pace.short_speed else pace.speed
+    return pace.need > 0.0 and speed > 0.0 and pace.need / speed <= DEADLINE_S
 
 
 def _paced(pace: Pace) -> float:
-    """What this machine does in two thirds of the deadline, down to a power of two; :data:`FIRST_UNITS` without a speed."""
-    if pace.speed <= 0.0:
+    """What this machine does in two thirds of the deadline in a shortened solve, down to a power of two; :data:`FIRST_UNITS`
+    without a speed. Before the first shortened one its speed is the least that a full one's leaves."""
+    speed = pace.short_speed or pace.speed / _BESIDE_GAIN
+    if speed <= 0.0:
         return FIRST_UNITS
-    return max(LEAST_UNITS, 2.0 ** math.floor(math.log2(max(1.0, pace.speed * DEADLINE_S * _PACED_SHARE))))
+    return max(LEAST_UNITS, 2.0 ** math.floor(math.log2(max(1.0, speed * DEADLINE_S * _PACED_SHARE))))
 
 
 def _retry_after(pace: Pace, minutes: float) -> int:
@@ -211,7 +225,7 @@ def after_solve(pace: Pace, was: float | None, spent: float, seconds: float) -> 
     speed = spent / max(seconds, 1e-3)
     if was is None:
         return Pace(need=spent, speed=speed)
-    return pace._replace(speed=speed, row=0, waited=pace.waited + 1)
+    return pace._replace(short_speed=speed, row=0, waited=pace.waited + 1)
 
 
 def after_timeout(pace: Pace, was: float | None) -> Pace:
@@ -297,19 +311,15 @@ def _held_refusal(params: Any, config: Any, minutes: float) -> str:
 
 def _day_refusal(params: Any, config: Any, inputs: Any) -> str:
     """The reasons read from how much heat the first day needs, at the house's own target."""
-    dt, two = config.dt_hours, params.two_zone_enabled
+    dt = config.dt_hours
     outdoor = np.asarray(inputs.forecast.outdoor_temps, dtype=float)[:round(24.0 / dt)]
     hours = outdoor.size * dt
-    loss, mass = (
-        (params.upper_floor_heat_loss + params.lower_floor_heat_loss,
-         params.upper_floor_thermal_mass + params.lower_floor_thermal_mass) if two
-        else (params.heat_loss_coefficient, params.room_thermal_mass))
-    lost_kw = loss * (config.target_temp - outdoor) - _IDLE_GAIN_KW
+    lost_kw = emitters.configured_loss(params) * (config.target_temp - outdoor) - _IDLE_GAIN_KW
     need = float(np.sum(np.maximum(lost_kw, 0.0))) * dt
     sun = inputs.forecast.solar_radiation
     if sun is not None:
         lost_kw = lost_kw - np.resize(np.asarray(sun, dtype=float), outdoor.size) * params.window_area * _SUN_KW_PER_W
-    held = (sum(s.mass for s in emitters.slabs(params)) + mass) * (config.target_temp - config.min_temp)
+    held = params.envelope_thermal_mass * (config.target_temp - config.min_temp)
     ask = max(0.0, float(np.sum(np.maximum(lost_kw, 0.0))) * dt - held)
     if params.dhw_enabled:
         drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT * _DRAW_RISE_K * hours / 24.0

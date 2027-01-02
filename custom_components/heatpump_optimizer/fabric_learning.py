@@ -165,9 +165,7 @@ def house_loss_terms(params: ThermalParameters) -> tuple[float, float]:
     """
     if params.nzone_active:
         return params.house_heat_loss_base, sum(g.thermal_mass_kwh_per_k for g in params.zone_groups)
-    if params.two_zone_enabled:
-        return params.upper_floor_heat_loss, params.upper_floor_thermal_mass
-    return params.heat_loss_coefficient, params.room_thermal_mass
+    return params.zone_loss_bases[0], params.zones[0].thermal_mass_kwh_per_k
 
 
 def learned_zone_temperature(
@@ -183,9 +181,7 @@ def learned_zone_temperature(
         used = [w * ok for w, ok in zip(weights, read or (True,) * len(weights))]
         air, _slab = zone_temperatures(params, state)
         return float(np.dot(air, used) / sum(used)) if sum(used) > 0.0 else float("nan")
-    if params.two_zone_enabled:
-        return state.upper_floor_temperature
-    return state.room_temperature
+    return float(zone_temperatures(params, state)[0][0])
 
 
 #: Models whose baseline holds a lower zone a replay carried; nothing keeps it across a setup,
@@ -485,14 +481,8 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
     reads (taking the upper zone went sign-negative on single-zone edits).
     With zone groups it is every group's loss at its own ratio.
     """
-    if params.nzone_active:
-        return float(params.house_heat_loss_base)
-    if params.two_zone_enabled:
-        return float(
-            params.upper_floor_heat_loss
-            + params.lower_floor_heat_loss * ratio
-        )
-    return float(params.heat_loss_coefficient)
+    ratios = params.zone_ratios if params.nzone_active else (1.0, ratio)
+    return float(sum(base * own for base, own in zip(params.zone_loss_bases, ratios)))
 
 
 #: Each temperature sensor and the stored evidence fitted on it, by store key

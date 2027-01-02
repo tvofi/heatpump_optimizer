@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:choose RETURN_DEL 8823f9c8",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return Choice(first, None, gain)",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
+}

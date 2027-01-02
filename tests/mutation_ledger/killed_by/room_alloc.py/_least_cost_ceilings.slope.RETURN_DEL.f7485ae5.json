@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:_least_cost_ceilings.slope RETURN_DEL f7485ae5",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return float(costs[0]), (costs[1:] - costs[0]) / _CEILING_PROBE_K",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
+}

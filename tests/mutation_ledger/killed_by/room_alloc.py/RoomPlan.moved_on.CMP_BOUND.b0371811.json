@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:RoomPlan.moved_on CMP_BOUND b0371811",
+  "killed_by": "tests/features_plan.py",
+  "old": "        at = np.where(at < 0, last, at)",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): CMP_BOUND (`at = np.where(at <= 0, last, at)`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -236,7 +236,7 @@ class TankMemory(EntryRecord):
                 room, assumed = store.ambient_c, store.store_temp_for_tap(params.dhw_min_temp)
                 names = probes.dhw
             else:
-                if (not mixing_valve.buffer_modelled(params.two_zone_enabled, params.mixing_valve_mode)
+                if (not mixing_valve.buffer_modelled(params.several_zones, params.mixing_valve_mode)
                         or params.buffer_tank_thermal_mass <= 0.0):
                     return None, None
                 rate = params.buffer_tank_heat_loss_coefficient / params.buffer_tank_thermal_mass

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:Day.plan RETURN_DEL 4b32e78a",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return RoomPlan(self.h.start_time, self.h.dt, choice.heat, setpoints, choice.gain, shift)",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
+}

@@ -11258,7 +11258,7 @@ R.check("a descent that prices a store's shortfall opens with a stride of one kW
         and abs(_cbs_un[0][3] - 1.0) < 1e-3 and _cbs_descent(1.0, None)[3] > 10.0, repr([(len(got[0]), got[1:]) for got in _cbs_un + [_cbs_descent(1.0, None)]]))
 _cbs_two = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(several_zones=True)), _breach_width_k=0.0)
 _cbs_seen, _cbs_run = [], _dsp_om._lbfgsb_run
-_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
+_dsp_om._lbfgsb_run = lambda f, g, x, b, a, m: (_cbs_seen.append((f, g.asks, b, a, m, _cbs_two._breach_width_k)), SimpleNamespace(x=x + 1.0))[1]
 try:
     _cbs_mv = _dsp_om._with_continuation(_cbs_two, (np.sum, "g"), "b", [np.full(2, k) for k in (3.0, 0.0, 2.0, 1.0)], 7)
     _cbs_two.model.params.several_zones = False
@@ -11475,6 +11475,7 @@ R.check("a day whose every price is 0, or below it, is solved as any other: a pl
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
 R.section("The work limit counts what one start after the other runs")
 from functools import partial as _wl_partial  # noqa: E402
+from heatpump_optimizer import lockstep as _wl_lock  # noqa: E402
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
@@ -11523,6 +11524,38 @@ R.check(
     all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
     and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
     f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
+)
+
+
+def _wl_short(**patched):
+    """A two-floor house's shortened plan, its work, and how many starts ran beside another."""
+    ran, together = [], _wl_lock.run_together
+
+    def noted(works):
+        ran.append(len(works))
+        return together(works)
+
+    opt = _DspOpt(
+        _DspTM(_DspTP(two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=100.0)),
+        _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
+    h = np.arange(48) / 4
+    inputs = solve_inputs(
+        initial_state=_UnState(room_temperature=20.5, slab_temperature=23.0, upper_floor_temperature=20.5,
+                                   lower_floor_temperature=20.5, buffer_tank_temperature=35.0),
+        prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - 3) / 12), outdoor_temps=np.full(48, -3.0), wind_speeds=np.zeros(48),
+        precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15))
+    with _sa_mk.patch.object(_wl_lock, "run_together", noted), _sa_mk.patch.multiple(_dsp_om, **{"side_by_side": _wl_lock.side_by_side, **patched}):
+        res = opt.optimize(inputs=dataclasses.replace(inputs, limits=dataclasses.replace(inputs.limits, work_budget=12000.0)))
+    return np.asarray(res.power_schedule).tobytes(), res.work_spent, max(ran, default=1), res.work_dropped
+
+
+_wl_kept = _wl_short()
+_wl_turns = _wl_short(run_in_order=_wl_alone, side_by_side=lambda works: [_wl_together([one])[0] for one in works])
+_wl_mixed = _wl_short(side_by_side=lambda works: _wl_lock.run_together(works))
+R.check(
+    "a shortened solve runs its starts one after the other, each on its share of what is left; null: beside each other they spend it otherwise (#5434)",
+    _wl_kept == _wl_turns and _wl_kept[2] == 1 and _wl_kept[3] != {} and _wl_mixed[2] > 1 and _wl_mixed[:2] != _wl_kept[:2],
+    f"work {_wl_kept[1:]} {_wl_turns[1:]}, beside each other {_wl_mixed[1:]}",
 )
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
@@ -12817,7 +12850,7 @@ try:
 
     async def _sm_ask_whole():
         await _sm_plan(_sm_fast)
-        record = _sm_fast.gate.extras[1][0].args[0]
+        record = _sm_fast.gate.extras[-1][0].args[0]
         _name, _caps = _sm_tiles.specs(record.config, record.params.max_electrical_power)[2]
         _sm_whole.update(await _sm_fast.co._simulate_against(dict(_caps), base=record, steady=True))
 
@@ -13430,6 +13463,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
         def call(*args, **kwargs):
             out = real(*args, **kwargs)
             got[name], gave[name] = (args, kwargs), out
+            got.setdefault(f"every {name}", []).append(out)
             if name == "_shipped_and_received" and args[2] is None:
                 got.setdefault("_shipped_space", []).append((args[1], out[2]))
             return out
@@ -13437,7 +13471,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
 
     with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), \
             spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
-            spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
+            spied(_DspOpt, "_zone_walk"), spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
         return opt.optimize(inputs=inputs), got, gave
 
 
@@ -13452,6 +13486,25 @@ _fr_runs = {
     "hot water blocked on a cold tank": _fr_solve({"dhw_enabled": True}, state={"dhw_temperature": 15.0}, blocked=True),
     "combi store": _fr_solve(_FR_COMBI),
 }
+# What the frame hands the zone groups' walk: the draw the house receives, and on the hot-water path the hot water too.
+from heatpump_optimizer import zone_groups as _fr_zg  # noqa: E402
+
+_fr_zoned = {"zone_groups": (_fr_zg.ZoneGroupSpec("a", "A", emitter_kind="slab", slab_mass_kwh_per_k=6.0, slab_transfer_kw_per_k=1.0),
+                             _fr_zg.ZoneGroupSpec("b", "B")), "zone_loss_ratios": (1.0, 1.0)}
+_fr_walked = {}
+for _fr_name, _fr_hot in (("space", False), ("hot water", True)):
+    _fr_plan, _fr_got, _fr_gave = _fr_solve({**_fr_zoned, "dhw_enabled": _fr_hot}, approach=True)
+    (_, _fr_h, *_fr_draws), _ = _fr_got["_zone_walk"]
+    # The shipped plan's own pass through ``_shipped_and_received``: what it ships, and of it what the house receives.
+    _fr_passed = [(out[2], *([] if out[1] is None else [out[1]])) for out in _fr_got["every _shipped_and_received"]
+                  if np.array_equal(out[0], _fr_plan.power_schedule)]
+    _fr_walked[_fr_name] = (
+        len(_fr_draws), any(len(_fr_draws) == len(passed) and all(map(np.array_equal, _fr_draws, passed)) for passed in _fr_passed),
+        not np.array_equal(_fr_draws[0], _fr_plan.power_schedule), min(float(np.sum(draw)) for draw in _fr_draws) > 0.0,
+        _fr_gave["_zone_walk"][0].shape == (2, _fr_h.n_steps + 1))
+R.check(
+    "the zone groups' walk runs on the space draw the house receives, which is not the shipped one, and with hot water on the plan's hot water as well",
+    _fr_walked == {"space": (1, True, True, True, True), "hot water": (2, True, True, True, True)}, repr(_fr_walked))
 
 
 def _fr_paid(name):
@@ -13560,6 +13613,53 @@ R.check(
     "a holiday setback below the night floor still wins at a 3 K offset",
     _no_hol_night == 14.0 and _no_hol.get_temp_bounds(3.0)[0] == 16.0,
     repr(_no_hol_night),
+)
+
+
+# A zone group's own minimum is its day's, so its own night target may go the allowance under it, as the house's may.
+from heatpump_optimizer import zone_groups as _no_zg, zone_solver as _no_zs  # noqa: E402
+
+_NO_OWN = {"comfort_day_c": 21.0, "comfort_night_c": 20.0, "comfort_min_c": 20.0, "comfort_max_c": 23.0}
+
+
+def _no_zone_at(hour, offset=0.5, group=_NO_OWN, date=10, **house):
+    """The target a zone group aims at, and its floor, at ``hour`` of Saturday 10 (or another day of) January 2026."""
+    zone = _no_zg.ZoneGroupSpec("g", "G", **group)
+    cfg = _DspCfg(horizon_hours=1, min_temp=19.0, night_min_offset=offset, comfort_temp_night=20.0, **{"comfort_temp_night_weekend": 19.5, **house},
+                  zones=_no_zs.zone_comforts((zone,)))
+    when, own = datetime(2026, 1, date, hour, tzinfo=UTC), _no_zs.zone_configs(cfg)[0]
+    return round(own.get_comfort_temp(float(hour), when), 9), round(own.get_temp_bounds(float(hour), when)[0], 9)
+
+
+_no_zoned = {
+    "weekend night": _no_zone_at(3), "no allowance": _no_zone_at(3, offset=0.0), "a colder weekend than the allowance": _no_zone_at(3, comfort_temp_night_weekend=18.0),
+    "its own night under its minimum": _no_zone_at(3, 1.0, {**_NO_OWN, "comfort_night_c": 19.2}, 12),
+    "weekend day": _no_zone_at(12, comfort_temp_day_weekend=18.0),
+    "no minimum of its own": _no_zone_at(3, group={"comfort_day_c": 21.0, "comfort_night_c": 19.0}, comfort_temp_night_weekend=18.0),
+    "the editor's zone": _no_zone_at(3, group={"comfort_day_c": 21.0, "comfort_night_c": 20.0, "from_house": True}, comfort_temp_night_weekend=17.0)}
+R.check(
+    "a zone group's own night target goes as far under its own minimum as its night floor does; null controls: no allowance, a day target, "
+    "a zone without a minimum of its own and one the editor saved are held where they were",
+    _no_zoned == {
+        "weekend night": (19.5, 19.5), "no allowance": (20.0, 20.0), "a colder weekend than the allowance": (19.5, 19.5),
+        "its own night under its minimum": (19.2, 19.0), "weekend day": (20.0, 20.0), "no minimum of its own": (19.0, 18.5),
+        "the editor's zone": (19.0, 18.5)},
+    repr(_no_zoned),
+)
+
+
+def _no_stored(night):
+    try:
+        _no_zg.deserialize_zone_groups([{"group_id": "g", "label": "G", **_NO_OWN, "comfort_night_c": night}])
+    except ValueError as refused:
+        return str(refused)
+    return ""
+
+
+R.check(
+    "a stored zone group's night may lie under its minimum by the widest allowance the form offers, and no further",
+    [_no_stored(20.0 - k) for k in (0.0, 0.5, _no_const.NIGHT_MIN_OFFSET_MAX)] == [""] * 3 and "comfort temperatures" in _no_stored(16.9),
+    repr(_no_stored(16.9)),
 )
 
 
@@ -13938,6 +14038,483 @@ R.check(
     and _tb3_wf2 is not None and _tb3_wf2.size == 2,
     f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
 )
+
+# ---------------------------------------------------------------------
+R.section("R13-NZONE-ROOM-LAW: ceilings a room and block, judged in a plant of another make")
+
+from unittest import mock as _rv_mock  # noqa: E402
+
+import room_plant as _rv_plant  # noqa: E402
+from heatpump_optimizer import mixing_valve as _rv_valve, room_alloc as _rva  # noqa: E402
+
+_RvStat, _RvConfig = _rva.Thermostat, _br_co.EntryConfig
+
+
+def _rv_first(name, sky):
+    """The first plan of a day in the plant, and what the judge settles on."""
+    house, sky = _rv_plant.HOUSES[name], _rv_plant.WEATHERS[sky]
+    day = _rv_plant.PlantDay(house, sky, _rv_plant.at_rest(house, float(sky.out[0])), 3.0)
+    begun = np.full(_rv_plant.HOURS, 1.6)
+    return day, _rva.choose(day, begun, None, True), day.pump(begun, day.ceilings.found, True)
+
+
+def _rv_bill(name, days, every=6):
+    house = _rv_plant.HOUSES[name]
+    return _rv_plant.lived(house, days, None, every), _rv_plant.lived(house, days, _rva.choose, every)
+
+
+_rv_day, _rv_alike, _rv_plain = _rv_first("equal rooms", "as designed")
+R.check("rooms alike get no ceilings, and the first plan stands", _rv_alike.ceilings is None and np.array_equal(_rv_alike.heat, _rv_plain[0]), str(_rv_alike.gain))
+_rv_day, _rv_near, _rv_plain = _rv_first("all slabs, sun", "as designed")
+R.check("a gain under a hundredth of the plan's objective is shown and not taken",
+        _rv_near.ceilings is None and 0.005 < _rv_near.gain / abs(_rv_plain[1]) < _rva.MARGIN, f"{_rv_near.gain} of {_rv_plain[1]}")
+with _rv_mock.patch.object(_rva, "MARGIN", 0.0):
+    R.check("null: without the margin the same gain is taken", _rv_first("all slabs, sun", "as designed")[1].ceilings is not None)
+_rv_day, _rv_sun, _rv_plain = _rv_first("one room wanted at 17", "as designed")
+_rv_low, _rv_high = _rv_day.ceilings.low, _rv_day.ceilings.high
+R.check("one room wanted cooler: the ceilings taken lie in its bounds and on a thermostat's step, and the cool room's is the lowest",
+        _rv_sun.ceilings is not None and _rv_sun.gain > _rva.MARGIN * abs(_rv_plain[1]) and (_rv_sun.ceilings >= _rv_low).all() and (_rv_sun.ceilings <= _rv_high).all()
+        and np.array_equal(_rv_sun.ceilings % _rva.SETPOINT_STEP_K, np.zeros_like(_rv_sun.ceilings)) and (_rv_sun.ceilings.argmin(axis=1) == 0).all(), str(_rv_sun))
+
+
+class _RvToy:
+    """A day whose figures are told: the first plan costs 100, the one beside ceilings ``beside``, and its heat without them ``bare``."""
+
+    def __init__(self, beside, bare=200.0, high=23.0):
+        self.ceilings = _rva.Ceilings(np.full((1, 1), np.inf), np.full((1, 1), 21.5), np.full((1, 1), high), np.ones(1, dtype=bool))
+        self.beside, self.bare = beside, bare
+
+    def pump(self, start, setpoints, whole):
+        return (np.zeros(1), 100.0) if np.isinf(setpoints).all() else (np.ones(1), self.beside)
+
+    def scores(self, heat, setpoints):
+        return np.full(len(setpoints), self.bare) if np.isinf(setpoints).all() else (setpoints[:, 0, 0] - 99.0) ** 2
+
+    def warmest(self, heat):
+        return np.full((1, 1), 22.0)
+
+    def played(self, heat, setpoints, moved=None):
+        return (self.beside if heat[0] else 100.0), np.zeros(1)
+
+
+def _rv_toy(*told, **kw):
+    return _rva.choose(_RvToy(*told, **kw), np.zeros(1), None, False)
+
+
+_rv_taken = {beside: _rv_toy(beside).ceilings is not None for beside in (99.2, 99.0, 98.5)}
+R.check("a gain is taken over a hundredth of the plan's objective: not at it, not under it", _rv_taken == {99.2: False, 99.0: False, 98.5: True}, str(_rv_taken))
+
+
+class _RvPair(_RvToy):
+    """Two candidates: from the first plan, 98 by the objective and as dear as it once heat is priced; from the last run, heat 2, told apart."""
+
+    def __init__(self, objective, paid):
+        super().__init__(98.0)
+        self.second = objective, paid
+
+    def pump(self, start, setpoints, whole):
+        return (np.full(1, 2.0), self.second[0]) if start[0] == 5.0 and np.isfinite(setpoints).all() else super().pump(start, setpoints, whole)
+
+    def played(self, heat, setpoints, moved=None):
+        return (self.second[1] if heat[0] == 2.0 else 100.0), np.zeros(1)
+
+
+_rv_pair = {told: _rva.choose(_RvPair(*told), np.full(1, 5.0), np.full((1, 1), 22.0), False).heat.tolist() for told in ((98.5, 90.0), (99.0, 90.0), (98.5, 99.0), (98.5, 98.9))}
+R.check("where the best candidate lives off tomorrow's heat the next one is asked, and each has to gain the margin twice: at it is not over it",
+        _rv_pair == {(98.5, 90.0): [2.0], (99.0, 90.0): [0.0], (98.5, 99.0): [0.0], (98.5, 98.9): [2.0]}, str(_rv_pair))
+_rv_top = _rv_toy(90.0, high=21.7).ceilings
+R.check("a ceiling rounded up to a thermostat's step stops at the room's maximum", _rv_top is not None and _rv_top.tolist() == [[21.7]], str(_rv_top))
+_rv_bare = [(c.ceilings is None, float(c.heat[0]), round(c.gain, 9)) for c in (_rv_toy(90.5), _rv_toy(90.5, 91.0), _rv_toy(100.0, 100.0))]
+R.check("heat that does as well without its ceilings takes the first plan's place, and what they gain is counted from there; heat that only equals it does not",
+        _rv_bare == [(False, 1.0, 9.5), (True, 1.0, 0.5), (True, 0.0, 0.0)], str(_rv_bare))
+
+# A thick slab in a long frost: heat taken out of it today is missed on every later day. Priced as electricity it looks spare.
+_rv_frost = [_rv_plant.WEATHERS["frost, flat price"]] * 6
+_rv_today, _rv_law = _rv_bill("thick slab, sun", _rv_frost)
+R.check("six days of frost over a thick slab cost no more than today", _rv_law.cost <= _rv_today.cost + 0.01, f"{_rv_today} {_rv_law}")
+
+
+def _rv_at_price(day, heat, ends):
+    """Part 1's judge: a kelvin left over is worth the electricity that makes it, up to what its room wants."""
+    (air, slab), house = _rv_plant.at_rest(day.house, float(day.day.out.mean())), day.house
+    full, mass = np.concatenate([air, slab[house.slabs]]), np.concatenate([house.air, house.slab[house.slabs]])
+    return mass * (ends < full) * day.day.price.mean() / day.cop
+
+
+with _rv_mock.patch.object(_rva, "worth", _rv_at_price):
+    _rv_part1 = _rv_plant.lived(_rv_plant.HOUSES["thick slab, sun"], _rv_frost, _rva.choose)
+R.check("null: with the heat left over at the price of electricity the same six days cost more", _rv_part1.cost > _rv_today.cost + 10.0, f"{_rv_today} {_rv_part1}")
+
+# Every row of ``python3 tests/room_plant.py`` is as good as today's or better; these are its corners: surplus, none, short of heat.
+for _rv_name, _rv_sky, _rv_gains in (("sun in one room", "as designed", True), ("one small emitter", "as designed", True), ("two slabs, sun", "spring", True),
+                                     ("one leaky room", "cold", False)):
+    _rv_t, _rv_l = _rv_bill(_rv_name, [_rv_plant.WEATHERS[_rv_sky]] * 2)
+    R.check(f"two days, {_rv_name}, {_rv_sky}: {'cheaper than' if _rv_gains else 'the cost of'} today", _rv_l.cost < _rv_t.cost - 1.0 if _rv_gains else _rv_l.cost == _rv_t.cost, f"{_rv_t} {_rv_l}")
+_rv_t, _rv_l = _rv_bill("thick slab, sun", _rv_plant.TURNING)
+R.check("a known loss, which may only fall: two days of sun and then frost without it, over a thick slab", _rv_l.cost - _rv_t.cost < 16.0, f"{_rv_t} {_rv_l}")
+
+# --- The product's own day ---
+_rv_found = (_RvStat(None), _RvStat(None))
+_rv_house = {"wants": (21.0, 16.0), "sun": (0.3, 4.0)}  # the room wanted cooler is the one the sun heats
+_rv_opt, _rv_in = _rv_plant.chosen(**_rv_house)
+_rv_live = np.asarray(_rv_opt.optimize(inputs=_rv_in).power_schedule)
+_rv_run1 = _rva.plan_rooms(_rv_opt, _rv_in, _rva.Ask(_rv_live, None, _rv_found, None))
+R.check("in the product's house a room wanted cooler gets a ceiling, and the water a shift where the pump runs",
+        _rv_run1.ceilings is not None and _rv_run1.ceilings.shape == (24, 2) and _rv_run1.ceilings[:, 1].max() < _rv_run1.ceilings[:, 0].min()
+        and _rv_run1.command_shift.max() > 0.5 and (_rv_run1.command_shift >= 0.0).all() and not _rv_run1.command_shift[_rv_run1.heat == 0.0].any(), str(_rv_run1))
+_rv_same_opt, _rv_same_in = _rv_plant.chosen((21.0, 21.0))
+_rv_same = _rva.plan_rooms(_rv_same_opt, _rv_same_in, _rva.Ask(np.asarray(_rv_same_opt.optimize(inputs=_rv_same_in).power_schedule), None, _rv_found, None))
+R.check("two rooms alike in the product's house get none, and a heat plan the first search missed is no gain of ceilings",
+        _rv_same.ceilings is None and abs(_rv_same.gain) < 1e-3, str(_rv_same))
+
+
+def _rv_asked(last=None, hours=0.0, found=_rv_found, opt=_rv_opt, **kw):
+    """What one run asks ``choose`` and hands the day it asks about."""
+    seen = []
+    with _rv_mock.patch.object(_rva, "choose", lambda day, *a: seen.append((day, *a)) or _rva.Choice(a[0], None, 0.0)):
+        _rva.plan_rooms(opt, replace(_rv_in, start_time=_rv_in.start_time + timedelta(hours=hours)), _rva.Ask(_rv_live, None, found, last))
+    return seen[0]
+
+
+_rv_steps = replace(_rv_run1, heat=np.arange(24.0), ceilings=np.arange(48.0).reshape(24, 2))
+_rv_second = _rva.plan_rooms(_rv_opt, _rv_in, _rva.Ask(_rv_live, None, _rv_found, _rv_run1))
+R.check("planned again from its own plan and ceilings, the same day gains as much", _rv_second.ceilings is not None and _rv_second.gain > 0.98 * _rv_run1.gain, f"{_rv_second.gain} {_rv_run1.gain}")
+_, _rv_heat, _rv_ceil, _rv_whole = _rv_asked()
+R.check("a first run searches whole from today's plan, without ceilings", np.array_equal(_rv_heat, _rv_live) and _rv_ceil is None and _rv_whole is True)
+_, _rv_heat, _rv_ceil, _rv_whole = _rv_asked(_rv_steps, 6.0)
+R.check("a later run of the day starts from the last one's heat and ceilings, moved on to its own steps",
+        _rv_whole is False and _rv_heat.tolist() == [*range(12, 24), *[23] * 12] and _rv_ceil[:, 0].tolist() == [24.0, 46.0], f"{_rv_whole} {_rv_heat} {_rv_ceil}")
+R.check("the first run of the next day searches whole again", _rv_asked(_rv_steps, 18.0)[3] is True)
+R.check("a last run without ceilings gives its heat alone", _rv_asked(replace(_rv_steps, ceilings=None), 6.0)[2] is None)
+_rv_wrapped = [_rva.RoomPlan(_rv_in.start_time, 0.5, np.arange(float(n)), None, 0.0, None).moved_on(_rv_in.start_time + timedelta(hours=6), n)[0].tolist() for n in (48, 60)]
+R.check("past the end of the last run stands the same clock time a day before",
+        _rv_wrapped == [[*range(12, 48), *range(12)], [*range(12, 60), *range(12, 24)]], str(_rv_wrapped))
+
+_rv_bounds = _rv_asked()[0].ceilings
+R.check("a ceiling is at least the warmest its person wants, and half the band, and at most the room's maximum",
+        _rv_bounds.low.tolist() == [[21.5, 16.5]] * 2 and _rv_bounds.high.tolist() == [[23.0, 18.0]] * 2 and np.isinf(_rv_bounds.found).all(), str(_rv_bounds))
+
+
+def _rv_lowest(bare, state=None, widen=(), **house):
+    """The lowest ceilings of a run in the house as its mode leaves it; ``bare``: its rooms on the house's own figures."""
+    p = _rv_opt.model.params
+    figures = ("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c")
+    groups = tuple(replace(g, **dict.fromkeys(figures)) for g in p.zone_groups) if bare else p.zone_groups
+    home = replace(_rv_opt.config, **{"target_temp": 21.0, "comfort_temp_day": 21.0, "comfort_temp_night": 20.0, "min_temp": 19.0, "max_temp": 23.0, **house},
+                   zones=_rv_comforts(groups))
+    bands = _nz_away.solve_bands(home, p, state, widen)[0]
+    return _rv_asked(opt=type(_rv_opt)(type(_rv_opt.model)(replace(p, zone_groups=groups)), replace(home, **bands)))[0].ceilings.low[0].tolist()
+
+
+from heatpump_optimizer.zone_solver import zone_comforts as _rv_comforts  # noqa: E402
+
+_rv_away = {hours: _nz_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, hours_until_return=hours,
+                                      return_time=None if hours is None else _rv_in.start_time + timedelta(hours=hours)) for hours in (None, 12.0, 72.0)}
+_rv_lows = {bare: [_rv_lowest(bare, state) for state in (None, *_rv_away.values())] for bare in (True, False)}
+R.check("away, with a return in the plan, after it or none known, the lowest ceiling is the one at home: for rooms on the house's figures and on their own",
+        _rv_lows == {True: [[21.5, 21.5]] * 4, False: [[21.5, 16.5]] * 4}, str(_rv_lows))
+_rv_lows = [_rv_lowest(True, _rv_away[None], comfort_temp_day_weekend=22.0, comfort_temp_night_weekend=20.0), _rv_lowest(False, None, (1.5, 1.0), min_temp=21.2),
+            _rv_lowest(False, None, (), min_temp=21.2)]
+R.check("so are the weekend's wish, and the floor of the house that an economy or an open window lowers",
+        _rv_lows[0] == [22.5, 22.5] and _rv_lows[1] == _rv_lows[2], str(_rv_lows))
+_rv_over_slab = _rv_asked(opt=_rv_plant.chosen(slabs=(1,))[0])[0]
+_rv_still, _rv_moved = _rv_over_slab.played(_rv_live, _rv_over_slab.ceilings.found), [_rv_over_slab.played(_rv_live, _rv_over_slab.ceilings.found, (k, 1.0))[1] for k in range(3)]
+_rv_kept = np.array(_rv_moved) - _rv_still[1]
+R.check("a day is played from a house one node of which starts warmer: each room's air, then each slab; what is left of it at the end is a part, and its own the most for the slab",
+        len(_rv_still[1]) == 3 and (_rv_kept > 0.0).all() and (_rv_kept < 1.0).all() and _rv_kept[2].argmax() == 2, str(_rv_kept))
+_rv_seen = _rv_asked(found=(_RvStat(20.0), _RvStat(19.0, answers=False)))[0]
+R.check("a thermostat stands where it was found; one that does not answer is neither ours nor counted for flow",
+        _rv_seen.ceilings.found[0].tolist() == [20.0, 19.0] and _rv_seen.law.ours.tolist() == [True, False] and _rv_seen.law.flow.tolist() == [1.0, 0.0], str(_rv_seen.law))
+_rv_seen = _rv_asked(found=(_RvStat(None, off=True), _RvStat(None)))[0]
+R.check("one that is off is closed and not ours", _rv_seen.ceilings.found[0, 0] == -np.inf and _rv_seen.law.ours.tolist() == [False, True])
+_rv_fire = replace(_rv_in, forecast=replace(_rv_in.forecast, external_heat_kw=np.array([0.0] * 20 + [1.0] * 4)))
+with _rv_mock.patch.object(_rva, "choose", lambda day, *a: _rva.Choice(a[0], None, float(day.ceilings.low[1, 1] - day.ceilings.low[0, 1]))):
+    _rv_gap = _rva.plan_rooms(_rv_opt, _rv_fire, _rva.Ask(_rv_live, None, _rv_found, None)).gain
+R.check("in a block with heat the pump cannot turn down every ceiling is at its maximum", _rv_gap == 1.5, str(_rv_gap))
+
+# Hot water: its plan stands, and the rooms' is solved and priced beside it.
+_rv_hot_opt, _rv_hot_in = _rv_plant.chosen(hot_water=True, **_rv_house)
+_rv_hot = _rv_hot_opt.optimize(inputs=_rv_hot_in)
+_rv_tap, _rv_beside = np.asarray(_rv_hot.dhw_power_schedule), []
+_rv_space = type(_rv_hot_opt)._solve_space
+with _rv_mock.patch.object(type(_rv_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: _rv_beside.append((dhw, warm)) or _rv_space(self, dhw, warm, *a, **k)):
+    _rv_hot_run = _rva.plan_rooms(_rv_hot_opt, _rv_hot_in, _rva.Ask(np.asarray(_rv_hot.power_schedule), _rv_tap, _rv_found, None))
+    _rv_whole_runs, _rv_beside = [warm for _, warm in _rv_beside], [d for d, _ in _rv_beside]
+R.check("with hot water the charges do not move, and the rooms still get their ceilings",
+        _rv_tap.sum() > 0.5 and _rv_beside and all(d is _rv_beside[0] and np.array_equal(d, _rv_tap) for d in _rv_beside) and _rv_hot_run.ceilings is not None
+        and all(warm is None for warm in _rv_whole_runs), f"{_rv_tap.sum()} {_rv_hot_run}")
+_rv_quick = []
+with _rv_mock.patch.object(_rva, "choose", lambda day, heat, last, whole: _rva.Choice(heat, None, day.pump(heat, day.ceilings.found, False)[1])):
+    with _rv_mock.patch.object(type(_rv_opt), "_solve_space", lambda self, dhw, warm, h, *a, **k: _rv_quick.append((float(dhw.sum()), warm is not None, h.extra_starts)) or (warm, "optimal", 1.0)):
+        _rva.plan_rooms(_rv_hot_opt, _rv_hot_in, _rva.Ask(np.asarray(_rv_hot.power_schedule), _rv_tap, _rv_found, None))
+        _rva.plan_rooms(_rv_opt, _rv_in, _rva.Ask(_rv_live, None, _rv_found, None))
+R.check("a quick solve starts from the plan in hand alone, beside the hot water's plan or beside none",
+        _rv_quick == [(float(_rv_tap.sum()), True, None), (0.0, True, None)], str(_rv_quick))
+with _rv_mock.patch.object(type(_rv_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: (a[2], "failed (planted)", 0.0)):
+    try:
+        _rva.plan_rooms(_rv_hot_opt, _rv_hot_in, _rva.Ask(np.asarray(_rv_hot.power_schedule), _rv_tap, _rv_found, None))
+        _rv_failed = "planned"
+    except RuntimeError as _rv_err:
+        _rv_failed = str(_rv_err)
+R.check("a pump solve that failed is no plan", "failed (planted)" in _rv_failed, _rv_failed)
+
+try:
+    with _rv_mock.patch.object(type(_rv_opt), "optimize", lambda self, inputs: None):
+        _rv_failed = str(_rva.plan_rooms(_rv_opt, _rv_in, _rva.Ask(_rv_live, None, _rv_found, None)))
+except RuntimeError as _rv_err:
+    _rv_failed = str(_rv_err)
+R.check("a solve that ends before the run took its place is no plan", "ended before" in _rv_failed, _rv_failed)
+
+# --- Who enters ---
+_rv_driven = _RvConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control"})
+
+
+def _rv_why(config=_rv_driven, cooling=False, **house):
+    return _rva.refusal(_rv_plant.chosen(**house)[0].model.params, config, cooling=cooling)
+
+
+_rv_got = {
+    "enters": _rv_why(), "valve": [_rv_why(mixing_valve_mode=mode) for mode in _rv_valve.THROTTLING_MODES], "flow": _rv_why(share=0.4), "flow enough": _rv_why(share=0.5),
+    "cooling": _rv_why(cooling=True), "observe": _rv_why(_RvConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "observe"})),
+    "room setpoint": [_rv_why(_RvConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control", _br_const.CONF_SPACE_SETPOINT_ENTITY: "number.x", _br_const.CONF_SPACE_SETPOINT_UNIT: unit}))
+                      for unit in ("indoor", "flow")],
+}
+R.check("a house stays out behind a throttling valve, short of flow, and where the pump does not follow the plan",
+        _rv_got == {"enters": None, "valve": ["throttled_valve"] * len(_rv_valve.THROTTLING_MODES), "flow": "minimum_flow", "flow enough": None, "cooling": "pump_not_driven",
+                    "observe": "pump_not_driven", "room setpoint": ["pump_not_driven", None]}, str(_rv_got))
+_rv_group = _rv_opt.model.params.zone_groups[0]
+_rv_slot = _rv_group.actuation_slot
+_rv_mine = [_rva.controlled(g) for g in (
+    _rv_group, replace(_rv_group, actuation_slot=None), replace(_rv_group, actuation_slot=replace(_rv_slot, control_mode="monitor")),
+    replace(_rv_group, rooms=("climate.a", "climate.b")), replace(_rv_group, actuation_slot=replace(_rv_slot, climate_entities=("climate.a", "climate.b"))))]
+R.check("a room is controlled where a person chose it: one room, one thermostat", _rv_mine == [True, False, False, False, False], str(_rv_mine))
+
+# --- The live plan knows nothing of it ---
+_rv_bare = _rv_plant.chosen(mode="monitor")
+_rv_plans = [o.optimize(inputs=i) for o, i in (_rv_plant.chosen(), _rv_bare)]
+R.check("the plan that runs is to the bit the plan of the same house with no room chosen",
+        _rv_plans[0].power_schedule == _rv_plans[1].power_schedule and _rv_plans[0].objective_value == _rv_plans[1].objective_value
+        and _rv_plans[0].zone_temps == _rv_plans[1].zone_temps)
+
+# ---------------------------------------------------------------------
+R.section("R13-NZONE-ROOM-LAW: the rooms are planned behind the live plan, and give way to whoever asks")
+
+import inspect as _rv_inspect  # noqa: E402
+
+from harness import _LC_DATA as _RVR_DATA  # noqa: E402
+from heatpump_optimizer import diagnostics as _rvr_diag, inputs as _rvr_in, solve_gate as _rvr_gate  # noqa: E402
+
+_rvr_driven = _RvConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control"})
+_rvr_opt, _rvr_inputs = _rv_plant.chosen()
+_rvr_live = SimpleNamespace(power_schedule=[1.0] * 24, dhw_power_schedule=None)
+
+
+class _RvrOwner:
+    """What a shadow and a gate hang on."""
+
+
+def _rvr_record(hours=0.0, budget=None, opt=_rvr_opt):
+    return SimpleNamespace(params=opt.model.params, config=opt.config, inputs=_br_replace(
+        _rvr_inputs, start_time=_rvr_inputs.start_time + timedelta(hours=hours), limits=_br_replace(_rvr_inputs.limits, work_budget=budget)))
+
+
+def _rvr_plan(hours=0.0, ceilings=None):
+    return _rva.RoomPlan(_rvr_inputs.start_time + timedelta(hours=hours), 0.5, np.ones(24), ceilings, 0.25, None)
+
+
+async def _rvr_review(owner, gate, record, run, *, config=_rvr_driven, cooling=False, read=lambda: [_RvStat(20.0), _RvStat(19.0)], log=None):
+    """One cycle's turn of it, as ``_run_what_if`` gives it."""
+    log = [] if log is None else log
+
+    async def tell():
+        log.append("published")
+
+    async def solve(fn, optimizer, inputs, ask):
+        log.append(ask)
+        return await run() if _rv_inspect.iscoroutinefunction(run) else run()
+
+    async with _rvr_gate.what_if_time(gate, 30.0):
+        await _rva.review(owner, gate, record, _rvr_live, config, cooling, read, tell, solve)
+    return log
+
+
+def _rvr_state(owner):
+    shadow = _rva._SHADOWS.get(owner)
+    return None if shadow is None else (shadow.reason, shadow.block is not None, shadow.plan is not None)
+
+
+_rvr_own, _rvr_g = _RvrOwner(), _rvr_gate.SolveGate()
+_rvr_log = _asyncio.run(_rvr_review(_rvr_own, _rvr_g, _rvr_record(), _rvr_plan))
+R.check("a due run publishes what the cycle knows first, then plans from today's plan and the thermostats as read",
+        _rvr_log[0] == "published" and _rvr_log[1].heat.tolist() == [1.0] * 24 and _rvr_log[1].hot_water is None and _rvr_log[1].last is None
+        and _rvr_log[1].thermostats == (_RvStat(20.0), _RvStat(19.0)) and _rvr_state(_rvr_own) == ("no_gain", True, True), f"{_rvr_log} {_rvr_state(_rvr_own)}")
+_rvr_same, _rvr_next = _asyncio.run(_rvr_review(_rvr_own, _rvr_g, _rvr_record(5.5), _rvr_plan)), _asyncio.run(_rvr_review(_rvr_own, _rvr_g, _rvr_record(6.0), _rvr_plan))
+R.check("once in a block of six hours, and the next block starts from the last run", _rvr_same == [] and _rvr_next[1].last is not None, f"{_rvr_same} {_rvr_next}")
+_rvr_g.background_taken = False
+_asyncio.run(_rvr_review(_rvr_own, _rvr_g, _rvr_record(24.0), lambda: _rvr_plan(24.0, np.ones((24, 2)))))
+R.check("a plan with ceilings has no reason against it", _rvr_state(_rvr_own) == (None, True, True), str(_rvr_state(_rvr_own)))
+R.check("its time never makes the machine slow for the what-ifs", _rvr_g.took == {} and _rvr_g.turn is None and _rvr_g.background_taken)
+
+
+async def _rvr_quiet():
+    """Runs that must not start: a fixed budget, a cycle already spent, and another what-if under way."""
+    out = []
+    for name, record, config, cooling, spend in (
+            ("shortened_plan", _rvr_record(budget=1000.0), _rvr_driven, False, None), ("pump_not_driven", _rvr_record(), _RvConfig.from_mapping({}), False, None),
+            ("cooling", _rvr_record(), _rvr_driven, True, None), ("spent", _rvr_record(), _rvr_driven, False, "spent"), ("turn", _rvr_record(), _rvr_driven, False, "turn"),
+            ("not chosen", _rvr_record(opt=_rv_plant.chosen(mode="monitor")[0]), _rvr_driven, False, None)):
+        owner, gate, log = _RvrOwner(), _rvr_gate.SolveGate(), []
+        async with _rvr_gate.what_if_time(gate, 30.0):
+            if spend == "spent":
+                gate.background_taken = True
+            elif spend == "turn":
+                gate.slow, gate.turn = True, _rvr_gate.Turn("tile", gate.asked, True)
+
+            async def unasked(*_):
+                log.append("ran")
+
+            await _rva.review(owner, gate, record, _rvr_live, config, cooling, lambda: log.append("read") or [], unasked, unasked)
+        out.append((name, log, _rvr_state(owner)))
+    return out
+
+
+_rvr_got = _asyncio.run(_rvr_quiet())
+R.check("it says why it does not run, waits its turn in silence, and reads nothing in a house where no room is chosen", _rvr_got == [
+    ("shortened_plan", [], ("shortened_plan", False, False)), ("pump_not_driven", [], ("pump_not_driven", False, False)), ("cooling", [], ("pump_not_driven", False, False)),
+    ("spent", [], (None, False, False)), ("turn", [], (None, False, False)), ("not chosen", [], None)], str(_rvr_got))
+
+
+async def _rvr_ended(ask):
+    """A run that would take a minute, with ``ask(gate)`` made while it runs: that the cycle went on, how long it held the worker, and what it left."""
+    owner, other = _RvrOwner(), _RvrOwner()
+    gate = _rvr_gate.gate_for(owner)
+    job = _asyncio.ensure_future(_rvr_review(owner, gate, _rvr_record(), _rvr_sleep))
+    await _asyncio.sleep(0.02)
+    began = _asyncio.get_running_loop().time()
+    ran = gate.yielding is not None
+    await ask(gate, _rvr_gate.gate_for(other))
+    [came] = await _asyncio.wait_for(_asyncio.gather(job, return_exceptions=True), 5.0)
+    return not isinstance(came, BaseException), ran, _asyncio.get_running_loop().time() - began < 1.0, _rvr_state(owner), gate.took, gate.worker_fallbacks
+
+
+async def _rvr_sleep():
+    await _asyncio.sleep(60.0)
+
+
+async def _rvr_person(gate, other):
+    async with _rvr_gate.user_slot(gate):
+        pass
+
+
+async def _rvr_other_pump(gate, other):
+    _rvr_gate.begin_solve(other)
+
+
+async def _rvr_refresh(gate, other):
+    _rvr_gate.absorb_request(gate, True)
+
+
+async def _rvr_due(gate, other):
+    gate.what_if.reschedule(0.0)
+
+
+_rvr_got = {name: _asyncio.run(_rvr_ended(ask)) for name, ask in (("a person's what-if", _rvr_person), ("a second pump's live solve", _rvr_other_pump),
+                                                                ("a refresh", _rvr_refresh), ("the next cycle", _rvr_due))}
+R.check("a person's what-if, a second pump's solve or a refresh ends a run at once, and it is owed still; one that took the whole interval is not tried again in its block",
+        _rvr_got == {**{n: (True, True, True, (None, False, False), {}, 0) for n in ("a person's what-if", "a second pump's live solve", "a refresh")},
+                    "the next cycle": (True, True, True, ("too_slow", True, False), {}, 0)}, str(_rvr_got))
+
+
+def _rvr_broken():
+    raise _br_co.ProcessWorkerUnavailable("planted")
+
+
+_rvr_own2, _rvr_g2 = _RvrOwner(), _rvr_gate.SolveGate()
+_asyncio.run(_rvr_review(_rvr_own2, _rvr_g2, _rvr_record(), _rvr_broken))
+R.check("a worker that fails is no plan and no failure of the live solve's, and says why",
+        _rvr_state(_rvr_own2) == ("ProcessWorkerUnavailable: planted", False, False) and _rvr_g2.worker_fallbacks == 0 and _rvr_g2.yielding is None)
+
+
+def _rvr_tried(hours, run):
+    """The hours at which a run was tried, of ``hours``, each one cycle, and the cycles whose turn was left to the tile behind it."""
+    owner, gate, tried, left = _RvrOwner(), _rvr_gate.SolveGate(), [], 0
+    for hour in hours:
+        tried += [hour] if _asyncio.run(_rvr_review(owner, gate, _rvr_record(hour), lambda: run(hour))) else []
+        left += not gate.background_taken
+    return tried, left, _rvr_state(owner)
+
+
+_rvr_got = _rvr_tried([0.5 * n for n in range(200)], lambda hour: _rvr_broken())
+R.check("a run that fails every time is tried again after a pause that doubles up to a day, and leaves the other cycles' turns to the price tile",
+        _rvr_got == ([0.0, 1.0, 3.0, 7.0, 15.0, 31.0, 55.0, 79.0], 192, ("ProcessWorkerUnavailable: planted", False, False)), str(_rvr_got))
+_rvr_got = _rvr_tried([0.5 * n for n in range(28)], lambda hour: _rvr_plan(hour) if hour == 3.0 else _rvr_broken())
+R.check("one that finished ends the row: the next to fail is tried again after the first pause", _rvr_got[0] == [0.0, 1.0, 3.0, 6.0, 7.0, 9.0, 13.0], str(_rvr_got))
+_rvr_got = _rvr_tried([5.0, 5.0, 2.0, 2.5, 3.0], lambda hour: _rvr_broken())
+R.check("a clock set back does not lengthen the pause, which begins with the failed run's own step", _rvr_got[0] == [5.0, 2.0], str(_rvr_got))
+
+# A thermostat that falls silent is planned at the last setpoint it told.
+_rvr_own3, _rvr_g3 = _RvrOwner(), _rvr_gate.SolveGate()
+_rvr_logs = [_asyncio.run(_rvr_review(_rvr_own3, _rvr_g3, _rvr_record(hours), _rvr_plan, read=lambda said=said: said)) for hours, said in (
+    (0.0, [_RvStat(20.0), _RvStat(None, False)]), (6.0, [_RvStat(None, False), _RvStat(19.0, False)]), (12.0, [_RvStat(22.0, False), _RvStat(18.0)]), (18.0, [_RvStat(None, False)] * 2))]
+R.check("a silent thermostat is planned at the setpoint it last told, at what its neighbours in the group tell where it never did, and as open where none does",
+        [log[1].thermostats for log in _rvr_logs] == [(_RvStat(20.0), _RvStat(None, False)), (_RvStat(20.0, False), _RvStat(19.0, False)),
+                                                     (_RvStat(20.0, False), _RvStat(18.0)), (_RvStat(20.0, False), _RvStat(18.0, False))], str([log[1].thermostats for log in _rvr_logs]))
+_rvr_log = _asyncio.run(_rvr_review(_rvr_own3, _rvr_g3, _rvr_record(24.0), _rvr_plan, read=lambda: [_RvStat(23.0, False, stale=True), _RvStat(None, False)]))
+_rvr_log += _asyncio.run(_rvr_review(_rvr_own3, _rvr_g3, _rvr_record(30.0), _rvr_plan, read=lambda: [_RvStat(None, False)] * 2))
+R.check("one without a fresh room temperature is planned at what it is set to now, and that is the last it told",
+        [_rvr_log[1].thermostats[0], _rvr_log[3].thermostats[0]] == [_RvStat(23.0, False, stale=True), _RvStat(23.0, False)], str(_rvr_log))
+
+
+def _rvr_climate(target, mode="heat", celsius=20.0, hours=0.0):
+    return FakeState(mode, last_reported=datetime.now(timezone.utc) - timedelta(hours=hours), attributes={"temperature": target, "current_temperature": celsius})
+
+
+def _rvr_read(states, **group):
+    spec = _br_replace(_rvr_opt.model.params.zone_groups[0], **group)
+    return _rvr_in.read_setpoints(_rvr_in.InputReader(FakeHass(states), {}), [spec])[0]
+
+
+_rvr_two = {"rooms": ("climate.r0", "climate.b", "sensor.c")}
+_rvr_got = [
+    _rvr_read({"climate.r0": _rvr_climate(21.5)}), _rvr_read({}), _rvr_read({"climate.r0": _rvr_climate(21.5, "off")}), _rvr_read({"climate.r0": _rvr_climate(None)}),
+    _rvr_read({"climate.r0": _rvr_climate(21.5), "climate.b": _rvr_climate(19.0)}, **_rvr_two), _rvr_read({"climate.r0": _rvr_climate(21.5), "climate.b": _rvr_climate(19.0, "off")}, **_rvr_two),
+    _rvr_read({"climate.r0": _rvr_climate(21.5)}, **_rvr_two), _rvr_read({}, rooms=("sensor.c",), actuation_slot=None)]
+R.check("a group's setpoint is the lowest of its thermostats that run; off only where all are; silent where one does not read or tells none; open without one",
+        _rvr_got == [_RvStat(21.5), _RvStat(None, False), _RvStat(None, True, True), _RvStat(None, False), _RvStat(19.0), _RvStat(21.5), _RvStat(21.5, False), _RvStat(None)], str(_rvr_got))
+
+_rvr_old = _rvr_in.QUIET_STORE_MAX_AGE_MINUTES / 60.0
+_rvr_got = [_rvr_read({"climate.r0": _rvr_climate(21.5, **room)}) for room in (
+    {"celsius": None}, {"celsius": 85.0}, {"hours": _rvr_old + 0.1}, {"hours": _rvr_old - 0.1}, {"mode": "off", "celsius": None})]
+_rvr_got.append(_rvr_read({"climate.r0": _rvr_climate(21.5), "climate.b": _rvr_climate(19.0, celsius=None)}, **_rvr_two))
+R.check("a thermostat whose room temperature is missing, a fault code or too old does not answer, by the rule of every room thermometer; what it is set to is kept",
+        _rvr_got == [_RvStat(21.5, False, stale=True)] * 3 + [_RvStat(21.5), _RvStat(None, False, True, True), _RvStat(19.0, False, stale=True)], str(_rvr_got))
+
+# In the coordinator: after the fuse question and before the price tile, through the worker, seen in diagnostics alone.
+_rvr_coord = _br_co.HeatPumpOptimizerCoordinator(FakeHass({}), _DsFakeEntry(data={**_RVR_DATA, _br_const.CONF_PUMP_DUTY_MODE: "control"}, entry_id="rs"))
+_asyncio.run(_rvr_coord._solve_tail(_rvr_record()))
+_rvr_steps = [getattr(step.func, "__name__", "") for step, _ in _rvr_gate.gate_for(_rvr_coord).extras]
+R.check("the run stands between the fuse question and the price tile", _rvr_steps == ["_maybe_run_fuse_advisor", "_plan_rooms", "_maybe_refresh_price_tile"], str(_rvr_steps))
+_rvr_sent = []
+
+
+async def _rvr_worker(hass, fn, *args):
+    _rvr_sent.append((fn, args))
+    return _rvr_plan(0.0, np.array([[21.5, np.inf]] * 24))
+
+
+_rvr_coord._optimization_result = _rvr_live
+with _rv_mock.patch.object(_br_co, "_await_process", _rvr_worker), _rv_mock.patch.object(_br_co, "_publish_uncycled", _rv_mock.AsyncMock()):
+    _asyncio.run(_br_co._plan_rooms(_rvr_coord, _rvr_record()))
+R.check("the coordinator sends it to the worker and never to a thread of Home Assistant", [fn for fn, _ in _rvr_sent] == [_rva.plan_rooms], str(_rvr_sent))
+_rvr_groups = _rvr_opt.model.params.zone_groups
+_rvr_view = _rva.diagnostics_view(_rvr_coord, _rvr_groups)
+R.check("diagnostics show a series for each room with a thermostat, the gain and when it was planned",
+        _rvr_view == {"reason": None, "room_ceilings": {"g0": [21.5] * 24}, "room_gain": 0.25, "command_shift": None, "planned_at": _rvr_inputs.start_time.isoformat()}, str(_rvr_view))
+_rvr_empty = [_rva.diagnostics_view(_RvrOwner(), _rvr_groups), _rva.diagnostics_view(_rvr_coord, [_br_replace(g, actuation_slot=None) for g in _rvr_groups])]
+R.check("null: nothing is shown for a house that never had a run due, or with no room chosen", _rvr_empty == [None, None] and "room_plan" in dict(_rvr_diag._VIEWS), str(_rvr_empty))
+_rvr_waits = _rva.diagnostics_view(_rvr_own2, _rvr_groups)
+R.check("before its first plan a house shows the reason alone", _rvr_waits is not None and {name: value for name, value in _rvr_waits.items() if value is not None} == {"reason": "ProcessWorkerUnavailable: planted"}, str(_rvr_waits))
+
 
 R.section("R13-HOTFIX-LIVE-1: why now names what raised the lower limit, and from which setting (#5066)")
 # The reported house: a lower limit of 19.5 C, a target of 21 C and a humidity whose mold floor is over the target.

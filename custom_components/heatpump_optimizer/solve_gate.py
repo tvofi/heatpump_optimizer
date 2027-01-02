@@ -184,6 +184,8 @@ class SolveGate:
     slow: bool = False
     #: What this cycle's what-if is asked under; a paced one begun under another is started over.
     asked: Any = None
+    #: A running solve that gives way to any other ask (``until_asked``).
+    yielding: asyncio.Future[Any] | None = None
     #: The admitted what-if; a paced one stays until its last solve.
     turn: Turn | None = None
     #: Each what-if's measured seconds (the interval, for one it ended), when, and whether they were one solve's alone.
@@ -289,6 +291,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     if absorb_request(gate, False):
         return False
     gate.solving = True
+    give_way()
     gate.solve_began = time.monotonic()
     gate.entry_mode = mode
     gate.background_taken = False
@@ -473,6 +476,13 @@ def take_trailing(gate: SolveGate) -> bool:
     return trailing
 
 
+def _take_background(gate: SolveGate) -> None:
+    """Spend the cycle's background budget, whose time limit starts now."""
+    gate.background_taken = True
+    if gate.what_if is not None:
+        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
+
+
 def admit_background(gate: SolveGate, name: str) -> Turn | None:
     """The turn in which the background what-if ``name`` may solve now, or None: once per main solve.
 
@@ -482,14 +492,42 @@ def admit_background(gate: SolveGate, name: str) -> Turn | None:
     going = under_way(gate)
     if gate.background_taken or too_slow(gate, name) or going not in (None, name):
         return None
-    gate.background_taken = True
-    if gate.what_if is not None:
-        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
+    _take_background(gate)
     if gate.turn is None or going is None:
         gate.turn = Turn(name, gate.asked, gate.slow)
     turn = gate.turn
     turn.resume()
     return turn
+
+
+def admit_yielding(gate: SolveGate) -> bool:
+    """Whether a solve that gives way may take this cycle's background budget. It has no ``Turn``, so its time never
+    makes the machine slow for the what-ifs; one of those under way goes first."""
+    if gate.background_taken or under_way(gate) is not None:
+        return False
+    _take_background(gate)
+    return True
+
+
+def give_way() -> None:
+    """End every entry's yielding solve: all of them share one worker, and an ask that someone waits for now needs it."""
+    for gate in list(_GATES.values()):
+        if gate.yielding is not None:
+            gate.yielding.cancel()
+
+
+async def until_asked[T](gate: SolveGate, solve: Awaitable[T]) -> T | None:
+    """``solve``'s result, or None where another ask ended it (``give_way``). Its own fault and the caller's own cancel are raised."""
+    job = asyncio.ensure_future(solve)
+    gate.yielding = job
+    try:
+        return await job
+    except asyncio.CancelledError:
+        if (task := asyncio.current_task()) is not None and task.cancelling():
+            raise
+        return None
+    finally:
+        gate.yielding = None
 
 
 @asynccontextmanager
@@ -504,6 +542,7 @@ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
     if not user:
         yield True
         return
+    give_way()
     freed = gate.user_freed
     gate.user_waiting += 1
     ticket = gate.user_waiting

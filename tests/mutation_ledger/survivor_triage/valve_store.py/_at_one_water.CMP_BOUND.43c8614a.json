@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_at_one_water CMP_BOUND 43c8614a",
+  "old": "        still = drawing & ((at_water := line * (water_c - node)) > unaided_kw)",
+  "reason": "Equivalent (CMP_BOUND, `>` to `>=`). The two differ only where the common water brings a circuit exactly what the tank alone gave it. Then `at_water` and `unaided_kw` are the same figure, so the round gives the circuit the same heat, and leaving it in or out of the next round solves the same balance: the heat it is left out with is the heat it would take at that water. Every check of `tests/features_surface.py`'s step-kernel block, 400 states of ten houses, and of `tests/guard_pins.py`'s holds under the mutant.",
+  "verdict": "equivalent"
+}

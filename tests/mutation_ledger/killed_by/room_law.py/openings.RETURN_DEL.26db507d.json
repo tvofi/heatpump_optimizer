@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:openings RETURN_DEL 26db507d",
+  "killed_by": "tests/features_model.py",
+  "old": "    return _opened(setpoints + np.where(short, high, 0.0) * ours[:, None], air)",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_model.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
+}

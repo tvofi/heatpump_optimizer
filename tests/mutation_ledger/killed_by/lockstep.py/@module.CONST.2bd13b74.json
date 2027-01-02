@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/lockstep.py:<module> CONST 2bd13b74",
+  "killed_by": "tests/guard_pins.py",
+  "old": "MAX_BATCH_ROWS = 388",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`MAX_BATCH_ROWS = 776`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

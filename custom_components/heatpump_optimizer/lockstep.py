@@ -22,6 +22,8 @@ from typing import Any
 
 import numpy as np
 
+from . import work
+
 _LOGGER = logging.getLogger(__name__)
 
 #: Slept each time a run ends beside others, seconds. A run is Python-heavy and
@@ -96,10 +98,10 @@ class _Shared:
         return self.lanes[self.index].ask(self.asks, rows, args)
 
 
-#: Maximum rows evaluated in one concatenated batch call (one 24h/15m
-#: gradient batch plus its base row), keeping concurrent lanes from multiplying
+#: Maximum rows evaluated in one concatenated batch call (four 24h/15m
+#: gradient batches, each with its base row), keeping concurrent lanes from multiplying
 #: ``simulate_trajectory_batch`` peak memory.
-MAX_BATCH_ROWS = 97
+MAX_BATCH_ROWS = 388
 
 
 def _evaluate_chunk(lanes: Sequence[_Lane]) -> None:
@@ -258,21 +260,34 @@ def ranked_starts(
     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
 
 
-def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
-    """What ``count`` works give one after the other, most of them run side by side.
+def side_by_side(works: Sequence[Callable[[Any], Any]]) -> list[Any]:
+    """Each work's result, one batch for what all ask. Under a budget they run one after the other, since each takes its share of
+    what the ones before it left. The first that raised raises here."""
+    if work.current().budget is None:
+        ran = run_together(works)
+    else:
+        ran = [run_together([one])[0] for one in works]
+    for outcome in ran:
+        if isinstance(outcome, Exception):
+            raise outcome
+    return ran
 
-    ``work(index, turned, shared)`` returns its result and whether it is
-    turned; once one is, every later work runs turned. The first runs alone,
-    as it mostly tells which way the others go; one that finished unturned
-    behind a later turn runs again.
+
+def run_in_order(descend: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+    """What ``count`` works give one after the other, run side by side.
+
+    ``descend(index, turned, shared)`` returns its result and whether it is
+    turned; once one is, every later work runs turned: one that finished unturned
+    behind a turn runs again. Under a budget each waits for the one before it.
     """
     ran: list[Any] = []
-    for part in (range(1), range(1, count)):
-        if part.start and part:
-            time.sleep(PAUSE_S)
-        ran += run_together([partial(work, i, _turned(ran)) for i in part])
+    if work.current().budget is not None:
+        for i in range(count):
+            ran += run_together([partial(descend, i, _turned(ran))])
+        return ran
+    ran = run_together([partial(descend, i, False) for i in range(count)])
     overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
-    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
+    for i, again in zip(overtaken, run_together([partial(descend, i, True) for i in overtaken])):
         ran[i] = again
     return ran
 
@@ -289,11 +304,3 @@ def evaluations_in_order(starts: Sequence[Any]) -> int:
 def _turned(ran: list[Any]) -> bool:
     """Whether any of these runs turned; one that raised did not."""
     return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)
-
-
-def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
-    """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
-    outcomes: list[Any] = []
-    for index in range(count):
-        outcomes += run_together([partial(work, index, _turned(outcomes))])
-    return outcomes

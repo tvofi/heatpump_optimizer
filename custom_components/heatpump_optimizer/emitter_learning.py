@@ -39,6 +39,7 @@ from .emitters import (
 from .external_heat import wood_surplus_k
 from .heat_energy import Attribution, store_heat_kw
 from .valve_store import buffer_loss_kw
+from .zone_groups import zone_arrays
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
@@ -271,10 +272,9 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
 
 def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
     groups = p.zone_groups
-    total_loss = sum(g.ua_share for g in groups) or 1.0
     total_area = sum(g.area_share for g in groups) or float(len(groups) or 1)
     out: list[ZoneSpec] = []
-    for g, nameplate in zip(groups, nzone_nameplate_uas(p)):
+    for g, nameplate, loss in zip(groups, nzone_nameplate_uas(p), p.zone_loss_bases):
         is_slab = g.emitter_kind == "slab"
         kind = EMITTER_FLOOR if is_slab else EMITTER_RADIATORS
         ua1 = nzone_first_ua(p, g)
@@ -282,7 +282,7 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
             zone_id=g.group_id,
             first_values=((kind, float(ua1), 0.0),),  # the plan runs every group on a straight line
             air_mass_kwh_per_k=float(g.thermal_mass_kwh_per_k),
-            configured_loss_kw_per_k=float(p.heat_loss_coefficient * g.ua_share / total_loss),
+            configured_loss_kw_per_k=float(loss),
             internal_gain_kw=float(p.internal_gains * g.area_share / total_area),
             slab_mass_kwh_per_k=float(g.slab_mass_kwh_per_k) if is_slab else 0.0,
             slab_transfer_kw_per_k=float(g.slab_transfer_kw_per_k) if is_slab else 0.0,
@@ -339,20 +339,6 @@ def _zone_unit_draw(
     return total, slab_kw, rad_kw, rad_xw
 
 
-def _exchange_matrix(p: ThermalParameters) -> tuple[tuple[float, ...], ...]:
-    if p.nzone_active:
-        ids = {g.group_id: i for i, g in enumerate(p.zone_groups)}
-        n = len(p.zone_groups)
-        mat = [[0.0] * n for _ in range(n)]
-        for i, g in enumerate(p.zone_groups):
-            for other, cond in g.adjacency:
-                j = ids.get(other)
-                if j is not None and j != i:
-                    mat[i][j] = mat[j][i] = float(cond)
-        return tuple(tuple(row) for row in mat)
-    return ((0.0, float(p.inter_zone_transfer)), (float(p.inter_zone_transfer), 0.0)) if p.two_zone_enabled else ((0.0,),)
-
-
 def make_sample(
     p: ThermalParameters, hour: float, *, tank_c: float | None, outlet_c: float | None,
     rooms_c: tuple[float | None, ...], outdoor_c: float, pump_heat_kw: float | None,
@@ -371,7 +357,7 @@ def make_sample(
         tank_capacity_kwh_per_k=buffer_capacity(p),
         tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
         house_loss_scale=float(p.house_heat_loss_scale),
-        exchange_kw_per_k=_exchange_matrix(p),
+        exchange_kw_per_k=tuple(map(tuple, zone_arrays(p.zones).conductance.tolist())),
         water_moves=(True,) * k if water_moves is None else water_moves,
         thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
         separable=(True,) * k if separable is None else separable,

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_run_of RETURN_DEL cf0d2143",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return slice(lo, hi) if np.array_equal(places, np.arange(lo, hi)) else places",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

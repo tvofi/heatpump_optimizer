@@ -88,6 +88,7 @@ from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
+from .room_law import Thermostat
 from .rooms import RoomReading, usable_c
 from .write_door import call, shows
 from .write_record import Sent, delivers_to
@@ -1562,6 +1563,27 @@ def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: 
         usable_c(read_room(reader, group.sensor_entity)) if group.sensor_entity else None if i else indoor_c
         for i, group in enumerate(groups)
     ]
+
+
+def _set_to(reads: Sequence[RoomReading]) -> Thermostat:
+    """What one group's thermostats, as read, are set to, by :func:`read_setpoints`' rule."""
+    on = [r for r in reads if r.hvac_mode != "off"]
+    said = [r.target_c for r in on if r.target_c is not None]
+    told = len(said) == len(on) and all(r.hvac_mode is not None for r in reads)
+    fresh = all(usable_c(r) is not None for r in reads)
+    return Thermostat(min(said, default=None), told and fresh, bool(reads) and not on, told and not fresh)
+
+
+def read_setpoints(reader: InputReader, groups: Sequence[ZoneGroupSpec]) -> list[Thermostat]:
+    """What each zone group's thermostats are set to: those of its slot and among its rooms, the lowest setpoint for
+    several. A group without one is open. One that does not read, states no setpoint while it runs, or has no fresh room
+    temperature (``usable_c``) does not answer; what it is set to still holds where every one that runs tells it."""
+    out = []
+    for group in groups:
+        slot = () if group.actuation_slot is None else group.actuation_slot.climate_entities
+        named = dict.fromkeys([*slot, *(room for room in group.rooms if room.startswith("climate."))])
+        out.append(_set_to([read_room(reader, entity) for entity in named]))
+    return out
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
