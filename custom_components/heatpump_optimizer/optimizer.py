@@ -109,6 +109,7 @@ from .zone_solver import (
     zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
 )
 from .thermal_model import (
+    band_floor_kw,
     charge_below_kw,
     dhw_heat_kw,
     CHANNEL_ACTIVE_KW,
@@ -2105,7 +2106,7 @@ def _power_fraction(power: float, params: ThermalParameters) -> float:
     did not clip (R9 D12-s2-03). With no band to grade, a step is graded
     against the pump's one running power instead.
     """
-    p_min = params.min_electrical_power
+    p_min = band_floor_kw(params)
     p_max = params.max_electrical_power
     if p_max - p_min >= _MIN_MODULATION_BAND_KW:
         low, band = p_min, p_max - p_min
@@ -2509,6 +2510,8 @@ class OptimizationResult:
     # ``_ranked_dhw_breach_cost`` holds the ``dhw_alone`` shortfall under a derate for ``_better_objective``.
     dhw_breach_cost: float = 0.0
     _ranked_dhw_breach_cost: float | None = None
+    #: How far the plan goes under the comfort floor at its worst, K; 0 where it holds it.
+    room_gap_k: float = 0.0
     #: The hot water's net heat into a combi store along this plan's own walk, kW per step; ``None`` off a combi store.
     store_flux: np.ndarray | None = None
     # Two-zone trajectories
@@ -4833,24 +4836,23 @@ class HeatPumpOptimizer:
         off_steps: np.ndarray | None = None,
         quiet_actions: np.ndarray | None = None
     ) -> np.ndarray | None:
-        """Publish the cap and mode-block breach figures onto ``result``; the room's per-step gaps, K, when judged.
+        """Publish the cap and mode-block breach figures onto ``result``; the room's per-step gaps, K, while a limit is in force.
 
-        Runs once, after the solve. Each key is added only when its cap or block is in force,
+        Runs once, after the solve. ``room_gap_k`` is always set. Each key is added only when its cap or block is in force,
         so an ordinary install's ``predictive_info`` stays byte-identical. A quiet Off window
         (#1910) reports through the same space figure and carries its per-step actions beside it.
         """
-        gaps = None
-        if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
-            trajectory, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
-            # Trajectories carry n+1 entries with index 0 the *initial*
-            # state — the same convention the objectives use (`room_t[1:]`
-            # vs bounds). Judging the starting temperature against the cap
-            # would blame the fuse for the weather; dropping the last step
-            # would miss a breach at the horizon's edge.
-            planned = trajectory[1:] if trajectory.size > n_steps else trajectory
-            steps = min(planned.size, floors.size)
-            gaps = floors[:steps] - planned[:steps]
-            result.predictive_info["power_cap_breach_c"] = round(float(np.max(gaps, initial=0.0)), 3)
+        trajectory, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
+        # Trajectories carry n+1 entries with index 0 the *initial* state, as the objectives read them (`room_t[1:]` vs
+        # bounds). Judging the starting temperature against the cap would blame the fuse for the weather; dropping the
+        # last step would miss a breach at the horizon's edge.
+        planned = trajectory[1:] if trajectory.size > n_steps else trajectory
+        steps = min(planned.size, floors.size)
+        gaps = floors[:steps] - planned[:steps]
+        result.room_gap_k = float(np.max(gaps, initial=0.0))
+        limited = power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None
+        if limited:
+            result.predictive_info["power_cap_breach_c"] = round(result.room_gap_k, 3)
 
         if space_blocked:
             result.predictive_info["mode_blocked_space"] = True
@@ -4862,7 +4864,7 @@ class HeatPumpOptimizer:
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
-        return gaps
+        return gaps if limited else None
 
     def _solve_space(
         self,

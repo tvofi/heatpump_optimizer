@@ -9069,7 +9069,7 @@ class _CopGate:
     #: interval it treats as a measured one, for the checks that pin what the
     #: tail credits a measured sample; which samples are measured is pinned on
     #: the real coordinator (that section's checks).
-    as_measured = False
+    as_measured, _optimization_result = False, None
 
     def _learn_measured_cop(self, draw=None):
         if not self.as_measured:
@@ -10479,7 +10479,7 @@ runtime_only = {
     "dhw_window_ready_energy",  # learned per-window quantiles, set per solve
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
-    "solar_aperture_scale",     # #36 learned, set per solve when gated on
+    "solar_aperture_scale", "band_low_kw",  # #36 learned, set per solve when gated on; the lowest level beside a held one, set per solve
     "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "emitter_output", "emitter_open_part", "zone_water_moves", "zone_open_parts", "valve_curve_shift_k", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
@@ -95980,7 +95980,7 @@ R.check(
     min(w[1] for w in _fb_floor_blind["writes"]) < 28.0
     and _fb_floor_blind["held"].loop.run.cut_lo_c == 28.0,
     f"lowest write {min(w[1] for w in _fb_floor_blind['writes'])}, "
-    f"cut {_fb_floor_blind['held'].feedback.cut_lo_c}",
+    f"cut {_fb_floor_blind['held'].loop.run.cut_lo_c}",
 )
 # A limit that cannot be used is absent, never guessed: an unavailable or
 # non-numeric sensor, a fault code outside any water's range, and a pair

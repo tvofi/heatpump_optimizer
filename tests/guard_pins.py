@@ -2569,7 +2569,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     me = _CrpOwner()  # weak-referenceable: the solve gate is keyed on its owner
     me.__dict__.update(
         hass=FakeHass({}), _config=cfg, effective_config=cfg, _ledger_store=None,
-        _fuse=co.FuseWatch(dict(prior or {})),
+        _fuse=co.FuseWatch(dict(prior or {})), _optimization_result=None,
         _pump_signals=SimpleNamespace(space_blocked=False, dhw_blocked=False, mode=None),
         _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
     me._fuse_kw = lambda: cls._fuse_kw(me)
@@ -4247,7 +4247,7 @@ def _pin_eee37674():
 def _pin_23b144fb():
     """<module>: a 0.15 kW modulation band clears _MIN_MODULATION_BAND_KW and is graded in-band (23b144fb)."""
     from heatpump_optimizer.optimizer import _power_fraction
-    pump = lambda lo, hi: SimpleNamespace(min_electrical_power=lo, max_electrical_power=hi)  # noqa: E731
+    pump = lambda lo, hi: SimpleNamespace(min_electrical_power=lo, max_electrical_power=hi, band_low_kw=None)  # noqa: E731
     return (abs(_power_fraction(1.10, pump(1.0, 1.15)) - 2 / 3) < 1e-6
             and abs(_power_fraction(1.25, pump(1.0, 1.5)) - 0.5) < 1e-9
             and abs(_power_fraction(0.5, pump(1.0, 1.0)) - 0.5) < 1e-9)
@@ -9060,7 +9060,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         """The two legs, kW, of a plan that lands under ``kept``, on a 5 kW pump; None where it is the plan itself."""
         asked = Plan(space, dhw, floor)
         got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept, power_caps_extra=caps),
-                                SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, min_electrical_power=1.0))))
+                                SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, min_electrical_power=1.0, band_low_kw=None))))
         return None if got is asked else [np.round(got.power_schedule, 6).tolist(), np.round(got.dhw_power_schedule, 6).tolist()]
 
     half = np.array([[1.0, 2.0], [0.0, 0.0], [1.0, 0.5]])
@@ -9082,7 +9082,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.5) == [[1.0, 0.0], [0.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.0) == [[1.0, 1.0], [0.0, 4.0]])
 
-    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
+    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), SimpleNamespace(run_level_kw=None))
     slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
     pins["a record is held for a slow solve, its other limits kept, and is itself for a quick one"] = (
         solve_lead.held_record(record, plan, five, 0.0) is record and slow.dhw_blocked and np.round(slow.held_kw, 6).tolist() == [[1.0], [4.0], [0.533333]])

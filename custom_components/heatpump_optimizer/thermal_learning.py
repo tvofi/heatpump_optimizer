@@ -233,6 +233,8 @@ class LearningPorts:
     memory: Callable[[], dict[str, Any]]
     load_memory: Callable[[Mapping[str, Any]], None]
     planned_value: Callable[[str], float | None] | None = None
+    #: Whether the interval's ask was copied from the pump's own draw (``draw_range.copied``).
+    ask_copied: Callable[[], bool] = lambda: False
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -1080,8 +1082,8 @@ class ThermalLearning:
         # v4.0.5: without a heat reading this ratio trains the scale only while the pump
         # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate
         # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
-        row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now())
-        ewma = self.measured_cop.walk_ratio(row.ratio)
+        row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now(), bool(self._ports.ask_copied()))
+        ewma = self.measured_cop.walk_ratio(row.ratio, row.copied)
         if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
             return refusal
         return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)

@@ -10271,7 +10271,7 @@ def _af_chk_origin_and_gap():
     inp = c.arbiter_inputs(2.0)
     held = _ca_pa.ArbiterState()
     got = []
-    for m in (0, 2, 4, 6):
+    for m in (0, 2, 4, 5, 6):
         t = _AF_T0 + timedelta(minutes=m)
         _ca_pa._feedback(held, inp, t, 40.0, True)
         got.append((m, _ca_pa.pass_origin(inp, "space", False, held.loop.run, t)))
@@ -10290,7 +10290,7 @@ def _af_chk_origin_and_gap():
 _af_orig = _af_try(_af_chk_origin_and_gap)
 R.check(
     "pass_origin_and_gap_reset: start->feedback at 5 min, exact 3-min gap keeps run, 4-min gap resets while offset_k=0.06 persists",
-    _af_orig == ([(0, "feedback_start"), (2, "feedback_start"), (4, "feedback_start"), (6, "feedback")], True, "feedback_start", True, 0.06),
+    _af_orig == ([(0, "feedback_start"), (2, "feedback_start"), (4, "feedback_start"), (5, "feedback"), (6, "feedback")], True, "feedback_start", True, 0.06),
     f"{_af_orig!r}",
 )
 
@@ -10439,7 +10439,7 @@ def _af_chk_mut_killers():
     # out is None (unavailable entity) with wanted > 0 -> sent=0.0, rec.ask_k=0.0 (kills 0.0->1.0 and >0 -> >=0)
     c_unav = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
     c_unav.hass.states._states.pop(_AF_SET, None)
-    h_unav = _ca_pa.ArbiterState()
+    h_unav = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(_ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, ask_k=1.0)))
     o_unav = _ca_pa._feedback(h_unav, c_unav.arbiter_inputs(2.0), _AF_T0, 40.0, True)
     # Missing low in solve_band -> 0.0 (not 1.0); missing step_kw -> 0.0 (not 1.0)
     c_nl = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[0.5, 0.5], floor_kw=0.5, p_max=6.0, power_kw=0.5)
@@ -10472,8 +10472,8 @@ def _af_chk_mut_killers():
 
 _af_mk = _af_try(_af_chk_mut_killers)
 R.check(
-    "boundary killers: FeedbackRun.draw_kw=0.0, OOB index, out=None ask_k=0.0, missing band/step, low limit, served_kw, and kw>s",
-    _af_mk == (0.0, None, 2.0, None, 0.0, 35.0, 35.1, (36.0, 44.0), 3.5, 1.5, True),
+    "boundary killers: FeedbackRun.draw_kw=0.0, OOB index, a run that waits for an entity that is gone, missing band/step, low limit, served_kw, and kw>s",
+    _af_mk == (0.0, None, 2.0, None, None, 35.0, 35.1, (36.0, 44.0), 3.5, 1.5, True),
     f"{_af_mk!r}",
 )
 
@@ -10769,7 +10769,7 @@ _sp_up = [_sp_raise((0, 0.0), (479, 0.3), (480, 0.0), (481, 0.0)), _sp_raise((0,
 _sp_up_end = [_sp_written(*a, last=35.0, **k)[0] for a, k in (((1.0, 36.0, 1.0), {}), ((1.0, 36.0, 1.0), {"hyst": 1.0}), ((0.1, 36.0, 1.0), {}), ((1.0, 41.0, 1.0), {}),
                                                                        ((1.0, 36.0, 1.0), {"waited": _sp_wait}), ((0.5, 36.0, 2.5), {"waited": _sp_wait}))]
 _sp_up_base = (_sp_written(1.0, 35.9, 0.75, last=36.0, hyst=1.0)[0], _sp_written(0.1, 36.0, 0.75, last=36.0)[0],
-               [_sp_written(st, 36.2, 2.5, last=36.0, hyst=1.0)[1].feedback.low for st in (1.0, 0.1)])
+               [_sp_written(st, 36.2, 2.5, last=36.0, hyst=1.0)[1].loop.run.low for st in (1.0, 0.1)])
 R.check("#5064: a draw at or under its plan gets the higher value on a coarse step once it has wanted it for eight minutes in a row, or at once where it is over "
         "0.3 kW under, and a draw over the plan never; where the law writes the released version's values, on a 0.1 K step and where the last value stands too deep, always at once",
         _sp_up == [[35.0, 35.0, 36.0, 35.0], [35.0, 35.0, 35.0], [36.0, 35.0], [35.0, 35.0]] and _sp_up_end == [35.0, 36.0, 36.0, 41.0, 36.0, 35.0]
@@ -11517,13 +11517,14 @@ def _wd_loop():
     before = rec.sent_c, rec.prev_c, held.written["space_setpoint"][0], _ca_pa._value_due(held, "space_setpoint", held.written["space_setpoint"], 36.1)
     _ca_pa._loop_landed(held, "space_setpoint", 36.1, held.written["space_setpoint"])
     after = rec.sent_c, rec.prev_c, held.dropped.get("space_setpoint"), rec.due
+    settled = _ca_pa._value_due(held, "space_setpoint", (36.1, _WD_T0), 36.1)
     _fb_ask(held, 36.0, 40.0)
-    return before, after, rec.due, _ca_pa._value_due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
+    return before, after, settled, _ca_pa._value_due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
 
 
 _wd_lp = _wd_loop()
 R.check("a feedback target is due however small its move, and the run books it as sent only once it landed (D16-s2-75)",
-        _wd_lp == ((None, None, 36.0, True), (36.1, 36.0, 36.0, None), None, False), f"{_wd_lp!r}")
+        _wd_lp == ((None, None, 36.0, True), (36.1, 36.0, 36.0, None), False, False), f"{_wd_lp!r}")
 
 
 async def _wd_numbers():
@@ -13235,52 +13236,105 @@ R.check("the ledger's rules one at a time: what is held, what is sent back, what
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
 
 
-R.section("A plan on the level the pump holds (#5064)")
+R.section("The level a run of the power loop holds (#5064)")
 
-import dataclasses as _pl_dc  # noqa: E402
-import numpy as _pl_np  # noqa: E402
-from heatpump_optimizer import solve_lead as _pl_lead  # noqa: E402
-from heatpump_optimizer.optimizer import SolveInputs as _PlInputs, SolveLimits as _PlLimits  # noqa: E402
-from heatpump_optimizer.solve_record import SolveRecord as _PlRecord  # noqa: E402
+from heatpump_optimizer import power_loop as _pl  # noqa: E402
+from heatpump_optimizer.inputs import SetpointGrid as _PlGrid  # noqa: E402
 
 
-@_pl_dc.dataclass
-class _PlBand:
-    run_level_kw: float | None
+def _pl_due(written):
+    """What a running pass wants to write where ``written`` stands on the entity."""
+    state = _pl.LoopState()
+    out = _pl.step(state, _pl.LoopPass(_FB_T0, 40.0, None, 36.0, 2.0, 0.6, 2.0, _pl.LoopLimits(25.01, 26.0, None, (55.0,)), _PlGrid("°C", 0.1, 20.0, 60.0),
+                                       True, None, None, written))
+    return out, state.run.due
 
 
-@_pl_dc.dataclass
-class _PlPlan:
-    """A plan of two hours: one that books the same in each step, or one in force."""
-
-    power_schedule: list
-    dhw_power_schedule: list
-    duty_floor_kw: float | None = None
-    timestamps: tuple = tuple(_FB_T0 + timedelta(minutes=15 * k) for k in range(8))
+R.check("the loop asks for a write where its target is another than what stands there, by however little, and for none where it is the same (D16-s2-75)",
+        [_pl_due(at) for at in (None, 36.1, 36.0)] == [(36.0, 36.0), (36.0, 36.0), (36.0, None)], f"{[_pl_due(at) for at in (None, 36.1, 36.0)]}")
 
 
-def _pl_plan(space, dhw=(0.0,)):
-    """``space`` and ``dhw``, kW, each step by step, the last one kept on."""
-    return _PlPlan(*([*row, *[row[-1]] * (8 - len(row))] for row in (space, dhw)))
+def _pl_run(rows, *, step=1.0, water=36.0, age=None):
+    """The level the loop holds after each of ``rows`` of ``(minute, draw kW, plan kW)``, a pass each, on a pump whose own lowest is
+    0.6 kW and whose water has warmed past the value written. ``age``: how old the meter's report is at a minute, in minutes."""
+    state, out = _pl.LoopState(), []
+    for minute, draw, plan in rows:
+        now = _FB_T0 + timedelta(minutes=minute)
+        _pl.step(state, _pl.LoopPass(
+            now, 40.0, None, water, plan, 0.6, draw, _pl.LoopLimits(25.01, 26.0, None, (55.0, None, None)), _PlGrid("°C", step, 20.0, 60.0),
+            True, None, None if age is None else timedelta(minutes=age(minute)), None))
+        out.append(state.run_level_kw(now))
+    return state, out
 
 
-def _pl_lands(booked, minute, lead_s, *, level=3.2, force=(0.6,), dhw=(0.0,)):
-    """A solve asked at ``minute`` that lands ``lead_s`` later and books ``booked`` kW: the level it kept, what it counts as run
-    in the steps that are over, kW, and what it asks of the pump where it lands. The plan in force asks 0.6 of a pump that holds 3.2."""
-    record = _pl_lead.held_record(
-        _PlRecord(None, None, _PlInputs(state=None, forecast=None, limits=_PlLimits()), _PlBand(level)),
-        _pl_plan(force, dhw), _FB_T0 + timedelta(minutes=minute), lead_s)
-    kept, limits = record.band.run_level_kw, record.inputs.limits
-    params = SimpleNamespace(max_electrical_power=6.0, min_electrical_power=kept or 0.6, band_low_kw=0.6 if kept else None)
-    got = _pl_lead.landed(_pl_plan((booked,)), limits, SimpleNamespace(model=SimpleNamespace(params=params)))
-    return kept, None if limits.held_kw is None else limits.held_kw[0].tolist(), round(got.power_schedule[int((minute + lead_s / 60) // 15)], 2)
+def _pl_first(rows, **kw):
+    """The first minute a level is held, that level and the one after the last pass."""
+    out = _pl_run(rows, **kw)[1]
+    return next(((row[0], kw_held) for row, kw_held in zip(rows, out) if kw_held), None), out[-1]
 
 
-_pl_asked = {(at, lead): _pl_lands(3.2, at, lead)[2] for at in (5, 10) for lead in (0, 60, 180, 400)}  # a solve of seconds expects 0
-R.check("#5064: a plan that books the level the pump holds asks that level where it lands, however long its solve took",
-        set(_pl_asked.values()) == {3.2}, f"{_pl_asked}")
-_pl_mean = (_pl_lands(2.15, 5, 180, level=1.6), _pl_lands(2.15, 5, 180, level=None))
-R.check("#5064: on a level a plan that books more than it asks for what it booked; null: without a level the rest of the step makes up the part that is over",
-        (_pl_mean[0][2], _pl_mean[1][2]) == (2.15, 3.92), f"{_pl_mean}")
+_pl_steady = [(m, 3.2, 2.0) for m in range(21)]
+_pl_held = {
+    "over the plan": _pl_first(_pl_steady),
+    "and the plan takes it up": _pl_first(_pl_steady + [(m, 3.2, 3.2) for m in range(21, 60)]),
+    "the draw the plan asked for until minute 10": _pl_first([(m, 3.2, 3.2 if m < 10 else 2.0) for m in range(26)]),
+    "a draw that falls": _pl_first([(m, 5.5 - 0.1 * m, 2.0) for m in range(30)]),
+    "a stop": _pl_first(_pl_steady + [(21, 0.0, 2.0), (22, 3.2, 2.0)]),
+    "it moves off": _pl_first(_pl_steady + [(21, 2.6, 2.0)]),
+    "it moves by 15 %": _pl_first([(m, 5.0 if m < 10 else 5.75, 2.0) for m in range(21)]),
+    "15 % over the aim": _pl_first([(m, 2.3, 2.0) for m in range(30)]),
+    "over it": _pl_first([(m, 2.31, 2.0) for m in range(30)]),
+    "tenths of a degree": _pl_first(_pl_steady, step=0.1),
+    "a little over, a value under the water left": _pl_first([(m, 0.78, 0.5) for m in range(21)], step=0.5, water=36.2),
+    "a little over, none left": _pl_first([(m, 0.78, 0.5) for m in range(21)], step=0.5, water=36.4),
+}
+R.check("#5064: a draw that stays over what the plan asks for a quarter of an hour, where the step has no value under the water, is the level this run holds, "
+        "until the pump stops or moves off it, and after the plan has taken it up; a draw that falls, one the plan asked for and a step fine enough to ask for less hold none",
+        _pl_held == {
+            "over the plan": ((15, 3.2), 3.2), "and the plan takes it up": ((15, 3.2), 3.2), "the draw the plan asked for until minute 10": ((25, 3.2), 3.2),
+            "a draw that falls": (None, None), "a stop": ((15, 3.2), None), "it moves off": ((15, 3.2), None), "it moves by 15 %": ((15, 5.75), 5.75), "15 % over the aim": (None, None),
+            "over it": ((15, 2.31), 2.31), "tenths of a degree": (None, None), "a little over, a value under the water left": (None, None),
+            "a little over, none left": ((15, 0.78), 0.78)}, f"{_pl_held}")
+_pl_state = _pl_run(_pl_steady)[0]
+R.check("#5064: no pass for more than three minutes ends the level",
+        [_pl_state.run_level_kw(_FB_T0 + timedelta(minutes=20, seconds=at)) for at in (0, 180, 181)] == [3.2, 3.2, None])
+_pl_meter = {
+    "each minute": _pl_first(_pl_steady, age=lambda m: 0), "each 20 minutes": _pl_first(_pl_steady, age=lambda m: m % 20),
+    "one report, hours ago": _pl_first([(m, 5.5, 2.0) for m in range(60)], age=lambda m: 180 + m), "ahead by the skew": _pl_first(_pl_steady, age=lambda m: -2),
+    "ahead by more": _pl_first(_pl_steady, age=lambda m: -2.1)}
+R.check("#5064: the quarter of an hour runs to the meter's last report, so one report read again at each pass is no level, nor is one stamped ahead of the clock",
+        _pl_meter == {"each minute": ((15, 3.2), 3.2), "each 20 minutes": ((20, 3.2), 3.2), "one report, hours ago": (None, None),
+                      "ahead by the skew": ((15, 3.2), 3.2), "ahead by more": (None, None)}, f"{_pl_meter}")
+
+def _pl_cut(value, observed, *, prev=26.6, sent=27.0):
+    """What a reading ``observed`` makes of a run whose write ``sent`` replaced ``prev``: whether it is the controller's cut, whether the run
+    stays, and the cuts and the target it then keeps to."""
+    run = _pl.FeedbackRun(_FB_T0, 30.0, _FB_T0, sent_c=sent, prev_c=prev)
+    state, seen = _pl.LoopState(run), _pl.cut_of(run, value, observed)
+    return seen, _pl.adopt_cut(state, value, observed), state.run is run, run.cut_lo_c, run.cut_hi_c, run.w_c, run.sent_c
+
+
+_pl_cuts = [_pl_cut(27.0, 26.8), _pl_cut(27.0, 26.3), _pl_cut(27.0, 27.3), _pl_cut(27.0, 26.2), _pl_cut(27.0, 27.4), _pl_cut(26.0, 26.4, sent=26.0),
+            _pl_cut(26.5, 26.8), _pl_cut(27.0, 26.8, prev=None), _pl_cut(27.0, 26.8, sent=None)]
+_pl_ends = (False, False, False, None, None, 30.0)
+R.check("the controller's cut of a loop write, read between what it replaced and the write, 0.3 K wider at each end, bounds the rest of the run on that side; any other reading ends the run",
+        _pl_cuts == [(True, True, True, None, at, at, None) for at in (26.8, 26.3, 27.3)] + [(*_pl_ends, 27.0)] * 2 + [(True, True, True, 26.4, None, 26.4, None)]
+        + [(*_pl_ends, 27.0)] * 2 + [(*_pl_ends, None)] and not _pl.cut_of(None, 27.0, 27.0) and not _pl.adopt_cut(_pl.LoopState(), 27.0, 27.0), f"{_pl_cuts}")
+
+
+def _pl_adopts(slot, observed):
+    """Whether ``hold`` takes the reading of ``slot`` for the controller's cut, and the slot's record after it."""
+    held = _ca_pa.ArbiterState(loop=_pl.LoopState(_pl.FeedbackRun(_FB_T0, 30.0, _FB_T0, sent_c=27.0, prev_c=26.6)), written={slot: (27.0, _FB_T0)})
+    return _ca_pa._cut(held, slot, 27.0, observed, _FB_T0), held.written[slot][0], held.loop.run is not None
+
+
+_pl_adopted = [_pl_adopts("space_setpoint", 26.8), _pl_adopts("space_setpoint", 35.0), _pl_adopts("dhw_setpoint", 26.8)]
+R.check("a cut of the loop's write becomes the space set-point's record; another reading leaves the record and ends the run, and another slot's reading touches neither",
+        _pl_adopted == [(True, 26.8, True), (False, 27.0, False), (False, 27.0, True)], f"{_pl_adopted}")
+_pl_lim = _pl.LoopLimits(25.01, 26.0, 24.0, (32.0, None, 31.0))
+_pl_kept = [_pl_lim.of(_pl.FeedbackRun(_FB_T0, 30.0, _FB_T0, cut_lo_c=lo, cut_hi_c=hi), level) for lo, hi, level in (
+    (None, None, 28.0), (None, 26.0, 28.0), (None, 25.9, 28.0), (29.0, None, 28.0), (None, None, 25.2))]
+R.check("the loop's target stays within the gate, the controller's limits and its cuts, and 0.3 K under the water; an upper cut exactly on the lowest heating value holds, one under it is none",
+        [tuple(round(v, 2) for v in row) for row in _pl_kept] == [(25.01, 27.7, 31.0), (25.01, 27.7, 26.0), (25.01, 27.7, 31.0), (29.0, 29.0, 31.0), (25.01, 25.01, 31.0)], f"{_pl_kept}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

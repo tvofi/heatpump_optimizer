@@ -2612,6 +2612,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         rooms_whole_since=lambda two_zone: rooms.whole_since(coord, two_zone),
         advance_rooms=lambda two_zone, previous_time: _advance_interval(coord, two_zone, previous_time),
         room_sources=lambda: room_source.states_for(coord), room_report=lambda: room_record.report_of(coord),
+        ask_copied=lambda: draw_range.copied(coord._optimization_result, coord._commanded_split()),
         replay=lambda label, step: async_call_held(coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
             lambda: _await_off_loop(coord.hass, thermal_learning.replay_step, *step())),
         interval_closed=lambda interval, opening, at: _observe_hybrid_interval(coord, interval, opening, at),
@@ -4078,7 +4079,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 quiet_actions=quiet.actions,
                 away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, self._away_state),
             ),
-        ), band)
+        ), solve_record.at_run(band, pump_arbiter.state_for(self).loop.run_level_kw(dt_util.now()), ctx._config, params, quiet.caps))
 
     def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
         return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
@@ -4100,7 +4101,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             provenance=lambda: self._forecast_meta(),
             pinned=lambda: self._manual_override,
             build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
-            optimizer=lambda record: HeatPumpOptimizer(ThermalModel(record.params), record.config),
+            optimizer=lambda record: _optimizer_at(record.config, record.params, record.band.run_level_kw),
             cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
         ), SolveEffects(
             announce=lambda: self.async_update_listeners(),
@@ -6312,7 +6313,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),
-            steady_key=whatif.STEADY_KEY,
+            steady_key=whatif.STEADY_KEY, on_level=draw_range.level_of(self._optimization_result) is not None,
         ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None)
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
@@ -6963,14 +6964,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 )
             return
         ratio = delivered_ratio(sample)
-        # D7-s2-02: the inference folds the same meter the COP learner
-        # refuses (``_cop_fold_blocked``, #1067); the duty path above
-        # reads the flag, not the meter, and stays open.
-        # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
-        # what it decides, so drawn over asked is no delivery ratio there.
+        # D7-s2-02: the inference folds the same meter the COP learner refuses (``_cop_fold_blocked``, #1067); the duty
+        # path above reads the flag, not the meter, and stays open.
+        # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws what it decides, so drawn over asked is no
+        # delivery ratio there. Nor is it for an ask copied from the draw.
         ignored = self._learned.measured_cop.scale_response == draw_range.ASK_IGNORED
         if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
-                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
+                sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored, ask_copied=sample.ask_copied)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
 
     def _record_accuracy(self) -> None:
@@ -7001,7 +7001,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._learned.fold_flow_lift(pending["split"], opened)  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=opened,
                                                  evidence=self._learned.space_evidence(pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
-            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
+            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config), pending.get("copied", False)))
 
         # T5 #16: settle every matured lead-time promise against the same
         # measured temperature the one-step sample below uses. The window
@@ -7040,7 +7040,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 outdoor_temp=pending.get("outdoor"),
                 humidity=pending.get("humidity"),
                 solar_radiation=pending.get("solar"),  # #2223, refit's gate
-                interval_h=elapsed,
+                interval_h=elapsed, ask_copied=pending.get("copied", False),
             )
             # T4a: observed-minus-modelled COP rides on the sample, so
             # the snapshots' accuracy tags and #12's history both see
@@ -7076,7 +7076,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The meter sees the whole heat pump, so the prediction it is compared against is the whole
             # plan (space alone read every charge as a defrost loss), a run's learned approach included.
             "power": draw_range.expect(self._accuracy.draw, self._commanded_split(), ctx._thermal_params, now.timestamp(), interval_h),
-            "split": self._commanded_split(),
+            "split": self._commanded_split(), "copied": draw_range.copied(self._optimization_result, self._commanded_split()),
             "flow_command": pump_arbiter.flow_command(self),
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),
@@ -8083,7 +8083,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
+        return _optimizer_at(scratch_config, scratch_params, snap.level_kw(held_start, scratch_params, _quiet.caps)), SolveInputs(
             **duty_switch.solved_fields(snap, state),
             start_time=solve_at,
             held_start=held_start,
@@ -8109,7 +8109,14 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
         (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
-    ), taken_at=dt_util.utcnow())
+    ), taken_at=dt_util.utcnow(), run_level_kw=draw_range.level_of(coord._optimization_result) if base is None else None)
+
+
+def _optimizer_at(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> HeatPumpOptimizer:
+    """The optimizer of one solve, on the level the running pump holds where there is one."""
+    config, params = solve_record.on_level(config, params, level_kw)
+    return HeatPumpOptimizer(ThermalModel(params), config)
+
 
 # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
 # entry's coordinator from ``async_setup_entry`` until Home Assistant unloads

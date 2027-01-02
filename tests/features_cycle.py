@@ -1401,6 +1401,7 @@ class _SpResult:
     work_spent: float = 0.0
     work_dropped: object = None
     solve_time_ms: float = 0.0
+    room_gap_k: float = 0.0
 
 
 class _SpOwner:
@@ -1414,7 +1415,7 @@ def _sp_rig(*, stopping=False, enough=True, during=None, release=None):
     state = {"released": False, "mode": "auto", "solves": 0}
     record = SimpleNamespace(
         optimizer=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "record"}),
-        inputs=SimpleNamespace(limits=SimpleNamespace(held_kw=None)), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
+        inputs=SimpleNamespace(limits=SimpleNamespace(held_kw=None)), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}, run_level_kw=None),
         params=SimpleNamespace(dhw_enabled=False))
     horizon = SimpleNamespace(has_min_prices=lambda: enough, prices=_sp_np.zeros(4), price_known=_sp_np.ones(4),
                               wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
@@ -1477,6 +1478,44 @@ R.check("order: nothing else runs between the release and the step stamp (no awa
 R.check("band: the committed plan carries the record's band, the solver's own result untouched",
         _sp_p.hub.result.solve_band == {"top": 1.0} and _sp_seen["result"].solve_band is None,
         f"{_sp_p.hub.result.solve_band} {_sp_seen['result'].solve_band}")
+
+
+def _sp_level(level_gap, own_gap, *, level=3.2, status="optimal", during=None):
+    """A solve on a held level whose plan goes ``level_gap`` K under the comfort floor, and the house's own, ``own_gap``: the solves
+    asked for, the plan, the record the tail is given, and who cut the action."""
+    pipeline, calls, _state, got = _sp_rig(during=during)
+    record, plans = got["given"][1], [_SpResult(room_gap_k=level_gap), _SpResult(room_gap_k=own_gap, status=status)]
+    record.band.run_level_kw = level
+    own = SimpleNamespace(**{**vars(record), "band": SimpleNamespace(as_dict=lambda: {"own": 1.0}, run_level_kw=None),
+                             "optimizer": lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "own"})})
+    record.own, ask = lambda: own, pipeline.effects.run_solver
+
+    async def solver(optimizer, inputs):
+        await ask(optimizer, inputs)
+        plan = plans[calls.count("solve") - 1]
+        if plan.status == "raises":
+            raise RuntimeError("the worker died")
+        return plan
+    pipeline.effects = _sp_replace(pipeline.effects, run_solver=solver)
+    answer = _asyncio.run(pipeline.run_solve())
+    plan = pipeline.hub.result
+    return calls.count("solve"), calls.count("planning"), plan and plan.solve_band, got.get("tail") is own, (got.get("action") or {}).get("by"), answer
+
+
+async def _sp_let_go(pipeline, state):
+    state["released"] = True
+
+
+_sp_on, _sp_own = (1, 1, {"top": 1.0}, False, "record", None), (2, 1, {"own": 1.0}, True, "own", None)
+_sp_warm = {
+    "at the tolerance": _sp_level(0.05, 0.0), "under it": _sp_level(0.16, 0.0), "the own one no closer": _sp_level(0.16, 0.16),
+    "the own one colder": _sp_level(0.16, 0.4), "the own one failed": _sp_level(0.16, 0.0, status="failed: x"), "the own one raised": _sp_level(0.16, 0.0, status="raises"),
+    "no level": _sp_level(0.16, 0.0, level=None),
+    "unloaded meanwhile": _sp_level(0.16, 0.0, during=_sp_let_go)}
+R.check("#5064: a plan on the level the pump holds that goes more than 0.05 K under the comfort floor is solved beside the house's own, and the one that stays closer to it is "
+        "the plan, with its own record and optimizer; null: a plan at the tolerance, one without a level and an entry unloaded in the solve ask for no second one",
+        _sp_warm == {"at the tolerance": _sp_on, "under it": _sp_own, "the own one no closer": (2, *_sp_on[1:]), "the own one colder": (2, *_sp_on[1:]),
+                     "the own one failed": (2, *_sp_on[1:]), "the own one raised": (2, *_sp_on[1:]), "no level": _sp_on, "unloaded meanwhile": (1, 1, None, False, None, "shutdown")}, f"{_sp_warm}")
 
 
 def _sp_boom():
@@ -1854,7 +1893,7 @@ R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
     _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
-                    "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
+                    "solve_record": {"draw_range", "entry_config", "runs", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
     repr(_sp_reached),
 )
