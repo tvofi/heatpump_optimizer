@@ -744,7 +744,7 @@ def _service_dispatch_pins() -> dict[str, bool]:
         inp = pump_arbiter.ArbiterInputs(
             hass=coord.hass, config=config, mode="auto", plan=None,
             plan_stale=False, entry_released=False, state=None, thermal=None,
-            params=None, action=None, measured_power_kw=None, disinfecting=False,
+            params=ThermalParameters(), action=None, measured_power_kw=None, disinfecting=False,
         )
         asyncio.run(pump_arbiter._write(coord, inp, slot, value, now))
         calls = [(d, s, dict(data or {})) for d, s, data in coord.hass.services.calls]
@@ -4412,14 +4412,14 @@ def _svb_hold(prices):
     return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
 
 
-def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
+def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None, price0=1.0):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
     from heatpump_optimizer.slot_drivers import WeatherOutlook
     power = np.zeros(20)
     power[0] = 2.0
     prices = np.full(20, 2.0)
-    prices[0] = 1.0
+    prices[0] = price0
     rooms = np.full(21, 22.0)
     rooms[0], rooms[1] = 21.0, room1  # step 0 warms the room
     surplus = None
@@ -4529,8 +4529,9 @@ def _pin_2aff1f5c():
 
 def _pin_000221f3():
     """classify_space_steps: a later step needing exactly 10 % more heat is not preheat_weather (000221f3)."""
-    return (_svb_reason(later_outdoor=-2.0) == "cheap_price"
-            and _svb_reason(later_outdoor=-2.000001) == "preheat_weather")
+    return (_svb_reason(later_outdoor=-2.0, price0=2.0) == "scheduled"
+            and _svb_reason(later_outdoor=-2.000001, price0=2.0) == "preheat_weather"
+            and _svb_reason(later_outdoor=-2.000001) == "cheap_price")
 
 
 def _solver_pins_B() -> dict[str, bool]:
@@ -18521,14 +18522,14 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
             t = asyncio.create_task(_writer())
             await asyncio.sleep(0)
             async with or_mod.writing(hass_or, entry_or, pa.CONSUMER):
-                rt = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "off"))
+                rt = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "mode_off"))
                 await asyncio.sleep(0)
                 gate.set()
                 await t
             await rt
             saved_empty = len(saves) >= 2 and pa.CONSUMER in saves[0] and saves[-1] == {}
             n_before = len(saves)
-            await or_mod.async_restore(hass_or, entry_or, cfg_or, "off")
+            await or_mod.async_restore(hass_or, entry_or, cfg_or, "mode_off")
             noop_ok = len(saves) == n_before
             # Per-key save: arm SUPPLY + CONSUMER, cancel while second key is blocked -> first key already saved disarmed!
             saves.clear()
@@ -18541,7 +18542,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
                     await block_b.wait()
             hb = asyncio.create_task(_hold_b())
             await asyncio.sleep(0)
-            rt2 = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "off"))
+            rt2 = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "mode_off"))
             await asyncio.sleep(0.02)
             rt2.cancel()
             try:
@@ -19026,7 +19027,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
             device_info={}, data={}, last_update_success=True, currency="SEK",
         )
         added: list = []
-        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(), SimpleNamespace(entry_id="e1", runtime_data=coord), added.extend))
+        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(data={}), SimpleNamespace(entry_id="e1", runtime_data=coord, pref_disable_new_entities=False), added.extend))
         return {type(e).__name__ for e in added}
 
     s_1slab = _sensor_types({CONF_TWO_ZONE_MODE: "on", CONF_UPPER_EMITTER: EMITTER_RADIATORS, CONF_LOWER_EMITTER: EMITTER_FLOOR})

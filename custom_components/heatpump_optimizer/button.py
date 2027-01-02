@@ -41,7 +41,7 @@ from .coordinator import (
 )
 from .services import not_run_error
 from .solve_gate import async_optimize_now
-from .entity import KeyedHeatPumpOptimizerEntity, off_the_action
+from .entity import KeyedHeatPumpOptimizerEntity, Gate, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -88,10 +88,8 @@ class ForceOptimizationButton(_OptimizerButtonBase):
     ) -> None:
         super().__init__(coordinator, entry, "force_optimization", "optimize_now")
 
-    @property
-    def available(self) -> bool:
-        """Unavailable while a run is in flight, so repeated taps do nothing."""
-        return bool(super().available and not self.coordinator.optimization_running)
+    #: Shut while a run is in flight, so repeated taps do nothing.
+    _gates = (Gate(lambda entity: "optimization_end" if entity.coordinator.optimization_running else None),)
 
     async def async_press(self) -> None:
         """Force an optimization run, raising when it did not run.
@@ -129,11 +127,7 @@ class SystemIdentificationButton(_OptimizerButtonBase):
             coordinator, entry, "system_identification", "learning_run_system_identification"
         )
 
-    @property
-    def available(self) -> bool:
-        return bool(
-            super().available and not self.coordinator.system_identification_active
-        )
+    _gates = (Gate(lambda entity: "experiment_end" if entity.coordinator.system_identification_active else None),)
 
     async def async_press(self) -> None:
         """Arm the experiment, raising when nothing was armed (D10-s1-02).
@@ -258,12 +252,23 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
             ) from err
 
 
+def _collection_missing(coordinator: HeatPumpOptimizerCoordinator) -> str | None:
+    """What a running debug collection lacks, or ``None`` while one runs."""
+    collector = debugger.collector_for(coordinator)
+    if collector is None:
+        return "debug_collect"
+    return "debug_collect_start" if collector.final else None
+
+
 class DebugFinalizeButton(_OptimizerButtonBase):
     """End the debug collection now, so Download diagnostics carries it final (#1939).
 
-    Unavailable unless the learning page's debug-collection option is on and
-    the collection has not already stopped.
+    Shut while the learning page's debug-collection option is off (#1335), or
+    once the collection has finished and waits for the `debug_collect`
+    action's `start` (#2809). The card's Health row is where a person sees which.
     """
+
+    _gates = (Gate(lambda entity: _collection_missing(entity.coordinator)),)
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
@@ -271,26 +276,6 @@ class DebugFinalizeButton(_OptimizerButtonBase):
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
     ) -> None:
         super().__init__(coordinator, entry, "debug_finalize", "learning_finalize_debug")
-
-    @property
-    def available(self) -> bool:
-        collector = debugger.collector_for(self.coordinator)
-        return bool(super().available and collector is not None and not collector.final)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, str]:
-        """Why the button is dark: the option is off (#1335), or the collection
-        has finished and waits for the `debug_collect` action's `start` (#2809).
-
-        Home Assistant drops these while the button is unavailable; the card's
-        Health row is the surface a person sees.
-        """
-        collector = debugger.collector_for(self.coordinator)
-        if collector is None:
-            return {"waiting_for": "debug_collect"}
-        if collector.final:
-            return {"waiting_for": "debug_collect_start"}
-        return {}
 
     async def async_press(self) -> None:
         """Returns at once; the self-tests the stop starts run in the background (#1940)."""

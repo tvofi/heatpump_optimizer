@@ -37,6 +37,8 @@ class RegistryEntry:
     # string enum, or None while enabled.
     disabled_by: str | None = None
     entity_category: str | None = None
+    # Upstream's random id, which a new ``entity_id`` or unique id leaves as it is.
+    id: str | None = None
 
 
 class EntityRegistry:
@@ -66,6 +68,12 @@ class EntityRegistry:
         """Upstream's lookup by (entity platform, integration, unique id)."""
         return next((e.entity_id for e in self.entities.values()
                      if (e.domain, e.platform, e.unique_id) == (domain, platform, unique_id)), None)
+
+    def async_update_entity(self, entity_id: str, *, disabled_by: str | None) -> RegistryEntry:
+        """Upstream's update, for the one field the integration writes."""
+        entry = self.entities[entity_id]
+        entry.disabled_by = disabled_by
+        return entry
 
     def async_remove(self, entity_id: str) -> None:
         self.entities.pop(entity_id, None)

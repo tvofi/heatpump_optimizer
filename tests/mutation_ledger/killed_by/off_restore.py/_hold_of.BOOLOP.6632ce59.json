@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_hold_of BOOLOP 6632ce59",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    value, written = (v if isinstance(v, str) and v in MODES else finite_float(v) for v in (stored[\"value\"], stored.get(\"written\")))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`value, written = (v if isinstance(v, str) or v in MODES else finite_float(v) for v in (stored[\"value\"], stored.get(\"written\")))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

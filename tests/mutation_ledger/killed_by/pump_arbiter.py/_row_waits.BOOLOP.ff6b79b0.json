@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_row_waits BOOLOP ff6b79b0",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if reason != off_restore.OFF and fault_hold.stands(entry, hass, config):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if reason != off_restore.OFF or fault_hold.stands(entry, hass, config):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

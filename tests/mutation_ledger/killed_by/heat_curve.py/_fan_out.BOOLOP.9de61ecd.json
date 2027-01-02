@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:_fan_out BOOLOP 9de61ecd",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    failed = not mode_off and await _entity_failed(hass, entry, config, displace_int, still)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`failed = not mode_off or await _entity_failed(hass, entry, config, displace_int, still)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

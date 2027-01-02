@@ -5,7 +5,7 @@
 
 Home Assistant paints ``available=True`` and ``native_value is None`` as
 Unknown — the same string it uses for an integration that has thrown.
-``_WaitsForEvidenceMixin`` exists so that case is Unavailable instead.
+An evidence gate (``sensor._evidence``) exists so that case is Unavailable instead.
 ``WoodCheaperBinarySensor`` already gates the same ``wood_fuel.ready`` key
 and answers "nothing to report right now" with ``False``, not with None.
 

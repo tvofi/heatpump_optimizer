@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_restore BOOLOP 5795d960",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        sent += still() and await _restore_one(hass, entry, config, held, key, hold, reason)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`sent += still() or await _restore_one(hass, entry, config, held, key, hold, reason)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

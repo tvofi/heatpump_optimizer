@@ -21,8 +21,10 @@ produced a plan byte-identical to one that could not store at all.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
+
+from .write_record import Sent, Standing
 
 if TYPE_CHECKING:
     from .inputs import SetpointGrid
@@ -156,24 +158,17 @@ class TargetRecommendation:
     reason: str
 
 
-def recommend_target(
-    *,
-    comfort_min: float,
-    comfort_max: float,
-    price_ratio: float | None = None,
-) -> TargetRecommendation:
-    """What to set a dumb valve to.
+def recommend_target(comfort_max: float) -> TargetRecommendation:
+    """What to set a dumb valve to: the top of the comfort band.
 
-    For most houses the answer is **high**, and the reasoning is worth stating
-    because it is not obvious. A high target keeps the valve open until the house
-    reaches its comfort ceiling, so the slab charges first -- roughly 15 kWh
-    across a 3 K band, stored at room temperature with *no COP penalty at all*.
-    Only then does the valve throttle and the tank take the overflow, and tank
-    heat is stored hot and therefore costs COP. Slab first, tank second, is the
-    cheap order; setting the target low inverts it.
-
-    A narrow comfort band is the case where that reasoning weakens: there is
-    little slab to charge, so the tank is doing most of the work either way.
+    The answer is **high**, and the reasoning is worth stating because it is
+    not obvious. A high target keeps the valve open until the house reaches its
+    comfort ceiling, so the slab charges first -- roughly 15 kWh across a 3 K
+    band, stored at room temperature with *no COP penalty at all*. Only then
+    does the valve throttle and the tank take the overflow, and tank heat is
+    stored hot and therefore costs COP. Slab first, tank second, is the cheap
+    order; setting the target low inverts it. A narrow band or a flat price
+    makes the gain smaller, never the answer another one.
 
     Note what a high target gives up. The valve was the thing preventing
     overshoot, and at the ceiling it is no longer doing that -- what stands
@@ -182,25 +177,6 @@ def recommend_target(
     refusing them. Hence the recommendation stays at the comfort ceiling and
     never above it.
     """
-    band = max(comfort_max - comfort_min, 0.0)
-    if band < 1.0:
-        return TargetRecommendation(
-            target=comfort_max,
-            reason=(
-                "Your comfort band is too narrow to store much in the building "
-                "itself, so the tank does most of the work. The target still "
-                "goes to the top of the band."
-            ),
-        )
-    if price_ratio is not None and price_ratio > 0.9:
-        return TargetRecommendation(
-            target=comfort_max,
-            reason=(
-                "Prices are nearly flat, so there is little to gain from storing "
-                "heat at all. The target is at the top of the band, which costs "
-                "nothing and leaves the building free to coast."
-            ),
-        )
     return TargetRecommendation(
         target=comfort_max,
         reason=(
@@ -223,36 +199,54 @@ class ValveTarget:
 
     #: A target closer than this to the last write is not written again, K.
     epsilon_k: float
-    commanded_c: float | None = None
     problem: str | None = None
+    standing: Standing = field(default_factory=Standing)
+
+    @property
+    def commanded_c(self) -> float | None:
+        return self.standing.written
 
     async def command(
         self, target_c: float, arm: Callable[[], Awaitable[bool]],
         send: Callable[[float], Awaitable[str | None]], grid: SetpointGrid | None = None,
-    ) -> bool:
-        """Dedupe against the last write, arm, send, record; True when a write was attempted.
+        state: Any = None, reading_c: float | None = None, now: float = 0.0, by_hand: bool = False,
+    ) -> Sent:
+        """Dedupe against the last write, arm, send, record.
 
         On ``grid``, the entity's step and range, before the dedup, so the record is the
         value sent (D16-s1-02); down, as the target caps what the valve delivers.
-        Skipped when ``target_c`` moved by less than ``epsilon_k``
-        (flash wear on every cycle) or when
+        Held when ``target_c`` moved by less than ``epsilon_k``
+        (flash wear on every cycle), unless the entity (``state``, read as
+        ``reading_c``) lost the last write (:meth:`.Standing.resend`; ``by_hand``: one with a knob), or when
         ``arm``, which arms the entity's restore, refuses. ``send`` answers
-        ``None`` when written, else why not, kept as ``problem``.
+        ``None`` when written, else why not, kept as ``problem``: owed.
         """
         if grid is not None:
             target_c = grid.bounded(target_c, rounding="down")
-        if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k:
-            return False
+        half_step_k = self.half_step_k(grid)
+        if (standing_c := self.commanded_c) is not None and abs(target_c - standing_c) < self.epsilon_k:
+            if not self.standing.resend(state, reading_c, half_step_k, now):
+                self.standing.asked = None
+                return Sent.HELD
+            target_c = standing_c  # that value again, so its bound counts it whatever the plan moved meanwhile
         if not await arm():
-            return False
+            self.standing.unsent()
+            return Sent.HELD
+        self.standing.sending(target_c, reading_c, by_hand=by_hand)
         self.problem = await send(target_c)
-        if self.problem is None:
-            self.commanded_c = target_c
-        return True
+        if self.problem is not None:
+            self.standing.unsent(now)
+            return Sent.OWED
+        self.standing.landed(now)
+        return Sent.LANDED
+
+    def half_step_k(self, grid: SetpointGrid | None) -> float:
+        """How far the entity may read from a target and still show it, K."""
+        return self.epsilon_k if grid is None else max(self.epsilon_k, grid.half_step_k)
 
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
-        self.commanded_c = None
+        self.standing = Standing()
 
 
 def can_schedule_store(params: Any) -> bool:

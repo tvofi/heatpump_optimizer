@@ -1077,7 +1077,7 @@ def check_disabled_by_default_without_hot_water() -> None:
     )
     disabled_keys = {key for _plat, key, default in no_hot_water if not default and key}
     # The six DHW entities gated on has_hot_water() alone (no separate
-    # probe), per entity.DHWEntityMixin and F8.2's carry note.
+    # probe), per entity.HOT_WATER and F8.2's carry note.
     dhw_only_keys = {
         "dhw_cost", "dhw_energy", "dhw_heating_cost",
         "dhw_heating_schedule", "dhw_setpoint_advisor", "plan_dhw_heating",
@@ -5064,6 +5064,8 @@ STATELESS_EXEMPT: tuple[tuple[str, str, str], ...] = (
     ("README.md", "Home Assistant 2025.6.0 and Python", "the minimum Home Assistant release, stated at installation"),
     ("README.md", "at version 2.2.0", "the fork's attribution names the upstream release it began from, as NOTICE does"),
     ("README.md", "Versions 2.3.0 onward", "the fork's attribution names which releases are this fork's own work"),
+    ("docs/configuration.md", "Before you install v12.0.0 or an earlier release again",
+     "what a person does before going back to a release that cannot read today's record of what the pump goes back to"),
 )
 
 

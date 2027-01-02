@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_slots.py:put GUARD_OFF c26a34dd",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if made is not None and made[1].get(\"option\", \"\") is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:Ring.put CMP_BOUND c5c7ccb9",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if value is None or not lo <= (units := value * scale) <= hi:  # NaN fails too",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if value is None or not lo < (units := value * scale) <= hi:  # NaN fails too`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

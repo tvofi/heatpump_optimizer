@@ -489,9 +489,10 @@ def _healthy_payloads() -> dict[str, dict]:
     run(duty_switch._persist(duty_switch.record_for(coord)))
     from heatpump_optimizer import off_restore
     _off = run(off_restore._armed_record(coord.hass, coord.entry))
-    _off.armed.update({"heat_curve": None, "stand_in": 21.5})
+    _off.armed.update({"heat_curve": off_restore.Hold("number.curve", 0.0, True), "stand_in": off_restore.Hold("number.stand_in", 21.5)})
     run(off_restore._save(_off))
     run(_save_room_history(coord))
+    run(_save_day_record(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
     run(_save_tank_memory(coord))
@@ -726,6 +727,23 @@ async def _save_room_history(coord):
     await room_record._persist(rec)
 
 
+async def _save_day_record(coord):
+    """Seed every column over four quarters."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import day_record, ledger
+    rec, at = day_record.record_of(coord), _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
+    rec.loaded = True
+    for k in range(3):
+        now = at + _dt.timedelta(minutes=30 * k)
+        rec.note_action({"mode": "optimizing", "space_reason": "cheap_price", "dhw_reason": "idle"}, now)
+        rec.note_run((now, k % 2 == 0))
+        if k:
+            rec.note_settled(SimpleNamespace(actual_power_kw=1.0, actual_temp=21.0), ledger.interval_parts({"when": now - _dt.timedelta(minutes=30), "spot_price": 1.0, "grid_fee": 0.1}, 0.5),
+                             ledger.Metered(0.5, 0.1, 0.2, ("", 0.0), 1.0), None, SimpleNamespace(read=lambda _k: SimpleNamespace(ok_value=20.0)))
+    rec.take()
+    await day_record._persist(rec)
+
+
 _FAULT_LOG_CONFIG = {const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: ["sensor.fault_description"]}
 
 
@@ -837,6 +855,7 @@ LOADERS = {
     "notifier": _load_notifier,
     "debug": _load_debug,
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
+    "day_record": lambda c: (lambda m: m._load(m.record_of(c)))(__import__("heatpump_optimizer.day_record", fromlist=["x"])),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c), _dt_util.now()))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
@@ -1326,7 +1345,8 @@ def _number_state_arm() -> None:
         entities: list = []
         coord.data = healthy
         asyncio.run(module.async_setup_entry(coord.hass, coord.entry, entities.extend))
-        seeded = _seeded(healthy, entities)
+        # The seeds are a plan's numbers, so the payload says one was made.
+        seeded = _seeded({**healthy, "optimization_status": "optimal"}, entities)
         coord.data = seeded
         before = {id(e): _published(e) for e in entities}
         for ent in entities:
@@ -1638,7 +1658,6 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
         "space_setpoint": (21.0, t0), "silent": (True, t0),
         **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
-    arbiter.state_for(coord).night_before["silent"] = False  # stored beside the switch's first write
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
@@ -1647,12 +1666,15 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(duty._persist(duty.record_for(coord)))
     off = importlib.import_module("heatpump_optimizer.off_restore")
     held = run(off._armed_record(coord.hass, coord.entry))
-    # As async_arm writes them: None for a fixed neutral, else the entity beside
-    # its baseline (D15-s1-04); a bare number is an earlier release's entry.
-    held.armed.update({"heat_curve": None, "stand_in": {"entity_id": "number.stand_in", "value": 21.5},
-                       "earlier": 20.5})
+    # As async_arm writes them, each leaf of a hold, and one on an entity its slot has left.
+    held.armed.update({"heat_curve": off.Hold("number.curve", 0.0, True, 2.0, t0), "stand_in": off.Hold("number.stand_in", 21.5),
+                       "pump_arbiter_mode": off.Hold("select.mode", "HEATDHW", written="heat")})
+    slots = importlib.import_module("heatpump_optimizer.pump_slots").HOLD_KEYS  # a written slot is a held one
+    held.armed.update({slots[s]: off.Hold(f"number.{s}", 1.0, written=1.0) for s in ("dhw_setpoint", "silent", *record.NIGHT_KEYS)})
+    held.left.extend([("stand_in", off.Hold("number.old", 20.5, False, 19.0, t0)), ("pump_arbiter_mode", off.Hold("select.old", "HEATDHW", False, "DHW", t0))])
     run(off._save(held))
     run(_save_room_history(coord))
+    run(_save_day_record(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
     run(_save_tank_memory(coord))
@@ -2357,6 +2379,7 @@ def _a6_savers():
         "notifier": _save_notifier,
         "debug": _save_debug,
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
+        "day_record": lambda c: mod("day_record")._persist(mod("day_record").record_of(c)),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
         "slab_state": _save_slab_state,
@@ -3092,7 +3115,7 @@ def _domain_arm() -> None:
         "no stored field substituted just outside its declared domain is held live, and "
         "no one bad grid cell costs its neighbours (class P1, card C1)",
         not out["refused"],
-        f"refused={len(out['refused'])}",
+        f"refused={sorted(out['refused'])}",
     )
     R.check(
         "every whole= declaration is used: some bad value of the field costs more than its own "
