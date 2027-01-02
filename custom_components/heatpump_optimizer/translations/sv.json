@@ -3201,7 +3201,7 @@
     },
     "cold_unwatched": {
       "title": "Du får inget meddelande om huset blir kallt",
-      "description": "{name} har ingen inomhusgivare, så det märks inte om huset kyls ut för att värmepumpen har stannat. Välj en \"Inomhusgivare\" under \"Givare och entiteter\". I ett hus med två våningar räcker det inte med en lista över rum. Meddelandet försvinner när du gör det; ignorera det om du inte vill ha något sådant meddelande."
+      "description": "Köldlarmet för {name} har ingen termometer att gå efter, så det märks inte om huset kyls ut för att värmepumpen har stannat. Välj en \"Inomhusgivare\" under \"Givare och entiteter\". En termometer i en zon utan värmeavgivare räknas inte, och i ett hus med två våningar räcker det inte med en lista över rum. Meddelandet försvinner när det finns en; ignorera det om du inte vill ha något sådant meddelande."
     },
     "cold_unwatched_windows": {
       "title": "Du får inget meddelande om huset blir kallt",

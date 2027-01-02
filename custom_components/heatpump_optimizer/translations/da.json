@@ -3201,7 +3201,7 @@
     },
     "cold_unwatched": {
       "title": "Du får ingen besked, hvis huset bliver koldt",
-      "description": "{name} har ingen sensor for indetemperatur, så det opdages ikke, hvis huset køles ned, fordi varmepumpen er stoppet. Vælg en \"Sensor for indetemperatur\" under \"Sensorer og entiteter\". I et hus med to etager er en liste over rum ikke nok. Denne meddelelse forsvinder, når du gør det; ignorer den, hvis du ikke vil have sådan en besked."
+      "description": "Kuldealarmen for {name} har intet termometer at gå efter, så det opdages ikke, hvis huset køles ned, fordi varmepumpen er stoppet. Vælg en \"Sensor for indetemperatur\" under \"Sensorer og entiteter\". Et termometer i en zone uden varmeafgiver tæller ikke, og i et hus med to etager er en liste over rum ikke nok. Denne meddelelse forsvinder, når der er et; ignorer den, hvis du ikke vil have sådan en besked."
     },
     "cold_unwatched_windows": {
       "title": "Du får ingen besked, hvis huset bliver koldt",

@@ -16616,6 +16616,7 @@ import contextlib as _mp_ctx  # noqa: E402
 import types as _mp_types  # noqa: E402
 from datetime import datetime as _MpDt, timedelta as _MpTd, timezone as _mp_tz  # noqa: E402
 from unittest import mock as _mp_mock  # noqa: E402
+from dataclasses import replace as _mp_replace  # noqa: E402
 
 import homeassistant.helpers.storage as _mp_storage  # noqa: E402
 from homeassistant.core import CoreState as _MpState, Event as _MpEvent  # noqa: E402
@@ -16794,7 +16795,7 @@ R.check("an Off window asks for no heat, a silent one does",
         == [True, False, False, False])
 
 # The floor beside the reading.
-_mp_zone = lambda *rooms_: _mp_types.SimpleNamespace(rooms=rooms_)  # noqa: E731
+_mp_zone = lambda *rooms_, share=0.5: _mp_types.SimpleNamespace(rooms=rooms_, emitter_share=share)  # noqa: E731
 _mp_params = _mp_types.SimpleNamespace(two_floors=False, zone_groups=(_mp_zone("a"), _mp_zone("b", "c")))
 _mp_two = _mp_types.SimpleNamespace(two_floors=True, zone_groups=())
 _mp_read = [_mp_rooms.RoomReading(e, t, None if t else "stale") for e, t in (("a", 21.0), ("b", 12.0), ("c", None), ("d", 18.0))]
@@ -16806,6 +16807,24 @@ R.check(
     and _mp_ps.measured_beside_floor(_mp_params, None, (20.0, 11.0), _mp_read[:1] + _mp_read[2:3] * 2) == (None, 20.0),
     f"{_mp_ps.measured_beside_floor(_mp_params, None, (20.0, 11.0), _mp_read)}",
 )
+
+
+# No heat of the pump's reaches a zone without an emitter (live review of b5d3054f28, M2): a cold garage is no cold house.
+_mp_garage = lambda *zones: _mp_types.SimpleNamespace(two_floors=False, zone_groups=zones)  # noqa: E731
+_mp_cases = (
+    _mp_ps.measured_beside_floor(_mp_garage(_mp_zone("a"), _mp_zone("b", share=0.0)), None, (19.0, 15.5), _mp_read[:2]),
+    _mp_ps.measured_beside_floor(_mp_garage(_mp_zone("b", share=0.0), _mp_zone("a")), None, (15.5, 19.0), [*_mp_read[:2], _mp_read[3]]),
+    _mp_ps.measured_beside_floor(_mp_garage(_mp_zone("b", share=0.0), _mp_zone("a")), 8.0, (15.5, 19.0), ()),
+    _mp_ps.measured_beside_floor(_mp_garage(_mp_zone("b", share=0.0), _mp_zone("a")), 8.0, (15.5, 19.0), _mp_read[:2]),
+)
+R.check("a zone without an emitter is left out of the reading and its floor, the first zone too, whose sensor then tells nothing",
+        _mp_cases == ((21.0, 19.0), (19.5, 19.0), (None, 19.0), (21.0, 19.0)), f"{_mp_cases}")
+_mp_zoned = lambda first, second, **c: _mp_no.cold_gap(_mp_replace(  # noqa: E731
+    _MpConfig.from_mapping({"indoor_temp_entity": "sensor.i"}), zone_groups=(_mp_zone("a", share=first), _mp_zone("b", share=second)), **c))
+_mp_gaps = [_mp_zoned(0.5, 0.0), _mp_zoned(0.0, 0.5), _mp_zoned(0.0, 0.5, room_temperature_entities=("b",)),
+            _mp_zoned(0.5, 0.0, indoor_temp_entity=None, room_temperature_entities=("b",))]
+R.check("a house whose only thermometers stand in zones without an emitter is told that the cold is not watched",
+        _mp_gaps == [None, "cold_unwatched", None, "cold_unwatched"], f"{_mp_gaps}")
 
 
 # A home: the real set-up of the notifier over the fakes, a clock of its own, and the shipped texts.
@@ -17095,8 +17114,8 @@ async def _mp_edges():
         h = await home("mp_lower", two_zone_mode="on", lower_floor_temp_entity="sensor.l").start()
         out["lower"] = log_rows(h.hass, "lower_floor_modelled")
     box = _mp_no.Outbox({"price_x": _mp_no.Told("up", _MP_T0)})
-    out["held"] = [box.held_back(since, until, {"price_x"}) for since, until in (
-        (_MP_T0, None), (_MP_T0 + _mp_second_, None), (_MP_T0 - _MP_H, _MP_T0), (_MP_T0 - _MP_H, _MP_T0 + _mp_second_))]
+    out["held"] = [box.held_back(since, until, None) for since, until in (
+        (_MP_T0, _MP_T0 + _MP_H), (_MP_T0 + _mp_second_, _MP_T0 + _MP_H), (_MP_T0 - _MP_H, _MP_T0), (_MP_T0 - _MP_H, _MP_T0 + _mp_second_))]
     box.sync({}, _MP_T0, _mp_no.SETTLE_S - 1.0, ())
     still = list(box.told)
     box.sync({}, _MP_T0, _mp_no.SETTLE_S, ())

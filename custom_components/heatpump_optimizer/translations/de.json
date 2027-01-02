@@ -3201,7 +3201,7 @@
     },
     "cold_unwatched": {
       "title": "Du bekommst keine Meldung, wenn das Haus auskühlt",
-      "description": "{name} hat keinen Innentemperatursensor. Kühlt das Haus aus, weil die Wärmepumpe steht, bleibt das unbemerkt. Wähle unter „Sensoren und Entitäten“ einen „Innentemperatursensor“. In einem Haus mit zwei Etagen genügt eine Liste von Räumen nicht. Dann verschwindet dieser Hinweis; möchtest du keine solche Meldung, ignoriere ihn."
+      "description": "Der Kältealarm von {name} hat kein Thermometer, nach dem er sich richten kann. Kühlt das Haus aus, weil die Wärmepumpe steht, bleibt das unbemerkt. Wähle unter „Sensoren und Entitäten“ einen „Innentemperatursensor“. Ein Thermometer in einer Zone ohne Wärmeübergabe zählt nicht, und in einem Haus mit zwei Etagen genügt eine Liste von Räumen nicht. Dieser Hinweis verschwindet, sobald es eines gibt; möchtest du keine solche Meldung, ignoriere ihn."
     },
     "cold_unwatched_windows": {
       "title": "Du bekommst keine Meldung, wenn das Haus auskühlt",

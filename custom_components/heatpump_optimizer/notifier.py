@@ -49,6 +49,7 @@ from . import cold_watch, issues, messages, plan_rows, quiet_windows
 from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
+from .zone_groups import sensor_tells, unheated_rooms
 from .store import QuarantiningStore, load_mapping, save_held
 
 if TYPE_CHECKING:
@@ -275,8 +276,9 @@ def _two_floors(config: EntryConfig) -> bool:
 
 def cold_gap(config: EntryConfig) -> str | None:
     """Why the cold alarm can never find a cold house here, as its notice's text key; None where it can."""
-    listed = config.room_temperature_entities and not _two_floors(config)
-    if not (config.indoor_temp_entity or listed):
+    groups = config.zone_groups
+    listed = set(config.room_temperature_entities) - unheated_rooms(groups) and not _two_floors(config)
+    if not (config.indoor_temp_entity and sensor_tells(groups) or listed):
         return ISSUE_COLD_UNWATCHED
     open_h = quiet_windows.longest_open_h(config.quiet_off_windows)
     return None if open_h >= needed_h(config) else ISSUE_COLD_UNWATCHED_WINDOWS

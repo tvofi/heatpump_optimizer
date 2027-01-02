@@ -3201,7 +3201,7 @@
     },
     "cold_unwatched": {
       "title": "You get no message if the house gets cold",
-      "description": "{name} has no indoor temperature sensor, so a house that cools down because the heat pump has stopped goes unnoticed. Choose an \"Indoor temperature sensor\" under \"Sensors and entities\". In a house with two floors, a list of rooms is not enough. This notice clears when you do; if you want no such message, ignore it."
+      "description": "The cold alarm of {name} has no thermometer to go by, so a house that cools down because the heat pump has stopped goes unnoticed. Choose an \"Indoor temperature sensor\" under \"Sensors and entities\". A thermometer in a zone without an emitter does not count, and in a house with two floors a list of rooms is not enough. This notice clears when there is one; if you want no such message, ignore it."
     },
     "cold_unwatched_windows": {
       "title": "You get no message if the house gets cold",

@@ -3201,7 +3201,7 @@
     },
     "cold_unwatched": {
       "title": "Du får ingen melding hvis huset blir kaldt",
-      "description": "{name} har ingen innetemperatursensor, så det merkes ikke om huset kjøles ned fordi varmepumpen har stoppet. Velg en \"Innetemperatursensor\" under \"Sensorer og entiteter\". I et hus med to etasjer er en liste over rom ikke nok. Dette varselet fjernes når du gjør det; ignorer det hvis du ikke vil ha en slik melding."
+      "description": "Kuldealarmen for {name} har ikke noe termometer å gå etter, så det merkes ikke om huset kjøles ned fordi varmepumpen har stoppet. Velg en \"Innetemperatursensor\" under \"Sensorer og entiteter\". Et termometer i en sone uten varmeavgiver teller ikke, og i et hus med to etasjer er en liste over rom ikke nok. Dette varselet fjernes når det finnes et; ignorer det hvis du ikke vil ha en slik melding."
     },
     "cold_unwatched_windows": {
       "title": "Du får ingen melding hvis huset blir kaldt",

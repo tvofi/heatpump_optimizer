@@ -3201,7 +3201,7 @@
     },
     "cold_unwatched": {
       "title": "Et saa viestiä, jos talo kylmenee",
-      "description": "Kohteella {name} ei ole sisälämpötila-anturia, joten jää huomaamatta, jos talo jäähtyy lämpöpumpun pysähdyttyä. Valitse \"Sisälämpötila-anturi\" sivulla \"Anturit ja entiteetit\". Kaksikerroksisessa talossa huoneluettelo ei riitä. Tämä ilmoitus poistuu, kun teet niin; jos et halua tällaista viestiä, ohita ilmoitus."
+      "description": "Kohteen {name} kylmyyshälytyksellä ei ole lämpömittaria, jota seurata, joten jää huomaamatta, jos talo jäähtyy lämpöpumpun pysähdyttyä. Valitse \"Sisälämpötila-anturi\" sivulla \"Anturit ja entiteetit\". Lämpömittaria vyöhykkeessä, jossa ei ole lämmönluovutinta, ei lasketa, ja kaksikerroksisessa talossa huoneluettelo ei riitä. Tämä ilmoitus poistuu, kun mittari on; jos et halua tällaista viestiä, ohita ilmoitus."
     },
     "cold_unwatched_windows": {
       "title": "Et saa viestiä, jos talo kylmenee",

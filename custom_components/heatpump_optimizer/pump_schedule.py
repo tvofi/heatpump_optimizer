@@ -39,7 +39,7 @@ from .inputs import InputHealth
 from .rooms import RoomReading, measured_c, usable_c
 from .thermal_model import ThermalParameters, ThermalState, channel_heating_steps
 from .wood_fuel import wood_furnace_on
-from .zone_groups import zone_temperatures
+from .zone_groups import sensor_tells, unheated_rooms, zone_temperatures
 
 #: How far under the buffer's ceiling a store that a fire warms must stay for the pump to stand, K.
 TANK_LINE_MARGIN_K = 3.0
@@ -125,12 +125,17 @@ def measured_beside_floor(
 
     ``house_c`` is the indoor sensor's reading, None where it gave none: it stands in the first zone. Without it, the
     listed rooms' mean, None under their quorum, beside the mean of their own zones' floors; a room in no zone is held
-    to the first's."""
-    mean = measured_c(rooms, params.two_floors) if house_c is None else None
-    if mean is None:
-        return house_c, floors[0]
+    to the first's. No heat of the pump's reaches a zone without an emitter, so its cold is no fault: its thermometers
+    are left out, and the first zone is the first with one."""
     own = {name: floor for group, floor in zip(params.zone_groups, floors) for name in group.rooms}
-    beside = [own.get(room.entity_id, floors[0]) for room in rooms if usable_c(room) is not None]
+    first = next((floor for group, floor in zip(params.zone_groups, floors) if group.emitter_share > 0.0), floors[0])
+    if house_c is not None and sensor_tells(params.zone_groups):
+        return house_c, first
+    told = [room for room in rooms if room.entity_id not in unheated_rooms(params.zone_groups)]
+    mean = measured_c(told, params.two_floors)
+    if mean is None:
+        return None, first
+    beside = [own.get(room.entity_id, first) for room in told if usable_c(room) is not None]
     return mean, sum(beside) / len(beside)
 
 
