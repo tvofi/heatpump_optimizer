@@ -14954,7 +14954,7 @@ _FR_OPTS = {"comfort_weight": 3.0, "target_temperature": 22.5, "price_weight": 2
             "heat_pump_cop_nominal": 3.9, "dhw_setpoint": 58.0, "freq_control_mode": "observe"}
 #: The wiring the body lists, key by key: the reset keeps exactly these. Room-source kinds and the tanks are plant (#4443).
 _FR_LISTED = {
-    "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source", "two_zone_mode",
+    "name", "compressor_freq_sensor", "price_source", "tibber_token", "tibber_account", "solar_forecast_source", "two_zone_mode",
     "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled", "wood_furnace_enabled", "dhw_wood_coil_enabled",
     "mixing_valve_mode", "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
     "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "ecl110_mqtt_qos",
