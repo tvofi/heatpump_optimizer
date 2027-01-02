@@ -1,1 +1,15 @@
-INCOMPLETE: review of f7e3aeeec1d9fe790b84b62d3cd7b76fd81d13bb; nothing blocking so far, entities.py and features.py still running
+Fix review: merge f7e3aeeec1d9fe790b84b62d3cd7b76fd81d13bb
+Delta 96c6c4320ebd to the head, without main 463533c559bf. Last head seen: the same. Base: afed7816750f. Both earlier blocking points are closed; no new one. `harness/` is this reviewer's (`d5.py`, `mut.py`); `rig.py`, `d1.py` to `d4.py` and `fmut.py` are the predecessor's.
+
+- Patch: taken unchanged; the three production files equal `repair.patch` on 96c6c4320ebd, by git.
+- `d1.py` to `d4.py` at this head against the base, one run each: `d2.py` 12 of 12 and `d3.py` 13 of 13 rows the base's, calls that hang 6 and 3 as the base. `d1.py` 142 rows, 14 differ (7 cases, each with duty off and control), all gains: OFF refused 30-34 off at 35, away 29-34 off at 44, ON refused 180-184 on at 185, a person's change to the hot-water pump kept. `d4.py`: as often as the base or less.
+- The two new checks: both red on the production code of 96c6c4320ebd, green here. Each dies alone when its half is taken out; 5 of 5 mutants of the repair killed, the null run passes.
+- **A call that hangs for good** (`d5.py`, 27 rows, the base's everywhere but in two null rows, which are gains). One hung call: the pump stays as it is until the next cycle, whose own call lands (OFF 30: off at 31; boost 45: on at 61, `d3.py`). Every call hangs: the cycle hangs in its own call too, and nothing more is sent to the switch until a restart. Later: the count stays at 1, so a later refused command waits for the cycle (ON at 211, without the hang 185). Restart: the count starts at 0 and the first cycle commands again. **Program switched off meanwhile:** the hand-back waits for the hung call without end, so a pump that is off stays off until a restart; Auto chosen again then sends no OFF. A crash before the next cycle's save also loses the choice: it starts in Auto (crash at 95, after a cycle: Off kept, pump on at once).
+- Merge with main (8e8e37da24, newer, joins without a conflict): git leaves one conflict, `tests/closures.json`; the head drops `tests/assistant.py`, which main deleted. Right, nothing else moved. Budgets are below main's; VERSION, notes and claim files untouched.
+- Join with the hold ledger 9e4fa3f13fad: one conflict, `tests/closures.json`. Answer: no `tests/assistant.py`, and for every other script both sides' files (the ledger adds `hold_migration.py` and its harness, this head `r13_comfort_money.py`). `off_restore.py` and `arbiter_record.py` merge by themselves with the repair in them.
+- Whole at this head, exit 0, my runs: entities.py 3528 checks, features.py 6456, features_actuation.py 822, features_cycle.py 123, doc_claims.py 493, structure.py passed.
+- Docs: none: only when a lost switch call is repeated within the minute changes, no text names it | none | none
+
+## Notes
+- Note: program off behind a hung power-switch call hands nothing back until a restart, and a crash can lose the choice; the base and the hold ledger's head do the same. Carry: R13-SEAM-HOLD-LEDGER
+- Note: one hung call ends the minute's retry for the power switch until a restart; that is the base's behaviour. Carry: R13-SEAM-HOLD-LEDGER
