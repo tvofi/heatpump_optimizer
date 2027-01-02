@@ -37,7 +37,7 @@ from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .inputs import InputHealth
 from .rooms import RoomReading, measured_c, usable_c
-from .thermal_model import ThermalParameters, ThermalState, channel_heating_steps
+from .thermal_model import BUFFER_STORE_MIN_VOLUME, ThermalParameters, ThermalState, channel_heating_steps
 from .wood_fuel import wood_furnace_on
 from .zone_groups import zone_temperatures
 
@@ -125,6 +125,7 @@ def space_pump_should_run(
     curve_driven: bool,
     rails: Sequence[tuple[float, float]],
     outdoor_temp: float | None,
+    fed: bool = False,
 ) -> tuple[bool, str]:
     """Whether the space circulation pump must run — rails first.
 
@@ -141,6 +142,8 @@ def space_pump_should_run(
         return True, "the plan commands heat next step"
     if curve_driven:
         return True, "the heat curve is being driven"
+    if fed:
+        return True, "the rooms take heat this step does not book"
     if outdoor_temp is None:
         return True, "outdoor temperature unknown; not risking it"
     if float(outdoor_temp) < 0.0:
@@ -165,6 +168,13 @@ def tank_between(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
     return bool(params.buffer_is_store and CONF_BUFFER_TANK_VOLUME in config
                 and not params.one_store and not params.nzone_active
                 and (params.two_tank_modelled or not params.wood_tank_configured))
+
+
+def fed_by_a_store(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
+    """Whether the rooms take heat on a step the plan runs no heat pump at: out of a tank of any kind, or from a fire.
+
+    Such a house has no idle slot to trim: its pump stands for :func:`tank_stop` alone, where that is proven."""
+    return bool(params.one_store or params.buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME or wood_furnace_on(config))
 
 
 def read_zones(
@@ -258,9 +268,13 @@ def tank_stop(house: TankHouse, was: TankStop, now: datetime) -> TankStop:
 
 def space_pump_follows(
     result: Any, action: Mapping[str, Any], now: datetime, dt_hours: float,
-    rails: Sequence[tuple[float, float]], outdoor_temp: float | None,
+    rails: Sequence[tuple[float, float]], outdoor_temp: float | None, *, curve: bool = True, fed: bool = False,
 ) -> tuple[bool, str]:
-    """:func:`space_pump_should_run` at ``now`` on the plan in force and the action it was cut into."""
+    """:func:`space_pump_should_run` at ``now`` on the plan in force and the action it was cut into.
+
+    The action names a displace in every house, so the curve is driven only where one is commanded (``curve``,
+    ``heat_curve.commanded``; #5104). An action that heats the house wants the pump; one for hot water does not (#5103).
+    ``fed``: heat reaches the rooms that neither says."""
     idx, schedule = 0, None
     if result is not None and result.power_schedule:
         schedule = channel_heating_steps(result.power_schedule, result.dhw_power_schedule)
@@ -269,10 +283,11 @@ def space_pump_follows(
             since0_h = utc_elapsed_seconds(now, result.timestamps[0]) / 3600.0
             idx = int(since0_h / max(dt_hours, 1e-6))
     heat_now, heat_next = plan_commands_heat(schedule, idx)
+    heats = channel_heating_steps([finite_float(action.get("power"), 0.0)], runs=[bool(action.get("heat_pump_on"))])[0]
     return space_pump_should_run(
-        plan_heat_now=heat_now, plan_heat_next=heat_next,
-        curve_driven=bool(action.get("heat_pump_on")) or abs(finite_float(action.get("displace_value"), 0.0)) > 0.01,
-        rails=rails, outdoor_temp=outdoor_temp,
+        plan_heat_now=heat_now or heats, plan_heat_next=heat_next,
+        curve_driven=curve and abs(finite_float(action.get("displace_value"), 0.0)) > 0.01,
+        rails=rails, outdoor_temp=outdoor_temp, fed=fed,
     )
 
 
