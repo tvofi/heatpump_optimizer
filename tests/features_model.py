@@ -10639,7 +10639,7 @@ def _la_books(**how):
     st = c._ctx._current_state
     st.room_temperature = st.upper_floor_temperature = st.lower_floor_temperature = how.get("room", 23.0)
     if how.get("no_floor"):
-        c._ctx._opt_config.get_temp_bounds = None
+        c._ctx._opt_config.scheduled_bounds = None
     with _la_facts(**how.get("facts", {})):
         return learners_of(c).track_comfort(_LA_T0), learners_of(c).curve_learner.open_day
 

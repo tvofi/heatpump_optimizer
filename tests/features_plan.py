@@ -14048,4 +14048,235 @@ R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's p
 R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
         _cm_starts == [_CM_START * _cm_level("EUR"), 0.3, 0.0, 0.3], repr(_cm_starts))
 
+R.section("R13-THERMOSTAT: what a person asked of a room is the plan's target while it lasts (#5168)")
+
+from types import SimpleNamespace as _ThNs  # noqa: E402
+
+from heatpump_optimizer import boost as _th_boost, comfort_floor as _th_cf, mixing_valve as _th_mv, thermostat as _th  # noqa: E402
+from heatpump_optimizer import zone_solver as _th_zs  # noqa: E402
+
+_TH_DAY = datetime(2026, 1, 14, tzinfo=timezone.utc)  # a Wednesday
+_TH_HOUSE = dict(comfort_temp_day=21.0, comfort_temp_night=19.5, target_temp=21.0, min_temp=18.0, max_temp=25.0, day_start_hour=7, day_end_hour=22)
+
+
+def _th_at(hours):
+    return _TH_DAY + timedelta(hours=hours)
+
+
+_TH_ROOMS = [_NzSpec(name, name, comfort_day_c=day, comfort_night_c=night, comfort_min_c=low, comfort_max_c=high, emitter_share=share)
+             for name, day, night, low, high, share in (
+                 ("living", 21.0, 19.5, 18.0, 25.0, 1.0), ("office", 21.0, 17.0, 16.0, 25.0, 1.0), ("bath", 22.0, 22.0, 18.0, 26.0, 1.0),
+                 ("bed", 18.0, 17.0, 15.0, 25.0, 1.0), ("hall", 20.0, 20.0, 15.0, 25.0, 0.0))]
+_th_plain = _FrCfg(**_TH_HOUSE)
+_th_roomy = _nz_replace(_th_plain, zones=_th_zs.zone_comforts(_TH_ROOMS))
+
+
+def _th_asked(config, *turns, mode="auto"):
+    """``config`` after ``turns`` of its thermostat, each (figure, hour, end as an hour or None for none, zone)."""
+    held = _th_boost.BoostState()
+    for value, hour, until, *zone in turns:
+        _th.settle(held, config, mode, value, *(zone or ["house"]), _th_at(hour), None if until is None else _th_at(until))
+        config = _nz_replace(config, asked=_th.asked_of(held.book, config))
+    return config
+
+
+def _th_figures(config, hour):
+    """(target, floor) at ``hour``: of the house, or of each group where it has them."""
+    when, clock = _th_at(hour), hour % 24.0
+    return [(round(own.get_comfort_temp(clock, when), 2), round(own.get_temp_bounds(clock, when)[0], 2)) for own in _th_zs.zone_configs(config) or (config,)]
+
+
+_TH_ONE = {
+    "nothing asked": (_th_plain, {15: (21.0, 18.0), 27: (19.5, 17.5)}),
+    "22.5 until 22:00": (_th_asked(_th_plain, (22.5, 12, 22)), {15: (22.5, 22.0), 21.75: (22.5, 22.0), 22: (19.5, 17.5), 27: (19.5, 17.5)}),
+    "the figure shown, until 22:00": (_th_asked(_th_plain, (21.0, 12, 22)), {15: (21.0, 20.5), 22: (19.5, 17.5)}),
+    "the figure shown, for good": (_th_asked(_th_plain, (21.0, 12, None)), {27: (21.0, 20.5)}),
+    "21 for good, asked at night": (_th_asked(_th_plain, (21.0, 2, None)), {3: (21.0, 20.5), 15: (21.0, 20.5)}),
+    "down to 20, for good": (_th_asked(_th_plain, (20.0, 12, None)), {15: (20.0, 18.0), 27: (19.5, 17.5)}),
+    "40, held to the warmest": (_th_asked(_th_plain, (40.0, 12, 22)), {15: (25.0, 24.5)}),
+}
+_th_got = {name: {hour: _th_figures(config, hour)[0] for hour in want} for name, (config, want) in _TH_ONE.items()}
+R.check("one room: a turn up is target and floor until its end and cools no hour; a turn down is the target alone and warms none",
+        _th_got == {name: want for name, (_c, want) in _TH_ONE.items()}, repr(_th_got))
+
+#            living        office        bath          bed           hall, which has no emitter
+_TH_MANY = {
+    "nothing asked": ((), 27, [(19.5, 17.5), (17.0, 15.5), (22.0, 17.5), (17.0, 14.5), (20.0, 14.5)]),
+    "1 K up at 02:00": (((20.5, 2, None),), 3, [(20.5, 20.0), (18.0, 17.5), (22.0, 21.0), (17.5, 17.0), (20.0, 14.5)]),
+    "1 K up at 02:00, by day": (((20.5, 2, None),), 15, [(21.0, 20.0), (21.0, 20.0), (22.0, 21.0), (18.0, 17.0), (20.0, 15.0)]),
+    "1 K down at 02:00": (((18.5, 2, None),), 3, [(18.5, 17.5), (16.0, 15.5), (21.0, 17.5), (16.0, 14.5), (20.0, 14.5)]),
+    "2 K up by day": (((23.0, 12, None),), 15, [(23.0, 22.5), (23.0, 22.5), (24.0, 23.5), (20.0, 19.5), (20.0, 15.0)]),
+    "the figure shown by day, at night": (((21.0, 12, None),), 27, [(21.0, 20.5), (18.5, 18.0), (22.0, 21.5), (18.0, 17.5), (20.0, 14.5)]),
+    "half a degree up by day, at night": (((21.5, 12, None),), 27, [(21.5, 21.0), (19.0, 18.5), (22.5, 22.0), (18.5, 18.0), (20.0, 14.5)]),
+    "1 K down by day": (((20.0, 12, None),), 15, [(20.0, 18.0), (20.0, 16.0), (21.0, 18.0), (17.0, 15.0), (20.0, 15.0)]),
+    "the house up, then the office down": (((23.0, 12, None), (20.0, 13, None, "zone_office")), 15,
+                                           [(23.0, 22.5), (20.0, 16.0), (24.0, 23.5), (20.0, 19.5), (20.0, 15.0)]),
+    "the office, then the house": (((24.0, 12, None, "zone_office"), (23.0, 13, None)), 15,
+                                   [(23.0, 22.5), (23.0, 22.5), (24.0, 23.5), (20.0, 19.5), (20.0, 15.0)]),
+}
+_th_got = {name: _th_figures(_th_asked(_th_roomy, *turns), hour) for name, (turns, hour, _w) in _TH_MANY.items()}
+R.check("rooms: a wish for the house moves each room as far as the house moves, upwards no further than its own day moved alike; "
+        "a room's own stands beside it, the next one for the house takes it; a room without an emitter is asked nothing",
+        _th_got == {name: want for name, (_t, _h, want) in _TH_MANY.items()}, repr(_th_got))
+
+_th_warm = _th_asked(_th_plain, (23.0, 12, 22))
+R.check("what judges the house reads the schedule's floor, and an end or a turn down lasts no longer than it says for stored heat",
+        _th_warm.scheduled_bounds(15.0, _th_at(15)) == _th_plain.get_temp_bounds(15.0, _th_at(15))
+        and [_th_asked(_th_plain, turn).lasting_target() for turn in ((23.0, 12, 22), (23.0, 12, None), (20.0, 12, None))] == [21.0, 23.0, 20.0])
+R.check("an open window lets the floor of a wish 1 K further down, and its target stay",
+        _th_figures(_nz_replace(_th_warm, asked_gap_c=1.5), 15) == [(23.0, 21.5)])
+
+_th_valves = {(mode, written, figure): _th_mv.wish_top_c(_ThNs(mixing_valve_mode=mode, valve_write_configured=written, mixing_valve_target=figure))
+              for mode, written, figure in (("manual", False, 21.0), ("smart_read", False, 21.0), ("smart_write", False, 21.0),
+                                            ("smart_write", True, 21.0), ("manual", False, 0.0), ("none", False, 21.0))}
+R.check("a valve nobody here writes stops a wish at its figure; one that is written, set to 0 or not there lets it through",
+        list(_th_valves.values()) == [21.0, 21.0, 21.0, np.inf, np.inf, np.inf]
+        and _th_figures(_nz_replace(_th_warm, asked_top_c=21.0), 15) == [(21.0, 20.5)]
+        and [_th_figures(_nz_replace(_th_asked(_th_plain, (value, 12, None)), asked_top_c=20.0), 27) for value in (21.0, 21.5)] == [[(20.0, 19.5)]] * 2, repr(_th_valves))
+_th_cooler = _th_mv.asked_targets(_ThNs(mixing_valve_mode="smart_write", valve_write_configured=True, mixing_valve_target=21.0, comfort_ceiling=25.0),
+                                  np.array([20.0, 21.0]), np.array([True, True]))
+_th_follow = {}
+for _th_mode, _th_written in (("smart_write", True), ("smart_write", False), ("manual", False)):
+    _th_held = _th_mv.asked_targets(_ThNs(mixing_valve_mode=_th_mode, valve_write_configured=_th_written, mixing_valve_target=21.0, comfort_ceiling=25.0),
+                                    np.array([20.0, 22.5, 22.5, 20.5]), np.array([False, True, True, True]))
+    _th_follow[_th_mode, _th_written] = None if _th_held is None else _th_held.tolist()
+R.check("a valve this integration writes follows a warmer wish step by step and goes back at its end; any other is left alone",
+        _th_cooler is None and _th_follow == {("smart_write", True): [21.0, 22.5, 22.5, 21.0], ("smart_write", False): None, ("manual", False): None}, repr(_th_follow))
+
+
+# The floor a solve holds, and what it would be without the wish: 15:00 with 22.5 asked, 23:00 without; a mold floor over both at 03:00.
+_th_steps = [(hour % 24.0, _th_at(hour)) for hour in (15, 23, 27)]
+_th_band = [_th_cf.comfort_bounds(config, _th_steps, np.array([0.5, 0.0, 0.0]), np.array([0.0, 0.0, 18.5]), None) for config in (_th_asked(_th_plain, (22.5, 12, 22)), _th_plain)]
+R.check("a wish raises the floor of its steps and is named for it; beside it stands the floor the same solve would hold without it, its margins included",
+        [b[1].tolist() for b in _th_band] == [[22.5, 17.5, 18.5], [18.5, 17.5, 18.5]] and _th_band[0][3].unasked.tolist() == _th_band[1][1].tolist()
+        and _th_band[0][3].configured.tolist() == _th_band[1][3].configured.tolist() == [18.0, 17.5, 17.5]
+        and [b[3].raised_by.tolist() for b in _th_band] == [["wish", "none", "mold_guard"], ["forecast_margin", "none", "mold_guard"]],
+        repr([(b[1].tolist(), b[3]) for b in _th_band]))
+_th_ends = (_th_cf.LoopTops((21.0,), 0, _th_at(14)), _th_cf.LoopTops((22.0,), 0, None))
+R.check("a stretch is over at its end, and a figure for good reads the lasting one",
+        [_th_cf.stretch_at(_th_ends, when).top_c for when in (_th_at(13), _th_at(14), None)] == [(21.0,), (22.0,), (22.0,)] and _th_cf.stretch_at(_th_ends[:1], None) is None)
+
+
+# The solver itself. F7 is the finder's own: a day room asked for 19.5 or for 22.5 differed by 0.003 K.
+def _th_solve(config, groups=(), *, start=12, state=None, off=None, **plant):
+    """One solve of 24 h from ``start`` o'clock on two price levels; the result, and each room's planned air."""
+    n, stored = 96, _nz_plant(**plant)
+    params = _DspTP.from_config({**stored, **({"zone_groups": _nz_stored(groups)} if groups else {})})
+    state = state or _FrState(room_temperature=20.5, slab_temperature=23.0, outdoor_temperature=-3.0)
+    config = _th_zs.with_loop(config, params, state, np.full(n, -3.0), _th_at(start))
+    hours = (np.arange(n) / 4.0 + start) % 24.0
+    result = _DspOpt(_DspTM(params), config).optimize(inputs=solve_inputs(
+        initial_state=state, prices=np.where((hours >= 7) & (hours < 21), 2.4, 0.9), outdoor_temps=np.full(n, -3.0),
+        start_time=_th_at(start), **({} if off is None else {"space_pins": off})))
+    return result, [np.asarray(track) for track in (result.zone_temps.values() if groups else [result.room_temp_trajectory])]
+
+
+def _th_mean(air, start, lo, hi):
+    return float(air[int((lo - start) * 4):int((hi - start) * 4)].mean())
+
+
+_th_null, _th_up, _th_down = (_th_solve(config) for config in (_th_plain, _th_asked(_th_plain, (22.5, 12, 22)), _th_asked(_th_plain, (19.5, 12, 22))))
+_th_f7 = [_th_mean(air[0], 12, 17, 22) for _r, air in (_th_null, _th_up, _th_down)]
+R.check("F7: a room asked for 22.5 until 22:00 is planned at least 1 K over one asked for 19.5, and over one asked for nothing",
+        _th_f7[1] - _th_f7[2] >= 1.0 and _th_f7[1] - _th_f7[0] >= 1.0, repr(_th_f7))
+_th_over = _th_solve(_nz_replace(_th_plain, asked={"house": _th_cf.Asked(24.0, _th_at(12), 3.0)}))
+R.check("null control: a wish that has ended leaves the plan as it is without one, to the bit; one in force does not",
+        _th_over[0].power_schedule == _th_null[0].power_schedule and _th_up[0].power_schedule != _th_null[0].power_schedule)
+
+# A person's own hours without heat stand against their own wish: only the schedule's floor lifts them.
+_th_off = np.full(96, np.nan)
+_th_off[:8] = 0.0
+_th_pinned = [np.asarray(_th_solve(config, off=_th_off)[0].power_schedule[:8]) for config in (_th_asked(_th_plain, (22.5, 12, 22)), _nz_replace(_th_plain, min_temp=20.5))]
+R.check("two hours pinned off stay off under a warmer wish, and are given back where the schedule's own floor would break",
+        float(_th_pinned[0].max()) == 0.0 and float(_th_pinned[1].max()) > 0.0, repr(_th_pinned))
+
+# One loop heats every room: the living room must not pay for a bath whose radiator is small for it.
+_TH_COLD = _NzState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-3.0, zone_temperatures=(20.0, 20.0))
+
+
+def _th_uneven(turns, loop=lambda stretches: stretches, *, share=0.55, living=3.0, bath=8.0):
+    """The warmest the living room and the bath are planned to be, each asked for the one time of ``turns``; ``loop`` edits the bound."""
+    groups = [_NzSpec(name, name, thermal_mass_kwh_per_k=mass, emitter_share=part, ua_share=0.5, comfort_day_c=21.0, comfort_night_c=19.5,
+                      comfort_min_c=17.0, comfort_max_c=high) for name, mass, part, high in (("living", living, share, 24.0), ("bath", bath, 1.0 - share, 25.0))]
+    config, keep = _th_asked(_nz_replace(_th_plain, zones=_th_zs.zone_comforts(groups)), *turns), _th_zs.with_loop
+
+    def edited(*args):
+        made = keep(*args)
+        return _nz_replace(made, asked_loop=loop(made.asked_loop))
+
+    _th_zs.with_loop = edited
+    try:
+        return [round(float(air.max()), 2) for air in _th_solve(config, groups, state=_TH_COLD)[1]]
+    finally:
+        _th_zs.with_loop = keep
+
+
+_TH_BATH = ((24.0, 12, 22, "zone_bath"),)
+_th_pair = [_th_uneven(()), _th_uneven(_TH_BATH), _th_uneven(_TH_BATH, lambda _stretches: ())]
+R.check("a wish for a room with a small radiator warms it and keeps the other under its own warmest; without the bound it would pass it by 1 K",
+        _th_pair[1][0] <= 24.3 and _th_pair[1][1] > _th_pair[0][1] + 0.3 and _th_pair[2][0] > 25.0, repr(_th_pair))
+
+# Two wishes with two ends: what the loop can make of a room by the first is no figure for the hours after it.
+_TH_ENDS = ((24.5, 12, None, "zone_bath"), (22.0, 12, 14, "zone_living"))
+_TH_LIGHT = dict(share=0.7, living=8.0, bath=1.0)
+_th_two = [_th_uneven(_TH_ENDS, **_TH_LIGHT), _th_uneven(_TH_ENDS, lambda stretches: (stretches[0]._replace(until=None),), **_TH_LIGHT)]
+R.check("one room asked for always beside another until 14:00: each stretch has its own bound, and the plan keeps the living room's warmest; "
+        "the first end's bound for all of it would pass it by 1 K",
+        _th_two[0][0] <= 24.3 and _th_two[1][0] > 25.0, repr(_th_two))
+
+
+def _th_loop(*turns):
+    """The stretches of the two-room house asked for by ``turns`` at noon: (until, top of each room)."""
+    groups = [_NzSpec("living", "l", thermal_mass_kwh_per_k=8.0, emitter_share=0.7), _NzSpec("bath", "b", thermal_mass_kwh_per_k=1.0, emitter_share=0.3)]
+    config = _th_asked(_nz_replace(_th_plain, zones=_th_zs.zone_comforts(groups)), *turns)
+    params = _DspTP.from_config({**_nz_plant(), "zone_groups": _nz_stored(groups)})
+    return {s.until: s.top_c for s in _th_zs.with_loop(config, params, _TH_COLD, np.full(96, -3.0), _th_at(12)).asked_loop}
+
+
+_th_both, _th_short, _th_long = _th_loop((23.0, 12, 14, "zone_living"), (23.0, 12, None, "zone_bath")), _th_loop((23.0, 12, 14)), _th_loop((23.0, 12, None))
+R.check("each stretch is what its own end alone would give, and nothing asked has none",
+        _th_both == {**_th_short, **_th_long} and len(_th_both) == 2 and _th_short[_th_at(14)] != _th_long[None] and _th_loop() == {}, repr(_th_both))
+
+
+def _th_by_hand(hours, start=20.0):
+    """Each room's air after ``hours`` of even heat that just brings the first to its warmest, °C, in steps of ten seconds.
+    One room is air alone, one is heated through its slab, and the two share a wall."""
+    p = _DspTP.from_config({**_nz_plant(), "zone_groups": _nz_stored(_TH_SLAB)})
+    rows, out = _th_zs.zone_table(p), -3.0
+    ua, gains = [r.ua * p.house_heat_loss_scale for r in rows], [p.internal_gains * r.gain_share for r in rows]
+    between = rows[0].neighbours[0][1]
+
+    def walk(kw):
+        a, b, slab = start, start, 22.0
+        for _ in range(int(hours * 360)):
+            into = rows[1].slab_transfer * (slab - b)
+            da = (0.6 * kw + gains[0] - ua[0] * (a - out) - between * (a - b)) / rows[0].air_mass
+            db = (into + gains[1] - ua[1] * (b - out) - between * (b - a)) / rows[1].air_mass
+            a, b, slab = a + da / 360, b + db / 360, slab + (0.4 * kw - into) / rows[1].slab_mass / 360
+        return np.array([a, b])
+
+    none, one = walk(0.0), walk(1.0)
+    return none + max(0.0, float(((np.array([24.0, 25.0]) - none) / (one - none)).min())) * (one - none)
+
+
+_TH_SLAB = [_NzSpec("air", "a", thermal_mass_kwh_per_k=3.0, emitter_share=0.6, comfort_max_c=24.0, adjacency=(("slab", 0.05),)),
+            _NzSpec("slab", "s", thermal_mass_kwh_per_k=4.0, emitter_share=0.4, comfort_max_c=25.0, emitter_kind="slab",
+                    slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.4, adjacency=(("air", 0.05),))]
+
+
+def _th_bound(hours, start=20.0):
+    groups = _nz_replace(_th_plain, zones=_th_zs.zone_comforts(_TH_SLAB), asked={"house": _th_cf.Asked(24.0, _th_at(12 + hours), 3.0)})
+    state = _NzState(room_temperature=start, slab_temperature=22.0, outdoor_temperature=-3.0, zone_temperatures=(start, start), zone_slab_temperatures=(22.0, 22.0))
+    params = _DspTP.from_config({**_nz_plant(), "zone_groups": _nz_stored(_TH_SLAB)})
+    return np.array(_th_zs.with_loop(groups, params, state, np.full(96, -3.0), _th_at(12)).asked_loop[0].top_c)
+
+
+_th_hand = {(hours, start): (_th_bound(hours, start).round(2).tolist(), _th_by_hand(hours, start).round(2).tolist()) for hours, start in ((2, 20.0), (10, 20.0), (1, 26.0))}
+R.check("the bound is the house's own physics: even heat walked by hand in steps of ten seconds gives each room within a fifth of a degree, a slab and a shared wall "
+        "included; a room over its warmest already leaves no heat to give",
+        all(np.abs(np.subtract(*pair)).max() < 0.2 for pair in _th_hand.values()), repr(_th_hand))
+_th_still = _DspTP.from_config(_nz_plant())
+R.check("a house that asks nothing, or has one room, is given back as it was",
+        all(_th_zs.with_loop(config, _th_still, _TH_COLD, np.full(96, -3.0), _th_at(12)) is config for config in (_th_plain, _th_asked(_th_plain, (23.0, 12, 22)))))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

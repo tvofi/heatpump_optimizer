@@ -16,6 +16,7 @@ import asyncio
 import inspect
 import os
 import sys
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from operator import attrgetter
 from types import SimpleNamespace
@@ -517,6 +518,7 @@ class FakeCoordinator:
     def __init__(self, data: dict | None = None, **extra) -> None:
         self.data = data
         self.device_info = {"identifiers": {("heatpump_optimizer", "test")}}
+        self.entry = FakeEntry(entry_id="test")
         self.optimization_running = False
         self.system_identification_active = False
         # Mirrors DataUpdateCoordinator: True until a refresh fails. Lets
@@ -590,13 +592,19 @@ class FakeCoordinator:
     async def async_set_boost(self, channel, active):
         self.boost_calls.append({"channel": channel, "active": active})
 
-    async def async_set_target_temperature(self, temp, override=False):
-        self.target_temperature = float(temp)
-        if override:
-            self.record_setpoint_override(temp)
+    def comfort_now(self):
+        """The real one's: the schedule, and what the book of wishes holds instead."""
+        from heatpump_optimizer import thermostat, wishes  # noqa: PLC0415
+        from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: PLC0415
+        at = self.target_temperature
+        config = OptimizationConfig(target_temp=at, comfort_temp_day=at, comfort_temp_night=at)
+        return replace(config, asked=thermostat.asked_of(wishes.book_of(self), config))
 
-    def record_setpoint_override(self, temp):
-        self.pressed.append(f"override:{temp}")
+    def publish_asked(self):
+        """The real one writes the book onto its configuration; ``comfort_now`` here reads the book itself."""
+
+    async def record_setpoint_override(self, requested, shown):
+        self.pressed.append(f"override:{requested} from {shown}")
 
     async def async_publish_current_action(self, reason=None):
         self.pressed.append(f"publish:{reason}")

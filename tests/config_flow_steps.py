@@ -11890,12 +11890,11 @@ _ENTRY_WRITERS = {
     ("__init__.py", "async_migrate_entry"): "the effective mapping keeps its entity slots",
     ("coordinator.py", "_async_rewrite_entry"): "a factory reset keeps the entity slots and the price source",
     ("coordinator.py", "_async_restate_comfort"): "writes the comfort weight and drops its mark",
-    ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
     ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
     ("debugger.py", "async_command"): "writes the debug-collection switch alone",
     ("repairs.py", "_save_and_reload"): "shared helper for scenario keys and combi_store repair answer",
     ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
-    ("services.py", "handle_apply_schedule"): "writes schedule keys",
+    ("services.py", "_store_schedule"): "writes schedule keys",
     ("setup_page.py", "_confirm_apply"): "writes one of four thermal/loss numbers and preset disarm; never an entity",
 }
 
