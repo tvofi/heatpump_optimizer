@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:simulate_nzone CLAMP_DROP 0182c226",
+  "killed_by": "tests/features_model.py",
+  "old": "        n_sub = max(1, math.ceil(room_law.fastest_rate(p, zones, rooms.uas) * dt_hours / EULER_MONOTONE_MAX_RATIO))",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/physics_metamorphic.py, whole): CLAMP_DROP (`n_sub = (1)`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

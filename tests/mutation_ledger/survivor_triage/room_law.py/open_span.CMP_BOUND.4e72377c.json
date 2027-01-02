@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:open_span CMP_BOUND 4e72377c",
+  "old": "                heat = np.where(water > every, pump_kw * (at_open / at_all), pump_kw) + free_kw",
+  "reason": "Equivalent (CMP_BOUND, `heat = np.where(water >= every, pump_kw * (at_open / at_all), pump_kw) + free_kw`). Where the two waters are equal the ratio of their lift factors is 1, so both branches are the planned heat. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "verdict": "equivalent"
+}

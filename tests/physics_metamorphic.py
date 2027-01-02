@@ -1279,6 +1279,9 @@ def _check_room_law(rec: Results, rng: np.random.Generator) -> None:
     over = walked(np.full(n, 0.2), np.full((n, 3), np.inf), start=hot)["refused"][0]
     made = tm_mod._nzone_pump_heat(model, np.full((1, n), 0.2), np.full((1, n), 0.2), tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known[:, 0]
     rec.check("rooms hotter than the hottest water take nothing and give nothing back", over[0] <= made[0] + 1e-12 and over[0] > 0.5 * made[0], f"{over[0]} of {made[0]}")
+    light = replace(model.params, zone_groups=tuple(replace(g, thermal_mass_kwh_per_k=0.1) for g in model.params.zone_groups))
+    settled = walked(np.full(n, 1.5), np.full((n, 3), 21.0), light)["zone_air"][0, :, -8:]
+    rec.check("in light rooms a thermostat closes on its setpoint and does not swing about it from step to step", np.abs(np.diff(settled)).max() < 0.02, f"{np.abs(np.diff(settled)).max()}")
     closed = [22.0, 16.0, 16.0]
     lifted, unlifted = (walked(np.full(n, 1.0), np.tile(closed, (n, 1)), p)["zone_air"][0, 0, -1] for p in (model.params, plain))
     rec.check("with rooms closed the water is hotter and the pump's heat costs more: the open room gets less of it", lifted < unlifted - 0.01, f"{lifted} {unlifted}")

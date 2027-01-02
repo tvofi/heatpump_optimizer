@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:priced_curve BOOLOP 2f6014d1",
+  "killed_by": "tests/features_model.py",
+  "old": "    priced = model.params.flow_curve_cop and not model.params.cop_flow_carnot",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/physics_metamorphic.py, whole): BOOLOP (`priced = model.params.flow_curve_cop or not model.params.cop_flow_carnot`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

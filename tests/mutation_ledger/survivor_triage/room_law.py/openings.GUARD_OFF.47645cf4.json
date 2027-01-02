@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:openings GUARD_OFF 47645cf4",
+  "old": "    if not (ours.any() and short.any()):",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). The guard is a shortcut: with no schedule short of flow the lift is 0 by `np.where(short, high, 0.0)`, and with no room of ours it is multiplied by 0, so the last line returns the same openings after fourteen idle halvings. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "verdict": "equivalent"
+}

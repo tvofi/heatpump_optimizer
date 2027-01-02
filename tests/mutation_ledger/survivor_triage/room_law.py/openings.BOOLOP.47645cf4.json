@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:openings BOOLOP 47645cf4",
+  "old": "    if not (ours.any() and short.any()):",
+  "reason": "Equivalent (BOOLOP, `if not (ours.any() or short.any()):`). The guard is a shortcut: where only one of its two halves holds, the lift the last line adds is 0 (`np.where(short, high, 0.0) * ours`), so the openings are the same. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "verdict": "equivalent"
+}

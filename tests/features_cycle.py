@@ -2082,80 +2082,6 @@ from datetime import timezone as _r12c_tz  # noqa: E402
 from homeassistant.util import dt as _r12c_dt  # noqa: E402
 from heatpump_optimizer import const as _r12c_const  # noqa: E402
 
-_r12c_t0 = datetime(2026, 6, 10, 12, 0, tzinfo=_r12c_tz.utc)
-_r12c_orig_now = _r12c_dt.now
-try:
-    _r12c_dt.now = lambda: _r12c_t0
-    _r12c_hass = FakeHass()
-    _r12c_payload = {"plan": "exact-boundary"}
-    _r12c_init._plan_handovers(_r12c_hass)["e1"] = _r12c_payload
-    _r12c_init._handover_stamps(_r12c_hass)["e1"] = _r12c_t0 - timedelta(minutes=15)
-    _r12c_exact = _r12c_init._take_fresh_handover(_r12c_hass, "e1", 15.0)
-    _r12c_init._plan_handovers(_r12c_hass)["e2"] = _r12c_payload
-    _r12c_init._handover_stamps(_r12c_hass)["e2"] = _r12c_t0 - timedelta(minutes=15, seconds=1)
-    _r12c_stale = _r12c_init._take_fresh_handover(_r12c_hass, "e2", 15.0)
-finally:
-    _r12c_dt.now = _r12c_orig_now
-R.check(
-    "handover at exact update-interval age is still accepted; one second older is dropped",
-    _r12c_exact is _r12c_payload and _r12c_stale is None,
-    f"exact={_r12c_exact!r} stale={_r12c_stale!r}",
-)
-R.check(
-    "buffer cooling bounds and default fall back on NaN tank volume",
-    _r12c_const.buffer_cooling_rate_bounds(float("nan"))
-    == (_r12c_const.BUFFER_COOLING_RATE_MIN, _r12c_const.BUFFER_COOLING_RATE_MAX)
-    and _r12c_const.default_buffer_cooling_rate(float("nan"))
-    == _r12c_const.DEFAULT_BUFFER_COOLING_RATE,
-)
-R.check(
-    "topology_layout_valid returns False for unmodelled and unknown layouts",
-    _r12c_const.topology_layout_valid("slab_shunt", throttling=True, two_zone=True, wood_probe=True) is False
-    and _r12c_const.topology_layout_valid("no_such_layout", throttling=False, two_zone=False, wood_probe=False) is False,
-)
-R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the emitters an entry lists, at setup and in a cycle")
-
-import heatpump_optimizer as _ek_integration
-
-
-def _ek_notices(stored):
-    """The repair notices on unknown emitters after ``stored`` is set up, and again after a second setup."""
-    day = _fh_dt.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    hass = FakeHass({"sensor.prices": FakeState("0.5", attributes={
-        "raw_today": [{"start": (day + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]})})
-    entry = FakeEntry(data={**_LC_DATA, _br_const.CONF_ZONE_EMITTERS: stored}, entry_id="ek")
-    seen = []
-    for _ in range(2):
-        _asyncio.run(_ek_integration.async_setup_entry(hass, entry))
-        seen.append([kw["translation_placeholders"] for _domain, key, kw in getattr(hass, "issues", []) if key == "emitter_kind_unknown"])
-    return seen
-
-
-_ek_odd = _ek_notices({"upper": [{"kind": "ceiling"}, {"kind": "floor"}], "lower": [{"kind": "ceiling"}]})
-_ek_known = _ek_notices({"upper": [{"kind": "fan_convectors"}]})
-R.check("an emitter kind this version does not know raises one repair notice naming it, however often it is stored; a known one none",
-        [row[:1] for row in _ek_odd] == [[{"kinds": "ceiling"}]] * 2 and len(_ek_odd[0]) == 1 and _ek_known == [[], []], f"{_ek_odd} {_ek_known}")
-
-
-def _ek_cycle(state):
-    """A cycle of a two-floor house whose upper fan convectors' entity reads ``state``: the live model's still
-    zones, those a solve plans with, and whether the emitters' evidence was refused."""
-    fan = {} if state is None else {_br_const.CONF_UPPER_FAN_ENTITY: "binary_sensor.fan"}
-    hass = FakeHass({} if state is None else {"binary_sensor.fan": FakeState(state)})
-    coord = _br_co.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
-        **_LC_DATA, _br_const.CONF_TWO_ZONE_MODE: "on", _br_const.CONF_UPPER_EMITTER: "radiators", _br_const.CONF_LOWER_EMITTER: "floor",
-        _br_const.CONF_ZONE_EMITTERS: {"upper": [{"kind": "fan_convectors"}]}, "mixing_valve_mode": "manual", **fan}, entry_id=f"ek-{state}"))
-    _ek_el = _br_co.thermal_learning.emitter_learning
-    seen, observe = [], _ek_el.EmitterLearner.observe
-    with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
-        _asyncio.run(coord._update_current_state())
-    return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
-
-
-_ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
-R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
-        _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
-
 # ---------------------------------------------------------------------
 R.section("R13-NZONE-ROOM-LAW: the rooms are planned behind the live plan, and give way to whoever asks")
 
@@ -2344,5 +2270,80 @@ _rs_empty = [_rs.diagnostics_view(_RsOwner(), _rs_groups), _rs.diagnostics_view(
 R.check("null: nothing is shown for a house that never had a run due, or with no room chosen", _rs_empty == [None, None] and "room_plan" in dict(_rs_diag._VIEWS), str(_rs_empty))
 _rs_waits = _rs.diagnostics_view(_rs_own2, _rs_groups)
 R.check("before its first plan a house shows the reason alone", _rs_waits is not None and set(_rs_waits.values()) == {None}, str(_rs_waits))
+
+
+_r12c_t0 = datetime(2026, 6, 10, 12, 0, tzinfo=_r12c_tz.utc)
+_r12c_orig_now = _r12c_dt.now
+try:
+    _r12c_dt.now = lambda: _r12c_t0
+    _r12c_hass = FakeHass()
+    _r12c_payload = {"plan": "exact-boundary"}
+    _r12c_init._plan_handovers(_r12c_hass)["e1"] = _r12c_payload
+    _r12c_init._handover_stamps(_r12c_hass)["e1"] = _r12c_t0 - timedelta(minutes=15)
+    _r12c_exact = _r12c_init._take_fresh_handover(_r12c_hass, "e1", 15.0)
+    _r12c_init._plan_handovers(_r12c_hass)["e2"] = _r12c_payload
+    _r12c_init._handover_stamps(_r12c_hass)["e2"] = _r12c_t0 - timedelta(minutes=15, seconds=1)
+    _r12c_stale = _r12c_init._take_fresh_handover(_r12c_hass, "e2", 15.0)
+finally:
+    _r12c_dt.now = _r12c_orig_now
+R.check(
+    "handover at exact update-interval age is still accepted; one second older is dropped",
+    _r12c_exact is _r12c_payload and _r12c_stale is None,
+    f"exact={_r12c_exact!r} stale={_r12c_stale!r}",
+)
+R.check(
+    "buffer cooling bounds and default fall back on NaN tank volume",
+    _r12c_const.buffer_cooling_rate_bounds(float("nan"))
+    == (_r12c_const.BUFFER_COOLING_RATE_MIN, _r12c_const.BUFFER_COOLING_RATE_MAX)
+    and _r12c_const.default_buffer_cooling_rate(float("nan"))
+    == _r12c_const.DEFAULT_BUFFER_COOLING_RATE,
+)
+R.check(
+    "topology_layout_valid returns False for unmodelled and unknown layouts",
+    _r12c_const.topology_layout_valid("slab_shunt", throttling=True, two_zone=True, wood_probe=True) is False
+    and _r12c_const.topology_layout_valid("no_such_layout", throttling=False, two_zone=False, wood_probe=False) is False,
+)
+R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the emitters an entry lists, at setup and in a cycle")
+
+import heatpump_optimizer as _ek_integration
+
+
+def _ek_notices(stored):
+    """The repair notices on unknown emitters after ``stored`` is set up, and again after a second setup."""
+    day = _fh_dt.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    hass = FakeHass({"sensor.prices": FakeState("0.5", attributes={
+        "raw_today": [{"start": (day + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]})})
+    entry = FakeEntry(data={**_LC_DATA, _br_const.CONF_ZONE_EMITTERS: stored}, entry_id="ek")
+    seen = []
+    for _ in range(2):
+        _asyncio.run(_ek_integration.async_setup_entry(hass, entry))
+        seen.append([kw["translation_placeholders"] for _domain, key, kw in getattr(hass, "issues", []) if key == "emitter_kind_unknown"])
+    return seen
+
+
+_ek_odd = _ek_notices({"upper": [{"kind": "ceiling"}, {"kind": "floor"}], "lower": [{"kind": "ceiling"}]})
+_ek_known = _ek_notices({"upper": [{"kind": "fan_convectors"}]})
+R.check("an emitter kind this version does not know raises one repair notice naming it, however often it is stored; a known one none",
+        [row[:1] for row in _ek_odd] == [[{"kinds": "ceiling"}]] * 2 and len(_ek_odd[0]) == 1 and _ek_known == [[], []], f"{_ek_odd} {_ek_known}")
+
+
+def _ek_cycle(state):
+    """A cycle of a two-floor house whose upper fan convectors' entity reads ``state``: the live model's still
+    zones, those a solve plans with, and whether the emitters' evidence was refused."""
+    fan = {} if state is None else {_br_const.CONF_UPPER_FAN_ENTITY: "binary_sensor.fan"}
+    hass = FakeHass({} if state is None else {"binary_sensor.fan": FakeState(state)})
+    coord = _br_co.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
+        **_LC_DATA, _br_const.CONF_TWO_ZONE_MODE: "on", _br_const.CONF_UPPER_EMITTER: "radiators", _br_const.CONF_LOWER_EMITTER: "floor",
+        _br_const.CONF_ZONE_EMITTERS: {"upper": [{"kind": "fan_convectors"}]}, "mixing_valve_mode": "manual", **fan}, entry_id=f"ek-{state}"))
+    _ek_el = _br_co.thermal_learning.emitter_learning
+    seen, observe = [], _ek_el.EmitterLearner.observe
+    with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
+        _asyncio.run(coord._update_current_state())
+    return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
+
+
+_ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
+R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
+        _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

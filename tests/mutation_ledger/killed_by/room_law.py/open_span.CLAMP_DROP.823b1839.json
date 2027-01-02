@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:open_span CLAMP_DROP 823b1839",
+  "killed_by": "tests/features_model.py",
+  "old": "            open_ua, runs = np.maximum(total, _SHUT), total > _SHUT",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/physics_metamorphic.py, whole): CLAMP_DROP (`open_ua, runs = (total), total > _SHUT`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

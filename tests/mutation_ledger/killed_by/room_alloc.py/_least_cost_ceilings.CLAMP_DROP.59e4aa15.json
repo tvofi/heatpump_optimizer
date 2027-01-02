@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:_least_cost_ceilings CLAMP_DROP 59e4aa15",
+  "killed_by": "tests/features_plan.py",
+  "old": "    out[at] = np.minimum(np.ceil(best / SETPOINT_STEP_K - 1e-9) * SETPOINT_STEP_K, high[at])",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): CLAMP_DROP (`out[at] = (np.ceil(best / SETPOINT_STEP_K - 1e-9) * SETPOINT_STEP_K)`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

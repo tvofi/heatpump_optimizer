@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:<module> CONST 57788dc1",
+  "killed_by": "tests/features_model.py",
+  "old": "MOST_LIFT_K = 12.0",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_model.py, its header and the R13-NZONE-ROOM-LAW section): CONST (`MOST_LIFT_K = 24.0`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

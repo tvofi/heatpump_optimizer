@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:command_shift CMP_BOUND 872b5d17",
+  "old": "    shift = np.where(total > _SHUT, circuit_supply(heat_kw, np.maximum(total, _SHUT), sum_circuits(passing * node)), hottest) - every",
+  "reason": "Equivalent (CMP_BOUND, `shift = np.where(total >= _SHUT, circuit_supply(heat_kw, np.maximum(total, _SHUT), sum_circuits(passing * node)), hottest) - every`). The two differ where the open conductance is 1e-9 kW/K to the last bit. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "verdict": "equivalent"
+}
