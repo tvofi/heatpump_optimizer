@@ -15337,9 +15337,24 @@ R.check("... a thermometer that does not read says why; a zone that has none, an
         [r["problem"] for r in _zp_silent] == [None, "unavailable", None] and [r["problem"] for r in _zp_paged] == [None] * 3,
         f"{[r['problem'] for r in _zp_silent]} {[r['problem'] for r in _zp_paged]}")
 _zp_dhw = _zp_sensor.DHWHeatingPlanSensor(_zp_coord, FakeEntry(data={})).extra_state_attributes
-_zp_none = _zp_cycle(())[2]
+_zp_none_coord, _, _zp_none = _zp_cycle(())
+_zp_none_data = _zp_none_coord._build_data_dict()
 R.check("zones, null control: the hot-water plan and a house without groups show neither attribute",
         not {"zones", "zone_forecast"} & (set(_zp_dhw) | set(_zp_none)), f"{sorted({'zones', 'zone_forecast'} & set(_zp_none))}")
+R.check("zones, null control: a house without groups carries no zones or zone_temps payload keys",
+        "zones" not in _zp_none_data and "horizon" in _zp_none_data and "zone_temps" not in _zp_none_data["horizon"]
+        and _zp_rooms.zones_published(
+            _ZpParams(zone_groups=()), _ZpState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0),
+            _ZpConfig(), datetime.now(timezone.utc), [], None) == {},
+        f"{'zones' in _zp_none_data} {'horizon' in _zp_none_data} {'zone_temps' in _zp_none_data.get('horizon', {})}")
+_zp_short_groups = _zp_groups(3)
+_zp_short = _zp_rooms.zones_published(
+    _ZpParams(zone_groups=_zp_short_groups), _ZpState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0),
+    _ZpConfig(zones=_zp_zones(_zp_short_groups)), datetime.now(timezone.utc), [(20.55, 12.0, None)], None)["zones"]
+R.check("zones: fewer readings than groups leaves the unread zones modelled without failing",
+        [(r["measured"], r["age_minutes"], r["problem"]) for r in _zp_short]
+        == [(True, 12.0, None), (False, None, None), (False, None, None)],
+        f"{[(r['measured'], r['age_minutes'], r['problem']) for r in _zp_short]}")
 
 # 32 zones, the most a house stores, each under the longest label the form takes, in four-byte characters.
 _zp_max = _zp_groups(32, "\U0001F3E0" * _zp_za.LABEL_MAX_CHARS)
