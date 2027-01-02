@@ -1,4 +1,4 @@
-INCOMPLETE: x4-pages, step 3 (01:31Z): all findings in; the last checks and the unread list follow.
+INCOMPLETE: x4-pages, all findings so far are below (01:35Z); the last checks follow until 01:50Z.
 # Do the pages' designs fit together? One way to tell the person, one place for a day, one list of settings
 Heads: designs message-path da1a06c1d6, all-well f42d3fac78, look-back 01eb205172, day-record 0fb1b3e8d2, one-record 769347bf79, input-ranking 7cec675c63, help-page 1670858cb9; first-hour 4456bb57c5 (prototype, no note yet). Builds: message-path f11caab3fb (holds notices 01a849b88d), day-record d7448ece2b, help-page c226d3c9c0, settings-table 76ab98b615, write-door e36625c888.
 
@@ -45,5 +45,5 @@ Heads: designs message-path da1a06c1d6, all-well f42d3fac78, look-back 01eb20517
 - First-hour's prototype takes its steps from `missing`, as input-ranking asks. Input-ranking's eleven rows are the table's rows with `required=True` and a default (`setting_ranges.py` 350-357, 479-481): eleven one-word edits, nothing built twice.
 - One-record changes tools only and shares no name with the day record but the word.
 
-## Unread
-First-hour's note (not written), the card's own sources, look-back's card half, one-record's tools, the notices and settings-table builds beyond their names.
+## Unread, and what is left
+Left until 01:50Z: the notes still being written (all-well, look-back, first-hour, input-ranking, one-record) read again for changes since 01:02Z; the card's first-plan checklist checked in the card itself. Unread: first-hour's note (not written at 01:26Z), the card's own sources, look-back's card half, one-record's tools, the notices and settings-table builds beyond their names.
