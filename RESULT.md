@@ -1,6 +1,4 @@
-INCOMPLETE
-
-The code is whole and pushed (`handoff-wip/r13-outlet-offset-wip`); the scoped gate is running on it.
+Fix done: 729488a8b6c91804e7cd83cf39f4def17392c277
 
 # fix-r13-outlet-offset
 
@@ -40,11 +38,19 @@ After a start, a valve set lower is learnt once the tank has warmed by 2 K, or s
 
 ## The two neighbouring groups
 
-`git merge-tree` of this head with R13-SEAM-READINGS (`8a9ea2e85f`) and with R13-LEARNER-LAWS (`4c0dd1585a`): no conflict in either. Neither touches `ValveCurveShift`. The first owns whether the outlet and the tank are read at all and how old they may be (`inputs.py`), and this change takes its answer. The second owns the learners that are stored, and this number is not. No fact gets a second owner. The joined trees were not run.
+`git merge-tree` of this head with R13-SEAM-READINGS (`b53e86ae5a`, and its `-wip` twin `dc0265ef81`), with R13-LEARNER-LAWS (`184677f31d`, the same commit as its twin, and `r13-learner-laws-2` at `7103de04b5`) and with main at `c28f5f7ed9`: no conflict in any. None of them touches `valve_store.py`. The first owns whether the outlet and the tank are read at all and how old they may be (`inputs.py`), and this change takes its answer. The second owns the learners that are stored, and this number is not. No fact gets a second owner. The joined trees were not run.
 
 ## Seen on the way, not explained
 
 In the 72-hour runs the learnt heat loss of the house with a **right** thermometer falls to 0.64 of the plant's own, on main as here. That may come from this test stand (it gives the learner the mean power of the last half hour, and no slab reading) and was not looked into. It is why item 2 compares the two rules with each other, and not with the right value.
+
+## Checks at this head
+
+- Scoped gate: 42 scripts passed, 4 scoped out, rc 0. Its first run, at `85af325b32`, had one red: `tests/finite_boundary.py` refuses an infinite number in the live state, which the unset gap was. It is `None` now, and the whole gate ran again.
+- The closed loops were run with the infinite number. Three of them and the learner alone were repeated at this head: the same figures.
+- `mutation_table.py --scope changed --max 0`: 0 unpinned. Revert proof: `PROOF`. `structure.py`, `closure.py no-copies`, `doc_claims.py`: pass.
+- `prepr.sh` with `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`: rc 0, its log says the code steps were skipped.
+- Main moved on while this was measured, to `c28f5f7ed9`; it is not merged in, for there is no conflict.
 
 ## For the lead
 
@@ -61,6 +67,6 @@ Title: Mixing valve: an outlet thermometer that reads 2 K low moves the learnt v
 >
 > One reading is enough: outlet 28, tank 30, room 20, target 23, planned curve 40 gives a shift of -12 K; outlet 29 gives 0.
 >
-> The plan then keeps the tank no warmer than it believes reaches the rooms, and the next reading confirms the shift. In a simulated house at -5 C, 30 hours: with 2 K low the shift lies between -6 and -1 K, the cost is 7 % higher and the rooms are 8.8 instead of 6.3 Kelvin hours under 20 C. With 5 K low the shift reaches its limit of -15 K and the room falls 4 K under its target.
+> The plan then keeps the tank no warmer than it believes reaches the rooms, and the next reading confirms the shift. In a simulated house at -5 C, 30 hours: with a planned curve near 40 C and 2 K low the shift lies between -6.3 and -1.6 K, the cost is 9 % higher and the room spends 8.3 instead of 6.3 Kelvin hours under 20 C. With 5 K low the shift reaches its limit of -15 K and the room falls 4 K under its target, against 1.6 K with a right thermometer.
 >
 > The shift lapses an hour after the last such reading and is not stored. A right thermometer is not affected.

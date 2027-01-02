@@ -1,14 +1,12 @@
-# R13 outlet probe that reads low (valve curve shift), state at 05:45Z on 2 January 2027
+# R13 outlet probe that reads low (valve curve shift), final state, 2 January 2027
 
-INCOMPLETE. Code: `handoff-wip/r13-outlet-offset-wip` (the three commits of `handoff-wip/r13-outlet-offset` and one more).
+Done: `handoff-wip/r13-outlet-offset` at 729488a8b6c91804e7cd83cf39f4def17392c277. Everything STATE.md owed is in RESULT.md; the figures of the closed loops are in runs.txt
+(name: house A cold, B mild, C hot curve, L 72 hours with the learners; zones; rule; o = error of the probe, t = true shift of the valve).
 
-Done
-- The rule changed: the condition "only where the planned curve would itself mix" did not learn a valve truly set lower while the tank was
-  under the planned curve (unit.py: shift 0.0 where main has -8). Now a gap also proves mixing once it has outgrown the least gap seen by 2 K.
-  One in-memory number, `least_gap_k`; nothing stored, no setting. The clause that kept a repeated shift alive is gone.
-- New checks in tests/features_model.py and pins in tests/guard_pins.py: two red on main, all green on the branch.
-- `rig.py`, which loop.py imports, was missing here: it is there now.
+Next: nothing of this item. The lead files the issue and puts its number into BODY.md.
 
-Done since: all closed loops (runs.txt), the learners, closures, mutation records, BODY.md. Running: the scoped gate.
-
-Next: the gate, then the head into BODY.md and RESULT.md.
+Ruled out
+- the condition "the planned curve would itself mix" alone: it does not learn a valve set lower while the tank is under the planned curve.
+- a clause that keeps a repeated shift alive: not needed once the gap's growth counts, and it changed right-probe houses (rows `keep`).
+- correcting each reading by the least gap: that gap is an upper bound of the probe's error, not the error.
+- an infinite number for the unset gap: tests/finite_boundary.py refuses it in the live state.
