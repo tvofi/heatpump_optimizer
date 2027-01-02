@@ -60167,7 +60167,7 @@ R.check(
 
 
 class _G8Tibber:
-    """A scripted `tibber._post`: one (status, payload) per call."""
+    """A scripted `tibber._ask`: one (status, payload) per call."""
 
     def __init__(self, *replies):
         self.replies = list(replies)
@@ -60185,12 +60185,12 @@ _G8_TIBBER_OK = {"data": {"viewer": {"homes": [{"currentSubscription": {
 
 def _g8_pull(config, *replies, entity_state=None):
     scripted = _G8Tibber(*replies)
-    real = _tibber_mod._post
+    real = _tibber_mod._ask
     try:
-        _tibber_mod._post = scripted
+        _tibber_mod._ask = scripted
         out = _asyncio.run(_price_feed_mod.pull_prices(None, config, entity_state))
     finally:
-        _tibber_mod._post = real
+        _tibber_mod._ask = real
     return out, scripted
 
 

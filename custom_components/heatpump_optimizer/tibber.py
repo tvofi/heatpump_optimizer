@@ -1,6 +1,6 @@
 """The one Tibber client: what setup asks a token and what every cycle asks for prices.
 
-Both go through the same request (:func:`_post`) and the same reading of the
+Both go through the same request (:func:`_ask`) and the same reading of the
 reply (:func:`reply_failure`), so a token refused in one place is refused in
 the other. Tibber refuses a token in two ways: by HTTP status (401, 403), and
 by an ``UNAUTHENTICATED`` error inside a 200 or 400 reply (D10-s1-02).
@@ -49,7 +49,7 @@ TIBBER_PRICE_QUERY = _price_query()
 TIBBER_PRICE_QUERY_QUARTER = _price_query("(resolution: QUARTER_HOURLY)")
 
 
-async def _post(session: Any, token: str, query: str, timeout_s: float) -> tuple[int, Any]:
+async def _ask(session: Any, token: str, query: str, timeout_s: float) -> tuple[int, Any]:
     """Send ``query``; the reply's status and, for a 200 or 400, its decoded body."""
     headers = {
         "Authorization": f"Bearer {token}",
@@ -115,7 +115,7 @@ async def check_token(session: Any, token: str, account: str | None = None) -> s
     viewer may say "ok"; everything else is a connectivity answer.
     ``account`` is the one the token has to belong to, where it is known.
     """
-    status, body = await _post(session, token, TOKEN_QUERY, 10)
+    status, body = await _ask(session, token, TOKEN_QUERY, 10)
     failure = reply_failure(status, body)
     errors = _field(body, "errors")
     # An error without a code, to a query that asks for nothing but the user, is about the token too.
@@ -187,7 +187,7 @@ async def fetch_prices(
         (TIBBER_PRICE_QUERY_QUARTER, "implausible_price_rows_quarter"),
         (TIBBER_PRICE_QUERY, "implausible_price_rows"),
     ):
-        status, body = await _post(session, token, query, 15)
+        status, body = await _ask(session, token, query, 15)
         failure = reply_failure(status, body)
         if failure is not None and (status != 200 or failure.kind == AUTH):
             # A refused token is its own class; else the first query's reason stays the text.

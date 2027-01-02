@@ -2692,7 +2692,7 @@ _sf_read_body = []
 _sf_post_reply = _sf_unread.post("x")
 type(_sf_post_reply).json = lambda self: _sf_read_body.append(1)
 with _ek_mock.patch.object(_sf_unread, "post", lambda *_a, **_k: _sf_post_reply):
-    _sf_fault = _asyncio.run(_sf_tib._post(_sf_unread, "tok", "q", 1))
+    _sf_fault = _asyncio.run(_sf_tib._ask(_sf_unread, "tok", "q", 1))
 R.check("the body of a fault that says nothing of the token is not read", _sf_fault == (503, None) and not _sf_read_body)
 
 # The price feed: what it holds, what it takes, and the rows every source hands it.
