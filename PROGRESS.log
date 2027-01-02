@@ -20,3 +20,4 @@
 1798851069 INBOX acked through 2
 1798851323 HB alive
 1798851330 CKPT review F1 and F3 fixed and pushed snapshot 3232c9e99c74
+1798851570 CKPT merged step-kernel 696222f6; gate running snapshot ccc5e7ff3608
