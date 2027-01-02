@@ -19,6 +19,8 @@ import numpy as np
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from . import room_trust
+from .emitters import heat_shares
 from . import (
     cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
     valve_store, zone_learning,
@@ -423,6 +425,7 @@ class ThermalLearning:
         self.splits: dict[str, zone_learning.Split] = {
             LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, params.zone_groups)}
         # #26: an open window shows as a sustained cold CHANGE in the replay residual (#2241).
+        self.room_trust = room_trust.RoomTrust()
         self.vent_cusum = Cusum(threshold=VENT_CUSUM_THRESHOLD_C, drift=VENT_CUSUM_DRIFT_C, side=-1,
                                 clip=VENT_CUSUM_CLIP_C, reference_hours=VENT_CUSUM_REFERENCE_HOURS)
         self.cop_health_cusum = Cusum(threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1)
@@ -447,13 +450,17 @@ class ThermalLearning:
     def restore(self, stored: Mapping[str, Any]) -> None:
         """A snapshot's document over the live one: cleared first, so a restore is no merge; the caller saves."""
         self._load_scalars(stored)
-        today = self.curve_learner
+        today, rooms = self.curve_learner, self.room_trust.readings
         self._inert_folds()
         reset_joint_gains_moments(self)
         self._load_folds(stored)
         # The open day is this day's reading, not the snapshot's week-old one.
         self.curve_learner.open_day, self.curve_learner.open_worst = today.open_day, today.open_worst
         self._reanchor(stored)
+        # Where a sensor hangs is today's fact; what it taught is void in any week's copy.
+        self.room_trust.readings = rooms
+        if any(r.misplaced for r in rooms.values()):
+            self._void((HEAT_LOSS_LEARNERS[0],), (), "its room sensor swings with the heating")
 
     def sync_settings(self, prior: ThermalParameters) -> bool: return _sync_learned_settings(self, prior)
     async def async_wait_for_keys(self, keys: Collection[str]) -> None:
@@ -607,6 +614,7 @@ class ThermalLearning:
             # #1067: additive, so no store version bump; absent, it stays inert.
             "flow_bias": self.flow_bias.as_dict(),
             "emitter_output": self.emitter_learner.as_dict(),
+            "room_trust": self.room_trust.as_dict(),
             "updated_at": dt_util.now().isoformat(),
         }
 
@@ -797,6 +805,7 @@ class ThermalLearning:
         One parser for the store loader and the snapshot restore, so the
         two cannot drift apart.
         """
+        self.room_trust.load(stored.get("room_trust"))
         self.cop_baseline.update(_learned_pairs(stored.get(COP_BASELINE_KEY), cop_law.baseline_bucket))
         self.capacity_envelope.update(_learned_pairs(stored.get("capacity_envelope"), int, least=0))
         _restore_solar_aperture(self, stored)
@@ -867,6 +876,23 @@ class ThermalLearning:
             self._ports.params().buffer_tank_volume
         )
 
+    def _judge_rooms(self, before, hours, power) -> None:
+        """Prototype: one house zone, heat as the drive."""
+        params, cfg, state = self._ports.params(), self._ports.config(), self._ports.state()
+        heat = self.measured_heat_kw()
+        if heat is None and power is not None and before is not None:
+            heat = power * self._ports.model().compute_cop(before.outdoor_temperature)
+        split = self._ports.commanded_split(); total = sum(split) or 1.0
+        seen = {}
+        if cfg.indoor_temp_entity:
+            area = params.heated_area_m2 * (params.upper_floor_area_ratio if params.two_floors else 1.0)
+            share = (split[0] / total) * heat_shares(params)[0]
+            look = None if heat is None or hours is None else room_trust.Look(
+                hours, state.room_temperature, 1000.0 * heat * share / area, not is_sunlit_interval(state.solar_radiation))
+            seen[cfg.indoor_temp_entity] = look, room_trust.CEILING
+        if self.room_trust.close(seen):
+            self._void((HEAT_LOSS_LEARNERS[0],), (), "its room sensor swings with the heating")
+
     def _close_interval(self) -> FabricInterval | None:
         """Close the elapsed interval for both fabric learners; advance the baseline.
 
@@ -892,9 +918,10 @@ class ThermalLearning:
         self._last_house_sample_time = now
         self._ports.advance_rooms(self._ports.params().two_floors, previous_time)  # with the baseline, F1
         zone_learning.watch_of(self, self._ports.params()).close(now)
+        dt_h = None if previous_time is None else utc_elapsed_seconds(now, previous_time) / 3600.0
+        self._judge_rooms(previous_state, dt_h, power)
         if previous_state is None or previous_time is None or power is None:
             return None
-        dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > self._longest_h():
             return None
         return FabricInterval(previous_state, previous_time, now, dt_h, power)

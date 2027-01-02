@@ -121,6 +121,8 @@ class Facts:
     defrosted: bool = False
     #: configured readings that are unusable: key -> problem
     unusable: Mapping[str, str] = field(default_factory=dict)
+    #: room readings that are not the room (``room_trust``): key -> reason
+    misplaced: Mapping[str, str] = field(default_factory=dict)
     ventilation: bool = False
     #: the boost freeze's reason while it holds, else None
     boost: str | None = None
@@ -374,6 +376,8 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
         problem = facts.unusable.get(key)
         if problem is not None:
             return f"{problem}:{key}"
+        if sample in _ROOM_AIR_KINDS and key in facts.misplaced:
+            return f"{facts.misplaced[key]}:{key}"
     # Ahead of "ventilation", which the heat-loss learner looks past to feed
     # the detector: a tripped detector fed the replay of heat that never
     # reached the room would eat hours in which nothing was observed.

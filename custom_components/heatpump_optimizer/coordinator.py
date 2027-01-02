@@ -2596,6 +2596,7 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
             key: reading.problem for key, reading in health.readings.items()
             if reading is not None and reading.entity_id and not reading.ok
         },
+        misplaced=coord._learned.room_trust.misplaced({} if health is None else {k: r.entity_id for k, r in health.readings.items() if r is not None}),
         ventilation=bool(coord._learned.vent_cusum.tripped),
         boost=boost.FREEZE_REASON if boost.space_learning_frozen(coord) else None,
         tail=_tail_freeze(coord, since),
