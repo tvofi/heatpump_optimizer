@@ -1,0 +1,35 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Before each push run `git diff $(git merge-base origin/main HEAD) HEAD | grep -nE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])'`: a line you wrote there (a run log, a result, a table) publishes a path of your box. Write paths relative to the repository and amend the commit; a commit on top keeps the path published. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864 && git show a5b052e6df7eeb292a3be8554c131dee7102f864:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+# study-r13-severity
+Model: opus because the definitions decide how every later finding is ranked and when the audit programme counts as converged.
+Decision: the one severity definition that finders, verifiers and the judge use in rounds 14 to 16; the owner approves it afterwards.
+
+The owner asked for a seat with internet access to research and refine the severity definitions. Study only: no change to the repository. You need the WebSearch and WebFetch tools: try one search first; if it is refused, write `BLOCKED: no web search` as the first line of RESULT.md, push, and stop. Never put the project's name or any installation's details into a search.
+
+Why: the preliminary definition of converged is: no critical or high product fault in a round; only a few medium ones, two rounds running; few faults that the finders probably missed; the architecture target met. So every role must rate alike, over several rounds.
+
+Today: `dev/governance/roles/COMMON.md` step 7 (critical = wrong money or wrong comfort silently, data loss, host unreachable; high = user-visible defect or wrong published value; medium = workaround or bounded cost; low = hygiene); `dev/governance/dimensions/D11.md` and `D13.md` have tables of their own; `verifier.md`, `judge.md`; decision 0018. In practice verifiers and the judge asked "what does the house do wrong, how often, and what stops it today". In round 13 the finders rated 34 surviving findings high or critical and the judge kept 3 of them there.
+
+Draft to refine. Critical: can damage equipment, lose data, switch off a safety function, or leave the house without heat or hot water. High: in normal use on a common set-up, rooms more than 1 °C off, hot water missing when wanted, or at least 5 % higher cost, and it keeps happening. Medium: smaller but noticeable (0.3 to 1 °C, 1 to 5 % cost), or a high effect only on rare set-ups, or wrong information that leads to a wrong choice. Low: a real fault with no noticeable effect, or wording and structure only.
+
+1. Research with sources, primary ones first, each number with its link: (a) how established schemes keep apart consequence, likelihood or reach, and detectability, and how well raters agree: FMEA (IEC 60812, AIAG-VDA action priority), IEC 61508 and ISO 14971 risk classes, CVSS, labels of large open projects, studies of agreement between raters of bug severity and what raised it, severity against priority. (b) Numbers for a home: temperature people notice or complain of (ASHRAE 55, ISO 7730, EN 16798 categories and drift, children and elderly); hot water (usual delivery temperature, Legionella guidance); frost and damage limits for house, pipes and an outdoor unit's water circuit; compressor starts an hour and a day; floor-heating surface limits; which cost difference stands out from normal variation in bills.
+2. Refine to one definition used by every role. Consider two questions answered apart and combined by a small table: effect (measured limits for comfort, hot water, money, equipment, data and safety, information) and reach (share of set-ups, how often, whether it corrects itself, whether the household is told). Say what decides that a set-up is common (the combination matrix of D12). Cover silent faults, faults only in tools or tests, a short row for D3, D11, D13, D14 and for documents. Security stays apart. Every limit has a reason; where no source exists, say that it is a choice. The rule itself is at most 25 lines and usable in one minute.
+3. Test it. Findings: `FINDINGS.json` on `refs/heads/dispatch/judge-r13`; verdicts: `seats/judge-pass1/REPORT.json` on `refs/heads/handoff-wip/finder-r13-judge-pass1`. Draw 40 surviving ones at random with a stated seed (25 from D0, D1, D2, D4, D8, D9, D10, D12, D16, D17, weighted to medium and high; 15 others), severities hidden. Rate them by the old text, the draft and your version; an independent helper (a cheaper model, which sees neither your ratings nor the judge's) rates them by your version. Report agreement (share, weighted kappa) and each pair two levels apart. Refine once; test on 20 new ones.
+
+Frugal: at most 25 searches and fetches, no long pages pasted, quotes of a few words only. No harness needs running.
+
+Publish on `refs/heads/probe/pre-t-study-r13-severity`, saved after each step: `RESULT.md` (first line INCOMPLETE until done, then `Study done`; at most 3 pages: the definition, what changed from the draft and why, sources, agreement before and after, six worked examples, what remains a choice), `DEFINITION.md` (the text as it would stand in `COMMON.md`, with the exact edits to `D11.md`, `D13.md`, `verifier.md`, `judge.md` and the schema so that it stands in one place and the others point to it), `RERATE.md` (how to re-rate the medium and higher findings of rounds 12 and 13 blind, how many, and the cost). End RESULT.md with a summary of at most 200 words in plain language. No other push, no pull request, no comment, no attribution lines.
+
+
+LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `r13-severity-study`
