@@ -1,1 +1,1 @@
-e-input-ranking: nine points out. Next: fan convector gate, unit scale, statistics notice, closed loop figures, the design at its next head.
+e-input-ranking: thirteen points out. Next: radiator and combi tank gates, statistics notice, the patch on the newer base, the frozen head.

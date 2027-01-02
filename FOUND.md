@@ -1,5 +1,5 @@
 INCOMPLETE
-Live design review of R13-INPUT-RANKING at design/r13-input-ranking-wip 7cec675c63 (same files as d095a19c76). Prototype applied to b98e37619a and run; "read" marks what was only read. Blocking first.
+Live design review of R13-INPUT-RANKING, read at design/r13-input-ranking-wip ed0f5cd52c. Prototype applied to b98e37619a and run; "read" marks what was only read. Points 1 to 9 are as first sent; 10 to 13 and "Small" are new. Blocking first. Line numbers are those of design.md.
 
 ## 1. Blocking: the first setup tells every home something false about the power meter, and its own last page says the opposite
 The sensors page prints `offered(keys)`, which takes a key's FIRST row, so the meter stands second of seven: "How fast the house loses heat is not learned." (most). That row is true only where `learner_unmetered` answers: a switch AND a set-point, or a pump declared on/off. Neither is asked anywhere in the first setup, and no prefill role sets one: no home can be in that row there.
@@ -39,6 +39,22 @@ The brief asks for "whether that is measured or estimated". In the prototype nei
 ## 9. The star: a sibling page is missed
 `zone_flow.py` 221, 227, 228 (emitter, area, heat loss of a zone) and 133 are `vol.Required` with a default: starred though they hold a value. Its name field (215) is empty and required, so "only the forecast and the price source keep the star" is not the whole list. Name both, and let the test walk every form, the zone editor too.
 
+## 10. New: "no saving can be measured" is untrue where the efficiency is measured already
+Run: a home with a switch and the pump's own efficiency (COP) sensor, and one with a heat counter and an electricity counter, still get "The pump's efficiency is not learned, and no saving can be measured." for the missing power meter. `cop_measured` already answers this for both. Smallest change: the last row's gate asks it too.
+
+## 11. New: "Optional." is a larger job than the note says
+Counted over every row of the settings table at b98e37619a: 120 rows start empty, and 88 of them have no text that begins with "Optional" (line 38 says 42 of 72). Test 3 as written ("every empty-by-default text") takes all 120. Say which rows the rule is for, or the builder of commit (3) meets twice the texts, in six languages.
+
+## 12. New: the typed "recommended" has no end
+The brief says it goes. Line 14 counts three field texts with it among today's answers that disagree; line 44 deletes none of them, and line 76 keeps the one for online. Say in commit (3) that all three go, or which one stays and why.
+
+## 13. New: another group plans on the lines this one deletes
+design/r13-all-well-wip line 88 pays for its new lines in `sensor.py` by moving the sensor-gap helpers to `topology.py`, "beside `rank_sensor_gaps`". Both are deleted here, and "Hot files" (line 70) does not name R13-ALL-WELL. Say which lands first. If this group does, the room in `sensor.py` is already there.
+
+## Small
+- "Extra a month" is three simulated days times ten. Say so beside the table.
+- The floor return row brings people to a field whose own text warns that the pump's return sensor there makes the plan stop heating. Let the row say "the floor loop's own return, not the pump's".
+- Question 2 to the owner, after point 1: for every home the first setup can make, the meter is the last row, "little". Ask it on that ground, or leave the meter in Options, where the list puts it first once a set-point is added.
+
 ## Questions the builder will ask on the first day
 - Which copy does the card read: the entity's `gaps` or `setup_topology.sensor_gaps`? The entity can be renamed or switched off; the second cannot. Publish the rows once, the entity keeps count and `top_slot`.
-- Does "recommended" leave `heat_pump_online_entity`'s text? The brief says the typed word goes; "Open" says that field keeps its text.
