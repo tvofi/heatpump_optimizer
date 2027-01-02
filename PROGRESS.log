@@ -70,3 +70,4 @@
 1798887484 HB waits for done-fp
 1798887786 HB alive
 1798887802 CKPT fix and checks committed; running whole checks snapshot 2d1d6cff726e
+1798887808 HB waits for done-chk
