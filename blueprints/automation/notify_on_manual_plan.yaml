@@ -2,8 +2,11 @@ blueprint:
   name: Heat Pump Optimizer - notify when a manual plan takes over
   description: >-
     Raise a notification when an apply_manual_plan override takes effect,
-    once per override: a replacing override notifies again, a solve that
-    changes the released slots does not.
+    once per override: a replacing override notifies again, even with the
+    same end time; a solve that changes the released slots does not, and
+    neither does a reload or a restart. Switching the optimizer off and back on
+    announces the override again. Import this again if you already use
+    it.
     The optimizer's plan sensors carry a manual_override attribute with
     the expiry time while the override is in force; the attribute is
     null otherwise. The pins constrain timing only: safety still
@@ -19,7 +22,8 @@ blueprint:
       description: >-
         The optimizer's space heating plan sensor, whose manual_override
         attribute is set (not null) while a manual plan is pinned. Entity ids are
-        fixed at `sensor.heat_pump_optimizer_*` regardless of the entry name.
+        fixed at `sensor.heat_pump_optimizer_*` on a first entry (a second
+        entry's ids end in `_2`, unless renamed).
         An install upgraded from before the id moved
         to its current form keeps the older
         sensor.heat_pump_optimizer_space_heating_plan.
@@ -43,16 +47,25 @@ trigger:
     attribute: manual_override
 condition:
   - "{{ trigger.to_state.attributes.get('manual_override') is not none }}"
-  # The attribute also changes at every solve that releases a slot; a new
-  # expiry is a new override, so only that notifies again.
+  # The override's own identity: when it was applied and when it ends. The
+  # attribute also changes at every solve that releases a slot, which leaves
+  # both. Back from unavailable, only one applied meanwhile is new.
   - >-
-    {{ trigger.from_state is none
-    or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')
-    != trigger.to_state.attributes.manual_override.expires_at }}
+    {% set new = trigger.to_state.attributes.manual_override %}
+    {% set old = trigger.from_state %}
+    {% if old is none %}{{ true }}
+    {% elif old.state in ['unavailable', 'unknown'] %}{{
+    as_timestamp(new.get('created_at'), 0) > as_timestamp(old.last_changed) }}
+    {% else %}{% set was = old.attributes.get('manual_override') or {} %}{{
+    [was.get('created_at'), was.get('expires_at')]
+    != [new.get('created_at'), new.get('expires_at')] }}{% endif %}
 action:
   - service: notify.persistent_notification
     data:
       title: !input notification_title
       message: >-
-        Heating slots are pinned until
-        {{ state_attr(plan_sensor, 'manual_override').expires_at }}.
+        {% set plan = trigger.to_state.attributes.manual_override %}
+        {%- if plan.space_slots is not none and plan.dhw_slots is not none
+        %}Heating and hot water{% elif plan.dhw_slots is not none %}Hot
+        water{% else %}Heating{% endif %} slots are pinned until {{
+        as_timestamp(plan.expires_at) | timestamp_custom('%H:%M') }}.

@@ -15832,9 +15832,10 @@ _sav_bp = yaml.load(
     Loader=_SavBpLoader,
 )
 _sav_bp_msg = next(
-    option["sequence"][0]["data"]["message"]
+    send["data"]["message"]
     for step in _sav_bp["action"] if "choose" in step
     for option in step["choose"] if option.get("alias") == "Monthly receipt"
+    for send in option["sequence"] if "data" in send
 )
 _sav_bp_note = re.search(
     r'"savings\.wood_note": "([^"]+)"',
@@ -16168,6 +16169,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "load_profile_value_per_kwh", "month", "monthly_report",
         "waiting_for"
     }),
+    "CurrentPriceSensor": frozenset({"day_rank"}),
     "CurrentPowerSensor": frozenset({"measured_heat_output_kw"}),
     "CurrentSetpointSensor": frozenset({
         "lower_floor_setpoint", "upper_floor_setpoint"
