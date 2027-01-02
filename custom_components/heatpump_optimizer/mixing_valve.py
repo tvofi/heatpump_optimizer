@@ -235,7 +235,7 @@ class ValveTarget:
     async def command(
         self, target_c: float, arm: Callable[[], Awaitable[bool]],
         send: Callable[[float], Awaitable[str | None]], grid: SetpointGrid | None = None,
-        state: Any = None, reading_c: float | None = None, now: float = 0.0,
+        state: Any = None, reading_c: float | None = None, now: float = 0.0, by_hand: bool = False,
     ) -> Sent:
         """Dedupe against the last write, arm, send, record.
 
@@ -243,15 +243,15 @@ class ValveTarget:
         value sent (D16-s1-02); down, as the target caps what the valve delivers.
         Held when ``target_c`` moved by less than ``epsilon_k``
         (flash wear on every cycle), unless the entity (``state``, read as
-        ``reading_c``) lost the last write (:meth:`.Standing.resend`), or when
+        ``reading_c``) lost the last write (:meth:`.Standing.resend`, which ``by_hand`` is for), or when
         ``arm``, which arms the entity's restore, refuses. ``send`` answers
         ``None`` when written, else why not, kept as ``problem``: owed.
         """
         if grid is not None:
             target_c = grid.bounded(target_c, rounding="down")
-        half_step_k = self.epsilon_k if grid is None else max(self.epsilon_k, grid.half_step_k)
+        half_step_k = self.half_step_k(grid)
         if (standing_c := self.commanded_c) is not None and abs(target_c - standing_c) < self.epsilon_k:
-            if not self.standing.resend(state, reading_c, half_step_k, now):
+            if not self.standing.resend(state, reading_c, half_step_k, now, by_hand=by_hand):
                 return Sent.HELD
             target_c = standing_c  # that value again, so its bound counts it whatever the plan moved meanwhile
         if not await arm():
@@ -261,8 +261,12 @@ class ValveTarget:
         if self.problem is not None:
             self.standing.unsent()
             return Sent.OWED
-        self.standing.note(target_c, now)
+        self.standing.note(target_c, now, reading_c)
         return Sent.LANDED
+
+    def half_step_k(self, grid: SetpointGrid | None) -> float:
+        """How far the entity may read from a target and still show it, K."""
+        return self.epsilon_k if grid is None else max(self.epsilon_k, grid.half_step_k)
 
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""

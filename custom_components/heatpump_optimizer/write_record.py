@@ -62,18 +62,24 @@ class Standing:
     written_at: float = 0.0
     #: Consecutive misses of ``written`` after the grace; two and it is not held.
     misses: int = 0
-    #: A person set the value the entity shows instead (``off_restore.watch_person``): theirs until the next new value.
+    #: What the entity read ahead of the first write of ``written``, in the same unit.
+    before: float | None = None
+    #: The entity went away since the last write, as a device that restarts does (``off_restore.watch_change``).
+    gone: bool = False
+    #: The entity still showed ``written`` once its grace was over, so it had heard it.
+    kept: bool = False
+    #: Somebody set the value the entity shows instead: theirs until the next new value.
     theirs: bool = False
     #: The stamps of the writes of a standing value again in the last 24 h.
     resent: deque[float] = field(default_factory=deque)
 
-    def note(self, value: float, now: float) -> None:
-        """``value`` landed."""
+    def note(self, value: float, now: float, before: float | None = None) -> None:
+        """``value`` landed on an entity that read ``before``."""
         if value != self.written:
-            self.misses = 0
+            self.misses, self.before = 0, before
         else:
             self.resent.append(now)
-        self.written, self.written_at, self.theirs = value, now, False
+        self.written, self.written_at, self.theirs, self.gone, self.kept = value, now, False, False, False
 
     def unsent(self) -> None:
         """The write :meth:`resend` asked for did not land, so the entity did not miss it: still due."""
@@ -84,23 +90,38 @@ class Standing:
         :data:`NOT_HELD_RETRY_S`. A missing reading is no miss."""
         if self.written is None or reading is None:
             return False
+        late = now - self.written_at >= HELD_GRACE_S
         if abs(reading - self.written) <= tolerance:
-            self.misses, self.theirs = 0, False
+            self.misses, self.theirs, self.gone, self.kept = 0, False, False, self.kept or late
             return False
-        if now - self.written_at < HELD_GRACE_S:
+        if not late:
             return False
         if self.misses >= 2:
             return now - self.written_at >= NOT_HELD_RETRY_S
         self.misses += 1
         return self.misses < 2
 
-    def resend(self, state: Any, reading: float | None, tolerance: float, now: float) -> bool:
-        """:meth:`lost`, at most :data:`RESENDS_PER_DAY` a day, and never over a person's own change."""
+    def saw(self, before: float | None, after: float | None, person: bool, tolerance: float, now: float) -> None:
+        """The entity went from showing ``before`` to ``after``, None for no value, by a signed-in ``person`` or not."""
+        if after == before:
+            return
+        self.theirs = self.theirs or (person and after is not None)
+        if before is not None and self.written is not None and abs(before - self.written) <= tolerance:
+            self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
+
+    def resend(self, state: Any, reading: float | None, tolerance: float, now: float, *, by_hand: bool) -> bool:
+        """:meth:`lost`, at most :data:`RESENDS_PER_DAY` a day, and never over somebody's own change.
+
+        A device that lost the value reads the one from before it again, or went away in between.
+        Any other value is somebody's, whether set in Home Assistant or on the device itself. So is
+        the one from before on a device turned ``by_hand``, once it had kept ours past the grace.
+        """
         while self.resent and now - self.resent[0] > DAY_S:
             self.resent.popleft()
         if not self.lost(reading, tolerance, now):
             return False
-        self.theirs = self.theirs or by_person(state)
+        back = reading is not None and self.before is not None and abs(reading - self.before) <= tolerance
+        self.theirs = self.theirs or by_person(state) or not (self.gone or (back and not (by_hand and self.kept)))
         if self.theirs:
             self.misses = 0
             return False

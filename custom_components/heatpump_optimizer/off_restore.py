@@ -282,7 +282,7 @@ class _Held:
 
 
 _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
-#: Config entry -> the entities :func:`watch_person` listens to.
+#: Config entry -> the entities :func:`watch_change` listens to.
 _WATCHED: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, set[str]] = WeakKeyDictionary()
 
 
@@ -686,14 +686,15 @@ def _watch_hold(
     return async_track_state_change_event(hass, [entity_id], _changed)
 
 
-def watch_person(
+def watch_change(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str,
-    standing: Callable[[], Standing | None], shown: Callable[[Any], Any],
+    standing: Callable[[], Standing | None], shown: Callable[[Any], float | None], tolerance: Callable[[], float],
 ) -> None:
-    """Leave ``standing``'s entity to a signed-in person who changes what it shows, ``shown`` of its state.
+    """Keep ``standing``'s marks of what happened to its entity: gone away, left by a person, or kept for a while.
 
-    Read from the change itself, never from the state as it stands: a thermostat's next
-    room reading is a write that names no one. One listener per entry and entity, until the entry unloads.
+    Read from each change itself, never from the state as it stands at the next step: a
+    thermostat's next room reading names no one. ``shown`` is the value a state shows, in the
+    unit of the record. One listener per entry and entity, until the entry unloads.
     """
     watched = _WATCHED.setdefault(entry, set())
     if entity_id in watched:
@@ -701,10 +702,11 @@ def watch_person(
 
     @callback
     def _changed(event: Any) -> None:
-        old, new = event.data.get("old_state"), event.data.get("new_state")
-        held = standing()
-        if held is not None and by_person(new) and shown(new) != shown(old):
-            held.theirs = True
+        old, new = (event.data.get(key) for key in ("old_state", "new_state"))
+        if (held := standing()) is not None:
+            if getattr(new, "state", None) in (None, "unavailable", "unknown"):
+                held.gone = True
+            held.saw(shown(old), shown(new), by_person(new), tolerance(), dt_util.utcnow().timestamp())
     unsubscribe = async_track_state_change_event(hass, [entity_id], _changed)
     watched.add(entity_id)
 

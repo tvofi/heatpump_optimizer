@@ -26,7 +26,7 @@ from . import mixing_valve, off_restore, write_door
 from .entry_config import EntryConfig
 from .const import CONF_MIXING_VALVE_MODE, FREQ_MODE_CONTROL
 from .freq_control import FrequencyWatchdog, mode_in_force
-from .inputs import number_reading, read_setpoint, setpoint_grid, write_setpoint, write_setpoint_c
+from .inputs import number_reading, read_setpoint, setpoint_grid, setpoint_shown, write_setpoint, write_setpoint_c
 from .log_latch import log_held
 from .write_record import NOT_HELD_RETRY_S, Sent, delivers_to
 
@@ -102,11 +102,6 @@ async def _valve_write_problem(hass: HomeAssistant, entity_id: str, target_c: fl
     return None if sent else "is unavailable"
 
 
-def _shown_target(state: Any) -> Any:
-    """The target a valve's state shows: a climate's attribute, a number's state."""
-    return (getattr(state, "attributes", None) or {}).get("temperature", getattr(state, "state", None))
-
-
 async def command_valve(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, valve: mixing_valve.ValveTarget,
     target_c: float, arm_step: ArmStep,
@@ -118,14 +113,16 @@ async def command_valve(
     sent = await off_restore.in_flight(hass, entry, VALVE_RESTORE, valve.command(
         target_c, lambda: arm_step(off_restore.async_arm(hass, entry, config, VALVE_RESTORE)),
         lambda value_c: _valve_write_problem(hass, entity_id, value_c), setpoint_grid(hass, entity_id),
-        state, read_setpoint(hass, entity_id), dt_util.utcnow().timestamp()))
+        state, read_setpoint(hass, entity_id), dt_util.utcnow().timestamp(), entity_id.startswith("climate.")))  # a thermostat has a knob
     log_held(entry, "valve_not_held", valve.standing.misses >= 2,
              "Valve write entity %s does not keep its target: sent again every %d h", entity_id, NOT_HELD_RETRY_S // 3600)
     if sent is not Sent.HELD:
         log_held(entry, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem)
     if sent:
         off_restore.landed(entry, VALVE_RESTORE, valve.commanded_c)
-        off_restore.watch_person(hass, entry, entity_id, lambda: valve.standing, _shown_target)
+        off_restore.watch_change(
+            hass, entry, entity_id, lambda: valve.standing, lambda shown: (setpoint_shown(hass, entity_id, shown) or (None,))[0],
+            lambda: valve.half_step_k(setpoint_grid(hass, entity_id)))
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
 

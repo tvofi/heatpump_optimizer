@@ -107,17 +107,19 @@ async def command(
 
     Recorded only once it landed: a command that failed is owed to the next
     tick, not remembered as done. One the pump no longer shows is sent again
-    (:meth:`.Standing.resend`), unless a person switched it. A write the
-    restore cannot be armed for is not sent.
+    (:meth:`.Standing.resend`), unless somebody switched it: one that kept the
+    command past its grace and did not go away since was turned by hand. A
+    write the restore cannot be armed for is not sent.
     """
     entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
     if not entity_id:
         return Sent.HELD
     state, now = hass.states.get(entity_id), dt_util.utcnow().timestamp()
+    reading = _shown(state)
     if not delivers_to(state):
         return Sent.OWED
     told = commanded(entry).get(entity_id) or Standing()
-    again = told.written == on and told.resend(state, _reading(hass, entity_id), 0.0, now)
+    again = told.written == on and told.resend(state, reading, 0.0, now, by_hand=True)
     log_held(entry, f"pump_not_held:{entity_id}", told.written == on and told.misses >= 2,
              "Pump %s does not keep what it is told: told again every %d h", entity_id, NOT_HELD_RETRY_S // 3600)
     if told.written == on and not again:
@@ -130,18 +132,23 @@ async def command(
                           text="Could not command pump %s: %s", args=(entity_id,))
     if sent:
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
-        told.note(float(on), now)
+        told.note(float(on), now, reading)
         off_restore.landed(entry, pump, float(on))
         commanded(entry)[entity_id] = told
-        off_restore.watch_person(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), lambda state: getattr(state, "state", None))
+        off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
     else:
         told.unsent()
     return sent
 
 
+def _shown(state: Any) -> float | None:
+    """What a pump's ``state`` shows: 1.0 on, 0.0 off, None for any other."""
+    return {"on": 1.0, "off": 0.0}.get(str(getattr(state, "state", "")))
+
+
 def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
-    """The pump's state as a restore value: 1.0 on, 0.0 off, None for any other state."""
-    return {"on": 1.0, "off": 0.0}.get(str(getattr(hass.states.get(entity_id), "state", "")))
+    """The pump's state as a restore value (:func:`_shown`)."""
+    return _shown(hass.states.get(entity_id))
 
 
 def forget_stop(entry: HeatPumpOptimizerConfigEntry) -> None:
