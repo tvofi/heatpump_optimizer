@@ -5,7 +5,6 @@ paths:
   - ".claude/rules/**"
   - "CLAUDE.md"
   - "AGENTS.md"
-  - "tools/audit/README.md"
   - "dev/audit/README.md"
 ---
 # Three caps, because one of them can be gamed by moving a file

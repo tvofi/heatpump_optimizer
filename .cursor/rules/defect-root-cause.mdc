@@ -1,6 +1,6 @@
 ---
 description: A defect that escapes to production, or that CI catches slowly, requires a root-cause countermeasure as well as a fix
-globs: tools/audit/briefs/**,dev/governance/**,.github/workflows/**,tests/**
+globs: dev/governance/**,.github/workflows/**,tests/**
 alwaysApply: true
 ---
 # Root-cause remediation
