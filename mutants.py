@@ -10,7 +10,7 @@ C, O, P, I = "coordinator.py", "off_restore.py", "pump_arbiter.py", "__init__.py
 M = {
     "none": None,
     "base product": "base",
-    "never planned never stale": (C, "coord._last_optimization is None and (", "False and ("),
+    "never planned never stale": (C, 'getattr(coord, "_last_optimization", 0) is None and (', "False and ("),
     "no arbiter pass": (C, "        if await _async_hand_back(coord):  # no cycle", "        if await _async_hand_back(coord) and False:  # no cycle"),
     "arbiter pass from the start": (C, "        if await _async_hand_back(coord):  # no cycle", "        if await _async_hand_back(coord) or True:  # no cycle"),
     "no begin before the first read": (I, "    await coordinator_module.async_begin(coordinator)\n", ""),
