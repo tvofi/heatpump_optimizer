@@ -469,9 +469,8 @@ from .log_latch import async_call_held, forget_entry, log_held  # noqa: E402
 
 
 #: Each (fence message, cause) pair already surfaced once at WARNING.
-#: Module-level state: the fence
-#: belongs to the process, not to one coordinator instance, and the set is
-#: bounded by the distinct causes an install actually sees (D1-s2-04).
+#: Module-level state: the fence belongs to the process, not to one coordinator
+#: instance, and the set is bounded by the distinct causes an install sees (D1-s2-04).
 _FENCED_CAUSES: dict[tuple[str, str], None] = {}
 #: The newest causes kept; one dropped warns again if it returns.
 _FENCED_CAUSES_MAX = 64
