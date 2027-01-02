@@ -2235,7 +2235,9 @@
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4733. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: 20 of 21 members closed, #4677 open (S, its own row). Not whole although closed, by this group's carries: the archscore halves of #4672 (D7-k1-9, D7-k1-11), #4683 (D7-k1-27) and #4685 (D7-k1-31), and D7-s1-06, a nested literal counted twice. The halves in tests/structure.py are built. These are carry text, not re-measured here. Owner to cut: R13-ARCHSCORE-COUNTERS.",
     "Night findings of 2 January for this group (R12-CLASS-CLOSE-GOV). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The delivery-status check with required rows exits 0 when git cannot be read. Source: the lead's wake notes of 2 January, probe/pre-t-par-b-text-tests-1@acb97e8ba80 RESULT.md.\n- A self-test that loses its verdict stays green, seven steps read only the exit status, and a tool with no self-test passes the refusal rule. Source: probe/pre-t-par-c-checks-say-red@10b048e8122 RESULT.md.\n- Issue 5497 is not built (nothing runs the scoped gate or ratchets on the merged tree before a recarry is pushed), roll-ups 4731 and 4737 must stay open, and these carries leave no trace in the diff: matrix settings built by the coordinator's own function, a plan lived on a colder day, zone-group rows of the setup matrix, the cycle-lane house, the cycle memory floor passing a doubled leak, unjudged test leads, named swap checks, and the no-version-edit control in prepr.sh. Source: probe/pre-t-par-c-checks-say-red@10b048e8122 RESULT.md.\n- The orchestrator tick never reports a stopped train, on main. Source: probe/pre-t-par-b-class-close-gov@069faba65ed RESULT.md.\n- 17 of that group's 65 open carries (48 to 63 and 75) have only a title and no text on origin, 19 (94 to 112) name owners that are in no roster (R13-GOV-INSTRUMENTS, R13-ARCHSCORE-COUNTERS), and its issue lists and dispatch cap are wrong. Source: probe/pre-t-par-b-class-close-gov@069faba65ed RESULT.md.",
     "From R12-TEXT-dev-docs, pages that differ from their tool: (1) `tools/audit/archscore/ABOUT.md`, 21 units the script still counts in the per-counter history; (2) `standing-merge.md` Track S and `orchestrator.md` name code-owned policy as `batch_build.py` does, `merge_fastpath.py` `file_class` does not; (3) `D6.md` says it runs before D5's comment pass, no tool orders them; (4) `fixer.md`'s `docs/decisions/0011` and the globs `tools/audit/briefs/**` and `tools/audit/README.md` in two rules: `policy_lint.mjs` keys on the old spellings, so page and linter change together.",
-    "Routed from R13-OWNER-CI-TIME (not a test-time matter): r12-missed-proposals.md:P885: Accepted: grade register on merged tree"
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): r12-missed-proposals.md:P885: Accepted: grade register on merged tree",
+    "The one-source-of-truth rule becomes policy by owner order of 2 January 2027: the rule once in CLAUDE.md, each contract with its own duty. Branch handoff-wip/r13-policy-one-source. The three texts of 31 December (fixer step 17, D7 step 8, architect-planner step 1) are on main since 22d99927655 and now point to the rule.",
+    "An owner decision of 24 December that no contract states yet (tvofi, 2026-12-24: \"Remember that the planner architect can plan refactorings and deduplications that are not related to bug fixes, the judge will have to take that into account.\"). Ask, two sentences of policy text, which the owner approves before the merge. In `dev/governance/roles/judge.md`: \"A planned refactoring or deduplication needs no finding behind it; judge it by its architecture score and the scenario it serves, and never drop or weaken it because it fixes no bug.\" In `dev/governance/roles/architect-planner.md` step 6, which today allows such groups only \"where short\": \"A sound refactoring or deduplication may be planned also where the findings reach the target.\" The files' own budgets apply; cut as much as is added."
    ],
    "wave": 12,
    "resume": {
@@ -2317,7 +2319,7 @@
     "branch": null,
     "commit": "60032bc8ebd4111caea1bf870c59f3c9be7a737d",
     "last_step": null,
-    "next_step": "starts when the test-gap search (D3) is through; its proof runs on hpo-burst3",
+    "next_step": "test-gap search handed to Antigravity whole (G20), 925 rows open, 6078 settled",
     "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c). | move-finding #3800 from R12-SEAM-test-gates-F (issues) | set-files hot_files ['tests/mutation_survivors.json', 'tests/mutation_budgets.json'] -> []"
    }
   },
@@ -4645,14 +4647,15 @@
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6. Owner to cut: R13-GOV-INSTRUMENTS.",
     "From the build of R13-OWNER-CI-TIME, read at main 4a56951fdb79. Parts of the design (probe/pre-t-design-r13-ci-time-2, approved with notes in probe/pre-t-review-r13-ci-time-2) not on main: 1b, a job goes red when git could not fetch old contents (tools/ci/oldread.py does not exist; _show in tools/policy/budget_raise_gate.py still returns None on any git error); 1d, the self-test job in shards; the coverage half of part 2, built and held, never reviewed (probe/pre-t-build-r13-ci-time-2, next/coverage-patches: patch 1 no longer applies at tests/closure.py:4216); 3 and 3b, cutting the two long scripts, dropped by probe/pre-t-fix-r13-ci-time-4 with its measurement. The cloud and stand-in half of the owner's order has no part built. Without part 3 the replayed 31 per cent on pull requests is not reached (design table: 16 per cent after part 2). Issue #5480 is open and no merged part addresses cancelled mutation-pins runs. Ask: build each or record it as dropped, and measure the merged parts on live runs.",
     "From probe/pre-t-build-r13-ci-time-2: on a push to main that reuses the base, the coverage job step \"Stage this commit's per-script coverage\" (.github/workflows/tests.yml:1144, cp -R into an existing coverage-base) copies the new data into a subfolder and saves the old data as this commit's. Reproduced locally by the builder, not on a real cache entry; the step is unchanged at main 4a56951fdb79. Ask: repair it with a check that is red today.",
-    "Routed from R13-OWNER-CI-TIME (not a test-time matter): Lost between rounds, from R11-INTAKE-R10-RESIDUE of round 10: three of the four parts of decision card P9 (owner ruling 2026-11-13: yes, design first) were not built and no record says they were dropped. The features test script was split. The structure budgets, the closures table and the instruments index are still edited inside pull requests at main 3080188d92 (CLAUDE.md rule 2; tools/audit/seat/INSTRUMENTS.md is a hand-kept index); part 3 of the approved design (archive/design/R11-PRE-SHARED-FILES, section 7) never landed, and R11-PRE-SHARED-FILES closed after #3708 and #3837. In the way: R11-SELFTEST-SCOPE-P3 carry 1 quotes a ruling of 2026-11-18 that the nightly bot writes delivery rows only. Ask: the planner puts the two rulings side by side and either plans the rest or records it as dropped. Re-measure at your merge base."
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): Lost between rounds, from R11-INTAKE-R10-RESIDUE of round 10: three of the four parts of decision card P9 (owner ruling 2026-11-13: yes, design first) were not built and no record says they were dropped. The features test script was split. The structure budgets, the closures table and the instruments index are still edited inside pull requests at main 3080188d92 (CLAUDE.md rule 2; tools/audit/seat/INSTRUMENTS.md is a hand-kept index); part 3 of the approved design (archive/design/R11-PRE-SHARED-FILES, section 7) never landed, and R11-PRE-SHARED-FILES closed after #3708 and #3837. In the way: R11-SELFTEST-SCOPE-P3 carry 1 quotes a ruling of 2026-11-18 that the nightly bot writes delivery rows only. Ask: the planner puts the two rulings side by side and either plans the rest or records it as dropped. Re-measure at your merge base.",
+    "The `mutation-nightly` lane read MUTATION TABLE INCONCLUSIVE in scheduled run 53225067708 (2 January, head 33fe619): the baseline of tests/arch_score.py reached its bound of 2250 s, three times the committed solo recording of 749.7 s, in a pool of three workers. No mutant was judged. The tool names the recording as stale, not the suite. Re-record the seconds of tests/arch_score.py on a hosted runner, or make the script cheaper; then show one whole mutation-nightly run that ends with a verdict. Control: the same lane with the old recording stops as above."
    ],
    "resume": {
     "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "parts 1 and 2 in review (430714481c99, 9405a4779625); part 3 being built",
+    "next_step": "parts 1 and 2 reviewed: one guard missing in part 1; part 3 building",
     "note": "seeded at the round 13 switch; prepared at r13/tandem/spec13/ci-time.md",
     "pr": 5074
    }
@@ -4704,7 +4707,7 @@
     "branch": "",
     "commit": "0875fa9d26dcabd0adacbb5033cac146ce5ca599",
     "last_step": "",
-    "next_step": "step 1 merged (5040), step 1b is 5797; the trial 53a9d71a08f4 and step 4 are not built now (design review of 2 January: no pull request waited as long as the box needs); trigger: a full set of the eight under 76 min, or a day without runners",
+    "next_step": "step 1 merged (5040), step 1b merged (5797); the trial 53a9d71a08f4 and step 4 are not built now (design review of 2 January: no pull request waited as long as the box needs); trigger: a full set of the eight under 76 min, or a day without runners; the card E13-GATE-RED-CAUSE is not built here but in R13-RECORDS-ONE-READER",
     "note": "seeded at the round 13 switch; prepared at design/r13-gate-three-v3; probe/pre-t-build-r13-gate-1a",
     "pr": null
    }
@@ -4744,7 +4747,8 @@
    "gates_finders": false,
    "brief": "F2 and the record format; merges just before one-door.",
    "carry": [
-    "Routed from R13-OWNER-CI-TIME (not a test-time matter): r12-missed-proposals.md:P889: Deferred to gate groups"
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): r12-missed-proposals.md:P889: Deferred to gate groups",
+    "Asleep with this group, so that it is not lost: the accepted card (31 December, \"Yes, in the planned gate\") that a claim of a test without a recorded run counts as unverified, with its proof, a replay over round 12's 39 merges without a verdict. It reads the records the test box would write, so nothing can hold it while the box is not built. It wakes with the group's trigger. If the box is dropped for good, the card goes back to the owner; it does not lapse with the group."
    ],
    "resume": {
     "stage": "in-progress",
@@ -4801,11 +4805,11 @@
     "`dev/governance/roles/orchestrator.md` tells the merge step without naming `gate`. Carry: R13-GATE-writer-reviewer"
    ],
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "merge main in after v12.0.1 is out, then merge second",
+    "next_step": "the half that counts merges without another seat as reviewer is on main (5797, 496db1b2b42b); the half that refuses such a merge has no branch and is built from 6 January, with the four carries; the group is done only when the refusal is on main",
     "note": "seeded at the round 13 switch; prepared at design/r13-gate-three-v3",
     "pr": 5797
    }
@@ -4827,7 +4831,6 @@
    "source": "user",
    "after": [
     "R13-GATE-one-door",
-    "R13-GATE-test-box",
     "R13-GATE-writer-reviewer"
    ],
    "files": [
@@ -4858,7 +4861,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "step 4 (test box) is not built, so the edge to it is dropped; waits for the owner, who brings up the login (1 January)",
     "note": "seeded at the round 13 switch; prepared at r13/claude-agy-bridge/shared/rca-orchestration/judge-plan.md section 8",
     "pr": null
    }
@@ -5034,7 +5037,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "Scope on main (#5037). Owed: one policy pull request for its two carries (COMMON.md, D7.md).",
+    "next_step": "both carries are written at handoff-wip/r13-full-universe-2 acd6c6020095 (COMMON.md, D7.md, corpus_excluded.json), which #5818 did not take in; owed: review, the pull request, the owner approval",
     "note": "seeded at the round 13 switch; prepared at r13/switchover/patches/0002-*.patch",
     "pr": 5037
    }
@@ -5080,7 +5083,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "review: one check missing; back at Antigravity",
+    "next_step": "three blocking points of the Opus review; repair at Antigravity (G26)",
     "note": "seeded at the round 13 switch; prepared at design/r13-one-date-v3",
     "pr": null
    }
@@ -5282,7 +5285,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 9c94995739ce; delta review queued, one budget row to rule",
+    "next_step": "step 1: one point left, repair at Antigravity (G17); raise of script_runs_per_push 76 to 78 accepted by the review",
     "note": "seeded at the round 13 switch; prepared at design/r13-help-page-v2 | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/solve_pipeline.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js']; hot_files [] -> ['config_flow.py', 'strings.json', 'coordinator.py', 'heatpump-optimizer-card.js'] | set-size M -> L | set-field class ui -> production",
     "pr": null
    }
@@ -5419,7 +5422,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "step 2 reviewed at 8ea3c509b669: one small point in a check; repair, then step 1",
     "note": "seeded at the round 13 switch; prepared at r13/card-polish/house/ | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs', 'tests/card_browser.mjs', 'docs/dashboard-card.md']; hot_files [] -> ['heatpump-optimizer-card.js'] | set-size L -> XL | set-field class ui -> production",
     "pr": null
    }
@@ -5725,7 +5728,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "being joined with the approved solve record, then the final review",
+    "next_step": "joining the approved solve record; take in handoff-wip/r13-served-split 0fba2bd3c4d before the final review",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/LAUNCH-PLAN.md | set-files files ['custom_components/heatpump_optimizer/dhw_planner.py'] -> ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/duty_ledger.py', 'custom_components/heatpump_optimizer/heat_energy.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/strings.json']; hot_files [] -> ['optimizer.py', 'strings.json'] | set-size M -> L | set-field class solver -> production | set-field kind feature -> defect",
     "pr": null
    }
@@ -6422,7 +6425,8 @@
     "Swap case E passes with the raise check reading main's tip table: add the step where main re-records the row down after S1 lands (control: the unchanged ratchet refuses S2's growth there), and correct the case's name. From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).",
     "No check covers a service call whose targets are all unavailable: with the empty-list skip off, the pin still passes. From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).",
     "The service double returns None where Home Assistant raises HomeAssistantError: return_response=True with no available target (coordinator.py calls weather.get_forecasts that way). From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).",
-    "Routed from R13-OWNER-CI-TIME (not a test-time matter): Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6. Owner to cut: R13-GOV-INSTRUMENTS."
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6. Owner to cut: R13-GOV-INSTRUMENTS.",
+    "The two lists of modules that missed day_record.py on #5825 are derived from the code instead of stored: HOLD_MODULES in tools/audit/product_reads.py, and the sets repeated in dev/audit/rounds/round4/D6/claims.json and claims.md. Owner order of 2 January 2027; branch handoff-wip/r13-one-source-lists."
    ],
    "architect_note": "A check that did nothing, or lost its verdict, is not green. Order: delete six dead tools; pipefail and a named decision for every required job; one runner that refuses a self-test without its tally; a refusal test names its reason; exit status driven by one table. Second part: on a pull request, only the refusal sites its diff touches are neutered (about 950 old ones are not backfilled). The old untested refusals and exits (D11-s4-05, D11-s5-01, D11-s5-02) become a counted list that may only fall; the three findings close when the list refuses a rise.",
    "brief": "A check that did nothing, or lost its verdict, is not green. Order: delete six dead tools; pipefail and a named decision for every required job; one runner that refuses a self-test without its tally; a refusal test names its reason; exit status driven by one table. Second part: on a pull request, only the refusal sites its diff touches are neutered (about 950 old ones are not backfilled). The old untested refusals and exits (D11-s4-05, D11-s5-01, D11-s5-02) become a counted list that may only fall; the three findings close when the list refuses a rise."
@@ -6454,7 +6458,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved at 632f6d509741; one small cure and main, then joined with SEAM-READINGS and SEAM-LIFECYCLE",
+    "next_step": "frozen 5b5285381c6c (approved at 632f6d509741, the tariff wording since owes a delta); joins main after v12.1.0, then ONE delta; at the join: the download states whether the home counts in F, so a climate or water-heater target is not read as C in the replay",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
@@ -6858,7 +6862,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "text repaired 11dc3065021f; text delta running",
+    "next_step": "approved 11dc3065021f; join on the write door at Antigravity (G16)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7466,7 +7470,7 @@
     "branch": "handoff-wip/r13-hotfix-freq-split",
     "commit": null,
     "last_step": "",
-    "next_step": "third review: the kept frequency needs the running step cap; repair started",
+    "next_step": "repaired 22d6a213f683; last delta queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7816,7 +7820,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design round 2 ea37d07963c8 in review",
+    "next_step": "design: one point left, remedy tried; at Antigravity (G28)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-HOT-WATER-STEP, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7898,7 +7902,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "building as fix-r13-power-loop on the write door repair",
+    "next_step": "built a8eb6e05bacb; final review queued; joins on the hold ledger after it",
     "note": "P3 draft, plan/r13; overlap admitted (R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8086,7 +8090,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design approved 1bbc86ef015c; builder next, after the release repair of the frost hold (n2)",
+    "next_step": "built 398e8a007299; final review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-FIX-BLOCK-FLOOR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8138,7 +8142,8 @@
    "carry": [
     "Night findings of 2 January for this group (R13-TIMED-WISH). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Who ends a wish has three shapes, and a wish under Away has two rules. Source: probe/pre-t-par-x1-wishes@82c3679a854 RESULT.md.\n- With both boosts on, the rooms get 1.0 of 5.0 kW and power_normalized still says 1.0. Source: probe/pre-t-review-design-r13-timed-wish@60a7edd099 RESULT.md.\n- Keep as tests: the days of 23 and 25 hours, and the two equal ends of point 5. Source: probe/pre-t-review-design-r13-timed-wish@60a7edd099 RESULT.md.",
     "From the design's approval (probe/pre-t-review-design-r13-timed-wish-2, cure.patch and payment.patch there): the builder's first failing tests are n1 and n2.\n## Notes for the builder\n- **n1. Comfort or Boost chosen, Away ends while no price covers now: the power switch stays off until prices return** (300 min run at -15 C; by the clock, by hand, by presence, 6 of 6; base: on). `_plan_let_go` asks for a solving mode first, so `void` is not heard, and presence owes no plan. The note's own rule (1, `void`) is right. Cure: `void` counts in every mode, and a change of the mode in force owes a plan: on within 30 min, 6 of 6. It also cures Comfort chosen by hand in an outage, which leaves the pump off today.\n- **n2. Frost hold (on by default), plan idle as the plan goes stale: the pump stays on at 20 C flow and is never given back** (420 min, the room put down to 13.7 C; no price or failing solver; base alike, so it is in homes today). `frost_holding` is only cleared by a write that no longer comes. Cure: letting the plan go ends the hold: given back at 120 min.\n- **n3.** After Away ended in an outage a reload refuses the old plan, and then the entry is not set up until a price comes (base: it is). Hand the plan over marked void, so the new runtime starts with `void`, instead of refusing it; not tried. Test both, and a reload under a failing solver, where the old plan reads as fresh.\n- **n4.** v12.0.0 cuts a stored end more than 8 h ahead to 8 h and saves that: Away until 18 January came back as until 21:17 the same day, a room's wish too. Write a later kind's end so that v12.0.0 does not read it as a time, or say it in the release note.\n- **n5.** A restored Boost mode is told to the learners at the first cycle's Away step, after that cycle's reads; `features.py` pins it at load. No difference seen in a restart in Boost; tell it at load.\n- **n6.** `features.py` checks to change beyond the note's list: overlay called straight on a boost already over (4), a return that lapses in `_resolve_away` (1), `_restore_settle` alone paying an end (1), `persist` returning a bool (1), doubles without `tasks` or `return_iso` (2).\n- **n7.** The cure's two lines in `coordinator.py` use up the payment's margin: put the hold's end in `frost_hold.py`, its one writer.\n\n## Decided in the owner's place\n- In an outage a fixed mode is given back like a solving one (n1): the pump's own control heats, the optimizer has nothing newer. The note's three stand.\n\nNot run: a real Home Assistant, goldens, mypy, zone groups beyond the earlier review's, `features_actuation.py` whole.",
-    "A refused Tibber sign-in stops the update cycle (Home Assistant schedules no refresh after ConfigEntryAuthFailed), so after a crash with the pump held off nothing gives it back until a person signs in; v12.0.0 and v12.1.0 do the same, and the v12.1.0 notes name it. Settle it here: the minute tick that gives the pump back after a crash also runs while sign-in is refused. Control: a home whose sign-in works writes the same calls as before. The message that says so is R13-MESSAGE-PATH's."
+    "A refused Tibber sign-in stops the update cycle (Home Assistant schedules no refresh after ConfigEntryAuthFailed), so after a crash with the pump held off nothing gives it back until a person signs in; v12.0.0 and v12.1.0 do the same, and the v12.1.0 notes name it. Settle it here: the minute tick that gives the pump back after a crash also runs while sign-in is refused. Control: a home whose sign-in works writes the same calls as before. The message that says so is R13-MESSAGE-PATH's.",
+    "From the second look at the plan for facts with two owners (2 January 2027; read at 398e8a007299, not run). If the branch is already approved, this goes to R13-ONE-FACT-ONE-OWNER and holds nothing.\n- The plan's row boost-hours says the card reads the published limit. The branch publishes none and does not touch the card: BOOST_MAX_MIN is 480, the pills end at 8, and services.yaml has max 480, beside const.BOOST_MAX_HOURS. Least cure: compare the three with const in tests/features_surface.py. Control: const at 6 hours turns it red.\n- wishes.py:23-24 types \"space\" and \"dhw\" a fourth time (boost.py, manual_plan.py, heat_energy.py). Import them from one of these, or let the others import them from wishes.py."
    ],
    "architect_note": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared.",
    "brief": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared."
@@ -8302,7 +8307,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design round 3 e98edfe96291; design review queued",
+    "next_step": "design approved e98edfe96291; build starts on TIMED-WISH after its review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-NZONE-FULL-MODEL, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8429,7 +8434,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired e48c4505efe2; delta review queued",
+    "next_step": "two checks and a join left; at Antigravity (G24)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-KERNEL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8512,7 +8517,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "text and join done f5163930b9d8; last delta queued; 117 pins at Antigravity",
+    "next_step": "one sentence and a join left; at Antigravity (G22)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8617,7 +8622,7 @@
     "branch": "handoff-wip/r13-learner-laws",
     "commit": null,
     "last_step": "",
-    "next_step": "merge verdict at 7103de04b50f; joins after the release bundle",
+    "next_step": "approved 7103de04b50f; join on the write door at Antigravity (G18)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8768,7 +8773,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes e803a8d39c45 (rooms under the minimum in two kinds of house); repair on handoff-wip/r13-emitter-known-2",
+    "next_step": "repaired ac48ebb63f27 on LEARN-EVIDENCE; final review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-FIX-TWO-FLOOR-VALVE, R13-DAY-RECORD, R13-SEAM-STEP-KERNEL, R13-SEAM-SOLVE-RECORD, R13-SEAM-HOLD-LEDGER, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-LEARNER-LAWS, R13-FIX-LOOP-READING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8840,7 +8845,7 @@
     "branch": "handoff-wip/r13-notices",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes e93b801c1f6c; repair running as fix-r13-notices-d",
+    "next_step": "approved 6a407a5f0d3f; join at Antigravity (G25)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-PASS, R13-HOT-WATER-WISH): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8939,7 +8944,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 04b1515cfc18; delta review queued",
+    "next_step": "one point left (floor with zone groups) and a join; at Antigravity (G23)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-CALENDAR-AND-SMALL, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-SEAM-NOTICES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9585,7 +9590,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review asked for two changes; repair running as fix-r13-settings-table-d on 8864de170fb6, then a fresh delta review",
+    "next_step": "approved 94c26a12f483, but features_model is red on the bench (#5184): cure and join at Antigravity (G27), then a delta",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-COMBI-QUICK-SETUP, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SAFE-STOP, R13-TIMED-WISH, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-MESSAGE-PATH, R13-SEAM-FEEDS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10343,7 +10348,8 @@
    "design": "owed",
    "carry": [
     "Night findings of 2 January for this group (R13-INPUT-RANKING). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The input-ranking review asks to revise: ask missing with what the home has answered (1); a row for compressor_freq_sensor (2); a gain needed, first in the order, for a switched-on feature without its sensor (3); let the indoor row see zone thermometers (4); drop the efficiency half where cop_measured is true (10); name the zone editor's required fields (9); compute the list once per configuration (6); show gain and basis to people (8); rank the floor return sensor little, after the meter (14); and it carries points 5, 7 and 13 to R13-HELP-PAGE, R13-FIRST-HOUR and R13-ALL-WELL. Source: probe/pre-t-par-e-input-ranking@187f3c7ca02 RESULT.md, probe/pre-t-par-e-input-ranking@187f3c7ca02 FOUND.md.",
-    "The design is approved at 93c0c40511cc (design-verdict/r13-input-ranking). The second review's notes (probe/pre-t-review-design-r13-input-ranking-2) are part of the order; notes 1 to 3 change what a home is told and are not optional."
+    "The design is approved at 93c0c40511cc (design-verdict/r13-input-ranking). The second review's notes (probe/pre-t-review-design-r13-input-ranking-2) are part of the order; notes 1 to 3 change what a home is told and are not optional.",
+    "From the second look at the plan for facts with two owners (2 January 2027; read at fe6012864dd2, not run). If the branch is already approved, this goes to R13-ONE-FACT-ONE-OWNER and holds nothing.\n- The card types the order needed, most, some, little again (GAIN_ORDER) beside input_rank.GAINS, and no test compares them. A level the card does not know is not drawn, so its sensors vanish from the list. One comparing check in tests/features_surface.py. Control: a fifth level turns it red."
    ],
    "architect_note": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; the removed rankings are deleted, not wrapped; duplication_copies and params_over_10 do not rise.",
@@ -10446,7 +10452,7 @@
     "branch": "handoff-wip/r13-nzone-publish",
     "commit": null,
     "last_step": "",
-    "next_step": "pins and join done 29bf5b4a4d4c; Opus review queued",
+    "next_step": "sound at 29bf5b4a4d4c; join with the newest main at Antigravity (G21)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-BLUEPRINTS, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-INPUT-RANKING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10683,7 +10689,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "one point left, a start lost to an error; repair fix-r13-quick-solve-e",
+    "next_step": "review at 5adcbc5fd059: two points, cure tried; repair at Antigravity (G30)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-STRESS-GUARD, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE, R13-SOLVE-INPUTS, R13-SEAM-LIFECYCLE, R13-CAPS-AND-FLOORS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10981,7 +10987,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design approved; prework running as fix-r13-nzone-room-law on the joined chain",
+    "next_step": "review: three blocking points at b868bcf9760e; repair queued (opus)",
     "note": "P3 draft, plan/r13; overlap admitted (R13-NZONE-FULL-MODEL, R13-FIX-TWO-FLOOR-VALVE, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-ONE-ENGINE-END): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11269,7 +11275,8 @@
    "adr": "ADR-R13-016",
    "design": "adr",
    "carry": [
-    "Night findings of 2 January for this group (R13-ONE-FACT-ONE-OWNER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The corrected score still falls to a respelling: thermal_params = _view(\"_ctx._thermal_params\") takes 18 to 10 with no code improved. The old counter saw no view, so it is no step back. Counting a path whose last name is private closes it. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md.\n- Re-read the plan's predictions for the three corrected score terms before the first refactoring. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md."
+    "Night findings of 2 January for this group (R13-ONE-FACT-ONE-OWNER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The corrected score still falls to a respelling: thermal_params = _view(\"_ctx._thermal_params\") takes 18 to 10 with no code improved. The old counter saw no view, so it is no step back. Counting a path whose last name is private closes it. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md.\n- Re-read the plan's predictions for the three corrected score terms before the first refactoring. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md.",
+    "From the second look at the plan for facts with two owners (2 January 2027; main 307d9a2dff98, read and not run). Check each at your merge base. Python owns; where the card types a number, a row in the card comparison of tests/features_surface.py (_CP_RULE) is enough.\n- optimizer.py:6200 sets dhw_heating_active from a typed 0.1 kW on the hot water alone. The plan's own rule (thermal_model.py:1314-1332) is a draw over 0.05 kW on a step that runs. Control: 1.2 kW to the rooms and 0.08 kW to the tank must give the same answer in the plan rows and in dhw_heating_active. This is a change of what is published, so it is measured and not only moved.\n- Plan too old: coordinator.py:669-670 and the card's PLAN_STALE_INTERVALS and PLAN_STALE_FLOOR_MIN. A comparing row.\n- Modes that heat: the card's ACTION_HEATING_MODES must be const.HEAT_PUMP_ACTION_STATES without idle and off. A comparing row.\n- Debug collection: debugger.COLLECT_SPAN and the card's DEBUG_DAYS. A comparing row.\n- price_tiles.levels repeats zone_solver.schedule_targets, which price_tiles already calls. Keep one; the order of the values is part of a key, so the tile must not change.\n- setting_ranges.py (from R13-SETTINGS-TABLE) types the four kinds of setup_slots.FLAG_DOMAINS again for the external heat sensor. Use the name.\n- Of the three pairs queued earlier, two are built elsewhere: days in a month on r13-honest-saving-2 (996ad665a5cc) and the price service's address on r13-seam-feeds-2 (3964a994e2f8). When both are on main only 0.02 kg/s is left (flow_meter.py:41, emitters.py LOOP_MIN_FLOW_KG_S).\n- The plan counts nine solver defaults. OptimizationConfig types a tenth, pv_export_price, beside DEFAULT_PV_EXPORT_PRICE."
    ],
    "architect_note": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; a name is added only for one fact, never for equal values; the comparing test fails when either side moves; duplication_copies and params_over_10 do not rise.",
@@ -11443,7 +11450,9 @@
    "design": "adr",
    "carry": [
     "Night findings of 2 January for this group (R13-RECORDS-ONE-READER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The records reader's size, files and order do not fit, verdict readers diverge and the bus double posts. Source: probe/pre-t-poc-r13-one-reader@07177d640db RESULT.md.",
-    "Two open points of #5038, moved here from R13-LOOPS-end, whose part two (9252fb31973b) does not touch them: (1) no self-test row of tools/audit/seat/beatd.py holds the RENEW line against a full disk; (2) a lone surrogate in head_ref or a name raises past _say and the hook's print. Each: a failing row first, then the repair, or a reason why not."
+    "Two open points of #5038, moved here from R13-LOOPS-end, whose part two (9252fb31973b) does not touch them: (1) no self-test row of tools/audit/seat/beatd.py holds the RENEW line against a full disk; (2) a lone surrogate in head_ref or a name raises past _say and the hook's print. Each: a failing row first, then the repair, or a reason why not.",
+    "From the second look at the plan for facts with two owners (2 January 2027; main 307d9a2dff98). Check each at your merge base.\n- Which words close an issue is typed in 13 files, in three strengths. Run on four lines (\"Fixed #12\", \"close #13\", \"Fixes: #14\", \"Closes #15\"), batch_build.py finds 4, record_row.py 3, and remerge_main.sh and handoff_push.sh 1 (Closes). The strongest form is GitHub's own. The others: ci_predict.py, carry_audit.py, orchestrator_tick.py, preflight.sh, prepr.sh, cloud_relay.sh, pr-contract.yml, ha_typing_bump.py, selftest_absorb.py. One owner that the Python files import and the shell files call; what runs in a workflow without the repository may keep its copy behind a comparing check. Control: those four lines give the same answer everywhere.\n- Which results count as green is typed five times, equal today: merge_train.py:390 and :992, ci_rerun.py:45, record_row.py:820, ruleset_cutover.py:78. gate.py and sweep.py differ for a reason; leave them.",
+    "Four accepted evaluation cards (31 December) and the second part of a fifth are built in this group; their full texts are in `dev/audit/yardstick/round13/EVALUATION.json`, `cards`, by id. The group closes only when its body shows each card's enumerator before and after with the null control (`orchestrator.md` section 9). (1) E13-ROLE-CLAUSES: `review_strength.py --by clause` over round 12 prints no `(no clause)` and no `(untaught)` row (8 words today), and the blocks of design review, plan review and the verifier are read per clause; null control: the fix-review rows keep their counts. (2) E13-ROUND-METRICS-CLOSED: `round_metrics.py produce --round 12` and then `report --round 12` print `product_green` and `runner_s` after the stamp; null control: without the flag, in an open round, the same files as today. (3) E13-MERGE-GROUP-LINK: a batch pull request names every group it lands and the lead-time row credits each; on 2 January 15 of round 13's 21 production merges named none; null control: a pull request of one group reads the same hours. (4) E13-GATE-RED-CAUSE, which moves here from R13-GATE-one-door: the gate job writes its reason as one line and `loop_ledger.py` reads it; on 2 January 246 of 287 red gate runs had no required check failed; null control: a run with a red product check stays red with that check named. The gate job's own conclusion stays red while it waits, because GitHub lets a required check pass on `neutral`; the waiting state is counted apart in the ledger only. (5) E13-ESCAPE-FIELDS, second part: the fields the owner answered are written on round 12's roster, yet `loop_ledger.py` counts only `source: outside`, a HOTFIX name or kind `bug`/`hotfix` and still prints `escapes 0`; a user's product group with an admissible `found_by` counts, and the row reads unread while a user's defect or fix group carries none; null control: a user's feature group stays out. Files beside the group's list: `.claude/workflows/web-fix-wave.js`, `tools/ci/gate.py`, `tools/audit/seat/loop_ledger.py`, `tools/audit/seat/scorecard.py`, `tools/audit/seat/round_metrics_selftest.py`."
    ],
    "architect_note": "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852.",
    "brief": "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852."
@@ -11589,7 +11598,9 @@
     "From R13-AUDIT-severity-text (approved at a964df2d1536, its body's forward-carry): D1, D2, D4, D12 and D16 now name input levels a finder covers, one of them uncrossed (D4: a limit a sentence names, in a house that raises it). No enumerator of `tools/audit/enumerate.py` prints those levels, so a finder's coverage of them is claimed and not counted. Print them as an audit universe, or write in the dimension which command lists them. Control: with one level removed from the brief's list the count moves by one.",
     "Night findings of 2 January for this group (R13-AUDIT-UNIVERSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The audit-universe ledger reads green with no judge record and leaves cells unrun. Source: probe/pre-t-par-b-audit-universe@2b031f76069 RESULT.md.",
     "The schema and vote fields named above need a stage before round 14's finders; the carry and its control stand in that group's entry. Carry: R13-AUDIT-UNIVERSE",
-    "The carried levels marked uncrossed are printed by no step's enumerator, so a coverage row can close without them. Carry: R13-AUDIT-UNIVERSE"
+    "The carried levels marked uncrossed are printed by no step's enumerator, so a coverage row can close without them. Carry: R13-AUDIT-UNIVERSE",
+    "From the second look at the plan for facts with two owners (2 January 2027; main 307d9a2dff98). Check each at your merge base.\n- product_reads.OPTION_KEYS repeats generality_matrix.OPTION_AXIS_KEYS: 18 rows, 17 equal. For combi_tank it lacks CONF_COMBI_STORE. Read the matrix's table. Control: the two tables compared by a script give no difference.\n- Three lists of surface modules are typed by hand: SURFACE_MODULES in tools/audit/archscore/metrics/untyped_payload_keys.py:41, P6_CONSUMER_MODULES in tests/entities.py:5937 and USER_PLATFORMS in tools/audit/enumerate.py:79. calendar.py (r13-calendar-and-small, 6eecee9d5dbf) is in none of them, and two name number and select, which do not exist. Derive them from PLATFORMS in the package's __init__.py, plus the modules that are no platform; for USER_PLATFORMS a platform that takes no input (sensor, binary_sensor, calendar) is named as left out. Controls: a planted platform module is seen by all three; the architecture score of main without calendar.py does not move.",
+    "The accepted evaluation card E13-RULE-LINK (31 December; text in `dev/audit/yardstick/round13/EVALUATION.json`, `cards`) is built in this group: in `dev/audit/config/bugclasses.json`, `CLAUDE.md` and `AGENTS.md` are recorded as `no class`, and `comment-readback.md` and `writing-for-agents.md` are linked to the class each prevents; `tools/audit/fold_ledger.py yield` prints the instances per round window beside the lifetime count. Null control: the 8 rules already linked print the same lifetime counts. The group closes only when its body shows the card's enumerator before and after with that control."
    ],
    "architect_note": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.",
    "brief": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted."
@@ -11946,7 +11957,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design approved 3285ed1a4c65, limits ruled by the owner (row B, 7 days ahead); build starts on the room law head",
+    "next_step": "build queued on ROOM-LAW b868bcf9760e with the limits ruled (row B, 7 days)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-SEAM-HOLD-LEDGER, R13-SAFE-STOP, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-NZONE-PUBLISH, R13-PAUSE, R13-NZONE-ACTUATION, R13-NZONE-FORM): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -12384,7 +12395,10 @@
    "classes": [],
    "adr": "",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "For the start of round 14, approved by the owner on 1 January and not to be built in round 13: the finder plan. Rounds without new features are the base; more finders only where serious faults hide. (1) A third finder in the product scopes where round 13 found a program fault of medium or higher, or where its two finders' finds hardly met; a script chooses the scopes from round 13's record. (2) The third works another way: it runs whole homes through long spans (a simulated year, odd prices, restarts, lost sensors) in place of reading code. (3) One finder a scope for text and documentation (D5, D6), each still over its whole universe. (4) Ten to fifteen planted faults, spread over the product dimensions that run on the export; their finds are taken out before issues are posted and a plan is made, and `plant_recall.py` matches the line, not only the file. (5) Done means the converged definition of 1 January (no critical or high product fault in a round, at most 10 medium, two rounds in a row, few estimated unseen, the architecture target met) and most planted faults found. Solve speed stays a standing goal, below 60 seconds on all kinds of house on a Raspberry Pi 4: round 14's planner names, for each kind on R13-SEAM-SPEED's list, the next step that lowers it with plans unchanged, slowest and most common first. This group hands the plan over at round end; it does not rule on it.",
+    "Three drafted rule texts of the token study, for the owner's approval before round 14; nothing is changed until then. (1) `standing-merge.md`: a stand-in test run counts only by a receipt that a script writes, never a model: commit, command, exit code, start and end, and the log's SHA-256; the checker computes the hash again, reads the exit code from the log's last line, compares the commit with the head to merge and refuses what is missing or different. First the checker with a self-test that refuses an empty receipt, a wrong commit, a changed log, a non-zero exit and a list of scripts shorter than the gate asks for; then 30 jobs both ways with equal receipts; only then a cheaper model. (2) `orchestrator.md`: a brief names the helpers its seat may start; without a line, only the two Haiku kinds, for searching and reading; every judgement and measurement is the seat's own; a seat whose scope is too large reports what it has not read. Undone when confirmed medium findings per finder fall below 1.5 or a planted fault is missed that an unlimited twin found. (3) `orchestrator.md`, in place of the sentence on the cheapest model: a job goes to the cheapest model only where a script checks its result, and the brief names that check; such a seat never writes a board line, a verdict, a closure or a roster stage. One kind of job first, 20 jobs; more than one refused result, or one wrong result that passed, moves it back. Both files stand at their budget, so as much must be cut as is added."
+   ],
    "architect_note": "",
    "brief": "Every round 13 proposal is triaged once under dev/governance/roles/proposal-triage.md before the round ends, duplicates merged, uses and cost summed, a prototype's measured effect cited. Round 13 has the instrument freeze of every round: an instrument fault found during the round gets a registered local overlay and a proposal, and its permanent fix waits for this group. The ACCEPTs are cut into instrument groups, built by R13-OWNER-PROPOSAL-BUILD. Starts once the last product group is in review. The bar is unchanged (over 20 percent to add)."
   },
