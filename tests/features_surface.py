@@ -17814,10 +17814,10 @@ async def _mp_warned(at, low, payload_floor, **home):
     """The messages and the events of a plan that falls to ``low`` at ``at``, with the payload's floor as published."""
     hass, entry, coord = _mp_real(**home)
     await _mp_no.async_setup_notifier(hass, entry, coord)
-    notifier = _mp_no._NOTIFIERS[entry.entry_id]
-    notifier.heard = True
-    notifier.take_payload({"plan_stale": False, "input_problems": [], "mode": home.get("mode", "auto"),
-                           "min_temperature": payload_floor, "horizon": {"t": [at], "room": [low], "space_reason": [""]}})
+    _mp_no._NOTIFIERS[entry.entry_id].heard = True
+    coord.data = {"plan_stale": False, "input_problems": [], "mode": home.get("mode", "auto"),
+                  "min_temperature": payload_floor, "horizon": {"t": [at], "room": [low], "space_reason": [""]}}
+    coord.async_update_listeners()
     return ([d["message"].split("below your minimum of ")[-1] for e, d in hass.bus.fired if e == _mp_no.EVENT_MESSAGE],
             [d["floor_c"] for e, d in hass.bus.fired if e == _mp_no.EVENT_COMFORT_AT_RISK])
 

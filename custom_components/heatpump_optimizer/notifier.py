@@ -284,6 +284,11 @@ _DETECTORS: tuple[tuple[str, Callable[[Payload], Detected]], ...] = (
 )
 
 
+def _seen_by(detect: Callable[[Payload], Detected], data: Payload, floors_at: FloorsAt | None) -> Detected:
+    """What ``detect`` sees in ``data``; the plan's warning also asks the floor in force."""
+    return _comfort(data, floors_at) if detect is _comfort else detect(data)
+
+
 ISSUE_HOUSE_COLD = "house_cold"
 ISSUE_COLD_UNWATCHED = "cold_unwatched"
 #: The same notice's text where Off windows are the reason.
@@ -514,8 +519,6 @@ class Notifier:
         #: whether an automation can hear a message yet (:func:`once_heard`)
         self.heard = False
         self._last: Payload | None = None
-        #: the floor in force at a step of the plan; the set-up hands the coordinator's
-        self.floors_at: FloorsAt | None = None
         #: ends the wait of :meth:`_wake_later`
         self._unwake: Callable[[], None] | None = None
 
@@ -547,21 +550,21 @@ class Notifier:
                 "read": {who: at.isoformat() for who, at in self._read.items()}, "cold": cold_watch.dump(self._cold)}),
         )
 
-    def take_payload(self, data: Payload | None) -> None:
+    def take_payload(self, data: Payload | None, floors_at: FloorsAt | None = None) -> None:
         """The coordinator tells its listeners: with a payload of its own after a cycle that succeeded, with the last one else."""
         measured, self._last = data is not None and data is not self._last, data
         if data is not None:
-            self.handle(data)
+            self.handle(data, floors_at)
         self.tell(measured)
 
-    def handle(self, data: Payload) -> None:
+    def handle(self, data: Payload, floors_at: FloorsAt | None = None) -> None:
         """Fire what is new in ``data`` and forget what has cleared."""
         # The first payload that carries the receipt signal is the baseline.
         adopt = self._baseline and "insight" in data
         changed = adopt
         self._baseline = self._baseline and not adopt
         for prefix, detect in _DETECTORS:
-            seen = self._detect(detect, data)
+            seen = _seen_by(detect, data, floors_at)
             if seen is None:
                 continue
             self._seen[prefix] = seen if prefix != "input_stale" else {**_still_silent(data, self._outbox.told), **seen}
@@ -583,10 +586,6 @@ class Notifier:
                 changed = True
         if changed:
             self._spawn(self._async_save())
-
-    def _detect(self, detect: Callable[[Payload], Detected], data: Payload) -> Detected:
-        """What ``detect`` sees in ``data``; the plan's warning also asks the floor in force."""
-        return _comfort(data, self.floors_at) if detect is _comfort else detect(data)
 
     def watch_cold(self, config: EntryConfig, beside: tuple[float | None, float] | None) -> None:
         """One cycle of the cold alarm: a reading of this cycle ``beside`` the floor in force; None where no mode holds one."""
@@ -734,10 +733,9 @@ async def async_setup_notifier(
         entry.title,
     )
     await notifier.async_load()
-    notifier.floors_at = coordinator.comfort_floors_c
     note_unmeasured(hass, entry, coordinator.effective_config)
 
-    entry.async_on_unload(coordinator.async_add_listener(lambda: notifier.take_payload(coordinator.data)))
+    entry.async_on_unload(coordinator.async_add_listener(lambda: notifier.take_payload(coordinator.data, coordinator.comfort_floors_c)))
     # Read before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made.
     entry.async_on_unload(rooms.on_read(coordinator, lambda: notifier.watch_cold(
         coordinator.effective_config, coordinator.measured_beside_floor(dt_util.now()))))

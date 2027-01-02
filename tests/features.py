@@ -75449,6 +75449,9 @@ def _ux4_wiring():
         def measured_beside_floor(self, now):
             return 21.0, 20.0
 
+        def comfort_floors_c(self, when):
+            return (20.0,)
+
     class _Entry:
         entry_id, title = "ux4_wire", "Home"
 
