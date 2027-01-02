@@ -865,6 +865,12 @@ def _cut(before: Json, after: Json) -> set[str]:
             and len(_price_rows(before[key])) > len(after.get(key) or ())}
 
 
+def _lacking(eid: str, held: list[list[Any]], kept: list[list[Any]], live: Mapping[str, Any] | None) -> list[str]:
+    """The attributes of a mapped entity that its ``kept`` rows do not state, or hold cut short."""
+    return sorted({*unstated(eid, kept, live)}.union(
+        *(_cut(before[2], after[2]) for before, after in zip(held, kept) if before[2])))
+
+
 def unread(raw: Json, sealed: Json, live: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     """What ``sealed`` lacks of the states it was made from, by entity: those with a state or
     a select's option that ``raw``, the masked document, held and the rules for text refused
@@ -873,16 +879,13 @@ def unread(raw: Json, sealed: Json, live: Mapping[str, Mapping[str, Any]]) -> di
     ``live`` holds the attributes each entity has now, under its masked id."""
     rows = [(eid, before, after) for eid, held in raw["states"].items()
             for before, after in zip(held, sealed["states"][eid])]
-    lacking = {eid: set(unstated(eid, sealed["states"][eid], live.get(eid)))
-               for eid in sealed["inputs"] if sealed["states"].get(eid)}
-    for eid, before, after in rows:
-        if eid in lacking and before[2]:
-            lacking[eid] |= _cut(before[2], after[2])
+    lacking = {eid: _lacking(eid, raw["states"][eid], kept, live.get(eid))
+               for eid in sealed["inputs"] if (kept := sealed["states"].get(eid))}
     return {"states": sorted({eid for eid, before, after in rows if _carries_less(before[1], after[1])}),
             "options": sorted({eid for eid, before, after in rows
                                if before[2] and _carries_less(before[2].get("options"), after[2].get("options"))}),
             "unrecorded": [eid for eid in sealed["inputs"] if not sealed["states"].get(eid)],
-            "attributes": {eid: sorted(keys) for eid, keys in lacking.items() if keys}}
+            "attributes": {eid: keys for eid, keys in lacking.items() if keys}}
 
 
 def with_declared(entity_id: str, rows: Iterable[list[Any]], live: Mapping[str, Any] | None) -> list[list[Any]]:
