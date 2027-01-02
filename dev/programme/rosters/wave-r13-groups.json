@@ -4695,7 +4695,7 @@
     "The owner has ruled (1 January 2027) that the lead creates the public key and the GitHub rule for the test box's records, under the mandate, without asking again; both come only once step 4 of the gate design is approved. Measured the same day: a rule against update and deletion on record/** would also cover the branch record/autofix, which .github/workflows/nightly.yml updates each night, and would stop that job. The records therefore need a branch name no other writer uses; control: with the rule in force a nightly run still moves record/autofix, and a push that changes an existing record is refused."
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "",
     "commit": "0875fa9d26dcabd0adacbb5033cac146ce5ca599",
     "last_step": "",
@@ -5118,7 +5118,7 @@
    "brief": "F9: a loop ends when its work ends.",
    "carry": [],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
