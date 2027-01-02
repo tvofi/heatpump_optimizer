@@ -11859,7 +11859,7 @@ R.section("R13-SEAM-HOLD-LEDGER: one hold per entity, given back by its own reco
 # The houses are tests/plants.py's, with every entity the optimizer writes configured, driven through the real setup,
 # unload and removal. What an entity reads is what the last call left it at, so a check is on the device, not on the code.
 from heatpump_optimizer import coordinator as _hl_cm, issues as _hl_issues, number_restore as _hl_nr, off_restore as _hl_or  # noqa: E402
-from heatpump_optimizer import fault_hold as _hl_fh, pump_slots as _hl_ps, supply_hold as _hl_sh  # noqa: E402
+from heatpump_optimizer import disinfection as _hl_dis, fault_hold as _hl_fh, pump_slots as _hl_ps, supply_hold as _hl_sh  # noqa: E402
 from homeassistant.helpers import entity_registry as _hl_er  # noqa: E402
 from plants import learners_of as _hl_learners  # noqa: E402
 
@@ -12564,6 +12564,17 @@ async def _hl_doubted():
             u.entry = FakeEntry(entry_id=u.entry.entry_id)
             await u.give()
             _hl_u[name], _HL_U[name] = u.sent, want
+    for name, before, want in (("what is told of a value that stood", 5.0, 1), ("of another", 9.0, 0), ("of none", None, 0)):
+        async with _HlUnit() as u:
+            await u.arm()
+            await _hl_or.landed(u.entry, "_hl_u", before)
+            saves = []
+
+            async def save(_held, saves=saves):
+                saves.append(1)
+            with _BrSwap(_hl_or, _save=save):
+                await u.arm()
+            _hl_u[name], _HL_U[name] = len(saves), want
     # An entity in the slot of one that is gone: the same by its registry id, or where that is not kept by what it shows.
     for name, ids, written, there, want in (
             ("the same by id", ("a", "a"), 1.0, False, (5.0, 0)), ("another by id", ("a", "b"), 7.0, False, (7.0, 1)),
@@ -12632,6 +12643,35 @@ async def _hl_row():
         _hl_u[f"the row with {mode}"] = {v["entity_id"]: (v["value"], v.get("written")) for v in new["armed"].values()}
         _HL_U[f"the row with {mode}"] = {**({mode: ("HEATDHW", None)} if mode.startswith("select") else {}),
                                          "number.dhw_set": (50.0, None), _HL_SILENT: (0.0, None)}
+
+
+async def _hl_disinfection():
+    """The switch whose ON raised but arrived is off again once the cycle is over; one with no state is asked nothing and owned by nobody."""
+    for name, state, arrives, want in (("an ON that raised and arrived", "off", True, (False, ["switch.d"], 1, "off", [])),
+                                       ("an ON that raised and did not", "off", False, (False, ["switch.d"], 1, "off", [])),
+                                       ("an ON to a switch with no state", "unknown", False, (False, [], 0, "unknown", []))):
+        now, saves, sent = [state], [], []
+
+        async def service(_domain, what, _data, now=now, sent=sent, arrives=arrives):
+            sent.append(what)
+            if what == "turn_off" or arrives:
+                now[0] = what[5:]
+            if what == "turn_on":
+                raise RuntimeError("timeout")
+
+        async def persist(saves=saves):
+            saves.append(1)
+        switch = _hl_dis.DisinfectionSwitch(
+            {"dhw_disinfection_switch_entity": "switch.d", "dhw_disinfection_mode": "control"}, service, lambda _e, now=now: now[0])
+        switch.persist, switch.observed = persist, False
+        on = await switch.turn_on(dhw_blocked=False)
+        owned = list(switch.owned)
+        on = await switch.turn_on(dhw_blocked=False) or on
+        switch.end_boost()
+        for _n in range(2):
+            switch._readings = {"switch.d": (now[0] == "on" if now[0] in ("on", "off") else None, None)}
+            await switch.release(_R11AR_T0)
+        _hl_u[name], _HL_U[name] = (on, owned, len(saves), now[0], switch.owned), want
 
 
 async def _hl_closing():
@@ -12750,7 +12790,7 @@ async def _hl_reading():
     _HL_U["the arbiter"] = 50.0, None, [("mode", "heat", "release")], True, [], [True, False, False]
 
 
-for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
+for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_disinfection, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
     _hl_u[_hl_part.__name__], _HL_U[_hl_part.__name__] = _hl_run(_hl_part()), None
 R.check("the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person",
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
