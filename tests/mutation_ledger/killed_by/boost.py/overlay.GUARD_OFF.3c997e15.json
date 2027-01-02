@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:overlay GUARD_OFF 3c997e15",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if (space or dhw) and action.get(\"power\", 0.0) > left:  # one pump serves both: together they draw what it can",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # one pump serves both: together they draw what it can`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}

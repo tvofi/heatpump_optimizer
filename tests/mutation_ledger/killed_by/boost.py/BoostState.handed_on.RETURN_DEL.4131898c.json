@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.handed_on RETURN_DEL 4131898c",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return {**data, \"plan_stale\": True} if self.owes_plan or self.void else data",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}
