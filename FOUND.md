@@ -34,3 +34,18 @@ Newest first is not used: numbers stay. B = blocks the approval, N = note. Head 
 18. N. Order: the roster has this group after R13-SEAM-SOLVE-RECORD and R13-SEAM-SPEED. The text names R13-SEAM-SPEED and R13-HOT-WATER-STEP. SOLVE-RECORD moves what `SolvePipeline` hands over, where your point 1 fills the plan: name it and what the fixer reads again.
 19. N. "9 s holds without a small tank behind a valve": "two zones, tank 300 l, wood tank", ask "much_cooler", is 9.9 in your rows. ADR-R13-007 aims at 9 s in every kind: a table with the miss per kind, for one start and for two, is what decides point 14.
 20. N. If a whole solve follows the quick one, let it take the quick answer as its plan in hand. As written it starts from today's plan again and repeats the same descent.
+
+## Sent 01:39Z, measured the same way
+21. **B, measured, for point 15: on a quick solve "a degree warmer" costs nothing in three houses of four.** Plan in hand: the whole solve WITH the ask. Then the solve without it, whole and quick. Price a day, plain / settled:
+   | house | ask | whole less whole | whole less quick |
+   |---|---|---|---|
+   | two zones | a degree warmer | 3.21 / 0.42 | **0.00** / -0.29 |
+   | two zones, tank 200 l | a degree warmer | 1.14 / -1.12 | **0.00** / -0.20 |
+   | one zone, radiators, tank 200 l | a degree warmer | 0.20 / 0.07 | **0.00** / -0.09 |
+   | one zone, radiators | a degree warmer | 0.33 / -0.04 | the same |
+   | two zones | 1.5 K up for four hours | 2.83 / 1.82 | 3.00 / 1.15 |
+   | two zones, tank 200 l | 1.5 K up for four hours | 8.51 / 0.84 | 8.75 / 1.17 |
+   | the two others | 1.5 K up for four hours | 3.23 / 1.52; 2.99 / 2.65 | the same; 2.79 / 2.60 |
+   Without the ask the quick solve stays on the plan made with it (objective 88.54 against 87.98), so the person is told the warmth is free. This price needs the whole solve, or the plan that ran before the turn (point 15).
+22. **Correction to point 5.** "Every hot-water ask answers not sure" was by reading and is wrong: run with the set-point 5 K up the rule flags 1 house of 4, since the rooms' heat moves a little too. What is wrong is the plain price: two zones +0.39 whole, +2.74 quick; one zone, radiators +0.44 whole, **-0.06** quick. Settled it is +1.09 / +1.42 and +0.43 / +0.46.
+23. The rule's first half also flags answers that are the whole solve's own: one zone, radiators, comfort weight times 0.3 (same objective, same cost) and highest room temperature 1 K down (2.07 against 2.12).
