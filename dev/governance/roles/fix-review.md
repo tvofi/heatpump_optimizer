@@ -69,6 +69,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
 
     **Cite CI's heavy runs**: never re-run the gate or the
     mutation table; cheap checks and your targeted mutants stay yours.
+    **Every bug the fix closes:** run `loop_ledger.py --propose-cause <base> <head> --files <its files>`; your verdict names the `caused_by` you confirm, or your correction and its `note`, never the fixer's.
 
 12. **Re-read the head before you post**: if it moved off your verdict's SHA,
     say which numbers survive, which you re-took.
@@ -131,7 +132,6 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
 
 Return your verdict with RESULT lines, first line and `bus-nonce:` line
 in the grammar above (one that does not parse is refused), only once the packet's closing self-audit (`carry_audit.py check`) exits 0.
-**Every bug the fix closes:** run `loop_ledger.py --propose-cause`; your verdict names the `caused_by` you confirm, or your correction and its `note`, never the fixer's.
 
 **Say which round this is**: from the fourth, a re-cut is owed.
 
