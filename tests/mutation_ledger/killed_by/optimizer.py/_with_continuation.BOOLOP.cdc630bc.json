@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_with_continuation BOOLOP cdc630bc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not (((several := opt.model.params.several_zones) and width) or opt._source_limited):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (((several := opt.model.params.several_zones) or width) or opt._source_limited):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}
