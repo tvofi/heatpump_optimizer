@@ -2114,6 +2114,17 @@ def kernel_cost_over_verdict(
 SWEEP_SOLVE_CPU_FACTOR = DETECTION_TARGET ** 0.5
 
 
+def drifted_rows(ratios: dict[str, float], table: dict[str, dict]) -> list[str]:
+    """The rows that cost over SWEEP_SOLVE_CPU_FACTOR times their record, the most drifted first (#5508).
+
+    Printed, never red: each merge is judged against its own parent, so growth since a row was recorded is seen here
+    while it is still inside SCENARIO_BUDGET_FACTOR, before clock noise alone can carry the row over its budget.
+    """
+    over = {label: ratio / recorded for label, ratio in ratios.items()
+            if (recorded := scenario_recorded_ratio(label, table)) is not None and ratio > SWEEP_SOLVE_CPU_FACTOR * recorded}
+    return [f"{label} at {ratios[label]:.2f}x, {over[label]:.2f} times its record" for label in sorted(over, key=over.__getitem__, reverse=True)]
+
+
 def solve_cpu_median(
     observed_ms: dict[str, float],
     observed_evals: dict[str, int],
@@ -4851,6 +4862,15 @@ if __name__ == "__main__":
         f"hw_ok={_br_hw_ok} hw_red={_br_hw_red}",
     )
 
+    # (e3b) a row that drifted from its record is named before it reaches its budget (#5508).
+    _dr_table = {"stale": {"ratio": 1.54}, "near": {"ratio": 10.0}, "worse": {"ratio": 2.0}}
+    _dr_rows = drifted_rows({"stale": 4.2, "near": 14.1, "worse": 6.0, "unrecorded": 99.0}, _dr_table)
+    R.check(
+        "a row over the per-merge factor of its record is named, the most drifted first; one under it, or without a record, is not",
+        [row.split(" at ")[0] for row in _dr_rows] == ["worse", "stale"] and scenario_verdict("stale", 4.2, _dr_table) == (None, None),
+        f"{_dr_rows}",
+    )
+
     # (e4) same-host sweep budget (P845). Each row of _sb_clean is a
     # recorded reading of an unchanged solver: the reference ratio (60.0 where
     # none was recorded), then its same-host pair, this tree and the baseline.
@@ -5407,6 +5427,7 @@ if __name__ == "__main__":
     budget_table = load_budget_table()
     unrecorded: list[str] = []
     stale_cheap: list[str] = []
+    row_ratios: dict[str, float] = {}
     # (label, ratio, message) for every over-budget reading; the messages
     # that stand are decided after the loop by budget_remeasure_verdicts
     # (#1947): one solve's ratio is one reading of the machine, and the
@@ -5483,6 +5504,7 @@ if __name__ == "__main__":
             # this environment instead (capture_baseline_work).
             new_table[label] = {"ratio": round(ratio, 2)}
         else:
+            row_ratios[label] = ratio
             verdict = scenario_verdict(label, ratio, budget_table)
             if verdict is None:
                 unrecorded.append(label)
@@ -5601,6 +5623,8 @@ if __name__ == "__main__":
             + (" ..." if len(unrecorded) > 8 else "")
             + "; run `stress.py --record-budgets` on a clean tree",
         )
+        for drifted in drifted_rows(row_ratios, budget_table):
+            print(f"  drifted from its record, re-record with the reason or pay: {drifted}")
         # The over-budget readings are re-measured before they fail the
         # run (#1947): one solve's ratio is one reading of the machine,
         # and the median of BUDGET_REMEASURE_ROUNDS re-solves decides.
