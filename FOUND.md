@@ -43,7 +43,7 @@ House 21 / 19.5, at 02:00, target / floor per room:
 | bedroom 18 / 17 | 17.0 / 15.5 | 17.5 / 17.0 | 16.0 |
 
 One degree for the living room late in the evening heats the office nobody uses at night, with a hard floor. Your measurement of groups is an evening before 22:00 only, where the distances agree.
-Fix: in each step the distance of the two *schedules* in that step (office -2.5, bath +2.5 at night): every room then moves by what was turned. Test: this table.
+Fix: in each step the distance of the two *schedules* in that step (office -2.5, bath +2.5 at night): every room then moves by what was turned. Tried on the same objects at 02:00 (living / office / bath / bedroom): up one 20.5 / 18.0 / 23.0 / 18.0, down one 18.5 / 16.0 / 21.0 / 16.0; by day the two rules give the same figures. Test: this table.
 
 ## F7. `wishes.py` in three shapes
 The note names `value` as shared. Two more: R13-PAUSE's draft has `lapse(now, kinds)`, this prototype calls `lapse(now)`; R13-HOT-WATER-WISH adds `next_end(now)` for the one timer, this one has its own way; and HOUSE has moved to `comfort_floor.py`. Say which signature the builder takes if it lands first, and which if second.
