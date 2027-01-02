@@ -19,7 +19,7 @@ from the repository root, one process per K.
 Rules: ``today``; ``stop``, the product's; ``part1``, that without the wood-tank rule; ``null``, today on a price moved by a
 millionth; planted, each worse somewhere: ``early`` (0.2 K under the top),
 ``first`` (back at the hour's target for the warmest zone, any hot tank ends
-it), ``off`` (stands all day). The plant's hot-water tank refills through the wood tank's
+it), ``off`` (stands while it is not freezing). The plant's hot-water tank refills through the wood tank's
 coil where the install has one; ``--no-coil`` plays it without, as the first runs were. ``rule@v`` solves on draw ``v`` of that millionth.
 """
 import argparse, collections, dataclasses, json, math, os, sys, warnings
