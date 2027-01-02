@@ -3,3 +3,4 @@
 1798872421 HB waits for done-fetch
 1798872672 HB delta read; old probes repeated at both ends
 1798872697 CKPT fault hold and retry windows measured snapshot 7de512bbccd0
+1798873026 HB alive
