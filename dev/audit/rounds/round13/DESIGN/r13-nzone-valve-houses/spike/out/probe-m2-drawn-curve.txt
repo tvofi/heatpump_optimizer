@@ -1,0 +1,60 @@
+small-open w1 learned main    1.62 1.02 1.02 1.02 sd 0.27 0.67 0.67 0.67 windows 239 days 0-9 loss [2.12 1.58 1.58 1.58] shift +0.0 offset None
+small-open w1 P main     J   789.779 under  37.246 coldest -3.998 below 19.914 cpu 1
+small-open w1 learned scaled  1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01] shift -4.0 offset 2.0
+small-open w1 W scaled   J   752.109 under  37.175 coldest -4.001 below 19.847 cpu 14
+sun w0 learned main    1.32 1.04 1.04 1.04 sd 0.22 0.65 0.65 0.65 windows 239 days 0-9 loss [1.57 1.43 1.43 1.43] shift +0.0 offset None
+sun w0 P main     J   156.973 under   3.458 coldest -0.404 below 0.000 cpu 2
+sun w0 learned scaled  1.05 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.05 1.01 1.01 1.01] shift -3.0 offset 2.0
+sun w0 W scaled   J   134.025 under   3.772 coldest -0.404 below 0.000 cpu 16
+small-open w0 learned main    1.52 1.03 1.03 1.03 sd 0.27 0.66 0.66 0.66 windows 239 days 0-9 loss [1.89 1.48 1.48 1.48] shift +0.0 offset None
+small-open w0 P main     J   943.616 under  42.005 coldest -4.413 below 24.452 cpu 1
+small-open w0 learned scaled  1.03 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01] shift -4.2 offset 2.0
+small-open w0 W scaled   J   929.926 under  42.049 coldest -4.423 below 24.496 cpu 14
+small-wanted w0 learned main    1.15 0.94 0.94 0.94 sd 0.27 0.61 0.61 0.61 windows 239 days 0-9 loss [1.57 1.24 1.24 1.24] shift +0.0 offset None
+small-wanted w0 P main     J  1285.087 under  63.667 coldest -5.299 below 32.392 cpu 1
+small-wanted w0 learned scaled  1.01 1.00 1.00 1.00 sd 0.27 0.57 0.57 0.57 windows 239 days 0-9 loss [1.17 1.17 1.17 1.17] shift -3.9 offset 2.0
+small-wanted w0 W scaled   J  1285.087 under  63.667 coldest -5.299 below 32.392 cpu 5
+equal w0 learned main    1.20 1.13 1.13 1.13 sd 0.24 0.51 0.51 0.51 windows 239 days 0-9 loss [1.3  1.22 1.22 1.22] shift +0.0 offset None
+equal w0 P main     J   409.948 under  45.472 coldest -1.840 below 1.692 cpu 1
+equal w0 learned scaled  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 2.0
+equal w0 W scaled   J   414.722 under  45.074 coldest -1.868 below 1.918 cpu 3
+one-at-17 w0 learned main    0.72 1.06 1.06 1.06 sd 0.26 0.55 0.55 0.55 windows 239 days 0-9 loss [0.92 1.33 1.33 1.33] shift +0.0 offset None
+one-at-17 w0 P main     J   244.690 under  24.955 coldest -1.275 below 0.000 cpu 1
+one-at-17 w0 learned scaled  1.01 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.18 1.17 1.17 1.17] shift -2.8 offset 2.0
+one-at-17 w0 W scaled   J   244.690 under  24.955 coldest -1.275 below 0.000 cpu 5
+sun w1 learned main    1.29 1.07 1.07 1.07 sd 0.22 0.64 0.64 0.64 windows 239 days 0-9 loss [1.58 1.57 1.57 1.57] shift +0.0 offset None
+sun w1 P main     J   143.670 under   1.148 coldest -0.314 below 0.000 cpu 2
+sun w1 learned scaled  1.06 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.06 1.03 1.03 1.03] shift -2.5 offset 2.0
+sun w1 W scaled   J   108.907 under   1.523 coldest -0.301 below 0.000 cpu 17
+small-wanted w1 learned main    1.26 0.88 0.88 0.88 sd 0.27 0.66 0.66 0.66 windows 239 days 0-9 loss [1.98 1.42 1.42 1.42] shift +0.0 offset None
+small-wanted w1 P main     J   975.676 under  53.519 coldest -4.417 below 24.702 cpu 1
+small-wanted w1 learned scaled  1.07 0.78 0.78 0.78 sd 0.26 0.74 0.74 0.74 windows 239 days 0-9 loss [1.58 1.24 1.24 1.24] shift -4.6 offset 8.39091979695106
+small-wanted w1 W scaled   J   961.922 under  44.882 coldest -4.618 below 25.200 cpu 16
+equal w1 learned main    1.16 0.96 0.96 0.96 sd 0.24 0.61 0.61 0.61 windows 239 days 0-9 loss [1.68 1.4  1.4  1.4 ] shift +0.0 offset None
+equal w1 P main     J   216.631 under  20.425 coldest -0.779 below 0.000 cpu 1
+equal w1 learned scaled  1.01 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.17 1.16 1.16 1.16] shift -2.5 offset 2.0
+equal w1 W scaled   J   184.789 under   9.279 coldest -0.812 below 0.000 cpu 8
+one-at-17 w1 learned main    0.75 0.97 0.97 0.97 sd 0.26 0.60 0.60 0.60 windows 239 days 0-9 loss [1.17 1.6  1.6  1.6 ] shift +0.0 offset None
+one-at-17 w1 P main     J   190.507 under  15.678 coldest -0.632 below 0.000 cpu 2
+one-at-17 w1 learned scaled  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift -2.4 offset 2.0
+one-at-17 w1 W scaled   J   160.599 under   6.063 coldest -0.782 below 0.000 cpu 11
+sun w2 learned main    1.27 1.06 1.06 1.06 sd 0.21 0.64 0.64 0.64 windows 239 days 0-9 loss [1.37 1.35 1.35 1.35] shift +0.0 offset None
+sun w2 P main     J   195.751 under   6.010 coldest -0.676 below 0.000 cpu 1
+sun w2 learned scaled  1.06 1.00 1.00 1.00 sd 0.21 0.68 0.68 0.68 windows 239 days 0-9 loss [1.06 1.01 1.01 1.01] shift -3.2 offset 2.0
+sun w2 W scaled   J   174.203 under   6.474 coldest -0.676 below 0.000 cpu 12
+small-open w2 learned main    1.42 1.05 1.05 1.05 sd 0.27 0.65 0.65 0.65 windows 239 days 0-9 loss [1.7  1.43 1.43 1.43] shift +0.0 offset None
+small-open w2 P main     J  1105.207 under  46.237 coldest -4.718 below 27.871 cpu 1
+small-open w2 learned scaled  1.03 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01] shift -4.4 offset 2.0
+small-open w2 W scaled   J  1105.686 under  46.298 coldest -4.726 below 27.932 cpu 10
+small-wanted w2 learned main    1.15 1.11 1.11 1.11 sd 0.27 0.52 0.52 0.52 windows 239 days 0-9 loss [1.27 1.21 1.21 1.21] shift +0.0 offset None
+small-wanted w2 P main     J  1905.668 under  85.854 coldest -6.695 below 42.519 cpu 1
+small-wanted w2 learned scaled  0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 2.0
+small-wanted w2 W scaled   J  1905.668 under  85.854 coldest -6.695 below 42.519 cpu 3
+equal w2 learned main    1.21 1.13 1.13 1.13 sd 0.24 0.51 0.51 0.51 windows 239 days 0-9 loss [1.3  1.22 1.22 1.22] shift +0.0 offset None
+equal w2 P main     J   904.853 under  78.783 coldest -2.774 below 15.374 cpu 1
+equal w2 learned scaled  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 2.0
+equal w2 W scaled   J   904.853 under  78.783 coldest -2.774 below 15.374 cpu 3
+one-at-17 w2 learned main    0.86 1.13 1.13 1.13 sd 0.25 0.51 0.51 0.51 windows 239 days 0-9 loss [0.97 1.26 1.26 1.26] shift +0.0 offset None
+one-at-17 w2 P main     J   552.014 under  50.128 coldest -2.463 below 6.662 cpu 1
+one-at-17 w2 learned scaled  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 2.0
+one-at-17 w2 W scaled   J   552.014 under  50.128 coldest -2.463 below 6.662 cpu 3

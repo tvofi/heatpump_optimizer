@@ -22,6 +22,7 @@ Readings, how the plan knows the house:
   kept     as stands, and for every room temperature: the product's is left out while a room is over the valve's target
   ideal    as all, with the curve known exactly
   scaled   as all, with the outlet's sensor put on the tank's scale whenever the valve stands open (`Scale`); until then no shift
+  steady   as scaled, with the shift used at every room temperature and not only while all rooms are under the target
 Arms: P today's code, F the first plan (one physics, every thermostat as found), R the room law, each with the reading it
 plans on. N: P main again with the tank 0.05 K warmer at the start, the null pair; M: the same for R. D: R with
 commands that may fall at every plan (the room law lets them rise at once and fall once a block, C4).
@@ -125,7 +126,7 @@ def case_eval(s, x, c, **k):
 sp.Case.eval = case_eval
 CFG = {"main": ("calls", "main", 0), "opening": ("opening", "main", 0), "valve": ("opening", "valve", 0),
        "shift": ("opening", "shift", 0), "all": ("opening", "shift", 1), "stands": ("opening", "stands", 1), "kept": ("opening", "kept", 1), "ideal": ("opening", "valve", 1),
-       "scaled": ("opening", "scaled", 1)}
+       "scaled": ("opening", "scaled", 1), "steady": ("opening", "steady", 1)}
 SUN_KW = np.zeros(K)                                # the sun in each room now, kW, for the reading `all`
 _ACC = el._DayWindow.accumulate
 
@@ -163,7 +164,7 @@ def held(h, p, lr, z, curve, shift=0.0):
         t = p.comfort_ceiling
         q = replace(p, emitter_output=got, emitter_evidence=1.0 if got else 0.0)
         out["cl"] = (valve_store.nzone_flow_set(q, (z * h["ua"])[None], [0.0], [t])[0] - t) / t
-        out["sh"], out["over"] = shift, 1e3 if curve == "kept" else 0.0
+        out["sh"], out["over"] = shift, 1e3 if curve in ("kept", "steady") else 0.0
     return out
 
 
@@ -193,19 +194,23 @@ def from_standing(s, last, now):
 
 
 class Scale:
-    """The outlet's sensor on the tank's scale. An open valve's outlet moves as the tank does, a regulating one's as the curve does:
-    once the two have parted by the regulating margin, the nearer one tells which it was. Both moments are drawn with the same curve,
-    for the learned slope moves without the valve. Water never leaves warmer than the tank, so the smallest gap between the sensors
-    at a moment the valve was open is their offset."""
+    """The outlet's sensor on the tank's scale. A regulating valve's outlet moves as its curve does, and the slope drawn for it may be
+    learned too steep: any move from none to the drawn one is the curve's. Once the tank has moved past that by the regulating margin,
+    an outlet nearer the tank's move than the curve's was an open valve's. Both moments are drawn with the same slope, for the learner
+    moves it without the valve. Water never leaves warmer than the tank, so the smallest gap between the sensors while the valve was
+    open is their offset; a house whose valve never opened has none, and its curve is not read."""
     def __init__(s):
         s.ref, s.off = None, None
 
     def read(s, outlet, tank, t, out, cl):
         now = np.array([outlet, tank, t, out]); s.ref = now if s.ref is None else s.ref
         u, v, dt, do = now - s.ref; c = dt + cl * (dt - do)
-        if abs(v - c) >= valve_store.VALVE_REGULATING_MARGIN_K:
-            if abs(u - v) < abs(u - c):
+        past = lambda x: max(min(c, 0.0) - x, x - max(c, 0.0), 0.0)
+        if past(v) >= valve_store.VALVE_REGULATING_MARGIN_K:
+            if abs(u - v) < past(u):
                 gap = min(tank - outlet, s.ref[1] - s.ref[0]); s.off = gap if s.off is None else min(s.off, gap)
+            s.ref = now
+        elif abs(c) >= valve_store.VALVE_REGULATING_MARGIN_K:
             s.ref = now
         return outlet if s.off is None else outlet + s.off
 
@@ -225,7 +230,7 @@ def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days
         i0 = b * part % N
         if b * part % (N // 4) == 0:
             stand = None
-        BELIEF = dict(fixed) if fixed is not None else held(h, p, lr, z, curve, {"shift": vs.current(hour), "scaled": vs.current(hour), "kept": vs.shift_k, "stands": vs.shift_k}.get(curve, 0.0))
+        BELIEF = dict(fixed) if fixed is not None else held(h, p, lr, z, curve, {"shift": vs.current(hour), "scaled": vs.current(hour), "steady": vs.current(hour), "kept": vs.shift_k, "stands": vs.shift_k}.get(curve, 0.0))
         if WRITTEN:
             cl_valve = held(h, p, lr, z, "main").get("cl", cl_valve)
         s = Case(h, "valve", st=st, i0=i0, cop=cop, stand=stand, loss=z, found=FREE if arm == "product" else f)
@@ -246,10 +251,10 @@ def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days
             o = np.clip(c[s.blk[j]] - rooms + .5, 0, 1); call = (o > .05).astype(float); hour += DT
             said = o if reading == "opening" else call; calls.append(call); outlet = min(tank, t + cl_valve * (t - sp.OUT[w]))
             SUN_KW[:] = h["sun"] * sp.SUN[w] * sunny * SEEN; outlet += PROBE
-            if curve in ("shift", "kept", "stands", "scaled"):
+            if curve in ("shift", "kept", "stands", "scaled", "steady"):
                 slope = held(h, p, lr, z, "main")["cl"]; line = t + slope * (t - sp.OUT[w])
-                outlet = sc.read(outlet, tank, t, float(sp.OUT[w]), slope) if curve == "scaled" else outlet
-                if curve != "scaled" or sc.off is not None:
+                outlet = sc.read(outlet, tank, t, float(sp.OUT[w]), slope) if curve in ("scaled", "steady") else outlet
+                if curve not in ("scaled", "steady") or sc.off is not None:
                     vs.observe(outlet, tank, tuple(map(float, rooms)), t, line, mode="manual", max_flow_c=p.buffer_max_temp, now_h=hour)
             lr.observe(p, el.make_sample(
                 p, hour, tank_c=tank, outlet_c=outlet, rooms_c=tuple(map(float, rooms)), outdoor_c=float(sp.OUT[w]),
@@ -285,7 +290,9 @@ def proof(cell, seed, arms=None):
             warm[cfg] = loop(h, "product", f, cop, plant, cfg, lr=el.EmitterLearner(), days=WARM, every=2.0)
             print(f"{cell} w{seed} learned {cfg:8s}{strengths(h, plant, warm[cfg])} loss {np.round(warm[cfg]['z'], 2)} shift {warm[cfg]['vs'].shift_k:+.1f} offset {warm[cfg]['sc'].off}", flush=True)
         w = warm[cfg]
-        r = loop(h, ARM.get(a, "product"), f, cop, plant, cfg, w["z"], copy.deepcopy(w["lr"]), w["calls"], w["hour"], tank0=38.05 if a in "NM" else 38.0, vs=w["vs"], sc=w["sc"])
+        if os.environ.get("WARMONLY"):
+            continue
+        r = loop(h, ARM.get(a, "product"), f, cop, plant, cfg, w["z"], copy.deepcopy(w["lr"]), w["calls"], w["hour"], tank0={"N": 38.05, "M": 38.05, "O": 37.95}.get(a, 38.0), vs=w["vs"], sc=w["sc"])
         print(f"{cell} w{seed} {a} {cfg:8s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} below {r["below"]:.3f} cpu {time.process_time() - t0:.0f}", flush=True)
 
 

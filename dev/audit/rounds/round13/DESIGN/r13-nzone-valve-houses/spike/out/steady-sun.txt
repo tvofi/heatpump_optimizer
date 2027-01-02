@@ -1,0 +1,7 @@
+sun w0 learned steady  1.03 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01] shift -3.0 offset 0.0
+sun w0 W steady   J   128.190 under   3.803 coldest -0.404 below 0.000 cpu 13
+sun w3 learned steady  1.03 1.00 1.00 1.00 sd 0.23 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.01 1.01 1.01] shift -3.1 offset 0.0
+sun w3 W steady   J   134.344 under   4.956 coldest -0.545 below 0.000 cpu 12
+sun w1 learned steady  1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.03 1.03 1.03] shift -2.6 offset 0.0
+sun w1 W steady   J   105.554 under   1.566 coldest -0.309 below 0.000 cpu 12
+sun w2 learned steady  1.04 1.00 1.00 1.00 sd 0.22 0.68 0.68 0.68 windows 239 days 0-9 loss [1.04 1.01 1.01 1.01] shift -3.2 offset 0.0
