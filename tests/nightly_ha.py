@@ -530,13 +530,15 @@ BLOCKING_REPORT = "Detected blocking call to"
 # ``(integration, filename, lineno)`` (``homeassistant.util.loop``
 # ``_PREVIOUSLY_REPORTED``; a repeat is DEBUG). ``import_module`` is wrapped
 # ``strict=False`` and is skipped when ``args[0]`` is already in
-# ``sys.modules`` (``block_async_io._check_import_call_allowed``). The probe
-# passes a relative name, which is never a ``sys.modules`` key. A begin/end
+# ``sys.modules``, from 2027.1 also when its absolute form is
+# (``block_async_io._check_import_call_allowed``). The probe names a module
+# that does not exist, so no release can find it loaded. A begin/end
 # window keeps shutdown (#525's second offender) in the pin half; one
 # sentinel after the probe would hide it.
 BLOCKING_PROBE_BEGIN = "<<<nightly-ha-blocking-probe-begin>>>"
 BLOCKING_PROBE_END = "<<<nightly-ha-blocking-probe-end>>>"
 BLOCKING_POSITIVE_CONTROL = "log:blocking_positive_control"
+BLOCKING_PROBE_MODULE = ".nightly_blocking_probe"
 
 # Config-option keys that seed a thermometer. Popped for A3(e)'s second seed.
 THERMOMETER_KEYS = (
@@ -3373,9 +3375,9 @@ def _provoke_lazy_on_loop() -> None:
 
     ``__init__._lazy`` was removed as test-only (#4674). Compiling a relative
     ``import_module`` against ``__init__.py``'s filename keeps Home Assistant's
-    stack attribution on this integration while still passing a relative name,
-    which is never a ``sys.modules`` key, so a cached sibling still trips the
-    detector.
+    stack attribution on this integration. The module does not exist: the
+    detector reports the call before the import runs, and ignores a module
+    that is loaded, as every real sibling is by now.
     """
     import importlib
 
@@ -3388,7 +3390,7 @@ def _provoke_lazy_on_loop() -> None:
             return
     try:
         probe = compile(
-            "__importlib.import_module('.coordinator', __package__)\n",
+            f"__importlib.import_module({BLOCKING_PROBE_MODULE!r}, __package__)\n",
             pkg.__file__,
             "exec",
         )
@@ -3402,6 +3404,8 @@ def _provoke_lazy_on_loop() -> None:
             },
         )
     except Exception as exc:
+        if getattr(exc, "name", None) == f"{pkg.__package__}{BLOCKING_PROBE_MODULE}":
+            return
         print(f"  ..   blocking probe raise: {type(exc).__name__}: {exc}", flush=True)
 
 

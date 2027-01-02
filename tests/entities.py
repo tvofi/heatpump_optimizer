@@ -24739,9 +24739,11 @@ R.check(
     "wrapping import_module ran the import on the loop (A14)",
 )
 # The package root no longer exposes a PEP 562 __getattr__ facade or _lazy
-# helper (#4674). The #588 probe must still execute a relative import_module
-# whose caller frame carries __init__.py's filename so Home Assistant's
-# detector attributes it to this integration even when coordinator is cached.
+# helper (#4674). The #588 probe must still execute an import_module whose
+# caller frame carries __init__.py's filename, of a module that is not loaded.
+# Up to 2026.12 Home Assistant's detector ignores a name that is a sys.modules
+# key as written. From 2027.1 it also ignores a relative name whose absolute
+# form is one.
 import importlib as _probe_importlib  # noqa: E402
 
 _probe_calls: list[tuple[str, str | None, str]] = []
@@ -24769,8 +24771,27 @@ finally:
         sys.modules.pop("custom_components.heatpump_optimizer", None)
 R.check(
     "the blocking probe runs a relative import attributed to __init__.py",
-    _probe_calls == [(".coordinator", integration.__package__, integration.__file__)],
+    len(_probe_calls) == 1 and _probe_calls[0][0].startswith(".")
+    and _probe_calls[0][1:] == (integration.__package__, integration.__file__),
     f"calls={_probe_calls!r}",
+)
+
+
+def _probe_unseen(name: str, package: str | None) -> list[str]:
+    """The releases whose loop detector ignores this import (block_async_io._check_import_call_allowed)."""
+    return [release for release, key in (
+        ("2026.12", name), ("2027.1", _probe_importlib.util.resolve_name(name, package))) if key in sys.modules]
+
+
+R.check(
+    "the blocking probe imports a module neither the 2026.12 nor the 2027.1 detector takes for loaded",
+    [_probe_unseen(*call[:2]) for call in _probe_calls] == [[]],
+    f"ignored by {[_probe_unseen(*call[:2]) for call in _probe_calls]}",
+)
+R.check(
+    "null control: a loaded sibling under its relative name is ignored by the 2027.1 detector alone",
+    _probe_unseen(".coordinator", integration.__package__) == ["2027.1"],
+    f"{_probe_unseen('.coordinator', integration.__package__)}",
 )
 
 # tools/audit/preflight.sh refuses a closing keyword the orchestrator did not
