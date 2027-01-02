@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:proven GUARD_OFF 29b7a89d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if proof is None or not charged or not proof.opens_itself or (proof.entity_id, proof.registry_id) != (valve.entity_id, valve.registry_id):",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

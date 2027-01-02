@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:proven CMP_BOUND 73e8f87e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    proof, charged = valve.proof, not valve.on_battery or (valve.battery_pct is not None and valve.battery_pct >= LEAST_BATTERY_PCT)",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`proof, charged = valve.proof, not valve.on_battery or (valve.battery_pct is not None and valve.battery_pct > LEAST_BATTERY_PCT)`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

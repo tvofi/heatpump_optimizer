@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:lowered CMP_BOUND 23a3889f",
+  "old": "        beyond = half | (down.sum(axis=0) > most) | (sum_circuits(parts * ~down) < 1.0 - 1e-9)",
+  "reason": "Equivalent (CMP_BOUND, `beyond = half | (down.sum(axis=0) > most) | (sum_circuits(parts * ~down) <= 1.0 - 1e-9)`). A flow that falls on the tolerance itself, a billionth under enough, is what the two differ by; shares are stored to a hundredth.",
+  "verdict": "equivalent"
+}

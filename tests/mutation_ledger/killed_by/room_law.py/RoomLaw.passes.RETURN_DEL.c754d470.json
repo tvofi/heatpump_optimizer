@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:RoomLaw.passes RETURN_DEL c754d470",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return np.where(own, passing, openings(told, air, self.flow, self.ours & ~bare))",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

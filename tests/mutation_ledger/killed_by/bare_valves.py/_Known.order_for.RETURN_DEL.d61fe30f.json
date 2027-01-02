@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_Known.order_for RETURN_DEL d61fe30f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return Order(self.lowest_pct, \"over_ceiling\", self.sure)",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

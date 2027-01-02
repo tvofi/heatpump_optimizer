@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:_radiators RETURN_DEL 164dde8b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return len(dict.fromkeys([*named, *(room for room in group.rooms if room.startswith(\"climate.\"))]))",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

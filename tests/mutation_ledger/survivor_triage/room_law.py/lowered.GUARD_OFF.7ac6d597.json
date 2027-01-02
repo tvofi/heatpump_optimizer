@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:lowered GUARD_OFF 7ac6d597",
+  "old": "        if not opens.any():",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). It ends the loop early: once no room opens, every later turn changes nothing, and the loop ends after one turn a room.",
+  "verdict": "equivalent"
+}

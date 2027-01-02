@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_unused BOOLOP 32cab117",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if good_days(house.days, house.now.date()) < GOOD_DAYS and house.early != EARLY_START:",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): BOOLOP (`if good_days(house.days, house.now.date()) < GOOD_DAYS or house.early != EARLY_START:`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

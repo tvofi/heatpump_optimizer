@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:_room_count CLAMP_DROP 8016c24d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return sum(max(1, len(g.rooms)) for g in groups)",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CLAMP_DROP (`return sum((1) for g in groups)`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

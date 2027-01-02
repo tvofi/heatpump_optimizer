@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:diagnostics_view GUARD_OFF 3715b222",
-  "killed_by": "tests/features_plan.py",
-  "old": "    if (shadow := _SHADOWS.get(owner)) is None or not any(map(controlled, groups)):",
-  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=0."
-}

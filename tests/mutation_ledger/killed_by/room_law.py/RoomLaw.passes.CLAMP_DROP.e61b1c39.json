@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:RoomLaw.passes CLAMP_DROP e61b1c39",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        passing = np.where(want & ~down, 1.0, np.maximum(_opened(setpoints, air), least))",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CLAMP_DROP (`passing = np.where(want & ~down, 1.0, (_opened(setpoints, air)))`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

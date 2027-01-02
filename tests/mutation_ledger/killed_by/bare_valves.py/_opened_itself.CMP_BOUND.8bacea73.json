@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_opened_itself CMP_BOUND 8bacea73",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return down and 0.0 <= took <= OPENS_WITHIN_HOURS and one.opened_pct >= OPEN_PCT and utc_elapsed_seconds(now, one.opened) >= 0.0",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return down and 0.0 < took <= OPENS_WITHIN_HOURS and one.opened_pct >= OPEN_PCT and utc_elapsed_seconds(now, one.opened) >= 0.0`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 4 sites under this anchor was killed."
+}

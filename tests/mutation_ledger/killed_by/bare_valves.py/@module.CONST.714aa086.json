@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:<module> CONST 714aa086",
+  "killed_by": "tests/features_actuation.py",
+  "old": "NEWS_HOURS = 2.0",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CONST (`NEWS_HOURS = 4.0`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

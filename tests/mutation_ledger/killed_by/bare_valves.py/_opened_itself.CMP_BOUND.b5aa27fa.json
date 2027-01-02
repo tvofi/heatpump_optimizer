@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_opened_itself CMP_BOUND b5aa27fa",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    down = one.lowest_pct <= may(kind, True, None).opening_pct + ROUNDING_PCT",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`down = one.lowest_pct < may(kind, True, None).opening_pct + ROUNDING_PCT`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

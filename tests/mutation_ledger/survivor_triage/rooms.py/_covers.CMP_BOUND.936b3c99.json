@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:_covers CMP_BOUND 936b3c99",
+  "old": "    if len(rows) < 2 or any(math.isnan(value) for _, value in rows):",
+  "reason": "Equivalent (CMP_BOUND, `if len(rows) <= 2 or any(math.isnan(value) for _, value in rows):`). Two rows never cover seven days: the last line refuses a hole of over six hours, so they cover twelve at most.",
+  "verdict": "equivalent"
+}

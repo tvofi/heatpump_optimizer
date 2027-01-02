@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/bare_valves.py:good_days RETURN_DEL 8eeddd92",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return sum(good for day, good in days.items() if 0 <= (today - day).days < OF_DAYS)",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+}
