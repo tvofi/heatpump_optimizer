@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:starting_no_more RETURN_DEL 8c786f53",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return [plan for plan, count in zip(plans, starts) if count <= starts[0]]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

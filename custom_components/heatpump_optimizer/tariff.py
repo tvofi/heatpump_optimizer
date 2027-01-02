@@ -1004,7 +1004,7 @@ def _peak_excess(
     return excess
 
 
-def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
+def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int, blend_several: bool = False) -> np.ndarray:
     """Each row's top-k sum. One peak: exact outside ``_PEAK_TIE_BAND``, smooth inside half of it, C^1 blended between (#4659).
 
     The solver's rule (#232): a hard maximum has no finite-difference gradient
@@ -1013,15 +1013,16 @@ def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
     first within ``_PEAK_TIE_BAND`` the smooth sum is blended in continuously.
     Several peaks are exact: plans are ranked by this, and a tie at the k-th
     would read under its bill. A descent on them takes
-    :func:`_descent_topk_sum_batch`, which has a slope at every tie (#5259).
+    :func:`_descent_topk_sum_batch`, which has a slope at every tie (#5259), and
+    the descent that sets how many starts a plan may have takes one peak's blend for several (``blend_several``).
     ``k`` is already clamped to ``1..m``. Rows with NaN keep the exact sum (NaN).
     """
     s = np.sort(x, axis=1)
     exact = s[:, -1] if k == 1 else row_sums(s[:, -k:])
-    if k != 1 or x.shape[1] <= k:
+    if (k != 1 and not blend_several) or x.shape[1] <= k:
         return exact
     out = exact.copy()
-    weight = _tie_blend(s[:, -1] - s[:, -2])
+    weight = _tie_blend(s[:, -1] - s[:, -k - 1])
     need = np.flatnonzero(weight)
     if need.size:
         w = weight[need]
@@ -1196,6 +1197,7 @@ def peak_cost_batch(
     baseline_load_kw: np.ndarray,
     bill: PeakBilling,
     hinge_kw: float | None = None,
+    blend_several: bool = False,
 ) -> np.ndarray:
     """The solver's capacity term, one entry per row of a [B, n] batch of plans: exact off plateaus, smooth on them.
 
@@ -1222,7 +1224,8 @@ def peak_cost_batch(
 
     ``hinge_kw`` softens the threshold hinge (``threshold_excess``) and takes
     the top-k smooth throughout (:func:`_descent_topk_sum_batch`); only a descent
-    passes one, never the objective a plan is scored by.
+    passes one, never the objective a plan is scored by. ``blend_several`` is
+    :func:`_plateau_aware_topk_sum_batch`'s.
 
     Each stage is one pass over the batch, and every float reduction goes
     through ``batchmath.row_sums``, numpy's own summation order as column
@@ -1244,7 +1247,7 @@ def peak_cost_batch(
     if above.size == 0:
         return out
     chargeable = excess[above]
-    top_sum_of = _plateau_aware_topk_sum_batch if hinge_kw is None else _descent_topk_sum_batch
+    top_sum_of = functools.partial(_plateau_aware_topk_sum_batch, blend_several=blend_several) if hinge_kw is None else _descent_topk_sum_batch
     if bill.distinct_days:
         chargeable = _day_peaks_batch(
             chargeable, bill.window_days, bill.window_minutes, top_sum_of

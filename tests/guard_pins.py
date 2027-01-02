@@ -20169,8 +20169,72 @@ def _r13_solve_record_pins() -> dict[str, bool]:
         return [not np.array_equal(om._shipped_and_received(opt, plan, None, None, descent)[2], plan) for descent in (None, om._RELAXED)]
 
     def committed(relaxed, dhw=None):
-        scope = (None, None, lambda rows, *plan: np.sum(rows, axis=1) * (-1.0 if plan else 1.0), None)
-        return om._commit_runs(_ends_optimizer(0.0)[1], None, scope, [relaxed], dhw, 1)[0]
+        def score(rows, *plan, **_how):
+            return np.sum(np.atleast_2d(rows), axis=1) * (-1.0 if plan else 1.0)
+        with given(_lbfgsb_run=lambda _one, _rows, x0, *_a: SimpleNamespace(x=x0)):
+            return om._commit_runs(_ends_optimizer(0.0)[1], SimpleNamespace(compressor_running=True), ([(0.0, 4.0)] * 2, score, score, None), [relaxed], dhw, 1)[0]
+
+    def unpriced_ends(broken):
+        """The plan committed where the re-solve raises, or moves nothing."""
+        def run(_one, _rows, x0, *_a):
+            if broken:
+                raise ValueError("no slope")
+            return SimpleNamespace(x=x0)
+        with given(_lbfgsb_run=run):
+            return om._commit_runs(_ends_optimizer(0.0)[1], SimpleNamespace(compressor_running=True),
+                                   ([(0.0, 4.0)] * 2, lambda x, **_k: float(np.sum(x)), lambda rows, **_k: np.sum(rows, axis=1), None), [ends], None, 1)[0].tolist()
+
+    def lowered():
+        """The cheaper of two ends, one start each, every level of it let down as far as its re-solve's bounds allow."""
+        with given(_lbfgsb_run=lambda _one, _rows, _x0, bounds, *_a: SimpleNamespace(x=np.array([b[0] for b in bounds]))):
+            return om._commit_runs(_ends_optimizer(0.0)[1], SimpleNamespace(compressor_running=False),
+                                   ([(0.0, 4.0)] * 3, lambda x, **_k: float(np.sum(x)), lambda rows, **_k: np.sum(rows, axis=1), None),
+                                   [np.array([[3.0, 3.0, 0.0], [0.0, 2.0, 1.0]])], None, 1)[0].round(4).tolist()
+
+    def descends_on(start, **bill):
+        opt = _ends_optimizer(start)[1]
+        opt.config = dataclasses.replace(opt.config, **{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, **bill})
+        pair = om._descent_pair(opt, sum, max)
+        return None if pair == (sum, max) else [f.keywords["descent"] for f in pair]
+
+    def charged_on(descent):
+        """What two billed windows of four are charged beyond their bill, a third tied with them and a third near them."""
+        opt = _ends_optimizer(0.0)[1]
+        opt.config = dataclasses.replace(opt.config, peak_price_per_kw=2.0, peak_count=2, peak_distinct_days=False, peak_threshold_kw=0.0)
+        return [round(float(c) - 12.0, 3) for c in opt._grid_terms(4, 1.0)(np.array([[3.0, 3.0, 3.0, 2.7], [3.0, 3.0, 2.9, 2.7]]), descent)]
+    held_rows = np.array([[3.0, 0.0, 2.0, 0.05], [0.0, 1.0, 1.0, 0.0], [1.0, 0.0, 1.0, 1.0], [1.0, 0.0, 1.0, 0.0], [0.0, 2.0, 0.0, 2.0]])
+    no_more = om.runs.starting_no_more
+
+    def served_on(**bill):
+        """What the re-solve around a served draw descends on: ``"blended"``, or ``None`` for the objective itself."""
+        opt, seen = _ends_optimizer(0.0)[1], []
+        opt.config = dataclasses.replace(opt.config, **{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, **bill})
+        with given(_lbfgsb_run=lambda one, _rows, x0, *_a: seen.append(getattr(one, "keywords", {}).get("descent")) or SimpleNamespace(x=x0)), \
+                mock.patch.object(om.duty_legs, "serve_solved", lambda space, bounds, _d, _f, _r, around: (around(space, bounds), bounds)):
+            om._served_space(opt, np.ones(2), ([(0.0, 4.0)] * 2, sum, max, None), np.zeros(2), 1)
+        return seen[0]
+
+    def resting_floors():
+        """The air of the zone that rests while the other's minimum is priced."""
+        from heatpump_optimizer import slot_drivers
+        rows = []
+        slot_drivers.zone_scores(lambda air, *_a: rows.append(air.tolist()) or (0.0, 0.0), {"up": np.full(4, 30.0), "low": np.full(4, 30.0)},
+                                 np.array([18.0, 19.0, 20.0]), np.full(3, 23.0), {}, 0.0)
+        return rows[1][1], rows[2][0]
+
+    def coasted(dhw):
+        from heatpump_optimizer import sensor
+        return sensor._gap_probe_terms({"dhw_enabled": dhw}, [2.0], [], 1.0, {}).dhw_extra_kwh
+
+    def standing_loss(tank_c):
+        """A cycle sample's standing loss beside the plant's own at that tank temperature, kW."""
+        from heatpump_optimizer import emitter_learning as el
+        from heatpump_optimizer.entry_config import EntryConfig
+        params, read = ThermalParameters(buffer_tank_volume=500.0), {el.CONF_BUFFER_TANK_TEMP_ENTITY: tank_c}
+        reader = SimpleNamespace(read=lambda key: SimpleNamespace(ok=read.get(key) is not None, ok_value=read.get(key), problem=None), read_bool=lambda _k: SimpleNamespace(ok=False, flag=None))
+        sample = el.build_cycle_sample(params, ThermalState(), EntryConfig.from_mapping({}), reader, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(1.0, 0.0, False)),
+                                       watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+        return sample.tank_loss_kw, 0.0 if tank_c is None else float(el.buffer_loss_kw(params, tank_c))
     alone, ends = np.array([3.0, 3.0]), np.array([[3.0, 3.0], [1.0, 2.0]])
 
     def fuel(cost_of):
@@ -20248,6 +20312,31 @@ def _r13_solve_record_pins() -> dict[str, bool]:
         "optimizer._shipped_and_received: the learned approach is left out of a descent that prices starts alone": [heat_read(0.0), heat_read(1.0)] == [[True, True], [True, False]],
         "optimizer._commit_runs: where no start costs the one plan ships as it is, and of several the one the objective scores lowest beside its hot water": (
             committed(alone) is alone and committed(ends).tolist() == [1.0, 2.0] and committed(ends, alone).tolist() == [3.0, 3.0]),
+        "optimizer._commit_runs: where no start costs and the re-solve raises, the winner of the descent ships": [unpriced_ends(False), unpriced_ends(True)] == [[1.0, 2.0], [3.0, 3.0]],
+        "optimizer._within_starts: an end's levels are let down to the running rule and no start is added": lowered() == [0.0, 0.1001, 0.1001],
+        "optimizer._descent_pair: a descent is relaxed where a start costs, blended where peaks can tie, the objective itself elsewhere": (
+            [descends_on(1.0), descends_on(0.0), descends_on(0.0, peak_count=1)] == [["relaxed"] * 2, ["blended"] * 2, None]),
+        "optimizer._grid_terms: plans are ranked by the bill; the blend is smooth at a tie alone, a relaxed descent near one too": (
+            charged_on(None) == [0.0, 0.0] and charged_on("blended")[0] < -0.05 and charged_on("blended")[1] == 0.0
+            and max(charged_on("relaxed")) < -0.05 and charged_on("relaxed") == charged_on("unpriced")),
+        "runs.starting_no_more: plans with no more starts than the first, beside a draw and on a compressor that runs": (
+            [len(no_more(held_rows[i:], 0.0)) for i in range(4)] == [5, 1, 3, 2] and len(no_more(held_rows[1:4], np.array([0.0, 1.0, 0.0, 0.0]))) == 3
+            and [len(no_more(held_rows[[1, 3, 4]], 0.0, running)) for running in (False, True)] == [1, 2]),
+        "runs.held_runs: a running step keeps running, a step beside a draw may fall to nothing, and every other stays": (
+            [tuple(round(v, 5) for v in b) for b in om.runs.held_runs(held_rows[0], np.array([0.0, 0.0, 1.0, 0.0]), np.zeros(4), np.full(4, 4.0))]
+            == [(0.1001, 4.0), (0.0, 0.0), (0.0, 4.0), (0.05, 0.05)]),
+        "runs.held_runs: a step at the running rule does not run, and the plan itself is always inside its bounds": (
+            [tuple(round(v, 5) for v in b) for b in om.runs.held_runs(np.array([0.1, 0.2, 5.0, 0.10005, 2.0]), 0.0, np.array([0.0, 0.5, 0.0, 0.0, 0.5]), np.full(5, 4.0))]
+            == [(0.1, 0.1), (0.2, 4.0), (0.1001, 5.0), (0.10005, 4.0), (0.5, 4.0)]),
+        "tariff._plateau_aware_topk_sum_batch: several peaks blend at a tie where asked, and not off it or with no window more": (
+            tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 5.0, 4.5]]), 2, True)[0] < 10.0 - 1e-3
+            and tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 1.0, 1.0], [9.0, 5.0, 4.99, 1.0]]), 2, True).tolist() == [10.0, 14.0]
+            and tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0]]), 2, True).tolist() == [10.0]),
+        "optimizer._served_space: a served draw's levels descend as their solve did, on the blend where peaks can tie": [served_on(), served_on(peak_count=1)] == ["blended", None],
+        "slot_drivers.zone_scores: a resting zone stands on each step's own minimum": resting_floors() == ([18.0, 18.0, 19.0, 20.0],) * 2,
+        "sensor._gap_probe_terms: no coast is priced in a house without hot water": coasted(False) == 0.0 and coasted(True) > 10.0,
+        "emitter_learning.build_cycle_sample: a sample carries its tank's standing loss, none without a tank reading": (
+            standing_loss(55.0)[0] == standing_loss(55.0)[1] > 0.01 and standing_loss(None)[0] == 0.0),
         "optimizer._cost_terms_batch: a second source's fuel is in the cost where it has a price": [fuel(None), fuel(lambda row: float(np.sum(row)))] == [[0.0], [3.0 * lot.config.price_weight]],
         "optimizer._self_priced_rounds: the plan, its walk and its draws come back together": isinstance(rounds_end, om._PricedRounds) and rounds_end.plan.requirement == "owed",
         "optimizer._with_stop_availability: with no stop priced the solve keeps its own objectives; a share goes with both and with the plan": (
