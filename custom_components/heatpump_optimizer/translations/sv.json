@@ -465,7 +465,7 @@
           "zone_remove": "Ta bort zonen"
         },
         "data_description": {
-          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_rooms": "Planen startar zonen från deras medelvärde. Den första zonen följer inomhusgivaren så länge den går att läsa. En termometer kan bara finnas i en zon.",
           "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
           "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
           "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
@@ -2321,7 +2321,7 @@
           "zone_remove": "Ta bort zonen"
         },
         "data_description": {
-          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_rooms": "Planen startar zonen från deras medelvärde. Den första zonen följer inomhusgivaren så länge den går att läsa. En termometer kan bara finnas i en zon.",
           "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
           "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
           "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",

@@ -465,7 +465,7 @@
           "zone_remove": "Poista tämä vyöhyke"
         },
         "data_description": {
-          "zone_rooms": "Lämpömittari voi olla vain yhdessä vyöhykkeessä.",
+          "zone_rooms": "Suunnitelma aloittaa vyöhykkeen niiden keskiarvosta. Ensimmäinen vyöhyke seuraa sisälämpötila-anturia niin kauan kuin se antaa lukeman. Lämpömittari voi olla vain yhdessä vyöhykkeessä.",
           "zone_emitter": "Valitse ei lämmönluovutinta huoneelle, joka saa lämpöä vain ympäröivistä huoneista.",
           "zone_loss_factor": "Neliömetriä kohti: 1 on kuin muu talo, 1,5 sopii kulmahuoneelle, jossa on suuret ikkunat.",
           "zone_day_c": "Jätä tyhjäksi, niin seurataan taloa. Tarvitaan vyöhykkeelle, jolla ei ole lämmönluovutinta: muuten suunnitelma ylilämmittää muut huoneet nostaakseen tämän talon tavoitteeseen.",
@@ -2321,7 +2321,7 @@
           "zone_remove": "Poista tämä vyöhyke"
         },
         "data_description": {
-          "zone_rooms": "Lämpömittari voi olla vain yhdessä vyöhykkeessä.",
+          "zone_rooms": "Suunnitelma aloittaa vyöhykkeen niiden keskiarvosta. Ensimmäinen vyöhyke seuraa sisälämpötila-anturia niin kauan kuin se antaa lukeman. Lämpömittari voi olla vain yhdessä vyöhykkeessä.",
           "zone_emitter": "Valitse ei lämmönluovutinta huoneelle, joka saa lämpöä vain ympäröivistä huoneista.",
           "zone_loss_factor": "Neliömetriä kohti: 1 on kuin muu talo, 1,5 sopii kulmahuoneelle, jossa on suuret ikkunat.",
           "zone_day_c": "Jätä tyhjäksi, niin seurataan taloa. Tarvitaan vyöhykkeelle, jolla ei ole lämmönluovutinta: muuten suunnitelma ylilämmittää muut huoneet nostaakseen tämän talon tavoitteeseen.",

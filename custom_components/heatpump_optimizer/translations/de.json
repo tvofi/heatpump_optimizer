@@ -465,7 +465,7 @@
           "zone_remove": "Diese Zone entfernen"
         },
         "data_description": {
-          "zone_rooms": "Ein Thermometer kann nur in einer Zone sein.",
+          "zone_rooms": "Der Plan startet die Zone bei ihrem Mittelwert. Die erste Zone folgt dem Innentemperatursensor, solange dieser Werte liefert. Ein Thermometer kann nur in einer Zone sein.",
           "zone_emitter": "Wähle keine Wärmeübergabe für einen Raum, der nur Wärme aus den Räumen ringsum bekommt.",
           "zone_loss_factor": "Pro Quadratmeter: 1 ist wie im übrigen Haus, 1,5 passt zu einem Eckraum mit großen Fenstern.",
           "zone_day_c": "Leer lassen, um dem Haus zu folgen. Nötig für eine Zone ohne Wärmeübergabe: Sonst überheizt der Plan die anderen Räume, um diesen auf das Ziel des Hauses zu bringen.",
@@ -2321,7 +2321,7 @@
           "zone_remove": "Diese Zone entfernen"
         },
         "data_description": {
-          "zone_rooms": "Ein Thermometer kann nur in einer Zone sein.",
+          "zone_rooms": "Der Plan startet die Zone bei ihrem Mittelwert. Die erste Zone folgt dem Innentemperatursensor, solange dieser Werte liefert. Ein Thermometer kann nur in einer Zone sein.",
           "zone_emitter": "Wähle keine Wärmeübergabe für einen Raum, der nur Wärme aus den Räumen ringsum bekommt.",
           "zone_loss_factor": "Pro Quadratmeter: 1 ist wie im übrigen Haus, 1,5 passt zu einem Eckraum mit großen Fenstern.",
           "zone_day_c": "Leer lassen, um dem Haus zu folgen. Nötig für eine Zone ohne Wärmeübergabe: Sonst überheizt der Plan die anderen Räume, um diesen auf das Ziel des Hauses zu bringen.",

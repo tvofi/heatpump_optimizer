@@ -465,7 +465,7 @@
           "zone_remove": "Remove this zone"
         },
         "data_description": {
-          "zone_rooms": "A thermometer can be in one zone only.",
+          "zone_rooms": "The plan starts the zone from their mean. The first zone follows the indoor temperature sensor while that reads. A thermometer can be in one zone only.",
           "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
           "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
           "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
@@ -2321,7 +2321,7 @@
           "zone_remove": "Remove this zone"
         },
         "data_description": {
-          "zone_rooms": "A thermometer can be in one zone only.",
+          "zone_rooms": "The plan starts the zone from their mean. The first zone follows the indoor temperature sensor while that reads. A thermometer can be in one zone only.",
           "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
           "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
           "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",

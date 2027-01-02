@@ -465,7 +465,7 @@
           "zone_remove": "Fjern sonen"
         },
         "data_description": {
-          "zone_rooms": "Et termometer kan bare være i én sone.",
+          "zone_rooms": "Planen starter sonen fra gjennomsnittet deres. Den første sonen følger innetemperatursensoren så lenge den kan leses. Et termometer kan bare være i én sone.",
           "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
           "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
           "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
@@ -2321,7 +2321,7 @@
           "zone_remove": "Fjern sonen"
         },
         "data_description": {
-          "zone_rooms": "Et termometer kan bare være i én sone.",
+          "zone_rooms": "Planen starter sonen fra gjennomsnittet deres. Den første sonen følger innetemperatursensoren så lenge den kan leses. Et termometer kan bare være i én sone.",
           "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
           "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
           "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
