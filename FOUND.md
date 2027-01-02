@@ -1,4 +1,4 @@
-# Found while reading design/r13-caps-and-floors at 8aa37c20da41 (live design review), state of 01:36 UTC
+# Found while reading design/r13-caps-and-floors at 8aa37c20da41 and f46194f268ee (live design review), final
 
 By weight. "Run" is run on the prototype, "code" is read and not run. Lines are of the measuring head 1b13ad5447 unless the prototype is named.
 
