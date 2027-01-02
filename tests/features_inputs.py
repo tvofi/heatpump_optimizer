@@ -7667,6 +7667,12 @@ _sr_gw.observe(_sr_zs, _sr_zp, _sr_part[0], ())
 R.check("the state then holds the living room's temperature, and the learners' gate is shut for that zone alone",
         _sr_zs.zone_temperatures == (21.0, 20.0, 18.0, 18.0) and _sr_gw.read == (True, False, False, True), str((_sr_zs.zone_temperatures, _sr_gw.read)))
 
+_sr_base = replace(_sr_zs, zone_temperatures=(21.0, 20.7, 18.5, 18.0))
+R.check("what the plan starts on keeps the living room's reading where the learners' baseline holds the model's; an unread zone is the model's",
+        [_sr_zl.carry(_sr_zp, _sr_base, {}, seen)["zone_temperatures"] for seen in (_sr_gw.seen, ())]
+        == [(21.0, 20.0, 18.5, 18.0), (21.0, 20.7, 18.5, 18.0)]
+        and _sr_zl.carry(_sr_zp, replace(_sr_base, zone_temperatures=None), {}, _sr_gw.seen)["zone_temperatures"] is None, str(_sr_gw.seen))
+
 _SR_HW = {"sensor.as": "70", "sensor.bs": "50", "sensor.ap": "1", "sensor.bp": "2", "binary_sensor.af": "on", "binary_sensor.bf": "off"}
 
 
