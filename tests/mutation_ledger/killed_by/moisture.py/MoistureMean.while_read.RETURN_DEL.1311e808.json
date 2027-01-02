@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:MoistureMean.while_read RETURN_DEL 1311e808",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return vapor_pressure(air[1], air[0]) if self.e_hpa is None else self.e_hpa",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:<module> CONST 07dcd4cf",
+  "killed_by": "tests/features_plan.py",
+  "old": "MOISTURE_MEAN_HOURS = 24.0",
+  "reason": "CONST (`MOISTURE_MEAN_HOURS = 48.0`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

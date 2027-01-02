@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:_overlaps_h CLAMP_DROP 2fd4c2c1",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return [max(0.0, utc_elapsed_seconds(min(stop, end), max(start, now))) / 3600.0",
+  "reason": "CLAMP_DROP (`return [(0.0) / 3600.0`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.running BOOLOP 7f4452b4",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return self.active(channel, now) and not self.fuse.full",
+  "reason": "BOOLOP (`return self.active(channel, now) or not self.fuse.full`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

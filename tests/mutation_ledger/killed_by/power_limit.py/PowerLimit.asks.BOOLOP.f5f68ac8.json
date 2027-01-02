@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:PowerLimit.asks BOOLOP f5f68ac8",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return was < top <= kw and self._lift(at, memory_s)",
+  "reason": "BOOLOP (`return was < top <= kw or self._lift(at, memory_s)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:PowerLimit._lift BOOLOP b57dd946",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if self._lifted_at is not None and at - self._lifted_at < memory_s:",
+  "reason": "BOOLOP (`if self._lifted_at is not None or at - self._lifted_at < memory_s:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}
