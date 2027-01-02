@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:CopInterval.hot RETURN_DEL 242fee8a",
+  "killed_by": "tests/features_model.py",
+  "old": "        return self.split[1] > self.split[0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
