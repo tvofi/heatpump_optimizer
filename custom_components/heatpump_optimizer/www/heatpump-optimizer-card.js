@@ -22860,6 +22860,8 @@ class HeatpumpOptimizerCard extends PlanCard {
       });
       try {
         this._resizeObserver.observe(this);
+        // The dialog follows the window when the card's own column does not.
+        this._resizeObserver.observe(document.documentElement);
       } catch (e) {
         /* ignore */
       }

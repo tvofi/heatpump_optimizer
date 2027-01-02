@@ -21300,6 +21300,16 @@ print(json.dumps({
   if (realClient) Object.defineProperty(Node.prototype, "clientWidth", realClient);
   else delete Node.prototype.clientWidth;
 
+  const watched = [], observer = ctx.ResizeObserver, root = ctx.document.documentElement;
+  ctx.ResizeObserver = class { observe(t) { watched.push(t); } disconnect() {} };
+  ctx.document.documentElement = root || {};
+  const Card = vm.runInContext('customElements.get("heatpump-optimizer-card")', ctx);
+  Card.prototype.connectedCallback.call({ _refitCharts() {}, _cacheRect() {} });
+  check("R13: an open drawing is drawn again when only the window changes width",
+    watched.includes(ctx.document.documentElement), `${watched.length} watched`);
+  ctx.ResizeObserver = observer;
+  ctx.document.documentElement = root;
+
   const replay = { attributes: { plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15,
     room: Array.from({ length: 97 }, () => 21), cost: Array.from({ length: 97 }, (_, i) => i / 2),
     measured: { t: [6, 12], room: [20.7, 20.4], cost: [13, 25] } } } };
