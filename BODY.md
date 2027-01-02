@@ -2,11 +2,11 @@ Comfort was priced in fixed units of money. The constants were written for krono
 
 One level per currency now multiplies the comfort terms and the default price of a start: what a krona is worth in that currency, from a dated table of the ECB's reference rates (`currency.price_level`). It is never the day's own price. The krona's level is exactly 1, and so is an unknown code's, so those houses keep their plans to the last bit. A start price somebody typed is in their own money already and is not scaled.
 
-A comfort weight turned down against the old scale would be scaled down twice and give cold rooms. So the first cycle that holds prices restates each such weight once: the weight that costs the same as before, no further from the one set than the default 5. In euro 0.2 becomes 2.3, 0.5 becomes 5 and 10 stays.
+A comfort weight set by hand was set against the old scale. Left as it is, one turned down in euro would be scaled down twice and give cold rooms, and one turned up in yen would be scaled up twice. So the first cycle that holds prices restates each such weight once: the weight that costs the same as before, never past the default 5. In euro 0.2 becomes 2.3, 0.5 becomes 5 and 10 stays; in yen and forint 8, 10 and 20 become 5 and 0.5 stays.
 
 **Two questions of the design review are the owner's and have no answer on record. This must not open before they have.**
 
-1. May the update change a comfort weight somebody turned down, once and by itself? Built: yes, as the approved note recommends. If no: take out `restated`, `restated_options`, `rolled_back`, `_async_restate_comfort` and the migration's mark, and say in the release note that a weight turned down should be raised.
+1. May the update change a comfort weight somebody set by hand, once and by itself? Built: yes, as the approved note recommends. If no: take out `restated`, `restated_options`, `rolled_back`, `_async_restate_comfort` and the migration's mark, and say in the release note that a weight turned down should be raised, and one turned up in yen or forint lowered.
 2. Is the exchange rate to the krona the yardstick, not each country's electricity price? Built: the exchange rate, as the note recommends. If no: only the table `_PER_EURO` changes.
 
 Built from the approved note (`design/r13-comfort-money`, 95fe8d3795). Departures, each from the design review's notes:
@@ -18,7 +18,9 @@ Built from the approved note (`design/r13-comfort-money`, 95fe8d3795). Departure
 - A krona home is restated in one cycle, not in every one. Its mark stays in the entry, because dropping it would cost a reload; its own record outranks the mark, so a weight typed since stands if the feed later turns to euro (F2).
 - The learner's weight is published at construction. Without that the prototype planned with 0.5 instead of the learner's own floor of 1 in a krona house with learning on and no store.
 
-**On updating.** Krona: nothing. Other currencies: a new plan from the first solve, in euro cheaper and about 0.9 K cooler (the note's median over 50 scenarios) inside the limits set; where a weight was restated, one reload.
+**Release note.** A comfort weight you set by hand can be converted by this update, once. If your home does not pay in kronor and you had moved *How strictly to hold the temperature* away from 5, it is set to the value that means the same as before, but never past the default 5: in euro, pound or dollar a weight turned down is raised (0.2 becomes 2.3 in euro), and in yen or forint a weight turned up to 8, 10 or 20 becomes 5. Comfort is now priced in your own currency, so those homes get a new plan: in euro cheaper and about 0.9 °C cooler, inside the limits you set. Raise the setting if you want the old warmth. In kronor nothing changes.
+
+**On updating.** A comfort weight set by hand is converted, in either direction, as above; where it was, one reload. Krona: nothing. Other currencies: a new plan from the first solve, in euro cheaper and about 0.9 K cooler (the note's median over 50 scenarios) inside the limits set.
 
 **Cause.** `comfort_weight` and the constants beside it have no unit, and `CLAMPED_DEFAULT_START_PRICE` has one nobody wrote down. Every other term carries the prices' currency.
 **Since.** The comfort terms from the first release, the default start price from v10.1.0.
@@ -49,7 +51,7 @@ Krona, 33 kinds of house and 4 days with level steps and no start price: 0 of 37
 
 No golden moves and neither claim file is touched. The note's prediction was the same.
 
-No kind of house is worse off: against today no euro house is more than 0.010 K h a day further under its floor, and no yen house is further under than before.
+Of the 33 kinds of house measured, no euro house is more than 0.010 K h a day further under its floor than today, and no yen house is further under than before. That bound is for those houses only: the review measured one outside them (two floors, level steps, hot water) going from 0.000 to 0.025 K h a day.
 
 With the new tests on the base's production code 11 of 116 checks are red in `tests/features_cycle.py` and the 4 of this change in `tests/features_model.py`; `tests/features_plan.py` stops at the missing `price_level`. Every other check of the first prints as before.
 
