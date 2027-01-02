@@ -11105,7 +11105,7 @@ _zk_valve = replace(_zk_params, mixing_valve_mode="manual")
 
 def _zk_split(params, calls):
     got = _zk_zl.replay_params(params, calls)
-    return [g.emitter_share for g in got.zone_groups], 1.0 / got.emitter_open_part
+    return [g.emitter_share for g in got.zone_groups], 1.0 / got.emitter_open_part, dict(got.zone_open_parts)
 
 
 _zk_weighed = {name: _zk_split(*ask) for name, ask in {
@@ -11113,8 +11113,8 @@ _zk_weighed = {name: _zk_split(*ask) for name, ask in {
     "none calls": (_zk_valve, (0.0, 0.0)), "all call": (_zk_valve, (1.0, 1.0))}.items()}
 R.check("a replay weighs each group's heat by its calling, and behind a valve takes the closed part of the circuits out; "
         "null controls, one unknown, none calling and all calling keep the configuration",
-        _zk_weighed == {"half and all": ([1.5, 1.0], 1.0), "behind a valve": ([1.5, 1.0], 1.0 / 0.625), "one unknown": ([3.0, 1.0], 1.0),
-                        "none calls": ([3.0, 1.0], 1.0), "all call": ([3.0, 1.0], 1.0)}, f"{_zk_weighed}")
+        _zk_weighed == {"half and all": ([1.5, 1.0], 1.0, {}), "behind a valve": ([3.0, 1.0], 1.0 / 0.625, {"g0": 0.5, "g1": 1.0}),
+                        "one unknown": ([3.0, 1.0], 1.0, {}), "none calls": ([3.0, 1.0], 1.0, {}), "all call": ([3.0, 1.0], 1.0, {})}, f"{_zk_weighed}")
 
 _zk_open = _tr_tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 27.0))
 _zk_end = replace(_zk_open, zone_temperatures=(21.5, 19.5), zone_slab_temperatures=(26.5, 27.5))
@@ -15086,7 +15086,8 @@ R.check("nzone zone_conductances spends no strength when second_source or combi,
         _oe_em.zone_conductances(_r3_nz_learned) != _r3_nz_base
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, second_source=True)) == _r3_nz_base
         and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, one_store=True)) == _r3_nz_base
-        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, mixing_valve_mode="none")) == _r3_nz_base,
+        and _oe_em.zone_conductances(_oe_replace(_r3_nz_learned, mixing_valve_mode="none")) == _oe_em.zone_conductances(
+            _oe_replace(_p3_nz_b1, emitters_rated=True)),
         f"base={_r3_nz_base} learned={_oe_em.zone_conductances(_r3_nz_learned)}")
 
 # R12-MOVE-M8-LEARNER-STATE: direct boundary checks for thermal_learning methods.

@@ -4482,6 +4482,9 @@ def _p2_registry(sources):
                  "thermal_learning.py::ThermalLearning._async_learn_emitters":
                      "the emitter learner's cycle input: copies the defrost window and "
                      "pump defrost flag into Sample.defrost for emitter_learning._gate_reason, deciding nothing",
+                 "thermal_learning.py::ThermalLearning.observe_valve_shift":
+                     "the valve shift's input: copies the same two into ``defrosted`` for "
+                     "valve_store.observe_valve_shift, deciding nothing",
              }),
         # R10-CLONE-2238 (#2238): the F5_clone instances, one fact per entry,
         # each routed through one owner in the module that held both copies.
