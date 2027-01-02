@@ -42,7 +42,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, INPUT_MAX_AGE_MINUTES, MODE_OFF, SOLVING_MODES
+from .const import DOMAIN, INPUT_MAX_AGE_MINUTES, SOLVING_MODES
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
 from . import cold_watch, issues, messages, plan_breach, plan_rows, quiet_windows, rooms
@@ -494,6 +494,7 @@ class Notifier:
         self._seen: dict[str, dict[str, Occurrence]] = {}
         #: whether an automation can hear a message yet (:func:`once_heard`)
         self.heard = False
+        self._last: Payload | None = None
         #: ends the wait of :meth:`_wake_later`
         self._unwake: Callable[[], None] | None = None
 
@@ -525,6 +526,13 @@ class Notifier:
                 "read": {who: at.isoformat() for who, at in self._read.items()}, "cold": cold_watch.dump(self._cold)}),
         )
 
+    def published(self, data: Payload | None) -> None:
+        """The coordinator tells its listeners: with a payload of its own after a cycle that succeeded, with the last one else."""
+        measured, self._last = data is not None and data is not self._last, data
+        if data is not None:
+            self.handle(data)
+        self.tell(measured)
+
     def handle(self, data: Payload) -> None:
         """Fire what is new in ``data`` and forget what has cleared."""
         # The first payload that carries the receipt signal is the baseline.
@@ -555,11 +563,12 @@ class Notifier:
         if changed:
             self._spawn(self._async_save())
 
-    def watch_cold(self, mode: str, config: EntryConfig, room_c: float | None, floor_c: float) -> None:
-        """One cycle of the cold alarm: a reading of this cycle beside the floor in force, which mode off holds none of."""
-        self._watch_reading(config, mode == MODE_OFF or room_c is not None)
+    def watch_cold(self, config: EntryConfig, beside: tuple[float | None, float] | None) -> None:
+        """One cycle of the cold alarm: a reading of this cycle ``beside`` the floor in force; None where no mode holds one."""
+        room_c, floor_c = beside or (None, None)
+        self._watch_reading(config, beside is None or room_c is not None)
         was, self._cold = self._cold, cold_watch.step(
-            self._cold, dt_util.utcnow(), room_c, None if mode == MODE_OFF else floor_c,
+            self._cold, dt_util.utcnow(), room_c, floor_c,
             not quiet_windows.off_now(config, dt_util.now()))
         if cold_watch.worth_keeping(was, self._cold):
             self._spawn(self._async_save())
@@ -585,7 +594,7 @@ class Notifier:
     def tell(self, measured: bool = False) -> None:
         """Fire what the table says is due now; until an automation can hear it, nothing is fired and nothing marked told.
 
-        ``measured``: a cycle has just succeeded.
+        ``measured``: the detectors have just read a new payload.
         """
         if not self.heard:
             return
@@ -702,13 +711,11 @@ async def async_setup_notifier(
     note_unmeasured(hass, entry, coordinator.effective_config)
 
     def _on_update() -> None:
-        if coordinator.data is not None:
-            notifier.handle(coordinator.data)
-        notifier.tell(coordinator.last_update_success)
+        notifier.published(coordinator.data)
 
     def _on_read() -> None:
         """Before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made."""
-        notifier.watch_cold(coordinator.mode, coordinator.effective_config, *coordinator.measured_beside_floor(dt_util.now()))
+        notifier.watch_cold(coordinator.effective_config, coordinator.measured_beside_floor(dt_util.now()))
         notifier.tell()
 
     entry.async_on_unload(coordinator.async_add_listener(_on_update))

@@ -36,7 +36,7 @@ homeassistant: {{name: T, latitude: 59.3, longitude: 18.1, elevation: 20, unit_s
 http: {{server_port: {port}}}
 automation: !include automations.yaml
 """
-SAID = {"cold": "too cold", "other": "Frequency control stood down"}
+SAID = {"cold": "too cold", "other": "does not hold a setting"}
 
 
 def seed():
@@ -105,7 +105,7 @@ async def run(given, root):
     entry_id, phone, titles = seeded["entry_id"], [], []
     prepare(root, given.port, seeded, given.start, given.phone)
     ago = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=30)).isoformat()
-    store(root, entry_id, {"freq_watchdog": {"key": "up", "at": ago, "times": 1}} if given.start == "missed" else {})
+    store(root, entry_id, {"pump_write_ignored": {"key": "up", "at": ago, "times": 1}} if given.start == "missed" else {})
     sys.path.insert(0, str(root))
     from homeassistant import bootstrap, const, core, runner
     from homeassistant import config_entries as ce
@@ -124,7 +124,7 @@ async def run(given, root):
                                          ("prices", .1, "EUR/kWh", {"raw_today": curve, "currency": "EUR"})):
             hass.states.async_set("sensor.ci_" + name, str(value), {"unit_of_measurement": unit, **extra})
         done = await real(self, hass, **more)
-        issues.set_issue(hass, "freq_watchdog", True, entry_id=self.entry_id)
+        issues.set_issue(hass, "pump_write_ignored", True, entry_id=self.entry_id)
         return done
     ce.ConfigEntry.async_setup = entry_setup
 
@@ -177,7 +177,7 @@ async def run(given, root):
     if given.nightly:
         from custom_components.heatpump_optimizer import issues
 
-        issues.clear_issue(hass, "freq_watchdog", entry_id)
+        issues.clear_issue(hass, "pump_write_ignored", entry_id)
         await hass.config_entries.async_get_entry(entry_id).runtime_data.async_refresh()
         checks = nightly.Checks()
         await nightly._async_check_a18(checks, hass, hass.config_entries.async_get_entry(entry_id))

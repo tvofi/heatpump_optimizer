@@ -6133,10 +6133,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return away_mode.delivered_floors_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
             self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature, self._mold_floor_series)
 
-    def measured_beside_floor(self, now: datetime) -> tuple[float | None, float]:
-        """The house as thermometers read it this cycle, None where none did, beside the floor in force there."""
+    def measured_beside_floor(self, now: datetime) -> tuple[float | None, float] | None:
+        """The house as thermometers read it this cycle, None where none did, beside the floor in force there; None in mode off, which holds none."""
         ctx = _ctx_of(self)
-        return pump_schedule.measured_beside_floor(
+        return None if self._mode == MODE_OFF else pump_schedule.measured_beside_floor(
             ctx._thermal_params, ctx._current_state.room_temperature if self._reading_ok(CONF_INDOOR_TEMP_ENTITY) else None,
             self.comfort_floors_c(now), rooms.readings_of(self))
 

@@ -75437,7 +75437,7 @@ R.check(
 def _ux4_wiring():
     class _Coord:
         def __init__(self):
-            self.listeners, self.entry, self.mode, self.last_update_success = [], None, "auto", True
+            self.listeners, self.entry = [], None
             self.data = _ux4_payload()
 
         def async_add_listener(self, cb, context=None):

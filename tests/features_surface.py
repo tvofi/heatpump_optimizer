@@ -17088,9 +17088,8 @@ R.check("a house whose only thermometers stand in zones without an emitter is to
 
 class _MpCoord:
     def __init__(self, config, entry):
-        self.entry, self.mode = entry, "economy"
+        self.entry, self.off = entry, False
         self.effective_config, self.listeners, self.data = _MpConfig.from_mapping(config), [], {}
-        self.last_update_success = True
         self.room, self.floor = 21.0, 20.0
 
     def async_add_listener(self, cb, context=None):
@@ -17098,7 +17097,7 @@ class _MpCoord:
         return lambda: self.listeners.remove(cb)
 
     def measured_beside_floor(self, now):
-        return self.room, self.floor
+        return None if self.off else (self.room, self.floor)
 
 
 class _MpHome:
@@ -17135,8 +17134,9 @@ class _MpHome:
         """One coordinator update ``hours`` on."""
         self.pass_by(hours)
         self.coord.room = self.coord.room if room == "same" else room
-        self.coord.data = {"plan_stale": False, "input_problems": [], "mode": "auto", **data}
-        self.coord.mode, before = data.get("mode", "economy"), len(self.hass.bus.fired)
+        if data.get("mode") != "failed":  # the last payload stays
+            self.coord.data = {"plan_stale": False, "input_problems": [], "mode": "auto", **data}
+        self.coord.off, before = data.get("mode") == "off", len(self.hass.bus.fired)
         _mp_rooms.was_read(self.coord)
         for cb in list(self.coord.listeners):
             cb()
@@ -17393,7 +17393,6 @@ async def _mp_steady():
         # Every update fails from here: Home Assistant calls the listeners once more, and then nobody.
         h = await home("mp_failing").start()
         await h.cycle(0.5)
-        h.coord.last_update_success = False
         h.say("price_feed_stale")
         out["failing"] = [await h.cycle(0.5, input_problems=stale), [d for d, _a in h.hass.timers]]
         h.pass_by(0.5)
@@ -17401,8 +17400,7 @@ async def _mp_steady():
         out["failing"] += [h.told(), [d for d, _a in h.hass.timers]]
         h.pass_by(0.5)
         out["failing"] += [await h.timer(), h.told(), h.hass.timers]
-        h.coord.last_update_success = True
-        out["failing"].append(await h.cycle(0.5, input_problems=stale))
+        out["failing"] += [await h.cycle(0, mode="failed"), await h.cycle(0.5, input_problems=stale)]
         h = await home("mp_clock").start()
         out["clock"] = []
         for up in (True, False, True):
@@ -17523,7 +17521,7 @@ R.check("what only asks for a look is told once it has stood an hour, what is ne
 R.check("a pump that reads cooling for a moment is no message; one that does for ten minutes is",
         _mp_wait["mode"] == [[], [], [600.0], [], ["pump_mode_cooling"]], f"{_mp_wait['mode']}")
 R.check("the hour runs out on a clock of its own while no update succeeds, and an event waits for one that does (live review, M4)",
-        _mp_wait["failing"] == [[], [3600.0], [], [1800.0], [1800.0], ["price_feed_stale"], [], ["input_stale:x"]], f"{_mp_wait['failing']}")
+        _mp_wait["failing"] == [[], [3600.0], [], [1800.0], [1800.0], ["price_feed_stale"], [], [], ["input_stale:x"]], f"{_mp_wait['failing']}")
 R.check("a step safety releases from a manual plan is told at once, as is a month's receipt: neither waits for what may end (live review, M4)",
         _mp_wait["manual"] == [["manual_plan:space"], []] and _mp_me.stands_for("receipt") == _MpTd(0), f"{_mp_wait['manual']}")
 R.check("a house that turns cold while no update succeeds is told of as in any other, and again (live review, M5)",
