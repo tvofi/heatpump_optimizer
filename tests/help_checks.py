@@ -557,9 +557,15 @@ R.check("the report prints numbers and the program's own words alone: a planted 
         not any(word in _hpr_text for word in ("anna", "Anna", "secret", "E7", "07:00", "7.25", "your_choice.away", "holds.quiet", "reason=away"))
         and "why_heat.heat reason=other" in _hpr_text and "sensors.problem role=indoor_temp_entity problem=other age=3" in _hpr_text
         and "rooms.now zone=house c=17.5" in _hpr_text and "pump.fault" in _hpr_text and _hpr_text.startswith("Heat pump optimizer 13.0.0"), _hpr_text[:900])
+_hp_dt.freeze(_hp_dt.utcnow())  # the report holds the plan's age: both answers are asked at one moment
+try:
+    _hpr_twice = (_hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_live), "a", "en", True))["report"],
+                  _hp_asyncio.run(_hp_options.async_step_help_page())["description_placeholders"]["page"])
+finally:
+    _hp_dt.freeze(None)
 R.check("only the administrator's answer holds the report, and the options page shows it to copy",
         "report" in _hp_admin and "report" not in _hp_member and "sensor." not in _hp_admin["report"]
-        and "```\n" + _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_live), "a", "en", True))["report"] in _hp_shown["description_placeholders"]["page"], f"{_hp_admin.get('report')}"[:500])
+        and "```\n" + _hpr_twice[0] in _hpr_twice[1], f"{_hp_admin.get('report')}"[:500])
 _hpr_v = lambda rule, state: _hp_setup.Verdict(rule, ("x",), state)
 _hpr_owner = FakeEntry(data={})
 _hpr_before = _hp_setup.checked(_hpr_owner)
