@@ -51387,6 +51387,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
+        ("entry_tasks.py", "_last_save"): 1,  # each runs once in a run
         ("off_restore.py", "_warn_waiting"): 1,
         # Once per stop or removal the switch did not answer, and once per setup after one.
         ("off_restore.py", "async_let_go"): 1, ("off_restore.py", "async_setup"): 1,
@@ -51694,7 +51695,7 @@ _R12_LATCH_OWNERS = {
     "self._issue_hass",
     # a store ``save_held`` writes, built with the record or coordinator that holds it, never None
     "store", "self.store", "self._store", "rec.store", "held.store",
-    "self._ledger_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
+    "self._ledger_store", "self._price_model_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
     "self._snapshot_store", "self.profile_store", "self.draws_store",
 }
 
@@ -53675,12 +53676,9 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_price_shape'): ('non_parameter', 'exogenous spot-price day profile; not coupled to thermal/DHW covariates'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_accuracy'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_accuracy.save'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_ledger'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_ledger.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_price_model'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_price_model.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_snapshots'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_update_data'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_watch_learning_drift'): ('non_parameter', _R11_CL_WHY["orch"]),
