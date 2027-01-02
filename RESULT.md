@@ -1,4 +1,4 @@
-Design done: a730290adc16098db3268549fdbbc4796e04042d
+Design done: 0276afdb72513e1385e5b1a2f2cbd32172400aad
 # R13-HYBRID-SOURCE: who makes the hot water, one answer
 Note: `design.md` on `refs/heads/design/r13-hybrid-source`; the prototype, its probes and their output are under `spike/`. Base `ec1084575a6c`, the hot-water step in progress. The step pass has no branch yet; section 7 names what to re-read when it has one.
 
@@ -22,3 +22,4 @@ Note: `design.md` on `refs/heads/design/r13-hybrid-source`; the prototype, its p
 - Hygiene stays the pump's; Off, Comfort and Boost hand the tank to the pump as today; with no probe reading the wood advisor says it waits for the tank instead of "none".
 
 **Open points:** a source that holds the tank within 3 K (district heat) stays handed back after one failure until the season switch or a restart; free solar power does not go into a tank the source holds; a charge shorter than a cycle needs the time the pass last saw one (section 7).
+**Not measured:** the repository's suites on the prototype; #5170's harness beyond one plant (8 of its 48 cells); a real Home Assistant. Designed but not prototyped: the advisor's wait without a reading, the log line, the silent set-point advice.
