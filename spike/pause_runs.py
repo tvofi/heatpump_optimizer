@@ -50,6 +50,9 @@ HOUSES = {
     "two zones, smart valve": ({**LOWER, "mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0, "mixing_valve_target": 21.0, "mixing_valve_write_entity": "number.valve"}, ()),
     "reads only": ({"pump_duty_mode": "observe"}, ("heat_pump_switch_entity",)),
 }
+PUMPS = {"space_circulation_pump_entity": "switch.space_pump", "vvc_pump_entity": "switch.vvc", "compressor_freq_entity": "number.hz"}
+EXTRA = {"number.valve": ("20", {"min": 10, "max": 35, "step": 0.5}), "switch.space_pump": ("on", {}), "switch.vvc": ("on", {}),
+         "number.hz": ("45", {"min": 20, "max": 90, "step": 1})}
 COMMANDED = ("switch.hp", "select.mode", "number.dhw", "number.flow", "number.valve")
 
 
@@ -98,8 +101,8 @@ async def booted(mode="auto", house="all entities", **k):
     cfg, drop = HOUSES[house]
     r = Rig({**cfg, **k.pop("cfg", {})}, drop=drop, price=k.pop("price", lambda t: 3.0 if t.hour % 2 else 0.3), **k)
     r.vals["sensor.indoor"] = ("21.6", "°C")
-    if "number.valve" in str(cfg):
-        r.act["number.valve"] = ("20", {"min": 10, "max": 35, "step": 0.5})
+    r.act.update({e: v for e, v in EXTRA.items() if e in str(r.entry.data)})
+    if "sensor.lower" in str(cfg):
         r.vals["sensor.lower"] = ("21.0", "°C")
     await r.start()
     if mode != "auto":
@@ -163,14 +166,14 @@ def press():
     print("press totals:", tot)
 
 
-async def _away(entity, back, watch):
-    r = await booted("auto")
+async def _away(entity, back, watch, house="all entities", cfg=None, first=None):
+    r = await booted("auto", house, cfg=cfg or {})
     real = off_restore.unanswered
     if not watch:
         off_restore.unanswered = lambda *_a: []
     try:
         if entity not in on_optimizer(r):
-            return "not held"
+            return f"not held; held {on_optimizer(r)}"
         was = r.act[entity]
         r.act[entity] = ("unavailable", was[1]); r.touch()
         await r.ents["switch.pause"].async_turn_on()
@@ -201,6 +204,15 @@ def away():
         for back in (7, 16):
             for watch in (False, True):
                 print(f"{entity:12} answers {back:2} min after the press, {'owed entities watched' if watch else 'as the ledger alone  '}: {asyncio.run(_away(entity, back, watch))}", flush=True)
+
+
+def others():
+    """The same for held entities the optimizer never reads as an input: the valve's set-point, the circulation pumps, the frequency."""
+    for entity, house, cfg in (("number.valve", "two zones, smart valve", {}), ("switch.space_pump", "all entities", PUMPS),
+                               ("switch.vvc", "all entities", PUMPS), ("number.hz", "all entities", PUMPS)):
+        for back in (7, 16):
+            for watch in (False, True):
+                print(f"{entity:17} answers {back:2} min after the press, {'owed entities watched' if watch else 'as the ledger alone  '}: {asyncio.run(_away(entity, back, watch, house, cfg))}", flush=True)
 
 
 async def _end(length, act, whole):
@@ -314,7 +326,7 @@ async def _early(waits):
     """Home Assistant starts in a pause; a person chooses Comfort before the stored pause has been read."""
     r = await booted("economy")
     await r.ents["switch.pause"].async_turn_on(); await r.drain(); await r.settle()
-    real, gate = boost.restore, asyncio.Event()
+    real, gate, old = boost.restore, asyncio.Event(), r.c
 
     async def late(coord):
         await gate.wait()
@@ -326,7 +338,8 @@ async def _early(waits):
         task = asyncio.ensure_future(r.restart(minutes=5))
         for _ in range(200):
             await asyncio.sleep(0)
-            if r.entry.runtime_data is not None and getattr(r.entry.runtime_data, "_accuracy_store", None) is not None and boost._RESTORES.get(r.c) is not None:
+            new = getattr(r.entry, "runtime_data", None)
+            if new is not None and new is not old and boost._RESTORES.get(new) is not None:
                 break
         chosen = asyncio.ensure_future(r.c.async_set_mode("comfort", refresh=False))
         for _ in range(200):
