@@ -62835,7 +62835,7 @@ _g5_sw.owned = [_G5_SWITCH]
 _asyncio.run(_g5_sw.release_blind())
 R.check(
     "a switch with no state is not written, is not a failed write, and is not claimed",
-    _g5_nostate_on == (False, [], False, []),
+    _g5_nostate_on == (False, [], None, []),
     f"(returned, calls, failed, owned)={_g5_nostate_on}",
 )
 R.check(
@@ -70640,7 +70640,6 @@ _P5_DISPOSED = {
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
     "_record_rescue": "an electric rescue happened whatever learning is frozen (#4434)",
-    "async_start": "clears the watch where nothing measures a COP; no evidence enters",
     "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
     "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",
