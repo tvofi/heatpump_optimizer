@@ -287,6 +287,15 @@ INVENTORY: dict[str, Entry] = {
         "async_added_to_hass stands for upstream's, which restores the last press",
         absent=("async_press_action",),
     ),
+    # -- components.calendar ------------------------------------------------
+    "homeassistant.components.calendar.CalendarEntity": H(
+        "attribute defaults only, plus the helpers Entity base; event raises "
+        "NotImplementedError as upstream does"
+    ),
+    "homeassistant.components.calendar.CalendarEvent": S(
+        "start, end and summary alone; upstream also checks the order of the "
+        "two stamps and their zones, and holds description and location"
+    ),
     # -- components.climate -------------------------------------------------
     "homeassistant.components.climate.ClimateEntityFeature": H("integer flags, probed"),
     "homeassistant.components.climate.HVACMode": H("string constants, probed"),
