@@ -15390,6 +15390,10 @@ R.check("... measured where a thermometer reads (the indoor one for the first zo
 R.check("... each zone's own limits and whether anything heats it",
         [(r["target_c"], r["min_c"], r["heated"]) for r in _zp_rows] == [(20.0, 18.0, True), (20.0, 17.9, True), (20.0, 17.8, False)],
         f"{[(r['target_c'], r['min_c'], r['heated']) for r in _zp_rows]}")
+_zp_paged = _zp_cycle(tuple(_zp_replace(g, sensor_entity=None) for g in _zp_groups(3)))[2]["zones"]
+R.check("... a later zone with no thermometer of its own (the options page's kind) takes no reading from the indoor one",
+        [(r["measured"], r["age_minutes"] is None) for r in _zp_paged] == [(True, False), (False, True), (False, True)],
+        f"{[(r['measured'], r['age_minutes'], r['temperature']) for r in _zp_paged]}")
 _zp_dhw = _zp_sensor.DHWHeatingPlanSensor(_zp_coord, FakeEntry(data={})).extra_state_attributes
 _zp_none = _zp_cycle(())[2]
 R.check("zones, null control: the hot-water plan and a house without groups show neither attribute",
