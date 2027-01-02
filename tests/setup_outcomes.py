@@ -2907,8 +2907,8 @@ def reach_of(rows: list[dict[str, Any]], built: list[Mapping[str, Any]], curated
     """The reach map of the houses that ran."""
     keys = ("tier", "axis_a", "axis_b", "cpu_s", "funcs")
     return build_reach_artifact(
-        built, [{"i": r["i"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "breadth" and r["funcs"]],
-        curated, [{"id": r["job_id"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "curated" and r["funcs"]])
+        built, [{"i": r["i"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "breadth" and r["axis_a"]],
+        curated, [{"id": r["job_id"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "curated" and r["axis_a"]])
 
 
 def run_pass0_probes() -> list[str]:
