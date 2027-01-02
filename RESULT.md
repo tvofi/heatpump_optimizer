@@ -33,13 +33,13 @@ one_fact_checks.py, with the same result on the joined tree and on the settings 
 | room-limit-32 | three texts agree; rows written |
 | solar-gain-range | one text agrees; rows written |
 | boost-hours (R13-TIMED-WISH) | the form's 15 and 480 minutes agree; check written |
-| wood-price-min (R13-SETTINGS-TABLE) | differs on main (form 1 to 10000, action 0 to 10000 times the money scale); cured on the settings branch |
+| wood-price-min (R13-SETTINGS-TABLE) | differs on main (form 1 to 10000, action up to 10000 times the money scale). The settings branch cures the upper end; its form still starts at 0.01 where the action takes any price above 0 |
 | zone-names-and-traces (R13-NZONE-PUBLISH) | still read by the card and written by nobody |
 
 Every check finds a planted move: on both sides for the defaults, the modes and channels, the nine text numbers, the wood price and the compressor text, on one side for the rest.
 The text rows have the shape of `flow_number_pins()` in tests/doc_claims.py and are judged by that file's own function. The placeholders the plan asks for in strings.json are then not needed, and the group's edits come down to optimizer.py, boost.py and tests.
 Translations: of 252 English texts with a number in digits, da, de, fi and nb differ in 1 and sv in 4, none of them a fact of this group (translated_numbers.py). I found no existing check of this; a rule with four named exceptions would hold it.
-In no row of the plan: sensor.py 2971 to 2973 types the peak tariff's defaults 45.0, 60 and 3 again as fallbacks; equal today, check written. The docs repeat the 32 (configuration.md 293, 1339) and the solar range (configuration.md 1743, how-it-works.md 1529); they agree, check written.
+In no row of the plan: sensor.py 2971 to 2973 types the peak tariff's defaults 45.0, 60 and 3 again as fallbacks; equal today, check written. The docs repeat the 32 (configuration.md 293, 1339) and the solar range (configuration.md 1743, how-it-works.md 1529); they agree, check written. On main the form and the action also take different ranges for `buffer_cooling_rate`; the settings branch cures that.
 
 ## 4. First failing tests
 No field of `OptimizationConfig` types a number a constant holds: red, 13 fields. boost.py reads the channel names from manual_plan.py: red, 2 names. The comparison of section 1: red on card helpers (20 steps) and on main (4). Every other check is green the day it is written, because nothing differs, so only a planted move proves it.
@@ -54,5 +54,6 @@ A bare 0.05 kW in accuracy.py 391 and 682, freq_control.py 187 and room_source.p
 - `PLAN_STEP_MINUTES` is an int and the field a float; joined as it is, a published 15.0 could become 15. Not measured.
 - `buffer_cooling_rate` 0.0 against the constant's 6.0 is not a difference: 0.0 asks the model to work the rate out from the tank.
 - The settings branch and one fit both rewrite the refusals in sysid.py, two conflicts. With one fit's side kept the count is still 25.
+- The second script of D7-s3-01, m8_ranges.py on the finder's branch, reads `config_flow.option_range`. The settings table moves that function to setting_ranges.py and the script stops with an AttributeError there; it runs once pointed at the new home.
 - Only the closing text groups and R12-CLASS-CLOSE-PRODUCT wait for this group, so it holds up no product work.
-Left: tell the builder of card helpers (section 1) and count such steps on a real plan; the harness of D7-s3-01 (#5396), not found on main or on the finder's branch; whether the prework two-rules patches have landed; the joins in config_flow.py, setup_page.py and sysid.py, counted but not read; the settings-table rows the card comparison holds, not re-run; whatif-limits, raised-floor-reason and next-sensor, not read.
+Left: tell the builder of card helpers (section 1) and count such steps on a real plan; what the prework two-rules decided (its branch holds nothing that main lacks); the joins in setup_page.py and sysid.py, counted but not read; the settings-table rows the card comparison holds, not re-run; whatif-limits, raised-floor-reason and next-sensor, not read.
