@@ -74201,7 +74201,7 @@ def _r10s_solve(run=None):
     )
     runs, live, committing = [], [], []
     real_sm = _r10s_optmod._scoped_minimize
-    real_traj = _r10s_Model.simulate_trajectory_batch
+    real_traj = _r10s_Model.simulate_trajectory
     real_commit = _r10s_optmod._commit_runs
 
     def commit(*a, **k):
@@ -74211,10 +74211,10 @@ def _r10s_solve(run=None):
         finally:
             committing.pop()
 
-    def traj(self, state, power, *a, **k):
-        for rec in live:  # one plan alone; runs overlap, one thread each
-            rec["scalar"] += len(power) == 1 and rec["thread"] == _r10s_threads.get_ident()
-        return real_traj(self, state, power, *a, **k)
+    def traj(self, *a, **k):
+        for rec in live:
+            rec["scalar"] += rec["thread"] == _r10s_threads.get_ident()  # runs overlap, one thread each
+        return real_traj(self, *a, **k)
 
     def sm(fun, x0, *a, **kw):
         rec = {
@@ -74231,7 +74231,7 @@ def _r10s_solve(run=None):
 
     with _r10s_mock.patch.object(_r10s_optmod, "_scoped_minimize", sm), \
             _r10s_mock.patch.object(_r10s_optmod, "_commit_runs", commit), \
-            _r10s_mock.patch.object(_r10s_Model, "simulate_trajectory_batch", traj), \
+            _r10s_mock.patch.object(_r10s_Model, "simulate_trajectory", traj), \
             (_r10s_mock.patch.object(_r10s_optmod, "_lbfgsb_run", run, create=True)
              if run is not None else _r10s_ctx.nullcontext()):
         res = opt.optimize(inputs=solve_inputs(

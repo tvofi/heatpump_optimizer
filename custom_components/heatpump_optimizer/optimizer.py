@@ -151,7 +151,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, plan_breach, runs, work
-from .lockstep import batch_scores, ranked_starts, run_together, scored_outcomes
+from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -272,6 +272,7 @@ def _descend(
     pair = _descent_pair(opt, objective, objective_batch, descent)
     res = _multi_start_minimize(
         pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+        free_batch=partial(pair[1], held=False),
         **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
            if opt.model.params.nzone_active else {}))
     return res
@@ -1568,6 +1569,38 @@ def _lbfgsb_restart(
     return best
 
 
+class _Descents:
+    """Multi-start runs on ``free`` (supply ceiling lifted) until one ends on refused heat (#4859).
+
+    Refused heat warms nothing, so the law flattens starts over the ceiling; where ``objective`` agrees with ``free``,
+    the run stands, else that start and every later one re-run under the law. With no ``law`` batch, scipy differences ``objective``."""
+
+    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int, memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = None, cap: int | None = None) -> None:
+        self.objective, self.law, self.scope, self.cap = objective, law, (bounds, args, maxiter), cap
+        self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
+        free_memo, self._law_memo = ({}, {}) if memos is None else memos
+        self.memo: dict[bytes, Any] = self._law_memo if self.batch is self.law else free_memo
+        self.lifted, self.lawful = 0, 0  # evaluations of the runs without the ceiling and under it, their restarts aside
+
+    def run(self, x0: np.ndarray) -> Any:
+        bounds, args, maxiter = self.scope
+        while True:
+            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo, self.cap)
+            evaluations = int(getattr(res, "nfev", 0))
+            self.lifted, self.lawful = (
+                (self.lifted, self.lawful + evaluations) if self.batch is self.law else (self.lifted + evaluations, self.lawful))
+            if self.cap is None or evaluations < self.cap:
+                res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
+            if self.batch is self.law:
+                return res
+            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
+            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
+            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
+            if free == self.objective(res.x, *args):
+                return res
+            self.batch, self.memo = self.law, self._law_memo
+
+
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
@@ -1596,7 +1629,7 @@ def _with_group_continuation(
     batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
     opt._floor_l1_scale = 1.0 / len(zone_table(params))
     try:
-        best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch)
+        best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
     finally:
         opt._floor_l1_scale = 1.0
     return [np.asarray(best.x, dtype=float), cands[first]]
@@ -1633,6 +1666,7 @@ def _multi_start_minimize(
     move_starts: Callable[[list[np.ndarray], int], list[np.ndarray]] = (
         lambda candidates, maxiter: candidates
     ),
+    free_batch: Callable[..., Any] | None = None,
 ) -> Any:
     """Run L-BFGS-B from several starting points in ``lockstep`` and keep the lowest.
     Scores candidates to rank them, refines all side by side, and keeps a one-entry scalar memo (#288)."""
@@ -1649,31 +1683,38 @@ def _multi_start_minimize(
             _memo_val = float(objective(x, *a))
         return _memo_val
 
-    # A wide solve runs its starts one after the other on one memo: side by side each would hold its own.
-    shared_memo: dict[bytes, Any] | None = {} if len(bounds) >= 64 else None
-    score_batch = _batch_scorer(batch_objective, bounds, args) if shared_memo is not None else None
+    shared_memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = ({}, {}) if len(bounds) >= 64 else None
+    score_batch = _batch_scorer(batch_objective, bounds, args) if shared_memos is not None else None
     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates, score_batch)
     taken, cap = work.current().descents(len(starts), len(starts[0]))
-    evaluations = [0] * taken
+    starts = starts[:taken]
+    kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
 
-    def descend(index: int, shared: Any) -> Any:
-        """One start's run and its polish (#1208, #1463); a run the work meter cut short is not polished."""
-        batch, memo = shared(batch_objective), dict[bytes, Any]() if shared_memo is None else shared_memo
-        res = _lbfgsb_run(memoized, batch, starts[index], bounds, args, maxiter, memo, cap)
-        evaluations[index] = int(getattr(res, "nfev", 0))
-        return res if cap is not None and evaluations[index] >= cap else _lbfgsb_restart(
-            res, memoized, bounds, args, maxiter, batch, memo)
+    def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
+        own = kept[index] = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter, shared_memos, cap)
+        batch = own.batch
+        try:
+            return own.run(starts[index]), law or own.batch is not batch
+        finally:
+            if shared_memos is None:
+                own.memo.clear()
 
-    works = [partial(descend, index) for index in range(len(evaluations))]
-    with _one_blas_thread():  # runs that overlap would give back each other's count
-        outcomes = run_together(works) if shared_memo is None else [run_together([run])[0] for run in works]
-    ended, last_error = scored_outcomes(outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memo)
+    try:
+        with _one_blas_thread():  # runs that overlap would give back each other's count
+            outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
+        # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
+        ended, last_error = scored_outcomes(
+            outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,
+        )
+    finally:
+        if shared_memos is not None:
+            shared_memos[0].clear(); shared_memos[1].clear()
     if not ended:
         raise last_error or ValueError("all starting points failed")
     ended.sort(key=lambda end: end[0])
     best = ended[0][1]
     best.fun = ended[0][0]  # a failed line search leaves another point's value
-    best.evaluations = sum(evaluations)
+    best.evaluations = evaluations_in_order([kept[index] for index in sorted(kept)])
     best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
@@ -5088,6 +5129,7 @@ class HeatPumpOptimizer:
             dhw_plan_power: np.ndarray | None = None,
             avail: np.ndarray | None = None,
             descent: str | None = None,
+            held: bool = True,
             scored: list[slot_drivers.PlanScore] | None = None,
         ) -> np.ndarray:
             """Each of B schedules' total cost with predictive weather anticipation (issue #97).
@@ -5098,7 +5140,7 @@ class HeatPumpOptimizer:
             """
             space_matrix, dhw_plan_power, heat_matrix, grid_power, drawn = _shipped_and_received(
                 self, space_matrix, dhw_plan_power, avail, descent)
-            traj = batch_walk(heat_matrix, dhw_plan_power, full_tracks=False)
+            traj = batch_walk(heat_matrix, dhw_plan_power, held=held, full_tracks=False)
             return self._cost_terms_batch(
                 traj, drawn,
                 level_cost=_plus_term(
@@ -5146,13 +5188,14 @@ class HeatPumpOptimizer:
             self.model, h.initial_state, ua_mean(self.model.params, self.target), initial_power,
             ref.baseline_power, h.prices, bounds, p_max, h.dt)
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
+        free_batch = partial(descent_batch, held=False)
         move_starts = (
             partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
-            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, descent_batch), bounds, score_batch=descent_batch))
+            if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
-                descent, starts, bounds, maxiter=200, batch_objective=descent_batch, move_starts=move_starts)
+                descent, starts, bounds, maxiter=200, batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch)
             optimal_power = _commit_runs(
                 self, h, (bounds, objective, objective_batch, None),
                 [_committed_ends(self, result), _lower_bound_start(bounds)], None, 200,

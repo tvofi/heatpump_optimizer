@@ -101,17 +101,18 @@ class Watch:
     def __init__(self, committed: bool = True, tails: bool | None = None, hysteresis_k: float | None = None):
         self.committed, self.tails, self.hysteresis_k = committed, tails, hysteresis_k
         self.builds: list[dict] = []
-        self.opt = None
+        self.owed = None  # what the solve owes the tank at each step's end
 
     def __enter__(self):
         self.kept = {"solve": om.HeatPumpOptimizer.optimize}
         watch = self
 
         def solve(opt, *, inputs):
-            watch.opt = opt
             if watch.hysteresis_k is not None:
                 inputs = replace(inputs, state=replace(inputs.state, dhw_start_hysteresis_k=watch.hysteresis_k))
-            return watch.kept["solve"](opt, inputs=inputs)
+            res = watch.kept["solve"](opt, inputs=inputs)
+            watch.owed = (res if hasattr(res, "_dhw_requirement") else opt)._dhw_requirement
+            return res
 
         om.HeatPumpOptimizer.optimize = solve
         if not HAS_STAGE:
@@ -164,9 +165,9 @@ class Watch:
             dc.charge_refusal, dc._StoreProgram.plan = self.kept["refusal"], self.kept["plan"]
 
 
-def solve_line(label: str, got, opt, floor: float = 1.0) -> None:
+def solve_line(label: str, got, owed, floor: float = 1.0) -> None:
     space, dhw = np.asarray(got["power_schedule"], float), np.asarray(got["dhw_power_schedule"], float)
-    gap = float(np.max(np.asarray(opt._dhw_requirement) - np.asarray(got["dhw_temp_trajectory"], float)[1:]))
+    gap = float(np.max(np.asarray(owed) - np.asarray(got["dhw_temp_trajectory"], float)[1:]))
     print(f"{label}: charges {charges(dhw)}, hot-water steps under the floor {low(dhw, floor)[0]}"
           f" (not a charge's last {low(dhw, floor)[1]}), combined {low(space + dhw, floor)[0]}"
           f" ({low(space + dhw, floor)[1]}), worst gap {gap:.3f} K,"
@@ -197,7 +198,7 @@ def fixtures() -> int:
         for committed in (True, False) if HAS_STAGE else (True,):
             with Watch(committed) as w:
                 got = golden.capture(name, golden.SCENARIOS[name])
-            solve_line(f"{name} {'committed' if committed and HAS_STAGE else 'uncommitted'}", got, w.opt)
+            solve_line(f"{name} {'committed' if committed and HAS_STAGE else 'uncommitted'}", got, w.owed)
             build_lines(w.builds)
     return 0
 

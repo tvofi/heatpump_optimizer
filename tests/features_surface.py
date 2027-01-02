@@ -830,7 +830,7 @@ def _br_around(engaged, solved):
     with _BrSwap(_br_legs, serve_solved=lambda space, bounds, _dhw, _floor, _rule, around: (around("served", bounds), "boxed")), \
             _BrSwap(_br_opt, _engaged=lambda _opt: engaged, _duty_floor=lambda _opt: None, _leg_rule=lambda _opt: None,
                     _resolved_runs=lambda *_args: solved, _lbfgsb_run=lambda *_args: SimpleNamespace(x=[7.0])):
-        got, scope = _br_opt._served_space(None, "space", ("bounds", "objective", "batch", None), None, 5)
+        got, scope = _br_opt._served_space(SimpleNamespace(config=_br_opt.OptimizationConfig()), "space", ("bounds", "objective", "batch", None), None, 5)
     return got if isinstance(got, str) else got.tolist(), scope
 
 

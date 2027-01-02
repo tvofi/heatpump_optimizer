@@ -11415,35 +11415,56 @@ R.check("a day whose every price is 0, or below it, is solved as any other: a pl
 
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
 R.section("The work limit counts what one start after the other runs")
+from functools import partial as _wl_partial  # noqa: E402
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
-def _wl_house(together, outlet, outdoor, slab, phase):
-    """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how many starts ran at a time."""
-    spent, side, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
+def _wl_house(run_in_order, outlet, outdoor, slab, phase):
+    """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
+    ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
 
     def descended(*args, **kwargs):
         res = descend(*args, **kwargs)
         spent.append(res.evaluations)
         return res
 
+    def noted(work, count):
+        def start(index, law, shared):
+            out = work(index, law, shared)
+            ran.append((index, law, out[1]))
+            return out
+        return run_in_order(start, count)
+
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_together", lambda works: side.append(len(works)) or together(works)), \
-            _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
+    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
             prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
-    return np.asarray(res.power_schedule).tobytes(), sum(spent), max(side)
+    return np.asarray(res.power_schedule).tobytes(), sum(spent), ran
 
 
-_wl_pairs = [(_wl_house(_wl_together, *house), _wl_house(lambda works: [_wl_together([work])[0] for work in works], *house))
+def _wl_alone(work, count):
+    """``run_in_order`` as it was before the starts ran side by side."""
+    ran = []
+    for i in range(count):
+        ran += _wl_together([_wl_partial(work, i, any(not isinstance(o, Exception) and o[1] for o in ran))])
+    return ran
+
+
+_wl_pairs = [(_wl_house(_dsp_om.run_in_order, *house), _wl_house(_wl_alone, *house))
              for house in ((31.0, 0.0, 23.0, 3), (30.5, 2.0, 22.0, 3), (31.5, 2.0, 22.0, 0), (31.5, 2.0, 23.0, 3))]
-R.check("starts side by side ship the plan of one after the other and spend the same of the work limit",
-        all(side == one and side[1] > 0 and side[2] > 1 for side, one in _wl_pairs), f"{[(side[1:], one[1:]) for side, one in _wl_pairs]}")
+_wl_twice = [{i for i, law, _ in side[2] if law and (i, False, False) in side[2]} for side, _ in _wl_pairs]
+_wl_turned = [[i for i, law, turned in side[2] if turned and not law] for side, _ in _wl_pairs]
+R.check(
+    "starts side by side ship the plan of one after the other and spend the same of the work limit, where starts ran twice and where one turned behind another",
+    all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
+    and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
+    f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
+)
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
 import itertools as _nz_it  # noqa: E402
@@ -12313,14 +12334,15 @@ _nz_three = [_NzSpec("a", "a", area_share=1.0), _NzSpec("b", "b", area_share=2.0
 _nz_o3 = _nz_opt(_nz_three)
 
 
-def _nz_priced(rows, *args):
+def _nz_priced(rows, *args, held=True):
     """A batch whose lowest point moves with the linear floor price, as a zone group's does."""
     return np.sum((np.atleast_2d(rows) - 2.0 * _nz_o3._floor_l1_scale) ** 2, axis=1)
 
 
 _nz_kept = _dsp_om._multi_start_minimize(
     lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
-    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3))
+    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3),
+    free_batch=_dsp_om.partial(_nz_priced, held=False))
 R.check(
     "a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)",
     np.all(np.abs(_nz_kept.ends - 2.0) < 1e-2) and _nz_o3._floor_l1_scale > 0.999, repr(_nz_kept.ends),

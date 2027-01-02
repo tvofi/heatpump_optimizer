@@ -10030,6 +10030,21 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     except ValueError:
         rs_raised = True
 
+    sleeps1: list[float] = []
+    sleeps: list[float] = []
+    calls_order: list[tuple[int, bool]] = []
+    with mock.patch.object(ls.time, "sleep", side_effect=sleeps1.append):
+        ls.run_in_order(lambda i, l, _s: (i, False), 1)
+    with mock.patch.object(ls.time, "sleep", side_effect=sleeps.append):
+        ord_res = ls.run_in_order(lambda i, l, _s: (calls_order.append((i, l)), (f"r{i}:{l}", i == 1))[1], 3)
+
+    law_fn = object()
+    ev = ls.evaluations_in_order([
+        SimpleNamespace(lawful=2, lifted=3, batch=object(), law=law_fn),
+        SimpleNamespace(lawful=4, lifted=5, batch=law_fn, law=law_fn),
+        SimpleNamespace(lawful=1, lifted=7, batch=object(), law=law_fn),
+    ])
+    seq_res = ls.run_sequentially(lambda i, law, _s: ((i, law), i == 0), 3)
     return {
         "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 97 and _unstarted_stopped,
         "lockstep: chunking keeps 97 together and splits 98": (
@@ -10047,6 +10062,16 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
             rs_calls == [2] and float(rs_one[0][0]) == 2.0
             and [float(x[0]) for x in rs_two] == [1.0, 3.0]
             and [float(x[0]) for x in rs_fb] == [1.0, 3.0] and rs_raised
+        ),
+        "lockstep: run_in_order sleeps only multi-part and reruns overtaken lane": (
+            sleeps1 == [] and bool(sleeps) and all(s == 0.002 for s in sleeps)
+            and ord_res == [("r0:False", False), ("r1:False", True), ("r2:True", False)]
+            and (2, False) in calls_order and (2, True) in calls_order
+        ),
+        "lockstep: evaluations_in_order, _turned, run_sequentially exact": (
+            ev == 15 and ls._turned([RuntimeError("x"), ("a", False)]) is False
+            and ls._turned([RuntimeError("x"), ("a", True)]) is True
+            and seq_res == [((0, False), True), ((1, True), False), ((2, True), False)]
         ),
     }
 
@@ -14957,8 +14982,8 @@ def _brc_sweep30_pins() -> dict[str, bool]:
         return bool(called)
     out["init.async_migrate_entry minor<4"] = asyncio.run(_chk_mig(3)) is True and asyncio.run(_chk_mig(4)) is False
     p_dl = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0, dhw_tank_volume=100.0)
-    dl_big = vs.direct_limits(p_dl, 100.0)
-    dl_zero = vs.direct_limits(p_dl, 0.0)
+    dl_big = vs.direct_limits(p_dl, 100.0, held=True)
+    dl_zero = vs.direct_limits(p_dl, 0.0, held=True)
     out["valve_store.direct_limits clamps"] = dl_big.sure < dl_big.ua and float(dl_zero.sure) > 0.0 and bool(np.isfinite(dl_zero.sure))
     ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=-2.0)
     ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=0.0)
@@ -19910,6 +19935,32 @@ def _r13_solve_record_pins() -> dict[str, bool]:
         temps[7] = 60.0 if plan[5] > 0 else 40.0
     with mock.patch("heatpump_optimizer.dhw_planner.DhwPlanner._dhw_extend_temps", staticmethod(deaf)):
         stalled = _sve_greedy([9.0, 9.0, 1.0, 9.0, 9.0, 2.0, 9.0, 9.0], {3: 50.0, 6: 50.0})
+    res = SimpleNamespace(x=ends[0], ends=ends)
+    kept_ends = []
+    for start, more in ((0.0, {"peak_count": 1}), (0.0, {}), (1.0, {"peak_price_per_kw": 0.0})):
+        opt = _ends_optimizer(start)[1]
+        opt.config = dataclasses.replace(opt.config, **{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, **more})
+        kept_ends.append(np.ndim(om._committed_ends(opt, res)))
+
+    def reference_heat(**gains):
+        """The electricity a thermostat draws on a mean day, and its cost over the horizon as a priced reference."""
+        from heatpump_optimizer import whatif
+        from profiles import solve_inputs
+        opt = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(dhw_enabled=False, **gains)), om.OptimizationConfig(horizon_hours=24, time_step_minutes=60))
+        given_inputs = solve_inputs(initial_state=ThermalState(room_temperature=21.0, slab_temperature=24.0), prices=1.5 + np.sin(np.arange(24) / 3.0), outdoor_temps=np.full(24, -5.0),
+                                    start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
+        caught = []
+
+        def priced(h, _solve):
+            try:
+                whatif._price_reference(opt, h, None)
+            except whatif._ReferencePriced as cost:
+                caught.append(float(cost.args[0]))
+            raise RuntimeError("priced")
+        with mock.patch.object(om, "_framed", lambda _o, h, solve: priced(h, solve)), contextlib.suppress(RuntimeError):
+            opt.optimize(inputs=given_inputs)
+        return opt.reference_day(given_inputs)[1], caught[0]
+    learned_heat, set_heat = reference_heat(internal_gains_profile=[1.0] * 24), reference_heat(internal_gains=1.0)
     with given(_stop_availability=lambda *_a: b):
         shared = om._with_stop_availability(lot, a, np.zeros(n), 4.0, sum, max)[1:]
     bill = tariff.PeakBilling(threshold_kw=1.0, price_per_kw=10.0, window_minutes=60, dt_hours=1.0, peaks_averaged=2, window_days=np.array([0, 0, 1, 1]))
@@ -19940,6 +19991,9 @@ def _r13_solve_record_pins() -> dict[str, bool]:
         "optimizer._descent_pair: a descent leaves the objective where a start costs, or where a bill averages fewer peaks than the horizon offers": (
             [tied(), tied(start=1.0, peak_price_per_kw=0.0), tied(peak_distinct_days=True, peak_count=2), tied(peak_distinct_days=True), tied(peak_count=1), tied(peak_price_per_kw=0.0)]
             == [True, True, True, False, False, False]),
+        "optimizer._committed_ends: every end is kept where a start costs or peaks can tie, the winner alone elsewhere": kept_ends == [1, 2, 2],
+        "optimizer.reference_day, whatif._price_reference: a day of people's heat learned at one level prices as the same heat configured does": all(
+            abs(one - other) < 0.02 * other for one, other in zip(learned_heat, set_heat)),
         "optimizer._shipped_and_received: the learned approach is left out of a descent that prices starts alone": [heat_read(0.0), heat_read(1.0)] == [[True, True], [True, False]],
         "optimizer._commit_runs: where no start costs the one plan ships as it is, and of several the one the objective scores lowest beside its hot water": (
             committed(alone) is alone and committed(ends).tolist() == [1.0, 2.0] and committed(ends, alone).tolist() == [3.0, 3.0]),
