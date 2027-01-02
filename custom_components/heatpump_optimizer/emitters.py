@@ -720,13 +720,11 @@ def loop_running(reader: Any) -> bool | None:
     The space circulation pump's entity and the house circuit's flow meter are asked: either one that reads off, or
     below :data:`LOOP_MIN_FLOW_KG_S`, says it stands, and unreadable entities say nothing.
     """
-    seen = None
     read_bool = getattr(reader, "read_bool", None)
-    if read_bool is not None:
-        pump = read_bool(CONF_SPACE_PUMP_ENTITY)
-        if pump.ok and pump.flag is False:
-            return False
-        seen = True if pump.ok and pump.flag else None
+    pump = read_bool(CONF_SPACE_PUMP_ENTITY) if callable(read_bool) else None
+    seen = pump.flag if pump is not None and pump.ok else None
+    if seen is False:
+        return False
     read_flow = getattr(reader, "read_flow_kg_s", None) or getattr(reader, "read", None)
     if read_flow is None:
         return seen
