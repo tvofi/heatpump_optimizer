@@ -9117,7 +9117,16 @@ _fk_limits = {
     "over a minute later": _r11ar_try(lambda: _fk_day("dsss", minutes=56, turns={**_fk_back, 45: _DHW_AL}, **_fk_sensor)),
     "over after Off and on again": _r11ar_try(
         lambda: _fk_day("dsss", minutes=29, every=7, off=(17, 19), turns={**_fk_back, 27: _DHW_AL}, **_fk_sensor)),
+    "over in an idle step, which a new plan then books for heating": _r11ar_try(
+        lambda: _fk_day("ds-", "dss", at=37, minutes=40, turns={**_fk_back, 30: _DHW_AL}, **_fk_sensor)),
+    "in hot water from the start, none sent yet": _r11ar_try(lambda: _fk_day("ss", turns={0: _DHW_AL, 7: "Heating"}, **_fk_sensor)),
 }
+_fk_wd = _oo_fc.FrequencyWatchdog(commanded=25.0)
+_fk_ahead = [_fk_wd.due(duty, "heat", kw, 9.0, lambda kw: 20.0 * kw, _R11AR_T0 + timedelta(minutes=m))
+             for duty, kw, m in (("heat", 2.0, 60), ("DHW", 1.0, 60), ("heat", 1.5, 60))]
+_fk_ahead.append(_fk_wd.due("heat", "DHW", 2.0, 9.0, lambda kw: 20.0 * kw, _R11AR_T0))
+R.check("#5209: a frequency booked ahead of a clock set back is of no known age: the one that stands is held, not it",
+        _fk_ahead == [40.0, 25.0, 30.0, 25.0], f"{_fk_ahead}")
 R.check(
     "#5209: a pump in the other duty is held to the limit of the running step, whatever frequency stands, and is sent its own duty's "
     "last frequency no later than two steps after the one that booked it, and none from before Off",
@@ -9132,6 +9141,8 @@ R.check(
         "over a minute later": [(0, 40.0, _DHW_AL), (15, 30.0, "Heating")],
         "over after Off and on again": [
             (0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (17, 70.0, "Heating"), (21, 30.0, "Heating")],  # 70: handed back at Off
+        "over in an idle step, which a new plan then books for heating": [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (37, 40.0, _DHW_AL)],
+        "in hot water from the start, none sent yet": [(7, 30.0, "Heating")],
     },
     f"{_fk_limits}",
 )
