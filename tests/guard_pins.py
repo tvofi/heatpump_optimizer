@@ -4256,7 +4256,7 @@ def _pin_68ef00f4():
     def run(pins):
         calls = []
 
-        def release(pins, short, over):
+        def release(pins, short, over, _run_on):
             calls.append(1)
             return np.flatnonzero(pins < 0.5)[:1]
 
@@ -4397,7 +4397,7 @@ def _svb_release(room_after, pins, dhw_after=None, dhw_pins=None, dhw_req=None):
         _dhw_requirement=None if dhw_req is None else np.array(dhw_req, dtype=float))
     asked = [None if own is None else np.array(own, dtype=float) for own in (pins, dhw_pins)]
     left = [None if own is None else own.copy() for own in asked]
-    h = SimpleNamespace(space_pins=left[0], dhw_pins=left[1], space_blocked=False, dhw_blocked=False, temp_min_bounds=np.full(n, 20.0))
+    h = SimpleNamespace(space_pins=left[0], dhw_pins=left[1], space_blocked=False, dhw_blocked=False, temp_min_bounds=np.full(n, 20.0), compressor_running=False)
 
     def never(*_plan):
         return np.full(n, -1.0)
@@ -5968,7 +5968,7 @@ def _svg_release(space=None, dhw=None, rounds_of=None):
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
     asked = []
 
-    def release(pins, short, over):
+    def release(pins, short, over, _run_on):
         water = over.func.__name__ == "_tank_over"
         asked.append(water)
         if rounds_of is None:
@@ -7862,7 +7862,7 @@ def _mpo_optimize(release, *, space_pins=None, dhw_pins=None, **params):
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
     asked = []
 
-    def rule(pins, short, over):
+    def rule(pins, short, over, _run_on):
         water = over.func.__name__ == "_tank_over"
         asked.append(water)
         return np.array(release(asked.count(water))[water], dtype=int)
@@ -19928,7 +19928,6 @@ def _r13_solve_record_pins() -> dict[str, bool]:
     def charged(**more):
         return tariff.peak_cost(np.array([3.0, 4.0, 2.0, 2.0]), np.zeros(n), dataclasses.replace(bill, **more))
     starts = om._start_cost_fn(lot, False)(np.array([[2.0, 0.0, 2.0, 0.0], [0.0, 0.0, 2.0, 2.0]]), None)
-    pinned_off = lot._safety_release_steps(SimpleNamespace(_dhw_requirement=None, dhw_temp_trajectory=[50.0] * 5), np.zeros(n), None, np.zeros(n))
     return {
         "dhw_planner._plan_dhw_cheapest_first: a charge that warms nothing is taken back and not tried again, and a later step is still bought": (
             np.flatnonzero(stalled).tolist() == [5]),
@@ -19948,7 +19947,8 @@ def _r13_solve_record_pins() -> dict[str, bool]:
         "optimizer._solve_space: the all-off arm is its lower bounds at their own score, undescended": shipped_off(om._OFF),
         "optimizer._start_cost_fn: a start price for each start, a row each, none on a descent": (
             starts.tolist() == [2.0, 1.0] and om._start_cost_fn(lot, False)(np.ones((1, n)), "relaxed") is None),
-        "optimizer._safety_release_steps: a plan without a requirement releases no hot-water step": pinned_off == ([], []),
+        "optimizer._release_pins: a plan without a requirement releases no hot-water step": (
+            _svb_release([22.0], [_SVB_NAN], dhw_after=[10.0], dhw_pins=[0.0]) == ([], [])),
         "optimizer._descent_pair: a descent leaves the objective where a start costs, or where a bill averages fewer peaks than the horizon offers": (
             [tied(), tied(start=1.0, peak_price_per_kw=0.0), tied(peak_distinct_days=True, peak_count=2), tied(peak_distinct_days=True), tied(peak_count=1), tied(peak_price_per_kw=0.0)]
             == [True, True, True, False, False, False]),
