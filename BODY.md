@@ -46,7 +46,7 @@ At 320 px the editor shows the first column whole and part of the second. The th
 
 ## Head
 
-13d8ce678a0c473cda6634f1eb724df168099d14
+1b25bbbff2f251428fa98cd149599f30f4c5d4b8
 
 ## Mutation proof
 
@@ -110,7 +110,7 @@ Architecture score: dS +0.0000 NULL
 At this head none of the card's own. Seen on the way:
 
 - The merge driver refused tests/golden/card_claimed_drift.txt when the day record, the write door and the hold list were joined: both sides had rewritten the three advisor states. Each of the three now keeps both reasons, and the count was measured again on the joined tree. The driver's refusal is the cheap detector; there is no cheaper one.
-- `tests/closure.py no-copies` is red on the joined tree and on the hold list's own tree without this branch: tests/config_flow_steps.py and write_door.py both have a function named `shows`. This branch touches neither file.
+- `tests/closure.py no-copies` was red on the first joined tree: tests/config_flow_steps.py and write_door.py both had a function named `shows`. The test's helper is now `step_shown`, in the hold list's own branch, and the check is green.
 - `layoutArrange` has a limit of 2 seconds and was red once on a server under load; it is green on the joined tree.
 
 ## Forward-carry

@@ -1,4 +1,4 @@
-Fix done: step 1 13d8ce678a0c473cda6634f1eb724df168099d14
+Fix done: step 1 1b25bbbff2f251428fa98cd149599f30f4c5d4b8
 
 R13-CARD-HOUSE, steps 2 (one grid, approved at 3db7703bb9) and 1 (colours), on refs/heads/handoff-wip/r13-card-house. BODY.md and TITLE.txt are for both as one pull request; BODY-step2.md and TITLE-step2.txt are for step 2 alone at 3db7703bb9. The day record, the write door and the hold list (2f84075bd9) are merged in.
 
@@ -11,6 +11,7 @@ R13-CARD-HOUSE, steps 2 (one grid, approved at 3db7703bb9) and 1 (colours), on r
 
 - 9f7acaa252, the delta review's point: the text of the README's and the front page's first picture no longer names a heat price.
 - 13d8ce678a, the merge of 2f84075bd9. One conflict, in tests/golden/card_claimed_drift.txt: advisor_page, advisor_empty and advisor_feedback were rewritten on both sides. Each keeps both reasons, and the headings of both sides stay. The 51 names were the same on both sides.
+- 1b25bbbff2, the merge of 32b618e597: the test helper `shows` is now `step_shown`. Nothing on this branch calls it.
 
 ## The colours against the approved design
 
@@ -26,8 +27,9 @@ Differ: outdoors keeps today's #3b7dd8 and #4b95e8, as the design's text asks; i
 ## What ran
 
 At the joined head 13d8ce678a, with the plan data made from that tree: tests/card.mjs; tests/card_browser.mjs with the pictures drawn again, none differs from the committed one; card_drift against 2f84075bd9 and against origin/main (50 moved and claimed, 1 identical, both times); structure; doc_claims (493); features_surface (1463): all pass.
-- tests/entities.py: 3526 of 3529. The three that fail name the server, not the tree: the release ZIP check needs a zip program, and the two on the window reader (#1471) need a clone whose remote is GitHub ("no github remote on origin"). They run again with that remote set.
-- tests/closure.py no-copies: red, and red on 2f84075bd9 alone: tests/config_flow_steps.py and write_door.py both define `shows`. Not this branch's files; for the write door's group.
+- tests/entities.py: 3528 of 3529. The release ZIP check needs a zip program, which this server has not.
+
+At 1b25bbbff2, which differs from it in tests/config_flow_steps.py alone: closure no-copies and tests/config_flow_steps.py (1447) pass.
 
 At c62ee09f56: tests/card.mjs, card_drift against 8cc5845e0b (50 moved and claimed, 1 identical), structure, doc_claims: all pass. tests/card_browser.mjs ran whole while the picture was drawn and passes.
 

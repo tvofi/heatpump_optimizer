@@ -2,7 +2,7 @@
 
 Order: step 2, 1, 3, 4, 7, 6. Step 5 is held out of this group.
 
-Steps 2 and 1 are frozen at 13d8ce678a0c473cda6634f1eb724df168099d14 on refs/heads/handoff-wip/r13-card-house and its -wip twin. Step 3, figures, is being built on the -wip branch.
+Steps 2 and 1 are frozen at 1b25bbbff2f251428fa98cd149599f30f4c5d4b8 on refs/heads/handoff-wip/r13-card-house and its -wip twin. Step 3, figures, is being built on the -wip branch.
 
 ## Looked at, step 1
 
