@@ -32916,21 +32916,21 @@ try:
 finally:
     _st_dt.freeze(None)
 R.check(
-    "a tile rotation: each degree tile is one solve and no held one, the cap "
+    "a tile rotation: a degree tile solves nothing (#5503), the cap "
     "tile one and the held pair",
-    _st_tiles_seen.get("target_minus_1") == (1, 0) and _st_tiles_seen.get("target_plus_1") == (1, 0)
+    _st_tiles_seen.get("target_minus_1") == (0, 0) and _st_tiles_seen.get("target_plus_1") == (0, 0)
     and _st_tiles_seen.get("power_cap_75") == (1, 2),
     repr(_st_tiles_seen),
 )
 R.check(
     "#2257: the cap tile's steady pair is off the per-solve path: a "
-    "coordinator's first rotation solves the two degree tiles and starts the "
+    "coordinator's first rotation prices the two degree tiles and starts the "
     "cap tile's clock, and so does a rotation inside the clock, the cap tile "
-    "standing; at the clock the slot solves its three again; a clock read "
+    "standing; at the clock the slot solves its own again; a clock read "
     "behind the last turn is no age, so that turn is taken, and the next one "
     "a second later is not",
     [_st_tiles_seen.get("clock_" + k) for k in ("first", "same_instant", "inside", "at", "behind")]
-    == [((2, 0), ["target_minus_1", "target_plus_1"]), ((2, 0), False), ((2, 0), False), ((3, 2), True),
+    == [((0, 0), ["target_minus_1", "target_plus_1"]), ((0, 0), False), ((0, 0), False), ((1, 2), True),
         [False, True, False]],
     repr({k: v for k, v in _st_tiles_seen.items() if k.startswith("clock_")}),
 )

@@ -4491,8 +4491,8 @@ class HeatPumpOptimizer:
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
         in_hand = inputs.plan and inputs.plan.at(start_time, n_steps, dt)
-        quick = bool(inputs.quick and in_hand)
-        self._dhw_requirement, meter = None, work.begin(limits.work_budget, quick)
+        quick = in_hand if inputs.quick else None
+        self._dhw_requirement, meter = None, work.begin(limits.work_budget, quick is not None)
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
@@ -4506,7 +4506,7 @@ class HeatPumpOptimizer:
         # clamping a step off does not actually protect the house or tank — only
         # re-solving with the offending pin freed does.
         def _solve(
-            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False, few: bool = quick,
+            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False, few: bool = quick is not None,
             valve_targets: np.ndarray | None = None,
         ) -> OptimizationResult:
             horizon = _Horizon(
@@ -4547,7 +4547,7 @@ class HeatPumpOptimizer:
                 held_kw=limits.held_kw,
                 extra_starts=extra_starts,
                 few_starts=few,
-                both_arm=_OPERAND if quick else _BOTH,
+                both_arm=_BOTH if quick is None else _OPERAND,
                 away_floor_drops=away_drops,
                 floor_raise=floor_raise,
                 raw_prices=raw_prices,
@@ -4561,7 +4561,7 @@ class HeatPumpOptimizer:
         self._approach = inputs.approach
         # Later rungs ship per stage call's lowest (``_first_solve_branches``).
         branch = _first_solve_branches(self, space_pins, dhw_pins, repair_caps is not None)
-        result, valve_targets = self._first_solve(_solve, in_hand, quick, branch, prices, temp_min_bounds)
+        result, valve_targets = self._first_solve(_solve, in_hand, quick is not None, branch, prices, temp_min_bounds)
 
         # A blocked channel is withheld from the release loop entirely. Its
         # floor IS breached — that is the whole point, and the plan reports it
@@ -4623,7 +4623,7 @@ class HeatPumpOptimizer:
                         )
                     result = _solve()
 
-        if not quick and space_pins is None and dhw_pins is None:
+        if quick is None and space_pins is None and dhw_pins is None:
             result, valve_targets = self._with_hold_schedule(result, prices, temp_min_bounds, _solve)
 
         if repair_caps is not None:
@@ -4640,8 +4640,8 @@ class HeatPumpOptimizer:
         result.mode_blocked_dhw = bool(dhw_blocked)
         result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
 
-        if quick:
-            result.sure = not inputs.asked or self._sure(in_hand, result, temp_min_bounds, meter, series.second_source)
+        if quick is not None:
+            result.sure = not inputs.asked or self._sure(quick, result, temp_min_bounds, meter, series.second_source)
 
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
