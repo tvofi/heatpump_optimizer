@@ -5185,6 +5185,28 @@ R.check(
     f"stored {_as_with} / {_as_without}, answered {_as_resp}",
 )
 
+# The hot-water minimum is judged against the setpoint the entry runs with: its
+# options laid over its data, so each case puts another value on each side.
+for _as_dv, _as_ov, _as_taken in ((60.0, 48.0, False), (50.0, 60.0, True)):
+    _as_hass = FakeHass()
+    _as_entry = FakeEntry(data={**_AS_BASE, "dhw_tank_volume": 180.0, "dhw_setpoint": _as_dv},
+                          options={"dhw_setpoint": _as_ov}, entry_id="ordered")
+    _as_entry.state = _AsState.LOADED
+    _as_hass.config_entries.entries.append(_as_entry)
+    try:
+        _as_asyncio.run(_as_services.handle_apply_schedule(
+            _as_hass, _AsCall("heatpump_optimizer", "apply_schedule", {"dhw_min_temperature": 50.0})))
+        _as_why = None
+    except Exception as _as_err:  # noqa: BLE001 - the refusal is the subject
+        _as_why = getattr(_as_err, "translation_key", repr(_as_err))
+    R.check(
+        f"apply_schedule, minimum 50 over a data setpoint of {_as_dv:g} and an options setpoint of {_as_ov:g}: "
+        f"{'taken' if _as_taken else 'refused'} by the options one",
+        (_as_why is None and _as_entry.options.get("dhw_min_temperature") == 50.0) if _as_taken
+        else (_as_why == "apply_schedule_dhw_min_no_deadband" and "dhw_min_temperature" not in _as_entry.options),
+        f"refusal {_as_why}, options {_as_entry.options}",
+    )
+
 # ---------------------------------------------------------------------------
 # Carry 0 of R11-D12-apply-schedule-dhw (p2, orchestrator ruling under mandate
 # 6893738184): set_thermal_parameters stored `dhw_windows` or `dhw_tank_volume`
