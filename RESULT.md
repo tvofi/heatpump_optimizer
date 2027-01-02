@@ -1,1 +1,3 @@
-INCOMPLETE (review of 8ef45c567198e4c7623eeb3fdc1b214b400bd2f7 is running; no blocking point stands so far)
+INCOMPLETE (the real-Home-Assistant lane is still to run; one blocking point stands)
+
+- Blocking, finding 3 is not closed: seven harnesses that run at the merge base f67d358409ef (rc 0) stop at 8ef45c567198 with AttributeError on services.async_register_services: round4/D6/d6_own_D6-01.py, round10/D10/leads/bogus_entry_actions.py, round10/D10/s1/rules.py, round10/D6/s1/claims.py, round11/D10/s1/btn_actions.py, round11/D10/s1/svc_set_away.py, round11/D6/s6/facts.py; round11/D12/s3/surfaces.py:263 calls the same name under --entry. Renaming the one call makes the seven give the base's RESULT lines again. Carry: R13-HA-RULES
