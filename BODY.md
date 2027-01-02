@@ -1,6 +1,6 @@
 A number from outside is now read in one way, so a damaged value no longer means one thing in one place and something else in the next. Until now more than a hundred places each decided by hand what counts as a number, and they differed on true and false, on text, on "not a number", on infinity and on integers too large for a decimal number. Some raised, some took `true` for 1.
 
-`const.finite_float` stays the owner. `typed_number` now also refuses what is not finite. Three small readers stand on them: `typed_int`, `finite_floats` (it was `drift._finite_floats`) and `stored_count`, which holds the rule `thermal_learning` had for a sample count. What a number is, is decided there; what its absence means stays each place's own: refused, the value in force kept, or the default. `_r13_number_places_pins` in `tests/guard_pins.py` states that answer for 38 places.
+`const.finite_float` stays the owner. `typed_number` now also refuses what is not finite. Three small readers stand on them: `typed_int`, `finite_floats` (it was `drift._finite_floats`) and `stored_count`, which holds the rule `thermal_learning` had for a sample count. What a number is, is decided there; what its absence means stays each place's own: refused, the value in force kept, or the default. `_r13_number_places_pins` in `tests/guard_pins.py` states that answer for 39 places.
 
 `tests/finite_boundary.py` now finds a hand-written read in any spelling: a conversion whose error is caught, a type test against a numeric type, or a conversion straight off an entity's state or a stored value. A new one fails the check. 29 reads stay, each listed with its count and its reason; 11 of them are in `replay_doc.py`, which the export loads on its own. The setup assistants keep theirs: R13-ASSISTANT-REMOVAL deletes those files, and the check names the sites it leaves to it.
 
@@ -11,6 +11,7 @@ What changes in behaviour, all of it on damaged input:
 - `true` in a stored peak, draw, matrix or count is not 1 (#5268, #5403).
 - `store._poisoned` sees a numpy scalar as the number it holds; its text says why it is stricter than `entity._finite` (#5405).
 - The heat curve's stored figures are read through the door too. Text in one of them stopped its writes for good.
+- A position for the plant diagram that is not a finite number is refused when a service call sends it.
 - A direction of the learned switch-price pair that is text reads zero alone, as one that is not finite already did. `tests/features.py` pinned the old answer, zero for both, and its expectation is changed.
 - A trace cell of a select whose state is the word `nan` shows the word instead of a gap.
 
@@ -18,7 +19,6 @@ The four class fields that hold the config entry are typed, and `tests/doc_claim
 
 Two other shapes were weighed. Adding `OverflowError` to the 16 handlers the findings list would have left the other differences and no check. A list of forbidden places would have to be kept by hand; the check reads the code.
 
-Closes #3757
 Closes #5117
 Closes #5151
 Closes #5268
@@ -29,9 +29,11 @@ Closes #5402
 Closes #5403
 Closes #5405
 
+Refs #3757
+
 ## Head
 
-ec64d0546b77e2cb3e272fd785e2143f23c359ec
+9986782d2111aa33ce0067bbc3bf82b259caead0
 
 ## Mutation proof
 
@@ -60,7 +62,8 @@ On main the check finds 171 hand-written reads and fails; here it finds 45, each
 - Python calls on the event loop in a cycle rise by about 110, to 13562 of 13606 allowed in the tightest case; main stands at 13450. `PYTHONPATH=tests/hastub python3 tests/cycle_lane.py`
 - Architecture score against the merge base: dS +0.0007. `python3 tools/audit/archscore/score.py --diff origin/main`
 - Structure: class excess 13936 to 13851, module excess 16625 to 16617, functions over complexity 15 from 23 to 22. `python3 tests/structure.py`
-- The package loses about 240 lines net.
+- Seams the class census still lists: P1 from 70 to 35, P2 from 33 to 31, both recorded. `PYTHONPATH=tests/hastub python3 tests/class_ratchet.py P1 P2`
+- The package loses about 220 lines net.
 
 ## Red checks
 
@@ -68,7 +71,11 @@ none
 
 ## Forward-carry
 
-- R13-LEARNER-LAWS adds a hand-written read in `drift.DriftDays.from_dict`, which the check refuses once both are in, and writes `_stored_leads` and `_stored_pending` in `accuracy.py` with the old conversions; these bodies fit its lines. Carry: R13-LEARNER-LAWS
+- Both R13-LEARNER-LAWS and this group write `_stored_leads` and `_stored_pending` in `accuracy.py`; one owner has to be named, and these bodies pass the check. Its `drift.DriftDays.from_dict` is a hand-written read. Carry: R13-LEARNER-LAWS
+- The check refuses `notifier.Told.load` as it stands on that group's branch. Carry: R13-MESSAGE-PATH
+- It refuses a read in the help check that branch adds. Carry: R13-HELP-PAGE
+- It refuses `config_flow._widget` and a read in the ranges module that branch adds. Carry: R13-SETTINGS-TABLE
+- The solar reading has no upper limit: one of 65535 W/m2 moves the modelled slab by up to 0.16 K. Carry: R13-SEAM-READINGS
 - The event loop's budget of calls is 1.5 times a record main already reads at 1.48. The next group that adds a call in every cycle meets it. Carry: R13-SEAM-SPEED
 
 ## Friction
