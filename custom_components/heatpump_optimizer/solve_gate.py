@@ -351,7 +351,9 @@ def _refusal(gate: SolveGate, record: Any) -> str:
 
 
 def solve_finished(gate: SolveGate, result: Any) -> None:
-    """The main solve ended with ``result``: what it spent sets the pace of the next."""
+    """The main solve ended with ``result``: what it spent sets the pace of the next. A quick solve's says nothing of a whole one's."""
+    if result.sure is not None:
+        return
     gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
     gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
     gate.work_budget = result.work_budget

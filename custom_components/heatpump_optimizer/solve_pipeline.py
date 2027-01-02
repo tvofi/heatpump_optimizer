@@ -22,7 +22,7 @@ from .plan_step import plan_step_start
 
 if TYPE_CHECKING:
     from .draw_range import SolveBand
-    from .optimizer import HeatPumpOptimizer, OptimizationResult
+    from .optimizer import HeatPumpOptimizer, OptimizationResult, SolveInputs
     from .solve_record import SolveRecord
 
 _LOGGER = logging.getLogger(__name__)
@@ -113,9 +113,9 @@ class SolvePipeline:
         if by is None:
             self.effects.overlay()
 
-    def _inputs(self, record: SolveRecord) -> Any:
-        """The record's inputs, with the plan in hand as it was made (#1295)."""
-        return replace(record.inputs, plan=PlanInHand.of(self.hub.result))
+    def _job(self, record: SolveRecord) -> tuple[HeatPumpOptimizer, SolveInputs]:
+        """The record's optimizer, and its inputs with the plan in hand as it was made (#1295)."""
+        return self.reads.optimizer(record), replace(record.inputs, plan=PlanInHand.of(self.hub.result, record.params))
 
     async def run_solve(self) -> str | None:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
@@ -164,8 +164,8 @@ class SolvePipeline:
         record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
                                         solve_gate.expected_s(self.reads.gate()))
         self.effects.planning(record.inputs.limits)
-        optimizer = self.reads.optimizer(record)
-        result = await self.effects.run_solver(optimizer, self._inputs(record))
+        optimizer, inputs = self._job(record)
+        result = await self.effects.run_solver(optimizer, inputs)
         # #237: the await is seconds wide, and an options save inside it unloads the entry.
         if self.reads.released():
             _LOGGER.debug("Solve finished after shutdown; discarding it")

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_simulate GUARD_OFF f245b9b7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                if base is not None and not steady:  # a degree tile: the thermostat's side alone (#5503)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a degree tile: the thermostat's side alone (#5503)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -2289,17 +2289,18 @@ def _crp_pin_676e8bfb():
 def _crp_plan(levels):
     return SimpleNamespace(
         power_schedule=levels, timestamps=[datetime(2026, 1, 15, 0, 15 * k) for k in range(len(levels))], dhw_power_schedule=[],
-        valve_target_schedule=[], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[])
+        valve_target_schedule=[], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[21.0] * 5)
 
 
 def _crp_pin_b028ad9d():
     """The plan in hand goes into the next solve's inputs; without one there is none."""
     from heatpump_optimizer.optimizer import SolveInputs
     co = _crp_mod()
-    pipe, record = co.SolvePipeline(None, None), SimpleNamespace(inputs=SolveInputs(state=None, forecast=None))
-    cold = pipe._inputs(record).plan
+    pipe = co.SolvePipeline(SimpleNamespace(optimizer=lambda r: r.name), None)
+    record = SimpleNamespace(name="its own", inputs=SolveInputs(state=None, forecast=None), params=SimpleNamespace(zone_groups=()))
+    own, cold = pipe._job(record)
     pipe.hub.result = _crp_plan([0.5, 1.5, 2.5, 0.0])
-    return cold is None and [float(v) for v in pipe._inputs(record).plan.heating] == [0.5, 1.5, 2.5, 0.0]
+    return own == "its own" and cold.plan is None and [float(v) for v in pipe._job(record)[1].plan.heating] == [0.5, 1.5, 2.5, 0.0]
 
 
 def _crp_manual_coord(with_override):
@@ -9564,6 +9565,8 @@ def main() -> int:
         R.check(f"R12-BATCH-I2 {name}", ok)
     for name, ok in _r12_i2_over_batche_pins().items():
         R.check(f"R12-I2-OVER-E {name}", ok)
+    for name, ok in _r13_quick_solve_pins().items():
+        R.check(f"R13-QUICK-SOLVE {name}", ok)
     for name, ok in _r12_4952_pins().items():
         R.check(f"R12-4952 {name}", ok)
 
@@ -14010,17 +14013,18 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     res_br = replace(res_z, zone_temps={}, predictive_info={})
     opt_1z._publish_breach_reports(res_br, np.array([1.0]), False, False, 2, np.array([22.0]))
     h_blk = SimpleNamespace(n_steps=2, dt=0.25, prices=np.ones(2), space_blocked=True, space_pins=None,
-                            dhw_pins=None, extra_starts=None, power_caps=None, power_caps_extra=None, off_steps=None)
+                            dhw_pins=None, extra_starts=None, few_starts=False, both_arm="both", power_caps=None, power_caps_extra=None, off_steps=None)
     _ob_s, _ob_b = (lambda x, _d: float(np.sum(x))), (lambda r, _d: np.sum(r, axis=1))
     ss_blk = opt_1z._solve_space(np.zeros(2), None, h_blk, 3.0, np.zeros(2), np.zeros(2), _ob_s, _ob_b)
     with mock.patch.object(opt_mod, "_relaxed_plans", side_effect=RuntimeError("boom")):
         ss_exc = opt_1z._solve_space(np.zeros(2), None, SimpleNamespace(**{**vars(h_blk), "space_blocked": False}),
                                      3.0, np.zeros(2), np.zeros(2), _ob_s, _ob_b)
     res_rep_orig = replace(res_z, power_schedule=[2.0, 2.0], dhw_power_schedule=[0.0, 0.0], objective_value=10.0)
+    rep_from = []  # a repair starts from the plan it repairs, cut to the lowered ceiling, and few others (#5438)
     with mock.patch.object(opt_mod, "_refused_heat", return_value=(np.full(2, 2.0), np.zeros(2), np.array([1.0, 0.0]))):
         rep_kept = opt_c._repair_throttled_buffer_caps(
-            w_ok, st_ref, res_rep_orig, np.full(2, 3.0), 0.25, np.ones(2), np.array([12.0, 12.25]), None,
-            lambda _s: replace(res_rep_orig, status="failed (err)"),
+            w_ok, st_ref, res_rep_orig, np.full(2, 3.0), 0.25, np.array([12.0, 12.25]), None,
+            lambda start, few: rep_from.append((start[0].tolist(), few)) or replace(res_rep_orig, status="failed (err)"),
         )
     with mock.patch.object(opt_mod, "_self_priced_rounds", return_value=SimpleNamespace(plan=(np.zeros(2), np.zeros(2), "failed (x)"))):
         spd = opt_mod._self_priced_descent(
@@ -14057,7 +14061,7 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
             and len(res_nz_opt.power_schedule) == 4 and set(res_nz_opt.zone_temps) == {"g1", "g2"}
             and res_br.predictive_info.get("power_cap_breach_c", 0.0) > 0.0
             and ss_blk[1] == "optimal" and ss_exc[1].startswith("failed")
-            and rep_kept is res_rep_orig and spd[3] == "optimal" and len(res_hot_c.power_schedule) == 4
+            and rep_kept is res_rep_orig and len(rep_from) == 1 and rep_from[0][1] is True and rep_from[0][0][0] < 2.0 and rep_from[0][0][1] == 2.0 and spd[3] == "optimal" and len(res_hot_c.power_schedule) == 4
         ),
     }
 
@@ -16210,9 +16214,8 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
     work.begin(100.0).charge(90.0)
     with mock.patch.object(opt_rep, "_tighten_buffer_caps", lambda *_a, **_k: True), \
          mock.patch.object(om, "_refused_heat", lambda *_a, **_k: (none1, none1, None)), \
-         mock.patch.object(om, "_cap_tighten_starts", lambda *_a, **_k: ()), \
          mock.patch.object(om, "_better_arrived", lambda _c, nxt, *_a: nxt):
-        opt_rep._repair_throttled_buffer_caps(None, None, done0, np.ones(1), 0.25, np.zeros(1), np.full(1, 0.25), None, lambda _s: solved_rep.append(1) or SimpleNamespace(**vars(done0)))
+        opt_rep._repair_throttled_buffer_caps(None, None, done0, np.ones(1), 0.25, np.full(1, 0.25), None, lambda _s, few: solved_rep.append(1) or SimpleNamespace(**vars(done0)))
     work.begin(None)
     opt_rep_ok = solved_rep == []
 
@@ -18213,7 +18216,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
         integration_version = "11.3.5"
     fake_c = _FakeC()
     g_w = sg_mod.gate_for(fake_c)
-    sg_mod.solve_finished(g_w, SimpleNamespace(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0))
+    sg_mod.solve_finished(g_w, SimpleNamespace(sure=None, work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0))
     diag_views = dict(diag_mod._VIEWS)
     sp_view = diag_views["solve_pace"](fake_c) if "solve_pace" in diag_views else {}
     dbg_row = dbg_mod.cycle_row(fake_c, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, tzinfo=_tz.utc), 12000.0)
@@ -20142,6 +20145,156 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         "valve_store.nzone_valve_delivery: the delivery without the source is worked out only where a capped source leaves the circuits behind": (
             asked == [(0, True), (0, True), (0, True), (1, True)]),
         "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
+    }
+
+
+def _r13_quick_solve_pins() -> dict:
+    """The plan in hand, the starts of a solve and the "sure" of a quick one (R13-QUICK-SOLVE)."""
+    from heatpump_optimizer import optimizer as om, plan_in_hand as ph, solve_gate, work
+    from profiles import in_hand
+    t0, day = datetime(2026, 1, 15, 0, 0), np.arange(96, dtype=float)
+    none_zoned, steps = SimpleNamespace(zone_groups=()), lambda n: [datetime(2026, 1, 15) + timedelta(minutes=15 * k) for k in range(n)]
+
+    def at(hours, made=None, steps=96, dt=0.25):
+        cut = (made or in_hand(day, t0)).at(t0 + timedelta(hours=hours), steps, dt)
+        return None if cut is None else cut.heating.tolist()
+
+    def result(n, **tracks):
+        return SimpleNamespace(**{"timestamps": steps(n), "power_schedule": [1.0] * n, "valve_target_schedule": [], "zone_temps": {},
+                                  "upper_temp_trajectory": [], "lower_temp_trajectory": [], "room_temp_trajectory": [], **tracks})
+
+    usual, extra, bounds = [np.array([2.0, 9.0]), np.array([1.0, 1.0]), np.array([0.5, 2.0])], (np.array([3.0, 3.0]),), [(0.0, 4.0), (0.5, 4.0)]
+
+    def starts(target, few):
+        return [x.tolist() for x in ph.starts(extra, usual, bounds, lambda rows: np.abs(rows - target).sum(axis=1), few)]
+
+    def sure(heating=27.5, room=0.5, short_k=-1.0, searches=()):  # beside a plan of 4 x 25 kW with its coldest room at 0
+        return ph.sure(in_hand([25.0] * 4, t0, room=0.0).at(t0, 4, 0.25), np.full(4, heating), np.full(4, room), short_k, searches)
+
+    groups = SimpleNamespace(zone_groups=(SimpleNamespace(group_id="a", emitter_share=1.0), SimpleNamespace(group_id="b", emitter_share=0.0)))
+    zoned = result(2, zone_temps={"a": [20.0, 20.5, 21.0], "b": [5.0, 5.0, 5.0]}, room_temp_trajectory=[9.0] * 3)
+    floors = ph.room_tracks(result(2, upper_temp_trajectory=[1.0], lower_temp_trajectory=[2.0], room_temp_trajectory=[3.0]), none_zoned)
+    far = replace(in_hand(day, t0), sets_valve=True)
+
+    # The solver's own steps around the quick solve.
+    opt, calls = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(max_electrical_power=3.0)), om.OptimizationConfig()), []
+
+    def solve(start=None, **how):
+        calls.append((None if start is None else start[0].tolist(), how))
+        return how
+
+    def first(plan, quick, can=True, branch=True):
+        calls.clear()
+        with mock.patch.object(opt, "_derive_hold_schedule", lambda *_a: "held"), mock.patch.object(om.mixing_valve, "can_schedule_store", lambda _p: can):
+            return opt._first_solve(solve, plan, quick, branch, None, None), list(calls)
+
+    wide = replace(far, heating=np.array([5.0, 2.0]))
+
+    def held(score, other, schedule="held", can=True):
+        now, calls[:] = SimpleNamespace(objective_value=score, power_schedule=[]), []
+        with mock.patch.object(opt, "_derive_hold_schedule", lambda *_a: schedule), mock.patch.object(om.mixing_valve, "can_schedule_store", lambda _p: can), \
+                mock.patch.object(om, "_better_objective", lambda a, b: b if b.objective_value < a.objective_value else a):
+            plan, targets = opt._with_hold_schedule(now, None, None, lambda valve_targets: calls.append(valve_targets) or SimpleNamespace(objective_value=other))
+        return plan.objective_value, targets, list(calls)
+
+    def judged(status="optimal", dropped=(), moved=True, source=None):
+        meter = SimpleNamespace(dropped=dropped, searches=())
+        made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
+        return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source)
+
+    def said(**how):
+        """What a solve of one hour from a plan in hand says of its answer."""
+        return opt.optimize(inputs=om.SolveInputs(
+            state=om.ThermalState(room_temperature=20.0, slab_temperature=22.0), start_time=t0, plan=in_hand([1.0] * 4, t0, room=20.0),
+            forecast=om.ForecastSeries(prices=np.array([1.0, 2.0, 1.5, 0.8]), outdoor_temps=np.zeros(4)), **how)).sure
+
+    booked, gate = [], solve_gate.SolveGate()
+    for sure_of in (True, None):
+        solve_gate.solve_finished(gate, SimpleNamespace(sure=sure_of, work_budget=None, work_spent=900.0, work_dropped={}, solve_time_ms=1000.0))
+        booked.append((gate.pace.need, gate.work_budget))
+
+    def gaps(track, floor, n):
+        return om._floor_gaps(SimpleNamespace(sensor_trajectory=lambda _two: track), False, np.array(floor), n).tolist()
+
+    def priced(based, steady):
+        """Which solves one what-if of a house with a plan in force asks for, and what its whole solve is told of that plan."""
+        co, ran = _crp_mod(), []
+        plan = om.OptimizationResult(**{**vars(result(4, room_temp_trajectory=[21.0] * 5)), "slab_temp_trajectory": [], "prices": [1.0] * 4, "predicted_cost": 1.0,
+                                        "baseline_cost": 2.0, "predicted_savings": 0.0, "savings_percentage": 0.0, "optimal_setpoints": [], "status": "optimal"})
+        me, inputs = _CrpOwner(), om.SolveInputs(state=None, forecast=SimpleNamespace(prices=np.ones(4)))
+        params = om.ThermalParameters()
+        me.__dict__.update(hass=None, _optimization_result=plan, _away_state=None, _forecast_arrays=lambda _n: SimpleNamespace(prices=[1.0] * 4, has_min_prices=lambda: True),
+                           _solve_hubs=lambda _n, banded: (None, params, None),
+                           _whatif_solve=lambda *_a: (SimpleNamespace(model=SimpleNamespace(params=params)), inputs, 0.0))
+
+        async def off_loop(_hass, fn, *_args):
+            ran.append(fn.__name__)
+            return 3.0 if fn is co.whatif.reference_cost else (([0.0], 1.0), ([1.0], 1.0))
+
+        async def whole(_hass, _optimizer, told):
+            ran.append("whole from " + str(told.plan.heating.tolist()))
+            return plan
+
+        async def quiet(*_a):
+            return None
+
+        record = SimpleNamespace(config=None, params=params, inputs=inputs)
+        with mock.patch.multiple(co, _await_off_loop=off_loop, _await_optimize=whole, _publish_uncycled=quiet, _whatif_banded=lambda _s: False,
+                                 _capture_whatif=lambda *_a: SimpleNamespace(horizon_hours=1.0, dt_hours=0.25)):
+            asyncio.run(co.HeatPumpOptimizerCoordinator.async_simulate(me, {"target_temp": 22.0}, limited=False, base=record if based else None, steady=steady))
+        return ran
+
+    return {
+        "an hour-old plan is cut by four steps, and its end holds what it does a day before": at(1) == [*range(4, 96), *range(4)] and at(0) == day.tolist(),
+        "the coldest room of a cut plan is known only as far as the plan reaches": (
+            len(far.at(t0 + timedelta(hours=1), 96, 0.25).coldest) == 92 and len(far.at(t0, 96, 0.25).coldest) == 96),
+        "a cut plan starts at the solve's first step, on its steps, and still sets the valve": (
+            lambda cut: (cut.start_s, cut.step_s, cut.sets_valve) == ((t0 + timedelta(hours=1)).timestamp(), 1800.0, True))(far.at(t0 + timedelta(hours=1), 36, 0.5)),
+        "a plan that covers no more than half of the horizon, or starts after it, is no plan in hand; one step more is one": (
+            at(12) is None and at(-0.25) is None and at(11.75) is not None and at(0, in_hand([1.0] * 48, t0)) is None),
+        "a plan shorter than a day has no step a day before, so its end is off; its first step stays": (
+            at(1, in_hand([1.0] * 24, t0), steps=24) == [1.0] * 20 + [0.0] * 4 and at(0, in_hand([1.0] * 24, t0), steps=24) == [1.0] * 24),
+        "a plan over a day and a half ends with the step a day before, once": at(1, in_hand(np.arange(144), t0), steps=144) == [*range(4, 144), *range(48, 52)],
+        "a plan of half hours is read on a grid of quarters by its own step": (
+            at(0.5, in_hand(np.arange(48), t0, dt_hours=0.5))[:5] == [1.0, 1.0, 2.0, 2.0, 3.0]),
+        "no plan, one of a single step, and one that knows none of the house's rooms, is none; one of two steps is a plan": (
+            ph.PlanInHand.of(None, none_zoned) is None and ph.PlanInHand.of(result(1, room_temp_trajectory=[21.0, 21.0]), none_zoned) is None
+            and ph.PlanInHand.of(result(2), none_zoned) is None and ph.PlanInHand.of(result(2, room_temp_trajectory=[21.0] * 3), none_zoned).step_s == 900.0),
+        "the coldest room is an emitter-heated group's, at each step's end; without groups every floor and the room count": (
+            ph.PlanInHand.of(zoned, groups).coldest.tolist() == [20.5, 21.0] and floors == [[1.0], [2.0], [3.0]]),
+        "a whole solve starts from the extra and every usual start; one of few from the extra and the usual one that scores best in its bounds, the lowest "
+        "schedule included": (
+            starts([1.0, 1.0], False) == [[3.0, 3.0], [2.0, 9.0], [1.0, 1.0], [0.5, 2.0]] and starts([1.0, 1.0], True) == [[3.0, 3.0], [1.0, 1.0]]
+            and starts([2.0, 4.0], True) == [[3.0, 3.0], [2.0, 4.0]] and starts([0.0, 0.5], True) == [[3.0, 3.0], [0.0, 0.5]]),
+        "sure: the plan moved by what it buys or by its coldest room, either way; not where both stood still, up to the limits": (
+            sure() and sure(22.5) and sure(25.0, 0.2) and sure(25.0, -0.2) and sure(27.5, 0.0) and not sure(25.0, 0.0) and not sure(25.5, 0.1)
+            and not sure(24.5, -0.1)),
+        "not sure: a room stays over a tenth of a degree under the floor asked for": sure(short_k=0.1) and not sure(short_k=0.11),
+        "not sure: two descents of one search near the same score with plans over 2.5 % apart; null: a worse one, a like one, two searches": (
+            ph.apart([(100.0, 10.0), (103.0, 11.0)]) and not ph.apart([(100.0, 10.0), (103.1, 11.0)]) and not ph.apart([(100.0, 97.5), (100.5, 100.0)])
+            and ph.apart([(-100.0, 10.0), (-98.0, 11.0)]) and not sure(searches=[[(1.0, 1.0)], [(1.0, 1.0), (1.0, 2.0)]])
+            and sure(searches=[[(1.0, 1.0)], [(1.0, 2.0)]])),
+        "a quick solve gets two fifths of a whole one's budget, and none where there is none": (
+            [work.begin(1000.0, True).budget, work.begin(1000.0).budget, work.begin(None, True).budget] == [400.0, 1000.0, None]),
+        "only a quick solve says whether it is sure, and of nothing asked it is": (
+            (said(), said(quick=True, asked=False)) == (None, True) and said(quick=True) in (True, False)),
+        "a quick solve's work is not the pace of the next whole one": booked == [(0.0, None), (900.0, None)],
+        "the first solve without a plan in hand is solved as it is": first(None, False) == (({"branch": True}, None), [(None, {"branch": True})]),
+        "the first solve starts at the plan in hand under the pump's top and keeps its arms; no valve targets but in a quick one": (
+            first(wide, False)[1] == [([3.0, 2.0], {"branch": True, "valve_targets": None})]),
+        "a quick first solve runs one arm, at the targets that follow from a plan that sets the valve, where the valve can be set": (
+            first(wide, True)[1] == [([3.0, 2.0], {"branch": False, "valve_targets": "held"})] and first(wide, True)[0][1] == "held"
+            and [first(*ask)[0][1] for ask in ((wide, True, False), (replace(wide, sets_valve=False), True))] == [None, None]),
+        "a held schedule is solved and ships only where it ranks lower; none is tried without one, without a store or after a broken solve": (
+            held(5.0, 4.0) == (4.0, "held", ["held"]) and held(5.0, 6.0) == (5.0, None, ["held"]) and held(5.0, 4.0, None) == (5.0, None, [])
+            and held(5.0, 4.0, can=False) == (5.0, None, []) and held(np.inf, 4.0) == (np.inf, None, [])),
+        "a quick answer is sure only where its solve ended well, dropped nothing and had no second source to choose": (
+            [judged(), judged("failed (x)"), judged(dropped={"starts": 1}), judged(moved=False), judged(source="gas")] == [True, False, False, False, False]),
+        "a degree tile asks for the thermostat's cost alone; a card's ask and a steady one solve, from the plan in force (#5503)": (
+            [priced(True, False), priced(False, False), priced(True, True)]
+            == [["reference_cost"], ["whole from [1.0, 1.0, 1.0, 1.0]"], ["whole from [1.0, 1.0, 1.0, 1.0]", "reference_days"]]),
+        "a plan's gaps under its floor leave the state it opens at out, and read as far as both go": (
+            gaps([0.0, 20.0, 18.0], [19.0, 19.0], 2) == [-1.0, 1.0] and gaps([20.0, 18.0], [19.0, 19.0], 2) == [-1.0, 1.0] and gaps([0.0, 20.0, 18.0], [19.0], 2) == [-1.0]),
     }
 
 

@@ -7027,5 +7027,33 @@ if __name__ == "__main__":
         f"{float(np.sum(with_fire['result'].dhw_power_schedule)):.2f}",
     )
 
+    R.section("Quick solve per kind of house (R13-QUICK-SOLVE, ADR-R13-007)")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dev", "audit", "harnesses"))
+    import r13_quick_solve as quick_houses  # noqa: E402
+
+    #: The seconds a quick answer may take on a Raspberry Pi 4. A kind above it stands in the table with its figure, which may only fall.
+    QUICK_LIMIT_S = 9.0
+    _quick_held = quick_houses.recorded()
+    _quick_over = {kind: held["quick_s"] for kind, held in _quick_held.items() if held["quick_s"] > QUICK_LIMIT_S}
+    print(f"  {len(_quick_held)} kinds of house, {len(_quick_over)} with a quick answer over {QUICK_LIMIT_S:.0f} s: {_quick_over}")
+    R.check(
+        "every kind of house has its quick and its whole solve's time recorded, apart (tests/work_budgets.json)",
+        set(_quick_held) == set(quick_houses.KINDS) and all(held["quick_s"] > 0.0 and held["pi4_s"] > 0.0 for held in _quick_held.values()),
+        f"{sorted(set(quick_houses.KINDS) ^ set(_quick_held))}",
+    )
+    _quick_now = {
+        kind: quick_houses.drawn(kind, "much cooler")
+        for kind in ("one zone, radiators", "two zones", "two zones, tank 200 l", "combi store, layered, one zone, 300 l")
+    }
+    R.check(
+        "a kind of house whose quick answer is recorded under the limit stays under it, as the mean of five draws of its prices",
+        all(_quick_held[kind]["quick_s"] <= QUICK_LIMIT_S and now <= QUICK_LIMIT_S for kind, now in _quick_now.items()),
+        f"{_quick_now}",
+    )
+    # The small-tank rows of the sweep solve six hours; a limit is read on a full day.
+    _quick_six, _quick_day = quick_houses.six_and_day("one tank, one zone, 35 l")
+    print(f"  one tank, one zone, 35 l on a Raspberry Pi 4: {_quick_six:.1f} s for six hours, {_quick_day:.1f} s for a full day")
+    R.check("a day of six hours costs a small part of a full one, so no limit is read on it", 0.0 < 3.0 * _quick_six < _quick_day,
+            f"{_quick_six} {_quick_day}")
 
     sys.exit(R.close("STRESS CHECKS"))

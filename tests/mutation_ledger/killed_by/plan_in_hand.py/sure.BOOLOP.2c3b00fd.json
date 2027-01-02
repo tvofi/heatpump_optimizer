@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:sure BOOLOP 2c3b00fd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    still = abs(now - was) <= STILL_SHARE * was and abs(float(np.min(coldest[:steps]) - np.min(plan.coldest))) <= STILL_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`still = abs(now - was) <= STILL_SHARE * was or abs(float(np.min(coldest[:steps]) - np.min(plan.coldest))) <= STILL_K`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

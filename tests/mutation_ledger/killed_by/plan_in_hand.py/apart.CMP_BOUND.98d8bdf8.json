@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:apart CMP_BOUND 98d8bdf8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    near = [bought for score, bought in ends if score <= lowest + NEAR_SCORE * abs(lowest)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`near = [bought for score, bought in ends if score < lowest + NEAR_SCORE * abs(lowest)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

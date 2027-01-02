@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:PlanInHand.at CMP_BOUND 24e66dac",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if where[0] < 0 or 2 * covered <= n_steps:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if where[0] <= 0 or 2 * covered <= n_steps:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

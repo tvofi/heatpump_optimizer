@@ -4513,8 +4513,8 @@ def _cc_solve(cap=_CC_CAP, *, dhw=True, clamp=True, pmin=_CC_PMIN, two_zone=Fals
 
     def repair(weather_, init, result, power_caps, *a):
         *a, solve = a
-        def solved(starts):
-            got = solve(starts)
+        def solved(starts, few):
+            got = solve(starts, few)
             got.objective_value -= again_less
             seen.setdefault("again", []).append(got)
             seen.setdefault("caps", []).append(np.array(power_caps, dtype=float))
@@ -10107,12 +10107,13 @@ def _wm_house(state, more={}):
 async def _wm_floors(state, more={}):
     """The mold floor each solve is handed, °C: the live plan, two card asks, the degree tiles, the cap tile and the fuse advisor."""
     c, record = _wm_house(state, {"heat_pump_max_power": 16.0, **more})  # a pump the fuse advisor's cap binds
-    c._optimization_result, handed = object(), [record.inputs]
+    c._optimization_result, handed = _MtNs(timestamps=()), [record.inputs]
 
     async def _keep(_hass, _optimizer, inputs):
         handed.append(inputs)
         raise RuntimeError("the inputs are the measurement")
-    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep):
+    with _wm_mock.patch.object(_mt_coord, "_await_optimize", _keep), _wm_mock.patch.object(
+            _mt_coord, "_await_off_loop", lambda hass, _fn, *job: _keep(hass, *job)):  # a degree tile's reference
         for ask in ({"power_cap_kw": 9.0}, {"target_temp": 18.0}):
             await c.async_simulate(ask, limited=False)
         for turn in range(3):
@@ -11414,12 +11415,12 @@ def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
                          model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, dhw_charge_below=0),
                                                simulate_trajectory=lambda power_schedule, **k: (None,) * 5 + (ref_map[float(power_schedule[0])], None, None)))
 
-    def solve(starts):
-        ran.append(len(starts))
+    def solve(starts, few):
+        ran.append((len(starts), few))
         me._dhw_requirement = plans[len(ran) - 1][1]
         return plan(*plans[len(ran) - 1])
     got = _PfOpt._repair_throttled_buffer_caps(
-        me, _dsp_om.WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
+        me, _dsp_om.WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, None, None, solve)
     return len(ran), got.objective_value, me._dhw_requirement
 
 
@@ -12906,8 +12907,8 @@ try:
     _sm_after_busy = _sm_busy.run(1), _sm_busy.gate.slow
     _sm_busy.at += 24 * 3600.0
     _sm_next_day = _sm_busy.run(1), _sm_busy.gate.slow
-    R.check("one what-if cut off by a busy hour paces the machine for a day, no longer: then every what-if runs whole again",
-            list(_sm_booked) == ["target_minus_1"] and _sm_after_busy == ([["reference"]], True) and _sm_next_day[1] is False and _sm_next_day[0] != [["reference"]],
+    R.check("one what-if cut off by a busy hour paces the machine for a day, no longer",
+            list(_sm_booked) == ["target_minus_1"] and _sm_after_busy == ([["reference"]], True) and _sm_next_day == ([["reference"]], False),
             f"{_sm_after_busy} {_sm_next_day}")
 
     # A solve done, the next one ended by the user's Off, then a cycle that solves nothing.
@@ -12993,12 +12994,12 @@ try:
             and all(cap > top for *_, cap, top in _sm_free.values())
             and _sm_verdicts[0] == _sm_verdicts[1] and None not in _sm_verdicts[0], f"{_sm_free} {_sm_verdicts}")
 
-    # NULL CONTROL: every what-if fits, so the rotation, the full solves and the published view are v11.1.1's.
+    # NULL CONTROL: every what-if fits, so the rotation and the published view are v11.1.1's; a degree tile solves on no machine (#5503).
     _sm_null = _SmHouse("sm_null", 5.0, 6.0)
     _sm_nran = _sm_null.run(3)
     _sm_nview = _sm_null.co._insight_view()["price_tiles"]
-    R.check("where every what-if fits, a degree tile is a full solve, the cap's first turn solves nothing and no tile carries a status",
-            _sm_nran == [["solve"], ["solve"], []] and not _sm_null.gate.slow
+    R.check("where every what-if fits, a degree tile still solves nothing (#5503), the cap's first turn solves nothing and no tile carries a status",
+            _sm_nran == [["reference"], ["reference"], []] and not _sm_null.gate.slow
             and _sm_nview == _sm_tiles.published(_sm_tiles.book(_sm_null.co), _NP_NOW.date()) and len(_sm_nview) == 2
             and all("status" not in t for t in _sm_nview.values()), f"{_sm_nran} {_sm_nview}")
 
@@ -13029,7 +13030,7 @@ try:
     _sm_ten = _SmHouse("sm_ten", 10.0, 12.0, {"main_fuse_amperes": 25, "heat_pump_max_power": 16.0})
     _sm_tran = _sm_ten.run(2)
     R.check("a 10-second plan is not slow and its fuse advice runs whole in one cycle",
-            _sm_tran == [["solve", "held", "held"], ["solve"]] and not _sm_ten.gate.slow, f"{_sm_tran} {_sm_ten.gate.plan_s}")
+            _sm_tran == [["solve", "held", "held"], ["reference"]] and not _sm_ten.gate.slow, f"{_sm_tran} {_sm_ten.gate.plan_s}")
     _sm_view = _sm_a.co._insight_view()["price_tiles"]
     _sa_dt.freeze(_NP_NOW + timedelta(hours=24))
     _sm_old = _sm_a.co._insight_view()["price_tiles"]
@@ -13057,7 +13058,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
     """One main solve of a house with an ``amps`` A main fuse, then one fuse-advisor pass as that cycle runs it.
 
     ``top`` overrides the record's pump maximum with ``top(cap)``; ``rule`` False makes ``whatif.can_bind`` keep every ask.
-    ``solves`` counts both kinds: the what-if's in the worker and the steady pair's held ones.
+    ``solves`` counts the what-if's in the worker, the steady pair's held ones and a degree tile's reference.
     """
     house = _SmHouse(name, 1.0, 1.0, {"main_fuse_amperes": amps, **extra})
     co, asked, solves = house.co, [], []
@@ -13084,6 +13085,8 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
         if fn is _np_cm.optimize_in_process:
             solves.append("held")
             return _sm_solve(*args)
+        if fn is _sm_whatif.reference_cost:
+            solves.append("reference")
         return fn(*args)
 
     co.async_simulate = ask
@@ -14016,31 +14019,61 @@ R.check("#5066: with zone groups the limit is the named group's own, raised from
 
 R.section("R13-QUICK-SOLVE: the plan in hand, the quick solve and its sure answer (#5438)")
 
-from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan, work as _qs_work  # noqa: E402
-from profiles import house as _qs_house, in_hand as _qs_in_hand, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
+from unittest import mock as _qs_mock  # noqa: E402
+
+from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan  # noqa: E402
+from profiles import house as _qs_house, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
 
 _QS_T0 = datetime(2026, 1, 15, 0, 0)
-_qs_day = np.arange(96, dtype=float)
-_qs_made = _qs_in_hand(_qs_day, _QS_T0)
+def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, **how):
+    """One solve of a light house with radiators on a winter day, its target ``warmer``; the plan and the starts of each search."""
+    cfg = {**_qs_house(two_zone=two_zone, dhw=hot), **(config or {})}
+    params = _FrTP.from_config(cfg)
+    params.dhw_enabled, params.slab_thermal_mass = hot, 0.5
+    opt = _qs_opt.HeatPumpOptimizer(_qs_opt.ThermalModel(params), _qs_opt.OptimizationConfig(
+        horizon_hours=24, time_step_minutes=15, target_temp=21.0 + warmer, min_temp=19.0, max_temp=24.0))
+    start, searches, real = _QS_T0 + timedelta(hours=later_h), [], _qs_opt._multi_start_minimize
+    out, wind, rain, sun = _qs_weather("winter_mild", start)
+
+    def seen(objective, candidates, *rest, **more):
+        searches.append([np.asarray(c, dtype=float).copy() for c in candidates])
+        return real(objective, candidates, *rest, **more)
+
+    with _qs_mock.patch.object(_qs_opt, "_multi_start_minimize", seen):
+        plan = opt.optimize(inputs=replace(_qs_inputs(
+            initial_state=_qs_opt.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0])),
+            prices=_qs_prices("winter_typical", start), outdoor_temps=out, wind_speeds=wind, precipitation=rain, solar_radiation=sun,
+            start_time=start), **how))
+    return plan, searches, params
 
 
-def _qs_at(hours, made=_qs_made, steps=96, dt=0.25):
-    cut = made.at(_QS_T0 + timedelta(hours=hours), steps, dt)
-    return None if cut is None else cut.heating.tolist()
-
-
-R.check("a plan an hour old is cut by four steps, and its end holds what it does a day before",
-        _qs_at(1) == [*range(4, 96), *range(4)] and _qs_at(0) == _qs_day.tolist(), str(_qs_at(1)))
-R.check("a plan that covers no more than half of the new horizon, or starts after it, is no plan in hand; one step more is one",
-        _qs_at(12) is None and _qs_at(-0.25) is None and _qs_at(11.75) is not None and _qs_at(0, _qs_in_hand([1.0] * 48, _QS_T0)) is None,
-        f"{_qs_at(12)} {_qs_at(-0.25)}")
-R.check("a plan shorter than a day has no step a day before: its end is off",
-        _qs_at(1, _qs_in_hand([1.0] * 24, _QS_T0), steps=24) == [1.0] * 20 + [0.0] * 4)
-R.check("a plan over a day and a half ends with the step a day before, once, not twice",
-        _qs_at(1, _qs_in_hand(np.arange(144), _QS_T0), steps=144) == [*range(4, 144), *range(48, 52)])
-R.check("a plan of half hours is read on a grid of quarters by its own step",
-        _qs_at(0.5, _qs_in_hand(np.arange(48), _QS_T0, dt_hours=0.5))[:5] == [1.0, 1.0, 2.0, 2.0, 3.0])
-R.check("no plan, and a plan of one step, is none",
-        _qs_plan.PlanInHand.of(None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0])) is None)
+_qs_today, _qs_cold, _qs_params = _qs_solve()
+_qs_hand = _qs_plan.PlanInHand.of(_qs_today, _qs_params)
+_qs_null, _qs_few, _ = _qs_solve(plan=_qs_hand, quick=True, asked=False)
+R.check("null control: with nothing asked the quick solve gives today's plan back, and is sure of it",
+        abs(_qs_null.objective_value - _qs_today.objective_value) < 0.02 and np.allclose(_qs_null.power_schedule, _qs_today.power_schedule, atol=0.1)
+        and _qs_null.sure is True, f"{_qs_null.objective_value} {_qs_today.objective_value} {_qs_null.sure}")
+_qs_still, _, _ = _qs_solve(plan=_qs_hand, quick=True)
+R.check("the same answer to something asked stood still, so it is not sure; a whole solve says neither",
+        _qs_still.sure is False and _qs_today.sure is None, f"{_qs_still.sure} {_qs_today.sure}")
+R.check("a quick solve runs two starts, the plan in hand first; a whole one every usual start, and the plan in hand before them",
+        len(_qs_few[0]) == 2 and np.array_equal(_qs_few[0][0], _qs_hand.heating) and len(_qs_cold[0]) > 2
+        and (lambda warm: len(warm[0]) == len(_qs_cold[0]) + 1 and np.array_equal(warm[0][0], _qs_hand.heating))(_qs_solve(plan=_qs_hand)[1]),
+        f"{[len(x) for x in _qs_few]} {[len(x) for x in _qs_cold]}")
+_qs_high = replace(_qs_hand, heating=np.where(np.arange(96) < 40, 99.0, 0.5))
+R.check("item D6: a plan made in a wider band starts the next solve under its own top; a level inside the band is handed unchanged",
+        _qs_solve(plan=_qs_high)[1][0][0].tolist() == [_qs_params.max_electrical_power] * 40 + [0.5] * 56)
+_qs_late = _qs_solve(plan=_qs_hand, later_h=1)[1][0][0]
+R.check("the solver cuts the plan to its own first step, once",
+        np.array_equal(_qs_late, [*_qs_hand.heating[4:], *_qs_hand.heating[:4]]) and not np.array_equal(_qs_late, _qs_hand.heating))
+_qs_cooler, _, _ = _qs_solve(-1.5, plan=_qs_hand, quick=True)
+R.check("a quick answer that moved is sure, and right", _qs_cooler.sure is True
+        and abs(_qs_cooler.predicted_cost - _qs_solve(-1.5)[0].predicted_cost) < 0.05 * _qs_today.predicted_cost,
+        f"{_qs_cooler.sure} {_qs_cooler.predicted_cost}")
+_qs_short, _, _ = _qs_solve(-1.5, plan=_qs_hand, quick=True, limits=_qs_opt.SolveLimits(work_budget=20000.0))
+R.check("a quick answer whose budget dropped a part of the search is not sure", bool(_qs_short.work_dropped) and _qs_short.sure is False
+        and _qs_short.work_budget == 8000.0, f"{_qs_short.work_dropped} {_qs_short.sure}")
+R.check("a quick solve without a plan in hand is a whole one",
+        _qs_solve(quick=True)[0].sure is None and len(_qs_solve(quick=True)[1][0]) == len(_qs_cold[0]))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

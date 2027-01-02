@@ -112,12 +112,18 @@ coord._prices = [
 # The solve's optimizer, wrapped so the plan echoes the inputs it was handed.
 from heatpump_optimizer.solve_pipeline import SolvePipeline as _DstPipeline  # noqa: E402
 
-_dst_warm = _DstPipeline._optimizer
-_DstPipeline._optimizer = lambda p, record: CapturingOptimizer(_dst_warm(p, record))
+
+
+def _dst_captured(pipe, record):
+    optimizer, inputs = _dst_job(pipe, record)
+    return CapturingOptimizer(optimizer), inputs
+
+
+_dst_job, _DstPipeline._job = _DstPipeline._job, _dst_captured
 try:
     asyncio.run(coord.async_run_optimization())
 finally:
-    _DstPipeline._optimizer = _dst_warm
+    _DstPipeline._job = _dst_job
 result = coord._optimization_result
 
 R.check(

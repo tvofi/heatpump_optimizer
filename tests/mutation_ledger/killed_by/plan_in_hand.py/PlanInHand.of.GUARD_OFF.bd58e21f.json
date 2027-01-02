@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:PlanInHand.of GUARD_OFF bd58e21f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if result is None or len(result.timestamps) < 2 or not (tracks := room_tracks(result, params)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -3797,7 +3797,7 @@ class _WorkCoord:
 _wc = _WorkCoord()
 _sg_dc.solve_finished(
     _sg_dc.gate_for(_wc),
-    _SN_dc(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0),
+    _SN_dc(sure=None, work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0),
 )
 _wrow = debugger.cycle_row(_wc, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, 1, tzinfo=timezone.utc), 12000.0)
 _wkept = debugger._kept(json.loads(json.dumps({"rows": [_wrow]})), "rows", frozenset({"t"}))

@@ -13413,8 +13413,8 @@ R.check(
     f"tank peaked at {float(_cres_buf.max()):.2f} C",
 )
 
-# #234: extra_starts must be the clipped prior plus equal-energy bang-bang,
-# and they must lead the multi-start list. The free-electricity solve above
+# #234, #5438: a re-solve's extra_starts is the clipped prior alone,
+# and extra starts must lead the multi-start list. The free-electricity solve above
 # can already sit inside the cap, so tighten may not fire; drive both
 # production sites directly.
 _n234 = 8
@@ -13508,11 +13508,10 @@ R.check(
 
 
 class _Got234(Exception):
-    def __init__(self, extras, prices, caps, dt):
+    def __init__(self, extras, caps, few):
         self.extras = extras
-        self.prices = prices
         self.caps = caps
-        self.dt = dt
+        self.few = few
 
 
 _fake234 = _StoreRes(
@@ -13540,9 +13539,8 @@ def _space234(self, h):
     if h.extra_starts:
         raise _Got234(
             tuple(np.asarray(s, dtype=float).copy() for s in h.extra_starts),
-            np.asarray(h.prices, dtype=float).copy(),
             None if h.power_caps is None else np.asarray(h.power_caps, dtype=float).copy(),
-            float(h.dt),
+            h.few_starts,
         )
     return _fake234
 
@@ -13576,24 +13574,15 @@ finally:
     _StoreOpt._optimize_space_only = _real_space234
     _StoreOpt._tighten_buffer_caps = _real_tight234
 R.check(
-    "cap-tighten re-solve seeds extra_starts with clipped and bang-bang",
-    _got234 is not None and len(_got234.extras) == 2,
+    "cap-tighten re-solve seeds extra_starts with the clipped plan, beside the one best usual start",
+    _got234 is not None and len(_got234.extras) == 1 and _got234.few,
     "cap-tighten path never passed extra_starts into _solve",
 )
 if _got234 is not None:
-    _clip_w, _bang_w = _got234.extras
-    _expect_clip = np.minimum(np.asarray(_prev234), _got234.caps)
-    _expect_bang = np.minimum(
-        _price_ranked_start(
-            _got234.prices, float(np.sum(_expect_clip) * _got234.dt),
-            _opt234.model.params.max_electrical_power, _got234.dt,
-        ),
-        _got234.caps,
-    )
     R.check(
-        "the bang-bang extra_start is equal-energy price-ranked then capped",
-        np.allclose(_clip_w, _expect_clip) and np.allclose(_bang_w, _expect_bang),
-        "wired extra_starts are not (clipped prev, equal-energy bang-bang)",
+        "the extra start is the plan that broke the ceiling, cut to it",
+        np.allclose(_got234.extras[0], np.minimum(np.asarray(_prev234), _got234.caps)),
+        "the wired extra start is not the clipped previous plan",
     )
 
 # The cap-tighten re-solve runs once a round, seeded: the seeds join the ordinary starts. It ships only where it ranks lower.
@@ -32444,7 +32433,7 @@ class _StSeams:
         self.optimize, self.off_loop, self.built = [], [], []
         self._pair_error, self._worker_error = pair_error, worker_error
         self._real = (_st_cmod._await_optimize, _st_cmod._await_off_loop,
-                      _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer)
+                      _st_cmod._await_process, _st_cmod.SolvePipeline._job)
 
     def __enter__(self):
         real_opt, real_off, real_proc, real_seed = self._real
@@ -32466,16 +32455,16 @@ class _StSeams:
             return await real_proc(hass, fn, *args)
 
         def _seed(pipe, record):
-            self.built.append(made := real_seed(pipe, record))
+            self.built.append((made := real_seed(pipe, record))[0])
             return made
 
         _st_cmod._await_optimize, _st_cmod._await_off_loop = _opt, _off
-        _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer = _proc, _seed
+        _st_cmod._await_process, _st_cmod.SolvePipeline._job = _proc, _seed
         return self
 
     def __exit__(self, *exc):
         (_st_cmod._await_optimize, _st_cmod._await_off_loop, _st_cmod._await_process,
-         _st_cmod.SolvePipeline._optimizer) = self._real
+         _st_cmod.SolvePipeline._job) = self._real
 
     def counts(self):
         return len(self.optimize), len(self.off_loop)
@@ -32927,21 +32916,21 @@ try:
 finally:
     _st_dt.freeze(None)
 R.check(
-    "a tile rotation: each degree tile is one solve and no held one, the cap "
+    "a tile rotation: a degree tile solves nothing (#5503), the cap "
     "tile one and the held pair",
-    _st_tiles_seen.get("target_minus_1") == (1, 0) and _st_tiles_seen.get("target_plus_1") == (1, 0)
+    _st_tiles_seen.get("target_minus_1") == (0, 0) and _st_tiles_seen.get("target_plus_1") == (0, 0)
     and _st_tiles_seen.get("power_cap_75") == (1, 2),
     repr(_st_tiles_seen),
 )
 R.check(
     "#2257: the cap tile's steady pair is off the per-solve path: a "
-    "coordinator's first rotation solves the two degree tiles and starts the "
+    "coordinator's first rotation prices the two degree tiles and starts the "
     "cap tile's clock, and so does a rotation inside the clock, the cap tile "
-    "standing; at the clock the slot solves its three again; a clock read "
+    "standing; at the clock the slot solves its own again; a clock read "
     "behind the last turn is no age, so that turn is taken, and the next one "
     "a second later is not",
     [_st_tiles_seen.get("clock_" + k) for k in ("first", "same_instant", "inside", "at", "behind")]
-    == [((2, 0), ["target_minus_1", "target_plus_1"]), ((2, 0), False), ((2, 0), False), ((3, 2), True),
+    == [((0, 0), ["target_minus_1", "target_plus_1"]), ((0, 0), False), ((0, 0), False), ((1, 2), True),
         [False, True, False]],
     repr({k: v for k, v in _st_tiles_seen.items() if k.startswith("clock_")}),
 )
@@ -38548,7 +38537,7 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None)
+_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None, few_starts=False, both_arm="both")
 
 
 class _SsRes:
@@ -38601,7 +38590,7 @@ _ss_space_cap, _, _ = _ss_run(
     [2.0, 0.0, 2.0],
     h=_SsNS(
         power_caps=np.array([3.0, 3.0, 3.0]),
-        power_caps_extra=None, space_pins=None, extra_starts=None,
+        power_caps_extra=None, space_pins=None, extra_starts=None, few_starts=False, both_arm="both",
     ), warm=_ss_init,
 )
 R.check(
@@ -38616,7 +38605,7 @@ _ss_extra, _, _ = _ss_run(
     h=_SsNS(
         power_caps=None,
         power_caps_extra=np.array([5.0, 5.0, 5.0]),
-        space_pins=None, extra_starts=None,
+        space_pins=None, extra_starts=None, few_starts=False, both_arm="both",
     ), warm=_ss_init,
 )
 R.check(
@@ -38655,7 +38644,7 @@ R.check(
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
-    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None,
+    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None, few_starts=False, both_arm="both",
 )
 _ss_pin, _, _ = _ss_run([0.0, 0.0, 2.0], warm=[1.0, 1.0, 1.0], h=_ss_pin_h)
 _ss_on = _ss_opt._pin_on_power(_ss_pmax)
@@ -40880,8 +40869,7 @@ R.check(
 
 
 async def _pt_degree_at_seam(room):
-    """Both degree tiles' figures from a real solve and its real what-ifs,
-    with the live house at ``room`` (its slab a kelvin above)."""
+    """Both degree tiles' figures from a real solve and its what-ifs, the live house at ``room`` (its slab a kelvin above)."""
     coord = _solve_coord()
     live = getattr(coord, "_ctx", coord)._current_state
     live.room_temperature = live.upper_floor_temperature = live.lower_floor_temperature = room
@@ -40893,7 +40881,8 @@ async def _pt_degree_at_seam(room):
         # As the tile rotation asks: the steady figure for the cap alone.
         answer = await coord.async_simulate(
             dict(overrides), limited=False, base=record, steady="power_cap_kw" in overrides)
-        out[name] = (price_tiles.monthly_figure(overrides, answer), answer.get("monthly_cost_delta"))
+        whole = await coord.async_simulate(dict(overrides), limited=False)  # a tile solves nothing, so the card's ask gives the plan's spend
+        out[name] = (price_tiles.monthly_figure(overrides, answer), whole.get("monthly_cost_delta"))
     return out
 
 

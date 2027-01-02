@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:PlanInHand.at RETURN_DEL 18ab3dc3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return PlanInHand(start.timestamp(), step_s, heating, self.coldest[where[:covered]], self.sets_valve)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
