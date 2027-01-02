@@ -1,4 +1,4 @@
 # State
-Done: points 1 and 3 prototyped and tested (fail on 9938aaf5c6, pass after); note written with both rulings and the fixer list.
-Next: table 4 (source that writes often), regression arms, structure, patch, publish.
-Ruled out: the re-plan rule without a memory of the last interval: 120 solves in 2 h, as with every change asking.
+Done: three points, two rulings, note, prototype, tests, regression arms.
+Next: live review of the head named in RESULT.md.
+Ruled out: re-planning by the rule without a memory (120 solves in 2 h); helpers of the coordinator for the limit (two budgets broken, score worse).
