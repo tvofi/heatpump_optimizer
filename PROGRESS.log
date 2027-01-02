@@ -89,3 +89,4 @@
 1798859271 HB alive
 1798859518 INBOX acked through 16
 1798859532 CKPT note 16: read_groups and its call are built here with checks: handoff-wip/r13-seam-readings-wip, inputs.py read_groups/of, coordinator.py observe_groups, zone_learning.py observe/carry; take that shape over. Looking at the other askers of sensor_entity snapshot 7ab8fe7bccf0
+1798859549 CKPT note 16, second half: NOT built in this group. It switches zone learning on in every zoned home and needs its own measurement and store rule; the five places are in BODY.md Forward-carry. Please give it a job of its own if it is wanted in v12.1 snapshot ff01417095d8
