@@ -894,7 +894,7 @@ def _held_list(plant: _PreparedPlant, step: StepInput, u_t: tuple[float, ...], s
     if len(rm) == k:
         return [sun_kw * plant.solar_share_t[j] + ig * plant.area_share_t[j] + float(rm[j]) + u_t[j] * step.outdoor for j in range(k)]
     rm_sum = float(sum(rm))
-    return [sun_kw * plant.solar_share_t[j] + (ig + rm_sum) * plant.area_share_t[j] + u_t[j] * step.outdoor for j in range(k)]
+    return [sun_kw * plant.solar_share_t[j] + ig * plant.area_share_t[j] + rm_sum * plant.area_share_t[j] + u_t[j] * step.outdoor for j in range(k)]
 
 
 def _direct_q_list(
@@ -943,9 +943,7 @@ def _step_unvalved_1z(
     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
     drive: _UnvalvedDrive,
 ) -> ThermalState:
-    h0 = drive.sun_kw * plant.solar_share_t[0] + model.internal_gains_at(step.hour_of_day) * plant.area_share_t[0] + drive.u_t[0] * step.outdoor
-    if step.room_heat_kw is not None:
-        h0 += float(step.room_heat_kw[0]) if len(step.room_heat_kw) == 1 else float(sum(step.room_heat_kw)) * plant.area_share_t[0]
+    h0 = _held_list(plant, step, drive.u_t, drive.sun_kw, model.internal_gains_at(step.hour_of_day))[0]
     x0, x1 = float(state.room_temperature), float(state.slab_temperature)
     q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], drive.pump_kw, step, dt_hours, limits)
     driven = [x0, x1, *q_list] if plant.slabs_t else [x0, *q_list]  # every circuit of the zone: radiators may stand beside its floor
