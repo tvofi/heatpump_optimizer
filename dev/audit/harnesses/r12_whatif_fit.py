@@ -94,7 +94,7 @@ def fit() -> None:
             for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
                 log.clear()
                 steady = "power_cap_kw" in overrides
-                await coord.async_simulate(dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady=steady)
+                await coord._simulate_against(dict(overrides), base=price_tiles.tile_base(record, overrides), steady=steady)
                 solves = [r for r in log if r[0] == "optimize_in_process"]
                 note = ""
                 if not steady and hasattr(whatif, "reference_cost"):
@@ -255,7 +255,7 @@ async def row_of(index, coord) -> None:
     record = gate.extras[0][0].args[0]
     whole = {}
     for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
-        answer = await coord.async_simulate(dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides)
+        answer = await coord._simulate_against(dict(overrides), base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides)
         whole[name] = price_tiles.monthly_figure(overrides, answer)
     gate.slow, gate.limit_s = True, 900.0  # as after a what-if that took the interval
     price_tiles.book(coord).clear()

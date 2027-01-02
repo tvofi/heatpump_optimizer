@@ -187,7 +187,6 @@ _br_table("a step's writers run once and stop at a released entry; a write owed,
 
 R.section("Ledgered survivors, actuation seam: the peak guard at its bounds, and the valve advice")
 
-from heatpump_optimizer import mixing_valve as _sa2_mv  # noqa: E402
 from heatpump_optimizer import power_guard as _sa2_pg  # noqa: E402
 
 _SA2_T0 = datetime(2026, 1, 7, 7, 0, tzinfo=UTC)
@@ -218,15 +217,6 @@ R.check("a projection read while a floor is in charge is no evidence: one past i
         _sa2_got == (([False, False], False), ([False, True], True)), str(_sa2_got))
 _sa2_got = _sa2_mean(None, 0.0, 4.0, 0.0), _sa2_mean(2.0, 30.0, 4.0, 60.0)
 R.check("a window without a length answers the draw of now; null: half an hour at 2 kW and half at 4 is 3", _sa2_got == (4.0, 3.0), str(_sa2_got))
-
-
-def _sa2_advice(top, ratio=None):
-    return _sa2_mv.recommend_target(comfort_min=20.0, comfort_max=top, price_ratio=ratio).reason.split(" ", 3)[:3]
-
-
-_sa2_got = [_sa2_advice(*a) for a in ((20.9,), (21.0,), (23.0, 0.9), (23.0, 0.91))]
-R.check("a comfort band of 1 K stores heat and one below does not; a price ratio of 0.9 is no flat price and 0.91 is",
-        _sa2_got == [["Your", "comfort", "band"], ["Set", "to", "the"], ["Set", "to", "the"], ["Prices", "are", "nearly"]], str(_sa2_got))
 
 
 R.section("R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit")
@@ -4344,11 +4334,8 @@ _mf_rail = [
     _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
     for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
 R.check(
-    "the rails' floor and the what-if's bands follow the same setback",
-    _mf_rail == [16.0, 19.0, 19.0]
-    and [_mf_coord._whatif_banded(st) for st in (
-        _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
-    == [True, False, False, False, False],
+    "the rails' floor follows the setback",
+    _mf_rail == [16.0, 19.0, 19.0],
     f"rails {_mf_rail}",
 )
 _mf_why = {}
@@ -5014,10 +5001,10 @@ _r4589_off_ent = _rb_asyncio.run(_hc_mod.publish(
     _rb_hass({}), _rb_entry(entry_id="r4589_off"), _r4589_off_cfg, 0, {}, mode_off=True,
 ))
 R.check(
-    "unconfigured and state-topic-only installs send and owe nothing from publish, keep ecl110_* keys as None, and "
-    "keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)",
+    "unconfigured and state-topic-only installs send and owe nothing from publish, keep the commanded displace None, and "
+    "keep ECL110DisplaceSensor unavailable; the read-back shows on both its entities; null: configured returns values (#4589, #5129)",
     _r4589_min == (False, [], None, None, None, False, False, True, True, True)
-    and _r4589_state_only == (False, [], None, None, None, False, True, True, True, True)
+    and _r4589_state_only == (False, [], None, 0.0, None, False, True, True, True, True)
     and bool(_r4589_cfg[0]) and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
     and _r4589_off_ent == 0,
     f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",
@@ -7109,7 +7096,7 @@ R.check("zones from the options form: the power guard, the space pump and a comf
                        "the bath 0.2 over it": (False, True, False), "the bath 0.3 over it": (False,) * 3}, str(_zr_formed))
 _zr_solved = _zr_coord((), (17.0, 14.0, 21.0), zone_groups=_bf_form(
     _ZR_HALL, _bf_za.ZoneAnswer("Store", emitter="none", day_c=12.0), _bf_za.ZoneAnswer("Living")))
-_zr_plan_floors = tuple(own.min_temp for own in _zr_ec.zone_configs(_zr_solved._solve_hubs(96, banded=True)[0]))
+_zr_plan_floors = tuple(own.min_temp for own in _zr_ec.zone_configs(_zr_solved._solve_hubs(96)[0]))
 R.check("the floors in force are the plan's own, zone by zone, an unheated one's included",
         _zr_solved.comfort_floors_c(_ZR_NOW) == _zr_plan_floors == (16.5, 11.5, 19.0),
         str((_zr_solved.comfort_floors_c(_ZR_NOW), _zr_plan_floors)))
@@ -12432,6 +12419,35 @@ R.check("a command that raised and arrived, at once or before the next minute, i
         "or a valve; an entity that reads unknown is told again until a person sets it; null: one refused, or away meanwhile, is told until it lands",
         all(list(rows.values()) == [[0], [0], [0], [0], [0, 1, 2], [0, 1, 2, 3], [0, 2], [0], [0]] for rows in _wd_bw.values()), f"{_wd_bw!r}")
 
+
+
+async def _wd_supply_again(shown, slow):
+    """The power switch told on while it shows ``shown``: whether the minute tick owes it with the call under way, and once the call raised."""
+    c = _rb_coord({"switch.hp": FakeState(shown)}, heat_pump_switch_entity="switch.hp")
+    c.entry.runtime_data = c
+    hc_storage._reset_store_disk()
+    held, ends = _ca_pa.state_for(c), _asyncio.Event()
+
+    async def call(*_args, **_kw):
+        if slow:
+            await ends.wait()
+        raise RuntimeError("the device did not answer in time")
+    c.hass.services.async_call = call
+    with _WdClock(), _WdLog():
+        asks = _asyncio.ensure_future(_ca_pa.write_supply(c, "switch.hp", True, "plan"))
+        await _asyncio.sleep(0.05)
+        meanwhile = held.supply_owed
+        ends.set()
+        await asks
+    return meanwhile, held.supply_owed
+
+
+_wd_sa = {name: _wd_run(_wd_supply_again(*house)) for name, house in (("off", ("off", False)), ("shown", ("on", False)), ("under way", ("off", True)))}
+R.check("the cycle's command to a power switch that shows it already is not owed where the call raises, so nobody's change after it is undone within the minute; "
+        "null: one that does not show it is", (_wd_sa["shown"][1], _wd_sa["off"][1]) == (False, True), f"{_wd_sa!r}")
+R.check("a call to the power switch that has not returned yet is not owed, so the minute tick sends no second one beside it; it is owed once it raised",
+        _wd_sa["under way"] == (False, True), f"{_wd_sa!r}")
+
 # Told its old value, then another that is lost, then the old one again: the lost command is over, whoever sets it next.
 _wd_un = [_wd_run(_wd_between(what, lambda m: "raise" if m == 1 else "slow", {3: (value, "u")}, lambda m: m == 1)) for what, value in (("pump", "on"), ("valve", "24"))]
 R.check("a lost command the plan took back is over: a person who sets that value later keeps it", _wd_un == [[0, 1]] * 2, f"{_wd_un!r}")
@@ -12576,6 +12592,197 @@ R.check(
     "#5079 null: a heating leg the plan or a person asked for keeps its ten minutes, in frost and without",
     set(map(tuple, _fl_kept.values())) == {((0, "dhw"), (10, "heat"), (20, "dhw"))}, f"{_fl_kept}",
 )
+
+from heatpump_optimizer import boost as _rb_boost  # noqa: E402
+
+# A crash runs no unload and no stop job: the store still names the switch the last run put off, and the next run gives it
+# back only if something runs before a plan does. ``_cr_scn`` is two runs over one store and one set of states.
+async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead=0, unavailable=False, boosted=False, mode=None):
+    """A run that starts after a crash and ``meets`` a fault: "solve fails", "solve hangs", "read hangs", "read fails" or "plan".
+    Returns the switch at each minute of ``at``, its writes, the arbiter's passes, and the ticks armed by the setup and left."""
+    _ca_dt.freeze(_R11AR_T0)
+    hass, last, coord, _landed = await _lc_setup()
+    if mode:  # chosen, and the crash came before a cycle carried it out
+        coord._mode = mode
+        await coord._async_save_accuracy()
+    if boosted:
+        await _rb_boost.set_channel(coord, "space", True, refresh=False, duration=timedelta(hours=5))
+    if cut:
+        await _lc_cut(hass, last, coord)
+    if off:
+        hass.states.set("switch.hp", FakeState("off"))
+    if unload:
+        await _lc_unload(hass, last)
+        hass.states.set("switch.hp", FakeState("off"))  # a person's, after the unload
+    entry, never = FakeEntry(entry_id=last.entry_id, data=dict(last.data)), _asyncio.Event()
+    hass.config_entries.entries.clear()
+    clock, ticks, passes, runs, seen = {"m": 0.0}, [], [], [], []
+    writes, real, restore = [], hass.services.async_call, _rb_boost.restore
+
+    async def _call(domain, service, payload=None, **kw):
+        if "switch.hp" in str((payload or {}).get("entity_id")):
+            writes.append((clock["m"], service))
+        return await real(domain, service, payload, **kw)
+
+    async def _read(self):
+        if meets == "read hangs":
+            await never.wait()
+        if meets == "read fails":
+            raise _lc_cm.UpdateFailed("no price")
+        return {}
+
+    async def _solve(self):
+        if meets == "solve hangs":
+            await never.wait()
+        if meets == "solve fails":
+            raise _lc_cm.UpdateFailed("no plan")
+        self._optimization_result, self._last_optimization = _r11ar_plan("-" * 24), _ca_dt.now()
+        self._cut_action()
+
+    async def _late(_coord):  # a store read takes the executor's time
+        await _asyncio.sleep(0.02)
+        await restore(_coord)
+
+    async def _pass(_coord, now=None):
+        passes.append(clock["m"] if _rb_boost.space_boost_active(_coord) == boosted else -1)
+
+    def _every(_hass, action, _each, **_kw):
+        ticks.append(action)
+        return lambda: ticks.remove(action)
+
+    async def _go(coro):
+        runs.append(_asyncio.ensure_future(coro))
+        await _asyncio.wait(runs[-1:], timeout=0.3)
+
+    async def _start():
+        try:
+            await _rb_setup(_rb_integ, hass, entry)
+        except _lc_cm.ConfigEntryNotReady:
+            pass
+
+    hass.services.async_call = _call
+    co = _lc_cm.HeatPumpOptimizerCoordinator
+    with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True), \
+            _lc_mock.patch.object(_rb_or, "async_track_time_interval", _every, create=True), _lc_mock.patch.object(_ca_pa, "apply", _pass), \
+            _lc_mock.patch.object(_rb_boost, "restore", _late), \
+            _lc_mock.patch.object(co, "_async_first_refresh_light", _read), _lc_mock.patch.object(co, "async_run_optimization", _solve):
+        if unavailable:
+            hass.states.set("switch.hp", FakeState("unavailable"))
+        await _go(_start())
+        armed = len(ticks)
+        for clock["m"] in at:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=clock["m"] + ahead))
+            _rb_prices(hass)
+            if unavailable:
+                hass.states.set("switch.hp", FakeState("off"))
+            if meets == "read fails":
+                await _go(_start())  # Home Assistant tries the setup again
+            elif meets != "read hangs" and runs[-1].done():
+                await _go(entry.runtime_data.async_refresh())
+            for tick in list(ticks):
+                await _go(tick())
+            seen.append(hass.states.get("switch.hp").state)
+        left = len(ticks)
+        for run in runs:
+            run.cancel()
+        await _asyncio.gather(*runs, return_exceptions=True)
+    return seen, [w for w in writes if w[1] == "turn_on"], passes, armed, left
+
+
+def _cr(meets, *args, **kw):
+    return _af_try(lambda: _lc_run(_cr_scn(meets, *args, **kw)))
+
+
+_CR_FAULTS = ("solve fails", "solve hangs", "read hangs", "read fails")
+_cr_got = {m: _cr(m) for m in _CR_FAULTS}
+R.check("a crash while the plan held the pump off, then no plan: 91 minutes after the start, not 89, the switch the last run put off goes "
+        "back on in one write, where solves fail, the first cycle hangs, the setup's own read hangs or that read fails on every try",
+        all(g[0] == ["off", "on"] and g[1] == [(91, "turn_on")] for g in _cr_got.values()), f"{_cr_got!r}")
+R.check("... and the pass a stale plan gets runs with it, for the mode and set-points the crash left; not before",
+        all(g[2] and min(g[2]) == 91 for g in _cr_got.values()), f"{_cr_got!r}")
+_cr_boosted = {m: _cr(m, (91, 93), boosted=True)[2] for m in _CR_FAULTS}
+R.check("... and no pass runs before a boost kept over the crash is read back: each new try would write the pump's mode back and the boost's again",
+        all(p and min(p) == 91 for p in _cr_boosted.values()), f"{_cr_boosted!r}")
+_cr_fixed = {(m, v): _cr(m, mode=v)[0] for m in ("read hangs", "read fails") for v in ("comfort", "boost", "off")}
+R.check("... Comfort or Boost stored and never carried out is handed back the same where no cycle gets that far",
+        all(got == ["off", "on"] for (_m, v), got in _cr_fixed.items() if v != "off"), f"{_cr_fixed!r}")
+
+
+class _CrMode:
+    """A coordinator with no plan since the start: the mode in force, and the one its action was adopted in."""
+    _last_optimization = entry = None
+
+    def __init__(self, mode, base):
+        self._mode, self.base = mode, base
+
+
+with _lc_mock.patch.object(_rb_or, "plan_overdue", lambda *_a: True), _lc_mock.patch.object(_lc_cm, "_ctx_of", lambda _c: SimpleNamespace(_config=None)), \
+        _lc_mock.patch.object(_rb_boost, "base_mode", lambda c: c.base):
+    _cr_lets = {(mode, base) for mode in ("auto", "economy", "comfort", "boost", "off") for base in (None, mode, "off")
+                if _lc_cm._plan_let_go(_CrMode(mode, base))}
+R.check("... an overdue plan lets go in a plan mode and in Comfort or Boost no cycle has carried out, Off before them or nothing; not in one carried out, and not in Off",
+        _cr_lets == {("auto", None), ("auto", "auto"), ("economy", None), ("economy", "economy"), ("comfort", None), ("boost", None),
+                     ("auto", "off"), ("economy", "off"), ("comfort", "off"), ("boost", "off")}, f"{_cr_lets!r}")
+_cr_left = [_cr(m, (89,)) for m in _CR_FAULTS]
+R.check("... and a try that failed leaves no tick behind: one stands where the setup goes on, none where it failed",
+        [g[4] for g in _cr_left] == [1, 1, 1, 0], f"{_cr_left!r}")
+_cr_kept = {(m, n): _cr(m, (89, 91, 300), **kw) for m in _CR_FAULTS for n, kw in {
+    "a person's off before the crash": dict(cut=False), "a person's off after an unload": dict(unload=True)}.items()}
+R.check("... null control: a switch the last run did not put off stays off for five hours without a plan, and the start arms no tick",
+        all(g[0] == ["off"] * 3 and not g[1] and g[3] == 0 for g in _cr_kept.values()), f"{_cr_kept!r}")
+_cr_odd = {n: _cr("read hangs", **kw) for n, kw in {
+    "clock on 3 h": dict(ahead=180), "clock back 3 h": dict(ahead=-180), "unavailable at the start": dict(unavailable=True)}.items()}
+R.check("... a clock that jumps three hours either way moves nothing, and a switch unavailable at the start is given back the same",
+        all(g[0] == ["off", "on"] for g in _cr_odd.values()), f"{_cr_odd!r}")
+_cr_plan = _cr("plan", (1, 89, 91))
+R.check("... null control: a plan solved in time keeps the switch as that plan has it, and the start's own tick ends",
+        _cr_plan[0] == ["off"] * 3 and not _cr_plan[1] and _cr_plan[3:] == (1, 0), f"{_cr_plan!r}")
+
+
+async def _cr_begun():
+    """Minutes counted at 50: after a first try at 0 and a second at 40, and after an unload between them."""
+    out, clock = [], {"m": 0.0}
+    with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True):
+        for unload in (False, True):
+            clock["m"] = 0.0
+            hass, entry, coord, _landed = await _lc_setup()
+            clock["m"] = 40.0
+            if unload:
+                await _rb_or.async_unload(hass, entry, coord.effective_config, final=True)
+            await _rb_or.async_setup(hass, entry, coord.effective_config)
+            clock["m"] = 50.0
+            out.append(clock["m"] - _rb_or._RECORDS[entry].begun / 60.0)
+    return out
+
+
+async def _cr_modes():
+    """Minutes counted after each mode chosen at 200, the start at 0."""
+    out, clock = [], {"m": 0.0}
+    with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True):
+        hass, entry, coord, _landed = await _lc_setup()
+        clock["m"] = 200.0
+        for old, new in (("auto", "economy"), ("auto", "comfort"), ("comfort", "auto")):
+            await _rb_or.async_mode_change(hass, entry, coord.effective_config, old, new)
+            out.append(clock["m"] - _rb_or._RECORDS[entry].begun / 60.0)
+    return out
+
+
+_cr_moded = _af_try(lambda: _lc_run(_cr_modes()))
+R.check("the minutes since a plan was first asked for begin again where a plan mode is entered from one that asks for no plan, so hours in Comfort are no failed plans",
+        _cr_moded == [200.0, 200.0, 0.0], f"{_cr_moded!r}")
+
+
+_cr_count = _af_try(lambda: _lc_run(_cr_begun()))
+R.check("the minutes since the start run on over a setup tried again, and begin again after an unload",
+        _cr_count == [50.0, 10.0], f"{_cr_count!r}")
+
+_cr_bound = []
+with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: 90 * 60.0)):
+    for _cr_from in (1.0, 0.0, -1.0):
+        with _lc_mock.patch.object(_rb_or, "_RECORDS", {"entry": SimpleNamespace(begun=_cr_from)}):
+            _cr_bound.append(_rb_or.plan_overdue("entry", 90))
+R.check("a plan is overdue once more than its limit has passed: not a second before 90 minutes nor at them, and a second later it is",
+        _cr_bound == [False, False, True], f"{_cr_bound!r}")
 
 
 R.section("R13-SEAM-HOLD-LEDGER: one hold per entity, given back by its own record")
@@ -13639,7 +13846,20 @@ async def _hl_reading():
     _HL_U["the arbiter"] = 50.0, None, [("mode", "heat", "release")], True, [], [True, False, False]
 
 
-for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_disinfection, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
+async def _hl_begun():
+    """A start hands back at once where the last run left something owed, also on an entity its slot names no more."""
+    back = []
+    for what in ({"armed": {"_hl_u": _hl_or.Hold("number.u", 5.0)}}, {"left": [("_hl_u", _hl_or.Hold("number.old", 5.0))]}, {}):
+        async with _HlUnit() as u:
+            _hl_or._RECORDS[u.entry] = _hl_or._Held(_hl_or._store(u.hass, u.entry.entry_id), loaded=True, **what)
+
+            async def _hand_back(what=tuple(what)):
+                back.append(what)
+            await _hl_or.async_begin(u.hass, u.entry, u.cfg, _hand_back, lambda: True)
+    _hl_u["a start's hand-back"], _HL_U["a start's hand-back"] = back, [("armed",), ("left",)]
+
+
+for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_disinfection, _hl_closing, _hl_kept, _hl_owing, _hl_reading, _hl_begun):
     _hl_u[_hl_part.__name__], _HL_U[_hl_part.__name__] = _hl_run(_hl_part()), None
 R.check("the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person",
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")

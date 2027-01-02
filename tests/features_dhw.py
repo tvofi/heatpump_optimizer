@@ -714,7 +714,7 @@ _aw_coord._immersion_dhw_margin = lambda now: 3.0
 def _aw_hubs(state):
     _aw_coord._away_state = state
     try:
-        params = _aw_coord._solve_hubs(96, banded=True)[1]
+        params = _aw_coord._solve_hubs(96)[1]
     except TypeError as err:
         return repr(err)
     return {k: getattr(params, k) for k in _aw_off}
@@ -734,11 +734,11 @@ R.check(
 
 _ed_hubs = None
 try:
-    _ed_hubs = _aw_coord._solve_hubs(96, banded=False)[1]
+    _ed_hubs = _aw_coord._solve_hubs(96)[1]
 except NameError as err:
     _ed_hubs = repr(err)
 R.check(
-    "an unbanded solve copy is built, with no away values to lay over it",
+    "a solve copy is built where no window is open",
     isinstance(_ed_hubs, ThermalParameters), str(_ed_hubs)[:200],
 )
 

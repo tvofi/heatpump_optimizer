@@ -257,7 +257,7 @@ class ArbiterState:
     @property
     def supply_owed(self) -> bool:
         """Whether the last supply write is still to arrive."""
-        return self.supply_told.asked is not None
+        return self.supply_told.asked is not None and not self.supply_told.under_way
 
     def ticks(self) -> bool:
         """Whether a ticker runs the row each minute: the minute pass that has it, or the row's own."""

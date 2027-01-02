@@ -1015,7 +1015,7 @@ jobs:
       # Capped slow-runner fast-fail guard (R12-OWNER-MERGE-METHODS): on
       # attempt 1 of a full 31-script PR/dispatch coverage run, measure
       # host_probe.py's own perf_counter() duration and fail this named step
-      # when > 35.0s. tools/ci/sweep.py (gate-sweep.yml, workflow_run:
+      # when > 41.0s: 120 min for the longest full measurement on a 38.2 s host, scaled to the 130 min cap below. tools/ci/sweep.py (gate-sweep.yml, workflow_run:
       # completed) detects this step failure on run_attempt == 1 and re-runs
       # failed jobs once; attempt >= 2 skips this step and runs to completion.
       - name: "SLOW_RUNNER: fail fast for single retry"
@@ -1048,9 +1048,9 @@ jobs:
           m = re.search(r"host_probe:\s+([0-9.]+)\s+s\b", sys.stdin.read())
           print(m.group(1) if m else "")
           ')
-            if [ -n "$dt" ] && python3 -I -c 'import sys; sys.exit(0 if float(sys.argv[1]) > 35.0 else 1)' "$dt"; then
-              echo "::error::SLOW_RUNNER: host_probe=${dt}s (>35.0s) on attempt 1 of full 31-script coverage run; failing fast for sweep single retry"
-              echo "SLOW_RUNNER: host_probe=${dt}s (>35.0s) on attempt 1 of full coverage run; gate-sweep.yml re-queues failed jobs once (attempt >= 2 runs to completion)." >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$dt" ] && python3 -I -c 'import sys; sys.exit(0 if float(sys.argv[1]) > 41.0 else 1)' "$dt"; then
+              echo "::error::SLOW_RUNNER: host_probe=${dt}s (>41.0s) on attempt 1 of full 31-script coverage run; failing fast for sweep single retry"
+              echo "SLOW_RUNNER: host_probe=${dt}s (>41.0s) on attempt 1 of full coverage run; gate-sweep.yml re-queues failed jobs once (attempt >= 2 runs to completion)." >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
           fi

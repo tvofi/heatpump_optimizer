@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CMP_BOUND 0602f5c7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        unproven = 0.0 if curve <= tank - VALVE_REGULATING_MARGIN_K else self.least_gap_k",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`unproven = 0.0 if curve < tank - VALVE_REGULATING_MARGIN_K else self.least_gap_k`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -28,7 +28,8 @@ which ``pump_arbiter`` reads, and the :class:`FrostRecord` only this module read
 ``supply_hold.hold_supply``, so the minimum run and pause never delay or
 carry a hold, and a held write (``None``) is never reinterpreted. Only
 ``fault_hold.gate`` follows it: it passes the hold's ON and leaves its OFF. The early
-cut-off asks :func:`take_off` before it cuts.
+cut-off asks :func:`take_off` before it cuts, and the coordinator's hand-back ends the hold
+of a plan it has let go (:func:`let_go`).
 
 **The learners** (:func:`freeze_reason`): a held pump runs on its own curve,
 which the plan did not command, so an interval in which a held pump ran, or
@@ -134,6 +135,17 @@ def gate(held: ArbiterState, inputs: Callable[[], ArbiterInputs], value: bool | 
     if supply_switch(inp) is not None:
         _LOGGER.debug("Not switching %s off: frost hold", EntryConfig.from_mapping(inp.config).heat_pump_switch_entity)
     return None
+
+
+def let_go(held: ArbiterState, inputs: Callable[[], ArbiterInputs], stale: bool) -> None:
+    """End the hold where the plan is let go: a hold stands in for the plan's OFF, and no write comes to end it.
+
+    The switch stays on, and the arbiter's next pass serves no duty, so the pump's own control heats the house
+    instead of the hold's floor. The run until now is noted for the learners first.
+    """
+    if stale and held.frost_holding:
+        _note_run(held, inputs())
+        held.frost_holding = False
 
 
 def take_off(held: ArbiterState, inp: ArbiterInputs) -> bool:
