@@ -7735,7 +7735,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built d8cb414b84bd, final review queued",
+    "next_step": "one repair (circulation pump after a lapse), then the join with the hold ledger: Antigravity G42, then the delta",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10127,7 +10127,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "build running at Antigravity on handoff-wip/r13-backup-heater-agy, stacked on honest saving",
+    "next_step": "built de4f179cacce by Antigravity; opus review owed",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-HONEST-SAVING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11037,7 +11037,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 74b85c5292a3, delta review queued; four typing errors at Antigravity (G34)",
+    "next_step": "approved 74b85c5292a3; typing repair at Antigravity G34; lands after its predecessors",
     "note": "P3 draft, plan/r13; overlap admitted (R13-NZONE-FULL-MODEL, R13-FIX-TWO-FLOOR-VALVE, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-ONE-ENGINE-END): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11136,7 +11136,8 @@
    "carry": [
     "Night findings of 2 January for this group (R13-NZONE-ACTUATION). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The trial asks for these changes to the actuation design: use the write door's Standing with two rules in place of C5's and C6's own test of ours; one hold-ledger HOLDS row for the family room_thermostat/<group id>; send half degrees to a climate that states no step; in C9 wait 10 s and re-read each room before its call; say what happens when persons close more rooms than a lift makes good; end control only when none of ten days counts (needs a ruling); do not cut a wish from a room's own thermostat to the band. Source: probe/pre-t-poc-r13-room-control@5791c4f5d8b POC.md.",
     "From the review of the room law (same ref):\n## What R13-NZONE-ACTUATION has to clear\n- **Seven of ten, recommended:** keep it for the first write, unchanged. In ten mixed days 29 of 33 rows gain; 22 reach seven days, with the margin alone 25. So the stricter judge delays some homes and lets none in early. For staying use \"none of ten\", as the note says. Count a day only if a run finished on it and the emitter figure was already confirmed: a day judged on a guessed figure is no evidence. Show \"no run\" apart from \"no gain\".\n- `emitter_unread` cannot be met as written. In a house without a valve the emitter learner stops (`no_valve`), so nobody reads the figure; and one supply temperature gives the house's sum, not each room's. Sum right, one room at half: worst +17.4 of 299, 4 of 132 worse; at double +4.7. Decided by the lead: this group builds that reading, as its first step. It does not hold this fixer.\n- Clear the turning-weather loss before the first write, beside the wrong-model row. Seven of ten does not catch it: ceilings were taken on 4 of its 5 days.",
-    "Owner, 2 January 2027, on the start of room control: \"Shadow days: agree, but the user should be able to override and turn it on anyway with a warning.\" Agreed is: seven of ten days, a day counted only if the gain is over 1 %, a run finished on it and the emitter figure was already confirmed; 'no run' shown apart from 'no gain'. To build: a choice to start room control before the seven days, with a warning that says what has not been shown yet (days counted, gain so far, emitter strength measured or not). The override does not lift the safety limits (lowest room temperature, flow, a wrong model), and the rule for staying on (none of ten) counts from the start as usual; switching it back is one step."
+    "Owner, 2 January 2027, on the start of room control: \"Shadow days: agree, but the user should be able to override and turn it on anyway with a warning.\" Agreed is: seven of ten days, a day counted only if the gain is over 1 %, a run finished on it and the emitter figure was already confirmed; 'no run' shown apart from 'no gain'. To build: a choice to start room control before the seven days, with a warning that says what has not been shown yet (days counted, gain so far, emitter strength measured or not). The override does not lift the safety limits (lowest room temperature, flow, a wrong model), and the rule for staying on (none of ten) counts from the start as usual; switching it back is one step.",
+    "From the approved review of R13-NZONE-ROOM-LAW at 74b85c5292a3 (probe/pre-t-review-r13-nzone-room-law-2): (1) one rule for freshness before anything is written: today a room whose separate thermometer (sensor_entity) is dead still counts as ours while its plan starts from an estimate, and a thermostat that tells no temperature is out although that thermometer is fresh. (2) A run that another ask ends in every cycle still takes each turn and shows no reason (tile 0 of 48); two pumps with one worker could do it."
    ],
    "architect_note": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
    "brief": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
