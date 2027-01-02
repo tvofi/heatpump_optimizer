@@ -8023,7 +8023,10 @@
    "lane": "CORE",
    "kind": "feature",
    "class": "production",
-   "fixes": [],
+   "fixes": [
+    5816,
+    5817
+   ],
    "source": "audit",
    "merged": {},
    "fixture": false,
@@ -8059,7 +8062,9 @@
     5110,
     5124,
     5167,
-    5277
+    5277,
+    5816,
+    5817
    ],
    "findings": [
     "D12-s3-02",
