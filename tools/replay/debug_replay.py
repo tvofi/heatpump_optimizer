@@ -550,6 +550,8 @@ def main(argv: list[str] | None = None) -> int:
     if replay_doc.get("price_series_entity") and not replay_doc.get("issued_prices"):
         print("PRICES END with the recording: no issued price fills the horizon past it, which the "
               "replay plans on its own price model")
+    print("WEATHER ENDS with the recording: the forecast past it is the last recorded weather, not "
+          "the one the home was given")
     print(f"RESULT learners_restarted={','.join(restarted) or 'none'} unit=identifier")
     for line in [*start_lines(bundle, first, last), *cold_restart_lines(verdict)]:
         print(line)

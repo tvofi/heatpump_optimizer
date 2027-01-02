@@ -495,7 +495,9 @@ def frozen_offenders(
                 p0, p1, i0, i1 = pvals[k - 1], pvals[k], ivals[k - 1], ivals[k]
                 if None in (p0, p1, i0, i1) or k in same:
                     continue
-                if abs(i1 - i0) > INPUT_MOVE and abs(p1 - p0) < 1e-9:
+                # At the input's new value already it is ahead, not stuck: a price entity's
+                # schedule turns with the hour and its own state some seconds later.
+                if abs(i1 - i0) > INPUT_MOVE and abs(p1 - p0) < 1e-9 and abs(p1 - i1) > MIRROR_TOL:
                     out.append(f"{pkey} stayed {p1} at cycle {k} while {ikey} "
                                f"moved {i0} -> {i1}")
                     break
@@ -1633,6 +1635,14 @@ def controls() -> list[tuple[str, bool, str]]:
                 len(fetched) == 61 and [r["total"] for r in fetched[-3:]] == [14.0, 99.0, 7.0]
                 and len(morning) == 96 and fetched_prices(held, None, {}, until, asked) == [],
                 f"{len(fetched)} {fetched[-3:]} {len(morning)}"))
+    runs = Recording({"switch.pump": [[(day + timedelta(minutes=m)).isoformat(), state, {"a": m}, None]
+                                      for m, state in ((0, "off"), (10, "on"), (20, "on"), (30, "off"), (40, "on"))]})
+    began = [int((at - day).total_seconds() // 60) for at in runs.changed.values()]
+    res.append(("control:recording:a_row_of_the_same_value_keeps_its_time_of_change",
+                began == [0, 10, 10, 30, 40], str(began)))
+    ahead = {"sensor.a.state": [1.0, 2.0, 2.0, 3.0, 3.0]}, {"sensor.price": [1.0, 1.0, 2.0, 2.0, 3.0]}
+    stuck = {"sensor.a.state": [1.0, 2.0, 2.0, 2.0, 3.0]}, {"sensor.price": [1.0, 2.0, 2.0, 3.0, 3.0]}
+    pair("not_frozen:ahead_of_its_input", frozen_offenders(*stuck), frozen_offenders(*ahead))
     # A price sensor writes its row just after the quarter begins, writes none while the price
     # stands, and reads unavailable over a restart.
     def wrote(hour: int, minute: int, state: str) -> list:
@@ -3612,13 +3622,18 @@ class Recording:
 
     def __init__(self, states: dict[str, list[list]]) -> None:
         self.rows: dict[str, list[tuple[datetime, str, dict, datetime | None]]] = {}
+        #: When the value a row holds was first written: one whose attributes alone changed keeps it.
+        self.changed: dict[tuple[str, datetime], datetime] = {}
         for entity_id, rows in states.items():
             attrs: dict = {}
             out = []
             for updated, state, maybe_attrs, reported in rows:
                 if maybe_attrs is not None:
                     attrs = maybe_attrs
-                out.append((_ts(updated), state, attrs, _ts(reported)))
+                at, last = _ts(updated), out[-1] if out else None
+                self.changed[entity_id, at] = (
+                    self.changed[entity_id, last[0]] if last and last[1] == state else at)
+                out.append((at, state, attrs, _ts(reported)))
             self.rows[entity_id] = out
 
     def at(self, entity_id: str, t: datetime):
@@ -4053,13 +4068,17 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     cold_seen: list[dict] = []
     last: datetime | None = None  # the cycle before
 
+    def stood(entity_id: str, at: datetime, state: FakeState) -> FakeState:
+        state.last_changed = rec.changed[entity_id, at]
+        return state
+
     def deliver(since: datetime, until: datetime) -> None:
         """Each change recorded in ``(since, until]``, at its own instant, to who listens (D14-s3-03),
         and each timer that falls due among them."""
         for entity_id, (at, state, attrs, _reported) in rec.changes(fixture["inputs"], since, until):
             hass.ring(at)
             dt_util.freeze(at)
-            new = FakeState(state, last_updated=at, attributes=attrs)
+            new = stood(entity_id, at, FakeState(state, last_updated=at, attributes=attrs))
             old = hass.states.get(entity_id)
             hass.states.set(entity_id, new)
             hass.fire(entity_id, old, new)
@@ -4092,8 +4111,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                 continue
             updated, state, attrs, reported = row
             last_reported = min(t, reported) if reported else updated
-            hass.states.set(entity_id, FakeState(
-                state, last_updated=updated, last_reported=last_reported, attributes=attrs))
+            hass.states.set(entity_id, stood(entity_id, updated, FakeState(
+                state, last_updated=updated, last_reported=last_reported, attributes=attrs)))
             v = _num(state)
             inp_series.setdefault(entity_id, [None] * cycles)
             inp_series[entity_id].append(v)
