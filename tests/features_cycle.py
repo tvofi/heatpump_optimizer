@@ -924,10 +924,9 @@ R.check(
 )
 
 
-# #5816: a frost hold stands in for the plan's OFF. No write comes to end it once the plan is let go, so the
-# hand-back ends it, and the arbiter's next pass serves the pump's own control. #5817: a fixed mode no cycle has
-# carried out yet still runs the plan's action, so a stale plan is let go in it too. The plant reads no outdoor
-# sensor, which sets the frost latch.
+# #5816: a frost hold stands in for the plan's OFF. Once the plan is let go no write ends it, so the hand-back
+# does, and the arbiter's next pass serves the pump's own control. #5817: a mode no cycle has carried out yet
+# still runs the plan's action, so that plan is let go too. The plant reads no outdoor sensor: the latch is set.
 from heatpump_optimizer.const import MODE_BOOST as _LG_BOOST, MODE_COMFORT as _LG_COMFORT  # noqa: E402
 
 

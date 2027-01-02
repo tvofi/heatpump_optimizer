@@ -65977,12 +65977,12 @@ R.check(
     "45 for a return target's 45, unmoved), capped by a flow_heat_c set off its default (50, never the "
     "default 55, which an untouched page reads as) and the controller's "
     "upper-limit sensor (52), never by a limit at the 25 degC gate, which leaves no heating value; controls: "
-    "the same step with no boost writes its partial value, below each of them, and an entity maximum of 90 "
-    "or none leaves a boost on that partial value",
+    "the same step with no boost writes its partial value, below each of them. An entity maximum of 90 "
+    "or none gives a boost no ceiling of its own: it writes the band top's flow, 55 (#5102)",
     all(_pa_bl_rows[name]["channel"] == [want] and _pa_bl_rows[name]["mode"] == [want]
         and len(_pa_bl_rows[name][None]) == 1 and _pa_bl_rows[name][None][0] < want
         for name, want in _pa_bl_want.items())
-    and all(_pa_bl_rows[name]["channel"] == _pa_bl_rows[name]["mode"] == _pa_bl_rows[name][None]
+    and all(_pa_bl_rows[name]["channel"] == _pa_bl_rows[name]["mode"] == [55]
             and len(_pa_bl_rows[name][None]) == 1 and _pa_bl_rows[name][None][0] < 55
             for name in ("max 90", "no max")),
     f"{_pa_bl_rows=}",
@@ -67521,7 +67521,7 @@ def _r11ar_space_drive(stale):
     from types import SimpleNamespace
     from heatpump_optimizer import coordinator as _cm
     from heatpump_optimizer.const import MODE_AUTO
-    coord = SimpleNamespace(_mode=MODE_AUTO, _plan_is_stale=lambda: stale, _pump_signals=None, arbiter_inputs=lambda: SimpleNamespace(hass=None, config={}),
+    coord = SimpleNamespace(plan_mode=MODE_AUTO, _plan_is_stale=lambda: stale, _pump_signals=None, arbiter_inputs=lambda: SimpleNamespace(hass=None, config={}),
                             _config=SimpleNamespace(space_circulation_pump_entity="switch.space_pump"))
     return _cm._space_pump_to_drive(coord), _cm._plan_let_go(coord)
 
@@ -86736,7 +86736,7 @@ async def _al_resolve_first(return_in_h):
     _al_disk.update(active=True, migrated_helpers=True, return_time=(
         dt_util.now() + timedelta(hours=return_in_h)).isoformat())
     coord = _al_coord(_LsRestoreHass())
-    await coord._resolve_away()
+    await coord._async_read_inputs()
     return _al_bands(coord), away_mode.wish_of(coord) is not None
 
 
@@ -88544,7 +88544,7 @@ boost_mod._restore_settle(_bt_restored, {
     "space": {"until": (NOW + timedelta(hours=1)).isoformat(), "since": (NOW - timedelta(hours=1)).isoformat()},
 }, NOW)
 _bt_down = boost_mod.BoostState()
-boost_mod._restore_settle(_bt_down, {"space": {"until": (NOW - timedelta(hours=1)).isoformat(),
+boost_mod._adopt_stored(_bt_down, {"space": {"until": (NOW - timedelta(hours=1)).isoformat(),
                                                "since": (NOW - timedelta(hours=3)).isoformat()}}, NOW)
 _bt_spent = boost_mod.BoostState()
 boost_mod._restore_settle(_bt_spent, {"space_settle": {"until": (NOW - timedelta(minutes=1)).isoformat()}}, NOW)
@@ -88727,7 +88727,8 @@ R.check(
 
 # Null control: an install that never boosted, or only blocked, persists the
 # payload main persists; one with a tail adds only the tail record and the start.
-_bt_never = boost_mod.BoostState(blocked={boost_mod.CHANNEL_DHW: NOW + timedelta(hours=1)})
+_bt_never = boost_mod.BoostState()
+hold_wish(_bt_never, boost_mod.CHANNEL_DHW, NOW + timedelta(hours=1), block=True)
 _bt_live = boost_mod.BoostState()
 _bt_live.set(boost_mod.CHANNEL_SPACE, True, NOW)
 R.check(

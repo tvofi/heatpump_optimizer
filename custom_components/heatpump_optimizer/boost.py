@@ -363,6 +363,7 @@ class BoostState:
             self.held_off.pop(wish.target, None)
         if wish.row.lies_on == wishes.ON_ACTION and wish.target == CHANNEL_SPACE:
             self.settle(end, self.space_since if wish.kind == wishes.BOOST else wish.start)
+            self.space_since = None
 
     def set(
         self,
@@ -690,10 +691,10 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     action: CurrentAction = {**base} if base else {}
     overlay(action, held, specs, now)
     coord.adopt_action(action)
-    arm_end(coord, now)
     if held.unsaved or held.space_settle_until != tail:
         held.unsaved = False
         _schedule_persist(coord)
+    arm_end(coord, now)
 
 
 def arm_end(coord: Any, now: datetime) -> None:
@@ -1182,8 +1183,8 @@ def _space_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> 
 
 def zones_read(snap: Any, listed: Sequence[rooms.RoomReading], floors: Sequence[float]) -> list[tuple[float, float]]:
     """Each zone a thermometer reads beside its own figure of ``floors``: the room and, in a house of two floors,
-    the lower one; with zone groups each heated group its own rooms' mean, the first one the house's where its
-    rooms read nothing. A mean, so one room kept cold on purpose speaks for no group."""
+    the lower one. With zone groups it is each heated group by its own rooms' mean, and the first by the house's
+    where its rooms read nothing. A mean, so one room kept cold on purpose speaks for no group."""
     if not getattr(snap.params, "nzone_active", False):
         lower = getattr(snap.state, "lower_floor_temperature", None) if getattr(snap, "lower_measured", False) else None
         return [(float(air), floors[0]) for air in (snap.room_c(), lower) if air is not None]

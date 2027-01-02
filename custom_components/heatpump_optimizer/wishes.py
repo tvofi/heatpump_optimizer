@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import callback
@@ -12,6 +12,9 @@ from homeassistant.helpers.event import async_call_later
 
 from .const import MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
+
+if TYPE_CHECKING:  # coordinator imports this module
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 BOOST = "boost"
 BLOCK = "block"
@@ -190,7 +193,7 @@ class EndTimer:
         self._drop: Callable[[], None] | None = None
         self._bound = False
 
-    def arm(self, end: datetime | None, now: datetime, hass: Any, entry: Any, due: Callable[[], object]) -> None:
+    def arm(self, end: datetime | None, now: datetime, hass: Any, entry: HeatPumpOptimizerConfigEntry, due: Callable[[], object]) -> None:
         self.drop()
         on_unload = getattr(entry, "async_on_unload", None)
         if end is None or on_unload is None:
