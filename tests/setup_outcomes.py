@@ -227,9 +227,6 @@ LEARNER_OR_TRIGGER_SWITCHES: dict[str, str] = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Copy-free read tracking (CopyFilter + TrackedRaw)
-# ---------------------------------------------------------------------------
 
 class CopyFilter:
     """Suppress whole-mapping copies (dict(m), {**m}, items(), values(), __iter__).
@@ -315,9 +312,6 @@ class TrackedRaw(Mapping):
         return self._data.values()
 
 
-# ---------------------------------------------------------------------------
-# Outer-boundary feeds (verdict 55079a21 Note 9)
-# ---------------------------------------------------------------------------
 
 class _FakeHttpResponse:
     def __init__(self, status: int, payload: dict[str, Any]) -> None:
@@ -750,7 +744,6 @@ def _expected_from_stored(
         "mode_leg_dhw_min_minutes": ec.mode_leg_dhw_min_minutes,
         "mode_leg_heat_min_minutes": ec.mode_leg_heat_min_minutes,
         "serves_duty_legs": want_oc.serves_duty_legs,
-        # Verdict 55079a21 Note 1: price_risk_lambda passes directly from EntryConfig.
         "price_risk_lambda": ec.price_risk_lambda,
     })
     if not ec.comfort_learning_enabled:
@@ -1183,7 +1176,6 @@ def _run_coordinator_cycles(
         max_tot = round(float(np.nanmax(tot)), 4)
         over_max = round(float(np.nanmax(tot) - p_max), 4)
         saturated = bool(np.nanmean(tot) >= 0.95 * p_max)
-        # Check coordinator-supplied quiet caps across every capped step (no hard-coded row index).
         last_opt, last_inputs = solves[-1][2][0], solves[-1][2][1]
         last_caps = last_inputs.limits.power_caps_extra
         if last_caps is not None:
@@ -1318,9 +1310,6 @@ def proof(
     return res
 
 
-# ---------------------------------------------------------------------------
-# Two-axis mechanical taxonomy (R12-OWNER-SETUP-TESTS Part 2)
-# ---------------------------------------------------------------------------
 
 def classify_axis_b(
     cfg: Mapping[str, Any],
@@ -1390,9 +1379,6 @@ def classify_house(
     }
 
 
-# ---------------------------------------------------------------------------
-# Curated fixtures & bundles.json described installs (PENDING_PREREQ safe)
-# ---------------------------------------------------------------------------
 
 def load_curated_fixtures(repo: Path = ROOT) -> dict[str, Any]:
     """Load static curated synthetic fixtures from ``dev/audit/config/setup_curated.json``."""
@@ -1469,9 +1455,6 @@ def described_install_to_config(entry: Mapping[str, Any]) -> dict[str, Any]:
     return cfg
 
 
-# ---------------------------------------------------------------------------
-# Owner one-number objective & independent plant/DHW-floor checks (realistic)
-# ---------------------------------------------------------------------------
 
 def compute_owner_one_number(
     cfg: Mapping[str, Any],
@@ -1661,7 +1644,6 @@ def check_plant_and_dhw_floor(
     else:
         house_plant.settle(s, float(p.max_electrical_power), ot, so, target)
 
-    # Reset missed counter before evaluating the planned horizon.
     s.missed = 0.0
     pw = np.asarray(result.power_schedule, dtype=float)
     n_steps = len(pw)
@@ -1764,9 +1746,6 @@ def check_plant_and_dhw_floor(
     }
 
 
-# ---------------------------------------------------------------------------
-# Cross-run SUSPECT_IDENTICAL detector
-# ---------------------------------------------------------------------------
 
 def config_fingerprint(cfg: Mapping[str, Any]) -> str:
     """Stable SHA-256 fingerprint of ``cfg`` excluding display ``name``."""
@@ -1813,9 +1792,6 @@ def detect_suspect_identical(records: list[Mapping[str, Any]]) -> list[dict[str,
     return suspects
 
 
-# ---------------------------------------------------------------------------
-# Three operational assertion contracts: refused, realistic, synthetic_breadth
-# ---------------------------------------------------------------------------
 
 def _ordinary_twin_cfg(cfg: Mapping[str, Any], day: str) -> dict[str, Any]:
     """Strip ONLY ``DAY_OWNED_KEYS[day]`` so curated twins are strictly unconfounded."""
@@ -1979,9 +1955,6 @@ def run_curated_house(
     return out
 
 
-# ---------------------------------------------------------------------------
-# The followed day: a house lives with what its devices ask, and a feature is no worse on than off
-# ---------------------------------------------------------------------------
 
 #: As set up, and with one feature off; each again with every price a millionth higher.
 DAY_ARMS = ("set up", "set up, price moved", "feature off", "feature off, price moved")
@@ -2163,7 +2136,6 @@ def run_house(
             seed_peaks=seed_peaks,
         )
         base_res = out.get("cold_rerun", out)
-        # Format comparison twin -> day (verdict 55079a21 Note 5).
         out["twin"] = {
             "confound_keys": confound,
             "day_diff_keys": sorted(diff_keys),
@@ -2180,9 +2152,6 @@ def run_house(
     return out
 
 
-# ---------------------------------------------------------------------------
-# Combi 24 h lane (#4938), #4942 coordinator-driven cap, #4939/#4941 step-size
-# ---------------------------------------------------------------------------
 
 def check_combi_24h_lane(*, max_rows: int | None = None) -> dict[str, Any]:
     """Check combi rows from the 73-row covering array over 24 h in 15-min steps (96 steps)."""
@@ -2319,9 +2288,6 @@ def check_combi_step_size_4939_4941() -> dict[str, Any]:
     return {"cases": results, "ok": all(x["ok"] for x in results)}
 
 
-# ---------------------------------------------------------------------------
-# Cooling house (all 8 pump_mode.cooling_spellings() x both no_cooling_circuit)
-# ---------------------------------------------------------------------------
 
 def _run_cooling_case(spelling: str, no_cooling_circuit: bool) -> dict[str, Any]:
     cfg = {
@@ -2417,9 +2383,6 @@ def check_cooling_all() -> dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
-# Nightly function-reach map (sys.monitoring PY_START) & PR selector
-# ---------------------------------------------------------------------------
 
 class ReachRecorder:
     """Record repo Python functions entered during execution via ``sys.monitoring``."""
@@ -2745,7 +2708,6 @@ def select_pr_jobs(
             covered_b.add(str(tag))
         return True
 
-    # If no reach map is present, run curated houses directly (no 74 s M.houses() rebuild).
     if reach_map is None:
         seen_kinds: set[str] = set()
         ranked = []
@@ -2770,7 +2732,6 @@ def select_pr_jobs(
     reached_br = [e for e in br_entries if _matches(e)]
     reached_total = len(reached_cur) + len(reached_br)
 
-    # Pass 1: Diff-reached curated realistic houses.
     for e in sorted(reached_cur, key=lambda x: _key(x, "id")):
         hid = str(e["id"])
         if hid in seen_cur:
@@ -2786,7 +2747,6 @@ def select_pr_jobs(
         if _try_add(job, cost, "pass1"):
             seen_cur.add(hid)
 
-    # Pass 2: Axis A / Axis B category cover from remaining reached curated houses (or all curated on reaches_all).
     if reaches_all or reached_total:
         cover_pool = [
             e for e in sorted(cur_entries, key=lambda x: (float(x.get("cpu_s", 2.0)), str(x.get("id", ""))))
@@ -2814,7 +2774,6 @@ def select_pr_jobs(
                 if _try_add(job, float(e.get("cpu_s", 2.0)), "pass2"):
                     seen_cur.add(hid)
 
-    # Pass 3: Diff-reached synthetic breadth rows (rarest first, then cheapest).
     overflow_br: list[dict[str, Any]] = []
     for e in sorted(reached_br, key=lambda x: _key(x, "i")):
         idx = int(e["i"])
@@ -2834,7 +2793,6 @@ def select_pr_jobs(
         else:
             overflow_br.append(e)
 
-    # Pass 4: Fill remaining budget cheapest-first across skipped reached breadth rows.
     for e in sorted(overflow_br, key=lambda x: (float(x.get("cpu_s", 5.0)), int(x["i"]))):
         idx = int(e["i"])
         if idx in seen_br or idx < 0 or idx >= len(mat_rows):
@@ -2926,9 +2884,6 @@ def jobs_as_they_finish(
             yield done.result()
 
 
-# ---------------------------------------------------------------------------
-# The night: every house, in shards, each row written as it finishes
-# ---------------------------------------------------------------------------
 
 #: A hand-made house lives its followed day once in so many nights.
 DAY_EVERY = 7
@@ -3117,9 +3072,6 @@ def _house_failure_reasons(out: Mapping[str, Any]) -> list[str]:
     return errs
 
 
-# ---------------------------------------------------------------------------
-# Self-test & CLI
-# ---------------------------------------------------------------------------
 
 #: Which rule of the judge each device answers to, and a quick hand-made house that has it.
 JUDGED_BY: dict[str, tuple[str, str]] = {
@@ -3179,11 +3131,9 @@ def run_self_test() -> int:
         if not ok:
             fails.append(f"{name}: {detail}")
 
-    # 1. CopyFilter self-test.
     cf_res = check_copy_filter_self_test()
     arm("CopyFilter excludes copies and tracks direct read", bool(cf_res["ok"]), json.dumps(cf_res))
 
-    # 2. Clean minimal house with outer-boundary Tibber + weather + Open-Meteo feeds.
     min_cfg = {
         "name": "Clean Minimal",
         C.CONF_PRICE_SOURCE: "tibber",
@@ -3207,7 +3157,6 @@ def run_self_test() -> int:
         f"post={min_res['http_post_calls']} get={min_res['http_get_calls']} ue={min_res['unread_ents']}",
     )
 
-    # 3. Null control: same house twice is byte-identical on plan metrics.
     min_res_2 = proof(min_cfg, min_cfg)
     arm(
         "null control: same house twice byte-identical",
@@ -3216,8 +3165,6 @@ def run_self_test() -> int:
         f"{min_res['kwh']} vs {min_res_2['kwh']}",
     )
 
-    # 4. Note 3 check: fault_hold.py reads CONF_HEAT_PUMP_FAULT_ENTITY via dict(config);
-    # verify EntryConfig attr tracking + HA state read does NOT misreport it unread.
     fault_cfg = {
         **min_cfg,
         C.CONF_FAULT_HOLD: True,
@@ -3233,7 +3180,6 @@ def run_self_test() -> int:
         f"ue={fault_res['unread_ents']} us={fault_res['unread_stored']}",
     )
 
-    # 5. Full feature house + coordinator-internal drop controls (ec_diff == []).
     full_cfg = {
         **min_cfg,
         C.CONF_PRICE_SOURCE: "entity",
@@ -3287,7 +3233,6 @@ def run_self_test() -> int:
             f"oc={res['oc_diff']} tp={res['tp_diff']} cap={res['cap_diff']}",
         )
 
-    # 6. Unread list-valued entity control.
     list_cfg = {
         **min_cfg,
         C.CONF_PV_FORECAST_ENTITIES: ["sensor.matrix_pv_forecast_unused"],
@@ -3300,7 +3245,6 @@ def run_self_test() -> int:
         f"ue={list_res['unread_ents']}",
     )
 
-    # 7. Special-day alive proofs via outer-boundary feeds (own_solar + seeded peak_tracker).
     pv_cfg = {
         **min_cfg,
         C.CONF_PV_ENABLED: True,
@@ -3334,11 +3278,9 @@ def run_self_test() -> int:
         f"kwh={pt_base['kwh']}->{pt_day['kwh']} max={pt_base['max_tot']}->{pt_day['max_tot']}",
     )
 
-    # 8. Cooling house: all 8 spellings x both no_cooling_circuit values.
     cool = check_cooling_all()
     arm("cooling 8/8 spellings hold+resume and return_heating", cool["ok"], json.dumps(cool))
 
-    # 9. PR reach selector + module-constant rule + missing-artifact fallback.
     fake_map = {
         "houses": [
             {"i": 0, "cpu_s": 5.0, "funcs": [f"{REPO_PREFIX}optimizer.py:HeatPumpOptimizer.optimize"]},
@@ -3400,7 +3342,6 @@ def run_self_test() -> int:
             f"ra={ra_mb} fn={sorted(fn_mb)}",
         )
 
-    # 10. The known-red table, and the combi cap through the coordinator (#4942).
     real_known = dict(KNOWN_RED)
     try:
         KNOWN_RED.clear()
@@ -3423,7 +3364,6 @@ def run_self_test() -> int:
         list(judge_days(day_rows(10.0, 10.1, 9.5, 9.6))) == ["day h"] and not judge_days(day_rows(10.0, 10.1, 9.5, 10.05))
         and not judge_days(day_rows(10.0, 10.0, 11.0, 11.0)))
 
-    # 11. ReachRecorder smoke test via sys.monitoring PY_START (consecutive runs).
     with ReachRecorder(ROOT) as rr:
         _ = TM.ThermalParameters.from_config(min_cfg)
     with ReachRecorder(ROOT) as rr2:
@@ -3431,8 +3371,6 @@ def run_self_test() -> int:
     arm("ReachRecorder captures repo Python functions", any("thermal_model.py" in h for h in rr.hits), f"hits={len(rr.hits)}")
     arm("ReachRecorder consecutive runs keep PY_START active (restart_events)", rr2.hits == rr.hits and len(rr2.hits) > 0, f"r1={len(rr.hits)} r2={len(rr2.hits)}")
 
-    # 12. House failure detection (_house_failure_reasons), realistic tier, taxonomy, SUSPECT_IDENTICAL,
-    # docstring/TYPE_CHECKING AST rules, bundles.json described PENDING_PREREQ, and CLI --select/--nightly.
     clean_out = {
         "id": "clean_test",
         "tier": REALISTIC_COMMON,
@@ -3487,7 +3425,6 @@ def run_self_test() -> int:
     ):
         arm(f"_realistic_failure_reasons catches {bad_label}", bool(_realistic_failure_reasons({**clean_out, **bad_patch})))
 
-    # 12b. Deterministic unit arms for compute_owner_one_number fuel cost & check_plant_and_dhw_floor fidelity.
     from types import SimpleNamespace
     u_cfg = {
         **min_cfg,
@@ -3556,7 +3493,6 @@ def run_self_test() -> int:
         json.dumps(pc_unit),
     )
 
-    # 12c. A combi plan that leaves its hot-water charge out turns red, and room heat the house cannot use does not hide it.
     k_cfg = {
         **{k: v for k, v in u_cfg.items() if k != C.CONF_DHW_TEMP_ENTITY},
         C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
@@ -3578,7 +3514,6 @@ def run_self_test() -> int:
         json.dumps(k_missed),
     )
 
-    # 13. Curated fixture schema, taxonomy strict partition, and refused tier never starts coordinator.
     curated_data = load_curated_fixtures(ROOT)
     cur_houses = curated_data["houses"]
     cur_refused = curated_data["refused"]
@@ -3625,7 +3560,6 @@ def run_self_test() -> int:
     finally:
         globals()["make_hass_and_coord"] = real_mk
 
-    # 14. Cross-run SUSPECT_IDENTICAL detector (collision caught, identical-config null control ignored, REFUSED_TIER skipped).
     sig_same = outcome_signature({"kwh": 5.0, "dhw_kwh": 2.0, "max_tot": 3.0, "cycles": [(0.1, 1, 2)], "status": "ok"})
     suspects_hit = detect_suspect_identical([
         {"id": "a", "config_hash": "cfg1", "outcome_sig": sig_same},
@@ -3643,7 +3577,6 @@ def run_self_test() -> int:
     arm("SUSPECT_IDENTICAL null control ignores identical config duplicates", suspects_null == [])
     arm("SUSPECT_IDENTICAL skips REFUSED_TIER records", suspects_refused == [])
 
-    # 15. AST diff strips docstrings and TYPE_CHECKING blocks while keeping runtime imports/constants reaches_all.
     _, _, doc_a = _top_level_symbol_map('"""old doc"""\nX = 1\ndef f():\n    """old"""\n    return 1\n')
     _, _, doc_b = _top_level_symbol_map('"""new doc"""\nX = 1\ndef f():\n    """new"""\n    return 1\n')
     fn_a, _, _ = _top_level_symbol_map('def f():\n    """old"""\n    return 1\n')
@@ -3656,7 +3589,6 @@ def run_self_test() -> int:
     arm("AST diff ignores TYPE_CHECKING block edits", tc_a == tc_b)
     arm("AST diff keeps runtime import edits conservative (reaches_all)", imp_a != imp_b)
 
-    # 16. bundles.json described loader handles missing (PENDING_PREREQ) and present records.
     with tempfile.TemporaryDirectory() as td:
         td_b = Path(td) / "dev" / "audit" / "config"
         td_b.mkdir(parents=True)
@@ -3674,7 +3606,6 @@ def run_self_test() -> int:
             status_ok is None and len(items_ok) == 1 and built_desc.get(C.CONF_BUFFER_TANK_TEMP_ENTITY, "").startswith("sensor."),
         )
 
-    # 17. Reach artifact v2 catalog_hash + 4-pass selector + bounded ProcessPoolExecutor + CLI integration.
     _, _, spec_p = M.load_population()
     row0 = {
         "layout": "no_valve",
@@ -3846,7 +3777,6 @@ def run_self_test() -> int:
         globals()["check_cooling_all"] = real_cool
         globals()["run_day"] = real_day
 
-    # 17. The judge of the devices refuses each device that is told something else than the plan has, and one left as it was told.
     table, by_id = curated_data["devices"], {h["id"]: h for h in cur_houses}
     with ProcessPoolExecutor(max_workers=MAX_PR_WORKERS) as pool:
         told = {name: pool.submit(_told_wrong_worker, (by_id[house], next(iter(table[name]["states"]))))
@@ -3856,7 +3786,6 @@ def run_self_test() -> int:
         arm(f"the judge refuses a {name} told wrong", any(f.startswith(f"{rule}: ") for f in said), f"{house}: {said}")
         arm(f"and a {name} that is not handed back", any(f.startswith("release: ") for f in said), f"{house}: {said}")
 
-    # 18. Smoke-check bounded ProcessPoolExecutor across every layout + hybrid + combi + away.
     cur_by_id = {h["id"]: h for h in cur_houses}
     smoke_ids = (
         "nv_direct_nordic_winter",

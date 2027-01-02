@@ -46,7 +46,6 @@ FREQUENCY_PAUSE = timedelta(minutes=5)
 SPLIT_MIN_MINUTES = 5.0
 #: A planned draw under this is none, kW.
 DRAWS_KW = 0.01
-#: The domains a command can reach.
 COMMANDED = ("switch", "input_boolean", "number", "input_number", "select", "input_select", "climate", "water_heater")
 
 
@@ -88,7 +87,7 @@ class Devices:
         answer = await self._send(domain, service, data, blocking, context, **kwargs)
         data = dict(data or {})
         if kwargs.get("return_response"):
-            return answer  # a question, not a command
+            return answer
         now = dt_util.now()
         if domain == "mqtt":
             self.writes.append((now, str(data.get("topic")), f"{domain}.{service}", data))
@@ -261,8 +260,6 @@ class Judge:
         #: What the pump draws at the minute judged last, kW: for the rooms, for the tank.
         self.drawn = (0.0, 0.0)
 
-    # -- what is read ---------------------------------------------------------
-
     def plan(self, data: Mapping[str, Any] | None) -> None:
         """The plan a cycle published: what the minutes after it are judged by."""
         self._plan = dict((data or {}).get("horizon") or {})
@@ -326,8 +323,6 @@ class Judge:
         entity = entity[0] if isinstance(entity, (list, tuple)) and entity else entity
         state = self.devices.get(entity) if isinstance(entity, str) and entity else None
         return None if state is None else _number(state.state)
-
-    # -- the verdict ----------------------------------------------------------
 
     def _say(self, now: datetime, rule: str, fault: str | None = None, held: str | None = None) -> None:
         self.judged[rule] += 1
@@ -512,7 +507,6 @@ class Judge:
         self._say(now, "stored curve", fault, held)
 
     def _written(self, entity: str) -> datetime | None:
-        """When ``entity`` was last commanded."""
         return max((at for at, target, _, _ in self.devices.writes if target == entity), default=None)
 
     def _valve(self, now: datetime, step: Mapping[str, Any]) -> None:
@@ -574,7 +568,6 @@ class Judge:
         self._say(dt_util.now(), "after the unload", f"still commands {', '.join(late)}" if late else None)
 
     def result(self) -> dict[str, Any]:
-        """What the house's row prints."""
         return {
             "writes": dict(Counter(target for _, target, _, _ in self.devices.writes)),
             "faults": [f"{text} ({n} min from {self.first[text]})" for text, n in sorted(self.faults.items())],
