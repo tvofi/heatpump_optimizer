@@ -1,0 +1,11 @@
+Finders' harnesses, base b98e37619a against the prototype.
+
+finding  harness                                         base                                        prototype
+#5101    D12/s3-twin/h75_mixed_platform_source.py        2 roles under the wrong platform            0: its own assertion of 2 fails (give it a stub _table_sources)
+#5183    D17/s2-twin/f71_unit_scale.py                   4 wrong suggestions; 14000 W -> 4000 kW     0 wrong suggestions; 14000 W -> 4.0 kW
+#5207    D8/s1-twin/h73_gap_advisor_zero_peak.py         39.38 a month at a peak price of 0          no sum is published; price is not read
+#5466    D14/s3-twin/h_gap_probe_double_duty.py          540 kWh a month reported as 135             _gap_probe_terms is gone, nothing computes the month
+#5488    D14/s3-twin/h_gap_advisor_extrapolation.py      one sample read as 720 h, 65.42 a month     _gap_probe_terms is gone, nothing extrapolates
+#5506    D9/s1/prefill_flow.py, 500 entities by 40       event loop held 349 ms, 12240 names read    12 ms, 728 names read
+         5000 entities by 10                             1132 ms                                     8 ms
+The base and prototype times for #5506 are from two servers; the counts of names are not.

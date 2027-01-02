@@ -1,0 +1,18 @@
+Extra a month over the same house with every sensor, SEK; in brackets the lowest room, and the tank where hot water is the loss.
+power: a pump that learns nothing without a meter; power~: one that does.
+
+truth   house             all               indoor               power                 dhw             outdoor        floor_return              buffer               lower              power~
+lossy   one_zone_dhw     4964     +343520 (18.2 C)     +26523 (19.3 C)   +13102 (33 C tank)      +1612 (19.8 C)      +2331 (19.8 C)                   -                   -       +336 (20.1 C)   all: 20.0 C
+lossy   two_zone         3805      +90614 (18.1 C)     +11221 (18.9 C)   +10201 (35 C tank)      +2257 (19.2 C)       +208 (19.4 C)                   -       +289 (19.7 C)       +524 (19.5 C)   all: 19.5 C
+lossy   store            2929      +19232 (18.8 C)     +17216 (19.0 C)   +10169 (35 C tank)      +2759 (19.3 C)        -83 (19.5 C)      +5005 (19.4 C)      +3200 (19.4 C)                   -   all: 19.4 C
+tight   one_zone_dhw     1530       +5158 (21.1 C)      +1315 (20.5 C)     +100 (50 C tank)       +107 (19.8 C)       +117 (19.8 C)                   -                   -                   -   all: 19.7 C
+lossy   radiators        4623    +3870532 (12.4 C)      +8300 (19.1 C)                   -       +617 (19.3 C)                   -                   -                   -                   -   all: 19.5 C
+tight   two_zone         1634       +3290 (20.6 C)       +793 (19.8 C)      +66 (50 C tank)       +132 (19.6 C)        +80 (19.5 C)                   -       +709 (19.8 C)                   -   all: 19.5 C
+lossy   store_one        2317                    -                   -   +10154 (35 C tank)      +1522 (19.6 C)                   -       +350 (19.7 C)                   -                   -   all: 19.7 C
+crossed one_zone_dhw     2886       +1060 (20.8 C)       +491 (20.2 C)   +13732 (33 C tank)       +514 (19.8 C)                   -                   -                   -                   -   all: 19.8 C
+tight   store            1089        +329 (20.1 C)       +252 (19.9 C)                   -        -18 (19.6 C)                   -       +179 (19.9 C)                   -                   -   all: 19.6 C
+lossy   mild             1847     +121440 (18.1 C)      +2823 (19.3 C)   +10187 (35 C tank)       +310 (19.4 C)                   -                   -                   -                   -   all: 19.5 C
+half    two_zone         3157      +20145 (18.8 C)      +1375 (19.2 C)    +4934 (38 C tank)       +490 (19.4 C)        -28 (19.5 C)                   -       +439 (19.8 C)                   -   all: 19.5 C
+half    store            2050                    -       +927 (19.3 C)    +4907 (38 C tank)       +158 (19.4 C)        -23 (19.5 C)       +603 (19.4 C)       +279 (19.5 C)                   -   all: 19.5 C
+half    one_zone_dhw     3279      +53090 (18.9 C)      +1852 (19.7 C)    +5874 (38 C tank)       +211 (19.9 C)       +117 (19.8 C)                   -                   -                   -   all: 19.8 C
+tight   radiators        1705    +1166296 (23.0 C)       +553 (19.7 C)                   -                   -                   -                   -                   -                   -   all: 19.5 C
