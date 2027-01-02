@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g30",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-QUICK-SOLVE-f",
+  "pr": null,
+  "head": "5adcbc5fd0599f47608dd18b95fe731cc71ae302",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g30.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-quick-solve-f"
+  ],
+  "created_at": "2027-01-02T14:04:23Z"
+}
