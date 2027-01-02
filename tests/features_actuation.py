@@ -12390,11 +12390,10 @@ def _pl_level(held, caps=None, config=_PL_CFG, params=_PL_OWN):
 
 _pl_night = [99.0] * 88 + [2.5] * 8
 _pl_taken = [_pl_level(3.2), _pl_level(3.2, [3.2] * 96), _pl_level(3.2, [99.0] * 95 + [3.1]), _pl_level(3.2, _pl_night), _pl_level(None), _pl_level(1.0),
-             _pl_level(1.01), _pl_level(7.0), _pl_level(3.2, config={"heat_pump_frequency_control_entity": "number.hz"})]
-_pl_writes = _pl_sr.probe_install({"heat_pump_frequency_control_entity": "number.hz"}).plan_writes_power()
+             _pl_level(1.01), _pl_level(7.0), _pl_level(3.2, config={"compressor_freq_entity": "number.hz", "freq_control_mode": "control"})]
 R.check("#5064: a solve takes the level up only where no step of its horizon is limited under it (one step, a night's window), where it is over the pump's own lowest, "
         "and never over its highest nor where the plan writes the pump's power",
-        _pl_taken[:-1] == [3.2, 3.2, None, None, None, None, 1.01, 6.0] and (_pl_taken[-1] is None) == _pl_writes, f"{_pl_taken} {_pl_writes}")
+        _pl_taken == [3.2, 3.2, None, None, None, None, 1.01, 6.0, None], f"{_pl_taken}")
 _pl_conf = _pl_opt.OptimizationConfig()
 _pl_at = _pl_sr.on_level(_pl_conf, _PL_OWN, 3.2)
 R.check("#5064: without a level a solve is given the same objects; on one it books whole runs from it, and the pump's efficiency and curve are read off its own band",

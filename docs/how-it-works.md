@@ -191,7 +191,12 @@ that plan to whole runs at or above the minimum power, at the same energy: a
 step lifted to the minimum is paid for by a step left out. Several such plans
 are scored with the start cost included, and the cheapest ships. An install
 that cannot duty-cycle and prices no start is planned at a start price of 0.1,
-so that commit does not ship more starts than the plan it replaced. (Finding and
+so that commit does not ship more starts than the plan it replaced. While the
+running pump stands at a level above what it was asked for (**Power feedback** in
+[configuration](configuration.md)), the plan is committed to whole runs at that
+level. Where such a plan goes more than 0.05 °C below the minimum temperature,
+the solve is made without the level too, and the plan that stays closer to the
+minimum ships. (Finding and
 method: Bankaifan, pull request 3529.)
 
 ### Weather anticipation is emergent, not a bonus

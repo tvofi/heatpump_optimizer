@@ -984,7 +984,14 @@ writes, at every 15-minute plan step:
   is rounded up too. A draw at the level or under it gets a higher value after
   8 minutes, or at once when it is over 0.3 kW under, so that a pump is not
   written to each minute. A pump may still draw more than its level on such a
-  step, but its set-point does not climb with the water. After a stop on a value
+  step. Once it has done so for 15 minutes, and the step has no value that asks
+  it for less, the plan takes up the level it draws: for the rest of that run the
+  plan keeps heating at that level or stops it, and hot water is planned no lower
+  either. That gives fewer hours at a higher level, so a radiator house may start
+  once more a day; the compressor start cost weighs against it. The plan does
+  not take the level up where a power limit anywhere in its horizon is below it.
+  The level is the meter's reading: a meter that reads too high raises the
+  energy the plan books and its forecast cost. After a stop on a value
   kept this way the loop keeps none for 24 hours, since the pump stops nearer
   its set-point than it starts.
   A stopped pump asks for the inlet-plus-lift start value for the first 5
