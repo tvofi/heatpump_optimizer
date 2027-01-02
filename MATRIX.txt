@@ -346,3 +346,77 @@ space clamp calls 121 after the event 121 [(1, 41.5), (2, 41.5), (8, 41.5), (14,
 thermostat blip_hand calls 1 after the event 0 [] ends at 26.0
 valve blip_hand calls 1 after the event 0 [] ends at 26.0
 circ blip_hand calls 1 after the event 0 [] ends at off
+
+THE FIXER'S RULE at e36625c888 (all.py: the matrix, then the houses of W1, W2, W3, W7); against ef20ecc172 only the three blip_hand rows differ
+head e36625c888
+thermostat none 12 | thermostat none calls 1 first (0, 22, 21.0) after the event 0 [] ends at 22
+thermostat lost 12 | thermostat lost calls 2 first (0, 22, 21.0) after the event 1 [(15, 22)] ends at 22
+thermostat cut_old 12 | thermostat cut_old calls 2 first (0, 22, 21.0) after the event 1 [(60, 22)] ends at 22
+thermostat cut_default 12 | thermostat cut_default calls 2 first (0, 22, 21.0) after the event 1 [(60, 22)] ends at 22
+thermostat reboot_old 12 | thermostat reboot_old calls 1 first (0, 22, 21.0) after the event 0 [] ends at 21.0
+thermostat reboot_default 12 | thermostat reboot_default calls 1 first (0, 22, 21.0) after the event 0 [] ends at 18.0
+thermostat drift 12 | thermostat drift calls 3 first (0, 22, 21.0) after the event 2 [(15, 22), (375, 22)] ends at 21.0
+thermostat clamp 12 | thermostat clamp calls 1 first (0, 22, 21.0) after the event 0 [] ends at 21.5
+thermostat hand 12 | thermostat hand calls 1 first (0, 22, 21.0) after the event 0 [] ends at 26.0
+thermostat hand_before 12 | thermostat hand_before calls 1 first (0, 22, 21.0) after the event 0 [] ends at 21.0
+thermostat hand_soon 12 | thermostat hand_soon calls 1 first (0, 22, 21.0) after the event 0 [] ends at 26.0
+thermostat hand_soon_before 12 | thermostat hand_soon_before calls 2 first (0, 22, 21.0) after the event 1 [(15, 22)] ends at 22
+thermostat blip_hand 12 | thermostat blip_hand calls 1 first (0, 22, 21.0) after the event 0 [] ends at 26.0
+valve none 12 | valve none calls 1 first (0, 22, 21.0) after the event 0 [] ends at 22.0
+valve lost 12 | valve lost calls 2 first (0, 22, 21.0) after the event 1 [(15, 22)] ends at 22.0
+valve cut_old 12 | valve cut_old calls 2 first (0, 22, 21.0) after the event 1 [(60, 22)] ends at 22.0
+valve cut_default 12 | valve cut_default calls 2 first (0, 22, 21.0) after the event 1 [(60, 22)] ends at 22.0
+valve reboot_old 12 | valve reboot_old calls 2 first (0, 22, 21.0) after the event 1 [(60, 22)] ends at 22.0
+valve reboot_default 12 | valve reboot_default calls 1 first (0, 22, 21.0) after the event 0 [] ends at 18.0
+valve drift 12 | valve drift calls 3 first (0, 22, 21.0) after the event 2 [(15, 22), (375, 22)] ends at 21.0
+valve clamp 12 | valve clamp calls 1 first (0, 22, 21.0) after the event 0 [] ends at 21.5
+valve hand 12 | valve hand calls 1 first (0, 22, 21.0) after the event 0 [] ends at 26.0
+valve hand_before 12 | valve hand_before calls 2 first (0, 22, 21.0) after the event 1 [(60, 22)] ends at 22.0
+valve hand_soon 12 | valve hand_soon calls 1 first (0, 22, 21.0) after the event 0 [] ends at 26.0
+valve hand_soon_before 12 | valve hand_soon_before calls 2 first (0, 22, 21.0) after the event 1 [(15, 22)] ends at 22.0
+valve blip_hand 12 | valve blip_hand calls 1 first (0, 22, 21.0) after the event 0 [] ends at 26.0
+circ none 12 | circ none calls 1 first (0, 'on', 'off') after the event 0 [] ends at on
+circ lost 12 | circ lost calls 2 first (0, 'on', 'off') after the event 1 [(15, 'on')] ends at on
+circ cut_old 12 | circ cut_old calls 2 first (0, 'on', 'off') after the event 1 [(60, 'on')] ends at on
+circ cut_default 12 | circ cut_default calls 2 first (0, 'on', 'off') after the event 1 [(60, 'on')] ends at on
+circ reboot_old 12 | circ reboot_old calls 1 first (0, 'on', 'off') after the event 0 [] ends at off
+circ reboot_default 12 | circ reboot_default calls 1 first (0, 'on', 'off') after the event 0 [] ends at off
+circ drift 12 | circ drift calls 3 first (0, 'on', 'off') after the event 2 [(15, 'on'), (375, 'on')] ends at off
+circ clamp 12 | circ clamp calls 1 first (0, 'on', 'off') after the event 0 [] ends at on
+circ hand 12 | circ hand calls 1 first (0, 'on', 'off') after the event 0 [] ends at off
+circ hand_before 12 | circ hand_before calls 1 first (0, 'on', 'off') after the event 0 [] ends at off
+circ hand_soon 12 | circ hand_soon calls 2 first (0, 'on', 'off') after the event 1 [(15, 'on')] ends at on
+circ hand_soon_before 12 | circ hand_soon_before calls 2 first (0, 'on', 'off') after the event 1 [(15, 'on')] ends at on
+circ blip_hand 12 | circ blip_hand calls 1 first (0, 'on', 'off') after the event 0 [] ends at off
+valve drift_moves 12 | valve drift_moves calls 3 first (0, 22, 21.0) after the event 2 [(15, 22), (375, 22)] ends at 21.0
+curve none 12 | curve none calls 1 first (0, 2, 1.0) after the event 0 [] ends at 2.0
+curve lost 12 | curve lost calls 2 first (0, 2, 1.0) after the event 1 [(30, 2)] ends at 2.0
+curve cut_old 12 | curve cut_old calls 2 first (0, 2, 1.0) after the event 1 [(60, 2)] ends at 2.0
+curve hand 12 | curve hand calls 2 first (0, 2, 1.0) after the event 1 [(60, 2)] ends at 2.0
+curve hand_before 12 | curve hand_before calls 2 first (0, 2, 1.0) after the event 1 [(60, 2)] ends at 2.0
+curve drift 12 | curve drift calls 3 first (0, 2, 1.0) after the event 2 [(30, 2), (390, 2)] ends at 1.0
+curve clamp 12 | curve clamp calls 1 first (0, 2, 1.0) after the event 0 [] ends at 1.5
+dhw none 12 | dhw none calls 1 first (0, 50, 45.0) after the event 0 [] ends at 50.0
+dhw lost 12 | dhw lost calls 2 first (0, 50, 45.0) after the event 1 [(1, 50)] ends at 50.0
+dhw cut_old 12 | dhw cut_old calls 2 first (0, 50, 45.0) after the event 1 [(53, 50)] ends at 50.0
+dhw hand 12 | dhw hand calls 2 first (0, 50, 45.0) after the event 1 [(50, 50)] ends at 50.0
+dhw hand_before 12 | dhw hand_before calls 2 first (0, 50, 45.0) after the event 1 [(50, 50)] ends at 50.0
+dhw drift 12 | dhw drift calls 121 first (0, 50, 45.0) after the event 120 [(1, 50), (7, 50), (13, 50), (19, 50)] ends at 45.0
+dhw clamp 12 | dhw clamp calls 121 first (0, 50, 45.0) after the event 120 [(1, 50), (7, 50), (13, 50), (19, 50)] ends at 48.0
+space none 12 | space none calls 1 first (1, 41.5, 32.0) after the event 0 [] ends at 41.5
+space lost 12 | space lost calls 2 first (1, 41.5, 32.0) after the event 2 [(1, 41.5), (2, 41.5)] ends at 41.5
+space cut_old 12 | space cut_old calls 2 first (1, 41.5, 32.0) after the event 1 [(53, 41.5)] ends at 41.5
+space hand 12 | space hand calls 2 first (1, 41.5, 32.0) after the event 1 [(50, 41.5)] ends at 41.5
+space hand_before 12 | space hand_before calls 2 first (1, 41.5, 32.0) after the event 1 [(50, 41.5)] ends at 41.5
+space drift 12 | space drift calls 121 first (1, 41.5, 32.0) after the event 121 [(1, 41.5), (2, 41.5), (8, 41.5), (14, 41.5)] ends at 32.0
+space clamp 12 | space clamp calls 121 first (1, 41.5, 32.0) after the event 121 [(1, 41.5), (2, 41.5), (8, 41.5), (14, 41.5)] ends at 33.0
+valve_reverts 24 | valve_reverts hours=24 {'switch.hp': 48, 'e/set': 48, 'number.valve': 5} // first: [(0, 22), (15, 22), (375, 22), (735, 22), (1095, 22)]
+valve_person 12 | valve_person hours=12 {'switch.hp': 24, 'e/set': 24, 'climate.valve': 1} // first: [(0, 22)]
+valve_person_knob 12 | valve_person_knob hours=12 {'switch.hp': 24, 'e/set': 24, 'climate.valve': 1} // first: [(0, 22)]
+curve_refused 24 | curve_refused hours=24 {'switch.hp': 48, 'number.curve': 111} // first: [(0, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 2), (12, 2)]
+circ_refused 24 | circ_refused hours=24 {'switch.hp': 48, 'e/set': 48, 'switch.vvc': 111} // first: [(0, 'turn_off'), (0, 'turn_off'), (1, 'turn_off'), (2, 'turn_off'), (3, 'turn_off'), (4, 'turn_off'), (5, 'turn_off'), (6, 'turn_off'), (7, 'turn_off'), (8, 'turn_off'), (9, 'turn_off'), (10, 'turn_off'), (11, 'turn_off'), (12, 'turn_off')]
+supply_refused 24 | supply_refused hours=24 {'switch.hp': 63, 'e/set': 48} // first: [(0, 'turn_on'), (0, 'turn_on'), (1, 'turn_on'), (2, 'turn_on'), (3, 'turn_on'), (4, 'turn_on'), (5, 'turn_on'), (6, 'turn_on'), (7, 'turn_on'), (8, 'turn_on'), (9, 'turn_on'), (10, 'turn_on'), (11, 'turn_on'), (12, 'turn_on')]
+cut_ok 4 | cut 49 off booked True count 1 held already_cut departed 2026-01-14 12:49:00+00:00 frozen early_cutoff // cut_ok hours=4 {'switch.hp': 9, 'e/set': 8} // first: [(0, 'turn_on'), (30, 'turn_on'), (46, 'turn_off'), (60, 'turn_on'), (90, 'turn_on'), (120, 'turn_on'), (150, 'turn_on'), (180, 'turn_on'), (210, 'turn_on')]
+cut_refused 4 | cut 49 on booked True count 1 held None departed 2026-01-14 12:49:00+00:00 frozen early_cutoff // cut_refused hours=4 {'switch.hp': 12, 'e/set': 8} // first: [(0, 'turn_on'), (30, 'turn_on'), (46, 'turn_off'), (47, 'turn_off'), (48, 'turn_off'), (49, 'turn_off'), (60, 'turn_on'), (90, 'turn_on'), (120, 'turn_on'), (150, 'turn_on'), (180, 'turn_on'), (210, 'turn_on')]
+cut_late 4 | cut 49 off booked True count 1 held switch_not_on departed 2026-01-14 12:49:00+00:00 frozen early_cutoff // cut_late hours=4 {'switch.hp': 9, 'e/set': 8} // first: [(0, 'turn_on'), (30, 'turn_on'), (46, 'turn_off'), (60, 'turn_on'), (90, 'turn_on'), (120, 'turn_on'), (150, 'turn_on'), (180, 'turn_on'), (210, 'turn_on')]
+ALLDONE
