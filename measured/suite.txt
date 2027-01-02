@@ -1,0 +1,20 @@
+Unchanged test scripts over the prototype, and over the join alone where it was run: checks passed, lines with FAIL, last line.
+boost_duration	20	34	33 of 53 BOOST DURATION CHECKS FAILED
+config_flow_steps	1450	2	1 of 1451 checks FAILED
+entities	21	0	AttributeError: 'FakeCoordinator' object has no attribute 'comfort_now'
+features_actuation	219	18	AttributeError: 'HeatPumpOptimizerCoordinator' object has no attribute 'async_set_target_temperature'
+features_cycle	119	0	ALL 119 FEATURE CHECKS (CYCLE SEAM) PASSED
+features_plan	69	0	AttributeError: 'NoneType' object has no attribute 'config'
+features_surface	220	1	AttributeError: 'HeatPumpOptimizerCoordinator' object has no attribute 'async_set_target_temperature'
+finite_boundary	160	0	TypeError: apply_override_payload() missing 1 required positional argument: 'payload'
+guard_pins	731	3	AttributeError: 'types.SimpleNamespace' object has no attribute '_window_relax_c'
+manual_plan	187	0	ALL 187 manual plan checks PASSED
+base-config_flow_steps	1451	0	ALL 1451 checks PASSED
+base-features_actuation	238	17	  ok   the rails' floor follows the setback
+base-features_plan	69	0	AttributeError: 'NoneType' object has no attribute 'config'
+base-features_surface	907	1	  ok   R13: every attribute name the card reads is published, or is declared with its reason and owner
+guard_pins on the join was run for the two groups of pins that fail or stop in the prototype:
+join: _mpc_pins checks 26 failing ['8a040c32 the room lead index bounds', '278a1cc1 the next-room read floors the step at 1 min', '30397d3b a short trajectory reads its last point']
+join: _r12_batch_e_v5_part_a_pins checks 6 failing []
+prototype: _mpc_pins checks 26 failing ['8a040c32 the room lead index bounds', '278a1cc1 the next-room read floors the step at 1 min', '30397d3b a short trajectory reads its last point']
+prototype: _r12_batch_e_v5_part_a_pins stops: AttributeError 'types.SimpleNamespace' object has no attribute '_window_relax_c' | _floor_widening
