@@ -1,8 +1,8 @@
-=== START entities 2027-01-02T13:29:06Z ===
+=== START entities 2027-01-02T15:30:03Z ===
 CMD: env -u PYTHONDONTWRITEBYTECODE PYTHONPATH=tests/hastub TMPDIR=<tmp> PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin:/usr/games <venv-python> tests/entities.py
 Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
-heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T13:29:10.691384+00:00 is ahead of the clock; bounded to 2026-01-15T00:00:00+00:00
-heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T13:30:19.473288+00:00 is ahead of the clock; bounded to 2026-01-15T06:07:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T15:30:06.403306+00:00 is ahead of the clock; bounded to 2026-01-15T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T15:30:50.052710+00:00 is ahead of the clock; bounded to 2026-01-15T06:07:00+00:00
 Unknown DSO catalog product not_a_swedish_dso_2026; not writing
 Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
 Hot water: the anti-legionella cycle at 60 °C is above the 52 °C charge limit, so the tank is taken above that limit every 7 days
@@ -1890,22 +1890,22 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-gate_lock: waiting for the lease held by other until 2027-01-02 13:32:38.697031+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:39.902442+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:39.902442+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:39.902442+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:41.634346+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by other until 2027-01-02 15:32:35.807019+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:36.554902+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:36.554902+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:36.554902+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:38.266044+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:42.340546+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:42.852029+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:42.852029+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 13:32:43.462436+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for a heavy slot (0:h until 2027-01-02 13:32:43.667755+00:00)
-gate_lock: waiting for a heavy slot (0:h until 2027-01-02 13:32:43.667755+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 13:32:44.075370+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 13:32:44.075370+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 13:30:45.488025+00:00)
-gate_lock: waiting for the lease held by seat until 2027-01-02 13:33:11.784421+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:38.970375+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:39.478344+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:39.478344+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 15:32:40.088998+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2027-01-02 15:32:40.292616+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2027-01-02 15:32:40.292616+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 15:32:40.698902+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 15:32:40.698902+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 15:30:41.669923+00:00)
+gate_lock: waiting for the lease held by seat until 2027-01-02 15:33:04.847936+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
 Tibber API error: 500; planning on the last published prices
@@ -2285,8 +2285,8 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ok   the widening rule itself leaves the card out
   ok   while still widening to the rest of the integration
   ok   the widening rule leaves the quality-scale register out too
-  baseline worktree add failed on baseline-2849893-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
-  baseline worktree add failed on baseline-2849893-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-787548-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-787548-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
   ok   a refused baseline worktree add reports git's own reason, not a bare exit 128 (#2119)
   ok   a resolvable ref builds the baseline worktree and unregisters cleanly (null control)
   ok   concurrent gate instances name distinct baseline worktrees (#2119)
@@ -2431,7 +2431,7 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.5 for dictionary value @ data['house_thermal_mass']"]]
   ok   a5:service_bounds fails an out-of-range bound and passes the yaml edges
   ok   a8:register_once  [16 registered after two entries; catalog 16; extra=[]; missing=[]]
-  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['assign_entity__dup', 'diagnose_interval__dup', 'reset_heat_loss_learners__dup']; missing=[]]
+  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['set_away__dup', 'set_boost__dup', 'set_thermal_parameters__dup']; missing=[]]
   ok   a8:register_once fails a doubled catalog and passes the yaml set
   ok   a8:deregister  [16 registered after unload; catalog 16; extra=[]; missing=[]]
   FAIL a8:deregister  [0 registered after unload; catalog 16; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan']]
@@ -2505,7 +2505,7 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
   ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
-  ..   hb:positive_control| stall >= 208 ms; loop thread:
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24058, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2515,9 +2515,35 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp4zic4h2b/py-spy', '2849893']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 220 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpoy1he38k/py-spy', '787548']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24058, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24060, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24060, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
@@ -2530,8 +2556,30 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 213 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24060, in <module>
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24061, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp1rforam_/py-spy', '787548']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24061, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp1rforam_/py-spy', '787548']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24061, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
@@ -2541,9 +2589,23 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 224 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24060, in <module>
+  ..   hb:positive_control| Thread 1 (active+gil)
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24062, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
+  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler rc=1:
+  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24062, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
@@ -2556,8 +2618,8 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 231 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24061, in <module>
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24063, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
@@ -2566,34 +2628,9 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmph1bnv51g/py-spy', '2849893']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 260 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24061, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmph1bnv51g/py-spy', '2849893']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 236 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24061, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (active+gil)
-  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 605.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 211 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24062, in <module>
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp7vc75ht8/py-spy', '787548']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 207 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24063, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
@@ -2602,23 +2639,8 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2321, in _hb_spin
-  ..   hb:positive_control| sampler rc=1:
-  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ..   hb:positive_control| stall >= 213 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24062, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (active+gil)
-  ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 637.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 291 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp7vc75ht8/py-spy', '787548']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 204 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24063, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2628,31 +2650,9 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp18rjfs3w/py-spy', '2849893']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 276 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24063, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp18rjfs3w/py-spy', '2849893']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 201 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24063, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 684, in run_forever
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 2070, in _run_once
-  ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/events.py", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp18rjfs3w/py-spy', '2849893']' timed out after 0.5 seconds
-  FAIL hb:positive_control  [a 600 ms spin read as 720.8 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 215 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp7vc75ht8/py-spy', '787548']' timed out after 0.5 seconds
+  FAIL hb:positive_control  [a 600 ms spin read as 772.8 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24064, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2664,7 +2664,7 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 206 ms; loop thread:
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24064, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2676,7 +2676,7 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 214 ms; loop thread:
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24064, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 24049, in _hb_spy_run
   ..   hb:positive_control|   File "<home-dir>/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
@@ -2688,7 +2688,7 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2321, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  FAIL hb:positive_control  [a 600 ms spin read as 603.6 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  FAIL hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
   ok   hb:positive_control survives one hung py-spy sample: a fresh spin answers on try 2, the hang cut at the sample's timeout with the spin held across it
   ok   and a try whose sample misses the spin, or names it at rc!=0, is retried, not accepted
   ok   the control rests between tries: two tries with a 1 s rest take at least the rest plus both spins
@@ -2814,7 +2814,7 @@ lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_h
   ok   changing the portable node recorder invalidates every closure
   ok   node recording works without strace
   ok   the portable node recorder sees repo files the script opened
-closure: updated 1 closure(s) in <tmp>/tmp9l9vtgt0/closures.json
+closure: updated 1 closure(s) in <tmp>/tmpzzw6ebwi/closures.json
   tests/card.mjs                4 files
   ok   a Darwin node re-record unions instead of replacing
   ok   the gate's own workflow is a gate file
@@ -2844,7 +2844,7 @@ closure: updated 1 closure(s) in <tmp>/tmp9l9vtgt0/closures.json
   ok   marketplace.yml runs CI's own hassfest and validate units weekly and on dispatch, read-only, a red never hidden (#2965 C5)
   ok   the closure recorder unions a traced child's repo reads into the record (R9 D14-s5-01, #4573)
   ok   the recorder files a traced Python child's INERT reads apart from the closure (R9-F10.9d): LICENSE is in inert_reads and in no file list
-closure: updated 1 closure(s) in <tmp>/closure-inert-maeeewgt/closures.json
+closure: updated 1 closure(s) in <tmp>/closure-inert-_ryf4gjo/closures.json
   tests/layout.py               3 files
   ok   inert_reads: the audit-hook record files LICENSE, the fold writes and clears per script, a --partial merge writes it, and check refuses a table missing it (R9-F10.9d)
   ok   a docs-only change still costs the closures check nothing
@@ -3079,7 +3079,7 @@ closure: updated 1 closure(s) in <tmp>/closure-inert-maeeewgt/closures.json
   ok   an untouched claim file is not an inherited-claims rewrite
   ok   lines a branch inherited excuse no drift and go stale for nobody
   ok   a claim line written beside an inherited one is the branch's own
-  DRIFT wood_coil: 1 leaves moved vs 6d4582445be1e58d5e960e0ed271536014a3ecfc
+  DRIFT wood_coil: 1 leaves moved vs 3762ccae359a87a2ce90bd777697c69836746bc3
          wood_coil.v: 1 vs 2
   ok   a carried claim line does not excuse a moved fixture
   ok   main() judges drift and staleness with excusing_claims, not the raw file
@@ -3381,33 +3381,33 @@ closure: updated 1 closure(s) in <tmp>/closure-inert-maeeewgt/closures.json
 ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
 ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
 ci-ratchet: ci-metrics-fast artifacts fetch attempt 2/4 failed: gh exited 1 after 0 byte(s): gh: HTTP 502
-reading the recorder: SQLite database <tmp>/tmpxgd9wrzp/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp70duh3h4/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpyt5wxuqo/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp_8cz1bua/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp905gbvg6/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpjxl2mc2j/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpbof8bnu4/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpkrhqvs95/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpykecmfiv/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp3yue49o7/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpwvjjpnt3/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpu3_ly8bg/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp40qsvxaw/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp6fzvaayv/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpb5ccjrrg/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp4_z2xilx/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmppzzrkvx5/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp455trhx5/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpft46ek2q/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpwv23y73o/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmppb05uzm9/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpey5jty77/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpoa5uomxg/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp4vg3vmlp/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpma4uithl/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpy3dzpky4/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpn7qabgtm/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpuhw14lua/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp3_s7ium3/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp0jxa9rg8/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpnh9bloii/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpw5qxs36q/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpx_mw5mgs/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpe1w1ca31/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpuwft2i2s/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp29p9g3fr/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmphmqd4xs5/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp83ovumti/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp36uj_h0s/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpp2pzda4e/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp1_1lz7l2/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpgsnvyw4r/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpmewgw9cv/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpl1sewis6/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmphmvcz_pc/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpa8nyvz2j/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpaxzlpn2a/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpta5vzn33/home-assistant_v2.db
 left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
-reading the recorder: SQLite database <tmp>/tmpd1d34r5n/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp6os0migd/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp7p2sptqb/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp8248eq1m/home-assistant_v2.db
 Accuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected
 
   ok   record holds a write grant and is unreachable from a PR branch
@@ -4357,4 +4357,4 @@ release_speed self-test: 13 passed, 0 failed
   ok   ha_typing_bump generated PR body passes policy_lint.mjs --pr-body (and head/red mutants fail)
 
 ALL 3527 ENTITY CHECKS PASSED
-=== END entities rc=0 2027-01-02T14:07:08Z ===
+=== END entities rc=0 2027-01-02T15:46:31Z ===

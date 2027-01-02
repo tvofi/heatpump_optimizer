@@ -1,4 +1,4 @@
-=== START structure 2027-01-02T13:17:08Z ===
+=== START structure 2027-01-02T15:24:19Z ===
 CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin:/usr/games <venv-python> tests/structure.py
 ########## counting-rule self-check ##########
   ok   115 counting rules hold
@@ -342,4 +342,4 @@ RESULT thread_factor=1.0 ratio
   ok   unloaded_package_imports 0 <= 0
 
 STRUCTURE RATCHET PASSED
-=== END structure rc=0 2027-01-02T13:17:49Z ===
+=== END structure rc=0 2027-01-02T15:24:56Z ===

@@ -1,5 +1,5 @@
-=== START ast_check 2027-01-02T13:17:12Z ===
-CMD: env PYTHONDONTWRITEBYTECODE=1 TMPDIR=<tmp> PATH=<venv-bin>:$PATH <venv-python> <work>/ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 b23403f34ee0bc4bc089eb25f54cde1b73355051
+=== START ast_check 2027-01-02T15:24:09Z ===
+CMD: env PYTHONDONTWRITEBYTECODE=1 TMPDIR=<tmp> PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin:/usr/games <venv-python> <work>/ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
 OK   tests/card_rig.mjs: comment-only diff (2 hunks); code/strings untouched
 OK   tests/case_select.py: AST equal without docstrings; 1290 non-docstring strings and 425 printed/check strings identical
 OK   tests/ci_ratchet.py: AST equal without docstrings; 1170 non-docstring strings and 43 printed/check strings identical
@@ -41,4 +41,4 @@ OK   tests/validate.py: AST equal without docstrings; 184 non-docstring strings 
 OK   tests/wood_advisor.py: AST equal without docstrings; 337 non-docstring strings and 160 printed/check strings identical
 OK   tests/worker_deadlines.py: AST equal without docstrings; 305 non-docstring strings and 191 printed/check strings identical
 Checked 40 file(s) (36 .py, 4 non-.py), strings identical: 40/40: PASS
-=== END ast_check rc=0 2027-01-02T13:17:43Z ===
+=== END ast_check rc=0 2027-01-02T15:24:12Z ===

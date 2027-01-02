@@ -1,4 +1,4 @@
-=== START doc_claims 2027-01-02T13:17:49Z ===
+=== START doc_claims 2027-01-02T15:24:56Z ===
 CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin:/usr/games <venv-python> tests/doc_claims.py
 <repo>/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
   return [re.split(r"[<>=!~\[]", r, 1)[0].strip() for r in manifest["requirements"]]
@@ -676,4 +676,4 @@ RuntimeError: planted solve failure
   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
 
 ALL 493 checks PASSED
-=== END doc_claims rc=0 2027-01-02T13:29:06Z ===
+=== END doc_claims rc=0 2027-01-02T15:30:03Z ===
