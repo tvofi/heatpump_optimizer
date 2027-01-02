@@ -9896,7 +9896,9 @@ def _hot_water_settle_pins() -> dict[str, bool]:
     out["heat is tried ahead of a miss at both levels, over what stands there, and not where no plan serves it"] = (
         tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0))[1:]
         == [[1.0, 1.0, 0.0, 0.0], [3.0, 1.0, 0.0, 0.0], [0.0, 3.0, 0.0, 0.0], [0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 3.0, 0.0]]
-        and tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0), served=(True, True, False, True)) == [[0.0] * 4])
+        and tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0), served=(True, True, False, True)) == [[0.0] * 4]
+        and tried_changes([1.0] * 4, [0.0] * 4, need=(0.0, 0.0, 53.0, 0.0), free=(True, False, True, True))
+        == [[1.0, 0.0, 0.0, 0.0], [3.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 3.0, 0.0]])
     far = rule(np.ones(40), np.where(np.arange(40) == 30, 55.0, 0.0))
     ahead = [int(np.argmax(c)) for c in dc._changes(far, far.judge(np.zeros(40)), np.ones(40, dtype=bool), np.ones(40, dtype=bool))]
     many = rule(np.arange(20.0), np.zeros(20))
@@ -9962,6 +9964,9 @@ def _hot_water_step_pins() -> dict[str, bool]:
     out["the limit is the step's own: an hour's charge beside it is a quarter of a quarter hour's power"] = (
         abs(below_kwh - tm.charge_below_kw(p, room_kw)) < 0.02 * below_kwh and below_kwh > 0.0
         and abs(float(tm.dhw_charges_kw(model, (54.9, np.zeros(1)), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), None, 1.0)[0]) - room_kw) < 1e-9)
+    apart = ThermalModel(replace(p, one_store=False, dhw_charge_below=0.0, dhw_effectiveness=1.0, charge_offset_dhw_k=0.0)).simulate_trajectory_with_dhw(
+        near, np.zeros(1), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=0.05, dhw_draw_rates=np.zeros(1))
+    out["a tank apart from the rooms fills to the limit in a short step too"] = abs(float(apart.dhw[1]) - 55.0) < 0.01
     carnot = ThermalModel(replace(p, cop_flow_carnot=True))
     flows, ref = np.array([10.0, carnot.params.cop_flow_reference_temp, 60.0]), carnot.params.cop_flow_reference_temp
     lift = carnot.flow_lift_factor(-5.0, flows)
