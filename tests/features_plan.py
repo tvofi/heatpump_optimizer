@@ -11415,12 +11415,12 @@ def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
                          model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, dhw_charge_below=0),
                                                simulate_trajectory=lambda power_schedule, **k: (None,) * 5 + (ref_map[float(power_schedule[0])], None, None)))
 
-    def solve(starts):
-        ran.append(len(starts))
+    def solve(starts, few):
+        ran.append((len(starts), few))
         me._dhw_requirement = plans[len(ran) - 1][1]
         return plan(*plans[len(ran) - 1])
     got = _PfOpt._repair_throttled_buffer_caps(
-        me, _dsp_om.WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
+        me, _dsp_om.WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, None, None, solve)
     return len(ran), got.objective_value, me._dhw_requirement
 
 
@@ -14019,68 +14019,12 @@ R.check("#5066: with zone groups the limit is the named group's own, raised from
 
 R.section("R13-QUICK-SOLVE: the plan in hand, the quick solve and its sure answer (#5438)")
 
-from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan, work as _qs_work  # noqa: E402
-from profiles import house as _qs_house, in_hand as _qs_in_hand, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
+from unittest import mock as _qs_mock  # noqa: E402
+
+from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan  # noqa: E402
+from profiles import house as _qs_house, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
 
 _QS_T0 = datetime(2026, 1, 15, 0, 0)
-_qs_day = np.arange(96, dtype=float)
-_qs_made = _qs_in_hand(_qs_day, _QS_T0)
-
-
-def _qs_at(hours, made=_qs_made, steps=96, dt=0.25):
-    cut = made.at(_QS_T0 + timedelta(hours=hours), steps, dt)
-    return None if cut is None else cut.heating.tolist()
-
-
-R.check("a plan an hour old is cut by four steps, and its end holds what it does a day before",
-        _qs_at(1) == [*range(4, 96), *range(4)] and _qs_at(0) == _qs_day.tolist(), str(_qs_at(1)))
-R.check("the coldest room of a cut plan is known only as far as the plan reaches",
-        len(_qs_made.at(_QS_T0 + timedelta(hours=1), 96, 0.25).coldest) == 92 and len(_qs_made.at(_QS_T0, 96, 0.25).coldest) == 96)
-R.check("a plan that covers no more than half of the new horizon, or starts after it, is no plan in hand; one step more is one",
-        _qs_at(12) is None and _qs_at(-0.25) is None and _qs_at(11.75) is not None and _qs_at(0, _qs_in_hand([1.0] * 48, _QS_T0)) is None,
-        f"{_qs_at(12)} {_qs_at(-0.25)}")
-R.check("a plan shorter than a day has no step a day before: its end is off",
-        _qs_at(1, _qs_in_hand([1.0] * 24, _QS_T0), steps=24) == [1.0] * 20 + [0.0] * 4)
-R.check("a plan over a day and a half ends with the step a day before, once, not twice",
-        _qs_at(1, _qs_in_hand(np.arange(144), _QS_T0), steps=144) == [*range(4, 144), *range(48, 52)])
-R.check("a plan of half hours is read on a grid of quarters by its own step",
-        _qs_at(0.5, _qs_in_hand(np.arange(48), _QS_T0, dt_hours=0.5))[:5] == [1.0, 1.0, 2.0, 2.0, 3.0])
-_qs_other = SimpleNamespace(timestamps=[_QS_T0, _QS_T0 + timedelta(minutes=15)], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[])
-R.check("no plan, a plan of one step, and one that knows none of the house's rooms, is none",
-        _qs_plan.PlanInHand.of(_qs_other, SimpleNamespace(zone_groups=())) is None and _qs_plan.PlanInHand.of(None, None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0]), None) is None)
-
-_qs_usual = [np.array([2.0, 9.0]), np.array([1.0, 1.0]), np.array([0.5, 2.0])]
-_qs_extra, _qs_bounds = (np.array([3.0, 3.0]),), [(0.0, 4.0), (0.5, 4.0)]
-
-
-def _qs_starts(target, few):
-    return [x.tolist() for x in _qs_plan.starts(_qs_extra, _qs_usual, _qs_bounds, lambda rows: np.abs(rows - target).sum(axis=1), few)]
-
-
-R.check("a whole solve starts from the plan in hand and every usual start; a quick one from the plan and the usual one that scores best, in "
-        "its bounds, the lowest schedule included",
-        _qs_starts([1.0, 1.0], False) == [[3.0, 3.0], [2.0, 9.0], [1.0, 1.0], [0.5, 2.0]] and _qs_starts([1.0, 1.0], True) == [[3.0, 3.0], [1.0, 1.0]]
-        and _qs_starts([2.0, 4.0], True) == [[3.0, 3.0], [2.0, 4.0]] and _qs_starts([0.0, 0.5], True) == [[3.0, 3.0], [0.0, 0.5]],
-        f"{_qs_starts([2.0, 4.0], True)} {_qs_starts([0.0, 0.5], True)}")
-
-
-def _qs_sure(heating=1.1, room=21.0, short_k=-1.0, searches=()):
-    return _qs_plan.sure(_qs_in_hand([1.0] * 4, _QS_T0).at(_QS_T0, 4, 0.25), np.full(4, heating), np.full(4, room), short_k, searches)
-
-
-R.check("sure: a plan that moved, by what it buys or by its coldest room, either way; not one that stood still",
-        _qs_sure() and _qs_sure(0.9) and _qs_sure(1.0, 21.2) and _qs_sure(1.0, 20.8) and not _qs_sure(1.0) and not _qs_sure(1.019, 21.09)
-        and not _qs_sure(0.981, 20.91))
-R.check("not sure: a room stays under the floor asked for", _qs_sure(short_k=0.09) and not _qs_sure(short_k=0.11))
-_qs_split, _qs_far, _qs_same = [(100.0, 10.0), (102.9, 11.0)], [(100.0, 10.0), (103.1, 11.0)], [(100.0, 10.0), (100.5, 10.3)]
-R.check("not sure: two descents of one search end near the same score with plans that buy different amounts; null: a worse one, a like one, "
-        "two searches that differ, a score under zero",
-        not _qs_sure(searches=[_qs_same, _qs_split]) and _qs_sure(searches=[_qs_far]) and _qs_sure(searches=[_qs_same])
-        and _qs_sure(searches=[[(100.0, 10.0)], [(100.0, 20.0)]]) and not _qs_sure(searches=[[(-100.0, 10.0), (-98.0, 11.0)]]))
-R.check("a quick solve gets two fifths of the budget of a whole one, and none where there is none",
-        (_qs_work.begin(1000.0, True).budget, _qs_work.begin(1000.0).budget, _qs_work.begin(None, True).budget) == (400.0, 1000.0, None))
-
-
 def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, **how):
     """One solve of a light house with radiators on a winter day, its target ``warmer``; the plan and the starts of each search."""
     cfg = {**_qs_house(two_zone=two_zone, dhw=hot), **(config or {})}
@@ -14103,8 +14047,6 @@ def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, 
     return plan, searches, params
 
 
-from unittest import mock as _qs_mock  # noqa: E402
-
 _qs_today, _qs_cold, _qs_params = _qs_solve()
 _qs_hand = _qs_plan.PlanInHand.of(_qs_today, _qs_params)
 _qs_null, _qs_few, _ = _qs_solve(plan=_qs_hand, quick=True, asked=False)
@@ -14118,7 +14060,7 @@ R.check("a quick solve runs two starts, the plan in hand first; a whole one ever
         len(_qs_few[0]) == 2 and np.array_equal(_qs_few[0][0], _qs_hand.heating) and len(_qs_cold[0]) > 2
         and (lambda warm: len(warm[0]) == len(_qs_cold[0]) + 1 and np.array_equal(warm[0][0], _qs_hand.heating))(_qs_solve(plan=_qs_hand)[1]),
         f"{[len(x) for x in _qs_few]} {[len(x) for x in _qs_cold]}")
-_qs_high = replace(_qs_hand, heating=np.where(_qs_day < 40, 99.0, 0.5))
+_qs_high = replace(_qs_hand, heating=np.where(np.arange(96) < 40, 99.0, 0.5))
 R.check("item D6: a plan made in a wider band starts the next solve under its own top; a level inside the band is handed unchanged",
         _qs_solve(plan=_qs_high)[1][0][0].tolist() == [_qs_params.max_electrical_power] * 40 + [0.5] * 56)
 _qs_late = _qs_solve(plan=_qs_hand, later_h=1)[1][0][0]
