@@ -37,7 +37,7 @@ def ev(fuse_a, base, charger, coord):
         want = None
         if new_style:
             r.env.globals["is_state"] = lambda e, v: v == ("on" if on else "off")
-            ctx = {**doc["variables"], "trigger": NS(from_state=prev, to_state=cur)}
+            ctx = {**doc["variables"], "trigger": NS(platform="state", from_state=prev, to_state=cur)}
             ctx["start_at"] = r.r(doc["action"][0]["variables"]["start_at"], ctx)
             for br in doc["action"][1]["choose"]:
                 if str(r.r(br["conditions"][0], ctx)) == "True":
@@ -78,7 +78,7 @@ def switching(p, out=None):
             r = env_for({"p": (cur.state, cur.attributes)})
             hit = []
             if new_style:
-                ctx = {**doc["variables"], "trigger": NS(from_state=prev, to_state=cur)}
+                ctx = {**doc["variables"], "trigger": NS(platform="state", from_state=prev, to_state=cur)}
                 for k, text in doc["action"][0]["variables"].items(): ctx[k] = str(r.r(text, ctx)) == "True"
                 for br, ident in zip(doc["action"][1]["choose"], ("price_high", "price_back_down")):
                     if str(r.r(br["conditions"][0], ctx)) == "True": hit.append(ident); break
@@ -123,7 +123,7 @@ def fire(old, new):
     o = old.attributes.get("manual_override")
     if o == new.attributes.get("manual_override"): return []
     r = env_for({doc["variables"]["plan_sensor"]: (new.state, new.attributes)})
-    return r.automation(doc, NS(from_state=old, to_state=new))
+    return r.automation(doc, NS(platform="state", from_state=old, to_state=new))
 on = S("1.0", plan(False, True)); idle = S("1.0"); gone = S("unavailable", live=False)
 first = fire(idle, on)
 print("RESULT false_heating_claim=%d/1" % ("Heating" in first[0]["message"]))
