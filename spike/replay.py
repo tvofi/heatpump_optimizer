@@ -82,4 +82,4 @@ print(f"commits lost {len(lost)}, results that differ {bad}, a close takes {took
 
 
 weigh = lambda repo, *what: int(trial.sh("git", "-C", repo, "rev-list", "--objects", "--disk-usage", *what, "--not", src("rev-parse", "origin/main").strip()))
-print(f"what a clone that has main fetches for them: before {weigh(before, '--branches')} bytes, after {weigh(d + '/origin.git', jobs.Q)} bytes, the queue with its whole log")
+print(f"what their objects that main lacks take on disk: before {weigh(before, '--branches')} bytes, after {weigh(d + '/origin.git', jobs.Q)} bytes, the queue with its whole log")

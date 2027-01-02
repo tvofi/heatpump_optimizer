@@ -59,9 +59,9 @@ commits lost 0, results that differ 0, a close takes 0.91 s in the middle, 1.56 
 a new clone's default fetch of the branches, before: 800.6 MB in 289.6 s
 the same, after: 768.5 MB in 267.9 s | the archive, only when asked for: 800.2 MB in 351.5 s
   (both clones bring the whole history of main along, through the design branches)
-what a clone that has main fetches for them (git rev-list --objects --disk-usage --not main): before 147650434 bytes, after 760351 bytes, the queue with its whole log
+what their objects that main lacks take on disk (git rev-list --objects --disk-usage --not main): before 147650434 bytes, after 760351 bytes, the queue with its whole log
 
-replay.py again, 60 of these jobs, with this prototype
+replay.py again, 60 real jobs, none of them a review, with this prototype (the last line is the size on disk, no fetch was measured; the label in replay.py says so now)
 results a close refused, then called void: 0
 60 real jobs, 192 branches -> 1 branch and 60 archived records; their results: {'no result line': 60}; design verdicts written by the close: 0
 commits lost 0, results that differ 0, a close takes 0.38 s in the middle, 0.64 s at most (add, record and close: 70 s)
