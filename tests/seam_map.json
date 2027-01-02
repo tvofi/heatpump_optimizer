@@ -99,6 +99,7 @@
   "_grid_view": "grid",
   "_guard_floor_hold": "core",
   "_floor_rails": "core",
+  "comfort_floors_c": "core",
   "_horizon_step_starts": "core",
   "_immersion_dhw_margin": "dhw",
   "_in_step": "core",
