@@ -123,7 +123,8 @@ def main():
     stated = {key: row for key, row in after.items() if row["savings_sek"] is not None}
     gaps = [abs(round(sum(row[k] for k in (*NEW, "stored_heat_sek")) - sum(row.get("fuel_sek", {}).values()) - row["savings_sek"], 2))
             for row in stated.values()]
-    capped = sorted(f"{name}:{arm}" for (name, arm), row in stated.items() if row["cooler_rooms_sek"] != row["comfort_sek"])
+    capped = sorted(f"{name}:{arm}" for (name, arm), row in stated.items()
+                    if arm != "thermostat" and row["cooler_rooms_sek"] != row["comfort_sek"])
     moved = [key for key in sorted(before.keys() | after.keys())
              if before.get(key) != {k: v for k, v in after.get(key, {}).items() if k not in NEW}]
     print(f"RESULT houses={sum(arm == 'plan' for _, arm in stated)} count")

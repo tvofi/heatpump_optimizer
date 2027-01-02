@@ -12234,6 +12234,12 @@ const STOCK_THEMES = {
   check("a part below zero has its own word: more electricity, warmer rooms, heat taken from the house",
     shown([turned]) === JSON.stringify(["Where the saving of 2026-01 comes from", "SEK", "Cheaper hours", "48.00", "More electricity", "-90.00",
       "Warmer rooms", "-3.00", "Heat taken from the house", "-5.00", "Savings", "-50.00"]), shown([turned]));
+  const withScenario = build({ ...savStates, "sensor.heat_pump_optimizer_monthly_savings": { state: "1", attributes: { unit_of_measurement: "SEK",
+    savings_months: [{ ...split, scenario_savings_sek: 9, scenario_coverage: 1 }], scenario_savings: { status: "ok", label: "Flat 2.00" } } } },
+    { title: "c3-savings-parts-scenario" })._savingsPageHtml();
+  check("the scenario's note stays under the table it is about, above the parts",
+    withScenario.indexOf("savings-scenario-note") > 0 && withScenario.indexOf("savings-scenario-note") < withScenario.indexOf("savings-parts"),
+    `${withScenario.indexOf("savings-scenario-note")} ${withScenario.indexOf("savings-parts")}`);
   const words = ["en", "sv", "de", "fi", "nb", "da"].map((lang) => [split, turned].flatMap((r) => (partsOf([r], lang) || []).filter((_, i) => i % 2 === 0)));
   check("every line of the parts has a word of its own in each of the six languages, none of them a bare key",
     words.every((w) => w.length === 13 && !w.some((t) => t.includes("savings.")) && new Set(w).size === 10), JSON.stringify(words));

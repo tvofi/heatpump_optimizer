@@ -23625,7 +23625,7 @@ class HeatpumpOptimizerCard extends PlanCard {
         <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${fuelNotes}${floorNote}${savingsPartsHtml(rows, cur)}${scenNote}`;
+    </table>${fuelNotes}${floorNote}${scenNote}${savingsPartsHtml(rows, cur)}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level
