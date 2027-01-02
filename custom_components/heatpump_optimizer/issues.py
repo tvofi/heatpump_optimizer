@@ -255,14 +255,13 @@ def settle(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Payload, latche
     """At the end of a whole cycle, read ``data``, returned, for a silent sensor and clear what no one says again.
 
     ``latched`` tells, of the notices a stored latch answers for, whether it
-    stands: one :func:`adopt` handed the entry goes where it does not.
+    stands: one :func:`adopt` handed the entry, at whichever start, goes where it does not.
     """
     watch: FloorReturnWatch = _WATCHES.get(entry) or _WATCHES.setdefault(entry, FloorReturnWatch(hass, entry.entry_id))
     watch.handle(data)
-    if _HANDED.get(hass):
-        for issue_id, stands in latched().items():
-            if not stands and handed(hass, issue_id, entry.entry_id):
-                clear_issue(hass, issue_id, entry.entry_id)
+    for issue_id, stands in latched().items():
+        if not stands:
+            clear_issue(hass, issue_id, entry.entry_id)
     clear_unraised(hass, entry.entry_id)
     return data
 

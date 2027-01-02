@@ -13215,6 +13215,7 @@ def _sf_borne_out(stands, probe=None, handed=True, key=None):
     coord._learned.async_load, coord._legionella.store.async_load = learned, record
     for load in (_sf_learners.async_start(coord._learned), coord._legionella.async_load()):
         _fl_aio.run(load)
+    _sf_issues._HANDED.pop(coord.hass, None)  # another start before this one's first whole cycle
     _sf_issues.settle(coord.hass, coord.entry, {}, lambda: dict.fromkeys(("accuracy_drift", "cop_degradation", "freq_watchdog"), stands))
     return tuple(_sf_up(coord.hass))
 
