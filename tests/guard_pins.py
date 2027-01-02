@@ -8860,6 +8860,73 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 # <<< R11-HOTFIX-nightly-2survivors
 
 
+def _folded_law_pins() -> dict[str, bool]:
+    """The COP laws as functions of the water, at hand-worked values (#5432)."""
+    from heatpump_optimizer import cop_law, valve_store
+
+    table = cop_law.CopMap((0.0, 10.0), (30.0, 40.0), ((4.0, 6.0), (2.0, 3.0)), False)
+    at = lambda outdoor, supply: cop_law.map_cop(table, outdoor, supply, 7.0)  # noqa: E731
+    over = lambda flow: (flow + 273.15) / (flow + 273.15 - 280.15)  # noqa: E731  the ideal COP at the rating's 7 degrees
+    rows = at(5.0, np.array([20.0, 35.0, 60.0]))
+    lifted = 2.5 * over(60.0) / over(40.0)
+
+    def model(**kw):
+        return ThermalModel(ThermalParameters(**{"cop_nominal": 3.5, "cop_scale": 1.0, **kw}))
+
+    class Worn:
+        def factor(self, _outdoor, _humidity):
+            return 0.5
+
+    def batch(m, outdoor, tank, throttled):
+        return np.asarray(m._batch_cop(outdoor, None, np.asarray(tank, dtype=float), throttled), dtype=float).tolist()
+
+    near = lambda got, want: bool(np.allclose(got, want, rtol=1e-12, atol=0.0))  # noqa: E731
+    mapped = model(cop_map=table, mixing_valve_mode="manual", cop_flow_carnot=True)
+    whole = dataclasses.replace(table, includes_defrost=True)
+    direct, curve_law = {"mixing_valve_mode": "none", "cop_flow_carnot": False}, {"flow_curve_cop": True, "cop_flow_reference_temp": 20.0}
+    plain, curved = model(**direct), model(**direct, **curve_law)
+    curve = curved.curve_flow_temp(0.0)
+    valved = model(mixing_valve_mode="manual", cop_flow_carnot=True)
+
+    def backed(wood, floor, ext, dt, loss=0.0):
+        """(the part of the draw that is backed, the wood tank's draw) of one row, the tank empty and the curve at 30 degrees."""
+        with np.errstate(all="ignore"):
+            part, from_wood, _ = valve_store._stores_backing(
+                SimpleNamespace(wood_tank_heat_loss_coefficient=loss, tank_room_temp=20.0), (np.array([floor]), np.array([wood]), np.array([floor])),
+                30.0, np.array([2.0]), np.zeros(1), np.zeros(1), ext, dt, (0.1, 0.2))
+        return None if part is None else float(part[0]), float(from_wood[0])
+
+    return {
+        "the table is read between its rows and columns, held at its edges below, and lifted above its top row": (
+            near(at(5.0, 35.0), 3.75) and near(at(-9.0, 30.0), 4.0) and near(at(19.0, 30.0), 6.0) and near(at(0.0, 30.0), 4.0) and near(at(10.0, 40.0), 3.0)
+            and near(rows, [5.0, 3.75, lifted]) and np.ndim(at(5.0, 35.0)) == 0 and isinstance(at(5.0, 35.0), np.floating)),
+        "the ideal law holds a lift of a kelvin at its reference too": near(cop_law.carnot_law(40.0, 40.0, 40.5, max)(41.5), (314.65 / 1.5) / 313.65),
+        "under a table a tank counts from the reference flow, wear by the table's own word, and a COP is never under 1": (
+            near(batch(mapped, 5.0, [20.0, 38.0], True), [at(5.0, 35.0), at(5.0, 38.0)])
+            and near(batch(model(cop_map=table, defrost_derate=Worn()), 5.0, [38.0], False), at(5.0, 35.0) * 0.5)
+            and near(batch(model(cop_map=whole, defrost_derate=Worn()), 5.0, [38.0], False), at(5.0, 35.0))
+            and near(batch(model(cop_map=table, cop_scale=0.1), 5.0, [38.0], False), 1.0)),
+        "under a table a house without a valve reads its curve where the curve is priced, one that prices no lift the reference": (
+            near(batch(model(cop_map=table, **direct, **curve_law), 0.0, [38.0], False), at(0.0, curve))
+            and near(batch(model(cop_map=table, **direct), 0.0, [38.0], False), at(0.0, 35.0))
+            and near(batch(model(cop_map=table, mixing_valve_mode="manual", cop_flow_carnot=False), 5.0, [38.0], True), at(5.0, 35.0))
+            and near(batch(model(cop_map=table, flow_curve_cop=True, cop_flow_carnot=True), 0.0, [38.0], False), at(0.0, 35.0))),
+        "without a table the curve's lift is priced where it is asked for and where there is a curve, down to 1": (
+            curve is not None and curve > 20.0 and near(batch(plain, 0.0, [50.0], False), plain.compute_cop(0.0))
+            and near(batch(curved, 0.0, [50.0], False), plain.compute_cop(0.0) * curved.flow_lift_factor(0.0, curve))
+            and near(batch(model(mixing_valve_mode="none", cop_flow_carnot=True, **curve_law), 0.0, [50.0], False), plain.compute_cop(0.0))
+            and near(batch(model(cop_scale=0.1, **direct), 0.0, [50.0], False), 1.0)),
+        "behind a valve the tank's lift is priced above the reference flow alone, down to 1": (
+            near(batch(valved, 0.0, [20.0, 35.0, 50.0], True), [valved.compute_cop(0.0, flow_temp=t) for t in (20.0, 35.0, 50.0)])
+            and batch(valved, 0.0, [20.0], True) == batch(valved, 0.0, [35.0], True) and batch(valved, 0.0, [50.0], True) < batch(valved, 0.0, [35.0], True)
+            and near(batch(model(mixing_valve_mode="manual", cop_flow_carnot=True, cop_scale=0.1), 0.0, [50.0], True), 1.0)),
+        "a wood tank backs what it holds above the coldest room and what its fire makes, never less than nothing": (
+            backed(40.0, 20.0, 0.0, 0.25) == (None, 2.0) and near(backed(40.0, 39.0, 0.0, 0.25), (0.4, 0.8))
+            and near(backed(40.0, 45.0, 1.2, 0.25), (0.6, 1.2)) and backed(40.0, 45.0, 0.0, 0.25, loss=0.01) == (0.0, 0.0)
+            and backed(40.0, 20.0, 0.0, 0.0) == (None, 2.0) and math.isfinite(backed(40.0, 40.0, 0.0, 0.0)[1])),
+    }
+
+
 def _valved_walk_pins() -> dict[str, bool]:
     """How far the walk behind a valve goes before it asks the tanks' bounds, and what it counts as one that binds (#5434)."""
     from heatpump_optimizer import valve_store, zone_physics as zp
@@ -8910,7 +8977,9 @@ def _valved_walk_pins() -> dict[str, bool]:
             at([45.0, 50.0], [30.0, 60.0]) == [1.0, 1.0] and at([25.0, 30.0], [30.0, 20.0]) == [0.0, 1.0]
             and at([45.0, 25.0, 30.0, 39.0, 39.0], [30.0, 30.0, 20.0, 45.0, 39.5])
             == [at([w], [t])[0] for w, t in ((45.0, 30.0), (25.0, 30.0), (30.0, 20.0), (39.0, 45.0), (39.0, 39.5))]
-            and 0.0 < at([39.0], [45.0])[0] < 1.0 and 0.0 < at([39.0], [39.5])[0] < 1.0),
+            and 0.0 < at([39.0], [45.0])[0] < 1.0 and 0.0 < at([39.0], [39.5])[0] < 1.0
+            and at([40.0, 25.0], [40.0, 30.0]) == [1.0, 0.0] and abs(at([40.0 - 5e-7, 25.0], [40.0 - 1e-7, 30.0])[0] - 0.1) < 1e-3
+            and share(np.array([20.0]), np.array([30.0]), 25.0, np.array([25.0])).tolist() == [0.0]),
     }
 
 
@@ -9326,14 +9395,17 @@ def _held_charge_pins() -> dict[str, bool]:
 
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    walks = {**_valved_walk_pins(), **_folded_law_pins()}
+    for name, ok in walks.items():
+        R.check(f"SEAM-SPEED {name}", ok)
+    if not all(walks.values()):  # a walk that never asks would not end in the pins below
+        return R.close("GUARD PIN CHECKS")
     for name, ok in _late_run_pins().items():
         R.check(f"#5079 {name}", ok)
     for name, ok in _held_charge_pins().items():
         R.check(f"#5065 {name}", ok)
     for name, ok in _solve_lead_pins().items():
         R.check(f"#5065 {name}", ok)
-    for name, ok in _valved_walk_pins().items():
-        R.check(f"SEAM-SPEED {name}", ok)
     for name, ok in _step_speed_prepared_plant_pins().items():
         R.check(f"STEP-SPEED {name}", ok)
     for name, ok in _r12_carries_phys_act_ledger_pins().items():

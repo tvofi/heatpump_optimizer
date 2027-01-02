@@ -12,6 +12,8 @@ PERTURBATION: "one tank" at 750 l in place of 35 l. NULL CONTROL: one house on o
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_slow_houses.py "one tank, 35 l" "one tank, 750 l"
     ... --all --jobs 3 --record     every house, and its figures written into tests/work_budgets.json
     ... --parts "two tanks, 35 l"   where a gradient's time goes, by function (cProfile)
+
+RESULT thread_factor: the most processor time a reference solve took over its one thread's; 1 wanted.
 """
 from __future__ import annotations
 
@@ -31,8 +33,25 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest import mock
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+              "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_name, "1")
 
-ROOT = Path(__file__).resolve().parents[3]
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+ROOT = repo_root(__file__)
 if __name__ == "__main__":
     sys.path[:0] = [str(ROOT / part) for part in ("tests/hastub", "custom_components", "tests")]
 
@@ -233,8 +252,13 @@ def solved(name: str) -> dict[str, float]:
         began = time.process_time()
         house["optimizer"].optimize(inputs=inputs)
         cpu = time.process_time() - began - spent
+    began, alone = time.process_time(), time.thread_time()
+    for _ in range(10):  # a solve runs in threads of its own, so BLAS's are looked for beside it
+        reference_solve()
+    factor = (time.process_time() - began) / max(time.thread_time() - alone, 1e-9)
     pi4_s = cpu * 1000.0 / (sum(reference) / len(reference)) * PI4_REFERENCE_S
-    return {"pi4_s": round(pi4_s), "gradients": gradients, "us_per_sub_step": round(1e6 * pi4_s / max(seen.sub_steps, 1))}
+    return {"pi4_s": round(pi4_s), "gradients": gradients, "us_per_sub_step": round(1e6 * pi4_s / max(seen.sub_steps, 1)),
+            "thread_factor": round(factor, 2)}
 
 
 def parts(name: str, runs: int = 5) -> None:
@@ -267,14 +291,16 @@ def main() -> int:
     names = list(HOUSES) if args.all else args.houses
 
     def apart(name: str) -> dict[str, float]:
-        ran = subprocess.run([sys.executable, __file__, "--one", name], capture_output=True, text=True, check=True, env={
-            **os.environ, **dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "1")})
+        ran = subprocess.run([sys.executable, __file__, "--one", name], capture_output=True, text=True, check=True)
         figures: dict[str, float] = json.loads(ran.stdout.splitlines()[-1])
+        factors.append(figures.pop("thread_factor"))
         print(f"RESULT {name}: {figures}", flush=True)
         return figures
 
+    factors: list[float] = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         measured = dict(zip(names, pool.map(apart, names)))
+    print(f"RESULT thread_factor={max(factors, default=1.0)}")
     if args.record:
         held = json.loads(BUDGETS.read_text()) if BUDGETS.exists() else {"replayed_day": {}, "houses": {}}
         for name, figures in measured.items():
