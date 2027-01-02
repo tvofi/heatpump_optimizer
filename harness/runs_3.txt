@@ -1,0 +1,30 @@
+== f_rad-flow-hyst_cold_v12_3.txt
+-- rad-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+== o_fix_5.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 8845 s, cpu 2470 s of which 1132 solves 2440 s, kWh 137.2, T [20.3, 20.48], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 33 starts 431 kwh 137.2
+== o_fix_7.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 13049 s, cpu 2546 s of which 1150 solves 2516 s, kWh 134.5, T [20.37, 20.41], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 42 starts 426 kwh 134.6
+== o_floor_3.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 731 s, cpu 396 s of which 1198 solves 374 s, kWh 106.3, T [19.81, 20.3], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 39 starts 268 kwh 106.3
+== o_head_5.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 4184 s, cpu 2416 s of which 1140 solves 2387 s, kWh 137.2, T [20.24, 20.38], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 89 starts 434 kwh 137.2
+== o_head_7.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 12585 s, cpu 2439 s of which 1135 solves 2410 s, kWh 134.5, T [20.21, 20.26], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 102 starts 388 kwh 134.5
+== o_late_3.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 2783 s, cpu 1511 s of which 1170 solves 1486 s, kWh 105.8, T [20.03, 20.18], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 72 starts 359 kwh 105.8
+== o_v12_7.txt
+-- controlplain set up at 2026-12-02 00:00, ok=True err=None
+   done 384 cycles in 11537 s, cpu 2089 s of which 1162 solves 2062 s, kWh 134.5, T [20.29, 20.34], warnings 1, issues ['lower_floor_modelled']
+heating in hot-water steps 46 starts 383 kwh 134.5

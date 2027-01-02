@@ -1,0 +1,218 @@
+== k_plain_m20@4@-22_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 498 s, cpu 138 s of which 330 solves 120 s, kWh 149.1, T [18.82, 20.65], warnings 1, issues ['lower_floor_modelled']
+plain_m20@4@-22 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.0, "hold_min": 0, "kwh": 149.1, "starts": 41, "mode_writes": 27, "off_min": 0, "room_min": 17.08, "room_end": [18.82, 20.65], "room_mean": 18.84, "below19_min": 1655, "tank_min": 27.89, "tank_mean": 49.78, "water_min": 20.84}
+== k_plain_m20@4@-22_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 352 s, cpu 102 s of which 340 solves 84 s, kWh 152.0, T [19.53, 20.93], warnings 1, issues ['lower_floor_modelled']
+plain_m20@4@-22 {"out_of_frost_heat_in_dhw_step_min": 2, "kwh_there": 0.0, "hold_min": 0, "kwh": 152.0, "starts": 39, "mode_writes": 32, "off_min": 0, "room_min": 17.08, "room_end": [19.53, 20.93], "room_mean": 18.82, "below19_min": 1754, "tank_min": 36.24, "tank_mean": 49.96, "water_min": 20.84}
+== k_plain_m20@4@-22_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 549 s, cpu 140 s of which 330 solves 123 s, kWh 150.1, T [18.96, 20.79], warnings 1, issues ['lower_floor_modelled']
+plain_m20@4@-22 {"out_of_frost_heat_in_dhw_step_min": 16, "kwh_there": 0.12, "hold_min": 0, "kwh": 150.1, "starts": 42, "mode_writes": 23, "off_min": 0, "room_min": 17.13, "room_end": [18.96, 20.79], "room_mean": 18.9, "below19_min": 1595, "tank_min": 27.89, "tank_mean": 49.78, "water_min": 20.84}
+== k_plain_m20@4.5@-20_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 838 s, cpu 227 s of which 318 solves 210 s, kWh 139.5, T [19.17, 20.64], warnings 1, issues ['lower_floor_modelled']
+plain_m20@4.5@-20 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.0, "hold_min": 0, "kwh": 139.5, "starts": 64, "mode_writes": 27, "off_min": 0, "room_min": 17.51, "room_end": [19.17, 20.64], "room_mean": 19.14, "below19_min": 1285, "tank_min": 31.76, "tank_mean": 49.7, "water_min": 20.84}
+== k_plain_m20@4.5@-20_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 844 s, cpu 222 s of which 320 solves 205 s, kWh 141.0, T [19.2, 20.83], warnings 1, issues ['lower_floor_modelled']
+plain_m20@4.5@-20 {"out_of_frost_heat_in_dhw_step_min": 15, "kwh_there": 0.0, "hold_min": 0, "kwh": 141.0, "starts": 59, "mode_writes": 39, "off_min": 0, "room_min": 17.53, "room_end": [19.2, 20.83], "room_mean": 19.16, "below19_min": 1093, "tank_min": 33.99, "tank_mean": 50.15, "water_min": 20.84}
+== k_plain_m20@4.5@-20_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 884 s, cpu 231 s of which 318 solves 216 s, kWh 139.4, T [19.06, 20.66], warnings 1, issues ['lower_floor_modelled']
+plain_m20@4.5@-20 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.03, "hold_min": 7, "kwh": 139.4, "starts": 74, "mode_writes": 19, "off_min": 0, "room_min": 17.56, "room_end": [19.06, 20.66], "room_mean": 19.19, "below19_min": 1255, "tank_min": 31.76, "tank_mean": 49.7, "water_min": 20.84}
+== k_plain_m20@5@-16_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 8019 s, cpu 1437 s of which 304 solves 1418 s, kWh 117.8, T [19.31, 20.3], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5@-16 {"out_of_frost_heat_in_dhw_step_min": 17, "kwh_there": 0.0, "hold_min": 22, "kwh": 117.9, "starts": 120, "mode_writes": 33, "off_min": 0, "room_min": 17.77, "room_end": [19.31, 20.3], "room_mean": 19.09, "below19_min": 1430, "tank_min": 31.02, "tank_mean": 50.38, "water_min": 20.84}
+== k_plain_m20@5@-16_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 4154 s, cpu 340 s of which 310 solves 321 s, kWh 117.7, T [19.13, 20.31], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5@-16 {"out_of_frost_heat_in_dhw_step_min": 18, "kwh_there": 0.0, "hold_min": 98, "kwh": 117.7, "starts": 107, "mode_writes": 34, "off_min": 0, "room_min": 17.5, "room_end": [19.13, 20.31], "room_mean": 19.22, "below19_min": 1330, "tank_min": 23.78, "tank_mean": 50.37, "water_min": 20.84}
+== k_plain_m20@5@-16_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 4187 s, cpu 341 s of which 312 solves 323 s, kWh 117.9, T [19.08, 20.35], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5@-16 {"out_of_frost_heat_in_dhw_step_min": 18, "kwh_there": 0.13, "hold_min": 96, "kwh": 117.9, "starts": 108, "mode_writes": 23, "off_min": 0, "room_min": 17.56, "room_end": [19.08, 20.35], "room_mean": 19.26, "below19_min": 1240, "tank_min": 23.71, "tank_mean": 50.33, "water_min": 20.84}
+== k_plain_m20@5@-18_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 951 s, cpu 271 s of which 310 solves 253 s, kWh 126.5, T [18.94, 20.24], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5@-18 {"out_of_frost_heat_in_dhw_step_min": 25, "kwh_there": 0.0, "hold_min": 61, "kwh": 126.5, "starts": 92, "mode_writes": 27, "off_min": 0, "room_min": 17.3, "room_end": [18.94, 20.24], "room_mean": 19.05, "below19_min": 1414, "tank_min": 23.57, "tank_mean": 48.96, "water_min": 20.84}
+== k_plain_m20@5@-18_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 932 s, cpu 265 s of which 312 solves 247 s, kWh 126.3, T [18.7, 20.23], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5@-18 {"out_of_frost_heat_in_dhw_step_min": 19, "kwh_there": 0.0, "hold_min": 60, "kwh": 126.3, "starts": 106, "mode_writes": 32, "off_min": 0, "room_min": 17.49, "room_end": [18.7, 20.23], "room_mean": 19.11, "below19_min": 1330, "tank_min": 27.32, "tank_mean": 49.3, "water_min": 20.84}
+== k_plain_m20@5@-18_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 987 s, cpu 280 s of which 314 solves 263 s, kWh 127.8, T [19.21, 20.42], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5@-18 {"out_of_frost_heat_in_dhw_step_min": 41, "kwh_there": 0.27, "hold_min": 36, "kwh": 127.8, "starts": 95, "mode_writes": 23, "off_min": 0, "room_min": 17.62, "room_end": [19.21, 20.42], "room_mean": 19.06, "below19_min": 1411, "tank_min": 23.56, "tank_mean": 48.04, "water_min": 20.84}
+== k_plain_m20@5.5@-21_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 518 s, cpu 178 s of which 330 solves 159 s, kWh 149.6, T [19.68, 20.92], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5.5@-21 {"out_of_frost_heat_in_dhw_step_min": 0, "kwh_there": 0.0, "hold_min": 0, "kwh": 149.6, "starts": 45, "mode_writes": 26, "off_min": 0, "room_min": 17.4, "room_end": [19.68, 20.92], "room_mean": 19.09, "below19_min": 1125, "tank_min": 35.13, "tank_mean": 50.47, "water_min": 20.84}
+== k_plain_m20@5.5@-21_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 480 s, cpu 174 s of which 320 solves 156 s, kWh 147.4, T [19.17, 20.74], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5.5@-21 {"out_of_frost_heat_in_dhw_step_min": 10, "kwh_there": 0.0, "hold_min": 0, "kwh": 147.4, "starts": 42, "mode_writes": 36, "off_min": 0, "room_min": 17.4, "room_end": [19.17, 20.74], "room_mean": 19.04, "below19_min": 1283, "tank_min": 32.04, "tank_mean": 49.84, "water_min": 20.84}
+== k_plain_m20@5.5@-21_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 588 s, cpu 187 s of which 328 solves 171 s, kWh 149.5, T [19.68, 20.9], warnings 1, issues ['lower_floor_modelled']
+plain_m20@5.5@-21 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.05, "hold_min": 0, "kwh": 149.5, "starts": 46, "mode_writes": 25, "off_min": 0, "room_min": 17.45, "room_end": [19.68, 20.9], "room_mean": 19.1, "below19_min": 1104, "tank_min": 33.08, "tank_mean": 49.85, "water_min": 20.84}
+== k_plain_m20@6@-19_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 791 s, cpu 248 s of which 316 solves 230 s, kWh 133.9, T [18.61, 20.5], warnings 1, issues ['lower_floor_modelled']
+plain_m20@6@-19 {"out_of_frost_heat_in_dhw_step_min": 40, "kwh_there": 0.0, "hold_min": 0, "kwh": 133.9, "starts": 71, "mode_writes": 30, "off_min": 0, "room_min": 17.58, "room_end": [18.61, 20.5], "room_mean": 19.27, "below19_min": 1177, "tank_min": 31.8, "tank_mean": 49.1, "water_min": 20.84}
+== k_plain_m20@6@-19_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 998 s, cpu 255 s of which 316 solves 237 s, kWh 136.7, T [19.3, 20.63], warnings 1, issues ['lower_floor_modelled']
+plain_m20@6@-19 {"out_of_frost_heat_in_dhw_step_min": 30, "kwh_there": 0.0, "hold_min": 7, "kwh": 136.7, "starts": 59, "mode_writes": 33, "off_min": 0, "room_min": 17.81, "room_end": [19.3, 20.63], "room_mean": 19.23, "below19_min": 1204, "tank_min": 25.33, "tank_mean": 49.8, "water_min": 20.84}
+== k_plain_m20@6@-19_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 993 s, cpu 259 s of which 320 solves 242 s, kWh 136.4, T [19.15, 20.52], warnings 1, issues ['lower_floor_modelled']
+plain_m20@6@-19 {"out_of_frost_heat_in_dhw_step_min": 25, "kwh_there": 0.15, "hold_min": 37, "kwh": 136.4, "starts": 71, "mode_writes": 25, "off_min": 0, "room_min": 17.72, "room_end": [19.15, 20.52], "room_mean": 19.22, "below19_min": 1213, "tank_min": 25.26, "tank_mean": 50.05, "water_min": 20.84}
+== k_zones2_m20@4@-22_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 459 s, cpu 151 s of which 347 solves 132 s, kWh 159.7, T [22.62, 22.05], warnings 1, issues []
+zones2_m20@4@-22 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.45, "hold_min": 0, "kwh": 159.7, "starts": 6, "mode_writes": 25, "off_min": 0, "room_min": 18.82, "room_end": [22.62, 22.05], "room_mean": 20.3, "below19_min": 511, "tank_min": 27.89, "tank_mean": 49.78, "water_min": 21.21}
+== k_zones2_m20@4@-22_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 552 s, cpu 151 s of which 347 solves 133 s, kWh 161.0, T [22.7, 22.09], warnings 1, issues []
+zones2_m20@4@-22 {"out_of_frost_heat_in_dhw_step_min": 2, "kwh_there": 0.07, "hold_min": 0, "kwh": 161.0, "starts": 5, "mode_writes": 29, "off_min": 0, "room_min": 18.82, "room_end": [22.7, 22.09], "room_mean": 20.31, "below19_min": 511, "tank_min": 36.24, "tank_mean": 49.96, "water_min": 21.21}
+== k_zones2_m20@4@-22_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 528 s, cpu 148 s of which 347 solves 131 s, kWh 160.9, T [22.68, 22.11], warnings 1, issues []
+zones2_m20@4@-22 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.45, "hold_min": 0, "kwh": 160.9, "starts": 4, "mode_writes": 21, "off_min": 0, "room_min": 18.82, "room_end": [22.68, 22.11], "room_mean": 20.35, "below19_min": 485, "tank_min": 27.89, "tank_mean": 49.78, "water_min": 21.38}
+== k_zones2_m20@4.5@-20_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 1031 s, cpu 295 s of which 342 solves 277 s, kWh 158.4, T [22.77, 22.39], warnings 1, issues []
+zones2_m20@4.5@-20 {"out_of_frost_heat_in_dhw_step_min": 0, "kwh_there": 0.0, "hold_min": 0, "kwh": 158.4, "starts": 6, "mode_writes": 27, "off_min": 0, "room_min": 18.95, "room_end": [22.77, 22.39], "room_mean": 20.82, "below19_min": 174, "tank_min": 39.46, "tank_mean": 49.88, "water_min": 23.62}
+== k_zones2_m20@4.5@-20_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 965 s, cpu 280 s of which 345 solves 262 s, kWh 160.9, T [22.77, 22.4], warnings 1, issues []
+zones2_m20@4.5@-20 {"out_of_frost_heat_in_dhw_step_min": 15, "kwh_there": 0.76, "hold_min": 0, "kwh": 160.9, "starts": 10, "mode_writes": 37, "off_min": 0, "room_min": 18.95, "room_end": [22.77, 22.4], "room_mean": 20.84, "below19_min": 174, "tank_min": 32.41, "tank_mean": 49.59, "water_min": 23.74}
+== k_zones2_m20@4.5@-20_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 1065 s, cpu 306 s of which 334 solves 290 s, kWh 157.2, T [22.77, 22.4], warnings 1, issues []
+zones2_m20@4.5@-20 {"out_of_frost_heat_in_dhw_step_min": 16, "kwh_there": 0.38, "hold_min": 14, "kwh": 157.2, "starts": 5, "mode_writes": 24, "off_min": 0, "room_min": 18.95, "room_end": [22.77, 22.4], "room_mean": 20.87, "below19_min": 173, "tank_min": 26.77, "tank_mean": 49.88, "water_min": 23.9}
+== k_zones2_m20@5@-16_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 17825 s, cpu 2851 s of which 317 solves 2833 s, kWh 121.1, T [20.69, 21.12], warnings 1, issues []
+zones2_m20@5@-16 {"out_of_frost_heat_in_dhw_step_min": 14, "kwh_there": 0.3, "hold_min": 437, "kwh": 121.1, "starts": 19, "mode_writes": 34, "off_min": 0, "room_min": 19.14, "room_end": [20.69, 21.12], "room_mean": 20.73, "below19_min": 0, "tank_min": 31.0, "tank_mean": 49.51, "water_min": 21.43}
+== k_zones2_m20@5@-16_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 19566 s, cpu 3021 s of which 323 solves 3002 s, kWh 122.4, T [20.9, 21.2], warnings 1, issues []
+zones2_m20@5@-16 {"out_of_frost_heat_in_dhw_step_min": 16, "kwh_there": 0.58, "hold_min": 451, "kwh": 122.4, "starts": 19, "mode_writes": 36, "off_min": 0, "room_min": 19.15, "room_end": [20.9, 21.2], "room_mean": 20.76, "below19_min": 0, "tank_min": 33.48, "tank_mean": 50.7, "water_min": 21.74}
+== k_zones2_m20@5@-16_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 13770 s, cpu 2300 s of which 322 solves 2284 s, kWh 130.9, T [22.01, 21.93], warnings 1, issues []
+zones2_m20@5@-16 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.1, "hold_min": 322, "kwh": 130.9, "starts": 14, "mode_writes": 29, "off_min": 0, "room_min": 19.15, "room_end": [22.01, 21.93], "room_mean": 21.11, "below19_min": 0, "tank_min": 31.24, "tank_mean": 50.39, "water_min": 22.26}
+== k_zones2_m20@5@-18_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 10093 s, cpu 1658 s of which 337 solves 1640 s, kWh 140.6, T [22.2, 21.96], warnings 1, issues []
+zones2_m20@5@-18 {"out_of_frost_heat_in_dhw_step_min": 18, "kwh_there": 0.93, "hold_min": 270, "kwh": 140.6, "starts": 9, "mode_writes": 28, "off_min": 0, "room_min": 19.05, "room_end": [22.2, 21.96], "room_mean": 21.02, "below19_min": 0, "tank_min": 37.07, "tank_mean": 49.94, "water_min": 22.98}
+== k_zones2_m20@5@-18_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 9716 s, cpu 1627 s of which 328 solves 1608 s, kWh 142.2, T [22.32, 22.13], warnings 1, issues []
+zones2_m20@5@-18 {"out_of_frost_heat_in_dhw_step_min": 19, "kwh_there": 0.56, "hold_min": 141, "kwh": 142.2, "starts": 12, "mode_writes": 32, "off_min": 0, "room_min": 19.05, "room_end": [22.32, 22.13], "room_mean": 21.08, "below19_min": 0, "tank_min": 29.89, "tank_mean": 50.12, "water_min": 22.98}
+== k_zones2_m20@5@-18_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 7576 s, cpu 1421 s of which 336 solves 1405 s, kWh 148.9, T [22.82, 22.48], warnings 1, issues []
+zones2_m20@5@-18 {"out_of_frost_heat_in_dhw_step_min": 2, "kwh_there": 0.0, "hold_min": 216, "kwh": 148.9, "starts": 10, "mode_writes": 24, "off_min": 0, "room_min": 19.05, "room_end": [22.82, 22.48], "room_mean": 21.14, "below19_min": 0, "tank_min": 37.07, "tank_mean": 50.69, "water_min": 23.24}
+== k_zones2_m20@5.5@-21_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 489 s, cpu 152 s of which 349 solves 134 s, kWh 163.5, T [22.74, 22.25], warnings 1, issues []
+zones2_m20@5.5@-21 {"out_of_frost_heat_in_dhw_step_min": 0, "kwh_there": 0.0, "hold_min": 0, "kwh": 163.5, "starts": 6, "mode_writes": 22, "off_min": 0, "room_min": 18.89, "room_end": [22.74, 22.25], "room_mean": 20.55, "below19_min": 414, "tank_min": 35.13, "tank_mean": 50.47, "water_min": 21.45}
+== k_zones2_m20@5.5@-21_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 549 s, cpu 150 s of which 340 solves 132 s, kWh 161.6, T [22.74, 22.25], warnings 1, issues []
+zones2_m20@5.5@-21 {"out_of_frost_heat_in_dhw_step_min": 10, "kwh_there": 0.6, "hold_min": 0, "kwh": 161.6, "starts": 7, "mode_writes": 30, "off_min": 0, "room_min": 18.89, "room_end": [22.74, 22.25], "room_mean": 20.55, "below19_min": 414, "tank_min": 32.04, "tank_mean": 49.79, "water_min": 21.45}
+== k_zones2_m20@5.5@-21_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 520 s, cpu 147 s of which 349 solves 131 s, kWh 164.7, T [22.74, 22.28], warnings 1, issues []
+zones2_m20@5.5@-21 {"out_of_frost_heat_in_dhw_step_min": 0, "kwh_there": 0.0, "hold_min": 0, "kwh": 164.7, "starts": 4, "mode_writes": 18, "off_min": 0, "room_min": 18.89, "room_end": [22.74, 22.28], "room_mean": 20.6, "below19_min": 385, "tank_min": 35.13, "tank_mean": 50.47, "water_min": 21.88}
+== k_zones2_m20@6@-19_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 4319 s, cpu 836 s of which 335 solves 817 s, kWh 152.9, T [22.78, 22.41], warnings 1, issues []
+zones2_m20@6@-19 {"out_of_frost_heat_in_dhw_step_min": 9, "kwh_there": 0.26, "hold_min": 52, "kwh": 152.9, "starts": 15, "mode_writes": 27, "off_min": 0, "room_min": 18.99, "room_end": [22.78, 22.41], "room_mean": 20.94, "below19_min": 15, "tank_min": 29.04, "tank_mean": 50.01, "water_min": 22.2}
+== k_zones2_m20@6@-19_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 4125 s, cpu 821 s of which 330 solves 802 s, kWh 152.3, T [22.74, 22.33], warnings 1, issues []
+zones2_m20@6@-19 {"out_of_frost_heat_in_dhw_step_min": 18, "kwh_there": 0.56, "hold_min": 53, "kwh": 152.3, "starts": 23, "mode_writes": 33, "off_min": 0, "room_min": 18.99, "room_end": [22.74, 22.33], "room_mean": 20.94, "below19_min": 15, "tank_min": 31.92, "tank_mean": 50.01, "water_min": 22.2}
+== k_zones2_m20@6@-19_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 4508 s, cpu 884 s of which 335 solves 867 s, kWh 155.1, T [22.8, 22.45], warnings 1, issues []
+zones2_m20@6@-19 {"out_of_frost_heat_in_dhw_step_min": 16, "kwh_there": 0.53, "hold_min": 60, "kwh": 155.1, "starts": 6, "mode_writes": 19, "off_min": 0, "room_min": 18.99, "room_end": [22.8, 22.45], "room_mean": 20.99, "below19_min": 15, "tank_min": 31.8, "tank_mean": 49.98, "water_min": 22.53}
+== k_zones2_m20_fix.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 815 s, cpu 234 s of which 341 solves 217 s, kWh 158.8, T [22.77, 22.37], warnings 1, issues []
+zones2_m20 {"out_of_frost_heat_in_dhw_step_min": 8, "kwh_there": 0.27, "hold_min": 0, "kwh": 158.8, "starts": 7, "mode_writes": 31, "off_min": 0, "room_min": 18.95, "room_end": [22.77, 22.37], "room_mean": 20.79, "below19_min": 174, "tank_min": 29.36, "tank_mean": 49.33, "water_min": 22.48}
+== k_zones2_m20_head.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+   done 96 cycles in 783 s, cpu 226 s of which 341 solves 209 s, kWh 160.4, T [22.77, 22.38], warnings 1, issues []
+zones2_m20 {"out_of_frost_heat_in_dhw_step_min": 13, "kwh_there": 0.58, "hold_min": 0, "kwh": 160.5, "starts": 8, "mode_writes": 33, "off_min": 0, "room_min": 18.95, "room_end": [22.77, 22.38], "room_mean": 20.8, "below19_min": 174, "tank_min": 29.35, "tank_mean": 49.45, "water_min": 22.48}
+== k_zones2_m20_v12.txt
+-- rv set up at 2026-12-02 00:06, ok=True err=None
+== f_rad-freq_cold_lh2_3.txt
+-- rad-freq set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 1314 s, cpu 267 s of which 365 solves 245 s, kWh 92.5, T [19.65], warnings 1, issues []
+{"starts": 97, "under10": 75, "on_min": 2341, "switch": 0, "mode": 55, "water": 212, "hz": 60, "plan_starts": 31, "kwh": 92.55, "cost": 67.97, "room_mean": 21.01, "room_min": 19.54, "room_end": 19.66, "under20_h": 5.5, "slab_end": 19.66, "tank_mean": 50.8, "tank_min": 45.37, "tank_end": 46.3}
+== f_rad-freq_cold_two_3.txt
+-- rad-freq set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 1280 s, cpu 266 s of which 353 solves 243 s, kWh 92.4, T [19.72], warnings 1, issues []
+{"starts": 94, "under10": 70, "on_min": 2392, "switch": 0, "mode": 56, "water": 239, "hz": 67, "plan_starts": 29, "kwh": 92.38, "cost": 68.28, "room_mean": 21.05, "room_min": 19.61, "room_end": 19.72, "under20_h": 4.1, "slab_end": 19.73, "tank_mean": 50.7, "tank_min": 45.5, "tank_end": 48.09}
+== f_rad-freq_cold_v12_3.txt
+-- rad-freq set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 960 s, cpu 261 s of which 362 solves 240 s, kWh 92.3, T [19.61], warnings 1, issues []
+{"starts": 97, "under10": 75, "on_min": 2346, "switch": 0, "mode": 55, "water": 243, "hz": 70, "plan_starts": 31, "kwh": 92.3, "cost": 68.01, "room_mean": 21.01, "room_min": 19.52, "room_end": 19.61, "under20_h": 5.5, "slab_end": 19.62, "tank_mean": 50.9, "tank_min": 45.37, "tank_end": 48.52}
+== f_rad-switch_cold_head_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+== f_rad-switch_cold_lh2_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 1709 s, cpu 336 s of which 296 solves 328 s, kWh 136.1, T [28.78], warnings 1, issues []
+{"starts": 12, "under10": 0, "on_min": 4083, "switch": 0, "mode": 0, "water": 0, "hz": 0, "plan_starts": 30, "kwh": 136.1, "cost": 143.55, "room_mean": 25.96, "room_min": 20.96, "room_end": 28.77, "under20_h": 0.0, "slab_end": 28.78, "tank_mean": 47.5, "tank_min": 44.95, "tank_end": 48.46}
+== f_rad-switch_cold_two_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 1602 s, cpu 333 s of which 296 solves 325 s, kWh 136.1, T [28.78], warnings 1, issues []
+{"starts": 12, "under10": 0, "on_min": 4083, "switch": 0, "mode": 0, "water": 0, "hz": 0, "plan_starts": 30, "kwh": 136.1, "cost": 143.55, "room_mean": 25.96, "room_min": 20.96, "room_end": 28.77, "under20_h": 0.0, "slab_end": 28.78, "tank_mean": 47.5, "tank_min": 44.95, "tank_end": 48.46}
+== f_rad-switch_cold_v12_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 1762 s, cpu 338 s of which 296 solves 331 s, kWh 136.1, T [28.78], warnings 1, issues []
+{"starts": 12, "under10": 0, "on_min": 4083, "switch": 0, "mode": 0, "water": 0, "hz": 0, "plan_starts": 30, "kwh": 136.1, "cost": 143.55, "room_mean": 25.96, "room_min": 20.96, "room_end": 28.77, "under20_h": 0.0, "slab_end": 28.78, "tank_mean": 47.5, "tank_min": 44.95, "tank_end": 48.46}
+== f_rad-switch_mild_lh2_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 3751 s, cpu 322 s of which 368 solves 314 s, kWh 41.5, T [21.94], warnings 0, issues []
+{"starts": 46, "under10": 3, "on_min": 1245, "switch": 62, "mode": 0, "water": 0, "hz": 0, "plan_starts": 34, "kwh": 41.5, "cost": 43.06, "room_mean": 22.04, "room_min": 20.98, "room_end": 21.94, "under20_h": 0.0, "slab_end": 21.94, "tank_mean": 47.5, "tank_min": 44.72, "tank_end": 48.07}
+== f_rad-switch_mild_two_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 2175 s, cpu 323 s of which 368 solves 314 s, kWh 41.5, T [21.94], warnings 0, issues []
+{"starts": 46, "under10": 3, "on_min": 1245, "switch": 62, "mode": 0, "water": 0, "hz": 0, "plan_starts": 34, "kwh": 41.5, "cost": 43.06, "room_mean": 22.04, "room_min": 20.98, "room_end": 21.94, "under20_h": 0.0, "slab_end": 21.94, "tank_mean": 47.5, "tank_min": 44.72, "tank_end": 48.07}
+== f_rad-switch_mild_v12_3.txt
+-- rad-switch set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 2062 s, cpu 322 s of which 368 solves 314 s, kWh 41.5, T [21.94], warnings 0, issues []
+{"starts": 46, "under10": 3, "on_min": 1245, "switch": 62, "mode": 0, "water": 0, "hz": 0, "plan_starts": 34, "kwh": 41.5, "cost": 43.06, "room_mean": 22.04, "room_min": 20.98, "room_end": 21.94, "under20_h": 0.0, "slab_end": 21.94, "tank_mean": 47.5, "tank_min": 44.72, "tank_end": 48.07}
+== f_slab-flow-hyst_cold_lh2_3.txt
+-- slab-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 4122 s, cpu 961 s of which 526 solves 938 s, kWh 90.8, T [19.64], warnings 1, issues []
+{"starts": 49, "under10": 25, "on_min": 2081, "switch": 0, "mode": 58, "water": 99, "hz": 0, "plan_starts": 26, "kwh": 90.77, "cost": 59.58, "room_mean": 21.07, "room_min": 19.64, "room_end": 19.64, "under20_h": 2.8, "slab_end": 24.67, "tank_mean": 51.1, "tank_min": 44.95, "tank_end": 46.72}
+== f_slab-flow-hyst_cold_two_3.txt
+-- slab-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 4269 s, cpu 1000 s of which 522 solves 977 s, kWh 91.3, T [19.62], warnings 1, issues []
+{"starts": 46, "under10": 23, "on_min": 2089, "switch": 0, "mode": 58, "water": 101, "hz": 0, "plan_starts": 26, "kwh": 91.3, "cost": 60.32, "room_mean": 21.04, "room_min": 19.62, "room_end": 19.62, "under20_h": 3.5, "slab_end": 25.14, "tank_mean": 51.1, "tank_min": 44.95, "tank_end": 46.5}
+== f_slab-flow-hyst_cold_v12_3.txt
+-- slab-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 5950 s, cpu 918 s of which 523 solves 895 s, kWh 92.6, T [19.88], warnings 1, issues []
+{"starts": 39, "under10": 19, "on_min": 2101, "switch": 0, "mode": 56, "water": 99, "hz": 0, "plan_starts": 25, "kwh": 92.57, "cost": 60.9, "room_mean": 21.05, "room_min": 19.88, "room_end": 19.88, "under20_h": 1.9, "slab_end": 25.19, "tank_mean": 51.1, "tank_min": 44.97, "tank_end": 51.0}
+== f_slab-flow-hyst_mild_lh2_3.txt
+-- slab-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+   done 144 cycles in 2935 s, cpu 574 s of which 462 solves 559 s, kWh 39.2, T [20.67], warnings 0, issues []
+{"starts": 18, "under10": 4, "on_min": 900, "switch": 52, "mode": 22, "water": 49, "hz": 0, "plan_starts": 34, "kwh": 39.24, "cost": 22.93, "room_mean": 21.27, "room_min": 20.36, "room_end": 20.67, "under20_h": 0.0, "slab_end": 21.71, "tank_mean": 50.6, "tank_min": 44.16, "tank_end": 47.11}
+== f_slab-flow-hyst_mild_two_3.txt
+-- slab-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+== f_slab-flow-hyst_mild_v12_3.txt
+-- slab-flow-hyst set up at 2026-12-02 00:00, ok=True err=None
+== f_valve-freq-nohw_cold_lh2_3.txt
+-- valve-freq-nohw set up at 2026-12-02 00:00, ok=True err=None
+== f_valve-freq-nohw_cold_two_3.txt
+-- valve-freq-nohw set up at 2026-12-02 00:00, ok=True err=None
+== f_valve-freq-nohw_cold_v12_3.txt
+-- valve-freq-nohw set up at 2026-12-02 00:00, ok=True err=None
