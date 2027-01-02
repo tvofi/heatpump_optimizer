@@ -91,26 +91,25 @@ Triage survivors (equivalent vs gap vs wrong ledger script), D3.M1/M3/M4/M5, ans
 REPORT.json (dev/audit/config/finding.schema.json), ids D3-sN-71.., check_report.mjs clean, no machine paths,
 under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
 
-## Numbers at Sat 02:14 UTC
+## Numbers at Sat 02:29 UTC
 ```
 --- first machine
-tier 0 {'sites': 1438, 'done': 160, 'let live': 2, 'left': 1277, 'owed plain': 1}
-tier 1 {'sites': 1374, 'done': 253, 'let live': 9, 'left': 1120, 'owed plain': 1}
-tier 2 {'sites': 1614, 'left': 1176, 'let live': 24, 'done': 436, 'owed plain': 2}
-tier 3 {'sites': 1271, 'done': 103, 'let live': 1, 'left': 1164, 'owed plain': 4}
-tier 4 {'sites': 820, 'done': 21, 'let live': 0, 'left': 798, 'owed plain': 1}
-tier 5 {'sites': 125, 'done': 3, 'let live': 0, 'left': 122}
-this machine's part: 976 of 6642 done | let live 36 | killed by another script 5 | candidates 0
-night run: sites 800 CPU s 19224 per site 24 | cores in use, last 2 h: 3.5 | sites an hour at that: 531
-night rows {'survived': 203, 'killed': 771, 'error': 1, 'timeout': 1}
-workers 12 tracebacks 0 rows 4802 nulls 70 red 1
- 02:14:55 up  3:01,  4 users,  load average: 20.10, 21.45, 29.41
-Mem:           23464        9399         328         279       14482       14064
-02 01:25:50 worker 9 started 1207437
-02 01:25:51 worker 10 started 1207681
-02 01:25:55 worker 11 started 1208489
-{"t": 1798855796, "cpu": 19224, "rows": 4717, "load": 20.7001953125, "workers": 12}
-A DIFFERENCE: no forked runs, 01:25:21
+tier 0 {'sites': 481, 'done': 160, 'let live': 2, 'left': 321}
+tier 1 {'sites': 534, 'done': 253, 'let live': 9, 'left': 281}
+tier 2 {'sites': 734, 'left': 298, 'let live': 24, 'done': 436}
+tier 3 {'sites': 507, 'done': 267, 'let live': 2, 'left': 240}
+tier 4 {'sites': 221, 'done': 21, 'let live': 0, 'left': 200}
+tier 5 {'sites': 34, 'done': 3, 'let live': 0, 'left': 31}
+this machine's part: 1140 of 2511 done | let live 37 | killed by another script 6 | candidates 0
+night run: sites 967 CPU s 24917 per site 26 | cores in use, last 2 h: 3.9 | sites an hour at that: 550
+night rows {'survived': 238, 'killed': 938, 'error': 1, 'timeout': 1}
+workers 7 tracebacks 0 rows 5026 nulls 84 red 0
+ 02:29:05 up  3:16,  3 users,  load average: 25.41, 25.06, 26.53
+Mem:           23464       12729         490          54       11000       10735
+02 02:24:40 worker 9 is one too many: stopped
+02 02:24:43 worker 10 is one too many: stopped
+02 02:24:43 worker 11 is one too many: stopped
+{"t": 1798856703, "cpu": 24917, "rows": 4986, "load": 24.732421875, "workers": 7}
 --- second machine
 tier 0 {'sites': 196, 'left': 195, 'let live': 0, 'owed plain': 1}
 tier 1 {'sites': 187, 'left': 187, 'let live': 0}
@@ -120,7 +119,31 @@ tier 4 {'sites': 111, 'left': 111, 'let live': 0}
 this machine's part: 0 of 887 done | let live 0 | killed by another script 0 | candidates 0
 night rows {}
 workers 0 tracebacks 0 rows 3826 nulls 49 red 0
- 02:14:57 up 3 days, 23:20,  7 users,  load average: 17.93, 19.76, 20.74
-Mem:           36864        9576       26717        5792        6362       27287
+ 02:29:06 up 3 days, 23:34,  7 users,  load average: 13.13, 15.57, 18.03
+Mem:           36864        9247       27033        5791        6375       27616
 tmpfs            32G  3.7G   28G  12%shm
+--- burst2 machine
+tier 0 {'sites': 399, 'left': 398, 'let live': 0, 'owed plain': 1}
+tier 1 {'sites': 350, 'left': 350, 'let live': 0}
+tier 2 {'sites': 367, 'left': 366, 'let live': 0, 'owed plain': 1}
+tier 3 {'sites': 319, 'left': 319, 'let live': 0}
+tier 4 {'sites': 250, 'left': 250, 'let live': 0}
+tier 5 {'sites': 38, 'left': 38, 'let live': 0}
+this machine's part: 0 of 1723 done | let live 0 | killed by another script 0 | candidates 0
+night rows {'survived': 229, 'killed': 919, 'error': 1, 'timeout': 1}
+workers 0 tracebacks 0 rows 4998 nulls 0 red 0
+ 02:29:07 up  3:18,  2 users,  load average: 22.69, 22.79, 21.52
+Mem:           31339       14653         689          37       16486       16685
+--- burst machine
+tier 0 {'sites': 558, 'left': 558, 'let live': 0}
+tier 1 {'sites': 490, 'left': 489, 'let live': 0, 'owed plain': 1}
+tier 2 {'sites': 513, 'left': 512, 'let live': 0, 'owed plain': 1}
+tier 3 {'sites': 445, 'left': 445, 'let live': 0}
+tier 4 {'sites': 349, 'left': 348, 'let live': 0, 'owed plain': 1}
+tier 5 {'sites': 53, 'left': 53, 'let live': 0}
+this machine's part: 0 of 2408 done | let live 0 | killed by another script 0 | candidates 0
+night rows {'survived': 229, 'killed': 919, 'error': 1, 'timeout': 1}
+workers 0 tracebacks 0 rows 4998 nulls 0 red 0
+ 02:29:09 up 14:14,  2 users,  load average: 29.71, 25.19, 23.03
+Mem:           62792       25130        3299       11943       47007       37661
 ```
