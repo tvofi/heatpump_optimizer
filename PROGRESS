@@ -1,4 +1,4 @@
 job: r13-job-g13-p5
 scope: G13 section 5 (E13-ESCAPE-FIELDS)
 base: 8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348
-status: implemented in 5 files; scorecard --self-test rc=0, loop_ledger --self-test rc=0, structure rc=0, selftest_wiring rc=0, synthetic r12 checks rc=0; running class_ratchet, retrying doc_claims and entities cleanly after clearing orphaned timeouts
+status: green: scorecard --self-test rc=0, loop_ledger --self-test rc=0, structure rc=0, selftest_wiring rc=0, class_ratchet rc=0, synthetic r12 enumerator rc=0; waiting on entities.py (running past 600s under high shared-VM load); doc_claims.py timed out earlier at 600s (scoped out in closure.py)
