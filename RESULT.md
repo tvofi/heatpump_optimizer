@@ -24,6 +24,18 @@ v12.0.0 refuses an emitter record whose start lies outside 0.1 to 5.0 and learns
 - A mode chosen while a slow Off restore still runs wins, but the older restore can write a baseline value once over it; the next tick puts it right.
 - A heating block in force at the update is judged at once by the new, higher floor (#5108's purpose), so it can end at that moment. In the houses below it did not.
 
+## Texts of the release, read last
+
+**Translations: right.** 15 texts of the integration and 3 of the card are new or changed in each of the five languages. Each says what the English says, with the same placeholders; no English is left, and no changed English text lacks its translation. freq-split brings no text.
+
+**Release notes (NOTES.md on probe/pre-t-join-r13-repairs): one thing is missing, one sentence is partly wrong, two need to be more exact. The code stays as it is.**
+- **#5067 is not said at all.** Proposed: "What the integration had learned about how strongly your radiators or floor heating give off heat is read anew or starts afresh. If it had learned such a figure, the first plans can be clearly smaller than before, because v12.0.0 could plan too much heat there. In one simulated house the coming day went from 34 to 23 kWh, and the upper floor stayed just under its 21 degree target instead of rising 1.3 degrees above it."
+- **The zone sentence is wrong for the block.** It compares the house thermometer with the first zone's floor only (boost.py `block_release_reason`, `comfort_floors_c(now)[0]`); another zone can fall under its own without ending the block, as in v12.0.0. For the other three it is true of every zone the pump heats. Proposed: "With zone groups the block looks at the first zone only, at that zone's own lowest temperature. The heating circulation pump, the peak power guard and fixed plans hold each zone at its own."
+- "Reaches the economy floor (less 1.5 degrees, never below 15)": it lets go 0.3 degrees above that, at 18.8 for a lowest of 20, never below 15.3; with Away, or a holiday with its own target, it counts from that lower floor. Proposed: "about 1.2 degrees below your lowest comfort temperature, never below about 15".
+- Tibber: true where one other home has a subscription. To add: with several, none is chosen and the message names them; and if the first home's subscription ends later, the only other home with one is used, at its prices and without a notice.
+- The save while starting: true. The loop sensor: true, and the hours fit my runs; by reading, too much heat can last longer, until the learned house loss is down again (N1).
+- The draft covers the four joined repairs only. Nothing is said of freq-split (#5209) or of what else on main a person can notice: #5792, #5077, #5075, #5068, #5072, #5071, #5063, #5057.
+
 ## Run: the coordinator on v12.0.0's stored data
 
 v12.0.0 first ran each simulated house for 8 or 24 hours from nothing. Then both releases made their first plan from the same stores, about 700 numbers each of plan, state, parameters and published data.
@@ -44,4 +56,4 @@ These runs were made on c30f79a4c5; the frequency repair was checked by the prob
 
 ## Not read, not run
 
-Tests beyond what the probes use, tools and development files, the wording of the five translations. Not run: more than eight hours in a row after the update, and a real Home Assistant; the harness is the tests' own, with its tasks and timers made to run.
+Tests beyond what the probes use, tools and development files. Not run: more than eight hours in a row after the update, and a real Home Assistant; the harness is the tests' own, with its tasks and timers made to run.
