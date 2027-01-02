@@ -1,2 +1,4 @@
 1798906531 INIT r13-backup-heater
 1798906541 HB alive
+1798906943 HB alive
+1798906944 CKPT diff read; surface checks found dead snapshot 87b3f26239f6
