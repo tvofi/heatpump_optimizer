@@ -14,7 +14,7 @@ this module never imports it.
 
 Values leave this module only redacted, by the same passes as Download
 diagnostics (``diagnostics.redacted``): the stated use of the text is pasting
-it into a third-party assistant. The redaction runs on the printed values,
+it into a third-party chat. The redaction runs on the printed values,
 whatever their source -- stored, or a default the page pre-fills from
 ``hass`` -- with the home coordinates added to the private set.
 """

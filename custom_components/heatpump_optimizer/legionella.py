@@ -451,10 +451,9 @@ class LegionellaGuard:
         """Persist the cycle record, the running boost's included."""
         if self.anchor is None:
             return
-        payload = stored_form(self._snapshot())
         self._unsaved = False
         self._switch_saved = (self.disinfect.dump(), self.switch_latched)
-        await save_held(self.store, "DHW legionella timestamp", lambda: self.store.async_save(payload))
+        await save_held(self.store, "DHW legionella timestamp", lambda: self.store.async_save(lambda: stored_form(self._snapshot())))
 
     async def async_track(self, dhw_temp: float) -> None:
         """Reset the anti-legionella timer whenever the tank actually gets hot.

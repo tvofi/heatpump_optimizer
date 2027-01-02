@@ -38,7 +38,6 @@ from .zone_answers import (
     build_groups,
     configured_rooms,
     stored_groups,
-    suggested_answers,
 )
 from .zone_groups import ZONE_GROUPS_MAX
 
@@ -288,7 +287,7 @@ class _OptionsEditor(ZoneEditor):
         return current
 
     def form(self, fields: dict[Any, Any]) -> vol.Schema:
-        schema: vol.Schema = self.flow._assistant_ctx.options_schema(fields)
+        schema: vol.Schema = self.flow._zone_form(fields)
         return schema
 
     async def finish(self, write: dict[str, Any], user_input: Mapping[str, Any]) -> ConfigFlowResult:
@@ -338,15 +337,3 @@ async def zones_submitted(flow: Any, user_input: dict[str, Any]) -> ConfigFlowRe
 def superseded(key: str, config: Mapping[str, Any]) -> bool:
     """Whether stored zone groups win over the setting or question ``key``, which then does nothing."""
     return key in (CONF_TWO_ZONE_MODE, quick_setup.FIELD_TWO_ZONE) and bool(stored_groups(config))
-
-
-async def save_suggested(
-    flow: Any, step: str, flat: dict[str, Any], stored: dict[str, Any]
-) -> tuple[dict[str, str], dict[str, Any]]:
-    """An assistant's zones as the groups to store (``config_flow._SAVES``)."""
-    try:
-        answers = suggested_answers(flat[CONF_ZONE_GROUPS], stored)
-        groups = build_groups(answers, stored, ThermalParameters.from_config(stored))
-    except ValueError:
-        return {"base": "zone_groups_refused"}, flat
-    return {}, {CONF_ZONE_GROUPS: groups}

@@ -295,6 +295,7 @@ class EntryConfig(Mapping[str, Any]):
     comfort_temp_day: float = _key(const.DEFAULT_COMFORT_TEMP_DAY, finite_float)
     comfort_temp_night: float = _key(const.DEFAULT_COMFORT_TEMP_NIGHT, finite_float)
     comfort_weight: float = _key(const.DEFAULT_COMFORT_WEIGHT, finite_float)
+    comfort_weight_old_scale: bool = _key(False, _flag)
     compressor_cycling_cost: float = _key(const.DEFAULT_CYCLING_COST, finite_float)
     compressor_freq_max_hz: float = _key(const.DEFAULT_COMPRESSOR_FREQ_MAX_HZ, finite_float)
     compressor_freq_min_hz: float = _key(const.DEFAULT_COMPRESSOR_FREQ_MIN_HZ, finite_float)
