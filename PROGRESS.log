@@ -13,3 +13,5 @@
 1798858762 HB alive
 1798858954 HB waits for done-sweep2
 1798859229 HB waits for done-sweep2
+1798859453 HB alive
+1798859454 CKPT sweep done: 441 asks, 165 sure, none off; mutants running snapshot 1124cad704aa
