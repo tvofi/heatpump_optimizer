@@ -60,8 +60,8 @@ Each line broken alone; the block of `tests/features_actuation.py` or `tests/fea
 
 The tree before is the two bases merged (0aabec969f).
 
-- Each issue's own check fails there and passes here. The finders' harnesses move as far: eight of eight houses with hot water off were written to, none is now; the circulation pump stood in 0 of 24 idle houses, now in all 24; a disinfection waited four hours behind a held write, now none.
-- 432 curated houses, one day each: in every minute the same calls, but for the 72 houses with hot water off under Control. Those lose the Heating write and the set-point write, which is #5092. In 404 houses the calls inside a step's first minute come in the pass's order. No house breaks.
+- The checks of #5083, #5210 and #5211 fail on the bases and pass here. The other five fail there by the finder's harness and pass here. Eight of eight houses with hot water off were written to, none is now (#5092). An idle step asked the tank for a charge for up to 90 minutes, now none (#5186). A select with single duties kept the house without heat for up to 180 minutes, now none (#5236). The circulation pump stood in 0 of 24 idle houses, now in all 24 (#5103, #5104). By the finder's harness a disinfection was off for 246 minutes, now none (#5210).
+- 432 curated houses, three hours each, minute by minute: in every minute the same calls, but for the 72 houses with hot water off under Control. Those lose the Heating write and the set-point write, which is #5092. In 404 houses the calls inside a step's first minute come in the pass's order. No house breaks.
 - The frequency's control, nine arms of a day: the same minutes off the plan in eight. In the arm where a person turns the mode to Cooling it is no longer sent a later heating step's frequency. What is stored differs in two arms, by a set-point written a minute earlier.
 - That control's device now takes a mode as the call returns. It took it only after the whole pass, which read as one late minute.
 
@@ -93,10 +93,8 @@ The tree before is the two bases merged (0aabec969f).
 
 ## Forward-carry
 
-Both go into the group brief in `dev/programme/rosters/wave-r13-groups.json` on the roster branch; the orchestrator lands them, as this seat pushes no roster.
-
-- An idle step under the frost hold writes no frequency where no water set-point is configured, so the last one stands, as in v12.0.0. Carry: R13-SEAM-POWER-LOOP
-- The pause that starts the pump by its own rule, the extra start without a mode select, and the two leads on the power loop. Carry: R13-SEAM-POWER-LOOP
+- An idle step under the frost hold writes no frequency where no water set-point is configured, so the last one stands, as in v12.0.0. For its brief in `dev/programme/rosters/wave-r13-groups.json`, landed by the orchestrator. Carry: R13-SEAM-POWER-LOOP
+- The pause that starts the pump by its own rule, the extra start without a mode select, and the two leads on the power loop. For its brief in `dev/programme/rosters/wave-r13-groups.json`, landed by the orchestrator. Carry: R13-SEAM-POWER-LOOP
 
 ## Friction
 
