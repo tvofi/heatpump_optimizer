@@ -176,6 +176,12 @@ class _ConstState:
         self.child_recorded = False
         self.parent_checks = 0
         self.parent_sections = 0
+        self.current_section = ""
+        self.arm_names: dict[int, set[str]] = {}
+        self.arm_strict = False
+        self.skip_section_substr: tuple[str, ...] = ()
+        self.stop_after_sections = 0
+        self.child_sections = 0
         self.parent_fail_names: list[str] = []
         self.total_forks = 0
         self.last_progress = time.monotonic()
@@ -215,13 +221,30 @@ class _ConstState:
             except OSError:
                 pass
 
-    def rearm_unsolved(self) -> None:
-        if self.max_forks <= 1 or self.active >= 0:
+    def _section_skipped(self) -> bool:
+        return bool(self.skip_section_substr) and any(s in self.current_section for s in self.skip_section_substr)
+
+    def rearm_unsolved(self, on_section: bool = False) -> None:
+        if self.active >= 0:
+            return
+        if self._section_skipped():
+            for mid in range(self.n):
+                self.armed[mid] = False
+            return
+        if not on_section and self.max_forks <= 1:
             return
         running = {mid for mid, _ in self.active_pids.values()}
         kbytes = self.killed_map[: self.n]
         for mid in range(self.n):
-            if kbytes[mid] == 0 and self.fork_counts[mid] < self.max_forks and mid not in running:
+            if kbytes[mid] != 0 or self.fork_counts[mid] >= self.max_forks or mid in running:
+                self.armed[mid] = False
+                continue
+            allowed = self.arm_names.get(mid)
+            if allowed is not None:
+                self.armed[mid] = self.current_section in allowed
+            elif self.arm_strict:
+                self.armed[mid] = False
+            elif self.max_forks > 1:
                 self.armed[mid] = True
 
     def reap_finished(self) -> None:
@@ -314,6 +337,7 @@ class _ConstState:
             _reset_worker_state_in_child()
             self.child_start = time.monotonic()
             self.child_checks = 0
+            self.child_sections = 0
             self.child_recorded = False
             self.child_tmp = tempfile.mkdtemp(prefix=f"hpo-cf-{mid}-")
             tempfile.tempdir = self.child_tmp
@@ -556,6 +580,10 @@ def main() -> int:
     ap.add_argument("--max-checks", type=int, default=40)
     ap.add_argument("--rearm-every", type=int, default=0)
     ap.add_argument("--max-forks", type=int, default=4)
+    ap.add_argument("--arm-map", default=None)
+    ap.add_argument("--arm-strict", action="store_true")
+    ap.add_argument("--skip-section-substr", action="append", default=[])
+    ap.add_argument("--stop-after-sections", type=int, default=0)
     ap.add_argument("--progress", default=None)
     args = ap.parse_args()
 
@@ -606,6 +634,18 @@ def main() -> int:
     )
     if args.progress:
         state.progress_path = Path(args.progress)
+    state.arm_strict = bool(args.arm_strict)
+    state.skip_section_substr = tuple(args.skip_section_substr or ())
+    state.stop_after_sections = int(args.stop_after_sections)
+    if args.arm_map:
+        raw_am = json.loads(Path(args.arm_map).read_text(encoding="utf-8"))
+        for mid, t in enumerate(targets):
+            secs = raw_am.get(t["key"])
+            if secs:
+                state.arm_names[mid] = set(secs)
+                state.armed[mid] = False
+            elif state.arm_strict:
+                state.armed[mid] = False
 
     builtins._HPO_CCHECK = state.maybe_fork  # type: ignore[attr-defined]
 
@@ -622,11 +662,15 @@ def main() -> int:
 
     def _hooked_section(self, name: str) -> None:
         if state.active >= 0:
+            state.child_sections += 1
+            if state.stop_after_sections > 0 and state.child_sections >= state.stop_after_sections:
+                state._exit_child_silent()
             if state.max_checks > 0 and state.child_checks >= state.max_checks:
                 state._exit_child_silent()
             return
         state.parent_sections += 1
-        state.rearm_unsolved()
+        state.current_section = str(name)
+        state.rearm_unsolved(on_section=True)
         state.maybe_progress(force=False)
 
     def _hooked_check(self, name: str, condition: bool, detail: str = "") -> bool:
@@ -715,8 +759,15 @@ def main() -> int:
     for mid, t in enumerate(state.targets):
         if kbytes[mid] == 1:
             continue
-        verdict = "needs_full_run" if state.triggered[mid] else "untriggered"
-        reason = f"forks={state.fork_counts[mid]} max_checks={state.max_checks}" if state.triggered[mid] else "not_read_in_function"
+        if state.triggered[mid]:
+            verdict = "needs_full_run"
+            reason = f"forks={state.fork_counts[mid]} max_checks={state.max_checks}"
+        elif mid in state.arm_names or state.arm_strict:
+            verdict = "needs_full_run"
+            reason = "arm_map_not_triggered"
+        else:
+            verdict = "untriggered"
+            reason = "not_read_in_function"
         state.write_rec({
             "key": t["key"],
             "file": t["file"],
