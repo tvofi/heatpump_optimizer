@@ -215,7 +215,7 @@ def carnot_law(rating_c: float, t_out_c: float, ref_c: float, maximum: Callable[
     def ratio(flow_c: Any) -> Any:
         # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
         flow_k = flow_c + zero_k
-        return maximum(flow_k / maximum(flow_k - out_k, least_k) / at_ref, floor)
+        return maximum(floor, flow_k / maximum(flow_k - out_k, least_k) / at_ref)
 
     return ratio
 

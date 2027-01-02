@@ -183,8 +183,10 @@ def stored_pace(stored: Any) -> Pace:
 
 def _fits(pace: Pace) -> bool:
     """Whether the full solve is expected inside the deadline; an unknown one is not. Judged by what the last one did in a
-    second, or by less where a shortened one since then shows that the machine has slowed down."""
-    speed = min(pace.speed, _BESIDE_GAIN * pace.short_speed) if pace.short_speed else pace.speed
+    second, or by less where a shortened one since then shows that the machine has slowed down. How much the starts gain
+    beside each other differs by house, so the most they may gain is trusted after one kill and no gain after the next."""
+    gain = _BESIDE_GAIN if pace.kills < 2 else 1.0
+    speed = min(pace.speed, gain * pace.short_speed) if pace.short_speed else pace.speed
     return pace.need > 0.0 and speed > 0.0 and pace.need / speed <= DEADLINE_S
 
 

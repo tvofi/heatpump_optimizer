@@ -10134,9 +10134,23 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
         except ValueError as err:
             return str(err), log
 
+    def _raising(budget: float | None) -> list[tuple[int, bool]]:
+        """Which starts run, and how, where the first turns and the second raises."""
+        begun: list[tuple[int, bool]] = []
+
+        def start(i: int, law: bool, _shared: Any) -> tuple[int, bool]:
+            begun.append((i, law))
+            if i == 1:
+                raise ValueError("b")
+            return i, True
+        work.begin(budget)
+        ls.run_in_order(start, 2)
+        return begun
+
     _fresh = contextvars.copy_context
     (free_res, free_log), (held_res, held_log) = (_fresh().run(_order, b) for b in (None, 1e9))
     budget_order_ok = (
+        _fresh().run(_raising, 1e9) == [(0, False), (1, True)] and _fresh().run(_raising, None) == [(0, False), (1, False), (1, True)] and
         free_res == held_res == [("r0:False", False), ("r1:False", True), ("r2:True", True)] and [e[0] for e in free_log[:3]] == ["begins"] * 3
         and held_log == [(end, i, i == 2) for i in range(3) for end in ("begins", "ends")]
         and _fresh().run(_beside, None) == ([1, 2, 3], [1, 2, 3, -1, -2, -3]) and _fresh().run(_beside, 1e9) == ([1, 2, 3], [1, -1, 2, -2, 3, -3])
@@ -15626,6 +15640,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
         and work.budget(slowed, 15.0, "") == 65536.0
         and work.budget(work.Pace(need=400000.0, speed=235.0, kills=1, row=1), 15.0, "") == 131072.0  # no shortened solve yet: the least it may do
         and work._fits(work.Pace(need=3780.0, speed=10.0, short_speed=1.0)) and not work._fits(work.Pace(need=3781.0, speed=10.0, short_speed=1.0))
+        and not work._fits(after_short._replace(kills=2)) and work._fits(after_short._replace(kills=2, short_speed=0.0))  # no gain trusted twice
         and work.stored_pace({"need": 9.0, "speed": 7.0, "kills": 1}) == work.Pace(9.0, 7.0, 1, short_speed=7.0)
         and work.stored_pace(after_short._asdict()) == after_short
     )

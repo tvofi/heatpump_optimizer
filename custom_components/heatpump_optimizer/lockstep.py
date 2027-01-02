@@ -281,8 +281,11 @@ def run_in_order(descend: Callable[[int, bool, Any], tuple[Any, bool]], count: i
     behind a turn runs again. Under a budget each waits for the one before it.
     """
     ran: list[Any] = []
-    for part in [range(count)] if work.current().budget is None else [range(i, i + 1) for i in range(count)]:
-        ran += run_together([partial(descend, i, _turned(ran)) for i in part])
+    if work.current().budget is not None:
+        for i in range(count):
+            ran += run_together([partial(descend, i, _turned(ran))])
+        return ran
+    ran = run_together([partial(descend, i, False) for i in range(count)])
     overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
     for i, again in zip(overtaken, run_together([partial(descend, i, True) for i in overtaken])):
         ran[i] = again

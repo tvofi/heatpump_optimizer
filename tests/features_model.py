@@ -635,7 +635,8 @@ R.check("the nameplate lift is the Carnot ratio, capped at the rating outdoor an
 _cm_rows = _cm_law.carnot_law(7.0, 0.0, 35.0)(np.array([30.0, 55.0, 2000.0]))
 R.check("the kernel is elementwise for the batch twin, bitwise the scalar's, and floored at 0.25",
         _cm_rows[1] == _cm_lift[0.0] and _cm_rows[2] == 0.25 and _cm_rows[0] > 1.0
-        and _cm_law.carnot_law(7.0, 0.0, 35.0, max)(2000.0) == 0.25, f"{_cm_rows!r}")
+        and _cm_law.carnot_law(7.0, 0.0, 35.0, max)(2000.0) == 0.25
+        and _cm_law.carnot_law(7.0, 0.0, 35.0, max)(float("nan")) == 0.25, f"{_cm_rows!r}")
 
 R.check("the kernel keeps a 1 K minimum lift on the flow and on the reference",
         _cm_law.carnot_law(40.0, 40.0, 35.0, max)(40.5) == 313.65 / 308.15, f"{_cm_law.carnot_law(40.0, 40.0, 35.0, max)(40.5)!r}")
