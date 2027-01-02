@@ -3,3 +3,4 @@
 1798882254 HB waits for done-fetch
 1798882382 CKPT base checked out, design and review read snapshot 0d16a5129b81
 1798882859 HB alive
+1798882959 CKPT law, planner and background run written; walk equals the prototype's snapshot 8e072d20feae
