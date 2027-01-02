@@ -1,0 +1,25 @@
+Never send push notifications. No tool footer, trailer or session link in any commit, body or comment. Pin identity: `git config user.name hpo-fixer && git config user.email 70032254+tvofi@users.noreply.github.com`. If python3 is older than 3.12 or lacks numpy, start each Bash call with `eval "$(bash .claude/hooks/session-start.sh --env-lines)"`. No Bash call blocks longer than 240 s: run long commands in the background and wait with a Monitor, re-armed on expiry. Owner ruling 2026-12-23: prepr.sh, open_pr.sh, update_pr.sh and handoff_push.sh always run SCOPED: `export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` in the calling shell before each, and check its log says the code steps were skipped. Never set PREPR_FULL. The gate runs with GATE_SCOPE=auto. Before each push run `git diff $(git merge-base origin/main HEAD) HEAD | grep -nE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])'`: a line you wrote there (a run log, a result, a table) publishes a path of your box. Write paths relative to the repository and amend the commit; a commit on top keeps the path published. Never end your turn before your brief's return ref is pushed. Never work around a hook; never edit .claude/settings.json.
+
+Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864 && git show a5b052e6df7eeb292a3be8554c131dee7102f864:ADDENDUM.md` and follow it with the topic named on the last line: a heartbeat every 10 minutes and an inbox you obey. It never overrides the brief.
+
+---
+
+You are a fixer of tvofi/heatpump_optimizer, model opus, under dev/governance/roles/fixer.md; read it and CLAUDE.md. Group R12-HARN-D15-REPLAY (tooling; the D15 catch-up passes wait for it). Start from origin/main.
+
+## Roster brief
+R12-HARN-D15-REPLAY (plan/r12, plan move of 2026-12-24, second, ADR-R12-051). Three corrections D15's catch-up seats read, so it merges before they are dispatched. (1) D15.md method step 1 dates a cycle by the newest tag of `git for-each-ref refs/tags`, and dev/audit/harnesses/d15_restart_gaps.py's docstring names the same command. Origin also holds thousands of `archive/` tags, some dated between two releases, so the newest tag need not be a release. Filter on vX.Y.Z in both places. Control: an `archive/` tag planted after the last release must not be chosen, and the release tag must. (2) tools/replay/dbg_bundle_gen.py writes rows with no version, and `lifecycle` is an empty list, so the version seam and the RESTART reading cannot be exercised on a synthetic bundle. Give each row the release that ran it and log each load and close. Null control: d15_restart_gaps.py on the generated bundle before and after; a bundle with one planted restart prints one RESTART. (3) tools/replay/debug_replay.py seeds a window from the stores of the end of the bundle: `seed_stores` runs once per replay and `trim_replay` trims the fixture only. A window that starts before the end then replays with learning from its own future. Seed from the state at the window's start where the bundle holds one; where it does not, print that the seed is later than the window and by how much, and let no verdict of that window count as a finding. Control: the same window with start-state stores and with final stores, and the full-length window, which must not change. (2) and (3) were confirmed by reading, not by running: measure each first, and one that does not reproduce is closed with the number. D15.md is policy, so the owner's approving review is needed. No bundle value is written to the tree. Order against R12-EVAL-REGRET-INSTALLS (note 2 of the plan review of 7f2d990d): both groups edit dev/governance/dimensions/D15.md, and R12-EVAL-REGRET-INSTALLS is already built, so it merges first and this group writes its D15.md correction on top of that text. There is no after-edge: start now, and refresh D15.md on main before the handoff. If that merge is still held when this group is approved, ask the coordinator to swap the order, because the D15 catch-up passes wait for this group.
+
+## Carries
+none
+
+Push to refs/heads/handoff/r12-fix-harn-d15-replay and the body with tools/audit/seat/body_push.sh. Export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 before any prepr or handoff push. Open and edit no pull request. Post DONE with the head40 and end.
+
+
+LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+
+
+A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
+
+End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
+
+Comms topic `fix-harn-d15-replay`
