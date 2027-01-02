@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_at_one_water CLAMP_DROP 5ac69f80",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    heat = np.maximum(sum_circuits(got.stores) + source, sum_circuits(unaided_kw))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`heat = (sum_circuits(got.stores) + source)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
