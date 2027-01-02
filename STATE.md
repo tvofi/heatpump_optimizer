@@ -31,7 +31,7 @@ Written 2 Jan 2027, 01:38Z. Code: `refs/heads/handoff-wip/r13-step-pass-wip` at 
 | kept_leg.py | c086d2faa25a | as before: b 1 write 5 min, d 1 write 10 min, h 1 write 5 min, a shown wrong 3 min, a15 8 min | the same; step 5 is to cure it |
 | own section, the rows, 8 checks | c086d2faa25a | 8 pass | 7 fail on 01e5fb170141; the eighth is the null control |
 | own section, the space pump, 2 checks | 573c15ac2225 | 2 pass | on 01e5fb170141 the first fails, the null control passes |
-| D17/s1/n_circ.py | 573c15ac2225 | paused 24 of 24 warm idle steps without a curve output (wanted 22 or more; 2 of them are hot-water steps, #5103), 24 of 24 behind valve and buffer, 0 of 8 in the cold house, 0 of 24 with a curve output | paused 0 of 24, 24 of 24, cold house 0 of 8, curve output 0 of 24 |
+| D17/s1/n_circ.py | 573c15ac2225 | paused 24 of 24 warm idle steps without a curve output (the finder wanted 22, the number its perturbed arm gave before the change), 24 of 24 behind valve and buffer, 0 of 8 in the cold house, 0 of 24 with a curve output | paused 0 of 24, 24 of 24, cold house 0 of 8, curve output 0 of 24 |
 | tests/features_actuation.py, whole | 573c15ac2225 | started 01:37Z, still running at 01:40Z; its output is buffered, so the file is empty until late | not run on the base |
 
 Not run on any commit: the other suites, the gate, closures, pins, tests/doc_claims.py, `tests/closure.py no-copies`, architecture score, the null control over 432 houses. tests/structure.py has run on 01e5fb170141 only (`out/structure_base.txt`, not read).
