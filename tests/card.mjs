@@ -1994,12 +1994,14 @@ check("and its ceiling is reachable inside the dialog's 1700 px cap",
     [".health-row", ".fact-inbox-row"].map((c) => `${c}: ${listing(c).map((d) => d.trim()).join(" + ")}`).join(" | "));
   check("the health headings are the card's 600, not the user agent's 700",
     /font-weight: 600/.test(ruleOf(".health-h")), ruleOf(".health-h"));
-  // H4: the replay drawing scrolls on a phone instead of shrinking its
-  // labels under the chart floor.
-  check("the savings replay takes the setup map's phone treatment",
-    /overflow-x: auto/.test(ruleOf(".replay")) &&
-    /min-width: 560px/.test(ruleOf(".replay > svg")),
-    `${ruleOf(".replay")} | ${ruleOf(".replay > svg")}`);
+  // D4-s3-73: the replay is drawn at its wrapper's width, never stretched past 600.
+  check("the savings replay is neither squeezed under its width nor stretched past it",
+    !/min-width/.test(ruleOf(".replay > svg")) && /max-width: 600px/.test(ruleOf(".replay > svg")),
+    ruleOf(".replay > svg"));
+  // D4-s3-03: the legend's swatches keep their own size under the card-wide `svg { width: 100% }`.
+  check("a replay legend swatch is 26 px wide and does not grow",
+    /width: 26px/.test(ruleOf(".replay-leg svg")) && /flex: none/.test(ruleOf(".replay-leg svg")) &&
+    ruleOf(".replay svg") === "", ruleOf(".replay-leg svg"));
   // C1: the receipt's fallbacks agree with the token they stand in for.
   const sm = vm.runInContext("CARD_SCALE_TOKENS", ctx)["--hpo-text-sm"];
   check("the receipt's text-sm fallbacks are the token's own value",
@@ -6493,9 +6495,10 @@ const restartStates = (patch = {}) => {
     /\.dlg-head \{ flex-wrap: wrap/.test(phone),
     "without wrapping, the title pushes the Plan/Setup tabs out of the "
     + "header on narrow screens");
-  check("the setup diagram scrolls sideways at phone width instead of shrinking",
-    /\.setup-canvas \{ overflow-x: auto/.test(phone) &&
-    /\.setup-canvas svg \{ min-width/.test(phone),
+  // A reader's own arrangement is wider than a phone; the drawing is never shrunk to it.
+  check("the setup diagram scrolls sideways where it is wider than the dialog",
+    /\.setup-canvas \{ overflow-x: auto/.test(phone) && !/\.setup-canvas svg \{ min-width/.test(phone) &&
+    !/\.setup-svg[^{]*\{[^}]*max-width/.test(cardSrc),
     "slot rows scaled to a 380px dialog are too small to read or tap");
 
   // R7-D4-01 (#1454) and R7-D4-02 (#1455): the dialog draws content whose
@@ -20831,6 +20834,117 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   check("every slider can show a value stored between its old steps: 21.3 and 45.3 degrees, a share of 0.62, and a ceiling of 50.3",
     Object.keys(step).sort().join() === "wi-dhw-min,wi-quiet-frac,wi-temp" && onGrid(21.3, "wi-temp", 16) && onGrid(45.3, "wi-dhw-min", 35)
     && onGrid(50.3, "wi-dhw-min", 35) && onGrid(0.62, "wi-quiet-frac", 0.6), JSON.stringify(step));
+}
+
+// R13-CARD-DRAWINGS. The drawings: pipes of a house of zone groups, and the frames the
+// setup and replay drawings take from the width they are drawn in.
+{
+  const houses = JSON.parse(execFileSync("python3", ["-c", `
+import json, sys
+sys.path[:0] = ['tests/hastub', 'custom_components']
+from heatpump_optimizer import const as c, topology
+def house(layout, emitters, **extra):
+    cfg = {c.CONF_TOPOLOGY_LAYOUT: layout, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 300.0,
+           c.CONF_DHW_ENABLED: True, **extra}
+    if emitters:
+        cfg["zone_groups"] = [{"group_id": "z%d" % i, "label": "Zone %d" % i, "rooms": [], "emitter_kind": "slab" if e == "slab" else "direct",
+            "emitter_share": 0.0 if e == "none" else 20.0, "ua_share": 20.0, "area_share": 20.0, "solar_share": 20.0,
+            "from_house": True} for i, e in enumerate(emitters)]
+    return topology.describe_setup(cfg)
+S, D = "slab", "direct"
+full = {c.CONF_TWO_ZONE_MODE: "on", c.CONF_WOOD_FURNACE_ENABLED: True, c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w",
+        c.CONF_WOOD_TANK_VOLUME: 500.0, c.CONF_BUFFER_TANK_VOLUME: 750.0}
+print(json.dumps({
+  "zones": {"three": house("single_tank_valve", [S, D, S]), "four, two supplies": house("valve_upper_direct_slab", [S, S, D, "none"]),
+            "two and two": house("valve_upper_direct_slab", [S, S, D, D]), "five": house("single_tank_valve", [S, D, D, S, D]),
+            "eight": house("single_tank_valve", [S] * 4 + [D] * 4), "thirty-two": house("two_tank_4way", [S, D] * 16, **full)},
+  "floors": house("single_tank_valve", [], **{c.CONF_TWO_ZONE_MODE: "on"}),
+  "full": {l: topology.describe_setup({**full, c.CONF_DHW_ENABLED: True}, l) for l in ("da", "de", "en", "fi", "nb", "sv")},
+}))`], { cwd: path.join(testsDir, ".."), encoding: "utf8", maxBuffer: 1 << 28 }));
+
+  const net = fn("processNetwork"), geo = fn("processGeometry");
+  const read = (plant) => {
+    const n = net(plant), g = geo(plant, n);
+    const runs = n.segments.flatMap((s) => (g.paths[s.id] || []).slice(1).map((b, i) => ({ s, a: g.paths[s.id][i], b })));
+    const span = (r, d) => [Math.min(r.a[d], r.b[d]), Math.max(r.a[d], r.b[d])];
+    const along = (p, q) => [0, 1].some((d) => p.a[d] === p.b[d] && q.a[d] === q.b[d] && Math.abs(p.a[d] - q.a[d]) < 0.6 &&
+      Math.min(span(p, 1 - d)[1], span(q, 1 - d)[1]) - Math.max(span(p, 1 - d)[0], span(q, 1 - d)[0]) > 2);
+    const tank = (s) => /j_supply_buffer|_top_e/.test(s.from + s.to);
+    let onReturn = 0, twoSupplies = 0;
+    runs.forEach((p, i) => runs.slice(i + 1).forEach((q) => {
+      if (p.s === q.s || !along(p, q)) return;
+      const sides = [p.s.side, q.s.side];
+      if (sides.includes("supply") && sides.includes("return")) onReturn++;
+      else if (sides.every((x) => x === "supply") && tank(p.s) !== tank(q.s)) twoSupplies++;
+    }));
+    // A tee no pipe leaves for a zone's inlet at its own height is a pipe climbing to nowhere.
+    const tees = n.junctions.filter((j) => /^j_supply_(mixing_valve|buffer_tank)$/.test(j.id));
+    const loose = tees.filter((j) => g.junctions[j.id].y <= 30).length;
+    return { onReturn, twoSupplies, loose, tees: tees.map((j) => g.junctions[j.id].y), g };
+  };
+  const got = Object.entries(houses.zones).map(([name, topo]) => [name, read(topo.plant)]);
+  const bad = got.filter(([, r]) => r.onReturn || r.twoSupplies || r.loose || !r.tees.length)
+    .map(([name, r]) => `${name}: supply on return ${r.onReturn}, supply on supply ${r.twoSupplies}, loose tees ${r.loose}`);
+  check("R13: in a house of zone groups no supply lies on a return or on the other supply, and no supply tee hangs loose",
+    got.length === 6 && bad.length === 0, bad.join(" | "));
+  const floors = read(houses.floors.plant);
+  const upper = floors.g.boxes.upper_zone;
+  check("R13 control: a house with floors keeps its supply tee at its upper floor's inlet",
+    floors.tees.length === 1 && floors.tees[0] > upper.y && floors.tees[0] < upper.y + upper.h,
+    `${floors.tees} in ${JSON.stringify(upper)}`);
+
+  const draw = (topo, canvasPx) => fn("setupSvgHtml")(topo, {
+    editing: false, picking: false, unsetOpen: new Set(topo.slots.map((s) => s.key)), slotLive: () => null,
+    solarFallback: () => null, canvasPx });
+  const cut = [], widths = {};
+  for (const [lang, topo] of Object.entries(houses.full)) {
+    vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+    const { html: out, boxes } = draw(topo, 0);
+    widths[lang] = boxes[0].w;
+    cut.push(...[...out.matchAll(/<text class="setup-slot[^"]*"[\s\S]*?<\/text>/g)].map((m) => m[0].replace(/<[^>]+>/g, " "))
+      .filter((t) => t.includes("…")).map((t) => `${lang}: ${t.replace(/\s+/g, " ").trim()}`));
+  }
+  check("R13 D4-s1-01: every unset input's name and value are whole in six languages", cut.length === 0,
+    `${cut.length}: ${cut.slice(0, 4).join(" | ")}`);
+  check("R13 control: English keeps the 200-unit box; German takes a wider one",
+    widths.en === 200 && widths.de > 200, JSON.stringify(widths));
+
+  vm.runInContext('setLanguage("en")', ctx);
+  const topo = houses.zones.five;
+  const wide = draw(topo, 1200), phone = draw(topo, 340), unlaid = draw(topo, 0);
+  const inside = (d) => d.boxes.every((b) => b.x >= 0 && b.x + b.w <= 340);
+  const pipes = (d) => [...d.html.matchAll(/data-edge="([^"]+)"/g)].map((m) => m[1]).sort().join();
+  const column = (d) => [...new Set(d.boxes.map((b) => b.x))];
+  check("R13: on a phone the setup drawing is one column inside the canvas, with every pipe",
+    column(phone).length === 1 && inside(phone) && pipes(phone) === pipes(unlaid) && pipes(phone).length > 0, `x=${column(phone)}`);
+  const stack = [...phone.boxes].sort((a, b) => a.y - b.y);
+  check("R13: the one column leaves no box on another and no space between two but the row gap",
+    stack.every((b, i) => i === 0 || b.y === stack[i - 1].y + stack[i - 1].h + 14), stack.map((b) => `${b.y}+${b.h}`).join());
+  check("R13 D4-s3-73: a measured canvas draws one unit as one pixel, three columns where they fit",
+    /style="width:720px"/.test(wide.html) && /viewBox="0 0 720 /.test(wide.html) && /style="width:340px"/.test(phone.html) &&
+    !/style="width/.test(unlaid.html) && /viewBox="0 0 720 /.test(unlaid.html) && column(wide).length === 3);
+  const arranged = draw({ ...topo, positions: { heat_pump: [260, 400] } }, 340);
+  check("R13 control: a reader's own arrangement keeps its three columns and its positions on a phone",
+    arranged.boxes.some((b) => b.place === "heat_pump" && b.x === 260 && b.y === 400) && column(arranged).length > 1);
+  vm.runInContext('setLanguage("de")', ctx);
+  const moved = draw({ ...houses.full.de, positions: { heat_pump: [260, 400] } }, 0);
+  const middle = moved.boxes.find((b) => b.place === "buffer_tank").x;
+  const editor = Object.create(fn("LayoutEditor").prototype);
+  editor.frame = moved.frame;
+  check("R13: a wider column carries a stored position with it, and the editor stores it back unchanged",
+    moved.frame && moved.frame.W > 720 && moved.boxes.find((b) => b.place === "heat_pump").x === middle &&
+    editor.authoredX(middle) === 260, `column ${middle}`);
+  vm.runInContext('setLanguage("en")', ctx);
+
+  const replay = { attributes: { plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15,
+    room: Array.from({ length: 97 }, () => 21), cost: Array.from({ length: 97 }, (_, i) => i / 2),
+    measured: { t: [6, 12], room: [20.7, 20.4], cost: [13, 25] } } } };
+  const drawn = (px) => fn("replayHtml")(replay, "SEK", px);
+  const vb = (px) => Number((/viewBox="0 0 (\d+) 330"/.exec(drawn(px)) || [])[1]);
+  const fonts = [...drawn(340).matchAll(/font-size="(\d+)"/g)].map((m) => Number(m[1]));
+  check("R13 D4-s3-73: the replay is drawn at its wrapper's width, at most 600, with no text under 12",
+    vb(340) === 340 && vb(900) === 600 && vb(0) === 600 && fonts.length > 5 && Math.min(...fonts) === 12,
+    `${vb(340)}/${vb(900)}/${vb(0)}, fonts ${[...new Set(fonts)]}`);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
