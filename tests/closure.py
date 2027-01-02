@@ -752,6 +752,8 @@ INERT_EXCEPT = (
     # review_carry.py: tools/audit/seat/ stays INERT, these join the recorded closure.
     "tools/audit/seat/churn_guard.py",
     "tools/audit/seat/churn_guard_selftest.py",
+    # tests/entities.py imports the shell reader for what a workflow step pipes away.
+    "tools/audit/seat/shell_hazard.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared
