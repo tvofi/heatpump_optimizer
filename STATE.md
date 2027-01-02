@@ -1,7 +1,7 @@
 # R13 outlet probe that reads low (valve curve shift), state at 01:50Z on 2 January 2027
 
 Work: hpo-burst2 `/srv/ci/fix/outlet` (`base` is origin/main 33fe6194ce with the new checks, `fix` is the branch, `h` the harness, `o` the output).
-Code: `handoff-wip/r13-outlet-offset`, two commits on origin/main, head aa7c06de577a. Work in progress: not handed over for review.
+Code: `handoff-wip/r13-outlet-offset`, three commits on origin/main, head 3ad2b9d71770. Work in progress: not handed over for review.
 
 ## Proven on origin/main 33fe6194ce (v12.0.0's code for this file)
 
@@ -49,15 +49,17 @@ moves it down. No offset, no memory of earlier readings, no setting, no new stor
 2. The designer's third rule (the offset of an open valve corrects every reading) beside it: queued as `scale3` in `h/rules.py`.
 3. Running on the server since 01:43Z, three at a time, list in `h/q5.txt`, output in `o/mild` (one `CASE` line each; stop with `pkill -f queue.sh`):
    probes -5, -3, -2, -1, 0, +2 in one zone and two, smart_read, the house-supply probe, a wrong shift of -12 K held at the start.
-   `simple` is the one added condition, `keep` is the branch. With a right probe the first 6 printed lines of `simple` equal main's.
+   `simple` is the one added condition, `keep` is the branch. With a right probe all 13 lines printed by `simple` until 01:48Z equal main's.
 4. What the stored learners took from a wrong shift (the learnt heat loss) before the update, and how fast it comes back.
 5. Noise, a lag between tank and outlet, standing water, a slope learnt too steep: not run. By the condition each can move the curve only while
    the tank stands 2 K over the planned curve, which is less often than on main.
 6. Mutation records of `ValveCurveShift.observe` (the line `regulating = outlet <= ...` is gone: CMP_BOUND.d631cc52), structure ratchet, scoped
-   gate, drift, mutation proof, BODY.md, NOTES.md. Running: `tests/features_model.py` and `tests/guard_pins.py` on the branch
+   gate, drift, mutation proof, BODY.md, NOTES.md. Three older checks pinned a shift with the tank under the curve and are restated with
+   the tank over it: `_r3_vcs` in `tests/features_model.py`, `sh_lo` and `sh_reg_edge` in `tests/guard_pins.py`; before the last one was
+   restated, 1 of 1248 guard pins was red, that one. Running: `tests/features_model.py` and `tests/guard_pins.py` on the branch
    (`o/features_model_fix.txt`, `o/guard_pins_fix.txt`).
 
 ## May it ship in v12.0.1?
 
-Small: yes, one function, seven lines. Merges cleanly with handoff-wip/r13-repairs-joined c30f79a4c5: yes, at aa7c06de577a. Every other house
+Small: yes, one function, seven lines. Merges cleanly with handoff-wip/r13-repairs-joined c30f79a4c5: yes, at 3ad2b9d71770. Every other house
 identical: not proven, and for one kind of house false by construction (item 1). So: not before item 1 is measured.
