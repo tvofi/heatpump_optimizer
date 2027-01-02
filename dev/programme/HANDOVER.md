@@ -102,10 +102,8 @@ page's date alone. Comments on #3394 and on pull requests are posted with
 - **Anything over about 60 seconds runs detached** through
   `tools/audit/seat/daemonize.py --log <file>`; read the log when it exits and
   do not block a foreground turn on it (tvofi, 2026-10-30).
-- **Never `git stash`**: every worktree shares one stash list and a pop can take
-  another seat's work. Commit to a scratch branch or copy the files.
-- **No `pkill -f` or kill by pattern**; stop only a PID you started. A wait loop
-  that `pgrep`s its own pattern matches itself.
+- **A wait loop that `pgrep`s its own pattern matches itself.** Instead of a
+  stash (`CLAUDE.md`), commit to a scratch branch or copy the files.
 - **A GitHub poll is no faster than every 300 s**; prefer `git ls-remote` and
   `git fetch` to REST. Heads of moving refs are read with `ls-remote`, never
   from `FETCH_HEAD` in a shared worktree.
@@ -166,11 +164,12 @@ the rule again.
    the API.
 3. **Train.** The merge seat runs `tools/audit/seat/train.sh` on its
    `RECOMMENDED` defaults, `batch`, one live train, detached; `train.sh add`
-   queues a late verdict for the batch after the one running. **No merge outside the
-   train** (tvofi, 2026-10-26): not a budget head, a policy head or a hotfix;
-   those are reasons to batch. The one standing exception is a blocked critical
-   path or a deadlock, merged by the merge seat with
-   `tools/audit/seat/merge_pr.sh --mandate` (tvofi, 2026-11-11). A refusal is
+   queues a late verdict for the batch after the one running. **A merge goes through the
+   train or `tools/audit/seat/merge_pr.sh`** (a joined batch, a blocked critical
+   path or a deadlock; `orchestrator.md` section 11), and by no other way but
+   the lead's checked stand-in merge (section 11): a budget head, a policy head and
+   a hotfix are reasons to batch. Both read `gate`
+   at the head by name and refuse without it. A refusal is
    reported and the head fixed, never landed another way. `--overlap` means the
    train does not wait on `main`'s gate between merges and each car's own CI
    must have run on its current head; batching is the `batch` subcommand, not

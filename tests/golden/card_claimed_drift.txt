@@ -25,28 +25,61 @@
 # next branch restates its own footprint, claims included.
 #
 
-# What-if comfort slider: its maximum follows the settings page, 24 -> 26. The states
-# that draw the what-if panel move by that one attribute, max="24" -> max="26", and by nothing else.
-expanded_plan  # the comfort slider ends at 26 (was 24), the settings page's maximum
-expanded_zoomed  # the comfort slider ends at 26 (was 24), the settings page's maximum
-draft_dirty_menu_open  # the comfort slider ends at 26 (was 24), the settings page's maximum
-draft_mid_drag  # the comfort slider ends at 26 (was 24), the settings page's maximum
-whatif_edited  # the comfort slider ends at 26 (was 24), the settings page's maximum
-whatif_weekly  # the comfort slider ends at 26 (was 24), the settings page's maximum
-override_active  # the comfort slider ends at 26 (was 24), the settings page's maximum
-shared_steps  # the comfort slider ends at 26 (was 24), the settings page's maximum
-shared_steps_hover  # the comfort slider ends at 26 (was 24), the settings page's maximum
-tooltip_hover  # the comfort slider ends at 26 (was 24), the settings page's maximum
-coarse_pointer  # the comfort slider ends at 26 (was 24), the settings page's maximum
-wood_whatif  # the comfort slider ends at 26 (was 24), the settings page's maximum
-away_toggle  # the comfort slider ends at 26 (was 24), the settings page's maximum
-away_return  # the comfort slider ends at 26 (was 24), the settings page's maximum
-away_status  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_panned  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_deep_panned  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_no_power  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_unavailable  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_pending  # the comfort slider ends at 26 (was 24), the settings page's maximum
+# R13-CARD-HELPERS: one formatter for numbers, money, percents and clocks in the reader's own format; text and its
+# ground from one dark-mode switch; the icon buttons' names from one helper. The helpers alone move only the blanks
+# between attributes, in 49 states (the 48 of before and advisor_feedback). editor_schema does not move.
+# This branch holds R13-CARD-DRAWINGS too: against a base without it, every state also carries that group's style
+# sheet, the setup pages its frame and savings_page its replay.
+no_plan  # the style sheet only: the what-if status words bring their ground, the drawing takes the plot's
+no_plan_expanded  # the style sheet, and blanks between the attributes of the dialog's buttons
+plan_inline  # the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
+plan_inline_sv  # decimal commas for a Swedish reader; the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
+plan_short_window  # the chart and the style sheet as in plan_inline
+custom_title_currency  # the chart and the style sheet as in plan_inline
+hidden_series  # the chart and the style sheet as in plan_inline
+score_open  # the chart and the style sheet as in plan_inline
+expanded_plan  # the chart as in plan_inline, in both copies; the style sheet; blanks between button attributes
+what_if_off  # as in expanded_plan
+expanded_zoomed  # as in expanded_plan
+draft_dirty_menu_open  # as in expanded_plan
+draft_mid_drag  # as in expanded_plan
+whatif_edited  # as in expanded_plan
+whatif_weekly  # as in expanded_plan
+override_active  # as in expanded_plan
+shared_steps  # as in expanded_plan
+shared_steps_hover  # the hovered price with two decimals; the rest as in expanded_plan
+tooltip_hover  # the hovered price with two decimals; the rest as in expanded_plan
+coarse_pointer  # as in expanded_plan
+reduced_motion  # the chart and the style sheet as in plan_inline
+setup_single_buffer  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
+setup_two_tank  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
+setup_coil  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
+advisor_page  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+savings_page  # percents one way, line names with their capitals, the replay's hours in the reader's clock, amounts kept on one line; the style sheet; blanks between button attributes
+savings_empty  # the style sheet, and blanks between the attributes of the dialog's buttons
+health_page  # the chart and the style sheet as in plan_inline; blanks between button attributes
+setup_not_published  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
+layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
+picker_open_filtered  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
+wood_alert  # the chart and the style sheet as in plan_inline
+wood_lane  # the chart and the style sheet as in plan_inline
+wood_whatif  # as in expanded_plan
+away_toggle  # as in expanded_plan
+away_return  # as in expanded_plan
+away_status  # as in expanded_plan
+boost_off  # the chart and the style sheet as in plan_inline
+boost_running  # the chart and the style sheet as in plan_inline
+boost_expiring  # the chart and the style sheet as in plan_inline
+boost_no_dhw  # the chart and the style sheet as in plan_inline
+boost_running_sv  # decimal commas for a Swedish reader; the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
+history_panned  # as in expanded_plan
+history_deep_panned  # as in expanded_plan
+history_no_power  # as in expanded_plan
+history_unavailable  # as in expanded_plan
+history_pending  # as in expanded_plan
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
 # series (heat_source). Every rendered card state's <style> gains its colour token
@@ -923,3 +956,5 @@ history_pending  # the comfort slider ends at 26 (was 24), the settings page's m
 # the figure "Δ = 0.00 kg/s". Every state's <style> loses their two rules
 # (.pv-laddomat, .pv-bal-delta) and nothing else in the state moves.
 
+# R13-ASSISTANT-REMOVAL: the setup view loses the "AI setup assistant" section and its
+# style block; the states that draw the setup view move by removed nodes only.

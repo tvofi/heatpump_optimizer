@@ -37,13 +37,13 @@ The owner's words, #201 comment 5744682317 — **the three-identity model**:
 Measured properties of the App this rests on: slug `hpo-author`, id `5003531`,
 owner `tvofi`, installation `163073454`; the repository is readable through
 its installation token, which carries `contents`, `pull_requests` and
-`workflows` read & write. The tool is `tools/audit/app_push.sh` (branch
-`fix/app-push-tool`): it runs `tools/audit/prepr.sh` on the body before
+`workflows` read & write. The tool is `tools/pr/app_push.sh` (branch
+`fix/app-push-tool`): it runs `tools/pr/prepr.sh` on the body before
 anything is minted (#678's ordering), pushes over https through a file-fed
 credential helper so the token never sits on a command line, opens or re-bodies
 the pull request as the App, and reads the body back byte-identical. Seats hold
 no App credential: the id file and private key live with the orchestrator and
-are never printed. `tools/audit/app_approve.sh`'s verdict allowlist narrows to
+are never printed. `tools/pr/app_approve.sh`'s verdict allowlist narrows to
 `tvofi` (the approver App since 0013) and requires a `merge` verdict to cite an evidence directory that
 exists, is non-empty, and names the head SHA.
 
@@ -67,10 +67,10 @@ cannot be a code owner (0009's amendment of 2026-09-16), so neither
   conversations**, not the account's write role; no tool, brief or brief
   change re-grants it one.
 - The reviewer seat hands verdict text to the orchestrator, who posts it as
-  `tvofi` — as `hpo-approver` since 0013 (`tools/audit/briefs/fix-review.md`); the fixer hands the branch and
-  body off locally (`tools/audit/briefs/fixer.md` step 5); every brief names
-  the three-identity model (`tools/audit/briefs/orchestrator.md` section 5).
-- `tools/audit/push.sh` remains in the tree for a seat that legitimately
+  `tvofi` — as `hpo-approver` since 0013 (`dev/governance/roles/fix-review.md`); the fixer hands the branch and
+  body off locally (`dev/governance/roles/fixer.md` step 5); every brief names
+  the three-identity model (`dev/governance/roles/orchestrator.md` section 5).
+- `tools/pr/push.sh` remains in the tree for a seat that legitimately
   pushes with its own `GH_TOKEN`; it is no longer the fixer's path to a pull
   request.
 
@@ -151,7 +151,7 @@ edit would get:
 
 **The owner's setup, not any seat's.** Done by the owner on 2026-10-02:
 `hpo-ledger` is App 5094721, installed, an `always` bypass actor on both
-rulesets (22628467, where it already stood on 2026-09-30, `docs/HANDOVER.md`;
+rulesets (22628467, where it already stood on 2026-09-30, `dev/programme/HANDOVER.md`;
 and 23698884, recorded in `tools/policy/fixtures/required-contexts.json` and
 `tools/ci/fixtures/ruleset/ruleset_23698884.json`),
 with `HPO_LEDGER_APPID` and `HPO_LEDGER_PEM` set as repository secrets. Owed
