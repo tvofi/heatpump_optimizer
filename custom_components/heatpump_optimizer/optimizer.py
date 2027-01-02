@@ -64,7 +64,7 @@ from .const import (
 from .batchmath import row_sums
 from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, tank_shared
-from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
+from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, reference_tank_kw
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
@@ -1079,7 +1079,7 @@ def _first_step_weather(weather: WeatherSeries) -> tuple[float, float, float, fl
 
 
 def _level_held_state(
-    model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: Target
+    model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: Target, room_kw: float = math.inf,
 ) -> ThermalState:
     """``state`` as a thermostat holding ``target`` all along would have it (#2255).
 
@@ -1116,12 +1116,12 @@ def _level_held_state(
         return h
 
     def unreachable(h: ThermalState) -> bool:
-        return _held_unreachable(model, h, need(h), weather0, humidity)
+        return _held_unreachable(model, h, need(h), weather0, humidity, room_kw)
 
     coldest, warmest = (min(target), max(target)) if isinstance(target, tuple) else (target, target)
     held = held_at(warmest)
     if unreachable(held):
-        held = _held_at_valve_top(model, held, need(held), weather0, humidity) or _held_bisected(
+        held = _held_at_valve_top(model, held, need(held), weather0, humidity, room_kw) or _held_bisected(
             held_at, unreachable, min(outdoor, coldest), warmest)
     if p.two_tank_modelled:
         # The reference has no wood: below every zone the valve takes nothing
@@ -1132,24 +1132,26 @@ def _level_held_state(
 
 def _thermostat_held_state(
     model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: Target, dt: float = 0.25,
+    room_kw: float = math.inf,
 ) -> ThermalState:
     """``_level_held_state``, its floors where the plant holds them (ADR-R12-052).
 
     One pump cannot hold both floors at ``target``: started level they drift
     apart, and the saving booked the drift. A two-zone house that needs heat
     starts where its own step, ``dt`` hours long, would leave it, and so does
-    one of zone groups, a group no emitter heats among them."""
-    held = _level_held_state(model, state, weather, target)
+    one of zone groups, a group no emitter heats among them. ``room_kw`` is what
+    the pump has for the rooms where that is less than all of it."""
+    held = _level_held_state(model, state, weather, target, room_kw)
     if not (model.params.several_zones and len(weather.outdoor_temps)):
         return held
     weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     if thermostat_demand_kw(model, held_zones(model, held, weather0, target), target, weather0, dt) <= 0.0:
         return held
-    rated_kw = model.params.max_electrical_power * _reference_cop(model, held, weather0[0], humidity)
+    rated_kw = min(model.params.max_electrical_power, room_kw) * _reference_cop(model, held, weather0[0], humidity)
     return settled_floors(model, held, weather0, rated_kw, lambda h, made: (
         _thermostat_demand(model, h, target, *weather0, dt) >= made
-        and not _pump_unreachable(model, h, made, weather0[0], humidity)))
+        and not _pump_unreachable(model, h, made, weather0[0], humidity, room_kw)))
 
 
 def _held_reference(
@@ -1158,12 +1160,20 @@ def _held_reference(
 ) -> ThermalState:
     """``state`` as a thermostat holding the solve's own schedule would have it, wood side as measured.
 
-    The one reference both the settlement's start gap and a held-start solve
-    (``SolveInputs.held_start``, #2257) use, so that solve's gap is zero.
+    Where the reference thermostat starts too, so a held-start solve
+    (``SolveInputs.held_start``, #2257) has no start to settle.
     """
     return _sharing_wood_side(_thermostat_held_state(
-        model, state, weather, _baseline_target(comfort_targets, 0, default_target), dt,
+        model, state, weather, _baseline_target(comfort_targets, 0, default_target), dt, _reference_room_kw(model, weather),
     ), state)
+
+
+def _reference_room_kw(model: ThermalModel, weather: WeatherSeries) -> float:
+    """What the reference house's pump has for its rooms, kW: all of it, or the rest beside its hot-water tank (#5234)."""
+    p = model.params
+    if not (p.dhw_enabled and len(weather.outdoor_temps)):
+        return p.max_electrical_power
+    return max(0.0, p.max_electrical_power - reference_tank_kw(model, weather.outdoor_temps, weather.humidity, p.dhw_tank_setpoint))
 
 
 def _held_bisected(
@@ -1180,7 +1190,7 @@ def _held_bisected(
 
 def _held_at_valve_top(
     model: ThermalModel, held: ThermalState, need_kw: float,
-    weather0: tuple[float, float, float, float], humidity: float | None,
+    weather0: tuple[float, float, float, float], humidity: float | None, room_kw: float = math.inf,
 ) -> ThermalState | None:
     """A house of several zones behind a valve whose curve cannot deliver ``need_kw``,
     the held zones' steady need at the target:
@@ -1201,24 +1211,24 @@ def _held_at_valve_top(
         return None
     made = valve_charge_demand(
         model, top, valve_top_draw(model, top, outdoor, wind, rain), outdoor, wind, rain, math.inf)
-    return None if _pump_unreachable(model, top, made, outdoor, humidity) else top
+    return None if _pump_unreachable(model, top, made, outdoor, humidity, room_kw) else top
 
 
 def _pump_unreachable(
     model: ThermalModel, held: ThermalState, made_kw: float, outdoor: float,
-    humidity: float | None,
+    humidity: float | None, room_kw: float = math.inf,
 ) -> bool:
     """Whether making ``made_kw`` of heat at the step's own COP
     (``_reference_cop``, defrost and part-load included) needs a draw past
-    ``max_electrical_power``, where the step clips."""
+    ``max_electrical_power``, or past the ``room_kw`` left of it, where the step clips."""
     cop = _reference_cop(model, held, outdoor, humidity)
     p = model.params
-    return bool(power_for_heat_kw(p, cop, made_kw) > p.max_electrical_power)
+    return bool(power_for_heat_kw(p, cop, made_kw) > min(p.max_electrical_power, room_kw))
 
 
 def _held_unreachable(
     model: ThermalModel, held: ThermalState, need_kw: float,
-    weather0: tuple[float, float, float, float], humidity: float | None,
+    weather0: tuple[float, float, float, float], humidity: float | None, room_kw: float = math.inf,
 ) -> bool:
     """Whether the reference's own step cannot deliver ``need_kw``, the held
     zones' steady emitter need, from ``held``: every bound on the heat it
@@ -1239,7 +1249,7 @@ def _held_unreachable(
         return True
     made = _thermostat_demand(
         model, held, own_temperatures(p, held), *weather0, 0.25)
-    return _pump_unreachable(model, held, made, outdoor, humidity)
+    return _pump_unreachable(model, held, made, outdoor, humidity, room_kw)
 
 
 def _reference_cop(
@@ -2116,11 +2126,6 @@ def _capped_value(value: float, caps: Mapping[str, float], cap_key: str) -> floa
 _MIN_MODULATION_BAND_KW = 0.1
 
 
-def _shares_alone(caps: Mapping[str, float]) -> dict[str, float] | None:
-    """``caps`` without its temperatures: what of a tank's heat is spent, whatever its warmth."""
-    return {key: share for key, share in caps.items() if key == heat_price.BUFFER_KEPT} or None
-
-
 def _power_fraction(power: float, params: ThermalParameters) -> float:
     """Where a planned power sits in the pump's modulation band, in [0, 1].
 
@@ -2283,15 +2288,6 @@ def classify_space_steps(
         # which is the only one that has actually looked at the weather.
         reasons.append(REASON_SCHEDULED)
     return reasons
-
-
-class EndGap(NamedTuple):
-    """The end's stored-heat settlement as the start's side reads it."""
-
-    #: The house's end, within its caps.
-    cost: float
-    #: The same gap uncapped.
-    held_over: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -3525,7 +3521,7 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
     ))
     end = solved.plan.end
     deferred_cost = opt._settle_horizon(
-        h, weather, h.comfort_targets, _sharing_wood_side(solved.reference_end, end), end, baseline_cost,
+        h, weather, h.comfort_targets, _sharing_wood_side(solved.reference_end, end), end, baseline_power,
         dhw_caps=solved.end_caps)
     fuel_cost = _planned_fuel_sek(h, solved.plan.walk.source)
     savings = solved.baseline_cost - solved.predicted_cost - deferred_cost - sum(fuel_cost.values())
@@ -5296,7 +5292,9 @@ class HeatPumpOptimizer:
         dhw_floor_temps = dhw_plan.floor_temps
         dhw_draw_rates = dhw_plan.draw_rates
 
-        anchor_power = ref.baseline_power
+        # The descents start from a thermostat with the whole pump: one held to the reference's rest found worse plans.
+        anchor_power = self._compute_baseline_power(
+            weather, h.initial_state, dt, h.comfort_targets, step_hours=step_hours, whole_pump=True)[0]
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * ref.anticipatory_weights, ref.p_min * 0.5, p_max * 0.8)
 
         def solve_space(
@@ -5617,6 +5615,7 @@ class HeatPumpOptimizer:
         comfort_targets: np.ndarray | None = None,
         start: ThermalState | None = None,
         step_hours: np.ndarray | None = None,
+        whole_pump: bool = False,
     ) -> tuple[np.ndarray, ThermalState]:
         """Simulate a conventional thermostat following the comfort schedule.
 
@@ -5647,8 +5646,13 @@ class HeatPumpOptimizer:
         subtracted from it (``_planned_fuel_sek``; owner ruling, 2026-12-02).
 
         ``start`` replaces that held state: ``reference_day``'s second pass
-        starts where its first ended. No solve passes it. ``step_hours`` gives each step the
+        starts where its first ended, and the settlement walks the same
+        thermostat from the measured start. ``step_hours`` gives each step the
         learned gains of its hour, as the plan's walk reads them.
+
+        Beside hot water its rooms get what the pump has left
+        (``_reference_room_kw``). ``whole_pump`` gives them all of it: a
+        solve's first guess, never a figure.
 
         Returns the power schedule and the final state, whose stored heat the
         caller settles at the horizon's end.
@@ -5666,8 +5670,9 @@ class HeatPumpOptimizer:
         baseline_power = np.zeros(n_steps)
         targets = _baseline_targets(comfort_targets, n_steps, self.target)
         hums = [None] * n_steps if humidity is None else np.asarray(humidity, float).tolist()
+        room_kw = p.max_electrical_power if whole_pump else _reference_room_kw(self.model, weather)
         state = start if start is not None else _thermostat_held_state(
-            self.model, initial_state, weather, targets[0], dt)
+            self.model, initial_state, weather, targets[0], dt, room_kw)
         house, state = opened_house(p, state)
 
         for i in range(n_steps):
@@ -5682,7 +5687,7 @@ class HeatPumpOptimizer:
             # No clamp to the pump's minimum (below it a pump cycles; a step's energy
             # is its average power): a clamp burnt min_electrical_power * 24 h per day
             # on a house needing no heat. No clip at 0: demand floors at 0 above.
-            power = min(power_for_heat_kw(p, cop, required_thermal), p.max_electrical_power)
+            power = min(power_for_heat_kw(p, cop, required_thermal), room_kw)
             baseline_power[i] = power
 
             state = self.model.simulate_step(
@@ -5700,57 +5705,31 @@ class HeatPumpOptimizer:
         reference_targets: np.ndarray,
         baseline_end: ThermalState,
         optimized_end: ThermalState,
-        space_baseline_cost: float,
+        baseline_power: np.ndarray,
         dhw_caps: dict[str, float] | None = None,
     ) -> float:
-        """Stored-heat settlement for both solve paths: end less start (``dhw_caps`` bounds end tank)."""
+        """Stored-heat settlement for both solve paths: the end's gap less the start's (``dhw_caps`` bounds the end tank).
+
+        The plan starts measured and the thermostat where it would have kept the
+        house (#2255). What that head start is worth is what the same thermostat
+        makes of it: walked from the measured start too, its kWh beyond the
+        reference's ``baseline_power`` and its end's gap to ``baseline_end`` come
+        off. So a house run by the reference saves nothing, whatever it
+        started from (#5234): heat past any use displaced nothing in that walk.
+        """
         caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw, solar_gains=h.solar_gains)
         source_price = end_price(h.second_source, h.source_cost)
-        house_end = self._deferred_energy_cost(
-            baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            caps=caps, humidity=h.humidity, source_price=source_price)
-        end = house_end if dhw_caps is None else self._deferred_energy_cost(
-            baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            include_dhw=True, caps=dhw_caps, humidity=h.humidity, source_price=source_price)
-        held_over = self._deferred_energy_cost(
-            baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            caps=_shares_alone(caps), humidity=h.humidity, source_price=source_price)
-        return end - self._start_gap_cost(
-            h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
-            caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
-        )
-
-    def _start_gap_cost(
-        self,
-        initial_state: ThermalState,
-        weather: WeatherSeries,
-        comfort_targets: np.ndarray | None,
-        prices: np.ndarray,
-        outdoor_temps: np.ndarray,
-        caps: dict[str, float],
-        humidity: np.ndarray | None,
-        space_baseline_cost: float,
-        end: EndGap,
-        source_price: float | None = None,
-    ) -> float:
-        """The start's side of the stored-heat settlement (#2255), netted off the end's.
-
-        The thermostat starts held and the plan measured, so their start gap is
-        valued as the end's. A colder start is credited at the end's ``caps``; a
-        warmer one is debited what its heat could displace (#2492): the space
-        heat the thermostat buys plus the end's credit (``end.cost`` below 0),
-        never more -- a summer house's passive warmth displaced nothing.
-        ``source_price`` values it at the space source's price, as the end's.
-        ``end.held_over`` is the end's gap uncapped: heat the plan still holds at
-        the end displaced nothing, so a warmer start is debited only the excess given up.
-        """
-        held = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, self.config.dt_hours)
-        capped, uncapped = (self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, _shares_alone(caps)))
-        displaced = max(0.0, space_baseline_cost) + max(0.0, -end.cost)
-        start = min(capped, uncapped)
-        given_up = max(0.0, min(0.0, end.held_over) - start) + max(0.0, -end.cost)
-        return max(start, -min(displaced, given_up))
+        at = replace(h.initial_state, wood_tank_temperature=_NO_WOOD_TANK_C) if self.model.params.two_tank_modelled else h.initial_state
+        own_power, own_end = self._compute_baseline_power(
+            weather, h.initial_state, h.dt, reference_targets, start=at, step_hours=h.step_hours)
+        more_kwh = float(np.sum(own_power) - np.sum(baseline_power)) * h.dt
+        gap = partial(
+            self._deferred_energy_cost, baseline_end, prices=h.money_prices, outdoor_temps=h.outdoor_temps,
+            humidity=h.humidity, source_price=source_price)
+        end = gap(optimized_end, include_dhw=dhw_caps is not None, caps=dhw_caps or caps)
+        # The reference tank is held at its setpoint in both walks, and neither has a wood side.
+        own = gap(replace(own_end, wood_tank_temperature=baseline_end.wood_tank_temperature), caps=caps)
+        return end - own - more_kwh * _refill_price(h.money_prices)
 
     def _stored_thermal_energy(
         self,

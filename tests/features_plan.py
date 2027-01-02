@@ -6207,7 +6207,7 @@ R.check(
 )
 
 # Null controls: cost None, cap None, and zero capacity leave savings identical
-# to mode off; zero capacity/free keep savings unmoved; _start_gap_cost stays source-free.
+# to mode off; zero capacity/free keep savings unmoved.
 _hs_p4_nocost = _hs_solve(None, _hs_math.inf)
 _hs_p4_zerocap = _hs_solve(0.5, 0.0)
 _hs_p4_gap_opt = _hs_opt()
@@ -6216,20 +6216,13 @@ _hs_p4_h_off = _hs_hz_off
 _hs_p4_w_on = _dsp_om.WeatherSeries.from_horizon(_hs_p4_h_on)
 _hs_p4_w_off = _dsp_om.WeatherSeries.from_horizon(_hs_p4_h_off)
 _hs_p4_caps = _hs_p4_gap_opt._settlement_caps(_hs_p4_h_on.outdoor_temps)
-_hs_p4_sg_on = _hs_p4_gap_opt._start_gap_cost(
-    _hs_p4_h_on.initial_state, _hs_p4_w_on, _hs_p4_h_on.comfort_targets,
-    _hs_p4_h_on.money_prices, _hs_p4_h_on.outdoor_temps, _hs_p4_caps, _hs_p4_h_on.humidity, 1.0, _dsp_om.EndGap(0.5))
-_hs_p4_sg_off = _hs_p4_gap_opt._start_gap_cost(
-    _hs_p4_h_off.initial_state, _hs_p4_w_off, _hs_p4_h_off.comfort_targets,
-    _hs_p4_h_off.money_prices, _hs_p4_h_off.outdoor_temps, _hs_p4_caps, _hs_p4_h_off.humidity, 1.0, _dsp_om.EndGap(0.5))
 R.check(
-    "part 4 null: cost None, cap 0, and _start_gap_cost preserve mode-off savings and bit identity",
+    "part 4 null: cost None and cap 0 preserve mode-off savings",
     _hs_off.fuel_cost == {} and _hs_p4_nocost.fuel_cost == {}
     and _hs_p4_nocost.predicted_savings == _hs_off.predicted_savings
     and _hs_p4_zerocap.fuel_cost == {}
-    and _hs_p4_zerocap.predicted_savings == _hs_off.predicted_savings
-    and _hs_p4_sg_on == _hs_p4_sg_off,
-    f"nocost={_hs_p4_nocost.fuel_cost} zerocap={_hs_p4_zerocap.fuel_cost} sg=({_hs_p4_sg_on},{_hs_p4_sg_off})",
+    and _hs_p4_zerocap.predicted_savings == _hs_off.predicted_savings,
+    f"nocost={_hs_p4_nocost.fuel_cost} zerocap={_hs_p4_zerocap.fuel_cost}",
 )
 
 # Refill cap in _deferred_energy_cost and _settle_horizon:
@@ -6285,13 +6278,13 @@ _hs_p4_h_cheap = _hs_replace(_hs_p4_h_on, source_cost=np.full(_HS_N, 0.05), pric
 _hs_p4_h_none = _hs_replace(_hs_p4_h_off, prices=_hs_p4_hi_px, raw_prices=None, outdoor_temps=_hs_p4_out_c)
 _hs_p4_h_wood = _hs_replace(_hs_p4_h_none, external_heat_kw=np.full(_HS_N, 2.0), fuel_sek_per_kwh={"wood": 0.01})
 _hs_p4_sh_on = _hs_p4_ref_opt._settle_horizon(
-    _hs_p4_h_cheap, _hs_p4_w_on, _hs_p4_h_cheap.comfort_targets, _hs_p4_warm, _hs_p4_cool, 1.0,
+    _hs_p4_h_cheap, _hs_p4_w_on, _hs_p4_h_cheap.comfort_targets, _hs_p4_warm, _hs_p4_cool, np.ones(_HS_N),
     dhw_caps=_hs_p4_dhw_caps)
 _hs_p4_sh_off = _hs_p4_ref_opt._settle_horizon(
-    _hs_p4_h_none, _hs_p4_w_off, _hs_p4_h_none.comfort_targets, _hs_p4_warm, _hs_p4_cool, 1.0,
+    _hs_p4_h_none, _hs_p4_w_off, _hs_p4_h_none.comfort_targets, _hs_p4_warm, _hs_p4_cool, np.ones(_HS_N),
     dhw_caps=_hs_p4_dhw_caps)
 _hs_p4_sh_wood = _hs_p4_ref_opt._settle_horizon(
-    _hs_p4_h_wood, _hs_p4_w_off, _hs_p4_h_wood.comfort_targets, _hs_p4_warm, _hs_p4_cool, 1.0,
+    _hs_p4_h_wood, _hs_p4_w_off, _hs_p4_h_wood.comfort_targets, _hs_p4_warm, _hs_p4_cool, np.ones(_HS_N),
     dhw_caps=_hs_p4_dhw_caps)
 R.check(
     "part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), "
@@ -6340,9 +6333,9 @@ _hs_r3_dhw_hi = _hs_replace(_hs_p4_warm, dhw_temperature=55.0)
 
 
 def _hs_r3_tank_share(h, w):
-    return (_hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_lo, 1.0,
+    return (_hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_lo, np.ones(_HS_N),
                                            dhw_caps=_hs_p4_dhw_caps)
-            - _hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_hi, 1.0,
+            - _hs_p4_ref_opt._settle_horizon(h, w, h.comfort_targets, _hs_r3_dhw_hi, _hs_r3_dhw_hi, np.ones(_HS_N),
                                              dhw_caps=_hs_p4_dhw_caps))
 
 
@@ -11042,7 +11035,7 @@ def _tkc_two_floor(level_reference, dhw):
         seen.append([np.asarray(c).tolist() for c in candidates])
         return real(objective, candidates, *a, **k)
 
-    level = (lambda m, s, w, t, dt: _dsp_om._level_held_state(m, s, w, t)) if level_reference else held
+    level = (lambda m, s, w, t, dt, kw: _dsp_om._level_held_state(m, s, w, t, kw)) if level_reference else held
     with mock.patch.object(_dsp_om, "_multi_start_minimize", starts), \
             mock.patch.object(_dsp_om, "_thermostat_held_state", level):
         return opt.optimize(inputs=inputs), seen
@@ -13325,10 +13318,11 @@ _FR_STEPS = {
 
 
 def _fr_sites(source):
-    """Each shared step's call sites, and where the saving is worked out; the reference day is no solve path."""
+    """Each shared step's call sites, and where the saving is worked out; the reference day is no solve path, and
+    the settlement's own walk and a hot-water solve's first guess are the thermostat asked again."""
     found = _FrCounter()
     for fn in _fr_ast.walk(_fr_ast.parse(source)):
-        if isinstance(fn, _fr_ast.FunctionDef) and fn.name not in ("reference_day", "_start_anchor"):
+        if isinstance(fn, _fr_ast.FunctionDef) and fn.name not in ("reference_day", "_settle_horizon", "_solve_with_dhw"):
             for node in _fr_ast.walk(fn):
                 if isinstance(node, _fr_ast.Call):
                     found[getattr(node.func, "attr", getattr(node.func, "id", None))] += 1
@@ -13370,7 +13364,8 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
 
         def call(*args, **kwargs):
             out = real(*args, **kwargs)
-            got[name], gave[name] = (args, kwargs), out
+            if not (name == "_compute_baseline_power" and {"start", "whole_pump"} & set(kwargs)):  # the frame's own walk
+                got[name], gave[name] = (args, kwargs), out
             if name == "_shipped_and_received" and args[2] is None:
                 got.setdefault("_shipped_space", []).append((args[1], out[2]))
             return out
@@ -14253,5 +14248,81 @@ for _ob_label, _ob_how in {
 }.items():
     R.check(f"the plan is as before to the last bit: {_ob_label}", _ob_band_alone(**_ob_how))
 R.check("the control: at 23 C the plan is another one", not _ob_band_alone(23.0))
+
+R.section("One reference house, under its own pump (#5234)")
+from heatpump_optimizer import ledger as _ob_ledger  # noqa: E402
+
+_OB_SMALL = {"heat_pump_max_power": 2.5, "heat_pump_min_power": 0.5}
+_OB_KINDS = {
+    f"{2 if zones else 1} zone, {name}{', hot water' if dhw else ''}": {"two_zone": zones, "dhw": dhw, **tank}
+    for zones in (False, True) for dhw in (False, True) for name, tank in {
+        "no tank": {}, "35 l": {"buffer_tank_volume": 35.0}, "500 l, no valve": {"buffer_tank_volume": 500.0}, "500 l, valve": _OB_TANK,
+        "small pump": _OB_SMALL, "small pump, valve": {**_OB_TANK, **_OB_SMALL},
+        "wood tank": {**_OB_TANK, "buffer_tank_volume": 750.0, "wood_tank_top_entity": "sensor.wood_top", "wood_tank_volume": 500.0}}.items()}
+_OB_KINDS |= {
+    "2 zones, slab on the pump's side": {"two_zone": True, **_OB_TANK, "topology_layout": "valve_upper_direct_slab"},
+    "combi tank": {"two_zone": True, "dhw": True, **_OB_TANK, "buffer_tank_volume": 750.0, "combi_store": "layered"},
+    "3 groups": {"days": (None,) * 3}, "3 groups, hot water, small pump": {"days": (None,) * 3, "dhw": True, **_OB_SMALL}}
+
+
+class _ObFramed(Exception):
+    """Carries a solve's horizon out of ``optimize`` before anything is solved."""
+
+
+def _ob_horizon(opt, held_start=False, **more):
+    def stop(_opt, h, _planner):
+        raise _ObFramed(h)
+    try:
+        opt.optimize(inputs=replace(_ob_inputs(opt, **more), instead=stop, held_start=held_start))
+    except _ObFramed as framed:
+        return framed.args[0]
+
+
+def _ob_self_run(house, at=21.0, held_start=False, **more):
+    """What the saving says of a house run by the reference's own thermostat from the measured start, and that run against the reference, kWh."""
+    opt = _ob_opt(house)
+    h = _ob_horizon(opt, held_start, at=at, **more)
+    weather, bill = _ob_om.WeatherSeries.from_horizon(h), opt._energy_cost_fn(h.money_prices, h.dt)
+    start = replace(h.initial_state, wood_tank_temperature=0.0) if house.two_tank_modelled else h.initial_state
+    (held, held_end), (own, own_end) = (opt._compute_baseline_power(weather, h.initial_state, h.dt, h.comfort_targets, step_hours=h.step_hours, **how)
+                                        for how in ({}, {"start": start}))
+    settled = opt._settle_horizon(h, weather, h.comfort_targets, held_end, own_end, held, dhw_caps=opt._settlement_caps(
+        h.outdoor_temps, dhw_cap=45.0, solar_gains=h.solar_gains) if house.dhw_enabled else None)
+    return float(bill(held)) - float(bill(own)) - settled, float(np.sum(own) - np.sum(held)) * h.dt
+
+
+_ob_ran = {(kind, at): _ob_self_run(_ob_house(**options), at, price="flat") for kind, options in _OB_KINDS.items() for at in (18.0, 21.0, 24.0)}
+R.check("at a flat price a house run by the reference's own thermostat saves 0, from a cold, a level and a warm start, in every kind of house",
+        all(abs(saving) < 0.01 for saving, _kwh in _ob_ran.values()) and max(abs(kwh) for _s, kwh in _ob_ran.values()) > 5.0,
+        repr({k: v for k, v in _ob_ran.items() if abs(v[0]) >= 0.01}))
+_ob_summer = [_ob_self_run(_ob_house(**options), 26.0, price="flat", sky="summer_warm") for options in ({}, _OB_TANK)]
+R.check("a house warm from the sun, whose thermostat buys next to nothing, is debited only what its warmth spared",
+        all(abs(saving) < 0.01 and kwh < 0.0 for saving, kwh in _ob_summer), repr(_ob_summer))
+
+_ob_tight = _ob_house(dhw=True, **_OB_SMALL)
+_ob_guess = []
+_ob_space = _DspOpt._solve_space
+with _ob_mock.patch.object(_DspOpt, "_solve_space", lambda self, *a, **k: _ob_guess.append(a[5]) or _ob_space(self, *a, **k)):
+    _ob_plan = (_ob_to := _ob_opt(_ob_tight)).optimize(inputs=_ob_inputs(_ob_to))
+_ob_top = float(np.max(_ob_plan.baseline_power_schedule))
+R.check("beside hot water the reference's rooms get what the pump has left: the two together reach its limit and never pass it",
+        abs(_ob_top - _ob_tight.max_electrical_power) < 1e-9, f"{_ob_top} of {_ob_tight.max_electrical_power} kW")
+R.check("a solve's first guess stays the thermostat with the whole pump",
+        bool(_ob_guess) and all(float(np.max(g)) == _ob_tight.max_electrical_power for g in _ob_guess), repr([float(np.max(g)) for g in _ob_guess]))
+_ob_held = {kind: _ob_self_run(_ob_house(**_OB_KINDS[kind]), held_start=True)
+            for kind in ("1 zone, small pump, hot water", "2 zone, small pump, valve, hot water", "2 zone, wood tank", "3 groups, hot water, small pump")}
+R.check("a solve that starts where the thermostat holds the house has no start to settle, beside hot water on a pump run flat out too",
+        all(v == (0.0, 0.0) for v in _ob_held.values()), repr(_ob_held))
+
+
+def _ob_month(basis):
+    month = _ob_ledger.MonthlyLedger()
+    month.observe_spot_and_settle_savings(_OB_T0, 1.0, {"baseline_kw": 2.0, "power": 1.0}, 1.0, 1.0)
+    month.months["2026-01"]["meta"][_ob_ledger.REFERENCE_BASIS_META]["sum"] = float(basis)
+    return month.savings_months(_OB_T0 + timedelta(days=40))[0]["savings_sek"]
+
+
+R.check("a month booked against the reference of before this one (7) states no saving; one booked now does",
+        _ob_month(7) is None and _ob_month(_ob_ledger.REFERENCE_BASIS) is not None, repr((_ob_month(7), _ob_month(_ob_ledger.REFERENCE_BASIS))))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
