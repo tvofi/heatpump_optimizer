@@ -1,0 +1,14 @@
+{
+  "id": "r13-g47-card-house-zones",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-CARD-HOUSE-ZONES",
+  "pr": null,
+  "head": "1cc8529dce74",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-g47-card-house-zones.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-card-house-zones-agy"
+  ],
+  "created_at": "2027-01-02T15:47:13Z"
+}
