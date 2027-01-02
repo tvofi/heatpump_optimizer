@@ -358,6 +358,7 @@ custom_components/heatpump_optimizer/
 ├── viewer.py             # Who sees what on a page the whole home reads
 ├── help_report.py        # The page as text to hand on: only what is on its list leaves the house
 ├── link_log.py           # What each network source answered last, and its failures in a row
+├── refusals.py           # What the actions refused since the start
 ├── plan_start.py         # Which sensors were read when a plan was made
 ├── store_probes.py       # Which probe each of the two stores reads, records and falls back on
 ├── services.py           # The domain's 17 services: schemas, handlers and registration
@@ -395,7 +396,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `help_page`, `issues`, `legionella`, `legionella_notices`, `link_log`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `help_page`, `issues`, `legionella`, `legionella_notices`, `link_log`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `refusals`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
 `store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
