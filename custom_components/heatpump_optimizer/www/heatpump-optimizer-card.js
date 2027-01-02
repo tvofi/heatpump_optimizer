@@ -10077,7 +10077,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         font-size: var(--hpo-text-sm, 13px); padding: var(--hpo-space-2, 8px) var(--hpo-space-2, 8px); border-radius: 0.4em;
       }
       dialog.expanded .tooltip .dot { width: 0.6em; height: 0.6em; }
-            dialog.expanded .close svg { width: 1.4em; height: 1.4em; }
+      dialog.expanded .close svg { width: 1.4em; height: 1.4em; }
 
       /* Dialog page tabs and the setup page (item 33) */
       /* R7-D4-02 (#1455): flex: 0 0 auto cannot shrink below its content,
@@ -13060,8 +13060,10 @@ function renderChart(frame, opts) {
     parts.push(
       `<line class="now" x1="${nx}" y1="${plotT}" x2="${nx}" y2="${plotB}" stroke="var(--hpo-ink, #212121)" stroke-width="1.5" stroke-dasharray="4 3"/>`
     );
+    // Right of its line, or left of it where the plot ends before the word does.
+    const before = nx + 3 + textWidth(L("plan.now"), font) > plotR;
     parts.push(
-      `<text class="now-label" x="${nx + 3}" y="${top + labelRow}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
+      `<text class="now-label" x="${before ? nx - 3 : nx + 3}" y="${top + labelRow}" font-size="${font}"${before ? ' text-anchor="end"' : ""} fill="var(--hpo-ink, #212121)">${esc(
           L("plan.now")
         )}</text>`
     );
@@ -16762,6 +16764,9 @@ class ExpandedDialog {
   saveScroll(root) {
     const [body, shown] = [".dlg-body", ".dlg-tab.active"].map((sel) => root.querySelector(`dialog.expanded ${sel}`));
     if (body && (!shown || shown.dataset.page === this.activePage())) this.scroll = body.scrollTop;
+    // The boxes that scroll sideways keep their place and the keyboard's, for the page they stand on.
+    this.sideways = body && shown && { page: shown.dataset.page,
+      boxes: [...body.querySelectorAll(SIDEWAYS_BOX)].map((box) => ({ left: box.scrollLeft, focused: root.activeElement === box })) };
   }
 
   /** Which page an expanded dialog opens on, decided once `anyData` is known
@@ -16851,6 +16856,12 @@ class ExpandedDialog {
     // is not yet in the top layer has no laid-out scroll height to set against.
     const body = dlg.querySelector(".dlg-body");
     if (body && this.scroll) body.scrollTop = this.scroll;
+    if (!body || !this.sideways || this.sideways.page !== this.activePage()) return;
+    [...body.querySelectorAll(SIDEWAYS_BOX)].forEach((box, i) => {
+      const { left, focused } = this.sideways.boxes[i] || {};
+      if (left) box.scrollLeft = left;
+      if (focused) { box.tabIndex = 0; box.focus({ preventScroll: true }); }
+    });
   }
 
   onDialogClick(ev) {
@@ -20997,6 +21008,9 @@ function processSwitchHtml(mode) {
     `<button class="dlg-tab${mode === m ? " active" : ""}" role="tab" aria-selected="${mode === m}" data-setup-view="${m}">`
     + `${esc(L(`process.mode_${m}`))}${m === "process" ? processBetaHtml() : ""}</button>`).join("")}</div>`;
 }
+
+// A box that scrolls sideways under its hint: a wide table's, or the process drawing's.
+const SIDEWAYS_BOX = ".pv-scroll-hint + *";
 
 /** A table in a scroll box of its own, named `name`, under the hint `fitScrollHints` shows. */
 function wideBoxHtml(table, name) {

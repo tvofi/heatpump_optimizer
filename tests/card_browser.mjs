@@ -766,6 +766,29 @@ async function oneGrid({ browser, check, plan, widths = [320, 375, 390, 520, 110
   }
 }
 
+/** A plan that arrives while a reader is in a wide table leaves the table where it was, with its focus. */
+async function tableKeepsItsPlace({ browser, check, plan }) {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 800 }, deviceScaleFactor: 1 });
+  await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
+  const page = await ctx.newPage();
+  await mountAligned(page, { st: alignedEverywhere(plan), language: "de", view: "savings" });
+  const r = await page.evaluate(() => {
+    const c = document.querySelector("heatpump-optimizer-card"), root = c.shadowRoot;
+    const box = () => [...root.querySelectorAll("dialog .wide-box")].pop();
+    const old = box();
+    old.scrollLeft = 40; old.focus();
+    const set = old.scrollLeft;
+    c.renderForced();
+    const same = { redrawn: box() !== old, left: box().scrollLeft, focused: root.activeElement === box() };
+    c.dialog.page = "advisor"; c.renderForced();
+    c.dialog.page = "savings"; c.renderForced();
+    return { set, ...same, again: box().scrollLeft };
+  });
+  await ctx.close();
+  check("a wide table keeps its sideways place and the keyboard's over a new plan, and starts anew on a new visit",
+    r.set === 40 && r.redrawn && r.left === 40 && r.focused && r.again === 0, JSON.stringify(r));
+}
+
 /** Every function of the card before the house (R13-CARD-HOUSE), and where a reader finds it: the view, what
  * is pressed there first, and what must then be drawn, at least so many times. A step that moves or redraws
  * one changes its row here; no step removes a row. */
@@ -3157,8 +3180,9 @@ async function drawingAndControls({ browser, check, plan, states, setupStates })
   }
 
   // Row 26: the zoom and reset buttons never sit over the "now" label.
+  const cutNow = [];
   const counted = { touch: { meet: [], still: [], rows: [] }, mouse: { meet: [], still: [], rows: [] } };
-  for (const [vw, vh, touch] of [[375, 812, true], [812, 375, true], [768, 1024, true], [768, 1024, false], [1280, 800, false]]) {
+  for (const [vw, vh, touch] of [[375, 812, true], [812, 375, true], [768, 1024, true], [768, 1024, false], [1440, 900, false]]) {
     const { ctx, page } = await open(vw, vh, touch, states);
     for (const where of ["tile", "dialog"]) {
       if (where === "dialog") { await page.evaluate(() => window.__card.dialog.open()); await frames(page); }
@@ -3166,7 +3190,7 @@ async function drawingAndControls({ browser, check, plan, states, setupStates })
         const c = window.__card;
         const root = () => c.shadowRoot.querySelector(where === "dialog" ? "dialog" : "ha-card");
         const meets = (a, b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
-        const out = { meet: 0, seen: 0, lo: 1, hi: 0, row: false, buttons: 0 };
+        const out = { meet: 0, cut: 0, seen: 0, lo: 1, hi: 0, row: false, buttons: 0 };
         for (const language of ["en", "sv", "de", "fi", "nb", "da"]) {
           c.view.range = null;
           c.hass = window.__hass(language);
@@ -3183,6 +3207,8 @@ async function drawingAndControls({ browser, check, plan, states, setupStates })
             const f = (l.left - s.left) / s.width;
             out.seen += 1; out.lo = Math.min(out.lo, f); out.hi = Math.max(out.hi, f);
             out.buttons = buttons.length;
+            const frame = label.ownerSVGElement.querySelector(".panel").getBoundingClientRect();
+            if (l.left < frame.left - 0.5 || l.right > frame.right + 0.5) out.cut += 1;
             out.row = !!root().querySelector(".viewctl.row");
             if (buttons.some((b) => meets(l, b.getBoundingClientRect()))) out.meet += 1;
           }
@@ -3194,15 +3220,17 @@ async function drawingAndControls({ browser, check, plan, states, setupStates })
       const bucket = counted[touch ? "touch" : "mouse"];
       if (!(r.seen >= 100 && r.hi - r.lo > 0.5 && r.buttons === 3)) bucket.still.push(`${at}: seen ${r.seen}, ${r.lo.toFixed(2)}-${r.hi.toFixed(2)}`);
       if (r.meet) bucket.meet.push(`${at}: ${r.meet} of ${r.seen}`);
-      if (vw === 1280) {
+      if (r.cut) cutNow.push(`${at}: ${r.cut} of ${r.seen}`);
+      if (vw === 1440) {
         // The enlarged view scrolls, so its buttons have a row of their own at every size.
-        check(where === "tile" ? "null: the 1280x800 mouse dashboard keeps the buttons over the chart and they meet nothing"
-          : "the 1280x800 mouse dialog gives the buttons a row of their own",
+        check(where === "tile" ? "null: the 1440x900 mouse dashboard keeps the buttons over the chart and they meet nothing"
+          : "the 1440x900 mouse dialog gives the buttons a row of their own",
         r.row === (where === "dialog") && r.meet === 0 && r.hi - r.lo > 0.5, JSON.stringify(r));
       }
     }
     await ctx.close();
   }
+  check('the "now" label stays inside the plot wherever its line stands', !cutNow.length, cutNow.join("; "));
   for (const [kind, b] of Object.entries(counted)) {
     check(`the "now" label moved across the plot under every ${kind} size`, !b.still.length, b.still.join("; "));
     check(`no chart button meets the "now" label (${kind}, 20 pans, six languages)`, !b.meet.length, b.meet.join("; "));
@@ -4900,6 +4928,7 @@ try {
   await themeMismatch({ browser, check, plan });
   await receiptOnPhone({ browser, check, plan });
   await oneGrid({ browser, check, plan });
+  await tableKeepsItsPlace({ browser, check, plan });
   await everyFunction({ browser, check, plan });
   // Carry 0: the default theme switched live, both directions, dialog open.
   await themeLiveSwitch({ browser, check, plan });
