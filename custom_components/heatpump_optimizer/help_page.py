@@ -53,7 +53,7 @@ WORDS = frozenset((
     "dhw_reason dhw_setpoint disinfection economy fault heat_curve house idle-instead idle_capacity idle_fuse "
     "idle_silent_mode implausible lower missing_entity mixing_valve mode no-rise no_flow none not-startable "
     "not_boolean not_configured not_numeric off online power_switch pump_control pump_mode quiet_off quiet_silent "
-    "relax settling silent space-instead space_reason space_setpoint stale step system_identification unavailable "
+    "relax settling silent space-instead space_reason space_setpoint stale start step system_identification unavailable "
     "unknown_unit unknown_value upper"
 ).split())
 #: The values a sentence takes that may be such codes.
@@ -87,6 +87,7 @@ class PageSource(NamedTuple):
     stale_limit_min: float | None
     pump_duty: Mapping[str, Any]
     early_cutoff: Mapping[str, Any]
+    mode: str | None = None
 
 
 def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
@@ -107,6 +108,7 @@ def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
         stale_limit_min=plan_stale_limit_minutes(coord.effective_config),
         pump_duty=pump_arbiter.diagnostics_view(coord),
         early_cutoff=early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
+        mode=coord.mode,
     )
 
 
@@ -234,6 +236,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
     signals = src.data.get("heat_pump_signals") or {}
     answers, dead = _ways_answer(src.hass, cfg, targets)
     quiet = quiet_windows.quiet_reason(cfg, now)
+    read_at, shown = getattr(health, "read_at", None), src.data.get("input_ages_at")
     return {
         "plan_start": {"house": start.house, "lower_floor": start.lower_floor, "tank": start.tank} if start else None,
         "tank_read": reads.tank,
@@ -242,6 +245,11 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
         "update_failed": src.update_failed,
+        "read_at": shown,
+        # whether a cycle has read the sensors since the payload was built
+        "health_live": read_at is not None and (shown is None or read_at > shown),
+        "rooms_dead": {r.entity_id: str(r.problem) for r in src.readings if rooms.usable_c(r) is None},
+        "commanded": src.held.supply is not None,
         "fault_text": _fault_text(src.hass, stored.heat_pump_fault_text_entities),
         "power_sensor": bool(stored.heat_pump_power_entity),
         "room_order": [r.entity_id for r in src.readings],
@@ -284,6 +292,8 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
         "frost_hold": frost_hold.diagnostics_view(src.held, src.inputs),
     }
     data = dict(src.data)
+    if src.mode is not None:  # the mode in force, which the last published payload may be behind
+        data["mode"] = src.mode
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
@@ -318,13 +328,15 @@ class _Words:
             return self._reasons[str(value)]
         if name in _CODED and str(value) in WORDS:
             return self(f"word_{value}")
-        if name == "until":
+        if name in ("until", "read"):
             when = dt_util.parse_datetime(str(value))
             return value if when is None else dt_util.as_local(when).strftime("%Y-%m-%d %H:%M")
         return value
 
     def say(self, row_id: str, part: Part, admin: bool) -> str:
         values = {name: "-" if v is None else self.word(name, v) for name, v in part.values.items()}
+        if "read" in part.values and part.values["read"] is None:
+            values["read"] = self("word_start")
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
         text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
@@ -336,8 +348,11 @@ class _Words:
 
 
 def language_of(asked: Any, own: str) -> str:
-    """The language an answer is given in: a shipped one that was asked for, else Home Assistant's ``own``."""
-    return asked if asked in SHIPPED_LANGUAGES else own
+    """The language an answer is given in: one of the shipped codes asked for, Home Assistant's ``own``
+    where none was asked for, and English for anything else.
+    """
+    wanted = own if asked in (None, "") else asked
+    return wanted if wanted in SHIPPED_LANGUAGES else "en"
 
 
 async def _words(hass: Any, language: str) -> _Words:
@@ -379,7 +394,8 @@ async def troubleshoot(
         if admin:
             row["where"] = [p.where for p in parts if p.where]
         rows.append(row)
-    lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(row['text'])}" for row in rows]
+    # a sentence that several parts of one row share is read once
+    lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(dict.fromkeys(row['text']))}" for row in rows]
     return {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
 
 

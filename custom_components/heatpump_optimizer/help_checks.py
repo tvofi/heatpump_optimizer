@@ -69,6 +69,11 @@ def one(result: str, code: str, proof: tuple[str, ...] = (), **values: Any) -> l
     return [part(result, code, proof, **values)]
 
 
+def _old(ev: Evidence) -> Part:
+    """While updates fail: not known since the last cycle that published."""
+    return part(CANNOT, "old", read=ev("C.read_at"))
+
+
 def _no_tank(ev: Evidence) -> list[Part] | None:
     return None if ev("D.dhw_enabled") else one(NOT, "no_tank")
 
@@ -85,7 +90,7 @@ def run_pump(ev: Evidence) -> list[Part]:
     if ev("D.mode") == "off":
         return one(LOOK, "off")
     if ev("C.update_failed"):
-        return one(LOOK, "update_failed")
+        return one(LOOK, "update_failed", read=ev("C.read_at"))
     if ev("C.paths") is None:
         return one(CANNOT, "settings")
     pump = [name for name in _usable(ev) if name not in _BESIDE_THE_PUMP]
@@ -105,14 +110,14 @@ def _commanding(ev: Evidence, pump: list[str]) -> list[Part]:
         return one(LOOK, "stale")
     out = [part(CANNOT, "path_silent", where=ev(f"C.dead.{n}"), path=n) for n in pump if ev(f"C.answers.{n}") is False]
     out += [part(SHOWN, "path_unread", path=n) for n in pump if ev(f"C.answers.{n}") is None]
-    # before the first plan of a solving mode nothing has been sent
-    proof = ("D.plan_age_minutes",) if solving else ()
+    # before this start's first command nothing has been sent, and a solving mode sends a plan
+    proof = ("!C.commanded", "D.plan_age_minutes") if solving else ("!C.commanded",)
     return out + [part(FINE, "commands", (f"!C.answers.{n}", *proof), path=n) for n in pump if ev(f"C.answers.{n}")]
 
 
 def plan(ev: Evidence) -> list[Part]:
     if ev("C.update_failed"):
-        return one(LOOK, "update_failed")
+        return one(LOOK, "update_failed", read=ev("C.read_at"))
     if ev("D.mode") not in _SOLVING:
         return one(NOT, "mode", mode=ev("D.mode"))
     status, age = ev("D.optimization_status") or "not_run", ev("D.plan_age_minutes")
@@ -143,10 +148,10 @@ def _room_number(ev: Evidence, entity: str) -> int:
     return order.index(entity) + 1 if entity in order else len(order) + 1
 
 
-def _dead_rooms(ev: Evidence) -> list[Part]:
+def _dead_rooms(ev: Evidence, dropped: str = "D.rooms.dropped") -> list[Part]:
     return [
         part(LOOK, "room_dead", where=entity, n=_room_number(ev, entity), problem=problem)
-        for entity, problem in (ev("D.rooms.dropped") or {}).items()
+        for entity, problem in (ev(dropped) or {}).items()
     ]
 
 
@@ -169,7 +174,26 @@ def _beside(ev: Evidence, readings: Mapping[str, Any]) -> tuple[int, list[Part]]
     return len(live - {r.get("entity") for r in readings.values()}), dead
 
 
+def _sensors_now(ev: Evidence) -> list[Part]:
+    """While updates fail: what the reads of the failing cycle found, never the payload's problem list."""
+    out: list[Part] = []
+    if ev("C.health_live"):
+        for role, r in (ev("H") or {}).items():
+            if r["ok"]:
+                continue
+            if r["quiet"]:
+                out.append(part(SHOWN, "quiet", role=role))
+            elif r.get("problem"):
+                out.append(part(LOOK, "problem_now", where=r.get("entity"), role=role, problem=r["problem"]))
+            else:
+                out.append(part(CANNOT, "no_answer", role=role))
+        out += _dead_rooms(ev, "C.rooms_dead")
+    return [*out, *_beside(ev, {})[1], _old(ev)]  # a group thermometer is read when asked
+
+
 def sensor_row(ev: Evidence) -> list[Part]:
+    if ev("C.update_failed"):
+        return _sensors_now(ev)
     if ev("D.input_health") in (None, "unknown"):
         return one(CANNOT, "unread")
     readings = {role: r for role, r in (ev("H") or {}).items() if r}
@@ -205,6 +229,8 @@ def obeyed(ev: Evidence) -> list[Part]:
     duty = ev("V.pump_duty")
     if not duty or duty["duty_mode"] == "off":
         return one(CANNOT, "not_checked")
+    if ev("C.update_failed"):  # the steps were judged before it
+        return [_old(ev)]
     if duty["retrying"]:
         return one(LOOK, "ignored", slots=duty["retrying"])
     steps = [step["verdict"] for step in duty["ledger"]["steps"]]
@@ -215,8 +241,9 @@ def obeyed(ev: Evidence) -> list[Part]:
         return one(SHOWN, code, n=len(missed), m=len(steps), last=missed[-1], start=start)
     delivered = steps.count("delivered")
     if not delivered:
-        return one(CANNOT, "unmeasured_wait" if ev("C.power_sensor") else "unmeasured")
-    if "unmeasured" in steps:
+        blind = "unmeasured" in steps and not ev("C.power_sensor")
+        return one(CANNOT, "unmeasured" if blind else "unmeasured_wait")
+    if delivered != len(steps):  # held for a fault or frost, cut short or not planned: not seen to obey
         return one(SHOWN, "delivered_part", n=delivered, m=len(steps))
     return one(FINE, "delivered", ("+V.pump_duty.ledger.steps",), n=delivered, m=len(steps))
 
@@ -290,15 +317,15 @@ def _quiet_hours(ev: Evidence) -> list[Part]:
 
 
 def holds(ev: Evidence) -> list[Part]:
-    out = _frost(ev)
-    if (ev("V.fault_hold") or {}).get("holding"):
-        out.append(part(LOOK, "fault"))
+    fault = [part(LOOK, "fault")] if (ev("V.fault_hold") or {}).get("holding") else []
+    # While updates fail only the fault latch, read by the failing cycle, and the clock's windows are
+    # current: a frost hold and an early stop are what was last written, the power figures what was last read.
+    if ev("C.update_failed"):
+        return [*fault, *_quiet_hours(ev), _old(ev)]
+    out = _frost(ev) + fault
     if (ev("V.early_cutoff") or {}).get("cut_this_cycle"):
         out.append(part(LOOK, "warm_enough"))
-    out += _quiet_hours(ev)
-    if ev("C.update_failed"):  # the power figures come with the update
-        return [*out, part(CANNOT, "old")]
-    out += _power_limit(ev)
+    out += _quiet_hours(ev) + _power_limit(ev)
     if ev("D.peak_tariff_enabled") and ev("D.billed_peak_kw"):
         out.append(part(SHOWN, "peak", kw=ev("D.billed_peak_kw")))
     return out or one(NOT, "none_set")
@@ -505,18 +532,17 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
 
 
 #: Rows that read what is known now, or say themselves that the update failed.
-_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds")
+_KNOWN_NOW = ("run_pump", "plan", "sensors", "obeyed", "holds")
 
 
-def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:
+def _after_failure(ev: Evidence, row_id: str, parts: list[Part]) -> list[Part]:
     """The row while updates fail: the payload is from before, so no value of it is shown.
 
-    What the home does not have stays said, and a sensor with a problem stays named.
+    What the home does not have stays said.
     """
     if row_id in _KNOWN_NOW or all(p.result == NOT for p in parts):
         return parts
-    kept = [p for p in parts if p.result == LOOK] if row_id == "sensors" else []
-    return [*kept, part(CANNOT, "old")]
+    return [_old(ev)]
 
 
 def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
@@ -532,7 +558,7 @@ def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
         except Exception as err:  # noqa: BLE001 - one row's fault must not lose the page
             parts = one(CANNOT, "check_failed", error=type(err).__name__)
         if old:
-            parts = _after_failure(row_id, parts)
+            parts = _after_failure(ev, row_id, parts)
         parts = [
             p._replace(result=CANNOT, code="unproved")
             if p.result == FINE and (old or not all(map(ev.proved, p.proof)))
