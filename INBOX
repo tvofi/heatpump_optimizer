@@ -21,3 +21,12 @@ Run: probes/p_off3.py (the page, then the dead sensors) and probes/p_solves.py t
 slot_use.py has no row for the indoor humidity sensor. Its only readers are the mould guard's (coordinator.py:6498 and whatif.py:361, both behind mold_guard_enabled), and the guard is off by default. With it off a dead humidity sensor is named in Input Problem for good ("unavailable"), while 85 % instead of 45 %, and no value at all, move 0 fields of the plan and 0 of what is shown. docs/how-it-works.md:1179-1180 says such a sensor is not named. origin/main names it too.
 Shown by: probes/p_switches.py on my result ref, run as `p_switches.py <tree>`: every sensor of a full house against 22 houses with one function off. This is the only sensor left that is named and moves nothing.
 A smaller one of the same kind: the buffer room's row asks for any zone group, the model for more than one (several_zones, thermal_model.py:664). With one single group, no valve and no buffer probe, 18 C and 2 C give the same schedule (4565970c9f, 130.803 kWh), and a dead thermometer there is named: probes/p_solves.py <tree> one.
+10 1798850396 NOTE Live review, note 10 at 742df3265f3a (not blocking). D1-s3-75, pv_forecast.py:85 and :153.
+The limit of 1000 kW is judged row by row, so the house the finding's verifier described (rows in watts under an entity that says kW, peak power left at its default 0) keeps every row below 1000 W as up to 999 kW.
+Real 24 h solves of one house, the same rows labelled W and labelled kW:
+- winter day, 800 W at noon: here as on main. 24 steps with up to 771.7 kW of surplus, 3091 kWh of sun shown for the day instead of 3.09, predicted cost 14.21 instead of 19.29.
+- spring day, 3000 W at noon: here 8 steps with up to 425.9 kW, 853.8 kWh of sun shown instead of 21.08, predicted cost 15.02 instead of 13.75 (main 2999 kW, 21080 kWh, 14.39).
+- nothing is named in Input Problem, and the panels' page accepts the sensor (save_errors does not ask the limit).
+In one sentence: one row over the limit says the unit of the whole list is wrong, and a winter list never reaches 1000.
+Shown by: probes/p_pv_unit.py on my result ref, run as `p_pv_unit.py <tree>`.
+The valve target's row (mode none) is now checked by real solves in six more houses (two zones, zone groups, combined tanks): 24 C, 29 C and a dead sensor give the same schedule in each, and behind a writing valve they differ and it is named.
