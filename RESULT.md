@@ -12,7 +12,8 @@ decision: owner. No database at a count of 21 % against the line of 20 %: the de
 
 ## Followed and found right
 
-- Run again on this head's prototype, through the command line: 3, a stranger is refused; 4, a message cut off is shown again and `done` is refused while one is unread; 5, the grammar; 18, a wrong header is refused, and a broken brief stops neither `take` nor `board`.
+- Run again on this head's prototype, through the command line: 4, a message cut off is shown again and `done` is refused while one is unread; 5, the grammar; 18, a wrong header is refused, and a broken brief stops neither `take` nor `board`.
+- 3, a stranger writes nothing, but it is told UNREAD with `bad object` and exit 2, not that the job is held: `holder` reads the claim before it is fetched, so a holder in a new clone is stopped too. `have` belongs before it. A broken brief is also listed twice, as BROKEN and as OPEN. Both are for the builder. Run.
 - In the text: 2, 8, 9, 11, 13 and 19; 6, 10, 12, 14 to 17 and 20 to 23 as work for the builder, with the part named. `confirm` and the derived stage are designed, not built, and the note says so.
 - Close moves queue, archive and design verdict in one push or not at all, each against its old commit; a record that moved is refused.
 - Two seats and one job: one wins, and a lost answer is read back. An origin that does not answer is exit 2.
