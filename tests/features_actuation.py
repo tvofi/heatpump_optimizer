@@ -3163,6 +3163,7 @@ from harness import ha_setup_entry as _rb_setup, ha_stop as _rb_stop, ha_unload_
 from homeassistant.helpers import storage as _rb_storage  # noqa: E402
 from plants import (  # noqa: E402
     _R11AR_IDS, _R11AR_T0, _r11ar_config, _r11ar_coord, _r11ar_drive, _r11ar_hass, _r11ar_plan, _r11ar_settle,
+    _r11ar_try,
 )
 
 from heatpump_optimizer import off_restore as _rb_or  # noqa: E402
