@@ -2,11 +2,13 @@
 
 A 6-minute defrost every EVERY half hours, over before the read; 200 half hours. The heat and electricity counters hold what it cost.
 METRIC: folds of the house loss and of the COP scale; the COP the model plans with at the end over the COP the counters measured (1 is right).
-ARMS: none = no duty sensor (the design's own row); steady = a duty sensor that always says heating (null control); duty = it names the defrost.
-cwd: a tree. usage: dutyfrost.py <counters|meter> <outdoor C> <every> <none|steady|duty> [minutes an interval: 30]
+ARMS: none = no duty sensor (the design's own row); steady = a duty sensor that always says heating (null control); duty = it names the defrost;
+  rest = it names the defrost and then says "idle" for four minutes before "heating" again. Each word is an event, delivered to who listens.
+cwd: a tree. usage: dutyfrost.py <counters|meter> <outdoor C> <every> <none|steady|duty|rest> [minutes an interval: 30]
 """
 import os
 import sys
+import types
 from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +39,27 @@ def p(t):
     s.set("sensor.duty", d)
 
 
-r.put = p
+def say(word, t):
+    was = r.co.hass.states.get("sensor.duty")
+    duty[:] = word, t
+    r.put(t)
+    event = types.SimpleNamespace(data={"entity_id": "sensor.duty", "old_state": was, "new_state": r.co.hass.states.get("sensor.duty")})
+    for entities, action in list(getattr(r.co.hass, "state_listeners", ())):
+        if "sensor.duty" in entities:
+            action(event)
+
+
+def flagged(name, on, t):
+    flag(name, on, t)
+    if name in ("defrost",) and arm in ("duty", "rest"):
+        say("defrost" if on else "heating" if arm in ("duty",) else "idle", t)
+        if not on and arm in ("rest",):
+            M.dt_mod.freeze(t + timedelta(minutes=4))
+            say("heating", t + timedelta(minutes=4))
+
+
+r.put, flag = p, r.flag
+r.flag = flagged
 M.watch()
 asks = {}
 for i in range(200):
@@ -50,8 +72,6 @@ for i in range(200):
     hit = bool(every and i % every in (every - 1,))
     a = 8 + (i * 7) % 12
     kw = r.hold()
-    if hit and arm in ("duty",):
-        duty[1] = r.t + timedelta(minutes=a + 6)  # it said "defrost" from a to a + 6, and says "heating" again since
     r.interval(kw, [("defrost", a, a + 6)] if hit else [])
     k[0] += r.heat * 0.5
     k[1] += r.mean * 0.5
