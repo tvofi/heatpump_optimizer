@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fault_hold.py:holding CMP_BOUND 684d8fe1",
+  "killed_by": "tests/features.py",
+  "old": "        latch.holding or utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds()))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`latch.holding or utc_elapsed_seconds(now, latch.since) > FAULT_HOLD_AFTER.total_seconds()))`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

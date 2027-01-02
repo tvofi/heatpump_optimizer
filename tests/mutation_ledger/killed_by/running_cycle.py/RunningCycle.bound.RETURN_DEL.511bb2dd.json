@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/running_cycle.py:RunningCycle.bound RETURN_DEL 511bb2dd",
+  "killed_by": "tests/features_dhw.py",
+  "old": "        return since",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}
