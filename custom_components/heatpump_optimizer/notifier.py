@@ -381,13 +381,16 @@ class Outbox:
         for oid in ended:
             del self.told[oid]
         late = {k for k in urging if k in self.told and self._wait_over(k, now)}
-        self._first = {k: was if (was := self._first.get(k)) and was[0] == key else (key, age_s)
-                       for k, key in standing.items() if k not in self.told}
-        fresh = {k for k, (_key, since_s) in self._first.items() if age_s - since_s < messages.STEADY.total_seconds()}
-        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late, fresh)
+        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late, self._fresh(standing, age_s))
         for oid in (o for message in new for o in message):
             self.told[oid] = Told(standing[oid], now, self.told[oid].times + 1 if oid in late else 1)
         return new, bool(new or ended)
+
+    def _fresh(self, standing: Mapping[str, str], age_s: float) -> set[str]:
+        """The ids up now and never told whose occurrence has not stood for ``messages.STEADY`` in this run."""
+        self._first = {k: was if (was := self._first.get(k)) and was[0] == key else (key, age_s)
+                       for k, key in standing.items() if k not in self.told}
+        return {k for k, (_key, since_s) in self._first.items() if age_s - since_s < messages.STEADY.total_seconds()}
 
     def _over(self, oid: str, age_s: float, answered: Container[str]) -> bool:
         """Whether an occurrence that is not up has ended: it was up in this run, or was not found again ``SETTLE_S`` into
