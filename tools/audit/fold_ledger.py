@@ -147,6 +147,7 @@ BLOCK_BEGIN = "// FINDING-SCHEMA:BEGIN"
 BLOCK_END = "// FINDING-SCHEMA:END"
 RULES_DIR = "dev/governance/rules"
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+RATCHET = "dev/audit/config/class_ratchet.json"
 LEADING_PR = re.compile(r"^#(\d+)\b")
 LEADING_TAG = re.compile(r"^(v\d+\.\d+\.\d+)(?![\w.])")
 MERGED_PR = re.compile(r"^Merge pull request #(\d+) from |\(#(\d+)\)$")
@@ -384,6 +385,11 @@ def check(root, ledger_path=None, judge_files=None):
         if h is not None and not _intree(root, h):
             bad.append(f"DANGLING: _rca[{r}].in_tree_home {h!r} is not a file under {RCA_DIR}")
     bad += _rca_shape_violations(root, led)
+    ratchet_path = os.path.join(root, RATCHET)
+    if os.path.isfile(ratchet_path):
+        for cid in sorted(json.load(open(ratchet_path)).get("classes", {})):
+            if classes(led).get(cid, {}).get("status") == "open":
+                bad.append(f"RATCHETED-OPEN: {cid} is counted in {RATCHET} while status is 'open'")
     n = sum(derive(e)["total"] for e in classes(led).values())
     print(f"fold_ledger: {len(classes(led))} classes, {n} instances, {len(surv)} in-tree judge survivors "
           f"(rounds {sorted({r for r, _ in surv})}), {len(led.get('_rca', {}))} rca entries")
@@ -1278,6 +1284,24 @@ def _self_test_yield(expect):
         rc, out = checked(_unlinked_rules=reasons)
         expect("check: a rules entry that is no file at the root is MISSING-PATH",
                rc == 1 and f"MISSING-PATH: C.rules cites {R}/late.md" in out)
+        # D14-s2-74: a class counted in class_ratchet.json cannot remain status 'open'
+        with tempfile.TemporaryDirectory() as tr:
+            rl = _settle({"P1": _entry([]), "P2": _entry(["R1 D2-01"]), "_rca": {}})
+            _plant(tr, rl)
+            os.makedirs(os.path.join(tr, "dev/audit/config"), exist_ok=True)
+            open(os.path.join(tr, RATCHET), "w").write(json.dumps({"classes": {"P1": {"count": 0}}}))
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_open = check(tr)
+            expect("check: a class counted in class_ratchet.json with status 'open' is RATCHETED-OPEN",
+                   rc_open == 1 and "RATCHETED-OPEN: P1" in buf.getvalue())
+            rl["P1"]["status"] = "barriered"
+            _plant(tr, rl)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_bar = check(tr)
+            expect("check: the same class with status 'barriered' passes RATCHETED-OPEN",
+                   rc_bar == 0 and "RATCHETED-OPEN" not in buf.getvalue())
 
 
 def main(argv):

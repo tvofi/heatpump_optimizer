@@ -85,7 +85,7 @@ LIFE_CALLS = {"async_call_later", "async_on_unload", "async_create_task", "async
 ENTRY_FNS = ("async_setup", "async_setup_entry", "async_unload_entry", "async_remove_entry",
              "async_migrate_entry", "async_update_options")
 # D1.md step 4's executor dispatchers, D9.md's solver entry, and what counts as a retained collection
-SOLVE_FNS, EXECUTOR_DISPATCHERS = ("_await_off_loop", "_await_optimize"), ("_await_off_loop", "_await_optimize")
+SOLVE_FNS, EXECUTOR_DISPATCHERS = ("_await_off_loop", "_await_optimize", "_await_process"), ("_await_off_loop", "_await_optimize", "_await_process")
 SOLVER_ENTRY = "_multi_start_minimize"
 CONTAINERS = {"dict", "list", "set", "deque", "defaultdict", "OrderedDict", "Counter"}
 # decision 0018 section 1: the four sources that examine a generality cell
@@ -387,7 +387,7 @@ def d1inputs(repo, **_):
 
 
 def d1solve(repo, **_):
-    """Step 4's reads: coordinator-owned state passed into executor dispatchers (_await_off_loop/_await_optimize)."""
+    """Step 4's reads: every coordinator.py function passing work to an executor dispatcher, noting when it copies its inputs."""
     tree = parse(repo / PKG / "coordinator.py")
     candidates = []
     for item in tree.body:
@@ -398,12 +398,15 @@ def d1solve(repo, **_):
     out, found = set(), set()
     tracked_locals = {"experiment", "model", "solve_optimizer"}
     for n in candidates:
+        if n.name in EXECUTOR_DISPATCHERS:
+            continue
         dispatched = [
             c for c in ast.walk(n)
             if isinstance(c, ast.Call) and fname(c) in EXECUTOR_DISPATCHERS and c.args
         ]
         if not dispatched:
             continue
+        found.add(n.name)
         owns_state = any(
             (isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name)
              and sub.value.id in ("self", "coord") and sub.attr.startswith("_"))
@@ -411,8 +414,8 @@ def d1solve(repo, **_):
             for c in dispatched for arg in c.args for sub in ast.walk(arg)
         )
         if not owns_state:
+            out.add(f"{n.name} copies its inputs")
             continue
-        found.add(n.name)
         for a in ast.walk(n):
             if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id in ("self", "coord"):
                 out.add(f"{n.name} {a.value.id}.{a.attr}")
@@ -420,7 +423,7 @@ def d1solve(repo, **_):
                 out.add(f"{n.name} {a.id}")
     if not found:
         raise Refuse(
-            f"coordinator.py has no function passing coordinator-owned state to {list(EXECUTOR_DISPATCHERS)}: "
+            f"coordinator.py has no function passing work to {list(EXECUTOR_DISPATCHERS)}: "
             "the executor boundary moved, re-point EXECUTOR_DISPATCHERS"
         )
     return sorted(out)
@@ -978,11 +981,24 @@ def d12installs(repo, markdown=False, installs=False, **_):
     return [f"installs {r['id']}\t{c}={v}" for r, cells in si_cells(repo)[2] for c, v in cells.items()]
 
 
+def uncrossed_levels(repo, **_):
+    """Each `Level(s), uncrossed:` item in dev/governance/dimensions/D*.md, split on ';'."""
+    out = []
+    for f in sorted((repo / "dev/governance/dimensions").glob("D*.md")):
+        text = re.sub(r"\s+", " ", f.read_text())
+        for m in re.finditer(r"Levels?, uncrossed:\s*(.+?)(?:\.(?=\s|$)|$)", text):
+            for part in m.group(1).split(";"):
+                item = part.strip()
+                if item:
+                    out.append(f"{f.stem} {item}")
+    return out
+
+
 UNIVERSES = {"d16-writes": d16, "d17-features": d17, "d14-classes": d14, "d0-grid": d0grid, "d0-modules": d0modules,
              "d1-stores": d1stores, "d1-excepts": d1excepts, "d1-lifecycle": d1life, "d1-inputs": d1inputs,
              "d1-solve-state": d1solve, "d1-parsers": d1parsers, "d2-identities": d2, "d3-sites": d3, "d8-cells": d8,
              "d9-collections": d9collections, "d9-attributes": d9attributes, "d9-solves": d9solves,
-             "d12-cells": d12, "d12-installs": d12installs, "d15-installs": d15}
+             "d12-cells": d12, "d12-installs": d12installs, "d15-installs": d15, "uncrossed-levels": uncrossed_levels}
 
 
 def joined(name, items, ledger):
@@ -1618,6 +1634,18 @@ def self_test(production=False):
         arm("d15 a bundle whose evidence is not in the tree is refused", count("d15-installs", t), "Refuse")
         cut(CO, "    async def _run(self):\n        return await _await_optimize(self.hass, self._opt, self.a)\n")(t)
         arm("d1-solve-state an executor caller that moved is refused, not read short", count("d1-solve-state", t), "Refuse")
+        co_path = t / CO
+        co_path.write_text(co_path.read_text() + "async def _proc(hass, job):\n    return await _await_process(hass, job)\n")
+        arm("d1-solve-state a function awaiting _await_process(job) prints one copies-its-inputs line",
+            run("d1-solve-state", t), ["_proc copies its inputs"])
+        (bd / "D4.md").write_text("1. Level, uncrossed: a limit a sentence names, in a house that raises it.\n")
+        (bd / "D16.md").write_text("1. Levels, uncrossed: first; second.\n")
+        arm("uncrossed-levels keeps a comma inside one level and splits on ';'",
+            run("uncrossed-levels", t),
+            ["D16 first", "D16 second", "D4 a limit a sentence names, in a house that raises it"])
+        (bd / "D16.md").write_text("1. Levels, uncrossed: first.\n")
+        arm("uncrossed-levels drops by one when one level is removed",
+            len(run("uncrossed-levels", t)), 2)
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(grid=["no_such_axis"]))(t)
         arm("d2 a grid axis with no level is refused", count("d2-identities", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(grid=["mode"], id=""))(t)

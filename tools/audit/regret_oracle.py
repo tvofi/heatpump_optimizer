@@ -669,7 +669,7 @@ def self_test():
         pn = parity(repo, DHW_CELL, 1.0, 1.25)
         arm("parity null: another plant on the oracle's side differs", pn[0], False)
         arm("a grid row's C_real is run_rolling's cost on its cell", field(nrows[DHW_CELL], "C_real"), f"{pn[3]:.4f}")
-        arm("an examined row carries its band", nrows[DHW_CELL].endswith("\tband=undecided (thresholds.band_model_gap is null)"), True)
+        arm("an examined row carries its band", nrows[DHW_CELL].endswith("\tband=inside"), True)
         arm("the MEAN floor is 0 with the forecast realised", null[-2].split()[3], "floor=0.0000")
         arm("a challenger wins where the solver leaves cost: greedy", "(greedy of" in nrows[SELF_CELLS[2]], True)
         arm("and perturbed", "(perturbed of" in nrows[DHW_CELL], True)

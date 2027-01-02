@@ -47,14 +47,24 @@ DUTY_OF = dict(census.STATES)
 # tests/profiles.py function whose `profile` argument carries it; binary CONF_*_ENTITY axes read the key's
 # presence. An axis in none of these prints `no witness` per level (no observable in the stub: language,
 # units, Home Assistant versions, operation mode).
-OPTION_KEYS = {"layout": ("CONF_TOPOLOGY_LAYOUT",), "pump_duty_mode": ("CONF_PUMP_DUTY_MODE",),
-               "compressor_modulation": ("CONF_COMPRESSOR_MODULATION",), "heat_curve_target_kind": ("CONF_HEAT_CURVE_TARGET_KIND",),
-               "mixing_valve_mode": ("CONF_MIXING_VALVE_MODE",), "valve_write_target": ("CONF_MIXING_VALVE_WRITE_TARGET_KIND",),
-               "combi_tank": ("CONF_DHW_COMBI_TANK_TYPE",), "two_zone_mode": ("CONF_TWO_ZONE_MODE",),
-               "space_setpoint_unit": ("CONF_SPACE_SETPOINT_UNIT",), "wood_type": ("CONF_WOOD_TYPE",), "wood_packing": ("CONF_WOOD_PACKING",),
-               "price_source": ("CONF_PRICE_SOURCE",), "solar_source": ("CONF_SOLAR_FORECAST_SOURCE",), "grid_fee_mode": ("CONF_GRID_FEE_MODE",),
-               "structure": ("CONF_BUILDING_STRUCTURE",), "foundation": ("CONF_BUILDING_FOUNDATION",), "era": ("CONF_BUILDING_ERA",),
-               "emitter": ("CONF_UPPER_EMITTER", "CONF_LOWER_EMITTER")}
+def _load_option_keys(repo):
+    """Derive OPTION_KEYS from tests/generality_matrix.py:OPTION_AXIS_KEYS without importing HA stubs."""
+    p = Path(repo) / "tests" / "generality_matrix.py"
+    if not p.is_file():
+        return {}
+    tree = ast.parse(p.read_text())
+    for n in tree.body:
+        tg = n.targets[0] if isinstance(n, ast.Assign) and len(n.targets) == 1 else getattr(n, "target", None)
+        if isinstance(tg, ast.Name) and tg.id == "OPTION_AXIS_KEYS" and isinstance(n.value, ast.Dict):
+            return {
+                k.value: tuple(e.attr if isinstance(e, ast.Attribute) else e.value for e in v.elts)
+                for k, v in zip(n.value.keys, n.value.values)
+                if isinstance(k, ast.Constant) and isinstance(v, ast.Tuple)
+            }
+    raise Refuse(f"{p}: no OPTION_AXIS_KEYS dict literal")
+
+
+OPTION_KEYS = _load_option_keys(Path(__file__).resolve().parents[2])
 PROFILE_AXES = {"price_shape": "prices", "climate": "weather"}
 RERUN_SOURCES = ("simulation", "property-test")
 UNHELD_ENTITY = "sensor.product_reads_unheld"
@@ -136,8 +146,16 @@ def token_holds(tok, ps, write, *, symbol_mode=False):
         return ps["plan"] and ps["k"] is None
     if tok == "restart":
         return ps["ordinal"] > 0
+    if tok == "boost-partial":
+        return None if "boost_active" not in ps else (first and ps["plan_state"] == "partial" and bool(ps["boost_active"]))
+    if tok == "disinfection":
+        return None if "disinfection" not in ps else (first and bool(ps["disinfection"]))
+    if tok == "upgrade":
+        return None if "upgrade" not in ps else (first and bool(ps["upgrade"]))
     if tok == "unavailable":
-        return None if write is None else write.get("unavailable")
+        if write is not None:
+            return write.get("unavailable")
+        return ps.get("unavailable_any") if "unavailable_any" in ps else None
     return None
 
 
@@ -168,9 +186,145 @@ def launch(spec):
     sys.path[:] = [str((repo / spec["script"]).parent), str(repo / "tests")] + [x for x in sys.path[1:] if x != str(Path(__file__).resolve().parent)]
     rec = {"checks": [], "writes": [], "holds": [], "passes": [], "configs": [], "error": None}
     seq, open_passes, ordinals, hasses = itertools.count(), [], {}, []
+    by_services, by_entry, migrated_hasses = {}, {}, {}
     pert, switch = spec.get("perturb"), spec.get("switch")
     symbol_map = spec.get("symbol_map") or {}
     defaults = spec["defaults"]
+
+    def ordinal(coord):
+        """The coordinator's place among those built (else first seen) on its entry object: a reload builds a
+        second coordinator on the same entry. The entry is held, so its id is never reused."""
+        e = getattr(coord, "entry", None)
+        seen = ordinals.setdefault(id(e), (e, []))[1]
+        if not any(c is coord for c in seen):
+            seen.append(coord)
+        return next(i for i, c in enumerate(seen) if c is coord)
+
+    def _coord_pass(coord, now=None):
+        t = now
+        if t is None:
+            from homeassistant.util import dt as dt_util
+            t = dt_util.now()
+        # The plan and configuration as the coordinator holds them, read off its attributes: an extra
+        # arbiter_inputs() call would read entities through InputReader, whose log_held this read records.
+        plan, cfg = getattr(coord, "_optimization_result", None), None
+        with contextlib.suppress(Exception):
+            cfg = coord.effective_config
+        if not hasattr(cfg, "get"):
+            cfg = getattr(coord, "_config", None) or {}
+        ps = plan_state(plan, cfg, t, defaults)
+        ps["ordinal"] = ordinal(coord)
+        hass = getattr(coord, "hass", None)
+        states = getattr(hass, "states", None)
+        ps["unavailable_any"] = (
+            any(getattr(s, "state", None) == "unavailable" for s in states.values())
+            if states is not None and hasattr(states, "values") else None
+        )
+        boost_active = bool(getattr(coord, "_boost_active", False))
+        bm = sys.modules.get("custom_components.heatpump_optimizer.boost") or sys.modules.get("heatpump_optimizer.boost")
+        if bm is not None and hasattr(bm, "space_boost_active"):
+            with contextlib.suppress(Exception):
+                boost_active = bool(bm.space_boost_active(coord, t))
+        ps["boost_active"] = boost_active
+        act = getattr(coord, "_current_action", None) or {}
+        dis = bool(getattr(coord, "_disinfecting", False)) or (isinstance(act, dict) and act.get("dhw_reason") == "legionella")
+        leg = getattr(coord, "_legionella", None)
+        if leg is not None and hasattr(leg, "arbiter_view"):
+            with contextlib.suppress(Exception):
+                dis = dis or bool(leg.arbiter_view().get("disinfecting"))
+        ps["disinfection"] = dis
+        ps["upgrade"] = getattr(coord, "_store_origin", None) == "upgrade" or (
+            hass is not None and migrated_hasses.get(id(hass)) is hass
+        )
+        rec["passes"].append({"state": ps})
+        hasses.append(hass)
+        return len(rec["passes"]) - 1
+
+    def _fallback_pass(table, owner):
+        got = table.get(id(owner))
+        if got is None or got[0] is not owner:
+            return None
+        return _coord_pass(got[2], None)
+
+    def patch_arbiter(m):
+        real_apply = m.apply
+
+        async def apply(coord, now=None, *a, **kw):
+            open_passes.append(_coord_pass(coord, now))
+            try:
+                return await real_apply(coord, now, *a, **kw)
+            finally:
+                open_passes.pop()
+
+        m.apply = apply
+        patch_holds(m)
+
+    def patch_holds(m):
+        real = getattr(m, "log_held", None)
+        if real is None:
+            return
+
+        def held(*a, **kw):
+            if sys._getframe(1).f_code is sys._getframe(0).f_code:
+                return real(*a, **kw)
+            site = _site(sys._getframe(1), repo)
+            pi = open_passes[-1] if open_passes else (_fallback_pass(by_entry, a[0]) if a else None)
+            rec["holds"].append({"seq": next(seq), "site": site, "symbol": symbol_map.get(site), "pass": pi})
+            return real(*a, **kw)
+
+        m.log_held = held
+
+    def patch_store(m):
+        patch_holds(m)
+        for cls_name in ("QuarantiningStore", "LedgerStore"):
+            cls = getattr(m, cls_name, None)
+            real_mig = getattr(cls, "_async_migrate_func", None) if cls is not None else None
+            if real_mig is not None:
+                async def mig(self, *a, _real=real_mig, **kw):
+                    ih = getattr(self, "_issue_hass", None)
+                    if ih is not None:
+                        migrated_hasses[id(ih)] = ih
+                    return await _real(self, *a, **kw)
+                cls._async_migrate_func = mig
+
+    def patch_coordinator(m):
+        patch_holds(m)
+        cls = getattr(m, "HeatPumpOptimizerCoordinator", None)
+        if cls is not None:
+            real_init = cls.__init__
+
+            def init(self, *a, **kw):
+                real_init(self, *a, **kw)
+                ordinal(self)  # built on its entry: the ordinal is the construction order, not the first pass
+                h = getattr(self, "hass", None)
+                svc = getattr(h, "services", None)
+                if svc is not None:
+                    by_services[id(svc)] = (svc, h, self)
+                ent = getattr(self, "entry", None)
+                if ent is not None:
+                    by_entry[id(ent)] = (ent, h, self)
+
+            cls.__init__ = init
+
+    def patch_profiles(m):
+        for fn in ("prices", "weather"):
+            real = getattr(m, fn, None)
+            if real is None:
+                continue
+
+            def wrapped(profile, *a, _real=real, _fn=fn, **kw):
+                n = len(rec["configs"])
+                if switch and switch["ordinal"] == n:
+                    profile = switch["to"]
+                rec["configs"].append({"seq": next(seq), "kind": _fn, "values": {"profile": profile}})
+                return _real(profile, *a, **kw)
+
+            setattr(m, fn, wrapped)
+
+    patches = {mod: patch_holds for mod in HOLD_MODULES}
+    patches.update(pump_arbiter=patch_arbiter, coordinator=patch_coordinator, profiles=patch_profiles, store=patch_store)
+    sys.meta_path.insert(0, _Hook(patches))
+    # D16-s1-05: import harness AFTER installing _Hook so package modules it imports are patched too.
     import harness
 
     real_check = harness.Results.check
@@ -187,7 +341,7 @@ def launch(spec):
             frame = frame.f_back  # the door sends for its caller: the write is that one's
         site = _site(frame, repo)
         sym = symbol_map.get(site)
-        pi = open_passes[-1] if open_passes else None
+        pi = open_passes[-1] if open_passes else _fallback_pass(by_services, self)
         ps, hass = (rec["passes"][pi]["state"], hasses[pi]) if pi is not None else (None, None)
         ent = (data or {}).get("entity_id") if isinstance(data, dict) else None
         st = hass.states.get(ent) if hass is not None and isinstance(ent, str) else None
@@ -221,86 +375,6 @@ def launch(spec):
         real_entry(self, data, options, *a, **kw)
 
     harness.Results.check, harness.FakeServices.async_call, harness.FakeEntry.__init__ = check, call, entry
-
-    def ordinal(coord):
-        """The coordinator's place among those built (else first seen) on its entry object: a reload builds a
-        second coordinator on the same entry. The entry is held, so its id is never reused."""
-        e = getattr(coord, "entry", None)
-        seen = ordinals.setdefault(id(e), (e, []))[1]
-        if not any(c is coord for c in seen):
-            seen.append(coord)
-        return next(i for i, c in enumerate(seen) if c is coord)
-
-    def patch_arbiter(m):
-        real_apply = m.apply
-
-        async def apply(coord, now=None, *a, **kw):
-            t = now
-            if t is None:
-                from homeassistant.util import dt as dt_util
-                t = dt_util.now()
-            # The plan and configuration as the coordinator holds them, read off its attributes: an extra
-            # arbiter_inputs() call would read entities through InputReader, whose log_held this read records.
-            plan, cfg = getattr(coord, "_optimization_result", None), None
-            with contextlib.suppress(Exception):
-                cfg = coord.effective_config
-            if not hasattr(cfg, "get"):
-                cfg = getattr(coord, "_config", None) or {}
-            ps = plan_state(plan, cfg, t, defaults)
-            ps["ordinal"] = ordinal(coord)
-            rec["passes"].append({"state": ps})
-            hasses.append(getattr(coord, "hass", None))
-            open_passes.append(len(rec["passes"]) - 1)
-            try:
-                return await real_apply(coord, now, *a, **kw)
-            finally:
-                open_passes.pop()
-
-        m.apply = apply
-        patch_holds(m)
-
-    def patch_holds(m):
-        real = getattr(m, "log_held", None)
-        if real is None:
-            return
-
-        def held(*a, **kw):
-            site = _site(sys._getframe(1), repo)
-            rec["holds"].append({"seq": next(seq), "site": site, "symbol": symbol_map.get(site), "pass": open_passes[-1] if open_passes else None})
-            return real(*a, **kw)
-
-        m.log_held = held
-
-    def patch_coordinator(m):
-        patch_holds(m)
-        cls = getattr(m, "HeatPumpOptimizerCoordinator", None)
-        if cls is not None:
-            real_init = cls.__init__
-
-            def init(self, *a, **kw):
-                real_init(self, *a, **kw)
-                ordinal(self)  # built on its entry: the ordinal is the construction order, not the first pass
-
-            cls.__init__ = init
-
-    def patch_profiles(m):
-        for fn in ("prices", "weather"):
-            real = getattr(m, fn, None)
-            if real is None:
-                continue
-
-            def wrapped(profile, *a, _real=real, _fn=fn, **kw):
-                n = len(rec["configs"])
-                if switch and switch["ordinal"] == n:
-                    profile = switch["to"]
-                rec["configs"].append({"seq": next(seq), "kind": _fn, "values": {"profile": profile}})
-                return _real(profile, *a, **kw)
-
-            setattr(m, fn, wrapped)
-
-    patches = {mod: patch_holds for mod in HOLD_MODULES}
-    patches.update(pump_arbiter=patch_arbiter, coordinator=patch_coordinator, profiles=patch_profiles)
-    sys.meta_path.insert(0, _Hook(patches))
     sys.argv = [spec["script"]]
     try:
         with contextlib.redirect_stdout(io.StringIO()):
@@ -637,7 +711,9 @@ def read_generality(repo, ledger, jobs, pairs_out=None):
 
 # ---------------------------------------------------------------- self-test
 
-FAKE_HARNESS = '''
+FAKE_HARNESS = '''import sys
+sys.path.insert(0, "custom_components")
+from heatpump_optimizer import inputs
 class Results:
     def __init__(self, title):
         self.failures = 0
@@ -662,11 +738,11 @@ class FakeEntry:
         self.data, self.options, self.entry_id = dict(data or {}), dict(options or {}), entry_id
 '''
 FAKE_ARBITER = '''from .log_latch import log_held
-from . import off_restore
+from . import inputs, off_restore
 async def apply(coord, now=None):
     p = coord._optimization_result
     if coord.hold:
-        log_held("held") if coord.hold is True else off_restore.arm() if coord.hold == "restore" else coord.held()
+        log_held("held") if coord.hold is True else off_restore.arm() if coord.hold == "restore" else inputs.stale() if coord.hold == "inputs" else coord.held()
         return
     await coord.hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.x", "temperature": p.optimal_setpoints[0] + coord.offset})
     if coord.extra:
@@ -686,6 +762,8 @@ class HeatPumpOptimizerCoordinator:
         return {"pump_duty_mode": "control"}
     def held(self):
         return log_held("coordinator")
+    async def write_outside(self):
+        await self.hass.services.async_call("number", "set_value", {"entity_id": "number.out", "value": 5.0})
 '''
 FAKE_SCRIPT = '''import asyncio, os, sys
 from datetime import datetime, timedelta, timezone
@@ -745,6 +823,10 @@ rc = Real(hass(), NS(), plan()); rc.hold = "coordinator"; asyncio.run(pump_arbit
 r.check("coordinator-held", True)
 asyncio.run(pump_arbiter.direct(FakeHass()))
 r.check("direct-hold", off_restore.arm() == "restore")
+ro = Real(hass(), NS(), plan()); asyncio.run(ro.write_outside())
+r.check("outside-payload", sent(ro, "value") == [5.0], str(sent(ro, "value")))
+stale = coord(hold="inputs"); asyncio.run(pump_arbiter.apply(stale, T0))
+r.check("inputs-held", True)
 r.check("always-fails", False)
 r.check("argv", sys.argv == ["tests/fake_script.py"], str(sys.argv))
 r.check("check-returns", r.check("inner", True) is True)
@@ -772,6 +854,7 @@ def plant(root):
       "CONF_GRID = 'grid'\nCONF_MODE = 'mode'\nCONF_MODE2 = 'mode2'\n")
     w(f"{PKG}/config_flow.py", "X = (CONF_A_ENTITY, CONF_B_ENTITY, CONF_C_ENTITY)\n")
     w(f"{PKG}/log_latch.py", "def log_held(key):\n    return key\n")
+    w(f"{PKG}/inputs.py", "from .log_latch import log_held\ndef stale():\n    return log_held('stale')\n")
     w(f"{PKG}/off_restore.py", "from .log_latch import log_held\ndef arm():\n    return log_held('restore')\n")
     w(f"{PKG}/pump_arbiter.py", FAKE_ARBITER)
     w(f"{PKG}/coordinator.py", FAKE_COORDINATOR)
@@ -811,11 +894,13 @@ def self_test():
         try:
             cells = universe(root, "d16-writes", cells=True)
             W, W2, WD = f"write {A}:8 apply domain=climate", f"write {A}:10 apply domain=number", f"write {A}:14 direct domain=light"
+            WOUT = next(c.split(" |")[0] for c in cells if "write_outside" in c)
             H = next(c.split(" |")[0] for c in cells if c.startswith(f"hold {A}"))
-            arm("the fake write sites are the arbiter's three `.services.async_call` lines, not the aliased fourth",
-                sorted({c.split(" |")[0] for c in cells if c.startswith("write ")}), sorted([W, W2, WD]))
+            arm("the fake write sites are the arbiter's three `.services.async_call` lines plus the coordinator's outside-apply method",
+                sorted({c.split(" |")[0] for c in cells if c.startswith("write ")}), sorted([W, W2, WD, WOUT]))
             R = next(c.split(" |")[0] for c in cells if c.startswith(f"hold {PKG}/off_restore.py"))
             HC = next(c.split(" |")[0] for c in cells if c.startswith(f"hold {PKG}/coordinator.py"))
+            HI = next(c.split(" |")[0] for c in cells if c.startswith(f"hold {PKG}/inputs.py"))
             led = root / "op.tsv"
             ops = [(f"{W} | idle", "payload"), (f"{W} | idle", "constant"),
                    (f"{W} | idle", "restart-payload"), (f"{W} | restart", "payload"),
@@ -828,7 +913,8 @@ def self_test():
                    (f"{W} | idle", "differs-payload"), (f"{W} | baseline", "now-none-payload"),
                    (f"{W} | restart", "built-second-payload"), (f"{HC} | idle", "coordinator-held"),
                    (f"{WD} | idle", "direct-hold"), (f"{W} | idle", "always-fails"),
-                   (f"{W} | idle", "differs-detail"), (f"{W} | idle", "steady-detail")]
+                   (f"{W} | idle", "differs-detail"), (f"{W} | idle", "steady-detail"),
+                   (f"{WOUT} | baseline", "outside-payload"), (f"{HI} | idle", "inputs-held")]
             led.write_text("# a comment and a blank line are skipped\n\n" + "".join(f"{c}\t{S}{k}\n" for c, k in ops)
                            + f"{W} | idle\ttests/dies.py::x\n")
             out = read_operation(root, led, 4)
@@ -842,7 +928,8 @@ def self_test():
             arm("planted v2-1: a check on the restart write, a running write before it, cited for running: perturbing running passes only",
                 v(2), "not witnessed: the check does not move")
             arm("planted (iii): a first-coordinator check cited for restart: state differs", v(3).startswith("not witnessed: state differs"), True)
-            arm("planted (iv): a token with no table entry", v(4), "not witnessed: state not recorded (upgrade)")
+            arm("planted (iv): upgrade is now recorded False on a non-upgrade pass (D16-s1-04)",
+                v(4).startswith("not witnessed: state differs"), True)
             arm("null: a hold under the per-module log_held patch is reached", v(5), "reached")
             arm("planted: another duty mode differs", v(6).startswith("not witnessed: state differs"), True)
             arm("null: a second coordinator on one entry is restart, and moves", v(7), "moved")
@@ -867,6 +954,12 @@ def self_test():
                 "moved\ttarget=differs plan=21.0 sent=22.0")
             arm("planted: a check that stays ok with a detail the perturbed site does not reach does not move", v(23),
                 "not witnessed: the check does not move")
+            arm("D16-s2-03: a write on a coordinator outside pump_arbiter.apply gets its coordinator pass and moves",
+                v(24), "moved")
+            arm("D16-s1-05: a hold in a module the harness loads before the script is reached",
+                v(25), "reached")
+            arm("D16-s1-05: no hold is recorded at the recorder's own line",
+                [h["site"] for h in base["holds"] if PKG not in str(h["site"])], [])
             arm("planted: a launcher that dies before writing its record",
                 got[(f"{W} | idle", "tests/dies.py::x")].startswith("not witnessed: unknown check (launcher: "), True)
             n_checks = len(base["by_check"])
@@ -876,7 +969,7 @@ def self_test():
                  f"script tests/fake_script.py\tchecks={n_checks}\twrites outside every pass=1\terror=RuntimeError: planted",
                  f"outside every pass {R.split(' ')[1]}\t1 (never witnessable: no plan)",
                  f"outside every pass {A}:14\t1 (never witnessable: no plan)", f"unlisted writer {A}:12\t1"])
-            arm("RESULT counts distinct cells", out[-1], f"RESULT read=operation universe={len(cells)} examined=8 moved=8 reached=3")
+            arm("RESULT counts distinct cells", out[-1], f"RESULT read=operation universe={len(cells)} examined=10 moved=9 reached=4")
             arm("planted (ii): a site never reached", _never_reached(root, S), "not witnessed: site never reached before the check")
             arm("null: no site perturbed turns no check but the planted FAIL (the recorders keep each return value and argv)",
                 sorted(k for k, c in base["by_check"].items() if not c["ok"]), ["always-fails"])
@@ -887,6 +980,32 @@ def self_test():
             ps = {"duty": "control", "plan": True, "k": None, "plan_state": None, "ordinal": 0}
             arm("token: baseline is a plan held and no step covering now", (token_holds("baseline", ps, None), token_holds("baseline", {**ps, "k": 0}, None)), (True, False))
             arm("token: an unknown token is not recorded", token_holds("boost-partial", ps, None), None)
+            # D16-s1-04: every state of census.STATES has a recordable pass making token_holds True
+            rec_ps = lambda state, duty="control", k=0, ord_=0, **kw: {
+                "duty": duty, "plan": True, "k": k, "plan_state": state, "ordinal": ord_,
+                "boost_active": False, "disinfection": False, "upgrade": False, "unavailable_any": False, **kw,
+            }
+            state_passes = {
+                "idle": (rec_ps("idle"), None),
+                "min-cold-tank": (rec_ps("min-cold-tank"), None),
+                "partial": (rec_ps("partial"), None),
+                "full": (rec_ps("full"), None),
+                "dhw-only": (rec_ps("dhw-only"), None),
+                "both": (rec_ps("both"), None),
+                "boost-partial": (rec_ps("partial", boost_active=True), None),
+                "disinfection": (rec_ps("partial", disinfection=True), None),
+                "baseline": (rec_ps(None, k=None), None),
+                "restart": (rec_ps("partial", ord_=1), None),
+                "upgrade": (rec_ps("partial", upgrade=True), None),
+                "unavailable": (rec_ps("partial", unavailable_any=True), None),
+                "observe": (rec_ps("partial", duty="observe"), None),
+                "off": (rec_ps("partial", duty="off"), None),
+            }
+            arm("D16-s1-04: every state in census.STATES is witnessable",
+                {s: token_holds(s, *state_passes[s]) for s, _ in census.STATES},
+                {s: True for s, _ in census.STATES})
+            arm("D16-s1-04: unavailable hold reads unavailable_any=False as False",
+                token_holds("unavailable", rec_ps("partial", unavailable_any=False), None), False)
             arm("token: a write outside every pass holds no token", token_holds("idle", None, None), False)
             arm("token: a plan-state token reads the recorded plan state", (token_holds("idle", {**ps, "plan_state": "idle"}, None),
                 token_holds("both", {**ps, "plan_state": "idle"}, None)), (True, False))
@@ -993,8 +1112,8 @@ def self_test():
                 sym_led.write_text(f"{sw_sym[:-len('idle')]}{state}\t{S}{check}\n")
                 return next(l.split("\t")[2] for l in read_operation(root, sym_led, 2) if f"| {state}\t" in l and "::" in l.split("\t")[1])
             arm("symbol: a restart write moves as post_upgrade, a first pass's unread token beside it", sym("post_upgrade", "restart-payload"), "moved")
-            arm("symbol: a first pass's post_upgrade is not recorded, not refuted", sym("post_upgrade", "payload"),
-                "not witnessed: state not recorded (post_upgrade)")
+            arm("symbol: a first non-upgrade pass is not post_upgrade (D16-s1-04 records upgrade=False)",
+                sym("post_upgrade", "payload").startswith("not witnessed: state differs"), True)
             arm("symbol: a write to an unavailable entity moves as error_exit", sym("error_exit", "unavailable-payload"), "moved")
             arm("symbol: a write to an available entity is no error_exit", sym("error_exit", "payload").startswith("not witnessed: state differs"), True)
             arm("symbol: a legacy state in a symbol row exits 2",
@@ -1016,6 +1135,8 @@ def self_test():
     })
     arm("every module with a log_held site in d16-writes is in HOLD_MODULES",
         sorted(set(hold_mods) - set(HOLD_MODULES)), [])
+    arm("OPTION_KEYS matches tests/generality_matrix.py:OPTION_AXIS_KEYS",
+        sorted(OPTION_KEYS["combi_tank"]), ["CONF_COMBI_STORE", "CONF_DHW_COMBI_TANK_TYPE"])
     if fails:
         print("SELF-TEST FAILED\n  " + "\n  ".join(fails))
         return 1

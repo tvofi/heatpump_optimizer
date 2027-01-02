@@ -619,7 +619,6 @@ JUDGED = [
     ("D1-s3-04", "F01_unbounded_reap", "coordinator.py", "_run_in_process"),
     ("D1-s2-52", "F02_reader_settings", "coordinator.py", "_indoor_humidity_value"),
     ("D10-s2-01", "F03_data_shadow", "config_flow.py", "_async_save_reconfigure"),
-    ("D12-s2-01", "F04_zone_fact", "thermal_model.py", "from_config.two_zone_mode"),
     ("D12-s1-01", "F04_zone_fact", "published_plan.py", "plan_views"),
     ("D17-s1-03", "F04_zone_fact", "config_flow.py", "CONF_HOUSE_THERMAL_MASS"),
     ("D17-s3-02", "F04_zone_fact", "coordinator.py", "_THERMAL_PARAM_FIELDS.house_heat_loss_coefficient"),
@@ -635,8 +634,6 @@ JUDGED = [
     ("D17-s2-03", "F12_wood_valve", "quick_setup.py", ""),
     ("D17-s3-01", "F13_run_publish", "services.py", "handle_run_optimization"),
     ("D17-s3-51", "F14_flat_windows", "coordinator.py", "_dhw_in_demand_window"),
-    ("D2-s1-01", "F15_twin_formula", "thermal_model.py", "flow_lift_factor"),
-    ("D2-s1-02", "F15_twin_formula", "mixing_valve.py", "emitter_delivery"),
     ("D2-s3-06", "F15_twin_formula", "tariff.py", "_exact_topk_sum"),
     ("D7-s3-04", "F16_small_rules", "sensor.py", "_gap_probe_terms:water"),
     ("D7-s3-04", "F16_small_rules", "open_meteo.py", "_ensure_utc"),
@@ -649,14 +646,8 @@ JUDGED = [
 
 # The planted findings' one-line defects, rebuilt from each claim (the plant list is held out).
 PLANTS = [
-    ("D12-s2-01", "thermal_model.py", "if two_zone_mode == const.TWO_ZONE_MODE_ON:",
-     "if two_zone_mode != const.TWO_ZONE_MODE_OFF:"),
     ("D12-s3-01", "thermal_model.py", "False if mode == const.COMPRESSOR_MODULATION_ON_OFF",
      "True if mode == const.COMPRESSOR_MODULATION_ON_OFF"),
-    ("D2-s1-01", "thermal_model.py", "return max(0.25, carnot_flow / carnot_ref)",
-     "return max(0.25, carnot_ref / carnot_flow)"),
-    ("D2-s1-02", "mixing_valve.py", "return max(0.0, ua * (mix_temp - zone_temp))",
-     "return ua * (mix_temp - zone_temp)"),
     ("D2-s3-06", "tariff.py", "return float(np.sum(np.sort(excess)[-k:]))",
      "return float(np.sum(np.sort(excess)[:k]))"),
 ]

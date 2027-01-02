@@ -57,7 +57,8 @@
    "unit": "relative difference"
   },
   "band_model_gap": {
-   "value": null,
+   "value": 0.2,
+   "provisional": true,
    "unit": "share of C_real, per cell"
   }
  },
