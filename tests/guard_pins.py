@@ -20043,7 +20043,7 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         price_model, pump_arbiter, scenario_offer, store, store_schema, tariff, thermal_learning, thermal_model, wear,
     )
     from heatpump_optimizer import const, entry_config
-    NS, nan, inf, huge = SimpleNamespace, float("nan"), float("inf"), 10 ** 400
+    NS, nan, inf, huge, top = SimpleNamespace, float("nan"), float("inf"), 10 ** 400, sys.float_info.max
     params = thermal_model.ThermalParameters.from_config({})
     stamp, now = "2026-01-10T00:00:00+00:00", datetime(2026, 1, 10, tzinfo=timezone.utc)
     floor = draw_range.RUNNING_FLOOR_KW
@@ -20229,7 +20229,8 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
     setpoint = next(k for k in arbiter_record.SLOTS if k not in ("mode", "silent", *arbiter_record.NIGHT_KEYS))
     wrong_log = "ValueError"
     rows: dict[str, tuple] = {
-        "typed_number": (const.typed_number, [(2, 2), (2.5, 2.5), (nan, None), (huge, None), (True, None), ("2", None)]),
+        "typed_number": (const.typed_number, [
+            (top, top), (-top, -top), (int(top) + 1, None), (-int(top) - 1, None), (2, 2), (2.5, 2.5), (nan, None), (huge, None), (True, None), ("2", None)]),
         "typed_int": (const.typed_int, [(2, 2), (2.0, None), (True, None), ("2", None), (huge, None)]),
         "finite_floats": (const.finite_floats, [([1, 2.5], [1.0, 2.5]), ([], []), ([1, nan], None), ((1,), None), ("12", None), (None, None)]),
         "stored_count": (const.stored_count, [
