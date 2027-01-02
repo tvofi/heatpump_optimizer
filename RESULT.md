@@ -1,2 +1,3 @@
 INCOMPLETE
-Head 2d8ffb9ff2c1f202ef2e0ab7780321d4407c10b1: nine planted faults are running.
+Seat: pending. Head 2d8ffb9ff2c1f202ef2e0ab7780321d4407c10b1. Three-cycle runs done; followed days running.
+**Blocks so far.** `_expected_from_stored` still takes every setting that tells one kind of house from another out of production's own reader (`ThermalParameters.from_config`); only the settings of `PLAIN_PLANT` and `PLAIN_COMFORT` are read by the test itself. Planted and green on three-cycle houses of their kind: heat-exchanger figure of a combined tank ignored, wood coil ignored, on/off pump taken as modulating, second heat source priced at a tenth, lower floor's thermometer ignored.
