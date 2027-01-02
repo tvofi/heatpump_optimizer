@@ -555,7 +555,7 @@ _hpr_planted = _hp_run(_hp_E({"D": {"mode": "auto", "input_health": "ok", "curre
                                    "input_problems": [{"entity_id": "sensor.annas_room", "input": "indoor_temp_entity", "problem": "Annas words", "age_minutes": 3.0}],
                                    "heat_pump_signals": {"fault": True}}, "H": {"heat_pump_fault_entity": {"ok": True}},
                              "C": {"fault_text": "E7 at Anna", "quiet_set": True, "quiet": "quiet_off"}}))
-_hpr_text = _hp_report.report(_hpr_planted, {"indoor_temp_entity", "away", "house"}, "13.0.0")
+_hpr_text = _hp_report.report_text(_hpr_planted, {"indoor_temp_entity", "away", "house"}, "13.0.0")
 R.check("the report prints numbers and the program's own words alone: a planted name, fault text, hour, window or away state never leaves",
         not any(word in _hpr_text for word in ("anna", "Anna", "secret", "E7", "07:00", "7.25", "your_choice.away", "holds.quiet", "reason=away"))
         and "why_heat.heat reason=other" in _hpr_text and "sensors.problem role=indoor_temp_entity problem=other age=3" in _hpr_text

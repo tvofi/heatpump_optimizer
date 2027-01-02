@@ -143,7 +143,7 @@ def _linked(ev: Evidence, name: str) -> list[Part] | None:
     return None if link["last"] else one(CANNOT, "no_record")
 
 
-def prices(ev: Evidence) -> list[Part]:
+def price_row(ev: Evidence) -> list[Part]:
     if silent := _linked(ev, "price"):
         return silent
     if not ev("D.price_known_steps"):
@@ -535,7 +535,7 @@ def other_heat(ev: Evidence) -> list[Part]:
     return out or one(NOT, "none")
 
 
-def learned(ev: Evidence) -> list[Part]:
+def learned_row(ev: Evidence) -> list[Part]:
     """Never Fine: the program publishes its alarm, and no sign that it had anything to compare."""
     samples = ev("D.house_heat_loss_samples")
     if ev("D.insight.model_restart.drift_alarm"):
@@ -546,7 +546,7 @@ def learned(ev: Evidence) -> list[Part]:
     return paused + one(SHOWN, "as_learned" if ev("D.house_heat_loss_learned") else "learning", n=samples)
 
 
-def setup(ev: Evidence) -> list[Part]:
+def setup_row(ev: Evidence) -> list[Part]:
     """The last set-up check. Fine only where it compared something with readings."""
     unanswered, check = ev("C.unanswered"), ev("R.setup_check")
     out = one(SHOWN, "assumed", n=len(unanswered)) if unanswered else []
@@ -560,7 +560,7 @@ def setup(ev: Evidence) -> list[Part]:
     return out + one(FINE, "no_finding", proof, at=check["at"], n=check["judged"], open=check["unjudged"])
 
 
-def starts(ev: Evidence) -> list[Part]:
+def starts_row(ev: Evidence) -> list[Part]:
     """Never Fine: how many starts are too many is the pump maker's to say."""
     kept = ev("D.insight.compressor_starts") or {}
     if kept.get("month") is None:
@@ -673,7 +673,7 @@ def refused(ev: Evidence) -> list[Part]:
 PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("run_pump", "ABDEFGJK", run_pump),
     ("plan", "ABDFIK", plan),
-    ("prices", "EFGIK", prices),
+    ("prices", "EFGIK", price_row),
     ("forecast", "ABEIK", forecast),
     ("sensors", "ABCDEFIK", sensor_row),
     ("why_heat", "ABEFGK", why_heat),
@@ -684,12 +684,12 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("your_choice", "ABDEFGJK", your_choice),
     ("other_heat", "ABEF", other_heat),
     ("rooms", "ABC", rooms),
-    ("learned", "ABE", learned),
+    ("learned", "ABE", learned_row),
     ("hot_water", "DF", hot_water),
-    ("setup", "ABCDEJ", setup),
+    ("setup", "ABCDEJ", setup_row),
     ("plan_cold", "AC", plan_cold),
     ("plan_dhw", "D", plan_dhw),
-    ("starts", "EGH", starts),
+    (,
     ("electric", "E", electric),
     ("valve", "ABC", valve),
     ("bacteria", "DEG", bacteria),

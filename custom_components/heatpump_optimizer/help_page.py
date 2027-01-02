@@ -39,7 +39,7 @@ from .coordinator import plan_stale_limit_minutes
 from .drift import stored_age_seconds
 from .entry_config import EntryConfig
 from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
-from .help_report import report
+from .help_report import report_text
 from .inputs import entry_reader, read_room
 from .plan_step import PLAN_STEP_MINUTES
 from .schema_lib import vol
@@ -342,7 +342,7 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
     return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": _kept(src)}, symptom)
 
 
-def _filled(text: str, values: Mapping[str, Any]) -> str:
+def _with_values(text: str, values: Mapping[str, Any]) -> str:
     """``text`` with its values; one that names a value missing here still shows its words."""
     try:
         return text.format_map(values)
@@ -389,9 +389,9 @@ class _Words:
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
         if "given" in part.values:  # a notice's title takes its own values
-            values["notice"] = _filled(str(values["notice"]), part.values["given"])
+            values["notice"] = _with_values(str(values["notice"]), part.values["given"])
         text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
-        text = _filled(text, values)
+        text = _with_values(text, values)
         return f"{text} ({self.where(part)})" if admin and part.where else text
 
     def where(self, part: Part) -> str:
@@ -399,7 +399,7 @@ class _Words:
         if not isinstance(part.where, tuple):
             return str(part.where)
         key, given = part.where
-        return _filled(self._refusals.get(str(key), "-"), given)
+        return _with_values(self._refusals.get(str(key), "-"), given)
 
 
 def language_of(asked: Any, own: str) -> str:
@@ -453,7 +453,7 @@ async def troubleshoot(
     answer = {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
     if admin:
         integration = await async_get_integration(src.hass, const.DOMAIN)
-        answer["report"] = report(page, say.codes(), str(integration.version if integration else "-"))
+        answer["report"] = report_text(page, say.codes(), str(integration.version if integration else "-"))
     return answer
 
 
