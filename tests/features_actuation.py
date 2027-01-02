@@ -11387,24 +11387,25 @@ _tw_n1 = {(m, how, fault): _tw_run(_tw_outage, m, how, fault)
                                 ("boost", "clock", "prices"), ("boost", "presence", "solver"), ("auto", "presence", "prices"))}
 R.check(
     "an Away over while no plan can be made gives the pump back within the hour, in Comfort and Boost too, however it "
-    "ends; with a solver that fails these two have an action of their own",
-    all(got == ("auto", "off", "on", m, m, fault == "prices") for (m, _h, fault), got in _tw_n1.items()), f"{_tw_n1}",
+    "ends; these two have an action of their own, which asks no price",
+    all(got == ("auto", "off", "on", m, m, m == "auto") for (m, _h, _f), got in _tw_n1.items()), f"{_tw_n1}",
 )
 
 
 async def _tw_chosen(was, now):
-    """Whether the plan in hand is let go when ``now`` is chosen over ``was`` and no plan comes."""
+    """Whether the plan in hand is let go when ``now`` is chosen over ``was`` and no plan comes, and whose action runs."""
     r = await _TwRig().start()
     await r.call("set_mode", mode=was)
     await r.go(30)
     r.prices = _tw_solve.ok = False
     await r.call("set_mode", mode=now)
-    return r.held.void
+    return r.held.void, r.c._current_action.get("mode") == now
 
 
 _tw_moves = {(a, b): _tw_run(_tw_chosen, a, b) for a, b in (("auto", "economy"), ("auto", "comfort"), ("comfort", "auto"), ("auto", "auto"))}
-R.check("a mode chosen while no plan can be made lets the old plan go; null: two modes that share a plan, and no change",
-        _tw_moves == {("auto", "economy"): False, ("auto", "comfort"): True, ("comfort", "auto"): True, ("auto", "auto"): False}, f"{_tw_moves}")
+R.check("a mode chosen while no plan can be made runs its own action, or lets the old one go where it needs a plan; null: two modes that share a plan, and no change",
+        _tw_moves == {("auto", "economy"): (False, False), ("auto", "comfort"): (False, True), ("comfort", "auto"): (True, False),
+                      ("auto", "auto"): (False, False)}, f"{_tw_moves}")
 
 
 # -- a reload after a plan was let go ---------------------------------------------------------------

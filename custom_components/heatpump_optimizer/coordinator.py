@@ -2543,11 +2543,11 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 
 
 def _plan_let_go(coord: Any) -> bool:
-    """Whether the cycle has stopped actuating: a stale plan, in a plan mode or owed to another one (#5817, ``BoostState.void``).
+    """Whether the cycle has stopped actuating: a stale plan, in a plan mode or owed to another one (``BoostState.owes_plan``).
 
     The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
-    return bool(coord._plan_is_stale()) and ((mode := coord.plan_mode) in SOLVING_MODES or (mode != MODE_OFF and boost.held_for(coord).void))
+    return bool(coord._plan_is_stale()) and ((mode := coord.plan_mode) in SOLVING_MODES or (mode != MODE_OFF and boost.held_for(coord).owes_plan))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -3882,16 +3882,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
-            # #216 (D10-09): the raiser — the Tibber outage latch — already
-            # logged this failure once, at the severity its state machine
-            # chose (ERROR on the transition, DEBUG after). Re-logging it
-            # here, with a traceback, on every poll defeated the latch: a
-            # day-long outage printed the same ERROR on every cycle.
+            # #216 (D10-09): the raiser -- the Tibber outage latch -- has logged this
+            # failure once. Logging it here on every poll would defeat the latch.
             raise
         except Exception as err:
             _fail_update_held(err)
         finally:
-            if not (actuated or self._entry_released):  # failed read still hands back (#4398)
+            if not (actuated or self._entry_released):  # failed read still hands back (#4398), and a fixed mode asks no price (#5817)
+                await _best_effort_cycle_step(functools.partial(boost.carry_out, self, self.plan_mode, self._fixed_mode_action, self._actuate_plan), "Fixed mode skipped: %s")
                 boost.held_for(self).no_plan_came()
                 if _plan_let_go(self):  # what the plan's own rows hold is given back by the arbiter's pass alone
                     await _best_effort_cycle_step(lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s")

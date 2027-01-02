@@ -1993,9 +1993,8 @@ until somebody is back; the chosen mode stays selected.
 **`set_mode`** takes `mode`: `auto` (full optimization), `comfort` (hold the
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
 comfort floor to ride out expensive hours, never below 15 °C), `boost` (maximum
-heating power) or `off`. Chosen while no electricity price can be fetched,
-`comfort` and `boost` drop the plan at the next cycle: the heat pump runs on its
-own settings until a price comes.
+heating power) or `off`. `comfort` and `boost` need no electricity price: chosen
+while none can be fetched, they take over at once.
 
 **`set_boost`** starts, extends or stops one boost; the dashboard card's boost
 row calls it. `channel` (required) is `dhw` for hot water or `space` for space

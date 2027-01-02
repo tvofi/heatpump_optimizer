@@ -924,15 +924,19 @@ R.check(
 )
 
 
-# #5816: a frost hold stands in for the plan's OFF. Once the plan is let go no write ends it, so the hand-back
-# does, and the arbiter's next pass serves the pump's own control. #5817: a mode no cycle has carried out yet
-# still runs the plan's action, so that plan is let go too. The plant reads no outdoor sensor: the latch is set.
+# #5816: a frost hold stands in for the plan's OFF. No write comes to end it once the plan is let go. The
+# hand-back ends it, and the arbiter's next pass serves the pump's own control. #5817: Comfort and Boost ask no
+# price, so a cycle whose prices fail carries them out. Behind a cycle that hangs a stale plan, or Off's action, is let
+# go in them. The plant reads no outdoor sensor, which sets the frost latch.
+from heatpump_optimizer import manual_plan as _LG_PINS  # noqa: E402
 from heatpump_optimizer.const import MODE_BOOST as _LG_BOOST, MODE_COMFORT as _LG_COMFORT  # noqa: E402
 
 
-async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False):
+async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False, off=False, pause=None):
     """An idle plan step, then ``mode`` chosen, one cycle whose prices fail (or whose reads never return, and the
-    minute tick runs), and one pass: what the pump's switch, mode and flow read, the hold and its last noted run."""
+    minute tick runs), and one pass: the pump's switch, mode and flow read, the hold and its last noted run. ``off``:
+    Off is chosen before it and carried out. ``pause``: the mode's action was adopted under a pause of these
+    channels, which has ended."""
     hass = _r11ar_hass()
     c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(frost=frost), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
     await _r11ar_drive(c, duties="dd" + "-" * 30)
@@ -954,8 +958,16 @@ async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False):
     c._async_read_inputs = _reads
     try:
         c._last_optimization = now - (timedelta(hours=10) if stale else timedelta(minutes=5))
-        if mode is not None:
-            await c.async_set_mode(mode, refresh=False)
+        for m in [_MODE_OFF] * off + [mode] * (mode is not None):
+            await c.async_set_mode(m, refresh=False)
+            if m == _MODE_OFF:
+                _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
+                await c._actuate_plan()
+        if pause is not None:
+            dhw = _LG_PINS.PIN_OFF if pause == "both" else None
+            row = _LG_PINS.apply_fixed_pin(c._fixed_mode_action(), _LG_PINS.FixedPins(_LG_PINS.PIN_OFF, dhw, dhw is None), 0.0, 2.0)
+            _fh_coordinator.boost.adopt_plan(c, row)
+            await c._actuate_plan()
         await _start(c._async_update_data())
         if hung:
             await _start(arb.supply_tick(held, held.wiring))
@@ -981,37 +993,70 @@ for _lg_name, _lg_got, _lg_want in (
     ("#5816: ... behind a cycle that never returns, the minute tick does the same", _lg(hung=True), (_LG_OWN, False, True)),
     ("... null control: the plan five minutes old, the hold stays and so does its floor", _lg(stale=False), (_LG_HELD, True, False)),
     ("... null control: with the frost hold off, the switch the plan turned off comes back on", _lg(frost=False), (_LG_OWN, False, False)),
-    ("#5817: Comfort chosen in a price outage, the plan stale and the pump switched off by it: the switch comes on",
-     _lg(_LG_COMFORT, frost=False), (_LG_OWN, False, False)),
-    ("#5817: ... held on for frost, the hold ends", _lg(_LG_COMFORT), (_LG_OWN, False, True)),
-    ("#5817: ... Boost chosen gets Boost's own flow", _lg(_LG_BOOST), (("on", "Heating + DHW", "63"), False, True)),
-    ("#5817: ... and on a plan five minutes old too: it was made for a mode no longer in force",
-     _lg(_LG_COMFORT, frost=False, stale=False), (_LG_OWN, False, False)),
+    ("#5817: Comfort chosen in a price outage, the plan's step five minutes old and the pump switched off by it: the failed "
+     "cycle carries Comfort out", _lg(_LG_COMFORT, frost=False, stale=False), (_LG_OWN, False, False)),
+    ("#5817: ... held on for frost, the hold ends", _lg(_LG_COMFORT, stale=False), (_LG_OWN, False, False)),
+    ("#5817: ... Boost chosen gets Boost's own flow", _lg(_LG_BOOST, stale=False), (("on", "Heating + DHW", "63"), False, False)),
+    ("#5817: ... Off and then Comfort chosen: the hold Off left set does not come back", _lg(_LG_COMFORT, off=True), (_LG_OWN, False, False)),
+    ("#5817: ... a pause of heating and hot water ends in Comfort: the pump runs again", _lg(_LG_COMFORT, pause="both", frost=False), (_LG_OWN, False, False)),
+    ("#5817: ... a pause of heating alone ends in Comfort: heating is back", _lg(_LG_COMFORT, pause="heating", frost=False), (_LG_OWN, False, False)),
+    ("#5817: behind a cycle that never returns, Comfort chosen on a stale plan: the minute tick brings the switch on",
+     _lg(_LG_COMFORT, frost=False, hung=True), (_LG_OWN, False, False)),
+    ("#5817: ... Off and then Comfort chosen: the tick ends the hold", _lg(_LG_COMFORT, off=True, hung=True), (_LG_OWN, False, True)),
     ("... null control: Economy chosen on a plan five minutes old lets nothing go, the two share a plan",
      _lg("economy", frost=False, stale=False), (("off", "DHW (Hot Water)", "25"), False, False)),
+    ("... null control: on a plan five minutes old the tick lets nothing go",
+     _lg(_LG_COMFORT, frost=False, stale=False, hung=True), (("off", "DHW (Hot Water)", "25"), False, False)),
 ):
     R.check(_lg_name, _lg_got == _lg_want, f"{_lg_got!r} != {_lg_want!r}")
 
 
-async def _lg_gone_scn(mode, carried):
-    """Whether the plan is let go in ``mode``, its solve ten hours old, with ``mode``'s own action adopted or not."""
+async def _lg_gone_scn(mode, adopted):
+    """Whether the plan is let go in ``mode``, its solve ten hours old and the action adopted last ``adopted``'s."""
     c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
     await _r11ar_drive(c)
     _fh_coordinator.boost.adopt_plan(c, c._current_action)
     c._last_optimization = _fh_dt.now() - timedelta(hours=10)
+    if adopted is not None:
+        c._mode = adopted
+        await c._mode_moved()
+        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
     c._mode = mode
     await c._mode_moved()
-    _fh_coordinator.boost.held_for(c).no_plan_came()
-    if carried:
-        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
     return _fh_coordinator._plan_let_go(c)
 
 
-_lg_gone = [_asyncio.run(_lg_gone_scn(m, k)) for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF) for k in (False, True)]
+_lg_gone = [[_asyncio.run(_lg_gone_scn(m, k)) for k in (None, _MODE_OFF, _LG_COMFORT, _LG_BOOST)] for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF)]
 R.check(
-    "#5817: a plan owed is let go in Comfort and Boost until a cycle has adopted the mode's own action; null controls: "
-    "never after that, and never in Off, which hands back by itself",
-    _lg_gone == [True, False, True, False, False, False], f"{_lg_gone!r}",
+    "#5817: in Comfort and Boost a stale plan's action and Off's are let go; null controls: neither Comfort's nor "
+    "Boost's own is, and in Off nothing, which hands back by itself",
+    _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4], f"{_lg_gone!r}",
+)
+
+
+async def _lg_base_scn(way):
+    """Whether a plan is owed once Comfort is chosen, and after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    await c.async_set_mode(_LG_COMFORT, refresh=False)
+    chosen = _fh_coordinator.boost.held_for(c).owes_plan
+
+    async def _reads():
+        if way == "failed":
+            raise _fh_update_failed("no price covers now")
+
+    c._async_read_inputs = _reads
+    try:
+        c._pipeline.effects.fixed_mode() if way == "solve" else await c._async_update_data()
+    except _fh_update_failed:
+        pass
+    return chosen, _fh_coordinator.boost.held_for(c).owes_plan
+
+
+_lg_bases = {w: _asyncio.run(_lg_base_scn(w)) for w in ("cycle", "solve", "failed")}
+R.check(
+    "#5817: Comfort chosen owes the plan in hand no more time, and each way its own action is adopted pays that",
+    _lg_bases == dict.fromkeys(("cycle", "solve", "failed"), (True, False)), f"{_lg_bases!r}",
 )
 _lg_calls = []
 _fh_coordinator.frost_hold.let_go(_fh_coordinator.pump_arbiter.ArbiterState(), lambda: _lg_calls.append(1), True)

@@ -3931,7 +3931,7 @@ _P2_CYCLE = {
 #: Steps pinned in `_P2_FENCED` (subset of the cycle's fenced calls; #1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "_async_hand_back", "_async_restate_comfort", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "_async_hand_back", "_async_restate_comfort", "boost.carry_out", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",

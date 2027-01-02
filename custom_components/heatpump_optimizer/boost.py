@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 import math
 from functools import partial
-from collections.abc import Callable, Coroutine, Iterator, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Coroutine, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Protocol
@@ -54,6 +54,7 @@ from .const import (
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     MODE_AUTO,
     MODE_BOOST,
+    MODE_COMFORT,
     SOLVING_MODES,
     SPACE_PUMP_FLOOR_MARGIN_C,
 )
@@ -452,6 +453,16 @@ def plan_base(coord: Any) -> CurrentAction | None:
     return _PLAN_BASES.get(coord)
 
 
+async def carry_out(
+    coord: _BoostCoord, mode: str, action: Callable[[], CurrentAction], actuate: Callable[[], Awaitable[Any]],
+) -> None:
+    """Comfort and Boost in a cycle whose reads failed, as where no price covers now. Neither asks a price, so the
+    mode's ``action`` is adopted and written as in any cycle. A timed pause in it ends on time (#5817)."""
+    if mode in (MODE_COMFORT, MODE_BOOST):
+        adopt_plan(coord, action())
+        await actuate()
+
+
 def held_for(coord: Any) -> BoostState:
     """In-memory boost state for this coordinator, created on first use."""
     held = _STATES.get(coord)
@@ -728,8 +739,8 @@ async def mode_moved(coord: Any, mode: str, config: Any, *ledgers: Any) -> None:
     if was == mode:
         return
     held.mode_told = mode
-    # Two solving modes share a plan; any other change leaves the one in hand made for a mode no longer in force.
-    held.owes_plan = held.owes_plan or not {was, mode} <= set(SOLVING_MODES)
+    # Two solving modes share a plan, and two fixed ones heat alike; else what runs was made for a mode no longer in force.
+    held.owes_plan = held.owes_plan or not any({was, mode} <= set(alike) for alike in (SOLVING_MODES, (MODE_COMFORT, MODE_BOOST)))
     note_mode_change(coord, was, mode)  # #1935: the mode's settling tail
     await off_restore.async_mode_change(coord.hass, coord.entry, config, was, mode)
     if mode not in SOLVING_MODES:

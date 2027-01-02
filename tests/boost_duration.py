@@ -856,9 +856,9 @@ def _wish_debts() -> None:
         held.mode_told = was
         _run(boost_mod.mode_moved(coord, now, {}, ledger, ledger))
         moved[was, now] = held.owes_plan, len(told), held.mode_told == now
-    R.check("a change of the mode in force owes a plan unless both modes share one, and voids the promises only where the plan stops being what runs",
+    R.check("a change of the mode in force owes a plan unless both modes share one or both heat by a fixed rule, and voids the promises only where the plan stops being what runs",
             moved == {("auto", "economy"): (False, 0, True), ("economy", "auto"): (False, 0, True), ("auto", "comfort"): (True, 2, True),
-                      ("comfort", "auto"): (True, 0, True), ("boost", "comfort"): (True, 2, True), ("auto", "auto"): (False, 0, True),
+                      ("comfort", "auto"): (True, 0, True), ("boost", "comfort"): (False, 2, True), ("auto", "auto"): (False, 0, True),
                       ("comfort", "comfort"): (False, 0, True)}, f"{moved}")
     coord, home = _WCoord(), []
     for away in (False, True, True, False, False):
