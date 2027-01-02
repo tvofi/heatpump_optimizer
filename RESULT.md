@@ -1,4 +1,4 @@
-Design done: 1b6a46d7b290abe6921b8c04b4e0e9a6fe472c6f
+Design done: 260f032b892325d48deb5b06300f98a10ddfcc68
 
 Group R13-LOOK-BACK, seat look-back. The note is design.md on design/r13-look-back; its prototype and two harnesses are in spike/ there. No production code is handed over.
 
@@ -9,11 +9,13 @@ Group R13-LOOK-BACK, seat look-back. The note is design.md on design/r13-look-ba
 - Of the card's 51 drawn states 30 are the same byte for byte; the others are the large plan's, which gain the bar, and the history pan's.
 - The card is 245 lines shorter with one language, and its copied patterns are 16 before and 16 after.
 
-**Open, not measured**
-- The day record moved to d7448ece2b at 01:04Z and the prototype has not run on it. The one rule that head adds, for a quarter still under a debounce, is in the note and not in the prototype.
-- `tests/structure.py` and the architecture score had not finished on the last prototype. The run before was over by a long reader, since split, by five copies in the card, since removed, and by one line in const.py, which the build must pay.
+- The architecture score is unchanged (dS +0.0000). `tests/structure.py` is over by one line, the action's name in const.py, which the build must pay.
+
+**Open**
+- The reviewer's twelve objections are answered in the note's section 8: ten taken, one refused with its reason (12), and one still owed (9): no rendered preview exists yet, and the review asks for them before an approve.
+- For the coordinator: R13-DAY-RECORD should get the `sun` column while it is open (objection 4). The change is in the prototype.
+- What the objections added is in the note and not in the prototype: empty quarters between the last settled one and the clock, a quarter still under a debounce, a record that could not be read, the priced hours. The prototype has not run on the day record's newer head d7448ece2b.
 - The day of issue 4242 must be built as a test day, since no record holds it. Curves of two floors and of zones ran on made-up readings only, and the bar in no real browser.
-- The reviewer's ref held a commit without files at 01:28Z, 01:34Z and 01:35Z, so there was no objection to answer.
 
 **Decided in the owner's place**
 - The chart's past comes from the new record alone, and the old source goes at once, because two sources would give two figures for one quarter hour. A home that skips releases sees its past fill up again from the update, and after two days panning back reaches as far as today. Home Assistant's own history page still has the old days.
