@@ -22,3 +22,9 @@ entity.py:HeatPumpOptimizerEntity._data RETURN_DEL 6eeeba7b (pins "return self.c
 sensor.py:DHWTemperatureSensor.extra_state_attributes GUARD_OFF 1a418d57 (pins "if data := self.coordinator.data:", now "if data := self._data():")
 Shown by: PYTHONPATH=tests python3 -c "import mutation_table as m; print(m.completeness_problems(m.load_budgets(), m.inventory()))"
 For your planning: the head has 56 new sites without a row (base 0, cap 779), among them has_plan BOOLOP, in_force GUARD_OFF twice, enable_opened BOOLOP twice; I am running own mutants on those now and send what survives.
+13 1798852701 NOTE R13-SEAM-ENTITIES, live review. NOTE, head 7318f3cec6.
+README.md:665 now says that Input Problem's `waiting_for` "names each entity here that Home Assistant shows without a value". The code names fewer: waiting() (entity.py:360) lists the entities with a shut gate, which are the `unavailable` ones. Home Assistant also shows an entity without a value as `unknown`.
+Numbers, a house with every thermometer and hot water, settled: 4 entities unavailable, all 4 named; 8 unknown, none named. Among the 8 are Plan Optimization Score, which README.md:540 itself calls unknown while it waits, Away Return and six buttons never pressed.
+The wording of the commit before, "each unavailable entity", was exact; one word, `unavailable`, settles it.
+Shown by: seam_entities_live.py (result ref of this review) dump of house sensed, phase settled: the states against the attribute.
+Product code is the same as at 9c4d8447c6, so the 11 findings sent before stay settled.
