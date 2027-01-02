@@ -14202,7 +14202,7 @@ R.check("a cache written on the parameters keeps their stamp, and an assigned fi
 _hs_cfg, _hs_new = (_tr_ec.EntryConfig.from_mapping({**_KL_TWO, **more}) for more in ({}, {"indoor_temp_entity": "sensor.i"}))
 _hs_own, _hs_plain = type("Owner", (), {})(), _ze_topo.describe_setup(dict(_hs_cfg), "sv")
 _hs_got = [_ze_topo.held_setup(_hs_own, *a) for a in (
-    (_hs_cfg, "sv"), (_hs_cfg, "sv"), (_hs_cfg, "en"), (_hs_new, "en"), (_hs_cfg, "sv"), (dict(_hs_cfg), "sv"), (dict(_hs_cfg), "sv"))]
+    (_hs_cfg, "sv"), (_hs_cfg, "sv"), (_hs_cfg, "en"), (_hs_new, "en"), (_hs_cfg, "sv"), *[(dict(_hs_cfg), "sv")] * 2)]
 R.check("held_setup is describe_setup, built once per configuration and language; a plain dict is described anew",
         _hs_got[0] is _hs_got[1] and _hs_got[5] is not _hs_got[6]
         and all(_hs_got[i] == _hs_plain for i in (0, 4, 5, 6)) and _hs_plain != _hs_got[2] != _hs_got[3]
