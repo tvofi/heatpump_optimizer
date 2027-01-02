@@ -4,7 +4,7 @@
     PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_wood_cost_saving.py
 
 Owner ruling 2026-12-02: the saving subtracts the modelled wood heat times the
-configured firewood price per kWh. Three arms, each printing ``RESULT`` lines
+configured firewood price per kWh. Four arms, each printing ``RESULT`` lines
 and exiting non-zero on a failed assertion:
 
 * ``plan``: the planned saving of a six-hour solve with a two-hour fading burn

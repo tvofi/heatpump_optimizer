@@ -3,7 +3,7 @@
 
 Run: python3 -I tools/audit/seat/remerge_main_selftest.py
 
-Copies remerge_main.sh, pr_args.sh and gh_read.py into a throwaway repo beside a
+Copies remerge_main.sh and the files it uses into a throwaway repo beside a
 bare origin, with a fake `gh` and a fake tools/pr/app_push.sh that prints PUSHED
 unless REFUSE_PUSH is set. That is the detached case's refusal (the real one refuses a
 detached HEAD; remerge_main.sh now attaches the worktree with `checkout -B`
@@ -42,6 +42,14 @@ def sh(*a, cwd=None, env=None):
     return subprocess.run(a, cwd=cwd, capture_output=True, text=True, env={**throwaway_git_env(), **(env or {})})
 
 
+def seat_tools(r):
+    """What remerge_main.sh sources and runs, the name's files among them, copied to where it looks for them."""
+    for f in ("audit/seat/pr_args.sh", "audit/seat/seat_name.sh", "audit/seat/gh_read.py", "audit/seat/toolchain.py",
+              "ci/seats.py", "ci/ghapi.py"):
+        (r / "tools" / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(SEAT.parents[1] / f, r / "tools" / f)
+
+
 def case(root, script, detached, main_adds=None, env=None, promote=True):
     """One remerge of fix/x. main_adds: a path committed on the origin's main after the clone and,
     with `promote`, toolchain/stable moved to it, so the checkout holding the tools is behind the
@@ -64,9 +72,7 @@ def case(root, script, detached, main_adds=None, env=None, promote=True):
         sh("git", "commit", "-qm", name, cwd=o)
     sh("git", "branch", "toolchain/stable", "main", cwd=o)  # the promoted tools ref pr_tools_fresh reads
     throwaway_git_clone(o, r, "-q")
-    for f in ("pr_args.sh", "gh_read.py", "toolchain.py"):
-        (r / "tools/audit/seat").mkdir(parents=True, exist_ok=True)
-        shutil.copy(SEAT / f, r / "tools/audit/seat" / f)
+    seat_tools(r)
     (r / "tools/audit/seat/remerge_main.sh").write_text(script)
     (r / "tools/pr").mkdir(parents=True, exist_ok=True)
     (r / "tools/pr/app_push.sh").write_text(
@@ -139,9 +145,7 @@ def fork_case(root, script, mode, head_repo=FORK):
     refs = lambda: sh("git", "for-each-ref", "--format=%(refname) %(objectname)", cwd=o).stdout  # noqa: E731
     before = refs()
     throwaway_git_clone(o, r, "-q")
-    for f in ("pr_args.sh", "gh_read.py", "toolchain.py"):
-        (r / "tools/audit/seat").mkdir(parents=True, exist_ok=True)
-        shutil.copy(SEAT / f, r / "tools/audit/seat" / f)
+    seat_tools(r)
     (r / "tools/audit/seat/remerge_main.sh").write_text(script.replace("sleep 5;", ""))
     (r / "tools/pr").mkdir(parents=True, exist_ok=True)
     (r / "tools/pr/app_mint.sh").write_text(MINT)

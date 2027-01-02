@@ -13,7 +13,7 @@
 3. INTERFACE (U0c's): ci.yml's `tests` caller passes exactly the inputs
    tests.yml declares, and only secrets it declares; GitHub refuses a run
    whose caller passes an undeclared input.
-Then three plants, each of which one half must refuse, and the instrument's
+Then four plants, each of which one half must refuse, and the instrument's
 blind line on the third, measured.
 Prints one line per check; exit 0 only when the head passes 1-3 and every
 plant reads as stated.
