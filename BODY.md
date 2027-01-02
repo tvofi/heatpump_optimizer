@@ -25,7 +25,7 @@ Closes #5673
 
 ## Head
 
-11dc3065021fb0aa0bb3648482de4f0effc21466 (merge base 3f607d02fef1; merges cleanly with main 8cc5845e0bf2). Since 7da4cef51c13 the branch also took main (e33cc307) and a text-only commit; at this head `tests/entities.py` (3528 passed), `tests/doc_claims.py` (493 passed) and `tests/structure.py` (ratchet passed) were run whole with exit code 0; the other figures below are the earlier head's.
+ca34e95a6c09bc54f4516a6024721729587d6b71 (merge of main 8cc5845e0bf2; merges cleanly with main 307d9a2dff98). Since 7da4cef51c13: main taken twice and one text-only commit; `tests/features_actuation.py` conflicted (both sides appended a block at the end; both kept). At this head, run whole with exit code 0: `tests/entities.py` (3530 passed), `tests/doc_claims.py` (493), `tests/structure.py` (ratchet passed), `tests/features_actuation.py` (795), `tests/features_plan.py` (725). The other figures below are the earlier head's.
 
 ## Mutation proof
 
