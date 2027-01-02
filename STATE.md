@@ -11,5 +11,7 @@ Code: refs/heads/handoff-wip/r13-settings-table-wip. Base: origin/main 498967419
 - Carries left to the group that takes them: the dead weather feed's notice (R13-SEAM-FEEDS), the gap advisor's mean against peak (R13-INPUT-RANKING), a saving at flat prices (R13-HONEST-SAVING), class issues closing with a sweep (R12-CLASS-CLOSE-PRODUCT).
 - Ruled out: publishing no value for a dead tank sensor (a pinned test asks for its last number); round 12's D10-s1-03 (its lines are the assistant's, removed by the predecessor).
 - Live review notes 1 to 8 answered: the reset keeps the figures a kept mode needs and the mould guard with its sensor; Quick setup offers the valve answers it can finish; hours around the clock are no limit; a call that turns two zones on is told so; the three carries are named; an ignored notice stays ignored.
+- Live review note 8 (a valve commanded without its entity) is a rule of the judge with a notice. 96 new guards are pinned by a killing script; the mutation table passes.
 ## Next
-- full re-run at the head, mutation pins, clean commits with coordinator.py last, body, result
+- the recorded run of 39 scripts ends, its closures are merged, clean commits with coordinator.py last, the body, the result
+- next command if this box ends first: `DERIVE_LANES=4 ./tests/derive_closures.sh --scripts-from <scripts whose closure holds entry_config.py> --record-only --out-dir <dir>`, then `python3 tests/closure.py merge --in-dir <dir> --partial --allow-failures`
