@@ -2,7 +2,7 @@
 
 State read: handoff-wip/r13-repairs-joined c30f79a4c5 (main 33fe6194ce with tibber-home 156367a436, store-save f18e685fe3, loop-reading c626824436, block-floor c4e55564b1), and freq-split ba491cec00 with its repairs cfa21d5cc9 and a205e0a20c joined to it. The two merge without a conflict in product and documents; tests/closures.json and tests/structure_budgets.json conflict.
 
-No blocking finding. Nothing I saw speaks against v12.0.1, with one condition: freq-split goes in with its repairs (head a205e0a20c), not at ba491cec00.
+No blocking finding. Nothing I saw speaks against v12.0.1, with one condition: freq-split goes in with its repairs (a205e0a20c, or 38e8ece3d6, which only changes two tests on top of it), not at ba491cec00.
 
 ## Findings
 
