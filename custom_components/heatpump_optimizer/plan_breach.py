@@ -116,7 +116,7 @@ def breach_of(data: Mapping[str, Any] | None, kind: str) -> FloorBreach | None:
     ``None`` with no limit in force on it, and in a mode that does not solve:
     the figures there are the last solve's, of a plan the pump no longer follows.
     """
-    if not data or data.get("mode") not in SOLVING_MODES:
+    if not data or data.get("mode_in_force", data.get("mode")) not in SOLVING_MODES:
         return None
     info = data.get("predictive_info") or {}
     figure = info.get(_FIGURE[kind])

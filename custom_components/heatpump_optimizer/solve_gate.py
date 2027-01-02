@@ -540,7 +540,7 @@ async def async_optimize_now(coord: Any) -> str | None:
     """
     gate = gate_for(coord)
     gate.reason = None
-    if coord.mode not in SOLVING_MODES:
+    if coord.plan_mode not in SOLVING_MODES:
         gate.reason = await coord.async_run_optimization()
     await coord.async_refresh()
     if coord.last_update_success:

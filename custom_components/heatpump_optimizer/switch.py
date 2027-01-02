@@ -36,7 +36,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import boost, hybrid_source, pump_arbiter
+from . import away as away_mode, boost, hybrid_source, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
@@ -141,7 +141,7 @@ class AwaySwitch(_KeyedSwitch):
 
     @property
     def is_on(self) -> bool:
-        return bool(self.coordinator.away_state.override_active)
+        return away_mode.wish_of(self.coordinator) is not None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_away(active=True, refresh=False)
@@ -204,16 +204,11 @@ class TimedDutySwitch(_KeyedSwitch):
 
 def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) -> dict[str, Any] | None:
     """The running boost's (or block's) window for the card's countdown; ``None`` while off."""
-    start = held.started(channel, block=block)
-    now = dt_util.now()
-    if start is None or not (held.block_active(channel, now) if block else held.active(channel, now)):
+    wish = held.wish(channel, block=block)
+    if wish is None or wish.start is None or wish.until is None or wish.ended(dt_util.now()):
         return None
-    end = (held.blocked if block else held.until)[channel]
-    return {
-        "started_at": dt_util.as_utc(start).isoformat(),
-        "finishes_at": dt_util.as_utc(end).isoformat(),
-        "duration": str(held.length_of(channel, block=block)),
-    }
+    return {"started_at": dt_util.as_utc(wish.start).isoformat(), "finishes_at": dt_util.as_utc(wish.until).isoformat(),
+            "duration": str(wish.length)}
 
 
 def _cooling_unswitched(inp: Any) -> bool:
