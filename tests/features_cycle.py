@@ -2318,6 +2318,13 @@ try:
                 "the last known outdoor temperature, marked stale.", "the model's default outdoor temperature, marked stale."]
             and _sf_rank._weather.level_known, f"{_sf_waits} {_sf_said}")
 
+    for _sf_c in (_sf_kept, _sf_rank):
+        _sf_c._result = SimpleNamespace(predicted_indoor_temps=[20.0, 20.1], predicted_temp_steps=[20.0, 20.1], space_heat_power_steps=[1.0], dhw_power_steps=[0.0], optimal_setpoints=[1.0], step_starts=[_SF_T0, _SF_T0 + timedelta(minutes=30)], predicted_load_power=[0.4])
+        _asyncio.run(_sf_c._update_current_state())
+        _sf_c._record_accuracy()
+    R.check("the learner's next sample has the level of a house that knows it, and none where nobody does",
+            [c._pending_prediction and c._pending_prediction["outdoor"] for c in (_sf_kept, _sf_rank)] == [None, _sf_rank._ctx._current_state.outdoor_temperature], f"{[c._pending_prediction for c in (_sf_kept, _sf_rank)]}")
+
     # A forecast that has ended: its last day's shape, lifted to the live level; a thermometer still wins.
     _sf_day = [-10.0 + 4.0 * (h % 24 >= 12) for h in range(24)]
     _sf_ended = {shown: _sf_weather([_sf_rows(_sf_day), []], [-10.0, shown], [0, 30]) for shown in (1.0, None)}
@@ -2530,6 +2537,15 @@ def _sf_pump(fails):
     _asyncio.run(_sf_circ.command(hass, _sf_entry, _sf_entry.data, _sf_circ.DHW, True, "test"))
 
 
+_sf_sent = []
+with _ek_mock.patch.object(_sf_circ.off_restore, "async_arm", _ek_mock.AsyncMock(return_value=True)):
+    for _sf_word_of, _sf_had in (("off", None), ("off", True), ("unavailable", None), (None, None)):
+        _sf_hass = FakeHass({"switch.vvc": FakeState(_sf_word_of)} if _sf_word_of else {})
+        _sf_circ.commanded(_sf_entry).clear()
+        _sf_circ.commanded(_sf_entry).update({} if _sf_had is None else {"switch.vvc": _sf_had})
+        _asyncio.run(_sf_circ.command(_sf_hass, _sf_entry, _sf_entry.data, _sf_circ.DHW, True, "test"))
+        _sf_sent.append(len(_sf_hass.services.calls))
+R.check("a pump is sent a command it has not had, and none where it has it or cannot be reached", _sf_sent == [1, 0, 0, 0], f"{_sf_sent}")
 with _ek_mock.patch.object(_sf_circ.off_restore, "async_arm", _ek_mock.AsyncMock(return_value=True)), _SfWarnings() as _sf_said:
     for _sf_fails in (True, True, True, False, True):
         _sf_pump(_sf_fails)
