@@ -1,0 +1,53 @@
+"""Reviewer's mutants: each repaired line put back as it was at 8946bc1f8b, or taken out; card.mjs cut to helpers + this group's block."""
+import os, subprocess, sys
+R="WORK"; T=R+"/mt"; C="custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+src=open(f"{R}/wt/{C}").read(); t=open(f"{R}/wt/tests/card.mjs").read()
+i=t.index("\n}\n", t.index("let fails = 0;"))+3; short=t[:i]+"\n"+t[t.index("// R13-CARD-DRAWINGS"):]
+ret_new=src[src.index("  const onSecond = (z) =>"):src.index("  const second = segs.filter(")]
+ret_old='''  const returns = zones.flatMap((z) => segs.filter((s) => s.from === `${z}.out`)
+    .map((s) => [s.from, null, { riserCol: 6, riserOrder: s.to === "j_return_buffer_tank" ? 2 : 1 }]));
+'''
+dir_new='''    .some((z) => [B, `${B}_e`, "j_return_buffer_tank"].some((to) => hasSeg(segs, `${z}.out`, to)));'''
+dir_old='''    .some((z) => hasSeg(segs, `${z}.out`, B) || hasSeg(segs, `${z}.out`, `${B}_e`));'''
+ve=("lane: direct && processZoneParts(parts).length ? L.return : L.bottom","lane: L.bottom")
+M={
+"0 control":[],
+"1 returns by target":[(ret_new,ret_old)],
+"1 direct as before":[(dir_new,dir_old)],
+"1 valve bridge lane":[ve],
+"1 all three":[(ret_new,ret_old),(dir_new,dir_old),ve],
+"2 no value line":[("  if (narrow && (cut(value)","  if (false && (cut(value)")],
+"2 column from need":[("const colW = Math.max(SETUP_COL_W, Math.min(","const colW = Math.max(need, Math.min(")],
+"2 live rows not narrow":[("fitSlotRow(s.label, alts, inner, 12, narrow)","fitSlotRow(s.label, alts, inner, 12)")],
+"2 unset rows not narrow":[('[L("setup.not_configured")], inner, 12, narrow)','[L("setup.not_configured")], inner, 12)')],
+"3 editor columns from need":[("  if (editing && canvasPx > 0 && canvasPx < 3 * need + 120) need = SETUP_COL_W;\n","")],
+"3 editing not passed":[("Object.keys(stored).length > 0, editing);","Object.keys(stored).length > 0);")],
+"4 window not watched":[("        this._resizeObserver.observe(document.documentElement);\n","")],
+"5 editor frame after render":[("    this.layoutEditor.frame = drawn.frame;\n","")],
+"5 editor frame after refresh":[("      this.frame = drawn.frame;\n","")],
+"5 tidy drawn columns":[("layoutArrange(this.boxes.map((b) => ({ ...b, w: SETUP_COL_W })), ed.edges)","layoutArrange(this.boxes, ed.edges)")],
+"5 arrow key":[("[this.authoredX(box.x + dx), box.y + dy]","[box.x + dx, box.y + dy]")],
+"5 drag":[("this.authoredX(pt.x - ed.drag.dx)","Math.round(pt.x - ed.drag.dx)")],
+"5 page width":[('canvasPx: boxWidthPx(this.host, ".setup-canvas"),',"canvasPx: 0,")],
+"5 setup refit":[('const actual = boxWidthPx(this, ".setup-canvas") || setupWidthPx(this);',"const actual = 0;")],
+"5 replay width":[("replayHtml(st, cur, replayPx)","replayHtml(st, cur, 0)")],
+"5 replay refit":[("drifted = !!actual && replayWidth(actual) !== replayWidth(this._replayWidthUsed);","drifted = false;")],
+"5 replay panel":[("((W - 48) * h) / 24","(552 * h) / 24")],
+"5 lanes":[("(sources.indexOf(place) % 4)","0")],
+"5 targets":[("const unitsPerPx = canvasPx > 0 ? 1 : drawnWidth > 0","const unitsPerPx = drawnWidth > 0")],
+"5 zone tees":[('yRef: fed ? fed.to : "upper_zone.in"','yRef: "upper_zone.in"')],
+"5 zone risers":[("rules.push(...processZoneRisers(parts, segs, T));","")],
+"5 legend keys":[(".replay-leg svg { width: 26px; height: 8px; flex: none; }","")],
+}
+subprocess.run(f"rm -rf {T}; mkdir {T}; cp -a {R}/wt/. {T}/; rm -f {T}/.git",shell=True,check=True)
+open(T+"/tests/_rcd.mjs","w").write(short)
+env=dict(os.environ,PYTHONPATH=f"{T}/tests:{T}/tests/hastub:{T}/custom_components",PYTHONDONTWRITEBYTECODE="1")
+only=sys.argv[1:] 
+for n,rs in M.items():
+    c=src; bad=[a[:50] for a,_ in rs if c.count(a)!=1]
+    if bad: print(n,"NOT APPLICABLE",bad,flush=True); continue
+    for a,b in rs: c=c.replace(a,b)
+    open(f"{T}/{C}","w").write(c)
+    p=subprocess.run(["node","tests/_rcd.mjs"],cwd=T,env=env,capture_output=True,text=True); o=p.stdout+p.stderr
+    f=[l.strip()[6:190] for l in o.splitlines() if l.strip().startswith("FAIL")]
+    print(f"{n}: rc={p.returncode} ok={o.count('  ok ')} fail={len(f)} "+" || ".join(f) + ("" if f or not p.returncode else o[-300:]),flush=True)

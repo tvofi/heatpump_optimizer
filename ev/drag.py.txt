@@ -1,0 +1,20 @@
+s=open('WORK/reach.mjs').read()
+i=s.index("  const before = await read();"); j=s.index("  await ctx.close();")
+s=s[:i]+'''  const info = await page.evaluate(() => { const r = window.__card.shadowRoot, c = r.querySelector(".setup-canvas").getBoundingClientRect(), b = r.querySelector(".dlg-body").getBoundingClientRect();
+    const right = Math.min(c.right, b.right, innerWidth); return [...r.querySelectorAll(".setup-canvas .setup-box")].map((x) => { const z = x.getBoundingClientRect(); return [x.dataset.place, z.left, Math.min(z.right, right), z.top]; }); });
+  const moved = [];
+  for (const [place, l, r, t] of info) {
+    const pos = () => page.evaluate((p) => { const b = window.__card.layoutEditor.boxes.find((x) => x.place === p); return [b.x, b.y]; }, place);
+    if (r - l < 6) { moved.push(place + ":no part on screen"); continue; }
+    const a = await pos(), x = l + (r - l) * 0.28, y = t + 26;
+    const hit = await page.evaluate(([x, y]) => { let e = document.elementFromPoint(x, y); while (e && e.shadowRoot) { const n = e.shadowRoot.elementFromPoint(x, y); if (!n || n === e) break; e = n; } const b = e && e.closest(".setup-box, [data-place]"); return b && b.dataset.place; }, [x, y]);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let k = 1; k <= 6; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + 8 * k, y: y + 8 * k }] }); await new Promise((ok) => setTimeout(ok, 16)); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await new Promise((ok) => setTimeout(ok, 80));
+    const z = await pos(); await page.evaluate(() => { const e = window.__card.layoutEditor; const b = [...window.__card.shadowRoot.querySelectorAll("button")].find((q) => q.dataset.layoutReset !== undefined || q.dataset.layoutUndo !== undefined); if (b) b.click(); }); moved.push(`${place}[${Math.round(r - l)}px ${a}>${z}]:${z[0] !== a[0] || z[1] !== a[1] ? "moved" : "still(" + hit + ")"}`);
+  }
+  console.log(`${w} ${lang}: ${moved.filter((m) => m.endsWith(":moved")).length}/${info.length} | ${moved.join(" ")}`);
+'''+s[j:]
+s=s.replace("const pan = async","const _pan = async").replace("[[320,640],[344,740],[360,740],[375,667],[390,844],[430,932],[480,900],[540,720],[600,960],[667,800]]","[[320,900],[390,900],[480,900]]")
+s=s.replace("""scrollIntoView({ block: "start" });""","""scrollIntoView({ block: "start" });""")
+open('WORK/drag.mjs','w').write(s)
