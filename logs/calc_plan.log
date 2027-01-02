@@ -1,0 +1,58 @@
+cmd: python3 calc_plan.py
+window_start=2027-01-02T15:45:00+00:00 reset=2027-01-03T20:45:00+00:00 total_h=29.00
+agy_start_used=14.00% agy_rem=86.00% level_rate=2.9655%/h
+claude_seg_to_Sat 20:00Z: +13.0pts over 4.60h = 2.826 pts/h
+claude_seg_to_Mon 00:00Z: +27.0pts over 28.00h = 0.964 pts/h
+claude_seg_to_Wed 00:00Z: +13.0pts over 48.00h = 0.271 pts/h
+
+=== Opus verdicts/h under budget (pts/h) ===
+total=2.60 lead=0.25 avail=2.35pts/h -> 14.69 Opus seat-h/h | @0.75h=19.58 v/h | @1.5h=9.79 v/h | @2.5h=5.88 v/h
+total=2.60 lead=0.40 avail=2.20pts/h -> 13.75 Opus seat-h/h | @0.75h=18.33 v/h | @1.5h=9.17 v/h | @2.5h=5.50 v/h
+total=2.90 lead=0.25 avail=2.65pts/h -> 16.56 Opus seat-h/h | @0.75h=22.08 v/h | @1.5h=11.04 v/h | @2.5h=6.62 v/h
+total=2.90 lead=0.40 avail=2.50pts/h -> 15.62 Opus seat-h/h | @0.75h=20.83 v/h | @1.5h=10.42 v/h | @2.5h=6.25 v/h
+total=0.96 lead=0.25 avail=0.71pts/h -> 4.44 Opus seat-h/h | @0.75h=5.92 v/h | @1.5h=2.96 v/h | @2.5h=1.77 v/h
+total=0.96 lead=0.40 avail=0.56pts/h -> 3.50 Opus seat-h/h | @0.75h=4.67 v/h | @1.5h=2.33 v/h | @2.5h=1.40 v/h
+total=0.27 lead=0.25 avail=0.02pts/h -> 0.13 Opus seat-h/h | @0.75h=0.17 v/h | @1.5h=0.08 v/h | @2.5h=0.05 v/h
+total=0.27 lead=0.40 avail=0.00pts/h -> 0.00 Opus seat-h/h | @0.75h=0.00 v/h | @1.5h=0.00 v/h | @2.5h=0.00 v/h
+
+=== Active lead hours affordable Mon 00Z -> Wed 00Z (13 pts over 48h) ===
+lead_active=8h@0.25: lead_pts=2.00 left=11.00pts -> 68.8 Opus seat-h (45.8 verdicts @1.5h)
+lead_active=8h@0.4: lead_pts=3.20 left=9.80pts -> 61.2 Opus seat-h (40.8 verdicts @1.5h)
+lead_active=12h@0.25: lead_pts=3.00 left=10.00pts -> 62.5 Opus seat-h (41.7 verdicts @1.5h)
+lead_active=12h@0.4: lead_pts=4.80 left=8.20pts -> 51.2 Opus seat-h (34.2 verdicts @1.5h)
+lead_active=16h@0.25: lead_pts=4.00 left=9.00pts -> 56.2 Opus seat-h (37.5 verdicts @1.5h)
+lead_active=16h@0.4: lead_pts=6.40 left=6.60pts -> 41.2 Opus seat-h (27.5 verdicts @1.5h)
+github_pr_capacity conc=2 @75min = 1.60 PR/h = 46.4 PR/29h
+github_pr_capacity conc=3 @75min = 2.40 PR/h = 69.6 PR/29h
+
+=== Option C weighted schedule check ===
+tot_dur=29.00h tot_weighted_seat_h=146.38 implied_pct_per_pro_seat_h=0.5875% (cheap=0.2938%)
+total_pro_seat_h=99.75 total_cheap_seat_h=93.25
+  at 18:00 (17:00-18:00): +4.11% -> cum=23.2% (target level=16?)
+  at 20:00 (19:00-20:00): +3.82% -> cum=31.1% (target level=18?)
+  at 00:00 (23:00-00:00): +3.23% -> cum=44.9% (target level=22?)
+  at 06:00 (05:00-06:00): +2.94% -> cum=63.4% (target level=28?)
+  at 12:00 (11:00-12:00): +2.64% -> cum=79.9% (target level=34?)
+  at 18:00 (17:00-18:00): +2.35% -> cum=94.9% (target level=40?)
+  at 20:00 (19:00-20:00): +1.76% -> cum=98.7% (target level=42?)
+  at 20:45 (20:00-20:45): +1.32% -> cum=100.0% (target level=43?)
+final cum=100.00%
+
+=== Linear level-burn checkpoints (2.9655 %/h) ===
+  Sat 20:00Z: elapsed=4.25h linear_used=26.6%
+  Sun 00:00Z: elapsed=8.25h linear_used=38.5%
+  Sun 06:00Z: elapsed=14.25h linear_used=56.3%
+  Sun 12:00Z: elapsed=20.25h linear_used=74.1%
+  Sun 18:00Z: elapsed=26.25h linear_used=91.8%
+  Sun 20:45Z: elapsed=29.00h linear_used=100.0%
+
+=== Compare total seat-hours at same 86% budget ===
+  OptC 17:00-18:00 (t+ 2.25h): rate=4.11%/h cum=23.2%
+  OptC 19:00-20:00 (t+ 4.25h): rate=3.82%/h cum=31.1%
+  OptC 23:00-00:00 (t+ 8.25h): rate=3.23%/h cum=44.9%
+  OptC 05:00-06:00 (t+14.25h): rate=2.94%/h cum=63.4%
+  OptC 11:00-12:00 (t+20.25h): rate=2.64%/h cum=79.9%
+  OptC 17:00-18:00 (t+26.25h): rate=2.35%/h cum=94.9%
+  OptC 19:00-20:00 (t+28.25h): rate=1.76%/h cum=98.7%
+  OptC 20:00-20:45 (t+29.00h): rate=1.76%/h cum=100.0%
+rc=0

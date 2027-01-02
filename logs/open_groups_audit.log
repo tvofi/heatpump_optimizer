@@ -1,0 +1,13 @@
+cmd: python3 open_groups_audit.py <open-groups-0102.md> <g20-todo.json>
+open_groups_total=93
+  approved/merge=22
+  at_agy=26
+  review_queued/running=9
+  design_done/review=3
+  building=5
+  wait_plan_approval=15
+  wait_round_end_or_other=13
+g20_counts: {'total_open_tsv': 925, 'rows_jsonl_settled_pairs': 6078, 'settled': 0, 'open': 925, 'survived_to_check': 61, 'not_run': 864, 'survived_remaining_script_checks': 1452}
+g20_excluded_scripts: ['tests/backtest.py', 'tests/edge.py', 'tests/golden.py', 'tests/stress.py']
+g20_excluded_node_scripts: ['tests/card.mjs', 'tests/card_drift.mjs', 'tests/md_tables.mjs']
+rc=0

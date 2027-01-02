@@ -1,0 +1,5 @@
+cmd: python3 hygiene_check.py <stage>
+result_md_lines=13 (limit 20)
+files_checked=8 forbidden_hits=0
+VERDICT: PASS
+rc=0

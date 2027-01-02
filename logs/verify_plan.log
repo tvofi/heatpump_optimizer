@@ -1,0 +1,10 @@
+cmd: python3 verify_plan.py usage-plan-0102.md
+rows=30 tot_h=29.00 tot_pro=99.75 tot_chp=93.25 tot_w=146.375
+pct_per_pro_seat_h=0.587532 pct_per_chp_seat_h=0.293766
+cum_check=PASS final_calc=100.00% max_err=0.065%
+opt_A: pro=85.00 chp=123.00 weighted=146.500 implied_pct=86.1%
+opt_B: pro=115.00 chp=62.00 weighted=146.000 implied_pct=85.8%
+opt_C: pro=99.75 chp=93.25 weighted=146.375 implied_pct=86.0%
+lines=128 words=2709 bytes=18099
+VERDICT: PASS
+rc=0
