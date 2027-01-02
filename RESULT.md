@@ -13,7 +13,7 @@ Reviewed whole. Two blocking points, both small and outside the record. THERMOST
 - n5. The Away switch does nothing at the first press after a stored return time has passed. Carry: dismissed: the base does the same
 
 **A wish against its end**, own plant (`scripts/`): boost, block, Away by 15 faults (restart, reload, both, no price, failing solver, clock back and on, a second wish, over while down): none outlives, loses or shortens its end, but a boost after a clock set back and a restart, which keeps its length. Days of 23 and 25 hours: 0 min off. v12.0.0 there and back, 9 walks: ends kept, but n2.
-**Away over, no plan to be had:** 18 kinds of house by 5 cases: heat in 1 min by clock or hand, by presence at the next cycle (16 to 31 min; 61 with hourly cycles). Base, Auto by the clock: 91.
+**Away over, no plan to be had:** 18 kinds of house by 5 cases, 90 cells, in 76 of which the heat was held off before: heat in 1 min by clock or hand, by presence at the next cycle (16 to 31 min; 61 with hourly cycles). Base, Auto by the clock: 91.
 **Second copies left:** a hand-drawn plan's `expires_at`/`is_expired` (`manual_plan.py`); `mode_since` beside `mode_told` (`boost.py`). `Wish.ended`, `waits_for` and `plan_mode` have none. Carry: dismissed: the first is a plan and not a wish, the second holds a start
 **Checks:** 16 suites pass (`dst_checks` in its zone); 6 of 6 mutants red; drift against main: none unclaimed, none stale; merges clean with main. Not run: a real Home Assistant, the whole gate.
 Docs: switch in Off, `boost_waits`, Away in Comfort, set-point above 70 °C, tank block | away, boost, block, 70 °C, planned level, stale plan | b1's
