@@ -658,7 +658,7 @@ def notices(ev: Evidence) -> list[Part]:
     return [part(LOOK, "open", notice=key, given=given) for key, given in rest] or one(FINE, "none", ("R.notices.at",))
 
 
-def refused(ev: Evidence) -> list[Part]:
+def refused_row(ev: Evidence) -> list[Part]:
     """Never Fine: what was refused before the last start is not kept."""
     kept = ev("R.refused")
     if kept is None:
@@ -696,7 +696,7 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("saving", "E", saving),
     ("efficiency", "E", efficiency),
     ("notices", "ABCDEFGHIJK", notices),
-    ("refused", "JK", refused),
+    ("refused", "JK", refused_row),
 )
 
 
