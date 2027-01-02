@@ -1,13 +1,13 @@
-# Findings on design/r13-one-record, read at c483432b4e47
+# Findings on design/r13-one-record, read at 75aa7124c92b, where it is frozen
 
-Each: who meets it, what happens, the smallest change, the test. "Run" means on the note's own spike/jobs.py (0d634ab372) or on the base's own code.
+Each: who meets it, what happens, the smallest change, the test. "Run" means on the note's own spike/jobs.py at that commit or on the base's own code.
 Your section answers the first version's six; here they are 1, 2, 9, 5, 6 and 11. The numbers below are those of the later versions.
 
-**Closed at c483432b4e47:** 1 and 5 (both run again: a draft leaves the job held, both lines are refused), 2, 8, 9, 11, and most of 13 (the log names kind and subject) and 17 (the successor's brief, `ASKED`).
+**Closed at 75aa7124c92b:** 1 and 5 (both run again: a draft leaves the job held, both lines are refused), 2, 8, 9, 11, and most of 13 (the log names kind and subject) and 17 (the successor's brief, `ASKED`).
 
 ## Open, blocks
 
-24. **NEW, from the answer to 1. Part 1. A sign of life after `done` takes the verdict back.** Run: `done`: RETURNED. Then `say "one more word"`, no folder: the board is empty, the pass never closes it, and the verdict is unseen again. Seats do write after their result: claim.sh gives every brief a last step for that, and a `wait` left running writes by itself.
+24. **NEW, from the answer to 1. Part 1. A sign of life after `done` takes the verdict back.** Run: `done`: RETURNED. Then `say "one more word"`, no folder: the board is empty, the pass never closes it, and the verdict is unseen again. Today's wait_for.sh knows the case and sends no sign of life once `done` is posted; `say` and `wait` of the note have no such stop.
     Change: the result stands while RESULT.md at the tip is the one `done` pushed; only a `say` that changes RESULT.md takes it back. Test: `done`, then a bare `say`: still RETURNED; `done`, then `say` with another RESULT.md: held.
 
 3. **Part 1. "Only the seat that holds the job writes it" is checked nowhere.** Run, still so: one seat holds `fix-x`; another calls `done fix-x`: accepted, RETURNED, and the lead's message "STOP" is shown to the other seat and counts as read. The holder's next `say` prints nothing. One wrong id typed is enough.
@@ -21,7 +21,7 @@ Your section answers the first version's six; here they are 1, 2, 9, 5, 6 and 11
 
 6. **What is left, part 1.** cloud_dispatch.py:448-452 tells each design reviewer to run `bus.sh push-design-verdict`, which 1b removes, while prompts change in part 3. Move that prompt to 1b. And part 3: replan.py:1023-1056 takes `dispatch/<topic>` as its sign that a group is being worked on; it is not in the list.
 
-7. **What is left, part 3. "In-progress from the claim until `derive_done` says done" is too long.** A group of several parts, this one for instance, reads `in-progress` after its first merge, with nobody at work and its next part never called ready. And `derive_done` gives a merged group with an open carry the word `carries-open`, which is not done: 7 groups of the plan stand there now, and each would count as live against the cap.
+7. **What is left, part 3. "In-progress from the claim until `derive_done` says done" is too long.** A group of several parts, this one for instance, reads `in-progress` after its first merge, with nobody at work and its next part never called ready (run on ledger.py: `design_builds` prints nothing at `in-progress`). And `derive_done` gives a merged group with an open carry the word `carries-open`, which is not done: 7 groups of the plan stand there now, and each would count as live against the cap.
    Change: `in-progress` while its newest fix job is live, or ended `Done: <commit>` and that commit is not on main yet; after that the file and `derive_done` speak. A reader that cannot see the queue keeps the word in the file and says so. Test: two parts, the first merged: owed again; `carries-open` stays.
 
 ## Open, should change
@@ -42,7 +42,7 @@ Your section answers the first version's six; here they are 1, 2, 9, 5, 6 and 11
 
 20. **A seat behind the courier cannot claim.** `take` must hear from origin at once whether it won. The courier pushes later, tonight more than ten minutes. Two such seats both begin the work, and the delay alone comes near the 30 minutes of SILENT. Change: the lead names the holder in `add`, or the courier makes that one push with its lease and the seat waits for the answer. Test: two of them and one job.
 
-21. **Edges.** The group stands after R13-LOOPS-end and R13-ROSTER-derived-done; the note names neither. Part 1 "waits for nobody" yet takes `Seat:` from seat_name.sh and `Not:` from seats.py, both of R13-GATE-writer-reviewer (on main now: absent). "The pass that calls the relay today" is tick_loop.sh: name it, and standing-dispatch.md:19, which changes with it.
+21. **Edges.** The group stands after R13-LOOPS-end and R13-ROSTER-derived-done; the note names neither. Part 1 "waits for nobody" yet takes `Seat:` from seat_name.sh and `Not:` from seats.py, both of R13-GATE-writer-reviewer and not on main yet: an edge, or `Seat: unknown` until they are. "The pass that calls the relay today" is tick_loop.sh: name it, and standing-dispatch.md:19, which changes with it.
 
 22. **The first promise is measured before and never after.** 32 to 265 minutes from an approval to `design-verdict/` is the reason for part 1. Change: one line in the order: two days after part 1, every design review since, from return to close, with a limit, read from the queue's log.
 
