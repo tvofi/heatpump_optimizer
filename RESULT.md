@@ -10,7 +10,9 @@ PREP.md beside this file is the builder's text: per finding, card and carry its 
 5. Three classes, not two, are counted by the ratchet and `open` in the ledger (measured): N-objective-as-money, N-orphan-doc and N-instrument-locator. checks-say-red refuses an `open` class that names a detector, so status and detector move in one commit.
 6. The control of p2_fact_twice.py ends in an assertion on its first plant (exit 1); three of its five anchors are found 0 times (both measured), and no gate step runs it.
 7. The comma in the new "uncrossed" sentences separates levels in D16 and joins one level in D4: a universe read from the briefs counts wrong by one.
-8. The group's file list lacks eleven files or folders it must touch.
+8. Setting band_model_gap to 0.2 alone reddens its reader's self-test: regret_oracle.py's arm :672 expects `undecided` from this tree (read).
+9. The two rules to be linked have, by the ledger's own reasons, no class that holds an instance (read): the planner has to name the classes.
+10. The group's file list lacks eleven files or folders it must touch.
 
 ## Followed and found right
 At main: 73 sites, 1022 cells, 240 levels, 6 surfaces, 4 solve-state lines, 41 levels without an observable. The six ledgers hold 199, 198, 152 and 132, 67, 123 rows. The four accepted cards and both carries are unbuilt.
