@@ -4,7 +4,7 @@ Base `c4e55564b1c1` (R13-FIX-BLOCK-FLOOR) joined with main `33fe6194ce`; ADR-R13
 
 ## The record
 
-One row per kind, in the new `wishes.py`. Boost, block and away are built here. The last three are shown on the prototype by adding exactly these rows, and are their own groups' to build.
+One row per kind, in the new `wishes.py`. Boost, block and away are built here. Which sentences of the three other notes this replaces: `replaces.md`. The last three are shown on the prototype by adding exactly these rows, and are their own groups' to build.
 
 | kind | targets | lies on | no end | mode | asks for a cycle | waits for, in the order told | figures |
 |---|---|---|---|---|---|---|---|
@@ -77,7 +77,7 @@ Base = the tree without the prototype; round 1 = its prototype; the reviewer's s
 
 ## Cost
 
-`tools/audit/archscore/`: dS +0.568 (`coordinator_private_reach` 2 to 1), yet `coord_footprint` 2070 to 2094 is a rise, for the new functions handed the coordinator; the pull request names it. Structure: `class_excess_loc` +17, `module_excess_loc` +18, `name_kept_members` +1 over budget. To pay in the files touched: `standing` and the body of `_mode_moved` as functions beside `begin_cycle`, and `_resolve_away`'s call of `away.resolve` moved into `away.py`. No raise is asked for.
+`tools/audit/archscore/`: dS +0.568 (`coordinator_private_reach` 2 to 1); the verdict is still "worsens", because `coord_footprint` 2070 to 2094 is a rise, for the new functions handed the coordinator; the pull request names it. Structure: `class_excess_loc` +17, `module_excess_loc` +18, `name_kept_members` +1 over budget. To pay in the files touched: `standing` and the body of `_mode_moved` as functions beside `begin_cycle`, and `_resolve_away`'s call of `away.resolve` moved into `away.py`. No raise is asked for.
 
 ## Commits
 
@@ -87,7 +87,7 @@ First pull request: 1 the record, its table, one door, the reader (#5100); 2 `pl
 
 Failing first, in `features_actuation.py`: each row above; days of 23 and 25 hours and two equal ends (rtw-2); `power_normalized` with both boosts (rtw-1); a later release's kind in the store; the way back to v12.0 and forward; a test kind per value of `lies_on` in a patched `KINDS`, so that the table is pinned and not three kinds. Mutate: each column's reader, both sides of `ended`, `cycle or`, the order of `waits`, `put`'s house rule, the tie in `next_wake`, `owes_plan`/`void` and where they clear, the mark, the group fallback. A check in `tests/entities.py` names the allowed raw `_mode` reads.
 Checks that change, with round 1's reasons: `features.py` (boost beside hot water 5.8 kW; 55 C above 70; the Away store's five), `boost_duration.py` D12 E7. `finite_boundary.py`: the Away file's empty payload carries `wish`, and `apply_override_payload` takes the coordinator.
-Run unmodified over an adapter for the old names: @@RAN@@
+Run unmodified over an adapter for the old names: `features_surface` (1479), `features_cycle`, `features_dhw`, `guard_pins`, `block_duty`, `manual_plan` green; `boost_duration` moves 2 of 75 (one through the adapter alone), `finite_boundary` the one above. `features_actuation`: 766 of 767; the last caught a fault of this prototype (a first zone group without a radiator lost the house's thermometer), cured, and its 18 cells pass; the whole script was not run again. `features_plan` and `features.py` were not run to their end.
 
 ## On updating
 
@@ -96,4 +96,4 @@ Running boosts, blocks and Away go on. Back to an older release: Away off, boost
 ## Neighbours
 
 Files: the roster's, and `away.py`, `datetime.py`, `entity.py`, `legionella.py`, `plan_breach.py`, `pump_arbiter.py`, `solve_gate.py`, `store_schema.py`. HOT-FILES: `coordinator.py` after R13-SEAM-WRITE-DOOR, before R13-SEAM-HOLD-LEDGER; `wishes.py`, `boost.py`, `store_schema.py`: this, R13-THERMOSTAT, R13-PAUSE, R13-HOT-WATER-WISH; the three rows do not touch each other. R13-NZONE-ACTUATION gets a wish (`asked`) and a floor (`zones_read`) per group. R13-FIX-STORE-SAVE changes `persist`: keep both sides. R13-CARD-HOUSE shows `boost_waits`.
-Not measured: mypy, goldens, a real Home Assistant. A clock put ahead by hand ends a plan's wish at the next cycle, up to one interval late.
+Not measured: 25 h days on this prototype, mypy, goldens, a real Home Assistant. A clock put ahead by hand ends a plan's wish at the next cycle, up to one interval late.
