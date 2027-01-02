@@ -45,3 +45,4 @@
 1798891349 HB waits for done-harness_headers
 1798891454 HB alive
 1798891465 CKPT all done but harness_headers: one CPU-cost red from this slow box, base over the limit too snapshot d26252b206e0
+1798891575 DONE finished: INCOMPLETE, no blocking point; harness_headers.py needs exit 0 on a normal-speed host
