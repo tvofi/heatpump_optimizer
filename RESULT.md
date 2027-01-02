@@ -1,6 +1,6 @@
 INCOMPLETE
-R13-SETTINGS-TABLE, second reader, from the home's side. Read and probed at 62509fb9bc87593d579d1fb95ffec546b4706e2b.
-The branch had moved to 4fe52c8cbc5a at 01:29Z. Nothing below is checked against that head. None of it was sent to the builder as a note.
+R13-SETTINGS-TABLE, second reader, from the home's side. Read at 62509fb9bc87593d579d1fb95ffec546b4706e2b. Findings 1 to 4 probed again at 9f84a6059ef4801184496210aa911e36d0e7fe6f, where they still hold.
+Between the two heads one rule (a commanded valve needs its entity), its texts and one line of docs were added. None of the findings was sent to the builder as a note.
 "Probe" means a small call of the real functions, without Home Assistant. "Read" means followed in the code only. No suite and no mutant was run.
 
 ## Findings, heaviest first
@@ -10,15 +10,15 @@ The branch had moved to 4fe52c8cbc5a at 01:29Z. Nothing below is checked against
 - Happens (probe): the entity and its unit stay, the limit becomes none, the heating ceiling becomes 55.
 - Follows (read): full planned power writes up to the heating ceiling, now 55 (pump_arbiter.py:751, 760-769). A boost writes the entity's own maximum, up to 70, because only a ceiling other than 55 caps it (pump_arbiter.py:730-740).
 - Should: the typed limit stays with the entity. Its help calls it the highest value the pump accepts, and it has no shipped value. That is the change's own rule for what a reset keeps (setting_ranges.py:600-602), but `READ_BY` lists only entities that are read, and this one is written. The ceiling has a shipped value, so the rule drops it, with the same harm here.
-- Not settled: whether Pump duty control stays at Control through the reset. If it does not, the harm comes when the person turns it on again. The reset page names the unit as kept and does not name the limits.
-- main: not probed, the probe does not load there. The kept list looked the same when read.
+- When: the reset also turns Pump duty control off (probe), so nothing is written at first. The harm comes when the person turns it on again with the limits gone. The reset page names the unit as kept and does not name the limits.
+- main has it too (probe at 33fe6194ce6).
 ### 2. A comfort weight v12.0.0 had raised stays raised after the update (probe: v12.0.0's learner, then this head's)
 - Who: comfort learning on, a typed weight under 1, and at least one learning step taken in v12.0.0.
 - Input: weight 0.5, 14 quiet days in v12.0.0, its stored data given to this head's `ComfortLearner.from_dict`.
 - Happens: v12.0.0 stored 1.0, its old lower bound, although the evidence asked for less. This head loads 1.0 and uses it. A fresh install uses 0.5.
 - Should: a stored value that is only the old bound gives way to the typed one. The upgrade leaves the weight to `from_dict` (store_schema.py:306), which only clips it to the new range.
 - It wears off with quiet days. Estimate from the run at weight 5, which fell to 3.78 in 14 days: about five weeks.
-- Touches D7-s3-02 (#5397). A home with no learning step yet stored 0.5 and is right (read). main: not run.
+- Touches D7-s3-02 (#5397). A home with no learning step yet stored 0.5 and is right (read). main still has the original fault: a typed 0.5 is used as 1.0 (probe).
 ### 3. Quick setup stores one sensor for both tank and loop without refusing it (probe)
 - Who: a home with a buffer tank that picks the same sensor in both places in the wizard.
 - Happens: the sensors page accepts the pair, because no volume is known yet. Quick setup then stores 500 L and does not ask the judge. The pair is now the faulty one (`standing` names it).
@@ -43,8 +43,8 @@ The branch had moved to 4fe52c8cbc5a at 01:29Z. Nothing below is checked against
 ## Findings of the group (read unless a probe is named above; for none did I check that its test fails without the fix)
 - Built: D12-s2-02 #5223, D12-s3-73 #5099, D17-s2-73 #5107, D17-s3-72 #5111, D17-s3-76 #5113, D4-s2-05 #5276, D7-s4-02 #5407.
 - Built with a gap: D7-s3-02 #5397 (finding 2), D15-s2-80 #5467 (finding 3), D4-s2-02 #5169 (finding 4).
-- Partly checked: D10-s2-73 #5172 (fixed English gone from services and coordinator, not counted across the tree), D4-s2-76 #5304 (groups there, labels not checked).
-- Not checked: D17-s3-73 #5147 (services.yaml bounds), D4-s2-08 #5149 (texts), D4-s2-75 #5325 (services.yaml translation keys).
+- Closed by a count (probe): D10-s2-73 #5172 (15 raised errors, none with fixed English), D4-s2-75 #5325 (every service choice has its words in six languages). Partly checked: D4-s2-76 #5304 (groups there, labels not checked).
+- Not checked: D17-s3-73 #5147 (its two fields), D4-s2-08 #5149 (the three second-source texts).
 
 ## Carries
 - Built (read): "Tibber" in the recovery line, VAT and surcharge in `series_error`, wood tank "no" with a new probe, the valve suggestion that came late with two zones (its test not looked at), the reset pairs (but see finding 1).
@@ -53,4 +53,4 @@ The branch had moved to 4fe52c8cbc5a at 01:29Z. Nothing below is checked against
 
 ## Homes
 No home was walked hour by hour. Tried at settings level only: weight 0.5 with learning on from v12.0.0, one sensor in both places through quick setup, a typed water limit through a reset, the fee catalogue.
-Left: the head 4fe52c8cbc5a; findings 1 to 4 on main; Pump duty control through a reset; the eight homes with restart, missing sensor, own change and first day; whether each finding's test fails without its fix; everything marked not checked; the diffs of services.yaml, translations, docs, zone_flow.py and setup_page.py.
+Left: the new valve rule; Pump duty control turned on again after a reset; the eight homes with restart, missing sensor, own change and first day; whether each finding's test fails without its fix; everything marked not checked; the diffs of docs, zone_flow.py and setup_page.py.
