@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 0974c12c84..6161b85973 100644
+index 0974c12c84..9752f84627 100644
 --- a/README.md
 +++ b/README.md
 @@ -272,10 +272,7 @@ list below is what no install gets, and the limits of each path:
@@ -44,7 +44,7 @@ index 0974c12c84..6161b85973 100644
  | Learning Model Status | — | Learning, Learned or Needs attention: whether the heat-loss learner has evidence, or the COP health watch has raised an alarm | Diagnostic; the attributes hold each learner's value, sample count and learned flag — heat loss in W/K, lower floor, solar aperture, tank cooling, COP — and, kept out of the recorder, the hourly internal gains, the capacity envelope and system identification, whose heat-loss figure is on the configured zone total and so reads below `heat_loss_w_per_k` once a two-zone house's learned lower-floor ratio rises above 1; the card's Health tab draws them |
  | Learning Observed COP | — | Efficiency from measurement rather than the nameplate curve | Needs measured power |
  | Measured Power | kW | Real electrical draw, with the commanded power alongside | Disabled by default; unavailable until a power or energy entity is configured |
-@@ -640,7 +638,7 @@ It also carries the one compatibility duplicate: Upper Floor
+@@ -640,10 +638,11 @@ It also carries the one compatibility duplicate: Upper Floor
  Temperature republishes Indoor Temperature, so it ships off even though the
  ordinary install can produce its number.
  That list assumes hot water itself is configured. Without a hot water tank
@@ -52,8 +52,13 @@ index 0974c12c84..6161b85973 100644
 +(Finish setup now, or Quick setup with no tank) eight more are disabled by
  default too, there being no hot-water plan, cost or schedule to report: DHW
  Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW
- Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
-@@ -852,8 +850,7 @@ What the coordinator does in one interval, in order, is drawn step by step in
+-Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
++Heating Schedule, DHW Setpoint Advisor, Plan DHW Heating (next 24 h), and the
++switches DHW Boost and Block DHW.
+ 
+ ### Binary Sensors (6 total)
+ 
+@@ -852,8 +851,7 @@ What the coordinator does in one interval, in order, is drawn step by step in
  The prices come from Tibber or your price sensor, and the horizon is longer than the published one.
  For the unpublished tail the integration uses a diurnal shape learned from your own history, kept separate for weekdays and weekends. It never displaces a published price with an estimate, and the card shades the estimated stretch so you can see what rests on a guess.
  
@@ -63,7 +68,7 @@ index 0974c12c84..6161b85973 100644
  temperature, wind and precipitation: wind raises convective loss and rain raises
  the envelope's U-value. Irradiance is the exception because most weather integrations never publish it. Three sources are tried in priority order: a configured local irradiance sensor, then Open-Meteo if you opt into it, and finally the weather entity's own forecast (the default).
  Whichever wins is turned into solar gain through your window area, orientation
-@@ -864,9 +861,7 @@ tank, with two zones when you have them. Where you have a real floor-return
+@@ -864,9 +862,7 @@ tank, with two zones when you have them. Where you have a real floor-return
  sensor the slab estimate leans on it rather than on the model alone, and where
  you have a lower-floor thermometer the zone is measured instead of inferred.
  
@@ -74,7 +79,7 @@ index 0974c12c84..6161b85973 100644
  
  What comes out is then checked before it is applied. Manual pins are honoured
  where they are safe and released where they are not. The peak guard needs two
-@@ -1135,10 +1130,10 @@ floating-point results do not reproduce across machines.
+@@ -1135,10 +1131,10 @@ floating-point results do not reproduce across machines.
  
  **This makes a hand-written pull request harder than it would otherwise be.**
  
@@ -503,7 +508,7 @@ index 31defe5471..5dbde0d0d0 100644
  carries the week and those
  results. While the collection runs it also records, once a minute, the reading
 diff --git a/docs/dashboard-card.md b/docs/dashboard-card.md
-index 1c7af5feab..ffe7bb3318 100644
+index 1c7af5feab..61ffeebb6e 100644
 --- a/docs/dashboard-card.md
 +++ b/docs/dashboard-card.md
 @@ -46,7 +46,8 @@ protanopia or tritanopia, and every series reads at 3:1 against its panel.
@@ -770,7 +775,7 @@ index 1c7af5feab..ffe7bb3318 100644
  - **The valve target.** The mixing valve's recommended target, which carries no
    money figure and so follows the priced rows. **Apply** appears only when the
    valve holds a manual setpoint, and calls `assign_entity` with it.
-@@ -706,16 +698,15 @@ on the Health page names which. The pill appears once that sensor has a state.
+@@ -706,18 +698,17 @@ on the Health page names which. The pill appears once that sensor has a state.
    <img alt="The Health tab: a Plan column solved 12 minutes ago with the next solve, its 96 steps and the solve time, and a Still learning column with savings waiting for the first month with a booked saving; an Inputs row with a stale outdoor temperature sensor (its age and its limit) and fresh indoor and hot-water sensors; a What the model has learned block whose rows each carry a value, their evidence in words and a bar: house heat loss 142 W/K, not observable without a power or heat meter, solar gain at a window scale of 1.15 and still learning, hot-water tank cooling at 0.9 °C per hour, heat pump efficiency normal at a COP scale of 0.97, and a 24-bar internal-gains strip peaking around 18:00; a Something looks wrong? row with a Download diagnostics button, a Debug collection row with a Start button, and the six-item first-plan checklist, three ticked, with Assign on the power meter and Show on the insight sensors" src="img/card/health-light.png">
  </picture>
  
@@ -789,8 +794,11 @@ index 1c7af5feab..ffe7bb3318 100644
 -  by the sensor. A sensor that has a value is not listed; with nothing waiting
 +  **Still learning** lists default-enabled sensors waiting for evidence, with reasons in words. They cover savings (first month with a booked saving), heat pump COP (power meter plus runtime), prediction accuracy (first scored interval), and optimization score (first scored day). Home Assistant hides an unavailable entity's attributes, so for those sensors the card cannot read `waiting_for` and keys the reason by the sensor; the savings and the score stay readable and name their own reason. A sensor that has a value is not listed; with nothing waiting
    the block is absent.
- - **Inputs.** One row per input the integration has read, with its age. A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag. It also shows age and limit, so "2 h 10 min ago, limit 1 h" reads at a glance. A healthy input says how long ago it reported. The rows
+-- **Inputs.** One row per input the integration has read, with its age. A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag. It also shows age and limit, so "2 h 10 min ago, limit 1 h" reads at a glance. A healthy input says how long ago it reported. The rows
++- **Inputs.** One row per input the integration has read, with its age. A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, not a yes/no flag, unknown unit, no flow while running or not set up. It also shows age and limit, so "2 h 10 min ago, limit 1 h" reads at a glance. A healthy input says how long ago it reported. The rows
    come from the Input Problem sensor's `problems` and `input_ages_minutes`
+   attributes. The integration does not publish which fallback the plan uses
+   for a failing input, so the page does not say.
 @@ -730,8 +721,9 @@ figure of its own.* The page shows, top to bottom:
      meter.* and its bar stays empty.
    - **Solar gain** as a window scale, with where its learning stands until
@@ -825,17 +833,17 @@ index 1c7af5feab..ffe7bb3318 100644
  
  The layout editor works unchanged: dragging boxes and drawing or removing connections re-renders the schematic live. Decorations get out of the way while editing, hiding pipe dots and flow chevrons so pipes are easier to grab. Only a drawing that matches a supported
  layout can be saved, and the page says which one it matched, or what the
-@@ -819,15 +811,16 @@ default and unchanged. **Process** draws the configured plant as a process mimic
+@@ -814,7 +806,7 @@ placed on a dashboard, see
+ [The process view as its own card](#the-process-view-as-its-own-card).
+ 
+ A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
+-default and unchanged. **Process** draws the configured plant as a process mimic. Tanks appear as temperature-tinted domed vessels alongside the heat pump, wood boiler, charging pump, circulation pumps, and 3-way, 4-way and diverter valve symbols. The house sits on the right with one floor per zone and its radiators or underfloor loop. The drawing is derived from your configuration to fit any supported install. A missing buffer appears as a dashed header captioned "no buffer configured", and two tanks show top and bottom joining pipes only when set. While any plumbing answer is unset and drawn in its typical form, the legend adds "typical plumbing (not configured)". On two-tank layouts the card offers up to four plumbing controls under the drawing. They are **How the tanks are joined** (`separate` or `joined top and bottom`), **Heat pump inlet** (`buffer bottom` or `bottom joining pipe`), **Hot-water exchanger** (`coil` or `jacket`), and **Save plumbing**.
++default and unchanged. **Process** draws the configured plant as a process mimic. Tanks appear as temperature-tinted domed vessels alongside the heat pump, wood boiler, charging pump, circulation pumps, and 3-way, 4-way and diverter valve symbols. The house sits on the right with one floor per zone and its radiators or underfloor loop. The drawing is derived from your configuration to fit any supported install. A missing buffer appears as a dashed header captioned "no buffer configured", and two tanks show top and bottom joining pipes only when set. While the way the tanks are joined, or a drawn part, is unset and shown in its typical form, the legend adds "typical plumbing (not configured)". Above the drawing the card offers up to four plumbing controls on two-tank layouts, and the exchanger control on any layout with a separate hot-water tank. They are **How the tanks are joined** (`separate` or `joined top and bottom`), **Heat pump inlet** (`buffer bottom` or `bottom joining pipe`), **Hot-water exchanger** (`coil` or `jacket`), and **Save plumbing**.
+ 
  Every tank is drawn at one scale from its configured volume, printed at its
  foot: two 750 L tanks are the same size, and a 300 L tank is visibly smaller.
- Below 200 L and above 1000 L the drawing stops at the smallest and largest
--readable size; the legend names those two volumes. An external hot-water station stores nothing, so it has no
--litres. The column inside a tank is a gauge of its
--temperature, the mean of the top and bottom sensors where it has both.
-+readable size; the legend names those two volumes. Series whose sensor has no
-+data keep a legend chip in italics with a dashed border; it can still be
-+switched. The column inside a tank is a gauge of its temperature, the mean of
-+the top and bottom sensors where it has both.
+@@ -824,10 +816,10 @@ litres. The column inside a tank is a gauge of its
+ temperature, the mean of the top and bottom sensors where it has both.
  
  The figure on the heat pump is the same heat output as in the strip above the
 -plant, and its electricity is written under it as `electric`. When the heat
@@ -849,7 +857,7 @@ index 1c7af5feab..ffe7bb3318 100644
  
  A house circulation pump with no sensor of its own (neither a pump entity nor a
  house flow meter) is taken as always on: it draws as running and its flow is
-@@ -929,7 +922,7 @@ and names the sensor it is waiting for.
+@@ -929,7 +921,7 @@ and names the sensor it is waiting for.
  
  ## Keyboard and screen readers
  
@@ -858,7 +866,7 @@ index 1c7af5feab..ffe7bb3318 100644
  take focus in reading order and carry spoken labels rather than relying on
  their glyphs — the zoom controls announce themselves as "Zoom out", "Zoom in"
  and "Show the whole plan". The time and temperature inputs in the schedule
-@@ -1085,7 +1078,7 @@ series:                                  # optional, initial per-series visibili
+@@ -1085,7 +1077,7 @@ series:                                  # optional, initial per-series visibili
  | `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). If set to an existing sensor that is not a DHW plan sensor, the card warns naming `dhw_entity` and falls back to discovery when available. |
  | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). If set to an existing sensor that is not a solar plan sensor, the card warns naming `solar_entity` and falls back to discovery when available. |
  | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
@@ -867,30 +875,48 @@ index 1c7af5feab..ffe7bb3318 100644
  | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Three-letter ISO-4217 currency code (case-insensitive, normalized to uppercase; invalid values are refused by `setConfig`). Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
  | `show_stats`   | boolean | `true`                         | Show the stat tiles strip above the drawing and the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
  | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
-@@ -1165,5 +1158,5 @@ series:
+@@ -1165,5 +1157,5 @@ series:
  ## Behaviour when data is missing
  
  If a sensor is missing, `unavailable`, or its `forecast` is empty, the card shows
 -a friendly message instead of throwing. Series whose sensor has no data are
 -rendered as disabled (greyed-out) legend chips.
-+a friendly message instead of throwing. The id you configured, if that entity
-+exists and is a plan sensor of the right kind.
++a friendly message instead of throwing. Series whose sensor has no data keep a
++legend chip in italics with a dashed border; it can still be switched.
 diff --git a/docs/how-it-works.md b/docs/how-it-works.md
-index 2e1b6cbc14..23dc35f306 100644
+index 2e1b6cbc14..76b6106bdc 100644
 --- a/docs/how-it-works.md
 +++ b/docs/how-it-works.md
-@@ -108,9 +108,7 @@ no standalone script in the tree reproduces it).
+@@ -108,11 +108,7 @@ no standalone script in the tree reproduces it).
  
  **Several starting points, not one.** A single gradient run can stop at a
  locally optimal schedule that a different starting guess beats — that is what
 -the two-zone model showed. A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water
 -(a warm start or naive guess, price-ranked profiles at different energies, the
 -reference thermostat schedule, and the all-off plan). A two-zone solve has six
-+the two-zone model showed. A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water (a warm start or naive guess, price-ranked profiles at different energies, the reference thermostat schedule and, with no hot water, the all-off plan). A two-zone solve has six
- starts from `_space_only_starts`, seven from `_dhw_space_starts`, plus the two
- best continuation starts in `optimizer.py`. Each is refined with L-BFGS-B, and the best score
+-starts from `_space_only_starts`, seven from `_dhw_space_starts`, plus the two
+-best continuation starts in `optimizer.py`. Each is refined with L-BFGS-B, and the best score
++the two-zone model showed. A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water (a warm start or naive guess, price-ranked profiles at different energies, the reference thermostat schedule and, with no hot water, the all-off plan). A two-zone solve builds six starts (`_space_only_starts`), or seven beside hot water (`_dhw_space_starts`). On the space-only path a smoothed solve first moves the six, and the two best of them go on (`_with_continuation` in `optimizer.py`). Each is refined with L-BFGS-B, and the best score
  ships. Beside a hot-water plan the all-off plan is not
-@@ -353,7 +351,7 @@ U_effective = U_base × house_heat_loss_scale
+ a candidate but a whole plan of its own: it is never refined, goes through the
+ same hot-water re-plans, and ships only where its published simulation scores
+@@ -226,10 +222,11 @@ by the trajectory simulation and by every terminal and deferred valuation:
+ - building mass (room, slab, upper, lower) heats at the plain space curve;
+ - the **buffer tank** charges at the flow-derated COP of the tank's own
+   temperature;
+-- the **DHW tank** charges at `compute_cop_dhw` at the tank's temperature:
+-  the buffer's own flow-derated law, on every plant, so the two tanks cost the
+-  same per kWh at the same water temperature. A tank below the reference flow
+-  (`cop_flow_reference_temp`, 35 °C by default) earns no boost.
++- the **DHW tank** charges at `compute_cop_dhw` at the tank's temperature, with
++  the buffer's own flow-derated law on every plant. The two tanks still differ
++  per kWh at the same water temperature: each charge has its own offset, and
++  the buffer is derated only behind a throttling valve. A tank below the
++  reference flow (`cop_flow_reference_temp`, 35 °C by default) earns no boost.
+ 
+ Each is priced at the forecast humidity: the step's own where the plan buys
+ heat, and the horizon's mean where a valuation prices at the mean outdoor
+@@ -353,7 +350,7 @@ U_effective = U_base × house_heat_loss_scale
              × rain_multiplier   (when it is raining)
  ```
  
@@ -899,6 +925,22 @@ index 2e1b6cbc14..23dc35f306 100644
  the upper floor; the lower floor uses half the wind speed and half the
  precipitation (`wind_speed * 0.5`, `precipitation * 0.5`).
  
+@@ -409,10 +406,11 @@ lower floor read several degrees too warm, permanently overshooting its comfort
+ band, and the optimizer would under-heat the one room it cannot see. The floor
+ return keeps the job it is genuinely a proxy for — the slab estimate above —
+ and the lower zone starts from the room sensor and is carried forward by the
+-model's own dynamics. That is open-loop: nothing corrects it, so it can drift from the real downstairs
+-over a long cold spell, and a repair notice says so rather than letting a
+-modelled number pass for a measured one. The chart labels the trace
+-"Lower floor (modelled)" until a thermometer is assigned.
++model's own dynamics. Nothing measures the real downstairs, so it can be colder
++or warmer than the model says for as long as the cold spell lasts; a repair
++notice says so rather than letting a modelled number pass for a measured one.
++The chart labels the trace "Lower floor (modelled)" until a thermometer is
++assigned.
+ 
+ Configuring a **Lower floor temperature sensor** closes the loop: the zone is
+ measured, and slab-to-room becomes a real difference again. It is optional and
 @@ -504,9 +502,9 @@ Hot water is only *required* during the time frames you configure — for exampl
    from the draw actually expected in that frame plus its standby loss, clamped
    between the minimum and the configured setpoint. A household that uses little
@@ -912,32 +954,33 @@ index 2e1b6cbc14..23dc35f306 100644
  
  ![A 24-hour timeline of the tank under the optimizer's own plan: two shaded demand frames, the tank pre-heated as each opens and held above the 45 degree minimum inside it, drifting below between them, with the planned hot-water power underneath](img/model/dhw-demand-windows.svg)
  
-@@ -533,10 +531,10 @@ Each row is a day selector, start, end and an action: **Silent** caps the
- compressor in those hours; **Off** means the plan schedules no space heating
- and no hot-water slots in the window, with nothing extra written. An Off
- window may not overlap a hot-water demand frame on the same day; a Silent
+@@ -529,14 +527,17 @@ require hot water around the clock.
+ 
+ Separate from the pump's own night-mode schedule (the options field labelled
+ for that hardware fact), the card's Silent windows are your wish about noise.
+-Each row is a day selector, start, end and an action: **Silent** caps the
+-compressor in those hours; **Off** means the plan schedules no space heating
+-and no hot-water slots in the window, with nothing extra written. An Off
+-window may not overlap a hot-water demand frame on the same day; a Silent
 -window may (the tank just charges slower). Switching the optimizer off
 -inside a window undoes nothing. Below the frost hold's threshold an Off
 -window's steps keep the pump's power switch on like any idle step (next
 -section).
-+window may (the tank just charges slower). Switching the optimizer off inside a
-+window hands the silent switch, or the pump's own night hours, back to the
-+values they had before. Below the frost hold's threshold an Off window's steps
-+keep the pump's power switch on like any idle step (next section).
++Each row is a day selector, start, end and an action. **Silent** caps the
++compressor in those hours where the optimizer can hold a control for it: a
++*capacity limited* switch, or the pump's own night hours with one window a day;
++without either the plan is not capped and a repair notice says so. **Off**
++means the plan schedules no space heating and no hot-water slots in the window,
++with nothing extra written. An Off window may not overlap a hot-water demand
++frame on the same day; a Silent window may (the tank just charges slower).
++Switching the optimizer off inside a window hands the silent switch, or the
++pump's own night hours, back to the values they had before. Below the frost
++hold's threshold an Off window's steps keep the pump's power switch on like any
++idle step (next section).
  
  ### Frost hold
  
-@@ -570,19 +568,23 @@ simulation perturbed by one kWh and asked what is left. That distinction is the
- point — a figure drawn from the formula would agree with this text however the
- model behaved.
- 
--Six passes, each fixing something the previous one cannot see:
-+Before v5.1.10 the external clamp predicted the tank without draw relief, so it
-+read in-frame top-ups, which exist precisely because the frame is draining the
-+tank, as rating breaches and truncated them straight back out; it counts the
-+draw now.
- 
- 1. **A linear program over the whole horizon.** The tank is a linear store, so
+@@ -576,13 +577,14 @@ Six passes, each fixing something the previous one cannot see:
     its temperature at any step is an affine function of the heat put in earlier
     — a kWh delivered `k` steps ago still contributes `(1 − UA·Δt/C)^k / C`
     degrees today. Minimising `Σ price·energy/COP` under the availability floors
@@ -986,7 +1029,23 @@ index 2e1b6cbc14..23dc35f306 100644
  
  ### Anti-legionella
  
-@@ -737,10 +739,7 @@ Everything here is inert until configured or until evidence exists:
+@@ -696,10 +698,11 @@ the cheapest hour before the deadline. A cycle is held only where the plan
+ itself shows the tank reaching that temperature and staying there for the 20
+ minutes the cycle needs, in hours the pump may run. Where the plan does not,
+ the tank is charged as far as the plan goes, the notice says how hot it got,
+-and the cycle stays due and is planned again a day later. The timer resets
+-whenever the tank is observed at the disinfection temperature for any reason —
+-planned cycle, manual boost, wood furnace, immersion heater — so an already-hot
+-tank never triggers a redundant cycle.
++and the cycle stays due. It is planned again a day later; with no tank sensor,
++a tank that stopped warming, or a limit set below the target it waits the whole
++interval. The timer resets whenever the tank is observed at the disinfection
++temperature for any reason — planned cycle, manual boost, wood furnace,
++immersion heater — so an already-hot tank never triggers a redundant cycle.
+ 
+ A held cycle is finished. Hot water keeps the pump until the cycle
+ is confirmed, or for at most 12 hours; a new price or a new plan does not move
+@@ -737,10 +740,7 @@ Everything here is inert until configured or until evidence exists:
    an optional seasonal swing (coldest in late February) or a live sensor on the
    incoming pipe, plus a greywater heat-recovery effectiveness for homes that
    have one.
@@ -998,7 +1057,7 @@ index 2e1b6cbc14..23dc35f306 100644
    the average and one early outlier cannot yank the target. It needs *configured*
    frames: with learned-profile frames there is no stable frame to attach
    statistics to. Watch **DHW Heavy Day Demand** (disabled by default; available after one draw occurrence; needs
-@@ -881,9 +880,7 @@ Four things matter:
+@@ -881,9 +881,7 @@ Four things matter:
    heat pump's own draw is not the quantity being billed. Configure the
    **Whole-house power meter**; without one the model still works but only sees
    the heat pump and will under-estimate the peak.
@@ -1009,7 +1068,7 @@ index 2e1b6cbc14..23dc35f306 100644
    Until the month has recorded some peaks there is no reference at all, so the
    charge stays switched off rather than treating every kW as new, and, with no main fuse set and in a billed hour,
    **Cost Power Headroom** reads `0.0 kW` (`limit_source`: `capacity tariff with
-@@ -911,22 +908,23 @@ Four features act on power rather than energy, all inert until configured:
+@@ -911,22 +909,23 @@ Four features act on power rather than energy, all inert until configured:
  
  - **The live peak guard** listens to your power meter between plans. The DSO
    bills the *average* over a metering window, so mid-window the damage is not
@@ -1043,7 +1102,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  **After a power outage** (opt-in) every heater in the neighbourhood restarts at
  once, which is precisely when a new monthly peak is set. A gap of more than 90
-@@ -947,12 +945,12 @@ commit pass in [The objective, term by term](#the-objective-term-by-term)
+@@ -947,12 +946,12 @@ commit pass in [The objective, term by term](#the-objective-term-by-term)
  It defaults to **zero**, because the measurement came first: realistic plans
  make two to four starts a day, so most installs have nothing to fix. The plan's
  own projected start count is not published on any entity; the decision is made
@@ -1062,7 +1121,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  A switch between hot water and heating at a steady draw is invisible to the
  cycling term, which counts starts of the combined draw. On a pump that stops
-@@ -1010,22 +1008,17 @@ covers right now — the furnace is doing 70%, so electric space heating stands
+@@ -1010,22 +1009,17 @@ covers right now — the furnace is doing 70%, so electric space heating stands
  down by 70% — and the plan is given that free heat for a strictly bounded
  window: never more than **two hours** ahead, fading over it, and (unless the
  tank is modelled as its own store) never more energy than the wood tank
@@ -1092,7 +1151,7 @@ index 2e1b6cbc14..23dc35f306 100644
  point of the split is that a fire cannot make the heat pump's modelled
  efficiency look worse — a single-tank model would charge the modelled COP
  for water the pump never made — and cannot eat the buffer's
-@@ -1051,9 +1044,9 @@ each plan held an hour, where the integration re-plans every interval), the
+@@ -1051,9 +1045,9 @@ each plan held an hour, where the integration re-plans every interval), the
  pump drew between 0 and 4.5 % less than its plan.
  Where the model reads the meter high or low, the wood-free intervals correct
  it either way; only a month that falls back to the whole month's scale keeps a
@@ -1105,7 +1164,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  **Tanks joined by pipes.** Many installs join the two tanks with a top and a
  bottom pipe, and the heat pump draws its inlet water from the bottom pipe, so
-@@ -1107,10 +1100,10 @@ cheapest hours beforehand instead of panic-heating on arrival at whatever the
+@@ -1107,10 +1101,10 @@ cheapest hours beforehand instead of panic-heating on arrival at whatever the
  spot price happens to be — the same deadline-driven machinery the hot water
  planner uses, applied to the building.
  
@@ -1120,7 +1179,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  Recovery is deliberately early. Once the return is inside the plan, the plan
  holds the setback until an hour before it and your normal comfort band from then
-@@ -1200,14 +1193,15 @@ reading, which is a different shape from everything above:
+@@ -1200,14 +1194,15 @@ reading, which is a different shape from everything above:
    while the house got *colder* is not a noisy heating sample, it is a
    sign-inverted one.
  
@@ -1144,7 +1203,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  ### Measuring rather than assuming
  
-@@ -1215,7 +1209,7 @@ Three optional entities change how much the integration can actually know:
+@@ -1215,7 +1210,7 @@ Three optional entities change how much the integration can actually know:
  
  | Entity | What it unlocks |
  |---|---|
@@ -1153,7 +1212,7 @@ index 2e1b6cbc14..23dc35f306 100644
  | Whole-house power meter | A capacity tariff model that sees the peak the grid actually bills |
  | Cumulative energy meter | Cost accounting against a real meter rather than integrated power |
  
-@@ -1279,29 +1273,32 @@ time when the indoor sensor changes.
+@@ -1279,29 +1274,32 @@ time when the indoor sensor changes.
  
  ### COP, and the tracking-error gate
  
@@ -1209,7 +1268,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  **Efficiency at part load.** *Heat pump COP loss at max power* (default 0, off)
  lowers the COP linearly from the minimum to the maximum power, to one minus the
-@@ -1383,16 +1380,17 @@ heating: hot water is made at a higher lift and would understate the pump.
+@@ -1383,16 +1381,17 @@ heating: hot water is made at a higher lift and would understate the pump.
  ### Active system identification
  
  Optional, and the fastest way to a good model. On a mild, cheap night the
@@ -1237,7 +1296,7 @@ index 2e1b6cbc14..23dc35f306 100644
  
  **Experiments and the update interval.** While an experiment settles, steps or
  relaxes, the plan is recalculated every 30 minutes (15 where *Recalculate every*
-@@ -1529,16 +1527,17 @@ so once that ratio rises above 1 the identification figure reads below it.
+@@ -1529,7 +1528,7 @@ so once that ratio rises above 1 the identification figure reads below it.
  | Per-hour internal gains (opt-in) | Dark-hour prediction errors | Starts at the configured constant, clamped at zero and at a multiple of it; after about 200 dark samples fitted together with the heat loss, each hour on its own |
  | Heat-curve correction (opt-in) | Days that held comfort with margin | Cool-only, clamped, resets to the installer's curve on any comfort miss |
  | Comfort weight (opt-in) | Your own temperature overrides | Moves slowly, needs consistent evidence, own sensor and reset button |
@@ -1246,49 +1305,32 @@ index 2e1b6cbc14..23dc35f306 100644
  | Price shape | Observed prices | Weekday/weekend, damped below 5 days, factors guard-railed |
  
  Four mechanisms sit alongside them:
- 
- - **An open-window detector** watches for the house losing heat faster than the
+@@ -1538,7 +1537,8 @@ Four mechanisms sit alongside them:
    learned model can explain and pauses every learner that reads room air, so an
--  afternoon of airing out cannot teach a heat loss the house does not have. It
--  surfaces as the **Open Window Detected** binary sensor, and can optionally
+   afternoon of airing out cannot teach a heat loss the house does not have. It
+   surfaces as the **Open Window Detected** binary sensor, and can optionally
 -  (off by default) ease the heating target by 1 °C while the window is open.
-+  afternoon of airing out cannot teach a heat loss the house does not have. |
-+  Cumulative energy meter | With a heat energy meter, the electricity side of
-+  the measured COP: it counts short runs that power readings miss. The cost
-+  figures stay on integrated power |
++  (off by default) lower the coldest indoor temperature the plan accepts by 1
++  °C while the window is open.
  - **Immersion-heater detection** notices measured power exceeding what the
    compressor alone can draw — the backup element stepping in because the plan
    heated water too late. Events are logged, the extra cost gets its own ledger
-@@ -1583,12 +1582,12 @@ has genuinely degraded — a clogged filter, low refrigerant — with an estimat
+@@ -1583,10 +1583,11 @@ has genuinely degraded — a clogged filter, low refrigerant — with an estimat
  monthly cost, once the month holds a day of data, so you can judge whether the
  service call is worth it. It clears itself on recovery.
  
 -All three detectors — open window, compressor health, snapshot bias — share one
 -CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the
--accumulated total, release with hysteresis, so a noisy but centred signal
++Two of the detectors, open window and compressor health, share one CUSUM
++primitive: accumulate evidence beyond a per-sample allowance, trip on the
+ accumulated total, release with hysteresis, so a noisy but centred signal
 -accumulates nothing. The statistic is capped at 1.5× the threshold, or every
--sample of a long-lived condition would keep accumulating and an eight-hour open
--window would freeze learning for two extra days after it closed.
-+There is no assertion about the percentage of the error recovered. The one
-+lower bound is a move of at least 0.05 toward the truth, so this document
-+states no more than that. The statistic is capped at 1.5× the threshold, or
-+every sample of a long-lived condition would keep accumulating and an
-+eight-hour open window would freeze learning for two extra days after it
-+closed.
++accumulates nothing. The snapshot bias alarm counts consecutive days outside
++its band instead. The statistic is capped at 1.5× the threshold, or every
+ sample of a long-lived condition would keep accumulating and an eight-hour open
+ window would freeze learning for two extra days after it closed.
  
- ---
- 
-@@ -1601,7 +1600,8 @@ card's tooltip. Without it, an unexpected slot is indistinguishable from a
- bug, which makes the optimizer hard to trust and bug reports much weaker than
- they could be. A step that is none of those is `scheduled`, "keeping the
- house at target", so an ordinary mid-price hour never claims to be
--anticipating weather nobody has forecast. Everything below is built on those codes:
-+anticipating weather nobody has forecast. The first two rows below are built on
-+those codes:
- 
- | Where to look | What it explains |
- |---|---|
-@@ -1664,7 +1664,7 @@ house genuinely cannot coast through the cold nights:
+@@ -1664,7 +1665,7 @@ house genuinely cannot coast through the cold nights:
  
  - the learner takes samples (more than 10 over three days);
  - the learned correction moves toward the true loss;

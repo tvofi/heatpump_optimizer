@@ -23,4 +23,4 @@ Every sentence of the 22 findings still stands at main except two (setup 25cf989
 already rewritten. claims.py at main still counts README 4, configuration 12, dashboard-card 11, how-it-works 24, setup 3.
 Nothing in flight touches ecl110.md or make_card_figures.mjs.
 
-Left: the rest of how-it-works and dashboard-card, the check of every new sentence, doc_claims.py on the patched tree.
+Left: read every new sentence once more against the code (they are drafts from the finders' evidence and the code at main), place the six points under "by hand" in PREP.md, and move the pins of tests/doc_claims.py.

@@ -1,6 +1,6 @@
 [
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "README.md#0398e91cf3",
   "file": "README.md",
   "line": 275,
@@ -36,7 +36,7 @@
   "new": "`CUR` is the currency your price source declares, or your Home Assistant instance currency where it declares none."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "README.md#695fd5db38",
   "file": "README.md",
   "line": 585,
@@ -45,13 +45,13 @@
   "new": "| Learning Estimated COP | — | Modelled COP at the current outdoor temperature | Follows the Outdoor Temperature (Optimizer) sensor above, forecast fallback included |"
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "README.md#a8a84dafa7",
   "file": "README.md",
   "line": 636,
   "state": "now",
   "old": "Without a hot water tank (Finish setup now, or Quick setup with no tank) six more are disabled by default too, there being no hot-water plan, cost or schedule to report: DHW Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).",
-  "new": "Without a hot water tank (Finish setup now, or Quick setup with no tank) eight more are disabled by default too, there being no hot-water plan, cost or schedule to report: DHW Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h)."
+  "new": "Without a hot water tank (Finish setup now, or Quick setup with no tank) eight more are disabled by default too, there being no hot-water plan, cost or schedule to report: DHW Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW Heating Schedule, DHW Setpoint Advisor, Plan DHW Heating (next 24 h), and the switches DHW Boost and Block DHW."
  },
  {
   "finding": "D5-s1-09",
@@ -90,7 +90,7 @@
   "new": ""
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "README.md#10ad2713b9",
   "file": "README.md",
   "line": 1138,
@@ -99,7 +99,7 @@
   "new": "None of it is arbitrary — every rule exists because something got through without it — but a small manual fix can still owe a test that fails without it. Claim files and closure recordings are the maintainers' part: a change to them from outside is refused ([docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md))."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "README.md#7a000957ab",
   "file": "README.md",
   "line": 1141,
@@ -261,7 +261,7 @@
   "new": "A measured COP, and the heat pump grade, need metered heat over metered power, or a COP sensor not marked as an estimate; with neither a heat reading nor a COP sensor the Health tab says COP cannot be measured on this install. |"
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/configuration.md#74d8b58377",
   "file": "docs/configuration.md",
   "line": 812,
@@ -270,7 +270,7 @@
   "new": "| Water flow sensor | none | a `sensor` in L/min, L/s, L/h, m³/h, m³/s, kg/s, kg/min or kg/h | The water flow in the heat pump's own loop: the same water as the heat pump's supply and return temperature sensors, upstream of any mixing valve, buffer-to-house circuit or wood tank."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/configuration.md#611c01d2ca",
   "file": "docs/configuration.md",
   "line": 840,
@@ -279,7 +279,7 @@
   "new": "It also decides what the duty ledger counts as a hot-water run (see [A mode select you built yourself](#a-mode-select-you-built-yourself))."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/configuration.md#30faccc0d9",
   "file": "docs/configuration.md",
   "line": 864,
@@ -531,13 +531,31 @@
   "new": "However it ends, six self-tests then run once in the background, read only and within 15 minutes together: the stored documents against their declared domains, the accuracy monitor re-derived from its store, one what-if solve with no change, the inputs' missing and unchanged readings, the set-up check, and the price and forecast feeds across the week — with the longest gap between published payloads (a price feed that is failing publishes nothing, so the gap is the only record of it) and the outage streak the collection ended in."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/how-it-works.md#9aefd3fcf9",
   "file": "docs/how-it-works.md",
   "line": 109,
   "state": "now",
   "old": "A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water (a warm start or naive guess, price-ranked profiles at different energies, the reference thermostat schedule, and the all-off plan).",
   "new": "A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water (a warm start or naive guess, price-ranked profiles at different energies, the reference thermostat schedule and, with no hot water, the all-off plan)."
+ },
+ {
+  "finding": "D5-s1-14",
+  "id": "docs/how-it-works.md#29af460989",
+  "file": "docs/how-it-works.md",
+  "line": 109,
+  "state": "now",
+  "old": "A two-zone solve has six starts from `_space_only_starts`, seven from `_dhw_space_starts`, plus the two best continuation starts in `optimizer.py`.",
+  "new": "A two-zone solve builds six starts (`_space_only_starts`), or seven beside hot water (`_dhw_space_starts`). On the space-only path a smoothed solve first moves the six, and the two best of them go on (`_with_continuation` in `optimizer.py`)."
+ },
+ {
+  "finding": "D5-s1-14",
+  "id": "docs/how-it-works.md#abee764443",
+  "file": "docs/how-it-works.md",
+  "line": 229,
+  "state": "now",
+  "old": "- the **DHW tank** charges at `compute_cop_dhw` at the tank's temperature: the buffer's own flow-derated law, on every plant, so the two tanks cost the same per kWh at the same water temperature.",
+  "new": "- the **DHW tank** charges at `compute_cop_dhw` at the tank's temperature, with the buffer's own flow-derated law on every plant. The two tanks still differ per kWh at the same water temperature: each charge has its own offset, and the buffer is derated only behind a throttling valve."
  },
  {
   "finding": "D5-s1-14",
@@ -550,6 +568,15 @@
  },
  {
   "finding": "D5-s1-14",
+  "id": "docs/how-it-works.md#f5bc6cf018",
+  "file": "docs/how-it-works.md",
+  "line": 404,
+  "state": "now",
+  "old": "That is open-loop: nothing corrects it, so it can drift from the real downstairs over a long cold spell, and a repair notice says so rather than letting a modelled number pass for a measured one.",
+  "new": "Nothing measures the real downstairs, so it can be colder or warmer than the model says for as long as the cold spell lasts; a repair notice says so rather than letting a modelled number pass for a measured one."
+ },
+ {
+  "finding": "D5-s1-14",
   "id": "docs/how-it-works.md#846231e346",
   "file": "docs/how-it-works.md",
   "line": 507,
@@ -558,7 +585,7 @@
   "new": "- **Outside the frames** the tank only has to stay above *Let the tank cool to* (20 °C by default)."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/how-it-works.md#5eb89fed17",
   "file": "docs/how-it-works.md",
   "line": 530,
@@ -567,22 +594,22 @@
   "new": "Switching the optimizer off inside a window hands the silent switch, or the pump's own night hours, back to the values they had before."
  },
  {
-  "finding": "?",
+  "finding": "D5-s1-14",
+  "id": "docs/how-it-works.md#18f3321713",
+  "file": "docs/how-it-works.md",
+  "line": 530,
+  "state": "now",
+  "old": "Each row is a day selector, start, end and an action: **Silent** caps the compressor in those hours; **Off** means the plan schedules no space heating and no hot-water slots in the window, with nothing extra written.",
+  "new": "Each row is a day selector, start, end and an action. **Silent** caps the compressor in those hours where the optimizer can hold a control for it: a *capacity limited* switch, or the pump's own night hours with one window a day; without either the plan is not capped and a repair notice says so. **Off** means the plan schedules no space heating and no hot-water slots in the window, with nothing extra written."
+ },
+ {
+  "finding": "see line",
   "id": "docs/how-it-works.md#9f0a52c9e2",
   "file": "docs/how-it-works.md",
   "line": 568,
   "state": "reread:R13-HOT-WATER-STEP",
   "old": "The decay above is not the formula below plotted; it is the shipped tank simulation perturbed by one kWh and asked what is left.",
   "new": "The decay above is not the formula below plotted; it is the shipped tank simulation perturbed by 0.05 kWh and asked what is left."
- },
- {
-  "finding": "D5-s1-14",
-  "id": "docs/how-it-works.md#9784a1b232",
-  "file": "docs/how-it-works.md",
-  "line": 573,
-  "state": "now",
-  "old": "Six passes, each fixing something the previous one cannot see:",
-  "new": "Before v5.1.10 the external clamp predicted the tank without draw relief, so it read in-frame top-ups, which exist precisely because the frame is draining the tank, as rating breaches and truncated them straight back out; it counts the draw now."
  },
  {
   "finding": "D5-s1-14",
@@ -594,13 +621,22 @@
   "new": "The decay factor *is* the standby loss, so buying early is automatically priced above buying late. The search still looks first at the hours the tank can hold its heat before a shortfall, and earlier only if none of those can be used."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/how-it-works.md#032f226091",
   "file": "docs/how-it-works.md",
   "line": 680,
   "state": "now",
   "old": "The **buffer** tank rate uses the same estimator, but only when a buffer tank temperature sensor is configured.",
   "new": "The **buffer** tank rate uses the same estimator, but only with a buffer tank temperature sensor and no throttling valve."
+ },
+ {
+  "finding": "D5-s1-14",
+  "id": "docs/how-it-works.md#bea195fb0a",
+  "file": "docs/how-it-works.md",
+  "line": 693,
+  "state": "now",
+  "old": "Where the plan does not, the tank is charged as far as the plan goes, the notice says how hot it got, and the cycle stays due and is planned again a day later.",
+  "new": "Where the plan does not, the tank is charged as far as the plan goes, the notice says how hot it got, and the cycle stays due. It is planned again a day later; with no tank sensor, a tank that stopped warming, or a limit set below the target it waits the whole interval."
  },
  {
   "finding": "D5-s1-14",
@@ -720,7 +756,7 @@
   "new": "**Measured COP, and the model's COP.** A COP is *measured* in two cases: a COP sensor gives it, or both its sides are metered. The heat side is a heat energy meter, a thermal power meter, or a flow sensor with the supply and return probes; the electric side is a power or energy meter. None of them may be the pump's own estimate (the *meter or estimate* settings on the **Power and solar sensors** page). An interval that heated hot water also needs a heat reading declared to see the hot-water circuit."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/how-it-works.md#870737849b",
   "file": "docs/how-it-works.md",
   "line": 1385,
@@ -789,7 +825,7 @@
   "line": 1537,
   "state": "now",
   "old": "It surfaces as the **Open Window Detected** binary sensor, and can optionally (off by default) ease the heating target by 1 °C while the window is open.",
-  "new": "| Cumulative energy meter | With a heat energy meter, the electricity side of the measured COP: it counts short runs that power readings miss. The cost figures stay on integrated power |"
+  "new": "It surfaces as the **Open Window Detected** binary sensor, and can optionally (off by default) lower the coldest indoor temperature the plan accepts by 1 °C while the window is open."
  },
  {
   "finding": "D5-s1-14",
@@ -798,14 +834,14 @@
   "line": 1586,
   "state": "now",
   "old": "All three detectors — open window, compressor health, snapshot bias — share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing.",
-  "new": "There is no assertion about the percentage of the error recovered. The one lower bound is a move of at least 0.05 toward the truth, so this document states no more than that."
+  "new": "Two of the detectors, open window and compressor health, share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing. The snapshot bias alarm counts consecutive days outside its band instead."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/how-it-works.md#c35fc081c8",
   "file": "docs/how-it-works.md",
   "line": 1597,
-  "state": "now",
+  "state": "reread:the table under it",
   "old": "Everything below is built on those codes:",
   "new": "The first two rows below are built on those codes:"
  },
@@ -846,7 +882,7 @@
   "new": "Once setup has finished and the first plan is being calculated, it says \"Calculating the first plan…\" instead, for at most one optimization interval and the 30 minutes a solve may take."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/dashboard-card.md#1a59aec501",
   "file": "docs/dashboard-card.md",
   "line": 90,
@@ -954,7 +990,7 @@
   "new": "There are no past plans to scroll back into: both plan sensors keep their `forecast` attribute out of the recorder. The one exception is each day's first plan, which the Savings page draws against what happened."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/dashboard-card.md#cf358599ba",
   "file": "docs/dashboard-card.md",
   "line": 384,
@@ -1008,7 +1044,7 @@
   "new": "Three buttons act on it. **Simulate these slots** prices the draft against the plan currently in force. **Reset** discards it. **Save as my schedule**, shown to administrators only, writes it into the configuration through `apply_schedule`, after a confirming second press."
  },
  {
-  "finding": "?",
+  "finding": "see line",
   "id": "docs/dashboard-card.md#c5e60de55e",
   "file": "docs/dashboard-card.md",
   "line": 596,
@@ -1045,6 +1081,15 @@
  },
  {
   "finding": "D5-s1-12",
+  "id": "docs/dashboard-card.md#5bac29daa3",
+  "file": "docs/dashboard-card.md",
+  "line": 720,
+  "state": "now",
+  "old": "A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag.",
+  "new": "A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, not a yes/no flag, unknown unit, no flow while running or not set up."
+ },
+ {
+  "finding": "D5-s1-12",
   "id": "docs/dashboard-card.md#6cf33f63e9",
   "file": "docs/dashboard-card.md",
   "line": 733,
@@ -1072,12 +1117,21 @@
  },
  {
   "finding": "D5-s1-12",
-  "id": "docs/dashboard-card.md#1efc2ae107",
+  "id": "docs/dashboard-card.md#6c3541a826",
   "file": "docs/dashboard-card.md",
-  "line": 819,
+  "line": 816,
   "state": "now",
-  "old": "An external hot-water station stores nothing, so it has no litres.",
-  "new": "Series whose sensor has no data keep a legend chip in italics with a dashed border; it can still be switched."
+  "old": "On two-tank layouts the card offers up to four plumbing controls under the drawing.",
+  "new": "Above the drawing the card offers up to four plumbing controls on two-tank layouts, and the exchanger control on any layout with a separate hot-water tank."
+ },
+ {
+  "finding": "D5-s1-12",
+  "id": "docs/dashboard-card.md#76529a072f",
+  "file": "docs/dashboard-card.md",
+  "line": 816,
+  "state": "now",
+  "old": "While any plumbing answer is unset and drawn in its typical form, the legend adds \"typical plumbing (not configured)\".",
+  "new": "While the way the tanks are joined, or a drawn part, is unset and shown in its typical form, the legend adds \"typical plumbing (not configured)\"."
  },
  {
   "finding": "D5-s1-12",
@@ -1113,7 +1167,7 @@
   "line": 1167,
   "state": "now",
   "old": "Series whose sensor has no data are rendered as disabled (greyed-out) legend chips.",
-  "new": "The id you configured, if that entity exists and is a plan sensor of the right kind."
+  "new": "Series whose sensor has no data keep a legend chip in italics with a dashed border; it can still be switched."
  },
  {
   "finding": "D5-s1-10",

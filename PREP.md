@@ -58,7 +58,7 @@ or the code behind one of these sentences.
 
 ### README.md
 
-- **275** `0398e91cf3` ?, now
+- **275** `0398e91cf3` see line, now
   old: Without MQTT, the displace reaches a controller only through a `number` entity: a volatile offset, 0 neutral, or a curve setting the controller stores, which wears its memory and is capped at a few writes a day.
   new: Without MQTT, the displace reaches a controller only through a `number` entity: a volatile offset, 0 neutral, or a curve setting the controller stores, which wears its memory and is capped at 12 writes a day by default.
 - **450** `468cd7b1c0` D5-s1-09, now
@@ -70,12 +70,12 @@ or the code behind one of these sentences.
 - **518** `09f83e7379` D5-s1-09, now
   old: `CUR` is your Home Assistant instance currency.
   new: `CUR` is the currency your price source declares, or your Home Assistant instance currency where it declares none.
-- **585** `695fd5db38` ?, now
+- **585** `695fd5db38` see line, now
   old: | Learning Estimated COP | — | Modelled COP at the current outdoor temperature | Follows the Outdoor Temperature sensor below, forecast fallback included |
   new: | Learning Estimated COP | — | Modelled COP at the current outdoor temperature | Follows the Outdoor Temperature (Optimizer) sensor above, forecast fallback included |
-- **636** `a8a84dafa7` ?, now
+- **636** `a8a84dafa7` see line, now
   old: Without a hot water tank (Finish setup now, or Quick setup with no tank) six more are disabled by default too, there being no hot-water plan, cost or schedule to report: DHW Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
-  new: Without a hot water tank (Finish setup now, or Quick setup with no tank) eight more are disabled by default too, there being no hot-water plan, cost or schedule to report: DHW Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
+  new: Without a hot water tank (Finish setup now, or Quick setup with no tank) eight more are disabled by default too, there being no hot-water plan, cost or schedule to report: DHW Cost (lifetime), DHW Energy (lifetime), DHW Heating Cost (next 24 h), DHW Heating Schedule, DHW Setpoint Advisor, Plan DHW Heating (next 24 h), and the switches DHW Boost and Block DHW.
 - **855** `5f882f810e` D5-s1-09, now
   old: The weather comes from the Home Assistant weather entity you pick at setup — the one field the config flow will not proceed without.
   new: The weather comes from the Home Assistant weather entity you pick at setup. That entity and the price source are the only answers the config flow will not proceed without.
@@ -86,10 +86,10 @@ or the code behind one of these sentences.
   old: - **The pump return and the floor loop return are the same sensor** — one sensor is set as both, on a plant with a buffer tank or a mixing valve between the heat pump and the floor.
 - **1033** `9e067a3341` D5-s1-08, skip:R13-MESSAGE-PATH
   old: - **The floor return sensor reads far warmer than any floor loop** — the floor return field reads more than 12 K above the room, almost always the heat pump's own return or a buffer-tank sensor.
-- **1138** `10ad2713b9` ?, now
+- **1138** `10ad2713b9` see line, now
   old: None of it is arbitrary — every rule exists because something got through without it — but a small manual fix can still owe a mutation proof, a claim file entry and a closure recording.
   new: None of it is arbitrary — every rule exists because something got through without it — but a small manual fix can still owe a test that fails without it. Claim files and closure recordings are the maintainers' part: a change to them from outside is refused ([docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)).
-- **1141** `7a000957ab` ?, now
+- **1141** `7a000957ab` see line, now
   old: **Using an LLM to prepare a contribution is a reasonable shortcut**, and the repository is arranged to make that work.
   new: **Using an LLM to prepare a contribution is a reasonable shortcut**, and the repository is arranged to make that work. Only accounts on the project's allowlist can open a pull request; from any other account, open an issue instead ([docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)).
 
@@ -148,13 +148,13 @@ or the code behind one of these sentences.
 - **805** `d6412c8d6a` D5-s1-04, now
   old: A measured COP, and the heat pump grade, need metered heat over metered power; without a heat reading at all the Health tab says COP cannot be measured on this install. |
   new: A measured COP, and the heat pump grade, need metered heat over metered power, or a COP sensor not marked as an estimate; with neither a heat reading nor a COP sensor the Health tab says COP cannot be measured on this install. |
-- **812** `74d8b58377` ?, now
+- **812** `74d8b58377` see line, now
   old: | Water flow sensor | none | a `sensor` in L/min, L/s, m³/h or kg/s | The water flow in the heat pump's own loop: the same water as the heat pump's supply and return temperature sensors, upstream of any mixing valve, buffer-to-house circuit or wood tank.
   new: | Water flow sensor | none | a `sensor` in L/min, L/s, L/h, m³/h, m³/s, kg/s, kg/min or kg/h | The water flow in the heat pump's own loop: the same water as the heat pump's supply and return temperature sensors, upstream of any mixing valve, buffer-to-house circuit or wood tank.
-- **840** `611c01d2ca` ?, now
+- **840** `611c01d2ca` see line, now
   old: It also decides what the duty ledger counts as a hot-water run (see *A mode select that shows its own write*).
   new: It also decides what the duty ledger counts as a hot-water run (see [A mode select you built yourself](#a-mode-select-you-built-yourself)).
-- **864** `30faccc0d9` ?, now
+- **864** `30faccc0d9` see line, now
   old: | Hot water only | *DHW (Hot Water)*, when the mode entity offers it | the **hot water set-point** on the hot water page | the space gate (below) |
   new: | Hot water only | *DHW (Hot Water)*, when the mode entity offers it | the **Heat pump DHW set-point entity** on the hot water page | the space gate (below) |
 - **870** `4f44912c4e` D5-s1-11, now
@@ -239,30 +239,42 @@ or the code behind one of these sentences.
 
 ### docs/how-it-works.md
 
-- **109** `9aefd3fcf9` ?, now
+- **109** `9aefd3fcf9` see line, now
   old: A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water (a warm start or naive guess, price-ranked profiles at different energies, the reference thermostat schedule, and the all-off plan).
   new: A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water (a warm start or naive guess, price-ranked profiles at different energies, the reference thermostat schedule and, with no hot water, the all-off plan).
+- **109** `29af460989` D5-s1-14, now
+  old: A two-zone solve has six starts from `_space_only_starts`, seven from `_dhw_space_starts`, plus the two best continuation starts in `optimizer.py`.
+  new: A two-zone solve builds six starts (`_space_only_starts`), or seven beside hot water (`_dhw_space_starts`). On the space-only path a smoothed solve first moves the six, and the two best of them go on (`_with_continuation` in `optimizer.py`).
+- **229** `abee764443` D5-s1-14, now
+  old: - the **DHW tank** charges at `compute_cop_dhw` at the tank's temperature: the buffer's own flow-derated law, on every plant, so the two tanks cost the same per kWh at the same water temperature.
+  new: - the **DHW tank** charges at `compute_cop_dhw` at the tank's temperature, with the buffer's own flow-derated law on every plant. The two tanks still differ per kWh at the same water temperature: each charge has its own offset, and the buffer is derated only behind a throttling valve.
 - **356** `20db0b7abb` D5-s1-14, now
   old: In two-zone mode (`ThermalModel._zone_loss`), that formula applies directly to the upper floor; the lower floor uses half the wind speed and half the precipitation (`wind_speed * 0.5`, `precipitation * 0.5`).
   new: In two-zone mode (`zone_groups.zone_loss`), that formula applies directly to the upper floor; the lower floor uses half the wind speed and half the precipitation (`wind_speed * 0.5`, `precipitation * 0.5`).
+- **404** `f5bc6cf018` D5-s1-14, now
+  old: That is open-loop: nothing corrects it, so it can drift from the real downstairs over a long cold spell, and a repair notice says so rather than letting a modelled number pass for a measured one.
+  new: Nothing measures the real downstairs, so it can be colder or warmer than the model says for as long as the cold spell lasts; a repair notice says so rather than letting a modelled number pass for a measured one.
 - **507** `846231e346` D5-s1-14, now
   old: - **Outside the frames** there is no availability requirement at all.
   new: - **Outside the frames** the tank only has to stay above *Let the tank cool to* (20 °C by default).
-- **530** `5eb89fed17` ?, now
+- **530** `5eb89fed17` see line, now
   old: Switching the optimizer off inside a window undoes nothing.
   new: Switching the optimizer off inside a window hands the silent switch, or the pump's own night hours, back to the values they had before.
-- **568** `9f0a52c9e2` ?, reread:R13-HOT-WATER-STEP
+- **530** `18f3321713` D5-s1-14, now
+  old: Each row is a day selector, start, end and an action: **Silent** caps the compressor in those hours; **Off** means the plan schedules no space heating and no hot-water slots in the window, with nothing extra written.
+  new: Each row is a day selector, start, end and an action. **Silent** caps the compressor in those hours where the optimizer can hold a control for it: a *capacity limited* switch, or the pump's own night hours with one window a day; without either the plan is not capped and a repair notice says so. **Off** means the plan schedules no space heating and no hot-water slots in the window, with nothing extra written.
+- **568** `9f0a52c9e2` see line, reread:R13-HOT-WATER-STEP
   old: The decay above is not the formula below plotted; it is the shipped tank simulation perturbed by one kWh and asked what is left.
   new: The decay above is not the formula below plotted; it is the shipped tank simulation perturbed by 0.05 kWh and asked what is left.
-- **573** `9784a1b232` D5-s1-14, now
-  old: Six passes, each fixing something the previous one cannot see:
-  new: Before v5.1.10 the external clamp predicted the tank without draw relief, so it read in-frame top-ups, which exist precisely because the frame is draining the tank, as rating breaches and truncated them straight back out; it counts the draw now.
 - **575** `e374462cc8` D5-s1-14, now
   old: The decay factor *is* the standby loss, so buying early is automatically priced above buying late and no artificial "don't pre-heat more than N hours ahead" cap is needed — none is applied.
   new: The decay factor *is* the standby loss, so buying early is automatically priced above buying late. The search still looks first at the hours the tank can hold its heat before a shortfall, and earlier only if none of those can be used.
-- **680** `032f226091` ?, now
+- **680** `032f226091` see line, now
   old: The **buffer** tank rate uses the same estimator, but only when a buffer tank temperature sensor is configured.
   new: The **buffer** tank rate uses the same estimator, but only with a buffer tank temperature sensor and no throttling valve.
+- **693** `bea195fb0a` D5-s1-14, now
+  old: Where the plan does not, the tank is charged as far as the plan goes, the notice says how hot it got, and the cycle stays due and is planned again a day later.
+  new: Where the plan does not, the tank is charged as far as the plan goes, the notice says how hot it got, and the cycle stays due. It is planned again a day later; with no tank sensor, a tank that stopped warming, or a limit set below the target it waits the whole interval.
 - **740** `e77f9d2b97` D5-s1-14, now
   old: - **Heavy-day targets** (opt-in): the integration learns how much hot water each frame actually draws — whole occurrences, weekdays and weekends separately — and readies the tank for the 90th-percentile day of *that* frame rather than the average.
   new: - **Heavy-day targets** (opt-in): the integration learns how much hot water each frame actually draws — whole occurrences, one record per frame — and readies the tank for the 90th-percentile day of *that* frame rather than the average.
@@ -302,7 +314,7 @@ or the code behind one of these sentences.
 - **1295** `e0f2af6e90` D5-s1-04, now
   old: **Measured COP, and the model's COP.** A COP is *measured* only where both sides are meters: a heat energy meter or a thermal power meter for the heat, and a power or energy meter for the electricity, neither of them the pump's own estimate (the *meter or estimate* settings on the **Power and solar sensors** page), and, for an interval that heated hot water, a heat reading declared to see the hot-water circuit.
   new: **Measured COP, and the model's COP.** A COP is *measured* in two cases: a COP sensor gives it, or both its sides are metered. The heat side is a heat energy meter, a thermal power meter, or a flow sensor with the supply and return probes; the electric side is a power or energy meter. None of them may be the pump's own estimate (the *meter or estimate* settings on the **Power and solar sensors** page). An interval that heated hot water also needs a heat reading declared to see the hot-water circuit.
-- **1385** `870737849b` ?, now
+- **1385** `870737849b` see line, now
   old: On a mild, cheap night the integration runs a small deliberate heating step and fits the first-order response, getting the time constant and loss coefficient in days rather than the weeks passive learning needs.
   new: On a mild, cheap night the integration runs a small deliberate heating step and fits the response of the room and the slab, getting the time constant and loss coefficient in days rather than the weeks passive learning needs.
 - **1476** `935aacc505` D5-s1-07, reread:R13-SYSID-ONE-FIT
@@ -325,11 +337,11 @@ or the code behind one of these sentences.
   new: | DHW draw quantiles | Observed tank temperature drops per frame | One record per frame; blend ramps with occurrence count |
 - **1537** `225d79e35b` D5-s1-14, now
   old: It surfaces as the **Open Window Detected** binary sensor, and can optionally (off by default) ease the heating target by 1 °C while the window is open.
-  new: | Cumulative energy meter | With a heat energy meter, the electricity side of the measured COP: it counts short runs that power readings miss. The cost figures stay on integrated power |
+  new: It surfaces as the **Open Window Detected** binary sensor, and can optionally (off by default) lower the coldest indoor temperature the plan accepts by 1 °C while the window is open.
 - **1586** `f83a1b5d21` D5-s1-14, now
   old: All three detectors — open window, compressor health, snapshot bias — share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing.
-  new: There is no assertion about the percentage of the error recovered. The one lower bound is a move of at least 0.05 toward the truth, so this document states no more than that.
-- **1597** `c35fc081c8` ?, now
+  new: Two of the detectors, open window and compressor health, share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing. The snapshot bias alarm counts consecutive days outside its band instead.
+- **1597** `c35fc081c8` see line, reread:the table under it
   old: Everything below is built on those codes:
   new: The first two rows below are built on those codes:
 - **1667** `23e8c838da` D5-s1-14, now
@@ -347,7 +359,7 @@ or the code behind one of these sentences.
 - **73** `c79211eae7` D5-s1-12, reread:R13-SEAM-LIFECYCLE
   old: Once setup has finished and the first plan is being calculated, it says "Calculating the first plan…" instead, for at most one optimization interval.
   new: Once setup has finished and the first plan is being calculated, it says "Calculating the first plan…" instead, for at most one optimization interval and the 30 minutes a solve may take.
-- **90** `1a59aec501` ?, now
+- **90** `1a59aec501` see line, now
   old: While a boost is off the row offers four lengths, `2 h`, `4 h`, `6 h` and `8 h`; one tap starts a boost of that length (the pressed pill reads *Starting…* until the switch turns on).
   new: While a boost is off the row offers four lengths, `2 h`, `4 h`, `6 h` and `8 h`; one tap starts a boost of that length (a note beside the pills reads *Starting…* until the switch turns on).
 - **124** `105dfb5e0a` D5-s1-12, now
@@ -383,7 +395,7 @@ or the code behind one of these sentences.
 - **384** `86c45ddec4` D5-s1-12, now
   old: There is no history of past plans to scroll back into: both plan sensors keep their `forecast` attribute out of the recorder, so nothing stores what an earlier plan said.
   new: There are no past plans to scroll back into: both plan sensors keep their `forecast` attribute out of the recorder. The one exception is each day's first plan, which the Savings page draws against what happened.
-- **384** `cf358599ba` ?, now
+- **384** `cf358599ba` see line, now
   old: The window therefore stays between now and the end of the plan, and zooming out stops at the plan's real extent rather than at the configured plot width — past the optimizer's horizon there is empty chart, not more plan.
   new: The window therefore stays between now and the end of the plan, and zooming out stops at the plan's real extent or at the configured plot width, whichever is shorter — past the optimizer's horizon there is empty chart, not more plan.
 - **392** `5f07301204` D5-s1-12, now
@@ -401,7 +413,7 @@ or the code behind one of these sentences.
 - **542** `c0e65e909a` D5-s1-12, now
   old: Two buttons act on it: **Simulate these slots** prices the draft against the plan currently in force, and **Save as my schedule** writes it into the configuration through `apply_schedule`, after a confirming second press.
   new: Three buttons act on it. **Simulate these slots** prices the draft against the plan currently in force. **Reset** discards it. **Save as my schedule**, shown to administrators only, writes it into the configuration through `apply_schedule`, after a confirming second press.
-- **596** `c5e60de55e` ?, reread:R13-HONEST-SAVING
+- **596** `c5e60de55e` see line, reread:R13-HONEST-SAVING
   old: Receipt and table then note that the saving includes wood heat without counting its cost.
   new: Receipt and table then note that the firewood is not counted.
 - **644** `e63f0ffee3` D5-s1-12, now
@@ -413,6 +425,9 @@ or the code behind one of these sentences.
 - **712** `ebfdb322df` D5-s1-12, now
   old: Home Assistant hides an unavailable entity's attributes, so the card cannot read the sensor's own `waiting_for` code and the reason is keyed by the sensor.
   new: Home Assistant hides an unavailable entity's attributes, so for those sensors the card cannot read `waiting_for` and keys the reason by the sensor; the savings and the score stay readable and name their own reason.
+- **720** `5bac29daa3` D5-s1-12, now
+  old: A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag.
+  new: A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, not a yes/no flag, unknown unit, no flow while running or not set up.
 - **733** `6cf33f63e9` D5-s1-12, now
   old: - **Lower floor**, once learned: its share of the house-wide estimate, and how its own loss compares with the settings.
   new: - **Lower floor**: once learned, its share of the house-wide estimate and how its own loss compares with the settings; until then, how far the learning has come.
@@ -422,9 +437,12 @@ or the code behind one of these sentences.
 - **796** `21e998fbdc` D5-s1-12, now
   old: An empty slot is a sensor this setup could use and does not have; it is shown on purpose.
   new: An empty slot is a sensor this setup could use and does not have. Each box folds its empty slots behind a line that counts them; open it to see them.
-- **819** `1efc2ae107` D5-s1-12, now
-  old: An external hot-water station stores nothing, so it has no litres.
-  new: Series whose sensor has no data keep a legend chip in italics with a dashed border; it can still be switched.
+- **816** `6c3541a826` D5-s1-12, now
+  old: On two-tank layouts the card offers up to four plumbing controls under the drawing.
+  new: Above the drawing the card offers up to four plumbing controls on two-tank layouts, and the exchanger control on any layout with a separate hot-water tank.
+- **816** `76529a072f` D5-s1-12, now
+  old: While any plumbing answer is unset and drawn in its typical form, the legend adds "typical plumbing (not configured)".
+  new: While the way the tanks are joined, or a drawn part, is unset and shown in its typical form, the legend adds "typical plumbing (not configured)".
 - **826** `d6f43d6574` D5-s1-12, now
   old: When the heat pump's operating mode reads as cooling, its status says `cooling`, the Cooling box is marked as running and the strip names the figure "Cooling output".
   new: While the heat pump runs in a cooling mode and is not on hot water, its status says `cooling`, the Cooling box is marked as running and the strip names the figure "Cooling output".
@@ -436,7 +454,7 @@ or the code behind one of these sentences.
   new: Editing is local to the card until you press Simulate, Save or Apply, or move a temperature slider, which simulates by itself a moment later. |
 - **1167** `bd8d931fbd` D5-s1-12, now
   old: Series whose sensor has no data are rendered as disabled (greyed-out) legend chips.
-  new: The id you configured, if that entity exists and is a plan sensor of the right kind.
+  new: Series whose sensor has no data keep a legend chip in italics with a dashed border; it can still be switched.
 
 ### docs/architecture.md
 
@@ -466,6 +484,20 @@ or the code behind one of these sentences.
   old: A write back that fails is logged, kept, and tried again at the next off or unload.
   new: A write back that fails is logged, kept, and tried again every cycle while the optimizer stays off, and at an unload.
 
+## Four sentences to place by hand (their old sentence is not in `sentences.json`)
+- how-it-works.md 613: "Before v5.1.10 the external clamp predicted the tank without draw relief, so it read in-frame
+  top-ups, which exist precisely because the frame is draining the tank, as rating breaches and truncated them
+  straight back out; it counts the draw now."
+- how-it-works.md 1220: "| Cumulative energy meter | With a heat energy meter, the electricity side of the measured
+  COP: it counts short runs that power readings miss. The cost figures stay on integrated power |"
+- how-it-works.md 1681: "There is no assertion about the percentage of the error recovered. The one lower bound is a
+  move of at least 0.05 toward the truth, so this document states no more than that."
+- dashboard-card.md 1108: "The id you configured, if that entity exists and is a plan sensor of the right kind."
+- README 761: the compressor's lowest and highest frequency are not on the page that sentence names; find the two
+  fields' page in configuration.md and name it. configuration.md 1980: `restore_learned_snapshot` writes the entry
+  too if `coordinator.py` 1121 is its path; then it belongs in the first list and "the other six" is five.
+- dashboard-card.md 819 "has no litres" is true once the code stops publishing a volume for an external station.
+
 ## Carries of the group
 With content, still to do in this group:
 - configuration.md 789: the 35 °C hold is written at the ceiling where the ceiling is lower (30 is
@@ -479,3 +511,5 @@ With content, still to do in this group:
 
 Unbuilt, ids without a section: round 12's D5-s1-01 to -08, D6-s7-25, D6-s1-91, D6-s9-02, D6-s1-85,
 -87, -96, the two zone sentences of the late review, and the seven "act-wrong-first" facts.
+
+## What tests/doc_claims.py says on a tree with these sentences (pins to move with them)
