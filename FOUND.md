@@ -1,39 +1,61 @@
-# Found while reading design/r13-caps-and-floors at 8aa37c20da41 (live design review)
+# Found while reading design/r13-caps-and-floors at 8aa37c20da41 (live design review), state of 01:36 UTC
 
-Time is UTC. Weight: blocking (the note must change) or note (the builder must know). Lines are of the measuring head 1b13ad5447 unless the prototype is named.
+By weight. "Run" is run on the prototype, "code" is read and not run. Lines are of the measuring head 1b13ad5447 unless the prototype is named.
 
-## 1. The tank's floor has a second owner, and the limit gives way at night for it. Blocking. 01:16
-`dhw_planner.py:850` is the floor the solver plans the tank by: the tap minimum inside the hot-water windows, `dhw_idle_min_temp` outside them. `ceilings.relieved` (prototype) tests the tap minimum at every step: `tank[1:] < store_temp_for_tap(params.dhw_min_temp)`.
-Who meets it: every home with hot-water windows whose tank is used up in the evening. At 23:00 the tank stands under the tap minimum, the solver is content until the window of the morning, and the limit gives way from the first step, for rooms too, all night. A limit set while a car charges is then no limit.
-Run on the prototype, on/off pump of 3.5 kW, default windows, 23:00, rooms 21.0 (floor 19), limit 0 kW: the solver's own tank floor is 20 °C until the morning window. Tank 50: ceilings 0, 0. Tank 41 or 38: ceilings 3.5, 3.5 and 3.5 kW planned in each of the first four steps, the plan of a house with no limit.
-Should: the same floor the solver holds the tank to, step by step (its windows, the away minimum), so that the limit gives way two hours before the morning window and not before. Add a house with an evening draw and a night limit to the tests.
+## 1. The way the note gives for keeping a limit alive makes it end after 30 minutes. Blocking: question 1 rests on it. Run.
+Question 1: 6 hours for a helper, 30 minutes for a polled sensor, and "one meant to stand must be written again at least every 6 hours". `inputs.source_polls` (inputs.py:367) calls a source polling from the first time it repeats a value it already holds, and remembers it. Writing the same limit again IS that.
+Run with the note's two ages: written once 360 min; the same value written again 30 min; a later new value that is never repeated, still 30 min. Renewed every hour, the limit holds half of each hour.
+Should: one age for this key in both tables. The prototype has 360 in both, so no arm can show this; note, question and prototype must say the same. Test: renew an unchanged limit, read it 5 hours later.
 
-## 2. One failed solve, or a slow one at an interval of 15 minutes, lets the pump start under the limit. Must be settled. 01:12, corrected 01:24
-(The first text of this point counted half-hour steps. The product's step is 15 minutes; these are the run figures.)
+## 2. A measuring experiment runs straight through the limit. Blocking. Code.
+`sysid.hold_reason` (sysid.py:1823) stands an experiment down inside a silent or Off window, because its action replaces the plan's and "would not honour" it (its own text). The fit, the ceiling probe and the power sweep command their level through `pump_arbiter._experiment_kw` before the plan is read; the probe's is the configured maximum. The outside limit is in no such exit, and `sysid.py` is neither in the prototype nor among the note's sites.
+Who meets it: a home with a measurement armed or running when its automation sets 0 kW for the car. The plan says "stopped by the limit", the pump runs at the experiment's level; a sweep runs for hours.
+Should: one exit beside `quiet_reason`: an experiment stands down while an outside limit stands, and none starts under one. Test: a started probe, limit set to 0, the next cycle stands it down.
+For the note too: does a person's boost (`boost.overlay`, the pump's maximum) pass the limit? Today it passes the fuse guard's ceiling. One line, either way.
+
+## 3. The tank's floor gets a second owner, and the limit gives way for water nobody is promised. Blocking. Run; narrowed.
+`dhw_planner.py:850` is the floor the solver plans the tank by: the tap minimum inside the hot-water windows, `dhw_idle_min_temp` (20 °C as shipped) outside them. `ceilings.relieved` (prototype) tests the tap minimum at every step.
+Run, one plan, on/off pump of 3.5 kW, default windows, 23:00, rooms 21.0 (floor 19), limit 0 kW: tank 50: ceilings 0, 0. Tank 41 or 38: ceilings 3.5, 3.5 and 3.5 kW planned in each of the first four steps, the plan of a house with no limit, while the solver's own tank floor is 20 °C until the morning window.
+Narrowed: in closed loop over that night it does not show. The tank left the evening window at 45 °C or more and the limit held until 04:00, two hours before the morning window, as designed. It needs a tank that is let down outside its windows: after the morning's showers, one window a day. A day in closed loop is being run.
+Should: the floor the solver itself holds the tank to, step by step (windows, away minimum), read from its one owner.
+
+## 4. A dead thermometer beside the humidity sensor brings the wrong pair back. Blocking. Run.
+Prototype, `coordinator.py`: `reader.read(CONF_INDOOR_HUMIDITY_TEMP_ENTITY).ok_value or ...room_temperature`. Set but dead, the humidity of a cool room is paired with the warmth of the living room: the pairing this group removes. (`or` does the same to a reading of 0.0.)
+Run: cellar, 65 % beside 16 °C, 0 °C outside: floor 17.1. Its thermometer dead for 12 h: 19.8; 24 h: 21.4; 48 h: 22.8, held at the target. The house heats at the target all day and nobody is told why.
+Should: set and not live, nothing is taken in and the mean stands, as for a dead humidity sensor; only an UNSET field takes the room temperature.
+
+## 5. Question 2 does not carry its figure. For the owner. From the design's own rows.tsv.
+"The limit is passed for some hours." In the two winter days a standing limit of 0.5 kW on the on/off pump is passed for 21.5 of 48 hours (75.2 kWh at 3.5 kW), with two floors for 35.5. With no limit the first house runs 24.5 hours. Its bill goes from 83 to 112 SEK and its coldest room from 20.1 to 18.7 °C; ignoring the limit costs 84 SEK.
+Should: cost and hours over the limit as columns of Table 1, the figure in question 2, and a row for two floors with no limit. (The harness pump is 3.5 kW, the text says 3.)
+
+## 6. One failed solve, or a slow one at an interval of 15 minutes, lets the pump start under the limit. Must be settled. Run.
 `ceilings.fold` counts the span from the START of the running step, not from the asking. On the real coordinator, asked at 06:28, limit 0 kW: at an interval of 15 min the limit is held until 06:45 and the next plan is asked at 06:43, so a solve of more than two minutes lands too late; at 30 min it is held until 07:15 and not until 07:28. The plan in force has its postponed heat in the first open step: 0, 0, 3.0, 3.0 kW.
-Who meets it: a home at 15 min on a slow computer, in every cycle whose solve is longer than what is left of the step; every home after ONE failed solve, for up to 15 minutes and the time of the solve (the note says "fails for over an hour"). The pump then runs at least its shortest run.
+Who meets it: a home at 15 min on a slow computer; every home after ONE failed solve (the note says "fails for over an hour"). The pump then runs at least its shortest run.
 Should: count from the asking, `ceil((taken_at - start + 2 * interval) / step)`; both are arguments of `fold` already.
 
-## 3. The way the note gives for keeping a limit alive makes it end after 30 minutes. Blocking (question 1 to the owner rests on it). 01:12, run 01:24
-Question 1: "6 hours for a helper, 30 minutes for a polled sensor; one meant to stand must be written again at least every 6 hours". `inputs.source_polls` calls a source polling from the first time it repeats a value it already holds, and remembers it. Writing the same limit again IS that. So the first renewal moves the helper from 6 hours to 30 minutes, for good.
-Should: one age limit for both (the prototype has 360 in both tables; the text and the question must say the same), and a test that renews an unchanged limit and reads it 5 hours later.
-Run with the note's two limits: written once 360 min; the same value written again 30 min; a later new value that is never repeated, still 30 min.
-
-## 4. A dead thermometer beside the humidity sensor raises the floor to the target within a day. Must be settled. 01:24
-Prototype, `coordinator.py`: `reader.read(CONF_INDOOR_HUMIDITY_TEMP_ENTITY).ok_value or ...room_temperature`. Set but dead, the humidity of a cool room is paired with the warmth of the living room: the very pairing this group removes. (`or` does the same to a reading of 0.0.)
-Run: cellar, 65 % beside 16 °C, 0 °C outside: floor 17.1. Its thermometer dead for 12 h: 19.8; 24 h: 21.4; 48 h: 22.8, held at the target. The house heats at the target all day and nobody is told why.
-Should: set and not live, nothing is taken in and there is no floor, as for a dead humidity sensor; only an UNSET field takes the room temperature.
-
-## 5. A limit in a helper without a unit is no limit, and nobody is told. Must be settled. 01:24
-`inputs.normalize_power_kw` answers None without a unit, and a number helper has none unless its owner types one. Run: a helper at "2" reads None. The note says only "kW or W, by its unit". The same silence holds when the limit has ended by age.
+## 7. A limit in a helper without a unit is no limit, and nobody is told. Must be settled. Run.
+`inputs.normalize_power_kw` answers None without a unit, and a number helper has none unless its owner types one. Run: a helper at "2" reads None. The same silence holds when the limit has ended by age: the reading goes through a reader whose health nobody reads.
 Should: the options page refuses an entity whose unit is not a power's, and the plan sensor says which limit it holds now, or why none (no unit, too old, unavailable).
 
-## 6. A measuring experiment runs straight through the limit. Blocking. 01:28
-`sysid.hold_reason` (sysid.py:1823) stands an experiment down inside a silent or Off window because its action replaces the plan's and "would not honour" it (its own text). The fit, the ceiling probe and the power sweep command their level, the probe the pump's maximum, through `pump_arbiter._experiment_kw` before the plan is read. The outside limit is in no such exit: neither `sysid.py` nor `pump_arbiter.py` is in the prototype or in the note's sites.
-Who meets it: every home that lets the optimizer measure its house, on the night an automation sets 0 kW for the car: the pump runs at the probe's level for hours, and the plan sensor says "stopped by the limit".
-Should: one exit beside `quiet_reason`: an experiment stands down while an outside limit stands, and none starts under one. Test: a started probe, limit set to 0, next cycle stands it down.
-Ask for the note too: does a person's boost (`boost.overlay`, the pump's maximum) pass the limit? One line; today it passes the fuse plan as well.
+## 8. A blocked duty lifts the ceiling for the other one. Must be settled. Code, being run.
+`relieved` asks rooms and tank whatever the pump may do; `dhw_blocked` and `space_blocked` are not read. A pump in a heating-only mode, whose tank is cold for that reason, is short at every step: the limit gives way for ever, and the rooms are heated through it.
+Should: ask only for what the pump may serve in this plan.
 
-## 7. What is the limit a limit on? Note for the builder, one sentence in the note. 01:28
-A plan step is a quarter of an hour's mean. A modulating pump steered by its water set-point only, or an on/off pump left on "automatic", may draw more than the step asks for (R13-SEAM-POWER-LOOP measured a pump that held 3.9 kW on an ask of 0.6). The silent windows have `silent_unenforceable` for this; the limit has nothing. Should: say in the help text that the limit is what the plan may ask for, and that only a pump stopped by it is certain to draw less.
+## 9. Who is told, and how often. Must be settled. Code.
+"One repair notice while it is set" (`power_limit_gives_way_at`) is a fact of one plan: it comes when the house nears its floor and goes when the pump has run. In the standing-limit arm the pump starts 14 times in two days. Should: the notice follows "a limit under the lowest level stands". The note names neither R13-SEAM-NOTICES (raised with its entry, kept over a reload) nor R13-MESSAGE-PATH (one table of messages).
 
+## 10. A source that writes often keeps the solver running. Must be settled. Code.
+"A change of the limit asks for a new plan, as the away entities do." A load balancer writes a new figure every few seconds; between it and one solve after another stand only the ten seconds of the refresh's own pause and one trailing solve. Should: ask for a plan only when the step in force breaks the new limit, or when a limit that binds it is lifted.
+
+## 11. "The setting explained" has no place in the shape. Must be settled.
+The mold guard's item has three parts: its own temperature, a slow mean, the setting explained. The third has no text and no place in the note. Should: the sentence itself, where it stands, with one example of what the factor does to the floor.
+
+## 12. What is the limit a limit on? One sentence in the note. Code.
+A plan step is a quarter of an hour's mean. A modulating pump steered by its water set-point only, or an on/off pump left on "automatic", may draw more than the step asks for (R13-SEAM-POWER-LOOP measured 3.9 kW held on an ask of 0.6). Silent windows have `silent_unenforceable` for this; the limit has nothing. That design also leaves one question to this group: "what such a limit means" while the pump holds a level above it.
+
+## 13. Smaller, for the builder. Code.
+- `relieved` is called before `_held_reference` replaces the state of a held start: such a what-if judges "short" on another house than it solves.
+- `MoistureMean.restore` with a time ahead of the clock stops the mean until the clock has caught up.
+- A what-if's own `power_cap_kw` under the lowest level gets no relief: "what if the limit were 0.5" answers something else than the limit does.
+- A source unavailable for the moment of one solve gives an unlimited plan (a restart, a radio). Say that it is meant, or keep the last value for the rest of its age.
+- The two new option keys need their rows in R13-SETTINGS-TABLE and R13-INPUT-RANKING.
