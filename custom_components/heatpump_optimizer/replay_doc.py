@@ -365,6 +365,16 @@ def _dated(pattern: str) -> Callable[[str], str]:
     return read
 
 
+def _tariff(text: str) -> str:
+    """A grid tariff by its kind and the year of its price list; the fees and peaks it set
+    stand in settings of their own, which a replay prices from."""
+    if text == "none":
+        return text
+    if not (found := re.fullmatch(r"(?:[a-z]+_)*(effekt_20\d\d)", text)):
+        raise ValueError
+    return found[1]
+
+
 #: Each setting written in a grammar -> the reader that writes it again.
 STRUCTURED: dict[str, Callable[[str], str]] = {
     **dict.fromkeys(("dhw_windows", "holiday_dhw_windows", "silent_mode_windows", "quiet_silent_windows",
@@ -372,9 +382,9 @@ STRUCTURED: dict[str, Callable[[str], str]] = {
                      *(f"dhw_windows_{day}" for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun"))),
                     _windows),
     "peak_tariff_months": _months, "grid_fee_rules": _fee_rules, "heat_pump_cop_map": _cop_map,
-    # ``pre_1960``, ``1960_1980`` or ``post_2005``; a grid company's product by its yearly price list.
+    # ``pre_1960``, ``1960_1980`` or ``post_2005``.
     "building_era": _dated(r"(pre|post|(?:19|20)\d\d)_((?:19|20)\d\d)"),
-    "dso_product": _dated(r"([a-z]+(?:_[a-z]+)*_effekt)_(20\d\d)"),
+    "dso_product": _tariff,
 }
 
 

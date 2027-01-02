@@ -3894,7 +3894,8 @@ async def _home_download():
     """A home with every setting written in a grammar, a pump mode its select alone
     explains, and a thermometer that kept one value from before the window on."""
     hass, entry, coord, collector = _replay_install(
-        plant_entry={**_grammar_said, **_unkept, "heat_pump_mode_entity": "select.pump"})
+        plant_entry={**_grammar_said, **_unkept, "heat_pump_mode_entity": "select.pump",
+                     "dso_product": "exempelnat_villa_effekt_2026"})
     end = T0 + timedelta(days=1)
     ha_history.record(hass, "select.pump", [_state("Auto", T0 - _hour, reported=T0 + 3 * _hour),
                                             _state("Heat", T0 + 4 * _hour, reported=end)])
@@ -3924,6 +3925,14 @@ R.check(
     and _home["withheld"]["options"] == ["select.heat_pump_mode"] and _home["withheld"]["states"] == [] and "Anna" not in json.dumps(_home)
     and "0701234567" not in json.dumps(_home),
     str(_home["withheld"]),
+)
+R.check(
+    "the replay half states a grid tariff by its kind and year and by no other word, and one "
+    "without a year not at all",
+    _home_data.get("dso_product") == "effekt_2026" and "exempelnat" not in json.dumps(_home)
+    and [replay_doc.structured("dso_product", one) for one in ("none", "exempelnat_effekt", "effekt_2026", "anna_2026")]
+    == ["none", None, "effekt_2026", None],
+    str(_home_data.get("dso_product")),
 )
 _pump, _outdoor = (_home["states"][f"{domain}.{role}"] for domain, role in (
     ("select", "heat_pump_mode"), ("sensor", "outdoor_temp")))
@@ -4169,14 +4178,27 @@ R.check(
 )
 R.check(
     "every setting written in a grammar is one of the integration's, and the building's "
-    "ages and the grid companies' products are the product's own",
+    "ages are the product's own",
     set(replay_doc.STRUCTURED) <= CONF
     and [replay_doc.structured("building_era", era) for era in presets.ERAS] == list(presets.ERAS)
-    and [replay_doc.structured("dso_product", one) for one in grid_fee.catalog_choices()] == grid_fee.catalog_choices()
-    and [replay_doc.structured("dso_product", one) for one in ("storgatan_2026", "anna_effekt_12")] == [None, None]
     and replay_doc.structured("building_era", "Storgatan_12") is None
     and replay_doc.structured("building_era", "pre_1234") is None,
     str(set(replay_doc.STRUCTURED) - CONF),
+)
+
+_fees = {}
+for _one in grid_fee.catalog_choices()[1:]:
+    _applied = {"dso_product": _one, **(grid_fee.apply_catalog(_one) or {})}
+    _sent = replay_doc.seal(replay_doc.document(
+        time_zone="UTC", window=(T0.isoformat(), T0.isoformat()), recorder_schema=None,
+        entry={"entry_id": "h", "data": _applied, "options": {}}, inputs=(), published=(),
+        price_series_entity=None, states={}, conf=CONF), CONF)["entry"]["data"]
+    _fees[_one] = (_sent.pop("dso_product"), {k: v for k, v in _applied.items() if k != "dso_product" and _sent.get(k) != v},
+                   grid_fee.GridFeeSchedule.from_config(_sent) == grid_fee.GridFeeSchedule.from_config(_applied))
+R.check(
+    "every tariff of the catalog is sent by kind and year, with the numbers it set: the replay "
+    "prices the same grid fee and the same peaks",
+    len(_fees) > 1 and set(map(repr, _fees.values())) == {repr(("effekt_2026", {}, True))}, str(_fees),
 )
 
 # Every registered kind of house (zones, tanks, valves, hot water, tariffs) on every special

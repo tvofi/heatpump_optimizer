@@ -2679,7 +2679,8 @@ def _tibber_export(rows: list[tuple], entry: dict, price_entity: str | None = No
 
 def declared_checks() -> list[tuple[str, bool, str]]:
     """An exported set-point has the range and step the registry keeps of it, as the recorder
-    stores neither; without the registry's copy the export names them."""
+    stores neither; without the registry's copy the export names them. A grid tariff is stated
+    by its kind and year alone."""
     from unittest.mock import patch
 
     import export
@@ -2690,7 +2691,8 @@ def declared_checks() -> list[tuple[str, bool, str]]:
     found = {}
     for held in (caps, None):
         with tempfile.TemporaryDirectory() as tmp, \
-                patch.object(synthesize, "ENTRY_DATA", {**synthesize.ENTRY_DATA, "dhw_setpoint_entity": eid}), \
+                patch.object(synthesize, "ENTRY_DATA", {**synthesize.ENTRY_DATA, "dhw_setpoint_entity": eid,
+                                                        "dso_product": "exempelnat_villa_effekt_2026"}), \
                 patch.object(synthesize, "_series", lambda series=synthesize._series: {**series(), eid: rows}), \
                 contextlib.redirect_stderr(io.StringIO()) as said:
             db = synthesize.write_install(Path(tmp))
@@ -2705,7 +2707,10 @@ def declared_checks() -> list[tuple[str, bool, str]]:
     return [("export:a_set_point_keeps_its_range_and_step", found == {
         True: ({"unit_of_measurement": "°C", "min": 35, "max": 60, "step": 0.5}, []),
         False: ({"unit_of_measurement": "°C"}, ["number.dhw_setpoint: the file does not carry its max, min, step"])},
-        str(found))]
+        str(found)),
+        ("export:a_grid_tariff_is_stated_by_kind_and_year",
+         doc["entry"]["data"].get("dso_product") == "effekt_2026" and "exempelnat" not in json.dumps(doc),
+         str(doc["entry"]["data"].get("dso_product")))]
 
 
 def tibber_price_checks() -> list[tuple[str, bool, str]]:
