@@ -1,0 +1,32 @@
+home | text | height without the house: to the last button, whole card (least-most over six languages)
+one zone, tank | 100% | cold+warm+water+pause | to last 274-346 (sv) | whole 342-414 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 5-5 | leak 0 full 0
+one zone, tank | 150% | cold+warm+water+pause | to last 341-403 (sv) | whole 409-471 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,6,3,3 | lowest control 44 | label 56 | controls 5-5 | leak 0 full 0
+one zone, tank | 200% | cold+warm+water+pause | to last 512-512 (en) | whole 581-581 | columns en1 sv1 de1 fi1 nb1 da1 | over 6,5,5,6,6,5 | lowest control 45 | label 38 | controls 5-5 | leak 0 full 0
+one zone, no tank | 100% | cold+warm+pause | to last 256-256 (en) | whole 324-324 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 4-4 | leak 0 full 0
+one zone, no tank | 150% | cold+warm+pause | to last 305-305 (en) | whole 373-373 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,5,3,3 | lowest control 44 | label 56 | controls 4-4 | leak 0 full 0
+one zone, no tank | 200% | cold+warm+pause | to last 405-405 (en) | whole 474-474 | columns en1 sv1 de1 fi1 nb1 da1 | over 5,4,4,5,5,5 | lowest control 45 | label 38 | controls 4-4 | leak 0 full 0
+asked and wish | 100% | cold+warm+water+pause | to last 274-346 (sv) | whole 446-562 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 7-7 | leak 0 full 0
+asked and wish | 150% | cold+warm+water+pause | to last 341-403 (sv) | whole 555-687 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,6,3,3 | lowest control 44 | label 56 | controls 7-7 | leak 0 full 0
+asked and wish | 200% | cold+warm+water+pause | to last 512-512 (en) | whole 835-877 | columns en1 sv1 de1 fi1 nb1 da1 | over 6,5,5,6,6,5 | lowest control 45 | label 38 | controls 7-7 | leak 0 full 0
+paused | 100% | no button | to last 156-186 (en) | whole 224-254 | columns en0 sv0 de0 fi0 nb0 da0 | over 0,0,0,0,0,0 | lowest control 44 | label 0 | controls 2-2 | leak 0 full 0
+paused | 150% | no button | to last 289-293 (fi) | whole 357-361 | columns en0 sv0 de0 fi0 nb0 da0 | over 0,0,0,0,0,0 | lowest control 44 | label 0 | controls 2-2 | leak 0 full 0
+paused | 200% | no button | to last 398-433 (nb) | whole 467-502 | columns en0 sv0 de0 fi0 nb0 da0 | over 0,0,0,0,0,0 | lowest control 45 | label 0 | controls 2-2 | leak 0 full 0
+off | 100% | no button | to last 94-94 (en) | whole 162-162 | columns en0 sv0 de0 fi0 nb0 da0 | over 0,0,0,0,0,0 | lowest control 44 | label 0 | controls 1-1 | leak 0 full 0
+off | 150% | no button | to last 155-155 (en) | whole 223-223 | columns en0 sv0 de0 fi0 nb0 da0 | over 0,0,0,0,0,0 | lowest control 44 | label 0 | controls 1-1 | leak 0 full 0
+off | 200% | no button | to last 236-236 (en) | whole 305-305 | columns en0 sv0 de0 fi0 nb0 da0 | over 0,0,0,0,0,0 | lowest control 45 | label 0 | controls 1-1 | leak 0 full 0
+three rooms, asked | 100% | cold+warm+water+pause | to last 274-346 (sv) | whole 456-580 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 7-7 | leak 0 full 0
+three rooms, asked | 150% | cold+warm+water+pause | to last 341-403 (sv) | whole 625-713 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,6,3,3 | lowest control 44 | label 56 | controls 7-7 | leak 0 full 0
+three rooms, asked | 200% | cold+warm+water+pause | to last 512-512 (en) | whole 905-982 | columns en1 sv1 de1 fi1 nb1 da1 | over 6,5,5,6,6,5 | lowest control 45 | label 38 | controls 7-7 | leak 0 full 0
+three rooms, pressed | 100% | cold+warm+water+pause | to last 274-346 (sv) | whole 498-570 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 9-9 | leak 0 full 0
+three rooms, pressed | 150% | cold+warm+water+pause | to last 341-403 (sv) | whole 635-697 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,6,3,3 | lowest control 44 | label 56 | controls 9-9 | leak 0 full 0
+three rooms, pressed | 200% | cold+warm+water+pause | to last 512-512 (en) | whole 863-863 | columns en1 sv1 de1 fi1 nb1 da1 | over 6,5,5,6,6,5 | lowest control 45 | label 38 | controls 9-9 | leak 0 full 0
+eight rooms, pressed | 100% | cold+warm+water+pause | to last 274-346 (sv) | whole 654-726 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 14-14 | leak 0 full 0
+eight rooms, pressed | 150% | cold+warm+water+pause | to last 341-403 (sv) | whole 791-853 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,6,3,3 | lowest control 44 | label 56 | controls 14-14 | leak 0 full 0
+eight rooms, pressed | 200% | cold+warm+water+pause | to last 512-512 (en) | whole 1163-1163 | columns en1 sv1 de1 fi1 nb1 da1 | over 6,5,5,6,6,5 | lowest control 45 | label 38 | controls 14-14 | leak 0 full 0
+hot water pressed | 100% | cold+warm+water+pause | to last 274-346 (sv) | whole 394-466 | columns en2 sv2 de2 fi2 nb2 da2 | over 0,0,0,0,0,0 | lowest control 44 | label 19 | controls 7-7 | leak 0 full 0
+hot water pressed | 150% | cold+warm+water+pause | to last 341-403 (sv) | whole 513-603 | columns en2 sv2 de2 fi2 nb2 da2 | over 3,4,4,6,3,3 | lowest control 44 | label 56 | controls 7-7 | leak 0 full 0
+hot water pressed | 200% | cold+warm+water+pause | to last 512-512 (en) | whole 727-727 | columns en1 sv1 de1 fi1 nb1 da1 | over 6,5,5,6,6,5 | lowest control 45 | label 38 | controls 7-7 | leak 0 full 0
+control, full card: {"buttons":"no button","cols":0,"over":0,"total":746,"toLast":746,"low":44,"label":0,"controls":13,"leak":8,"full":5}
+presses: {"houseOpens":false,"one":[["button","press",{"entity_id":"button.heat_pump_optimizer_too_cold"}]],"pause":[["switch","turn_on",{"entity_id":"switch.heat_pump_optimizer_pause"}]],"moreOpens":true,"room":[["button","press",{"entity_id":"button.heat_pump_optimizer_too_cold_zone_g1"}]],"wholeHouse":[],"wholeSaid":"Cannot read properties of null (reading 'entity_id')"}
+refused: {"houseOpens":false,"one":[["button","press",{"entity_id":"button.heat_pump_optimizer_too_cold"}]],"said":"Unauthorized","pause":[["switch","turn_on",{"entity_id":"switch.heat_pump_optimizer_pause"}]],"moreOpens":true,"room":[["button","press",{"entity_id":"button.heat_pump_optimizer_too_cold_zone_g1"}]],"wholeHouse":[],"wholeSaid":"Cannot read properties of null (reading 'entity_id')"}
+drawn
