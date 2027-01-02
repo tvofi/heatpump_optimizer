@@ -1,7 +1,56 @@
-INCOMPLETE - R13-SETTINGS-TABLE, second reader from the home's side, head 62509fb9bc87593d579d1fb95ffec546b4706e2b
-Reading only so far; no probe has run. Candidates below are NOT proven.
-- C1 a settings reset drops the typed upper flow limit but keeps the set-point entity it protects
-- C2 a settings reset drops what an assigned meter is (electric power source and its kin) but keeps the meter
-- C3 one sensor for the tank and the loop: the wizard asks before the volume is known, quick setup is not judged after
-- C5 apply_schedule stores silent windows without the judge; raising the kept share to 1.0 is not asked
-- C6 a comfort weight under 1 that v12.0.0 had already raised to 1.0 stays raised after the update
+INCOMPLETE
+R13-SETTINGS-TABLE, second reader, from the home's side. Read and probed at 62509fb9bc87593d579d1fb95ffec546b4706e2b.
+The branch had moved to 4fe52c8cbc5a at 01:29Z. Nothing below is checked against that head. None of it was sent to the builder as a note.
+"Probe" means a small call of the real functions, without Home Assistant. "Read" means followed in the code only. No suite and no mutant was run.
+
+## Findings, heaviest first
+### 1. A settings reset removes the typed water limits and keeps the entity they protect (probe, then read)
+- Who: a home with low-temperature floor heating whose water set-point entity has a typed limit.
+- Input: `space_setpoint_entity` set, unit flow, `space_setpoint_high_limit_c` 38, `flow_heat_c` 35, then `factory_settings` (entry_config.py:699).
+- Happens (probe): the entity and its unit stay, the limit becomes none, the heating ceiling becomes 55.
+- Follows (read): full planned power writes up to the heating ceiling, now 55 (pump_arbiter.py:751, 760-769). A boost writes the entity's own maximum, up to 70, because only a ceiling other than 55 caps it (pump_arbiter.py:730-740).
+- Should: the typed limit stays with the entity. Its help calls it the highest value the pump accepts, and it has no shipped value. That is the change's own rule for what a reset keeps (setting_ranges.py:600-602), but `READ_BY` lists only entities that are read, and this one is written. The ceiling has a shipped value, so the rule drops it, with the same harm here.
+- Not settled: whether Pump duty control stays at Control through the reset. If it does not, the harm comes when the person turns it on again. The reset page names the unit as kept and does not name the limits.
+- main: not probed, the probe does not load there. The kept list looked the same when read.
+### 2. A comfort weight v12.0.0 had raised stays raised after the update (probe: v12.0.0's learner, then this head's)
+- Who: comfort learning on, a typed weight under 1, and at least one learning step taken in v12.0.0.
+- Input: weight 0.5, 14 quiet days in v12.0.0, its stored data given to this head's `ComfortLearner.from_dict`.
+- Happens: v12.0.0 stored 1.0, its old lower bound, although the evidence asked for less. This head loads 1.0 and uses it. A fresh install uses 0.5.
+- Should: a stored value that is only the old bound gives way to the typed one. The upgrade leaves the weight to `from_dict` (store_schema.py:306), which only clips it to the new range.
+- It wears off with quiet days. Estimate from the run at weight 5, which fell to 3.78 in 14 days: about five weeks.
+- Touches D7-s3-02 (#5397). A home with no learning step yet stored 0.5 and is right (read). main: not run.
+### 3. Quick setup stores one sensor for both tank and loop without refusing it (probe)
+- Who: a home with a buffer tank that picks the same sensor in both places in the wizard.
+- Happens: the sensors page accepts the pair, because no volume is known yet. Quick setup then stores 500 L and does not ask the judge. The pair is now the faulty one (`standing` names it).
+- A page that did ask would pass it too: `tank_read_as_loop` is asked only when one of the two sensors changes, not the volume or the valve.
+- Softened by (read): the notice at the first start, and the limit that keeps the reading out of the floor's temperature. The person is told late; the plan is not fed wrong.
+- Same gap (read): the wizard's building, thermal and zone pages, and quick setup in the options. Touches D15-s2-80 (#5467). The rule is new in this change; main: not run.
+### 4. A silent schedule can still be left capping nothing (probe for the rule, read for the service)
+- Raising the kept share from 0.6 to 1.0 with windows 22:00-06:00 stored: the judge refuses nothing. Entering the windows at share 1.0 is refused. The rule asks only the windows (setting_rules.py:82). I called the judge, not the whole page.
+- `apply_schedule` stores silent windows after the comfort band, hot-water and overlap checks only (services.py:932 on, `_refuse_quiet` at 429). At the shipped share 1.0 they cap nothing, and the call answers as applied.
+- Not settled: whether raising the share is meant as the way to switch the cap off. Touches D4-s2-02 (#5169). main: not run.
+
+## Suspicions, effect not followed
+- The same reset drops what a kept meter is (probe: dropped): `heat_pump_power_source`, `heat_pump_thermal_power_source`, `heat_pump_cop_source`, `heat_meter_sees_dhw`, `heat_pump_cop_sees_dhw`, `heater_on_power_meter`, `no_cooling_circuit`.
+- It also drops a room heat source's power, firing and decay figures, while its kind, zone and entities stay (probe: dropped).
+- Wizard with hot water off: a refused minimum is left out and the set-point is stored. Whether the pair is sound when hot water is switched on later was not tried.
+
+## Followed and found right
+- Fee catalogue: neither of its 2 rows breaks any of the 11 rules (probe, rules only), which was the first reviewer's note 4.
+- A combi store answered yes without a store that can serve it gets `combi_needs_store` (read).
+- VAT multiplier: the field's help and the notice both give 1.25 for 25 % (read, English only).
+
+## Findings of the group (read unless a probe is named above; for none did I check that its test fails without the fix)
+- Built: D12-s2-02 #5223, D12-s3-73 #5099, D17-s2-73 #5107, D17-s3-72 #5111, D17-s3-76 #5113, D4-s2-05 #5276, D7-s4-02 #5407.
+- Built with a gap: D7-s3-02 #5397 (finding 2), D15-s2-80 #5467 (finding 3), D4-s2-02 #5169 (finding 4).
+- Partly checked: D10-s2-73 #5172 (fixed English gone from services and coordinator, not counted across the tree), D4-s2-76 #5304 (groups there, labels not checked).
+- Not checked: D17-s3-73 #5147 (services.yaml bounds), D4-s2-08 #5149 (texts), D4-s2-75 #5325 (services.yaml translation keys).
+
+## Carries
+- Built (read): "Tibber" in the recovery line, VAT and surcharge in `series_error`, wood tank "no" with a new probe, the valve suggestion that came late with two zones (its test not looked at), the reset pairs (but see finding 1).
+- Left elsewhere by the builder: dead weather feed (R13-SEAM-FEEDS), `peak_miss_sek` (R13-INPUT-RANKING), flat-price saving (R13-HONEST-SAVING), dead tank sensor value held (ruled out, a pinned test asks for the last number), class issue #4740 (closes with its sweep).
+- Not checked: savings back-fill with weekday comfort at weekends, an emptied number that returns after a refused form, the six texts of #4423, the combi matrix (fresh-water station, wood or solar, radiators, several circuits, modulating pump, no diverter).
+
+## Homes
+No home was walked hour by hour. Tried at settings level only: weight 0.5 with learning on from v12.0.0, one sensor in both places through quick setup, a typed water limit through a reset, the fee catalogue.
+Left: the head 4fe52c8cbc5a; findings 1 to 4 on main; Pump duty control through a reset; the eight homes with restart, missing sensor, own change and first day; whether each finding's test fails without its fix; everything marked not checked; the diffs of services.yaml, translations, docs, zone_flow.py and setup_page.py.
