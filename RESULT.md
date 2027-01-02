@@ -5,8 +5,8 @@ As it stood at 01:39Z it would be `revise`: F6 (a kind of house gets worse), F1 
 
 By weight (who meets it; what happens; what should; how proven):
 1. F6 Homes with room groups. One degree up at night takes a room set back to 17 to 20.5 with a floor of 20.0; one down takes a bathroom without set-back 2.5 K down. Should: the distance of the two schedules in that step; tried: up one gives the office 18.0, down one the bath 21.0. Run on `zone_configs`.
-2. F1 Anyone who asks for the figure shown, with an end. Kept, answered "there, costs 0", and the plan falls to 20.1. Should: a floor of the wish less 0.5 K in every step unless it is a turn down; tried: 20.59 and 20.52 instead of 18.64 and 19.51, 1.5 up and 1.5 down unchanged (0.000 kW) in both houses. Run: 4 houses, and the events rig.
-3. F2 Automations at the schedule's switch, and anyone in the first minute after a start. The call is dropped without a word. Should: only a whole degree beside a shown half. Run on the climate entity, both orders.
+2. F1 Anyone who asks for the figure shown, with an end. Kept, answered "there, costs 0", and the plan falls to 20.1. Should: a floor of the wish less 0.5 K in every step unless it is a turn down; tried: 20.59, 20.52 and 20.81 instead of 18.64, 19.51 and 20.55; 1.5 up and 1.5 down unchanged (0.000 kW) in all three houses. The finding itself run in 4 houses and on the events rig.
+3. F2 Automations at the schedule's switch, and anyone in the first minute after a start. The call is dropped without a word. Should: only a whole degree beside a shown half; that change is not tried. Run on the climate entity, both orders.
 4. F12 A wish without an end: the card keeps the first day's cost for good. Three days run in a row, two heavy houses +94, +21, +12 and +96, +27, +20; a house with everything on +103, +41, +40. Should: say "the first day", price again each morning. One question for the owner.
 5. F9 The thermostat shows 20.5 where the plan aims at 21.0 by day or 19.5 at night. Run on the configuration; the draft now names it as weak point 3.
 6. F4 A heavy house: met seven hours after the end, the answer does not say so. The note's table and the code.
@@ -23,4 +23,4 @@ Followed and found right:
 - The coldest tank water does not move; compressor starts do not rise (27, 28, 30, 19 against 30 over seven houses).
 - Moving the floor by the turned degrees is rightly refused: it moves nothing.
 
-Left: the card's pictures and words in other languages; the 56 houses read from the designer's table only; the tests being written now; the verdict, once the note is frozen.
+Left: the draft of 01:46Z, not read, which may answer some of these; F2's change tried on the entity; the card's pictures and words in other languages; the 56 houses read from the designer's table only; the tests being written now; the verdict, once the note is frozen.
