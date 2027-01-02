@@ -627,6 +627,32 @@ factory_reset:
           - settings
           - learners
           - both
+troubleshoot:
+  fields:
+    entry_id:
+      selector:
+        text: null
+    symptom:
+      example: a
+      selector:
+        select:
+          translation_key: help_symptom
+          options:
+          - a
+          - b
+          - c
+          - d
+          - e
+          - f
+          - g
+          - h
+          - i
+          - j
+          - k
+    language:
+      example: en
+      selector:
+        text: null
 diagnose_interval:
   fields:
     entry_id:

@@ -775,7 +775,7 @@ that deliver them.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. Field-level
+17 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -796,6 +796,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `reset_heat_loss_learners` | Return the learned house heat loss scale, the lower floor loss ratio, or both to 1.0 and re-plan; the other learners are left alone | Optional |
 | `factory_reset` | Return one entry's settings, learned values or both to a fresh installation, keeping the sensors and the house's wiring; `restore_learned_snapshot` undoes it | Optional |
 | `diagnose_interval` | Attribute the last interval's temperature error input by input | Optional |
+| `troubleshoot` | Say why the house is cold or dear, or the pump still | Optional |
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
@@ -888,7 +889,7 @@ Full theory, with every mechanism and its defaults:
 
 ## Changing settings after setup
 
-Open the integration and choose **Configure**. Instead of one long form you get a menu of 30 pages: 25 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
+Open the integration and choose **Configure**. Instead of one long form you get a menu of 31 pages: 25 settings pages, four read-only pages (system overview, setup check, all settings as text, and why it is not as expected), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
 
 Each page and what it covers is listed under

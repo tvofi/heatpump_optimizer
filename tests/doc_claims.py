@@ -1464,10 +1464,10 @@ def check_prose_tree_counts() -> None:
         repr({key: facts[key] for key in tree_wide}),
     )
     R.check(
-        "exactly three options pages render no field, the overview, the set-up "
-        "check and the settings text (#4244), so 'plus three read-only pages' still holds "
+        "exactly four options pages render no field, the overview, the set-up "
+        "check, the help page and the settings text (#4244), so 'plus four read-only pages' still holds "
         "(anchor for the editable-page count)",
-        facts["options_pages"] - facts["editable_options_pages"] == 3,
+        facts["options_pages"] - facts["editable_options_pages"] == 4,
         f"{facts['options_pages']} pages, {facts['editable_options_pages']} editable",
     )
     R.check(

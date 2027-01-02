@@ -4686,6 +4686,7 @@ def _p2_registry(sources):
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
+                 "help_page.py::paths": "lists the switch as a way to the pump; it reads no switch state",
              }),
         dict(fact="option_reparse", finding="D7-k3-M8-D",
              match=_p2_match_option_reparse, owners=[], dispositions={
@@ -10867,7 +10868,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings"):
+    if _step in ("setup_overview", "help_page", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -20457,6 +20458,13 @@ R.check(
     "which read live parameters and the interval record off the loop",
 )
 
+_svc_help = _svc_call(const.SERVICE_TROUBLESHOOT, {"symptom": "a"})
+R.check(
+    "troubleshoot answers one page per entry, with every row",
+    len(_svc_help["help"][_svc_entry.entry_id]["rows"]) == 13,
+    f"{_svc_help}"[:300],
+)
+
 _svc_registered = set(
     _svc_hass.services.async_services().get(const.DOMAIN, {})
 )
@@ -20474,6 +20482,7 @@ _svc_covered = {
     const.SERVICE_CLEAR_MANUAL_PLAN,
     const.SERVICE_RESTORE_SNAPSHOT,
     const.SERVICE_DIAGNOSE_INTERVAL,
+    const.SERVICE_TROUBLESHOOT,
     const.SERVICE_DEBUG_COLLECT,
     const.SERVICE_RESET_HEAT_LOSS,
     const.SERVICE_FACTORY_RESET,
@@ -23592,7 +23601,7 @@ _a5_data = dict(_a5_seed["data"])
 _a5_walk = {**_a5_data, **_a5_opts}
 _a5_before_b = _nightly.stored_effective_bytes(_a5_data, _a5_opts)
 for _a5_step in _nightly.option_step_ids(config_flow._MENU_NODES):
-    if _a5_step in ("init", *_SUBMENU_IDS, "setup_overview"):
+    if _a5_step in ("init", *_SUBMENU_IDS, "setup_overview", "help_page"):
         continue
     _a5_flat = config_flow._flatten_section_input(
         config_flow._page_schema(_a5_step, _a5_walk, FakeHass())(

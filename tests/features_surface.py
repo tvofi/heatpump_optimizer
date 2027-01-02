@@ -3870,6 +3870,7 @@ _ad_admin = {
 _ad_read_only = {
     "simulate_plan": "handle_simulate_plan",
     "diagnose_interval": "handle_diagnose_interval",
+    "troubleshoot": "handle_troubleshoot",
 }
 
 # Every handler is spied on before registration, so a refused call is shown
@@ -4072,8 +4073,8 @@ def _ad_registry_census() -> None:
         f"gated {sorted(gated)}",
     )
     R.check(
-        "every other registered action is plain (registered: sixteen)",
-        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 16,
+        "every other registered action is plain (registered: seventeen)",
+        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 17,
         f"plain {sorted(set(registered) - gated)}",
     )
     responses = {
@@ -16319,6 +16320,343 @@ async def _ar_update() -> None:
 
 _ad_asyncio.run(_ar_update())
 
+R.section("ADR-R13-009: the help page says why, and never Fine without a reading")
+
+import re as _hp_re
+from contextlib import contextmanager as _hp_cm
+from types import SimpleNamespace
+import asyncio as _hp_asyncio
+import copy as _hp_copy
+
+from heatpump_optimizer import config_flow as _hp_flow, help_checks as _hp_checks, help_page as _hp_page, plan_start as _hp_start
+from heatpump_optimizer import services as _hp_services
+from homeassistant.util import dt as _hp_dt
+
+_hp_E, _hp_run = _hp_checks.Evidence, _hp_checks.judge_page
+
+
+@_hp_cm
+def _hp_patch(owner, name, value):
+    kept = getattr(owner, name)
+    setattr(owner, name, value)
+    try:
+        yield
+    finally:
+        setattr(owner, name, kept)
+
+
+def _hp_tree(**edits):
+    """An evidence tree with every ``a__b`` edit set: the rows are pure over it."""
+    tree = {"D": {}, "H": {}, "V": {}, "C": {}, "R": {}}
+    for path, value in edits.items():
+        *way, last = path.split("__")
+        at = tree
+        for step in way:
+            at = at.setdefault(step, {})
+        at[last] = value
+    return tree
+
+
+def _hp_says(row, symptom="A", **edits):
+    parts = _hp_run(_hp_E(_hp_tree(**edits), symptom))[row][1]
+    return [(p.result, p.code) for p in parts]
+
+
+_HP_ON = {"D__mode": "auto", "C__paths": {"power_switch": "commanded"}, "C__answers__power_switch": True}
+_HP_PLAN = {"D__mode": "auto", "D__optimization_status": "optimal", "D__plan_age_minutes": 5.0}
+_HP_KEEPS = {"D__mode": "auto", "C__plan_start": {"house": True, "lower_floor": True, "tank": True},
+             "C__notice_above_k": 0.5, "D__dhw_enabled": True}
+_HP_DUTY = {"C__paths": {"pump_control": "commanded"}, "V__pump_duty__duty_mode": "control",
+            "V__pump_duty__retrying": []}
+
+
+def _hp_steps(*verdicts):
+    return {**_HP_DUTY, "V__pump_duty__ledger__steps": [{"verdict": v} for v in verdicts], "C__dhw_start": 45.0}
+
+
+_HP_ROOM = {"limit_source": "x", "baseline_source": "measured", "limit_kw": 11.0, "headroom_kw": 3.0, "available": True}
+_HP_ACT = {"D__current_action": {"space_reason": "x"}, "D__plan_age_minutes": 5.0}
+_HP_PROBLEM = {"entity_id": "sensor.in", "input": "indoor_temp_entity", "problem": "stale", "age_minutes": 90}
+
+#: (row, symptom, edits, the (result, code) of every part)
+_HP_CASES = [
+    ("run_pump", "A", {"D__mode": "off"}, [("look_here", "off")]),
+    ("run_pump", "A", {"D__mode": "auto"}, [("cannot_tell", "settings")]),
+    ("run_pump", "A", {"D__mode": "auto", "C__paths": {"circulation": "commanded", "heat_curve": "watched"}}, [("look_here", "plans_only")]),
+    ("run_pump", "A", {**_HP_ON, "D__plan_stale": True}, [("look_here", "stale")]),
+    ("run_pump", "A", _HP_ON, [("fine", "commands")]),
+    ("run_pump", "A", {**_HP_ON, "C__answers__power_switch": False}, [("cannot_tell", "path_silent")]),
+    ("run_pump", "A", {**_HP_ON, "C__answers__power_switch": None}, [("shown", "path_unread")]),
+    ("plan", "A", {"D__mode": "off"}, [("not_in_this_house", "mode")]),
+    ("plan", "A", {"D__mode": "auto"}, [("cannot_tell", "none")]),
+    ("plan", "A", {**_HP_PLAN, "D__optimization_status": "not_run"}, [("cannot_tell", "none")]),
+    ("plan", "A", {**_HP_PLAN, "D__optimization_status": "failed: x"}, [("look_here", "failed")]),
+    ("plan", "A", {**_HP_PLAN, "C__failures": 2}, [("look_here", "failed")]),
+    ("plan", "A", {**_HP_PLAN, "D__plan_stale": True}, [("look_here", "stale")]),
+    ("plan", "A", {**_HP_PLAN, "D__plan_shortened": True}, [("look_here", "short")]),
+    ("plan", "A", _HP_PLAN, [("fine", "made")]),
+    ("plan", "A", {**_HP_PLAN, "D__mode": "economy", "D__optimization_status": "user_limit"}, [("shown", "rough")]),
+    ("sensors", "A", {}, [("cannot_tell", "unread")]),
+    ("sensors", "A", {"D__input_health": "unknown"}, [("cannot_tell", "unread")]),
+    ("sensors", "A", {"D__input_health": "ok"}, [("not_in_this_house", "none")]),
+    ("sensors", "A", {"D__input_health": "ok", "H": {"a": {"ok": True, "quiet": False}}}, [("fine", "seen")]),
+    ("sensors", "A", {"D__input_health": "ok", "H": {"a": {"ok": True}, "b": {"ok": False, "quiet": True}}}, [("shown", "quiet"), ("fine", "seen")]),
+    ("sensors", "A", {"D__input_health": "ok", "H": {"b": {"ok": False, "quiet": False, "entity": "sensor.b"}}}, [("cannot_tell", "no_answer")]),
+    ("sensors", "A", {"D__input_health": "problem", "D__input_problems": [_HP_PROBLEM],
+                      "H": {"indoor_temp_entity": {"ok": False, "quiet": False, "entity": "sensor.in"}, "a": {"ok": True}}}, [("look_here", "problem")]),
+    ("why_heat", "A", {}, [("cannot_tell", "no_plan")]),
+    ("why_heat", "A", _HP_ACT, [("shown", "heat")]),
+    ("why_water", "A", {}, [("not_in_this_house", "no_tank")]),
+    ("why_water", "A", {"D__dhw_enabled": True}, [("cannot_tell", "no_plan")]),
+    ("why_water", "A", {"D__dhw_enabled": True, **_HP_ACT}, [("shown", "water")]),
+    ("obeyed", "A", {"C__paths": {}}, [("not_in_this_house", "plans_only")]),
+    ("obeyed", "A", {}, [("cannot_tell", "not_checked")]),
+    ("obeyed", "A", {**_HP_DUTY, "V__pump_duty__duty_mode": "off"}, [("cannot_tell", "not_checked")]),
+    ("obeyed", "A", {**_HP_DUTY, "V__pump_duty__retrying": ["dhw"]}, [("look_here", "ignored")]),
+    ("obeyed", "A", _hp_steps("delivered", "no-rise"), [("shown", "missed")]),
+    ("obeyed", "A", _hp_steps("not-startable"), [("shown", "missed")]),
+    ("obeyed", "A", _hp_steps("idle-instead"), [("shown", "missed")]),
+    ("obeyed", "A", _hp_steps("unmeasured"), [("cannot_tell", "unmeasured")]),
+    ("obeyed", "A", _hp_steps("delivered", "idle"), [("fine", "delivered")]),
+    ("pump", "A", {}, [("not_in_this_house", "no_sensor")]),
+    ("pump", "A", {"H__heat_pump_online_entity__ok": True, "D__heat_pump_signals__online": True}, [("fine", "online_ok")]),
+    ("pump", "A", {"H__heat_pump_online_entity__ok": True, "D__heat_pump_signals__online": False}, [("look_here", "online")]),
+    ("pump", "A", {"H__heat_pump_online_entity__ok": False, "D__heat_pump_signals__online": True}, [("cannot_tell", "silent")]),
+    ("pump", "A", {"H__heat_pump_fault_entity__ok": True}, [("cannot_tell", "silent")]),
+    ("pump", "A", {"H__heat_pump_fault_entity__ok": True, "D__heat_pump_signals__fault": True}, [("look_here", "fault")]),
+    ("pump", "A", {"H__heat_pump_fault_entity__ok": True, "D__heat_pump_signals__fault": False}, [("fine", "fault_ok")]),
+    ("pump", "A", {"C__mode_sensor": True}, [("cannot_tell", "mode_silent")]),
+    ("pump", "A", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "cooling": True}}, [("look_here", "cooling")]),
+    ("pump", "A", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "space_blocked": True}}, [("look_here", "space_blocked")]),
+    ("pump", "D", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("look_here", "dhw_blocked")]),
+    ("pump", "F", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("look_here", "dhw_blocked")]),
+    ("pump", "A", {"C__mode_sensor": True, "C__mode_live": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("fine", "mode_ok")]),
+    ("holds", "A", {}, [("not_in_this_house", "none_set")]),
+    ("holds", "B", {"C__switch": True, "V__frost_hold": {"enabled": True, "holding": True, "reading_c": -9.0}}, [("look_here", "frost")]),
+    ("holds", "A", {"C__switch": True, "V__frost_hold": {"enabled": True, "holding": True, "reading_c": None}}, [("shown", "frost_no_reading")]),
+    ("holds", "A", {"C__switch": True, "V__frost_hold": {"enabled": True, "holding": False, "reading_c": None}}, [("cannot_tell", "frost_unread")]),
+    ("holds", "A", {"C__switch": True, "V__frost_hold": {"enabled": True, "holding": False, "reading_c": 5.0}}, [("fine", "frost_off")]),
+    ("holds", "A", {"C__switch": True, "V__frost_hold": {"enabled": False}}, [("not_in_this_house", "none_set")]),
+    ("holds", "A", {"V__fault_hold__holding": True, "V__early_cutoff__cut_this_cycle": True}, [("look_here", "fault"), ("look_here", "warm_enough")]),
+    ("holds", "A", {"C__quiet_set": True, "C__quiet": "silent"}, [("look_here", "quiet")]),
+    ("holds", "A", {"C__quiet_set": True}, [("shown", "quiet_not_now")]),
+    ("holds", "A", {"D__peak_guard_suppressing": True, "D__power_headroom": _HP_ROOM}, [("look_here", "limit")]),
+    ("holds", "A", {"D__power_headroom": _HP_ROOM}, [("shown", "free")]),
+    ("holds", "A", {"D__power_headroom": {**_HP_ROOM, "limit_source": "x, no peak reference yet"}}, [("shown", "no_peak_yet")]),
+    ("holds", "A", {"D__power_headroom": {**_HP_ROOM, "baseline_source": "planned load"}}, [("cannot_tell", "no_meter")]),
+    ("holds", "A", {"D__peak_tariff_enabled": True, "D__billed_peak_kw": 4.0}, [("shown", "peak")]),
+    ("your_choice", "A", {}, [("cannot_tell", "no_plan")]),
+    ("your_choice", "A", _HP_ACT, [("fine", "no_away"), ("fine", "no_own_plan"), ("fine", "none_asked"), ("fine", "no_test")]),
+    ("your_choice", "J", _HP_ACT, [("shown", "no_away"), ("shown", "no_own_plan"), ("shown", "none_asked"), ("shown", "no_test")]),
+    ("your_choice", "A", {"D__current_action": {"boost_dhw": True}, "D__away_active": True, "D__manual_plan": {"expires_at": "t"},
+                          "D__system_identification__phase": "step"},
+     [("look_here", "away"), ("look_here", "own_plan"), ("look_here", "asked"), ("look_here", "test")]),
+    ("your_choice", "A", {"D__current_action": {"space_reason": "block"}, "D__plan_age_minutes": 1.0},
+     [("fine", "no_away"), ("fine", "no_own_plan"), ("look_here", "asked"), ("fine", "no_test")]),
+    ("rooms", "A", {}, [("cannot_tell", "no_sensor")]),
+    ("rooms", "A", {"H__indoor_temp_entity__ok": False}, [("cannot_tell", "silent")]),
+    ("rooms", "A", {"D__reading_ok__upper_floor_temperature": True, "D__upper_floor_temperature": 16.0, "C__room_floor": 18.0}, [("look_here", "below")]),
+    ("rooms", "A", {"D__reading_ok__upper_floor_temperature": True, "D__upper_floor_temperature": 21.0, "C__room_floor": 18.0}, [("shown", "now")]),
+    ("rooms", "A", {"D__rooms__average": 16.0, "C__room_floor": 18.0}, [("look_here", "average")]),
+    ("rooms", "A", {"D__rooms": {"average": 20.0, "per_room": {"a": {"temperature": 20.0, "target": 21.0}}}}, [("shown", "average"), ("shown", "room")]),
+    ("rooms", "A", {"D__two_zone_enabled": True, "D__reading_ok__upper_floor_temperature": True, "D__upper_floor_temperature": 21.0,
+                    "D__reading_ok__lower_floor_temperature": True, "D__lower_floor_temperature": 20.0}, [("shown", "now"), ("shown", "now")]),
+    ("hot_water", "D", {}, [("not_in_this_house", "no_tank")]),
+    ("hot_water", "D", {"D__dhw_enabled": True}, [("cannot_tell", "no_sensor")]),
+    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_set": True}, [("cannot_tell", "silent")]),
+    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_read": True, "D__dhw_temperature": 50.0}, [("shown", "now")]),
+    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_read": True, "D__dhw_temperature": 40.0,
+                        "D__predictive_info__dhw_required_temperature_now": 48.0, "D__two_zone_enabled": True, "C__one_store": True,
+                        "C__dhw_start": 45.0, "D__dhw_draw_stats": {"a": {"p90_kwh": 2.0}, "b": {"p90_kwh": None}}},
+     [("look_here", "below"), ("look_here", "known_weakness"), ("shown", "start"), ("shown", "use")]),
+    ("plan_cold", "C", {"D__mode": "auto"}, [("cannot_tell", "no_plan")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__mode": "off"}, [("cannot_tell", "no_plan")]),
+    ("plan_cold", "C", _HP_KEEPS, [("shown", "no_limit")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.0}, [("fine", "kept")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.4}, [("shown", "breach")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.6}, [("look_here", "breach")]),
+    ("plan_cold", "A", {**_HP_KEEPS, "C__one_store": True}, [("shown", "no_limit"), ("shown", "combi_cooler")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__plan_start__house": False}, [("cannot_tell", "calculated")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__plan_start__house": False, "D__predictive_info__power_cap_breach_c": 2.0}, [("cannot_tell", "breach_calculated")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__two_zone_enabled": True, "C__plan_start__lower_floor": False,
+                        "D__predictive_info__power_cap_breach_c": 0.0}, [("cannot_tell", "calculated")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__zone_groups": True, "D__predictive_info__power_cap_breach_c": 0.0}, [("cannot_tell", "groups")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__zone_groups": True, "C__plan_start__house": False,
+                        "D__predictive_info__power_cap_breach_c": 2.0}, [("look_here", "breach")]),
+    ("plan_dhw", "D", {}, [("not_in_this_house", "no_tank")]),
+    ("plan_dhw", "D", {"D__dhw_enabled": True, "D__mode": "auto"}, [("cannot_tell", "no_plan")]),
+    ("plan_dhw", "D", _HP_KEEPS, [("shown", "no_limit")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0}, [("look_here", "breach")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0}, [("cannot_tell", "breach_calculated")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("fine", "kept")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("cannot_tell", "calculated")]),
+]
+_HP_WRONG = [(row, symptom, edits, got) for row, symptom, edits, want in _HP_CASES
+             if (got := _hp_says(row, symptom, **_hp_copy.deepcopy(edits))) != want]
+R.check(f"the {len(_HP_CASES)} evidence trees get the result and code written for each", not _HP_WRONG, f"{_HP_WRONG[:3]}")
+
+
+def _hp_without(tree, path):
+    tree = _hp_copy.deepcopy(tree)
+    *way, last = path.lstrip("!+").split(".")
+    at = tree
+    for step in way:
+        at = at[step]
+    at[last] = None
+    return tree
+
+
+_HP_KEPT_PARTS = []
+for _hp_row, _hp_symptom, _hp_edits, _hp_want in _HP_CASES:
+    _hp_t = _hp_tree(**_hp_copy.deepcopy(_hp_edits))
+    for _hp_p in _hp_run(_hp_E(_hp_t, _hp_symptom))[_hp_row][1]:
+        for _hp_key in _hp_p.proof:
+            _hp_after = _hp_run(_hp_E(_hp_without(_hp_t, _hp_key), _hp_symptom))[_hp_row][1]
+            if any(q.code == _hp_p.code and q.result == "fine" and q.proof == _hp_p.proof for q in _hp_after):
+                _HP_KEPT_PARTS.append((_hp_row, _hp_p.code, _hp_key))
+R.check("each Fine part loses Fine when any one of its proofs is taken away", not _HP_KEPT_PARTS, f"{_HP_KEPT_PARTS[:5]}")
+
+# the proof check itself: a part that names a proof the tree has not is demoted, whatever the row said
+_hp_rows, _hp_checks.PAGE_ROWS = _hp_checks.PAGE_ROWS, (
+    ("lies", "A", lambda ev: _hp_checks.one("fine", "made", ("D.nothing",))),
+    ("raises", "A", lambda ev: ev.nothing),
+    ("counts", "A", lambda ev: _hp_checks.one("fine", "x", ("+D.n",))),
+    ("flags", "A", lambda ev: _hp_checks.one("fine", "x", ("!D.b",))),
+    ("mixed", "A", lambda ev: [_hp_checks.part("shown", "s"), _hp_checks.part("look_here", "l"), _hp_checks.part("cannot_tell", "c", v=1.23456)]),
+)
+try:
+    _hp_got = _hp_run(_hp_E({"D": {"n": 0, "b": 1}}))
+finally:
+    _hp_checks.PAGE_ROWS = _hp_rows
+R.check("an unproved Fine and a row that raises are Cannot tell alone; a count of zero and a truthy flag prove nothing; the worst part names the row",
+        [(r, _hp_got[r][0], _hp_got[r][1][0].code) for r in _hp_got] == [
+            ("lies", "cannot_tell", "unproved"), ("raises", "cannot_tell", "check_failed"), ("counts", "cannot_tell", "unproved"),
+            ("flags", "cannot_tell", "unproved"), ("mixed", "look_here", "s")] and _hp_got["mixed"][1][2].values == {"v": 1.23},
+        f"{_hp_got}")
+
+# --- the texts: every code a row can write has one in every language, and no text is unused
+_HP_PKG = _fl_pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "heatpump_optimizer"
+_HP_ROWIDS = [r for r, _s, _j in _hp_checks.PAGE_ROWS]
+_HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code in want}
+_HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
+             for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
+_HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
+              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "not_loaded", "run_pump_commands"})
+_HP_GAPS = {lang: sorted(_HP_WANTED - set(t)) for lang, t in _HP_TEXTS.items() if _HP_WANTED - set(t)}
+_HP_EXTRA = sorted(set(_HP_TEXTS["source"]) - _HP_WANTED)
+_HP_FIELDS = {lang: [k for k in t if sorted(_hp_re.findall(r"\{(\w+)\}", t[k])) != sorted(_hp_re.findall(r"\{(\w+)\}", _HP_TEXTS["source"][k]))]
+              for lang, t in _HP_TEXTS.items()}
+R.check("every part, row, result and symptom has a text in all six languages, none is left over, and each translation names the same values",
+        not _HP_GAPS and not _HP_EXTRA and not any(_HP_FIELDS.values()), f"gaps={_HP_GAPS} extra={_HP_EXTRA} fields={_HP_FIELDS}")
+
+
+# --- a real coordinator: what the plan started from, who sees what, the action and the options page
+def _hp_house(tank="50.0", silent=()):
+    states = {"sensor.in": FakeState("21.0"), "sensor.out": FakeState("1.0"), "sensor.tank": FakeState(tank),
+              "sensor.prices": FakeState("0.5")}
+    for entity in silent:
+        states[entity] = FakeState("unavailable")
+    hass = FakeHass(states)
+    coord = Coord(hass, FakeEntry(data={**_FL_LC_DATA, "indoor_temp_entity": "sensor.in", "outdoor_temp_entity": "sensor.out",
+                                        "dhw_enabled": True, "dhw_temp_entity": "sensor.tank"}))
+    coord._snapshots_loaded = True
+
+    async def _cycle():
+        await coord._update_current_state()
+        now = _hp_dt.now().replace(minute=0, second=0, microsecond=0)
+        coord._prices = [{"total": 0.5 + (h % 12) / 24, "starts_at": (now + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+        coord._weather_forecast = [{"datetime": (now + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                                    "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+        coord._solar_radiation_forecast = [0.0] * 48
+        await coord.async_run_optimization()
+        coord.data = coord._build_data_dict()
+
+    _hp_asyncio.run(_cycle())
+    return coord
+
+
+def _hp_page_of(coord, symptom="D"):
+    return {row: [(p.result, p.code) for p in parts] for row, (_r, parts) in _hp_run(_hp_page.gather(coord, symptom)).items()}
+
+
+_hp_live, _hp_dead = _hp_house(), _hp_house(silent=("sensor.tank", "sensor.in"))
+R.check("a plan keeps what was read when it was made: both sensors for a live house, neither where they were silent",
+        tuple(_hp_live.plan_read) == (True, False, True) and tuple(_hp_dead.plan_read) == (False, False, False),
+        f"{_hp_live.plan_read} {_hp_dead.plan_read}")
+_hp_dead.hass.states.set("sensor.tank", FakeState("50.0"))
+_hp_asyncio.run(_hp_dead._update_current_state())
+_hp_dead.data = _hp_dead._build_data_dict()
+R.check("a sensor that answers again does not make the old plan's start a reading: plan_dhw stays Cannot tell",
+        _hp_page_of(_hp_dead)["plan_dhw"][0][0] == "cannot_tell" and _hp_page_of(_hp_dead)["hot_water"][0][1] in ("now", "below"),
+        f"{_hp_page_of(_hp_dead)['plan_dhw']} {_hp_page_of(_hp_dead)['hot_water']}")
+_hp_fresh = Coord(FakeHass({}), FakeEntry(data=dict(_FL_LC_DATA)))
+_hp_fresh.data = _hp_fresh._build_data_dict()
+_hp_fresh_page = _hp_page_of(_hp_fresh, "A")
+R.check("a coordinator that has read nothing shows no Fine, and no row failed",
+        list(_hp_fresh_page) == _HP_ROWIDS and not any(res == "fine" or code in ("unproved", "check_failed")
+                                                       for parts in _hp_fresh_page.values() for res, code in parts),
+        f"{_hp_fresh_page}")
+_HP_LIVE_PAGE = _hp_page_of(_hp_live)
+R.check("null: with the sensors live the plan rows are not calculated and no row fails",
+        not any(code in ("unproved", "check_failed", "calculated") for parts in _HP_LIVE_PAGE.values() for _r, code in parts),
+        f"{_HP_LIVE_PAGE}")
+_hp_key = lambda one, dhw, buffer: _hp_start.tank_key(
+    SimpleNamespace(dhw_temp_entity=dhw, buffer_tank_temp_entity=buffer),
+    SimpleNamespace(one_store=one, combi_read_lower_probe=True))
+R.check("the tank's sensor is the one the store reads: a combi's single sensor in the buffer's place counts, and none is None",
+        [_hp_key(True, None, "sensor.b"), _hp_key(True, "sensor.d", "sensor.b"), _hp_key(False, None, "sensor.b"), _hp_key(False, "sensor.d", None)]
+        == ["buffer_tank_temp_entity", "dhw_temp_entity", None, "dhw_temp_entity"],
+        f"{_hp_key(True, None, 'sensor.b')}")
+_HP_MODES = _hp_page.paths(_hp_page.EntryConfig.from_mapping(
+    {"heat_pump_switch_entity": "switch.a", "heat_curve_displace_entity": "number.c",
+     "pump_duty_mode": "observe", "heat_pump_mode_entity": "select.m", "compressor_freq_entity": "number.f",
+     "freq_control_mode": "control", "mixing_valve_write_entity": "number.v",
+     "space_circulation_pump_entity": "switch.s", "dhw_disinfection_switch_entity": "switch.d"}), "smart_write")
+R.check("each way to the device is listed as commanded or watched with its target; one not set up is absent",
+        _HP_MODES[0] == {"power_switch": "commanded", "heat_curve": "commanded", "pump_control": "watched", "compressor_speed": "commanded",
+                         "mixing_valve": "commanded", "circulation": "commanded", "disinfection": "watched"}
+        and _HP_MODES[1]["pump_control"] == "select.m" and _hp_page.paths(_hp_page.EntryConfig.from_mapping({}), "none") == ({}, {}), f"{_HP_MODES}")
+R.check("an MQTT topic has no state to read; an entity answers only with a value",
+        [_hp_page._has_state(_hp_live, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
+        and _hp_page._has_state(_hp_dead, "sensor.in") is False, "")
+R.check("only an administrator is one; no user reads as a member",
+        [_hp_page.is_admin(u) for u in (None, SimpleNamespace(is_admin=False), SimpleNamespace(is_admin=True))] == [False, False, True], "")
+_hp_admin = _hp_asyncio.run(_hp_page.troubleshoot(_hp_dead, "d", "en", True))
+_hp_member = _hp_asyncio.run(_hp_page.troubleshoot(_hp_dead, "d", "en", False))
+R.check("the answer lists every row with a result and text; only the administrator gets where, and an unknown symptom reads as A",
+        [row["id"] for row in _hp_admin["rows"]] == _HP_ROWIDS and all(row["text"] and row["result"] in _hp_checks.ORDER for row in _hp_member["rows"])
+        and all("where" in row for row in _hp_admin["rows"]) and not any("where" in row for row in _hp_member["rows"])
+        and "sensor." in _fl_json.dumps(_hp_admin) and "sensor." not in _fl_json.dumps(_hp_member)
+        and _hp_asyncio.run(_hp_page.troubleshoot(_hp_live, "zz", "en", False))["symptom"] == "a",
+        f"{_fl_json.dumps(_hp_member)[:600]}")
+_hp_say = _hp_page._Words({"why_heat_heat": "{reason}", "sensors_problem": "{role}: {problem}", "unproved": "U", "holds_asked": "{what}",
+                           "x_y": "{missing}"}, {"indoor_temp_entity": "Indoor"}, {"cheap_price": "Cheap"})
+R.check("a text names a plan reason and a setting in words, joins a list, dashes a missing value and survives an unknown name",
+        [_hp_say.say("why_heat", _hp_checks.part("shown", "heat", reason="cheap_price"), False),
+         _hp_say.say("sensors", _hp_checks.part("look_here", "problem", where="sensor.in", role="indoor_temp_entity", problem=None), True),
+         _hp_say.say("any", _hp_checks.part("cannot_tell", "unproved"), False),
+         _hp_say.say("holds", _hp_checks.part("look_here", "asked", what=["a", "b"]), False),
+         _hp_say.say("x", _hp_checks.part("shown", "y"), False),
+         _hp_say.label("other")] == ["Cheap", "Indoor: - (sensor.in)", "U", "a, b", "{missing}", "other"], "")
+_hp_entry = _hp_live.entry
+_hp_entry.runtime_data = _hp_live
+with _hp_patch(_hp_services, "_manual_targets", lambda hass, entry_id: [(_hp_entry.entry_id, _hp_live)]):
+    _hp_call = _hp_asyncio.run(_hp_services.handle_troubleshoot(
+        _hp_live.hass, SimpleNamespace(data={"symptom": "d"}, context=SimpleNamespace(user_id=None))))
+R.check("the troubleshoot action answers per entry, as a member where no user is named",
+        _hp_call["help"][_hp_entry.entry_id]["symptom"] == "d" and "where" not in _hp_call["help"][_hp_entry.entry_id]["rows"][0], f"{_hp_call}"[:300])
+_hp_options = _hp_flow.HeatPumpOptimizerOptionsFlow(_hp_entry)
+_hp_options.hass = _hp_live.hass
+_hp_shown = _hp_asyncio.run(_hp_options.async_step_help_page())
+_hp_off = _hp_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(data=dict(_FL_LC_DATA)))
+_hp_off.hass = _hp_live.hass
+R.check("an entry that is not running shows the page saying so",
+        _hp_asyncio.run(_hp_off.async_step_help_page())["description_placeholders"] == {"page": "not_loaded"}, "")
+R.check("the options menu's help page shows the whole page as text",
+        _hp_shown.get("step_id") == "help_page" and _hp_shown["description_placeholders"]["page"].count("**") == 2 * len(_HP_ROWIDS),
+        f"{_hp_shown}"[:300])
+
+
 from heatpump_optimizer import services as _ar_services  # noqa: E402
 
 
@@ -16333,7 +16671,6 @@ R.check(
     "clear_manual_plan takes an entry id or nothing, and refuses a field it does not have",
     _ar_taken({}) and _ar_taken({"entry_id": "e"}) and not _ar_taken({"dhw_slots": []}),
 )
-
 
 R.section("R13-BLUEPRINTS: each blueprint reads what the integration publishes")
 import yaml as _r13b_yaml  # noqa: E402

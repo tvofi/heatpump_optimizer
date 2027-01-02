@@ -193,6 +193,7 @@ from .external_heat import (
     ExternalHeatObservation,
     wood_mean_temperature,
 )
+from . import plan_start
 from . import away as away_mode
 from . import external_heat as extheat
 from . import boost
@@ -2711,6 +2712,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     mold_floor_series = _view("_mold_floor_series")
     optimization_running = property(lambda self: solve_gate.gate_for(self).solving)
     accuracy = _view("_accuracy")
+    input_health = _view("_input_health")
+    plan_result = _view("_pipeline.hub.result")
+    plan_read = _view("_pipeline.hub.start")
     measured_cop = _view("_learned.measured_cop")
     solve_failures = _view("_solve_failures")
     _optimization_result = _view("_pipeline.hub.result")
@@ -3219,6 +3223,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         self._pipeline.hub.run_action(action)
 
+    def _plan_start(self) -> plan_start.PlanStart:
+        """Which of house, lower floor and tank are read now; a plan keeps its own (:mod:`plan_start`)."""
+        ctx = _ctx_of(self)
+        return plan_start.of(self._input_health, ctx._config, ctx._thermal_params, rooms.readings_of(self))
+
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
         Built at each arbitration pass -- the cycle, the one-minute tick and
@@ -3237,7 +3246,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
+            house_measured=self._plan_start().house)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -4112,6 +4121,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             provenance=lambda: self._forecast_meta(),
             pinned=lambda: self._manual_override,
             build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
+            start=self._plan_start,
             optimizer=lambda record: HeatPumpOptimizer(ThermalModel(record.params), record.config),
             cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
         ), SolveEffects(
@@ -5295,21 +5305,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # field is added next to its siblings rather than appended to a
     # two-hundred-line literal where nothing has a natural home.
 
-    def _reading_ok(self, key: str) -> bool:
-        """Whether ``key``'s configured entity produced a usable value.
-
-        ``False`` for an unconfigured entity as well as for a stale, missing
-        or non-numeric one, because all three publish the same thing: the
-        thermal model's constructor default or its last seed, never a
-        measurement. The entities gate on this so a default cannot be read as
-        a reading.
-        """
-        health = self._input_health
-        if health is None:
-            return False
-        reading = health.readings.get(key)
-        return bool(reading is not None and reading.entity_id and reading.ok)
-
     def _thermal_view(self) -> ThermalView:
         """Measured and modelled temperatures, and the solar input."""
         ctx = _ctx_of(self)
@@ -5334,7 +5329,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "floor_return_temperature": self._floor_return_temp,
             # Which of the temperatures above stand on a reading that
             # actually came in this cycle; see READING_SOURCES.
-            "reading_ok": slab_reading_flags({field: self._reading_ok(entity) for field, entity in READING_SOURCES.items()}, ctx._thermal_params),
+            "reading_ok": slab_reading_flags({field: plan_start.reading_ok(self._input_health, entity) for field, entity in READING_SOURCES.items()}, ctx._thermal_params),
             "solar_radiation": self._solar_radiation,
             "solar_heat_gain": None if self._solar_radiation is None
             else self._thermal_model.compute_solar_gain(self._solar_radiation),

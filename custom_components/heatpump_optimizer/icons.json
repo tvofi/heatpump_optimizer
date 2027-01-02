@@ -380,6 +380,9 @@
     "debug_collect": {
       "service": "mdi:bug-check"
     },
+    "troubleshoot": {
+      "service": "mdi:lifebuoy"
+    },
     "diagnose_interval": {
       "service": "mdi:stethoscope"
     },

@@ -345,6 +345,7 @@ from .const import (
     DEFAULT_SCENARIO_SCALE, CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, CONF_SCENARIO_ENTITY,
     CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
+from . import help_page
 from . import heat_curve
 from .inputs import live_price_errors, newly_read, number_reading
 from . import (
@@ -1501,6 +1502,7 @@ _MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
     # #1258: the one-page house questions, a deliberate re-answer of the
     # whole questionnaire rather than a setting to revisit.
     _P("setup_check", "Set-up check", _OVERVIEW),
+    _P("help_page", "Why is it not as expected?", _OVERVIEW),
     _P("quick_setup", "Quick setup", _OVERVIEW),
     _P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),
     _P("all_settings", "All settings as text", _OVERVIEW),
@@ -3596,6 +3598,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         # -- offering the choice here would be a button that lies. It carries
         # no registry rows for the same reason.
         return await _setup_overview_form(self, self._current)
+
+    async_step_help_page = help_page.options_step
 
     async def async_step_factory_reset(
         self, user_input: dict[str, Any] | None = None

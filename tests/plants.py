@@ -1020,7 +1020,7 @@ def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None
     c._optimization_result = plan
     _nh_await(c, "_update_current_state")
     s = getattr(c, "_ctx", c)._current_state
-    c._nh = (s.room_temperature, s.upper_floor_temperature, c._reading_ok(_nh_cm.CONF_INDOOR_TEMP_ENTITY))
+    c._nh = (s.room_temperature, s.upper_floor_temperature, _nh_cm.plan_start.reading_ok(c._input_health, _nh_cm.CONF_INDOOR_TEMP_ENTITY))
     return c
 
 

@@ -207,7 +207,7 @@ from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
-from .tank_memory import store_probes
+from .store_probes import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
     service as _service, slot_entity as _slot_entity,
@@ -1696,6 +1696,11 @@ def _dhw_start_below_c(inp: ArbiterInputs, target_c: float | None = None) -> flo
     that less its hot-water start hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read."""
     hysteresis = getattr(inp.state, "dhw_start_hysteresis_k", None)
     return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp) if target_c is None else target_c, hysteresis)
+
+
+def next_charge_start_c(inp: ArbiterInputs) -> float | None:
+    """Where the pump starts heating water by itself for this step's target, °C (the help page's own question)."""
+    return _dhw_start_below_c(inp)
 
 
 async def apply(coord: Any, now: datetime | None = None) -> None:

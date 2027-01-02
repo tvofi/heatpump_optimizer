@@ -22,6 +22,7 @@ from .plan_step import plan_step_start
 if TYPE_CHECKING:
     from .draw_range import SolveBand
     from .optimizer import HeatPumpOptimizer, OptimizationResult
+    from .plan_start import PlanStart
     from .solve_record import SolveRecord
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,14 +33,18 @@ class HubWriteBuffer:
     """What the last solve left, written whole by the method that names the event."""
 
     result: OptimizationResult | None = None
+    start: PlanStart | None = None
     solved_at: datetime | None = None
     failures: int = 0
     next_at: datetime | None = None
     action: CurrentAction = field(default_factory=lambda: CurrentAction())
 
-    def commit(self, result: OptimizationResult, band: SolveBand, at: datetime) -> None:
+    def commit(
+        self, result: OptimizationResult, band: SolveBand, at: datetime, start: PlanStart | None
+    ) -> None:
         """A solve landed: its plan, stamped with the band it was solved in, replaces the last."""
         self.result, self.solved_at, self.failures = replace(result, solve_band=band.as_dict()), at, 0
+        self.start = start  # what was read when this plan was asked for, for the help page
 
     def fail(self) -> int:
         """A solve failed: the plan stays, the count says so."""
@@ -72,6 +77,7 @@ class SolveReads:
     build_record: Callable[[datetime, Any], SolveRecord]
     optimizer: Callable[[SolveRecord], HeatPumpOptimizer]
     cutter: Callable[[], HeatPumpOptimizer]
+    start: Callable[[], PlanStart | None] = lambda: None
 
 
 @dataclass(frozen=True)
@@ -165,6 +171,7 @@ class SolvePipeline:
         # #5065: nothing is booked in what is over of a step when this plan lands, but what runs there already.
         record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
                                         solve_gate.expected_s(self.reads.gate()))
+        start = self.reads.start()  # no await since the record: the same readings
         self.effects.planning(record.inputs.limits)
         optimizer = self._optimizer(record)
         result = await self.effects.run_solver(optimizer, record.inputs)
@@ -180,7 +187,7 @@ class SolvePipeline:
         result = solve_lead.landed(result, record.inputs.limits, optimizer)
         self.effects.note_release(result, pinned)  # before the commit: if it raises, the old plan stands
         solve_gate.solve_finished(self.reads.gate(), result)
-        self.hub.commit(result, record.band, self.reads.clock())
+        self.hub.commit(result, record.band, self.reads.clock(), start)
         self.effects.issued(solve_now, horizon, provenance)
         self.effects.landed(result, solve_now)
         self.cut(optimizer)
