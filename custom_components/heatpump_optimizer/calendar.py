@@ -40,9 +40,9 @@ async def async_setup_entry(
 def _event(start: datetime, end: datetime, name: str) -> CalendarEvent:
     """The event of one slot, in the server's zone.
 
-    Home Assistant refuses an end whose wall clock lies before the start's, which
-    a slot over the autumn night's repeated hour can have: that event runs on to
-    the start's own clock time the second time round, never short of the slot.
+    Home Assistant refuses an end whose wall clock lies before the start's. A slot
+    over the autumn night's repeated hour can have one. That event runs on to the
+    start's own clock time the second time round, never short of the slot.
     """
     begins, ends = dt_util.as_local(start), dt_util.as_local(end)
     if ends.timetuple()[:6] < begins.timetuple()[:6]:  # the wall clocks, which is what HA compares; not the instants
