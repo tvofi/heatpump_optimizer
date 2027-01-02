@@ -35,5 +35,4 @@ The rule that takes the tank from the source and gives it back does not yet: poi
 - R13-HOT-WATER-WISH (`f43e4d25`) raises floors per step and touches none of the held tank's four parameters: either order works.
 - #5170 apart and first is right: no group below it is needed.
 
-## Unread
-The sibling designs for the stop, the pause and the hold ledger; #5170's harness and the five commits' tests were not run; no suite was run.
+Left: the designer froze the note before these points reached him, so none is answered in it. Unread: the sibling designs for the stop, the pause and the hold ledger. Not run: #5170's harness, the tests of the five commits, any suite.
