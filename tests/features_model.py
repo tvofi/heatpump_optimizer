@@ -17979,6 +17979,22 @@ _le_none = _la_coord(entry_id="le_none")
 R.check("a stove flag marks nothing while the detection is off; an install with none of the five slots carries no listener",
         _le_off[:2] == ([], (None, None)) and _le_none.entry not in _la_ps._PLANT_UNSUBS, f"{_le_off}")
 
+_le_ahead = _la_he.HeatEnergyMeter().dwell
+_le_ahead.hear(_le_at(0), _la_he.SPACE, _le_at(10))
+R.check("a duty change stamped ahead of the read starts at the read",
+        _le_ahead.shares(_le_at(0), _le_at(30)) == (0.5, 0.0), f"{_le_ahead.segments}")
+_le_day = _la_lf.Stood()
+_le_day.observe(_le_at(0), ())
+_le_day.saw("pump_fault", _le_at(0), _le_at(80))
+_le_day.observe(_le_at(1519), ())
+_le_day_kept = "pump_fault" in _le_day.since(_le_at(0), _le_at(1519))
+_le_day.observe(_le_at(1520), ())
+R.check("a passed state is dropped once its end is exactly 24 h old; null control, one minute earlier it stays",
+        _le_day_kept and "pump_fault" not in _le_day.since(_le_at(0), _le_at(1520)), f"{_le_day_kept}")
+R.check("a duty slot never reads as a standing flag even when its state looks like one; null control, a defrost flag does",
+        _la_ps.standing(_la_c.CONF_HEAT_PUMP_DUTY_ENTITY, "binary_sensor.duty", FakeState("on")) is None
+        and _la_ps.standing(_la_c.CONF_HEAT_PUMP_DEFROST_ENTITY, "binary_sensor.d", FakeState("on")) == "defrosting")
+
 
 def _le_words_heard(words, heard=True, late=0, **slot):
     """The answer of the half hour over which the slot that names the duty changed to ``words`` ((minute, state), ...), and its shares.
