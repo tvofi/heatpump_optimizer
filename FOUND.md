@@ -8,11 +8,23 @@ Who meets it: every home with hot-water windows whose tank is used up in the eve
 Run on the prototype, on/off pump of 3.5 kW, default windows, 23:00, rooms 21.0 (floor 19), limit 0 kW: the solver's own tank floor is 20 °C until the morning window. Tank 50: ceilings 0, 0. Tank 41 or 38: ceilings 3.5, 3.5 and 3.5 kW planned in each of the first four steps, the plan of a house with no limit.
 Should: the same floor the solver holds the tank to, step by step (its windows, the away minimum), so that the limit gives way two hours before the morning window and not before. Add a house with an evening draw and a night limit to the tests.
 
-## 2. The limit ends at the next half-hour, not at "the next plan but one". Blocking. 01:16
-`ceilings.fold` counts `ceil(2 * interval / step)` steps from the START of the running step. The interval can be set from 10 to 120 min. At 10 and 15 min that is one step: the running one. At 30 min it is two, so a plan asked for at minute 28 holds the limit for 32 minutes, and the next one lands at minute 58 plus the time of the solve.
-Who meets it: a home that re-plans every 10 or 15 minutes, at every half-hour; a home at 30 min on a slow computer, or after ONE failed solve (the note says "over an hour"). The plan in force then runs its first step without the limit, and that is the step it has put the postponed heat in.
-Should: count from the moment of asking: `ceil((taken_at - start + 2 * interval) / step)`; both are already arguments of `fold`.
+## 2. One failed solve, or a slow one at an interval of 15 minutes, lets the pump start under the limit. Must be settled. 01:12, corrected 01:24
+(The first text of this point counted half-hour steps. The product's step is 15 minutes; these are the run figures.)
+`ceilings.fold` counts the span from the START of the running step, not from the asking. On the real coordinator, asked at 06:28, limit 0 kW: at an interval of 15 min the limit is held until 06:45 and the next plan is asked at 06:43, so a solve of more than two minutes lands too late; at 30 min it is held until 07:15 and not until 07:28. The plan in force has its postponed heat in the first open step: 0, 0, 3.0, 3.0 kW.
+Who meets it: a home at 15 min on a slow computer, in every cycle whose solve is longer than what is left of the step; every home after ONE failed solve, for up to 15 minutes and the time of the solve (the note says "fails for over an hour"). The pump then runs at least its shortest run.
+Should: count from the asking, `ceil((taken_at - start + 2 * interval) / step)`; both are arguments of `fold` already.
 
-## 3. The way the note gives for keeping a limit alive makes it end after 30 minutes. Blocking (question 1 to the owner rests on it). 01:12
+## 3. The way the note gives for keeping a limit alive makes it end after 30 minutes. Blocking (question 1 to the owner rests on it). 01:12, run 01:24
 Question 1: "6 hours for a helper, 30 minutes for a polled sensor; one meant to stand must be written again at least every 6 hours". `inputs.source_polls` calls a source polling from the first time it repeats a value it already holds, and remembers it. Writing the same limit again IS that. So the first renewal moves the helper from 6 hours to 30 minutes, for good.
 Should: one age limit for both (the prototype has 360 in both tables; the text and the question must say the same), and a test that renews an unchanged limit and reads it 5 hours later.
+Run with the note's two limits: written once 360 min; the same value written again 30 min; a later new value that is never repeated, still 30 min.
+
+## 4. A dead thermometer beside the humidity sensor raises the floor to the target within a day. Must be settled. 01:24
+Prototype, `coordinator.py`: `reader.read(CONF_INDOOR_HUMIDITY_TEMP_ENTITY).ok_value or ...room_temperature`. Set but dead, the humidity of a cool room is paired with the warmth of the living room: the very pairing this group removes. (`or` does the same to a reading of 0.0.)
+Run: cellar, 65 % beside 16 °C, 0 °C outside: floor 17.1. Its thermometer dead for 12 h: 19.8; 24 h: 21.4; 48 h: 22.8, held at the target. The house heats at the target all day and nobody is told why.
+Should: set and not live, nothing is taken in and there is no floor, as for a dead humidity sensor; only an UNSET field takes the room temperature.
+
+## 5. A limit in a helper without a unit is no limit, and nobody is told. Must be settled. 01:24
+`inputs.normalize_power_kw` answers None without a unit, and a number helper has none unless its owner types one. Run: a helper at "2" reads None. The note says only "kW or W, by its unit". The same silence holds when the limit has ended by age.
+Should: the options page refuses an entity whose unit is not a power's, and the plan sensor says which limit it holds now, or why none (no unit, too old, unavailable).
+
