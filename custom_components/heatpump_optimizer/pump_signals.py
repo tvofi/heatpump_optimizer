@@ -722,9 +722,9 @@ def watch_plant(
     and went between two reads, a defrost's minutes inside an interval of
     thirty above all. Each change that ends a state marks how long it stood
     (``learning_freeze.Stood``); a defrost's also feeds the duty window
-    (``defrost``, ``DefrostWindow.observe``), and every word of the slot that
-    names the pump's duty goes to ``duty`` (``ModeDwell.hear``):
-    a rest, a defrost or a charge between two reads is then seen, and no gap.
+    (``defrost``, ``DefrostWindow.observe``). Every word of the slot that names
+    the pump's duty goes to ``duty`` (``ModeDwell.hear``): a rest, a defrost or
+    a charge between two reads is then seen, and no gap.
     ``detecting``: whether the household lets the stove's flag count. Not
     freshness-guarded: a change that has just arrived is current.
     """

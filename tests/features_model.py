@@ -18020,10 +18020,10 @@ def _le_replaced(*meters):
 
 
 _LE_INSTALLS = {(_LE_P,): ["hce"], (_LE_P, _LE_E): ["hce", ""], (_LE_P, _LE_C): ["he", "hce"], (_LE_P, _LE_Q, _LE_E): ["c", "hce", ""], (_LE_P, _LE_Q, _LE_C): ["", "he", "c"],
-                (_LE_P, _LE_K, _LE_E, _LE_Q): ["", "hce", "hce", ""], (_LE_P, _LE_L, *_LE_FLOW_ENDS): ["c", "hce", "hce", "hce"], (_LE_P, *_LE_FLOW_ENDS): ["hce", "ce", ""]}
+                (_LE_P, _LE_K, _LE_E, _LE_Q): ["", "hce", "hce", ""], (_LE_K, _LE_E, _LE_C): ["he", "", "hce"], (_LE_P, _LE_L, *_LE_FLOW_ENDS): ["c", "hce", "hce", "hce"], (_LE_P, *_LE_FLOW_ENDS): ["hce", "ce", ""]}
 _le_installs = {meters: _le_replaced(*meters) for meters in _LE_INSTALLS}
 R.check("D2-s4-74: a replaced meter voids what this install learns on it: a heat meter the heat loss and the COP together, whose errors on it cancel, the power meter the heat loss "
-        "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it; null controls, the electricity counter without a "
+        "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it or a counter's; null controls, the electricity counter without a "
         "heat counter and the return sensor without a flow meter void nothing", _le_installs == _LE_INSTALLS, f"{_le_installs}")
 
 

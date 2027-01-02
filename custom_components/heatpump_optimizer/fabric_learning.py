@@ -402,8 +402,9 @@ def fold_house_heat_loss(
 
 
 def loss_trust(samples: int, dt_h: float, settled: float = INTERNAL_GAINS_MIN_UA_CONFIDENCE) -> float:
-    """How far from its value one sample may pull a loss correction: wide until it has travelled ``settled`` of its
-    way, then by the sample's own hours, so that an evening's open window moves it a few percent and not a fifth (#5373)."""
+    """How far from its value one sample may pull a loss correction: wide until it has travelled ``settled`` of its way.
+
+    Then by the sample's own hours, so that an evening's open window moves it a few percent and not a fifth (#5373)."""
     if house_loss_confidence(samples) < settled:
         return LEARNER_TRUST_REGION
     return min(LEARNER_TRUST_REGION, LOSS_TRUST_PER_H * dt_h)
@@ -641,16 +642,17 @@ def learner_entities(config: Any) -> dict[str, str]:
 def _meters_read(ids: Mapping[str, Any]) -> dict[str, tuple[str, ...]]:
     """The sensors ``HEAT`` and ``PUMP_COP`` rest on in the install that names ``ids``.
 
-    A heat meter's replay reads no draw and no COP; without one the heat is the draw times the COP, so an error in the COP's
-    sensor cancels in the heat loss and the two go together. The electricity counter is read beside a heat counter alone.
+    A heat meter that reads power replays no draw and no COP. A heat counter's loss moves with what the COP is learned on, and
+    without a meter the heat is the draw times the COP: an error in the COP cancels in the heat loss there and the two go
+    together. The electricity counter is read beside a heat counter alone.
     """
     cap = probe_install(ids)
     if cap.heat_counter:
-        metered: tuple[str, ...] = (CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY)
-    else:
-        metered = FLOW_HEAT_KEYS if cap.flow_heat else (CONF_THERMAL_POWER_ENTITY,) if cap.measured_heat else ()
+        over = CONF_COP_ENTITY if cap.cop_sensor else CONF_ENERGY_ENTITY
+        return {HEAT: (CONF_HEAT_ENERGY_ENTITY, over), PUMP_COP: (over,) if cap.cop_sensor else (CONF_HEAT_ENERGY_ENTITY, over)}
+    metered = FLOW_HEAT_KEYS if cap.flow_heat else (CONF_THERMAL_POWER_ENTITY,) if cap.measured_heat else ()
     return {HEAT: metered or (CONF_POWER_ENTITY, CONF_COP_ENTITY),
-            PUMP_COP: (CONF_COP_ENTITY,) if cap.cop_sensor else metered if cap.heat_counter else (*metered, CONF_POWER_ENTITY)}
+            PUMP_COP: (CONF_COP_ENTITY,) if cap.cop_sensor else (*metered, CONF_POWER_ENTITY)}
 
 
 def sensor_changed(was: Any, now: str) -> bool:

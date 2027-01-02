@@ -811,8 +811,8 @@ def running_kw(draw: DrawRange | None, drawn_kw: float, params: Any) -> float:
 
 def at_rest(draw: DrawRange | None, drawn_kw: float, params: Any) -> bool:
     """Whether ``drawn_kw`` is the pump's own resting draw as it has shown it: within its
-    learned idle draw's margin, and under what counts as running (:func:`meter_on_kw`),
-    so a pump that runs by itself while the gate is held is not at rest."""
+    learned idle draw's margin, and under what counts as running (:func:`meter_on_kw`).
+    A pump that runs by itself while the gate is held is not at rest."""
     return draw is not None and drawn_kw <= draw.above_idle_kw() and drawn_kw < meter_on_kw(draw, params)
 
 
