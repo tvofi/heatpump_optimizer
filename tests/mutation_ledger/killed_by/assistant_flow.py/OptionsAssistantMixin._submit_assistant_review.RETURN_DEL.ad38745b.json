@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin._submit_assistant_review RETURN_DEL ad38745b",
-  "killed_by": "tests/assistant.py",
-  "old": "            return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self._parent_menu(back)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
