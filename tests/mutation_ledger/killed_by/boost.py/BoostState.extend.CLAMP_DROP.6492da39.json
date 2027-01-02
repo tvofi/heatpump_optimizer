@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.extend CLAMP_DROP 6492da39",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        self.book.put(replace(running, until=min(utc_shift(running.until, delta), cap, key=datetime.timestamp)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.book.put(replace(running, until=(utc_shift(running.until, delta))))`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}

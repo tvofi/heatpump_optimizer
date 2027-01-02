@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:Wish.ended CMP_BOUND 6599b08a",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return self.until is not None and utc_elapsed_seconds(self.until, now) <= 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return self.until is not None and utc_elapsed_seconds(self.until, now) < 0`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=7."
+}

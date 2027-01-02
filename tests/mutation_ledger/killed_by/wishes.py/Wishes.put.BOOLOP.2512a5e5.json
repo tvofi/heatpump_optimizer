@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:Wishes.put BOOLOP 2512a5e5",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        old = [w for w in self.held.values() if w.kind == wish.kind and wish.target in (w.target, HOUSE)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`old = [w for w in self.held.values() if w.kind == wish.kind or wish.target in (w.target, HOUSE)]`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=10."
+}

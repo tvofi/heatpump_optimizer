@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_drive_pumps GUARD_OFF c0305c1f",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        if self.plan_mode == MODE_OFF:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

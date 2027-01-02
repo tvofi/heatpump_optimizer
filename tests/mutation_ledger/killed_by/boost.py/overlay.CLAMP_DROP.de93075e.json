@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:overlay CLAMP_DROP de93075e",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    left = max(0.0, specs.max_power - action.get(\"dhw_power\", 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`left = (0.0)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}

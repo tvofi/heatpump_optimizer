@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:arm_end GUARD_OFF f62101a4",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if (wake := held.book.next_wake(now)) is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

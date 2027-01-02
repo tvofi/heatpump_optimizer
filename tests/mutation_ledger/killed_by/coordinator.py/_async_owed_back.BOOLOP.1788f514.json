@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_async_owed_back BOOLOP 1788f514",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if coord._refresh_task is not None or (refused and not coord._entry_released):  # no task from the unload's start",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if coord._refresh_task is not None or (refused or not coord._entry_released):  # no task from the unload's start`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

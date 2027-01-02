@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:press RETURN_DEL 3d7fed78",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    return replace(state, next_return_iso=None if on or until is None else until.isoformat())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

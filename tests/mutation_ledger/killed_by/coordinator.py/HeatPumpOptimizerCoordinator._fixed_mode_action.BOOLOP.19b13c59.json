@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fixed_mode_action BOOLOP 19b13c59",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if self.plan_mode != MODE_OFF and (override := self._manual_override) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.plan_mode != MODE_OFF or (override := self._manual_override) is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

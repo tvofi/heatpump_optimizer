@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:_zero_unserved BOOLOP f6772cc3",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if no_space and action.get(\"power\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if no_space or action.get(\"power\"):`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=3."
+}
