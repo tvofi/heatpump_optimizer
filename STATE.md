@@ -1,4 +1,3 @@
-Base: origin/main 33fe6194ce. Prototype in its product shape: design/r13-saving-house-wip.
-Done: shape, prototype, month matrix (16 kinds of house, 192 rows), whole-cycle runs, events, restarts, pumps, cost, suites (two still running).
-Next: an independent house for a week in both trees (two floors were off by +9 a day in the first two days); note; issue text.
-Ruled out: absolute rooms for the thermostat's house; a tank with its own surprise; starting from the real house at every plan; stepping the live model (it may be in a solve).
+Done: everything in the brief; design c2e1d280a7dac77b80d5d122bf81efb5b7820504.
+Next: design review.
+Ruled out: absolute temperatures for the thermostat's house; the tank's surprise for the real house alone; starting from the real house at every plan; stepping the live model; a COP estimated from the surprise.
