@@ -33,7 +33,7 @@ MUTANTS = [
     ("a moved charge stays where it was too", DC, "            out[emptied] = 0.0\n", "            pass\n", "dhw"),
     ("heat for a need no plan meets", DC, "(hot_water_gaps(rule.need, kept.temps) > 0.0) & served)", "hot_water_gaps(rule.need, kept.temps) > 0.0)", "dhw"),
     ("no heat is added", DC, "    if short.size:\n        for k in range(max(0, int(short[0]) - _ADDED_AHEAD)", "    if False:\n        for k in range(max(0, int(short[0]) - _ADDED_AHEAD)", "dhw"),
-    ("heat is added in a held step", DC, "if free[k] and level > plan[k] + 1e-6:", "if level > plan[k] + 1e-6:", "dhw"),
+    ("heat is added in a held step", DC, "if free[k] and level > plan[k]:", "if level > plan[k]:", "dhw"),
     ("a charge moves into a held step", DC, "if free[k] and not plan[k] > 0.0]", "if not plan[k] > 0.0]", "dhw"),
     ("a held charge is dropped", DC, "np.flatnonzero((plan > 0.0) & free)", "np.flatnonzero(plan > 0.0)", "dhw"),
     ("starts have no price", DC, "energy + charge.start_cost * runs.start_count(space + plan, floor, charge.running)", "energy", "dhw"),
