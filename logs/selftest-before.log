@@ -1,0 +1,3 @@
+gh_read self-test: 181 checks, 0 failed
+1 self-test check(s) failed: automerge: a roster-suffixed row with lower-case letters passes
+rc=1

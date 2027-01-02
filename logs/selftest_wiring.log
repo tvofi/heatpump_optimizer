@@ -1,0 +1,4 @@
+selftest_wiring: 185 self-testing, 185 wired, 0 unwired
+selftest_wiring: 6 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+rc=0
