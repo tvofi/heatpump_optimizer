@@ -2525,13 +2525,15 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 
 
 def _plan_let_go(coord: Any) -> bool:
-    """Whether the cycle has stopped actuating: a stale plan, in a plan mode or in Comfort or Boost chosen behind a cycle that hangs;
-    or, in a plan mode, one overdue and never made. The one let-go predicate: supply, space pump, frequency and valve are cut from
-    the plan; ``off_restore`` hands them back."""
+    """Whether the cycle has stopped actuating: a stale plan, in a plan mode or in Comfort or Boost chosen behind a cycle that
+    hangs; or one overdue and never made, in a plan mode or in a fixed one no cycle has carried out.
+
+    The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
+    """
     never = getattr(coord, "_last_optimization", 0) is None
     gone = off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config)) if never else coord._plan_is_stale()
     return bool(gone) and (
-        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in (*SOLVING_MODES, MODE_OFF))
+        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in ((None,) if never else (*SOLVING_MODES, MODE_OFF)))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -2554,6 +2556,7 @@ async def _async_owed_back(coord: Any) -> None:
 async def async_begin(coord: Any) -> None:
     """Before the first refresh: hand back what a crash left, from a minute tick of its own until a cycle commands the pump."""
     async def _back() -> None:
+        await boost.session_restored(coord)  # a boost or block kept over the crash: each retry would undo and redo it
         if await _async_hand_back(coord):  # no cycle got as far as its pass: the mode and set-points too
             await pump_arbiter.apply(coord)
     await off_restore.async_begin(coord.hass, coord.entry, coord.effective_config, lambda: coord.tasks.run(
