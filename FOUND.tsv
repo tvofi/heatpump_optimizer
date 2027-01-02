@@ -1,0 +1,5 @@
+time sent	head	finding	kind	settled by
+00:31Z	fc364c14c2	F1 off_restore.py async_arm/_refusal: the value last written is on disk only as of the last save; after a restart an exit sends nothing where that old value is the one to go back to (mode stays DHW only or Heating only, tank stays 40)	blocking	open at 5be658db90: p2 36 of 72 (base 0), p3c 8 of 8 (base 0)
+00:31Z	fc364c14c2	F2 off_restore.py: the value last written was set before the send, so a failed write of the value to go back to made the exit send nothing	blocking	5be658db90, my run of p2: 12 left, the base's own 12 (device silent at the exit); was 32
+00:42Z	5be658db90	F3 off_restore.py async_unload: a setup during the timer's slow call leaves the timer running on the loaded entry; 300 s later every hold is given back mid-plan	blocking	open: p5 e2, 2 of 3 (base 0)
+00:42Z	5be658db90	F4 off_restore.py: the repair hold_not_returned is not cleared when the slot is commanded again, against its own text	blocking, small	open: p5 e3, 3 of 4 cells
