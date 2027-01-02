@@ -663,14 +663,10 @@ def current_weather(forecast: list[dict[str, Any]], now: datetime) -> tuple[floa
     )
 
 
-# A failed solve keeps the last good plan published — deliberately, a solver
-# hiccup must not blank the entities — but a plan that keeps failing to
-# refresh eventually describes yesterday's prices and weather, not today's.
-# Stale = older than three missed solve cycles, floored at 90 minutes so even
-# the shortest update interval the options allow does not declare a plan stale
-# over one transient failure. A stale plan stops being actuated (the pump falls back
-# to its own curve, exactly as when no plan exists) and, after three
-# consecutive failures, raises a repair issue.
+# A failed solve keeps the last good plan published, so a solver hiccup blanks no entity; past this
+# age it describes yesterday's prices. Three missed cycles, floored so the shortest interval allowed
+# survives one transient failure. A stale plan is not actuated (the pump falls back to its own curve)
+# and, after three consecutive failures, raises a repair issue.
 PLAN_STALE_INTERVALS = 3
 PLAN_STALE_FLOOR_MINUTES = 90.0
 
@@ -678,9 +674,8 @@ PLAN_STALE_FLOOR_MINUTES = 90.0
 def plan_stale_limit_minutes(config: Any) -> float | None:
     """The plan age, in minutes, past which a plan solved every cycle is stale.
 
-    ``None`` when ``config`` carries no readable ``optimization_interval``:
-    a caller that only displays the verdict then keeps the one it was given
-    rather than inventing a limit.
+    ``None`` when ``config`` carries no readable ``optimization_interval``: a caller that
+    only displays the verdict then keeps the one it was given.
     """
     interval = getattr(config, "optimization_interval", None)
     if isinstance(interval, bool) or not isinstance(interval, (int, float)):
@@ -2538,13 +2533,13 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 
 
 def _plan_let_go(coord: Any) -> bool:
-    """Whether the cycle has stopped actuating: a plan mode whose plan is stale.
+    """Whether the cycle has stopped actuating: a plan mode whose plan is stale, or overdue and never made.
 
-    The one let-go predicate: the supply, the space circulation pump, the
-    frequency and the valve are all cut from the plan, so all stop being
-    written on it, and ``off_restore.async_cycle`` hands them back.
+    The one let-go predicate: what is cut from the plan (supply, space circulation pump, frequency, valve)
+    stops being written on it, and ``off_restore.async_cycle`` hands it back.
     """
-    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
+    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale() or getattr(coord, "_last_optimization", 0) is None and (
+        off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config))))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -2561,6 +2556,15 @@ async def _async_owed_back(coord: Any) -> None:
     and Home Assistant starts no other before it ends."""
     if coord._refresh_task is not None:  # None from the unload's start
         await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
+
+
+async def async_begin(coord: Any) -> None:
+    """Before the first refresh: hand back what a crash left, from a minute tick of its own until a cycle commands the pump."""
+    async def _back() -> None:
+        if await _async_hand_back(coord):  # no cycle got as far as its pass: the mode and set-points too
+            await pump_arbiter.apply(coord)
+    await off_restore.async_begin(coord.hass, coord.entry, coord.effective_config, lambda: coord.tasks.run(
+        _best_effort_cycle_step(_back, "Start-up hand-back skipped: %s")), lambda: pump_arbiter.state_for(coord).supply is not None)
 
 
 def _space_let_go(coord: Any) -> bool:
@@ -2606,7 +2610,6 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
                                       reading=(seen := hybrid_source.observed(coord)).reading, interval=seen.interval),
         **room_source.freeze_fields(room_source.states_for(coord), config), space_pump=circulation.flow_of(coord),
     )
-
 
 
 def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
@@ -5268,12 +5271,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
-            # The plan's "cheap hour" may now be the peak: stop actuating, as with
-            # no plan, and the pump's own curve holds comfort until a solve succeeds.
-            # DEBUG, not latched: EVENT_PLAN_STALE announces it.
+            # The plan's "cheap hour" may now be the peak. DEBUG, not latched: EVENT_PLAN_STALE announces it.
             _LOGGER.debug("Plan is %.0f minutes old after %d failed solves; "
-                          "holding comfort on the pump's own curve instead of "
-                          "actuating it",
+                          "holding comfort on the pump's own curve instead of actuating it",
                           self._plan_age_minutes() or 0.0, self._solve_failures)
             return
 

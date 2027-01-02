@@ -313,6 +313,7 @@ async def async_setup_entry(
     except Exception:  # noqa: BLE001 - version is cosmetic, never block setup
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
+    await coordinator_module.async_begin(coordinator)
     await coordinator.async_config_entry_first_refresh()
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):

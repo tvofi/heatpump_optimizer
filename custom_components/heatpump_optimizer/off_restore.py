@@ -88,17 +88,19 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HassJob, HomeAssistant, callback
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 
 from . import entry_tasks
-from .const import DOMAIN, MODE_OFF, finite_float
+from .const import DOMAIN, MODE_OFF, SOLVING_MODES, finite_float
 from .inputs import delivers_to, reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
@@ -116,6 +118,9 @@ OFF_RESTORE_STORE_VERSION = 1
 #: seconds; five minutes also covers a slow host's first refresh, while a pump
 #: left by a reload that never sets up is handed back within one plan step.
 UNLOAD_GRACE_S = 300.0
+
+#: How often a start hands back while no cycle has commanded the pump (:func:`async_begin`).
+_START_TICK = timedelta(minutes=1)
 
 #: How long a stop or a removal waits for the ``stop=True`` restores in all: half
 #: of the 20 s Home Assistant gives every integration's shutdown jobs together.
@@ -265,6 +270,8 @@ class _Held:
     watches: list[Callable[[], None]] = field(default_factory=list)
     #: The loop time by which :func:`async_let_go`'s tries have ended, set by the first.
     let_go_by: float | None = None
+    #: When a plan was first asked for, monotonic: the first setup since an unload, tried or done, or a plan mode entered.
+    begun: float | None = None
     #: Consumer keys allowed one stop-time write while their ``before_stop`` hook runs.
     stopping: set[str] = field(default_factory=set)
 
@@ -718,6 +725,7 @@ async def async_unload(
     Called once, after :meth:`~.entry_tasks.EntryTasks.end`: nothing can arm behind it.
     """
     held = await _armed_record(hass, entry)
+    held.begun = None
     defer = set() if final else {k for k in _KEEPS if k in held.armed}
     await async_restore(hass, entry, config, "unload", only={k: k not in defer for k in held.armed})
     if defer:
@@ -753,6 +761,47 @@ async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry)
         await async_restore(hass, entry, grace[0], "unload", only={k: True for k in keys}, let_go=grace[1])
 
 
+async def _async_open(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> _Held:
+    """A setup's start, tried or done: writes are taken again and the held switch is watched."""
+    held = await _armed_record(hass, entry)
+    held.closing = False
+    held.begun = time.monotonic() if held.begun is None else held.begun
+    await _disarm_unwatched(hass, entry, config)
+    _unwatch(held)  # what the last run left listening
+    held.watches = [_watch_hold(hass, entry, key, r.entity_id) for key, r in _stop_switches(config).items()]
+    entry.async_on_unload(lambda: _unwatch(held, owed=True))
+    return held
+
+
+async def async_begin(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any,
+                      hand_back: Callable[[], Awaitable[Any]], cycled: Callable[[], bool]) -> None:
+    """Before a setup's first read, which may fail or never return. Where the last run left a write owed (a crash), ``hand_back``
+    runs each minute until a cycle has ``cycled``, whose own tick goes on; and at once, all that a setup failing each time gets."""
+    if not (await _async_open(hass, entry, config)).armed:
+        return
+    ended: list[Callable[[], None]] = []
+
+    def _end() -> None:
+        while ended:
+            ended.pop()()
+
+    async def _tick(_now: Any = None) -> None:
+        if cycled():
+            _end()
+        else:
+            await hand_back()
+
+    ended.append(async_track_time_interval(hass, _tick, _START_TICK))
+    entry.async_on_unload(_end)  # a failed setup runs these too
+    await hand_back()
+
+
+def plan_overdue(entry: HeatPumpOptimizerConfigEntry, limit: float | None) -> bool:
+    """Whether ``limit`` minutes have passed since a plan was first asked for, by a clock no time change moves."""
+    held = _RECORDS.get(entry)
+    return held is not None and held.begun is not None and limit is not None and time.monotonic() - held.begun > limit * 60.0
+
+
 async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """``async_setup_entry``, its runtime set: end a deferral, keeping each key its ``keeps`` answers True for.
 
@@ -760,16 +809,10 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     have; the deferral read from the store covers a Home Assistant stop inside the window.
     """
     keys, _grace = await _end_grace(hass, entry)
-    held = await _armed_record(hass, entry)
-    held.closing = False
-    await _disarm_unwatched(hass, entry, config)
+    held = await _async_open(hass, entry, config)
     for key in (k for k in held.armed if _STOP_RESTORES.get(k)):
         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now",
                         _PLAIN_NAMES.get(key, key))
-
-    _unwatch(held)  # what the last run left listening
-    held.watches = [_watch_hold(hass, entry, key, r.entity_id) for key, r in _stop_switches(config).items()]
-    entry.async_on_unload(lambda: _unwatch(held, owed=True))
 
     async def _stop() -> None:
         await async_let_go(hass, entry, config, "stop")
@@ -859,6 +902,8 @@ async def async_mode_change(
     Called by ``async_set_mode`` before the mode is set; staying off, or any
     other change, writes nothing.
     """
+    if new in SOLVING_MODES and old not in SOLVING_MODES:
+        (await _armed_record(hass, entry)).begun = time.monotonic()  # no plan was asked for before
     if new != MODE_OFF or old == MODE_OFF:
         return 0
     return await async_restore(hass, entry, config, "mode_off")
