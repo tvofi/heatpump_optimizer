@@ -44,3 +44,5 @@
 1798847785 CKPT L1-L4 repaired: scale_probe.py (HeatAsk: two kinds, asked again, pairs stored; near_top); gate next snapshot 5f2c11381660
 1798847896 HB waits for done-mut
 1798848032 HB alive
+1798848033 HB waits for done-mut
+1798848036 INBOX acked through 6
