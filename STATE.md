@@ -12,3 +12,5 @@ For whoever goes on (F1 to F8 are the live review's findings):
 3. The lend has no time limit and is repeated at every try of a refused off (F2, F4).
 4. `renew` does not ask for Off or a pause (F8). `TIMED` is not run at an orderly stop (F1).
 5. The time of the last off is kept in memory only.
+6. Structure budgets, prototype: `class_excess_loc` 13922 over 13921, `dead_top_level_symbols` 1 over 0, `functions_cc_over_15` 24 over 23; `module_excess_loc` 16560 under 16597. The base holds all rows.
+7. The note quotes the ledger's warning loosely. Its text is "The last run ended without switching %s back on; the first plan decides on it now" (`off_restore.py`).

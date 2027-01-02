@@ -17,6 +17,8 @@ The note is on `refs/heads/design/r13-safe-stop`. It rests on a prototype over t
 7. Ten more writes a day to the pump in a house that enters the time. Without them the pump comes on and does not heat the rooms.
 8. A switched heating circulation pump is off in most mild pauses and stays off. We say "not covered" and give a recipe; we do not keep it running through every pause.
 
-**Not measured:** a real relay or pump; the repository's own actuation suite on the prototype (the base alone did not finish it in 20 min); the structure budgets. The field's form and the texts are designed, not built.
+**Not measured:** a real relay or pump; the repository's own actuation suite on the prototype (the base alone did not finish it in 20 min). The field's form and the texts are designed, not built.
+
+**Structure budgets, measured after the note was pushed** (the note still calls them unmeasured): the prototype is over in three rows, by one each: `class_excess_loc` (the new field's line in `EntryConfig`), `dead_top_level_symbols` (`came_back`, which gets its reader in commit 3) and `functions_cc_over_15` (one function to split, not yet named). `module_excess_loc` falls by 37. The fixer pays all three; no raise is asked for.
 
 **Weakest point.** We see the switch come on, not the house grow warm. And for a Shelly the maker does not say whether a repeated off starts a running time anew; only the second long pause at home shows it.
