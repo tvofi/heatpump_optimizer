@@ -4,3 +4,4 @@
 1798887351 CKPT own harness run on four trees; testing kept frequency under quiet and fuse caps snapshot b64fe94212e5
 1798887450 CKPT blocking point 1 published snapshot daf75b1298e2
 1798887487 HB waits for done-suite
+1798887657 HB waits for done-mix2
