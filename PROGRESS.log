@@ -6,3 +6,4 @@
 1798886838 CKPT second blocking point: a switch call under way is repeated each minute without bound; in RESULT.md snapshot cc7aeeb1c25c
 1798887046 HB waits for done-w10
 1798887079 CKPT both repairs tried hold in the harness; null 0 of 60 moved; W10 table unchanged; waiting for entities, features, mutants snapshot 8fdc3ea7fbbb
+1798887085 HB waits for done-fmut
