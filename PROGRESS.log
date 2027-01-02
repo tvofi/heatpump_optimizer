@@ -2,3 +2,4 @@
 1798861536 CKPT refs read, INCOMPLETE published snapshot 8bcb0cc7c2a6
 1798861564 HB alive
 1798861588 CKPT production diff read whole snapshot 519522045c35
+1798861764 HB waits for done-eq
