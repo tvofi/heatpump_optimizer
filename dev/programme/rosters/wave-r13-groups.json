@@ -4655,7 +4655,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "parts 1 to 3 frozen bf6174c322ca; final review queued",
+    "next_step": "approved bf6174c322ca; opens when the release heads have their tests",
     "note": "seeded at the round 13 switch; prepared at r13/tandem/spec13/ci-time.md",
     "pr": 5074
    }
@@ -5425,7 +5425,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "steps 2 and 1: one phrase and the README picture, then the delta and one pull request; step 3 being built",
+    "next_step": "steps 2 and 1 at c62ee09f560d in delta review; step 3 in work, with the cure of 5828 first",
     "note": "seeded at the round 13 switch; prepared at r13/card-polish/house/ | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs', 'tests/card_browser.mjs', 'docs/dashboard-card.md']; hot_files [] -> ['heatpump-optimizer-card.js'] | set-size L -> XL | set-field class ui -> production",
     "pr": null
    }
@@ -6746,7 +6746,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "pull request 5825, approved, merges on a green gate",
+    "next_step": "merged with #5825 at 5d4513b465e2",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10064,7 +10064,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "building as fix-r13-caps-and-floors on the release bundle",
+    "next_step": "built 3bcb846946e0; opus review running; then the join with the write door and hold ledger",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-SEAM-READINGS, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-PRICE-SOURCES, R13-FIX-STORE-SAVE, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10244,7 +10244,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "pull request 5825, approved, merges on a green gate",
+    "next_step": "merged with #5825 at 5d4513b465e2",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-HONEST-SAVING, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-FIX-STORE-SAVE, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-ALL-WELL): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11381,7 +11381,7 @@
     "branch": "handoff-wip/r13-ha-rules",
     "commit": null,
     "last_step": "",
-    "next_step": "one point left, eight harnesses; at Antigravity (G15)",
+    "next_step": "approved 96d11111bad0; goes with batch 1",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
