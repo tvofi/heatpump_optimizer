@@ -1,7 +1,7 @@
 {
   "id": "r13-job-g17",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T13:53:13Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-02T15:21:09Z",
+  "note": "2f8be85e95f80e6dd45a7ad459b67c706f3ef550 - partial (step 1 B5 fix): SolveGate.good_read_at set only on successful cycles, help_checks 73/73 PASS, structure/mutation_table/archscore/tmp_paths/ref_privacy PASS, script_runs_per_push 76->78; -2/-3/-4 merges omitted per single return_ref rule; entities/doc_claims timed out"
 }
