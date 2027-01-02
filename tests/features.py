@@ -70660,6 +70660,7 @@ _P5_DISPOSED = {
     "_load_folds": "restore from the store",
     "_load_scalars": "restore from the store or a snapshot: the one parser of the four scalar learners",
     "_reanchor": "re-expresses a restored scale (#86)",
+    "_reopen_losses": "lowers the counts of losses learned on the pump's emitter figure, once after that update; no value moves",
     "_void": "voids evidence (a sensor swap, a nameplate edit, "
     "the reset action); no evidence enters",
     # #2261: the COP fold's tail. _fold_cop consults the freeze, and
