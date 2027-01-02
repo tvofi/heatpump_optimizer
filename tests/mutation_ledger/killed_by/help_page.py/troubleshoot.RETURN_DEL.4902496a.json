@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/help_page.py:troubleshoot RETURN_DEL 4902496a",
-  "killed_by": "tests/help_checks.py",
-  "old": "    return {\"symptom\": symptom.lower(), \"rows\": rows, \"text\": \"\\n\\n\".join(lines)}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:note BOOLOP 0e9da86a",
+  "killed_by": "tests/help_checks.py",
+  "old": "        sum(v.state != UNCHECKED and v.rule not in SETTINGS_ONLY for v in verdicts),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`sum(v.state != UNCHECKED or v.rule not in SETTINGS_ONLY for v in verdicts),`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

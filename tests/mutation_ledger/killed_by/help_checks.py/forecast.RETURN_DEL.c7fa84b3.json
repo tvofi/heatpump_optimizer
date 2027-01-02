@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:forecast RETURN_DEL c7fa84b3",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return out + (_linked(ev, \"sun\") or one(FINE, \"sun\", (\"R.links.sun.last\",), at=ev(\"R.links.sun.last\")))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

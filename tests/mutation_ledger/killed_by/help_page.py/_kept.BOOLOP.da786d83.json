@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_kept BOOLOP da786d83",
+  "killed_by": "tests/help_checks.py",
+  "old": "    read = src.health.read_at if src.health and src.health.readings else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`read = src.health.read_at if src.health or src.health.readings else None`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

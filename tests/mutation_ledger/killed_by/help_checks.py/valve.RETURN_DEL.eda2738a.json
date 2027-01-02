@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:valve RETURN_DEL eda2738a",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return one(SHOWN, \"set\" if known else \"best\", c=best.get(\"configured_target\"), best=best.get(\"target\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

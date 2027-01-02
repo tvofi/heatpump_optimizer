@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_report.py:_report_line RETURN_DEL 60c9691e",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return f\"{part.result:<17} {row_id}.{part.code} {' '.join(shown)}\".rstrip()",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

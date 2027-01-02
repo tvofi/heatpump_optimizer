@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_words.under RETURN_DEL c86a8c7d",
+  "killed_by": "tests/help_checks.py",
+  "old": "        return {key[len(prefix):]: words for key, words in text[category].items() if key.startswith(prefix)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
