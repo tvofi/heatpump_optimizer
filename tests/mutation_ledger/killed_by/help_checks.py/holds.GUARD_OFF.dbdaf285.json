@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:holds GUARD_OFF dbdaf285",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if ev(\"C.update_failed\"):  # the power figures come with the update",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the power figures come with the update`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

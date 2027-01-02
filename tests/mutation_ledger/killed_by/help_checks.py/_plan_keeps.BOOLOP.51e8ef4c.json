@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_plan_keeps BOOLOP 51e8ef4c",
+  "killed_by": "tests/help_checks.py",
+  "old": "    groups = kind == \"space\" and ev(\"C.zone_groups\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`groups = kind == \"space\" or ev(\"C.zone_groups\")`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

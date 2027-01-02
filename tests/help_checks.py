@@ -366,6 +366,9 @@ _hp_live, _hp_dead = _hp_house(), _hp_house(silent=("sensor.tank", "sensor.in"))
 R.check("a plan keeps what was read when it was made: both sensors for a live house, neither where they were silent",
         tuple(_hp_live.plan_hub.start)[:3] == (True, False, True) and tuple(_hp_dead.plan_hub.start)[:3] == (False, False, False),
         f"{_hp_live.plan_hub.start} {_hp_dead.plan_hub.start}")
+_hp_hub = _hp_live.plan_hub
+R.check("the kept record says the lowest and wanted temperature of every step of its plan, and a house with no mixing valve publishes none",
+        len(_hp_hub.start.asked.steps()) == len(_hp_hub.result.power_schedule) > 0 and _hp_live._mixing_valve_view() == {}, f"{len(_hp_hub.start.asked.steps())}")
 _hp_dead.hass.states.set("sensor.tank", FakeState("50.0"))
 _hp_asyncio.run(_hp_dead._update_current_state())
 _hp_dead.data = _hp_dead._build_data_dict()
@@ -554,7 +557,7 @@ R.check("a set-up check is kept with what it asked once per rule; a rule that re
         and _hp_page.gather(_hpr_srcs).tree["R"]["setup_check"]["findings"] == ("power",) and _hp_page.gather(_hp_page.source_of(_hp_live)).tree["R"]["setup_check"] is None, f"{_hpr_rec}")
 R.check("the answer's language is one of the six shipped, else the home's own, and nothing else is ever loaded",
         [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "sv", "sv", "sv", "sv"]
-        and sorted(_hp_page.LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")
+        and sorted(_hp_page.SHIPPED_LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")
 R.check("C4 the page calls the pump's windows by the names their fields have, in every language",
         all((f := json.loads((_HP_PKG / f"translations/{lang}.json").read_text(encoding="utf-8"))["services"]["set_thermal_parameters"]["fields"])
             and t["word_quiet_off"] == f["quiet_off_windows"]["name"] and t["word_quiet_silent"] == f["quiet_silent_windows"]["name"]
@@ -602,7 +605,7 @@ R.check("the lowest and wanted temperature are the covering step's, from its fir
 _hpr_fh = FakeHass({"sensor.a": FakeState("E7"), "sensor.b": FakeState("unknown"), "sensor.c": FakeState(""), "select.m": FakeState("heat"), "number.s": FakeState("unavailable")})
 R.check("the pump's fault text is what its sensors say, and nothing where none does",
         _hp_page._fault_text(_hpr_fh, ("sensor.a", "sensor.b", "sensor.c", "sensor.none")) == "E7" and _hp_page._fault_text(_hpr_fh, ("sensor.b",)) is None, "")
-_hpr_ans = _hp_page._answers(_hpr_fh, {"heat_pump_mode_entity": "select.m", "space_setpoint_entity": "number.s", "pump_duty_mode": "control"}, {"pump_control": "select.m", "power_switch": "sensor.a"})
+_hpr_ans = _hp_page._ways_answer(_hpr_fh, {"heat_pump_mode_entity": "select.m", "space_setpoint_entity": "number.s", "pump_duty_mode": "control"}, {"pump_control": "select.m", "power_switch": "sensor.a"})
 R.check("pump control answers only when every setting of it does, and names the one that does not",
         _hpr_ans == ({"pump_control": False, "power_switch": True}, ["number.s"]), f"{_hpr_ans}")
 _hpr_age = lambda ago, limit: (lambda d: (round(d["plan_age_minutes"]), d.get("plan_stale")))(_hp_page.gather(_hp_page.source_of(_hp_live)._replace(
@@ -637,7 +640,7 @@ R.check("submitting the page goes back to its menu", _hp_asyncio.run(_hp_options
 _hpr_lim = lambda mould: SimpleNamespace(config=SimpleNamespace(dt_hours=0.25, in_force_at=lambda when: _hpr_own),
                                          inputs=SimpleNamespace(start_time=_hpr_t0, limits=SimpleNamespace(min_temp_floors=mould)))
 R.check("a plan's steps carry the mould guard's floor where it is the higher, for as many steps as it has",
-        [[s[1] for s in _hp_start.steps_of(_hpr_lim(m), 3)] for m in (None, [16.0, 14.0])] == [[15.0] * 3, [16.0, 15.0, 15.0]], "")
+        [[s[1] for s in _hp_start.PlanStart(True, True, True).with_plan_asked(_hpr_lim(m), 3).asked.steps()] for m in (None, [16.0, 14.0])] == [[15.0] * 3, [16.0, 15.0, 15.0]], "")
 
 
 async def _hpr_user(user_id):

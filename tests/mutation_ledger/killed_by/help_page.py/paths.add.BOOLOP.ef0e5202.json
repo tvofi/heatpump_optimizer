@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:paths.add BOOLOP ef0e5202",
+  "killed_by": "tests/help_checks.py",
+  "old": "        if target and mode:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if target or mode:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

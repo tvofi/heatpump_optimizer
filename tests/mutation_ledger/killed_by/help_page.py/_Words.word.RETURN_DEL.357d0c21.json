@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_Words.word RETURN_DEL 357d0c21",
+  "killed_by": "tests/help_checks.py",
+  "old": "            return value if when is None else dt_util.as_local(when).strftime(\"%Y-%m-%d %H:%M\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

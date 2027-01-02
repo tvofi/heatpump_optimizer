@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:judge_page BOOLOP 6e377e66",
+  "killed_by": "tests/help_checks.py",
+  "old": "            if p.result == FINE and (old or not all(map(ev.proved, p.proof)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if p.result == FINE or (old or not all(map(ev.proved, p.proof)))`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

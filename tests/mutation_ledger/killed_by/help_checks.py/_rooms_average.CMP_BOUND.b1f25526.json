@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_rooms_average CMP_BOUND b1f25526",
+  "killed_by": "tests/help_checks.py",
+  "old": "    low = lowest is not None and average < lowest",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`low = lowest is not None and average <= lowest`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
