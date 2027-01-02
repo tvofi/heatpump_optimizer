@@ -16981,9 +16981,9 @@ R.check("a pump that draws the power it is asked for walks the COP scale no furt
 _cl_hz = _cl_run(False, 0.95, 60, compressor_freq_entity="number.hz", freq_control_mode="control")
 R.check("where the plan writes the compressor's frequency it is an echo from the first interval: nothing folds",
         _cl_end(_cl_hz[0]) == (1.0, 0, "draw_off_ask") and set(_cl_hz[1]) == {1.0}, f"{_cl_end(_cl_hz[0])}")
-_cl_led = {g: _cl_run(True, g, 400) for g in (0.6, 0.9, 1.1, 1.6)}
+_cl_led = {g: _cl_run(True, g, 400) for g in (0.65, 0.9, 1.1, 1.6)}
 R.check("a pump that delivers the heat learns its true scale, near or far, on the intervals it always did (control)",
-        {g: _cl_end(c) for g, (c, _) in _cl_led.items()} == {0.6: (1.6, 171, None), 0.9: (1.111, 400, None), 1.1: (0.909, 400, None), 1.6: (0.625, 287, None)},
+        {g: _cl_end(c) for g, (c, _) in _cl_led.items()} == {0.65: (1.538, 254, None), 0.9: (1.111, 400, None), 1.1: (0.909, 400, None), 1.6: (0.625, 287, None)},
         f"{ {g: _cl_end(c) for g, (c, _) in _cl_led.items()} }")
 
 
@@ -16994,8 +16994,8 @@ def _cl_from(scale, cycles=300, heat_led=False, gain=0.95):
 
 
 R.check("a scale an earlier release walked to a clamp, or near one, comes back to the configured one; a true scale at the clamp is found again",
-        [_cl_from(s) for s in (1.6, 1.3)] + [_cl_from(0.5, gain=1.05)] == [1.0] * 3 and _cl_from(1.6, 400, True, 0.55) == 1.6,
-        f"{[_cl_from(s) for s in (1.6, 1.3)]} {_cl_from(0.5, gain=1.05)} {_cl_from(1.6, 400, True, 0.55)}")
+        [_cl_from(s, 400) for s in (1.6, 1.55, 1.5, 1.4, 1.3)] + [_cl_from(s, 400, gain=1.05) for s in (0.5, 0.55, 0.6)] == [1.0] * 8 and _cl_from(1.6, 400, True, 0.55) == 1.6,
+        f"{[_cl_from(s, 400) for s in (1.6, 1.55, 1.5, 1.4, 1.3)]} {[_cl_from(s, 400, gain=1.05) for s in (0.5, 0.55, 0.6)]} {_cl_from(1.6, 400, True, 0.55)}")
 _cl_swap = {name: _cl_end(_cl_run(b, g, 400, _cl_run(not b, was, 400)[0])[0])[0] for name, b, was, g in (
     ("to heat", True, 0.95, 1.25), ("to heat, far off", True, 0.95, 1.25 ** 2), ("to power", False, 1.25, 0.95))}
 R.check("a pump or a control replaced is found out both ways: one that delivers the heat learns its true scale, one that echoes brings the configured one back",
@@ -17022,9 +17022,9 @@ R.check("the draw answered where its ratio moved by more than a quarter of the w
 _cl_first = _cl_pe.PlanEcho()
 _cl_still = _cl_fed(_cl_first, [(1.0, 0.95)] * 24)
 _cl_short = [any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, 200, 1.0, r) + [(r, 0.95)] * 200)) for r in (1.33, 1.43)]
-_cl_top = [any(_cl_fed(_cl_pe.PlanEcho(reseeded=True), [(s, 0.95)] * 24 + [(1.6, 0.95)] * 200)) for s in (1.3, 1.4)]
-R.check("the walk begins once 24 intervals stand for it and is judged at 35 %, or at a clamp at 16 %",
-        (_cl_still, _cl_first.began_scale, _cl_short, _cl_top) == ([False] * 24, 0.0, [False, True], [True, False])
+_cl_top = [any(_cl_fed(_cl_pe.PlanEcho(reseeded=True), [(s, 0.95)] * 24 + [(1.6, 0.95)] * 200)) for s in (1.3, 1.5, 1.55)]
+R.check("the walk begins once 24 intervals stand for it and is judged at 35 %, or at a clamp, begun again once, at 5 %",
+        (_cl_still, _cl_first.began_scale, _cl_short, _cl_top) == ([False] * 24, 0.0, [False, True], [True, True, False])
         and _cl_fed(_cl_pe.PlanEcho(), [(1.0, 0.95)] * 23) == [False] * 23, f"{_cl_first} {_cl_short} {_cl_top}")
 _cl_found = _cl_pe.PlanEcho()
 _cl_fed(_cl_found, _cl_walk(0.95))

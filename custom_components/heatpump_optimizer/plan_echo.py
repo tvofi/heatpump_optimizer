@@ -24,6 +24,8 @@ ECHO_ROWS = 24
 #: answered: 35 %. A model's error drifting that far with the weather, and the
 #: scale following it, is the one thing that looks the same.
 ECHO_WALK = 0.3
+#: The walk judged at a clamp, where it can grow no longer: 5 %.
+ECHO_CLAMPED = 0.05
 #: The share of the walk the draw answers, 1 for a pump that delivers the heat
 #: and 0 for an echo; at or under this it did not.
 ECHO_ANSWER = 0.25
@@ -49,7 +51,7 @@ class PlanEcho:
     echo: float | None = None
     #: The scale owes the configured one, once: what was folded read the plan.
     restore_due: bool = False
-    #: The walk was begun again from the configured scale, once, as it was first read at a clamp.
+    #: A walk too short at a clamp was begun again from the configured scale, once.
     reseeded: bool = False
 
     def echoes(self, cop_scale: float, asked_kw: float, drawn_kw: float, install: InstallCapability) -> bool:
@@ -57,9 +59,9 @@ class PlanEcho:
 
         Never on an install that reads its heat or its COP. Where the plan
         writes the compressor's power itself it needs no finding out. Otherwise
-        the walk is judged once it is ``ECHO_WALK`` long, or has met a clamp. A
-        scale first read at a clamp has no walk to judge: it starts again from
-        the configured one, once."""
+        the walk is judged once it is ``ECHO_WALK`` long, or has met a clamp.
+        One that meets it after less than half of that says little: it starts
+        again from the configured scale, once, and is judged there next time."""
         if install.reads_cop:
             return False
         self._mean(math.log(cop_scale), math.log(drawn_kw / max(asked_kw, 1e-6)))
@@ -74,15 +76,17 @@ class PlanEcho:
 
     def _judge(self, clamped: bool) -> bool:
         """Begin a walk, or judge the one under way: True where it reads an echo, or starts again."""
-        if self.began_scale is None or self.began_ratio is None:
-            reseed = clamped and not self.reseeded
-            self.reseeded, self.restore_due = self.reseeded or reseed, reseed
-            self._begin(None if reseed else self.scale)
-            return reseed
-        walked = self.scale - self.began_scale
-        if abs(walked) < (ECHO_WALK / 2.0 if clamped else ECHO_WALK):
+        begun = self.began_scale is not None and self.began_ratio is not None
+        walked = self.scale - (self.began_scale or 0.0) if begun else 0.0
+        if clamped and not self.reseeded and abs(walked) < ECHO_WALK / 2.0:
+            self.reseeded = self.restore_due = True
+            self._begin(None)
+            return True
+        if not begun:
+            self._begin(self.scale)
+        if abs(walked) < (ECHO_CLAMPED if clamped else ECHO_WALK):
             return False
-        answered = (self.ratio - self.began_ratio) / walked > ECHO_ANSWER or abs(self.ratio) < ECHO_LEAST
+        answered = (self.ratio - (self.began_ratio or 0.0)) / walked > ECHO_ANSWER or abs(self.ratio) < ECHO_LEAST
         if not answered:
             self.echo, self.restore_due, self.began_scale = self.ratio, True, None
             return True
