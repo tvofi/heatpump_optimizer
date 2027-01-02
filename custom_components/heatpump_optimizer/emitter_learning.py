@@ -504,7 +504,7 @@ def _open_parts(specs: tuple[ZoneSpec, ...], s: Sample) -> list[float]:
 
 
 def _carry_slabs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, open_parts: list[float]) -> list[float]:
-    """Advance each slab by the last measured draw times its modelled share, never the learned value, or by the zone's loss while the draw is unmeasured."""
+    """Advance each slab by the last measured draw times its modelled share, never the learned value; while none is measured by the zone's loss, at most what the water gives at the strength held."""
     assert s.outlet_c is not None and s.tank_c is not None
     rooms = [r if (r := s.rooms_c[k]) is not None else PUBLISH_ROOM_C for k in range(len(specs))]
     nodes = [lr._slabs_c.get(k, rooms[k] + 1.5) for k in range(len(specs))]
@@ -518,7 +518,7 @@ def _carry_slabs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, dt_
             continue
         if dt_h > 0.0:
             q_in = (lr._draw_kw * (float(lr.scales[k]) * draws[k][1] / tot_kw if tot_kw > 1e-6 else 0.0)
-                    if lr._draw_kw is not None else sp.configured_loss_kw_per_k * s.house_loss_scale * max(0.0, rooms[k] - s.outdoor_c))
+                    if lr._draw_kw is not None else min(sp.configured_loss_kw_per_k * s.house_loss_scale * max(0.0, rooms[k] - s.outdoor_c), float(lr.scales[k]) * draws[k][1]))
             settled = rooms[k] + q_in / sp.slab_transfer_kw_per_k
             nodes[k] = float(settled + (nodes[k] - settled) * math.exp(-sp.slab_transfer_kw_per_k * dt_h / sp.slab_mass_kwh_per_k))
         lr._slabs_c[k] = nodes[k]
