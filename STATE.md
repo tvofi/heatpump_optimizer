@@ -7,11 +7,11 @@ Done
 - Repairs of houses with zone groups, each red at the base: BODY.md's table.
 - Live review F1 (learned emitter strengths lost at the update): repaired by leaving the strengths' unit alone; the reviewer's probe keeps 0.11 and 0.14 kW/K in all four houses.
 - F2 and F3 (the written flow's limit and the first day's heat read the zones), F4 (the body names the houses whose plan moves) and F5 (house_plant.py and a harness asked valve_store.py for a name that left it): done.
-- Measured again after the last merge of the base: r13_step_kernel_equal.py (0 of 76 houses move), guard_pins. Measured before it, at 3e0d30ef30: the first half of the scoped gate (features.py, arch_score, env_drift, card, optimality and others, all green), prepr rc 0.
-- 87 mutation rows of deleted lines retired, every new site pinned.
+- Head 5a3ab74799, final. Measured again there after the last merge of the base: the scoped list (41 of 41), r13_step_kernel_equal.py (0 of 76 houses move), step time, env_drift against the base, curated setup_outcomes, archscore, prepr.
+- 88 mutation rows of deleted lines retired, every new site pinned.
 
 Next
-- the scoped list at 3f95b09278 is running; then prepr, step time, handoff to handoff/r13-one-engine-end. Code is final unless a suite finds something.
+- nothing here; the fix review reads handoff-wip/r13-one-engine-end.
 
 Ruled out
 - Removing `ZoneActuationSlot` again: the approved design r13-per-room-r5 needs it stored (its decision C1), and two checks keep a stored one.
