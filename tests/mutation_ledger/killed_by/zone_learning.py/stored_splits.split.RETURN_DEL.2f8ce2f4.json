@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:stored_splits.split RETURN_DEL 2f8ce2f4",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return Split(clipped(ratio), count)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
