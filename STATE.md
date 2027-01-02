@@ -1,15 +1,19 @@
 # State
 
-Base: origin/main 4a56951fdb79 with r13-batch-0 (bff2f8ad279b), r13-late-heat-2 (4364db068bbd) and r13-frost-release (7d2fcb01bc06) merged in.
+Base: origin/main f67d358409ef joined with the release bundle of #5822 (`handoff-wip/r13-release-bundle` at 1903c2109ea4), which contains r13-batch-0, r13-late-heat-2, r13-frost-release and r13-crash-off.
 
 Done
-- Prototype and payment on that base; structure under budget without a raise.
-- n1 (the mode in force changes: a plan is owed), n3 (a reload after a plan was let go), n4 (a later kind's end is a number in the store), n5 (the stored mode is told at load). n2 is taken in from r13-frost-release; its second table for the mode of a plan (`base_mode`) is not needed, the record answers it.
-- `boost_waits` / `block_waits` on the switches; the switch shows what was asked.
-- The suites read the one record; new checks at the end of tests/features_actuation.py.
+- The record, its doors, its store, the coordinator, the switches, the docs, the suites; structure under budget without a raise.
+- n1 to n7 of the design's verdict.
+- The group's carry on a refused Tibber sign-in, on the crash hand-back of the bundle.
+- Mutants of every changed site pinned.
+
+Run again after the last merge (the bundle)
+- The no-press comparison, the pairs of wishes under faults, the outage scenes, typing, structure.
 
 Next
-- Null over 31 houses and days, pairs of kinds with faults, v12.0.0 there and back, the whole suites once more, closures, pins, body.
+- The whole suites and closures on the final commit, the clean commit series, `Fix done`.
 
 Ruled out
-- A second owner for the mode a plan was made for.
+- A second owner for the mode a plan was made for (`base_mode`): the record answers it.
+- Keeping the coordinator of a failed setup alive for the hand-back: an ended runtime may command nothing, so the setup is tried again instead.
