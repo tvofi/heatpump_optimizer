@@ -1,0 +1,50 @@
+one radio, one order at a time: valves told within the 10 s, and when the heat pump's power is back
+valves  air s asleep held s         beside, no hook            beside, hook    after the pump, hook
+     4    0.2      0      0      4 of 4       0.2 s      4 of 4       1.2 s      4 of 4       0.4 s
+     4    0.2      1      5      3 of 4       0.2 s      3 of 4       6.0 s      3 of 4       0.4 s
+     4    0.2      1     10      0 of 4       0.2 s      0 of 4       never      0 of 4       0.4 s
+     4    0.2      2      5      0 of 4       0.2 s      0 of 4       never      0 of 4       0.4 s
+     4    1.0      0      0      4 of 4       1.0 s      4 of 4       6.0 s      4 of 4       2.0 s
+     4    1.0      1      5      3 of 4       1.0 s      3 of 4       never      3 of 4       2.0 s
+     4    1.0      1     10      0 of 4       1.0 s      0 of 4       never      0 of 4       2.0 s
+     4    1.0      2      5      0 of 4       1.0 s      0 of 4       never      0 of 4       2.0 s
+     4    2.0      0      0      4 of 4       2.0 s      4 of 4       never      3 of 4       4.0 s
+     4    2.0      1      5      1 of 4       2.0 s      1 of 4       never      0 of 4       4.0 s
+     4    2.0      1     10      0 of 4       2.0 s      0 of 4       never      0 of 4       4.0 s
+     4    2.0      2      5      0 of 4       2.0 s      0 of 4       never      0 of 4       4.0 s
+     6    0.2      0      0      6 of 6       0.2 s      6 of 6       1.6 s      6 of 6       0.4 s
+     6    0.2      1      5      5 of 6       0.2 s      5 of 6       6.4 s      5 of 6       0.4 s
+     6    0.2      1     10      0 of 6       0.2 s      0 of 6       never      0 of 6       0.4 s
+     6    0.2      2      5      0 of 6       0.2 s      0 of 6       never      0 of 6       0.4 s
+     6    1.0      0      0      6 of 6       1.0 s      6 of 6       8.0 s      6 of 6       2.0 s
+     6    1.0      1      5      4 of 6       1.0 s      4 of 6       never      3 of 6       2.0 s
+     6    1.0      1     10      0 of 6       1.0 s      0 of 6       never      0 of 6       2.0 s
+     6    1.0      2      5      0 of 6       1.0 s      0 of 6       never      0 of 6       2.0 s
+     6    2.0      0      0      4 of 6       2.0 s      4 of 6       never      3 of 6       4.0 s
+     6    2.0      1      5      1 of 6       2.0 s      1 of 6       never      0 of 6       4.0 s
+     6    2.0      1     10      0 of 6       2.0 s      0 of 6       never      0 of 6       4.0 s
+     6    2.0      2      5      0 of 6       2.0 s      0 of 6       never      0 of 6       4.0 s
+     8    0.2      0      0      8 of 8       0.2 s      8 of 8       2.0 s      8 of 8       0.4 s
+     8    0.2      1      5      7 of 8       0.2 s      7 of 8       6.8 s      7 of 8       0.4 s
+     8    0.2      1     10      0 of 8       0.2 s      0 of 8       never      0 of 8       0.4 s
+     8    0.2      2      5      0 of 8       0.2 s      0 of 8       never      0 of 8       0.4 s
+     8    1.0      0      0      8 of 8       1.0 s      8 of 8       never      8 of 8       2.0 s
+     8    1.0      1      5      4 of 8       1.0 s      4 of 8       never      3 of 8       2.0 s
+     8    1.0      1     10      0 of 8       1.0 s      0 of 8       never      0 of 8       2.0 s
+     8    1.0      2      5      0 of 8       1.0 s      0 of 8       never      0 of 8       2.0 s
+     8    2.0      0      0      4 of 8       2.0 s      4 of 8       never      3 of 8       4.0 s
+     8    2.0      1      5      1 of 8       2.0 s      1 of 8       never      0 of 8       4.0 s
+     8    2.0      1     10      0 of 8       2.0 s      0 of 8       never      0 of 8       4.0 s
+     8    2.0      2      5      0 of 8       2.0 s      0 of 8       never      0 of 8       4.0 s
+    12    0.2      0      0    12 of 12       0.2 s    12 of 12       2.8 s    12 of 12       0.4 s
+    12    0.2      1      5    11 of 12       0.2 s    11 of 12       7.6 s    11 of 12       0.4 s
+    12    0.2      1     10     0 of 12       0.2 s     0 of 12       never     0 of 12       0.4 s
+    12    0.2      2      5     0 of 12       0.2 s     0 of 12       never     0 of 12       0.4 s
+    12    1.0      0      0     9 of 12       1.0 s     9 of 12       never     8 of 12       2.0 s
+    12    1.0      1      5     4 of 12       1.0 s     4 of 12       never     3 of 12       2.0 s
+    12    1.0      1     10     0 of 12       1.0 s     0 of 12       never     0 of 12       2.0 s
+    12    1.0      2      5     0 of 12       1.0 s     0 of 12       never     0 of 12       2.0 s
+    12    2.0      0      0     4 of 12       2.0 s     4 of 12       never     3 of 12       4.0 s
+    12    2.0      1      5     1 of 12       2.0 s     1 of 12       never     0 of 12       4.0 s
+    12    2.0      1     10     0 of 12       2.0 s     0 of 12       never     0 of 12       4.0 s
+    12    2.0      2      5     0 of 12       2.0 s     0 of 12       never     0 of 12       4.0 s

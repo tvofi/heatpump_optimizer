@@ -1,0 +1,9 @@
+valve shut and nobody there to open it: room, C, after 2 h / 12 h / 24 h / 3 days / 14 days (heat capacity over loss 30 h)
+    5 C  as the others         20.0 / 16.7 / 14.6 / 12.9 / 12.8
+    5 C  door shut, own walls  20.0 / 15.8 / 12.2 / 6.5 / 5.0
+    0 C  as the others         19.7 / 15.3 / 12.6 / 10.3 / 10.1
+    0 C  door shut, own walls  19.7 / 14.1 / 9.5 / 1.9 / 0.0
+  -10 C  as the others         19.1 / 12.5 / 8.6 / 5.1 / 4.9
+  -10 C  door shut, own walls  19.0 / 10.8 / 4.0 / -7.1 / -10.0
+  -25 C  as the others         18.2 / 8.4 / 2.5 / -2.8 / -3.1
+  -25 C  door shut, own walls  18.1 / 5.9 / -4.2 / -20.7 / -25.0

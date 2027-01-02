@@ -1,0 +1,110 @@
+house                  layout pump  weather      model          days  J today  J-today     Kh  lowest moves   (a day)
+sun in one room        direct water as spike     leaky light       2   161.41   -10.04  -0.82   -1.59   2.0   2 s
+sun in one room        direct heat  as spike     leaky light       2   160.25   -10.82  -0.84   -1.59   2.0   2 s
+one room wanted at 17  direct water as spike     leaky light       2   252.83   -85.05  -7.98   -1.95   4.0   0 s
+one small emitter      direct heat  as spike     leaky light       2   708.28    -0.83  +2.03   -5.99   1.0   0 s
+one room wanted at 17  direct heat  as spike     leaky light       2   250.96   -87.71  -8.23   -1.95   4.5   2 s
+one small emitter      direct water as spike     leaky light       2   710.98    -0.85  +2.00   -5.99   1.0   0 s
+one leaky room         direct heat  as spike     leaky light       2  1486.05    +0.00  +0.00   -7.63   0.0   0 s
+one leaky room         direct water as spike     leaky light       2  1493.04    +0.00  +0.00   -7.64   0.0   1 s
+two slabs, sun         direct water as spike     leaky light       2   113.96    -1.29  -0.10   -1.54   2.0   1 s
+two slabs, sun         direct heat  as spike     leaky light       2   113.77    -1.53  -0.13   -1.53   2.0   1 s
+sun, evening fire      direct heat  as spike     leaky light       2   150.54   -24.70  -0.48   -1.59   2.0   1 s
+sun, evening fire      direct water as spike     leaky light       2   149.73   -24.36  -0.47   -1.59   2.0   1 s
+sun in one room        direct heat  spring       leaky light       2  1104.54  -887.30  +0.00   +0.00   7.5   1 s
+one room wanted at 17  direct heat  spring       leaky light       2   948.28  -801.80  -0.07   -0.02   6.5   1 s
+sun in one room        direct water spring       leaky light       2  1075.30  -850.98  +0.00   +0.00   6.5   2 s
+one room wanted at 17  direct water spring       leaky light       2   928.70  -783.75  -0.08   -0.02   6.5   1 s
+one small emitter      direct heat  spring       leaky light       2   751.23  -673.20  -0.96   -1.83   6.5   1 s
+one leaky room         direct heat  spring       leaky light       2   180.54   -51.37  -2.12   -2.76   4.0   1 s
+one small emitter      direct water spring       leaky light       2   735.95  -657.68  -1.02   -1.84   6.5   1 s
+one leaky room         direct water spring       leaky light       2   178.47   -56.20  -2.22   -2.76   4.0   1 s
+two slabs, sun         direct heat  spring       leaky light       2   501.92  -365.46  -0.05   -0.51   9.0   1 s
+sun, evening fire      direct heat  spring       leaky light       2  1379.23  -611.19  +0.00   +0.00   2.0   1 s
+sun in one room        direct heat  flat price   leaky light       2   136.71   -10.82  -0.84   -1.59   3.0   1 s
+two slabs, sun         direct water spring       leaky light       2   495.03  -370.94  -0.04   -0.51   8.0   2 s
+sun in one room        direct water flat price   leaky light       2   137.91   -10.07  -0.82   -1.59   3.0   0 s
+sun, evening fire      direct water spring       leaky light       2  1353.10  -524.52  +0.00   +0.00   2.0   2 s
+one room wanted at 17  direct water flat price   leaky light       2   229.54   -85.71  -7.98   -1.95   4.0   0 s
+one room wanted at 17  direct heat  flat price   leaky light       2   227.64   -88.40  -8.23   -1.95   4.5   1 s
+one small emitter      direct heat  flat price   leaky light       2   683.28    -0.41  +2.03   -5.99   1.0   1 s
+one leaky room         direct water flat price   leaky light       2  1469.26    +0.00  +0.00   -7.64   0.0   0 s
+one leaky room         direct heat  flat price   leaky light       2  1462.25    +0.00  +0.00   -7.63   0.0   1 s
+one small emitter      direct water flat price   leaky light       2   686.01    -0.49  +2.00   -5.99   1.0   1 s
+two slabs, sun         direct heat  flat price   leaky light       2    87.74    -1.66  -0.13   -1.53   2.0   0 s
+sun, evening fire      direct water flat price   leaky light       2   126.95   -24.51  -0.47   -1.59   2.0   0 s
+sun, evening fire      direct heat  flat price   leaky light       2   127.77   -24.83  -0.48   -1.59   2.0   1 s
+two slabs, sun         direct water flat price   leaky light       2    87.94    -1.43  -0.10   -1.54   2.0   1 s
+sun in one room        direct water as spike     tight heavy       2   116.87    -0.96  +0.09   -1.39   1.0   7 s
+sun in one room        direct heat  as spike     tight heavy       2   116.41    +0.12  +0.24   -1.41   1.0   8 s
+one room wanted at 17  direct heat  as spike     tight heavy       2   183.35   -28.85  -2.05   -1.73   2.0   7 s
+one room wanted at 17  direct water as spike     tight heavy       2   183.51   -28.77  -2.05   -1.73   2.0   4 s
+one small emitter      direct water as spike     tight heavy       2   266.05    +0.69  +0.12   -3.57   0.0   6 s
+one small emitter      direct heat  as spike     tight heavy       2   265.91    +0.69  +0.12   -3.57   0.0   7 s
+one leaky room         direct heat  as spike     tight heavy       2   237.38    -0.92  -0.10   -3.15   0.0   6 s
+one leaky room         direct water as spike     tight heavy       2   237.19    -0.87  -0.10   -3.15   0.0   6 s
+two slabs, sun         direct heat  as spike     tight heavy       2   148.10    +0.45  +0.04   -2.00   1.0   5 s
+two slabs, sun         direct water as spike     tight heavy       2   148.28    +0.97  +0.11   -2.02   1.0   6 s
+sun, evening fire      direct heat  as spike     tight heavy       2   111.82    -1.31  +0.08   -1.40   1.0   7 s
+sun, evening fire      direct water as spike     tight heavy       2   112.40    -4.27  -0.20   -1.41   1.0   7 s
+sun in one room        direct heat  spring       tight heavy       2    76.24    -4.21  -0.47   -1.08   1.0   7 s
+one room wanted at 17  direct heat  spring       tight heavy       2   115.96   -39.04  -3.30   -1.22   5.5   6 s
+sun in one room        direct water spring       tight heavy       2    75.91    -2.27  -0.10   -1.10   1.0   9 s
+one room wanted at 17  direct water spring       tight heavy       2   116.17   -38.58  -3.23   -1.23   5.5   6 s
+one small emitter      direct heat  spring       tight heavy       2   111.78   -12.95  -0.72   -2.21   3.0   5 s
+one small emitter      direct water spring       tight heavy       2   111.94   -13.00  -0.73   -2.21   3.0   5 s
+one leaky room         direct heat  spring       tight heavy       2    91.37    -8.22  -0.57   -1.99   2.0   5 s
+one leaky room         direct water spring       tight heavy       2    91.44    +0.22  +0.02   -2.14   0.0   4 s
+two slabs, sun         direct water spring       tight heavy       2    88.48    -1.58  -0.19   -1.48   2.0   4 s
+sun, evening fire      direct heat  spring       tight heavy       2    90.03    -5.76  -0.66   -1.50   2.0   4 s
+two slabs, sun         direct heat  spring       tight heavy       2    88.16    -1.35  -0.16   -1.48   2.0   6 s
+sun, evening fire      direct water spring       tight heavy       2    90.53    -4.68  -0.42   -1.50   2.0   5 s
+sun in one room        direct heat  flat price   tight heavy       2   112.18    -2.33  -0.21   -1.26   1.0   5 s
+sun in one room        direct water flat price   tight heavy       2   112.26    -2.27  -0.21   -1.26   1.0   6 s
+one room wanted at 17  direct heat  flat price   tight heavy       2   163.26   -28.42  -2.16   -1.54   4.0   5 s
+one room wanted at 17  direct water flat price   tight heavy       2   163.43   -27.70  -2.09   -1.54   4.0   5 s
+one small emitter      direct heat  flat price   tight heavy       2   243.14   -20.17  -0.75   -3.37   1.5   5 s
+one small emitter      direct water flat price   tight heavy       2   243.26   -20.24  -0.75   -3.37   1.5   5 s
+one leaky room         direct heat  flat price   tight heavy       2   213.87    -0.93  -0.04   -3.02   0.0   6 s
+one leaky room         direct water flat price   tight heavy       2   213.58    -0.92  -0.04   -3.02   0.0   5 s
+two slabs, sun         direct heat  flat price   tight heavy       2   122.98    +1.51  +0.19   -1.84   2.0   6 s
+sun, evening fire      direct heat  flat price   tight heavy       2   108.07    -6.69  -0.74   -1.34   1.0   5 s
+two slabs, sun         direct water flat price   tight heavy       2   123.00    +1.22  +0.16   -1.84   1.0   7 s
+sun in one room        direct water as spike     emitters -15%     2   146.60   -12.38  -2.31   -1.45   2.0   1 s
+sun in one room        direct heat  as spike     emitters -15%     2    74.23    -7.16  -0.73   -0.40   4.0   4 s
+sun, evening fire      direct water flat price   tight heavy       2   108.20    -6.66  -0.73   -1.35   1.0   7 s
+one room wanted at 17  direct water as spike     emitters -15%     2   264.18   -87.88  -7.71   -1.94   3.5   0 s
+one small emitter      direct water as spike     emitters -15%     2   656.23    +0.00  +0.00   -5.74   0.0   0 s
+one leaky room         direct heat  as spike     emitters -15%     2   510.44    +0.00  +0.00   -5.14   0.0   1 s
+one small emitter      direct heat  as spike     emitters -15%     2   346.94    -8.00  +0.40   -4.15   3.0   1 s
+one leaky room         direct water as spike     emitters -15%     2  1402.33    +0.00  +0.00   -7.32   0.0   1 s
+one room wanted at 17  direct heat  as spike     emitters -15%     2   123.06   -57.29  -5.91   -0.62   5.5   5 s
+two slabs, sun         direct water as spike     emitters -15%     2    81.05    -2.35  -0.27   -1.13   2.0   1 s
+sun, evening fire      direct water as spike     emitters -15%     2   115.89   -19.09  -0.80   -1.39   2.0   0 s
+sun, evening fire      direct heat  as spike     emitters -15%     2   203.45   -51.03  -0.00   -0.35   4.0   1 s
+sun in one room        direct water spring       emitters -15%     2   676.19  -522.62  +0.00   +0.00   5.5   1 s
+two slabs, sun         direct heat  as spike     emitters -15%     2    73.62    -2.07  -0.03   -0.59   3.0   3 s
+one room wanted at 17  direct water spring       emitters -15%     2   553.47  -451.50  -0.06   -0.16   5.0   1 s
+sun in one room        direct heat  spring       emitters -15%     2    60.27   -14.31  -1.54   -0.55   3.0   4 s
+one small emitter      direct water spring       emitters -15%     2   407.17  -335.77  -1.89   -1.79   8.5   1 s
+one small emitter      direct heat  spring       emitters -15%     2   135.17   -78.12  -7.49   -0.90   8.5   3 s
+one room wanted at 17  direct heat  spring       emitters -15%     2    88.93   -53.96  -4.98   -0.50   5.5   4 s
+one leaky room         direct water spring       emitters -15%     2   140.48   -32.10  -2.42   -2.49   3.0   1 s
+two slabs, sun         direct water spring       emitters -15%     2   313.29  -212.74  -0.00   -0.14   7.5   1 s
+one leaky room         direct heat  spring       emitters -15%     2    97.33   -19.89  -3.53   -1.55   3.0   5 s
+two slabs, sun         direct heat  spring       emitters -15%     2    47.81    -4.19  -0.27   -0.53   2.0   5 s
+sun, evening fire      direct water spring       emitters -15%     2   930.24  -410.41  +0.00   +0.00   2.0   1 s
+sun in one room        direct water flat price   emitters -15%     2   126.54   -12.49  -2.31   -1.45   2.0   1 s
+sun, evening fire      direct heat  spring       emitters -15%     2    82.61   -19.09  -0.99   -0.75   3.5   5 s
+one room wanted at 17  direct water flat price   emitters -15%     2   244.27   -88.00  -7.71   -1.94   3.5   1 s
+sun in one room        direct heat  flat price   emitters -15%     2    53.85    -6.09  -0.87   -0.35   4.0   4 s
+one small emitter      direct water flat price   emitters -15%     2   634.97    +0.00  +0.00   -5.74   0.0   0 s
+one small emitter      direct heat  flat price   emitters -15%     2   321.43    -7.15  +0.44   -4.15   3.0   1 s
+one leaky room         direct water flat price   emitters -15%     2  1381.72    +0.00  +0.00   -7.32   0.0   0 s
+one leaky room         direct heat  flat price   emitters -15%     2   485.58    +0.00  +0.00   -5.14   0.0   1 s
+two slabs, sun         direct water flat price   emitters -15%     2    58.66    -2.48  -0.27   -1.13   2.0   1 s
+sun, evening fire      direct heat  flat price   emitters -15%     2   182.85   -50.52  -0.00   -0.35   4.0   1 s
+one room wanted at 17  direct heat  flat price   emitters -15%     2   103.81   -54.84  -5.72   -0.62   5.0   5 s
+sun, evening fire      direct water flat price   emitters -15%     2    97.43   -19.21  -0.80   -1.39   2.0   0 s
+two slabs, sun         direct heat  flat price   emitters -15%     2    58.69    -5.07  +0.03   -0.55   2.0   3 s
+108 cells: 8 worse than today, 5 by more than 0.5 a day, worst +1.51 a day; median -10.06

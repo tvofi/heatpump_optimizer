@@ -1,0 +1,12 @@
+crash at each of 12 hours of a mild day (mean 0 C), the pump keeps the water it was last told, then 14 days at -15 C without sun: coldest room, C, over the hours (median, worst); in brackets hours without any order for heat
+room                  today: median   worst   ours: median   worst  hours with a valve down  ours less today, worst hour
+sun, light                     17.5    17.5           17.5    12.7                  5 of 12                         -4.8
+sun, heavy                     17.5    17.5           17.5    12.7                  3 of 12                         -4.8
+sun, slab                      15.1    15.1           15.1    11.2                  5 of 12                         -3.9
+wanted at 17                   16.5    16.5           11.9    11.9                  7 of 12                         -4.7
+sun, small emitter             13.3    13.3           13.3     8.4                  3 of 12                         -4.9
+sun, inner room                17.0    17.0           16.8    16.8                 10 of 12                         -0.2
+
+real	1m5.293s
+user	0m29.899s
+sys	0m0.099s

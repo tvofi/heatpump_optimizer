@@ -1,0 +1,14 @@
+the valve is an equal percentage or a ball valve, the person said 'linear' (25 %), or 'ball' (50 %): heat left and the room after 14 days, C (today's house there)
+real valve                              said  flow %  heat %     room, -10 C           -15 C           -25 C    door shut, -15 C           -25 C
+equal percentage, textbook            linear     5.3      13      8.7 (21.3)      6.6 (21.2)      2.3 (21.0)         -4.1 (21.2)    -11.3 (21.0)
+equal percentage, textbook              ball    14.1      32     13.0 (21.3)     11.6 (21.2)      8.6 (21.0)          6.3 (21.2)      1.8 (21.0)
+equal percentage, range 100           linear     3.2       8      7.3 (21.3)      4.9 (21.2)      0.3 (21.0)         -7.9 (21.2)    -16.1 (21.0)
+equal percentage, range 100             ball    10.0      23     11.3 (21.3)      9.5 (21.2)      6.1 (21.0)          2.3 (21.2)     -3.3 (21.0)
+ball, textbook                        linear     6.5      15      9.4 (21.3)      7.4 (21.2)      3.4 (21.0)         -2.2 (21.2)     -9.0 (21.0)
+
+a valve ordered to 50 % on a device with 99 steps: sends 50 reads 51 %
+positions of 1..100 that come back changed after a 0-99 scale: 1 of 100; after a 0-255 scale: 0 ; after a 0-50 scale (steps of 2 %): 50
+
+left standing as 'a person's move' until the next day or night boundary: a room at half its heat falls from 21.5 C to
+   -10 C outdoors: 2 h: 20.5, 8 h: 18.3, 16 h: 16.5
+   -25 C outdoors: 2 h: 20.0, 8 h: 16.6, 16 h: 13.8

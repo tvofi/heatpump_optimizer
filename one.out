@@ -1,0 +1,39 @@
+room behind the lowered valve after 14 days, C: today | linear 25 % | ball 50 % | equal percentage 65 % | not known 70 %
+one thing wrong                                           -10 C outdoors                             -15 C                             -25 C
+nothing wrong                              21.3 |  16.1  16.3  16.2  17.2     21.2 |  15.2  15.4  15.3  16.4     21.0 |  13.2  13.5  13.3  14.8
+door shut                                  21.3 |  13.8  14.2  14.0  15.5     21.2 |  12.5  12.9  12.7  14.5     21.0 |   9.7  10.2   9.9  12.3
+weak emitter (0.6)                         18.3 |  14.8  15.0  14.9  15.6     17.8 |  13.7  13.9  13.8  14.6     16.9 |  11.5  11.7  11.6  12.6
+end of the pipe (0.35 of its flow)         17.8 |  10.6  10.8  10.7  11.7     17.1 |   8.8   9.0   8.9  10.0     15.7 |   5.2   5.4   5.3   6.6
+drop of 20 K (55/35)                       21.5 |  13.9  14.1  14.0  15.2     21.4 |  12.5  12.8  12.6  14.0     21.0 |   9.6  10.0   9.8  11.5
+a tenth of dead travel                     21.3 |  13.9  15.0  15.4  16.5     21.2 |  12.6  13.9  14.3  15.7     21.0 |   9.9  11.6  12.1  13.8
+stands 10 points lower than it says        21.3 |  13.4  13.7  14.1  15.2     21.2 |  12.0  12.4  12.8  14.1     21.0 |   9.1   9.6  10.2  11.8
+the pump's curve left 10 K low             14.5 |  10.5  10.7  10.6  11.3     14.3 |   9.5   9.7   9.6  10.5     14.0 |   7.5   7.8   7.6   8.9
+the pump's curve left 20 K low              7.7 |   5.0   5.1   5.0   5.6      7.5 |   3.9   4.1   4.0   4.7      7.1 |   1.8   2.1   1.9   2.9
+door shut + weak emitter                   17.3 |  11.7  12.0  11.9  13.0     16.7 |  10.2  10.5  10.3  11.7     15.5 |   7.0   7.4   7.1   9.0
+door shut + end of the pipe                16.4 |   3.8   4.2   3.9   5.8     15.5 |   0.8   1.3   1.0   3.2     13.6 |  -5.1  -4.6  -4.9  -2.1
+door shut + a tenth dead                   21.3 |  10.1  12.1  12.7  14.5     21.2 |   8.2  10.4  11.1  13.3     21.0 |   4.2   7.1   8.0  10.7
+door shut + curve 10 K low                 14.5 |   8.8   9.0   8.9  10.1     14.3 |   7.4   7.7   7.5   9.0     14.0 |   4.6   5.0   4.8   6.7
+door shut + 10 points lower                21.3 |   9.1   9.7  10.4  12.3     21.2 |   6.9   7.7   8.5  10.7     21.0 |   2.6   3.6   4.6   7.4
+
+least share of the valve's OWN FLOW that keeps the room at 5 C and at 10 C after 14 days at -25 C (1.00 = fully open; '-' = not even open)
+nothing wrong                             0.09    0.17
+door shut                                 0.18    0.26
+weak emitter (0.6)                        0.09    0.20
+end of the pipe (0.35 of its flow)        0.25    0.48
+drop of 20 K (55/35)                      0.14    0.27
+the pump's curve left 10 K low            0.18    0.38
+the pump's curve left 20 K low            0.50       -
+door shut + weak emitter                  0.21    0.36
+door shut + end of the pipe               0.51    0.74
+door shut + curve 10 K low                0.26    0.46
+
+silence of two hours at the coldest: fall of the room in 2 h from 21.5 C, K: open | half the heat | shut; heat capacity over loss 15 h and 30 h
+   -10 C, 15 h:   0.1 |  1.7 |  3.6     door shut:   0.1 |  1.8 |  3.9
+   -10 C, 30 h:   0.0 |  0.9 |  1.9     door shut:   0.0 |  1.0 |  2.0
+   -25 C, 15 h:   0.2 |  2.6 |  5.3     door shut:   0.2 |  2.8 |  5.7
+   -25 C, 30 h:   0.1 |  1.4 |  2.9     door shut:   0.1 |  1.5 |  3.0
+
+the pump stands still (switched off by us or by itself), -25 C: hours to 5 C and to 0 C, valve open / lowered
+15 h: 5 C after 7 / 7 h; 0 C after 10 / 10 h
+30 h: 5 C after 14 / 14 h; 0 C after 19 / 19 h
+60 h: 5 C after 26 / 26 h; 0 C after 38 / 38 h
