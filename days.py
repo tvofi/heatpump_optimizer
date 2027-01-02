@@ -37,7 +37,6 @@ for off in ("none","six days"):
     rows=[month(s,2026,10,off,26) for s in range(6)]
     rep=[(round(r["savings_sek"],1),round(w,1),round(r["savings_sek"]/w,3)) for r,w in rows]
     print("open October on the 26th, off",off,": (shown for the month, settled so far, ratio)",rep)
-r=month(1,2026,11,"none",1+0)[0] if False else None
 led=L.MonthlyLedger(); t0=datetime(2026,11,1,tzinfo=Z)
 for i in range(40): led.observe_spot_and_settle_savings(t0+timedelta(minutes=30*i),1.,dict(power=1.,baseline_kw=2.,stored_kw_th=0.,comfort_kw=0.,steady_cop=3.),.5,.5)
 print("20 hours settled, row:",L.build_savings_row(led,"2026-11",t0+timedelta(hours=20)))
