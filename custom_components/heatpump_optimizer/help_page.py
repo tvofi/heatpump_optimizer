@@ -226,10 +226,10 @@ def _answers(
 def _facts(src: PageSource) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
     inputs, cfg, result, health, start = src.inputs, src.settings, src.result, src.health, src.start
-    params, config, now = inputs.params, inputs.config, dt_util.now()
+    params, now = inputs.params, dt_util.now()
     stored = EntryConfig.from_mapping(cfg)
     ways, targets = paths(stored, params.mixing_valve_mode)
-    reads = plan_start.of(health, config, params, src.readings)
+    reads = plan_start.of(health, stored, params, src.readings)
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = src.data.get("heat_pump_signals") or {}
     answers, dead = _answers(src.hass, cfg, targets)
@@ -237,7 +237,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
     return {
         "plan_start": start._asdict() if start else None,
         "tank_read": reads.tank,
-        "tank_set": plan_start.tank_key(config, params) is not None,
+        "tank_set": plan_start.tank_key(stored, params) is not None,
         "paths": ways,
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
