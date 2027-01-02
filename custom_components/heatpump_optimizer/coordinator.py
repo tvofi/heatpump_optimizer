@@ -6992,7 +6992,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
         self._accuracy.settle_room(now, actual_now, interval_h, indoor_frozen, boost.interval_boosted(pending or {}, self), ctx._config, ctx._current_state,
-                                   is_dark(self._solar_radiation if ctx._config.solar_radiation_entity or self._open_meteo else None, self._solar_location(), now), self._away_state.active, learning_freeze.stood_of(self).passed(indoor_frozen))
+                                   is_dark(self._solar_radiation if ctx._config.solar_radiation_entity or self._open_meteo else None, self._solar_location(), now), self._away_state.active, passed=learning_freeze.stood_of(self).passed(indoor_frozen))
 
         # v5.2.0: and the same settlement for the hot-water tank, against
         # the measured probe. `_dhw_probe_temperature` carries the whole
