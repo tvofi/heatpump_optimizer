@@ -551,6 +551,12 @@ def _rank_pct(values: list[float], pct: int) -> float | None:
     return ordered[max(0, -(-pct * len(ordered) // 100) - 1)]
 
 
+def _closure_of(plan: dict) -> str:
+    """The projection's closing date, or why it has none."""
+    return plan["summary"]["closure"] or "not dated: " + "; ".join(
+        f"{x['input']}: {x['why']}" for x in (plan.get("closing") or {}).get("unread") or [])
+
+
 def projection_record(block: dict, a: dict, b: dict, production: set[str]) -> dict:
     """The derived figures and the pin: never the two plans, and nothing the
     checkout's VERSION writes (`generated.version`, `closure_stamp`)."""
@@ -567,10 +573,10 @@ def projection_record(block: dict, a: dict, b: dict, production: set[str]) -> di
         "pin": {**block.get("pin", {}), "caps": a["generated"].get("caps")},
         "production": sorted(production),
         "a": {"critical_path_hours": a["binding"]["critical_path_hours"],
-              "wall_hours": a["summary"]["wall_hours"], "closure": a["summary"]["closure"],
+              "wall_hours": a["summary"]["wall_hours"], "closure": _closure_of(a),
               "lead_time_p50_hours": _rank_pct(lead, 50), "lead_time_p90_hours": _rank_pct(lead, 90)},
         "b": {"critical_path_hours": b["binding"]["critical_path_hours"],
-              "wall_hours": b["summary"]["wall_hours"], "closure": b["summary"]["closure"],
+              "wall_hours": b["summary"]["wall_hours"], "closure": _closure_of(b),
               "dropped": sorted(set(a["groups"]) - set(b["groups"]))},
         "floor_cost": {
             "critical_path_hours": round(a["binding"]["critical_path_hours"]
