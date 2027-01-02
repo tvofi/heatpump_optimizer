@@ -2753,7 +2753,7 @@ def _a6_order_free_arm(seeds, savers) -> dict:
     def refused(tag, label, *keys):
         return any(r.startswith(f"({tag}) {label} ") for r in marked(*keys))
 
-    peaks, closed = ("accuracy", "peaks/peaks/#", _A6_PEAKS_ZIPPED), ("accuracy", "peaks/closed_peaks/#")
+    peaks, closed = ("accuracy", "peaks/peaks/#", _A6_PEAKS_ZIPPED), ("accuracy", "peaks/closed_peaks/#", "zipped with `closed_days`")
     admission = {
         "(a) a #/# grid": refused("a", "accuracy:defrost/factors/#/#", ("accuracy", "defrost/factors/#/#")),
         "(a) a fixed-index row": refused(

@@ -39,7 +39,7 @@ import numpy as np
 from .batchmath import row_sums
 from .const import HISTORY_LENGTH
 from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
-from .drift import utc_elapsed_seconds
+from .drift import stored_instant, utc_elapsed_seconds
 from .grid_fee import GridFeeError, parse_month_range
 from .payload import PeakTariff
 
@@ -197,6 +197,12 @@ class CapacityTariff:
         }
 
 
+def _dated_by(peaks: list[float], days: list[str], when: datetime) -> tuple[list[float], list[str]]:
+    """The peaks of a month that comes back, dated up to ``when``: a later one was a wrong clock's."""
+    kept = [(kw, day) for kw, day in zip(peaks, days) if day <= f"{when:%Y-%m-%d}"]
+    return [kw for kw, _ in kept], [day for _, day in kept]
+
+
 @dataclass
 class PeakTracker:
     """The realised peaks so far this month.
@@ -223,6 +229,7 @@ class PeakTracker:
     #: restart between the two does not lose it -- until the next rollover.
     closed_month: str = ""
     closed_peaks: list[float] = field(default_factory=list)
+    closed_days: list[str] = field(default_factory=list)
     #: The measured whole-house readings behind ``peaks``, newest last, one
     #: per CYCLE and bounded at `const.HISTORY_LENGTH` like the pump's own
     #: window -- the payload's ``house_power_series`` (#1460). A live
@@ -281,17 +288,11 @@ class PeakTracker:
             # month starts with a clean slate; last month's peaks constrain
             # nothing in it.
             self._close_window(tariff)
+            self._clear_window()
+            held = _dated_by(self.closed_peaks, self.closed_days, when) if month == self.closed_month else ([], [])
             if self.month:
-                self.closed_month, self.closed_peaks = self.month, self.peaks
-            self.month = month
-            self.peaks = []
-            self.peak_days = []
-            self._window_key = ""
-            self._window_sum = 0.0
-            self._window_samples = 0
-            self._window_factor = 1.0
-            self._window_wsum = 0.0
-            self._window_weight = 0.0
+                self.closed_month, self.closed_peaks, self.closed_days = self.month, self.peaks, self.peak_days
+            self.month, (self.peaks, self.peak_days) = month, held
 
         window = max(1, int(tariff.window_minutes))
         slot = _window_slot(when, window)
@@ -299,11 +300,8 @@ class PeakTracker:
 
         if key != self._window_key:
             self._close_window(tariff)
+            self._clear_window()
             self._window_key = key
-            self._window_sum = 0.0
-            self._window_samples = 0
-            self._window_wsum = 0.0
-            self._window_weight = 0.0
             # The whole window bills at one rate, so the factor is the
             # window's, not each sample's: a window straddling the 19:00
             # peak-hour boundary is billed by where it starts, exactly as
@@ -315,6 +313,10 @@ class PeakTracker:
         if dt_hours is not None and np.isfinite(dt_hours) and dt_hours > 0:
             self._window_wsum += float(house_power_kw) * float(dt_hours)
             self._window_weight += float(dt_hours)
+
+    def _clear_window(self) -> None:
+        self._window_key, self._window_factor, self._window_samples = "", 1.0, 0
+        self._window_sum = self._window_wsum = self._window_weight = 0.0
 
     def _window_mean(self) -> float | None:
         """The open window's running average, weighted where possible."""
@@ -378,6 +380,15 @@ class PeakTracker:
         """The peak level the bill is currently based on, in kW."""
         return _billed_peak_kw(self.peaks, tariff)
 
+    def close_ended(self, tariff: CapacityTariff, when: datetime) -> None:
+        """Close the open window if it ended by ``when``, so that a settlement
+        bills it whether or not a later reading has come."""
+        opened = stored_instant(self._window_key.partition("|")[0], when.tzinfo)
+        slot = _window_slot(when, tariff.window_minutes)
+        if opened is not None and utc_elapsed_seconds(slot, opened) > 0:
+            self._close_window(tariff)
+            self._clear_window()
+
     def billing_statements(self, tariff: CapacityTariff) -> list[tuple[str, float]]:
         """(month, billed peak kW) for the closed month, if any, then this one.
 
@@ -428,6 +439,7 @@ class PeakTracker:
             "peak_days": list(self.peak_days),
             "closed_month": self.closed_month,
             "closed_peaks": [round(p, 3) for p in self.closed_peaks],
+            "closed_days": list(self.closed_days),
             "window_key": self._window_key,
             "window_sum": self._window_sum,
             "window_samples": self._window_samples,
@@ -444,9 +456,8 @@ class PeakTracker:
         tracker.month = str(data.get("month", ""))
         tracker._keep_ranked(_stored_peaks(data.get("peaks"), data.get("peak_days")))
         tracker.closed_month = str(data.get("closed_month", ""))
-        tracker.closed_peaks = [
-            kw for kw, _ in _stored_peaks(data.get("closed_peaks"), None)
-        ]
+        closed = _stored_peaks(data.get("closed_peaks"), data.get("closed_days"))
+        tracker.closed_peaks, tracker.closed_days = [kw for kw, _ in closed], [day for _, day in closed]
         tracker._window_key = str(data.get("window_key", ""))
         try:
             tracker._window_sum = float(data.get("window_sum", 0.0))
@@ -501,12 +512,7 @@ class PeakTracker:
                 "Persisted capacity-tariff window is outside what the tracker "
                 "writes; restarting that window empty"
             )
-            tracker._window_key = ""
-            tracker._window_sum = 0.0
-            tracker._window_samples = 0
-            tracker._window_factor = 1.0
-            tracker._window_wsum = 0.0
-            tracker._window_weight = 0.0
+            tracker._clear_window()
         return tracker
 
 

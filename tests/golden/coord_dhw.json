@@ -127,36 +127,43 @@
    "candidates": [
     {
      "cost_per_day": 2.67,
+     "cost_per_month": 81.17,
      "meets_heaviest_window": false,
      "setpoint": 48
     },
     {
      "cost_per_day": 2.74,
+     "cost_per_month": 83.3,
      "meets_heaviest_window": false,
      "setpoint": 50
     },
     {
      "cost_per_day": 2.81,
+     "cost_per_month": 85.42,
      "meets_heaviest_window": false,
      "setpoint": 52
     },
     {
      "cost_per_day": 2.88,
+     "cost_per_month": 87.55,
      "meets_heaviest_window": false,
      "setpoint": 54
     },
     {
      "cost_per_day": 2.96,
+     "cost_per_month": 89.98,
      "meets_heaviest_window": false,
      "setpoint": 56
     },
     {
      "cost_per_day": 3.04,
+     "cost_per_month": 92.42,
      "meets_heaviest_window": false,
      "setpoint": 58
     },
     {
      "cost_per_day": 3.12,
+     "cost_per_month": 94.85,
      "meets_heaviest_window": false,
      "setpoint": 60
     }
@@ -2011,36 +2018,43 @@
     "candidates": [
      {
       "cost_per_day": 2.67,
+      "cost_per_month": 81.17,
       "meets_heaviest_window": false,
       "setpoint": 48
      },
      {
       "cost_per_day": 2.74,
+      "cost_per_month": 83.3,
       "meets_heaviest_window": false,
       "setpoint": 50
      },
      {
       "cost_per_day": 2.81,
+      "cost_per_month": 85.42,
       "meets_heaviest_window": false,
       "setpoint": 52
      },
      {
       "cost_per_day": 2.88,
+      "cost_per_month": 87.55,
       "meets_heaviest_window": false,
       "setpoint": 54
      },
      {
       "cost_per_day": 2.96,
+      "cost_per_month": 89.98,
       "meets_heaviest_window": false,
       "setpoint": 56
      },
      {
       "cost_per_day": 3.04,
+      "cost_per_month": 92.42,
       "meets_heaviest_window": false,
       "setpoint": 58
      },
      {
       "cost_per_day": 3.12,
+      "cost_per_month": 94.85,
       "meets_heaviest_window": false,
       "setpoint": 60
      }
