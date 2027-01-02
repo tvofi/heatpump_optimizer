@@ -47,7 +47,7 @@ Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.
 ## Homes (D12) and null control
 
 - Gates, all run on the prototype: no hot water, two zones, buffer as a store, peak tariff, a list of room sensors (replaces the indoor one), a layered combi tank (#3225), a pump that learns without a meter and one that does not. Adding a sensor removes its own row and moves no other, with two exceptions: meter and frequency sensor answer each other, and in a layered combi tank the buffer's probe is also the hot water's, so adding it removes both.
-- **Null control:** no plan input changes. All 57 fixtures of `tests/env_drift.py --all`, prototype against base: every plan is unchanged. Seven move, each only in the leaves this design is about (the new field on the sensors page, `sensor_gaps`, the entity, `sensor_advisor`); the fixer claims those seven.
+- **Null control:** no plan input changes. All 57 fixtures of `tests/env_drift.py --all`, prototype against base: every plan is unchanged. Seven move, each only in the leaves this design is about (the new field on the sensors page, `sensor_gaps`, the entity, `sensor_advisor`); the meter stays off the page now, so `config_flow` should not move and the fixer claims six.
 - **Updating from v12.0.0:** nothing stored changes, no migration. The entity's unit goes from money to none, so Home Assistant offers once to fix its long-term statistics, and an automation that reads `sek_per_month`, `empty` or `feedback_gaps` stops working: both in the release note. A restart needs nothing: the list is read from the settings alone.
 
 ## Alternatives refused
@@ -57,7 +57,7 @@ Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.
 
 ## Failing first, by file
 
-1. `tests/config_flow_steps.py` (1 of 1448 checks fails on the prototype: the page's count of fields): on the first setup's sensors page the ranked sensors stand in `INPUTS` order; a field is starred exactly when it has no value to start from; for every end state the first setup can reach, a key on both pages has the same sentence on both; the star test walks the zone editor too; `prefill_offer.offered` runs in an executor job.
+1. `tests/config_flow_steps.py` (1 of 1448 checks fails on the prototype: the page's count of fields, which now stays): on the first setup's sensors page the ranked sensors stand in `INPUTS` order; a field is starred exactly when it has no value to start from; for every end state the first setup can reach, a key on both pages has the same sentence on both; the star test walks the zone editor too; `prefill_offer.offered` runs in an executor job.
 2. `tests/golden.py` drops `_with_sensor_advisor` from its capture. `tests/entities.py`: for one house the overview, the entity and the card's payload name the same first sensor; price 0, one sample or no series change nothing (#5207, #5466, #5488). The blocks on the two old rankings go (50 lines name them).
 3. New `tests/input_rank.py`, or `features_surface.py`: each gate both ways, `needed` and the zone groups among them; every `loses` has all six languages; every ranked key is a slot or a zone's own field; every empty-by-default text starts "Optional." or "Required.".
 4. `tests/features.py`: mixed platforms (#5101), W, K and °F (#5183). `tests/card.mjs`: one list, in the payload's order, nothing for an empty one.
@@ -82,7 +82,7 @@ Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.
 ## Open
 
 - **The changes from the live review are decided, not built or measured.** Their runs are the reviewer's.
-- **Not run:** the card; `tests/entities.py` and `features_surface.py` on the prototype (they stop at the first deleted name); `worth.py` for zone groups, wood, solar, a fan convector floor, price areas, a slow machine, and the mild and one-zone store homes with the opposite error. House meter with a peak tariff is placed by reasoning and says `estimated`.
+- **Not run:** the card; `tests/entities.py` and `features_surface.py` on the prototype (they stop at the first deleted name); `worth.py` for zone groups, wood, solar, a fan convector floor, price areas, a slow machine, and the mild and one-zone store homes with the opposite error. The `needed` rows are placed by reasoning and say `estimated`.
 - The errors we gave the plan (20 %, 10 %, 30 %, 2 K) are assumed. Half the error was run for three of the six kinds of house; floor return is then worth next to nothing, and stands last of *some* for that reason.
 - Wood tank probes, zone groups' own sensors, online, fault and defrost signals are not ranked: nothing measured says where they belong. They keep their own texts.
 
