@@ -265,6 +265,7 @@
   "system_identification_active": "core",
   "target_temperature": "core",
   "weather_stale_hours": "fetch",
-  "coordinator._note_tibber_account": "fetch"
+  "coordinator._note_tibber_account": "fetch",
+  "coordinator._outdoor_level": "fetch"
  }
 }
