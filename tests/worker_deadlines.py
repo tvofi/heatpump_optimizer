@@ -399,16 +399,17 @@ def shortened_solves(R, make_coord):
     kills5 = ["kill"] * 5
     one = _slow_cycles(_fresh(), mod, ["ok", "kill", "ok", "ok"])
     R.check(
-        "a full solve known to fit, killed once: one shortened plan, by what this computer does in 1200 s, then the full one again",
-        one == [None, None, 65536.0, None], f"{one}",
+        "a full solve known to fit, killed once: one shortened plan, by the least this computer does in 1200 s with its starts in turn, then the full one again",
+        one == [None, None, 32768.0, None], f"{one}",
     )
     five = _slow_cycles(_fresh(), mod, ["ok", *kills5, "ok", "ok"])
     R.check(
         "five kills in a row: one shortened solve, then the minimum until one finishes, and never the killed size again",
-        five == [None, None, 65536.0, least, least, least, least, None], f"{five}",
+        five == [None, None, 32768.0, least, least, least, least, None], f"{five}",
     )
     slow = _slow_cycles(_fresh(), mod, ["ok", "kill", "ok", "kill", "ok"], seconds=5000.0)
-    R.check("a shortened solve that is killed too is followed by the minimum, never by its own size", slow == [None, None, 32768.0, 32768.0, least], f"{slow}")
+    R.check("a shortened solve goes by its own speed once one has finished, and a killed one is followed by the minimum, never by its own size",
+            slow == [None, None, least, 32768.0, least], f"{slow}")
     asked_now = _fresh()
     asked_now._optimization_result, asked_now.last_update_success = None, True
 

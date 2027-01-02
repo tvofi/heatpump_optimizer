@@ -19,7 +19,7 @@ from __future__ import annotations
 import copy
 import math
 from collections import defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, fields, replace
 from functools import lru_cache
@@ -494,8 +494,8 @@ _LONGEST_WAIT = 64
 
 
 class _Reach:
-    """How far the walk goes before it asks: a bound that binds makes the steps after it ask at once, twice as many each time
-    a free walk met one again, and a free walk that met none goes on to the span's end."""
+    """How far the walk goes before it asks. A bound that binds makes the steps after it ask at once, twice as many each time
+    a free walk met one again. A free walk that met none goes on to the span's end."""
 
     def __init__(self) -> None:
         self.asked, self.wait, self.free = 0, 1, _SPAN_STEPS
@@ -664,11 +664,11 @@ def _scatter_span(
 
 
 def _scatter_end_slabs(
-    recorded: list[_SpanRecord], slabs: np.ndarray, n_air: int, slab_indices: list[int], rows: int,
+    last: _SpanRecord | None, slabs: np.ndarray, n_air: int, slab_indices: list[int], rows: int,
 ) -> None:
-    if not recorded:
+    if last is None:
         return
-    _, last_after, _, _, _, last_of = recorded[-1]
+    _, last_after, _, _, _, last_of = last
     for j, k in enumerate(slab_indices):
         end_slab = last_after[-1, n_air + j]
         if len(end_slab) == rows:
@@ -678,34 +678,36 @@ def _scatter_end_slabs(
 
 
 def _assemble_nzone_run(
-    recorded: list[_SpanRecord], air: np.ndarray, slab: np.ndarray, start: ThermalState,
+    walked: Iterable[_SpanRecord], air: np.ndarray, slab: np.ndarray, start: ThermalState,
     shape: tuple[int, int], slab_indices: list[int], n_sub: int, full_tracks: bool,
     stood_1d: np.ndarray | None = None,
 ) -> NZoneRun:
+    """The run of the spans ``walked``. Each is written out before the next is walked, so that a batch holds one span beside its tracks."""
     rows, n = shape
     airs = np.empty((rows, len(air), n + 1))
     airs[:, :, 0] = air
     slabs = np.empty((rows, len(slab), n + 1 if full_tracks else 1))
     slabs[:] = slab[:, None]
-    buffers = np.empty((rows, n + 1))
     if stood_1d is not None:
-        buffers[:] = stood_1d
+        buffers = np.broadcast_to(stood_1d, (rows, n + 1))
     else:
+        buffers = np.empty((rows, n + 1))
         buffers[:, 0] = start.buffer_tank_temperature
     woods: np.ndarray | None = None
     if start.wood_tank_temperature is not None:
         woods = np.empty((rows, n + 1))
         woods[:] = float(start.wood_tank_temperature)
     booked: dict[int, np.ndarray] = {}
-    for entry in recorded:
-        _scatter_span(entry, airs, slabs, buffers, woods, booked, slab_indices, rows, n, full_tracks)
+    last = None
+    for last in walked:
+        _scatter_span(last, airs, slabs, buffers, woods, booked, slab_indices, rows, n, full_tracks)
     if not full_tracks:
-        _scatter_end_slabs(recorded, slabs, len(air), slab_indices, rows)
+        _scatter_end_slabs(last, slabs, len(air), slab_indices, rows)
     below_refused = booked.pop(6, None)
     if n_sub != 1:
         for book in booked.values():
             book /= n_sub
-    zero = np.zeros((rows, n))
+    zero = np.broadcast_to(0.0, (rows, n))  # a flow the plant has not
     return NZoneRun(
         airs, slabs, buffers, woods,
         booked.get(0, zero), booked.get(1, zero), booked.get(2, zero),
@@ -763,11 +765,13 @@ def simulate_nzone(
     span_plan = _SpanPlan(
         p, circuits, throttled, sky, ext_arr, laws, rise, curve, lift, limits,
         weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, _run_of(places), track_flows, _Reach())
-    recorded: list[_SpanRecord] = []
-    for span in _horizon_spans(apart, rows, n):
-        state, entry = _run_span(span, state, span_plan)
-        recorded.append(entry)
-    return _assemble_nzone_run(recorded, air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks, stood_1d)
+
+    def walked(state: _SpanState) -> Iterator[_SpanRecord]:
+        for span in _horizon_spans(apart, rows, n):
+            state, record = _run_span(span, state, span_plan)
+            yield record
+
+    return _assemble_nzone_run(walked(state), air, slab, start, shape, ops.slabs.tolist(), n_sub, full_tracks, stood_1d)
 
 
 def dhw_clock_hours(n_steps: int, dt_hours: float, step_hours: np.ndarray | None) -> np.ndarray:

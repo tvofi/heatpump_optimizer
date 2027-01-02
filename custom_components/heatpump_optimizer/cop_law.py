@@ -188,7 +188,7 @@ def map_from_config(text: Any, includes_defrost: Any) -> CopMap | None:
 
 @lru_cache(maxsize=512)
 def carnot_law(rating_c: float, t_out_c: float, ref_c: float, maximum: Callable[..., Any] = np.maximum) -> Callable[[Any], Any]:
-    """As a function of ``flow_c``, with what the outdoor fixes worked out once: the Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
+    """As a function of ``flow_c``: what the outdoor fixes is worked out once. The Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
     :data:`CARNOT_RATIO_FLOOR`: the one lift ratio of the scalar law
     (``maximum=max``), the batch twin and the map's above-range rule, which
     are elementwise in ``flow_c``. The callers apply their own rule for a
