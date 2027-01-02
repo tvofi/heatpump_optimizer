@@ -1,10 +1,10 @@
-Fix done: 4fca91e5d5025e455d6a15dc4378147d3332b0b3
+Fix done: 512df56888d5ffb882c6e9a288238815ca29b830
 
 R13-CARD-HELPERS on refs/heads/handoff-wip/r13-card-helpers, base main 4989674191b5. BODY.md and TITLE.txt are ready for the pull request.
 
 ## For whoever opens it
 
-- **The drawings group goes first.** It had not handed off by 23:05 UTC: refs/heads/handoff-wip/r13-card-drawings does not exist, only its -wip twin. This branch holds that twin at 8946bc1f8b43, its newest commit. If the group hands off anything else, merge the difference and run what it reaches again.
+- **The drawings group goes first, and has moved.** It handed off at 9dea0c7ff8, four commits past the 8946bc1f8b43 this branch holds. The difference is not merged here: merge it and run what it reaches again.
 - **The licence box in BODY.md is not ticked.** It certifies three points in the name of the person who opens the pull request. It is the only thing the pre-PR check still refuses.
 - **#4753 is not closed.** It rolls up a class and the roster holds it open; its last live part, the chart's temperature unit, is cured here.
 
@@ -21,15 +21,26 @@ Two things differ from what an issue asked:
 
 F1 (twice) and F2 to F4 are fixed in this head. F1 came back because the first repair was measured in a fallback font; it is now measured in Roboto, and the check asks for room to spare. The reviewer has not yet confirmed the second repair of F1.
 
+## Since the approved head 4fca91e5d502
+
+- A circuit runs where the pump does (both draws above 0.1 kW together) and its own draw is above 0.05 kW (CHANNEL_ACTIVE_KW), in the slots, the typical power and cost, the tooltip and the shared spans; features_surface holds the number to the constant. One shared mean helper keeps card_clone_copies at its cap.
+- Review notes 1 to 3 have checks; note 4: the receipt check asks for 8 px.
+- Not taken, each more than a line: note 5 (the replay's cost axis 4 px past the edge from 10 000 a day) needs the axis layout moved; note 6 (the wood caption in a wide fallback font) belongs to the drawings group.
+- The plan sensors' forecast rows carry no heat_pump_on, so the card derives it from the two published draws, which is the rule heat_pump_on is made by. docs/dashboard-card.md already states that rule.
+- The price view's "solar ahead" threshold is not a circuit's and stays 0.1.
+- 013acfd5ac, a later work-in-progress on another ref, is an older trial merge with the drawings, not a descendant of the approved head; it was not used.
+
 ## What ran
 
 | on | what |
 |---|---|
-| this head | the card suite, the drift gate with its claims, the whole browser lane, entities, surface, structure, doc claims, comment ratchet, no-copies, the finders' harnesses, archscore (dS +1.1979), the scoped pre-PR check |
-| cb0439cce228, an earlier state of this branch | tests/features.py. What changed since is the card, its tests and one cap |
-| 013acfd5ac, before the review's fixes | the whole scoped gate: 14 scripts, one red, doc claims, over the size of a picture that is back to main's |
+| 512df56888d5 | entities |
+| the same tree, before its commit | the card suite: passes; each of its three new checks red alone on its fault |
+| 387337d0b221 (the head less 20 test lines) | the whole browser lane, the drift gate with its claims, features_surface, doc claims, structure, no-copies, arch_score_head, class_ratchet, deployment_shape, comment ratchet, layout, closure selftest, the CI caps of the card counters (16, 3, 0, all at cap), archscore (dS +1.1979 against main, +0.0000 against the approved head) |
+| 35a397450c20 (before the shared mean) | features.py is still running; no package Python changes since |
+| 4fca91e5d502 and 35a397450c20 | the browser lane on one server with the same fonts: six reds at the approved head, five after, the same five names with the same details. The sixth, the phone receipt check, is green |
 
-The mutation pins have nothing to pin: no Python line of the package changes. Closures were not recorded here; the closures job does it.
+The browser lane's five reds there are the P9 grid, the P40 page figures and three process-view checks; they are as on the approved head.
 
 ## For the reviewer to judge
 
