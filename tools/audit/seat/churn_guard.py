@@ -208,7 +208,7 @@ def evaluate(world: dict, now: float) -> list:
 
 
 def emit(evaluated: list, mem: dict, now: float, act=None) -> "tuple[list, list, dict]":
-    """(level lines, event lines, new memory). `act(pr, c)` returns the line's action tails."""
+    """(level lines, event lines, new memory). `act(pr, c, why)` returns the line's action tails."""
     old, new, level, events = mem.get("prs", {}), {}, [], []
     order = sorted(evaluated, key=lambda e: (-score(e[0]), e[0]["number"]))
     for pr, c, fired in order:

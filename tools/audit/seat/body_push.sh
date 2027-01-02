@@ -5,14 +5,13 @@
 # Each call appends one commit whose tree is BODY.md, plus RESUME.md when a note
 # is given. The first commit has no parent, so the ref shares no history with
 # the code; later ones are fast-forwards, so a re-bodied handoff needs neither a
-# force-push nor a `-vN` branch. A fetch that fails for any reason but a missing
-# ref leaves a parentless commit the push then refuses as a non-fast-forward,
-# never a rewrite. `handoff_push.sh` reads BODY.md from the ref's tip.
+# force-push nor a `-vN` branch. A failed fetch exits 1 before committing; only
+# an empty `ls-remote` makes a parentless commit (which push refuses if non-FF).
 # Plain variables, no arrays: macOS /bin/bash 3.2 rejects an empty array under -u.
 set -euo pipefail
 if [ "${1:-}" = "--self-test" ]; then
   # A local bare origin, stub predictor / lint / packet / landing, the real ref_privacy guard. Each
-  # refusal path must keep the body on handoff-wip/t-body and still exit 1; each `# mut:keep` call is
+  # refusal path must keep the body on handoff-wip/t-body and exit 1 (4 for CARRY-LANDED); each `# mut:keep` call is
   # then deleted from a copy and the same arms must fail.
   set +e; SELF=$(cd "$(dirname "$0")" && pwd)/$(basename "$0"); SH=$(dirname "$SELF")
   W=$(mktemp -d) || exit 2; trap 'rm -rf "$W"' EXIT

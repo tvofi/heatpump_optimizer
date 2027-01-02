@@ -11,7 +11,7 @@ has no self-test entry point of its own to wire.
 One unretried read killed train 8 (`the head commit at <sha> could not be
 read: Get "https://api.github.com/...": net/http...`, merge_train.py's own
 read) and record_row.py's push run (`HTTP Error 500`). The rule is
-`app_push.sh`'s read-back rule, stated once in `INSTRUMENTS.md`: 4 reads,
+`app_push.sh`'s read-back rule: 4 reads,
 settling READ_SLEEP_S * 3^(n-1), 5/15/45 s, and only on a failure a later read
 can ride out -- a transport error, HTTP 5xx, 429, or a 403 whose status line
 names the secondary rate limit. Every other failure -- 401, a permission 403,

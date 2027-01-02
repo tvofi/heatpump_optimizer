@@ -104,7 +104,7 @@ def probe_ref(ref: str) -> str:
 
 
 def gh_api(method: str, path: str, fields: dict | None = None) -> tuple[int, str]:
-    """`gh api`, the seat token: (rc, stdout or stderr). JSON fields go as -F / --input."""
+    """`gh api`, the seat token: (rc, stdout or stderr). JSON fields go via --input -."""
     cmd = ["gh", "api", "-X", method, path]
     body = json.dumps(fields) if fields is not None else None
     if body is not None:

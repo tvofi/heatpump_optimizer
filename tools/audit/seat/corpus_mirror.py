@@ -2,7 +2,7 @@
 """The corpus mirror of an owner-only audit dimension: the repository's present published state, read into the private root.
 
     python3 -I corpus_mirror.py run --private-root DIR --token-fd N [--own-identity] [--only S2,S3,S4,S5]
-                                    [--repo OWNER/NAME] [--checkout DIR]
+                                    [--repo OWNER/NAME]
     python3 -I corpus_mirror.py cost --private-root DIR
     python3 -I corpus_mirror.py --self-test [--no-mutants]
 
@@ -120,7 +120,7 @@ MAX_MEMBER = 64 * 2**20    # one extracted member
 MAX_ARCHIVE = 512 * 2**20  # one archive, extracted
 MAX_RATIO = 200            # extracted over compressed, per member
 MAX_NAME = 255             # bytes of one component of a member's path: past it no common file system stores the name
-MAX_DOWNLOAD = 256 * 2**20  # an asset or artifact above this is not_reached: size
+MAX_DOWNLOAD = 256 * 2**20  # a release asset above this is not_reached: size
 MAX_SITE_PAGES = 2000
 NOT_REACHED_CAP = 200
 SAVE_EVERY = 20
@@ -133,9 +133,8 @@ ITEM_FIELDS = """i%d: issueOrPullRequest(number:%d){__typename
   reviewThreads(first:100){pageInfo{hasNextPage} nodes{comments(first:100){pageInfo{hasNextPage} nodes{databaseId author{login} path body}}}}}}"""
 
 
-#: What the remote answers for good. Any other state is no answer -- an HTTP error, a transport failure, a
-#: failure of this host (HOST_FAILED), or one computed from a row with no call (`size`, `not a sha`, `no check
-#: suite`) -- and is a not_reached line of its pass; the next pass reads the unit again.
+#: What the remote answers for good (`answered()` also accepts `refused:` states).
+#: Any other state is a not_reached line of its pass; the next pass reads it again.
 ANSWERED = ("ok", "gone")
 HOST_FAILED = "error: this host failed"
 
@@ -654,7 +653,7 @@ class Mirror:
 
     # ---- one scan --------------------------------------------------------------------
     def scan(self, only, origin: str, auth_env: dict) -> int:
-        """-> 0 complete or paused, 1 a source that could not be read whole in a way a later run cannot repair."""
+        """-> 0 complete or paused, 1 a source that could not be read whole."""
         if self.cur.get("scope") != SCOPE and self.cur["state"] != "new":
             old = self.cur.get("window", {}).get("spec", "every row")
             self.say(f"corpus_mirror: the cursor was saved under the earlier scope (window {old}); this run reads the current state "

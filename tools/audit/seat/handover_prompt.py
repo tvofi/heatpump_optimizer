@@ -14,7 +14,7 @@ sources. The shape is the recorded startup shape:
   Read first     -- the rules-first pointer: CLAUDE.md, the .claude/rules/
                     file each task touches, the seat brief.
   Load the state -- the fetch and worktree commands for every IN-FLIGHT group
-                    (a resume.stage that is neither not-started nor done),
+                    (a resume.stage not in `not-started` or `CLOSED_STAGES`),
                     generated from the roster's resume fields, plus the resume
                     doc's path and the ready-next groups (from the doc when
                     --resume is given, else recomputed from the roster).

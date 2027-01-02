@@ -855,8 +855,8 @@ def publish_seat(repo_dir: str, ref: str, role: str, head: str, **args) -> dict:
 
 
 def round_context(group_id: str, design: str, verdict: tuple) -> str:
-    """What a later-round design reviewer is given: the round (the verdict ref's
-    commit count plus one), the last verdict's commit and first line, and the range
+    """What a later-round design reviewer is given: the round (verdicts minus
+    seat-refused commits, plus one), the last verdict's commit and first line, and the range
     from the design that line names to the design tip. A first round has no verdict
     ref and renders none of it."""
     sha, first, count = verdict

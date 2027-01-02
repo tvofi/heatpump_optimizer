@@ -5,7 +5,7 @@
         [--remote origin] [--main origin/main] [--seats-root DIR ...]
         [--orch-root DIR] [--keep-orch NAME ...] [--report-dir DIR]
         [--issues-file FILE] [--successor N] [--verdicts-drained]
-        [--apply] [--json]
+        [--apply]
     python3 tools/audit/seat/closeout.py --self-test
 
 WHY THIS EXISTS (owner request, tvofi 2026-10-24). The programme must contain a
@@ -320,7 +320,7 @@ def family_histogram(refs) -> dict:
 
 
 def snapshot(c: Ctx) -> dict:
-    """Counts at one moment. A count that cannot be read is None, never 0."""
+    """Counts at one moment. open_issues/open_prs are None if unreadable; git reads count 0."""
     heads = c.heads()
     tags = c.git("ls-remote", "--tags", c.remote, "refs/tags/archive/*").stdout
     wts = [ln for ln in c.git("worktree", "list", "--porcelain").stdout.splitlines()
@@ -437,7 +437,7 @@ def remove_worktree_leased(c: Ctx, path: str, head: str) -> bool:
 
 
 def step_local(c: Ctx, apply: bool) -> dict:
-    """Returns {"kept": [(path, why)], "removed": [...], "problems": [...]}."""
+    """Returns {"kept": [(path, why)], "removed": [...], "gc": ..., "problems": [...]}."""
     kept, removed = [], []
     roots = [r.resolve() for r in c.seats if r.exists()]
     listing = c.git("worktree", "list", "--porcelain").stdout.split("\n\n")

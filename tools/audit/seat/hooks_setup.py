@@ -14,7 +14,7 @@ user-level hook adds a row to HOOKS here rather than shipping its own.
 
 USER LEVEL, per hook (project-level hooks bind every session through
 .claude/settings.json and need no installer):
-  liveness          SessionStart, PostCompact   hooks/liveness.py
+  liveness          SessionStart, PostCompact, UserPromptSubmit   hooks/liveness.py
   seat-interpreter  SessionStart                hooks/seat_interpreter.py
   git-identity      SessionStart                hooks/git_identity.py
 PROJECT LEVEL, reported by --check and never installed: the Bash PreToolUse
@@ -334,7 +334,7 @@ def cases() -> dict[str, bool]:
         o = _run_hook("liveness.py", s, seat=cp)
         res["liveness: a policy_reread_check that cannot run is UNREADABLE, not owed"] = (
             "UNREADABLE policy_reread_check" in o and "POLICY-REREAD" not in o)
-        # the same copy with a stub beatd.py: each status line shape it reads
+        # the same copy with a stub beatd.py: status line shapes it reads (except UNREADABLE)
         shutil.copy2(SEAT / "policy_reread_check.py", cp / "policy_reread_check.py")
         (cp / "beatd.py").write_text(
             "import os, sys\nprint('JOB pulse failed\\nJOB tick ok\\nJOB x\\nDOWN no pid\\nALERT disk\\nSTALE-CODE b')\n"

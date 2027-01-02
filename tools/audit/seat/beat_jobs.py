@@ -28,8 +28,8 @@ file is its only writer:
   state/         each row's own memory (tick passes, roster marks, holds).
 fold() runs under `flock digest/.lock`. A null pass changes no byte; the wake
 reads only `new.stamp` and `events.txt`. `S/events.tsv` is ledger.py's and no
-row writes it. Outside `digest/` the one write is the pulse row's: pulse.py's
-output into `S/beatd/pulse.txt`, the file `beatd.py status` reads.
+row writes it. Outside `digest/`, writes go to `S/beatd/pulse.txt`,
+`S/beatd/scorecard.txt`, `S/beatd/toolchain.txt`, and `S/postmerge.drain.log`.
 
 THE SESSION'S PATHS come from the sweep overlay (`--overlay`, default
 `S/sweep-overlay.json`), the same JSON `sweep_render.py` fills the sweep from,

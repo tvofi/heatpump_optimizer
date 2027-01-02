@@ -213,7 +213,7 @@ s=re.sub(r'(?<![/\w])www/heatpump-optimizer-card\.js','custom_components/heatpum
 if not s.startswith('<!-- ccr-projects-attribution'): s='<!-- ccr-projects-attribution: {"github_login":"tvofi"} -->\n'+s
 open(p,'w').write(s)
 E
-# intended closes: the body's own "Fixes/Closes #N" lines (the reviewer verifies them), unless ISSUES is given
+# intended closes: the body's own "Fixes/Closes/Resolves #N" lines (the reviewer verifies them), unless ISSUES is given
 [ -z "${ISSUES:-}" ] && ISSUES=$(grep -oiE '\b(fixes|closes|resolves) #[0-9]+' "$B" | grep -oE '[0-9]+' | sort -u | tr '\n' ' ')
 echo "intended closes: ${ISSUES:-none}"
 # Every commit below carries this name, whatever the shell's: tvofi and this session's hash, or tvofi alone (seat_name.sh).

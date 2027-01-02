@@ -39,7 +39,7 @@ set -uo pipefail
 R=${FAILURE_LOGS_REPO:-tvofi/heatpump_optimizer}
 PACE=${FAILURE_LOGS_PACE:-1}
 api() { sleep "$PACE"; gh api "$@"; }
-# Job logs are read by merge_train.job_log (`job-log`), the one reader.
+# Job logs are read by merge_train.job_log (`job-log`).
 joblog() { sleep "$PACE"; python3 "$(dirname "$0")/merge_train.py" job-log "$1" "$R"; }
 
 self_test() {

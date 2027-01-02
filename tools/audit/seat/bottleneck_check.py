@@ -417,8 +417,8 @@ REMEMBER_MUTANTS = (
 
 
 def run_mutants() -> int:
-    """Each mutant applied to its function's source (`judge`'s, or
-    `state_of`'s) must make the self-test fail."""
+    """Each mutant applied to its function's source (`judge`, `state_of`,
+    `worse`, or `remembered`) must make the self-test fail."""
     import inspect
     import textwrap
     survived = []

@@ -7,8 +7,7 @@
 #
 # THE ROW'S HOME (#1990's RCA, round 3). Rows are written to
 # dev/programme/delivery/ only, never to the retired delivery directory, and
-# the directory is made when a branch predates the lift. `bus.sh dispatch`
-# refuses a head without its row, so the writer and that check key on this
+# the directory is made when a branch predates the lift. Writers key on this
 # one ROW_DIR.
 #
 # WHY ensure_row EXISTS (2026-10-18, #2390 and #2391). open_pr.sh commits the

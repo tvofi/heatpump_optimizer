@@ -575,8 +575,7 @@ held() { # held <pr>: rc 0 listed in the hold file, 1 not listed, 2 malformed fi
 #            moving it voids the merge it is waiting on. A `blocked` verdict at the head does not
 #            freeze (a fixer handoff is what it asks for), nor one naming an older head;
 #   REVIEW   no verdict at the head yet, and a review of that head is in flight: a dispatch of
-#            <pr> at <head> in bus.sh's record ($HPO_BUS_STATE/dispatched), or a detached
-#            worktree of this checkout at <head> (fix-review.md's review worktree). A verdict at
+#            <pr> at <head> in bus.sh's record ($HPO_BUS_STATE/dispatched). A verdict at
 #            the head, either way, disposes it, so the roster edits held meanwhile land next pass.
 # A frozen PR prints `cloud_relay: HELD-<why> #<pr> <handoff tip>` once per pass and is owed
 # `handoff-held <ref> <tip> #<pr> <why>` in <log>.level: a decision for main, never a failure.
@@ -872,8 +871,7 @@ handoff_arm() { # one pass over open PRs: reaps the ended updates, then launches
       echo "cloud_relay: STALE handoff-body/$topic names ${code:0:12}, handoff/$topic is at ${hs:0:12}; the next pass retries" >&2
       level_line handoff-body-stale "refs/heads/handoff/$topic" "$hs" "body names ${code:0:12}" >> "$state/cloud-level-stale.$$"; rm -rf "$bd"; continue
     fi
-    # A body-only move is made with the body pushed for this head: one with no `Code:` line, which
-    # predates the trailer, is recorded as applied and left alone, as before this arm existed.
+    # A body-only move with no `Code:` trailer is flagged owed (not recorded) while newer than the head.
     if [ -n "$bonly" ] && [ -z "$code" ]; then
       # owed (and not recorded) while the body is newer than the head: its return must not be skipped in silence (P288)
       body_only_owed "$pr" "$topic" "$bs" "$head" "its body carries no Code: trailer" || echo "$topic $bs" >> "$bf"
@@ -2665,7 +2663,7 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "... with no cloud-folded entry" 1 grep -q "^cf-h " "$t/state/cloud-folded"
   chk "... no FOLDED announcement" 1 grep -q "FOLDED cf-h" <<< "$cfo"
   chk "... and no body_push.sh run" 1 grep -q "^cf-h " "$t/bps"
-  # Carry 17 (P566): body_push.sh keeps each refused body as a NEW parentless commit; a failed fold stands for a later kept
+  # Carry 17 (P566): body_push.sh appends each refused body to the kept ref (parentless only on first refusal); a failed fold stands for a later kept
   # body with the same stop, BODY.md blob and handoff tip, and runs again when any of the three moves.
   printf '#!/bin/bash\necho "$@" >> %s/bpk\nexit 1\n' "$t" > "$t/bpfail"; chmod +x "$t/bpfail"; export HPO_RELAY_BODYPUSH=$t/bpfail
   : > "$t/bpk"; cfref handoff/cf-k code.txt "code K"; cfref handoff-wip/cf-k BLOCKED.md "body_push: REFUSED CARRY-LANDED"

@@ -55,7 +55,7 @@ ADMITTED_DIM_RE = re.compile(r"D(?:1[0-7]|[0-9])")
 
 
 def owner_only(scopes: dict) -> set[str]:
-    """The dimensions scopes.json declares owner-only: the one declaration, read by every caller."""
+    """The dimensions scopes.json declares owner-only."""
     return {d for d, e in scopes.items() if isinstance(e, dict) and e.get("owner_only") is True}
 
 
@@ -930,7 +930,7 @@ def cases(m) -> dict[str, bool]:
             rc = m.main(["seat", "--scopes", str(d / "s.json"), "--seat", "D1-s1", "--model-a", "a", "--model-b", "b",
                          "--out", str(d / "pair.json")])
         r["seat: no --round is refused and writes nothing"] = rc == 2 and not (d / "pair.json").exists()
-        # End-to-end CLI test for seat --all -> join -> estimate --out-json -> seat --prior-estimate
+        # End-to-end CLI test for seat --all -> join -> estimate --out-json
         (d / "mini.json").write_text(json.dumps(mini))
         (d / "reps" / "D0" / "s1").mkdir(parents=True)
         (d / "reps" / "D0" / "s1-twin").mkdir(parents=True)

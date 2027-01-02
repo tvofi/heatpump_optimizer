@@ -8,7 +8,7 @@
 # One row per commit that carries a `closures` or `mutation` check run (named
 # `tests / closures` and `tests / mutation` since the layout cut-over, bare
 # before it; both are read, and the predictor prints the prefixed names):
-#   pr sha closures:<ci>/<predicted> mutation:<ci>/<predicted>
+#   pr sha closures:<ci>/<predicted> mutation:<ci>/<predicted> fast-unclassified:<n>
 # where <ci> is the check run's conclusion and <predicted> the number of
 # PREDICT lines for that job. A green CI job beside a non-zero prediction is a
 # false alarm; a red one beside zero is a miss -- read the job's log for why

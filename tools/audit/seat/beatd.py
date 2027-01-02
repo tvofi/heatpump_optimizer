@@ -659,8 +659,8 @@ def main(argv: list[str]) -> int:
 
 # ---------------------------------------------------------------- self-test
 # Every fixture is a temp directory; bash fixtures run under /bin/bash (3.2 on
-# macOS: no bash-4 construct, no empty-array expansion under set -u). Each case
-# has a null control, and MUTANTS below plants one predicate change per case in
+# macOS: no bash-4 construct, no empty-array expansion under set -u). Cases
+# check null controls where applicable, and MUTANTS below plants one predicate change per case in
 # a temp copy and asserts that case goes red on it.
 
 SELF = Path(__file__).resolve()
@@ -1033,7 +1033,7 @@ echo "rc=$rc same=$([ "$(git -C c rev-parse origin/main)" = "$(git -C up rev-par
 
 
 def _shim_env(w: Path, retries="2") -> dict:
-    """The beat's job env for a git child, as Beat.env builds it (no PATH: the fixture sets it)."""
+    """The beat's job env for a git child, as Beat.env builds it (PATH copied from os.environ)."""
     real = resolve_git(os.environ.get("PATH", ""))
     e = {k: v for k, v in os.environ.items() if k in BASE_ENV}
     e.update(PATH=os.environ.get("PATH", ""), HPO_REAL_GIT=real,

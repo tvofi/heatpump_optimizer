@@ -429,7 +429,7 @@ def self_test() -> int:
 
 
 def name_test(g, d: str, ident, ok) -> None:
-    """A file's name is judged at the commit that adds it, whatever the file holds: each case's content is on main or is empty."""
+    """A file's name is judged at the commit that adds it, whatever the file holds."""
     tip, bad = g("rev-parse", "HEAD"), "-Users-" + "somebody-n/x"
 
     def commit(paths, *parents):

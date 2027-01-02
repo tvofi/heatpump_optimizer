@@ -69,7 +69,7 @@ class CiPause:
 
     def __init__(self, train, setting: "dict | None" = None, roster=None, inherited=None) -> None:
         self.t = train
-        # sha -> (rc, line): R11-CIRED-INHERITED, through train.run like every other read here
+        # sha -> (rc, line): R11-CIRED-INHERITED, through train.run (_roster uses roster_lib)
         self.inherited = inherited or (lambda sha: ci_rerun.inherited_read(sha, run=train.run))
         self.setting = setting
         self.roster = roster  # (roster dict, critical-path set) or None: read on first need

@@ -7,7 +7,7 @@ is unavailable). Never edits any file inside the git repository.
 
 Usage:
   python3 -I tools/audit/seat/agy_sync_from_claude.py --sync         # regenerate unconditionally if content differs
-  python3 -I tools/audit/seat/agy_sync_from_claude.py --if-changed   # fast-path: skip if origin/main SHA + outputs match
+  python3 -I tools/audit/seat/agy_sync_from_claude.py --if-changed   # fast-path: skip if source-content digest + outputs match
   python3 -I tools/audit/seat/agy_sync_from_claude.py --check        # exit 1 if any generated file is missing or drifted
   python3 -I tools/audit/seat/agy_sync_from_claude.py --self-test    # offline hermetic test suite
 """

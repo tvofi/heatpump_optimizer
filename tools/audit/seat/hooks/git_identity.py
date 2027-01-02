@@ -7,7 +7,7 @@ WHY. A commit made from the orchestrator's checkout under the host's default
 identity is refused by the identity contract (decision 0011) only after it is
 pushed. $HPO_STATE_DIR/git-identity holds two lines, the name then the email;
 this hook sets them as the checkout's LOCAL config when they differ, and prints
-one `GIT-IDENTITY set` line saying so. Silent when they already match, and
+a `GIT-IDENTITY set` line for each differing key. Silent when they already match, and
 INERT without orch-checkout or without the identity file: it never invents an
 identity. It touches local config only, never the working tree or HEAD.
 """

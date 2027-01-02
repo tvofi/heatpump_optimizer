@@ -2,8 +2,8 @@
 
 Run through `beat_jobs.py`'s own flag, which CI's governance workflow names.
 Every case runs in-process against a throwaway state directory, with the
-instruments replaced by a recording fake runner: no network, no subprocess, no
-git. Each planted case first asserts that its expected line is absent from an
+instruments replaced by a recording fake runner: no network, no git
+(the loop-cwd cases spawn and poll child processes). Each planted case first asserts that its expected line is absent from an
 empty digest, so it cannot pass vacuously; each null asserts no byte written.
 MUTANTS plants one edit per row predicate (and the fold) in a temp copy of
 beat_jobs.py and expects the named case to fail; a mutant that crashes the
