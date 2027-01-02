@@ -13060,8 +13060,8 @@ function renderChart(frame, opts) {
     parts.push(
       `<line class="now" x1="${nx}" y1="${plotT}" x2="${nx}" y2="${plotB}" stroke="var(--hpo-ink, #212121)" stroke-width="1.5" stroke-dasharray="4 3"/>`
     );
-    // Right of its line, or left of it where the plot ends before the word does.
-    const before = nx + 3 + textWidth(L("plan.now"), font) > plotR;
+    // Right of its line, or left of it where the plot may end before the word does, in a wide font too.
+    const before = nx + 3 + textWidth(L("plan.now"), font) + font / 2 > plotR;
     parts.push(
       `<text class="now-label" x="${before ? nx - 3 : nx + 3}" y="${top + labelRow}" font-size="${font}"${before ? ' text-anchor="end"' : ""} fill="var(--hpo-ink, #212121)">${esc(
           L("plan.now")
