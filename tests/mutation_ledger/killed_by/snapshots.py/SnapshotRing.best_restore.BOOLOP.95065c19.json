@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.best_restore BOOLOP 95065c19",
-  "killed_by": "tests/features_model.py",
-  "old": "            if _in_band(accuracy.get(\"temperature_bias\")) and (not judged or _in_band(snap.get(\"judged_c\"))):",
-  "reason": "BOOLOP (`if _in_band(accuracy.get(\"temperature_bias\")) or (not judged or _in_band(snap.get(\"judged_c\"))):`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
-}

@@ -319,7 +319,7 @@ from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import FreezeRecord, learner_progress_view
 from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
-from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
+from .open_meteo import OpenMeteoSolar, is_dark, overlay_humidity_snow
 from .wood_fuel import (
     WOOD_SOURCE,
     simulate_wood_slots,
@@ -6990,7 +6990,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         interval_h = ctx._config.optimization_interval / 60.0
         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
-        self._accuracy.settle_room(now, actual_now, interval_h, indoor_frozen, boost.interval_boosted(pending or {}, self), ctx._config, ctx._current_state, learning_freeze.stood_of(self).passed(indoor_frozen))
+        self._accuracy.settle_room(now, actual_now, interval_h, indoor_frozen, boost.interval_boosted(pending or {}, self), ctx._config, ctx._current_state,
+                                   is_dark(self.hass, now, self._solar_radiation if ctx._config.get(CONF_SOLAR_RADIATION_ENTITY) or self._open_meteo else None), self._away_state.active, learning_freeze.stood_of(self).passed(indoor_frozen))
 
         # v5.2.0: and the same settlement for the hot-water tank, against
         # the measured probe. `_dhw_probe_temperature` carries the whole

@@ -11640,6 +11640,27 @@ R.check("the outdoor-sensor lead: another outdoor entity empties the heat-loss s
         "or the same entity saved again, and one unavailable, empty nothing", _sf_moved == [(1.0, 0), (1.3, 60), (1.3, 60)], f"{_sf_moved}")
 
 # D6-s1-88. The longest gap that is still one cycle, at the configured interval.
+def _la_watched(read, away=False, **data):
+    """(dark, away) as the real settlement hands them to the drift watch at noon, the cycle's sun being ``read``."""
+    c, seen = _la_coord(entry_id="la_watch", **data), []
+    c._solar_radiation, c._away_state = read, _sf_replace(c._away_state, active=away)
+    _la_dt.freeze(_LA_T0.replace(hour=12))
+    try:
+        with _la_mock.patch.object(_la_acc.AccuracyTracker, "settle_room", lambda self, *args: seen.append(args[-2:])):
+            c._record_accuracy()
+    finally:
+        _la_dt.freeze(None)
+    return seen
+
+
+_la_sun = {_la_c.CONF_SOLAR_RADIATION_ENTITY: "sensor.sun"}
+_la_watch = {"no source": _la_watched(0.0), "measured dark": _la_watched(0.0, **_la_sun), "measured sun": _la_watched(51.0, **_la_sun),
+             "a lost reading": _la_watched(None, **_la_sun), "away": _la_watched(0.0, True)}
+R.check("D15-s2-05: noon is dark to the drift watch where a source measures it so, never for want of one; and the watch is told of away",
+        _la_watch == {"no source": [(False, False)], "measured dark": [(True, False)], "measured sun": [(False, False)],
+                      "a lost reading": [(False, False)], "away": [(False, True)]}, f"{_la_watch}")
+
+
 _sf_long = [_sf_fl.longest_sample_hours(m) for m in (10, 30, 72, 90, 120)]
 R.check("D6-s1-88: the longest sample is 1.5 h up to a 72 min interval and 1.25 intervals above it, over the floor a site names",
         _sf_long == [1.5, 1.5, 1.5, 1.875, 2.5] and [_sf_fl.longest_sample_hours(m, 1.0) for m in (30, 48, 60)] == [1.0, 1.0, 1.25], f"{_sf_long}")
@@ -17318,21 +17339,24 @@ R.check("D14-s1-75: the driving score closes each day once over a clock that fla
 # D15-s2-04, D15-s2-05: each closed day is judged alone, on promises made half a day ahead.
 
 
-def _ll_watch(errors, boosted=(), stored_at=None, fire=None, decided=True):
+def _ll_watch(errors, boosted=(), stored_at=None, fire=None, decided=True, away=()):
     """The alarm at the first tick after each day, whose 12 h promises miss by ``errors[day]``
     and whose 1 h ones by a tenth of it (``None``: the room is not read). A stove burns in the
-    hours ``fire`` and its heat, 1.5 C, is in every 12 h promise it falls within."""
+    hours ``fire`` and its heat, 1.5 C, is in every 12 h promise it falls within. On five days
+    of seven the home is away in the hours ``away``: a 12 h promise over a turn misses by 1.5 C."""
     acc, ring, out = _ll_acc.AccuracyTracker(), _ll_snap.SnapshotRing(), []
+    _ll_gone_at = lambda d, h: d % 7 < 5 and h in away
     for d, err in enumerate(errors):
         for h in range(24):
             now = _ll_dt(2026, 2, 1, h, 30, tzinfo=_ll_tz.utc) + _ll_td(days=d)
             if h == 0:
                 ring.observe_bias(now, acc.drift.closed_day_error(now.date()), True)
                 out.append(ring.alarmed)
-            acc.drift.follow(now, d not in boosted and h not in (fire or ()), decided)
+            acc.drift.follow(now, d not in boosted and h not in (fire or ()), decided, _ll_gone_at(d, h))
             if err is not None:
                 warmed = fire is not None and any((h - back) % 24 in fire for back in range(13))
-                acc.note_lead_prediction(now, 12.0, 21.0 + err - 1.5 * warmed)
+                turned = _ll_gone_at(d, h) != _ll_gone_at(d - (h < 12), (h - 12) % 24)
+                acc.note_lead_prediction(now, 12.0, 21.0 + err - 1.5 * warmed - 1.5 * turned)
                 acc.note_lead_prediction(now, 1.0, 21.0 + 0.1 * err)
                 acc.score_lead_predictions(now, 21.0)
         if d == stored_at:
@@ -17351,24 +17375,27 @@ _ll_alarm = {
     "a stove each evening": _ll_watch([0.0] * 10, fire=range(17, 22))[0],
     "the stove, and a wrong model": _ll_watch([0.8] * 10, fire=range(17, 22))[0],
     "a pump the plan does not decide": _ll_watch([0.8] * 10, decided=False)[0],
+    "a working week": _ll_watch([0.0] * 10, away=range(8, 17))[0],
+    "the working week, and a wrong model": _ll_watch([0.8] * 21, away=range(8, 17))[0],
     "days of sun": _ll_watch([0.8] * 10, fire=range(4, 20))[0],
     "the same, 0.8 C off in an hour": _ll_watch([8.0] * 10, decided=False)[0],
 }
 R.check("D15-s2-04/05: an error of 0.8 C half a day ahead (0.08 C an hour ahead) alarms after its fifth day, 30 good "
         "days before it or none, and clears after one good day; a day unread is skipped; null: four days, boosted "
-        "days and 0.5 C raise nothing",
+        "days, 0.5 C and workdays away raise nothing",
         _ll_alarm == {"wrong from day 30": 35, "right again": [True, False, False], "four days": None,
                       "a day unread": 6, "boosted": None, "small": None, "restart": 5,
                       "a stove each evening": None, "the stove, and a wrong model": 6,
-                      "a pump the plan does not decide": None, "days of sun": None, "the same, 0.8 C off in an hour": 5}, f"{_ll_alarm}")
-_ll_leads, _ll_night = {}, _LlNs(solar_radiation=0.0, outdoor_temperature=5.0)
+                      "a pump the plan does not decide": None, "a working week": None,
+                      "the working week, and a wrong model": 14, "days of sun": None, "the same, 0.8 C off in an hour": 5}, f"{_ll_alarm}")
+_ll_leads, _ll_night = {}, _LlNs(outdoor_temperature=5.0)
 _LL_LONG, _LL_SHORT = (12.0, 1.0), (1.0,)
 for _ll_name, _ll_cfg, _ll_draw in (("nothing written", {}, None), ("a switch", {"heat_pump_switch_entity": "switch.hp"}, None),
                                     ("duty control", {"pump_duty_mode": "control"}, None),
                                     ("duty observed", {"pump_duty_mode": "observe"}, None),
                                     ("a switch, asks ignored", {"heat_pump_switch_entity": "switch.hp"}, _ll_own)):
     _ll_tracker = _ll_acc.AccuracyTracker() if _ll_draw is None else _ll_acc.AccuracyTracker(draw=_ll_draw)
-    _ll_tracker.settle_room(_LL_D0, None, 0.5, None, False, _ll_cfg, _ll_night)
+    _ll_tracker.settle_room(_LL_D0, None, 0.5, None, False, _ll_cfg, _ll_night, True, False)
     _ll_leads[_ll_name] = _ll_tracker.drift.leads_h
 R.check("D15-s2-05: the half-day promise is judged only where the plan decides the pump's heat, else the hour-ahead one",
         _ll_leads == {"nothing written": _LL_SHORT, "a switch": _LL_LONG, "duty control": _LL_LONG, "duty observed": _LL_SHORT,
@@ -17380,28 +17407,37 @@ R.check("D15-s2-05: a stove, an open window, a fault, a boost and a cut are heat
         "rest and an unusable reading are not", [w for w, off in _ll_off.items() if off] == [
             "external_heat_source", "ventilation", "pump_fault", "boost_space", "early_cutoff", "room_source_unmodelled"], f"{_ll_off}")
 _ll_closed = {}
-for _ll_name, _ll_room, _ll_why, _ll_boost, _ll_sun, _ll_out in (
-        ("plain", 21.0, None, False, 50.0, 15.0), ("frozen", 21.0, "stale:indoor_temp_entity", False, None, 5.0),
-        ("no room", None, None, False, 0.0, 15.1), ("stove", 21.0, "external_heat_source", False, 0.0, 5.0),
-        ("boosted", 21.0, None, True, 0.0, 5.0), ("sun", 21.0, None, False, 51.0, 5.0), ("mild", 21.0, None, False, 0.0, 15.1)):
+for _ll_name, _ll_room, _ll_why, _ll_boost, _ll_dark, _ll_out, *_ll_gone in (
+        ("plain", 21.0, None, False, True, 15.0), ("frozen", 21.0, "stale:indoor_temp_entity", False, True, 5.0),
+        ("no room", None, None, False, True, 15.1), ("stove", 21.0, "external_heat_source", False, True, 5.0),
+        ("boosted", 21.0, None, True, True, 5.0), ("sun", 21.0, None, False, False, 5.0), ("mild", 21.0, None, False, True, 15.1),
+        ("left home", 21.0, None, False, True, 5.0, True)):
     _ll_tracker = _ll_acc.AccuracyTracker()
-    _ll_tracker.settle_room(_LL_D0 - _ll_td(hours=2), 21.0, 0.5, None, False, {}, _ll_night)
+    _ll_tracker.settle_room(_LL_D0 - _ll_td(hours=2), 21.0, 0.5, None, False, {}, _ll_night, True, False)
     _ll_tracker.note_lead_prediction(_LL_D0, 1.0, 22.0)
-    _ll_tracker.settle_room(_LL_D0, _ll_room, 0.5, _ll_why, _ll_boost, {}, _LlNs(solar_radiation=_ll_sun, outdoor_temperature=_ll_out))
+    _ll_tracker.settle_room(_LL_D0, _ll_room, 0.5, _ll_why, _ll_boost, {}, _LlNs(outdoor_temperature=_ll_out), _ll_dark, bool(_ll_gone))
     _ll_closed[_ll_name] = (_ll_tracker.lead_counts.get(1.0, 0), sum(n for row in _ll_tracker.drift.days.values() for _, n in row.values()),
                             _ll_tracker.drift.clean_since == _LL_D0)
 R.check("D15-s2-05: a closed interval scores its promise and the drift day; frozen or without a room neither, "
-        "and after a stove, a boost, sun or a room under 6 C over outdoors the watch starts anew",
+        "and after a stove, a boost, sun, a room under 6 C over outdoors or leaving home the watch starts anew",
         _ll_closed == {"plain": (1, 1, False), "frozen": (0, 0, False), "no room": (0, 0, False),
-                       "stove": (0, 0, True), "boosted": (1, 0, True), "sun": (1, 0, True), "mild": (1, 0, True)}, f"{_ll_closed}")
+                       "stove": (0, 0, True), "boosted": (1, 0, True), "sun": (1, 0, True), "mild": (1, 0, True), "left home": (1, 0, True)}, f"{_ll_closed}")
+from heatpump_optimizer.open_meteo import is_dark as _ll_is_dark
+_ll_home = _LlNs(config=_LlNs(latitude=59.0, longitude=18.0))
+_ll_sky = {name: _ll_is_dark(_ll_home, _ll_dt(2026, month, 15, hour, tzinfo=_ll_tz.utc), sun) for name, month, hour, sun in (
+    ("no source, winter noon", 1, 11, None), ("no source, winter evening", 1, 17, None), ("no source, summer evening", 6, 17, None),
+    ("measured, a dull noon", 1, 11, 50.0), ("measured, a clear noon", 1, 11, 51.0))}
+R.check("D15-s2-05: an hour is dark by the measured sun, and with none measured by the sun being down at home, never because no "
+        "sun is read", _ll_sky == {"no source, winter noon": False, "no source, winter evening": True, "no source, summer evening": False,
+                                   "measured, a dull noon": True, "measured, a clear noon": False}, f"{_ll_sky}")
 _ll_back = _ll_drift.DriftDays()
-_ll_back.follow(_LL_D0, False, True)
-_ll_back.follow(_LL_D0 - _ll_td(hours=1), True, True)
+_ll_back.follow(_LL_D0, False, True, False)
+_ll_back.follow(_LL_D0 - _ll_td(hours=1), True, True, False)
 R.check("D15-s2-05: a clock set back does not hold the watch blind past it", _ll_back.clean_since == _LL_D0 - _ll_td(hours=1))
 _ll_few = _ll_drift.DriftDays({"2026-02-01": {12.0: (4.0, 5)}, "2026-02-02": {12.0: (4.8, 6), 1.0: (0.6, 24)},
                                "2026-02-03": {12.0: (4.0, 5), 1.0: (12.0, 24)}, "2026-02-04": {12.0: (4.0, 5), 1.0: (-15.0, 24)}})
 _ll_days_read = [_ll_few.closed_day_error(_ll_dt(2026, 2, d).date()) for d in (2, 3, 4, 5)]
-_ll_few.follow(_LL_D0, True, False)
+_ll_few.follow(_LL_D0, True, False, False)
 _ll_days_read.append(_ll_few.closed_day_error(_ll_dt(2026, 2, 4).date()))
 R.check("D15-s2-04: five settled promises say nothing of a day and six do; where the long ones judge, 24 short ones 0.5 C off say "
         "nothing and 0.625 C off count; where the short ones judge, 0.5 C off is in band",
@@ -17572,7 +17608,7 @@ R.check("the stored promises load: a finite error floored at 0, a count of one, 
         == ({1.0: 1.5, 3.0: 0.0}, {1.0: 1}, [(1.0, 21.0)], {"2026-02-01": {1.0: (0.5, 1)}}),
         f"{_ll_table.lead_sigma} {_ll_table.lead_counts} {_ll_table.lead_pending} {_ll_table.drift.days}")
 _ll_exact = _ll_drift.DriftDays()
-_ll_exact.follow(_LL_D0, False, False)
+_ll_exact.follow(_LL_D0, False, False, False)
 for _ll_ahead in (59, 60):
     _ll_exact.settle(_LL_D0 + _ll_td(minutes=_ll_ahead), 1.0, _LL_D0.date(), 0.5)
 R.check("D15-s2-05: a promise made as the disturbance ended counts, one made a minute before does not",

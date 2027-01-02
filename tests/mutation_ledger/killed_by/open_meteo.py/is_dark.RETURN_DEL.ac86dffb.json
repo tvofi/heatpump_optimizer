@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/snapshots.py:_in_band RETURN_DEL 69a850a2",
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:is_dark RETURN_DEL ac86dffb",
   "killed_by": "tests/features_model.py",
-  "old": "    return error is not None and abs(error) <= BIAS_BAND_C",
+  "old": "    return not (is_up(hass, now) if irradiance is None else is_sunlit_interval(irradiance))",
   "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
 }

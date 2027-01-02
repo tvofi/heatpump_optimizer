@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/drift.py:DriftDays.follow BOOLOP a3354094",
-  "killed_by": "tests/features_model.py",
-  "old": "        self.clean_since = since if clean and since is not None else now",
-  "reason": "BOOLOP (`self.clean_since = since if clean or since is not None else now`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
-}

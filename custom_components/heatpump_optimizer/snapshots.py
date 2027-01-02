@@ -53,7 +53,7 @@ BIAS_TRIP_DAYS = 5
 BIAS_LAPSE_DAYS = 14
 
 
-def _in_band(raw: Any) -> bool:
+def _judged_in_band(raw: Any) -> bool:
     """Whether a stored error is a number in the band; an unreadable one is no evidence."""
     error = finite_float(raw)
     return error is not None and abs(error) <= BIAS_BAND_C
@@ -261,7 +261,7 @@ class SnapshotRing:
             # precedes every sample, so it qualifies no more than a drifting
             # one (D17-s3-03). A list or dict leaf is unreadable, not raised
             # on, in the method that must never raise (D1-s1-02).
-            if _in_band(accuracy.get("temperature_bias")) and (not judged or _in_band(snap.get("judged_c"))):
+            if _judged_in_band(accuracy.get("temperature_bias")) and (not judged or _judged_in_band(snap.get("judged_c"))):
                 return snap
         return None
 
