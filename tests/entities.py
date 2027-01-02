@@ -8154,6 +8154,7 @@ _breach_config = {
     const.CONF_MOLD_GUARD_ENABLED: True,
     const.CONF_THERMAL_BRIDGE_FRSI: 0.75,
     const.CONF_INDOOR_HUMIDITY_ENTITY: "sensor.humidity",
+    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: "sensor.humidity_temperature",
 }
 
 
@@ -9252,6 +9253,7 @@ _P3_ROLE_WANT = {
         ("dhw_tank", None, ("switch", "input_boolean")),
     const.CONF_BUFFER_ROOM_TEMP_ENTITY: ("buffer_tank", "temperature", ("sensor",)),
     const.CONF_INDOOR_HUMIDITY_ENTITY: ("upper_zone", "humidity", ("sensor",)),
+    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: ("upper_zone", "temperature", ("sensor",)),
 }
 _p3_cells = list(itertools.product(
     (False, True),  # hybrid source
@@ -9546,6 +9548,7 @@ _dc_expected = {
     const.CONF_DHW_INLET_ENTITY: "temperature",
     const.CONF_BUFFER_ROOM_TEMP_ENTITY: "temperature",
     const.CONF_INDOOR_HUMIDITY_ENTITY: "humidity",
+    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: "temperature",
     const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "temperature",
     const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "power",
     const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "temperature",
