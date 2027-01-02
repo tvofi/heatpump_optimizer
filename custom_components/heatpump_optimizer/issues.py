@@ -226,6 +226,12 @@ def keep(hass: Any, issue_id: str, entry_id: str | None) -> bool:
     return True
 
 
+def placeholder(hass: Any, issue_id: str, entry_id: str | None, name: str) -> str | None:
+    """What a standing notice says for ``name`` in its text."""
+    row = ir.async_get(hass).issues.get((DOMAIN, notice_id(issue_id, entry_id)))
+    return (row.translation_placeholders or {}).get(name) if row is not None else None
+
+
 def clear_unraised(hass: Any, entry_id: str) -> None:
     """Clear what the load before left up and this one, a whole cycle in, has not raised again.
 

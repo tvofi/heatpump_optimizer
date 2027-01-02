@@ -13204,14 +13204,44 @@ R.check(
 )
 
 
-class _SfPump:
-    """An arbiter's coordinator: one hot-water set-point written a while ago, and what the pump reads."""
+_SF_SLOTS = {"space_setpoint_entity": "number.space", "dhw_setpoint_entity": "number.dhw"}
 
-    def __init__(self, hass):
-        self.hass, self.entry = hass, FakeEntry(entry_id="k")
+
+class _SfPump:
+    """An arbiter's coordinator with ``config``'s slots."""
+
+    def __init__(self, hass, config=_SF_SLOTS):
+        self.hass, self.entry, self.config = hass, FakeEntry(entry_id="k"), config
 
     def arbiter_inputs(self):
-        return _SfNS(hass=self.hass, config={}, entry_id="k")
+        return _SfNS(hass=self.hass, config=self.config, entry_id="k")
+
+
+def _sf_hold(pump, taken):
+    """One pass over the writes the pump took: ``taken`` by slot."""
+    now, real = _sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc), (_sf_arb._settled, _sf_arb._observed)
+    _sf_arb.state_for(pump).written = {slot: (value, now - _sf_td(hours=1)) for slot, value in taken.items()}
+    _sf_arb._settled, _sf_arb._observed = (lambda *_a: True), (lambda _inp, slot: taken[slot])
+    try:
+        _sf_arb.hold(pump, now)
+    finally:
+        _sf_arb._settled, _sf_arb._observed = real
+
+
+def _sf_slot_cleared(config):
+    """Whether the ignored-write notice on the hot-water set-point is up, one pass after a reload onto ``config``."""
+    hass = _SfHass({})
+    _sf_issues.set_issue(hass, "pump_write_ignored", True, placeholders={"entity": "number.dhw"}, entry_id="k")
+    _sf_issues.release(hass, "k")
+    _sf_hold(_SfPump(hass, config), {})
+    _sf_issues.clear_unraised(hass, "k")
+    return "pump_write_ignored" in _sf_up(hass)
+
+
+_sf_slotted = [_sf_slot_cleared(config) for config in (
+    _SF_SLOTS, {"space_setpoint_entity": "number.space"}, {"dhw_setpoint_entity": "number.other"}, {"space_setpoint_entity": "number.dhw"})]
+R.check("an ignored write's notice goes once no slot names its entity; null control: while one does, it stands",
+        _sf_slotted == [True, False, False, True], f"{_sf_slotted}")
 
 
 def _sf_kept_by():
@@ -13265,17 +13295,7 @@ def _sf_kept_by():
 
     def ignored(hass):
         pump = _SfPump(hass)
-        now = _sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc)
-
-        def step(good):
-            _sf_arb.state_for(pump).written["dhw_setpoint"] = (50.0, now - _sf_td(hours=1))
-            real = _sf_arb._settled, _sf_arb._observed
-            _sf_arb._settled, _sf_arb._observed = (lambda *_a: True), (lambda *_a: 50.0 if good else None)
-            try:
-                _sf_arb.hold(pump, now)
-            finally:
-                _sf_arb._settled, _sf_arb._observed = real
-        return step
+        return lambda good: _sf_hold(pump, {"space_setpoint": 21.0, **({"dhw_setpoint": 50.0} if good else {})})
 
     return {"pump_mode_unreadable": mode, "floor_return_silent": floor, "solve_shortened": shortened,
             "no_plan_after_start": unplanned, "dhw_disinfection_reverted": reverted, "pump_mode_cooling": cooling,
@@ -13286,7 +13306,7 @@ def _sf_slow(issue_id, writer, up):
     """Whether ``issue_id`` is up after two cycles that cannot tell, and after one that reads the cause gone; ``up``: it was before the reload."""
     hass = _SfHass({})
     if up:
-        _sf_issues.set_issue(hass, issue_id, True, entry_id="k")
+        _sf_issues.set_issue(hass, issue_id, True, placeholders={"entity": "number.dhw"}, entry_id="k")
         _sf_issues.release(hass, "k")
     step, seen = writer(hass), []
     for good in (None, None, True):
