@@ -28,6 +28,15 @@ async function open({ lang = "en", text = 100, theme = "light", view = "family",
   }, [lang, texts[lang], theme === "dark", view, refuse]);
   return { page, ctx, measure: (v) => page.evaluate((x) => window.measure(x), v) };
 }
+if (process.env.LOOK) { // where everything stands in one home, and what runs past its own box
+  for (const text of SIZES) for (const lang of langs) { const p = await open({ lang, text }); const r = await p.page.evaluate((v) => { const k = window.mount(v).shadowRoot.querySelector("ha-card"), box = (e) => e.getBoundingClientRect(), edge = box(k).right, top = box(k).top, house = box(k.querySelector(".fam-house")).height, b = [...k.querySelectorAll(".fam-btn")];
+      const say = (e) => `<${e.tagName.toLowerCase()} ${e.getAttribute("class") || ""}> "${e.children.length ? "" : e.textContent.slice(0, 46)}" x${Math.round(box(e).left)} y${Math.round(box(e).top - top)} w${Math.round(box(e).width)} h${Math.round(box(e).height)}`;
+      const all = [...k.querySelectorAll("*")].filter((e) => e.tagName !== "STYLE" && box(e).width);
+      return { rows: new Set(b.map((e) => Math.round(box(e).top))).size, last: Math.round(box(b.at(-1)).bottom - top - house), all: all.filter((e) => !e.children.length && e.tagName !== "path").map(say),
+        past: all.filter((e) => box(e).right > edge + 0.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline")).map((e) => `${say(e)} text ${e.scrollWidth} in ${e.clientWidth}, past the card ${Math.round(box(e).right - edge)}`) }; }, HOMES[process.env.LOOK]);
+    console.log(`${text}% ${lang}: rows ${r.rows}, to last ${r.last}, past ${r.past.length}`); if (lang === "sv") r.past.forEach((x) => console.log("   past", x)); if (lang === "sv" && process.env.ALL) r.all.forEach((x) => console.log("   ", x)); await p.ctx.close(); }
+  await browser.close(); process.exit(0);
+}
 for (const text of SIZES) for (const lang of langs) { const p = await open({ lang, text }); for (const name of Object.keys(HOMES)) ((got[name] ??= {})[text] ??= []).push([lang, await p.measure(HOMES[name])]); await p.ctx.close(); }
 console.log("home | text | height without the house: to the last button, whole card (least-most over six languages)");
 for (const name of Object.keys(HOMES)) for (const text of SIZES) { const row = got[name][text], all = (k) => row.map(([, m]) => m[k]), span = (k) => `${Math.min(...all(k))}-${Math.max(...all(k))}`;
