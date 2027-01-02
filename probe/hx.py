@@ -6,6 +6,8 @@ from homeassistant.const import __version__ as VERSION
 from homeassistant.setup import async_setup_component
 
 LOG = []
+DELAY = 0
+FROZEN = ("unavailable",)  # a service call does not bring an unavailable switch back
 class Keep(logging.Handler):
     def emit(self, record):
         if record.levelno >= logging.WARNING:
@@ -24,8 +26,13 @@ async def boot(blueprint_file, name, inputs, calls, states=None, started=True, b
     loader.async_setup(hass)
     hass.config_entries = config_entries.ConfigEntries(hass, {})
     await bootstrap.async_load_base_functionality(hass)
-    def rec(call):
+    async def rec(call):
         calls.append((call.domain, call.service, dict(call.data)))
+        if call.domain == "switch":
+            if DELAY: await asyncio.sleep(DELAY)
+            ids = call.data.get("entity_id")
+            for e in ids if isinstance(ids, list) else [ids]:
+                if hass.states.get(e) and hass.states.get(e).state not in FROZEN: hass.states.async_set(e, call.service[5:])
     for d, s in (("switch", "turn_on"), ("switch", "turn_off"), ("heatpump_optimizer", "set_mode"),
                  ("notify", "persistent_notification"), ("notify", "send_message")):
         hass.services.async_register(d, s, rec)

@@ -17,15 +17,21 @@ DAYS={
  "6h at 2.0 (16-22), 18h at 1.0": hours(lambda h: 2.0 if 16<=h<22 else 1.0),
  "8h at 2.0, 16h at 1.0": hours(lambda h: 2.0 if 14<=h<22 else 1.0),
  "day 16h at 2.0, night 8h at 1.0": hours(lambda h: 2.0 if 6<=h<22 else 1.0),
+ "1h at 0.9 (3-4), 4h at 2.0 (17-21), 19h at 1.0": hours(lambda h: 0.9 if h==3 else 2.0 if 17<=h<21 else 1.0),
+ "flat 1.0": hours(lambda h: 1.0),
  "spot-like, all hours differ": [0.61,0.55,0.52,0.50,0.53,0.66,0.92,1.35,1.48,1.22,1.05,0.97,0.90,0.86,0.89,1.01,1.38,1.77,1.92,1.66,1.24,0.99,0.80,0.69],
 }
+import inspect
+class Owner: pass
+OWN=Owner()
+RANK=(lambda c,rs,n: price_now(OWN,c,rs,n,lambda at:0.0)) if "owner" in inspect.signature(price_now).parameters else (lambda c,rs,n: price_now(c,rs,n,lambda at:0.0))
 out={}
 for name,p in DAYS.items():
     rows=[{"total":p[i%24],"starts_at":(D0+timedelta(hours=i)).isoformat()} for i in range(72)]
     seq=[]
     for q in range(0,48*4):
         now=D0+timedelta(minutes=15*q); cur=p[(q//4)%24]
-        r=price_now(cur,rows,now,lambda at:0.0)
+        r=RANK(cur,rows,now)
         seq.append((now.isoformat(),cur,r["price_day_rank"]))
     out[name]=seq
 json.dump(out,open(os.environ["PROBE_TMP"]+"/ranks.json","w"))
