@@ -49,9 +49,9 @@ One solve of a winter day, 3.2 kW held: kWh of heating, coldest planned zone in 
 | wood stove, four-way valve | 15.5, 17.0; 16.6, 16.9 | 11.4, 17.0; 0.0, 15.5 |
 | one tank for both | 14.9, 19.3; 12.6, 19.3 | 12.4, 19.2; 0.0, 18.1 |
 
-**With that limit the plan is now today's, step for step**, in all eleven kinds of house; so it is with 2.5 kW all day, at night or in the evening (`spike/limits.txt`). The review's capped floor house equals main in every quarter of an hour of its closed loop; round 1 gave it 16.1 kWh for 17.5.
+**With that limit the plan is now today's, step for step**, in all eleven kinds of house, and in the seven run with 2.5 kW all day, at night or in the evening (`spike/limits.txt`). The review's capped floor house equals main in every quarter of an hour of its closed loop; round 1 gave it 16.1 kWh for 17.5.
 
-With every limit over the level the plan is on the level. Whole runs swing a house more: the coldest planned zone moves by -0.22 to +0.12 K, and two zones at 4.0 kW plan 16.84, minimum 17.0.
+With every limit over the level the plan is on the level. Whole runs swing a house more: the coldest planned zone moves by -0.22 to +0.12 K, and two zones at 4.0 kW plan 16.84, minimum 17.0; in the closed loop that house held no level and kept 17.02, as today.
 
 The cost: while a limit under the level stands anywhere in the horizon, the house gains nothing and its plan misses as today. What such a limit means is for R13-CAPS-AND-FLOORS.
 
@@ -84,10 +84,10 @@ Closed loop: real solver, real arbiter, a house and a pump of their own (`spike/
 | floor, 1 day: 0.5 K step; hysteresis read; return unit | 5.2 to 0.8; 4.2 to 0.2; 12.2 to 7.6 | +0.05 each, of 20 | 1 to 1; 1 to 1; 1 to 2 |
 | 1 day: 0.1 K step; light; two zones; floor with hot water; shoulder season | same | 0.00 | same |
 | 1 day: second heat source; wood stove, four-way valve; one tank for both (to midnight) | 10.6; 5.8; 7.8: same | 0.00 | 20; 7; 2: same |
-| floor, 2.5 kW from 22 to 06, 1 day | 0.2 to 0.2 | 0.00 of 18 | 1 to 1 |
+| 1 day: floor, 2.5 kW from 22 to 06; two zones, 4.0 kW | 0.2; 6.4: same | 0.00 | 1; 20: same |
 | radiators, 4.0 kW, 1 day | 5.1 to 2.5 | -0.81 of 22 | 1 to 3 |
 
-Cost is the bill, comfort and the heat left at the end, in the currency of the prices. The three houses the review missed hold next to no level (1 of 132 solves): there these rows are the null control, and the one-solve table shows what a level does. No house was under its minimum temperature, nor a tank colder by more than 0.6 K. One row moves by 1 to 3 % with the solve minute, so only the repeated rows weigh. All rows: `spike/rows.txt`.
+Cost is the bill, comfort and the heat left at the end, in the currency of the prices. The three houses the review missed hold next to no level (1 of 132 solves): there these rows are the null control, and the one-solve table shows what a level does. No house was under its minimum temperature, nor a tank colder by more than 0.6 K. One row moves by 1 to 3 % with the solve minute, so only the repeated rows weigh. All rows: `spike/rows.txt`. Not run: solar collectors, an upper zone fed past the valve, hot water beside two zones or a valve, a second solve minute for the last three rows; `run_level` does not look at the kind of house.
 
 The finder's harness: mean 0.960 kW over a fixed plan of 2.0 at 1 K, as today, since the loop's writes do not change; over the lowest level the next solve may book 0.120 (0.5 K: 0.600 and 0.120; 0.1 K: 0.080 and 0.080).
 
@@ -132,6 +132,6 @@ For the fixer: 15 minutes is a chosen figure; count a late meter from its report
 
 ## Cost and order
 
-Architecture score against `cac7ac6edc`: 0.0000, neutral; the coordinator's footprint stays at 2068. Two pull requests: commit 1, then 2 to 4; after the hold ledger, before R13-SAFE-STOP. Needed from the write door: `_loop_due`, `_loop_landed` and `_note_sent` as at `ef20ecc172`, `SETPOINT_TOLERANCE` in `const.py`; from the hold ledger: `held.dropped` or its successor takes what a loop write replaced. R13-NZONE-ACTUATION gets a settled loop: the room shift enters `LoopPass.water_c`, nowhere else. Class `N-step-grid`: the sweep finds no unsnapped write before or after; the other writers hold no run, so the fault has no sibling there.
+Architecture score against `cac7ac6edc`: 0.0000, neutral; the coordinator's footprint stays at 2068; `tests/structure.py` finds no row over its budget and three better. Two pull requests: commit 1, then 2 to 4; after the hold ledger, before R13-SAFE-STOP. Needed from the write door: `_loop_due`, `_loop_landed` and `_note_sent` as at `ef20ecc172`, `SETPOINT_TOLERANCE` in `const.py`; from the hold ledger: `held.dropped` or its successor takes what a loop write replaced. R13-NZONE-ACTUATION gets a settled loop: the room shift enters `LoopPass.water_c`, nowhere else. Class `N-step-grid`: the sweep finds no unsnapped write before or after; the other writers hold no run, so the fault has no sibling there.
 
 To run the spike: `spike/sketch.patch` at `cac7ac6edc` (at `ef20ecc172` only import lines and the old place of `SETPOINT_TOLERANCE` need merging), `spike/*.py` in `dev/audit/harnesses/`. The finished tree is `design/r13-power-loop-wip`.

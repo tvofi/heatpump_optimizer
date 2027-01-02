@@ -192,7 +192,7 @@ c-heavy
   clamp      over   9.0 under   5.8 kWh  40.0 starts  2 d_cost +0.06 of 40.2 bill -0.97 under_h 0.0 above 0.00 dhw None s/solve 2.4
 
 # Round 2. rule: the level only where no limit of the horizon lies under it. now: round 1's shape.
-# capnight-floor: 2.5 kW from 22 to 06; cap40-radiators: 4.0 kW all day; the others: no limit.
+# capnight-floor: 2.5 kW from 22 to 06; cap40-radiators, cap40-two_zone: 4.0 kW all day; the others: no limit.
 capnight-floor (floor/winter_moderate, 24 h)
   main  over   0.2 under   0.1 kWh  17.5 starts  1 d_cost +0.00 of 18.3 bill +0.00 under_h 0.0 coldest 18.88 mean 19.72 solves on a level 0 of 48, longest 0.0 h  s/solve 0.5
   now   over   0.2 under   0.3 kWh  16.1 starts  2 d_cost +0.16 of 18.3 bill -1.38 under_h 0.0 coldest 18.67 mean 19.52 solves on a level 1 of 48, longest 0.5 h [2.5] s/solve 0.5
@@ -209,3 +209,6 @@ wood-0 (wood_4way/winter_moderate, 24 h)
 combi-0 (combi/winter_moderate, 18 h)
   main  over   7.8 under   0.0 kWh   9.2 starts  2 d_cost +0.00 of 14.7 bill +0.00 under_h 0.0 coldest 19.09 mean 19.85 tank 49.9 solves on a level 0 of 36, longest 0.0 h  s/solve 26.3
   now   over   7.8 under   0.0 kWh   9.2 starts  2 d_cost +0.00 of 14.7 bill +0.00 under_h 0.0 coldest 19.09 mean 19.85 tank 49.9 solves on a level 0 of 36, longest 0.0 h [] s/solve 31.6
+cap40-two_zone (two_zone/winter_moderate, 24 h)
+  main  over   6.4 under   8.9 kWh  27.6 starts 20 d_cost +0.00 of 33.9 bill +0.00 under_h 0.0 coldest 17.02 mean 18.75 solves on a level 0 of 48, longest 0.0 h  s/solve 7.5
+  rule  over   6.4 under   8.9 kWh  27.6 starts 20 d_cost +0.00 of 33.9 bill +0.00 under_h 0.0 coldest 17.02 mean 18.75 solves on a level 0 of 48, longest 0.0 h [] s/solve 9.7
