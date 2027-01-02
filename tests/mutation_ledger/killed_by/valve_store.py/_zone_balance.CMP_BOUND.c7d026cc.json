@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_zone_balance CMP_BOUND c7d026cc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    series = np.where(on_slab, np.divide(ua * k_slab, into_slab + k_slab, out=np.zeros_like(ua), where=on_slab & (k_slab > 0.0)), ua)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`series = np.where(on_slab, np.divide(ua * k_slab, into_slab + k_slab, out=np.zeros_like(ua), where=on_slab & (k_slab >= 0.0)), ua)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -648,12 +648,13 @@ def house_temperatures(
 
     The room is the groups by area and the slab the slabs by mass, ``None``
     where no group has one. The two floors are the first two groups, or the
-    only one twice.
+    only one twice. A single group's slab is the house's as it stands: weighed
+    and divided by its own mass it ends on another float.
     """
     slab_mass = zones.c_slab.sum()
     return (
         _weighted_sum_last(air, zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
-        _weighted_sum_last(slab, zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
+        None if slab_mass <= 0.0 else slab[..., 0] if slab.shape[-1] == 1 else _weighted_sum_last(slab, zones.c_slab) / slab_mass,
     )
 
 

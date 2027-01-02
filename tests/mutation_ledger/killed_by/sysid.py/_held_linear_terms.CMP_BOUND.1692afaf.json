@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_linear_terms CMP_BOUND 1692afaf",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab >= 0.0)), ua)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

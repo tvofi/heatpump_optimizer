@@ -299,7 +299,7 @@ def price_steps(now: datetime, reads: PriceReads) -> list[QuotedRow]:
 
 def _refilled(row: PriceRow, reads: PriceReads) -> PriceRow:
     """``row`` with a price unpublished at capture looked up once more."""
-    start, spot, fee, scenario, surplus = row
+    start, spot, fee, _, surplus = row
     if spot is None and (known := reads.spots([start])):
         return start, known[0], fee, reads.scenario(known[0], start), surplus
     return row

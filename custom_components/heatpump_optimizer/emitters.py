@@ -673,10 +673,15 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
 
 
+def in_series(ua: float, k_slab: float) -> float:
+    """The conductance of a circuit and the slab it heats, one behind the other, kW/K; ``valve_store.through_slab`` for arrays."""
+    return ua * k_slab / (ua + k_slab)
+
+
 def through_slabs(house: House, uas: list[float]) -> list[Any]:
     """The conductance from the water to each zone's air, kW/K: its circuits', one that heats a slab in series with it."""
     return zone_heat(house, [
-        ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
+        ua if c.slab is None else in_series(ua, c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
 
 
 def circuit_masses(p: ThermalParameters, circuits: tuple[Circuit, ...]) -> list[float]:

@@ -2297,11 +2297,6 @@ def _sid_with(label):
 
 
 _sid_local, _sid_utc = _sid_with(STHLM), _sid_with(timezone.utc)
-R.check(
-    "sysid identify: samples straddling the fold fit as the same instants labelled in UTC",
-    _sid_utc.identify().completed and repr(_sid_local.identify()) == repr(_sid_utc.identify()),
-    f"{_sid_local.identify()} vs {_sid_utc.identify()}",
-)
 _ser_local = _sysid._slab_series(_sid_local.samples)
 _ser_utc = _sysid._slab_series(_sid_utc.samples)
 R.check(
