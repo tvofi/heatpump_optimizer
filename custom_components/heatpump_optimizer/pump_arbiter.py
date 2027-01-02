@@ -443,18 +443,10 @@ def step_duty(result: Any, now: datetime) -> str | None:
 
 
 def own(coord: Any, signals: Any) -> Any:
-    """``signals`` with a heating mode marked as the arbiter's, not a block.
+    """``signals`` with a heating mode marked as the arbiter's, not a block ("not evidence" in the module text).
 
-    Under control, whichever of its three modes the pump reads is the
-    arbiter's step decision: its own last write, one it wrote before the
-    pump showed the next, or one from before a restart; anything else is
-    rewritten within a tick. With the optimizer off the reading blocks
-    again, since the pump is the person's then.
-
-    A capacity-limited reading the arbiter caused by holding the silent
-    switch is left on ``signals``. The learners skip that interval, which
-    is what the flag is for, and the reading is not a plan block: the
-    window's ceiling is already the solve's, and this flag adds none.
+    Any other mode is rewritten within a tick. With the optimizer off the reading blocks again, since the pump is the
+    person's then. A capacity-limited reading that holding the silent switch caused is left on ``signals``.
     """
     if not _controls(coord.arbiter_inputs()) or signals.mode.key not in _OWN_MODES:
         return signals
@@ -1270,8 +1262,7 @@ def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:
     finished, whose thermostat the plan has just satisfied, so it is the one
     least likely to start anything; Heating + DHW would arm both thermostats
     the plan kept off, and the other single duty arms the one it did not just
-    satisfy. The DHW-only lease keeps counting across idle (``_leased``).
-    A single duty the select does not offer is Heating + DHW, where offered.
+    satisfy. A single duty the select does not offer is Heating + DHW, where offered.
     """
     mode_state, duty = _slot_state(inp, "mode"), _disinfecting(inp, duty)
     if duty == "idle" or cooling_mode(inp):
@@ -1297,12 +1288,9 @@ def dhw_gated(coord: Any, reading: float | None) -> bool:
 def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     """The duty to serve now, or ``None`` for the baseline.
 
-    A boost adds its duty to the plan's step, not the baseline (tvofi,
-    2026-09-27): Heating + DHW would hand the other duty to the pump's own
-    thermostat for the boost's window, and when that duty runs is the
-    plan's. So Boost Space Heating is heating only, DHW boost hot water
-    only (leased like any), and ``both`` where the step or the other boost
-    wants the other duty too. Comfort and boost: ``manual_plan.fixed_duty``.
+    A boost adds its duty to the plan's step, not the baseline (tvofi, 2026-09-27): Heating + DHW would hand the other
+    duty to the pump's own thermostat for the boost's window, and when that duty runs is the plan's.
+    Comfort and boost: ``manual_plan.fixed_duty``.
     """
     if inp.mode in (MODE_BOOST, MODE_COMFORT):
         return manual_plan.fixed_duty(inp.mode, inp.action)
@@ -1772,24 +1760,21 @@ def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     return boost.unblocked(boost.held_for(coord), _planned_duty(coord, inp, now), now)
 
 
-def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
+def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, rec: Any = None) -> str | None:
     """The duty this pass serves, which its hot-water lease (:func:`_leased`) runs on: a both step's share, its
     block dropped again; a frost hold is space past any block (it protects the unit); a sweep's hot-water
     stand-down keeps ``duty`` (#3859)."""
     if state_for(coord).frost_holding:
         return "space"
-    return boost.unblocked(boost.held_for(coord), duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
+    return boost.unblocked(boost.held_for(coord), duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now, rec), now)
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
     """On a switch-on, write the step's mode while the switch still reads off (#3420, part E).
 
-    A pass writes nothing while the switch reads off (:func:`_pump_off`), so
-    without this the pump starts in the last duty. Only the mode: the
-    set-points the pump reports while off are its own, and the pass the
-    switch-on itself starts (:func:`_listen`) compares and writes them. A failed write is
-    logged by :func:`_write` and holds nothing: the switch follows at once.
-    A mode the select reads unlike the record is written again.
+    Only the mode: the set-points the pump reports while off are its own, and the pass the switch-on itself starts
+    (:func:`_listen`) compares and writes them. A failed write is logged by :func:`_write` and holds nothing: the
+    switch follows at once. A mode the select reads unlike the record is written again.
     """
     now, held = dt_util.now(), state_for(coord)
     if not on or duty_mode(coord.arbiter_inputs().config) != DUTY_CONTROL:
@@ -1834,8 +1819,27 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
 
 
 def served_kw(coord: Any, split: tuple[float, float]) -> float:
-    """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`)."""
-    return _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
+    """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`); 0 while :func:`barred`."""
+    return 0.0 if barred(coord, split) else _served_split_kw(
+        duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
+
+
+def barred(coord: Any, split: tuple[float, float]) -> bool:
+    """Whether the pump's mode serves one duty now and ``split`` books only the other, whose draw is then no command (#5209).
+
+    A minimum leg, a held disinfection and a sweep's stand-down for a cold tank serve another duty than the step's. The
+    duty is the one a pass at this instant serves, read on copies of what it latches. A shared step's action books both
+    (one level, #4654), a frost hold ends with the supply, an action cut for another step has no duty to compare with.
+    """
+    held, rec, booked, now = state_for(coord), duty_switch.record_for(coord), coord.arbiter_inputs(), dt_util.now()
+    if not _controls(booked) or held.frost_holding or held.step_cut not in (None, plan_step_start(now)):
+        return False
+    inp = _effective(rec, boost.held_for(coord), booked, now)
+    served = _leased(inp, copy.copy(held), _served(coord, inp, _step_duty(coord, inp, now), now, copy.copy(rec)), now)
+    other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}.get(_mode_for(inp, served) or "")
+    floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
+    books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
+    return books == other
 
 
 def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
@@ -1851,16 +1855,12 @@ def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float
     return split[0] + (split[1] if served else 0.0)
 
 
-def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
+def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, rec: Any = None) -> str | None:
     """The duty the plan step serves now: ``duty_switch.served_leg``, its legs and minimum legs.
 
-    Hot water goes first unless ``duty_switch`` has learned that only the
-    switch from hot water to heating stops the compressor; the order, and
-    whether the first duty keeps the whole step, is its latched decision.
-
-    Heating + DHW leaves the split to the pump's own two thermostats (tvofi,
-    2026-09-27). The share is the step's hot-water power over its total.
-    A boost, block, disinfection hold or non-plan mode keeps ``duty`` (a sweep's stand-down: :func:`_served`).
+    Heating + DHW would leave the split to the pump's own two thermostats (tvofi, 2026-09-27). A boost, block,
+    disinfection hold or non-plan mode keeps ``duty`` (a sweep's stand-down: :func:`_served`). The leg served is
+    latched on ``rec``: the pump's own record, or a reader's copy (:func:`barred`).
     """
     held = boost.held_for(coord)
     i = plan_step_index(inp.plan, now)
@@ -1868,7 +1868,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
             or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
-        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
+        rec or duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
         pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
 
 

@@ -64510,7 +64510,7 @@ def _p8s_watch(commanded_kw, reported_hz):
     )
     seen = []
     coord._freq_entity_reading = lambda: (reported_hz, 20.0, 120.0, _P8S_NUMBER)
-    coord._commanded_split = lambda: (commanded_kw, 0.0)
+    coord._current_action = {"power": commanded_kw}
     coord._freq_watchdog = _p8s_ns(
         note_report=lambda reported, active: seen.append(active) or False
     )

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._commanded_split RETURN_DEL d380eead",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return replace(self._pump_signals, mode_owned=False).plan_split(self._current_action)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
