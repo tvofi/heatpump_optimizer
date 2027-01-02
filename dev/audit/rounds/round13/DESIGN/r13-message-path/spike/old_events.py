@@ -1,4 +1,7 @@
 """The five old events over one seeded payload series, in a real core. usage: old_events.py <tree> <config dir>"""
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import asyncio,sys,json,random,datetime as dt,os
 sys.path.insert(0,sys.argv[1]+"/custom_components")
 from homeassistant import bootstrap,core,loader,config_entries

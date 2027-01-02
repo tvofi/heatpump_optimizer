@@ -1,4 +1,7 @@
 """Which Off windows leave a dead pump unfound: the rule for `cold_unwatched` against the real step(). usage: windows.py <tree with the sketch>"""
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import sys; sys.path.insert(0, sys.argv[1]+"/custom_components")
 from datetime import datetime, timedelta, timezone
 from heatpump_optimizer import cold_watch as cw, quiet_windows as q

@@ -7,6 +7,9 @@ start: normal | hung (an integration's start task never ends) | stopped (Home As
 rule: reviewed (the sync runs from the set-up on) | started (at the started event) | first (the same, its
       listener older than the automations') | note (ARMED_S after it, here 3 s; 60: as written)
 """
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import asyncio, dataclasses, datetime as dt, json, logging, os, shutil, sys, time
 
 tree, seed, blueprint, root, start, rule = sys.argv[1:7]

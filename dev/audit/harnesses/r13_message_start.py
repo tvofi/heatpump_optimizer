@@ -14,12 +14,16 @@ of 60 s after the start (``notifier.ARMED_S``) is 3 s here, and a look notice's 
 """
 from __future__ import annotations
 
+import os
+
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
+
 import argparse
 import asyncio
 import datetime as dt
 import json
 import logging
-import os
 import shutil
 import sys
 import tempfile

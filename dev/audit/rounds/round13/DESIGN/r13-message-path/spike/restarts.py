@@ -2,6 +2,9 @@
 
 usage: restarts.py <tree with the sketch> <empty config dir> [SETTLE_S to try, 0 = none]
 """
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import asyncio, datetime as dt, json, logging, os, sys
 sys.path.insert(0, sys.argv[1]+"/custom_components")
 from homeassistant import bootstrap, config_entries, core, loader
