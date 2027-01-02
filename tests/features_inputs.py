@@ -7423,7 +7423,8 @@ _ZT_AWAY = FakeState("unavailable")
 _ZT_OLD = FakeState("17.0", unit="°C", last_updated=_ZT_NOW - timedelta(hours=40))
 _ZT_CASES = {
     "all": {}, "one away": {"sensor.attic": _ZT_AWAY}, "one stale": {"sensor.store": _ZT_OLD}, "one implausible": {"sensor.store": 85.0},
-    "both away": {"sensor.attic": _ZT_AWAY, "sensor.store": _ZT_AWAY}, "no indoor": {"sensor.indoor": _ZT_AWAY}}
+    "both away": {"sensor.attic": _ZT_AWAY, "sensor.store": _ZT_AWAY}, "no indoor": {"sensor.indoor": _ZT_AWAY},
+    "old indoor": {"sensor.indoor": _ZT_OLD}}
 try:
     _zt_held, _zt_starts, _zt_watch = asyncio.run(_zt_cycles(_ZT_COLD, 2, solve=True))
     _zt_read = {name: asyncio.run(_zt_cycles({**_ZT_COLD, **more}, 1))[0][0] for name, more in _ZT_CASES.items()}
@@ -7441,7 +7442,7 @@ R.check("no learner takes a zone by its rooms: the splits still wait for a senso
 R.check("with one of two rooms away, stale or implausible the zone is the other one; with both away it starts at the indoor reading, as before",
         [_zt_read[k][2] for k in ("all", "one away", "one stale", "one implausible", "both away")] == [18.0, 17.0, 19.0, 19.0, 21.0], str(_zt_read))
 R.check("the hall is the indoor thermometer's while that reads, and its own room's while it does not",
-        [_zt_read[k] for k in ("all", "no indoor")] == [(21.0, 18.0, 18.0), (20.0, 18.0, 18.0)], str(_zt_read))
+        [_zt_read[k] for k in ("all", "no indoor", "old indoor")] == [(21.0, 18.0, 18.0)] + [(20.0, 18.0, 18.0)] * 2, str(_zt_read))
 
 _ZT_GROUPS = (_ZtGroup("a", "A", rooms=("r.a",)), _ZtGroup("b", "B", rooms=("r.b", "r.c", "r.d")), _ZtGroup("c", "C"),
               _ZtGroup("d", "D", rooms=("r.b",), sensor_entity="sensor.d"), _ZtGroup("e", "E", rooms=("r.b",), sensor_entity="sensor.gone"))
