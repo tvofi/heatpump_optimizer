@@ -30,3 +30,4 @@
 1798867208 HB alive
 1798867348 HB waits for done-k
 1798867637 CKPT rules taken out alone read; the single-rule variant runs snapshot aaf0a9230ca2
+1798867642 HB waits for done-m
