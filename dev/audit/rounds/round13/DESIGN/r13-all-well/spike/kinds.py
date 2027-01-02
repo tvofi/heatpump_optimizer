@@ -6,6 +6,7 @@ import itertools, json, pathlib, sys
 import all_well as aw
 from custom_components.heatpump_optimizer import const as K, messages, notifier
 from custom_components.heatpump_optimizer.entry_config import EntryConfig
+from custom_components.heatpump_optimizer.thermal_model import probe_install
 
 ROOT = pathlib.Path(__file__).resolve().parents[7]
 COMP = ROOT / 'custom_components' / 'heatpump_optimizer'
@@ -42,14 +43,17 @@ KINDS = {
     'no room sensor': {},
     'room sensor, pump off most of the day': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_QUIET_OFF_WINDOWS: '05:00-23:00'},
     'room sensor, a switch': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_HEAT_PUMP_SWITCH_ENTITY: 'switch.p'},
+    'no power or heat meter': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_POWER_ENTITY: None},
     'no hot water': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_DHW_ENABLED: False},
 }
 for name, value in (('CONF_BUFFER_TANK_VOLUME', 500), ('CONF_WOOD_FURNACE_ENABLED', True), *(('CONF_MIXING_VALVE_MODE', v) for v in ('manual', 'smart_read', 'smart_write'))):
     KINDS[f"{name.removeprefix('CONF_').lower()} {value}"] = {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', getattr(K, name): value}
 MODES = ('auto', 'economy', 'comfort', 'boost', 'off')
-faults = 0
+faults = cases = 0
 print(f'{"":38s}' + ''.join(f'{m:>19s}' for m in MODES) + f'{"away":>19s}{"first weeks":>19s}{"just started":>19s}')
 for kind, conf in KINDS.items():
+    conf = {K.CONF_POWER_ENTITY: 'sensor.p', **conf}
+    meter = probe_install(conf); learns = meter.measured_power or meter.measured_heat     # the Health page's own rule (#2499)
     gap = notifier.cold_gap(EntryConfig.from_mapping(conf))
     measured = None if gap == 'cold_unwatched' else True
     base = {'measured': measured, 'notices': {gap: False} if gap else {}}
@@ -57,11 +61,11 @@ for kind, conf in KINDS.items():
     for m in MODES:
         row.append(aw.line(aw.Facts(solving=m in K.SOLVING_MODES, off=m == 'off', planned=m in K.SOLVING_MODES, **base)).state)
     row.append(aw.line(aw.Facts(away=True, **base)).state)
-    row.append(aw.line(aw.Facts(learned=False, **base)).state)
+    row.append(aw.line(aw.Facts(learned=not learns, **base)).state)
     row.append(aw.line(aw.Facts(planned=False, tried=False, **base)).state)
-    faults += sum(s in aw.ASKS for s in row)
+    faults += sum(s in aw.ASKS for s in row); cases += len(row)
     print(f'{kind:38s}' + ''.join(f'{s:>19s}' for s in row))
-print('healthy kinds and modes that ask something of the owner:', faults)
+print(len(KINDS), 'kinds,', cases, 'healthy cases; that ask something of the owner:', faults)
 
 print('== 4. the six recorded payloads of the gate: what the line reads from each, the plan given and not given')
 for p in sorted((ROOT / 'tests' / 'golden').glob('coord_*.json')):
@@ -70,7 +74,7 @@ for p in sorted((ROOT / 'tests' / 'golden').glob('coord_*.json')):
     weather = ('weather_entity',) if d.get('weather_forecast_stale_hours') is not None else ()
     kw = dict(solving=d['mode'] in K.SOLVING_MODES, off=d['mode'] == 'off', silent=silent + weather, away=bool(d.get('away_active')),
               measured=True if d.get('indoor_temperature') is not None else None,
-              learned=bool(d.get('house_heat_loss_learned')) or ((d.get('learner_progress') or {}).get('house') or {}).get('phase') == 'off')
+              learned=bool(d.get('house_heat_loss_learned')))
     print(f'{p.stem:28s} mode {d["mode"]:8s} silent {silent + weather}',
           '| no plan, not tried:', aw.line(aw.Facts(planned=False, tried=False, **kw)).state, '| a plan:', aw.line(aw.Facts(**kw)).state)
 

@@ -46,7 +46,7 @@ class Facts(NamedTuple):
     silent: tuple[str, ...] = ()       #: input slots that give no usable reading now
     notices: Mapping[str, bool] = {}   #: what stands, by id: does the owner ignore it
     away: bool = False
-    learned: bool = True               #: the house's heat loss is measured (``house_heat_loss_learned``)
+    learned: bool = True               #: the house's heat loss is measured, or no meter is there to measure it by (``probe_install``)
 
 
 class Line(NamedTuple):

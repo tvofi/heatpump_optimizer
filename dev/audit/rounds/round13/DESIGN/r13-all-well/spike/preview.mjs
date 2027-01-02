@@ -82,6 +82,23 @@ for (const theme of ["light", "dark"]) {
   await page.screenshot({ path: `${OUT}/phone-${theme}.png` });
   console.log("phone", theme, JSON.stringify(info)); await ctx.close();
 }
+// The line between its neighbours and its contrast, measured: header above, figures under it, saving over the whole row.
+for (const theme of ["light", "dark"]) for (const width of [320, 390, 900]) {
+  const { page, ctx } = await open({ theme, width, height: 900 });
+  const rows = await page.evaluate(([all]) => all.map(([key, states]) => {
+    const c = window.mount(document.body, states), r = c.shadowRoot, q = (s) => r.querySelector(s), box = (s) => q(s).getBoundingClientRect();
+    const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const lum = (v) => { const [a, b, d] = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a + 0.7152 * b + 0.0722 * d; };
+    const ratio = (x, y) => { const [a, b] = [lum(rgb(x)), lum(rgb(y))].sort((m, n) => n - m); return (a + 0.05) / (b + 0.05); };
+    const bg = getComputedStyle(q("ha-card")).backgroundColor, css = (s) => getComputedStyle(q(s)).color;
+    const out = { key, text: ratio(css(".aw-line"), bg), why: q(".aw-why") ? ratio(css(".aw-why"), bg) : 99, mark: ratio(css(".all-well svg"), bg),
+      above: box(".all-well").top - box(".header").bottom, below: box(".tiles").top - box(".all-well").bottom,
+      saving: box(".hl-savings").width / box(".hl-stats").width, score: !!q('[data-stat="score"]'), pill: q(".status-pill") ? q(".status-pill").dataset.status : null };
+    c.remove(); return out; }), [Object.keys(CASES).map((k) => [k, statesOf(k)])]);
+  const low = (k) => Math.min(...rows.map((r) => r[k])).toFixed(1);
+  console.log(`line ${theme} ${width}: contrast text ${low("text")}, cause ${low("why")}, mark ${low("mark")} | gap above ${low("above")}, below ${low("below")} px | saving's share of the row ${low("saving")}`
+    + ` | score on the front ${rows.some((r) => r.score)} | pill ${[...new Set(rows.map((r) => r.pill))].join(",")}`); await ctx.close();
+}
 // 2. the desktop, and the dialog's Health page with the score
 for (const theme of ["light", "dark"]) {
   const { page, ctx } = await open({ theme, width: 924, height: 660 });
