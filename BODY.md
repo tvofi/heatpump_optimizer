@@ -37,7 +37,7 @@ Refs #3800: its three named sites are behind the door. The class stays open, wit
 
 ## Head
 
-`@HEAD@`
+`8f403f067946546f05120d521fa65a422a21c96e`
 
 ## Figures
 
@@ -120,11 +120,11 @@ Process state (c): the process was followed and did not give the intended result
 
 ## Unpinned sites
 
-@PINS@
+none. The 157 sites this change adds are pinned, each killed by `tests/features_actuation.py`.
 
 ## Red checks
 
-@RED@
+none known: the branch has no pull request and no check runs yet, and the history of red checks was not read from the box it was written on.
 
 ## Forward-carry
 
