@@ -167,7 +167,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     (#1513): the temperature in degC, the wind in m/s, scaled here only.
     Windowed like one too (D1-s2-02): an absurd wind drops to ``None``, the
     consumers' 0.0. A temperature missing (an unavailable entity), unparseable
-    or absurd leaves nothing to fabricate from: no rows, so ``WeatherFeed.series``
+    or absurd leaves nothing to fabricate from: no rows, so ``WeatherFeed.trajectories``
     plans on the measured outdoor temperature, not an invented 5.0 C (#4492).
     """
     attrs = getattr(state, "attributes", None) or {}
@@ -210,7 +210,7 @@ def covering_forecast_row(
     )
     if not timed:
         # No timestamps anywhere: the same positional assumption
-        # `WeatherFeed.series` falls back to, which starts the series at now.
+        # `WeatherFeed.trajectories` falls back to, which starts the series at now.
         return forecast[0]
     starts = [ts for ts, _ in timed]
     index = 0 if now < starts[0] else covering_index(starts, now, timedelta(hours=1))
@@ -242,15 +242,15 @@ def forecast_reply_problem(rows: Rows, now: datetime, entity_id: str) -> str | N
 
 def _with_temperatures(rows: Rows, now: datetime) -> Rows:
     """``rows`` with each missing temperature read off its neighbours in time, the nearest one's past either end."""
-    values = [finite_float(row.get("temperature")) for row in rows]
-    if None not in values or not any(v is not None for v in values):
+    known = {i: t for i, row in enumerate(rows) if (t := finite_float(row.get("temperature"))) is not None}
+    if len(known) in (0, len(rows)):
         return rows
-    starts = [_row_start(row, now) for row in rows]
+    starts = [start for row in rows if (start := _row_start(row, now))]
     # Undated rows are hourly from now, by position, as the plan reads them.
-    at = [float(i) for i in range(len(rows))] if None in starts else [utc_elapsed_seconds(s, now) for s in starts if s]
-    known = sorted((a, v) for a, v in zip(at, values) if v is not None)
-    filled = np.interp(at, [a for a, _ in known], [v for _, v in known]).tolist()
-    return [row if value is not None else {**row, "temperature": t} for row, value, t in zip(rows, values, filled)]
+    at = [utc_elapsed_seconds(s, now) for s in starts] if len(starts) == len(rows) else [float(i) for i in range(len(rows))]
+    order = sorted(known, key=at.__getitem__)
+    filled = np.interp(at, [at[i] for i in order], [known[i] for i in order]).tolist()
+    return [row if i in known else {**row, "temperature": filled[i]} for i, row in enumerate(rows)]
 
 
 class WeatherFeed:
@@ -358,7 +358,7 @@ class WeatherFeed:
         value = finite_float(nearest[1])
         return value if value is not None and 0.0 <= value <= 100.0 else None
 
-    def series(
+    def trajectories(
         self, step_starts: Sequence[datetime], midnight: datetime, n_steps: int, state: Any, thermometer_c: float | None,
     ) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
         """Per-step outdoor temperature, wind, precipitation, irradiance

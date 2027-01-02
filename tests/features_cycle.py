@@ -2271,7 +2271,7 @@ try:
     R.check("null control: a whole reply is held as it came", _sf_weather([_sf_whole], 0.0)._weather.rows == _sf_rows(_sf_good)
             and _sf_wf._with_temperatures(_sf_whole, _SF_T0) is _sf_whole)
     R.check("no reader invents a temperature: a held row without one is left out of the series",
-            _sf_wf.WeatherFeed([{"temperature": None, "wind_speed": 9.0}, {"temperature": 2.0, "wind_speed": 1.0}]).series(
+            _sf_wf.WeatherFeed([{"temperature": None, "wind_speed": 9.0}, {"temperature": 2.0, "wind_speed": 1.0}]).trajectories(
                 [_SF_T0], _SF_T0, 4, None, None)[0] == [2.0] * 4)
 
     # A dead feed raises a notice: once it has failed six hours, until it answers.

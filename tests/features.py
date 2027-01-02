@@ -4189,7 +4189,7 @@ _wa = type(
     (),
     {
         "_weather_series": Coord._weather_series,
-        "_weather": WeatherFeed(),
+        "_weather": WeatherFeed(), "_current_state": None,
     },
 )()
 _wa._solar_radiation = 0.0
@@ -42415,7 +42415,7 @@ for _wx_key in ("solar_irradiance", "native_solar_irradiance"):
             _wx_hostile.weather_stale_hours(),
         ),
     )
-    _wx_solar = _wx_hostile._weather.series(
+    _wx_solar = _wx_hostile._weather.trajectories(
         [datetime.fromisoformat(r["datetime"]) for r in _wx_hostile._weather.rows], datetime.now(timezone.utc), 24, None, None)[3]
     R.check(
         "a non-numeric %s entry does not tear the solar series" % _wx_key,

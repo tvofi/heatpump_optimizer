@@ -30,7 +30,9 @@ from heatpump_optimizer.entry_config import EntryConfig
 from heatpump_optimizer.setpoint_check import ConfigNotices
 from heatpump_optimizer.open_meteo import IrradianceSeries, OpenMeteoSolar
 from heatpump_optimizer.optimizer import OptimizationConfig
+from heatpump_optimizer.price_feed import PriceFeed
 from heatpump_optimizer.price_model import PriceShapeLearner
+from heatpump_optimizer.weather_feed import WeatherFeed
 from heatpump_optimizer.thermal_model import ThermalState
 
 try:
@@ -76,6 +78,7 @@ def make_coordinator(open_meteo, weather_solar: float = 0.0, n_steps: int = 96):
     now = dt_util.now()
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     # Prices carry their hours: an untimestamped row is placed nowhere (R10 #2236).
+    c._price_feed, c._weather = PriceFeed(), WeatherFeed()
     c._price_feed.rows = [{"total": 1.0, "starts_at": (midnight + timedelta(hours=h)).isoformat()}
                  for h in range(48)]
     # An hourly weather forecast starting at the current hour, carrying its own

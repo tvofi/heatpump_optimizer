@@ -2372,7 +2372,7 @@ def _advance_interval(coord: Any, two_zone: bool, previous_time: datetime | None
     rooms.advance(coord, two_zone)
 
 
-def _event_memory(coord: Any) -> dict[str, Any]:
+def _event_memory(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     """What the learners' document also carries for the coordinator's detectors."""
     return {
         "immersion_events": list(coord._immersion.events),
@@ -2383,7 +2383,7 @@ def _event_memory(coord: Any) -> dict[str, Any]:
     }
 
 
-def _load_event_memory(coord: Any, stored: Mapping[str, Any]) -> None:
+def _load_event_memory(coord: HeatPumpOptimizerCoordinator, stored: Mapping[str, Any]) -> None:
     """The detectors' part of the document, read at the store's load alone, never at a rollback."""
     raw_events = stored.get("immersion_events")
     if isinstance(raw_events, list):
@@ -4373,9 +4373,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _weather_series(
         self, n_steps: int, midnight: datetime, step_offset: int
     ) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
-        """Per-step outdoor temperature, wind, rain, sun and humidity (``WeatherFeed.series``)."""
+        """Per-step outdoor temperature, wind, rain, sun and humidity (``WeatherFeed.trajectories``)."""
         health = getattr(self, "_input_health", None)
-        return self._weather.series(
+        return self._weather.trajectories(
             utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset), midnight, n_steps,
             getattr(self, "_ctx", self)._current_state, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None)
 
