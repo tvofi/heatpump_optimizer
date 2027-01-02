@@ -78,10 +78,18 @@ ATTRIBUTE_KEYS = frozenset({
     "temperature", "temperature_unit", "wind_speed", "wind_speed_unit",
     "precipitation", "precipitation_unit",
     "raw_today", "raw_tomorrow", "today", "tomorrow", "currency",
-    "min", "max", "start_time", "end_time",
+    "min", "max", "step", "min_temp", "max_temp", "target_temp_step", "assumed_state",
+    "start_time", "end_time",
     "hvac_action", "current_temperature", "heat_pump_on", "power_kw",
     "forecast", "forecast_unit", "forecast_kind",
 })
+#: What an entity states of itself and Home Assistant's recorder never stores: a select's
+#: options, and the range and the step of a set-point, by the domain that states them.
+_NUMBER_DECLARES = ("min", "max", "step")
+_TARGET_DECLARES = ("min_temp", "max_temp", "target_temp_step")
+DECLARED: dict[str, tuple[str, ...]] = {
+    "select": ("options",), "number": _NUMBER_DECLARES, "input_number": _NUMBER_DECLARES,
+    "climate": _TARGET_DECLARES, "water_heater": _TARGET_DECLARES}
 KEY = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)?$")  # a key, or an entity id
 #: A host followed by a path, with or without a scheme ("nas.example.se/cam").
 HOST_PATH = re.compile(r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/")
@@ -590,6 +598,13 @@ def _options(value: object) -> object:
             and not re.search(r"\d", v)]
 
 
+def _series_rows(value: list[Any]) -> list[Json]:
+    """The rows of a series that state more than a bare number, Tibber's ``startsAt`` as
+    the ``starts_at`` the product reads the same: a key with a capital leaves no document."""
+    return [{"starts_at" if key == "startsAt" else key: held for key, held in item.items()}
+            for item in value if isinstance(item, dict)]
+
+
 def _series(value: object) -> object:
     """A price series: rows of a time and a number, nothing else."""
     if value is None:
@@ -597,9 +612,7 @@ def _series(value: object) -> object:
     if not isinstance(value, list):
         return _DROP
     rows = []
-    for item in value:
-        if not isinstance(item, dict):
-            continue
+    for item in _series_rows(value):
         row = {k: v for k, v in item.items()
                if (k in SERIES_TIME_KEYS and isinstance(v, str) and ISO_TIME.match(v))
                or (k in SERIES_VALUE_KEYS and _number(v) is not _DROP)}
@@ -617,13 +630,15 @@ ATTRIBUTE_SHAPES: dict[str, Callable[[object], object]] = {
                           "wind_speed_unit", "precipitation_unit", "forecast_unit")},
     **{k: _snake for k in ("device_class", "state_class", "hvac_action", "forecast_kind")},
     **{k: _number for k in ("temperature", "wind_speed", "precipitation", "min",
-                            "max", "current_temperature", "power_kw")},
+                            "max", "step", "min_temp", "max_temp", "target_temp_step",
+                            "current_temperature", "power_kw")},
     **{k: _series for k in ("raw_today", "raw_tomorrow", "today", "tomorrow", "forecast")},
     "options": _options,
     "currency": lambda v: v if v is None or (isinstance(v, str) and CURRENCY.match(v)) else _DROP,
     "start_time": _time,
     "end_time": _time,
-    "heat_pump_on": lambda v: v if v is None or isinstance(v, bool) else _DROP,
+    **{k: lambda v: v if v is None or isinstance(v, bool) else _DROP
+       for k in ("heat_pump_on", "assumed_state")},
 }
 assert set(ATTRIBUTE_SHAPES) == ATTRIBUTE_KEYS
 
@@ -834,23 +849,55 @@ def withheld(entry: Json, doc: Json, conf: frozenset[str]) -> list[str]:
                    if key in conf and _carries_less(value, kept[section].get(key))})
 
 
-def unread(raw: Json, sealed: Json) -> dict[str, list[str]]:
-    """The entities of ``sealed`` with a state, or a select's option, that ``raw``, the
-    masked document it was sealed from, held and the rules for text refused."""
+def unstated(entity_id: str, rows: Iterable[list[Any]], live: Mapping[str, Any] | None) -> list[str]:
+    """The attributes the replay reads of ``entity_id`` that no row holds: those its ``live``
+    state states, or without one those its domain states (``DECLARED``)."""
+    held = {key for row in rows for key, value in (row[2] or {}).items() if value is not None}
+    wanted = set(DECLARED.get(entity_id.split(".", 1)[0], ())) if live is None else {
+        key for key in ATTRIBUTE_KEYS if live.get(key) not in (None, "", [], ())
+    } | {"forecast" for name, _spec in PV_FORECAST_SPELLING if live.get(name)}
+    return sorted(wanted - held)
+
+
+def _cut_series(before: Json, after: Json) -> set[str]:
+    """The price series of ``before`` that ``after`` holds with fewer rows."""
+    return {key for key, shape in ATTRIBUTE_SHAPES.items() if shape is _series and isinstance(before.get(key), list)
+            and len(_series_rows(before[key])) > len(after.get(key) or ())}
+
+
+def _lacking(eid: str, held: list[list[Any]], kept: list[list[Any]], live: Mapping[str, Any] | None) -> list[str]:
+    """The attributes of a mapped entity that its ``kept`` rows do not state, or hold cut short."""
+    return sorted({*unstated(eid, kept, live)}.union(
+        *(_cut_series(before[2], after[2]) for before, after in zip(held, kept) if before[2])))
+
+
+def unread(raw: Json, sealed: Json, live: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """What ``sealed`` lacks of the states it was made from, by entity: those with a state or
+    a select's option that ``raw``, the masked document, held and the rules for text refused
+    (``states``, ``options``); the mapped ones the recorder gave no row for (``unrecorded``);
+    and the ``attributes`` the replay reads that no row states, or a price series cut short.
+    ``live`` holds the attributes each entity has now, under its masked id."""
     rows = [(eid, before, after) for eid, held in raw["states"].items()
             for before, after in zip(held, sealed["states"][eid])]
+    lacking = {eid: _lacking(eid, raw["states"][eid], kept, live.get(eid))
+               for eid in sealed["inputs"] if (kept := sealed["states"].get(eid))}
     return {"states": sorted({eid for eid, before, after in rows if _carries_less(before[1], after[1])}),
             "options": sorted({eid for eid, before, after in rows
-                               if before[2] and _carries_less(before[2].get("options"), after[2].get("options"))})}
+                               if before[2] and _carries_less(before[2].get("options"), after[2].get("options"))}),
+            "unrecorded": [eid for eid in sealed["inputs"] if not sealed["states"].get(eid)],
+            "attributes": {eid: keys for eid, keys in lacking.items() if keys}}
 
 
-def with_options(rows: Iterable[list[Any]], options: object) -> list[list[Any]]:
-    """``state_rows``' rows with a select's option list on each row that carries
-    attributes and has none: the recorder never stores it, and a mode word can be read
-    only beside it (D15-s3-03)."""
-    return [[updated, state, {**attrs, "options": list(options)}
-             if options and isinstance(attrs, Mapping) and not attrs.get("options") else attrs, reported]
-            for updated, state, attrs, reported in rows] if isinstance(options, (list, tuple)) else list(rows)
+def with_declared(entity_id: str, rows: Iterable[list[Any]], live: Mapping[str, Any] | None) -> list[list[Any]]:
+    """``state_rows``' rows of ``entity_id`` with what it declares of itself (``DECLARED``) as
+    ``live`` states it, on each row that carries attributes and lacks it: the recorder never
+    stores it, and a mode word can be read only beside its options, a set-point be written
+    only on its own step and inside its own range (D15-s3-03)."""
+    said = {key: list(value) if isinstance(value, tuple) else value
+            for key in DECLARED.get(entity_id.split(".", 1)[0], ())
+            if (value := (live or {}).get(key)) not in (None, "", [], ())}
+    return [[updated, state, {**attrs, **{key: value for key, value in said.items() if attrs.get(key) in (None, [])}}
+             if isinstance(attrs, Mapping) else attrs, reported] for updated, state, attrs, reported in rows]
 
 
 # --- building the document ----------------------------------------------------

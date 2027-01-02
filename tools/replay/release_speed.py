@@ -188,6 +188,8 @@ def child(tree: Path, fixture: Path, plant: float) -> dict:
     out = replay.run_fixture(fixture, None)
     if not solves:
         raise SystemExit(f"no solve was seen on {fixture.name}: nothing measured")
+    if not (evals[0] or steps[0]):
+        raise SystemExit(f"the solves of {fixture.name} did no counted work: nothing to compare")
     return {"solve_ms": sum(s for s, _ in solves),
             "ref_ms": statistics.median(r for _, r in solves),
             "evals": evals[0], "dhw_steps": steps[0], "solves": len(solves), "cycles": out["cycles"]}

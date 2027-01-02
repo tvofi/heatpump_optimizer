@@ -90,6 +90,23 @@ def config_of(doc: dict) -> dict:
     return {**entry["data"], **(entry.get("options") or {})}
 
 
+def lacking_lines(doc: dict) -> list[str]:
+    """What a replay of ``doc`` runs without, each by its masked id: the mapped inputs with
+    no recorded row, the set-points whose range or step no row states, and what the
+    download itself names. An entity that states no step is written in whole steps, one
+    with no range anywhere: at home as well, where the entity states none there."""
+    from heatpump_optimizer.replay_doc import unstated
+
+    states, out = doc["states"], []
+    silent = [eid for eid in doc.get("inputs") or () if not states.get(eid)]
+    out.append(f"RESULT inputs_without_a_row={','.join(silent) or 'none'} unit=identifier")
+    for eid in doc.get("inputs") or ():
+        if states.get(eid) and (keys := unstated(eid, states[eid], None)):
+            out.append(f"NOT STATED {eid}: {', '.join(keys)}")
+    told = {name: held for name, held in (doc.get("withheld") or {}).items() if held}
+    return [*out, f"RESULT withheld={json.dumps(told, sort_keys=True)}"]
+
+
 # --- one id map ----------------------------------------------------------------
 
 
@@ -439,6 +456,14 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         ("home download: the issued prices are the newest solve's, without its fee, on the step it covered",
          told == [["2026-01-14T23:45:00+00:00", 9.0], ["2026-01-15T00:00:00+00:00", 1.0],
                   ["2026-01-15T00:15:00+00:00", 2.0]], str(told)),
+        ("home download: a replay says what it runs without: an input with no row, a set-point whose step "
+         "no row states, and what the download names itself",
+         lacking_lines({"inputs": ["number.a", "number.b", "sensor.c", "sensor.d"], "withheld": {
+             "settings": ["x"], "states": []}, "states": {"number.a": [["t", "1", {"min": 1, "max": 2}, None]], "sensor.d": [
+                 ["t", "1", {}, None]], "number.b": [["t", "1", {"min": 1, "max": 2, "step": 1}, None]], "sensor.c": []}})
+         == ["RESULT inputs_without_a_row=sensor.c unit=identifier", "NOT STATED number.a: step",
+             'RESULT withheld={"settings": ["x"]}']
+         and lacking_lines({"states": {}}) == ["RESULT inputs_without_a_row=none unit=identifier", "RESULT withheld={}"], ""),
         ("home download: a bundle with nothing to replay says what is missing",
          lacking == [None, "the bundle holds no replay half (its manifest says: no recorder is set up)",
                      "the replay half holds no recorded state"], str(lacking)),

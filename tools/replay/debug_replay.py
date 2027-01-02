@@ -261,35 +261,56 @@ def start_lines(bundle: dict, first: datetime, last: datetime) -> list[str]:
     return told
 
 
-def _main_cold_restart_check(replay_doc: dict) -> tuple[str, bool, str]:
-    """``main()``'s own output, in an interpreter of its own: restarts before the
-    window, at an instant between two of its cycles, after its last and at its end."""
+def _main_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
+    """``main()``'s own output, in an interpreter of its own: restarts before the window,
+    between two of its cycles, after its last and at its end; then the same day with no
+    row of the home's power meter."""
     import replay as replay_mod
+    from heatpump_optimizer.const import CONF_POWER_ENTITY
     start = datetime.fromisoformat(replay_doc["window"]["start"]).astimezone(
         timezone.utc) + timedelta(hours=2)
-    at = {m: (start + timedelta(minutes=m)).isoformat() for m in (-45, 10, 30, 45, 60)}
-    doc = {**replay_doc, "controls": {"cold_restarts": [at[m] for m in (60, 45, 10, -45)]}}
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "fixture.json"
-        path.write_text(json.dumps(doc))
-        proc = subprocess.run(
-            [sys.executable, str(Path(__file__).resolve()), "--fixture", str(path),
-             "--start", start.isoformat(), "--end", at[60], "--step-minutes", "30"],
-            capture_output=True, text=True, cwd=ROOT,
-            env=replay_mod.child_env("UTC"))  # the document's zone holds, not the caller's
-    lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT cold_restart")]
+    at = {m: (start + timedelta(minutes=m)).isoformat() for m in (-45, 10, 30, 75, 90)}
+    meter = home_download.config_of(replay_doc)[CONF_POWER_ENTITY]
+    runs = []
+    for changed in ({"controls": {"cold_restarts": [at[m] for m in (90, 75, 10, -45)]}},
+                    {"states": {**replay_doc["states"], meter: []}}):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.json"
+            path.write_text(json.dumps({**replay_doc, **changed}))
+            runs.append(subprocess.run(
+                [sys.executable, str(Path(__file__).resolve()), "--fixture", str(path),
+                 "--start", start.isoformat(), "--end", at[90], "--step-minutes", "30"],
+                capture_output=True, text=True, cwd=ROOT,
+                env=replay_mod.child_env("UTC")))  # the document's zone holds, not the caller's
+    (proc, said), (unmetered, told) = ((run, run.stdout.splitlines()) for run in runs)
+    lines = [ln for ln in said if ln.startswith("RESULT cold_restart")]
     replayed = [json.loads(ln.split("=", 1)[1]) for ln in lines
                 if ln.startswith("RESULT cold_restart=")]
-    return (
+    booked = [ln for ln in told if "booked" in ln or "without_a_row" in ln or "verdict" in ln]
+    return [(
         "debug replay: the command line prints one cold_restart line for the restart its window "
         "replays, names the one after the last cycle as not replayed, and neither for one "
         "before the window or at its end; run from a shell in UTC it replays in the home's zone",
-        proc.returncode == 0 and f"RESULT time_zone={replay_doc['time_zone']} unit=identifier" in proc.stdout.splitlines()
-        and "RESULT cycles=2 unit=count" in proc.stdout.splitlines()
+        proc.returncode == 0 and f"RESULT time_zone={replay_doc['time_zone']} unit=identifier" in said
+        and "RESULT cycles=3 unit=count" in said
         and [(row["t"], row["optimization_status"]) for row in replayed] == [(at[30], "not_run")]
         and [ln for ln in lines if not ln.startswith("RESULT cold_restart=")]
-        == [f"RESULT cold_restart_not_replayed={at[45]}"],
-        f"rc={proc.returncode} {lines} {proc.stderr.strip()[-300:]}")
+        == [f"RESULT cold_restart_not_replayed={at[75]}"],
+        f"rc={proc.returncode} {lines} {proc.stderr.strip()[-300:]}"),
+        ("debug replay: of a window's spans the one a restart cut open alone is left out of the booked "
+         "energy and cost, and the command line counts the spans it compared",
+         [ln for ln in said if "booked" in ln] == [
+             "RESULT booked=0 unit=count", "RESULT booked_energy_spans=1 of=2 unit=count",
+             "RESULT booked_cost_spans=1 of=2 unit=count"], str([ln for ln in said if "booked" in ln])),
+        ("debug replay: a home whose mapped power meter has no row does not pass: the command line names the "
+         "meter and each total that was compared over nothing",
+         unmetered.returncode == 1 and len(booked) == 7 and booked[:3] == [
+             "RESULT booked=2 unit=count", "RESULT booked_energy_spans=0 of=2 unit=count",
+             "RESULT booked_cost_spans=0 of=2 unit=count"]
+         and [ln.split(":")[0] for ln in booked[3:5]] == ["RESULT booked_line=cost", "RESULT booked_line=energy"]
+         and booked[5:] == [f"RESULT inputs_without_a_row={meter} unit=identifier",
+                            "RESULT smoke_verdict=fail unit=verdict"],
+         f"rc={unmetered.returncode} {booked} {unmetered.stderr.strip()[-300:]}")]
 
 
 def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
@@ -311,6 +332,7 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
             "price_model": {"days": [label]}, "accuracy": {"samples": []}, "comfort": curve,
             "defrost": None}, **extra}
 
+    told: list[str] = []  # what the last run printed of the booked totals and the download's gaps
     final = {f"{DOMAIN}_x_energy": {"total_energy_kwh": 9.0}, f"{DOMAIN}_x_thermal_learning": {"n": 99}}
     rows = [{"t": hours(count)} for count in (0.5, 20, 10)]
 
@@ -322,12 +344,15 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
         def seeded(doc, given, _step):
             seen.append((doc["window"], given))
             return {"cycles": cycles, "time_zone": "UTC", "counts": {**dict.fromkeys(JUDGED, 0), **(counts or {})},
-                    "results": {"agreement": []}, "cold_restarts": [], "cold_restarts_not_replayed": []}
+                    "results": {"agreement": [], "booked": ["energy: x"] if (counts or {}).get("booked") else []},
+                    "booked_spans": {"energy": [0, 3]}, "booked_waived": {"cost": "why"},
+                    "cold_restarts": [], "cold_restarts_not_replayed": []}
 
         with mock.patch.object(debug_ingest, "load_bundle", lambda _path: bundle), \
                 mock.patch.dict(globals(), run_seeded=seeded), contextlib.redirect_stdout(out):
             main(["--bundle", "B", *argv])
         lines = out.getvalue().splitlines()
+        told[:] = [ln for ln in lines if "booked" in ln or "withheld" in ln]
         return seen[0][1], [ln for ln in lines if "seed" in ln.lower()], lines[-1], held
 
     def verdict(word: str) -> str:
@@ -346,6 +371,7 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
     _, _, failed, _ = run([snap(1, 1)], *window, counts={"finite": 1})
     _, _, idle, _ = run([snap(1, 1)], *window, cycles=0)
     _, _, unbooked, _ = run([snap(1, 1)], *window, counts={"booked": 1})
+    unbooked_told = list(told)
     _, _, voided, _ = run([], *window, counts={"finite": 1})
     # One edge cut alone: the other half of ``cut`` reads the bundle's own edge.
     head_late, _, head_word, head_held = run([snap(7, 3)], "--start", hours(6))
@@ -377,7 +403,11 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
              "stop; controls.cold_restarts replays one"]
          and start_lines({}, start, end) == ["RESULT starts_in_window=0 unit=count"], ""),
         ("debug replay: a window that replayed no cycle, or whose booked cost is not the meter's, "
-         "does not pass", idle == unbooked == verdict("fail"), f"{idle} {unbooked}"),
+         "does not pass; the output counts the spans compared and names what was not judged, and why",
+         idle == unbooked == verdict("fail") and unbooked_told == [
+             "RESULT booked=1 unit=count", "RESULT booked_energy_spans=0 of=3 unit=count",
+             "NOT JUDGED booked cost: why", "RESULT booked_line=energy: x", "RESULT withheld={}"],
+         f"{idle} {unbooked} {unbooked_told}"),
         ("debug replay: a window cut by --start alone is void with no snapshot before it, and is "
          "seeded from one that is",
          head_late == head_held and head_word == verdict("void")
@@ -460,7 +490,7 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     cold = trim_replay({**replay, "controls": {"cold_restarts": [row["t"]]}},
                        start, start + timedelta(hours=2))
     return [
-        _main_cold_restart_check(replay),
+        *_main_checks(replay),
         *_seed_checks(replay),
         ("debug replay: a cold restart in the replay half survives the window's trim, and each "
          "one replayed prints one line; a run without any prints none",
@@ -543,6 +573,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"RESULT cycles={cycles} unit=count")
     for name in JUDGED:
         print(f"RESULT {name}={counts[name]} unit=count")
+    for name, (judged, spans) in verdict["booked_spans"].items():
+        print(f"RESULT booked_{name}_spans={judged} of={spans} unit=count")
+    for name, why in verdict["booked_waived"].items():
+        print(f"NOT JUDGED booked {name}: {why}")
+    for line in verdict["results"]["booked"]:
+        print(f"RESULT booked_line={line}")
+    for line in home_download.lacking_lines(replay_doc):
+        print(line)
     print(f"RESULT time_zone={verdict['time_zone']} unit=identifier")
     if not replay_doc.get("time_zone"):
         print("NO ZONE: the document names none, so its local times are read as UTC")

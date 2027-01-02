@@ -3875,7 +3875,7 @@ R.check(
 # -- R13-REPLAY-HOME: what the replay half keeps, and what it names -----------
 import logging  # noqa: E402
 import random  # noqa: E402
-from heatpump_optimizer import cop_law, dhw_schedule, diagnosis, grid_fee, presets  # noqa: E402
+from heatpump_optimizer import cop_law, dhw_schedule, diagnosis, grid_fee, presets, price_model  # noqa: E402
 
 _grammar_said = {
     "dhw_windows": "weekdays 6-08:30, Sa,Su 08:00\u201309:30", "dhw_windows_mon": "06:00-07:00",
@@ -3936,21 +3936,135 @@ R.check(
     f"{_pump} {_outdoor}",
 )
 R.check(
-    "a row's own option list and a row with no attributes of its own are left as they are",
-    replay_doc.with_options([["t", "a", {"options": ["x"]}, None], ["t", "b", None, None]], ["y"])
-    == [["t", "a", {"options": ["x"]}, None], ["t", "b", None, None]]
-    and replay_doc.with_options([["t", "a", {}, None]], None) == [["t", "a", {}, None]],
+    "a row's own option list, a row with no attributes of its own and a domain that declares "
+    "nothing are left as they are; a least value of nought is stated, an empty list is not",
+    replay_doc.with_declared("select.a", [["t", "a", {"options": ["x"]}, None], ["t", "b", None, None],
+                                          ["t", "c", {"options": []}, "r"]], {"options": ("y",)})
+    == [["t", "a", {"options": ["x"]}, None], ["t", "b", None, None], ["t", "c", {"options": ["y"]}, "r"]]
+    and replay_doc.with_declared("select.a", [["t", "a", {}, None]], None) == [["t", "a", {}, None]]
+    and replay_doc.with_declared("sensor.a", [["t", "1", {}, None]], {"options": ["x"]}) == [["t", "1", {}, None]]
+    and replay_doc.with_declared("number.a", [["t", "1", {"max": 9}, None]], {"min": 0, "max": 5, "step": None})
+    == [["t", "1", {"max": 9, "min": 0}, None]],
 )
 
 
 _held = {"sensor.a": [["t", "1", None, None], ["t", "Anna, hem", None, None]],
-         "sensor.b": [["t", "unknown", {"options": ["x", "y"]}, None]]}
+         "sensor.b": [["t", "unknown", {"options": ["x", "y"]}, None]], "sensor.c": []}
 _cut = {"sensor.a": [["t", "1", None, None], ["t", None, None, None]],
-        "sensor.b": [["t", "unknown", {"options": ["x"]}, None]]}
+        "sensor.b": [["t", "unknown", {"options": ["x"]}, None]], "sensor.c": []}
+
+
+def _lacks(raw, sealed, live=None):
+    """``replay_doc.unread``'s sections that name something."""
+    told = replay_doc.unread({"states": raw}, {"states": sealed, "inputs": sorted(sealed)}, live or {})
+    assert sorted(told) == ["attributes", "options", "states", "unrecorded"], told
+    return {name: held for name, held in told.items() if held}
+
+
+_hour_rows = [{"start": T0.isoformat(), "value": 1.0}, {"start": "midnight", "value": 2.0}]
+_shaped = {key: [["t", "1", {"raw_today": replay_doc.ATTRIBUTE_SHAPES["raw_today"](held)}, None]] for key, held in {
+    "sensor.p": _hour_rows, "sensor.q": [1.0, 2.0], "sensor.r": [{**_hour_rows[0], "level": "LOW"}]}.items()}
 R.check(
-    "a state and an option list the rules cut are named by their entity; an untouched one is not",
-    replay_doc.unread({"states": _held}, {"states": _cut}) == {"states": ["sensor.a"], "options": ["sensor.b"]}
-    and replay_doc.unread({"states": _held}, {"states": _held}) == {"states": [], "options": []},
+    "a state and an option list the rules cut are named by their entity, and an input with no "
+    "recorded row; an untouched one is not",
+    _lacks(_held, _cut) == {"states": ["sensor.a"], "options": ["sensor.b"], "unrecorded": ["sensor.c"]}
+    and _lacks({"sensor.a": _held["sensor.a"]}, {"sensor.a": _held["sensor.a"]}) == {},
+    str(_lacks(_held, _cut)),
+)
+R.check(
+    "a price series that lost a row is named; a list of bare numbers, which no plan reads, and "
+    "a row that lost its label alone are not",
+    _lacks({"sensor.p": [["t", "1", {"raw_today": _hour_rows}, None]], "sensor.q": [["t", "1", {"raw_today": [1.0, 2.0]}, None]],
+            "sensor.r": [["t", "1", {"raw_today": [{**_hour_rows[0], "level": "LOW"}]}, None]]}, _shaped)
+    == {"attributes": {"sensor.p": ["raw_today"]}},
+    str(_shaped),
+)
+R.check(
+    "an attribute the replay reads that the entity states now and no row holds is named, by the "
+    "one name a solar forecast has; an entity that is gone is asked for what its domain states",
+    replay_doc.unstated("sensor.p", [["t", "1", {"currency": None}, None], ["t", "1", None, None]],
+                        {"raw_today": [1], "currency": "SEK", "watts": {"a": 1}, "friendly_name": "x", "options": [], "min": 0})
+    == ["currency", "forecast", "min", "raw_today"]
+    and replay_doc.unstated("climate.p", [["t", "heat", {"min_temp": 5}, None]], None) == ["max_temp", "target_temp_step"]
+    and replay_doc.unstated("climate.p", [["t", "heat", {"min_temp": 5}, None]], {"min_temp": 5}) == []
+    and replay_doc.unstated("sensor.p", [["t", "1", {}, None]], None) == [],
+)
+
+
+# A set-point's range and step, which the recorder never stores. What a write lands on and the
+# frequencies a pump takes must be the home's own in the replay (D15-s3-03, its other half).
+_NUM = {"min": 35, "max": 60, "step": 0.5, "unit_of_measurement": "\u00b0C"}
+_TARGET = {"min_temp": 18, "max_temp": 42.5, "target_temp_step": 0.5, "temperature": 21.0}
+_DECLARING = {
+    "number and climate": {"dhw_setpoint_entity": ("number.tank", "47.5", _NUM),
+                           "space_setpoint_entity": ("climate.house", "heat", _TARGET)},
+    "water heater and helper": {"dhw_setpoint_entity": ("water_heater.tank", "eco", _TARGET),
+                                "space_setpoint_entity": ("input_number.flow", "30", {**_NUM, "min": 0, "step": 0.2})},
+    "no step stated": {"dhw_setpoint_entity": ("number.tank", "47", {"min": 35, "max": 60}),
+                       "space_setpoint_entity": ("climate.house", "heat", {"min_temp": 18, "max_temp": 42})},
+}
+for _slots in _DECLARING.values():
+    _slots["compressor_freq_entity"] = ("number.hz", "45", {"min": 20, "max": 120, "step": 0.5, "unit_of_measurement": "Hz"})
+
+
+def _grids(states, config):
+    """What a write of 47.3 and of 21.26 lands on, and the pump's frequencies, as the product reads them."""
+    from heatpump_optimizer import freq_control
+
+    hass = FakeHass({eid: FakeState(state, attributes=attrs) for eid, (state, attrs) in states.items()})
+    grids = [inputs_mod.setpoint_grid(hass, config[key]) for key in ("dhw_setpoint_entity", "space_setpoint_entity")]
+    return [(grid, grid.on_step(47.3), grid.on_step(21.26)) for grid in grids], freq_control.resolve_reading(
+        config["compressor_freq_entity"], None, hass.states.get, 25.0, 90.0, inputs_mod.InputReader(hass, config))[1:3]
+
+
+async def _declaring_download(slots, gone=False):
+    """The replay half of a home that maps ``slots``, and a meter the recorder leaves out;
+    with ``gone`` the entities are no longer there when the file is made."""
+    hass, entry, coord, collector = _replay_install(plant_entry={
+        "heat_pump_power_entity": "sensor.meter", **{key: eid for key, (eid, _s, _a) in slots.items()}})
+    for eid, state, attrs in slots.values():
+        ha_history.record(hass, eid, [_state(state, T0 + _hour, attrs)])
+        if not gone:
+            hass.states.set(eid, _state(state, T0 + _hour, attrs, T0 + _hour))
+    dt_util.freeze(T0 + timedelta(days=1))
+    try:
+        return (await diagnostics_mod.async_get_config_entry_diagnostics(hass, entry))["debug"]["replay"]
+    finally:
+        debugger._COLLECTORS.pop(coord, None)
+        dt_util.freeze(None)
+
+
+for _label, _slots in _DECLARING.items():
+    _said_at_home = _grids({eid: (state, attrs) for eid, state, attrs in _slots.values()},
+                           {key: eid for key, (eid, _s, _a) in _slots.items()})
+    _half, _gone = (asyncio.run(_declaring_download(_slots, gone)) for gone in (False, True))
+    _replayed, _unsaid = (_grids({eid: (rows[0][1], rows[0][2]) for eid, rows in half["states"].items() if rows},
+                                 half["entry"]["data"]) for half in (_half, _gone))
+    R.check(
+        f"a set-point's own step and range and the pump's own frequencies are the home's in the replay ({_label}), "
+        "and the download names no attribute of them; the meter with no recorded row is named",
+        _replayed == _said_at_home and _check_download(_half) == [] and _half["withheld"]["attributes"] == {}
+        and _half["withheld"]["unrecorded"] == ["sensor.heat_pump_power"],
+        f"{_said_at_home} {_replayed} {_half['withheld']}",
+    )
+    R.check(
+        f"null control ({_label}): once the entities are gone the same rows give another answer, and every "
+        "range and step is named as not carried",
+        _unsaid != _said_at_home and _gone["withheld"]["attributes"] == {
+            f"{eid.split('.')[0]}.{key.removesuffix('_entity')}": sorted(replay_doc.DECLARED[eid.split(".")[0]])
+            for key, (eid, _s, _a) in _slots.items()},
+        f"{_unsaid} {_gone['withheld']}",
+    )
+_tibber_rows = [{"startsAt": T0.isoformat(), "total": 1.25, "level": "NORMAL"}] * 2
+_marked = replay_doc.sanitise({"entry": {}, "states": {"sensor.p": [["t", "1", {"today": _tibber_rows, "assumed_state": True}, None]],
+                                                       "sensor.q": [["t", "1", {"assumed_state": "hemma"}, None]]}}, CONF, [])["states"]
+R.check(
+    "price rows that spell their time startsAt are kept, under the spelling the product reads the same, "
+    "and so is the mark of an entity that only repeats what it was told, as a yes or no",
+    _marked == {"sensor.p": [["t", "1", {"today": [{"starts_at": T0.isoformat(), "total": 1.25}] * 2, "assumed_state": True}, None]],
+                "sensor.q": [["t", "1", {}, None]]}
+    and price_model.entity_rows(_marked["sensor.p"][0][2]) == price_model.entity_rows({"today": _tibber_rows}) != [],
+    str(_marked),
 )
 _nowhere: list = []
 R.check(
