@@ -18,7 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .drift import utc_instant
+from .drift import stored_instant, utc_instant
 from .entity import KeyedHeatPumpOptimizerEntity
 
 #: Coordinator-fed and read-only: nothing here waits on another entity (parallel-updates, Silver).
@@ -58,10 +58,11 @@ class HeatingPlanCalendar(KeyedHeatPumpOptimizerEntity, CalendarEntity):
         """Each planned slot's start and end as instants, and its event's name, in start order."""
         data: Mapping[str, Any] = self.coordinator.data or {}
         return sorted(
-            (utc_instant(datetime.fromisoformat(slot["start"])), utc_instant(datetime.fromisoformat(slot["end"])), self._names[kind])
+            (utc_instant(start), utc_instant(end), self._names[kind])
             # A house without hot water has only the defaults in that plan.
             for kind, (key, _) in _PLANS.items() if kind != "dhw" or data.get("dhw_enabled")
             for slot in (data.get(key) or {}).get("slots", ())
+            if (start := stored_instant(slot["start"])) and (end := stored_instant(slot["end"]))
         )
 
     def _events(self, after: datetime, before: datetime | None = None) -> list[CalendarEvent]:

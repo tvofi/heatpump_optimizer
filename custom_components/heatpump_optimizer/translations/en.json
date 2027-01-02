@@ -3164,7 +3164,7 @@
   "entity": {
     "calendar": {
       "heating_plan": {
-        "name": "Heating plan",
+        "name": "Heating Plan",
         "state_attributes": {
           "message": {
             "state": {
