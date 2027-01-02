@@ -9,3 +9,4 @@ ack 8 1798849109 NOTE Live review, for the squash, no fault of the code: commit 
 ack 9 1798849939 NOTE Live review, note 9 at 0dfe02bbf067 (not blocking). Findings 5, 6 and 7 are settled there by my own runs.
 ack 10 1798850430 NOTE Live review, note 10 at 742df3265f3a (not blocking). D1-s3-75, pv_forecast.py:85 and :153.
 ack 11 1798851283 NOTE Note 11 (not blocking), head 044abdd3fa. pv_forecast.py:294-295: for a solar list past the 150 kW the panels' page answers pv_forecast_no_unit, and that text denies what the person sees.
+ack 12 1798852370 NOTE Note 12 (not blocking), head 044abdd3fa. cycle_draw.py:73-82 (D1-s2-02): a pump meter that falls silent counts as metered up to the end of the cycle that finds it dead.
