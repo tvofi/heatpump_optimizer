@@ -213,7 +213,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters
+from . import day_record, draw_range, emitters
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -3218,6 +3218,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         module assigns the slot (#1739).
         """
         self._pipeline.hub.run_action(action)
+        day_record.hear(self, day_record.DayRecord.note_action, action, dt_util.now())
 
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
@@ -3852,6 +3853,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
+            await _best_effort_cycle_step(lambda: day_record.async_note_cycle(self, dt_util.now()), "Day record skipped: %s", hass=self.hass)
             await _best_effort_cycle_step(
                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
             )
@@ -7265,7 +7267,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         when = pending.get("when") or dt_util.now()
         actual = planned_space + planned_dhw if sample.actual_power_kw is None else sample.actual_power_kw
         energy = max(0.0, actual * elapsed_hours)
-        ctx = getattr(self, "_ctx", self)
         snapshot = {**pending, "when": when, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}
         parts = interval_parts(snapshot, elapsed_hours, _price_reads(self))
 
@@ -7274,17 +7275,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The interval ``pending`` governed, read at this cycle's close: an
             # unplanned charge books as hot water (the whole-unit rule).
             dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
-            dhw_energy = energy * dhw_share
-            self._energy_totals["space_energy_kwh"] += energy - dhw_energy
-            self._energy_totals["dhw_energy_kwh"] += dhw_energy
-            self._energy_totals["total_energy_kwh"] += energy
             # T4a #11: resistive kWh are CARVED OUT of the spot line, not
             # booked on top of it: the lines must sum to the metered energy.
-            metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
-                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
-                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
+            metered = Metered(energy, energy * dhw_share, dhw_share, resistive_carve_out(
+                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=_ctx_of(self)._config.immersion_feedback_enabled,
+                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(_ctx_of(self)._thermal_params), hours=elapsed_hours,
             ) or ("", 0.0), actual)
+            for key, kwh in metered.totals().items():
+                self._energy_totals[key] += kwh
 
+        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self), rooms.whole_c(rooms.readings_of(self), _ctx_of(self)._thermal_params.two_floors), self._solar_radiation if self._open_meteo or _ctx_of(self)._config.get(CONF_SOLAR_RADIATION_ENTITY) else None)
         for part in parts:
             fraction = part.hours / elapsed_hours
             part_kwh = energy * fraction
@@ -7297,7 +7297,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The månadsspot shadow column (#23) settles on the month's
             # average spot, so idle intervals sample it too.
             settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
-            scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
+            scenario_savings.maybe_book_interval(self._ledger, part.when, _ctx_of(self)._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
             # T6 #65: the day book samples idle hours too, where the price was known. It grades
             # timing at the spot price: solar cover would flatter it against the flat buyer.
             self._fold_score_sample(part.when, part_kwh, part_kwh * spot, spot, part.hours, part.spot is not None)
