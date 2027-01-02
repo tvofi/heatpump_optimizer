@@ -632,8 +632,7 @@ class ThermalLearning:
             await self.async_save()
         await self._ports.interval_learned()
         slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
-        params = self._ports.params()
-        return zone_learning.carry(params, self._last_house_sample, slabs_c, zone_learning.watch_of(self, params).seen)
+        return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c, zone_learning.watch_of(self, self._ports.params()).seen)
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float, *, loop_still: bool = False) -> float:
         """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""

@@ -4257,7 +4257,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _ctx_of(self)._thermal_params.two_floors, dt_util.now(), state.room_temperature)
 
         self._learned.observe_groups(state, read_groups(
-            reader, ctx._thermal_params.zone_groups, indoor.ok_value, rooms.readings_of(self)), rooms.readings_of(self))
+            reader, ctx._thermal_params.zone_groups, indoor.value if indoor.ok else None, rooms.readings_of(self)), rooms.readings_of(self))
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:
