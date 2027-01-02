@@ -1178,15 +1178,16 @@ def case6_beat(prog, w):
     _beat(prog, "run", "--state", w / "s6c", "--jobs", t2, "--once",
           env=dict(os.environ, HPO_STATE_DIR=str(sd)))
     ents = pf.read_text().strip().split(os.pathsep) if pf.exists() else []
+    shims = prog.resolve().parent / "beatd_shims"  # the beat under test's, not this process's
     beat_path = os.environ.get("PATH", "").split(os.pathsep)
-    return {"job PATH: beatd_shims, then $HPO_STATE_DIR/bin": ents[:2] == [str(SHIMS), str(sd / "bin")],
+    return {"job PATH: beatd_shims, then $HPO_STATE_DIR/bin": ents[:2] == [str(shims), str(sd / "bin")],
             "job PATH: the beat's own PATH follows unchanged": ents[2:] == beat_path,
             "beat job B exits ok through the shim": r.returncode == 0 and len(p) == 1
             and p[0].endswith("outcome=ok"),
             "beat job's retry lands in S/beatd/git-retry.log": log.exists()
             and len(log.read_text().splitlines()) >= 1,
             "job env: HPO_BEATD_JOB, HPO_REAL_GIT, shim first": "HPO_BEATD_JOB=fetch" in envs
-            and f"HPO_REAL_GIT={real}" in envs and f"PATH={SHIMS}" in envs}
+            and f"HPO_REAL_GIT={real}" in envs and f"PATH={shims}" in envs}
 
 
 def case7(prog, w):
@@ -1425,8 +1426,63 @@ def case9(prog, w):
     return res
 
 
+def case10(prog, w):
+    """(a)10 --self-test run from a checkout behind origin/main leaves it where it was;
+    null: a beat of the same file, run there, moves it."""
+    def fixture(label):
+        repo, _, g, c1, c2 = _fresh_repo(w, label, prog, {"tools/audit/seat/zz.txt": "z\n"})
+        seat = repo / "tools" / "audit" / "seat"
+        (seat / "beatd_shims").mkdir()
+        (seat / "beatd_shims" / "git").write_text(SHIM.read_text())  # untracked: the tree stays clean
+        return repo, seat / "beatd.py", g, c1, c2
+
+    _, mine, g, c1, _ = fixture("self-test")
+    r = _beat(mine, "--self-test", "2", "--no-mutants")
+    # The summary line says the nested run completed; its case 2 rows are graded by (2) above.
+    res = {"a self-test leaves a behind checkout where it was":
+           "beatd self-test: " in r.stdout and g("rev-parse", "HEAD") == c1}
+    repo, mine, g, _, c2 = fixture("null")
+    _beat(mine, "run", "--state", w / "s10", "--jobs", _table(w, [_job("t", ["/usr/bin/true"])]),
+          "--repo", repo, "--for", "3")
+    res["null: a beat run from that checkout moves it to origin/main"] = g("rev-parse", "HEAD") == c2
+    return res
+
+
+def _copy(w: Path, name: str | None = None) -> tuple[Path, Path]:
+    """A temp tree holding beatd.py and beatd_shims/git, with one plant applied if named."""
+    d = w / "tree" / "tools" / "audit" / "seat"
+    (d / "beatd_shims").mkdir(parents=True)
+    prog, shim = d / "beatd.py", d / "beatd_shims" / "git"
+    btxt, stxt = SELF.read_text(), SHIM.read_text()
+    if name:
+        f, anchor, repl = MUTANTS[name][:3]
+        if f == "shim":
+            stxt = stxt.replace(anchor, repl, 1)
+        else:
+            head = btxt[:len(btxt) - len(btxt.split(SELFTEST_MARK, 1)[1])] if f == "selftest" else ""
+            btxt = head + btxt[len(head):].replace(anchor, repl, 1)
+    prog.write_text(btxt)
+    shim.write_text(stxt)
+    shim.chmod(0o755)
+    return prog, shim
+
+
+def _subject(w: Path) -> tuple[Path, Path]:
+    """What every case runs: a copy, never SELF, whose checkout its beats would move."""
+    return _copy(w)
+
+
+def plantable(f: str, text: str) -> str:
+    """Where a plant of file ``f`` must occur once."""
+    if f == "shim":
+        return text
+    if f == "beatd":
+        return production(text)
+    return text.split(SELFTEST_MARK, 1)[1].split("\nMUTANTS = {", 1)[0]
+
+
 CASES = {"1": case1, "2": case2, "3": case3, "3e": case3e, "4": case4, "5": case5, "6": case6,
-         "6b": case6_beat, "7": case7, "7c": case7_cli, "8": case8, "9": case9}
+         "6b": case6_beat, "7": case7, "7c": case7_cli, "8": case8, "9": case9, "10": case10}
 
 # One predicate change per case: (file, anchor, replacement, case, the check it must break).
 MUTANTS = {
@@ -1559,27 +1615,13 @@ MUTANTS = {
         "beatd", "            if self.restart:\n                return  # a restart was taken",
         "            if False:\n                return  # a restart was taken", "9",
         "once a restart is taken no job instance starts"),
+    "m10_self_test_in_place": (
+        "selftest", "    return _copy(w)\n", "    return SELF, SHIM\n", "10",
+        "a self-test leaves a behind checkout where it was"),
     "m8_held_always_free": (
         "beatd", "        return lock_pid(path) or 0\n", "        return None\n", "8",
         "held: rc 0 while held"),
 }
-
-
-def _mutant_copy(w: Path, name: str) -> tuple[Path, Path]:
-    """A temp tree holding beatd.py and beatd_shims/git with one plant applied."""
-    f, anchor, repl = MUTANTS[name][:3]
-    d = w / "tree" / "tools" / "audit" / "seat"
-    (d / "beatd_shims").mkdir(parents=True)
-    prog, shim = d / "beatd.py", d / "beatd_shims" / "git"
-    btxt, stxt = SELF.read_text(), SHIM.read_text()
-    if f == "beatd":
-        btxt = btxt.replace(anchor, repl, 1)
-    else:
-        stxt = stxt.replace(anchor, repl, 1)
-    prog.write_text(btxt)
-    shim.write_text(stxt)
-    shim.chmod(0o755)
-    return prog, shim
 
 
 def _run_case(case: str, prog: Path, shim: Path, w: Path) -> dict:
@@ -1602,21 +1644,21 @@ def self_test(only: list[str] | None = None, mutants: bool = True) -> int:
     names: dict[str, set] = {}
     for case in only or CASES:
         with tempfile.TemporaryDirectory(prefix="beatd-st-") as td:
-            got = _run_case(case, SELF, SHIM, Path(td))
+            got = _run_case(case, *_subject(Path(td)), Path(td) / "w")
             names[case] = set(got)
             for k, ok in got.items():
                 check(f"({case}) {k}", ok)
     for name, (f, anchor, repl, case, target) in MUTANTS.items():
         if case not in names:
             continue
-        text = production(SELF.read_text()) if f == "beatd" else SHIM.read_text()
-        check(f"anchor {name} occurs once in production, changes it, names a check of ({case})",
+        text = plantable(f, (SHIM if f == "shim" else SELF).read_text())
+        check(f"anchor {name} occurs once where it plants, changes it, names a check of ({case})",
               text.count(anchor) == 1 and anchor != repl and target in names[case])
     if mutants:
         def plant(name: str) -> dict:
             case = MUTANTS[name][3]
             with tempfile.TemporaryDirectory(prefix="beatd-mu-") as td:
-                prog, shim = _mutant_copy(Path(td), name)
+                prog, shim = _copy(Path(td), name)
                 try:
                     return _run_case(case, prog, shim, Path(td) / "w")
                 except Exception as e:  # a crash is no kill: its target reads unset

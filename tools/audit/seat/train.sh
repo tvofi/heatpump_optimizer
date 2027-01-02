@@ -188,17 +188,22 @@ if [ "$selftest" = 1 ]; then
   st_past=$((st_now - 60))
   st_lease=(--owner-session st-owner --end-time "$st_end" --sign-of-effect merge-completed)
   arms_ended=0  # the arms that came to their end
-  # 1. missing required arguments refuse. (2, the live pidfile, is in 15: it needs a train that runs.)
-  for miss in "--repo x" "--state-dir x"; do
-    if "$0" --queue /dev/null $miss >/dev/null 2>&1; then
-      die "self-test: '$miss' alone did not refuse"
-    fi
-  done
+  # 1. missing required arguments refuse, each by the usage text. (2, the live pidfile, is in
+  #    15: it needs a train that runs.) The queue file exists and the state dir holds no venv, so
+  #    no later refusal answers for an argument check, and none of these can start a train.
+  st=$(mktemp -d); : > "$st/q"
+  refuses() { # <text of its own refusal> <args...>
+    local why=$1 out rc; shift
+    out=$(HPO_STATE_DIR="$st" "$0" "$@" 2>&1); rc=$?
+    case "$rc:$out" in 2:*"$why"*) : ;; *) rm -rf "$st"; die "self-test: '$*' did not refuse with '$why': rc=$rc $out" ;; esac
+  }
+  refuses "one invocation shape" --queue "$st/q" --repo x
+  refuses "one invocation shape" --queue "$st/q" --state-dir "$st/s"
+  refuses "one invocation shape" --repo x --state-dir "$st/s"
   arms_ended=$((arms_ended + 1))
-  # 3. an unknown argument refuses.
-  if "$0" --frobnicate >/dev/null 2>&1; then
-    die "self-test: an unknown argument did not refuse"
-  fi
+  # 3. an unknown argument refuses, beside arguments that are otherwise complete.
+  refuses "unknown argument '--frobnicate'" --queue "$st/q" --repo x --state-dir "$st/s" --frobnicate
+  rm -rf "$st"
   arms_ended=$((arms_ended + 1))
   # 4. --ignore-red must reach the child with no stray empty element (a
   #    bash-3.2 `${arr[@]:-}` guard put one there; argparse then refused the
