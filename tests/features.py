@@ -459,8 +459,7 @@ R.check(
 # A state with no timestamp at all: age is unknown, which is not the same as
 # fresh, but rejecting it would break every stubbed integration.
 class Timeless:
-    state = "20.0"
-    last_reported = None
+    state, last_reported = "20.0", None
 
 
 timeless = reader({"sensor.indoor": Timeless()})
@@ -55203,10 +55202,8 @@ R.check(
 
 class _T4NoAttrs:
     """A state whose attributes are absent, which some integrations publish."""
-    last_reported = None
 
-    state = "7"
-    attributes = None
+    state, attributes, last_reported = "7", None, None
 
 
 _t4_es.hass.states.set("sensor.noattrs", _T4NoAttrs())

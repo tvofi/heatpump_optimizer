@@ -5914,7 +5914,8 @@ from heatpump_optimizer import modbus_prefill as _p6_modbus_prefill  # noqa: E40
 P6_UPSTREAM_PROBES = {
     "async_update_entry", "_get_reauth_entry", "cur_step", "async_on_unload",
     "last_update_success", "async_items",
-    "register_static_path", "async_update_item", "last_updated", "last_changed",
+    # LovelaceData's name for its mode from 2026.12.
+    "resource_mode", "async_update_item", "last_updated", "last_changed",
     "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
@@ -31524,6 +31525,15 @@ R.check(
     _ra_entry.started == [True, True],
     f"started {len(_ra_entry.started)} time(s)",
 )
+# A coordinator with no entry has no flow to start and keeps the offer open.
+_ra_coord._tibber_fetch_recovered()
+_ra_coord.config_entry = None
+_ra_coord._tibber_start_reauth()
+R.check(
+    "with no config entry no reauth flow is marked started",
+    not _ra_coord._tibber_reauth_started,
+)
+_ra_coord.config_entry = _ra_entry
 
 _ra_flow = _ReauthFlow()
 _ra_flow.hass = _ra_hass
@@ -51325,7 +51335,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,
         ("grid_fee.py", "apply_catalog"): 2, ("frontend.py", "_register_lovelace_resource"): 2,
-        ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
+        ("frontend.py", "_register_static_path"): 1, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_load_event_memory"): 1,
         # #4572: config-flow submit warning (not a latch, not reached per cycle)
