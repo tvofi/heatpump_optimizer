@@ -10,7 +10,7 @@ samples, built by the old prior's own formula, and prints what the update makes 
 
 Perturbation: ``--truth 0.4`` (a house that does draw less) must move the figure; ``--samples 0`` is the
 null control. ``--slab 4`` starts the floors warmer than the learner takes them to be: what that
-does to a sample that agrees. A house in which the plan keeps the nameplate (no valve, combi) must print equal columns.
+does to a sample that agrees. A house in which the plan spends no strength (no valve, combi) must print equal columns.
 
     PYTHONPATH=tests/hastub python3 dev/audit/harnesses/emitter_first_sample.py --truth 1 --samples 1
 
@@ -146,7 +146,7 @@ def measure(name: str, args: argparse.Namespace) -> str:
         asyncio.run(cycles())
         dt_util.freeze(None)
     after = copy.deepcopy(before)
-    after.emitter_output, after.emitter_evidence = model.params.emitter_output, model.params.emitter_evidence
+    after.emitter_output = model.params.emitter_output
 
     def planned(p) -> float:
         built = golden.make(two_zone=p.two_zone_enabled, dhw=p.dhw_enabled)
@@ -157,7 +157,7 @@ def measure(name: str, args: argparse.Namespace) -> str:
         return float(sum(day.power_schedule)) * golden.DT
 
     def first_day() -> str:
-        """The nameplate's plan and the one of a model that knows the truth, each run in the house as it is."""
+        """The unsampled plan and the one of a model that knows the truth, each run in the house as it is."""
         from heatpump_optimizer.thermal_model import ThermalModel, WeatherSeries
         true = copy.deepcopy(before)
         true.emitter_output = tuple((s.zone_id, args.truth * s.start) for s in el.zone_specs(before))
@@ -173,7 +173,7 @@ def measure(name: str, args: argparse.Namespace) -> str:
                 outdoor_temps=built["outdoor"], wind_speeds=built["wind"], precipitation=built["rain"], solar_radiation=built["solar"]), dt_hours=golden.DT)
             out.append(f"{float(power.sum()) * golden.DT:5.1f} kWh, {float(np.dot(power, built['prices'])) * golden.DT:5.2f} paid, "
                        f"room least {float(np.min(ran.room)):.2f} mean {float(np.mean(ran.room)):.2f} degC")
-        return f"{name:34} nameplate's plan {out[0]} | the true house's {out[1]}"
+        return f"{name:34} unsampled plan {out[0]} | the true house's {out[1]}"
 
     if args.first_day:
         return first_day()
@@ -191,7 +191,7 @@ def main() -> None:
     ap.add_argument("--slab", type=float, default=1.5, help="K the floors stand over the room at the start; the learner takes 1.5")
     ap.add_argument("--hours", type=int, default=400)
     ap.add_argument("--store", choices=("live", "old"), default="live")
-    ap.add_argument("--first-day", action="store_true", help="what the nameplate's plan does in a house of --truth, before any sample")
+    ap.add_argument("--first-day", action="store_true", help="what the unsampled plan does in a house of --truth, before any sample")
     ap.add_argument("--no-plan", action="store_true")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--house", choices=tuple(HOUSES))

@@ -43,7 +43,7 @@ from .const import (
 )
 from .emitters import (
     SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2,
-    setup_heat_share, upper_heat_share,
+    upper_heat_share,
 )
 from .entry_config import EntryConfig, two_zone_from_config
 
@@ -287,9 +287,7 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
                 "upper_floor_heat_loss": round(loss * upper_ratio, 4),
                 "lower_floor_heat_loss": round(loss * lower_ratio, 4),
                 "upper_floor_area_ratio": round(upper_ratio, 2),
-                "radiator_power_fraction": round(
-                    setup_heat_share(upper_ratio, preset.upper_emitter, preset.lower_emitter), 2
-                ),
+                "radiator_power_fraction": round(upper_ratio, 2),
             }
         )
 

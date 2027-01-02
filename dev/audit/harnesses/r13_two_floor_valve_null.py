@@ -101,7 +101,9 @@ def solve(rows, nudge):
         answers = ["floor" if "floor" in kinds else "radiators" for kinds in lists]
         if answers:
             config.update(upper_floor_emitter=answers[0], lower_floor_emitter=answers[-1])
-        params = replace(ThermalParameters.from_config(config), dhw_enabled=False, emitter_evidence=evidence)
+        params = ThermalParameters.from_config(config)
+        known = {f.name for f in fields(params)}  # the position before R13-EMITTER-KNOWN, 0 or 1; the nameplate or the plan's own start since
+        params = replace(params, dhw_enabled=False, **({"emitter_evidence": evidence} if "emitter_evidence" in known else {"emitters_rated": not evidence}))
         if groups:
             params = replace(params, zone_groups=tuple(
                 zg.ZoneGroupSpec(f"g{k}", f"g{k}", thermal_mass_kwh_per_k=3.0 + k, adjacency=((f"g{(k + 1) % groups}", 0.2),) if k == 0 else (),

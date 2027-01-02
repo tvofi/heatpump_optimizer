@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_return_zone BOOLOP fb242601",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return {\"return_zone\": \"upper_zone\"} if p.floor_return_loop == LOOP_UPPER and not p.zone_groups else {}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return {\"return_zone\": \"upper_zone\"} if p.floor_return_loop == LOOP_UPPER or not p.zone_groups else {}`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

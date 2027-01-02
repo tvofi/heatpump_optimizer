@@ -10481,7 +10481,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "emitter_output", "emitter_open_part", "zone_water_moves", "zone_open_parts", "valve_curve_shift_k", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitters_rated", "emitter_output", "emitter_open_part", "zone_water_moves", "zone_open_parts", "valve_curve_shift_k", "upper_slab_fit",  # learned by flow_lift and emitter_learning; sysid's fit
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10500,7 +10500,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter", "zone_emitters"}  # cop_map, zone_groups, emitters: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter", "zone_emitters", "floor_return_loop"}  # cop_map, zone_groups, emitters, the loop: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -11420,11 +11420,11 @@ R.section("Mixing valve and the buffer tank as a store (items 27/29)")
 from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
 
 
+# The valve's checks below ask of its law, by hand arithmetic on the nameplate's emitters: `emitters_rated` names those.
 def _tank_run(mode, power, *, target=23.0, hours=6.0, volume=750.0, start=45.0,
               dt=0.25):
     p = ThermalParameters(
-        two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, mixing_valve_target=target,
+        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume, mixing_valve_mode=mode, mixing_valve_target=target,
         cop_flow_carnot=True,
     )
     m = ThermalModel(p)
@@ -11810,8 +11810,7 @@ R.check(
 # saturates wide open and delivery follows the raw tank temperature, exactly
 # as the pre-valve calibration assumed.
 _p_dp = ThermalParameters(
-    two_zone_enabled=True, buffer_tank_volume=750.0,
-    mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
+    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
     cop_flow_carnot=True,
 )
 _m_dp = ThermalModel(_p_dp)
@@ -11886,11 +11885,8 @@ from heatpump_optimizer.valve_store import _valve_draw_circuits as _valve_draw_c
 
 def _storage_plan(price_profile, two_zone=True):
     p = ThermalParameters(
-        two_zone_enabled=two_zone, buffer_tank_volume=750.0,
-        mixing_valve_mode=_mv.MODE_MANUAL, buffer_max_temp=70.0,
-        cop_flow_carnot=True,
-        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
-        upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
+        emitters_rated=True, two_zone_enabled=two_zone, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, buffer_max_temp=70.0,
+        cop_flow_carnot=True, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
     )
     m = ThermalModel(p)
@@ -11910,9 +11906,8 @@ def _storage_plan(price_profile, two_zone=True):
     outdoor = np.full(n, -10.0)
     zeros = np.zeros(n)
     st = ThermalState(
-        room_temperature=20.0, upper_floor_temperature=20.0,
-        lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=25.0, outdoor_temperature=-10.0,
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=25.0,
+        outdoor_temperature=-10.0,
     )
     r = opt.optimize(inputs=solve_inputs(
         initial_state=st,
@@ -11985,8 +11980,7 @@ R.check(
 )
 
 _p_sz = ThermalParameters(
-    buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL,
-    mixing_valve_target=23.0,
+    emitters_rated=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
 )
 _m_sz = ThermalModel(_p_sz)
 _st_sz = ThermalState(
@@ -12038,9 +12032,7 @@ R.check(
 )
 # The stability count must carry the tank's own row: the shipped 35 L
 # valved tank, one 15-minute step against 400 sub-steps of the same law.
-_m_sz35 = ThermalModel(
-    ThermalParameters(buffer_tank_volume=35.0, mixing_valve_mode=_mv.MODE_MANUAL)
-)
+_m_sz35 = ThermalModel(ThermalParameters(emitters_rated=True, buffer_tank_volume=35.0, mixing_valve_mode=_mv.MODE_MANUAL))
 _st_sz35 = ThermalState(room_temperature=21.0, slab_temperature=22.0,
                         buffer_tank_temperature=60.0, outdoor_temperature=-5.0)
 _one_sz35 = _m_sz35.simulate_step(_st_sz35, 0.0, -5.0, dt_hours=0.25)
@@ -13142,11 +13134,9 @@ R.section("The valve hold schedule (item 29)")
 
 def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
     p = ThermalParameters(
-        two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
-        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
-        upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
-        radiator_power_fraction=0.4,
+        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume, mixing_valve_mode=mode, valve_write_configured=wired,
+        buffer_max_temp=70.0, cop_flow_carnot=True, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10,
+        lower_floor_heat_loss=0.09, radiator_power_fraction=0.4,
     )
     m = ThermalModel(p)
     opt = _StoreOpt(m, _StoreCfg(
@@ -13165,9 +13155,8 @@ def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=Tru
     outdoor = np.full(n, -10.0)
     zeros = np.zeros(n)
     st = ThermalState(
-        room_temperature=20.0, upper_floor_temperature=20.0,
-        lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=25.0, outdoor_temperature=-10.0,
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=25.0,
+        outdoor_temperature=-10.0,
     )
     return opt.optimize(inputs=solve_inputs(
         initial_state=st,
@@ -15156,7 +15145,7 @@ _FR_FACTS = {
     "thermal_learning": {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
-        "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
+        "lower_floor_loss_anchor", "heat_loss_zone_entities", "house_heat_loss_emitters", "cop_nominal_anchor",
         "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
@@ -16750,8 +16739,7 @@ def _w2t_over_step(walk, reads, dt):
 # draw cannot pass as a conserved one.
 
 _w2t_p_c = ThermalParameters(
-    two_zone_enabled=True, buffer_tank_volume=500.0,
-    mixing_valve_mode=_w2t_mv.MODE_MANUAL, mixing_valve_target=23.0,
+    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=500.0, mixing_valve_mode=_w2t_mv.MODE_MANUAL, mixing_valve_target=23.0,
     cop_flow_carnot=True, wood_tank_configured=True, wood_tank_volume=500.0,
 )
 _w2t_m_c = ThermalModel(_w2t_p_c)
@@ -48401,7 +48389,7 @@ _sb_meta = _sb_led.months["2026-02"]["meta"][_SB_META]
 R.check(
     "a month's first savings booking stamps the reference in force, once",
     # The literal is the persisted stamp this release writes: a bump is deliberate.
-    _sb_meta == {"sum": 7.0, "count": 1} and _SB_NOW == 7 and _sb_row["old_basis"] is False
+    _sb_meta == {"sum": 8.0, "count": 1} and _SB_NOW == 8 and _sb_row["old_basis"] is False
     and _sb_row["savings_sek"] is not None and _sb_row["savings_pct"] is not None,
     repr((_sb_meta, _sb_row)),
 )
@@ -48426,9 +48414,9 @@ R.check(
 # short of its setpoint, before R11-VALVE-REFERENCE's curve reached it. A stamp
 # 4.0 held a two-zone house whose valve feeds the slab short of its setpoint,
 # before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0 opened two floors level.
-# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0, this release's, keeps its saving.
+# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0 ran emitters at the rating; 8.0, this release's, keeps its saving.
 _sb_by_stamp = {}
-for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
+for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0):
     _sb_s = _sb_copy.deepcopy(_sb_led.as_dict())
     _sb_s["months"]["2026-02"]["meta"][_SB_META] = {"sum": _sb_stamp, "count": 1}
     _sb_s_led = _SavLedger.from_dict(_sb_s)
@@ -48458,20 +48446,18 @@ R.check(
     and _sb_v4_row["actual_sek"] is not None and _sb_v4_meta == {"sum": 4.0, "count": 1},
     repr(_sb_by_stamp[4.0]),
 )
+for _sb_old_stamp, _sb_why in ((5.0, "the two-floor reference opened settled"), (6.0, "the reference's step was exact"),
+                               (7.0, "emitters nobody has measured started at the weaker figure")):
+    R.check(
+        f"a month stamped {_sb_old_stamp:.0f}, booked before {_sb_why}, states no saving after the change",
+        _sb_by_stamp[_sb_old_stamp][0]["old_basis"] is True and _sb_by_stamp[_sb_old_stamp][0]["savings_sek"] is None is _sb_by_stamp[_sb_old_stamp][0]["savings_pct"]
+        and _sb_by_stamp[_sb_old_stamp][1] == {"sum": _sb_old_stamp, "count": 1}, repr(_sb_by_stamp[_sb_old_stamp]))
+_sb_v8_row, _sb_v8_meta = _sb_by_stamp[8.0]
 R.check(
-    "a month stamped 5, booked before the two-floor reference opened settled, states no saving after the change",
-    _sb_by_stamp[5.0][0]["old_basis"] is True and _sb_by_stamp[5.0][0]["savings_sek"] is None is _sb_by_stamp[5.0][0]["savings_pct"]
-    and _sb_by_stamp[5.0][1] == {"sum": 5.0, "count": 1}, repr(_sb_by_stamp[5.0]))
-R.check(
-    "a month stamped 6, booked before the reference's step was exact, states no saving after the change",
-    _sb_by_stamp[6.0][0]["old_basis"] is True and _sb_by_stamp[6.0][0]["savings_sek"] is None is _sb_by_stamp[6.0][0]["savings_pct"]
-    and _sb_by_stamp[6.0][1] == {"sum": 6.0, "count": 1}, repr(_sb_by_stamp[6.0]))
-_sb_v7_row, _sb_v7_meta = _sb_by_stamp[7.0]
-R.check(
-    "a month stamped 7, the reference in force, keeps stating its saving as it books on",
-    _sb_v7_row["old_basis"] is False and _sb_v7_row["savings_sek"] is not None
-    and _sb_v7_row["savings_pct"] is not None and _sb_v7_meta == {"sum": 7.0, "count": 1},
-    repr(_sb_by_stamp[7.0]),
+    "a month stamped 8, the reference in force, keeps stating its saving as it books on",
+    _sb_v8_row["old_basis"] is False and _sb_v8_row["savings_sek"] is not None
+    and _sb_v8_row["savings_pct"] is not None and _sb_v8_meta == {"sum": 8.0, "count": 1},
+    repr(_sb_by_stamp[8.0]),
 )
 _sb_v1 = {"ledger": _sb_copy.deepcopy(_sb_led.as_dict()), "starts": {"kept": 1}}
 del _sb_v1["ledger"]["months"]["2026-02"]["meta"][_SB_META]
@@ -48595,10 +48581,10 @@ R.check(
     "the booked reference reproduces its recorded digest on every pinned install "
     "(a change re-records it and bumps REFERENCE_BASIS)",
     _vr_digests == {
-        "install +5": "0b3c7e4d34af5355",
-        "install -15": "ae2508bff5f73496",
-        "one-tank +5": "b73ee8c5a75aa3db",
-        "one-tank -15": "4e22a52922810c95",
+        "install +5": "3e838d5833e9f88d",
+        "install -15": "7d2a0756e6bd7cdd",
+        "one-tank +5": "b014163f354e2403",
+        "one-tank -15": "3fe179df73405add",
         "no valve +5": "f061a25e40006c95",
         "no valve -15": "a90b8a79d9e22118",
     },
@@ -48615,7 +48601,7 @@ R.check(
 # are interchangeable. So (a), (b) and (d) also run it at 0.3/0.7 and 0.7/0.3,
 # where gains or losses weighted to the wrong floor miss 21 C.
 def _tz_install(**over):
-    return ThermalParameters.from_config(_tz_replay(**over))
+    return dataclasses.replace(ThermalParameters.from_config(_tz_replay(**over)), emitters_rated=True)  # the straight law
 
 
 _TZ_SPLITS = (("install", {}),
@@ -72802,7 +72788,7 @@ _F23_STORES = ("upper_floor_temperature", "lower_floor_temperature",
 
 def _f23_model(cfg):
     p = ThermalParameters.from_config(cfg)
-    p.internal_gains = 0.0
+    p.internal_gains, p.emitters_rated = 0.0, True  # the count is the rating's, whose emitters are the stiffest
     p.internal_gains_profile = None
     return ThermalModel(p)
 

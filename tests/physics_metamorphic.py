@@ -149,6 +149,7 @@ def _step_energy_residual(
     external_heat_kw: float = 0.0,
     buffer_exo_kw: float = 0.0,
     hour_of_day: float | None = None,
+    source: valve_store.SourceStep | None = None,
 ) -> float:
     """First-law energy residual in kWh for one unsubdivided thermal step.
 
@@ -185,7 +186,7 @@ def _step_energy_residual(
             tanks = (np.array([state.buffer_tank_temperature]),
                      np.array([state.wood_tank_temperature]) if two_tank and state.wood_tank_temperature is not None else None)
             charge = q_pump + (0.0 if two_tank else q_ext) + q_buf_exo
-            got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, None)
+            got = valve_store.nzone_valve_delivery(p, circ, node, tanks, flow_set, (np.array([charge]), np.array([q_buf_loss_pre]), q_ext), dt_hours, source)
             emit_kw = got.stores[:, 0] + (0.0 if got.source is None else got.source[:, 0])
         else:
             emit_kw = zones.emitter_share * (q_pump + q_ext - q_buf_ref)
@@ -824,6 +825,7 @@ def _check_energy_conservation(rec: Results, rng: np.random.Generator) -> None:
                 outdoor_temp=float(ot[i]), wind_speed=float(wi[i]),
                 precipitation=float(ra[i]), solar_radiation=float(so[i]),
                 dt_hours=step_dt, external_heat_kw=float(ext[i]),
+                source=None if src is None else src.at(i),
             )
             max_step_err = max(max_step_err, abs(err))
             cum_err += err

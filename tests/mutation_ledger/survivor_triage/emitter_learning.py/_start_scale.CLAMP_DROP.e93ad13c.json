@@ -1,8 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_start_scale CLAMP_DROP e93ad13c",
-  "due": "2027-01-31",
-  "old": "    return min(max(nameplate / first, START_MIN), START_MAX)",
-  "owner": "debt:D3-s3",
-  "reason": "Real, no check yet: without the upper clamp a first value over a thousand times under the nameplate starts past START_MAX, and the reload's bounds then refuse the record. The checks of _start_scale use 0, 6 and no first value, never a ratio past 1000. Found by --pin-killed on a5fa9adf; the code was frozen by its review.",
-  "verdict": "gap"
-}

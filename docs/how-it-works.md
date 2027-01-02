@@ -395,10 +395,11 @@ T_slab = 0.7 × (T_return + 1 °C) + 0.3 × T_slab_model
 
 A floor circuit's return temperature is a good proxy for average slab
 temperature; the 70/30 merge keeps sensor noise out of a state variable the
-whole plan rests on. With floor heating on both floors the sensor reads the
-lower floor's slab, and the model alone moves the upper one. Where the lower
-floor has no floor heating, the reading is shown but not used: the sensor sits
-in the lower floor's loop, so it says nothing about a slab upstairs.
+whole plan rests on. In a house with two zones, *Return sensor: in the loop of*
+says whose loop the sensor sits in. It then speaks for that floor's slab, and the
+model alone moves the other one. Without an answer it counts as the lower
+floor's. Where the floor it sits on has no floor heating, the reading is shown
+but not used.
 
 ### Knowing the lower floor rather than guessing it
 
@@ -473,6 +474,36 @@ the tank take the surplus, which is stored hot and does cost efficiency.
 Building first, tank second, is the cheap order. The cost of that choice is that
 the valve does not prevent the house overheating — the optimizer's comfort
 limits do.
+
+### How strong the emitters are, before anything is measured
+
+Behind a mixing valve the plan has to know how much heat the radiators or floor
+loops give at each water temperature. Until the house has shown it, there are two
+figures to go by:
+
+- what the emitters must give for the house to hold 21 °C when it is −15 °C
+  outside, with radiators at 55 °C water, fan convectors at 45 °C and floor
+  heating at 35 °C, or the size you entered;
+- what the heat pump's full output implies.
+
+The plan takes the **weaker** of the two for each zone. If it believed in emitters
+stronger than they are, it would send water too cool and leave the rooms cold; the
+opposite mistake costs some efficiency. So a house with radiators and a large heat
+pump is planned with a warmer tank than its pump's size alone would suggest, and
+a floor whose loops fit the pump is planned by the pump's figure. A size you
+enter for every emitter in a zone is used as it stands.
+
+With a tank sensor, a sensor after the valve and the heat pump's heat or power,
+the plan measures the real strength within days and moves from this start towards
+it. Where the optimizer writes the valve's water temperature, it never asks for
+more than 45 °C with a floor loop behind the valve, or 55 °C without one.
+
+A heat loss learned beside the heat pump's figure may have grown to make up for it.
+Such a value stays, and its count starts over once, so the next dark hours can
+correct it quickly.
+
+Until the emitters are measured, the heat-loss learning does not rely on either
+figure: with a sensor in the tank, what the tank loses tells it what the house got.
 
 **Storing hot is not free.** A heat pump loses efficiency the hotter it must
 push water, and that penalty is the whole economics of a thermal store: it

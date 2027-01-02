@@ -130,6 +130,7 @@ from golden import (  # noqa: E402
 )
 
 from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
+from heatpump_optimizer import emitters as em_loops  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -5832,9 +5833,9 @@ async def registry_drives_every_page():
 
     undeclared = {}
     unrendered = {}
-    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, **FANS_SEED, const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret", const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     for page in pages:
-        seeds = (REGISTRY_RENDER_SEED, _RS_SWAP_RENDER_SEED) if page == "building" else (REGISTRY_RENDER_SEED,)
+        seeds = (REGISTRY_RENDER_SEED, _RS_SWAP_RENDER_SEED) if page in ("building", "entities") else (REGISTRY_RENDER_SEED,)
         rendered = set()
         for render_seed in seeds:
             flow = bare_options(render_seed)
@@ -5897,10 +5898,10 @@ async def registry_drives_every_page():
     # and nothing failed, because its only reader is a seven-key hand list
     # that does not mention it.
     # The one number on the roster (``space_setpoint_high_limit_c``) and its one
-    # choice (``heater_on_power_meter``, nothing chosen until answered) are read
+    # choices (``heater_on_power_meter`` and ``floor_return_loop``, nothing chosen until answered) are read
     # with the pickers; the other undefaulted numbers are model parameters a
     # page suggests from the learned model, not ``_STORED`` rows.
-    _RS_SWAP_SEED = {**REGISTRY_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+    _RS_SWAP_SEED = {**REGISTRY_SEED, **FANS_SEED, const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret", const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     two_armed = {}
     for seed in (REGISTRY_SEED, _RS_SWAP_SEED):
         for page in pages:
@@ -5908,7 +5909,7 @@ async def registry_drives_every_page():
             shown = await getattr(flow, f"async_step_{page}")(None)
             pickers = offered_entity_fields(shown)
             for key, default in offered_clearable_fields(shown).items():
-                if default is NO_DEFAULT and (key in pickers or key in (const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, const.CONF_HEATER_ON_POWER_METER)):
+                if default is NO_DEFAULT and (key in pickers or key in (const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, const.CONF_HEATER_ON_POWER_METER, const.CONF_FLOOR_RETURN_LOOP)):
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
@@ -5925,12 +5926,14 @@ async def registry_drives_every_page():
     # Both arms, on every page rather than on the ten the two hand-written
     # witnesses reach between them. A registry that attached a default to
     # every field would pass the second half and fail the first.
-    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY, const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY}
+    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY, const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY,
+                     const.CONF_FLOOR_RETURN_LOOP}
     per_page = {}
     for key, owners in two_armed.items():
         for page in owners:
             per_page.setdefault(page, {})[key] = (
-                51.0 if key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C else f"sensor.registry_{key}")
+                51.0 if key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C else em_loops.LOOP_UPPER if key == const.CONF_FLOOR_RETURN_LOOP
+                else f"sensor.registry_{key}")
     not_carried = {}
     for page, stored in sorted(per_page.items()):
         main_stored = {k: v for k, v in stored.items() if k not in _rs_swap_keys}
@@ -10958,6 +10961,8 @@ _PREDICATE_PAIRS = {
     "upper fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
     "lower fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
     "valve without wood": ({const.CONF_MIXING_VALVE_MODE: "manual"}, {const.CONF_MIXING_VALVE_MODE: "none"}),
+    "loop return on two floors": ({const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret", const.CONF_TWO_ZONE_MODE: "on"},
+                                  {const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret", const.CONF_TWO_ZONE_MODE: "off"}),
 }
 
 
@@ -11116,6 +11121,14 @@ async def options_emitters_of_each_floor():
               and {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k, _ in _schema_leaves(result["data_schema"])}[next(iter(answers))]
               == next(iter(answers.values())), f"{result.get('errors')}")
         await recover(flow, "building_preset", SAVE_CLOSE)
+
+    sensed = {const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret"}
+    check("opt_entities", "happy", "whose loop the return sensor sits in is asked beside it on two zones, never on one, nor without the sensor; nothing is chosen for the owner",
+          [(await fields({const.CONF_TWO_ZONE_MODE: mode, **more}, "entities")).get(const.CONF_FLOOR_RETURN_LOOP, "not asked") for mode, more in (
+              ("on", sensed), ("off", sensed), ("on", {}), ("on", {**sensed, const.CONF_FLOOR_RETURN_LOOP: em_loops.LOOP_UPPER}))]
+          == [None, "not asked", "not asked", em_loops.LOOP_UPPER])
+    _result, looped = await save({const.CONF_TWO_ZONE_MODE: "on", **sensed}, {const.CONF_FLOOR_RETURN_LOOP: em_loops.LOOP_UPPER}, "entities")
+    check("opt_entities", "happy", "the loop's answer is saved", looped.get(const.CONF_FLOOR_RETURN_LOOP) == em_loops.LOOP_UPPER, f"{looped}")
 
     entity = "binary_sensor.fan"
     check("opt_building", "happy", "a floor's fan is asked for once that floor lists fan convectors, one zone's as the lower floor's",
@@ -12518,11 +12531,12 @@ async def switched_slots_keep_what_the_form_did_not_show():
     cross_page = [
         (const.CONF_ZONE_EMITTERS, {}, {"upper": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
         (const.CONF_ZONE_EMITTERS, {}, {"lower": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+        (const.CONF_TWO_ZONE_MODE, "off", "on"),
     ]
-    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source", "fan convectors on another page") for case in ("on", "emptied", "off")}
+    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source", "an answer on another page") for case in ("on", "emptied", "off")}
     driven = {}
     for row in slots:
-        value = 45.0 if _number_config(row) else "sensor.stored"
+        value = 45.0 if _number_config(row) else em_loops.LOOP_UPPER if row.key == const.CONF_FLOOR_RETURN_LOOP else "sensor.stored"
         for base, switch, off, on in switches:
             hidden, shown = {**base, row.key: value, switch: off}, {**base, row.key: value, switch: on}
             if row.when(hidden) or not row.when(shown):
@@ -12536,10 +12550,11 @@ async def switched_slots_keep_what_the_form_did_not_show():
                     wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
         if row.key not in driven:
             for switch, off, on in cross_page:
-                hidden, shown = {row.key: value, switch: off}, {row.key: value, switch: on}
+                sensed = {const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret"}
+                hidden, shown = {**sensed, row.key: value, switch: off}, {**sensed, row.key: value, switch: on}
                 if row.when(hidden) or not row.when(shown):
                     continue
-                kind = driven[row.key] = "fan convectors on another page"
+                kind = driven[row.key] = "an answer on another page"
                 for case, start, change, want in (("on", hidden, {}, value),
                                                   ("emptied", shown, {row.key: None}, None),
                                                   ("off", shown, {}, value)):

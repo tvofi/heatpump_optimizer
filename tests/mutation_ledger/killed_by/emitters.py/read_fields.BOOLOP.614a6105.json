@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:read_fields BOOLOP 614a6105",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    slab = floor_slabs(p)[0 if p.floor_return_loop == LOOP_UPPER and not p.nzone_active else -1]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`slab = floor_slabs(p)[0 if p.floor_return_loop == LOOP_UPPER or not p.nzone_active else -1]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

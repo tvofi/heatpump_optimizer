@@ -1566,8 +1566,8 @@ def patch_direct_excess(fn):
 
 def valve_monotone_dt(params) -> float:
     """Maximum monotone explicit-Euler step for ``params``."""
-    from heatpump_optimizer import valve_store, zone_physics
+    from heatpump_optimizer import emitters, valve_store, zone_physics
     z = zone_arrays_of(params)
     ua = valve_store.valve_ua(params)
-    worst = max(ua / valve_store.buffer_capacity(params), float((ua * z.emitter_share / z.c_node).max()))
+    worst = max(max(ua, emitters.nameplate_ua(params)) / valve_store.buffer_capacity(params), float((ua * z.emitter_share / z.c_node).max()))
     return float(zone_physics.EULER_MONOTONE_MAX_RATIO / worst)

@@ -216,19 +216,19 @@ def _apply_replay_open(params: ThermalParameters, shares: list[float], known: li
             zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups),
             zone_open_parts=tuple((g.group_id, 0.0) for g in params.zone_groups),
         )
-    open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
-    moves = tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)) if throttled else ()
-    open_parts = tuple((g.group_id, float(c)) for g, c in zip(params.zone_groups, known)) if throttled else ()
+    if not throttled:
+        return replace(params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)))
     return replace(
-        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
-        emitter_open_part=open_part if throttled else 1.0, zone_water_moves=moves, zone_open_parts=open_parts)
+        params, emitter_open_part=sum(shares) / sum(g.emitter_share for g in params.zone_groups),
+        zone_water_moves=tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)),
+        zone_open_parts=tuple((g.group_id, float(c)) for g, c in zip(params.zone_groups, known)))
 
 
 def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> ThermalParameters:
     """``params`` with each group's heat weighed by its calling, for a replay; as they are where one is unknown.
 
-    Behind a valve a closed circuit draws nothing through ``zone_water_moves``, and
-    ``emitter_open_part`` scales the open circuits in the owner's list. With no group
+    Without a valve the heat goes to the calling groups by share. Behind one a closed circuit draws nothing
+    (``zone_water_moves``) and a half-open one half its own (``zone_open_parts``). With no group
     calling and learned emitters present, every group is closed so it draws 0; without
     learned emitters, the heat splits as configured.
     """
@@ -237,7 +237,7 @@ def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> T
         return params
     shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
     return _apply_replay_open(params, shares, known, mixing_valve.is_throttling(params.mixing_valve_mode),
-                              bool(params.emitter_output) or params.emitter_evidence > 0.0)
+                              bool(params.emitter_output))
 
 
 def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:

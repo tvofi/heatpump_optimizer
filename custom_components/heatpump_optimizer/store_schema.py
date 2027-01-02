@@ -320,6 +320,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "house_heat_loss_basis": Domain("choice", choices=c.HEAT_LOSS_BASES, unread=(
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
+        "house_heat_loss_emitters": Domain("choice", choices=("weaker",), unread=(
+            "one value, written on save; the load reads whether it is there, to reopen losses learned on the pump's figure")),
         # R10-HOTFIX-LEARNER-INPUTS, D2-s3-04: the sensors the evidence here was fitted on.
         "heat_loss_zone_entities/~": Domain("choice", choices=LEARNER_SENSORS),
         "heat_loss_zone_entities/*": _SENSOR_ID,
@@ -398,7 +400,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # Per-zone emitter learner (EmitterLearner.load): additive payload.
         "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
         "emitter_output/prior_scales/#": Domain("real", START_MIN, START_MAX, whole=_EMITTERS, unread=(
-            "the start is derived from the configured nameplate; the load reads the stored one to part the samples from it, and keeps a seed's")),
+            "the start is derived from the configuration; the load reads the stored one to part the samples from it, and keeps a seed's")),
         "emitter_output/seed_position": _POSITION,
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),

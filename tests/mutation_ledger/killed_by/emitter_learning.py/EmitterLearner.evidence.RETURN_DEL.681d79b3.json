@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.evidence RETURN_DEL 681d79b3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return 1.0 - (1.0 - self.seed_position) / max(known, 1.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -4483,6 +4483,9 @@ def _p2_registry(sources):
                  "thermal_learning.py::ThermalLearning._async_learn_emitters":
                      "the emitter learner's cycle input: copies the defrost window and "
                      "pump defrost flag into Sample.defrost for emitter_learning._gate_reason, deciding nothing",
+                 "thermal_learning.py::ThermalLearning.observe_valve_shift":
+                     "the valve shift's input: copies the same two into ``defrosted`` for "
+                     "valve_store.observe_valve_shift, deciding nothing",
              }),
         # R10-CLONE-2238 (#2238): the F5_clone instances, one fact per entry,
         # each routed through one owner in the module that held both copies.
@@ -53998,7 +54001,10 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
     ('thermal_learning.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('thermal_learning.py', 'ThermalLearning._propagated_slab'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'), ('thermal_learning.py', 'ThermalLearning.measured_heat_kw')), "replays the slab on the meter's slab split and interval heat"),
+    ('thermal_learning.py', 'ThermalLearning._replay_fabric'): ('non_parameter', 'replays one interval for the fabric learners, which fold behind their own guards'),
     ('thermal_learning.py', 'ThermalLearning._replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('thermal_learning.py', 'ThermalLearning._replay_interval'): ('non_parameter', "runs the replay step with the interval's heat; folds nothing"),
+    ('thermal_learning.py', '_probed_tank_c'): ('non_parameter', "the tank probe's reading, behind the store gate; its callers fold behind their own guards"),
     ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'unplanned_charge'),), "the freeze evidence is the meter's own answer for the interval"),
     ('thermal_learning.py', 'ThermalLearning._space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),

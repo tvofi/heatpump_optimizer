@@ -31,7 +31,7 @@ import numpy as np
 from . import hybrid_source, mixing_valve, room_source
 from .entry_config import EntryConfig
 from .process_plant import describe_plant
-from .emitters import read_zone_emitters, zone_entries
+from .emitters import LOOP_UPPER, read_zone_emitters, zone_entries
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -725,7 +725,7 @@ def _slot_extras(key: str, config: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _place_home(place: str, *, two_tank: bool) -> str:
+def _place_home(place: str, *, two_tank: bool, return_zone: str = "floor_loop") -> str:
     """Where a slot named for ``place`` actually lives on this topology.
 
     The "wood valve" stopped being a drawn place in v4.0.0 (#40 feedback,
@@ -736,7 +736,7 @@ def _place_home(place: str, *, two_tank: bool) -> str:
     """
     if place == "wood_valve":
         return "mixing_valve" if two_tank else "wood_tank"
-    return place
+    return return_zone if place == "floor_loop" else place
 
 
 #: Every place a sensor slot can be homed at, under either re-homing. A box
@@ -840,21 +840,26 @@ def layout_words(key: str, language: str) -> tuple[str, str]:
     return _tr(layout.label, language), _tr(layout.requirement, language)
 
 
-#: The lower floor's loop return where it is no floor loop's.
+#: The loop return where it is no floor loop's.
 _LOOP_RETURNS = {EMITTER_RADIATORS: "Radiator loop return", EMITTER_FAN_CONVECTORS: "Fan convector loop return"}
+
+
+def _return_zone(p: ThermalParameters) -> dict[str, str]:
+    """The place whose loop the floor-loop return probe sits in, published where that is not the lower zone."""
+    return {"return_zone": "upper_zone"} if p.floor_return_loop == LOOP_UPPER and not p.zone_groups else {}
 
 
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
     """Every slot's title on this install, by what its probe measures.
 
     Setup-diagram slot titles (``rank_sensor_gaps`` reads ``_SLOTS``
-    directly). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
-    emitter loop, so an answer without floor heating names it as such. A buffer the model
+    directly). The floor-loop return probe sits on the lower zone's emitter loop, or the upper's where
+    the owner says so (:func:`_return_zone`), so an answer without floor heating names it as such. A buffer the model
     does not run as a store is the system's water, and its probe is titled
     by that role, as the card titles the box (R11 D12 G6).
     """
     labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
-    loop = _LOOP_RETURNS.get(zone_emitters.get("lower_zone") or "")
+    loop = _LOOP_RETURNS.get(zone_emitters.get(_return_zone(p).get("return_zone", "lower_zone")) or "")
     if loop is not None:
         labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = loop
     if not p.buffer_is_store:
@@ -1036,7 +1041,7 @@ def describe_setup(
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
     zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled, zone_groups=p.zone_groups)
-    labels = _slot_labels(p, zone_emitters)
+    labels, return_zone = _slot_labels(p, zone_emitters), _return_zone(p)
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -1059,7 +1064,7 @@ def describe_setup(
         {
             "key": key,
             "label": _tr(labels.get(key, label), language),
-            "place": _place_home(place, two_tank=two_tank),
+            "place": _place_home(place, two_tank=two_tank, **return_zone),
             "entity": config.get(key) or None,
             # Carried so the card's picker offers only what the service will
             # accept for this slot -- one list, not two that can disagree.
@@ -1117,6 +1122,7 @@ def describe_setup(
     setup: dict[str, Any] = {
         "language": language,
         "two_zone": p.two_zone_enabled,
+        **return_zone,
         "dhw": p.dhw_enabled,
         # Whether the two tanks are one combi store's zones (#3225).
         "dhw_source": "combi" if p.one_store else "tank",

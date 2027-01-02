@@ -778,6 +778,7 @@ def heat_loss_anchors(params: ThermalParameters, config: Any, earned: bool, rati
         if params.two_zone_enabled else None,
         "house_heat_loss_basis": heat_loss_basis(config, earned),
         "heat_loss_zone_entities": learner_entities(config),
+        "house_heat_loss_emitters": "weaker",
     }
 
 

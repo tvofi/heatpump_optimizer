@@ -1,9 +1,9 @@
 """Per-zone emitter strength learner driven by the store's heat balance and daily zone use.
 
 One dimensionless strength factor per zone, times its first value, starting at
-the nameplate figure the plan uses while nothing is learned (#5067)
-for any number of single-kind zones; a zone with mixed emitter kinds stays at
-its nameplate.
+the figure the plan uses while nothing is learned (``emitters.start_uas``, #5067)
+for any number of single-kind zones; a house with a zone of mixed emitter kinds
+stays there.
 
 Source 1 (the store's energy balance) pins the house's total draw without
 reading room slopes, so 0.5 K room sensors suffice and other learners' room
@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 
 import numpy as np
 
-from . import mixing_valve, slab_seed
+from . import mixing_valve
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
@@ -33,10 +33,11 @@ from .const import (
 )
 from .emitters import (
     EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
-    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, nzone_nameplate_uas, steepening,
+    emitter_ends, evidence_stay, floor_slabs, heat_shares, loop_stopped, nzone_first_ua, nzone_start_uas, start_uas, steepening,
     zone_conductances, zone_entries, zone_ids,
 )
 from .external_heat import wood_surplus_k
+from .fabric_learning import taught
 from .heat_energy import Attribution, store_heat_kw
 from .valve_store import buffer_loss_kw
 
@@ -47,7 +48,7 @@ if TYPE_CHECKING:
 SCALE_MIN, SCALE_MAX = 0.1, 5.0
 #: Bounds of the start itself: a zone told to take no heat starts at the lower one.
 START_MIN, START_MAX = 1e-3, 1e3
-#: Prior uncertainty relative to the starting value (the nameplate's, or Part 1's position).
+#: Prior uncertainty relative to the starting value (the plan's own, or a seed's).
 PRIOR_REL_SD = 0.7
 #: Store-balance window bounds (hours) and minimum draw (kWh).
 WINDOW_MIN_H, WINDOW_MAX_H, WINDOW_MIN_KWH = 0.99, 6.0, 0.5
@@ -91,11 +92,16 @@ class ZoneSpec(NamedTuple):
     slab_mass_kwh_per_k: float = 0.0
     slab_transfer_kw_per_k: float = 0.0
     direct_to_tank: bool = False
-    start: float = 1.0  # the nameplate figure over the first value: the strength in use before any evidence
+    start: float = 1.0
 
     @property
     def has_slab(self) -> bool:
         return self.slab_mass_kwh_per_k > 0.0 and self.slab_transfer_kw_per_k > 0.0
+
+    @property
+    def begun(self) -> str:
+        """Which figure the plan starts this zone at: the pump's where that is the weaker."""
+        return "nameplate" if self.start < 1.0 else "first_figure"
 
     @property
     def first_total(self) -> float:
@@ -235,11 +241,9 @@ def solve_bounded(
     return np.asarray(x, dtype=float)
 
 
-def _start_scale(nameplate: float, first: float) -> float:
-    """The strength at which ``first`` gives the ``nameplate`` figure, kW/K; 1 where the zone has neither."""
-    if first <= 0.0:
-        return 1.0 if nameplate <= 0.0 else START_MAX
-    return min(max(nameplate / first, START_MIN), START_MAX)
+def _start_scale(begun: float, first: float) -> float:
+    """The strength at which ``first`` gives ``begun``, kW/K; 1 where the zone has neither."""
+    return min(max(begun / first, START_MIN), START_MAX) if first > 0.0 else 1.0
 
 
 def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
@@ -247,14 +251,14 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
     if p.nzone_active:
         return _nzone_specs(p)
     ids, floors, shares, entries = zone_ids(p.two_zone_enabled), floor_slabs(p), heat_shares(p), zone_entries(p)
-    nameplate_tail, first_tail = (end[-sum(len(e) for e in entries):] for end in emitter_ends(p))
+    first_tail, starts = emitter_ends(p)[1][-sum(len(e) for e in entries):], start_uas(p)
     air_masses = (p.upper_floor_thermal_mass, p.lower_floor_thermal_mass) if p.two_zone_enabled else (p.room_thermal_mass,)
     losses = (p.upper_floor_heat_loss, p.lower_floor_heat_loss) if p.two_zone_enabled else (p.heat_loss_coefficient,)
     idx = 0
     out: list[ZoneSpec] = []
     for k, (zid, z_entries, share, slab) in enumerate(zip(ids, entries, shares, floors)):
         circuits = tuple((one.kind, float(first_tail[idx + j]), LAWS[one.kind].bend) for j, one in enumerate(z_entries))
-        nameplate = sum(nameplate_tail[idx:idx + len(z_entries)])
+        begun = sum(starts[idx:idx + len(z_entries)])
         idx += len(z_entries)
         out.append(ZoneSpec(
             zone_id=zid, first_values=circuits,
@@ -264,7 +268,7 @@ def zone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
             slab_mass_kwh_per_k=float(slab.mass) if slab is not None else 0.0,
             slab_transfer_kw_per_k=float(slab.transfer) if slab is not None else 0.0,
             direct_to_tank=bool(p.slab_fed_direct and slab is not None),
-            start=_start_scale(nameplate, sum(ua for _, ua, _ in circuits)),
+            start=_start_scale(begun, sum(ua for _, ua, _ in circuits)),
         ))
     return tuple(out)
 
@@ -274,7 +278,7 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
     total_loss = sum(g.ua_share for g in groups) or 1.0
     total_area = sum(g.area_share for g in groups) or float(len(groups) or 1)
     out: list[ZoneSpec] = []
-    for g, nameplate in zip(groups, nzone_nameplate_uas(p)):
+    for g, begun in zip(groups, nzone_start_uas(p)):
         is_slab = g.emitter_kind == "slab"
         kind = EMITTER_FLOOR if is_slab else EMITTER_RADIATORS
         ua1 = nzone_first_ua(p, g)
@@ -287,7 +291,7 @@ def _nzone_specs(p: ThermalParameters) -> tuple[ZoneSpec, ...]:
             slab_mass_kwh_per_k=float(g.slab_mass_kwh_per_k) if is_slab else 0.0,
             slab_transfer_kw_per_k=float(g.slab_transfer_kw_per_k) if is_slab else 0.0,
             direct_to_tank=bool(g.bypasses_valve),
-            start=_start_scale(nameplate, float(ua1)),
+            start=_start_scale(begun, float(ua1)),
         ))
     return tuple(out)
 
@@ -320,16 +324,16 @@ def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[s
 
 
 def _zone_unit_draw(
-    spec: ZoneSpec, water_c: float, air_c: float, slab_c: float | None, open_part: float, bend_part: float = 1.0,
+    spec: ZoneSpec, water_c: float, air_c: float, slab_c: float | None, open_part: float,
 ) -> tuple[float, float, float, float]:
-    """Return ``(total_kw, slab_kw, rad_kw, rad_excess_weighted)`` at scale 1.0, each bend at ``bend_part`` of its own."""
+    """Return ``(total_kw, slab_kw, rad_kw, rad_excess_weighted)`` at scale 1.0."""
     if open_part <= 0.0:
         return 0.0, 0.0, 0.0, 0.0
     total = slab_kw = rad_kw = rad_xw = 0.0
     for kind, ua1, bend in spec.first_values:
         node_c = slab_c if (kind == EMITTER_FLOOR and slab_c is not None) else air_c
         excess = max(0.0, water_c - node_c)
-        kw = ua1 * excess * float(steepening(excess, bend * bend_part)) * open_part
+        kw = ua1 * excess * float(steepening(excess, bend)) * open_part
         total += kw
         if kind == EMITTER_FLOOR:
             slab_kw += kw
@@ -411,7 +415,7 @@ def _read_zone_vectors(
     else:
         rooms = (state.room_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,)
         calls, moves = (None,), ("house" not in params.still_fans,)
-    return rooms, calls, tuple(False for _ in moves) if slab_seed.loop_stopped(reader) else moves
+    return rooms, calls, tuple(False for _ in moves) if loop_stopped(reader) else moves
 
 
 def _read_outlet(reader: Any) -> tuple[Any, bool]:
@@ -643,7 +647,7 @@ def _parse_zone_payload(zones: dict[str, Any], ids: tuple[str, ...]) -> tuple[di
         if any(x < 0.0 for x in fp):
             raise ValueError("fingerprint")
         fps[zid] = fp
-        c = z.get("count", 0)
+        c = z.get("count", 1)
         if isinstance(c, bool) or not isinstance(c, int):
             raise ValueError("zone count")
         counts.append(max(0, c))
@@ -651,7 +655,7 @@ def _parse_zone_payload(zones: dict[str, Any], ids: tuple[str, ...]) -> tuple[di
 
 
 def _parse_header(raw: dict[str, Any]) -> tuple[int, bool, bool]:
-    count, disagree, seeded = raw.get("count", 0), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
+    count, disagree, seeded = raw.get("count", 1), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
     if type(count) is not int or not isinstance(disagree, bool) or not isinstance(seeded, bool):
         raise ValueError("header")
     return count, disagree, seeded
@@ -684,6 +688,9 @@ def _load_learner(
         a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
         fps, z_counts = _parse_zone_payload(raw["zones"], ids)
         cnt, sd_flag, seed_flag = _parse_header(raw)
+        if not (seed_flag or taught(cnt) or any(map(taught, z_counts))):  # a seed carries the earlier store's own evidence, uncounted
+            lr._sync_specs(specs)
+            return
         esum, ewt, emax = _finite_real(raw.get("excess_sum", 0.0)), _finite_real(raw.get("excess_weight", 0.0)), _finite_real(raw.get("excess_max", 0.0))
         on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
         off_r = [_finite_real(x) for x in raw.get("off_residuals", ())][-50:]
@@ -705,7 +712,7 @@ def _load_learner(
 
 
 def _plan_stay_reason(p: ThermalParameters) -> str | None:
-    """Why the plan keeps the nameplate conductance instead of learned emitter strength, or None."""
+    """Why the plan spends no learned emitter strength, or None."""
     stay = evidence_stay(p)
     if stay != "zone_groups":
         return stay
@@ -721,7 +728,7 @@ def _stay_diag_row(
     return {
         "zone_id": spec.zone_id, "scale": 1.0, "value": round(float(val), 4),
         "first_value": round(float(spec.first_total), 4), "uncertainty": round(float(sd), 4),
-        "source": "nameplate", "count": int(lr.count), "zone_count": int(lr.zone_counts[k]),
+        "source": "nameplate" if stay == "no_valve" else spec.begun, "count": int(lr.count), "zone_count": int(lr.zone_counts[k]),
         "reason": stay, "help": None,
         "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
     }
@@ -751,7 +758,7 @@ def _zone_diag_row(
         "zone_id": spec.zone_id, "scale": round(float(lr.scales[k]), 4),
         "value": round(float(lr.scales[k]) * spec.first_total, 4),
         "first_value": round(float(spec.first_total), 4), "uncertainty": round(float(sd), 4),
-        "source": "learned" if has_learned else "nameplate",
+        "source": "learned" if has_learned else spec.begun,
         "count": int(lr.count), "zone_count": int(lr.zone_counts[k]), "reason": why, "help": help_hint,
         "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
     }
@@ -765,7 +772,7 @@ def _diagnostics_view(lr: EmitterLearner, p: ThermalParameters) -> dict[str, Any
         _zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k < len(plan_uas) else None)
         for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))
     ]
-    stay_sc = np.array([u / sp.first_total for u, sp in zip(plan_uas, lr._specs)], dtype=float) if stay is not None else None
+    stay_sc = np.array([u / sp.first_total if sp.first_total else 0.0 for u, sp in zip(plan_uas, lr._specs)], dtype=float) if stay is not None else None
     outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w, scales=stay_sc),)}
     disagree = (
         {"on_mean": round(sum(lr.on_residuals) / len(lr.on_residuals), 4), "off_mean": round(sum(lr.off_residuals) / len(lr.off_residuals), 4)}
@@ -838,7 +845,7 @@ class EmitterLearner:
         return solve_bounded(self.A, self.B, SCALE_MIN * np.minimum(1.0, self._prior_scales), SCALE_MAX * np.maximum(1.0, self._prior_scales))
 
     def _follow_start(self, start: np.ndarray) -> None:
-        """Learn on from ``start``, the nameplate's strengths as configured now, with every sample kept."""
+        """Learn on from ``start``, the strengths the configuration gives now, with every sample kept."""
         (a0, b0), (a1, b1) = _prior_mats(self._prior_scales), _prior_mats(start)
         self.A, self.B, self._prior_scales = self.A - a0 + a1, self.B - b0 + b1, start
         self.scales = self._solved()
@@ -971,22 +978,11 @@ class EmitterLearner:
         self.seeded_from_evidence, self.seed_position = True, min(1.0, float(raw_evidence["position"]))
         return True
 
-    @property
-    def evidence(self) -> float:
-        """How much of the strengths is the house's own evidence, 0 to 1: of what is known along the best
-        measured mix of the zones, the part the samples gave, on top of the position a seed began at.
-
-        A sample is read by the emitters' bent law and this is how far the plan's bend has come, so one
-        that agrees with the plan leaves the output at its own excess where it was."""
-        sd = PRIOR_REL_SD * self._prior_scales
-        known = float(np.linalg.eigvalsh(self.A * np.outer(sd, sd))[-1]) if len(sd) else 1.0
-        return 1.0 - (1.0 - self.seed_position) / max(known, 1.0)
-
-    def in_use(self, p: ThermalParameters) -> tuple[tuple[tuple[str, float], ...], float]:
-        """The strengths and the evidence the plan spends: none of either before the first sample or seed."""
+    def in_use(self, p: ThermalParameters) -> tuple[tuple[str, float], ...]:
+        """The strengths the plan spends: none before the first sample or seed, nor for a zone without a first figure to scale."""
         strengths = self.strengths(p)
         informed = self.count > 0 or any(self.zone_counts) or self.seeded_from_evidence
-        return (strengths, self.evidence) if informed else ((), 0.0)
+        return tuple(one for one, spec in zip(strengths, self._specs) if informed and spec.first_total > 0.0)
 
     def strengths(self, p: ThermalParameters) -> tuple[tuple[str, float], ...]:
         self.ensure_specs(p)
@@ -1045,7 +1041,7 @@ class EmitterLearner:
         if not self._specs:
             return 0.0, 0.0
         sc = self.scales if scales is None else scales
-        draws = [_zone_unit_draw(sp, water_c, room_c, room_c + 2.0 if sp.has_slab else None, 1.0, self.evidence) for sp in self._specs]
+        draws = [_zone_unit_draw(sp, water_c, room_c, room_c + 2.0 if sp.has_slab else None, 1.0) for sp in self._specs]
         h_vec = np.array([d[0] for d in draws], dtype=float)
         q_rad = sum(float(sc[k]) * draws[k][2] for k in range(len(self._specs)))
         total = float(h_vec @ sc)

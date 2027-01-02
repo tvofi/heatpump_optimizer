@@ -542,16 +542,19 @@ _br_table("the learned spread between the coupled tanks holds from its least off
           ((_br_vs.CHARGE_OFFSET_MIN_K - 0.01,), _br_vs.COUPLING_SPREAD_PRIOR_K), ((9.0,), 9.0))
 
 
+_br_rated = _br_replace(_br_floors, emitters_rated=True)  # straight lines, whose heat the table states by hand
+
+
 def _br_tank(heat_kw, tank_c, two_tank=False, wood_c=None):
     """What two floors at 20 °C draw in a quarter from a buffer of 0.5 kWh/K at ``tank_c`` that gets ``heat_kw``."""
-    c = _br_vs.zone_circuits(_br_floors)._replace(c_buf=0.5)
+    c = _br_vs.zone_circuits(_br_rated)._replace(c_buf=0.5)
     node = _br_np.full((2, 1), 20.0)
     tanks = (_br_np.array([tank_c]), _br_np.array([wood_c]) if two_tank and wood_c is not None else None)
-    got = _br_vs.nzone_valve_delivery(_br_floors, c, node, tanks, 60.0, (_br_np.array([heat_kw]), _br_np.array([0.0]), 0.0), 0.25, None)
+    got = _br_vs.nzone_valve_delivery(_br_rated, c, node, tanks, 60.0, (_br_np.array([heat_kw]), _br_np.array([0.0]), 0.0), 0.25, None)
     return _br_round(float(got.stores.sum()))
 
 
-_br_ua = float(_br_vs.zone_circuits(_br_floors).ua.sum())
+_br_ua = float(_br_vs.zone_circuits(_br_rated).ua.sum())
 _br_table("two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none",
           _br_tank, ((0.0, 20.0), 0.0), ((-1.0, 20.5), 0.0), ((-1.0, 21.0), _br_round(min(1.0, _br_ua))),
           ((9.0, 30.0), _br_round(10.0 * _br_ua)), ((-1.0, 20.5, True, 20.0), 0.0))
@@ -1114,10 +1117,15 @@ _br_table("a hold is kept for the card, and a house without groups holds nothing
 
 
 # A replay's heat, split by who called.
+def _bd_heat(params):
+    """Each group's part of the heat: its share, and behind a valve the part of its circuit that is open."""
+    return [_br_round(g.emitter_share * dict(params.zone_open_parts).get(g.group_id, 1.0)) for g in params.zone_groups]
+
+
 def _bd_weighed(calls, mode="manual"):
     params = _br_replace(_bd_house, mixing_valve_mode=mode)
     got = _br_zl.replay_params(params, calls)
-    return ([_br_round(g.emitter_share) for g in got.zone_groups], _br_round(1.0 / got.emitter_open_part), got is params)
+    return (_bd_heat(got), _br_round(1.0 / got.emitter_open_part), got is params)
 
 
 _bd_own = [_br_round(g.emitter_share) for g in _bd_house.zone_groups]
@@ -1133,7 +1141,7 @@ def _bd_replayed(params):
     watch.calls, watch.read = (1.0, 0.0), (True, True)
     watch.close(_br_min(0))
     got = _br_zl.replay_model(owner, model, SimpleNamespace(start=_br_min(0), dt_h=0.5))
-    return got is not model and [_br_round(g.emitter_share) for g in got.params.zone_groups]
+    return got is not model and _bd_heat(got.params)
 
 
 _br_table("an interval is replayed on a copy of the model, a house of groups with the calling its record holds",
@@ -1466,8 +1474,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((7.0,), False), ((6.0,), True), ((8.0,), True))
+_br_table("a stored month of the reference in force states its saving, and one of any other is of an old basis",
+          _ba_old, ((8.0,), False), ((7.0,), True), ((9.0,), True))
 
 
 def _ba_memo(share):
@@ -3201,7 +3209,7 @@ _fab_anchor_2 = _fab.heat_loss_anchors(_fab_p2, {}, False, 1.7)
 R.check(
     "fabric: the stored anchors in one zone and in two",
     set(_fab_anchor_1)
-    == {"house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities"}
+    == {"house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities", "house_heat_loss_emitters"}
     and _fab_anchor_1["house_heat_loss_anchor"] == 0.15
     and _fab_anchor_1["lower_floor_loss_anchor"] is None
     and _fab_anchor_2["house_heat_loss_anchor"] == 0.199
@@ -11531,7 +11539,7 @@ R.check("a group without a slab keeps its slab's place unmoved",
 
 # A room of 50 Wh/K behind 0.5 kW/K of emitter, its valve at 45 °C over a full tank.
 def _nz_small_room(substeps=None):
-    p = _NzP(mixing_valve_mode="manual", buffer_tank_volume=5000.0, max_electrical_power=0.5, cop_nominal=3.0,
+    p = _NzP(emitters_rated=True, mixing_valve_mode="manual", buffer_tank_volume=5000.0, max_electrical_power=0.5, cop_nominal=3.0,
               emitter_design_delta_t=3.0, internal_gains=0.0, heat_loss_coefficient=0.01, zone_groups=_nz_groups(1))
     p.zone_groups = (_nz_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=0.05),)  # under the parameters' own floor
     real = _nz_zp.nzone_substeps
@@ -11570,7 +11578,7 @@ def _nz_plant(k_groups, valve, wood, bypass=False, **more):
     if bypass:
         groups = (*groups[:-1], _nz_replace(groups[-1], bypasses_valve=True))
     joined = {"tank_coupling": "joined", "pump_inlet": "joining_pipe"} if wood == "joined" else {}
-    return _NzM(_NzP(mixing_valve_mode=valve, cop_flow_carnot=valve != "none", wood_tank_configured=wood is not None,
+    return _NzM(_NzP(emitters_rated=True, mixing_valve_mode=valve, cop_flow_carnot=valve != "none", wood_tank_configured=wood is not None,
                        zone_groups=groups, **{**joined, **more}))
 
 
@@ -11711,7 +11719,7 @@ R.check("the sub-steps are the tanks' draw plus the joined tanks' g x (1/C_buf +
         < _nz_math.ceil(_nz_rate * 4.0), f"{_nz_rate}")
 R.check("without a valve one step serves any house, however stiff; behind one a light room's own circuit counts",
         _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff), _nz_z, 0.25, False) == 1
-        and _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff, mixing_valve_mode="manual", buffer_tank_volume=5000.0),
+        and _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff, emitters_rated=True, mixing_valve_mode="manual", buffer_tank_volume=5000.0),
                                   _nz_z, 0.25, False)
         == _nz_math.ceil((_nz_vs.valve_ua(_NzP()) / 32 + _NzP().heat_loss_coefficient / 32 + 31 * 5.0) / 0.01 * 0.25))
 
@@ -11724,7 +11732,7 @@ R.check("two tanks whose wood probe is lost step as the single tank does, its fr
         np.array_equal(_nz_lost[0], _nz_never[0]) and np.array_equal(_nz_lost[4], _nz_never[4]) and _nz_lost[6] is None)
 
 # The older laws are the general ones' one- and two-zone cases.
-_nz_house = {"mixing_valve_mode": "manual", "internal_gains": 0.4, "buffer_tank_volume": 500.0}
+_nz_house = {"emitters_rated": True, "mixing_valve_mode": "manual", "internal_gains": 0.4, "buffer_tank_volume": 500.0}
 _nz_law = []
 for _nz_two_zone in (False, True):
     _nz_old = _NzM(_NzP(two_zone_enabled=_nz_two_zone, **_nz_house))
@@ -11754,7 +11762,7 @@ R.check("the two floors settle at the valve's top where the older solve puts the
 
 def _nz_apart_by(dt, valve, floors=True, **house):
     """The largest room difference, K, over a day between the house's own step, on two floors or as one zone, and its step as groups."""
-    old = _NzM(_NzP(two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
+    old = _NzM(_NzP(emitters_rated=True, two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
     new = _NzM(_nz_replace(old.params, zone_groups=_nz_zg.legacy_zone_groups(old.params)))
     n = round(24.0 / dt)
     weather = _NzW(outdoor_temps=np.full(n, -3.0), solar_radiation=np.full(n, 80.0))
@@ -13906,11 +13914,10 @@ def _zn_house(groups, rooms=(), **more):
 def _zn_open(params, calls):
     """The plant itself: a closed loop takes nothing, and behind a valve the tank then sees the open ones alone."""
     part = np.maximum(calls if calls.any() else np.ones(len(calls)), 1e-9)
+    if params.mixing_valve_mode != "none":
+        return _zn_replace(params, zone_open_parts=tuple((g.group_id, float(x)) for g, x in zip(params.zone_groups, part)))
     shares = np.array([g.emitter_share for g in params.zone_groups])
-    valved = params.mixing_valve_mode != "none"
-    return _zn_replace(
-        params, emitter_design_delta_t=params.emitter_design_delta_t * (float(shares.sum() / (shares * part).sum()) if valved else 1.0),
-        zone_groups=tuple(_zn_replace(g, emitter_share=float(kw)) for g, kw in zip(params.zone_groups, shares * part)))
+    return _zn_replace(params, zone_groups=tuple(_zn_replace(g, emitter_share=float(kw)) for g, kw in zip(params.zone_groups, shares * part)))
 
 
 async def _zn_inline(_hass, job, *args):
@@ -14061,7 +14068,7 @@ R.check("no outdoor reading freezes level and ratios by the lower floor's own re
         f"{_zn_blind[:4]} {dict(_zn_blind[4]._learner_freezes)}")
 
 _zn_valve = {"mixing_valve_mode": "manual", "mixing_valve_target": 22.0, "buffer_tank_volume": 500, "buffer_tank_temp_entity": "sensor.tank"}
-_zn_valved = _zn_run(_zn_house(_zn_groups(), thermal_power_entity="sensor.heat", **_zn_valve), _ZN_OFF, days=3)
+_zn_valved = _zn_run(_zn_house(_zn_groups(), heat_pump_thermal_power_entity="sensor.heat", **_zn_valve), _ZN_OFF, days=3)
 R.check("behind a mixing valve with the pump's heat metered, the ratios are within 0.05",
         _zn_worst(_zn_valved) < 0.05, f"{_zn_worst(_zn_valved)} level {_zn_valved[1]:.3f}")
 
@@ -15590,7 +15597,7 @@ _oc_ws_ok = (_oc_ws_ok and np.array_equal(_oc_h_got[0], _oc_h_ref_air)
 R.check("_weighted_sum_last and house_temperatures match sum_groups across 1D/2D/3D shapes including last zone",
         _oc_ws_ok)
 
-_oc_p_v = _NzP(zone_groups=_ox_four, mixing_valve_mode="smart_write", buffer_tank_volume=300.0, max_electrical_power=4.0)
+_oc_p_v = _NzP(emitters_rated=True, zone_groups=_ox_four, mixing_valve_mode="smart_write", buffer_tank_volume=300.0, max_electrical_power=4.0)
 _oc_p_v2 = _nz_replace(_oc_p_v, max_electrical_power=8.0)
 _oc_m_v = _NzM(_oc_p_v)
 _oc_loss_a = np.full((8, 4), 0.05)

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_flow_set CLAMP_DROP 1826eff7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return [min(f, cap) for f in flows]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return [(f) for f in flows]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

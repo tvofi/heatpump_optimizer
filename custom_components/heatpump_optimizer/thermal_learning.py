@@ -23,7 +23,7 @@ from . import (
     cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
     valve_store, zone_learning,
 )
-from .emitters import read_fields, slab_estimates, slab_fields
+from .emitters import read_fields, slab_estimates, slab_fields, starts_apart
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
@@ -84,7 +84,7 @@ COP_HEALTH_CUSUM_KEY: Final = "cop_health_cusum_measured"
 # constants and the folds are ``fabric_learning``'s.
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
 # What the re-anchor reads back; a store missing any is adopted on load.
-HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
+HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities", "house_heat_loss_emitters")
 COP_NOMINAL_ANCHOR_KEY: Final = "cop_nominal_anchor"
 SOLAR_APERTURE_ANCHOR_KEY: Final = "solar_aperture_anchor"
 BUFFER_VOLUME_ANCHOR_KEY: Final = "buffer_tank_volume_anchor"
@@ -136,6 +136,11 @@ def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sen
         stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params))
     return (not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all(k in stored for k in HEAT_LOSS_ANCHOR_KEYS)
             or cop_law.law_moved(stored, params.cop_map) or cop_save or sol_save or buf_save)
+
+def _reopen_losses(learner: ThermalLearning) -> None:
+    """Let the losses move freely again from where they stand: on emitters believed too strong, they took the blame for the heat that never came."""
+    learner.house_heat_loss_samples = min(learner.house_heat_loss_samples, 1)
+    learner.splits = {zone: split._replace(samples=min(split.samples, 1)) for zone, split in learner.splits.items()}
 
 def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParameters) -> bool:
     changed, params = False, learner._ports.params()
@@ -334,13 +339,19 @@ def replay_step(
     house_heat_kw: float | None = None,
     source: Any = None,
     room_heat_kw: tuple[float, float] | None = None,
+    tank_c: float | None = None,
 ) -> ThermalState:
     """The interval replay's model step: the worker's job, shipped by name (P10).
 
     ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
     delivery on a valved step (``ThermalModel.simulate_step``); ``source`` the
-    hybrid source's ``SourceStep``, ``room_heat_kw`` room-source ``(upper, lower)`` kW."""
+    hybrid source's ``SourceStep``, ``room_heat_kw`` room-source ``(upper, lower)`` kW.
+    ``tank_c`` is what the tank's probe read at the close: what the tank lost beyond the
+    replay's went into the house, so the delivery is measured however strong the emitters are."""
     wind_speed, precipitation = weather
+    if tank_c is not None and house_heat_kw is None:
+        believed = replay_step(model, state, power, outdoor, weather, dt_h, hour_of_day, measured_heat_kw, None, source, room_heat_kw)
+        house_heat_kw = (model._step_emitter_kwh - model.params.buffer_tank_thermal_mass * (tank_c - believed.buffer_tank_temperature)) / dt_h
     return model.simulate_step(
         state,
         power,
@@ -378,6 +389,16 @@ class FabricInterval(NamedTuple):
     power: float
     #: With zone groups, what the carry's replay of it gave; the learners read that one.
     replayed: ThermalState | None = None
+
+
+def _probed_tank_c(learner: ThermalLearning, interval: FabricInterval) -> float | None:
+    """The tank's probe at the interval's close, where the emitters start at a figure nobody has measured and that one tank feeds them all."""
+    ports, params = learner._ports, learner._ports.params()
+    if (not starts_apart(params) or params.two_tank_modelled or params.one_store or params.second_source or params.slab_fed_direct
+            or not ports.config().buffer_tank_temp_entity
+            or not learner._store_admitted(ports.commanded_split(), interval.start, CONF_BUFFER_TANK_TEMP_ENTITY)):
+        return None
+    return ports.state().buffer_tank_temperature
 
 
 def _emitter_pump_state(
@@ -640,7 +661,8 @@ class ThermalLearning:
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float, *, loop_still: bool = False) -> float:
         """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
-        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h, loop_still=loop_still)
+        defrosted = self._ports.defrost_window().peek(dt_util.now()).any_defrost or bool(self._ports.signals().defrosting)
+        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h, loop_still=loop_still, defrosted=defrosted)
 
     def emitter_diagnostics(self) -> dict[str, Any]:
         """Diagnostics view for the per-zone emitter learner."""
@@ -668,9 +690,7 @@ class ThermalLearning:
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
         closed = self.emitter_learner.observe(params, sample)
-        strengths, evidence = self.emitter_learner.in_use(params)
-        if strengths and (strengths, evidence) != (params.emitter_output, params.emitter_evidence):
-            self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
+        self._ports.publish(emitter_output=self.emitter_learner.in_use(params))
         if closed:
             await self.async_save()
 
@@ -812,8 +832,9 @@ class ThermalLearning:
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
         self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
-        strengths, evidence = self.emitter_learner.in_use(params)
-        self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
+        self._ports.publish(emitter_output=self.emitter_learner.in_use(params))
+        if HEAT_LOSS_ANCHOR_KEYS[-1] not in stored and starts_apart(self._ports.params()):
+            _reopen_losses(self)
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:
@@ -1444,7 +1465,7 @@ class ThermalLearning:
         return await self._ports.replay(label, lambda: (
             self.replay_model(interval), interval.state, interval.power, interval.state.outdoor_temperature, self._ports.weather(),
             interval.dt_h, interval.start.hour + interval.start.minute / 60.0, heat_kw, self.flow_bias.house_heat_kw,
-            *((None, room_kw) if room_kw is not None else ())))
+            *((None, room_kw, tank_c) if (tank_c := _probed_tank_c(self, interval)) is not None else (None, room_kw) if room_kw is not None else ())))
 
     async def _closed_interval(self) -> FabricInterval | None:
         """``_close_interval``, the new baseline's unmeasured zones the model's: a lower floor without a sensor, or zone groups.
