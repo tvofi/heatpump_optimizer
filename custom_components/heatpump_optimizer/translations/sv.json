@@ -83,7 +83,7 @@
           "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
           "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
           "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
-          "comfort_temp_day": "Önskad temperatur under vakna timmar.",
+          "comfort_temp_day": "Önskad temperatur under vakna timmar. Över 21 °C kostar en varmare önskan mer: på simulerade vinterdagar gav 22 °C, jämfört med 21 °C, 0 till 0,7 °C varmare rum för 2 % lägre till 10 % högre kostnad, och 23 °C gav 0 till 1,1 °C för 0 till 21 % mer. Där pumpen redan går för fullt ändras inget, och på dagar med avgift för effekttoppar kan rummen förbli som de är.",
           "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn. För att nå den vid nattens början kan planen börja glida ner under kvällens sista timmar, särskilt med trög golvvärme.",
           "day_start_hour": "Timmen på morgonen då dagtemperaturen tar över.",
           "day_end_hour": "Timmen på kvällen då nattemperaturen tar över."
@@ -1043,7 +1043,7 @@
               "day_start_hour": "Dagen börjar"
             },
             "data_description": {
-              "comfort_temp_day": "Önskad temperatur under vakna timmar.",
+              "comfort_temp_day": "Önskad temperatur under vakna timmar. Över 21 °C kostar en varmare önskan mer: på simulerade vinterdagar gav 22 °C, jämfört med 21 °C, 0 till 0,7 °C varmare rum för 2 % lägre till 10 % högre kostnad, och 23 °C gav 0 till 1,1 °C för 0 till 21 % mer. Där pumpen redan går för fullt ändras inget, och på dagar med avgift för effekttoppar kan rummen förbli som de är.",
               "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn.",
               "day_end_hour": "Timmen på kvällen då nattemperaturen tar över.",
               "day_start_hour": "Timmen på morgonen då dagtemperaturen tar över."

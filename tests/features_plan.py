@@ -14148,20 +14148,21 @@ R.check("#5184: only the default price of a start takes the level; a typed one i
 R.section("The objective: starts inside their pins, a wish above 21 C that pulls")
 from unittest import mock as _ob_mock  # noqa: E402
 
+from heatpump_optimizer import away as _ob_away  # noqa: E402
 from heatpump_optimizer import optimizer as _ob_om  # noqa: E402
 
 _OB_T0 = datetime(2026, 1, 15)
 _OB_TANK = {"buffer_tank_volume": 500.0, "mixing_valve_mode": "manual"}
 
 
-def _ob_house(groups=0, **options):
-    """A house of one zone without a tank, as ``options`` change it."""
+def _ob_house(days=(), **options):
+    """A house of one zone without a tank, as ``options`` change it; one zone group per entry of ``days``, its own day temperature."""
     options = {"two_zone": False, "dhw": False, "buffer_tank_volume": 0.0, "heat_pump_cop_partload_derate": 0.0, **options}
     params = _DspTP.from_config(_un_house(**options, two_zone_mode="on" if options["two_zone"] else "off"))
     params.dhw_enabled = options["dhw"]
-    if groups:
+    if days:
         from heatpump_optimizer.zone_groups import ZoneGroupSpec
-        params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(groups)))
+        params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0, comfort_day_c=c, comfort_min_c=c and c - 2.0) for i, c in enumerate(days)))
     return params
 
 
@@ -14217,5 +14218,40 @@ _ob_end = end_cost(_ob_store, _ob_spot, np.full(48, 15.0))
 R.check("with a quarter of the day's prices under zero, heat missing at the end earns nothing, in the plan's score or in the saving (#5253)",
         _ob_lost == 0.0 and _ob_end(*[np.array([15.0])] * 5) == 0.0 and _ob_om._refill_price(np.arange(5.0)) == 1.0,
         repr((_ob_lost, _ob_end(*[np.array([15.0])] * 5))))
+
+
+def _ob_warm(day_temp, t0=_OB_T0, away=False, house=None, step=30, **config):
+    """A cold day's plan at ``day_temp``, and its mean room from 7 to 22."""
+    opt = _ob_opt(house or _ob_house(), comfort_temp_day=day_temp, time_step_minutes=step, **config)
+    if away:
+        found = _ob_away.solve_bands(opt.config, opt.model.params, _ob_away.AwayState(active=True, target_temperature=16.0), ())[0]
+        opt.config = replace(opt.config, **found)
+    plan = opt.optimize(inputs=_ob_inputs(opt, t0=t0))
+    rooms = np.array(list(plan.zone_temps.values()) or [plan.room_temp_trajectory], dtype=float).mean(axis=0)
+    at = np.arange(len(rooms)) * step / 60.0
+    return plan, float(rooms[(at > 7) & (at <= 22)].mean())
+
+
+_ob_rooms = [float(np.mean([_ob_warm(t + 0.01 * k, step=15)[1] for k in range(-2, 3)])) for t in (21.0, 22.0, 23.0)]
+R.check("a cold day, one zone, no tank: a day temperature of 22 C makes the rooms at least 0.05 K warmer than 21, and 23 than 22 (#4451)",
+        _ob_rooms[1] - _ob_rooms[0] > 0.05 and _ob_rooms[2] - _ob_rooms[1] > 0.05, repr(_ob_rooms))
+
+
+def _ob_band_alone(day_temp, **how):
+    """Whether the plan is the same to the bit with the band counted from the wish itself, whatever it is."""
+    with _ob_mock.patch.object(_ob_om, "DEFAULT_COMFORT_TEMP_DAY", 99.0, create=True):
+        free = _ob_warm(day_temp, **how)[0]
+    now = _ob_warm(day_temp, **how)[0]
+    return now.power_schedule == free.power_schedule and now.objective_value == free.objective_value
+
+
+for _ob_label, _ob_how in {
+    "20 C": dict(day_temp=20.0), "21 C": dict(day_temp=21.0),
+    "a weekend day of 19.5 C beside 23 on weekdays": dict(day_temp=23.0, t0=datetime(2026, 1, 17), comfort_temp_day_weekend=19.5, comfort_temp_night_weekend=19.5),
+    "away without a return, 23 C at home": dict(day_temp=23.0, away=True),
+    "a zone group of 18 C beside two of 21": dict(day_temp=21.0, house=_ob_house(days=(18.0, None, None))),
+}.items():
+    R.check(f"the plan is as before to the last bit: {_ob_label}", _ob_band_alone(**_ob_how))
+R.check("the control: at 23 C the plan is another one", not _ob_band_alone(23.0))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

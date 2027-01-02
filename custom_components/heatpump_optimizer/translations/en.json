@@ -83,7 +83,7 @@
           "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
           "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
           "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
-          "comfort_temp_day": "Preferred temperature during waking hours.",
+          "comfort_temp_day": "Preferred temperature during waking hours. Above 21 °C a warmer wish costs more: on simulated winter days, compared with 21 °C, 22 °C gave rooms 0 to 0.7 °C warmer for 2 % less to 10 % more money, and 23 °C gave 0 to 1.1 °C for 0 to 21 % more. Where the pump already runs flat out nothing changes, and on days billed by power peaks the rooms may stay as they are.",
           "comfort_temp_night": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep. To reach it by the start of night, the plan may begin coasting down during the final evening hours, especially with slow underfloor heating.",
           "day_start_hour": "Hour of the morning when the daytime temperature takes over.",
           "day_end_hour": "Hour of the evening when the night-time temperature takes over."
@@ -1043,7 +1043,7 @@
               "day_start_hour": "Day starts at"
             },
             "data_description": {
-              "comfort_temp_day": "Preferred temperature during waking hours.",
+              "comfort_temp_day": "Preferred temperature during waking hours. Above 21 °C a warmer wish costs more: on simulated winter days, compared with 21 °C, 22 °C gave rooms 0 to 0.7 °C warmer for 2 % less to 10 % more money, and 23 °C gave 0 to 1.1 °C for 0 to 21 % more. Where the pump already runs flat out nothing changes, and on days billed by power peaks the rooms may stay as they are.",
               "comfort_temp_night": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep.",
               "day_end_hour": "Hour of the evening when the night-time temperature takes over.",
               "day_start_hour": "Hour of the morning when the daytime temperature takes over."

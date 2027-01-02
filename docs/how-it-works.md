@@ -172,6 +172,9 @@ earlier comparison is recorded in
 `custom_components/heatpump_optimizer/optimizer.py`. Below the
 chosen strength the saving plateaus, so it sits where the
 money stops improving and a real preference is still expressed.
+The pull is the squared miss over the band between the target and the floor, so
+a wider band buys cheaper running. For a target above 21 °C the band is counted
+from 21 °C: a warmer wish moves the target and leaves the pull as strong.
 
 **Money terms scale with `price_weight` together.** If the energy cost scaled
 and the cycling and capacity terms did not, a non-default price weight would

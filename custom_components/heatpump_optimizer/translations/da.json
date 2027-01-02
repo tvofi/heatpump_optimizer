@@ -83,7 +83,7 @@
           "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
           "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
           "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere. En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
-          "comfort_temp_day": "Foretrukken temperatur, mens du er vågen.",
+          "comfort_temp_day": "Foretrukken temperatur, mens du er vågen. Over 21 °C koster et varmere ønske mere: på simulerede vinterdage gav 22 °C, sammenlignet med 21 °C, 0 til 0,7 °C varmere rum for 2 % lavere til 10 % højere udgift, og 23 °C gav 0 til 1,1 °C for 0 til 21 % mere. Hvor pumpen allerede kører for fuld kraft, ændres intet, og på dage med betaling for effektspidser kan rummene forblive, som de er.",
           "comfort_temp_night": "Foretrukken temperatur om natten. Hvis du sætter den en eller to grader lavere, sparer du penge, og det forbedrer som regel søvnen. For at nå den ved nattens start kan planen begynde at glide ned i løbet af de sidste aftentimer, især med træg gulvvarme.",
           "day_start_hour": "Det tidspunkt om morgenen, hvor dagtemperaturen tager over.",
           "day_end_hour": "Det tidspunkt om aftenen, hvor natttemperaturen tager over."
@@ -1043,7 +1043,7 @@
               "day_start_hour": "Dagen begynder kl."
             },
             "data_description": {
-              "comfort_temp_day": "Foretrukken temperatur, mens du er vågen.",
+              "comfort_temp_day": "Foretrukken temperatur, mens du er vågen. Over 21 °C koster et varmere ønske mere: på simulerede vinterdage gav 22 °C, sammenlignet med 21 °C, 0 til 0,7 °C varmere rum for 2 % lavere til 10 % højere udgift, og 23 °C gav 0 til 1,1 °C for 0 til 21 % mere. Hvor pumpen allerede kører for fuld kraft, ændres intet, og på dage med betaling for effektspidser kan rummene forblive, som de er.",
               "comfort_temp_night": "Foretrukken temperatur om natten. Hvis du sætter den en eller to grader lavere, sparer du penge, og det forbedrer som regel søvnen.",
               "day_end_hour": "Det tidspunkt om aftenen, hvor natttemperaturen tager over.",
               "day_start_hour": "Det tidspunkt om morgenen, hvor dagtemperaturen tager over."
