@@ -1,0 +1,184 @@
+f5163930b9d8a451659efbbb244d2d67c6adce75
+=== base ===
+{
+  "E1_taught_non_numeric_and_negative": {
+    "absent_legacy": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "bad_str": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "nan": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "negative": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "none": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "zero": {
+      "rate": 0.1,
+      "samples": 0
+    }
+  },
+  "E2_observe_bias_inf_not_silent": {
+    "alarmed": false,
+    "bias_days": 0,
+    "changed": false,
+    "supported": false
+  },
+  "E3_utc_vs_local_drift_double_count": {
+    "supported": false
+  },
+  "E4_sysid_omits_cfg_min_kw": {
+    "learned_max_kw_no_cfg_min": 2.0,
+    "learned_max_kw_with_cfg_min": "n/a",
+    "solve_band_learned_max_kw": 2.0,
+    "solve_band_reason": "measured_below_configured",
+    "sysid_calls": [
+      "1420: wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now.timestamp()) is not None else PROBE_DAYS_UNLEARNED",
+      "1462: if probe is not None and waits is None and not probe_missed and probe.learned_max_kw(now.timestamp()) is None:"
+    ]
+  },
+  "E6_stood_passed_and_clock_and_offline_flap": {
+    "supported": false
+  },
+  "E7_standby_coarse_and_drift_10h_night": {
+    "solar_aperture_min_samples": null,
+    "standby_decay": false
+  },
+  "E8_mode_dwell_setback_desync": {
+    "has_hear": false,
+    "read_at": null,
+    "seen_at": "2026-01-10T00:02:00+00:00",
+    "segments": [
+      [
+        "2026-01-10T00:00:00+00:00",
+        "space",
+        null
+      ]
+    ]
+  }
+}
+
+=== head ===
+{
+  "E1_taught_non_numeric_and_negative": {
+    "absent_legacy": {
+      "rate": 0.4,
+      "samples": 1
+    },
+    "bad_str": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "nan": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "negative": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "none": {
+      "rate": 0.4,
+      "samples": 0
+    },
+    "taught_checks": {
+      "-3": true,
+      "0": false,
+      "None": true,
+      "bad": true,
+      "nan": true
+    },
+    "zero": {
+      "rate": 0.1,
+      "samples": 0
+    }
+  },
+  "E2_observe_bias_inf_not_silent": {
+    "bias_days_after_inf_lapse": 1,
+    "judged_c": null,
+    "lapse_days": 14,
+    "silent_days": 14,
+    "streak_started": "2026-01-13",
+    "supported": true
+  },
+  "E3_utc_vs_local_drift_double_count": {
+    "after_0000_utc_same_local_day": {
+      "bias_days": 2,
+      "last_day": "2026-01-06",
+      "streak_started": "2026-01-04"
+    },
+    "after_2330_utc": {
+      "bias_days": 1,
+      "last_day": "2026-01-05",
+      "streak_started": "2026-01-04"
+    },
+    "supported": true
+  },
+  "E4_sysid_omits_cfg_min_kw": {
+    "learned_max_kw_no_cfg_min": 2.0,
+    "learned_max_kw_with_cfg_min": null,
+    "solve_band_learned_max_kw": null,
+    "solve_band_reason": "contradicted",
+    "sysid_calls": [
+      "1420: wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now.timestamp()) is not None else PROBE_DAYS_UNLEARNED",
+      "1462: if probe is not None and waits is None and not probe_missed and probe.learned_max_kw(now.timestamp()) is None:"
+    ]
+  },
+  "E6_stood_passed_and_clock_and_offline_flap": {
+    "a_clean_since_after": "2026-01-09T12:00:00+00:00",
+    "a_clean_since_before": "2026-01-09T12:00:00+00:00",
+    "a_clean_since_preserved": true,
+    "a_passed_after_25min_stove": true,
+    "a_since": [
+      "external_heat_source"
+    ],
+    "b_inverted_spans": [
+      [
+        "2026-01-10T12:00:00+00:00",
+        "2026-01-10T11:00:00+00:00",
+        true
+      ]
+    ],
+    "c_3rd_10min_outage_blocks": false,
+    "supported": true
+  },
+  "E7_standby_coarse_and_drift_10h_night": {
+    "coarse_after_interrupt": true,
+    "coarse_after_one_flat_read": true,
+    "drift_12h_settled_over_3_days_with_10h_nights": {},
+    "solar_aperture_min_samples": 30
+  },
+  "E8_mode_dwell_setback_desync": {
+    "has_hear": true,
+    "read_at": "2026-01-10T00:02:00+00:00",
+    "seen_at": "2026-01-10T00:05:00+00:00",
+    "segments": [
+      [
+        "2026-01-10T00:00:00+00:00",
+        "space",
+        false
+      ],
+      [
+        "2026-01-10T00:05:00+00:00",
+        "dhw",
+        true
+      ],
+      [
+        "2026-01-10T00:05:00+00:00",
+        "space",
+        false
+      ]
+    ]
+  }
+}
+
+exit=0

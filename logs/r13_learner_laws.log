@@ -1,0 +1,75 @@
+f5163930b9d8a451659efbbb244d2d67c6adce75
+command: PYTHONPATH="tests/hastub:custom_components:tests" python3 dev/audit/harnesses/r13_learner_laws.py (and --perturb)
+probes=200
+RESULT runs_without_heat=3
+RESULT heat_without_run=24
+air=20.0+-0.0 step=0.0 cadence=10min learned/true=1.000
+air=20.0+-0.0 step=0.0 cadence=15min learned/true=1.000
+air=20.0+-0.0 step=0.0 cadence=30min learned/true=1.000
+air=20.0+-0.0 step=0.0 cadence=60min learned/true=1.000
+air=20.0+-0.0 step=0.1 cadence=10min learned/true=0.966
+air=20.0+-0.0 step=0.1 cadence=15min learned/true=0.944
+air=20.0+-0.0 step=0.1 cadence=30min learned/true=0.913
+air=20.0+-0.0 step=0.1 cadence=60min learned/true=0.787
+air=20.0+-0.0 step=0.5 cadence=10min learned/true=1.004
+air=20.0+-0.0 step=0.5 cadence=15min learned/true=0.999
+air=20.0+-0.0 step=0.5 cadence=30min learned/true=0.992
+air=20.0+-0.0 step=0.5 cadence=60min learned/true=0.979
+air=20.0+-0.0 step=1.0 cadence=10min learned/true=1.015
+air=20.0+-0.0 step=1.0 cadence=15min learned/true=1.013
+air=20.0+-0.0 step=1.0 cadence=30min learned/true=1.014
+air=20.0+-0.0 step=1.0 cadence=60min learned/true=1.002
+air=5.0+-5.0 step=0.0 cadence=10min learned/true=0.999
+air=5.0+-5.0 step=0.0 cadence=15min learned/true=0.998
+air=5.0+-5.0 step=0.0 cadence=30min learned/true=0.994
+air=5.0+-5.0 step=0.0 cadence=60min learned/true=0.988
+air=5.0+-5.0 step=0.1 cadence=10min learned/true=0.938
+air=5.0+-5.0 step=0.1 cadence=15min learned/true=0.914
+air=5.0+-5.0 step=0.1 cadence=30min learned/true=0.746
+air=5.0+-5.0 step=0.1 cadence=60min learned/true=0.852
+air=5.0+-5.0 step=0.5 cadence=10min learned/true=0.993
+air=5.0+-5.0 step=0.5 cadence=15min learned/true=0.985
+air=5.0+-5.0 step=0.5 cadence=30min learned/true=0.971
+air=5.0+-5.0 step=0.5 cadence=60min learned/true=0.933
+air=5.0+-5.0 step=1.0 cadence=10min learned/true=1.007
+air=5.0+-5.0 step=1.0 cadence=15min learned/true=1.001
+air=5.0+-5.0 step=1.0 cadence=30min learned/true=0.990
+air=5.0+-5.0 step=1.0 cadence=60min learned/true=0.974
+RESULT buffer_step_cells_outside_20_percent=0
+=== --perturb ===
+probes=200
+RESULT runs_without_heat=4
+RESULT heat_without_run=24
+air=20.0+-0.0 step=0.0 cadence=10min learned/true=1.000
+air=20.0+-0.0 step=0.0 cadence=15min learned/true=1.000
+air=20.0+-0.0 step=0.0 cadence=30min learned/true=1.000
+air=20.0+-0.0 step=0.0 cadence=60min learned/true=1.000
+air=20.0+-0.0 step=0.1 cadence=10min learned/true=3.232
+air=20.0+-0.0 step=0.1 cadence=15min learned/true=2.155
+air=20.0+-0.0 step=0.1 cadence=30min learned/true=1.091
+air=20.0+-0.0 step=0.1 cadence=60min learned/true=0.787
+air=20.0+-0.0 step=0.5 cadence=10min learned/true=1.000
+air=20.0+-0.0 step=0.5 cadence=15min learned/true=1.000
+air=20.0+-0.0 step=0.5 cadence=30min learned/true=4.945
+air=20.0+-0.0 step=0.5 cadence=60min learned/true=2.491
+air=20.0+-0.0 step=1.0 cadence=10min learned/true=1.000
+air=20.0+-0.0 step=1.0 cadence=15min learned/true=1.000
+air=20.0+-0.0 step=1.0 cadence=30min learned/true=1.000
+air=20.0+-0.0 step=1.0 cadence=60min learned/true=4.893
+air=5.0+-5.0 step=0.0 cadence=10min learned/true=0.999
+air=5.0+-5.0 step=0.0 cadence=15min learned/true=0.998
+air=5.0+-5.0 step=0.0 cadence=30min learned/true=0.994
+air=5.0+-5.0 step=0.0 cadence=60min learned/true=0.988
+air=5.0+-5.0 step=0.1 cadence=10min learned/true=1.927
+air=5.0+-5.0 step=0.1 cadence=15min learned/true=1.285
+air=5.0+-5.0 step=0.1 cadence=30min learned/true=0.746
+air=5.0+-5.0 step=0.1 cadence=60min learned/true=0.852
+air=5.0+-5.0 step=0.5 cadence=10min learned/true=2.475
+air=5.0+-5.0 step=0.5 cadence=15min learned/true=5.937
+air=5.0+-5.0 step=0.5 cadence=30min learned/true=3.045
+air=5.0+-5.0 step=0.5 cadence=60min learned/true=1.525
+air=5.0+-5.0 step=1.0 cadence=10min learned/true=1.000
+air=5.0+-5.0 step=1.0 cadence=15min learned/true=1.000
+air=5.0+-5.0 step=1.0 cadence=30min learned/true=5.893
+air=5.0+-5.0 step=1.0 cadence=60min learned/true=3.032
+exit=0

@@ -1,0 +1,84 @@
+f5163930b9d8a451659efbbb244d2d67c6adce75
+=== origin/main ===
+5d4513b465e22e06619aaa85cc5be2b5debe917a
+=== merge-base ===
+463533c559bff0b71d7bbfaf04ce4f56f1624565
+=== roles diff MB...origin/main ===
+=== VERSION / manifest / RELEASE_NOTES diff MB...head ===
+=== structure_budgets.json diff MB...head ===
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 404f54bd79..fa18738433 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,9 +1,9 @@
+ {
+- "class_excess_loc": 13916,
++ "class_excess_loc": 13864,
+  "const_modules_over_50": 4,
+- "coordinator_attrs": 101,
++ "coordinator_attrs": 100,
+  "coordinator_module_reach": 9,
+- "coordinator_multiassigned_attrs": 70,
++ "coordinator_multiassigned_attrs": 69,
+  "coordinator_private_reach": 0,
+  "dead_class_constants": 4,
+  "dead_methods": 0,
+@@ -16,11 +16,11 @@
+  "in_function_copies": 0,
+  "inherited_excess_loc": 496,
+  "max_cc": 44,
+- "max_class_loc": 5408,
++ "max_class_loc": 5350,
+  "max_method_loc": 333,
+  "methods_over_150": 7,
+  "methods_over_200": 4,
+- "module_excess_loc": 16581,
++ "module_excess_loc": 16534,
+  "name_kept_members": 33,
+  "recorded_at": "054dccdb97fd0ef57e99ae06cc6ecdb38792d10b",
+  "seam_cut_total": 302,
+=== non-mutant diff stat MB...head ===
+ custom_components/heatpump_optimizer/accuracy.py   |  110 +-
+ custom_components/heatpump_optimizer/away.py       |    3 +-
+ custom_components/heatpump_optimizer/const.py      |    3 +
+ .../heatpump_optimizer/coordinator.py              |  186 +--
+ .../heatpump_optimizer/curve_learning.py           |    6 +-
+ .../heatpump_optimizer/dhw_learning.py             |  109 +-
+ custom_components/heatpump_optimizer/draw_range.py |  155 ++-
+ custom_components/heatpump_optimizer/drift.py      |  102 +-
+ .../heatpump_optimizer/entry_config.py             |    1 +
+ .../heatpump_optimizer/fabric_learning.py          |  358 ++++-
+ custom_components/heatpump_optimizer/flow_lift.py  |   17 +-
+ .../heatpump_optimizer/heat_energy.py              |  121 +-
+ .../heatpump_optimizer/learning_freeze.py          |  175 ++-
+ custom_components/heatpump_optimizer/legionella.py |    3 +-
+ .../heatpump_optimizer/pump_signals.py             |  111 +-
+ .../heatpump_optimizer/quiet_windows.py            |    6 +-
+ custom_components/heatpump_optimizer/snapshots.py  |   94 +-
+ .../heatpump_optimizer/store_schema.py             |   33 +-
+ .../heatpump_optimizer/thermal_learning.py         |  112 +-
+ .../heatpump_optimizer/thermal_model.py            |    2 +-
+ .../heatpump_optimizer/zone_learning.py            |   25 +-
+ dev/audit/harnesses/r11_d12_idle_floor.py          |    2 +-
+ dev/audit/harnesses/r11_fabric_alpha_tie.py        |   28 +-
+ dev/audit/harnesses/r13_learn_evidence.py          |  178 +++
+ dev/audit/harnesses/r13_learner_laws.py            |  155 +++
+ dev/audit/harnesses/r13_learner_laws_null.py       |  145 ++
+ docs/configuration.md                              |   12 +-
+ docs/how-it-works.md                               |   80 +-
+ tests/closures.json                                |    3 +
+ tests/dst_checks.py                                |    4 +-
+ tests/entities.py                                  |   53 +-
+ tests/features.py                                  |  120 +-
+ tests/features_actuation.py                        |   49 +-
+ tests/features_dhw.py                              |   13 +-
+ tests/features_inputs.py                           |    8 +-
+ tests/features_model.py                            | 1471 +++++++++++++++++++-
+ tests/features_surface.py                          |   54 +-
+ tests/finite_boundary.py                           |    2 +
+ tests/guard_pins.py                                |   48 +-
+ tests/replay.py                                    |   33 +-
+ tests/seam_map.json                                |    2 -
+ tests/structure_budgets.json                       |   10 +-
+ 42 files changed, 3452 insertions(+), 750 deletions(-)
+exit=0
