@@ -1,0 +1,87 @@
+22d6a213f683e595dd8dc0ce8a57decf6fd26566
+=== origin/main ===
+5d4513b465e22e06619aaa85cc5be2b5debe917a
+=== merge-base ===
+463533c559bff0b71d7bbfaf04ce4f56f1624565
+=== roles diff MB...origin/main ===
+=== VERSION / manifest / RELEASE_NOTES diff MB...head ===
+=== structure_budgets.json diff MB...head ===
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 404f54bd79..19123c6c63 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 13916,
++ "class_excess_loc": 13905,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 101,
+  "coordinator_module_reach": 9,
+@@ -16,13 +16,13 @@
+  "in_function_copies": 0,
+  "inherited_excess_loc": 496,
+  "max_cc": 44,
+- "max_class_loc": 5408,
++ "max_class_loc": 5397,
+  "max_method_loc": 333,
+  "methods_over_150": 7,
+  "methods_over_200": 4,
+- "module_excess_loc": 16581,
++ "module_excess_loc": 16573,
+  "name_kept_members": 33,
+- "recorded_at": "054dccdb97fd0ef57e99ae06cc6ecdb38792d10b",
+- "seam_cut_total": 302,
++ "recorded_at": "463533c559bff0b71d7bbfaf04ce4f56f1624565",
++ "seam_cut_total": 299,
+  "unloaded_package_imports": 0
+ }
+=== files changed MB...head ===
+ README.md                                          |   2 +-
+ .../heatpump_optimizer/coordinator.py              |  39 +-
+ .../heatpump_optimizer/freq_control.py             |  30 +-
+ custom_components/heatpump_optimizer/log_latch.py  |   5 +
+ .../heatpump_optimizer/pump_arbiter.py             | 185 ++++-----
+ custom_components/heatpump_optimizer/pump_mode.py  |   9 +
+ .../heatpump_optimizer/pump_signals.py             |   6 +
+ dev/audit/harnesses/r13_freq_split.py              | 223 +++++++++++
+ tests/closures.json                                |   1 +
+ tests/features.py                                  |   2 +-
+ tests/features_actuation.py                        | 420 ++++++++++++++++++++-
+ tests/features_surface.py                          |   2 +-
+ ...tor._command_frequency.RETURN_DEL.0c90f058.json |   6 +
+ ...tor._command_frequency.RETURN_DEL.96c9f042.json |   6 -
+ ...inator._commanded_split.GUARD_OFF.606479fb.json |   6 -
+ ...inator._commanded_split.GUARD_OFF.b48098cf.json |   6 -
+ ...inator._commanded_split.GUARD_OFF.c747eca2.json |   6 -
+ ...nator._commanded_split.RETURN_DEL.d380eead.json |   6 +
+ ...nator._commanded_split.RETURN_DEL.fc1deca8.json |   6 -
+ ...ator._observe_frequency.CMP_BOUND.6620000d.json |   6 -
+ ...ator._observe_frequency.CMP_BOUND.a32eb734.json |   6 +
+ .../freq_control.py/@module.CONST.a0d061ab.json    |   6 +
+ .../FrequencyWatchdog.due.CLAMP_DROP.c0537505.json |   6 +
+ .../FrequencyWatchdog.due.CMP_BOUND.6c5fd55f.json  |   6 +
+ .../FrequencyWatchdog.due.GUARD_OFF.32f9f0eb.json  |   6 +
+ .../FrequencyWatchdog.due.GUARD_OFF.6c5fd55f.json  |   6 +
+ .../FrequencyWatchdog.due.GUARD_OFF.c7e555cd.json  |   6 +
+ .../FrequencyWatchdog.due.RETURN_DEL.c0537505.json |   6 +
+ .../log_latch.py/holds.RETURN_DEL.0b1ea276.json    |   6 +
+ .../pump_arbiter.py/_duties.BOOLOP.61772a9d.json   |   6 +
+ .../_duties.GUARD_OFF.4341c1ff.json                |   6 +
+ ...a7edc.json => _duties.RETURN_DEL.b8683f6a.json} |   6 +-
+ .../_served.RETURN_DEL.c1e1ab84.json               |   6 -
+ .../_served.RETURN_DEL.eacf9243.json               |   6 +
+ .../_step_writes.BOOLOP.fd75e932.json              |   6 -
+ .../_step_writes.BOOLOP.fe31d9c5.json              |   6 -
+ .../_step_writes.GUARD_OFF.9d828169.json           |   6 +
+ .../_step_writes.GUARD_OFF.fe31d9c5.json           |   6 -
+ .../barred.RETURN_DEL.6cca8d2d.json                |   6 +
+ .../lead_kw.CLAMP_DROP.2c956bd7.json               |   6 +
+ .../lead_kw.GUARD_OFF.a47e6d56.json                |   6 +
+ .../lead_kw.RETURN_DEL.2c956bd7.json               |   6 +
+ .../supply_tick.GUARD_OFF.556d24d1.json            |   6 +
+ .../supply_tick.GUARD_OFF.9429fae2.json            |   6 -
+ .../pump_mode.py/shown.BOOLOP.b677cb2d.json        |   6 +
+ .../pump_mode.py/shown.RETURN_DEL.f6bc0939.json    |   6 +
+ tests/structure_budgets.json                       |  10 +-
+ 47 files changed, 934 insertions(+), 204 deletions(-)
+exit=0

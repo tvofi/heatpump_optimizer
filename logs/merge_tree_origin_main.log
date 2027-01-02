@@ -1,0 +1,19 @@
+22d6a213f683e595dd8dc0ce8a57decf6fd26566
+d65aa659f3698074084ba0cc2fb3d1edd05f2e4a
+100644 4d0f6c471e749d2207fc6ca088999a536233ef78 1	tests/closures.json
+100644 b3f6f2be88a0714ccbcabaed95e428a7a0b17edd 2	tests/closures.json
+100644 1f2ba6a6c3fb1c2b57350b59bc65bd18ccf11df5 3	tests/closures.json
+100644 404f54bd79815ef37385d7458918b142cad5f025 1	tests/structure_budgets.json
+100644 01e482e43e2008826320455ac5d3d5cb1532e147 2	tests/structure_budgets.json
+100644 19123c6c630d180bf8be4335a7dc1628cf4fb5ad 3	tests/structure_budgets.json
+
+Auto-merging README.md
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging tests/closures.json
+CONFLICT (content): Merge conflict in tests/closures.json
+Auto-merging tests/features.py
+Auto-merging tests/features_actuation.py
+Auto-merging tests/features_surface.py
+Auto-merging tests/structure_budgets.json
+CONFLICT (content): Merge conflict in tests/structure_budgets.json
+exit=1

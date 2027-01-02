@@ -1,0 +1,347 @@
+22d6a213f683e595dd8dc0ce8a57decf6fd26566
+=== base ===
+{
+  "F1_watchdog_blind_while_barred": {
+    "fallback": true,
+    "strikes_after_1_barred_tick": 0,
+    "trace": [
+      {
+        "commanded": 30.0,
+        "grace": false,
+        "m": 15,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 0,
+        "tripped": false
+      },
+      {
+        "commanded": 30.0,
+        "grace": false,
+        "m": 21,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 1,
+        "tripped": false
+      },
+      {
+        "commanded": 30.0,
+        "grace": false,
+        "m": 27,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 2,
+        "tripped": false
+      },
+      {
+        "commanded": 30.0,
+        "grace": false,
+        "m": 33,
+        "mode": "observe",
+        "reported": 80.0,
+        "strikes": 3,
+        "tripped": true
+      },
+      {
+        "commanded": 30.0,
+        "grace": false,
+        "m": 39,
+        "mode": "observe",
+        "reported": 80.0,
+        "strikes": 3,
+        "tripped": true
+      }
+    ],
+    "writes": [
+      [
+        0,
+        40.0
+      ],
+      [
+        15,
+        30.0
+      ]
+    ]
+  },
+  "F2_reset_keeps_last_due": {
+    "supported": false
+  },
+  "F3_dhw_room_zero_raises_freq": {
+    "writes": [
+      [
+        0,
+        40.0
+      ]
+    ]
+  },
+  "F4_cooling_not_barred": {
+    "dhw_in_Cooling": {
+      "barred": null,
+      "served_kw": 0.0,
+      "split": [
+        0.0,
+        0.0
+      ],
+      "view_hz": null,
+      "writes": []
+    },
+    "space_in_CoolDHW": {
+      "barred": null,
+      "served_kw": 1.5,
+      "split": [
+        1.5,
+        0.0
+      ],
+      "view_hz": 30.0,
+      "writes": [
+        30.0
+      ]
+    },
+    "space_in_Cooling": {
+      "barred": null,
+      "served_kw": 1.5,
+      "split": [
+        1.5,
+        0.0
+      ],
+      "view_hz": 30.0,
+      "writes": [
+        30.0
+      ]
+    }
+  },
+  "F5_barred_mutates_rec": {
+    "supported": false
+  },
+  "F6_last_due_edges": {
+    "supported": false
+  },
+  "F7_power_sweep_cold_tank_repeat": {
+    "apply": 1,
+    "barred": [],
+    "final_mode": "DHW",
+    "pending": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "sweep_cold": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "tail": 1
+  },
+  "F8_real_sensor_no_options": {
+    "barred_when_sensor_reads_DHW": "n/a",
+    "sensor_has_options": false,
+    "shown_strict_key": "n/a"
+  }
+}
+
+=== head ===
+{
+  "F1_watchdog_blind_while_barred": {
+    "fallback": false,
+    "strikes_after_1_barred_tick": 0,
+    "trace": [
+      {
+        "commanded": 32.0,
+        "grace": true,
+        "m": 15,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 0,
+        "tripped": false
+      },
+      {
+        "commanded": 32.0,
+        "grace": true,
+        "m": 21,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 0,
+        "tripped": false
+      },
+      {
+        "commanded": 32.0,
+        "grace": true,
+        "m": 27,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 0,
+        "tripped": false
+      },
+      {
+        "commanded": 32.0,
+        "grace": true,
+        "m": 33,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 0,
+        "tripped": false
+      },
+      {
+        "commanded": 32.0,
+        "grace": true,
+        "m": 39,
+        "mode": "control",
+        "reported": 80.0,
+        "strikes": 0,
+        "tripped": false
+      }
+    ],
+    "writes": [
+      [
+        0,
+        40.0
+      ],
+      [
+        15,
+        32.0
+      ]
+    ]
+  },
+  "F2_reset_keeps_last_due": {
+    "after_stand_easy_due": null,
+    "commanded_after_reset": null,
+    "last_due_after_reset": {
+      "DHW": 40.0
+    },
+    "supported": true,
+    "writes": [
+      [
+        0,
+        40.0
+      ],
+      [
+        15,
+        40.0
+      ]
+    ]
+  },
+  "F3_dhw_room_zero_raises_freq": {
+    "writes": [
+      [
+        0,
+        40.0
+      ],
+      [
+        15,
+        30.0
+      ]
+    ]
+  },
+  "F4_cooling_not_barred": {
+    "dhw_in_Cooling": {
+      "barred": false,
+      "served_kw": 2.0,
+      "split": [
+        0.0,
+        2.0
+      ],
+      "view_hz": 40.0,
+      "writes": [
+        40.0
+      ]
+    },
+    "space_in_CoolDHW": {
+      "barred": false,
+      "served_kw": 1.5,
+      "split": [
+        1.5,
+        0.0
+      ],
+      "view_hz": 30.0,
+      "writes": [
+        30.0
+      ]
+    },
+    "space_in_Cooling": {
+      "barred": false,
+      "served_kw": 1.5,
+      "split": [
+        1.5,
+        0.0
+      ],
+      "view_hz": 30.0,
+      "writes": [
+        30.0
+      ]
+    }
+  },
+  "F5_barred_mutates_rec": {
+    "after": {
+      "charge": false,
+      "charge_peak_c": null,
+      "run_open": true,
+      "run_step": "2026-01-10T06:15:00+00:00"
+    },
+    "barred": true,
+    "before": {
+      "charge": null,
+      "charge_peak_c": null,
+      "run_open": null,
+      "run_step": null
+    },
+    "faulted": true,
+    "mutated": true,
+    "supported": true
+  },
+  "F6_last_due_edges": {
+    "a_after_both_space_step_in_dhw": 70.0,
+    "a_both_hz": 70.0,
+    "b_last_due_on_stale_step_cut": {
+      "": 30.0
+    },
+    "c_after_dhw_expire_in_dhw": 44.0,
+    "c_heat_hz": 60.0,
+    "d_commanded": null,
+    "d_inverted_bounds_returned": true,
+    "d_last_due": {
+      "DHW": 21.0
+    },
+    "supported": true
+  },
+  "F7_power_sweep_cold_tank_repeat": {
+    "apply": 8,
+    "barred": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "final_mode": "DHW",
+    "pending": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "sweep_cold": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "tail": 7
+  },
+  "F8_real_sensor_no_options": {
+    "barred_when_sensor_reads_DHW": false,
+    "sensor_has_options": false,
+    "shown_strict_key": null
+  }
+}
+
+exit=0

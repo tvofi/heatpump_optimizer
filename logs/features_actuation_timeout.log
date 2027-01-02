@@ -1,0 +1,4 @@
+22d6a213f683e595dd8dc0ce8a57decf6fd26566
+command: PYTHONPATH="tests/hastub:tests:custom_components" python3 tests/features_actuation.py (timeout=60s)
+result: TimeoutExpired after 60 seconds on local Mac
+exit=124

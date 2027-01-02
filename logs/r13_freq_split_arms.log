@@ -1,0 +1,22 @@
+22d6a213f683e595dd8dc0ce8a57decf6fd26566
+command: dev/audit/harnesses/r13_freq_split.py taken(base), taken(head), taken(head, ("--all",)), taken(head, ("--hz",))
+follows       wrong  210 ->    0 min, 35 samples, moved: writes, views; learners: stored moves
+late          wrong  210 ->   60 min, 35 samples, moved: writes, views; learners: stored moves
+never         wrong  270 ->  270 min, 35 samples, moved: nothing; learners: stored moves
+person        wrong  210 ->    0 min, 35 samples, moved: writes, views; learners: stored moves
+turned cool   wrong  540 ->  255 min, 0 samples, moved: writes, views; learners: same
+no mode       wrong    0 ->    0 min, 35 samples, moved: nothing; learners: same
+no frequency  wrong  534 ->  534 min, 35 samples, moved: nothing; learners: stored moves
+observe       wrong  534 ->  534 min, 35 samples, moved: nothing; learners: stored moves
+duty off      wrong  360 ->  360 min, 35 samples, moved: nothing; learners: same
+RESULT wrong_follows=0
+RESULT wrong_late=60
+RESULT wrong_never=270
+RESULT wrong_person=0
+RESULT wrong_turned_cool=255
+RESULT moved_learned=0
+RESULT map_off_hz=0.00
+RESULT moved_null=0
+RESULT seen=6
+elapsed=124.4s
+exit=0
