@@ -1,7 +1,7 @@
 Fix review: merge 4f22da566f81cd1901e7de5d68f155c06f877bd8
 
-**Condition.** These six have not been seen green by me at this head; each must be, in the fixer's gate or in CI, before the merge:
-`tests/guard_pins.py`, `tests/features_surface.py`, `tests/features_model.py`, `tests/entities.py`, `tests/doc_claims.py`, `tests/env_drift.py --all`.
+**Condition.** These four have not been seen green by me at this head; each must be, in the fixer's gate or in CI, before the merge:
+`tests/features_surface.py`, `tests/features_model.py`, `tests/entities.py`, `tests/doc_claims.py`.
 A red one that the base does not have makes this a request for changes.
 
 R13-SEAM-STEP-KERNEL against main 4989674191. The code is the same from 8cf2bee50b on; later commits hold tests and ledger rows.
@@ -20,7 +20,7 @@ R13-SEAM-STEP-KERNEL against main 4989674191. The code is the same from 8cf2bee5
 
 - 20 valved houses, 30 states, 6 capacities: no circuit under what no source gives, none falling as the capacity rises. Step and batch agree on every buffer temperature. Walks of 8 hours: no floor colder than without the source.
 - The equality harness, 76 houses against main: 3 step, 8 batch, 0 held, 9 top, 0 of 4 plans; the limited source moves 24 of 28, at most 0.0066 K colder and 0.0612 K warmer, no heat lost. As BODY.md says.
-- Mutation table `--max 0`, no-copies and the structure ratchet pass.
+- guard_pins 1264, env_drift --all, mutation table `--max 0`, no-copies and the structure ratchet pass; archscore dS +17.8556, duplication_copies 3 to 0.
 - Time, 40 alternating pairs on one core: batch with a limited source 1.06, 1.15 and 1.20 (one floor, two floors, three groups; control 1.00 to 1.01), single steps 0.97 to 1.00.
 
 ## Run by me at earlier heads
@@ -28,8 +28,7 @@ R13-SEAM-STEP-KERNEL against main 4989674191. The code is the same from 8cf2bee5
 - 696222f63b: guard_pins 1262, features_surface 1486, features_model 1227, all pass.
 - 1db4ccab46: the ceiling's limits are bit equal to the earlier form in 1920 cases; 0 of 800 steps with a 0 kW source not finite.
 - 30d6c30e13: houses without a source have the same plan as main on 12 hour solves, and with 10 kW all but the same.
-- 43f5790635: env_drift finds no unclaimed drift and no stale fixture; archscore dS +17.8556, duplication_copies 3 to 0.
-- 13 own mutants: 12 killed. One lives and is equivalent: the node a slab circuit reads in `node_draw`, since a floor's law has no bend.
+- 14 own mutants: 13 killed. One lives and is equivalent: the node a slab circuit reads in `node_draw`, since a floor's law has no bend.
 - Finders' harnesses, main to 31f409aaca: #5114 and #5254 and #5454 go to 0 or better; #5159 is unchanged, as the group says.
 - entities.py on main fails 2 checks on my machine (coverage cache, release ZIP); they are not the branch's.
 
