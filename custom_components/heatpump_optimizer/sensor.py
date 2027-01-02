@@ -59,7 +59,7 @@ from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, feedback_gaps, probe_install
-from .wood_fuel import saving_includes_wood, saving_wood_cost
+from .wood_fuel import saving_includes_wood, saving_wood_cost, wood_advisor_waiting_for
 
 if TYPE_CHECKING:
     _SensorMixinBase = HeatPumpOptimizerEntity
@@ -3018,10 +3018,7 @@ class WoodBurnAdvisorSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase)
 
     @property
     def _waiting_for(self) -> str | None:
-        fuel = (self._data()).get("wood_fuel") or {}
-        if not fuel.get("ready"):
-            return "wood_furnace"
-        return None
+        return wood_advisor_waiting_for((self._data()).get("wood_fuel") or {})
 
     @property
     def native_value(self) -> str | None:

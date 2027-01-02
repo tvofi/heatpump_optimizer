@@ -123,6 +123,15 @@ def saving_wood_cost(data: Mapping[str, Any]) -> str | None:
     return "estimated" if data.get(WOOD_FUEL_PRICE_KEY) is not None else "not_counted"
 
 
+def wood_advisor_waiting_for(fuel: Mapping[str, Any]) -> str | None:
+    """Missing precondition for the wood-burn advisor, or ``None`` when ready and read."""
+    if not fuel.get("ready"):
+        return "wood_furnace"
+    if fuel.get("wood_tank_temperature") is None:
+        return "wood_tank"
+    return None
+
+
 def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
     """The firewood price per kWh of useful heat the saving subtracts.
 
@@ -525,6 +534,8 @@ def build_wood_fuel_view(
     not suppressing, so detected slots exist only while it suppresses.
     ``cheaper_windows`` and the lighting window are present only while
     today has a cheaper window, so a view without one is unchanged.
+    ``wood_tank_temperature`` is present only when ready and read, so the
+    advisor can wait for an unread tank without altering non-wood payloads.
     """
     cfg = EntryConfig.from_mapping(config)
     wtype = config.get(CONF_WOOD_TYPE)
@@ -560,6 +571,8 @@ def build_wood_fuel_view(
         "cheaper_hour_count": count,
         "slots": slots,
     }
+    if ready and wood_tank_temperature is not None:
+        view["wood_tank_temperature"] = wood_tank_temperature
     _attach_windows(view, config, timestamps, cheap, local_tz)
     _attach_night_advice(
         view,
@@ -641,7 +654,7 @@ def wood_fuel_from_parts(
     external_heat: Any,
     opt_config: Any,
     thermal_params: Any,
-    current_state: Any,
+    tank_c: float | None,
     result: Any,
     local_tz: tzinfo,
     partload_at: PartloadAt | None = None,
@@ -649,8 +662,8 @@ def wood_fuel_from_parts(
     """The published wood-fuel view from the coordinator's parts (#1739).
 
     Every input is passed by the coordinator's one call site: the external
-    heat detector, the optimization and thermal parameters, the thermal state
-    and the plan. Pump heat is priced at ``heat_price.space_heat_cops``, the
+    heat detector, the optimization and thermal parameters, the wood tank as its
+    probes read it (``external_heat.wood_mean_temperature``), and the plan. Pump heat is priced at ``heat_price.space_heat_cops``, the
     COP the hybrid source sensor and the chart's space heat price read.
     Nothing reaches a private.
     ``local_tz`` has no default: without it "today" would be the UTC day.
@@ -674,7 +687,7 @@ def wood_fuel_from_parts(
         ),
         timestamps=list(result.timestamps) if result is not None else [],
         forecast_kw=forecast_kw,
-        wood_tank_temperature=getattr(current_state, "wood_tank_temperature", None),
+        wood_tank_temperature=tank_c,
         comfort_min=getattr(opt_config, "min_temp", None),
         local_tz=local_tz,
     )

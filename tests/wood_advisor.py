@@ -65,11 +65,15 @@ def _advisor(data: dict | None) -> sensor.WoodBurnAdvisorSensor:
 
 
 DEFAULT = {"mode": "auto"}
-WOOD_IDLE = {"mode": "auto", "wood_fuel": {"ready": True, "cheaper": False}}
+WOOD_IDLE = {
+    "mode": "auto",
+    "wood_fuel": {"ready": True, "cheaper": False, "wood_tank_temperature": 55.0},
+}
 WOOD_LIGHT = {
     "mode": "auto",
     "wood_fuel": {
         "ready": True,
+        "wood_tank_temperature": 24.0,
         "night_advice": {
             "action": "light",
             "text": "light Thu 23:00",
@@ -100,6 +104,26 @@ R.check(
     "wood-ready with light advice still publishes the text",
     _light.available and _light.native_value == "light Thu 23:00",
     f"available={_light.available} value={_light.native_value!r}",
+)
+
+_unread = _advisor({"mode": "auto", "wood_fuel": {"ready": True, "cheaper": False}})
+R.check(
+    "#5170 wood-ready with no tank reading is unavailable and waits for wood_tank",
+    (not _unread.available)
+    and _unread._waiting_for == "wood_tank"
+    and _unread.native_value is None,
+    f"available={_unread.available} waiting={_unread._waiting_for!r} value={_unread.native_value!r}",
+)
+R.check(
+    "#5170 wood-ready with a 0.0 C tank reading is available, not treated as missing",
+    _advisor(
+        {"mode": "auto", "wood_fuel": {"ready": True, "cheaper": False, "wood_tank_temperature": 0.0}}
+    ).available,
+)
+R.check(
+    "#5170 without wood ready the advisor still waits for wood_furnace",
+    _advisor({"mode": "auto", "wood_fuel": {"ready": False, "cheaper": False}})._waiting_for
+    == "wood_furnace",
 )
 
 R.section("The rule, not a roster")
@@ -683,7 +707,7 @@ def _parts_view(derate, space, dhw, tank=None, partload_at=_plf, n_out=None,
     return _from_parts(
         _WOOD_READY, external_heat=_NS(suppressing=False),
         opt_config=_NS(dt_hours=1.0, min_temp=20.0), thermal_params=tp,
-        current_state=_NS(wood_tank_temperature=tank), result=result,
+        tank_c=tank, result=result,
         local_tz=_tz.utc, partload_at=partload_at,
     )
 
@@ -744,6 +768,50 @@ R.check(
     "COP of 3: light at 3.3 SEK/kWh, no advice at 2.7",
     _no_out == ["light", None],
     repr(_no_out),
+)
+
+# #5170: build_wood_fuel_view publishes wood_tank_temperature only when ready
+# and read, so WoodBurnAdvisorSensor waits for wood_tank when unread and stays
+# silent (no new key) when not ready.
+_wf_view_kwargs = dict(
+    prices=[4.0] * _N, cops=[3.0] * _N, runs=[True] * _N,
+    timestamps=_STAMPS, forecast_kw=[], comfort_min=19.0, local_tz=_tz.utc,
+)
+_wf_read_cold = build_wood_fuel_view(_WOOD_READY, wood_tank_temperature=24.0, **_wf_view_kwargs)
+_wf_read_zero = build_wood_fuel_view(_WOOD_READY, wood_tank_temperature=0.0, **_wf_view_kwargs)
+_wf_read_warm = build_wood_fuel_view(
+    _WOOD_READY, prices=[1.0] * _N, cops=[3.0] * _N, runs=[True] * _N,
+    timestamps=_STAMPS, forecast_kw=[], wood_tank_temperature=55.0,
+    comfort_min=19.0, local_tz=_tz.utc,
+)
+_wf_read_none = build_wood_fuel_view(_WOOD_READY, wood_tank_temperature=None, **_wf_view_kwargs)
+_wf_not_ready_temp = build_wood_fuel_view(
+    {**_WOOD_READY, "wood_furnace_enabled": False},
+    wood_tank_temperature=24.0,
+    **_wf_view_kwargs,
+)
+R.check(
+    "#5170 build_wood_fuel_view publishes wood_tank_temperature when ready and read (including 0.0 C)",
+    _wf_read_cold.get("wood_tank_temperature") == 24.0
+    and _wf_read_zero.get("wood_tank_temperature") == 0.0
+    and _wf_read_warm.get("wood_tank_temperature") == 55.0
+    and "night_advice" not in _wf_read_warm
+    and "wood_tank_temperature" not in _wf_read_none
+    and "wood_tank_temperature" not in _wf_not_ready_temp,
+    repr((_wf_read_cold.get("wood_tank_temperature"), _wf_read_zero.get("wood_tank_temperature"),
+          _wf_read_warm.get("wood_tank_temperature"), "wood_tank_temperature" in _wf_read_none,
+          "wood_tank_temperature" in _wf_not_ready_temp)),
+)
+_wf_unread_sensor = _advisor({"mode": "auto", "wood_fuel": _wf_read_none})
+_wf_warm_sensor = _advisor({"mode": "auto", "wood_fuel": _wf_read_warm})
+R.check(
+    "#5170 advisor waits for wood_tank on an unread view and says none on a warm read view",
+    (not _wf_unread_sensor.available)
+    and _wf_unread_sensor._waiting_for == "wood_tank"
+    and _wf_warm_sensor.available
+    and _wf_warm_sensor.native_value == "none",
+    repr((_wf_unread_sensor.available, _wf_unread_sensor._waiting_for,
+          _wf_warm_sensor.available, _wf_warm_sensor.native_value)),
 )
 
 from heatpump_optimizer import wood_fuel as _wf_mod

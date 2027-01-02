@@ -594,6 +594,7 @@ class WoodFuel(TypedDict, total=False):
     cheaper_windows: list[WoodWindow]
     lighting_start: str
     lighting_end: str
+    wood_tank_temperature: float
 
 
 class Accuracy(TypedDict, total=False):

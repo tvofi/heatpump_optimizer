@@ -5702,7 +5702,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
         data["wood_fuel"] = wood_fuel_from_parts(
             ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
-            current_state=ctx._current_state, result=result,
+            tank_c=wood_mean_temperature(*(_live_reader(self).read(key).ok_value for key in (CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY))), result=result,
             local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
         )
         if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:

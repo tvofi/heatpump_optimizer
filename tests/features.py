@@ -50703,7 +50703,6 @@ _wf_probe_coord = _WfNS(
     _external_heat=ExternalHeatDetector(),
     _opt_config=_WfNS(min_temp=19.0, dt_hours=1.0),
     _thermal_params=_WfNS(two_tank_modelled=False),
-    _current_state=_WfNS(wood_tank_temperature=34.2),
 )
 _wf_probe_result = _WfNS(
     timestamps=_wf_stamps,
@@ -50718,7 +50717,7 @@ _wf_from_probes = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    current_state=_wf_probe_coord._current_state,
+    tank_c=34.2,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
 )
@@ -50727,13 +50726,12 @@ R.check(
     (_wf_from_probes.get("night_advice") or {}).get("action") == "light",
     repr(_wf_from_probes.get("night_advice")),
 )
-_wf_probe_coord._current_state.wood_tank_temperature = None
 _wf_from_empty = _wf_from_coord(
     _wf_probe_coord._config,
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    current_state=_wf_probe_coord._current_state,
+    tank_c=None,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
 )
@@ -50741,6 +50739,78 @@ R.check(
     "from_coordinator without a tank temperature attaches nothing",
     "night_advice" not in _wf_from_empty,
     repr(_wf_from_empty.get("night_advice")),
+)
+
+# #5170: the coordinator feeds the wood advisor the live wood-tank probes' mean
+# independently of two_tank_modelled, which stays False outside two_tank_4way.
+def _wf_live_pub(extra_cfg, states, model_tank_c=None):
+    hass = FakeHass()
+    for eid, val in states.items():
+        hass.states.set(eid, FakeState(val, last_updated=NOW, unit="°C"))
+    coord = HeatPumpOptimizerCoordinator(
+        hass, FakeEntry(data={**_wf_cfg, "wood_tank_bottom_entity": "sensor.wood_bottom", **extra_cfg}),
+    )
+    coord._current_state.wood_tank_temperature = model_tank_c
+    coord._optimization_result = _WfOR(
+        heat_pump_on_schedule=[False] * 48, power_schedule=[0.0] * 48,
+        room_temp_trajectory=[21.0] * 49, slab_temp_trajectory=[21.0] * 49,
+        timestamps=_wf_stamps, prices=_wf_cheap_night,
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0,
+        savings_percentage=0.0, optimal_setpoints=[21.0] * 48, status="ok",
+        outdoor_temps=[-5.0] * 48, dhw_power_schedule=[0.0] * 48,
+        dhw_temp_trajectory=[50.0] * 49, space_cop=[3.0] * 48,
+    )
+    real_utcnow = _dt_wf.utcnow
+    try:
+        _dt_wf.now = lambda: NOW
+        _dt_wf.utcnow = lambda: NOW
+        return coord._thermal_params.two_tank_modelled, coord._build_data_dict()["wood_fuel"]
+    finally:
+        _dt_wf.now = _real_now_wf
+        _dt_wf.utcnow = real_utcnow
+
+_wf_1t_model, _wf_1t_cold = _wf_live_pub({}, {"sensor.wood_top": "24.0", "sensor.wood_bottom": "24.0"})
+_, _wf_1t_warm = _wf_live_pub({}, {"sensor.wood_top": "55.0", "sensor.wood_bottom": "55.0"})
+_, _wf_1t_top_only = _wf_live_pub({}, {"sensor.wood_top": "30.0"})
+_, _wf_1t_bottom_only = _wf_live_pub({}, {"sensor.wood_bottom": "24.0"})
+_wf_2t_model, _wf_2t_cold = _wf_live_pub(
+    {
+        "topology_layout": "two_tank_4way", "two_zone_mode": "on",
+        "mixing_valve_mode": "manual", "buffer_tank_volume": 500.0,
+        "wood_tank_volume": 500.0, "valve_outlet_temp_entity": "sensor.valve_out",
+    },
+    {"sensor.wood_top": "24.0", "sensor.wood_bottom": "24.0"},
+    model_tank_c=24.0,
+)
+_, _wf_no_wood = _wf_live_pub(
+    {"wood_furnace_enabled": False}, {"sensor.wood_top": "24.0", "sensor.wood_bottom": "24.0"},
+)
+R.check(
+    "#5170 wood house without two-tank layout advises light from cold 24 C probes",
+    (not _wf_1t_model)
+    and _wf_1t_cold.get("wood_tank_temperature") == 24.0
+    and (_wf_1t_cold.get("night_advice") or {}).get("action") == "light",
+    repr((_wf_1t_model, _wf_1t_cold.get("wood_tank_temperature"), _wf_1t_cold.get("night_advice"))),
+)
+R.check(
+    "#5170 wood house without two-tank layout publishes mean/top-only and omits bottom-only",
+    _wf_1t_warm.get("wood_tank_temperature") == 55.0
+    and "night_advice" not in _wf_1t_warm
+    and _wf_1t_top_only.get("wood_tank_temperature") == 25.0
+    and "wood_tank_temperature" not in _wf_1t_bottom_only
+    and "night_advice" not in _wf_1t_bottom_only,
+    repr((_wf_1t_warm.get("wood_tank_temperature"), _wf_1t_warm.get("night_advice"),
+          _wf_1t_top_only.get("wood_tank_temperature"), "wood_tank_temperature" in _wf_1t_bottom_only)),
+)
+R.check(
+    "#5170 null control: two-tank layout gives the same advice and non-wood omits tank temp",
+    _wf_2t_model
+    and _wf_2t_cold.get("night_advice") == _wf_1t_cold.get("night_advice")
+    and _wf_2t_cold.get("wood_tank_temperature") == 24.0
+    and "wood_tank_temperature" not in _wf_no_wood
+    and "night_advice" not in _wf_no_wood,
+    repr((_wf_2t_model, _wf_2t_cold.get("night_advice"), _wf_1t_cold.get("night_advice"),
+          "wood_tank_temperature" in _wf_no_wood)),
 )
 
 R.section("3L-G9 — what-if wood slots")
