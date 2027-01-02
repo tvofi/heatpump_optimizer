@@ -1,0 +1,30 @@
+$ git ls-remote --heads origin <9 target refs>
+rc=0
+8e78f2d59806b8167fdbc9852e49c4e428bb7773	refs/heads/probe/r13-D3-twin-lot2
+f95f4d5fd85848260519c31ae68641e168fb5578	refs/heads/probe/r13-D3-twin-lot3
+85c811a6aef67eef537a2c3ef57bd9077d35ffe8	refs/heads/probe/r13-D3-twin-lot4
+5ee061e631bf34a3916dde0a817b723eedefbaab	refs/heads/probe/r13-find-D3-s2-neon
+0a488177f520e9cb5d026e7146dcfa07e54bf500	refs/heads/probe/r13-find-D3-s4-neon
+$ git fetch --depth=1 origin (5 refs)
+rc=0
+[lot2] saved results.tsv (101 lines) from 8e78f2d598
+[lot3] saved results.tsv (463 lines) from f95f4d5fd8
+[lot3] saved DONE (1 lines) from f95f4d5fd8
+[lot4] saved results.tsv (4 lines) from 85c811a6ae
+[lot5] refs/heads/probe/r13-D3-twin-lot5: MISSING on origin (0 rows pushed)
+[lot6] refs/heads/probe/r13-D3-twin-lot6: MISSING on origin (0 rows pushed)
+[lot7] refs/heads/probe/r13-D3-twin-lot7: MISSING on origin (0 rows pushed)
+[trial-g1] refs/heads/probe/agy-g1: MISSING on origin (0 rows pushed)
+[find-D3-s2] saved PROGRESS.txt (6 lines) from 5ee061e631
+[find-D3-s2] saved REPORT.json (487 lines) from 5ee061e631
+[find-D3-s2] saved REPORT.md (127 lines) from 5ee061e631
+[find-D3-s2] saved m2_results.jsonl (560 lines) from 5ee061e631
+[find-D3-s2] saved m2_features_block.jsonl (515 lines) from 5ee061e631
+[find-D3-s2] saved m2_entities_block.jsonl (229 lines) from 5ee061e631
+[find-D3-s2] saved m2_model_block.jsonl (27 lines) from 5ee061e631
+[find-D3-s2] saved m2_plan_block.jsonl (7 lines) from 5ee061e631
+[find-D3-s2] saved m2_listed_results.jsonl (403 lines) from 5ee061e631
+[find-D3-s2] saved m2_debt_results.jsonl (176 lines) from 5ee061e631
+[find-D3-s2] saved m2_debt_other.jsonl (25 lines) from 5ee061e631
+[find-D3-s4] saved REPORT.json (493 lines) from 0a488177f5
+[find-D3-s4] saved REPORT.md (31 lines) from 0a488177f5

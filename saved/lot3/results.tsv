@@ -1,0 +1,463 @@
+row	command	return code	verdict	count line or first FAIL line	log name
+G11-01001	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL estimate_recovery_hours caps at 24 h, guards step_hours=0, returns 0 at exact 0.05 K gap, and stops at exact target  [cap=24.0 two=24.0 z=24.0 tiny=0.0 calls=0 eq1=24.0]	logs/G11-01001.log
+G11-01004	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL outside Control no pass reads a charge: the duty role, else the newest class or planned draw, decides  [{'planned draw': (None, None), 'stopped': (None, None), 'the duty role': (None, None)}]	logs/G11-01004.log
+G11-01007	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL D16-s3-03: a circulation pump whose entity was cleared from the settings is returned to its prior state, and commanded afresh once configured again  [{'circulation_space': ([('turn_off', 'switch.p')], []), 'circulation_dhw': ([('turn_off', 'switch.p')], [])}]	logs/G11-01007.log
+G11-01009	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge the pump, its climate or its class with a read-back hot-water mode reports; never on the plan, the mode left standing or an assumed state (#4404)  [{'warm, unsettled': True, 'warm, sto	logs/G11-01009.log
+G11-01011	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	"FAIL each reason of the rail line ends a stand and an exercise at once and lets none begin; null control: at each limit it holds  [{'no proven tank, or the plan overridden': ((True, False, 'kept'), (False, True, 'kept'), (True, False, 'changed')), 'no zone read': (""ValueError('min() iterable argumen"	logs/G11-01011.log
+G11-01012	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	1	killed	FAIL proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds  [(29.0, 36.0, 1.0, 40.0, None, 40.0, 40.0, None, 34.7, 40.0, None, None, 0.0, 0.18, 1.5, -1.5)]	logs/G11-01012.log
+G11-01013	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01014	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01015	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01019	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01020	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01022	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01023	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01025	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01026	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01027	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01029	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01030	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01032	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01033	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01034	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01035	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01036	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01037	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01038	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01039	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01040	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01041	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01043	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01045	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01046	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01047	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01048	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01049	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01050	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01051	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01052	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01053	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01056	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01057	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01060	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01061	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01062	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01063	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01064	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01065	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01066	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01067	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01068	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01069	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01070	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01071	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01073	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01074	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01075	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01076	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01078	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01079	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01080	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01081	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01082	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01083	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01084	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01085	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01086	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01087	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01089	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01090	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01092	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01093	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01094	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01095	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01097	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01098	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01099	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01101	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01104	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01105	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01109	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01111	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01114	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01115	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01117	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01118	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01119	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01120	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01121	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01122	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01123	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01124	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01125	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01126	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01128	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01129	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01130	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01131	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01132	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01135	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01136	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01137	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01138	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01139	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01140	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01141	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01142	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01144	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01145	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01146	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01147	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01148	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01149	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01150	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01151	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01152	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01154	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01155	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01156	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01157	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01158	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01159	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01161	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01162	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01163	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01164	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01165	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01166	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01167	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01168	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01170	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01172	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01173	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01174	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01175	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01176	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01178	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01179	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01180	PYTHONPATH=tests/hastub python3 tests/features_actuation.py	-	not run	not run	-
+G11-01181	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01182	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01183	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01184	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01185	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01186	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01187	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01188	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01189	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01190	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01191	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01192	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01193	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01194	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01195	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01196	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01197	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01198	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01199	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01200	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01201	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01202	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01203	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01204	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01205	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01206	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01207	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01208	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01209	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01210	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01211	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01212	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01213	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01214	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01215	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01216	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01217	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01218	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01219	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01220	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01221	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01222	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01223	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01224	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01225	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01226	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01227	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01228	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01229	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01230	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01231	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01232	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01233	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01234	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01235	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01236	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01237	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01238	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01239	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01240	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01241	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01242	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01243	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01244	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01245	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01246	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01247	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01248	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01249	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01250	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01251	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01252	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01253	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01254	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01255	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01256	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01257	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01258	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01259	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01260	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01261	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01262	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01263	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01264	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01265	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01266	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01267	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01268	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01269	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01270	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01271	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01272	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01273	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01274	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01275	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01276	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01277	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01278	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01279	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01280	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01281	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01282	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01283	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01284	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01285	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01286	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01287	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01288	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01289	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01290	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01291	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01292	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01293	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01294	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01295	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01296	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01297	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01298	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01299	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01300	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01301	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01302	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01303	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01304	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01305	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01306	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01307	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01308	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01309	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01310	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01311	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01312	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01313	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01314	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01315	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01316	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01317	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01318	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01319	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01320	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01321	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01322	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01323	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01324	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01325	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01326	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01327	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01328	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01329	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01330	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01331	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01332	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01333	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01334	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01335	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01336	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01337	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01338	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01339	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01340	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01341	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01342	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01343	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01344	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01345	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01346	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01347	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01348	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01349	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01350	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01351	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01352	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01353	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01354	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01355	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01356	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01357	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01358	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01359	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01360	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01361	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01362	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01363	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01364	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01365	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01366	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01367	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01368	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01369	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01370	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01371	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01372	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01373	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01374	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01375	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01376	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01377	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01378	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01379	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01380	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01381	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01382	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01383	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01384	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01385	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01386	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01387	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01388	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01389	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01390	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01391	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01392	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01393	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01394	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01395	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01396	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01397	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01398	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01399	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01400	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01401	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01402	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01403	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01404	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01405	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01406	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01407	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01408	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01409	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01410	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01411	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01412	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01413	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01414	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01415	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01416	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01417	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01418	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01419	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01420	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01421	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01422	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01423	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01424	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01425	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01426	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01427	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01428	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01429	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01430	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01431	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01432	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01433	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01434	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01435	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01436	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01437	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01438	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01439	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01440	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01441	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01442	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01443	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01444	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01445	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01446	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01447	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01448	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01449	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01450	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01451	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01452	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01453	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01454	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01455	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01456	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01457	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01458	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01459	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01460	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01461	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01462	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01463	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01464	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01465	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01466	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01467	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01468	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01469	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01470	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01471	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01472	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01473	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01474	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01475	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01476	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01477	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01478	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01479	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01480	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01481	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01482	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01483	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01484	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01485	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01486	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01487	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01488	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01489	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01490	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01491	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01492	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01493	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01494	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01495	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01496	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01497	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01498	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01499	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01500	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01501	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01502	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01503	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01504	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log
+G11-01505	PYTHONPATH=tests/hastub python3 tests/features.py	-	not judged	clean run of tests/features.py timed out after 540.2s (rc=-9)	logs/clean-features.py.log

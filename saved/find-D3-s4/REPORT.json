@@ -1,0 +1,493 @@
+{
+  "dimension": "D3",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D3/s4-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D3.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s4's 45 files from tools/audit/check_scopes.py --seat D3-s4)",
+      "universe": 2951,
+      "examined": 2693,
+      "not_reached": [
+        "custom_components/heatpump_optimizer/power_guard.py: 1 of 31 sites pending full execution",
+        "custom_components/heatpump_optimizer/presets.py: 4 of 33 sites pending full execution",
+        "custom_components/heatpump_optimizer/price_tiles.py: 5 of 53 sites pending full execution",
+        "custom_components/heatpump_optimizer/process_plant.py: 1 of 63 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_arbiter.py: 39 of 350 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_mode.py: 2 of 21 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_schedule.py: 2 of 54 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_signals.py: 15 of 60 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_slots.py: 2 of 20 sites pending full execution",
+        "custom_components/heatpump_optimizer/pv.py: 4 of 40 sites pending full execution",
+        "custom_components/heatpump_optimizer/pv_forecast.py: 1 of 60 sites pending full execution",
+        "custom_components/heatpump_optimizer/quiet_windows.py: 13 of 119 sites pending full execution",
+        "custom_components/heatpump_optimizer/repairs.py: 1 of 24 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_history.py: 15 of 83 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_record.py: 3 of 20 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_source.py: 9 of 196 sites pending full execution",
+        "custom_components/heatpump_optimizer/rooms.py: 5 of 45 sites pending full execution",
+        "custom_components/heatpump_optimizer/running_signal.py: 8 of 23 sites pending full execution",
+        "custom_components/heatpump_optimizer/runs.py: 21 of 89 sites pending full execution",
+        "custom_components/heatpump_optimizer/scenario_offer.py: 5 of 120 sites pending full execution",
+        "custom_components/heatpump_optimizer/scenario_savings.py: 7 of 173 sites pending full execution",
+        "custom_components/heatpump_optimizer/settings_index.py: 1 of 41 sites pending full execution",
+        "custom_components/heatpump_optimizer/setup_check.py: 1 of 142 sites pending full execution",
+        "custom_components/heatpump_optimizer/setup_history.py: 1 of 45 sites pending full execution",
+        "custom_components/heatpump_optimizer/slab_seed.py: 4 of 30 sites pending full execution",
+        "custom_components/heatpump_optimizer/slot_drivers.py: 9 of 55 sites pending full execution",
+        "custom_components/heatpump_optimizer/solve_gate.py: 19 of 67 sites pending full execution",
+        "custom_components/heatpump_optimizer/supply_hold.py: 3 of 39 sites pending full execution",
+        "custom_components/heatpump_optimizer/valve_store.py: 33 of 276 sites pending full execution",
+        "custom_components/heatpump_optimizer/wear.py: 3 of 44 sites pending full execution",
+        "custom_components/heatpump_optimizer/whatif.py: 10 of 24 sites pending full execution",
+        "custom_components/heatpump_optimizer/wood_fuel.py: 11 of 113 sites pending full execution"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C21",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "[partial-2027-01-02T16:15Z] Status over all 2951 D3-s4 sites: {'killed': 2657, 'needs_subprocess': 33, 'slow_only': 1, 'survived': 20, 'partial_survived': 74, 'kb_survived': 7, 'timeout_only': 68, 'p2_script_survived': 69, 'not_hit': 2, 'bytecode_identical': 13, 'timeout_forward': 2, 'null_failed': 2, 'prior_survivor': 3}. Executed kills verified via COW fork-checkpoint code-object swap (NULL-confirmed per unit span) or isolated-copy subprocess. Warmed env_drift.py --all baseline cache stored (1,908,446 bytes, 460.35s). tests/typing_ruler.py without HPO_TYPING_PYTHON passed 85/85 typing_ruler-pinned sites (rc=0 fails=0)."
+    },
+    {
+      "step": "D3.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s4's 45 files from tools/audit/check_scopes.py --seat D3-s4)",
+      "universe": 2951,
+      "examined": 2693,
+      "not_reached": [
+        "custom_components/heatpump_optimizer/power_guard.py: 1 of 31 sites pending full execution",
+        "custom_components/heatpump_optimizer/presets.py: 4 of 33 sites pending full execution",
+        "custom_components/heatpump_optimizer/price_tiles.py: 5 of 53 sites pending full execution",
+        "custom_components/heatpump_optimizer/process_plant.py: 1 of 63 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_arbiter.py: 39 of 350 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_mode.py: 2 of 21 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_schedule.py: 2 of 54 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_signals.py: 15 of 60 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_slots.py: 2 of 20 sites pending full execution",
+        "custom_components/heatpump_optimizer/pv.py: 4 of 40 sites pending full execution",
+        "custom_components/heatpump_optimizer/pv_forecast.py: 1 of 60 sites pending full execution",
+        "custom_components/heatpump_optimizer/quiet_windows.py: 13 of 119 sites pending full execution",
+        "custom_components/heatpump_optimizer/repairs.py: 1 of 24 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_history.py: 15 of 83 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_record.py: 3 of 20 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_source.py: 9 of 196 sites pending full execution",
+        "custom_components/heatpump_optimizer/rooms.py: 5 of 45 sites pending full execution",
+        "custom_components/heatpump_optimizer/running_signal.py: 8 of 23 sites pending full execution",
+        "custom_components/heatpump_optimizer/runs.py: 21 of 89 sites pending full execution",
+        "custom_components/heatpump_optimizer/scenario_offer.py: 5 of 120 sites pending full execution",
+        "custom_components/heatpump_optimizer/scenario_savings.py: 7 of 173 sites pending full execution",
+        "custom_components/heatpump_optimizer/settings_index.py: 1 of 41 sites pending full execution",
+        "custom_components/heatpump_optimizer/setup_check.py: 1 of 142 sites pending full execution",
+        "custom_components/heatpump_optimizer/setup_history.py: 1 of 45 sites pending full execution",
+        "custom_components/heatpump_optimizer/slab_seed.py: 4 of 30 sites pending full execution",
+        "custom_components/heatpump_optimizer/slot_drivers.py: 9 of 55 sites pending full execution",
+        "custom_components/heatpump_optimizer/solve_gate.py: 19 of 67 sites pending full execution",
+        "custom_components/heatpump_optimizer/supply_hold.py: 3 of 39 sites pending full execution",
+        "custom_components/heatpump_optimizer/valve_store.py: 33 of 276 sites pending full execution",
+        "custom_components/heatpump_optimizer/wear.py: 3 of 44 sites pending full execution",
+        "custom_components/heatpump_optimizer/whatif.py: 10 of 24 sites pending full execution",
+        "custom_components/heatpump_optimizer/wood_fuel.py: 11 of 113 sites pending full execution"
+      ],
+      "redispatched": [
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "not_reached"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "[partial-2027-01-02T16:15Z] 2693 of 2951 sites closed/prescreened so far; prior surviving candidates D3-s4-71, D3-s4-72, D3-s4-73 preserved; candidate survivor s4_2843 (wood_fuel.py:57 CLAMP_DROP) survived tests/wood_advisor.py (27/28 killed). Quiet-window GATE_SCOPE=full GOLDEN_MODE=drift owed."
+    },
+    {
+      "step": "D3.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s4's 45 files from tools/audit/check_scopes.py --seat D3-s4)",
+      "universe": 2951,
+      "examined": 2693,
+      "not_reached": [
+        "custom_components/heatpump_optimizer/power_guard.py: 1 of 31 sites pending full execution",
+        "custom_components/heatpump_optimizer/presets.py: 4 of 33 sites pending full execution",
+        "custom_components/heatpump_optimizer/price_tiles.py: 5 of 53 sites pending full execution",
+        "custom_components/heatpump_optimizer/process_plant.py: 1 of 63 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_arbiter.py: 39 of 350 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_mode.py: 2 of 21 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_schedule.py: 2 of 54 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_signals.py: 15 of 60 sites pending full execution",
+        "custom_components/heatpump_optimizer/pump_slots.py: 2 of 20 sites pending full execution",
+        "custom_components/heatpump_optimizer/pv.py: 4 of 40 sites pending full execution",
+        "custom_components/heatpump_optimizer/pv_forecast.py: 1 of 60 sites pending full execution",
+        "custom_components/heatpump_optimizer/quiet_windows.py: 13 of 119 sites pending full execution",
+        "custom_components/heatpump_optimizer/repairs.py: 1 of 24 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_history.py: 15 of 83 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_record.py: 3 of 20 sites pending full execution",
+        "custom_components/heatpump_optimizer/room_source.py: 9 of 196 sites pending full execution",
+        "custom_components/heatpump_optimizer/rooms.py: 5 of 45 sites pending full execution",
+        "custom_components/heatpump_optimizer/running_signal.py: 8 of 23 sites pending full execution",
+        "custom_components/heatpump_optimizer/runs.py: 21 of 89 sites pending full execution",
+        "custom_components/heatpump_optimizer/scenario_offer.py: 5 of 120 sites pending full execution",
+        "custom_components/heatpump_optimizer/scenario_savings.py: 7 of 173 sites pending full execution",
+        "custom_components/heatpump_optimizer/settings_index.py: 1 of 41 sites pending full execution",
+        "custom_components/heatpump_optimizer/setup_check.py: 1 of 142 sites pending full execution",
+        "custom_components/heatpump_optimizer/setup_history.py: 1 of 45 sites pending full execution",
+        "custom_components/heatpump_optimizer/slab_seed.py: 4 of 30 sites pending full execution",
+        "custom_components/heatpump_optimizer/slot_drivers.py: 9 of 55 sites pending full execution",
+        "custom_components/heatpump_optimizer/solve_gate.py: 19 of 67 sites pending full execution",
+        "custom_components/heatpump_optimizer/supply_hold.py: 3 of 39 sites pending full execution",
+        "custom_components/heatpump_optimizer/valve_store.py: 33 of 276 sites pending full execution",
+        "custom_components/heatpump_optimizer/wear.py: 3 of 44 sites pending full execution",
+        "custom_components/heatpump_optimizer/whatif.py: 10 of 24 sites pending full execution",
+        "custom_components/heatpump_optimizer/wood_fuel.py: 11 of 113 sites pending full execution"
+      ],
+      "redispatched": [
+        {
+          "item": "C23",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "[partial-2027-01-02T16:15Z] Named production line and check documented for all 2693 examined sites plus all 8 debt:D3-s3 sites and 3 mis-triaged CLAMP_DROP sites from 55cde103."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D3.M2",
+      "what": "[partial-2027-01-02T16:15Z] 258 of 2951 sites remaining (in progress via fork/subprocess/closure+env_drift). Carried items C1-C17 and C21 belong to other seats or unarchived rounds."
+    },
+    {
+      "step": "D3.M3",
+      "what": "[partial-2027-01-02T16:15Z] Closure + env_drift.py --all for remaining survivors/equiv/debt/typing_ruler sites and quiet-window full gate confirmation. Carried items C18-C20 and C22 belong to other seats."
+    },
+    {
+      "step": "D3.M4",
+      "what": "[partial-2027-01-02T16:15Z] 258 sites still pending full-closure pre-screen. Carried item C23 belongs to round-12 archive."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D3-s4-71",
+      "scope": "D3-s4",
+      "step": "D3.M4",
+      "title": "setup_check.py:172 CLAMP_DROP (x[(0):i]) is non-equivalent, falsely triaged equivalent, and survives 3 fast scripts",
+      "severity": "medium",
+      "claim": "Replacing max(0, i - 2) with (0) at setup_check.py:172 drops valid hot-water runs whenever any sample at index <= i - 3 is non-finite, yet survivor_triage marks it equivalent and tests/setup_check.py, tests/config_flow_steps.py, and tests/guard_pins.py all exit 0 on the mutated tree.",
+      "mechanism": "tests/mutation_ledger/survivor_triage/setup_check.py/_moves.CLAMP_DROP.ab50736b.json analyses x[i - 2:i] instead of CLAMP_DROP's actual arg-0 output x[(0):i], and tests/setup_check.py:1287-1297 runs _moves on finite arrays only.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_setup_check_moves.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_setup_check_moves.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, orjson 3.13.0 (meteorjson shim); shared box",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=5.42 (provisional timings: tests/setup_check.py 111.76s rc=0, tests/config_flow_steps.py 159.32s rc=0, tests/guard_pins.py 122.12s rc=0)",
+        "tolerance": "exact",
+        "load1": 5.42,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.setup_check:_moves",
+      "perturbation": {
+        "change": "Apply exact CLAMP_DROP mutant setup_check.py:172 (x[max(0, i - 2):i] -> x[(0):i]) via --perturb mutant",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of valid hot-water runs kept by setup_check._moves when x[0]=NaN and the run begins at index 5 (baseline 1, CLAMP_DROP mutant 0).",
+      "phenomenon_property": "Every CLAMP_DROP equivalent triage entry must argue equivalence for the operator's actual arg-0 replacement, and setup_check._moves must ignore non-finite readings older than the two-sample pre-run window.",
+      "seam_rule": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_ledger_audit.py",
+      "null_control": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_setup_check_moves.py --perturb mutant",
+        "value": 1,
+        "note": "null_clean_moves_kept=1 stays 1 when all pre-run samples are finite, matching tests/setup_check.py:1289."
+      },
+      "reproduction_steps": [
+        "Run d3_s4_setup_check_moves.py (moves_kept=1) and with --perturb mutant (moves_kept=0).",
+        "Run with --with-suite --perturb mutant to confirm tests/setup_check.py exits 0 with 0 failures.",
+        "Quiet-window confirmation owed: GATE_SCOPE=full GOLDEN_MODE=drift against the mutated tree."
+      ],
+      "proposed_fix_scope": "Add a _moves check in tests/setup_check.py placing NaN at index 0 with a valid run starting at index 5, and replace the false equivalent triage JSON with a killed_by pin (D3-s4-71 candidate pending quiet-window full gate).",
+      "files": [
+        "custom_components/heatpump_optimizer/setup_check.py",
+        "tests/setup_check.py",
+        "tests/mutation_ledger/survivor_triage/setup_check.py/_moves.CLAMP_DROP.ab50736b.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I1"
+    },
+    {
+      "id": "D3-s4-72",
+      "scope": "D3-s4",
+      "step": "D3.M4",
+      "title": "valve_store.py:789 CLAMP_DROP () / (dt)) in two-tank wood _stores_backing survives tests/guard_pins.py",
+      "severity": "medium",
+      "claim": "Dropping max(dt, 1e-6) to (dt) on the two-tank wood-store availability bound at valve_store.py:789 inflates wood_draw_kw 28.57x (35.0 to 1000.0 kW) at dt=1e-9 and produces NaN wood_draw at dt=0 when T_wood==floor_temp, yet tests/guard_pins.py exits 0 on the mutated tree.",
+      "mechanism": "tests/guard_pins.py:18814 tests dt=1e-9 only with T_wood=None (covering the buffer line 780), while its two-tank call sb_tt_cap at line 18817 uses dt=0.25, leaving line 789 unpinned (carried debt:D3-s3 gap).",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_valve_store_wood_dt.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_valve_store_wood_dt.py",
+        "value": 35.0,
+        "unit": "kW",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, orjson 3.13.0 (meteorjson shim); shared box",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=5.45 (provisional: tests/guard_pins.py 89.05s rc=0 fails=0 on mutated copy)",
+        "tolerance": "exact",
+        "load1": 5.45,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.valve_store:_stores_backing",
+      "perturbation": {
+        "change": "Apply exact CLAMP_DROP mutant valve_store.py:789 () / max(dt, 1e-6) -> ) / (dt)) via --perturb mutant",
+        "expected_direction": "up",
+        "observed_value": 1000.0
+      },
+      "metric_definition": "wood_draw kW returned by valve_store._stores_backing for a two-tank call with T_wood=20.0001, T_buf=20.0, floor_temp=20.0, flow_set=20.0, drawn=1000.0, dt=1e-9, C_w=0.35.",
+      "phenomenon_property": "The two-tank wood-store dt floor at valve_store.py:789 must remain finite at dt=0 and bounded for 0 < dt < 1e-6 h, and the test suite must fail when the floor is removed.",
+      "seam_rule": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_ledger_audit.py",
+      "reproduction_steps": [
+        "Run d3_s4_valve_store_wood_dt.py (wood_draw_kw=35.0, backed_ratio=0.035, dt0_nonfinite_wood_draw=0).",
+        "Run with --perturb mutant (wood_draw_kw=1000.0, backed_ratio=1.0, dt0_nonfinite_wood_draw=1).",
+        "Run with --with-suite --perturb mutant to verify tests/guard_pins.py exits 0 with 0 failures.",
+        "Quiet-window confirmation owed: GATE_SCOPE=full GOLDEN_MODE=drift against the mutated tree."
+      ],
+      "proposed_fix_scope": "Add a two-tank _stores_backing check in tests/guard_pins.py with T_wood not None and dt=1e-9 (and dt=0.0 with T_wood==floor_temp), then promote the debt gap to killed_by.",
+      "files": [
+        "custom_components/heatpump_optimizer/valve_store.py",
+        "tests/guard_pins.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I1"
+    },
+    {
+      "id": "D3-s4-73",
+      "scope": "D3-s4",
+      "step": "D3.M4",
+      "title": "runs.py:282 CLAMP_DROP (zero-price OUT_OF_BAND floor) survives tests/guard_pins.py and all 57 golden fixtures",
+      "severity": "medium",
+      "claim": "Dropping the 1e-6 floor in runs.commit at runs.py:282 zeroes the out-of-band penalty at all-zero prices (tracked drops 1 -> 0 with start_cost=1e-6), yet tests/guard_pins.py exits 0 and 0 of 50 golden price vectors have max(|price|)==0.0.",
+      "mechanism": "All 57 golden fixtures have max(|price|) >= 0.55 (.negative_prices.prices), so env_drift.py --all cannot distinguish max(max(|price|), 1e-6) from max(|price|), and no unit test calls runs.commit at all-zero prices (carried debt:D3-s3 gap).",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_runs_zero_price.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_runs_zero_price.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, orjson 3.13.0 (meteorjson shim); shared box",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=5.51 (provisional: tests/guard_pins.py 90.06s rc=0 fails=0 on mutated copy)",
+        "tolerance": "exact",
+        "load1": 5.51,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.runs:commit",
+      "perturbation": {
+        "change": "Apply exact CLAMP_DROP mutant runs.py:282 (max(float(np.max(np.abs(price))), 1e-6) -> (float(np.max(np.abs(price))))) via --perturb mutant",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "tracked flag (1/0) from runs.commit for q=[0,1,1,0], zero prices, floor=1, caps=2, start_cost=1e-6, band=1, dt=1 (plus band0_on_steps=1->4 for q=[0.2]*4).",
+      "phenomenon_property": "runs.commit must preserve a strictly positive out-of-band energy penalty even when every horizon price is 0.0, and a test check must fail if that floor is removed.",
+      "seam_rule": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_ledger_audit.py",
+      "reproduction_steps": [
+        "Run d3_s4_runs_zero_price.py (tracked_zero_price=1, band0_on_steps=1).",
+        "Run with --perturb mutant (tracked_zero_price=0, band0_on_steps=4).",
+        "Run with --with-suite --perturb mutant to verify tests/guard_pins.py exits 0 with 0 failures.",
+        "Quiet-window confirmation owed: GATE_SCOPE=full GOLDEN_MODE=drift against the mutated tree."
+      ],
+      "proposed_fix_scope": "Add a runs.commit all-zero-price band-tracking assertion in tests/guard_pins.py (or tests/features_plan.py) and replace the debt:D3-s3 gap record with killed_by.",
+      "files": [
+        "custom_components/heatpump_optimizer/runs.py",
+        "tests/guard_pins.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I1"
+    },
+    {
+      "id": "D3-s4-74",
+      "scope": "D3-s4",
+      "step": "D3.M2",
+      "title": "Two valve_store.py CLAMP_DROP entries triaged 'equivalent' are non-equivalent and actively killed by the suite",
+      "severity": "medium",
+      "claim": "survivor_triage records verdict='equivalent' for valve_store.py:242 (sure = (ua)) and valve_store.py:757 (hp_deficiency = (0.0)), but both mutants are non-equivalent and actively fail tests/guard_pins.py (rc=1) and tests/setup_check.py (rc=1) respectively.",
+      "mechanism": "valve_store.py:242 shares one CLAMP_DROP anchor across two clamps and the triage reason only analysed the inner np.maximum(..., 1e-6), exempting the outer min(ua, ...) -> (ua); valve_store.py:757 argued equivalence for flow_set - hp_temp instead of CLAMP_DROP's arg-0 output (0.0).",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_false_equiv_triage.py",
+        "harness_path": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_false_equiv_triage.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, orjson 3.13.0 (meteorjson shim); shared box",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=5.57 (provisional suite proofs: guard_pins.py 116.74s rc=1 fails=1 on valve_store:242; setup_check.py 102.37s rc=1 fails=1 on valve_store:757)",
+        "tolerance": "exact",
+        "load1": 5.57,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.valve_store:wood_share",
+      "perturbation": {
+        "change": "Restore both mutated lines to unmutated baseline via --perturb restore",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of the two valve_store.py CLAMP_DROP sites with survivor_triage verdict='equivalent' that fail their direct behavioural check when mutated (2 mutated, 0 restored).",
+      "phenomenon_property": "No mutation ledger entry may carry verdict='equivalent' for a mutant that fails an active gate test or differs behaviourally from baseline because the triage reason analysed a different AST sub-expression.",
+      "seam_rule": "dev/audit/rounds/round13/D3/s4-twin/d3_s4_ledger_audit.py",
+      "reproduction_steps": [
+        "Run d3_s4_false_equiv_triage.py (false_equiv_killed=2).",
+        "Run with --perturb restore (false_equiv_killed=0).",
+        "Run with --with-suite to verify tests/guard_pins.py fails on valve_store.py:242 and tests/setup_check.py fails on valve_store.py:757."
+      ],
+      "proposed_fix_scope": "Replace both false equivalent JSON records under tests/mutation_ledger/survivor_triage/valve_store.py/ with killed_by pins (tests/guard_pins.py and tests/setup_check.py); pair with the D3-s3 lead on mutation_table.py anchor_sites.",
+      "files": [
+        "custom_components/heatpump_optimizer/valve_store.py",
+        "tests/mutation_ledger/survivor_triage/valve_store.py/direct_limits.CLAMP_DROP.424ee08a.json",
+        "tests/mutation_ledger/survivor_triage/valve_store.py/wood_share.CLAMP_DROP.4bbfb99d.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I1"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "valve_store.py:242 CLAMP_DROP (sure = (ua)) is killed by tests/guard_pins.py despite its stale equivalent triage entry (recorded as D3-s4-74 for the triage defect, not as a surviving-mutant gap)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_false_equiv_triage.py",
+      "value": "tests/guard_pins.py rc=1 fails=1 (R12-BATCH-E-V5-A valve_store Part A tighten, 116.74 s provisional)"
+    },
+    {
+      "claim": "valve_store.py:757 CLAMP_DROP (hp_deficiency = (0.0)) is killed by tests/setup_check.py despite its false equivalent triage entry (recorded as D3-s4-74 for the triage defect, not as a surviving-mutant gap)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_false_equiv_triage.py",
+      "value": "tests/setup_check.py rc=1 fails=1 (last16 vs.wood_share usable ramp positive when hotter=0, 102.37 s provisional)"
+    },
+    {
+      "claim": "setup_check._moves null control (no NaN before the two-sample window) returns the same run count with or without the setup_check.py:172 CLAMP_DROP mutant",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s4-twin/d3_s4_setup_check_moves.py --perturb mutant",
+      "value": "null_clean_moves_kept=1 (base=1, mutant=1)"
+    },
+    {
+      "claim": "No golden fixture in the 57-scenario baseline capture carries an all-zero price vector, confirming runs.py:282 CLAMP_DROP cannot shift env_drift.py --all",
+      "command": "python3 scan over 57-scenario branch capture price vectors",
+      "value": "0 of 50 price vectors have max(|price|)==0.0; minimum max(|price|)=0.55 (.negative_prices.prices)"
+    },
+    {
+      "claim": "Static-only killed_by records checked via source search: room_source.py:225 (_nonneg_or) is asserted in tests/features_inputs.py:2830 and pump_signals.py:430 (observed_duty) is asserted in tests/features_plan.py:5643-5644 despite killed_by recording tests/typing_ruler.py",
+      "command": "grep -rn '_nonneg_or' / 'observed_duty' tests/",
+      "value": "tests/features_inputs.py:2830 and tests/features_plan.py:5643-5644 contain behavioral assertions"
+    },
+    {
+      "claim": "Pre-screen of static-only-recorded site custom_components/heatpump_optimizer/price_tiles.py:431 GUARD_OFF (only killed_by tests/structure.py): status=incomplete (timeout rc=124)",
+      "command": "isolated copy-tree mutation of custom_components/heatpump_optimizer/price_tiles.py:431 -> if False:",
+      "value": "tests/guard_pins.py rc=0 fails=0 (96.06s provisional), tests/finite_boundary.py rc=124 fails=-1 (300.49s provisional TIMEOUT)"
+    },
+    {
+      "claim": "Pre-screen of static-only-recorded site custom_components/heatpump_optimizer/settings_index.py:177 GUARD_OFF (only killed_by tests/typing_ruler.py): status=killed",
+      "command": "isolated copy-tree mutation of custom_components/heatpump_optimizer/settings_index.py:177 -> if False:",
+      "value": "tests/config_flow_steps.py rc=1 fails=1 (4.09s provisional)"
+    },
+    {
+      "claim": "Pre-screen of static-only-recorded site custom_components/heatpump_optimizer/power_guard.py:130 RETURN_DEL (only killed_by tests/structure.py): status=killed",
+      "command": "isolated copy-tree mutation of custom_components/heatpump_optimizer/power_guard.py:130 -> pass",
+      "value": "tests/guard_pins.py rc=1 fails=1 (88.46s provisional)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_ledger_audit.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_setup_check_moves.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_valve_store_wood_dt.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_runs_zero_price.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_false_equiv_triage.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_fork_verify.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_fork_custom.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_subprocess_verify.py",
+    "dev/audit/rounds/round13/D3/s4-twin/d3_s4_fork_const.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/mutation_table.py",
+      "symbol": "anchor_sites",
+      "what": "anchor_sites (lines 688-708) collapses all mutants sharing (file, scope, kind, old_line_text, ordinal) into one anchor and disposition_matches (lines 883-896) compares only entry['old'] == site['old']. Across D3-s4's 2951 sites, 89 killed_by anchors cover 187 mutants (98 extra variants: 60 CMP_BOUND, 38 CLAMP_DROP) and 12 equivalent triage anchors cover 27 mutants; this directly masked valve_store.py:242 sure=(ua) behind the inner np.maximum(..., 1e-6) triage."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/mutation_table.py",
+      "symbol": "RATCHETED",
+      "what": "EXCEPT_OFF and WHILE_OFF remain in LISTED (not RATCHETED, lines 220-222) and ast.Assert is excluded; D3-s4's 45 files hold 35 ExceptHandler, 5 While, and 5 Assert sites invisible to enumerate.py d3-sites."
+    }
+  ]
+}

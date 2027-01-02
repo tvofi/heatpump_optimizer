@@ -1,0 +1,6 @@
+ts=2027-01-02T17:12:11Z
+killed_by_unique_rows=1335/1335 resolved_killed=1321 equiv_twin=1 stale_pin_guard_pins=1 unresolved_features_cells=13 (4 proven stale single-sec, 9 in verify_missing_secs)
+equiv_sites_verified=35/35 counterexamples=0 (break-one perturb=1)
+debt_status=7/13 killed (4 prior + accuracy.py:235 by typing_ruler + accuracy.py:575#2 & 611#2 by features.py); debt_p2+optimality+boost_drift_replay+finite_boundary COMPLETE
+listed_status=28/36 (+5 prior = 33/41) killed [incl. D3-s2-71 ledger.py:1203 by features.py!]; 8 remaining
+active_jobs=verify_missing_secs(m2-wt-ffix), listed_p2(cycle_lane+, todo=73), debt_other_p2(doc_claims+, todo=18)

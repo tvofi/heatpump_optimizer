@@ -1,0 +1,487 @@
+{
+  "dimension": "D3",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D3/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D3.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s2's 18 files)",
+      "universe": 1383,
+      "examined": 1383,
+      "not_reached": [],
+      "redispatched": [
+        {"item": "C24", "state": "not_reached"}
+      ],
+      "evidence": "m1_census.py: d3_all_universe=13417, d3_s2_universe=1383 (killed=1335, triaged_equiv=35, debt:D3-s2=13, unrecorded=0, stale_pins=0, entities_overlap_rows=40, typing_ruler_kills=56, structure_kills=6, doc_claims_kills=2); LISTED-only outside d3-sites: EXCEPT_OFF=40, WHILE_OFF=1; m1_equiv_check.py: equiv_counterexamples=0, d3_s3_03_nan_rejected=1. Known open D3-s3-03 cited (ledger.py:596 killed_by tests/finite_boundary.py in baseline ledger; MonthlyLedger.add rejects NaN)."
+    },
+    {
+      "step": "D3.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s2's 18 files)",
+      "universe": 1383,
+      "examined": 13,
+      "not_reached": [
+        "1335 ledger-killed sites in D3-s2 (already pinned killed_by in baseline ledger; not re-driven)",
+        "35 triaged equivalent sites in D3-s2 (4 float/truthiness claims checked in m1_equiv_check.py; not re-driven against full closure)",
+        "env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (cold baseline+branch exceeded 600s shell limit under shared 4-core load)",
+        "slow/unrun closure scripts per mutant (features.py, entities.py, features_model.py, features_plan.py, features_dhw.py, features_actuation.py, optimality.py, boost_drift_replay.py, doc_claims.py, class_ratchet.py, config_flow_steps.py, cycle_lane.py, setup_check.py, structure.py, validate.py, plus stress.py/edge.py/backtest.py skipped per D3.md)"
+      ],
+      "redispatched": [
+        {"item": "C1", "state": "not_reached"},
+        {"item": "C2", "state": "not_reached"},
+        {"item": "C3", "state": "not_reached"},
+        {"item": "C4", "state": "not_reached"},
+        {"item": "C5", "state": "not_reached"},
+        {"item": "C6", "state": "not_reached"},
+        {"item": "C7", "state": "not_reached"},
+        {"item": "C8", "state": "not_reached"},
+        {"item": "C9", "state": "not_reached"},
+        {"item": "C10", "state": "not_reached"},
+        {"item": "C11", "state": "not_reached"},
+        {"item": "C12", "state": "not_reached"},
+        {"item": "C13", "state": "not_reached"},
+        {"item": "C14", "state": "not_reached"},
+        {"item": "C15", "state": "not_reached"},
+        {"item": "C16", "state": "not_reached"},
+        {"item": "C17", "state": "not_reached"},
+        {"item": "C25", "state": "not_reached"}
+      ],
+      "evidence": "m2_prescreen.py (isolated detached worktree clone, invalidated_rows hidden before entities.py, null-comment 5/5 survived) pre-screened all 13 debt:D3-s2 sites plus 17 LISTED-only EXCEPT_OFF/WHILE_OFF sites (outside d3-sites): 4 debt:D3-s2 sites killed (inputs.py:684 by features_inputs.py; accuracy.py:667 by guard_pins.py; ledger.py:1193 and ledger.py:1213 by features_surface.py); 9 debt:D3-s2 sites survived targeted fast drivers; 5 LISTED-only sites killed (services.py:659, diagnostics.py:377, diagnostics.py:408, store.py:427, store.py:300); 12 LISTED-only sites survived executed fast drivers (notably ledger.py:1203 survived features_surface.py + 6 sub-13s drivers; accuracy.py:664 survived guard_pins.py + 6 sub-13s drivers; __init__.py:165 survived manual_plan.py + features_cycle.py + 5 sub-13s drivers). C1-C14 carry forward round-11 mutant lists whose baseline now shows 0 unrecorded sites; C15-C17 belong to stripped round-10/round-11 harnesses or other seats."
+    },
+    {
+      "step": "D3.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s2's 18 files)",
+      "universe": 1383,
+      "examined": 13,
+      "not_reached": [
+        "1370 non-debt d3-sites not promoted to candidate confirmation",
+        "full GATE_SCOPE=full GOLDEN_MODE=drift gate for top six survivors owed to quiet window per D3.md"
+      ],
+      "redispatched": [
+        {"item": "C18", "state": "not_reached"},
+        {"item": "C19", "state": "not_reached"},
+        {"item": "C20", "state": "not_reached"},
+        {"item": "C26", "state": "not_reached"}
+      ],
+      "evidence": "Reported 8 pre-screened survivor candidates (D3-s2-71..78: 5 debt:D3-s2 groups covering 9 surviving debt mutants + 3 high-consequence LISTED-only EXCEPT_OFF survivors) with exact mutant patches, executed drivers, and behavioural deltas; checked all 6 C20 line neighborhoods at baseline (all nearby d3-sites are killed except store.py:134, reported as D3-s2-78). Full GATE_SCOPE=full GOLDEN_MODE=drift remains owed to quiet window; C18/C19 belong to round 10."
+    },
+    {
+      "step": "D3.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s2's 18 files)",
+      "universe": 1383,
+      "examined": 13,
+      "not_reached": [
+        "1370 non-debt d3-sites not individually probed in unit delta harnesses"
+      ],
+      "redispatched": [
+        {"item": "C27", "state": "not_reached"}
+      ],
+      "evidence": "m1_equiv_check.py verified 13/13 debt:D3-s2 sites move from 0 to 13 behavioural deltas under --perturb mutate-debt (single line, file, and missing assertion documented in REPORT.md); m4_listed_repro.py verified 7/7 LISTED-only EXCEPT_OFF/WHILE_OFF sites move from 0 to 7 behavioural deltas under --perturb disable-handlers."
+    },
+    {
+      "step": "D3.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s2's 18 files)",
+      "universe": 1383,
+      "examined": 42,
+      "not_reached": [
+        "full kill-overlap matrix across 1383 sites x 32 fast scripts not run (~hundreds of CPU-hours serial)",
+        "tests/stress.py not run (quiet window only per D3.md)",
+        "non-cached baseline timings for remaining 28 of 42 scripts"
+      ],
+      "redispatched": [
+        {"item": "C21", "state": "not_reached"},
+        {"item": "C22", "state": "not_reached"},
+        {"item": "C23", "state": "not_reached"},
+        {"item": "C28", "state": "not_reached"}
+      ],
+      "evidence": "m5_resource_audit.py audited all 42 scripts reaching D3-s2 (s2_closure_edges=572, s2_static_import_edges=359, s2_closure_minus_static=232, s2_no_static_import_scripts=12, s2_recorded_rc_nonzero=2, s2_stub_timed_guards=2, s2_max_file_fast_closure_rec_s=13819.0s provisional). Measured 14 baseline scripts non-strace (provisional): 0.75x-6.88x vs recorded seconds (finite_boundary.py 346.9s vs 142.9s, features_surface.py 231.4s vs 151.2s, features_inputs.py 85.5s vs 114.0s, guard_pins.py 70.4s vs 65.5s). Executed 3x3 no-early-stop kill-overlap sample (except-services-659, except-diag-377, except-diag-408 vs boost_duration.py, debug_collect.py, deployment_shape.py): 0 duplicate kills."
+    }
+  ],
+  "unfinished": [
+    {"step": "D3.M2", "what": "env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 timed out on cold baseline+branch capture under shared 4-core load (>600s); remaining slower closure scripts (features.py, entities.py, features_model.py, features_plan.py, etc.) were not re-driven on the 9 surviving debt:D3-s2 and 12 surviving LISTED-only sites; 1335 ledger-killed sites not re-driven."},
+    {"step": "D3.M3", "what": "Full GATE_SCOPE=full GOLDEN_MODE=drift gate for top six survivors (and C18/C20) is owed to the quiet window per D3.md; C19 is round 10 orchestrator artifact."},
+    {"step": "D3.M5", "what": "Full 1383x32 kill-overlap matrix (C22/C23) and tests/stress.py (C21) deferred to quiet window; 28 of 42 closure scripts lack fresh solo wall timings on this box."}
+  ],
+  "findings": [
+    {
+      "id": "D3-s2-71",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "roll_receipts broad except handler (ledger.py:1203) is unpinned and outside d3-sites",
+      "severity": "high",
+      "claim": "Disabling the broad except Exception handler in ledger.roll_receipts (ledger.py:1203) crashes monthly rollover on a corrupt month yet survives tests/features_surface.py and six fast closure scripts, while remaining invisible to d3-sites because EXCEPT_OFF is excluded from RATCHETED.",
+      "mechanism": "ledger.roll_receipts tests both boundary lines (1193 and 1213, both killed by tests/features_surface.py in 86.3s and 220.9s respectively), but no test forces freeze(month) to raise. Because EXCEPT_OFF sits only in mutation_table.LISTED, d3-sites omits ledger.py:1203 entirely. Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py --perturb disable-handlers",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py",
+        "value": 1,
+        "unit": "delta_flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional timings: features_surface.py 239.4s rc=0, 6 sub-13s drivers rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; pre-screen load1=2.66 (features_surface.py), 6.51 (6 fast drivers); m4_listed_repro.py load1=3.16; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.ledger:roll_receipts",
+      "perturbation": {
+        "change": "Replace ledger.py:1203 `except Exception:` with `except ():`",
+        "expected_direction": "up",
+        "observed_value": "except-ledger-1203 delta=0 (baseline) -> delta=1 crashed=True (mutated)"
+      },
+      "metric_definition": "Boolean delta (0/1) indicating whether roll_receipts raises RuntimeError instead of recording an empty receipt when freeze(month) raises.",
+      "phenomenon_property": "A malformed month encountered during roll_receipts must be caught and replaced by an empty receipt, and a test in the fast closure must fail if the handler is removed.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-swallowed-failure",
+      "files": ["custom_components/heatpump_optimizer/ledger.py"],
+      "proposed_fix_scope": "Add a unit assertion in tests/features_surface.py (or tests/features.py) where freeze(month) raises and assert roll_receipts records {'month': month, 'lines': {}} without raising; full quiet-window gate confirms no other driver already catches it."
+    },
+    {
+      "id": "D3-s2-72",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "AccuracyTracker.note_promise None-guard (accuracy.py:235) survives guard_pins.py",
+      "severity": "medium",
+      "claim": "Disabling `if promise is None:` at accuracy.py:235 stores None under the day key so a subsequent valid solve in PROMISE_HOUR is blocked, and the mutant survives tests/guard_pins.py (debt:D3-s2).",
+      "mechanism": "Without the None-guard, a failed midnight solve inserts day: None into self.promises; the `day in self.promises` guard then blocks a later valid solve during the same PROMISE_HOUR. Pre-screened against tests/guard_pins.py with hidden_rows=1 (rc=0, failed=0, 68.9s provisional). Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py --perturb mutate-debt",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+        "value": 1,
+        "unit": "delta_flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: guard_pins.py 68.9s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; guard_pins.py load1=2.70; m1_equiv_check.py load1=5.83; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 5.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.accuracy:AccuracyTracker.note_promise",
+      "perturbation": {
+        "change": "Replace accuracy.py:235 `if promise is None:` with `if False:`",
+        "expected_direction": "up",
+        "observed_value": "debt-acc-235 delta=0 stored=True (baseline) -> delta=1 stored=False (mutated)"
+      },
+      "metric_definition": "Boolean delta (0/1) indicating whether a failing midnight note_promise blocks a second valid solve in the same PROMISE_HOUR.",
+      "phenomenon_property": "A plan_promise returning None must not occupy the day key in AccuracyTracker.promises, and a closure test must fail if the None-guard is removed.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-silent-zero",
+      "files": ["custom_components/heatpump_optimizer/accuracy.py"],
+      "proposed_fix_scope": "Add a two-call midnight sequence in tests/guard_pins.py (invalid plan then valid plan in PROMISE_HOUR) asserting the valid promise is stored; confirm in quiet window."
+    },
+    {
+      "id": "D3-s2-73",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "plan_promise step/DHW-length guard (accuracy.py:575) survives guard_pins.py",
+      "severity": "medium",
+      "claim": "All three mutants of accuracy.py:575 (`steps <= 1`, `len(dhw) <= steps`, and `if False:`) alter plan_promise's acceptance of minimal and zero-step plans yet survive tests/guard_pins.py (debt:D3-s2).",
+      "mechanism": "Under mutation, valid 1-step plans and len(dhw)==steps plans are dropped while a 0-step plan is accepted. All three mutants survived tests/guard_pins.py with hidden_rows=3 (68.4s, 70.8s, 72.3s provisional). Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py --perturb mutate-debt",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+        "value": 3,
+        "unit": "delta_count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: guard_pins.py 68.4-72.3s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; guard_pins.py load1=2.75; m1_equiv_check.py load1=5.83; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 5.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.accuracy:plan_promise",
+      "perturbation": {
+        "change": "Mutate accuracy.py:575 (`steps < 1` -> `steps <= 1`, `len(dhw) < steps` -> `len(dhw) <= steps`, and `if steps < 1 or ...:` -> `if False:`)",
+        "expected_direction": "up",
+        "observed_value": "debt-acc-575a/b/g deltas: 0 (baseline) -> 3 (mutated)"
+      },
+      "metric_definition": "Count of accuracy.py:575 mutants (0..3) that change plan_promise return presence on 1-step, exact-DHW-length, and 0-step inputs.",
+      "phenomenon_property": "plan_promise accepts steps == 1 and len(dhw) == steps and rejects steps == 0, with assertions killing all three mutations.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "new",
+      "files": ["custom_components/heatpump_optimizer/accuracy.py"],
+      "proposed_fix_scope": "Add boundary checks for 1-step, len(dhw)==steps, and 0-step inputs to tests/guard_pins.py (or tests/features_model.py); confirm in quiet window."
+    },
+    {
+      "id": "D3-s2-74",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "measured_since half-open window bounds (accuracy.py:611) survive guard_pins.py",
+      "severity": "low",
+      "claim": "Both boundary mutants of `start < s.when <= end` in accuracy.measured_since (accuracy.py:611) shift inclusion of exact-start and exact-end samples yet survive tests/guard_pins.py (debt:D3-s2), with zero direct references in tests/.",
+      "mechanism": "measured_since is only reached indirectly via AccuracyTracker.replay; both CMP_BOUND mutants (start <= s.when and s.when < end) survived tests/guard_pins.py with hidden_rows=1 (71.8s, 73.1s provisional). Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py --perturb mutate-debt",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+        "value": 2,
+        "unit": "delta_count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: guard_pins.py 71.8-73.1s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; guard_pins.py load1=2.75; m1_equiv_check.py load1=5.83; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 5.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.accuracy:measured_since",
+      "perturbation": {
+        "change": "Mutate accuracy.py:611 `start < s.when <= end` to `start <= s.when <= end` and `start < s.when < end`",
+        "expected_direction": "up",
+        "observed_value": "debt-acc-611a/b deltas: 0 (baseline) -> 2 (mutated)"
+      },
+      "metric_definition": "Count of accuracy.py:611 CMP_BOUND mutants (0..2) that change inclusion of samples timestamped at exact `start` or `end`.",
+      "phenomenon_property": "measured_since excludes s.when == start and includes s.when == end, pinned by closure assertions.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "new",
+      "files": ["custom_components/heatpump_optimizer/accuracy.py"],
+      "proposed_fix_scope": "Add exact-start and exact-end sample assertions calling accuracy.measured_since in tests/guard_pins.py; confirm in quiet window."
+    },
+    {
+      "id": "D3-s2-75",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "freeze_month_report reasons_reconcile 0.05 bounds (ledger.py:1157-1158) survive fast closure",
+      "severity": "low",
+      "claim": "Tightening `<= 0.05` to `< 0.05` in ledger.freeze_month_report for either kWh (ledger.py:1157) or SEK (ledger.py:1158) flips reasons_reconcile from True to False at an exact 0.05 difference yet survives both tests/guard_pins.py and tests/features_surface.py (debt:D3-s2).",
+      "mechanism": "Both CMP_BOUND mutants survived tests/guard_pins.py (71.1s, 72.3s) and tests/features_surface.py (228.2s, 216.9s) with hidden_rows=1 (all provisional). Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py --perturb mutate-debt",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+        "value": 2,
+        "unit": "delta_count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: features_surface.py 216.9-228.2s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; features_surface.py load1=1.69; guard_pins.py load1=2.70; m1_equiv_check.py load1=5.83; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 5.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.ledger:freeze_month_report",
+      "perturbation": {
+        "change": "Mutate `<= 0.05` to `< 0.05` at ledger.py:1157 (kWh) and ledger.py:1158 (SEK)",
+        "expected_direction": "up",
+        "observed_value": "debt-ledger-1157/1158 deltas: 0 (baseline) -> 2 (mutated)"
+      },
+      "metric_definition": "Count of ledger.py:1157-1158 CMP_BOUND mutants (0..2) that flip reasons_reconcile from True to False at an exact 0.05 delta.",
+      "phenomenon_property": "freeze_month_report treats exact 0.05 kWh and 0.05 SEK discrepancies as reconciled, pinned by closure assertions.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "new",
+      "files": ["custom_components/heatpump_optimizer/ledger.py"],
+      "proposed_fix_scope": "Add exact-0.05 kWh and SEK boundary cases to tests/features_surface.py (or tests/features.py); confirm in quiet window."
+    },
+    {
+      "id": "D3-s2-76",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "_stored_promise except handler (accuracy.py:664) is unpinned and outside d3-sites",
+      "severity": "medium",
+      "claim": "Disabling the exception handler at accuracy.py:664 crashes _stored_promise on malformed stored dicts yet survives tests/guard_pins.py and six fast drivers, while remaining invisible to d3-sites because EXCEPT_OFF is excluded from RATCHETED.",
+      "mechanism": "Its RATCHETED neighbour accuracy.py:667 is killed by tests/guard_pins.py (73.2s, rc=1 failed=1), but accuracy.py:664 (`except (TypeError, ValueError, KeyError, OverflowError):` -> `except ():`) survived tests/guard_pins.py (70.0s) and all 6 sub-13s drivers. Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py --perturb disable-handlers",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py",
+        "value": 1,
+        "unit": "delta_flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: guard_pins.py 70.0s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; guard_pins.py load1=2.70; m4_listed_repro.py load1=3.16; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.accuracy:_stored_promise",
+      "perturbation": {
+        "change": "Replace accuracy.py:664 `except (TypeError, ValueError, KeyError, OverflowError):` with `except ():`",
+        "expected_direction": "up",
+        "observed_value": "except-acc-664 delta=0 (baseline) -> delta=1 crashed=True (mutated)"
+      },
+      "metric_definition": "Boolean delta (0/1) indicating whether _stored_promise raises KeyError/ValueError/TypeError instead of returning None on a malformed dict.",
+      "phenomenon_property": "_stored_promise returns None rather than raising on missing keys or non-numeric persisted values, pinned by a closure test.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-swallowed-failure",
+      "files": ["custom_components/heatpump_optimizer/accuracy.py"],
+      "proposed_fix_scope": "Add a malformed-dict (missing room/cost keys) assertion to tests/guard_pins.py; confirm in quiet window."
+    },
+    {
+      "id": "D3-s2-77",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "_take_fresh_handover except handler (__init__.py:165) survives manual_plan.py and features_cycle.py",
+      "severity": "medium",
+      "claim": "Disabling `except (AttributeError, TypeError):` at __init__.py:165 crashes _take_fresh_handover on a malformed handover stamp yet survives tests/manual_plan.py, tests/features_cycle.py, and five fast drivers, while remaining invisible to d3-sites because EXCEPT_OFF is excluded from RATCHETED.",
+      "mechanism": "Mutant except-init-165 survived 5 sub-13s drivers in Batch A (tests/boost_duration.py 1.7s, tests/debug_collect.py 5.3s, tests/deployment_shape.py 7.3s, tests/solar_alignment.py 2.0s, tests/plan_view.py 6.9s; total 23.2s) plus tests/features_cycle.py (14.8s) and tests/manual_plan.py (42.9s; total 57.7s) in Batch D1. Full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py --perturb disable-handlers",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py",
+        "value": 1,
+        "unit": "delta_flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: features_cycle.py 14.8s, manual_plan.py 42.9s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; Batch A load1=5.23; Batch D1 load1=6.06; m4_listed_repro.py load1=3.16; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer:_take_fresh_handover",
+      "perturbation": {
+        "change": "Replace __init__.py:165 `except (AttributeError, TypeError):` with `except ():`",
+        "expected_direction": "up",
+        "observed_value": "except-init-165 delta=0 (baseline) -> delta=1 crashed=True (mutated)"
+      },
+      "metric_definition": "Boolean delta (0/1) indicating whether _take_fresh_handover raises AttributeError instead of returning None when stamped_at is non-datetime.",
+      "phenomenon_property": "_take_fresh_handover drops malformed handover timestamps cleanly without raising during setup, pinned by a closure test.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-swallowed-failure",
+      "files": ["custom_components/heatpump_optimizer/__init__.py"],
+      "proposed_fix_scope": "Add a malformed handover stamp check in tests/manual_plan.py asserting _take_fresh_handover returns None; confirm in quiet window."
+    },
+    {
+      "id": "D3-s2-78",
+      "scope": "D3-s2",
+      "step": "D3.M2",
+      "title": "store._sanitize tuple arm (store.py:134) survives finite_boundary.py and assistant.py",
+      "severity": "medium",
+      "claim": "Disabling `if isinstance(value, tuple):` at store.py:134 lets a non-finite float inside a tuple pass unscrubbed through store._sanitize yet survives tests/finite_boundary.py and tests/assistant.py (debt:D3-s2).",
+      "mechanism": "store._StorePayload admits Sequence (including tuple); mutant debt-store-134 survived tests/assistant.py (31.7s, hidden_rows=1) and tests/finite_boundary.py (322.6s, hidden_rows=1). Note: json.loads does not produce tuples, so env_drift.py --all is structurally unaffected; full GATE_SCOPE=full GOLDEN_MODE=drift confirmation is owed to the quiet window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py --perturb mutate-debt",
+        "harness_path": "dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+        "value": 1,
+        "unit": "delta_flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU shared container (provisional: finite_boundary.py 322.6s rc=0, assistant.py 31.7s rc=0)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core VM with sibling seats; finite_boundary.py load1=2.54; assistant.py load1=4.82; m1_equiv_check.py load1=5.83; timing numbers provisional",
+        "tolerance": "exact",
+        "load1": 5.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.store:_sanitize",
+      "perturbation": {
+        "change": "Replace store.py:134 `if isinstance(value, tuple):` with `if False:`",
+        "expected_direction": "up",
+        "observed_value": "debt-store-134 delta=0 leaked=False (baseline) -> delta=1 leaked=True (mutated)"
+      },
+      "metric_definition": "Boolean delta (0/1) indicating whether float('nan') inside a tuple leaf survives store._sanitize.",
+      "phenomenon_property": "store._sanitize recursively scrubs poisoned leaves inside tuple payloads as well as dicts and lists, pinned by a closure test.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": ["custom_components/heatpump_optimizer/store.py"],
+      "proposed_fix_scope": "Add a unit assertion in tests/finite_boundary.py checking store._sanitize((float('nan'), 1.0)) == (None, 1.0) (or narrow _StorePayload if tuples are disallowed by contract)."
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "debt-inputs-684 (inputs.py:684 setpoint_step) is NOT a gap: killed by tests/features_inputs.py (stale debt:D3-s2 triage row)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only debt-inputs-684 --drivers tests/features_inputs.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/features_inputs.py rc=1 failed=1 hidden_rows=3 wall_s=82.3 (provisional, load1=3.13)"
+    },
+    {
+      "claim": "debt-acc-667 (accuracy.py:667 _stored_promise) is NOT a gap: killed by tests/guard_pins.py (stale debt:D3-s2 triage row)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only debt-acc-667 --drivers tests/guard_pins.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/guard_pins.py rc=1 failed=1 hidden_rows=1 wall_s=73.2 (provisional, load1=2.70)"
+    },
+    {
+      "claim": "debt-ledger-1193 (ledger.py:1193 roll_receipts) is NOT a gap: killed by tests/features_surface.py (stale debt:D3-s2 triage row)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only debt-ledger-1193 --drivers tests/features_surface.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/features_surface.py rc=1 failed=1 hidden_rows=2 wall_s=86.3 (provisional, load1=2.39)"
+    },
+    {
+      "claim": "debt-ledger-1213 (ledger.py:1213 roll_receipts KEEP_MONTHS pruning) is NOT a gap: killed by tests/features_surface.py (stale debt:D3-s2 triage row)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only debt-ledger-1213 --drivers tests/features_surface.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/features_surface.py rc=1 failed=2 hidden_rows=1 wall_s=220.9 (provisional, load1=2.39)"
+    },
+    {
+      "claim": "except-services-659 (services.py:659 _boost_minutes LISTED-only EXCEPT_OFF) is killed by tests/boost_duration.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only except-services-659 --drivers tests/boost_duration.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/boost_duration.py rc=1 failed=1 wall_s=2.1 (provisional, load1=5.23)"
+    },
+    {
+      "claim": "except-diag-377 (diagnostics.py:377 LISTED-only EXCEPT_OFF) is killed by tests/debug_collect.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only except-diag-377 --drivers tests/debug_collect.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/debug_collect.py rc=1 failed=1 wall_s=2.4 (provisional, load1=5.23)"
+    },
+    {
+      "claim": "except-diag-408 (diagnostics.py:408 _never_breaks LISTED-only EXCEPT_OFF) is killed by tests/debug_collect.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only except-diag-408 --drivers tests/debug_collect.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/debug_collect.py rc=1 failed=1 wall_s=2.0 (provisional, load1=5.23)"
+    },
+    {
+      "claim": "while-store-427 (store.py:427 QuarantiningStore.async_peek LISTED-only WHILE_OFF) is killed by tests/finite_boundary.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only while-store-427 --drivers tests/finite_boundary.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/finite_boundary.py rc=1 failed=2 hidden_rows=1 wall_s=330.3 (provisional, load1=4.67)"
+    },
+    {
+      "claim": "except-store-300 (store.py:300 save_held LISTED-only EXCEPT_OFF) is killed by tests/features_surface.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only except-store-300 --drivers tests/features_surface.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=killed killer=tests/features_surface.py rc=1 failed=1 wall_s=4.0 (provisional, load1=6.27)"
+    },
+    {
+      "claim": "Comment-only null control (null-comment at ledger.py:1193) survived all 5 applicable fast drivers",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py --only null-comment --drivers tests/boost_duration.py,tests/debug_collect.py,tests/deployment_shape.py,tests/solar_alignment.py,tests/plan_view.py --baseline-sha 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "status=survived killer=none ran=5/5 hidden_rows=2 wall_s=26.0 (provisional, load1=5.23)"
+    },
+    {
+      "claim": "known open D3-s3-03 check: MonthlyLedger.add rejects NaN at baseline and ledger.py:596 is recorded killed_by tests/finite_boundary.py",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+      "value": "d3_s3_03_nan_rejected=1"
+    },
+    {
+      "claim": "D3-s2 float-boundary equivalent triages (accuracy.py:1094, accuracy.py:1450) and store._poisoned bool/truthiness claims (store.py:108, store.py:119) hold with zero counterexamples",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+      "value": "equiv_counterexamples=0"
+    },
+    {
+      "claim": "Zero stale killed_by pins against tests/closures.json across D3-s2's 1335 killed sites",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+      "value": "d3_s2_stale_pins=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D3/s2-twin/m1_census.py",
+    "dev/audit/rounds/round13/D3/s2-twin/m1_equiv_check.py",
+    "dev/audit/rounds/round13/D3/s2-twin/m2_prescreen.py",
+    "dev/audit/rounds/round13/D3/s2-twin/m4_listed_repro.py",
+    "dev/audit/rounds/round13/D3/s2-twin/m5_resource_audit.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/mutation_table.py",
+      "symbol": "RATCHETED",
+      "what": "EXCEPT_OFF (40 sites in D3-s2) and WHILE_OFF (1 site in D3-s2) are in LISTED only and excluded from RATCHETED and tools/audit/enumerate.py d3-sites; 3 verified EXCEPT_OFF survivors (ledger.py:1203, accuracy.py:664, __init__.py:165) sit right beside killed RATCHETED lines."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/mutation_table.py",
+      "symbol": "clone_tree",
+      "what": "git ls-files -z --cached --others --exclude-standard includes stripped/deleted paths, causing tar exit 2 when cloning from a stripped audit worktree."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/mutation_table.py",
+      "symbol": "survivor_triage",
+      "what": "Four debt:D3-s2 triage rows in tests/mutation_ledger/survivor_triage/ (inputs.py:684, accuracy.py:667, ledger.py:1193, ledger.py:1213) are already killed by existing fast scripts (features_inputs.py, guard_pins.py, features_surface.py) and should be re-pinned out of debt."
+    },
+    {
+      "owner_seat": "D3-s3",
+      "file": "tests/closures_recorded/tests/harness_headers.py.json",
+      "symbol": "seconds/rc",
+      "what": "Recorded closure metadata carries rc=1 for tests/harness_headers.py (399.2s) and tests/stress.py (2826.0s), and stub timings for tests/env_drift.py (1.2s) and tests/golden.py (0.8s)."
+    }
+  ]
+}

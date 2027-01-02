@@ -1,0 +1,123 @@
+VERIFY_AT=2027-01-02T17:16:10Z QUEUE_TIP=8102c6ef3a65e5717cfa3a3159763faa40ae9219
+
+=== CLOUD-1..6 HEARTBEATS & WORKERS ===
+HB cloud-1: updated_at=2027-01-02T17:13:59Z age=2.2m state=busy free=0/3 active=['r13-find-D3-s4-neon-full', 'r13-trial-g1', 'r13-job-g24']
+HB cloud-2: updated_at=2027-01-02T17:15:37Z age=0.6m state=working free=0/3 active=['r13-g11-d3-lot5', 'r13-g11-d3-lot6', 'r13-g11-d3-lot7']
+HB cloud-3: updated_at=2027-01-02T17:11:38Z age=4.5m state=busy free=0/3 active=['r13-find-D3-s2-neon-full2', 'r13-job-g42', 'r13-job-g45-D']
+HB cloud-4: updated_at=2026-12-27T16:22:46Z age=8693.4m state=polling free=3/3 active=[]
+WK cloud-4: ts=2027-01-02T17:06:35Z age=9.6m active=3/3
+HB cloud-5: updated_at=2027-01-02T11:53:41Z age=322.5m state=busy free=0/3 active=['r13-g11-d3-lot2', 'r13-g11-d3-lot3', 'r13-g11-d3-lot4']
+HB cloud-6: updated_at=2027-01-02T16:49:12Z age=27.0m state=busy free=0/3 active=['r13-g11-d3-lot2-r2', 'r13-job-g25', 'r13-job-g28']
+
+=== JOB STATUS SNAPSHOT ===
+r13-g11-d3-lot2 | in_queue (q@2027-01-02T11:20:43Z) | state=cancelled | machine=cloud-5 | at=2027-01-02T11:53:41Z | note=G54: cloud-5 dead since 11:53Z; lot2 rows saved; cancel to free slot/clean queue
+r13-g11-d3-lot2-r2 | in_queue (q@2027-01-02T13:15:24Z) | state=cancelled | machine=cloud-6 | at=2027-01-02T15:21:09Z | note=G54: stop test-gap lot2-r2 to free cloud-6 slot while other jobs wait; 100 rows saved
+r13-g11-d3-lot3 | in_queue (q@2027-01-02T11:20:47Z) | state=cancelled | machine=cloud-5 | at=2027-01-02T11:53:41Z | note=G54: cloud-5 dead since 11:53Z; lot3 already finished via lot3-r2; cancel
+r13-g11-d3-lot3-r2 | in_queue (q@2027-01-02T13:15:37Z) | state=done | machine=cloud-6 | at=2027-01-02T16:38:32Z | note=f95f4d5fd85848260519c31ae68641e168fb5578 - 6 judged (6 killed, 0 survived) on features_act
+r13-g11-d3-lot4 | in_queue (q@2027-01-02T11:20:52Z) | state=cancelled | machine=cloud-5 | at=2027-01-02T11:53:41Z | note=G54: cloud-5 dead since 11:53Z; lot4 rows saved; cancel
+r13-g11-d3-lot4-r2 | in_queue (q@2027-01-02T13:15:43Z) | state=failed | machine=cloud-6 | at=2027-01-02T16:49:12Z | note=85c811a6aef67eef537a2c3ef57bd9077d35ffe8 - clean baseline tests/features.py timed out afte
+r13-g11-d3-lot5 | in_queue (q@2027-01-02T11:20:56Z) | state=cancelled | machine=cloud-2 | at=2027-01-02T11:53:57Z | note=G54: stop test-gap lot5 to free cloud-2 slot while other jobs wait
+r13-g11-d3-lot6 | in_queue (q@2027-01-02T11:21:00Z) | state=cancelled | machine=cloud-2 | at=2027-01-02T11:54:01Z | note=G54: stop test-gap lot6 to free cloud-2 slot while other jobs wait
+r13-g11-d3-lot7 | in_queue (q@2027-01-02T11:57:19Z) | state=cancelled | machine=cloud-2 | at=2027-01-02T11:58:02Z | note=G54: stop test-gap lot7 to free cloud-2 slot while other jobs wait
+r13-trial-g1 | in_queue (q@2027-01-02T10:16:12Z) | state=cancelled | machine=cloud-1 | at=2027-01-02T10:29:57Z | note=G54: stop trial-g1 (claimed 10:29Z, 0 rows pushed) to free cloud-1 slot
+r13-find-D3-s2-neon-full2 | in_queue (q@2026-12-31T21:37:34Z) | state=cancelled | machine=cloud-3 | at=2026-12-31T21:39:31Z | note=G54: stop test-gap finder D3-s2 to free cloud-3 slot; progress saved at probe/r13-find-D3-
+r13-find-D3-s3-neon-full | in_queue (q@2026-12-31T21:04:09Z) | state=cancelled | machine=cloud-6 | at=2026-12-31T21:11:47Z | note=G54: cancel stale Dec-31 test-gap finder claim on cloud-6
+r13-find-D3-s4-neon-full | in_queue (q@2026-12-31T20:33:45Z) | state=cancelled | machine=cloud-1 | at=2026-12-31T20:59:10Z | note=G54: stop test-gap finder D3-s4 to free cloud-1 slot; progress saved at probe/r13-find-D3-
+r13-job-g38 | removed_from_queue (q@-) | state=cancelled | machine=- | at=2027-01-02T17:15:14Z | note=G54: unclaimed in queue; removed and launched as local pro Mac seat
+r13-job-g32 | removed_from_queue (q@-) | state=cancelled | machine=- | at=2027-01-02T17:15:14Z | note=G54: unclaimed in queue; removed and launched as local pro Mac seat
+r13-job-g41 | removed_from_queue (q@-) | state=cancelled | machine=- | at=2027-01-02T17:15:14Z | note=G54: unclaimed in queue; removed and launched as local pro Mac seat
+r13-job-g30 | removed_from_queue (q@-) | state=cancelled | machine=- | at=2027-01-02T17:15:14Z | note=G54: unclaimed in queue; removed and launched as local pro Mac seat
+r13-job-g45-C | in_queue (q@2027-01-02T15:43:16Z) | state=UNCLAIMED | machine=- | at=-
+r13-job-g31 | in_queue (q@2027-01-02T14:15:53Z) | state=UNCLAIMED | machine=- | at=-
+r13-job-g27-v2 | in_queue (q@2027-01-02T13:41:53Z) | state=claimed | machine=cloud-4 | at=2027-01-02T17:06:20Z | note=claimed by cloud-4
+r13-job-g45-D | in_queue (q@2027-01-02T15:43:22Z) | state=claimed | machine=cloud-3 | at=2027-01-02T17:11:22Z | note=claimed by cloud-3
+r13-job-g37 | in_queue (q@2027-01-02T14:46:05Z) | state=UNCLAIMED | machine=- | at=-
+r13-job-g43 | in_queue (q@2027-01-02T15:42:53Z) | state=UNCLAIMED | machine=- | at=-
+r13-job-g45-A | in_queue (q@2027-01-02T15:43:11Z) | state=UNCLAIMED | machine=- | at=-
+r13-job-g29 | in_queue (q@2027-01-02T13:37:00Z) | state=UNCLAIMED | machine=- | at=-
+r13-g47-card-house-zones | in_queue (q@2027-01-02T15:47:13Z) | state=UNCLAIMED | machine=- | at=-
+r13-g47-what-if-page | in_queue (q@2027-01-02T15:46:57Z) | state=UNCLAIMED | machine=- | at=-
+r13-g47-step-input-design | in_queue (q@2027-01-02T15:47:02Z) | state=UNCLAIMED | machine=- | at=-
+r13-g47-hub-split-design | in_queue (q@2027-01-02T15:47:08Z) | state=UNCLAIMED | machine=- | at=-
+
+=== ALL REMAINING UNCLAIMED IN QUEUE (12) ===
+  r12-pin-combi-r3-s2of3-888fc080
+  r12-pin-combi-r3-s3of3-888fc080
+  r13-g47-card-house-zones
+  r13-g47-hub-split-design
+  r13-g47-step-input-design
+  r13-g47-what-if-page
+  r13-job-g29
+  r13-job-g31
+  r13-job-g37
+  r13-job-g43
+  r13-job-g45-A
+  r13-job-g45-C
+
+=== agy_cloud_health.py (rc=0) ===
+CLOUD-OK cloud-1: age=2m state=busy free=0/3 active=[r13-find-D3-s4-neon-full,r13-trial-g1,r13-job-g24] note=3 active jobs
+  CLOUD-OK cloud-2: age=33s state=working free=0/3 active=[r13-g11-d3-lot5,r13-g11-d3-lot6,r13-g11-d3-lot7] note=running G11 D3 lot5, lot6, lot7 (3/3 active)
+  CLOUD-OK cloud-3: age=4m state=busy free=0/3 active=[r13-find-D3-s2-neon-full2,r13-job-g42,r13-job-g45-D] note=running r13-find-D3-s2-neon-full2, r13-job-g42, r13-job-g45-D (37 jobs
+  CLOUD-STALE cloud-4: age=144.9h state=polling free=3/3 active=[none] note=idle polling
+  CLOUD-STALE cloud-5: age=5.4h state=busy free=0/3 active=[r13-g11-d3-lot2,r13-g11-d3-lot3,r13-g11-d3-lot4] note=claimed 3 jobs
+  CLOUD-STALE cloud-6: age=26m state=busy free=0/3 active=[r13-g11-d3-lot2-r2,r13-job-g25,r13-job-g28]
+  CLOUD-STALE cloud-7: age=95.4h state=polling free=3/3 active=[none] note=polling; 0/3 active
+  CLOUD-STALE cloud-8: age=101.7h state=busy free=2/3 active=[r12-ciproxy-combi-bd31cd4b] note=r13-nzone-proto-p4 and p6b done; 1 active (r12-ciproxy-combi-bd31cd4b)
+  CLOUD-STALE cloud-9: age=144.5h state=polling free=?/? active=[none] note=no unclaimed jobs
+  STALE-CLAIM fix-pr4955-defects: worker=cloud-3 age=143.8h note=
+  STALE-CLAIM fix-pr4958-rebase: worker=cloud-5 age=122.3h note=claimed by cloud-5
+  STALE-CLAIM fix-pr4959-7mutants: worker=cloud-9 age=144.0h note=claimed by cloud-9
+  STALE-CLAIM fix-pr4965-config-docs: worker=cloud-9 age=144.0h note=claimed by cloud-9
+  STALE-CLAIM fix-r12-gov-selftest-refusals-r2: worker=cloud-8 age=122.3h note=claimed
+  STALE-CLAIM fix-r12-move-m4-options-schema-r3: worker=cloud-7 age=122.3h note=claimed
+  STALE-CLAIM fix-r12-move-m7-store-schema-r2: worker=cloud-8 age=122.3h note=claimed
+  STALE-CLAIM fix-r12-owner-emitter-p2-r3: worker=cloud-7 age=122.3h note=claimed
+  STALE-CLAIM fix-r12-seam-solver-tank-credit-r5: worker=cloud-7 age=122.3h note=claimed
+  STALE-CLAIM fix-r12-text-comments-tooling-r2: worker=cloud-2 age=144.3h note=
+  STALE-CLAIM fix-r12-text-comments-tooling-r3: worker=cloud-8 age=122.3h note=claimed
+  STALE-CLAIM fix-r12-text-verify-card-pre: worker=cloud-3 age=144.3h note=
+  STALE-CLAIM fix-r12-text-verify-dev-pre: worker=cloud-3 age=144.3h note=
+  REQUEUE-OWED fix-r12-text-verify-docs-pre: sandbox shutdown interrupted post-edit doc_claims.py (5 doc drifts fixed, uncomm
+  STALE-CLAIM fix-r12-text-verify-strings-pre: worker=cloud-2 age=144.3h note=
+  STALE-CLAIM r12-brc-pins6-1: worker=cloud-2 age=66.6h note=claimed and dispatched
+  STALE-CLAIM r12-brc-pins6-2: worker=cloud-2 age=66.6h note=claimed and dispatched
+  STALE-CLAIM r12-brc-pins6-3: worker=cloud-2 age=66.6h note=claimed and dispatched
+  STALE-CLAIM r12-ciproxy-4951-r9-d03a88e8: worker=cloud-1 age=96.0h note=running on cloud-1
+  STALE-CLAIM r12-ciproxy-4958-r6-74e10df4: worker=cloud-3 age=96.0h note=
+  STALE-CLAIM r12-ciproxy-4958-v2-c5f63ab8: worker=cloud-1 age=101.3h note=dispatched
+  STALE-CLAIM r12-ciproxy-4962-r9-eb4cb4d9: worker=cloud-1 age=96.0h note=running on cloud-1
+  STALE-CLAIM r12-ciproxy-4967-r10b-886a8316: worker=cloud-2 age=96.0h note=
+  STALE-CLAIM r12-ciproxy-batchp-r6-fb260996: worker=cloud-3 age=96.0h note=
+  STALE-CLAIM r12-ciproxy-batchw-r13-916ab6e3: worker=cloud-5 age=95.8h note=claimed by cloud-5
+  STALE-CLAIM r12-ciproxy-r13-nzone-int-bffa124d: worker=cloud-5 age=95.8h note=claimed by cloud-5
+  STALE-CLAIM r12-ciproxy-xeon-4952-8692320b: worker=cloud-2 age=96.0h note=
+  STALE-CLAIM r12-ciproxy-xeon-batche-9f180de8: worker=cloud-2 age=96.0h note=
+  STALE-CLAIM r12-fix-slowdev-work-closure-7a05d929: worker=cloud-3 age=96.0h note=
+  UNCLAIMED r12-pin-combi-r3-s2of3-888fc080: waiting=95.4h role=fixer
+  UNCLAIMED r12-pin-combi-r3-s3of3-888fc080: waiting=95.4h role=fixer
+  REQUEUE-OWED r12-post1500-p0-pin-4952-r9g-s2-v2: Stage A mutation_table.py --pin-killed --shard 2/4 hit ~10m command timeout befo
+  REQUEUE-OWED r12-post1500-p0-pin-4952-r9g-s3-v2: BLOCKED: sandbox daily time allowance exhausted during Stage A; nothing pushed
+  STALE-CLAIM r12-post1500-p0-pin-4952-r9g-shard2: worker=cloud-7 age=117.0h note=claimed
+  REQUEUE-OWED r12-post1500-w3-pin-batch-e-shard2: infeasible on 4-vCPU VM (~610.7 CPU-h for 1043 sites; 600s run_command cap; need
+  REQUEUE-OWED r12-post1500-w3-pin-batch-t-r4-s1of6: BLOCKED: sandbox daily time allowance exhausted during Stage B; Stage A baseline
+  REQUEUE-OWED r12-post1500-w3-pin-batch-t-r4-s2of6: BLOCKED: sandbox daily time allowance exhausted during Stage B; Stage A finished
+  UNCLAIMED r13-g47-card-house-zones: waiting=88m role=fixer
+  UNCLAIMED r13-g47-hub-split-design: waiting=89m role=designer
+  UNCLAIMED r13-g47-step-input-design: waiting=89m role=designer
+  UNCLAIMED r13-g47-what-if-page: waiting=89m role=designer
+  ACTIVE-CLAIM r13-job-g23: worker=cloud-4 age=85m note=claimed by cloud-4
+  ACTIVE-CLAIM r13-job-g24: worker=cloud-1 age=77m note=claimed by cloud-1
+  ACTIVE-CLAIM r13-job-g25: worker=cloud-6 age=37m note=dispatched on cloud-6
+  ACTIVE-CLAIM r13-job-g26: worker=cloud-4 age=21m note=claimed by cloud-4
+  ACTIVE-CLAIM r13-job-g27-v2: worker=cloud-4 age=9m note=claimed by cloud-4
+  ACTIVE-CLAIM r13-job-g28: worker=cloud-6 age=26m note=dispatched on cloud-6
+  UNCLAIMED r13-job-g29: waiting=3.7h role=fixer
+  UNCLAIMED r13-job-g31: waiting=3.0h role=fixer
+  UNCLAIMED r13-job-g37: waiting=2.5h role=designer
+  STALE-CLAIM r13-job-g42: worker=cloud-3 age=104m note=claimed by cloud-3
+  UNCLAIMED r13-job-g43: waiting=93m role=designer
+  UNCLAIMED r13-job-g45-A: waiting=92m role=reviewer
+  UNCLAIMED r13-job-g45-C: waiting=92m role=reviewer
+  ACTIVE-CLAIM r13-job-g45-D: worker=cloud-3 age=4m note=claimed by cloud-3
+  STALE-CLAIM w3-pin-batch-e-s2of4-v2: worker=cloud-2 age=115.3h note=
+  STALE-CLAIM w3-pin-batch-e-s4of4-v2: worker=cloud-2 age=115.3h note=
