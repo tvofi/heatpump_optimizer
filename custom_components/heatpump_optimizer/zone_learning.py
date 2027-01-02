@@ -237,7 +237,7 @@ def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> T
         return params
     shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
     return _apply_replay_open(params, shares, known, mixing_valve.is_throttling(params.mixing_valve_mode),
-                              bool(params.emitter_output) or params.emitter_evidence > 0.0)
+                              bool(params.emitter_output))
 
 
 def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:

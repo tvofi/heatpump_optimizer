@@ -49,7 +49,7 @@ from . import mixing_valve
 from . import presets
 from .emitters import (
     floor_slabs,
-    House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
+    House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, store_return,
 )
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
@@ -237,8 +237,8 @@ class ThermalParameters:
     # emitter UA out of the nameplate output so the throttled branch reproduces
     # today's delivery at the design point rather than inventing a new balance.
     emitter_design_delta_t: float = 15.0  # K
-    #: How much of the emitters' figure is the house's own evidence, 0 to 1 (``emitter_learning``, spent in ``emitters``).
-    emitter_evidence: float = 0.0
+    emitters_rated: bool = False  # the emitters at the pump's nameplate output, which the stored supply offset is a residual against
+    floor_return_loop: str | None = None  # whose loop the floor-return sensor sits in, of two floors; None: never answered
     #: Open fraction of valve-side emitters during replay (``zone_learning.replay_params``, section 9).
     emitter_open_part: float = 1.0
     #: Learned per-zone emitter strength multipliers from ``emitter_learning`` (empty: inert).
@@ -3042,8 +3042,8 @@ class ThermalModel:
     def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float, *, nameplate: bool = False) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
         own behind a throttling valve at zero wind; else `flow_setpoint` on the house's loss.
-        ``nameplate``: whatever the emitters' evidence says."""
-        p = replace(self.params, emitter_evidence=0.0, emitter_output=()) if nameplate and (self.params.emitter_evidence or self.params.emitter_output) else self.params
+        ``nameplate``: with the emitters at the pump's nameplate output."""
+        p = replace(self.params, emitters_rated=True) if nameplate and self.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES else self.params
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES:
             return nzone_flow_set(p, zone_loss(self, [0.0], [0.0]), [outdoor_temp], [indoor_target])[0]
         heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
@@ -3678,9 +3678,6 @@ class ThermalModel:
 
         We use a simple weighted merge: 70% sensor, 30% model to smooth noise.
         """
-        if return_temp is None:
-            return state
-        if read_fields(self.params):
-            state.slab_temperature = 0.7 * (return_temp + 1.0) + 0.3 * state.slab_temperature
-        state.floor_return_temperature = return_temp
+        if return_temp is not None:
+            store_return(self.params, state, return_temp)
         return state

@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 
 from . import const, dhw_schedule, heat_energy, issues, presets, process_plant, pump_mode
 from .const import TEMPERATURE_UNIT_TO_C, finite_float
+from .emitters import LOOP_UPPER
 from .entry_config import EntryConfig
 from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, temperature_c
 from .mixing_valve import is_throttling
@@ -75,9 +76,12 @@ def _on(state: Any) -> bool:
 
 
 def loop_is_floor(config: Mapping[str, Any], params: ThermalParameters) -> bool:
-    """Whether the loop the return sensor sits in is floor heating: every zone group's, else the lower floor's, a one-zone house's only answer."""
+    """Whether the loop the return sensor sits in is floor heating: every zone group's, else the lower floor's, a one-zone house's only answer,
+    or the upper floor's where the owner says it sits there."""
     if params.zone_groups:
         return all(group.emitter_kind == "slab" for group in params.zone_groups)
+    if params.floor_return_loop == LOOP_UPPER:
+        return bool(config.get(const.CONF_UPPER_EMITTER) == presets.EMITTER_FLOOR)
     return bool(config.get(const.CONF_LOWER_EMITTER, presets.EMITTER_FLOOR) == presets.EMITTER_FLOOR)
 
 

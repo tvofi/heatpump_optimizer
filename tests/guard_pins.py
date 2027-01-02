@@ -10545,11 +10545,11 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
     ze_0, _ = em.read_zone_emitters({"house": [{"kind": EMITTER_RADIATORS, "size": 0.0}]})
     ze_p, _ = em.read_zone_emitters({"house": [{"kind": EMITTER_RADIATORS, "size": 5.0}]})
 
-    # told_entries: nzone_active & two_zone both answered
+    # zone_entries: nzone_active & two_zone both answered
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab", slab_transfer_kw_per_k=0.5)
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct", slab_transfer_kw_per_k=0.5)
-    te_nz = em.told_entries(ThermalParameters(zone_groups=(g1, g2), lower_floor_emitter=EMITTER_RADIATORS))
-    te_2z = em.told_entries(ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_RADIATORS))
+    te_nz = em.zone_entries(ThermalParameters(zone_groups=(g1, g2), lower_floor_emitter=EMITTER_RADIATORS))
+    te_2z = em.zone_entries(ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_RADIATORS))
 
     # _form_places, emitter_form, answered_emitters, _answered_floor, lists_*_fan
     fp_2, fp_1 = em._form_places(True), em._form_places(False)
@@ -10657,7 +10657,7 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
     sf_off = em.still_fans(SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False)), p_fan1)
 
     return {
-        "emitters constants, read_zone_emitters, told_entries": (
+        "emitters constants, read_zone_emitters, zone_entries": (
             consts_ok and ze_0[0][1][0].size is None and ze_p[0][1][0].size == 5.0
             and te_nz[0][0].kind == EMITTER_FLOOR and te_2z == ((em.Emitter(EMITTER_FLOOR),), (em.Emitter(EMITTER_RADIATORS),))
         ),
