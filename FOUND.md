@@ -1,6 +1,6 @@
-# Found while the design is made: R13-HYBRID-SOURCE (read on `191f58bf38f6`, prototype of the same commit)
+# Found while the design is made: R13-HYBRID-SOURCE (1 to 5 run on the prototype of `191f58bf38f6`, 6 to 8 read on `beae94e8b712`)
 
-Each was run on the prototype's own functions. Heaviest first.
+1 to 5 were run on the prototype's own functions, 6 to 8 are read. Heaviest first within each.
 
 1. **One reading below the minimum is enough to hand a healthy boiler's tank back, and that is an ordinary dip.** A burner needs minutes to start and the cycle reads every half hour. `spike/handback.py` cannot show
    it: its boiler warms the tank inside the step in which it starts. Minute by minute, the designer's draws, `fall_after` on half-hour readings, 30 days, 4 draws, the kindest pump (it charges only when the tank is short):
@@ -26,3 +26,11 @@ Each was run on the prototype's own functions. Heaviest first.
    unread while the pump charges, then 55: trusted. Wanted: an unread tank with a charge asks for a new charge and a new turn, `(-inf, ...)`.
 5. **The reason is a raw word.** `refusal` and `freeze_reason` on the same sensor have translated states (`state_attributes` in `strings.json`, six languages); `hot_water_reason` has none in commit 5's list. README's table
    of the hybrid entities names that sensor's attributes. Both belong in commit 5.
+6. **The help text says what holds only for a steered pump, and leaves out what section 6 says it says.** Section 6, "pump not steered": "the help text says to set it below the source's". The text of commit 5 has no such
+   sentence, and its "The pump then heats the tank only while its sensor reads below the hot-water minimum" is not true of a pump in its own thermostat's hands, which is the default. Wanted: both said in the text.
+7. **The fuse advisor reads a held tank as a house without hot water.** `_maybe_run_fuse_advisor` asks with the record the solve ran on and skips only what the pump's mode blocks ("a suppressed channel is not evidence
+   about the house's demand"). A held tank is a suppressed channel without such a mode, so the advice on a smaller main fuse comes from a horizon with the hot water taken out. The day the boiler stops, the pump makes it
+   again under that fuse. Wanted: a held tank skips the advisor as a blocked mode does, or it asks with the tank given back; a row in section 6.
+8. **Section 4 measures a rule the prototype does not have.** The driven tank remembers every charge between two readings; `cycle_fields` is told only whether one runs now, and outside control that is the first step of the
+   plan before. Section 7 hands the gap to R13-SEAM-STEP-PASS, which has no branch. `duty_switch.note_charge` runs on every pass already: one flag on its record, raised there and cleared when the solve has read it, keeps
+   the fact in this group, and the hand-back's test can be written in commit 2.
