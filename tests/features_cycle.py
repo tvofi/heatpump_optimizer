@@ -363,7 +363,7 @@ def _bb_displace(asked):
         sent.append(displace)
 
     house = _bb_ns(_ctx=_bb_ns(_config=_bb_ns(curve_learning_enabled=False)), _ecl110_displace_min=-5.0, _ecl110_displace_max=5.0, _current_action=None,
-                   hass=None, entry=None, _mode="auto", _entry_released=False)
+                   hass=None, entry=None, plan_mode="auto", _entry_released=False)
     with _BrSwap(_br_co.heat_curve, ecl110_legacy_payload=lambda *_args: {}, publish=publish):
         _br_at_noon(lambda: _bb_co.async_publish_ecl110_command(house, asked, True))
     return sent
@@ -986,8 +986,10 @@ for _lg_name, _lg_got, _lg_want in (
      _lg(_LG_COMFORT, frost=False), (_LG_OWN, False, False)),
     ("#5817: ... held on for frost, the hold ends", _lg(_LG_COMFORT), (_LG_OWN, False, True)),
     ("#5817: ... Boost chosen gets Boost's own flow", _lg(_LG_BOOST), (("on", "Heating + DHW", "63"), False, True)),
-    ("... null control: Comfort chosen on a plan five minutes old lets nothing go",
-     _lg(_LG_COMFORT, frost=False, stale=False), (("off", "DHW (Hot Water)", "25"), False, False)),
+    ("#5817: ... and on a plan five minutes old too: it was made for a mode no longer in force",
+     _lg(_LG_COMFORT, frost=False, stale=False), (_LG_OWN, False, False)),
+    ("... null control: Economy chosen on a plan five minutes old lets nothing go, the two share a plan",
+     _lg("economy", frost=False, stale=False), (("off", "DHW (Hot Water)", "25"), False, False)),
 ):
     R.check(_lg_name, _lg_got == _lg_want, f"{_lg_got!r} != {_lg_want!r}")
 
@@ -999,6 +1001,8 @@ async def _lg_gone_scn(mode, carried):
     _fh_coordinator.boost.adopt_plan(c, c._current_action)
     c._last_optimization = _fh_dt.now() - timedelta(hours=10)
     c._mode = mode
+    await c._mode_moved()
+    _fh_coordinator.boost.held_for(c).no_plan_came()
     if carried:
         _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
     return _fh_coordinator._plan_let_go(c)
@@ -1006,7 +1010,7 @@ async def _lg_gone_scn(mode, carried):
 
 _lg_gone = [_asyncio.run(_lg_gone_scn(m, k)) for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF) for k in (False, True)]
 R.check(
-    "#5817: a stale plan is let go in Comfort and Boost until a cycle has adopted the mode's own action; null controls: "
+    "#5817: a plan owed is let go in Comfort and Boost until a cycle has adopted the mode's own action; null controls: "
     "never after that, and never in Off, which hands back by itself",
     _lg_gone == [True, False, True, False, False, False], f"{_lg_gone!r}",
 )

@@ -40,7 +40,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
+from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows, away_held, hold_wish
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -8621,8 +8621,7 @@ def _md_recovery_target(ret_dt, *, holiday_on=False, override=False):
         ),
     )
     if override:  # the manual away switch, with a stated return
-        coord._away_state = replace(
-            coord._away_state, override_active=True, override_return_iso=ret_dt.isoformat())
+        away_held(coord, ret_dt)
     seen = []
 
     def _est(_hass, _model, _state):
@@ -11827,9 +11826,10 @@ def _sf_settle(minutes, ran_min):
     """Hours the learners stay frozen past the end of a boost that ran ``ran_min``, at a ``minutes`` interval: (forecast live, once ended)."""
     held = _la_boost.held_for(_la_coord(entry_id="sf_settle", optimization_interval=float(minutes)))
     end = _LA_T0 + _la_td(minutes=ran_min)
-    held.until[_la_boost.CHANNEL_SPACE], held.space_since = end, _LA_T0
+    hold_wish(held, _la_boost.CHANNEL_SPACE, end)
+    held.space_since = _LA_T0
     live = held.freeze_end()
-    del held.until[_la_boost.CHANNEL_SPACE]
+    held.book.take("boost", _la_boost.CHANNEL_SPACE)
     held.settle(end, _LA_T0)
     return (live - end) / _la_td(hours=1), (held.space_settle_until - end) / _la_td(hours=1)
 

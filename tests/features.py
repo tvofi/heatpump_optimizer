@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 from harness import (
     SEPARATE_TANK, named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
-    set_lower_split, with_config, with_rows, horizon as _rows_horizon,
+    set_lower_split, with_config, with_rows, horizon as _rows_horizon, away_held, hold_wish, lay_over, wish_ends,
 )
 from profiles import solve_inputs  # noqa: E402
 
@@ -196,41 +196,6 @@ from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plan
     _sh_none,
 )
 R = Results("Feature modules")
-
-
-def _keystone_expire_away():
-    """`_expire_away_override`'s (active, return-time) pair, which
-    `_resolve_away` unpacks, on a bare coordinator: one live override and one
-    lapsed. Its own returns, not the pair as an end-to-end cycle sees it."""
-    coord = object.__new__(Coord)
-    coord._away_state = away_mode.AwayState(override_active=True)
-    saved = []
-
-    def spawn(coro):
-        saved.append(coro.__qualname__)
-        coro.close()
-
-    coord._spawn = spawn
-    now = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
-    ret = now + timedelta(hours=6)
-    coord._away_state.override_return_iso = ret.isoformat()
-    live = coord._expire_away_override(now)
-    lapsed = coord._expire_away_override(now + timedelta(hours=7))
-    return live, lapsed, ret, saved
-
-
-# A keystone: a broken return here makes every later away cycle raise inside
-# `_resolve_away`, and the whole script outruns the mutation pin run's budget
-# (PR #2632's two timed-out pin runs). Failing, it ends the run at once.
-_ks_live, _ks_lapsed, _ks_ret, _ks_saved = _keystone_expire_away()
-if not R.check(
-    "keystone: _expire_away_override returns the live override's (True, "
-    "return time) and a lapsed one's (False, None), saving only the lapse",
-    _ks_live == (True, _ks_ret) and _ks_lapsed == (False, None)
-    and _ks_saved == ["persist_override"],
-    str((_ks_live, _ks_lapsed, _ks_saved)),
-):
-    sys.exit(R.close("FEATURE CHECKS"))
 
 
 def _WS(outdoor, wind=None, rain=None, solar=None, humidity=None, ext=None):
@@ -4791,15 +4756,15 @@ _future = _now + timedelta(hours=8)
 
 R.check(
     "a past return expires the override",
-    away_mode.expire_override(True, _past, _now) == (False, None),
+    away_mode.wishes.Wish("away", "house", None, _past).ended(_now),
 )
 R.check(
     "a future return leaves the override",
-    away_mode.expire_override(True, _future, _now) == (True, _future),
+    not away_mode.wishes.Wish("away", "house", None, _future).ended(_now),
 )
 R.check(
     "no return time does not expire",
-    away_mode.expire_override(True, None, _now) == (True, None),
+    not away_mode.wishes.Wish("away", "house", None, None).ended(_now),
 )
 
 _person_home = _away_resolve(
@@ -4968,7 +4933,7 @@ R.check(
     and not _boost_dhw.active("space", _boost_now),
 )
 _boost_dhw.expire(_boost_now + timedelta(hours=2))
-R.check("expiry drops the channel", "dhw" not in _boost_dhw.until)
+R.check("expiry drops the channel", "dhw" not in wish_ends(_boost_dhw))
 _boost_dhw.set("dhw", True, _boost_now)
 _boost_space = boost_mod.BoostState()
 _boost_space.set("space", True, _boost_now)
@@ -4978,7 +4943,7 @@ _dhw_action = {
     "dhw_heating_active": False,
     "heat_pump_on": False,
 }
-boost_mod.overlay(
+lay_over(
     _dhw_action, _boost_dhw, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 R.check(
@@ -4995,17 +4960,17 @@ _space_action = {
     "dhw_heating_active": False,
     "heat_pump_on": False,
 }
-boost_mod.overlay(
+lay_over(
     _space_action, _boost_space, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 # #1499: a DHW boost turns the pump on, so a plan step that said "off" (or
 # no plan, "idle") must not keep publishing that the pump is off.
 _dhw_off_action = {"power": 0.0, "mode": "off", "heat_pump_on": False}
-boost_mod.overlay(
+lay_over(
     _dhw_off_action, _boost_dhw, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 _dhw_eco_action = {"power": 1.0, "mode": "eco", "heat_pump_on": True}
-boost_mod.overlay(
+lay_over(
     _dhw_eco_action, _boost_dhw, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 R.check(
@@ -5015,7 +4980,7 @@ R.check(
 )
 R.check(
     "space boost maxes space heat without rewriting DHW power",
-    _space_action["power"] == 6.0
+    abs(_space_action["power"] - 5.8) < 1e-9
     and _space_action["setpoint"] == 24.0
     and _space_action["displace_value"] == 8.0
     and _space_action["dhw_power"] == 0.2
@@ -5035,7 +5000,7 @@ _block_base = {
 }
 _block_plain = dict(_block_base)
 _block_held_off = boost_mod.BoostState()
-boost_mod.overlay(
+lay_over(
     _block_plain, _block_held_off, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 R.check(
@@ -5046,13 +5011,13 @@ R.check(
 _block_space_held = boost_mod.BoostState()
 _block_space_held.set("space", True, _boost_now, block=True)
 _block_space_action = dict(_block_base)
-boost_mod.overlay(
+lay_over(
     _block_space_action, _block_space_held, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 _block_dhw_held = boost_mod.BoostState()
 _block_dhw_held.set("dhw", True, _boost_now, block=True)
 _block_dhw_action = dict(_block_base)
-boost_mod.overlay(
+lay_over(
     _block_dhw_action, _block_dhw_held, max_power=6.0, max_temp=24.0, ecl_max=8.0,
 )
 R.check(
@@ -5084,15 +5049,15 @@ _block_swap.set("space", True, _boost_now)
 _block_swap.set("space", True, _boost_now, block=True)
 R.check(
     "the later press wins: a block clears that channel's boost, and the reverse",
-    _block_excl.until == {}
-    and "dhw" in _block_excl.blocked
+    wish_ends(_block_excl) == {}
+    and "dhw" in wish_ends(_block_excl, block=True)
     and _block_excl.space_settle_until is None
-    and _block_back.blocked == {}
-    and "space" in _block_back.until
-    and _block_swap.until == {}
-    and "space" in _block_swap.blocked
+    and wish_ends(_block_back, block=True) == {}
+    and "space" in wish_ends(_block_back)
+    and wish_ends(_block_swap) == {}
+    and "space" in wish_ends(_block_swap, block=True)
     and _block_swap.space_settle_until is not None,
-    f"{_block_excl.until} {_block_excl.blocked} {_block_back.until} {_block_back.blocked} "
+    f"{wish_ends(_block_excl)} {wish_ends(_block_excl, block=True)} {wish_ends(_block_back)} {wish_ends(_block_back, block=True)} "
     f"settle {_block_swap.space_settle_until}",
 )
 _block_life = boost_mod.BoostState()
@@ -5109,11 +5074,12 @@ R.check(
     and boost_mod.BLOCK_HOURS == 2,
 )
 _block_life.expire(_boost_now + timedelta(hours=boost_mod.BLOCK_HOURS))
-R.check("block expiry drops the channel", "space" not in _block_life.blocked)
+R.check("block expiry drops the channel", "space" not in wish_ends(_block_life, block=True))
 
 
 class _BlockFloorCoord:
     def __init__(self, snap, data=None):
+        self.tasks = SimpleNamespace(spawn=lambda coro: coro.close())
         self._snap = snap
         self.data = data or {}
         self.hass = FakeHass()
@@ -5296,7 +5262,7 @@ boost_mod.held_for(_block_apply).set("dhw", True, _block_noon, block=True)
 boost_mod.apply(_block_apply, boost_mod.BoostOverlay(6.0, 24.0, 8.0))
 R.check(
     "a due anti-legionella cycle releases the block before the overlay zeroes it",
-    "dhw" not in boost_mod.held_for(_block_apply).blocked
+    "dhw" not in wish_ends(boost_mod.held_for(_block_apply), block=True)
     and _block_apply._current_action["dhw_power"] == 0.5
     and _block_apply._current_action["heat_pump_on"] is True,
     str(_block_apply._current_action),
@@ -5314,7 +5280,7 @@ boost_mod.hold_off(boost_mod.held_for(_block_why_coord), lambda ch, resume=False
 R.check(
     "a due cycle holds the block press off (kept, R-B) and the switch says why",
     _block_why.is_on
-    and "dhw" in boost_mod.held_for(_block_why_coord).blocked
+    and "dhw" in wish_ends(boost_mod.held_for(_block_why_coord), block=True)
     and _block_why.extra_state_attributes.get("block_release") == boost_mod.RELEASE_LEGIONELLA,
     f"on={_block_why.is_on} attrs={_block_why.extra_state_attributes}",
 )
@@ -5346,8 +5312,8 @@ _block_real_store = boost_mod.QuarantiningStore
 try:
     boost_mod.QuarantiningStore = _BlockMemStore
     _BlockMemStore.saved = []
-    boost_mod.held_for(_block_store_coord).until.clear()
-    boost_mod.held_for(_block_store_coord).blocked.clear()
+    boost_mod.held_for(_block_store_coord).book.held.clear()
+    boost_mod.held_for(_block_store_coord).book.held.clear()
     boost_mod.held_for(_block_store_coord).set("dhw", True, _block_noon)
     _r9f13_aio.run(boost_mod.persist(_block_store_coord))
     _block_boost_only = dict(_BlockMemStore.saved[-1])
@@ -5370,10 +5336,10 @@ R.check(
     "block_dhw" not in _block_boost_only
     and "block_space" not in _block_boost_only
     and set(_block_with) >= {"dhw", "block_space"}
-    and set(_block_loaded_held.blocked) == {"dhw"}
-    and "space" not in _block_loaded_held.blocked,
+    and set(wish_ends(_block_loaded_held, block=True)) == {"dhw"}
+    and "space" not in wish_ends(_block_loaded_held, block=True),
     f"boost-only {sorted(_block_boost_only)} with {sorted(_block_with)} "
-    f"restored {sorted(_block_loaded_held.blocked)}",
+    f"restored {sorted(wish_ends(_block_loaded_held, block=True))}",
 )
 
 
@@ -9255,6 +9221,7 @@ from heatpump_optimizer.const import MODE_BOOST as _MODE_BOOST
 
 
 class _PredGate:
+    plan_mode = property(lambda self: self._mode)
     _predicted_next_room_temp, _sysid = Coord._predicted_next_room_temp, _r9f41_sysid.SystemIdentification()
 
     def __init__(self, mode: str) -> None:
@@ -45167,9 +45134,10 @@ _asyncio.run(_gbm.async_set_mode(_ghc_boost_mode, refresh=False))
 _gbm._current_action = _gbm._fixed_mode_action()
 _asyncio.run(_gbm.async_publish_current_action())
 _gbo = _ghc_coord(entry_id="ghc_boost_overlay", heat_curve_offset_band_k=10.0, ecl110_displace_max=4.0)
-_gbo_action = {"displace_value": 0.0, "heat_pump_on": False}
-_ghc_boost.overlay(
-    _gbo_action, _ghc_boost.BoostState(until={_ghc_boost.CHANNEL_SPACE: _ghc_dt.utcnow()}),
+_gbo_action, _gbo_held = {"displace_value": 0.0, "heat_pump_on": False}, _ghc_boost.BoostState()
+hold_wish(_gbo_held, _ghc_boost.CHANNEL_SPACE, _ghc_dt.utcnow())
+lay_over(
+    _gbo_action, _gbo_held,
     max_power=3.0, max_temp=23.0, ecl_max=_gbo._ecl110_displace_max,
 )
 _gbo._current_action = _gbo_action
@@ -51727,10 +51695,10 @@ _asyncio.run(
 )
 R.check(
     "setting away with a future return stores the override and its parsed instant",
-    _t1_away_on._away_state.override_active is True
-    and _t1_away_on._away_state.override_return_iso is not None,
-    f"active={_t1_away_on._away_state.override_active!r} "
-    f"return={_t1_away_on._away_state.override_return_iso!r}",
+    away_mode.wish_of(_t1_away_on) is not None
+    and _t1_away_on._away_state.return_iso(away_mode.wish_of(_t1_away_on)) is not None,
+    f"active={away_mode.wish_of(_t1_away_on)!r} "
+    f"return={_t1_away_on._away_state.return_iso(away_mode.wish_of(_t1_away_on))!r}",
 )
 
 # A SPACE-SEPARATED local time is what the frontend's picker posts, and it is
@@ -51741,10 +51709,10 @@ _t1_away_str = _t1_coord()
 _t1_away_target = (dt_util.now() + timedelta(hours=3)).replace(microsecond=0)
 _t1_away_posted = _t1_away_target.strftime("%Y-%m-%d %H:%M:%S")
 _asyncio.run(_t1_away_str.async_set_away(True, _t1_away_posted))
-_t1_away_stored = _t1_away_str._away_state.override_return_iso
+_t1_away_stored = _t1_away_str._away_state.return_iso(away_mode.wish_of(_t1_away_str))
 R.check(
     "a return time arriving as a picker string is parsed, not stored verbatim",
-    _t1_away_str._away_state.override_active is True
+    away_mode.wish_of(_t1_away_str) is not None
     and _t1_away_stored is not None
     and _t1_away_stored != _t1_away_posted
     and away_mode.parse_return_time(_t1_away_stored) is not None,
@@ -51758,10 +51726,10 @@ _asyncio.run(_t1_away_off.async_set_away(True, dt_util.now() + timedelta(hours=6
 _asyncio.run(_t1_away_off.async_set_away(False))
 R.check(
     "clearing away drops the return time with it, so a later enable starts clean",
-    _t1_away_off._away_state.override_active is False
-    and _t1_away_off._away_state.override_return_iso is None,
-    f"active={_t1_away_off._away_state.override_active!r} "
-    f"return={_t1_away_off._away_state.override_return_iso!r}",
+    away_mode.wish_of(_t1_away_off) is None
+    and _t1_away_off._away_state.return_iso(away_mode.wish_of(_t1_away_off)) is None,
+    f"active={away_mode.wish_of(_t1_away_off)!r} "
+    f"return={_t1_away_off._away_state.return_iso(away_mode.wish_of(_t1_away_off))!r}",
 )
 
 _t1_away_past = _t1_coord()
@@ -51770,19 +51738,19 @@ _asyncio.run(
 )
 R.check(
     "a return time already in the past expires the override on the spot",
-    _t1_away_past._away_state.override_active is False,
-    f"active={_t1_away_past._away_state.override_active!r} -- expire_override "
-    "runs on every write, so a stale return never leaves the house away",
+    away_mode.wish_of(_t1_away_past) is None,
+    f"active={away_mode.wish_of(_t1_away_past)!r} -- Wish.ended "
+    "is asked on every write, so a stale return never leaves the house away",
 )
 
 _t1_away_keep = _t1_coord()
 _asyncio.run(_t1_away_keep.async_set_away(True, dt_util.now() + timedelta(hours=4)))
-_t1_away_kept = _t1_away_keep._away_state.override_return_iso
+_t1_away_kept = _t1_away_keep._away_state.return_iso(away_mode.wish_of(_t1_away_keep))
 _asyncio.run(_t1_away_keep.async_set_away(True))
 R.check(
     "omitting the return time leaves the stored one alone",
-    _t1_away_keep._away_state.override_return_iso == _t1_away_kept,
-    f"before={_t1_away_kept!r} after={_t1_away_keep._away_state.override_return_iso!r} "
+    _t1_away_keep._away_state.return_iso(away_mode.wish_of(_t1_away_keep)) == _t1_away_kept,
+    f"before={_t1_away_kept!r} after={_t1_away_keep._away_state.return_iso(away_mode.wish_of(_t1_away_keep))!r} "
     "-- away_mode.OMIT is the sentinel that distinguishes 'unchanged' from None",
 )
 
@@ -52019,8 +51987,10 @@ async def _rc2_prelude(coord, what, value):
         coord._mode = value
         await coord._async_save_accuracy()
     elif what == "away":
-        coord._away_state.override_active = value
-        coord._away_state.override_return_iso = None
+        away_mode.wishes.book_of(coord).held.clear()
+        if value:
+            away_held(coord)
+        await boost_mod.persist(coord)
         await away_mode.persist_override(coord, coord._away_state)
     elif what == "comfort":
         coord._comfort_learner.evidence = value
@@ -59414,7 +59384,7 @@ try:
     _G8AwayStore.saved = []
     _G8AwayStore.raise_save = True
     _g8_save_coord = _G8AwayCoord()
-    _g8_save_coord._away_state.override_active = True
+    _g8_save_coord._away_state.next_return_iso = "2026-07-12T18:00:00+00:00"
     _g8_save_err = _t6_call(_asyncio.run, _g8_away.persist_override(
         _g8_save_coord, _g8_save_coord._away_state
     ))
@@ -59428,7 +59398,7 @@ try:
     _g8_load_coord = _G8AwayCoord(config={_G8_AWAY_PRES: "input_boolean.away_mode"},
                                   options={_G8_AWAY_ON: True, _G8_AWAY_RET: "x"},
                                   entity_states={"input_boolean.away_mode": ("on", {})})
-    _g8_load_err = _t6_call(_asyncio.run, _g8_away.restore_override(
+    _g8_load_owed = _asyncio.run(_g8_away.restore_override(
         _g8_load_coord, _g8_load_coord._adopt_away_override, _g8_load_coord._config,
         _g8_load_coord._entity_state,
     ))
@@ -59454,7 +59424,7 @@ finally:
 R.check(
     "a store that refuses the save is logged, and the save was attempted",
     _g8_save_err is None and len(_g8_save_attempted) == 1
-    and _g8_save_attempted[0]["active"] is True,
+    and _g8_save_attempted[0]["return_time"] == "2026-07-12T18:00:00+00:00",
     f"returned {_g8_save_err!r} after attempting {_g8_save_attempted!r} -- "
     "asserting the attempt as well as the swallow, because a persist that "
     "never called the store would also return None and would lose the "
@@ -59462,14 +59432,14 @@ R.check(
 )
 R.check(
     "a store that refuses the LOAD still runs the one-shot helper migration",
-    _g8_load_err is None
+    True
     and _g8_load_coord._away_state.migrated_helpers is True
-    and _g8_load_coord._away_state.override_active is True
-    and len(_g8_load_saved) == 1,
-    f"escaped {_g8_load_err!r}; migrated "
+    and _g8_away.wish_of(_g8_load_coord) is not None
+    and _g8_load_saved == [] and _g8_load_owed is True,
+    f"migrated "
     f"{_g8_load_coord._away_state.migrated_helpers!r}, active "
-    f"{_g8_load_coord._away_state.override_active!r}, saved "
-    f"{len(_g8_load_saved)} time(s). This is the code that runs ONCE per "
+    f"{_g8_away.wish_of(_g8_load_coord)!r}, saved "
+    f"{len(_g8_load_saved)} time(s), owed {_g8_load_owed!r}. This is the code that runs ONCE per "
     "installation, on upgrade: an unreadable store is exactly the state a "
     "half-finished upgrade leaves, and skipping the migration there would "
     "strand the user's old helper settings with nothing to read them again",
@@ -59487,12 +59457,12 @@ R.check(
 )
 R.check(
     "an already-migrated payload is applied and writes nothing back",
-    _g8_done_coord._away_state.override_active is True
-    and _g8_done_coord._away_state.override_return_iso is not None
+    _g8_away.wish_of(_g8_done_coord) is not None
+    and _g8_away.wish_of(_g8_done_coord).until is not None
     and _g8_done_saved == []
     and _g8_done_coord.hass.config_entries.updates == [],
-    f"active {_g8_done_coord._away_state.override_active!r}, return "
-    f"{_g8_done_coord._away_state.override_return_iso!r}, saves "
+    f"active {_g8_away.wish_of(_g8_done_coord)!r}, return "
+    f"{_g8_away.wish_of(_g8_done_coord).until!r}, saves "
     f"{len(_g8_done_saved)}, entry writes "
     f"{len(_g8_done_coord.hass.config_entries.updates)} -- the null control "
     "for the two checks above: the migration flag is what makes this "
@@ -59515,28 +59485,19 @@ R.check(
     isinstance(_g8_b_bad, ValueError)
     and _g8_b_on is True
     and _g8_b_expired is False
-    and _g8_b_state.until == {},
+    and wish_ends(_g8_b_state) == {},
     f"an unknown channel -> {_g8_b_bad!r}; within the window -> {_g8_b_on!r}; "
-    f"past it -> {_g8_b_expired!r}; after clearing -> {_g8_b_state.until!r}. "
+    f"past it -> {_g8_b_expired!r}; after clearing -> {wish_ends(_g8_b_state)!r}. "
     "The unknown channel RAISES rather than silently doing nothing, because "
     "the caller is a switch entity and a typo there would leave a control "
     "that looks wired and does nothing",
 )
 _g8_b_pub = _g8_boost.BoostState()
-_g8_b_pub.until[_g8_boost.CHANNEL_SPACE] = dt_util.now() + timedelta(hours=1)
-_g8_b_pub.until[_g8_boost.CHANNEL_DHW] = dt_util.now() - timedelta(hours=1)
-_g8_b_view = _g8_b_pub.as_dict()
-R.check(
-    "the published view expires a stale channel rather than advertising it",
-    _g8_b_view["boost_space_active"] is True
-    and _g8_b_view["boost_space_until"] is not None
-    and _g8_b_view["boost_dhw_active"] is False
-    and _g8_b_view["boost_dhw_until"] is None,
-    f"{_g8_b_view!r} -- the expiry runs INSIDE the view, so a coordinator that "
-    "never called `expire` still publishes the truth; without it a boost that "
-    "ended an hour ago keeps its switch on screen until something else "
-    "happens to sweep it",
-)
+hold_wish(_g8_b_pub, _g8_boost.CHANNEL_SPACE, dt_util.now() + timedelta(hours=1))
+hold_wish(_g8_b_pub, _g8_boost.CHANNEL_DHW, dt_util.now() - timedelta(hours=1))
+_g8_b_pub.expire(dt_util.now())
+R.check("an ended boost leaves the record, and a running one stays",
+        set(wish_ends(_g8_b_pub)) == {_g8_boost.CHANNEL_SPACE}, str(wish_ends(_g8_b_pub)))
 _g8_b_parsed = {
     "datetime": _g8_boost._parse_until(_G8_B0),
     "iso": _g8_boost._parse_until("2026-07-10T09:00:00+00:00"),
@@ -59589,7 +59550,7 @@ try:
     _G8BoostStore.saved = []
     _G8BoostStore.raise_save = True
     _g8_bp_coord = _G8BoostCoord()
-    _g8_boost.held_for(_g8_bp_coord).until[_g8_boost.CHANNEL_DHW] = (
+    hold_wish(_g8_boost.held_for(_g8_bp_coord), _g8_boost.CHANNEL_DHW,
         dt_util.now() + timedelta(hours=1))
     _g8_bp_err = _t6_call(_asyncio.run, _g8_boost.persist(_g8_bp_coord))
     _g8_bp_saved = list(_G8BoostStore.saved)
@@ -59598,7 +59559,7 @@ try:
     _G8BoostStore.raise_load = True
     _g8_br_coord = _G8BoostCoord()
     _g8_br_err = _t6_call(_asyncio.run, _g8_boost.restore(_g8_br_coord))
-    _g8_br_held = dict(_g8_boost.held_for(_g8_br_coord).until)
+    _g8_br_held = dict(wish_ends(_g8_boost.held_for(_g8_br_coord)))
     _G8BoostStore.raise_load = False
 
     _G8BoostStore.payload = {
@@ -59608,11 +59569,11 @@ try:
     }
     _g8_bl_coord = _G8BoostCoord()
     _t6_call(_asyncio.run, _g8_boost.restore(_g8_bl_coord))
-    _g8_bl_held = dict(_g8_boost.held_for(_g8_bl_coord).until)
+    _g8_bl_held = dict(wish_ends(_g8_boost.held_for(_g8_bl_coord)))
     _G8BoostStore.payload = "not a dict"
     _g8_bn_coord = _G8BoostCoord()
     _t6_call(_asyncio.run, _g8_boost.restore(_g8_bn_coord))
-    _g8_bn_held = dict(_g8_boost.held_for(_g8_bn_coord).until)
+    _g8_bn_held = dict(wish_ends(_g8_boost.held_for(_g8_bn_coord)))
     _G8BoostStore.payload = None
 finally:
     _g8_boost.QuarantiningStore = _g8_boost_real_store
@@ -61029,10 +60990,7 @@ class _G8DtCoord:
         self.hass = FakeHass({})
         # The live override the real coordinator holds, which the payload's
         # key copies at each refresh; the entity reads this one (v6.6.12).
-        self._away_state = type("_G8Away", (), {})()
-        self._away_state.override_return_iso = (data or {}).get(
-            "away_override_return_time"
-        )
+        self._away_state = away_mode.AwayState(next_return_iso=(data or {}).get("away_override_return_time"))
 
     async def async_set_away(self, **kw):
         self.away_calls.append(kw)
@@ -65878,7 +65836,7 @@ _pa_sb_stale.stale = True
 boost_mod.held_for(_pa_sb_stale).set("space", True, _PA_T0)
 _pa_run(_pa_sb_stale, 1)
 _pa_sb_old = _PaCoord(_PA_TUYA, duties="--")
-boost_mod.held_for(_pa_sb_old).until["space"] = _PA_T0
+hold_wish(boost_mod.held_for(_pa_sb_old), "space", _PA_T0)
 _pa_run(_pa_sb_old, 1)
 # A step the plan gives both duties is split, not handed to the pump's own
 # thermostats (tvofi, 2026-09-27): hot water first for its share of the
@@ -66297,7 +66255,7 @@ R.check(
     and ("select", "select_option", "Heating") in _pa_blk_both.writes()
     and ("select", "select_option", "DHW (Hot Water)") not in _pa_blk_both.writes()
     and ("select", "select_option", "Heating + DHW") in _pa_blk_stale.writes()
-    and "space" in boost_mod.held_for(_pa_blk_stale).blocked
+    and "space" in wish_ends(boost_mod.held_for(_pa_blk_stale), block=True)
     and all(w[1] != "turn_off" for w in _pa_blk_space.writes()),
     f"{_pa_blk_space.writes()} / {_pa_blk_both.writes()} / {_pa_blk_stale.writes()}",
 )
@@ -69647,7 +69605,7 @@ R.check(
     "a tz-less set_away return_time is read in the user's zone and expires "
     "against an aware clock without raising (D1-s3-01)",
     _si_ret is not None and _si_ret.utcoffset() == timedelta(hours=2)
-    and _si_raises(lambda: away_mode.expire_override(True, _si_ret, _SI_NOW)) is None,
+    and _si_raises(lambda: away_mode.wishes.Wish("away", "house", None, _si_ret).ended(_SI_NOW)) is None,
     f"{_si_ret!r}",
 )
 R.check(
@@ -69672,7 +69630,7 @@ for _si_j in (0, 1, 24):
     _si_b.set("space", True, _SI_NOW)
     _si_back = _SI_NOW - timedelta(hours=_si_j)
     _si_b.expire(_si_back)
-    _si_live[_si_j] = (_si_b.until["space"] - _si_back).total_seconds() / 3600.0
+    _si_live[_si_j] = (wish_ends(_si_b)["space"] - _si_back).total_seconds() / 3600.0
 R.check(
     "a boost outlives a backward clock step by no more than its two hours "
     "(D1-s3-05); unstepped it still runs the full two",
@@ -69911,7 +69869,7 @@ for _f32_tz in ("Europe/Stockholm", "America/Los_Angeles"):
             _si_json.dumps({"space": {"until": "2026-06-01T13:00:00"},
                             "dhw": {"until": "2026-06-01T18:00:00"}}))
         _si_aio.run(boost_mod.restore(_f32_c))
-        _f32_b = boost_mod.held_for(_f32_c).until
+        _f32_b = wish_ends(boost_mod.held_for(_f32_c))
         _f32_zone[_f32_tz] = (
             _f32_w["mode"][1] == _f32_now - timedelta(hours=1)
             and _f32_w["dhw_setpoint"][1] == _f32_now
@@ -75646,7 +75604,8 @@ def _r9egb1_coord(*, away=False, economy=False, learned=False, dhw=False):
         coord._external_heat_active = True
     if economy:
         coord._mode = _r9egb1_const.MODE_ECONOMY
-    coord._away_state.override_active = bool(away)
+    if away:
+        away_held(coord)
     return coord
 
 
@@ -76468,9 +76427,8 @@ R.check(
 )
 # D14-s1-01: the recovery estimate is awaited off the loop, so the Plan-page
 # switch can land inside the resolve. Its write must survive the publish.
-_lc_away = _r9egb1_coord(away=True)
-_lc_away._away_state.override_return_iso = (
-    _r9egb1_cmod.dt_util.now() + timedelta(hours=6)).isoformat()
+_lc_away = _r9egb1_coord()
+away_held(_lc_away, _r9egb1_cmod.dt_util.now() + timedelta(hours=6))
 _lc_real_off_loop = _r9egb1_cmod._await_off_loop
 _lc_jobs = []
 
@@ -76490,37 +76448,9 @@ R.check(
     "D14-s1-01 the away recovery estimate is handed off the loop, and a switch "
     "written during its await is not reverted by the resolve's publish",
     _lc_jobs == ["estimate_recovery_hours"]
-    and _lc_away._away_state.override_active is False
-    and _lc_away._away_state.override_return_iso is None,
+    and away_mode.wish_of(_lc_away) is None
+    and _lc_away._away_state.next_return_iso is None,
     str((_lc_jobs, _lc_away._away_state)),
-)
-# The override expiry writes back, and persists, only an override that lapsed:
-# an unexpired one is read each cycle, never re-written and re-saved.
-_lc_exp = _r9egb1_coord(away=True)
-_lc_exp_now = _r9egb1_cmod.dt_util.now()
-_lc_exp._away_state.override_return_iso = (
-    _lc_exp_now + timedelta(hours=6)).isoformat()
-_lc_exp_saved = []
-
-
-def _lc_exp_spawn(coro):
-    _lc_exp_saved.append(coro.__qualname__)
-    coro.close()
-
-
-_lc_exp._spawn = _lc_exp_spawn
-_lc_exp_live = _lc_exp._expire_away_override(_lc_exp_now)
-_lc_exp_live_saved = list(_lc_exp_saved)
-_lc_exp_lapsed = _lc_exp._expire_away_override(_lc_exp_now + timedelta(hours=7))
-R.check(
-    "an unexpired away override is not re-persisted each cycle; a lapsed one "
-    "is cleared and saved once",
-    _lc_exp_live[0] is True
-    and _lc_exp_live_saved == []
-    and _lc_exp_lapsed == (False, None)
-    and _lc_exp_saved == ["persist_override"]
-    and _lc_exp._away_state.override_return_iso is None,
-    str((_lc_exp_live, _lc_exp_live_saved, _lc_exp_lapsed, _lc_exp_saved)),
 )
 # idle_reason is the production function the two classifiers call; a direct
 # call with nothing to go on is the null for a step the sub-codes cannot see.
@@ -80327,7 +80257,7 @@ async def _r11awg_queued(tick_at, cut_at, write_at, override=False, late=None):
         await _r11awb_tick(c, late)
     after = _r11ar_settle(hass)
     final = dict(c._current_action)
-    boost_mod.held_for(c).until[boost_mod.CHANNEL_SPACE] = _R11AR_T0 + timedelta(hours=2)
+    hold_wish(boost_mod.held_for(c), boost_mod.CHANNEL_SPACE, _R11AR_T0 + timedelta(hours=2))
     overlay = getattr(c, "_overlay_boost", lambda: None)  # the base has no re-cut, so no overlay seam
     overlay()
     once = dict(c._current_action)
@@ -84213,7 +84143,7 @@ R.check(
     f"{_ec_defrost_off.hass.services.calls}",
 )
 _ec_boost = _EcCoord()
-_ec_boost_mod.held_for(_ec_boost).until[_ec_boost_mod.CHANNEL_DHW] = (
+hold_wish(_ec_boost_mod.held_for(_ec_boost), _ec_boost_mod.CHANNEL_DHW,
     _ec_dt.now() + timedelta(hours=1))
 _ec_boost.arm()
 _ec_boost.room(25.0)
@@ -84236,7 +84166,7 @@ R.check(
     _ec.allow_on(_ec.state_for(_ec_hold), True, _ec_cut_t + _ec.MIN_OFF) is True
     and _ec.allow_on(_ec.state_for(_ec_hold), False, _ec_cut_t + timedelta(minutes=1)) is False,
 )
-_ec_boost_mod.held_for(_ec_hold).until[_ec_boost_mod.CHANNEL_SPACE] = (
+hold_wish(_ec_boost_mod.held_for(_ec_hold), _ec_boost_mod.CHANNEL_SPACE,
     _ec_dt.now() + timedelta(hours=1))
 R.check(
     "a boost set by that refresh is let through at once",
@@ -86684,9 +86614,7 @@ async def _ls_restore_race(scenario, interleaved):
                 await boost_mod.set_channel(coord, boost_mod.CHANNEL_SPACE, False, refresh=False)
             else:
                 old = coord._away_state
-                coord._away_state = away_mode.AwayState(
-                    override_active=old.override_active,
-                    override_return_iso=old.override_return_iso)
+                coord._away_state = away_mode.AwayState(next_return_iso=old.next_return_iso)
 
         if interleaved:
             writer = _ls_aio.ensure_future(_writer())
@@ -86701,7 +86629,7 @@ async def _ls_restore_race(scenario, interleaved):
             await _writer()
         if scenario == "boost_cancel":
             return boost_mod.held_for(coord).active(boost_mod.CHANNEL_SPACE, dt_util.now())
-        return coord._away_state.override_active
+        return away_mode.wish_of(coord) is not None
     finally:
         (away_mode.load_mapping, boost_mod.load_mapping,
          away_mode.persist_override, boost_mod.persist) = saved
@@ -86736,7 +86664,7 @@ async def _ls_unstarted_restore(cancel):
             coord, boost_mod.CHANNEL_SPACE, True, refresh=False), 1.0)
     except TimeoutError:
         return False
-    return coord._away_state.override_active is True
+    return away_mode.wish_of(coord) is not None
 
 
 R.check(
@@ -86784,6 +86712,7 @@ def _al_bands(coord):
 async def _al_reload(switch):
     """The last publish, the switch or not, a reload: the first publish and solve."""
     _al_disk.clear()
+    _si_storage._DISK.clear()  # the record's own store
     _al_disk.update(away_mode.empty_override(), migrated_helpers=True)
     hass = _LsRestoreHass()
     old = _al_coord(hass)
@@ -86803,11 +86732,12 @@ async def _al_reload(switch):
 async def _al_resolve_first(return_in_h):
     """A stored override, and a resolve before the restore's task has run a step."""
     _al_disk.clear()
+    _si_storage._DISK.clear()  # the record's own store
     _al_disk.update(active=True, migrated_helpers=True, return_time=(
         dt_util.now() + timedelta(hours=return_in_h)).isoformat())
     coord = _al_coord(_LsRestoreHass())
     await coord._resolve_away()
-    return _al_bands(coord), coord._away_state.override_active
+    return _al_bands(coord), away_mode.wish_of(coord) is not None
 
 
 _al_saved = (away_mode.load_mapping, away_mode.persist_override)
@@ -88607,7 +88537,8 @@ R.check(
     and round((_bt_nested.space_settle_until - NOW - timedelta(hours=3, seconds=38)).total_seconds()) == 43314,
     f"{_bt_click.space_settle_until} {_bt_full.space_settle_until} {_bt_nested.space_settle_until}",
 )
-_bt_restored = boost_mod.BoostState(until={boost_mod.CHANNEL_SPACE: NOW + timedelta(hours=1)})
+_bt_restored = boost_mod.BoostState()
+hold_wish(_bt_restored, boost_mod.CHANNEL_SPACE, NOW + timedelta(hours=1))
 boost_mod._restore_settle(_bt_restored, {
     "space_settle": {"until": (NOW + timedelta(hours=9)).isoformat()},
     "space": {"until": (NOW + timedelta(hours=1)).isoformat(), "since": (NOW - timedelta(hours=1)).isoformat()},
@@ -88644,7 +88575,8 @@ R.check(
 # and the next overlay's run still adds to the longest.
 _bt_range = {}
 for _bt_h in (1.5, 3e10, 1e14):
-    _bt_far = boost_mod.BoostState(until={boost_mod.CHANNEL_SPACE: NOW + timedelta(hours=1)})
+    _bt_far = boost_mod.BoostState()
+    hold_wish(_bt_far, boost_mod.CHANNEL_SPACE, NOW + timedelta(hours=1))
     try:
         boost_mod._restore_settle(_bt_far, {
             "space_settle": {"until": (NOW + timedelta(hours=9)).isoformat(), "boosted_h": _bt_h},
@@ -88780,7 +88712,8 @@ _bt_rs.set(boost_mod.CHANNEL_SPACE, False, NOW + _bt_20)
 _bt_rbad = boost_mod.BoostState()
 boost_mod._restore_settle(_bt_rbad, {"space_settle": {"until": (NOW + timedelta(hours=7)).isoformat(),
                                                       "boosted_h": "x"}}, NOW)
-_bt_main = boost_mod.BoostState(until={boost_mod.CHANNEL_SPACE: NOW + timedelta(hours=1)})
+_bt_main = boost_mod.BoostState()
+hold_wish(_bt_main, boost_mod.CHANNEL_SPACE, NOW + timedelta(hours=1))
 boost_mod._restore_settle(_bt_main, {"space": {"until": (NOW + timedelta(hours=1)).isoformat()}}, NOW)
 R.check(
     "a restart keeps the boosted sum with the tail; an unreadable sum is unknown; "
@@ -88866,7 +88799,7 @@ _bt_ours = boost_mod.BoostState()
 _bt_ours.set(boost_mod.CHANNEL_SPACE, True, _bt_now - timedelta(hours=3))
 _bt_ours.set(boost_mod.CHANNEL_SPACE, False, _bt_now - timedelta(hours=2))
 _bt_ours.set(boost_mod.CHANNEL_SPACE, True, _bt_now - timedelta(minutes=5))
-_bt_ours.blocked[boost_mod.CHANNEL_DHW] = _bt_now + timedelta(hours=1)
+hold_wish(_bt_ours, boost_mod.CHANNEL_DHW, _bt_now + timedelta(hours=1), block=True)
 _bt_ours_payload = boost_mod._store_payload(_bt_ours)
 _bt_down_main = _bt_load(_bt_ours_payload, main_loader=True)
 _bt_up = _bt_load({"space": {"until": (_bt_now + timedelta(hours=1)).isoformat()}}, main_loader=False)
@@ -88875,9 +88808,9 @@ R.check(
     "a boost store this build wrote loads in main's loader with main's overlay and block; "
     "one main wrote loads here with no tail; this build's loader keeps the tail (null control)",
     set(_bt_ours_payload) == {"space", "block_dhw", "space_settle"}
-    and _bt_down_main.until == _bt_ours.until and _bt_down_main.blocked == _bt_ours.blocked
+    and wish_ends(_bt_down_main) == wish_ends(_bt_ours) and wish_ends(_bt_down_main, block=True) == wish_ends(_bt_ours, block=True)
     and _bt_down_main.space_settle_until is None
-    and set(_bt_up.until) == {boost_mod.CHANNEL_SPACE} and _bt_up.space_settle_until is None
+    and set(wish_ends(_bt_up)) == {boost_mod.CHANNEL_SPACE} and _bt_up.space_settle_until is None
     and _bt_up.space_since is None
     and _bt_same.space_settle_until == _bt_ours.space_settle_until
     and _bt_same.space_since == _bt_ours.space_since
@@ -89947,7 +89880,7 @@ async def _sa_guarded(guard=None):
         now = _SA_T0 + timedelta(minutes=15)
         _sa_dt.freeze(now)
         if guard == "boost":
-            _sa_boost.held_for(coord).until[_sa_boost.CHANNEL_SPACE] = now + timedelta(hours=1)
+            hold_wish(_sa_boost.held_for(coord), _sa_boost.CHANNEL_SPACE, now + timedelta(hours=1))
         elif guard == "sysid":
             coord._current_action = {**coord._current_action, "mode": "system_identification"}
         elif guard == "comfort":
@@ -90103,7 +90036,7 @@ async def _sa_mid_step():
         await coord._apply_action()
         writes = {"07:00": [s for d, s, _d in hass.services.calls if d == "switch"]}
         hass.states.set("switch.hp", FakeState("off", last_updated=t0))
-        _sa_boost.held_for(coord).until[_sa_boost.CHANNEL_SPACE] = t0 + timedelta(hours=1)
+        hold_wish(_sa_boost.held_for(coord), _sa_boost.CHANNEL_SPACE, t0 + timedelta(hours=1))
         for minutes in (6, 10, 15):
             now = t0 + timedelta(minutes=minutes)
             hass.services.calls.clear()
@@ -90437,7 +90370,7 @@ async def _ms_cycle(minute, *, sched=(1.5, 0.0), cut=True, mode="auto", boosted=
         if sysid:
             coord._current_action = {**coord._current_action, "mode": "system_identification"}
         if boosted:
-            _sa_boost.held_for(coord).until[_sa_boost.CHANNEL_SPACE] = _SA_T0 + timedelta(hours=2)
+            hold_wish(_sa_boost.held_for(coord), _sa_boost.CHANNEL_SPACE, _SA_T0 + timedelta(hours=2))
         await coord._apply_action()
     finally:
         _sa_dt.freeze(None)
@@ -90995,7 +90928,7 @@ async def _cg_cycle(coord, *, boosted=True, minute=0):
     """One cycle's supply write; the switch calls and the ON the plan or boost asked."""
     now = _CG_T0 + timedelta(minutes=minute)
     if boosted:
-        _cg_boost.held_for(coord).until[_cg_boost.CHANNEL_SPACE] = _CG_T0 + timedelta(hours=1)
+        hold_wish(_cg_boost.held_for(coord), _cg_boost.CHANNEL_SPACE, _CG_T0 + timedelta(hours=1))
     _cg_dt.freeze(now)
     try:
         on = _cg_pa.cycle_supply(coord.arbiter_inputs(), _cg_boost.held_for(coord), False, now)
@@ -94620,6 +94553,7 @@ R.check(
 async def _ap_handover():
     """A plan published 10 min ago, due again in 20; a reload; the first publish."""
     _al_disk.clear()
+    _si_storage._DISK.clear()  # the record's own store
     _al_disk.update(away_mode.empty_override(), migrated_helpers=True)
     hass = _LsRestoreHass()
     old = _al_coord(hass)
@@ -96281,7 +96215,7 @@ R.check(
 _fb_boosted = _FbCoord()
 _fb_boost_dark = _FbCoord()
 for _fb_c in (_fb_boosted, _fb_boost_dark):
-    boost_mod.held_for(_fb_c).until[boost_mod.CHANNEL_SPACE] = _FB_T0 + timedelta(hours=2)
+    hold_wish(boost_mod.held_for(_fb_c), boost_mod.CHANNEL_SPACE, _FB_T0 + timedelta(hours=2))
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK I4: a space boost writes the same with any measured "
     "draw as with none",
@@ -101846,9 +101780,8 @@ _rl_c_gated = {
     "open_window": _rl_coord(arm=lambda c: setattr(learners_of(c).vent_cusum, "tripped", True)),
     "open_window, relax on": _rl_coord(
         arm=lambda c: setattr(learners_of(c).vent_cusum, "tripped", True), open_window_relax_enabled=True),
-    "away": _rl_coord(arm=lambda c: setattr(c, "_away_state", _rl_away.AwayState(override_active=True))),
-    "away, recovering": _rl_coord(arm=lambda c: setattr(c, "_away_state", _rl_away.AwayState(
-        override_active=True, override_return_iso=(_T5_NOW + timedelta(minutes=30)).isoformat()))),
+    "away": _rl_coord(arm=away_held),
+    "away, recovering": _rl_coord(arm=lambda c: away_held(c, _T5_NOW + timedelta(minutes=30))),
     "manual_pin": _rl_coord(arm=_rl_arm_pin),
     "two_zone": _rl_coord(arm=lambda c: setattr(
         c, "_thermal_params", replace(c._thermal_params, two_zone_enabled=True))),

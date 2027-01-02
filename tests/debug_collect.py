@@ -2301,11 +2301,12 @@ R.check(
 # The coordinator's own predicate, called unbound over the two reads it makes:
 # at three 30-minute cycles the limit is exactly 90 minutes, so an age exactly
 # at it is the boundary the comparison owns.
-_at_limit = types.SimpleNamespace(
+_LimitCoord = type("_LimitCoord", (types.SimpleNamespace,), {"__hash__": object.__hash__})  # a class of its own can be a side table's key
+_at_limit = _LimitCoord(
     effective_config=types.SimpleNamespace(optimization_interval=30),
     _plan_age_minutes=lambda: 90.0,
 )
-_past_limit = types.SimpleNamespace(
+_past_limit = _LimitCoord(
     effective_config=_at_limit.effective_config,
     _plan_age_minutes=lambda: 90.1,
 )

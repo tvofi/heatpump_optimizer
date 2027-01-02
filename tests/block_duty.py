@@ -19,7 +19,7 @@ from types import SimpleNamespace
 sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
-from harness import SEPARATE_TANK, EndedTask, FakeEntry, FakeHass, FakeState, Results  # noqa: E402
+from harness import SEPARATE_TANK, EndedTask, FakeEntry, FakeHass, FakeState, Results, hold_wish, lay_over, wish_ends  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import entity as entity_mod  # noqa: E402
@@ -55,7 +55,6 @@ class _Coord:
     def __init__(self, snap=None, data=None):
         self._snap = snap
         self.data = data if data is not None else {}
-        self.mode = MODE_AUTO
         self.hass = FakeHass()
         self._current_action = {}
         self.refreshed = 0
@@ -224,7 +223,7 @@ def _heat_block_panel() -> None:
           lambda: boost_mod.unblocked(boost_mod.held_for(c), "both", t + 3 * H) == "idle"
           and boost_mod.unblocked(boost_mod.held_for(c), "dhw", t + 3 * H) == "idle")
     _press_all(c, active=False)
-    check("cancel clears both channels", lambda: held.blocked == {})
+    check("cancel clears both channels", lambda: wish_ends(held, block=True) == {})
 
     # Evidence 6: the full block switches the supply; a single-channel block does not.
     full = _panel_coord()
@@ -259,7 +258,7 @@ def _heat_block_panel() -> None:
     t0 = now()
     _verdict(rf, rh, rf._snap, t0)
     check("the room at its floor holds the space block off and keeps it",
-          lambda: rh.held_off["space"][0] == boost_mod.RELEASE_ROOM and "space" in rh.blocked
+          lambda: rh.held_off["space"][0] == boost_mod.RELEASE_ROOM and "space" in wish_ends(rh, block=True)
           and not rh.full_block(t0))
     check("held off, the arbiter serves space again while hot water stays blocked",
           lambda: boost_mod.unblocked(boost_mod.held_for(rf), "both", t0) == "space")
@@ -275,9 +274,9 @@ def _heat_block_panel() -> None:
     _verdict(rf, rh, warm_room, t0 + timedelta(minutes=61))
     check("recovered +0.6 K after 60 min: the block resumes",
           lambda: "space" not in rh.held_off and rh.block_in_force("space", t0 + timedelta(minutes=61)))
-    rh.expire(rh.blocked["space"])
+    rh.expire(wish_ends(rh, block=True)["space"])
     check("at its end the block is gone, its verdict with it",
-          lambda: "space" not in rh.blocked and "space" not in rh.held_off)
+          lambda: "space" not in wish_ends(rh, block=True) and "space" not in rh.held_off)
 
     # Evidence 9: hysteresis. Room oscillating +-0.1 K at the plan line, cold.
     def resumes(margins: bool) -> list[int]:
@@ -495,7 +494,7 @@ def _survivor_kills() -> None:
     check("a space block pressed after a spent tail starts the boosted sum afresh",
           lambda: spent.space_boosted == timedelta(0))
     pc = _panel_coord()
-    boost_mod.held_for(pc).blocked["space"] = boost_mod.dt_util.now() - timedelta(seconds=1)
+    hold_wish(boost_mod.held_for(pc), "space", boost_mod.dt_util.now() - timedelta(seconds=1), block=True)
     _applied(pc)
     check("a space block ending at a cycle persists its learner tail; null control: no block, no write",
           lambda: len(pc.persists) == 1 and (_applied(_panel_coord()) is not None)
@@ -606,19 +605,19 @@ def main() -> int:
         and not life.block_active("space", NOW + timedelta(hours=2)),
     )
     ended = boost_mod.BoostState()
-    ended.blocked["space"] = NOW
+    hold_wish(ended, "space", NOW, block=True)
     ended.expire(NOW)
     check(
         "expiry at the end drops a space block and settles its learner tail",
-        lambda: "space" not in ended.blocked and ended.space_settle_until is not None,
+        lambda: "space" not in wish_ends(ended, block=True) and ended.space_settle_until is not None,
     )
 
     far = boost_mod.BoostState()
-    far.blocked["space"] = NOW + timedelta(hours=5)
+    hold_wish(far, "space", NOW + timedelta(hours=5), block=True)
     far.expire(NOW)
     check(
         "a block dated more than two hours ahead is clamped to two hours",
-        lambda: far.blocked.get("space") == NOW + timedelta(hours=2),
+        lambda: wish_ends(far, block=True).get("space") == NOW + timedelta(hours=2),
     )
 
     space_boost = boost_mod.BoostState()
@@ -626,8 +625,8 @@ def main() -> int:
     space_boost.set("space", True, NOW, block=True)
     check(
         "a space block replacing a live boost sets the settling tail and clears the boost",
-        lambda: space_boost.until == {}
-        and "space" in space_boost.blocked
+        lambda: wish_ends(space_boost) == {}
+        and "space" in wish_ends(space_boost, block=True)
         and space_boost.space_settle_until is not None,
     )
     dhw_only = boost_mod.BoostState()
@@ -635,14 +634,14 @@ def main() -> int:
     dhw_only.set("dhw", True, NOW, block=True)
     check(
         "a DHW block replacing a boost does not set the space settling tail",
-        lambda: dhw_only.space_settle_until is None and "dhw" in dhw_only.blocked,
+        lambda: dhw_only.space_settle_until is None and "dhw" in wish_ends(dhw_only, block=True),
     )
     back = boost_mod.BoostState()
     back.set("space", True, NOW, block=True)
     back.set("space", True, NOW)
     check(
         "a later boost clears the block",
-        lambda: back.blocked == {} and "space" in back.until,
+        lambda: wish_ends(back, block=True) == {} and "space" in wish_ends(back),
     )
 
     base = {
@@ -650,12 +649,12 @@ def main() -> int:
         "heat_pump_on": True, "mode": "normal", "power_normalized": 0.3,
     }
     plain = dict(base)
-    boost_mod.overlay(plain, boost_mod.BoostState(), max_power=6.0, max_temp=24.0, ecl_max=8.0)
+    lay_over(plain, boost_mod.BoostState(), max_power=6.0, max_temp=24.0, ecl_max=8.0)
     check("no block leaves the action unchanged", lambda: plain == base)
     space_held = boost_mod.BoostState()
     space_held.set("space", True, NOW, block=True)
     space_action = dict(base)
-    boost_mod.overlay(space_action, space_held, max_power=6.0, max_temp=24.0, ecl_max=8.0)
+    lay_over(space_action, space_held, max_power=6.0, max_temp=24.0, ecl_max=8.0)
     check(
         "a space block zeroes space power and not the supply switch",
         lambda: space_action["power"] == 0.0
@@ -666,7 +665,7 @@ def main() -> int:
     no_norm = {"power": 1.2, "dhw_power": 0.4, "heat_pump_on": True}
     no_norm_held = boost_mod.BoostState()
     no_norm_held.set("space", True, NOW, block=True)
-    boost_mod.overlay(no_norm, no_norm_held, max_power=6.0, max_temp=24.0, ecl_max=8.0)
+    lay_over(no_norm, no_norm_held, max_power=6.0, max_temp=24.0, ecl_max=8.0)
     check(
         "a space block does not invent power_normalized",
         lambda: "power_normalized" not in no_norm and no_norm["power"] == 0.0,
@@ -674,7 +673,7 @@ def main() -> int:
     dhw_action = dict(base)
     dhw_held = boost_mod.BoostState()
     dhw_held.set("dhw", True, NOW, block=True)
-    boost_mod.overlay(dhw_action, dhw_held, max_power=6.0, max_temp=24.0, ecl_max=8.0)
+    lay_over(dhw_action, dhw_held, max_power=6.0, max_temp=24.0, ecl_max=8.0)
     check(
         "a DHW block zeroes hot water",
         lambda: dhw_action["dhw_power"] == 0.0
@@ -812,7 +811,7 @@ def main() -> int:
         boost_mod._store = real_store
     check(
         "a due cycle holds the block off before the overlay, keeps it, and persists nothing",
-        lambda: "dhw" in boost_mod.held_for(apply_c).blocked
+        lambda: "dhw" in wish_ends(boost_mod.held_for(apply_c), block=True)
         and boost_mod.held_for(apply_c).held_off["dhw"][0] == boost_mod.RELEASE_LEGIONELLA
         and apply_c._current_action["dhw_power"] == 0.5
         and len(scheduled) == 0,
@@ -867,7 +866,7 @@ def main() -> int:
     held = boost_mod.held_for(loaded)
     check(
         "restore keeps a future block and a future boost, not one dated now",
-        lambda: "dhw" in held.until and "space" in held.blocked and "dhw" not in held.blocked,
+        lambda: "dhw" in wish_ends(held) and "space" in wish_ends(held, block=True) and "dhw" not in wish_ends(held, block=True),
     )
     exact = _Coord(warm)
     exact.entry = SimpleNamespace(entry_id="restore-exact")
@@ -893,15 +892,15 @@ def main() -> int:
         boost_mod.QuarantiningStore = real
     check(
         "a block dated at this instant is not still live",
-        lambda: "dhw" not in boost_mod.held_for(exact).blocked,
+        lambda: "dhw" not in wish_ends(boost_mod.held_for(exact), block=True),
     )
 
     stale_block = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
-    boost_mod.held_for(stale_block).blocked["dhw"] = clock - timedelta(hours=3)
+    hold_wish(boost_mod.held_for(stale_block), "dhw", clock - timedelta(hours=3), block=True)
     _verdict(stale_block, boost_mod.held_for(stale_block), warm, clock)
     check(
         "an already-expired block is not held off",
-        lambda: boost_mod.held_for(stale_block).held_off == {} and "dhw" in boost_mod.held_for(stale_block).blocked,
+        lambda: boost_mod.held_for(stale_block).held_off == {} and "dhw" in wish_ends(boost_mod.held_for(stale_block), block=True),
     )
     live = _Coord(warm)
     boost_mod.held_for(live).set("space", True, clock, block=True)
@@ -916,14 +915,14 @@ def main() -> int:
     asyncio.run(boost_mod.set_block(refresh, "dhw", True))
     check(
         "turning a block on refreshes",
-        lambda: refresh.refreshed == 1 and "dhw" in boost_mod.held_for(refresh).blocked,
+        lambda: refresh.refreshed == 1 and "dhw" in wish_ends(boost_mod.held_for(refresh), block=True),
     )
     refused = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
     asyncio.run(boost_mod.set_block(refused, "dhw", True, refresh=False))
     _verdict(refused, boost_mod.held_for(refused), refused.arbiter_inputs(), boost_mod.dt_util.now())
     check(
         "a due cycle holds the on-press off and keeps it (R-B: the block resumes)",
-        lambda: "dhw" in boost_mod.held_for(refused).blocked
+        lambda: "dhw" in wish_ends(boost_mod.held_for(refused), block=True)
         and not boost_mod.held_for(refused).block_in_force("dhw"),
     )
 
@@ -935,7 +934,7 @@ def main() -> int:
     boost_mod.held_for(sw_coord).set("dhw", True, boost_mod.dt_util.now(), block=True)
     check("a block switch reads the block channel", lambda: block_sw.is_on is True)
     check("a boost switch does not read the block channel", lambda: boost_sw.is_on is False)
-    boost_mod.held_for(sw_coord).blocked.clear()
+    boost_mod.held_for(sw_coord).book.held.clear()
     boost_mod.held_for(sw_coord).set("dhw", True, boost_mod.dt_util.now())
     check("a boost switch reads the boost channel", lambda: boost_sw.is_on is True)
     why_coord = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
@@ -961,8 +960,8 @@ def main() -> int:
     asyncio.run(press_sw.async_turn_on())
     check(
         "the block press holds the block channel",
-        lambda: "space" in boost_mod.held_for(press).blocked
-        and "space" not in boost_mod.held_for(press).until,
+        lambda: "space" in wish_ends(boost_mod.held_for(press), block=True)
+        and "space" not in wish_ends(boost_mod.held_for(press)),
     )
 
     none_duty = boost_mod.unblocked(boost_mod.held_for(_Coord(warm)), None, NOW)
@@ -1002,7 +1001,7 @@ def main() -> int:
     asyncio.run(arb._arbitrate(arb_coord, arb_held, warm, "observe", boost_mod.dt_util.now()))
     check(
         "the arbiter pops no block a floor forbids: the verdict is boost.apply's, the block kept",
-        lambda: "dhw" in boost_mod.held_for(arb_coord).blocked,
+        lambda: "dhw" in wish_ends(boost_mod.held_for(arb_coord), block=True),
     )
     both_off = _Coord(warm)
     boost_mod.held_for(both_off).set("space", True, NOW, block=True)

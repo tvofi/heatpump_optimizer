@@ -47,6 +47,7 @@ from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_
 _PL_IMPORT = "import('./" + _layout_locate(".claude/workflows/policy_lint.mjs") + "')"
 _COUNTS_IMPORT = "import('./" + _layout_locate(".claude/workflows/counts.mjs") + "')"
 from harness import (
+    wish_ends,
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
     EagerHass,
@@ -4701,6 +4702,20 @@ def _p2_registry(sources):
                  (ast.Call,), r"apply_catalog\(",
                  lambda n: getattr(n.func, "attr", getattr(n.func, "id", None)) == "apply_catalog"),
              owners=["config_flow.py::_apply_dso_catalog"], dispositions={}),
+        # R13-TIMED-WISH: what was chosen is not what runs. A wish or an empty house
+        # puts another mode in force, and every reader but these asks plan_mode.
+        dict(fact="chosen_mode_read", finding="#5167",
+             match=_p2_match_node(
+                 (ast.Attribute,), r"^(self|coord)\._mode$",
+                 lambda n: n.attr == "_mode" and isinstance(n.ctx, ast.Load)),
+             owners=["coordinator.py::HeatPumpOptimizerCoordinator.mode", "coordinator.py::HeatPumpOptimizerCoordinator.plan_mode"],
+             dispositions={
+                 "coordinator.py::HeatPumpOptimizerCoordinator._overlay_boost":
+                     "tells a wish that waits whether Off was chosen, beside the mode in force",
+                 "coordinator.py::HeatPumpOptimizerCoordinator._build_data_dict":
+                     "publishes the chosen mode as `mode`, beside `mode_in_force`",
+                 "coordinator.py::HeatPumpOptimizerCoordinator._async_save_accuracy.save": "stores the chosen mode",
+             }),
         # #4709: one savings percentage. The plan and the settled rows each
         # divided by their own baseline, clipped and guarded differently.
         dict(fact="savings_percentage", finding="#4709",
@@ -5019,6 +5034,7 @@ _P2_PLANTS["state_age"] = "\n\ndef _p2_plant(state, now):\n    return now - stat
 _P2_PLANTS["on_threshold_kw"] = (
     "\n\ndef _p2_plant(p):\n    return max(0.1, p.min_electrical_power * 0.5)\n"
 )
+_P2_PLANTS["chosen_mode_read"] = "\n\ndef _p2_plant(coord):\n    return coord._mode == \"off\"\n"
 _P2_PLANTS["plan_running_rule"] = "\n\ndef _p2_plant(p):\n    return p > 0.1\n"
 _P2_PLANTS["peak_tie_rule"] = (
     "\n\ndef _p2_plant(x, peak):\n    return x >= peak - _PEAK_TIE_BAND\n"
@@ -14354,7 +14370,7 @@ _boost_persisted = []
 
 
 async def _boost_persist_recorder(coord):
-    _boost_persisted.append((coord, sorted(_boost_mod.held_for(coord).until)))
+    _boost_persisted.append((coord, sorted(wish_ends(_boost_mod.held_for(coord)))))
 
 
 _boost_persist_real = _boost_mod.persist
@@ -14409,13 +14425,13 @@ R.check(
 )
 _block_persisted = []
 _block_held = _boost_mod.held_for(dhw_block_sw.coordinator)
-_block_held.until.clear()
-_block_held.blocked.clear()
+_block_held.book.held.clear()
+_block_held.book.held.clear()
 
 
 async def _block_persist_recorder(coord):
     held = _boost_mod.held_for(coord)
-    _block_persisted.append((sorted(held.until), sorted(held.blocked)))
+    _block_persisted.append((sorted(wish_ends(held)), sorted(wish_ends(held, block=True))))
 
 
 _boost_mod.persist = _block_persist_recorder
@@ -19818,8 +19834,8 @@ R.check("set_away reaches the coordinator", "set_away" in _svc_log)
 _svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "duration": 240})
 R.check(
     "set_boost holds a four-hour space boost on the coordinator",
-    _boost_mod.held_for(_svc_coord).length_of("space").total_seconds() == 4 * 3600
-    and "space" in _boost_mod.held_for(_svc_coord).until,
+    _boost_mod.held_for(_svc_coord).wish("space").length.total_seconds() == 4 * 3600
+    and "space" in wish_ends(_boost_mod.held_for(_svc_coord)),
     str(_boost_mod.held_for(_svc_coord)),
 )
 _svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "active": False})
@@ -32713,7 +32729,7 @@ _ACTION_PRODUCERS = {
     # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
     "sysid.py": {"override_action"},
     # The boost and block overlay on the action copy.
-    "boost.py": {"overlay", "_zero_blocked"},
+    "boost.py": {"overlay", "_zero_blocked", "_zero_unserved"},
     # A comfort or boost row under the manual pins.
     "manual_plan.py": {"apply_fixed_pin"},
 }
