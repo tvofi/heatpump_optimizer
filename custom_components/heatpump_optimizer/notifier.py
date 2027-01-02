@@ -42,10 +42,10 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, MODE_OFF
+from .const import DOMAIN, INPUT_MAX_AGE_MINUTES, MODE_OFF
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
-from . import cold_watch, issues, messages, plan_rows, quiet_windows, rooms
+from . import cold_watch, issues, messages, plan_breach, plan_rows, quiet_windows, rooms
 from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
@@ -104,6 +104,8 @@ class Occurrence(NamedTuple):
     key: str
     data: dict[str, Any]
     told: tuple[Sentence, ...] = ()
+    #: too little to start a message with: the plan rides its floor, trading tenths of a degree
+    slight: bool = False
 
 
 #: Occurrences by id, or ``None`` when the payload does not carry the signal.
@@ -180,7 +182,7 @@ def _comfort(data: Payload) -> Detected:
         "floor_c": floor,
         "peak_guard_suppressing": bool(data.get("peak_guard_suppressing")),
         "cause": cause or None,
-    }, (("message_comfort", {"low": f"{low:.1f}", "floor": f"{floor:.1f}", "time": _clock(when)}),))}
+    }, (("message_comfort", {"low": f"{low:.1f}", "floor": f"{floor:.1f}", "time": _clock(when)}),), floor - low < plan_breach.NOTICE_ABOVE_K)}
 
 
 def _clock(at: Any) -> str:
@@ -409,8 +411,11 @@ class Outbox:
     def _over(self, oid: str, age_s: float, answered: Container[str]) -> bool:
         """Whether an occurrence that is not up has ended: it was up in this run, or was not found again ``SETTLE_S`` into
         it. An event's only once its detector, one of ``answered``, has spoken."""
-        found = messages.row_of(oid).kind == "notice" or oid.partition(":")[0] in answered
-        return found and (oid in self._up or age_s >= SETTLE_S)
+        prefix, _, which = oid.partition(":")
+        found = messages.row_of(oid).kind == "notice" or prefix in answered
+        # A start writes a restored reading anew: a silent sensor is found again past its own limit.
+        limit_s = 60.0 * INPUT_MAX_AGE_MINUTES.get(which, 0.0) if prefix == "input_stale" else 0.0
+        return found and (oid in self._up or age_s >= SETTLE_S + limit_s)
 
     def _wait_over(self, oid: str, now: datetime) -> bool:
         """Whether ``oid`` is to be told again; a telling stamped ahead of the clock has no age, and is over."""
@@ -655,7 +660,8 @@ class Notifier:
     def _standing(self) -> dict[str, str]:
         """Every message that could be told now, by id: the notices up, and what the detectors see, each with its key."""
         notices = dict.fromkeys(issues.up_now(self._hass, self._entry_id), "up")
-        return notices | {oid: occurrence.key for seen in self._seen.values() for oid, occurrence in seen.items()}
+        return notices | {oid: occurrence.key for seen in self._seen.values() for oid, occurrence in seen.items()
+                          if not occurrence.slight or oid in self._outbox.told}
 
     def _message(self, ids: list[str]) -> Message:
         """What ``ids``, of one group, say, a line each."""

@@ -35,8 +35,8 @@ blueprint:
       description: >-
         When a thermometer has read more than 2 °C below your minimum for over
         4 hours, sent through quiet hours, and repeated by day while it lasts.
-        And when the plan expects the house to fall below your minimum, which
-        waits for the morning.
+        And when the plan expects the house to fall half a degree or more below
+        your minimum, which waits for the morning.
       default: true
       selector:
         boolean: {}

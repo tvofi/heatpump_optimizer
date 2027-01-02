@@ -17305,6 +17305,20 @@ async def _mp_steady():
         _mp_is.create_issue(h.hass, "heatpump_optimizer", "store_version_heatpump_optimizer_other_notifier", translation_key="store_version")
         _mp_is.create_issue(h.hass, "heatpump_optimizer", "scenario_external_offer", translation_key="scenario_external_offer")
         out["ids"] = h.up()
+        h = await home("mp_dip").start()  # a plan that rides its floor; one that goes half a degree under it; and back
+        def plan(room):
+            return {"min_temperature": 20.0, "horizon": {"t": ["2027-01-12T06:00:00+00:00"], "room": [room], "space_reason": [""]}}
+        before = len(h.hass.bus.fired)
+        out["dip"] = [sum([await h.cycle(0.5, **plan(room)) for _ in range(4)], []) for room in (19.96, 19.5, 19.8, 19.5)]
+        out["dip"].append([e for e, _d in h.hass.bus.fired[before:]].count(_mp_no.EVENT_COMFORT_AT_RISK))
+        silent = [{"input": "indoor_temp_entity", "entity_id": "sensor.x", "problem": "stale", "age_minutes": 400.0}]
+        h = await home("mp_still").start()  # a start writes a restored reading anew, so it is stale again only after its own limit
+        out["still"] = [sum([await h.cycle(0.5, input_problems=silent) for _ in range(4)], [])]
+        for asleep in (6.5, 10.0):
+            await h.start()
+            for _ in range(int(2 * asleep)):
+                await h.cycle(0.5)
+            out["still"].append(sum([await h.cycle(0.5, input_problems=silent) for _ in range(4)], []))
         h = await home("mp_night_plan").start()  # released in the night, and the plan has ended by the morning
         await h.cycle(0.25, manual_plan={"released_space": [{"step": 1, "reason": "safety"}], "expires_at": "2027-01-11T13:00:00+00:00"})
         before = [await h.ask(until=_MP_T0 + _MP_H)]
@@ -17430,6 +17444,10 @@ R.check("a thermometer that gives no reading for an hour is said, as the house i
         f"{_mp_wait['unread']} {_mp_wait['unread_off']}")
 R.check("a notice of a store of this entry's, and one of no entry's, is told as any other; null control: another entry's store (second reader, N1)",
         _mp_wait["ids"] == ["scenario_external_offer", "store_version_heatpump_optimizer_mp_ids_notifier"], f"{_mp_wait['ids']}")
+R.check("a plan that rides its minimum is no message, one half a degree under it is, once while it stays under; the event is main's (live review, N1)",
+        _mp_wait["dip"] == [[], ["comfort"], [], [], 1], f"{_mp_wait['dip']}")
+R.check("a restart does not repeat the message of a sensor that was silent before it and goes stale again at its own limit; past that it is a "
+        "new one (second reader, N4)", _mp_wait["still"] == [["input_stale:indoor_temp_entity"], [], ["input_stale:indoor_temp_entity"]], f"{_mp_wait['still']}")
 R.check("a step released from a manual plan is not told once that plan has ended", _mp_wait["ended"] == [["manual_plan:space"], []], f"{_mp_wait['ended']}")
 R.check("a cold house is told twice through quiet hours; what follows is a reminder that waits for the morning (second reader, N2)",
         _mp_wait["urgency"] == ["act_now", "act_now", "look", "look", ["house_cold"]], f"{_mp_wait['urgency']}")
