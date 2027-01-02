@@ -1081,7 +1081,7 @@ class ThermalLearning:
         # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate
         # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
         row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now())
-        ewma = self.measured_cop.walk_ratio(row.ratio)
+        ewma = self.measured_cop.take(row, self.cop_scale, params.max_electrical_power, probe_install(ctx_config))
         if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
             return refusal
         return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)
@@ -1093,7 +1093,7 @@ class ThermalLearning:
     ) -> str | None:
         """The COP fold's tail on one interval's evidence: a cycle's, a counter span's, or a held one's read at ``read_scale``;
         ``observed_cop``, a COP sensor's figure for it, which answers alone where one is configured (#4002)."""
-        install, max_kw = probe_install(self._ports.config()), self._ports.params().max_electrical_power
+        install = probe_install(self._ports.config())
         modelled_cop, cop_curve_dhw, cop_dhw_temp = reference
         if modelled_cop is None:
             # A genuinely blended interval: one ratio cannot be attributed to
@@ -1113,7 +1113,7 @@ class ThermalLearning:
         observed_cop, target_scale = cop_evidence(modelled_cop, commanded, electrical_kw, heat_kw, scale, observed_cop)
         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
             return COP_REFUSED_OBSERVED
-        if self.measured_cop.echo.echoes(scale, self.cop_scale, commanded, electrical_kw, max_kw, install):
+        if self.measured_cop.echo.holds(install):
             return COP_REFUSED_OFF_ASK
 
         self._apply_cop_scale(cop_scale_step(self.cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP))

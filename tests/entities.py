@@ -5833,6 +5833,7 @@ _EC_RESIDUAL = {
     "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "zone_learning.py": "swapped compares the outdoor sensor the thermal store recorded with the "
                         "one in force, both as learner_entities keeps them, not the entry's mapping",
+    "external_heat.py": "element_metered reads the one tri-state answer EntryConfig does not declare: unanswered is not no",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }

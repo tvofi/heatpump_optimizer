@@ -35,7 +35,7 @@ from .drift import utc_elapsed_seconds
 from .const import (
     CONF_HEATER_ON_POWER_METER,
     EXTERNAL_HEAT_FORECAST_MAX_HOURS,
-    HEATER_ON_METER_NO,
+    HEATER_ON_METER_YES,
     TEMPERATURE_UNIT_TO_C,
     WATER_SPECIFIC_HEAT,
     WOOD_TANK_MIN_MARGIN,
@@ -349,8 +349,9 @@ def _split_wood_energy(
 
 def element_metered(config: Mapping[str, Any], measured_kw: float | None) -> bool:
     """Whether an electric element beside the pump would show on the meter: it
-    reads, and the household has not said that the heater is on no meter."""
-    return measured_kw is not None and config.get(CONF_HEATER_ON_POWER_METER) != HEATER_ON_METER_NO
+    reads, and the household has said that the heater is on it. An empty answer
+    is no answer: an element nobody mentioned would pass for outside heat."""
+    return measured_kw is not None and config.get(CONF_HEATER_ON_POWER_METER) == HEATER_ON_METER_YES
 
 
 class ExternalHeatDetector:

@@ -37,6 +37,10 @@ ECHO_JUMP = 0.06
 #: A draw this near the pump's maximum is the maximum: it would be the same at
 #: any ask above it, and says nothing of whether the pump follows.
 ECHO_FULL = 0.97
+#: An ask under this part of the maximum leaves room for a whole walk
+#: (``ECHO_WALK``) above it: a full draw there answered it. Left out, the draws
+#: kept would be the ones that scattered low.
+ECHO_ROOM = 0.74
 #: The mean scale this near a clamp, as a log, has come to stand there.
 ECHO_EDGE = 0.01
 _LOW, _HIGH = math.log(COP_SCALE_MIN), math.log(COP_SCALE_MAX)
@@ -64,42 +68,47 @@ class PlanEcho:
     #: A walk too short at a clamp sent the scale back to the configured one.
     reseeded: bool = False
 
-    def echoes(self, read_scale: float, in_force: float, asked_kw: float, drawn_kw: float, max_kw: float,
-               install: InstallCapability) -> bool:
-        """Read one interval about to fold, asked at ``read_scale``; True where its draw is the plan's echo.
+    def read(self, read_scale: float, in_force: float, asked_kw: float, drawn_kw: float, max_kw: float,
+             install: InstallCapability) -> None:
+        """Take one measured interval, asked at ``read_scale``, whether it folds or not.
 
-        Never on an install that reads its heat or its COP. Where the plan
+        The gates of a fold keep draws near the ask, whose mean stands near it at
+        any scale. None on an install that reads its heat or its COP. Where the plan
         writes the compressor's power itself it needs no finding out. Otherwise
         the walk is judged once it is ``ECHO_WALK`` long, or has met a clamp.
         One that meets it after less than half of that says little: the scale
         goes back to the configured one, and ``ECHO_ROWS`` intervals there tell
         whether the share went with it. That is done once, and again only when a
         whole walk has been judged since, or a finding was void."""
-        if install.reads_cop:
-            return False
-        if drawn_kw >= ECHO_FULL * max_kw:
-            return self.echo is not None
+        if install.reads_cop or (drawn_kw >= ECHO_FULL * max_kw and asked_kw >= ECHO_ROOM * max_kw):
+            return
         self._mean(math.log(read_scale), math.log(in_force), math.log(drawn_kw / max(asked_kw, 1e-6)))
         if install.plan_writes_power():
             self.restore_due = self.restore_due or self.echo is None
             self.echo = self.ratio
         if self.echo is not None:
             if abs(self.ratio - self.echo) <= self._band(ECHO_BAND):
-                return True
+                return
             self._restart()
             self.reseeded = False
-        return self.rows >= ECHO_ROWS and self._judge()
+        if self.rows >= ECHO_ROWS:
+            self._judge()
 
-    def _judge(self) -> bool:
-        """Begin a walk, or judge the one under way: True where it reads an echo, or starts again."""
+    def holds(self, install: InstallCapability) -> bool:
+        """Whether no interval may fold: the draw is the plan's echo, or the configured scale is owed."""
+        return not install.reads_cop and (self.echo is not None or self.restore_due)
+
+    def _judge(self) -> None:
+        """Begin a walk, or judge the one under way."""
         began = self.scale if self.began is None else self.began
         walked = self.scale - began
         moved = 0.0 if self.began is None else self.ratio - self.share
         if self.rows == ECHO_ROWS and self.began is not None:
-            return self._answered(walked)
+            self._close(walked)
+            return
         if min(abs(moved), abs(moved - walked)) > self._band(ECHO_LOST):
             self._restart()
-            return False
+            return
         if self.began is None:
             self.began, self.share = self.scale, self.ratio
         clamped = not _LOW + ECHO_EDGE < self.scale < _HIGH - ECHO_EDGE
@@ -107,19 +116,16 @@ class PlanEcho:
             self.reseeded = self.restore_due = True
             self._restart()
             self.began, self.share = self.scale, self.ratio
-            return True
-        if abs(walked) < (ECHO_WALK / 2.0 if clamped else ECHO_WALK):
-            return False
-        self.reseeded = self.reseeded and clamped
-        return self._answered(walked)
+        elif abs(walked) >= (ECHO_WALK / 2.0 if clamped else ECHO_WALK):
+            self.reseeded = self.reseeded and clamped
+            self._close(walked)
 
-    def _answered(self, walked: float) -> bool:
+    def _close(self, walked: float) -> None:
         """Close the walk: an echo where the share stood still, else a new walk from here."""
         if (self.ratio - self.share) * walked >= ECHO_STILL * walked * walked:
             self.began, self.share = self.scale, self.ratio
-            return False
-        self.echo, self.restore_due, self.began = self.ratio, True, None
-        return True
+        else:
+            self.echo, self.restore_due, self.began = self.ratio, True, None
 
     def _mean(self, scale: float, in_force: float, ratio: float) -> None:
         """Take one interval into both running means. Another hand set a scale that jumps: the watch

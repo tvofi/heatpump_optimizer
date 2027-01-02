@@ -7796,7 +7796,7 @@ R.check(
 
 _s7_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0, cop_partload_derate=0.2)
 _s7_m = _hm_tm.ThermalModel(_s7_p)
-_s7_fk = _NS_P6(_external_heat=_NS_P6(rise_start_c=lambda _tank, now_c: now_c), _thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
+_s7_fk = _NS_P6(_measured_power=None, _external_heat=_NS_P6(rise_start_c=lambda _tank, now_c: now_c), _thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
 _s7_rise = _pl_coord.HeatPumpOptimizerCoordinator._max_pump_rise(_s7_fk, "buffer")
 _s7_cop = max(_s7_m.compute_cop(-10.0), 1.0)
 _s7_rise_want = float(_hm_tm.delivered_heat_kw(_s7_p, _s7_cop, 4.0)) / _s7_p.buffer_tank_thermal_mass
@@ -17002,12 +17002,22 @@ R.check("a pump or a control replaced is found out both ways: one that delivers 
         _cl_swap == {"to heat": 0.8, "to heat, far off": 0.64, "to power": 1.0}, f"{_cl_swap}")
 _cl_noisy = [_cl_end(_cl_run(True, 1.54, 500, scatter=s)[0])[0] for s in (0.1, 0.2)]
 R.check("a draw that scatters by 10 or 20 % from interval to interval does not hide that it answers", all(abs(v - 0.65) < 0.06 for v in _cl_noisy), f"{_cl_noisy}")
+_cl_gated = _cl_run(True, 1.4, 500, scatter=0.3)[1]
+R.check("... nor of 30 %, where the fold's own gates keep the draws near the ask: the watch reads every interval, and never puts the configured scale back",
+        not any(now == 1.0 != was for was, now in zip(_cl_gated, _cl_gated[1:])) and abs(_cl_gated[-1] - 1 / 1.4) < 0.06, f"{_cl_gated[-1]}")
 
 _cl_plain, _cl_writes = _cl_probe({}), _cl_probe({"compressor_freq_entity": "number.hz", "freq_control_mode": "control"})
 
 
+def _cl_take(watch, read_scale, in_force, asked, drawn, top=6.0, install=_cl_plain):
+    """One interval as a cycle hands it over, what was owed before it paid; whether nothing may fold after it."""
+    watch.restore_due = False
+    watch.read(read_scale, in_force, asked, drawn, top, install)
+    return watch.holds(install)
+
+
 def _cl_fed(watch, rows, install=_cl_plain):
-    return [watch.echoes(scale, scale, 2.0, 2.0 * ratio, 6.0, install) for scale, ratio in rows]
+    return [_cl_take(watch, scale, scale, 2.0, 2.0 * ratio, install=install) for scale, ratio in rows]
 
 
 def _cl_walk(ratio, steps=200, begin=1.0, reach=1.5, answer=0.0):
@@ -17036,17 +17046,18 @@ _cl_found.restore_due = False
 _cl_leaves = _cl_fed(_cl_found, [(1.0, 0.8)] * 24)
 R.check("the finding stands while the ratio does, owes the configured scale again where another is put back, and is void once the ratio has left it by 7 %",
         _cl_stays[0] == [True] * 50 and _cl_again == ([True], True) and _cl_leaves[0] and not _cl_leaves[-1] and _cl_found.echo is None, f"{_cl_found_at} {_cl_leaves}")
-_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=n, began=0.0)._judge()
+_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=n, began=0.0)
              for s, r, n in ((0.3, -0.02, 25), (0.299, -0.02, 25), (0.3, 0.12, 25), (0.3, 0.121, 25), (-0.3, 0.02, 25), (-0.3, -0.19, 25), (0.25, 0.1249, 24), (0.25, 0.125, 24))]
+_cl_bound = [(w._judge(), w.echo is not None)[1] for w in _cl_bound]
 _cl_met = [_cl_pe.PlanEcho(scale=0.47, rows=rows, began=0.47 - walked, reseeded=again)
            for walked, rows, again in ((0.151, 25, False), (0.149, 25, False), (0.149, 25, True), (0.0, 24, True), (-0.1, 24, True))]
-_cl_met = [(w._judge(), w.echo is not None, w.reseeded) for w in _cl_met]
+_cl_met = [(w._judge(), w.restore_due, w.echo is not None, w.reseeded)[1:] for w in _cl_met]
 _cl_drew = next(d for d in (1.0 + k / 64 for k in range(1, 64)) if math.log(d) - (math.log(d) - 0.07) == 0.07)
 R.check("the bounds are inclusive: a walk of 0.3, a share 0.12 from where it stood, one that left the finding by 0.07; "
         "at a clamp a walk of 0.15 is judged, a shorter one sends the scale back, once, and 24 intervals there are judged, at half the step",
         _cl_bound == [True, False, True, False, True, False, True, False]
         and _cl_met == [(True, True, False), (True, False, True), (False, False, True), (False, False, True), (True, True, True)]
-        and _cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07).echoes(1.0, 1.0, 1.0, _cl_drew, 6.0, _cl_plain), f"{_cl_bound} {_cl_met}")
+        and _cl_take(_cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07), 1.0, 1.0, 1.0, _cl_drew), f"{_cl_bound} {_cl_met}")
 _cl_hand = [_cl_pe.PlanEcho() for _ in range(3)]
 _cl_set = [_cl_fed(w, [(1.0, 0.95)] * 30 + [(s, 0.95)]) and w.rows for w, s in zip(_cl_hand, (math.exp(0.061), math.exp(0.059), math.exp(-0.061)))]
 R.check("a scale another hand set starts the watch over; no fold moves it that far", _cl_set == [1, 31, 1], f"{_cl_set}")
@@ -17059,14 +17070,17 @@ _cl_lost = _cl_pe.PlanEcho()
 _cl_fed(_cl_lost, [(1.0, 1.0)] * 30 + [(1.0, 0.8)] * 60)
 _cl_top = [_cl_pe.PlanEcho(echo=e) for e in (None, -0.32)]
 R.check("a share that leaves both the place it began at and the one the walk takes it to begins the walk again, on clean means; a draw at the pump's maximum is no word of either",
-        abs(_cl_lost.share - math.log(0.8)) < 1e-12 and _cl_lost.rows < 60 and [(w.echoes(1.0, 1.0, 4.0, d, 3.0, _cl_plain), w.rows) for w in _cl_top for d in (2.91, 2.9)] == [(False, 0), (False, 1), (True, 0), (True, 1)],
+        abs(_cl_lost.share - math.log(0.8)) < 1e-12 and _cl_lost.rows < 60 and [(_cl_take(w, 1.0, 1.0, 4.0, d, 3.0), w.rows) for w in _cl_top for d in (2.91, 2.9)] == [(False, 0), (False, 1), (True, 0), (True, 1)],
         f"{_cl_lost} {_cl_top}")
+_cl_room = [_cl_pe.PlanEcho() for _ in range(2)]
+R.check("... asked near it: a full draw on an ask with room for a whole walk above it answered that ask",
+        [_cl_take(w, 1.0, 1.0, asked, 2.0, 2.0) or w.rows for w, asked in zip(_cl_room, (1.48, 1.47))] == [0, 1])
 _cl_strays = [_cl_pe.PlanEcho(echo=0.0, ratio=0.09, scale=0.0, rows=40, spread=s, reseeded=True) for s in (0.05, 0.04)]
 R.check("a finding stands while its share strays by no more than three standard errors of its own scatter, and a void one lets a clamp send the scale back anew",
-        [(w.echoes(1.0, 1.0, 1.0, math.exp(0.09), 6.0, _cl_plain), w.reseeded) for w in _cl_strays] == [(True, True), (False, False)], f"{_cl_strays}")
+        [(_cl_take(w, 1.0, 1.0, 1.0, math.exp(0.09)), w.reseeded) for w in _cl_strays] == [(True, True), (False, False)], f"{_cl_strays}")
 _cl_held = _cl_pe.PlanEcho(rows=30, last=0.0)
 R.check("a held interval, asked at a scale long past, is not another hand's: the scale in force tells",
-        not _cl_held.echoes(1.3, 1.0, 2.0, 2.0, 6.0, _cl_plain) and _cl_held.rows == 31 and _cl_held.last == 0.0)
+        not _cl_take(_cl_held, 1.3, 1.0, 2.0, 2.0) and _cl_held.rows == 31 and _cl_held.last == 0.0)
 _cl_declared = _cl_pe.PlanEcho()
 R.check("where the plan writes the power each interval is an echo and the configured scale is owed once; where heat or a COP is read, none is",
         _cl_fed(_cl_declared, [(1.2, 0.95)], _cl_writes) == [True] and _cl_declared.restore_due
@@ -17081,6 +17095,13 @@ R.check("... once; and the watch is stored whole, nothing before its first inter
 _cl_record = _cl_acc.MeasuredCop(echo=_cl_first)
 R.check("the record keeps the watch, and has no word of it before there is one",
         _cl_acc.MeasuredCop.from_dict(_cl_record.as_dict()).echo.as_dict() == _cl_first.as_dict() != {} and "echo" not in _cl_acc.MeasuredCop().as_dict())
+_cl_takes = []
+for _cl_cop, _cl_base in ((3.0, None), (None, None), (3.0, 1.2)):
+    _cl_record = _cl_acc.MeasuredCop(probe=_cl_acc.ScaleProbe(base=_cl_base))
+    _cl_before = [_cl_record.take(_cl_acc.CopInterval(2.0, 1.0, (_cl_cop, False, None), 1.1, _CL_T0), 1.2, 6.0, _cl_plain) for _ in range(2)]
+    _cl_takes.append((_cl_before, _cl_record.echo.rows, _cl_record.echo.scale, _cl_record.echo.last))
+R.check("each measured interval walks the ratio; the watch reads it at the scale it was asked at, not one of both duties nor one of an experiment on the scale",
+        _cl_takes == [([1.0, 0.95], 2, math.log(1.1), math.log(1.2)), ([1.0, 0.95], 0, 0.0, 0.0), ([1.0, 0.95], 0, 0.0, 0.0)], f"{_cl_takes}")
 _cl_owed = _cl_acc.MeasuredCop(echo=_cl_pe.PlanEcho(restore_due=True), probe=_cl_acc.ScaleProbe(base=1.2))
 R.check("the scale owed is the configured one within the clamps, and the heat-ask probe goes on from it",
         (_cl_owed.owed_scale(lambda: 2.0, _CL_T0), _cl_owed.echo.restore_due, _cl_owed.probe.base, _cl_owed.probe.restore_due) == (1.6, False, 1.6, False))
@@ -17150,13 +17171,13 @@ R.check("... and with it what the meter reads over the pump's maximum: an elemen
         [round(v, 9) for v in _cl_beside] == [0.0, 0.0, 0.0, 3.0], f"{_cl_beside}")
 
 
-R.check("... where a meter would show it; without one, or with the heater said to be off it, the limit is the outdoor temperature's as it was",
+R.check("... where a meter would show it; without one, or with the heater said to be off it or the question not answered, the limit is the outdoor temperature's as it was",
         _cl_direct._max_pump_rise("dhw", False) * _cl_direct._thermal_params.dhw_store.capacity_kwh_per_c == _cl_plain + 3.0
-        and [_cl_eh.element_metered(c, kw) for c, kw in (({}, 1.0), ({"heater_on_power_meter": "yes"}, 1.0), ({}, None), ({"heater_on_power_meter": "no"}, 1.0))]
-        == [True, True, False, False])
+        and [_cl_eh.element_metered(c, kw) for c, kw in (({"heater_on_power_meter": "yes"}, 1.0), ({"heater_on_power_meter": "yes"}, None), ({}, 1.0), ({"heater_on_power_meter": "no"}, 1.0))]
+        == [True, False, False, False])
 _cl_asked = []
 for _cl_kw in (2.0, None):
-    _cl_told2 = _cl_house(mixing_valve_mode="smart_read")
+    _cl_told2 = _cl_house(mixing_valve_mode="smart_read", heater_on_power_meter="yes")
     _cl_told2._measured_power = _cl_kw
     with mock.patch.object(_cl_told2, "_max_pump_rise", lambda *at: _cl_asked.append(at)), mock.patch.object(_cl_told2, "_external_heat_override", lambda _reader: None):
         _cl_told2._update_external_heat_detection(_cl_reader)

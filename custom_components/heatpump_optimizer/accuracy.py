@@ -42,7 +42,7 @@ from .const import (
     HOUSE_HEAT_LOSS_SCALE_MIN,
     finite_float,
 )
-from .thermal_model import is_sunlit_interval
+from .thermal_model import InstallCapability, is_sunlit_interval
 from .draw_range import (
     COP_HEAT_METERED as COP_HEAT_METERED,  # re-export from draw_range
     COP_NO_ELECTRIC as COP_NO_ELECTRIC,
@@ -1368,6 +1368,12 @@ class MeasuredCop:
         before = 1.0 if self.ratio_ewma is None else self.ratio_ewma
         self.ratio_ewma = 0.9 * before + 0.1 * ratio
         return before
+
+    def take(self, row: CopInterval, in_force: float, max_kw: float, install: InstallCapability) -> float:
+        """:meth:`walk_ratio`, and ``echo``'s reading (#5133): not of both duties at once, nor of ``probe``'s experiment."""
+        if row.reference[0] is not None and self.probe.base is None:
+            self.echo.read(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
+        return self.walk_ratio(row.ratio)
 
     @staticmethod
     def _base_folds(row: CopInterval, params: Any) -> bool:
