@@ -53,20 +53,28 @@ def _last(series: Series, now: datetime, span: timedelta) -> Series:
     return tuple(s for s in series if timedelta(0) <= now - s[0] <= span)
 
 
+def _floors(
+    was: Cold, now: datetime, room_c: float | None, floor_c: float,
+) -> tuple[Series, tuple[datetime, float] | None]:
+    """``Cold.floors`` and ``Cold.gained`` with ``floor_c`` in force now: an older floor goes once the room is back or has stalled."""
+    floors = (*(f for f in _last(was.floors, now, FLOOR_MEMORY) if f[1] != floor_c), (now, floor_c))
+    gained = was.gained if was.floors and was.floors[-1][1] == floor_c else None
+    if room_c is None:
+        return floors, gained
+    if gained is None or gained[0] > now or room_c >= gained[1] + RISING_K:
+        gained = (now, room_c)
+    excused = room_c < floor_c - CLEAR_K and now - gained[0] < STALLED
+    return floors if excused else floors[-1:], gained
+
+
 def step(was: Cold, now: datetime, room_c: float | None, floor_c: float | None, heat_allowed: bool = True) -> Cold:
     """One cycle. ``room_c`` is a reading of this cycle, never a plan's or a held value; ``floor_c`` is the floor in
     force, None where no mode holds one; ``heat_allowed`` is False in the owner's own Off windows."""
     if floor_c is None:
         return Cold()
-    floor_c = math.floor(floor_c / FLOOR_STEP_K) * FLOOR_STEP_K
-    floors = (*(f for f in _last(was.floors, now, FLOOR_MEMORY) if f[1] != floor_c), (now, floor_c))
-    gained = was.gained if was.floors and was.floors[-1][1] == floor_c else None
+    floors, gained = _floors(was, now, room_c, math.floor(floor_c / FLOOR_STEP_K) * FLOOR_STEP_K)
     if room_c is None:  # nothing measured: nothing starts, fires or ends
         return was._replace(floors=floors, gained=gained)
-    if gained is None or gained[0] > now or room_c >= gained[1] + RISING_K:
-        gained = (now, room_c)
-    if room_c >= floor_c - CLEAR_K or now - gained[0] >= STALLED:
-        floors = floors[-1:]
     floor = min(c for _, c in floors)
     earlier = _last(was.readings, now, HOLD)
     readings = (*earlier, (now, room_c))

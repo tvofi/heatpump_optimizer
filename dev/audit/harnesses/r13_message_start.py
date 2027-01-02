@@ -134,7 +134,7 @@ async def run(given, root):
         entry = hass.config_entries.async_get_entry(entry_id)
         from custom_components.heatpump_optimizer import notifier
 
-        kept = notifier._NOTIFIERS.get(getattr(entry, "runtime_data", None))
+        kept = notifier._NOTIFIERS.get(entry)
         print(f"{what:38s} on the phone: " + ", ".join(f"{k} {sum(text in m for m in phone)}" for k, text in SAID.items())
               + f" | marked told: {sorted(kept._outbox.told) if kept else '-'}", flush=True)
         phone.clear()
@@ -160,8 +160,8 @@ async def run(given, root):
 
         real_answer = services.notifier.waiting  # a second entry's answer beside the first's
 
-        def both(coordinator, since, until):
-            mine = real_answer(coordinator, since, until)
+        def both(entry, since, until):
+            mine = real_answer(entry, since, until)
             return mine + [{**m, "entry_id": "second", "title": "Cabin"} for m in mine]
         services.notifier.waiting = both
         await asyncio.sleep(62)

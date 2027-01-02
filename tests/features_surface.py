@@ -13414,7 +13414,6 @@ def _sf_healthy_second(faulty):
         coord = _sf_coord(entry_id=entry_id, hass=hass, **data)
         _sf_coordinator._audit_price_units(hass, coord.effective_config, entry_id)
         _sf_arb.check_setpoints(coord)
-        coord._audit_lower_floor_sensor()
         coord._audit_comfort_band()
         coord._audit_grid_fee(coord._grid_fee_schedule(), None)
         if entry_id == "a":
@@ -16336,8 +16335,6 @@ R.check(
 
 
 class _MpCoord:
-    mode = "auto"
-
     def __init__(self, config):
         self.effective_config, self.listeners, self.data = _MpConfig.from_mapping(config), [], {}
         self.room, self.floor = 21.0, 20.0
@@ -16462,15 +16459,14 @@ async def _mp_lives():
         await h.start()
         out["silent_restart"] = h.up(), sum([await h.cycle(room=None) for _ in range(20)], []), h.up()
         out["silent_back"] = await h.cycle(room=15.0), await h.cycle(room=15.0)
-        h.coord.mode = "off"
-        out["off"] = await h.cycle(room=15.0), h.up()
+        out["off"] = await h.cycle(room=15.0, mode="off"), h.up()
 
         h = await home("mp_unread").start()
         out["unread"] = sum([await h.cycle(room=None) for _ in range(30)], []), h.up()
 
         h = await home("mp_late").start(_MpState.starting)
         h.say("price_feed_stale")
-        early = [await h.cycle(room=15.0) for _ in range(12)], sorted(_mp_no._NOTIFIERS[h.coord]._outbox.told), await h.timer()
+        early = [await h.cycle(room=15.0) for _ in range(12)], sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told), await h.timer()
         h.hass.at_started.pop()(h.hass)
         out["late"] = early, await h.timer(), h.told(), await h.timer(), h.told()
         out["reload"] = [(await h.start(keep=True)).told(), await h.cycle(0.1, room=15.0)]
@@ -16522,7 +16518,7 @@ async def _mp_lives():
         h.say("pump_fault_hold")
         await h.cycle()
         await h.start()
-        out["mended"] = [await h.cycle(2.9), sorted(_mp_no._NOTIFIERS[h.coord]._outbox.told), await h.cycle(0.2), sorted(_mp_no._NOTIFIERS[h.coord]._outbox.told)]
+        out["mended"] = [await h.cycle(2.9), sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told), await h.cycle(0.2), sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told)]
         h.say("pump_fault_hold")
         out["again"] = await h.cycle()
 

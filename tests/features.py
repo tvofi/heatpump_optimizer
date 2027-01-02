@@ -10961,6 +10961,15 @@ R.check(
 
 # 9. And the user is told the zone is modelled rather than measured, because a
 #    plausible number with nothing behind it is what made this hard to see.
+from heatpump_optimizer import notifier as _lfm_notifier  # noqa: E402
+
+
+def _lfm_setup(coord):
+    """What the entry's set-up says of a configuration that leaves something unmeasured."""
+    _lfm_notifier.note_unmeasured(coord.hass, coord.entry, coord.effective_config)
+
+
+_lfm_setup(_owner)
 R.check(
     "an unmeasured lower zone is said in the log, and raises no repair",
     log_rows(_owner.hass, "lower_floor_modelled") != []
@@ -10973,6 +10982,7 @@ _measured_coord = _zone_coord(
     lower_floor_temp_entity="sensor.lower",
 )
 _asyncio.run(_measured_coord._update_current_state())
+_lfm_setup(_measured_coord)
 R.check(
     "a configured thermometer raises nothing",
     log_rows(_measured_coord.hass, "lower_floor_modelled") == [],
@@ -10987,6 +10997,7 @@ _single = _Coord(
     }),
 )
 _asyncio.run(_single._update_current_state())
+_lfm_setup(_single)
 R.check(
     "a single-zone house is never told about a zone it does not have",
     log_rows(_single.hass, "lower_floor_modelled") == [],
@@ -11006,6 +11017,7 @@ _reload_states = {**_owner_states, "sensor.lower": FakeState("20.4", unit="°C")
 _before_reload = _zone_coord(_reload_states, floor_return_temp_entity="sensor.ret")
 _asyncio.run(_before_reload._update_current_state())
 _reload_hass = _before_reload.hass
+_lfm_setup(_before_reload)
 R.check(
     "the line is held before the sensor is assigned",
     len(log_rows(_reload_hass, "lower_floor_modelled")) == 1,
@@ -11024,6 +11036,7 @@ _after_reload = _Coord(
     }),
 )
 _asyncio.run(_after_reload._update_current_state())
+_lfm_setup(_after_reload)
 R.check(
     "and assigning one clears it across the reload that follows",
     log_rows(_reload_hass, "lower_floor_modelled") == [],
@@ -75441,7 +75454,7 @@ def _ux4_wiring():
             self.listeners.append(cb)
             return lambda: self.listeners.remove(cb)
 
-        mode, effective_config = "auto", EntryConfig.from_mapping({"indoor_temp_entity": "sensor.indoor"})
+        effective_config = EntryConfig.from_mapping({"indoor_temp_entity": "sensor.indoor"})
 
         def measured_beside_floor(self, now):
             return 21.0, 20.0
@@ -83532,7 +83545,7 @@ def _frs_wiring():
             self.listeners.append(cb)
             return lambda: self.listeners.remove(cb)
 
-        mode, effective_config = "auto", EntryConfig.from_mapping({"indoor_temp_entity": "sensor.indoor"})
+        effective_config = EntryConfig.from_mapping({"indoor_temp_entity": "sensor.indoor"})
 
         def measured_beside_floor(self, now):
             return 21.0, 20.0

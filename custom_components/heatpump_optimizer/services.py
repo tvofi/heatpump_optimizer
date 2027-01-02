@@ -1535,8 +1535,8 @@ async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[st
     """What quiet hours held back and still stands: ``notifier.Notifier.waiting`` of each entry, the chosen groups."""
     since, until, groups = dt_util.as_utc(call.data["since"]), call.data.get("until"), call.data.get("groups")
     return {"messages": [
-        message for _entry_id, coordinator in _loaded_coordinators(hass, call.data.get("entry_id"))
-        for message in notifier.waiting(coordinator, since, until and dt_util.as_utc(until)) if groups is None or message["group"] in groups]}
+        message for entry in _loaded_entries(hass, call.data.get("entry_id"))
+        for message in notifier.waiting(entry, since, until and dt_util.as_utc(until)) if groups is None or message["group"] in groups]}
 
 
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:

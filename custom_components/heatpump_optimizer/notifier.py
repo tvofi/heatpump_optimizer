@@ -318,9 +318,14 @@ ISSUE_COLD_UNWATCHED = "cold_unwatched"
 ISSUE_COLD_UNWATCHED_WINDOWS = "cold_unwatched_windows"
 
 
+def _two_floors(config: EntryConfig) -> bool:
+    """``ThermalParameters.two_floors``, from the configuration alone."""
+    return two_zone_from_config(config) and not config.zone_groups
+
+
 def cold_gap(config: EntryConfig) -> str | None:
     """Why the cold alarm can never find a cold house here, as its notice's text key; None where it can."""
-    listed = config.room_temperature_entities and not (two_zone_from_config(config) and not config.zone_groups)
+    listed = config.room_temperature_entities and not _two_floors(config)
     if not (config.indoor_temp_entity or listed):
         return ISSUE_COLD_UNWATCHED
     open_h = quiet_windows.longest_open_h(config.quiet_off_windows)
@@ -330,6 +335,16 @@ def cold_gap(config: EntryConfig) -> str | None:
 def needed_h(config: EntryConfig) -> float:
     """``cold_watch.needed`` at ``config``'s cycle, hours."""
     return cold_watch.needed(timedelta(minutes=config.optimization_interval)) / timedelta(hours=1)
+
+
+def note_unmeasured(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> None:
+    """Say at the set-up what this configuration leaves unmeasured: a lower floor whose temperature the room sensor stands in
+    for, and a house whose cold alarm cannot work."""
+    set_issue(hass, "lower_floor_modelled", _two_floors(config) and not config.lower_floor_temp_entity, entry_id=entry.entry_id)
+    gap = cold_gap(config)
+    set_issue(hass, ISSUE_COLD_UNWATCHED, gap is not None, entry_id=entry.entry_id,
+              translation_key=ISSUE_COLD_UNWATCHED_WINDOWS if gap == ISSUE_COLD_UNWATCHED_WINDOWS else ISSUE_COLD_UNWATCHED,
+              placeholders={"name": entry.title, "hours": f"{needed_h(config):.1f}".removesuffix(".0")})
 
 
 EVENT_MESSAGE = f"{DOMAIN}_message"
@@ -366,13 +381,13 @@ class Told(NamedTuple):
     at: datetime | None = None
     times: int = 1
 
-    def dump(self) -> dict[str, Any]:
+    def as_record(self) -> dict[str, Any]:
         """As the store holds it."""
         return {"key": self.key, "at": self.at and self.at.isoformat(), "times": self.times}
 
     @classmethod
     def load(cls, raw: Any) -> Told | None:
-        """What :meth:`dump` wrote; None for anything else, which costs a repeat."""
+        """What :meth:`as_record` wrote; None for anything else, which costs a repeat."""
         try:
             key, times = raw["key"], max(1, int(raw["times"]))
             return cls(key, stored_instant(raw["at"]), times) if isinstance(key, str) else None
@@ -392,13 +407,10 @@ class Outbox:
     ) -> tuple[list[list[str]], bool]:
         """What to tell now, a list of ids a message, and whether the kept state changed.
 
-        An occurrence has ended once it was up in this run and is not now, or where it was not found again ``SETTLE_S``
-        into the run; an event's only once its detector, one of ``answered``, has spoken. ``urging`` are the ids whose
-        cause is measured now: those the table tells again once their wait is over.
+        ``urging`` are the ids whose cause is measured now: those the table tells again once their wait is over.
         """
         self._up |= set(standing)
-        ended = [k for k in self.told if k not in standing and (k in self._up or age_s >= SETTLE_S)
-                 and (messages.row_of(k).kind == "notice" or k.partition(":")[0] in answered)]
+        ended = [oid for oid in self.told if oid not in standing and self._over(oid, age_s, answered)]
         for oid in ended:
             del self.told[oid]
         late = {k for k in urging if k in self.told and self._wait_over(k, now)}
@@ -407,13 +419,19 @@ class Outbox:
             self.told[oid] = Told(standing[oid], now, self.told[oid].times + 1 if oid in late else 1)
         return new, bool(new or ended)
 
+    def _over(self, oid: str, age_s: float, answered: Container[str]) -> bool:
+        """Whether an occurrence that is not up has ended: it was up in this run, or was not found again ``SETTLE_S`` into
+        it. An event's only once its detector, one of ``answered``, has spoken."""
+        found = messages.row_of(oid).kind == "notice" or oid.partition(":")[0] in answered
+        return found and (oid in self._up or age_s >= SETTLE_S)
+
     def _wait_over(self, oid: str, now: datetime) -> bool:
         """Whether ``oid`` is to be told again; a telling stamped ahead of the clock has no age, and is over."""
         told = self.told[oid]
         wait = messages.again_after(oid, told.times)
         return wait is not None and told.at is not None and not timedelta(0) <= now - told.at < wait
 
-    def waiting(self, since: datetime, until: datetime | None, standing: Container[str]) -> list[str]:
+    def held_back(self, since: datetime, until: datetime | None, standing: Container[str]) -> list[str]:
         """The ids told from ``since`` to ``until`` (None: now) that still stand and were not urgent: what quiet hours held back."""
         return [oid for oid, told in self.told.items() if told.at is not None and told.at >= since
                 and (until is None or told.at < until) and oid in standing and messages.row_of(oid).urgency != "act_now"]
@@ -427,14 +445,14 @@ def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told
     return {oid: Told(key) for oid, key in (dict.fromkeys((*known, ISSUE_COLD_UNWATCHED), "up") | dict(sent)).items()}
 
 
-#: The running notifier of each coordinator, for the action that asks it (:func:`waiting`).
-_NOTIFIERS: WeakKeyDictionary[Any, Notifier] = WeakKeyDictionary()
+#: The running notifier of each entry, for the action that asks it (:func:`waiting`).
+_NOTIFIERS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, Notifier] = WeakKeyDictionary()
 
 
-def waiting(coordinator: Any, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
-    """What ``coordinator``'s entry told from ``since`` to ``until``, still stands and was not urgent, a message each."""
-    notifier = _NOTIFIERS.get(coordinator)
-    return [] if notifier is None else notifier.waiting(since, until)
+def waiting(entry: HeatPumpOptimizerConfigEntry, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
+    """What ``entry`` told from ``since`` to ``until``, still stands and was not urgent, a message each."""
+    notifier = _NOTIFIERS.get(entry)
+    return [] if notifier is None else notifier.messages_held(since, until)
 
 
 class Notifier:
@@ -490,7 +508,7 @@ class Notifier:
     async def _async_save(self) -> None:
         await save_held(
             self._store, "notifier state", lambda: self._store.async_save(lambda: {
-                "sent": dict(self._sent), "told": {oid: told.dump() for oid, told in self._outbox.told.items()},
+                "sent": dict(self._sent), "told": {oid: told.as_record() for oid, told in self._outbox.told.items()},
                 "cold": cold_watch.dump(self._cold)}),
         )
 
@@ -524,9 +542,11 @@ class Notifier:
         if changed:
             self._spawn(self._async_save())
 
-    def watch_cold(self, room_c: float | None, floor_c: float | None, heat_allowed: bool) -> None:
-        """One cycle of the cold alarm: a reading of this cycle beside the floor in force, None in a mode without one."""
-        was, self._cold = self._cold, cold_watch.step(self._cold, dt_util.utcnow(), room_c, floor_c, heat_allowed)
+    def watch_cold(self, data: Payload, config: EntryConfig, room_c: float | None, floor_c: float) -> None:
+        """One cycle of the cold alarm: a reading of this cycle beside the floor in force, which mode off holds none of."""
+        was, self._cold = self._cold, cold_watch.step(
+            self._cold, dt_util.utcnow(), room_c, None if data.get("mode") == MODE_OFF else floor_c,
+            not quiet_windows.off_now(config, dt_util.now()))
         if cold_watch.worth_keeping(was, self._cold):
             self._spawn(self._async_save())
         self._show_cold()
@@ -549,6 +569,26 @@ class Notifier:
         if changed:
             self._spawn(self._async_save())
 
+    async def async_start(self, entry: HeatPumpOptimizerConfigEntry) -> None:
+        """Load the texts, listen to Repairs, and tell from when an automation can hear it; all of it ends with ``entry``."""
+        for category in ("issues", "exceptions"):
+            await async_get_translations(self._hass, self._hass.config.language, category, {DOMAIN})
+        _NOTIFIERS[entry] = self
+        entry.async_on_unload(self.drop_timer)
+        entry.async_on_unload(self._hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, self.on_registry))
+        once_heard(self._hass, entry, self.start_telling)
+
+    def start_telling(self) -> None:
+        """An automation can hear a message from now on."""
+        self.heard = True
+        self.tell_soon()
+
+    @callback
+    def on_registry(self, event: Event[Any]) -> None:
+        """A notice of ours went up or down, between two cycles too."""
+        if event.data["domain"] == DOMAIN:
+            self.tell_soon()
+
     def tell_soon(self) -> None:
         """Tell ``GATHER_S`` after the first of a burst of notices."""
         if self._gathering is None and self.heard:
@@ -559,15 +599,15 @@ class Notifier:
         self._gathering = None
         self.tell()
 
-    def stop(self) -> None:
+    def drop_timer(self) -> None:
         """Drop the timer a burst armed."""
         if self._gathering is not None:
             self._gathering()
             self._gathering = None
 
-    def waiting(self, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
+    def messages_held(self, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
         """What quiet hours held back, a message each, in today's words."""
-        return [self._message([oid]) for oid in self._outbox.waiting(since, until, self._standing())]
+        return [self._message([oid]) for oid in self._outbox.held_back(since, until, self._standing())]
 
     def _standing(self) -> dict[str, str]:
         """Every message that could be told now, by id: the notices up, and what the detectors see, each with its key."""
@@ -615,36 +655,15 @@ async def async_setup_notifier(
         entry.title,
     )
     await notifier.async_load()
-    for category in ("issues", "exceptions"):
-        await async_get_translations(hass, hass.config.language, category, {DOMAIN})
-    config = coordinator.effective_config
-    gap = cold_gap(config)
-    set_issue(hass, ISSUE_COLD_UNWATCHED, gap is not None, entry_id=entry.entry_id,
-              translation_key=ISSUE_COLD_UNWATCHED_WINDOWS if gap == ISSUE_COLD_UNWATCHED_WINDOWS else ISSUE_COLD_UNWATCHED,
-              placeholders={"name": entry.title, "hours": f"{needed_h(config):.1f}".removesuffix(".0")})
+    note_unmeasured(hass, entry, coordinator.effective_config)
     floor_return = FloorReturnWatch(hass, entry.entry_id)
 
     def _on_update() -> None:
         if coordinator.data is not None:
-            now = dt_util.now()
             notifier.handle(coordinator.data)
             floor_return.handle(coordinator.data)
-            room, floor = coordinator.measured_beside_floor(now)
-            notifier.watch_cold(
-                room, None if coordinator.mode == MODE_OFF else floor, not quiet_windows.off_now(config, now))
+            notifier.watch_cold(coordinator.data, coordinator.effective_config, *coordinator.measured_beside_floor(dt_util.now()))
         notifier.tell()
 
-    def _heard() -> None:
-        notifier.heard = True
-        notifier.tell_soon()
-
-    @callback
-    def _on_registry(event: Event[Any]) -> None:
-        if event.data["domain"] == DOMAIN:
-            notifier.tell_soon()
-
-    _NOTIFIERS[coordinator] = notifier
-    entry.async_on_unload(notifier.stop)
     entry.async_on_unload(coordinator.async_add_listener(_on_update))
-    entry.async_on_unload(hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, _on_registry))
-    once_heard(hass, entry, _heard)
+    await notifier.async_start(entry)

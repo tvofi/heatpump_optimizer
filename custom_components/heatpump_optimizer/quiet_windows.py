@@ -157,6 +157,15 @@ def step_actions(
     return out if bool(np.any(out)) else None
 
 
+#: The plan's steps of a day.
+_DAY_STEPS: Final = 24 * 60 // PLAN_STEP_MINUTES
+
+
+def _week_actions(silent_spec: str | None, off_spec: str | None) -> np.ndarray | None:
+    """:func:`step_actions` over the seven days from a Monday."""
+    return step_actions(datetime(2026, 1, 5, tzinfo=timezone.utc), 7 * _DAY_STEPS, PLAN_STEP_HOURS, silent_spec, off_spec)
+
+
 def silent_rows(spec: Any) -> TypeGuard[str]:
     """Whether ``spec`` names a silent window the week can reach.
 
@@ -168,9 +177,7 @@ def silent_rows(spec: Any) -> TypeGuard[str]:
     """
     if not isinstance(spec, str) or not spec.strip():
         return False
-    monday = datetime(2026, 1, 5, tzinfo=timezone.utc)
-    actions = step_actions(monday, 7 * 24 * 60 // PLAN_STEP_MINUTES, PLAN_STEP_HOURS, spec, None)
-    return actions is not None
+    return _week_actions(spec, None) is not None
 
 
 def inside_silent(silent_spec: str, off_spec: Any, now: datetime) -> bool:
@@ -200,14 +207,13 @@ def off_now(config: Mapping[str, Any], now: datetime) -> bool:
 
 def longest_open_h(off_spec: str | None) -> float:
     """Each weekday's longest stretch without an Off window, hours, counted from before midnight; the least of the seven."""
-    steps = 24 * 60 // PLAN_STEP_MINUTES
-    found = step_actions(datetime(2026, 1, 5, tzinfo=timezone.utc), 7 * steps, PLAN_STEP_HOURS, None, off_spec)
-    week = [False] * (7 * steps) if found is None else [int(code) == ACTION_OFF for code in found]
+    found = _week_actions(None, off_spec)
+    week = [False] * (7 * _DAY_STEPS) if found is None else [int(code) == ACTION_OFF for code in found]
     run, longest = 0, [0] * 7
     for i, off in enumerate(week + week):  # twice round: Sunday's stretch runs into Monday
         run = 0 if off else run + 1
-        if i >= 7 * steps:
-            day = i // steps - 7
+        if i >= len(week):
+            day = i // _DAY_STEPS - 7
             longest[day] = max(longest[day], run)
     return min(longest) * PLAN_STEP_HOURS
 

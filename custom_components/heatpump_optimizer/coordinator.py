@@ -4227,7 +4227,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.lower_floor_temperature = lower_floor.value
         else:
             state.lower_floor_temperature = state.room_temperature
-        self._audit_lower_floor_sensor()
         self._audit_comfort_band()
 
         # A smart valve's target, when the integration can see it: where the
@@ -5033,14 +5032,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {
             "rate": f"{lowest:.2f}", "source": sign_source, "currency": currency})
 
-    def _audit_lower_floor_sensor(self) -> None:
-        """Say in the log when two floors run and the lower one has no thermometer: the room sensor stands in for it."""
-        ctx = getattr(self, "_ctx", self)
-        wanted = bool(
-            ctx._thermal_params.two_floors
-            and not ctx._config.lower_floor_temp_entity
-        )
-        self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)
     def _audit_comfort_band(self) -> None:
         """Say so when the STORED comfort band contradicts itself.
 
