@@ -221,7 +221,8 @@ once the optimizer has published to them, off and unload publish displace 0
 to each configured topic, retained when retain is on. While off, nothing
 else is written.
 A write made before a crash or a Home Assistant stop is restored at the first
-off or unload after the next start. A write back that fails is logged and kept
+off or unload after the next start, or once no new plan has come for three
+update intervals, 90 minutes at least. A write back that fails is logged and kept
 for the next off or unload.
 
 **Example: a Luxtronik controller with the SHI interface** (alpha innotec,
