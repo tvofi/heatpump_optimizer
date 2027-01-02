@@ -2484,8 +2484,8 @@ def test_pins_not_run(R: Results) -> None:
         repr(with_dhw),
     )
     R.check(
-        "hot-water steps pinned on after the tank is full are named, the first of the slot is not",
-        with_dhw["nothing in the way"][1] == dhw_on[1:],
+        "hot-water steps pinned on after the tank is full are named, the two that fill it are not",
+        with_dhw["nothing in the way"][1] == dhw_on[2:],
         repr(with_dhw["nothing in the way"]),
     )
     R.check(
