@@ -903,36 +903,43 @@ def keep_last_saves(coord: "HeatPumpOptimizerCoordinator") -> None:
 
 
 async def _close_books(coord: Any) -> None:
-    _book_open_interval(coord)
+    await _book_open_interval(coord)
     await coord._async_save_energy_totals()
     await coord._async_save_ledger()
 
 
-def _book_open_interval(coord: Any) -> None:
+async def _book_open_interval(coord: Any) -> None:
     """Book the energy and cost of the interval the entry's end cuts, up to now; no learner folds so short a one.
 
     A refresh cancelled between its reads and its settlement has closed the meters' cycle: the time before
-    those reads and the time after them are booked each on its own readings.
+    those reads and the time after them are booked each on its own readings. A second source's share comes
+    from a replay, as in a cycle; with none the time stays unbooked, for one unpriced hour costs a month its saving.
     """
     pending, coord._pending_prediction = coord._pending_prediction, None
-    now, meter = dt_util.now(), heat_energy.meter_of(coord)
-    if pending is None or not 0.0 < _utc_age_seconds(now, pending["when"]) / 3600.0 <= _longest_h(coord, PAIR_MAX_H):
+    now, meter, longest_h = dt_util.now(), heat_energy.meter_of(coord), _longest_h(coord, PAIR_MAX_H)
+    if pending is None or not 0.0 < _utc_age_seconds(now, pending["when"]) / 3600.0 <= longest_h:
         return
 
-    def book(since: datetime, until: datetime) -> None:
+    async def book(since: datetime, until: datetime) -> None:
+        source = hybrid_source.settlement_step(_ctx_of(coord)._config, pending)
+        if source is not None and hybrid_source.observed(coord).settled is None:
+            span = _settlement_span({**pending, "when": since}, _ctx_of(coord)._current_state, since, longest_h)
+            if (settled := await _hybrid_replayed(coord, span, source, None)) is None:
+                return
+            hybrid_source.observe(coord, settled=settled)
         coord._accumulate_energy(AccuracySample(when=until, actual_power_kw=cycle_draw.mean_kw(coord, coord._measured_power)),
                                  _utc_age_seconds(until, since) / 3600.0, {**pending, "when": since})
 
     opened, read_at = pending["when"], meter.cycle[1]
     if read_at is not None and _utc_age_seconds(read_at, opened) > 0.0:
-        book(opened, read_at)
+        await book(opened, read_at)
         opened = read_at
     reader = _live_reader(coord)
     coord._measured_power, coord._measured_energy = reader.read_power_kw(CONF_POWER_ENTITY).ok_value, reader.read(CONF_ENERGY_ENTITY).ok_value
     cycle_draw.draw_of(coord).close(now, coord._measured_power)
     coord._pump_signals = pump_arbiter.own(coord, pump_signals.read(reader, last_good=coord._pump_mode_last_good, previous=coord._pump_signals))
     _observe_heat_energy(coord, reader, now)
-    book(opened, now)
+    await book(opened, now)
 
 
 def _planned_split(pending: dict[str, Any]) -> tuple[float, float]:
@@ -2935,11 +2942,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._floor_return_temp: float | None = None
         self._solar_radiation_forecast: list[float] = []
         self._open_meteo: OpenMeteoSolar | None = None
-        # Set by ``async_setup_entry`` -- and by nothing else -- just before the
-        # first refresh: that refresh runs inside setup, where a full cold
-        # solve stalls the whole instance. Consumed on the next update cycle,
-        # so every subsequent refresh (and every direct test call) solves
-        # exactly as it always has.
+        # Set by ``async_setup_entry`` alone, for the first refresh: it runs inside
+        # setup, where a cold solve stalls the whole instance. Consumed by it.
         self._skip_solve_once = solve_gate.gate_for(self).setting_up = skip_first_solve
         # The previous plan, handed over by ``async_unload_entry`` across an
         # in-process reload so the flag-lightened first refresh can republish
@@ -3970,7 +3974,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
             )
-            return solve_gate.mark_first_solve_pending(_republish_handover_ages(self, handover), bound)
+            handover.update(solve_gate.mark_first_solve_pending({}, bound))
+            return _republish_handover_ages(self, handover)
 
         try:
             await self._async_read_inputs()
@@ -5972,13 +5977,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._manual_override = override
         await self._async_save_manual_plan()
         await self.async_request_refresh()
-        # The solver's own horizon length. `len(self._prices)` counts *hourly*
-        # price entries, so using it would measure a 15-minute-step horizon in
-        # hours and under-report the pins -- reporting zero for an evening plan
-        # that had in fact applied perfectly well. Counted on the snapped
-        # anchor, the same lattice the refresh just triggered will solve on;
-        # a raw-instant lattice counts slot edges differently and the
-        # reported figure would disagree with the plan by one step.
+        # The solver's own horizon length and snapped anchor: hourly price rows, or a
+        # raw instant, would count other steps than the refresh just asked for pins.
         step_starts = self._horizon_step_starts(
             plan_step_start(dt_util.now()), getattr(self, "_ctx", self)._opt_config.n_steps
         )

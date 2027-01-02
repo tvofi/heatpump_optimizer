@@ -79,14 +79,14 @@ class FuseWatch:
         Restored with the rest of that document: a save before the next review would write
         over what only memory lacks (D15-s1-04). A naive instant is read in ``zone``.
         """
-        advisor = stored.get("fuse_advisor")
+        advisor: FuseAdvisor | None = stored.get("fuse_advisor")
         if not isinstance(advisor, dict) or not admitted("ledger", {"fuse_advisor": advisor}):
             return
         due = stored_instant(stored.get("fuse_advisor_due"), zone)
         if due is None:  # written before the due instant was: due a week after its stamp
             at = stored_instant(stored.get("fuse_advisor_at"), zone)
             due = at and utc_shift(at, EVERY)
-        self.verdict, self.due = FuseAdvisor(**advisor), due
+        self.verdict, self.due = {**advisor}, due
 
     async def review(self, ask: FuseQuestion, *, blocked: str | None) -> None:
         if blocked is not None:  # a suppressed channel is not evidence about the house's demand

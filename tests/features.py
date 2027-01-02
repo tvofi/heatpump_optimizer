@@ -25813,7 +25813,7 @@ _gd_saved = {}
 
 
 async def _gd_save(data):
-    _gd_saved.update(data)
+    _gd_saved.update(data())
 
 
 async def _gd_wait_read():

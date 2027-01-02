@@ -16487,6 +16487,45 @@ R.check("a setup whose first refresh fails saves no heartbeat: the next one stil
         _sl_got == ("ConfigEntryNotReady", True), f"{_sl_got}")
 
 
+async def _sl_hybrid(replay):
+    """(kWh booked, hours the month holds unpriced) of a house with a priced second source whose interval a stop cuts."""
+    hass, _entry, coord = await _sl_up(f"sl_hybrid_{replay is None}", hybrid_source_enabled=True, hybrid_source_cost=0.9,
+                                       hybrid_source_capacity_kw=6.0, mixing_valve_mode="smart_write", mixing_valve_target=35.0,
+                                       buffer_tank_volume=300.0, topology_layout="single_tank_valve")
+    t0, asked = _ss_dt.now(), []
+    try:
+        _ss_dt.freeze(t0)
+        await coord._async_read_inputs()
+        coord._record_accuracy()
+        before = coord._energy_totals["total_energy_kwh"]
+        _ss_dt.freeze(t0 + _ss_td(minutes=12))
+
+        async def _replayed(_hass, _fn, *args):
+            asked.append(1)
+            if replay is None:
+                raise _sl_pipe.ProcessWorkerUnavailable("stopping")
+            return replay
+
+        with _sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed):
+            await _sl_stop(hass)
+        unpriced = sum(row.get("hybrid_unpriced_hours", 0.0) for row in _sl_find(coord._ledger.as_dict(), "hybrid_unpriced_hours"))
+        return round(coord._energy_totals["total_energy_kwh"] - before, 3), unpriced, len(asked)
+    finally:
+        _ss_dt.freeze(None)
+
+
+def _sl_find(node, key):
+    """Every mapping under ``node`` that holds ``key``."""
+    if isinstance(node, dict):
+        return ([node] if key in node else []) + [hit for v in node.values() for hit in _sl_find(v, key)]
+    return [hit for v in node for hit in _sl_find(v, key)] if isinstance(node, list) else []
+
+
+_sl_got = {name: _asyncio.run(_sl_hybrid(replay)) for name, replay in (("replayed", (0.2, 0.0)), ("no replay", None))}
+R.check("a second source's share of the cut interval comes from its replay; with none the time stays unbooked and the month keeps its saving",
+        _sl_got == {"replayed": (0.4, 0, 1), "no replay": (0.0, 0, 1)}, f"{_sl_got}")
+
+
 _sl_cases = {"stop": ("stop", {}), "unload": ("unload", {}), "none open": ("stop", {"pending": False}),
              "two minutes": ("unload", {"minutes": 2.0}), "too long a gap": ("stop", {"minutes": 300.0}),
              "cut inside a cycle": ("unload", {"read_min": 30.0, "minutes": 36.0})}
