@@ -29,7 +29,7 @@ HOUSES = {
                              "quiet_off_windows": "12:00-13:00", **W},
     "cooling": {**W},
 }
-STEP = 30
+STEP = 60
 seen = {"commands": [], "plans": []}
 
 
@@ -52,11 +52,10 @@ def fresh(at):
 
 async def day():
     hass, c = fresh(NOW)
-    await c._async_update_data() if False else None
     room, tank, state, model, cost, cold, starts, on = 21.0, 50.0, None, None, 0.0, 99.0, 0, False
-    for n in range(48):
+    for n in range(24):
         at = NOW + timedelta(minutes=STEP * n + 2)
-        if n == 24:
+        if n == 12:
             hass, c = fresh(at)
             if hasattr(c, "async_load_accuracy"):
                 await c.async_load_accuracy()
@@ -64,10 +63,10 @@ async def day():
                 if hasattr(c, name):
                     await getattr(c, name)()
         dt_util.freeze(at)
-        if n == 10:
+        if n == 5:
             s = {"start": (at + timedelta(hours=1)).isoformat(), "end": (at + timedelta(hours=3)).isoformat()}
             c._manual_override = manual_plan.build_override(dhw_slots=None, space_slots=[s], expires_at=at + timedelta(hours=5), now=at)
-        for e, v, u in (("sensor.indoor", room, "°C"), ("sensor.outdoor", -3 - 4 * np.cos(n / 24 * np.pi), "°C"), ("sensor.dhw", tank, "°C"), ("sensor.house", 1.5 + 3 * (n % 7 == 3), "kW")):
+        for e, v, u in (("sensor.indoor", room, "°C"), ("sensor.outdoor", -3 - 4 * np.cos(n / 12 * np.pi), "°C"), ("sensor.dhw", tank, "°C"), ("sensor.house", 1.5 + 3 * (n % 7 == 3), "kW")):
             hass.states.set(e, FakeState(f"{v:.2f}", unit=u))
         for z in range(3):
             hass.states.set(f"climate.r{z}", FakeState("heat", attributes={"current_temperature": round(room - 0.3 * z, 2), "temperature": 21.0}))
@@ -84,7 +83,7 @@ async def day():
             await c.async_simulate({"target_temp": 22.0})
         model = model or __import__("copy").deepcopy(c._thermal_model)
         state = dataclasses.replace(state or c._current_state, dhw_temperature=tank)
-        for q in range(2):
+        for q in range(4):
             t = at + timedelta(minutes=15 * q)
             i = None if plan is None else plan_step_index(plan, t)
             s, d = (0.0, 0.0) if i is None else (plan.power_schedule[i], (plan.dhw_power_schedule or [0.0] * (i + 1))[i])
@@ -97,7 +96,9 @@ async def day():
             cold = min(cold, room); starts += s + d > 0.1 and not on; on = s + d > 0.1
     return cost, cold, starts
 
-with mock.patch.object(cm, "_await_optimize", inline), mock.patch.object(cm, "_await_off_loop", off):
+from heatpump_optimizer import heat_curve
+clock = __import__("types").SimpleNamespace(monotonic=lambda: dt_util.utcnow().timestamp())  # the offset's repeat write, on the walk's own time
+with mock.patch.object(heat_curve, "time", clock), mock.patch.object(cm, "_await_optimize", inline), mock.patch.object(cm, "_await_off_loop", off):
     cost, cold, starts = asyncio.run(day())
 h = lambda o: hashlib.sha256(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()[:12]
 disk = {k: json.loads(v) for k, v in storage._DISK.items()}
