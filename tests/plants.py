@@ -1,7 +1,7 @@
 """Shared fixture plants of tests/features.py and the seam scripts (R11-ARBITER-PLANT).
 
 Every statement below moved here byte-identical from tests/features.py or a seam script; each extraction appends its statements in their order there.
-Nothing here runs a check, reads `R`, or patches a production module at import.
+Nothing here runs a check or reads `R`; importing `solve_state` installs setters on the coordinator.
 """
 from __future__ import annotations
 
@@ -202,7 +202,7 @@ _PA_MODBUS = ("Off", "Cool + DHW", "Heat + DHW")
 
 
 def _pa_result(duties):
-    """A plan of 15-min steps from ``duties`` ('s', 'd', 'b', '-')."""
+    """A plan of 15-min steps from ``duties`` ('s', 'd', 'b', 'x' = 0.15 kW space + DHW, '-')."""
     return _PaNS(
         timestamps=[_PA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
         power_schedule=[1.5 if c in "sb" else 0.15 if c == "x" else 0.0 for c in duties],

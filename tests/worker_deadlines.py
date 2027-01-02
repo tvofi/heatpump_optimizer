@@ -772,8 +772,8 @@ def run(R, _parent: int) -> None:
         )
 
         # The off-loop route holds its timeout warning per job as well: without
-        # it a timeout there is invisible at the default log level, because the
-        # replay and the sensor advisor catch it and log at DEBUG. Two timeouts of
+        # it a sensor-advisor timeout logs only at DEBUG (replay uses
+        # async_call_held, logging via log_held at WARNING). Two timeouts of
         # one job warn once, naming the job; its next completion logs "Resolved".
         _wt_olw_sink = _LogSink()
         _wt_olw_sink.setLevel(_logging.INFO)

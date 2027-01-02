@@ -242,8 +242,9 @@ NOT_A_TEST = {
     # The shared throwaway-repository helper (R9-RCA-stamp-race): a library
     # the scripts that build a scratch git repository import. Its own
     # `--check` and `--self-test` run in governance's instrument-self-tests,
-    # which is never scoped. NOT inert: entities.py, layout.py and
-    # doc_claims.py import it, so an edit to it selects them.
+    # which is never scoped. NOT inert: arch_score.py, case_select.py,
+    # closure.py, doc_claims.py, entities.py, layout.py, setup_outcomes.py and
+    # structure.py import it, so an edit selects them.
     "throwaway_git.py",
     # Deterministic all-pairs generality covering-array runner (R12-OWNER-GENERALITY-MATRIX,
     # decision 0018): run on demand with --emit-ledger / --all / --self-test, never wired as
@@ -455,9 +456,6 @@ INERT = (
     # docs/automations.md and imported by users through HA's blueprint
     # importer -- shipped, read by users, and read by gate scripts in closures.json.
     "blueprints/",
-    # tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/throwaway_git.sh
-    # left this list (R11-SEAM-comments-tests): doc_claims.py's comment ratchet
-    # reads the comments of every tests/ script, so each is in its closure.
     # Its playwright manifest (#1548): the `browser` job copies it beside its
     # package-lock.json for `npm ci`. The lock is NOT listed: tests/entities.py
     # reads every tracked package-lock.json for its integrity fields.
@@ -997,7 +995,7 @@ INERT_EXCEPT = (
     # harness path is seven parts (dev/audit/rounds/round5/D13/seat-a/dora_cfr.py),
     # so the `dev/audit/` prefix keeps it INERT and `_is_header_corpus`
     # (six parts) does not reach it: one exact line, by name, as before. The
-    # `.json` artifact is under the `.claude/` prefix and never matches
+    # `.json` artifact is under the `dev/governance/config/` prefix and never matches
     # `_is_header_corpus` at all. An edit to either now selects
     # tests/entities.py instead of skipping it.
     "dev/governance/config/cfr_exclusions.json",
@@ -1452,7 +1450,7 @@ def _rel(path: str) -> str | None:
         # A .pyc open is a source read in disguise (#1309). On a warm cache the
         # import machinery opens only bytecode, never `.py`. Modules loaded via
         # spec_from_file_location + exec_module without sys.modules (like
-        # dev/audit/rounds/round4/D11/governance_cost.py and tools/release/stamp.py
+        # tools/audit/round4/D11/governance_cost.py and tools/release/stamp.py
         # in tests/entities.py) miss the end-of-run sweep. A warm-box derivation
         # then omits them, and check() reads the miss as "safe: over-scoped". The cache file is
         # the one observable handle on that load, so attribute the source

@@ -12,8 +12,8 @@
 // what the renderer delivers, never the raw source shape alone -- the same
 // distinction render_md.mjs (#682) draws for the other reader docs.
 //
-// The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in
-// main's tree, and needing a throwaway `npm install markdown-it@14.1.0`).
+// The finder's copy is under dev/audit/rounds/round9/ (frozen evidence,
+// tracked here, needing a throwaway `npm install markdown-it@14.1.0`).
 // This gate reaches the SAME vendored 14.1.0 build already checked in for
 // render_md.mjs instead. It runs offline in the scoped gate and in CI with no
 // network step:

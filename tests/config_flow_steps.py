@@ -43,7 +43,7 @@ responses, so the branches pinned are the production ones, not a stub's.
 
 Tranche 2 (this file's second half) drives the other two flows:
 
-* the 29-page OPTIONS flow (``init``/``advanced`` menus,
+* the OPTIONS flow (``init``/``advanced`` menus,
   ``setup_overview``, ``entities``, ``comfort``, ``hot_water``,
   ``building``, ``thermal_model``, ``tuning``, ``heat_curve``,
   ``building_preset``, ``grid``, ``solar_pv``, ``away``, ``learning``).
@@ -378,7 +378,7 @@ HEAT_CURVE_ANSWERS = {
 
 # ---------------------------------------------------------------------------
 # The Tibber session seam: the real validate_tibber_token, scripted HTTP.
-# Same shape as tools/audit/round2/D10/B/harness.py at 757e164, so what this pins is
+# Same shape as the round-2 D10-B seam, so what this pins is
 # the production verdict logic (401/403 vs errors payload vs connect
 # failure), not a stub's.
 # ---------------------------------------------------------------------------
@@ -443,8 +443,8 @@ async def submit(flow, step, answers):
     """Run one step with answers; an AbortFlow comes back as HA renders it.
 
     There is no flow manager in the stub, so the exception the real manager
-    converts into an abort result is caught here instead -- exactly what
-    tools/audit/round2/D10/B/harness.py (at 757e164) and tests/entities.py do.
+    converts into an abort result is caught here instead -- matching what
+    tests/entities.py does.
     """
     try:
         return await getattr(flow, f"async_step_{step}")(dict(answers))
@@ -9046,7 +9046,7 @@ async def config_flow_device_prefill_offer():
         set(shown) == set(suggestions),
         f"{sorted(shown)}",
     )
-    # bb5336e8: the wizard's page posts no after-save choice, its navigation
+    # The wizard's page posts no after-save choice, its navigation
     # being always finish_setup, so the second submit's ``self._data.update``
     # cannot store one. The schema is the null control on the rendered set:
     # it refuses the key outright, so a stale form posting it is refused

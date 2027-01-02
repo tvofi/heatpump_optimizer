@@ -1477,16 +1477,15 @@ def _may_drift(repo: str) -> dict[str, str]:
     reference, not by which local optimum was reached. It is deliberately
     weaker than a claim for plan keys only, and confined so it cannot be
     used as one: `may_drift_error` rejects any name outside
-    ``MAY_DRIFT_ALLOWED`` (the SENSITIVE five plus the owner-sanctioned
-    ``RUNNER_CONDITIONAL_1208`` movers and the #1207 directive's
-    ``RUNNER_CONDITIONAL_1207`` set), so the exemption cannot reach any
-    other fixture whose floats do travel.
+    ``MAY_DRIFT_ALLOWED`` (``SENSITIVE``, ``RUNNER_CONDITIONAL_1208``,
+    ``RUNNER_CONDITIONAL_1207``, ``RUNNER_CONDITIONAL_4183`` and
+    ``RUNNER_CONDITIONAL_4952``), so the exemption cannot reach any other
+    fixture whose floats do travel.
 
     Written as comment lines (``# may-drift: <name> -- <reason>``) so that
-    `_claimed`, which reads any non-comment line as a claim, is untouched --
-    and so that the entries stay out of the inherited-claims comparison,
-    which is right: this is a standing statement about five fixtures, not a
-    claim about one release's diff, and it does not expire with VERSION.
+    `_claimed`, which reads any non-comment line as a claim, is untouched.
+    These entries stay out of inherited-claims comparison: they are standing
+    notes that do not expire with VERSION.
     """
     path = os.path.join(repo, CLAIM_FILE)
     # The code-declared set needs no claim-file line (see its constant).
@@ -1526,7 +1525,9 @@ def may_drift_error(
       owner-sanctioned ``RUNNER_CONDITIONAL_1208`` movers (ruling #1208
       comment 208bed25, with its removal condition in each entry) and
       the ``RUNNER_CONDITIONAL_1207`` set (owner directive #1207 comment
-      c1329fe, same removal condition). Anywhere else, a moved fixture
+      c1329fe, same removal condition), and the ``RUNNER_CONDITIONAL_4183``
+      and ``RUNNER_CONDITIONAL_4952`` code-declared sets. Anywhere else, a
+      moved fixture
       is the branch's doing and has to be claimed;
     * a name cannot be both claimed and may-drift, because the two say
       different things about the same scenario and only one can be checked.

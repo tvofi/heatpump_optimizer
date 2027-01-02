@@ -5861,7 +5861,7 @@ def check_prefill_fault_hold() -> None:
 
 
 def check_comment_length() -> None:
-    """The comment ratchet (tests/comment_ratchet.py): no test comment gains a sentence over 40 words."""
+    """The comment ratchet (tests/comment_ratchet.py): no tests/ or production comment or docstring gains a sentence over 40 words."""
     import comment_ratchet
 
     for name, passed, detail in comment_ratchet.gate("origin/main"):

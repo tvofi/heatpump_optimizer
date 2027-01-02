@@ -37,7 +37,7 @@ already have. Making the one metric that needs nothing depend on a job that
 installs a toolchain over the network would be the wrong way round: the guard
 against ignore-stuffing would go unchecked exactly when the toolchain fails.
 
-FOUR GUARDS, because a count is only worth what its guards are worth. Each
+FIVE GUARDS, because a count is only worth what its guards are worth. Each
 names the lever it exists to stop:
 
 1. **The construction guard.** Total ``error:`` lines must EQUAL the lines
@@ -75,6 +75,9 @@ names the lever it exists to stop:
    kind: a suppression written INSIDE a source line is countable, so it is
    counted into that metric and ratcheted; a suppression that IS a file is not
    countable, so it is refused here.
+5. **The local pinned-census guard.** When ``HPO_TYPING_PYTHON`` names a
+   pinned interpreter, the script re-runs the census under it and fails on a
+   regression or unpinned interpreter.
 
 WHAT THE GUARD DELIBERATELY DOES NOT COVER, said out loud so that silence is
 not read as coverage:

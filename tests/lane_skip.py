@@ -90,12 +90,11 @@ CLOSURE_LANES = ("fast", "coverage")
 
 # LEVEL 0 -- the programme-record diff (O17, tvofi 2026-10-18). A pull
 # request whose every file is a roster under dev/programme/rosters/ or a
-# canonical delivery row dev/programme/delivery/<N>.md changes nothing these
-# lanes read: tests/closures.json records no script reading either path, the
-# browser rig reads the card and its tests, and typing checks .py files. So
-# their verdict on the merge commit is main's, and they skip with no proof.
-# `fast` is not among them: it keeps the scoped suite and the run_always
-# lines. The match is anchored and exact, so a path that only resembles a
+# canonical delivery row dev/programme/delivery/<N>.md changes nothing
+# RECORD_INERT_LANES reads: browser reads the card and its tests, typing checks
+# .py files, and coverage traces code. Their merge verdict matches main's, so
+# they skip with no proof. `fast` is not among them: it keeps the scoped suite
+# and the run_always lines. The match is anchored and exact, so a path that only resembles a
 # record (a `..` segment, a suffix, a non-numeric row) is not one, and an
 # empty list is never a skip.
 RECORD_INERT_LANES = ("browser", "coverage", "typing")
@@ -189,7 +188,8 @@ def decide(lane: str, *, prev_base: str | None, base: str,
     # carries every selectable script in the same field, so the conservative
     # shape -- a plan that refuses to scope (this pull request edits a gate
     # file, say) is a plan whose lane runs everything -- falls out of the
-    # same read; the fallback is for forged plans only.
+    # same read; the fallback handles empty ``run`` lists (such as forged or
+    # select-refused plans).
     scripts = list(plan.get("run")) or closure.selectable_scripts()
 
     units = {closure.unit_of(f) for f in m}

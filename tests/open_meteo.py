@@ -55,7 +55,7 @@ def _install_ha_stubs() -> None:
     core = types.ModuleType("homeassistant.core")
 
     class HomeAssistant:  # noqa: D401 - stub
-        """Placeholder; the client only stores the reference."""
+        """Placeholder; stores hass and passes it to async_get_clientsession."""
 
     core.HomeAssistant = HomeAssistant
 
@@ -75,10 +75,10 @@ def _install_ha_stubs() -> None:
 
 
 def _load_module():
-    """Load open_meteo.py with its relative imports of .const and .drift intact.
+    """Load open_meteo.py with relative imports of .const, .drift and .replay_doc intact.
 
     ``drift`` holds the package's one reading of a naive instant (round 11),
-    and imports nothing from the package and no Home Assistant module."""
+    importing only ``.const`` and no Home Assistant module."""
     _install_ha_stubs()
 
     pkg = types.ModuleType("hpo")

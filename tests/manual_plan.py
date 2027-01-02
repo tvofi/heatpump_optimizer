@@ -353,8 +353,8 @@ def test_boundaries(R: Results) -> None:
     ref = START
     two, three, four = (START + timedelta(hours=h) for h in (2, 3, 4))
 
-    # Slots given as datetime objects (a coordinator restore, a test caller)
-    # are taken as-is, not refused for not being ISO strings.
+    # Slots given as datetime objects are taken as-is, not refused for not
+    # being ISO strings.
     try:
         objs = parse_channel([{"start": two, "end": three}], ref)
     except ManualPlanError as err:
@@ -1214,9 +1214,8 @@ def test_naive_expiry(R: Results) -> None:
     # Coercing each operand towards the other gives them opposite awareness and
     # the comparison raises TypeError -- which is not a ManualPlanError, so it
     # escapes the service handler as an opaque crash instead of a clear message.
-    # An explicitly aware `now`: real Home Assistant hands out aware local
-    # times, while the test stub's clock is naive, and it is precisely the
-    # aware-now/naive-expiry pairing that raises.
+    # An explicitly aware `now`: real HA hands out aware local times and the
+    # stub clock is aware in UTC; this offset pins the aware-now/naive-expiry pairing.
     now = dt_util.now().replace(tzinfo=timezone(timedelta(hours=2)))
     naive_expiry = (now + timedelta(hours=9)).replace(tzinfo=None)
     slot_start = now + timedelta(hours=1)

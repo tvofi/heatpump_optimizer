@@ -217,8 +217,8 @@ except Exception as e:
     print(f"  FAIL room lift {type(e).__name__}: {e}")
 
 # -- #3616 R11-OUTSIDE-ROOMS-3B: the room lift named on the production solve ----
-# The note's cold day (winter_cold from 00:00): rooms.floor_limits' two halves
-# into SolveLimits. The plan is the margins' alone (invariant iii), and the
+# Cold day (winter_cold from 00:00): rooms.floor_limits' two halves into
+# SolveLimits. The room-lift names leave the power schedule unchanged, and the
 # floor steps only the lift holds are labelled room_floor.
 _R3_START = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
 

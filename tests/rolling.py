@@ -2,7 +2,7 @@
 
     PYTHONPATH=tests/hastub python tests/rolling.py
 
-Every other test solves once. That is not how the integration runs: it re-plans
+Most other tests solve once. That is not how the integration runs: it re-plans
 every half hour against a house whose real behaviour never quite matches the
 model, and it feeds the outcome back into learners that change the model.
 

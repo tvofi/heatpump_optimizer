@@ -4,7 +4,7 @@
 // tests/setup_qa_render.mjs carried a verbatim copy of an EARLIER
 // revision -- a dormant file whose whole value is being right when
 // someone reaches for it, drifting with every extension. One module
-// now owns the stub; both harnesses build it against their own
+// now owns the stub; each host harness builds it against its own
 // `document` (the stub's focus/blur track the active element on the
 // host's document, not a module-global).
 //

@@ -126,10 +126,9 @@ R.check(
 
 R.section("The COP guard, not a hole")
 
-# A record with no outdoor temperature folds to COP 0.0 through wood_fuel's
-# own _force_float, so this is reachable on a real payload, not a unit-test
-# contrivance. `price / cop` raises on a zero COP and would silently flip the
-# comparison on a negative one; cheaper_hour_count must SKIP such an hour.
+# A non-positive COP is handled defensively (`raw_heat_prices` returns None for
+# COP <= 0). `price / cop` raises on zero and flips sign on negative, so
+# cheaper_hour_count must SKIP such an hour.
 # The positive control beside it shows the guard is not rejecting every hour.
 from heatpump_optimizer.wood_fuel import cheaper_hour_count
 
@@ -655,8 +654,8 @@ if _Env is not None:
     )
 
 # The pump-heat price is the chart's space COP, heat_price.space_heat_cops: the
-# solve's space_cop derated at the step's space draw alone (#4001 carry 1; it
-# was the total draw, R10-PARTLOAD-RESIDUE). Driven through the coordinator's
+# solve's space_cop derated at space draw plus dhw_power_schedule where space
+# draw > 0. Driven through the coordinator's
 # one entry, ``wood_fuel_from_parts``, on production ``ThermalParameters``:
 # band 1-3 kW, derate 0.1, so a step drawing 3 kW of space heat delivers it at
 # COP 3 * 0.9 = 2.7. At 2.85 SEK/kWh the linear price is 0.95 (< wood's 1.0)

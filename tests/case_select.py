@@ -806,7 +806,7 @@ def merge_tables(base: str, ours: str, theirs: str) -> str:
         for key in ("blob", "header_hash"):
             e[key] = ts[key] if os_[key] == bs[key] else os_[key]
         # A merged entry is two recordings, so it describes no one text: `at` is
-        # cleared and `plan` runs the script whole until the nightly re-records it.
+        # cleared and `plan` runs the script whole until re-recorded.
         e["at"] = ts["at"] if os_ == bs else os_["at"] if ts == bs else ""
         e["header"] = sorted(set(os_["header"]) | set(ts["header"]))
         spans = {}

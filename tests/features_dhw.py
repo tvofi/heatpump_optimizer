@@ -3150,7 +3150,7 @@ R.check("recover owns again only a switch that reads on, and that once; one stil
         _al_back == (["switch.a", "switch.b", "switch.c"], ["switch.c", "switch.b"], ["switch.d"]), str(_al_back))
 
 
-# R12-SIMPLIFY-P08: the greedy planner walks the tank again before each purchase, whole.
+# R12-SIMPLIFY-P08: the greedy planner re-walks from walk_from (the last bought step) before each purchase.
 from unittest import mock as _gw_mk  # noqa: E402
 
 from heatpump_optimizer import dhw_planner as _gw_dp, optimizer as _gw_om  # noqa: E402

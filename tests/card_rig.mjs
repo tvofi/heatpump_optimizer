@@ -1,15 +1,13 @@
 // The shared rig for the Node card harnesses: tests/card.mjs,
-// tests/setup_qa_render.mjs and tests/card_drift.mjs.
+// tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs.
 //
 // Issue #101 taught the lesson once: the renderer carried a verbatim copy of
 // an EARLIER revision of card.mjs's DOM stub and drifted with every
 // extension. tests/dom_stub.mjs fixed that for the stub itself. This module
 // does the same for the rest of what a harness needs to run the card in
-// Node. That is the vm context with its window/document/localStorage/timer shims,
-// the plan-sensor states built from plan_view.py's payload, the three
-// setup-page topologies designers review, and the frozen clock. One copy,
-// three importers, so the markup gate and the test cannot disagree about
-// what the card was given.
+// Node: the vm context (window/document/localStorage/timer shims), plan-sensor
+// states from plan_view.py, the three setup topologies, and the frozen clock.
+// One copy, four importers, so markup gate and tests agree on card inputs.
 //
 // Not a test. Excluded from the "every script is wired" accounting in
 // tests/run.sh and from tests/closure.py's roster, like dom_stub.mjs.
