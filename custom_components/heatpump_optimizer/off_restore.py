@@ -82,7 +82,7 @@ from .inputs import number_reading, read_setpoint, reads_on, switch_reads
 from .log_latch import log_held
 from .pump_mode import MODES, resolve
 from .store import QuarantiningStore, load_mapping, save_held
-from .write_record import Standing, by_person, delivers_to
+from .write_record import Sent, Standing, by_person, delivers_to
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -797,6 +797,25 @@ def watch_change(
     entry.async_on_unload(_end)
 
 
+def watch_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str, standing: Callable[[], Standing | None]) -> None:
+    """:func:`watch_change` of an entity that is on or off (``inputs.reads_on``): 1.0 on, 0.0 off, None for neither."""
+    def shown(state: Any) -> float | None:
+        on = reads_on(getattr(state, "state", None), entity_id)
+        return None if on is None else float(on)
+    watch_change(hass, entry, entity_id, standing, shown, lambda: 0.0)
+
+
+async def tell_switch(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str, told: Standing, on: bool, write: Awaitable[Sent],
+) -> None:
+    """Await ``write``, which switches the entity ``on`` or off; ``told`` asks for it until it has landed or is held, and
+    where it is owed until the switch shows it or a person sets another value (:meth:`.Standing.saw`)."""
+    told.sending(float(on))
+    watch_switch(hass, entry, entity_id, lambda: told)
+    if await write is not Sent.OWED:
+        told.asked = None
+
+
 def _stop_switches(config: Any) -> dict[str, Restorer]:
     """The configured switches Home Assistant's stop gives back, by key."""
     made = {key: _restorer(key, config) for key in HOLDS if STOP in _exits(key)}
@@ -955,7 +974,7 @@ async def async_cycle(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, off: bool, stale: bool,
     cooling: bool = False,
 ) -> int:
-    """Once per cycle: give back what is still held while the optimizer has let go.
+    """Once per cycle, and each minute one is in flight: give back what is still held while the optimizer has let go.
 
     ``off`` (the mode is Off) gives every hold back, which retries one that
     failed at the mode change (D16-s3-04). ``stale`` (the plan is stale in a plan

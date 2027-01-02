@@ -188,7 +188,7 @@ from .const import (
     MODE_OFF,
     PUMP_DUTY_MODES,
     SOLVING_MODES,
-    SPACE_SETPOINT_WATER_UNITS,
+    SPACE_SETPOINT_WATER_UNITS, finite_float,
 )
 from .arbiter_record import (
     NIGHT_KEYS as _NIGHT_KEYS,
@@ -205,7 +205,6 @@ from .entry_config import EntryConfig
 from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
-from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     HOLD_KEYS as HOLD_KEYS, SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, as_held, cools, differs as _differs, entities as _entities,
@@ -1552,7 +1551,6 @@ def _lit(inp: ArbiterInputs, *keys: str) -> bool:
 
 def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime) -> duty_switch.SwitchContext:
     """This pass's readings that ``duty_switch`` judges a duty switch by."""
-    mode = held.written.get("mode")
     return duty_switch.SwitchContext(
         supply_on=not _pump_off(inp, held),
         plan_control=inp.mode in SOLVING_MODES and duty_mode(inp.config) == DUTY_CONTROL,
@@ -1561,8 +1559,9 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         boost_held=any(boosts.active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW)),
         electric_heat=_lit(inp, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY),
         fault=_lit(inp, CONF_HEAT_PUMP_FAULT_ENTITY),
+        frost_held=held.frost_holding,
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
-        mode_written_at=mode[1] if mode else None,
+        mode_written_at=held.written.get("mode", (None, None))[1],
         last_write_at=max((at for _value, at in held.written.values()), default=None),
         **duty_switch.approach_inputs(_reader(inp.hass, inp.config)),
     )
@@ -1733,6 +1732,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
     commands = mode == DUTY_CONTROL and not _pump_off(inp, held) and not _fault_stands(inp, held, faulted)
     served = _served(coord, inp, _step_duty(coord, inp, now), now) if commands else None
+    duty_switch.note_asked(rec, served, held.frost_holding)
     lapsed = commands and _leased(inp, held, served, now) != served
     # The ledger books a lapsed lease as the baseline it serves, but a dropped run (``_effective``) as planned: ``not-startable``.
     planned = None if lapsed and inp is booked else _step_duty(coord, booked, now)
@@ -1770,9 +1770,8 @@ def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
 
 
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
-    """The duty this pass serves, which its hot-water lease (:func:`_leased`) runs on: a both step's share, its
-    block dropped again; a frost hold is space past any block (it protects the unit); a sweep's hot-water
-    stand-down keeps ``duty`` (#3859)."""
+    """The duty this pass serves, which its hot-water lease (:func:`_leased`) runs on: a both step's share, its block dropped
+    again; a frost hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
     if state_for(coord).frost_holding:
         return "space"
     return boost.unblocked(boost.held_for(coord), duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
@@ -1880,7 +1879,8 @@ def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
 
 
 async def _send_supply(hass: Any, entity_id: str, on: float) -> Sent:
-    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id})
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
 
 
 async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> Sent:
@@ -1914,11 +1914,11 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
     A switch-on (``on`` with the switch reading off) writes the mode the
     step owes ahead of it (:func:`_lead_mode`); every other write is
     :func:`switch_supply` alone, as before. One that did not arrive is the
-    step tick's to send again (``ArbiterState.supply_owed``, D16-s2-02).
+    step tick's to send again (``ArbiterState.supply_told``, D16-s2-02).
     """
     await _lead_mode(coord, on)
-    sent = await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
-    state_for(coord).supply_owed = sent is Sent.OWED
+    await off_restore.tell_switch(coord.hass, coord.entry, entity_id, state_for(coord).supply_told, on, switch_supply(
+        coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason))
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
@@ -2022,6 +2022,8 @@ class SupplyWiring:
     #: The step-derived writers' one tail (:func:`run_writers`); returns
     #: whether a write is still owed.
     tail: Callable[..., Awaitable[bool]] | None = None
+    #: The cycle's hand-back, where a cycle is in flight (``coordinator._async_owed_back``).
+    owed_back: Callable[[], Awaitable[None]] | None = None
 
 
 def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetime | None = None) -> None:
@@ -2043,8 +2045,8 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
-    """At a step boundary, the step half (:func:`_step_writes`, every install, a
-    new step or a pending target), then the supply half (a switch configured).
+    """The hand-back owed while a cycle is in flight; then, at a step boundary, the step half (:func:`_step_writes`, every
+    install, a new step or a pending target), then the supply half (a switch configured).
     A tick that finds a tail holding the lock returns, so ticks never queue.
 
     The cycle writes once per interval, so a step change would otherwise
@@ -2052,6 +2054,8 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
     or one the cooling gate refused (``cooling_asked``) is written: an early
     cut-off holds until the next cycle, as ``early_cutoff`` documents.
     """
+    if wiring.owed_back is not None:  # ahead of the lock: a write that never returns holds it
+        await wiring.owed_back()
     now = now or dt_util.now()
     if held.tail_lock.locked():
         return  # the cycle's tail runs: the next minute decides again
@@ -2074,11 +2078,11 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
         on = _action_supply(inp)  # a held write the plan does not speak for
     if on is None:
         held.end_hold(now)  # a held write dies with its command, an owed one too
-        held.supply_owed = False
+        held.supply_told.asked = None
         return
     last, held.supply = held.supply[1], (step, on)
     if on != last or retry:
-        held.supply_owed = False  # unless this write says so again (:func:`write_supply`)
+        held.supply_told.asked = None  # unless this write asks again (:func:`write_supply`)
         await wiring.write(on)
 
 
@@ -2111,12 +2115,8 @@ async def step_transition(
 
 
 def _action_supply(inp: ArbiterInputs) -> bool | None:
-    """The action's supply where the cycle would write it in a plan mode, or ``None``.
-
-    The retry for a held write :func:`step_supply` gives no command for (an
-    empty plan): a mode left, a stale plan or no action drops it, as the
-    cycle would write nothing.
-    """
+    """The action's supply where the cycle would write it in a plan mode, or ``None``: the retry for a held write
+    :func:`step_supply` gives no command for (an empty plan). A mode left, a stale plan or no action drops it."""
     if inp.mode not in SOLVING_MODES or inp.plan_stale or not inp.action:
         return None
     return bool(inp.action.get("heat_pump_on"))

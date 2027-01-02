@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import time
 from collections import deque
+from collections.abc import Callable
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from .const import finite_float
 from .log_latch import log_held
 from .write_record import DAY_S, Sent, delivers_to
 
@@ -48,17 +50,30 @@ def owed(hass: Any, *targets: Any) -> Sent:
     return Sent.HELD if any(len(_raised(hass, str(target))) > RETRIES_PER_DAY for target in targets if target) else Sent.OWED
 
 
-async def call(hass: Any, domain: str, service: str, data: dict[str, Any]) -> Sent:
+def shows(state: Any, attribute: str, sent: float, tolerance: float) -> bool:
+    """Whether a set-point entity's ``state`` shows ``sent``: a thermostat in its ``temperature`` attribute, a number in the state."""
+    reads = finite_float(getattr(state, "attributes", {}).get(attribute, getattr(state, "state", None)))
+    return reads is not None and abs(reads - sent) <= tolerance
+
+
+async def call(
+    hass: Any, domain: str, service: str, data: dict[str, Any], arrived: Callable[[], bool] = lambda: False,
+) -> Sent:
     """Make one service call; :attr:`Sent.OWED`, and nothing called, where ``data``'s entity cannot hear it.
 
-    A call that raises raises here: the caller's restore, latch or form tells it.
+    A call that raises raises here: the caller's restore, latch or form tells it. One that raised and is in force
+    all the same (``arrived``: the entity reads the value sent) landed, so nobody sends it again over what happens next.
+    One that read the value before the call says nothing: it may be yet to show an earlier write this one takes back.
     """
     entity_id = data.get("entity_id")
     if entity_id is not None and not delivers_to(hass.states.get(entity_id)):
         return Sent.OWED
+    already = arrived()
     try:
         await hass.services.async_call(domain, service, data, blocking=True)
     except Exception:
+        if arrived() and not already:
+            return Sent.LANDED
         _note_raise(hass, str(entity_id or data.get("topic")))
         raise
     return Sent.LANDED
@@ -66,14 +81,14 @@ async def call(hass: Any, domain: str, service: str, data: dict[str, Any]) -> Se
 
 async def send_command(
     hass: Any, domain: str, service: str, data: dict[str, Any], *,
-    owner: Any, key: str, text: str, args: tuple[Any, ...] = (), trace: bool = False,
+    owner: Any, key: str, text: str, args: tuple[Any, ...] = (), trace: bool = False, arrived: Callable[[], bool] = lambda: False,
 ) -> Sent:
     """:func:`call` that never raises: a failure is :func:`owed`, logged once per ``owner`` and ``key`` while it lasts.
 
     ``text`` takes ``args`` and then the error; ``trace`` logs the start with its traceback.
     """
     try:
-        sent = await call(hass, domain, service, data)
+        sent = await call(hass, domain, service, data, arrived)
     except Exception as err:  # noqa: BLE001 - a device never breaks a cycle
         log_held(owner, key, True, text, *args, err, exc_info=err if trace else None)
         return owed(hass, data.get("entity_id") or data.get("topic"))

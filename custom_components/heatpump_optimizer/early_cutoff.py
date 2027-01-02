@@ -316,6 +316,8 @@ def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | 
     run = switch_age(switch, now)
     if run is None or run < MIN_ON:
         return "min_on"
+    if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_utc(now) - held.cut_at:
+        return "already_cut"  # it changed since the cut, so the off arrived late and what it reads now is somebody's
     if held.cycle_end is None or held.cycle_end - dt_util.as_utc(now) < MIN_OFF:
         return "min_off"
     return None

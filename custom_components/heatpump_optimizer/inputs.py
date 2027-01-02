@@ -89,7 +89,7 @@ from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
 from .rooms import RoomReading, usable_c
-from .write_door import call
+from .write_door import call, shows
 from .write_record import Sent, delivers_to
 from .zone_groups import ZoneGroupSpec
 
@@ -885,7 +885,8 @@ async def write_setpoint(hass: Any, entity_id: str, value: float) -> Sent:
     low, _high = _own_range(entity_id, state)
     if low is not None and sent < low:
         return Sent.HELD
-    return await call(hass, domain, service[0], {"entity_id": entity_id, service[1]: plain_number(sent)})
+    return await call(hass, domain, service[0], {"entity_id": entity_id, service[1]: plain_number(sent)},
+                      lambda: shows(hass.states.get(entity_id), service[1], sent, setpoint_step(hass, entity_id) / 2.0))
 
 
 def plain_number(value: float) -> float:

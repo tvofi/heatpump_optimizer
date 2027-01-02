@@ -5122,6 +5122,9 @@ class _BlockFloorCoord:
     def arbiter_inputs(self):
         return self._snap
 
+    def comfort_floors_c(self, now):
+        return (15.0,)  # the room rail holds the 15 degC guard
+
     def adopt_action(self, action):
         self._current_action = action
 
@@ -5325,6 +5328,7 @@ class _BlockMemStore:
         pass
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _BlockMemStore.saved.append(data)
 
     async def async_load(self):
@@ -16263,6 +16267,7 @@ _dhw_store_save = _dhw_store.async_save
 
 
 async def _dhw_capture_save(data, _save=_dhw_store_save):
+    data = data() if callable(data) else data
     _dhw_saved.append(dict(data))
     return await _save(data)
 
@@ -42493,7 +42498,7 @@ _ET_KEYS = {
     # The worker read deadline (a silent worker is reaped, not waited on).
     "process_worker_timeout": {"minutes"}, "process_worker_killed": set(),
     "update_failed": {"error"},
-    "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")},  # #3798
+    "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")}, "tibber_fetch_failed_several_homes": {"homes"},  # #3798, #5188
     # D10-s1-03: the refused token, through _raise_auth_failed.
     "tibber_auth_failed": {"status"},
     "debug_collect_inactive": {"entry_id"},
@@ -42935,7 +42940,7 @@ _ET_NOT_DRIVEN_HERE = set((
     "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
     "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
     "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout process_worker_killed "
-    "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
+    "tibber_fetch_failed_network tibber_fetch_failed_no_homes tibber_fetch_failed_several_homes "
     # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
     "manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
@@ -56944,7 +56949,7 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _t5_pump_fail = _t5_pumps(vvc_pump_entity="switch.vvc", fail=True)
 R.check(
     "a pump command that FAILED is not remembered as done",
-    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items()} == {}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items() if s.written is not None} == {}
     and _t5_pump_fail._t5_escaped is None,
     f"commanded {list(_circ.commanded(_t5_pump_fail.entry).items())!r}, escaped "
     f"{_t5_pump_fail._t5_escaped!r} -- recording before the call succeeds "
@@ -56958,7 +56963,7 @@ _t5_pump_plan = _t5_pumps(
 )
 R.check(
     "the space pump follows a solved plan, indexed from the plan's own clock",
-    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items()} == {"switch.space": True}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items() if s.written is not None} == {"switch.space": True}
     and _t5_pump_plan._t5_escaped is None,
     f"{list(_circ.commanded(_t5_pump_plan.entry).items())!r} from a plan heating at the "
     "current step -- the index comes from the plan's first timestamp against "
@@ -57680,6 +57685,7 @@ class _T6RaisingStore:
         raise RuntimeError("store unreadable")
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         raise RuntimeError("no space left on device")
 
 
@@ -59571,6 +59577,7 @@ class _G8BoostStore:
         pass
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _G8BoostStore.saved.append(data)
         if _G8BoostStore.raise_save:
             raise RuntimeError("read-only")
@@ -60057,6 +60064,43 @@ R.check(
     "revoked token diagnosable",
 )
 
+# #5188: no subscription on the first home: plan on the only one that has; never guess among several.
+def _g8_homes(*totals):
+    """A Tibber answer with one home per total; None is a home with no subscription, "x" a null home."""
+    return _g8_pm.prices_from_tibber_payload({"data": {"viewer": {"homes": [
+        None if t == "x" else {"currentSubscription": None if t is None else {"priceInfo": {
+            "today": [{"total": t, "startsAt": "2026-01-15T18:00:00+00:00"}]}},
+            "appNickname": "Nickname", "address": {"address1": "Street 1"}}
+        for t in totals]}}})
+
+
+def _g8_totals(parsed):
+    return parsed if isinstance(parsed, str) else [r["total"] for r in parsed]
+
+
+_g8_picked = [_g8_totals(_g8_homes(*h)) for h in (
+    (1.0, 2.0), (None, 2.0), (None, None, 3.0), ("x", 2.0), (1.0, None), (None, None))]
+_g8_several = _g8_homes(None, 2.0, 3.0)
+R.check(
+    "the first home with a subscription prices the plan as before, else the only home that has one (#5188)",
+    _g8_picked == [[1.0], [2.0], [3.0], [2.0], [1.0], []],
+    f"{_g8_picked}",
+)
+R.check(
+    "several other homes with a subscription: none is chosen, and the failure names their positions, "
+    "no name or address (#5188)",
+    isinstance(_g8_several, str) and _g8_several.kind == "several_homes"
+    and _g8_several.price_placeholders() == {"homes": "2, 3"}
+    and "Nickname" not in _g8_several and "Street" not in _g8_several,
+    f"{_g8_several!r}",
+)
+_g8_null = [_g8_pm.prices_from_tibber_payload(p) for p in ({"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"homes": None}}})]
+R.check(
+    "a null container in the Tibber answer names no home instead of raising (#5188)",
+    [getattr(p, "kind", p) for p in _g8_null] == ["no_homes"] * 3,
+    f"{_g8_null}",
+)
+
 # R5-D1-06 (#1297): the Tibber path copied `total` raw where the entity
 # path's `_raw_value` refuses non-finite and non-float values, so a hostile
 # or broken GraphQL answer landed "0.55"/None/dict/NaN totals in `_prices`,
@@ -60298,6 +60342,7 @@ class _G8TwoStore:
         return _G8TwoStore.payloads.get(self.key)
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _G8TwoStore.saves.append((self.key, data))
         if ("save", self.key) in _G8TwoStore.raise_on:
             raise RuntimeError(f"{self.key} store read-only")
@@ -62703,8 +62748,7 @@ class _G5HaServices(_HarnessFakeServices):
 
 def _g5_unit(observed=False, **config):
     service = _G5Service()
-    hass = SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service))
-    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call: _g5_door.call(hass, *call), service.read_state)
+    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call, hass=SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service)): _g5_door.call(hass, *call), service.read_state)
     switch.observed = observed
     return switch, service
 
@@ -66816,14 +66860,14 @@ async def _r11ar_again_scn(off):
     between that and cycle 2, whose action asks for the same things."""
     hass, entry, c, _written = await _r11ar_plant(idle=False)
     action = {"heat_pump_on": True, "displace_value": 2.0, "valve_target": 20.0}
-    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()})
+    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
     _r11ar_settle(hass)
     recorded = None
     if off:
         await c.async_set_mode(_R11AR_OFF, refresh=False)
         await _r11ar_cycle(c, 16)
         _r11ar_settle(hass)
-        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()})
+        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
     c._mode, c._current_action = _R11AR_AUTO, dict(action)
     c._freq_last_write = None  # no write inside the rate limit
@@ -67184,7 +67228,7 @@ async def _r11awc_release_scn(off):
         _r11ar_settle(hass)
         after = {
             "valve": c._valve_target.commanded_c, "freq": c._freq_watchdog.commanded,
-            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()},
+            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None},
             "arbiter": sorted(set(_r11awc_pa.state_for(c).written) - {"space_setpoint"}),
         }
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
@@ -67451,10 +67495,10 @@ async def _r11ar_pump_stale_scn(pump, field, entity):
     await _r11ar_circ.command(hass, entry, config, pump, False, "r")
     _r11ar_settle(hass)
     off = hass.states.get(entity).state
-    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
+    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_or.async_cycle(hass, entry, config, False, True)
     calls = _r11ar_settle(hass)
-    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}, _r11ar_n(calls, entity)
+    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}, _r11ar_n(calls, entity)
 
 
 _r11ar_ps = _r11ar_try(_r11ar_aio.run, _r11ar_pump_stale_scn(
@@ -67487,7 +67531,7 @@ async def _r11ar_failed_cmd_scn(fail):
     hass.services.async_call = call
     config = {"vvc_pump_entity": "switch.vvc_pump"}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
-    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
+    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
     return recorded, attempts
 
@@ -67515,7 +67559,7 @@ async def _r11ar_refused_arm_scn(busy):
     if busy:  # the key's restore is in flight: the arm is refused
         held.busy.add(_r11ar_circ.DHW)
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, False, "r")
-    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items()}
+    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
 
 
 def _r11ar_neutrals():
@@ -67579,20 +67623,18 @@ async def _r11ar_tail_scn(kind, last, target):
     """One write tail from ``last`` to ``target``: (its answer, the values sent)."""
     from heatpump_optimizer.freq_control import FrequencyWatchdog
     from heatpump_optimizer.mixing_valve import ValveTarget
-    from heatpump_optimizer.write_record import Sent, Standing
     sent = []
 
     async def arm():
         return True
 
     async def send(value):
-        sent.append(value)
-        return Sent.LANDED if kind == "freq" else None  # the valve's send answers None: written
+        return sent.append(value) or (_r11ar_circ.Sent.LANDED if kind == "freq" else None)  # the valve's send answers None: written
     if kind == "freq":
         tail = FrequencyWatchdog()
         tail.commanded = last
     else:
-        tail = ValveTarget(epsilon_k=0.5, standing=Standing(written=last))
+        tail = ValveTarget(epsilon_k=0.5, standing=_r11ar_circ.Standing(written=last))
     return bool(await tail.command(target, arm, send)), sent
 
 
@@ -68733,6 +68775,7 @@ R.check(
 
 class _PaBadStore:
     async def async_save(self, payload):
+        payload = payload() if callable(payload) else payload
         raise RuntimeError("disk full")
 
     async def async_load(self):
@@ -77300,6 +77343,7 @@ class _X62Store:
         return self.raw
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         self.saved.append(data)
 
 
@@ -86824,6 +86868,7 @@ class _LsPlanStore:
             await _ls_aio.shield(self.reading)
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         return None
 
 
@@ -89078,6 +89123,7 @@ class _BtSaveStore:
         self.real = real
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _bt_saves.append((self.real._key, self.real._version, data))
 
 
@@ -93099,7 +93145,7 @@ R.check(
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "carried", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "carried", "detach",
-                     "drop_run", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "drop_run", "heating_level_kw", "learned_payload", "note_asked", "note_charge", "note_mode_write", "note_pass", "planner_fields",
                      "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
@@ -96546,9 +96592,8 @@ R.check(
 # take it as the person's), and a written record becomes the dropped one.
 # Control: before each, the fact is held.
 _fb_wr_sent, _fb_wr_coord, _fb_wr_held = _fb_own([25.8], arm=False)
-_fb_wr_before = dict(_fb_wr_held.dropped)
+_fb_wr_before = dict(_fb_wr_held.dropped); _fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("25.0", attributes={"min": 15, "max": 45, "step": 0.1}))
-_fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
 _fb_aio.run(_fb_pa._write(_fb_wr_coord, _fb_wr_coord.arbiter_inputs(), "space_setpoint", 25.8, _FB_NOW))
 _fb_wr_written = _fb_wr_held.written.pop("space_setpoint", (None,))[0]
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("26.0", attributes={"min": 15, "max": 45, "step": 0.1}))
