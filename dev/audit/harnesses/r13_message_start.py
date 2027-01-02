@@ -29,7 +29,21 @@ import sys
 import tempfile
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[3]
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+REPO = Path(repo_root(__file__))
 DOMAIN = "heatpump_optimizer"
 CONFIG = """
 homeassistant: {{name: T, latitude: 59.3, longitude: 18.1, elevation: 20, unit_system: metric, time_zone: Europe/Stockholm, currency: EUR}}

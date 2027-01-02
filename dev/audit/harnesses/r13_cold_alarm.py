@@ -30,7 +30,21 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "custom_components"))
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+sys.path.insert(0, str(Path(repo_root(__file__)) / "custom_components"))
 from heatpump_optimizer import away, cold_watch, messages  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
 from heatpump_optimizer.zone_solver import ZoneComfort, zone_configs  # noqa: E402
