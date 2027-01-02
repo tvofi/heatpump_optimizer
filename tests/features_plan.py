@@ -10066,7 +10066,7 @@ def _mt_targets(state):
     """Per degree tile, the comfort target its solve reads now and at the return; then whether the cap tile's record is the solve's own."""
     bands, _ = _mt_solve_bands(_MtCfg(), _MtNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0), state)
     record, asked = _mt_coord.solve_record.SolveRecord(
-        _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None), []
+        _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None, None, None), []
     for turn in range(2):
         owner = _MtOwner(asked)
         _mt_tiles.rotation(owner).cursor = turn
@@ -12296,7 +12296,7 @@ R.check(
 _nz_back_cfg = _nz_replace(_nz_k4, **_nz_away.solve_bands(_nz_k4, _NZ_TANK, _nz_return)[0])
 _nz_rows = _nz_sd.away_floor_drops(_nz_back_cfg, _nz_hours, _nz_when, 3.0)
 _nz_drops = _nz_zs.zone_away_drops(_nz_banded(_nz_house(), _nz_return, (1.5,)), 3.0)
-_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
+_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None, None, None)
 _nz_tiled = []
 for _nz_ask in list(dict(_nz_tiles.specs(_nz_back_cfg, 6.0)).values())[:2]:
     _nz_cfg = _nz_whatif.scratch_copies(_nz_tiles.tile_base(_nz_rec, _nz_ask).config, _nz_k4_opt.model.params, _nz_ask)[0]

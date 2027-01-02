@@ -2195,10 +2195,8 @@ def _osb_diff(a, b, path=""):
 
 
 def _osb_pins(c):
-    from heatpump_optimizer.manual_plan import build_override
-    at = [(_OSB_T0 + _osb_td(hours=h)).isoformat() for h in (2, 5)]
-    c._manual_override = build_override(dhw_slots=None, space_slots=[dict(zip(("start", "end"), at))],
-                                        expires_at=_OSB_T0 + _osb_td(hours=12), now=_OSB_T0)
+    start, end, expiry = ((_OSB_T0 + _osb_td(hours=h)).isoformat() for h in (2, 5, 12))
+    c._manual_override = _osb_cm.ManualOverride.from_dict({"space_slots": [{"start": start, "end": end}], "dhw_slots": None, "expires_at": expiry})
 
 
 def _osb_free_heat(c):
@@ -2206,8 +2204,7 @@ def _osb_free_heat(c):
 
 
 def _osb_away(hours):
-    from heatpump_optimizer.away import AwayState
-    return lambda c: setattr(c, "_away_state", AwayState(
+    return lambda c: setattr(c, "_away_state", _osb_cm.away_mode.AwayState(
         active=True, setback_temperature=16.0, target_temperature=16.0, hours_until_return=hours,
         return_time=None if hours is None else _OSB_T0 + _osb_td(hours=hours)))
 
@@ -2556,8 +2553,6 @@ R.check(
 
 # The live plan reads the silent-mode sensors as it always did: a slot an older release stored as a list is unset, and hass remembers who polls.
 _OSB_SILENT = {"quiet_silent_windows": "13:00-20:00", "silent_mode_power_fraction": 0.9}
-from heatpump_optimizer.inputs import source_polls as _osb_polls  # noqa: E402
-
 _OSB_SLOTS = ("heat_pump_capacity_limited_entity", "heat_pump_power_entity", "compressor_freq_entity", "compressor_freq_sensor")
 
 
@@ -2570,11 +2565,12 @@ def _osb_cap(extra, state=None):
 def _osb_died(polled):
     """A pump drawing 4.2 kW whose silent flag went quiet on ``on`` 7 h ago; ``polled``: its source had been seen polling."""
     def state(c):
+        if polled:  # the live reader sees it repeat its state an hour before the last
+            c.hass.states.set("switch.silent", _OsbState("on", last_updated=_OSB_T0 - _osb_td(hours=8), last_reported=_OSB_T0 - _osb_td(hours=7)))
+            _osb_cm._live_reader(c).read_bool("heat_pump_capacity_limited_entity")
         for eid, value, hours, unit in (("switch.silent", "on", 7, None), ("sensor.kw", "4.2", 0, "kW")):
             at = _OSB_T0 - _osb_td(hours=hours)
             c.hass.states.set(eid, _OsbState(value, last_updated=at, last_reported=at, unit=unit))
-        if polled:
-            _osb_polls(c.hass, "switch.silent", _OsbState("on", last_updated=_OSB_T0 - _osb_td(hours=8), last_reported=_OSB_T0 - _osb_td(hours=7)))
     return state
 
 

@@ -9081,7 +9081,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.5) == [[1.0, 0.0], [0.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.0) == [[1.0, 1.0], [0.0, 4.0]])
 
-    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
+    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None, None, None)
     slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
     pins["a record is held for a slow solve, its other limits kept, and is itself for a quick one"] = (
         solve_lead.held_record(record, plan, five, 0.0) is record and slow.dhw_blocked and np.round(slow.held_kw, 6).tolist() == [[1.0], [4.0], [0.533333]])

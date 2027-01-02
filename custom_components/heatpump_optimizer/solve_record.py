@@ -111,8 +111,8 @@ class SolveRecord:
     #: plan this record solves so the arbiter maps it by the same band.
     band: draw_range.SolveBand
     #: What ``inputs`` was built from: an ask against this record is built from the same.
-    readings: SolveReadings | None = None
-    horizon: Any = None
+    readings: SolveReadings
+    horizon: Any
 
 
 def tariff_fields(
