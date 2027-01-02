@@ -20205,6 +20205,34 @@ def _r13_quick_solve_pins() -> dict:
     def gaps(track, floor, n):
         return om._floor_gaps(SimpleNamespace(sensor_trajectory=lambda _two: track), False, np.array(floor), n).tolist()
 
+    def priced(based, steady):
+        """Which solves one what-if of a house with a plan in force asks for, and what its whole solve is told of that plan."""
+        co, ran = _crp_mod(), []
+        plan = om.OptimizationResult(**{**vars(result(4, room_temp_trajectory=[21.0] * 5)), "slab_temp_trajectory": [], "prices": [1.0] * 4, "predicted_cost": 1.0,
+                                        "baseline_cost": 2.0, "predicted_savings": 0.0, "savings_percentage": 0.0, "optimal_setpoints": [], "status": "optimal"})
+        me, inputs = _CrpOwner(), om.SolveInputs(state=None, forecast=SimpleNamespace(prices=np.ones(4)))
+        params = om.ThermalParameters()
+        me.__dict__.update(hass=None, _optimization_result=plan, _away_state=None, _forecast_arrays=lambda _n: SimpleNamespace(prices=[1.0] * 4, has_min_prices=lambda: True),
+                           _solve_hubs=lambda _n, banded: (None, params, None),
+                           _whatif_solve=lambda *_a: (SimpleNamespace(model=SimpleNamespace(params=params)), inputs, 0.0))
+
+        async def off_loop(_hass, fn, *_args):
+            ran.append(fn.__name__)
+            return 3.0 if fn is co.whatif.reference_cost else (([0.0], 1.0), ([1.0], 1.0))
+
+        async def whole(_hass, _optimizer, told):
+            ran.append("whole from " + str(told.plan.heating.tolist()))
+            return plan
+
+        async def quiet(*_a):
+            return None
+
+        record = SimpleNamespace(config=None, params=params, inputs=inputs)
+        with mock.patch.multiple(co, _await_off_loop=off_loop, _await_optimize=whole, _publish_uncycled=quiet, _whatif_banded=lambda _s: False,
+                                 _capture_whatif=lambda *_a: SimpleNamespace(horizon_hours=1.0, dt_hours=0.25)):
+            asyncio.run(co.HeatPumpOptimizerCoordinator.async_simulate(me, {"target_temp": 22.0}, limited=False, base=record if based else None, steady=steady))
+        return ran
+
     return {
         "an hour-old plan is cut by four steps, and its end holds what it does a day before": at(1) == [*range(4, 96), *range(4)] and at(0) == day.tolist(),
         "the coldest room of a cut plan is known only as far as the plan reaches": (
@@ -20248,6 +20276,9 @@ def _r13_quick_solve_pins() -> dict:
             and held(5.0, 4.0, can=False) == (5.0, None, []) and held(np.inf, 4.0) == (np.inf, None, [])),
         "a quick answer is sure only where its solve ended well, dropped nothing and had no second source to choose": (
             [judged(), judged("failed (x)"), judged(dropped={"starts": 1}), judged(moved=False), judged(source="gas")] == [True, False, False, False, False]),
+        "a degree tile asks for the thermostat's cost alone; a card's ask and a steady one solve, from the plan in force (#5503)": (
+            [priced(True, False), priced(False, False), priced(True, True)]
+            == [["reference_cost"], ["whole from [1.0, 1.0, 1.0, 1.0]"], ["whole from [1.0, 1.0, 1.0, 1.0]", "reference_days"]]),
         "a plan's gaps under its floor leave the state it opens at out, and read as far as both go": (
             gaps([0.0, 20.0, 18.0], [19.0, 19.0], 2) == [-1.0, 1.0] and gaps([20.0, 18.0], [19.0, 19.0], 2) == [-1.0, 1.0] and gaps([0.0, 20.0, 18.0], [19.0], 2) == [-1.0]),
     }
