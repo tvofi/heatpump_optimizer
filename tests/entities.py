@@ -9297,7 +9297,19 @@ for _hyb, _tz, _wood, _dhw in _p3_cells:
         if [{k: sl[k] for k in _want[0]} for sl in _got] != (_want if _shown else []):
             _p3_bad.append(f"{_cell}: {_key} drew {_got} want shown={_shown}")
         _rest = {**_full, "slots": [sl for sl in _full["slots"] if sl["key"] != _key]}
-        if _rest != _bare:
+        if _key == const.CONF_COP_ENTITY:
+            _b_sg, _f_sg = _bare["sensor_gaps"], _rest["sensor_gaps"]
+            _only_cop = (
+                {k: v for k, v in _rest.items() if k != "sensor_gaps"} == {k: v for k, v in _bare.items() if k != "sensor_gaps"}
+                and len(_b_sg) == len(_f_sg)
+                and all(
+                    (a == b) or (a["key"] == b["key"] == const.CONF_POWER_ENTITY and a["loses"] != b["loses"] and "efficiency" not in b["loses"] and {k: v for k, v in a.items() if k != "loses"} == {k: v for k, v in b.items() if k != "loses"})
+                    for a, b in zip(_b_sg, _f_sg)
+                )
+            )
+            if not _only_cop:
+                _p3_bad.append(f"{_cell}: assigning {_key} moved more than its slot and power_entity COP wording")
+        elif _rest != _bare:
             _p3_bad.append(f"{_cell}: assigning {_key} moved more than its slot")
         if _shown and _ent not in topology.render_text_summary(_full):
             _p3_bad.append(f"{_cell}: {_key} is missing from the text summary")
@@ -9939,7 +9951,7 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _r13_TP  # noq
 
 
 def _adv_cycle(data, config, language="en"):
-    c = FakeCoordinator(data, _config=config, language=language)
+    c = FakeCoordinator(data, _config=config, language=language, entry=ENTRY)
     c._build_data_dict = lambda: dict(data)
     return coordinator_module._noted(c)
 
