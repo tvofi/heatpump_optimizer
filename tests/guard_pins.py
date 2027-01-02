@@ -17742,7 +17742,10 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     pos_12 = sh_pos.current(1.2)
     # Exact boundary pins: regulating edge (1604), open lb==0 no refresh (1606), open lb==active refresh (1614)
     sh_reg_edge = vs.ValveCurveShift()
-    sh_reg_edge.observe(38.0, 40.0, (20.6,), 23.0, 42.0, mode="manual", max_flow_c=70.0, now_h=0.0)
+    sh_reg_edge.observe(36.0, 42.0, (20.6,), 23.0, 40.0, mode="manual", max_flow_c=70.0, now_h=0.0)  # the tank 2 K over the curve
+    sh_gap_edge = vs.ValveCurveShift()
+    sh_gap_edge.observe(45.0, 50.0, (20.6,), 23.0, 40.0, mode="manual", max_flow_c=70.0, now_h=0.0)
+    sh_gap_edge.observe(41.0, 43.0, (20.6,), 23.0, 40.0, mode="manual", max_flow_c=70.0, now_h=0.1)  # the outlet 2 K under the tank
     sh_lb0 = vs.ValveCurveShift()
     sh_lb0.observe(27.0, 40.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0)
     sh_lb0.observe(30.0, 30.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0)
@@ -17757,6 +17760,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
         and abs(pos_01 - 9.0) < 1e-9
         and abs(pos_12 - 4.0) < 1e-9
         and abs(sh_reg_edge.current(0.0) - (-4.0)) < 1e-9
+        and abs(sh_gap_edge.current(0.1) - 1.0) < 1e-9
         and sh_lb0.updated_at_h == 0.0 and sh_lb0.current(1.0) == 0.0
         and abs(sh_eq.current(1.5) - 4.0) < 1e-9
     )
