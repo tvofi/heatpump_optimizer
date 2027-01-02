@@ -42,6 +42,7 @@ from .const import (
     CONF_HOUSE_RETURN_TEMP_ENTITY,
     CONF_HOUSE_SUPPLY_TEMP_ENTITY,
     CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_INDOOR_HUMIDITY_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
@@ -214,6 +215,8 @@ SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
      _SENSOR, _TEMPERATURE),
     (CONF_INDOOR_HUMIDITY_ENTITY, "upper_zone", "Indoor humidity", _SENSOR,
      _HUMIDITY),
+    (CONF_INDOOR_HUMIDITY_TEMP_ENTITY, "upper_zone", "Temperature beside the humidity sensor", _SENSOR,
+     _TEMPERATURE),
 ) + tuple(
     # The room-side heat sources (#4301 item 53f6faa5): drawn with the house
     # they heat, keyed by ``room_source`` so this table reads none of its
@@ -244,7 +247,7 @@ ASSIGNED_ONLY: frozenset[str] = frozenset({
     CONF_DHW_INLET_ENTITY,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     CONF_BUFFER_ROOM_TEMP_ENTITY,
-    CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_INDOOR_HUMIDITY_ENTITY, CONF_INDOOR_HUMIDITY_TEMP_ENTITY,
 })
 
 

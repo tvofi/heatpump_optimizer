@@ -100,6 +100,8 @@ SIZING_NOISE_HEADROOM_C = 0.15
 #: ``draw_range.DrawRange.ceiling``. The probe fits and adopts nothing.
 KIND_FIT = "fit"
 KIND_PROBE = "ceiling_probe"
+#: A command passes what the main fuse leaves only by more than this, kW: what a meter's reading wavers by.
+FUSE_SLACK_KW = 0.1
 #: Days between probes while the store has no learned top, and once it has.
 PROBE_DAYS_UNLEARNED = 7.0
 PROBE_DAYS_LEARNED = 30.0
@@ -1802,6 +1804,14 @@ def override_action(
     }
 
 
+def within_fuse(ident: SystemIdentification, override_kw: float | None, left_kw: float | None) -> float | None:
+    """The command, or ``None`` with the experiment stood down where the main fuse leaves less than it."""
+    if override_kw is not None and left_kw is not None and override_kw > left_kw + FUSE_SLACK_KW:
+        ident.stand_down("the main fuse leaves too little power")
+        override_kw = None
+    return override_kw
+
+
 def step_detached(
     experiment: "SystemIdentification", kwargs: dict[str, Any]
 ) -> tuple[dict[str, Any], float | None]:
@@ -1819,7 +1829,7 @@ def step_detached(
     return vars(experiment), override
 
 
-def hold_reason(signals: Any, frozen: str | None, config: Any, now: datetime) -> str | None:
+def hold_reason(signals: Any, frozen: str | None, config: Any, now: datetime, limit_kw: float | None = None) -> str | None:
     """Why a started or armed experiment stands down this cycle, or ``None``.
 
     #1523: the experiment is a heat-loss learner, so it stands down on the
@@ -1827,10 +1837,13 @@ def hold_reason(signals: Any, frozen: str | None, config: Any, now: datetime) ->
     window, an unusable or unconfigured room or outdoor reading) and on a mode
     that cannot heat. The room half is ``learner_room_unread``. R10-CEILING-PROBE:
     and in a quiet window, whose override the experiment would not honour.
-    ``config`` is ``None`` for a host that cannot show its entry.
+    ``config`` is ``None`` for a host that cannot show its entry. ``limit_kw`` is another automation's
+    limit on the pump, which an experiment's draw would pass.
     """
     if signals.space_blocked:
         return f"heat pump mode {signals.mode.label} cannot heat the house"
+    if limit_kw is not None:
+        return "another automation limits the heat pump's power"
     return frozen or learner_room_unread(config) or quiet_windows.quiet_reason(config or {}, now)
 
 
