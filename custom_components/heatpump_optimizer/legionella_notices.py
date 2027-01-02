@@ -217,20 +217,26 @@ def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, rai
     return refused
 
 
-def write_failed(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
-    """Say that a write to the switch raised; returns whether it stands."""
-    if switch.failed == raised:
+def write_failed(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool, runs: bool) -> bool:
+    """Say that a write to the switch raised; returns whether it stands.
+
+    A load that has sent none keeps what the load before said, while the cycle
+    ``runs`` under control: an ON is sent in a boost alone.
+    """
+    if switch.failed is None and switch.controlling and runs:
+        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id)
+    if bool(switch.failed) == raised:
         return raised
     # Not persistent: the write is retried every cycle, and the notice
     # goes with the first one that lands.
     set_issue(
         hass,
         "dhw_disinfection_write_failed",
-        switch.failed,
+        bool(switch.failed),
         placeholders={"entity_id": str(switch.failed_entity)},
         entry_id=entry_id,
     )
-    return switch.failed
+    return bool(switch.failed)
 
 
 def unverified(hass: HomeAssistant, entry_id: str, target: float) -> None:

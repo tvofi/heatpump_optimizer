@@ -13092,6 +13092,7 @@ _sf_two_up = {i[1]: i[2]["translation_placeholders"].get("of") for i in _sf_h.is
 _sf_issues.clear_issue(_sf_h, "cop_degradation", "b")
 _sf_one_up = _sf_ids(_sf_h)
 _sf_issues.set_issue(_sf_h, "cop_degradation", True, persistent=True, entry_id="b")
+_sf_issues.set_issue(_sf_h, "store_version_heatpump_optimizer_a_ledger", True)
 _sf_issues._STANDING.pop(_sf_h)  # a restart: the registry's rows come back, this module's memory does not
 _sf_issues.withdraw(_sf_h, "a")
 R.check(
@@ -13100,7 +13101,7 @@ R.check(
     and _sf_one_up == ["cop_degradation_a", "scenario_external_offer"], f"{_sf_two_up} {_sf_one_up}",
 )
 R.check(
-    "D10-s2-01: a deleted entry's notices go with it, one raised before the last restart too; another entry's and the "
+    "D10-s2-01: a deleted entry's notices go with it, one of its stores' and one raised before the last restart too; another entry's and the "
     "domain's stay",
     _sf_ids(_sf_h) == ["cop_degradation_b", "scenario_external_offer"], f"{_sf_ids(_sf_h)}",
 )
@@ -13191,11 +13192,15 @@ R.check("a reload that hands over a payload without a plan keeps the no-plan not
         "control: with a plan, neither", _sf_firsts == [(True, [3600.0]), (False, [])], f"{_sf_firsts}")
 
 
+_SF_LATCHED = ("accuracy_drift", "cop_degradation", "freq_watchdog", "dhw_disinfection_switch_lost_switch.x",
+               "dhw_legionella_unreachable", "dhw_legionella_unverified")
+
+
 def _sf_borne_out(stands):
     """The adopted notices left once an entry has read stores in which each latch stands, or none does."""
     coord = _sf_coord(entry_id="l", dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=True,
                       heat_pump_power_entity="sensor.p", heat_pump_thermal_power_entity="sensor.q")
-    for issue_id in ("accuracy_drift", "cop_degradation", "freq_watchdog", "dhw_disinfection_switch_lost_switch.x"):
+    for issue_id in _SF_LATCHED:
         _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, entry_id="l")
     coord._learned.cop_health_cusum.tripped = coord._snapshot_ring.alarmed = coord._freq_fallback = stands
 
@@ -13203,7 +13208,7 @@ def _sf_borne_out(stands):
         """The document holds the latches set above."""
 
     async def record():
-        return {"disinfection_lost": ["switch.x"] if stands else []}
+        return {"disinfection_lost": ["switch.x"], "last_attempt": "2026-01-02T00:00:00+00:00"} if stands else {}
     coord._learned.async_load, coord._legionella.store.async_load = learned, record
     for load in (_sf_coordinator._async_start_learned(coord), coord._async_load_snapshots(), coord._legionella.async_load()):
         _fl_aio.run(load)
@@ -13214,7 +13219,7 @@ _sf_borne = {stands: _sf_borne_out(stands) for stands in (True, False)}
 R.check(
     "a notice handed to an entry whose own stores do not bear it out goes when they are read; null control: one whose "
     "latch stands stays",
-    _sf_borne == {True: ["accuracy_drift", "cop_degradation", "dhw_disinfection_switch_lost_switch.x", "freq_watchdog"], False: []},
+    _sf_borne == {True: sorted(_SF_LATCHED), False: []},
     f"{_sf_borne}",
 )
 
@@ -13222,7 +13227,7 @@ R.check(
 #: "stored", the evidence or the notice itself is stored; "domain", no entry's; else the word that keeps it.
 _SF_LIVES = {
     **dict.fromkeys((
-        "combi_store_layered", "dhw_disinfection_write_failed", "dhw_legionella_above_setpoint", "dhw_legionella_mode_blocked",
+        "combi_store_layered", "dhw_legionella_above_setpoint", "dhw_legionella_mode_blocked",
         "dhw_legionella_off_step", "dhw_minimum_above_start", "dhw_setpoint_below_disinfection", "dhw_setpoint_maximum_too_low",
         "emitter_kind_unknown", "plan_below_comfort_floor", "plan_below_hot_water_floor", "price_currency_mismatch",
         "price_feed_stale", "price_unit_unrecognised", "pump_fault_hold", "quiet_silent_not_enforced", "space_setpoint_unreadable"), "cycle"),
@@ -13231,7 +13236,8 @@ _SF_LIVES = {
         "dhw_legionella_unreachable", "dhw_legionella_unverified", "freq_watchdog", "grid_fee_magnitude", "grid_fee_sign",
         "lower_floor_modelled", "setup_check", "solve_failures", "solve_worker_fallback", "valve_target_above_comfort"), "stored"),
     "scenario_external_offer": "domain", "store_version": "domain",
-    "dhw_disinfection_reverted": '"dhw_disinfection_reverted"', "floor_return_silent": "ISSUE_FLOOR_RETURN_SILENT",
+    "dhw_disinfection_reverted": '"dhw_disinfection_reverted"', "dhw_disinfection_write_failed": '"dhw_disinfection_write_failed"',
+    "floor_return_silent": "ISSUE_FLOOR_RETURN_SILENT",
     "no_plan_after_start": "ISSUE_UNPLANNED", "pump_mode_cooling": "ISSUE_COOLING", "pump_mode_cooling_kept": "ISSUE_RETURN",
     "pump_mode_unreadable": '"pump_mode_unreadable"', "pump_write_ignored": "ISSUE_IGNORED", "solve_shortened": '"solve_shortened"',
 }
@@ -13241,7 +13247,7 @@ _sf_keeps = {how for how in _SF_LIVES.values() if how not in ("cycle", "stored",
 R.check(
     "reload census: every notice says how it outlives a reload, none is listed in vain, and each whose evidence takes "
     "longer than a cycle has a writer that keeps it",
-    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 8
+    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 9
     and all(_sf_re.search(rf"\bkeep\([\w.]+, {how}, ", _sf_pkg) for how in _sf_keeps),
     f"{[k for k, v in _sf_stem.items() if v is None]} {set(_SF_LIVES) - set(_sf_stem.values())} "
     f"{[h for h in _sf_keeps if not _sf_re.search(rf'{chr(92)}bkeep{chr(92)}([{chr(92)}w.]+, {h}, ', _sf_pkg)]}",
@@ -13267,6 +13273,7 @@ def _sf_hold(pump, taken):
     _sf_arb.state_for(pump).written = {slot: (value, now - _sf_td(hours=1)) for slot, value in taken.items()}
     _sf_arb._settled, _sf_arb._observed = (lambda *_a: True), (lambda _inp, slot: taken[slot])
     try:
+        _sf_arb._keep_ignored(pump.arbiter_inputs(), _sf_arb.state_for(pump))
         _sf_arb.hold(pump, now)
     finally:
         _sf_arb._settled, _sf_arb._observed = real
@@ -13275,7 +13282,8 @@ def _sf_hold(pump, taken):
 def _sf_slot_cleared(config):
     """Whether the ignored-write notice on the hot-water set-point is up, one pass after a reload onto ``config``."""
     hass = _SfHass({})
-    _sf_issues.set_issue(hass, "pump_write_ignored", True, placeholders={"entity": "number.dhw"}, entry_id="k")
+    entity = config.get("heat_pump_capacity_limited_entity", "number.dhw")
+    _sf_issues.set_issue(hass, "pump_write_ignored", True, placeholders={"entity": entity}, entry_id="k")
     _sf_issues.release(hass, "k")
     _sf_hold(_SfPump(hass, config), {})
     _sf_issues.clear_unraised(hass, "k")
@@ -13283,9 +13291,10 @@ def _sf_slot_cleared(config):
 
 
 _sf_slotted = [_sf_slot_cleared(config) for config in (
-    _SF_SLOTS, {"space_setpoint_entity": "number.space"}, {"dhw_setpoint_entity": "number.other"}, {"space_setpoint_entity": "number.dhw"})]
-R.check("an ignored write's notice goes once no slot names its entity; null control: while one does, it stands",
-        _sf_slotted == [True, False, False, True], f"{_sf_slotted}")
+    _SF_SLOTS, {"space_setpoint_entity": "number.space"}, {"dhw_setpoint_entity": "number.other"}, {"space_setpoint_entity": "number.dhw"},
+    {"heat_pump_capacity_limited_entity": "switch.silent", "quiet_silent_windows": "22:00-06:00"}, {"heat_pump_capacity_limited_entity": "switch.silent"})]
+R.check("an ignored write's notice goes once no slot names its entity, or a silent slot has no window left; null control: "
+        "while the settings write it, it stands", _sf_slotted == [True, False, False, True, True, False], f"{_sf_slotted}")
 
 
 def _sf_kept_by():
@@ -13318,8 +13327,16 @@ def _sf_kept_by():
             raised[0] = _sf_notices.reverted(hass, "k", switch, raised[0], runs or not good)
         return step
 
+    def failed(hass, runs=True):
+        raised = [False]
+
+        def step(good):
+            switch = _SfNS(controlling=True, failed=False if good and runs else None, failed_entity=None)
+            raised[0] = _sf_notices.write_failed(hass, "k", switch, raised[0], runs or not good)
+        return step
+
     def cooling(hass):
-        held, inp = _sf_arb.ArbiterState(), _SfNS(hass=hass, config={}, entry_id="k")
+        held, inp = _sf_arb.ArbiterState(), _SfNS(hass=hass, config={}, entry_id="k", mode="auto")
 
         def step(good):
             real = _sf_supply.cooling_mode
@@ -13341,7 +13358,8 @@ def _sf_kept_by():
         pump = _SfPump(hass)
         return lambda good: _sf_hold(pump, {"space_setpoint": 21.0, **({"dhw_setpoint": 50.0} if good else {})})
 
-    return {"dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "floor_return_silent": floor, "solve_shortened": shortened,
+    return {"dhw_disinfection_write_failed": failed, "dhw_disinfection_write_failed, the cycle off": lambda hass: failed(hass, False),
+            "dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "floor_return_silent": floor, "solve_shortened": shortened,
             "no_plan_after_start": unplanned, "dhw_disinfection_reverted": refused, "pump_mode_cooling": cooling,
             "pump_mode_cooling_kept": returned, "pump_write_ignored": ignored}
 
@@ -13364,7 +13382,7 @@ _sf_slows = {key: tuple(_sf_slow(key.split(",")[0], writer, up) for up in (True,
 R.check(
     "a notice whose evidence takes longer than a cycle stands over a reload until a reading says the cause is gone; "
     "null control: where none stood, none is raised",
-    len(_sf_slows) == 9 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
+    len(_sf_slows) == 11 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
 )
 R.check("and one no writer keeps goes with the first whole cycle",
         _sf_slow("price_feed_stale", lambda hass: lambda good: None, True) == (False, False, False))

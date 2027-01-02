@@ -414,6 +414,8 @@ class LegionellaGuard:
         try:
             self._adopt(read_record(await self.store.async_load() or {}))
             clear_found_switches(self.hass, self.entry_id, self.disinfect.lost)
+            if self.attempt is None:  # no cycle of this entry fell short: an adopted notice speaks of another's
+                self.clear_attempt_notices()
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
         if self.anchor is None:
@@ -665,11 +667,12 @@ class LegionellaGuard:
         changed = (switch.dump(), self.switch_latched) != self._switch_saved
         if changed:
             await self.async_save()
+        runs = self._params().legionella_cycle_active
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
-                self.hass, self.entry_id, switch, self.reverted_notice, self._params().legionella_cycle_active)
+                self.hass, self.entry_id, switch, self.reverted_notice, runs)
         self.write_failed_notice = legionella_notices.write_failed(
-            self.hass, self.entry_id, switch, self.write_failed_notice)
+            self.hass, self.entry_id, switch, self.write_failed_notice, runs)
         return changed
 
     async def async_release_switch(self) -> None:

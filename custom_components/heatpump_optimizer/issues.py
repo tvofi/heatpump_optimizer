@@ -308,9 +308,8 @@ def clear_unraised(hass: Any, entry_id: str) -> None:
 
 def withdraw(hass: Any, entry_id: str) -> None:
     """Clear every notice of an entry being deleted, one restored from before a restart too."""
-    suffix = notice_id("", entry_id)
     for domain, issue_id in tuple(ir.async_get(hass).issues):
-        if domain == DOMAIN and issue_id.endswith(suffix):
+        if domain == DOMAIN and f"_{entry_id}_" in f"{issue_id}_":  # a store's notice names its entry midway
             clear_issue(hass, issue_id)
     _STANDING.get(hass, {}).pop(entry_id, None)
 

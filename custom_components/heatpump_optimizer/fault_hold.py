@@ -20,8 +20,7 @@ Off clears it, so the first consult after On re-seeds it from the entity's
 
 **The one writer of the latch and of the ``pump_fault_hold`` repair**; every
 writer that suspends itself consults :func:`holding` or :func:`gate`. The
-repair is one domain-wide id, as ``pump_write_ignored`` is: it is cleared only
-when no entry holds. The solver keeps planning; only actuation stops.
+repair is the entry's own. The solver keeps planning; only actuation stops.
 """
 from __future__ import annotations
 
