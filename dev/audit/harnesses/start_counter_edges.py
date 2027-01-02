@@ -51,6 +51,8 @@ EXPECTED RESULT s7r_real=6
 The expected values are the head's, the refresh-held start (owner ruling D1);
 the base without it reads s7_60s, s7_30s, s7r_60s and s7r_30s 5 and the rest
 the same.
+
+Frozen evidence: _current_action is now a property with no setter, so it raises.
 """
 from __future__ import annotations
 
