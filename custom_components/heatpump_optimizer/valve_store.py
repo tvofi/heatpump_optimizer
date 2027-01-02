@@ -1181,7 +1181,7 @@ def _lifted_delivery(
         return got
     unaided = nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores
     return _at_one_water(got, np.array(asked), node, flow_set, unaided, behind,
-                         lambda d: tank_bounded_draw(d, charge, loss, circuits.c_buf, T_buf, floor_temp, dt_hours))
+                         lambda d: tank_bounded_draw(d, charge, loss, circuits.c_buf, tanks[0], np.minimum.reduce(node), dt_hours))
 
 
 def nzone_valve_delivery(
