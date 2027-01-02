@@ -517,10 +517,10 @@ def delivered_band(
         for when in utc_step_starts(now, 96, timedelta(minutes=15)))
 
 
-def floor_widening(economy: bool, learned: Any, config: EntryConfig) -> tuple[float, ...]:
+def floor_widening(economy: bool, window_open: bool, config: EntryConfig) -> tuple[float, ...]:
     """Economy's wider band, then #26's (gated) open-window relax: while
     a window is detected open, holding the comfort floor heats the street."""
-    relax = learned.vent_cusum.tripped and config.open_window_relax_enabled
+    relax = window_open and config.open_window_relax_enabled
     return tuple(by for on, by in (
         (economy, ECONOMY_MIN_TEMP_WIDENING),
         (relax, OPEN_WINDOW_RELAX_C),

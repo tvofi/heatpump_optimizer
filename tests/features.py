@@ -21843,7 +21843,7 @@ R.check(
     0
     < _run_src.find("open_window_relax_enabled")
     < _run_src.find("OPEN_WINDOW_RELAX_C")
-    and "learned.vent_cusum.tripped" in _run_src
+    and "_learned.vent_cusum.tripped" in _hubs_src
     and 0 < _hubs_src.find("if banded:") < _hubs_src.find("away_mode.floor_widening("),
     "dropping the config gate or applying the relax outside a solve's bands "
     "must fail here, not in a February install",

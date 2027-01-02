@@ -3991,7 +3991,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if banded:
             config_bands, dhw_bands = away_mode.solve_bands(
                 ctx._opt_config, ctx._thermal_params, self._away_state,
-                away_mode.floor_widening(self._mode == MODE_ECONOMY, self._learned, ctx._config),
+                away_mode.floor_widening(self._mode == MODE_ECONOMY, self._learned.vent_cusum.tripped, ctx._config),
             )
         config = replace(
             copy.deepcopy(ctx._opt_config),
@@ -5656,7 +5656,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **rooms.zones_published(ctx._thermal_params, ctx._current_state, away_mode.held_at(ctx._opt_config, ctx._thermal_params, self._away_state, away_mode.floor_widening(self._mode == MODE_ECONOMY, self._learned, ctx._config), away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()), dt_util.now()), dt_util.now(), self._learned.group_readings, room_record.report_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **rooms.zones_published(ctx._thermal_params, ctx._current_state, away_mode.held_at(ctx._opt_config, ctx._thermal_params, self._away_state, away_mode.floor_widening(self._mode == MODE_ECONOMY, self._learned.vent_cusum.tripped, ctx._config), away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()), dt_util.now()), dt_util.now(), self._learned.group_readings, room_record.report_of(self)), **_fold_away(self._away_state, ctx._opt_config),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
