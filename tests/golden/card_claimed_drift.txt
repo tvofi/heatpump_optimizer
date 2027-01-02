@@ -30,56 +30,60 @@
 # between attributes, in 49 states (the 48 of before and advisor_feedback). editor_schema does not move.
 # This branch holds R13-CARD-DRAWINGS too: against a base without it, every state also carries that group's style
 # sheet, the setup pages its frame and savings_page its replay.
-no_plan  # the style sheet only: the what-if status words bring their ground, the drawing takes the plot's
-no_plan_expanded  # the style sheet, and blanks between the attributes of the dialog's buttons
-plan_inline  # the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
-plan_inline_sv  # decimal commas for a Swedish reader; the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
-plan_short_window  # the chart and the style sheet as in plan_inline
-custom_title_currency  # the chart and the style sheet as in plan_inline
-hidden_series  # the chart and the style sheet as in plan_inline
-score_open  # the chart and the style sheet as in plan_inline
-expanded_plan  # the chart as in plan_inline, in both copies; the style sheet; blanks between button attributes
-what_if_off  # as in expanded_plan
-expanded_zoomed  # as in expanded_plan
-draft_dirty_menu_open  # as in expanded_plan
-draft_mid_drag  # as in expanded_plan
-whatif_edited  # as in expanded_plan
-whatif_weekly  # as in expanded_plan
-override_active  # as in expanded_plan
-shared_steps  # as in expanded_plan
-shared_steps_hover  # the hovered price with two decimals; the rest as in expanded_plan
-tooltip_hover  # the hovered price with two decimals; the rest as in expanded_plan
-coarse_pointer  # as in expanded_plan
-reduced_motion  # the chart and the style sheet as in plan_inline
-setup_single_buffer  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-setup_two_tank  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-setup_coil  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-advisor_page  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-savings_page  # percents one way, line names with their capitals, the replay's hours in the reader's clock, amounts kept on one line; the style sheet; blanks between button attributes
-savings_empty  # the style sheet, and blanks between the attributes of the dialog's buttons
-health_page  # the chart and the style sheet as in plan_inline; blanks between button attributes
-setup_not_published  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-picker_open_filtered  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
-wood_alert  # the chart and the style sheet as in plan_inline
-wood_lane  # the chart and the style sheet as in plan_inline
-wood_whatif  # as in expanded_plan
-away_toggle  # as in expanded_plan
-away_return  # as in expanded_plan
-away_status  # as in expanded_plan
-boost_off  # the chart and the style sheet as in plan_inline
-boost_running  # the chart and the style sheet as in plan_inline
-boost_expiring  # the chart and the style sheet as in plan_inline
-boost_no_dhw  # the chart and the style sheet as in plan_inline
-boost_running_sv  # decimal commas for a Swedish reader; the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet
-history_panned  # as in expanded_plan
-history_deep_panned  # as in expanded_plan
-history_no_power  # as in expanded_plan
-history_unavailable  # as in expanded_plan
-history_pending  # as in expanded_plan
+# R13-CARD-HOUSE, step 2, is on this branch too: the card stands between one left and one right edge. Every state carries
+# its style sheet. A chart's plot starts after its widest number and ends at the page's edge, with the lanes' names over
+# their bars and the reading of now at the unit line's other end. Against a base with the two groups above, every state
+# below moves for that alone.
+no_plan  # the style sheet only: the what-if status words bring their ground, the drawing takes the plot's; the edges of R13-CARD-HOUSE step 2 in it
+no_plan_expanded  # the style sheet, and blanks between the attributes of the dialog's buttons; the edges of R13-CARD-HOUSE step 2 in it
+plan_inline  # the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet; the chart's edges and lane names
+plan_inline_sv  # decimal commas for a Swedish reader; the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet; the chart's edges and lane names
+plan_short_window  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+custom_title_currency  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+hidden_series  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+score_open  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+expanded_plan  # the chart as in plan_inline, in both copies; the style sheet; blanks between button attributes; the chart's edges and lane names
+what_if_off  # as in expanded_plan; the chart's edges and lane names
+expanded_zoomed  # as in expanded_plan; the chart's edges and lane names
+draft_dirty_menu_open  # as in expanded_plan; the chart's edges and lane names
+draft_mid_drag  # as in expanded_plan; the chart's edges and lane names
+whatif_edited  # as in expanded_plan; the chart's edges and lane names; the editor's rows in columns, its zoom buttons in a row of their own
+whatif_weekly  # as in expanded_plan; the chart's edges and lane names
+override_active  # as in expanded_plan; the chart's edges and lane names
+shared_steps  # as in expanded_plan; the chart's edges and lane names
+shared_steps_hover  # the hovered price with two decimals; the rest as in expanded_plan; the chart's edges and lane names
+tooltip_hover  # the hovered price with two decimals; the rest as in expanded_plan; the chart's edges and lane names
+coarse_pointer  # as in expanded_plan; the chart's edges and lane names
+reduced_motion  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+setup_single_buffer  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+setup_two_tank  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+setup_coil  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+advisor_page  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the unpriced rows' class
+savings_page  # percents one way, line names with their capitals, the replay's hours in the reader's clock, amounts kept on one line; the style sheet; blanks between button attributes; the chart's edges and lane names; the table in a scroll box of its own
+savings_empty  # the style sheet, and blanks between the attributes of the dialog's buttons; the edges of R13-CARD-HOUSE step 2 in it
+health_page  # the chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+setup_not_published  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+picker_open_filtered  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+wood_alert  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+wood_lane  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+wood_whatif  # as in expanded_plan; the chart's edges and lane names; the wood fire's fields named and in columns
+away_toggle  # as in expanded_plan; the chart's edges and lane names
+away_return  # as in expanded_plan; the chart's edges and lane names
+away_status  # as in expanded_plan; the chart's edges and lane names
+boost_off  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+boost_running  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+boost_expiring  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+boost_no_dhw  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
+boost_running_sv  # decimal commas for a Swedish reader; the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet; the chart's edges and lane names
+history_panned  # as in expanded_plan; the chart's edges and lane names
+history_deep_panned  # as in expanded_plan; the chart's edges and lane names
+history_no_power  # as in expanded_plan; the chart's edges and lane names
+history_unavailable  # as in expanded_plan; the chart's edges and lane names
+history_pending  # as in expanded_plan; the chart's edges and lane names
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
 # series (heat_source). Every rendered card state's <style> gains its colour token
