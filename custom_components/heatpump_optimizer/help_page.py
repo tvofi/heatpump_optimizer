@@ -186,8 +186,6 @@ def _group_facts(src: PageSource, cfg: EntryConfig, now: datetime) -> dict[str, 
     """
     out: dict[str, Any] = {"house_group_floor": None, "room_floors": {}, "groups": []}
     groups, config, hour = src.inputs.params.zone_groups, src.inputs.opt_config, now.hour + now.minute / 60
-    if not groups:
-        return out
     floors = {
         zone.group_id: round(float(own.in_force_at(now).get_temp_bounds(hour, now)[0]), 2)
         for zone, own in zip(config.zones, zone_configs(config))
@@ -289,7 +287,7 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
-        data["plan_age_minutes"] = max(0.0, age / 60.0)
+        data["plan_age_minutes"] = age / 60.0
         if src.stale_limit_min is not None:
             data["plan_stale"] = data["plan_age_minutes"] > src.stale_limit_min
     facts = _facts(src)
