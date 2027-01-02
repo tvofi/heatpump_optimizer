@@ -29,6 +29,7 @@ Of the 50 golden plans the nine with a mixing valve move and 41 are identical. T
 
 - The first figure leaves a plan's quarter-hour steps longer against a small tank, because weaker emitters seem to drain it slower; the first build was up to 12 K off on 20 to 50 l. The step count now never falls under the one the pump's rating gives. The worst difference between quarter-hour and half-minute steps, 48 houses, predecessor and now: 35 l 0.1 and 0.4 K, 50 l 2.1 and 0.9, 100 l 2.4 and 2.7, 300 l 2.5 and 1.5, 750 l 1.4 and 1.5.
 - With a tank the hold schedule of the valve is proposed as before and loses more often: weaker emitters cannot make good the held hours. In the fixture of `tests/features.py` the objective is 162.3 held against 161.8 not held. On emitters that match the rating the schedule is adopted as before, which that fixture now states.
+- A large tank pays where prices spread, more than before when it starts at the temperature the emitters ask for: 8.2 and 17.2 SEK a day on the typical and the extreme day of `tests/backtest.py`, and nothing at a flat price (2.2, 5.0 and 1.3 from 25 °C before). From 25 °C it now loses 5.8 and 15.8: the emitters need about 40 °C, so the first hours are a warm-up at any price. The backtest's tanks start at 40 °C for that reason.
 - The written ceiling can now lie under what the rating's curve asks. `tests/features_model.py` states it. In the six such cells of the design review's grid the pump gives out first.
 - Hand-computed valve checks in `tests/features.py` compute with the rating. They now name it (`emitters_rated`), and no expected number in them changed but four digests of the savings' reference.
 - The thermostat the savings are compared with runs on the same emitters, so `REFERENCE_BASIS` goes from 7 to 8. As at each such step, a month that opened under the old basis keeps its two columns and states no saving, in every house.
@@ -41,7 +42,7 @@ Of the 50 golden plans the nine with a mixing valve move and 41 are identical. T
 
 ## Mutation proof
 
-Each of the 76 new guards, bounds, clamps and returns was broken on its own. Every one turns a check of `tests/guard_pins.py` red (`_emitter_known_pins`, 31 checks), and the ledger rows are in `tests/mutation_ledger/killed_by/`. Examples:
+Each of the 77 new guards, bounds, clamps and returns was broken on its own. Every one turns a check of `tests/guard_pins.py` red (`_emitter_known_pins`, 31 checks), and the ledger rows are in `tests/mutation_ledger/killed_by/`. Examples:
 
 - the weaker figure replaced by the nameplate in `start_uas`: "emitters.start_uas: the whole zone on the figure that sums to less ..."
 - the count rule off in the emitter record's load: "emitter_learning.load: a record nothing counts behind gives way ..."

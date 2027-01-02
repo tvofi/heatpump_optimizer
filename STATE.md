@@ -8,6 +8,6 @@ Found on the way and cured: a small tank's steps grew coarser with the weaker fi
 
 Measured on the tree before the last merge: guard_pins green; 9 golden plans move, 41 identical; finder's harness 0.00 to 16.54 kWh; dS +0.0000; budgets paid.
 
-Next: the suites again on the merged tree, the gate, closures, pins of mutants, two clean commits (coordinator.py with slab_seed.py last), RESULT.md, BODY.md, TITLE.txt.
+Next: live review E2 (a loss learned on the old figure is paid twice after the update) is being cured by reopening its trust; then the whole suite once more, closures, two clean commits, RESULT.md.
 
 Ruled out: a golden `valve_floor_fits_pump` (only the canonical box may record one; a check compares the two plans in one process instead); the nameplate's share for a replayed group by rewriting `emitter_share` (the first figure does not read it).
