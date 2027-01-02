@@ -1,6 +1,48 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "92ac94dc1a83c00c4af315f7b0cd9bfe6594b2c9",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-text-comments-tooling-agy",
+    "refs/heads/probe/agy-g2"
+  ],
+  "note": "78 files, 100 passages in 4 commits; TABLE.tsv 348 rows (79 corrected, 1 cut, 63 already true, 205 not reached); entities.py timed out at 590s",
+  "checks": [
+    {
+      "cmd": "python3 ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 HEAD",
+      "rc": 0,
+      "last_line": "Checked 78 file(s): PASS"
+    },
+    {
+      "cmd": "node tools/policy/rules_sync.mjs --check",
+      "rc": 0,
+      "last_line": "RULES-SYNC ok: every generated rule is the generated form of its source"
+    },
+    {
+      "cmd": "node tools/policy/policy_lint.mjs --budgets",
+      "rc": 0,
+      "last_line": "The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification."
+    },
+    {
+      "cmd": "tests/closure.py selftest",
+      "rc": 0,
+      "last_line": "ALL 188 closure shrink pins PASSED"
+    },
+    {
+      "cmd": "tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "tests/entities.py",
+      "rc": -1,
+      "last_line": "timed out at ~590s (1910 lines, 0 FAIL lines logged)"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "full tests/replay.py",
+    "tests/stress.py"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2027-01-02T10:14:17Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-02T10:48:01Z"
 }
