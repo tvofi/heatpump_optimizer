@@ -31,6 +31,7 @@ REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
 #: The one of ``Facts.signals`` that says nothing against the sensors.
 REASON_COOLING = "pump_cooling"
+REASON_OFFLINE = "pump_offline"
 REASON_VENTILATION = "ventilation"
 REASON_AWAY = "away"
 REASON_AWAY_RECOVERY = "away_recovery"
@@ -238,8 +239,12 @@ def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
 
 #: How long after a defrost the pump's water is still not its steady running's.
 DEFROST_RECOVERY = timedelta(minutes=30)
-#: A state seen only between reads, in every interval for this long, is a signal that flaps.
+#: Of a sample's own length, what a state seen only between reads may have stood in it: the sample is not further off than that.
+STOOD_SHARE = 0.05
+#: A state that keeps passing between reads for longer than this, hours, is a signal that flaps.
 FLAP_BLIND_H = 3.0
+#: ... where it passes at least this often, hours. Offline is the connection's word and not the pump's, so it may come seldom.
+FLAP_GAP_H, OFFLINE_GAP_H = 1.0, 3.0
 
 
 class Stood:
@@ -247,32 +252,35 @@ class Stood:
 
     Told by the cycle's own read (:meth:`observe`) and by the state changes
     between two reads (:meth:`saw`), the only sight of a state that came and
-    went there (#5347). A signal that flaps through every interval for
-    ``FLAP_BLIND_H``, and no read finds standing, says nothing of the pump:
-    until one does it counts for nothing, or a house with a poor connection
-    would never learn. A defrost is no such signal: frost weather does bring
-    one to every interval.
+    went there (#5347). What came and went counts by how long it stood: twenty
+    seconds offline falsify no hour. A signal that flaps (``FLAP_BLIND_H``) says
+    nothing of the pump, and until a read finds it standing it counts for
+    nothing, or a house with a poor connection would never learn. A defrost is
+    no such signal and counts however short: the water is cold for long after.
     """
 
     def __init__(self) -> None:
+        #: Per state, the last read that found it; of a defrost, the last instant it was seen at all.
         self._seen: dict[str, datetime] = {}
-        #: Per state, the first of the unbroken run of intervals it was seen inside, never at a read.
-        self._flaps: dict[str, datetime] = {}
+        #: Per state, each time it came and went between two reads in the last day: (began, ended).
+        self._passed: dict[str, list[tuple[datetime, datetime]]] = {}
         self._at: datetime | None = None
 
-    def saw(self, why: str, at: datetime) -> None:
-        """``why`` stood at ``at``, between two reads."""
-        self._seen[why] = at
+    def saw(self, why: str, began: datetime | None, ended: datetime) -> None:
+        """``why`` has stopped standing at ``ended``; an unknown beginning (``None``) is the last read's."""
+        if why == REASON_DEFROSTING:
+            self._seen[why] = ended
+        self._passed.setdefault(why, []).append((began or self._at or ended, ended))
 
     def observe(self, now: datetime, standing: Iterable[str]) -> None:
         """Close the interval ending at this cycle's read, ``standing`` being what it found.
 
         A mark ahead of ``now`` (the clock was set back) is taken as now, and ages from here."""
-        opened, self._at = self._at, now
-        stands = dict.fromkeys(standing, now)
+        self._at, stands = now, dict.fromkeys(standing, now)
         self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
-        self._flaps = {why: self._flaps.get(why, now) for why, at in self._seen.items()
-                       if why not in stands and why != REASON_DEFROSTING and opened is not None and departed(((why, at),), opened)}
+        back = {why: [(began, min(ended, now)) for began, ended in spans if utc_elapsed_seconds(now, ended) < 86400.0]
+                for why, spans in self._passed.items()}
+        self._passed = {why: spans for why, spans in back.items() if spans and why not in stands}
 
     def since(self, opened: datetime, now: datetime) -> frozenset[str]:
         """The states that stood at ``opened`` or after it; a defrost, within ``DEFROST_RECOVERY`` of ``now`` too.
@@ -280,20 +288,29 @@ class Stood:
         So a long interval looks no further back for one than a short interval does."""
         recovering = utc_shift(now, -DEFROST_RECOVERY)
         recent = max(opened, recovering, key=utc_instant)
-        return frozenset(why for why, at in self._seen.items() if not self._blind(why)
-                         and departed(((why, at),), recent if why == REASON_DEFROSTING else opened))
+        found = {why for why, at in self._seen.items() if departed(((why, at),), recent if why == REASON_DEFROSTING else opened)}
+        return frozenset(found | {why for why in self._passed if why != REASON_DEFROSTING and self._falsifies(why, opened, now)})
 
     def passed(self, why: str | None) -> bool:
         """Whether ``why`` is such a state and this cycle's read did not find it: it came and went."""
-        return why is not None and why in self._seen and self._seen[why] != self._at
+        return why is not None and (why in self._seen or why in self._passed) and self._seen.get(why) != self._at
 
     def still(self, why: str | None) -> str | None:
         """``why``, unless it is a state that has passed."""
         return None if self.passed(why) else why
 
-    def _blind(self, why: str) -> bool:
-        began = self._flaps.get(why)
-        return began is not None and self._at is not None and utc_elapsed_seconds(self._at, began) > FLAP_BLIND_H * 3600.0
+    def _falsifies(self, why: str, opened: datetime, now: datetime) -> bool:
+        """Whether ``why`` stood between reads for more than ``STOOD_SHARE`` of the sample opened at ``opened``, and does not flap."""
+        spans = self._passed[why]
+        stood = sum(max(0.0, utc_elapsed_seconds(ended, max(began, opened, key=utc_instant))) for began, ended in spans)
+        if stood <= STOOD_SHARE * utc_elapsed_seconds(now, opened):
+            return False
+        run, gap = (began := spans[-1][1]), OFFLINE_GAP_H if why == REASON_OFFLINE else FLAP_GAP_H
+        for _, ended in reversed(spans):
+            if utc_elapsed_seconds(began, ended) > gap * 3600.0:
+                break
+            began = ended
+        return utc_elapsed_seconds(run, began) <= FLAP_BLIND_H * 3600.0
 
 
 _STOOD: WeakKeyDictionary[Any, Stood] = WeakKeyDictionary()

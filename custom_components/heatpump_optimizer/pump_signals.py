@@ -95,7 +95,7 @@ from .const import (
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
 )
 from .entry_config import EntryConfig
-from .learning_freeze import REASON_COOLING, REASON_DEFROSTING, REASON_EXTERNAL_HEAT, Stood
+from .learning_freeze import REASON_COOLING, REASON_OFFLINE, REASON_DEFROSTING, REASON_EXTERNAL_HEAT, Stood
 from .payload import (
     LINE_BACKUP_HEATER,
     LINE_DHW_BOOSTER,
@@ -113,7 +113,7 @@ _LOGGER = logging.getLogger(__name__)
 #: Freeze reasons this module can return, in the order they are tested.
 #: Reported through ``_learning_frozen`` and published in the diagnostics, so
 #: a starved learner names its cause instead of just going quiet.
-FREEZE_OFFLINE = "pump_offline"
+FREEZE_OFFLINE = REASON_OFFLINE
 FREEZE_FAULT = "pump_fault"
 FREEZE_COOLING = REASON_COOLING
 FREEZE_REASONS = (FREEZE_OFFLINE, FREEZE_FAULT, FREEZE_COOLING)
@@ -668,18 +668,22 @@ def _mode_of(state: Any) -> ModeCapability | None:
     return pump_mode.capability(raw, strict=valid is not pump_mode.is_known) if valid(raw) else None
 
 
-def _duty_of(key: str, state: Any, at: datetime) -> tuple[str | None, datetime]:
-    """The duty ``state`` names, and since when: by the duty role's word, or the mode's key."""
-    since = getattr(state, "last_changed", None) or at
+def _stood_since(state: Any) -> datetime | None:
+    """Since when ``state`` stands, or stood, or ``None`` where it does not say."""
+    return getattr(state, "last_changed", None)
+
+
+def _duty_of(key: str, state: Any) -> str | None:
+    """The duty ``state`` names: by the duty role's word, or the mode's key."""
     if key == CONF_HEAT_PUMP_DUTY_ENTITY:
-        return observed_duty_of(None, False, pump_mode.served_duty(getattr(state, "state", None))), since
-    return None if (mode := _mode_of(state)) is None else observed_duty_of(mode.key, True), since
+        return observed_duty_of(None, False, pump_mode.served_duty(getattr(state, "state", None)))
+    return None if (mode := _mode_of(state)) is None else observed_duty_of(mode.key, True)
 
 
-def _stood_by(key: str, entity: str, data: Any, detecting: Any) -> set[str]:
-    """The plant states a change's ``data`` shows, before it or after; a stove's only while ``detecting``."""
-    found = {standing(key, entity, data.get(state)) for state in ("old_state", "new_state")}
-    return {why for why in found if why is not None and (why != REASON_EXTERNAL_HEAT or detecting())}
+def _left(key: str, entity: str, data: Any, detecting: Any) -> str | None:
+    """The plant state a change's ``data`` ends, or ``None``; a stove's only while ``detecting``."""
+    was, now = (standing(key, entity, data.get(state)) for state in ("old_state", "new_state"))
+    return None if was == now or was == REASON_EXTERNAL_HEAT and not detecting() else was
 
 
 def standing(key: str, entity: str, state: Any) -> str | None:
@@ -716,8 +720,8 @@ def watch_plant(
     The per-cycle read supplies a signal's *level*: Home Assistant fires no
     event when a value is rewritten unchanged. These events supply what came
     and went between two reads, a defrost's minutes inside an interval of
-    thirty above all. Each change marks what stood before it and what stands
-    after (``learning_freeze.Stood``); a defrost's also feeds the duty window
+    thirty above all. Each change that ends a state marks how long it stood
+    (``learning_freeze.Stood``); a defrost's also feeds the duty window
     (``defrost``, ``DefrostWindow.observe``), and every word of the slot that
     names the pump's duty goes to ``duty`` (``ModeDwell.hear``):
     a rest, a defrost or a charge between two reads is then seen, and no gap.
@@ -733,9 +737,9 @@ def watch_plant(
         data, at = event.data, now()
         for key, entity in (slot for slot in slots if slot[1] == data.get("entity_id")):
             if key == names_duty:
-                duty(at, *_duty_of(key, data.get("new_state"), at))
-            for why in _stood_by(key, entity, data, detecting):
-                stood.saw(why, at)
+                duty(at, _duty_of(key, new := data.get("new_state")), _stood_since(new) or at)
+            if (why := _left(key, entity, data, detecting)) is not None:
+                stood.saw(why, _stood_since(data.get("old_state")), at)
             if key == CONF_HEAT_PUMP_DEFROST_ENTITY:
                 defrost(at, _flag_of(entity, data.get("new_state")))
 

@@ -4179,7 +4179,7 @@ def _p2_registry(sources):
                  "circulation.py::_flow":
                      "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
                      "no age is taken, and state_stamp moves with a re-reported 'off'",
-                 "pump_signals.py::_duty_of":
+                 "pump_signals.py::_stood_since":
                      "when the pump entered the duty a change names, the segment's "
                      "start, as read_duty hands it at a read",
                  "pump_signals.py::read_duty":

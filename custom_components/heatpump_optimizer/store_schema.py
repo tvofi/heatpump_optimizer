@@ -31,7 +31,7 @@ from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
-from .fabric_learning import SENSOR_LEARNERS
+from .fabric_learning import LEARNER_SENSORS
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
 from .ledger import BILLED_LINES
 from .price_model import (
@@ -304,9 +304,6 @@ _ARMED = "an entity without its baseline value, or a value without its entity, i
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
 _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
-#: The sensors learned evidence is fitted on.
-_LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
-
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
 
@@ -324,7 +321,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
         # R10-HOTFIX-LEARNER-INPUTS, D2-s3-04: the sensors the evidence here was fitted on.
-        "heat_loss_zone_entities/~": Domain("choice", choices=_LEARNER_SENSORS),
+        "heat_loss_zone_entities/~": Domain("choice", choices=LEARNER_SENSORS),
         "heat_loss_zone_entities/*": _SENSOR_ID,
         # The zone groups' own learned splits, each map keyed by group id: the
         # lower floor's fields above, once per group.
@@ -433,7 +430,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "accuracy": {
         **{f"accuracy/{k}": d for k, d in _ACCURACY.items()},
         "dhw_accuracy": "accuracy/accuracy",
-        "learner_entities/~": Domain("choice", choices=_LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
+        "learner_entities/~": Domain("choice", choices=LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
         "defrost/version": Domain("int", DEFROST_STORE_VERSION, DEFROST_STORE_VERSION),
         "defrost/factors/#/#": Domain("real", DERATE_MIN, DERATE_MAX, whole=_BUCKET_CELLS),
         "defrost/duty/#/#": Domain("real", 0.0, 1.0, whole=_BUCKET_CELLS),
@@ -693,7 +690,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"snapshots/#/before_reset/stores/{name}": name for name in (
             "thermal_learning", "dhw_profile", "dhw_draws", "price_model", "accuracy", "duty_switch", "room_source")},
         "snapshots/#/taken_at": _AT, "snapshots/#/healthy": _FLAG, "snapshots/#/accuracy": _ABSENT,
-        "snapshots/#/alarmed_at_capture": _FLAG,
+        "snapshots/#/alarmed_at_capture": _FLAG, "snapshots/#/judged_c": _R, "judged_c": _R,
         "snapshots/#/unhealthy_input": Domain("text", null=True),
         "snapshots/#/accuracy/samples": Domain("int", 0, HISTORY_LENGTH),
         "snapshots/#/accuracy/temperature_mae": _Z0,
@@ -708,7 +705,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "thermal_learning", "dhw_profile", "dhw_draws", "duty_switch", "room_source")},
         "snapshots/#/learners/price_model": "price_model/model",
         **{f"snapshots/#/learners/{k}": f"accuracy/{k}" for k in ("accuracy", "comfort", "defrost")},
-        "bias_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
+        "bias_days": _COUNT, "silent_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
         "drift_inputs_healthy": _FLAG, "alarmed": _FLAG,
     },
     # The debug collector's ring (#1939). A snapshot is the payload as JSON

@@ -22649,7 +22649,8 @@ def _drift_run(unhealthy_day=None):
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
     real_now = _dt_mod.now
     try:
-        for clean in (base - timedelta(days=1), base):  # the weekly take, then day 0 opens in band
+        # A first take before any judged day, a week on one the watch has judged in band, then day 0.
+        for clean in (base - timedelta(days=8), base - timedelta(days=1), base):
             _dt_mod.now = lambda clean=clean: clean
             _asyncio.run(c._async_watch_learning_drift())
         learners_of(c)._apply_house_scale(1.4)

@@ -1286,9 +1286,9 @@ a full room of people) bias the estimate down while an open window or a draughty
 day biases it up, so a lower envelope would be systematically wrong. It uses a
 slow symmetric average instead, with a per-interval rate limit and a residual
 cutoff so a single anomaly cannot move the model far. Once about 110 intervals
-have taught it, one interval may pull the estimate by at most a fifth of its
-value per hour: an evening with a window ajar then moves it about 3 %. A real
-change of 30 % in the house's heat loss takes three to five days to follow.
+have taught it, one interval may pull the estimate by at most three
+tenths of its value per hour: an evening with a window ajar then moves it about
+5 %. A real change of 30 % in the house's heat loss takes up to five days to follow.
 
 **What it replays.** The heat an interval put into the house comes from the
 best evidence the install has. With a heat meter — a heat energy meter or a
@@ -1309,14 +1309,17 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Replacing, adding or removing a sensor
-resets every learner fitted on it, because evidence fitted against one sensor
-says nothing about another:
+and learning starts again from there. Another sensor in a slot resets every
+learner fitted on the old one, because evidence fitted against one sensor says
+nothing about another:
 
-* a temperature sensor (indoor, lower floor, outdoor, supply, return, buffer,
+* a temperature sensor, also when it is added or removed (indoor, lower floor, outdoor, supply, return, buffer,
   hot water, wood tank, house loop, or the air around the buffer);
-* the power, heat, flow or energy meter or the COP reading, which the house's heat loss
-  and the pump's efficiency rest on together, and the radiator strength on the first three;
+* the meter the heat is read from, which the house's heat loss, the radiator strength
+  and the pump's efficiency rest on together: a heat energy, thermal power or flow
+  meter, and without one the power meter and the COP sensor;
+* the COP sensor or, without one, the electricity the efficiency divides by, for
+  the pump's efficiency;
 * the solar radiation sensor, for the learned solar gain.
 
 For the supply sensor that includes the learned offset
@@ -1629,11 +1632,14 @@ against that:
   Only promises over dark hours with the room at least 6 °C above outdoors
   count, as for the heat loss learner, and none that a stove, an open window,
   a boost or a fault fell within. On a day with too few of them, the promises
-  one hour ahead are used instead, and always so where the integration does not
-  run the pump or the pump's draw does not follow what is asked. In summer no
-  day is judged.
+  one hour ahead can still show the model to be wrong, but not that it is right.
+  They are the only ones used where the integration does not run the pump or the
+  pump's draw does not follow what is asked. Two weeks on end without a judged
+  day clear the alarm.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
-  accuracy. Automatic rollback happens only when the inputs were healthy
+  accuracy. Automatic rollback takes only a snapshot from before the drift that
+  the alarm itself had judged to be in band, so in the first weeks there is a
+  notice alone. It happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners
   are innocent and rolling them back would discard good state. The
   `heatpump_optimizer.restore_learned_snapshot` service is the manual override

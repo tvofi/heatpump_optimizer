@@ -6686,7 +6686,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._snapshot_ring.auto_rollback_justified
                 and not self._rollback_done_for_alarm
             ):
-                snap = self._snapshot_ring.best_restore()
+                snap = self._snapshot_ring.rollback_target()
                 if snap is not None:
                     self._apply_learner_payloads(snap.get("learners") or {})
                     self._rollback_done_for_alarm = True
