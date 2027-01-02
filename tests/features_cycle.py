@@ -2162,7 +2162,7 @@ import logging as _sf_logging  # noqa: E402
 import random as _sf_random  # noqa: E402
 
 from heatpump_optimizer import (  # noqa: E402
-    circulation as _sf_circ, config_flow as _sf_flow, event_watch as _sf_ew, grid_fee as _sf_fee,
+    circulation as _sf_circ, config_flow as _sf_flow, event_watch as _sf_ew,
     inputs as _sf_inputs, open_meteo as _sf_om, plan_step as _sf_step, price_feed as _sf_pf, price_model as _sf_pm,
     tibber as _sf_tib, weather_feed as _sf_wf)
 
@@ -2267,7 +2267,56 @@ try:
     R.check("the log and the notice say a last forecast is planned on only where one is held",
             _sf_texts == ["weather_feed_stale", "weather_feed_stale_no_forecast", "weather_feed_stale_no_forecast"]
             and [t.split("continue on ")[1] for t in _sf_said if "continue on" in t] == [f"{x}, marked stale." for x in (
-                "the last forecast", "the weather entity's current temperature", "the last known outdoor temperature")], f"{_sf_texts} {_sf_said}")
+                "the last forecast", "the weather entity's current temperature", "the model's default outdoor temperature")], f"{_sf_texts} {_sf_said}")
+
+    # One answer for the state and the plan, at every rank (the live review's F4 to F9).
+    _sf_rank = _sf_weather([_sf_rows([-4.0] * 48)], 11.0)
+    _sf_rank._weather.look(_sf_rank.hass.states.get(_SF_WX))
+    _sf_rank_got = (_sf_rank._weather.outdoor_now(_fh_dt.now()), _sf_outdoor(_sf_rank)[0])
+    _sf_rank._weather.look(None)
+    R.check("a forecast that covers now outranks what the entity shows, and an entity that went silent shows nothing",
+            _sf_rank_got == (-4.0, -4.0) and _sf_rank._weather.live is None, f"{_sf_rank_got}")
+    _sf_out_of = _sf_weather([_sf_rows([-9.0 if h % 24 < 12 else -1.0 for h in range(48)]), []], [-9.0, None], [0, 50])
+    _sf_out_pair = [(_fh_dt.freeze(_SF_T0 + timedelta(hours=h)), _sf_out_of._weather.outdoor_now(_fh_dt.now()), _sf_outdoor(_sf_out_of)[0])[1:] for h in (50, 62)]
+    _sf_brief = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0]))
+    R.check("past a forecast's end with a silent entity the state and the plan read the same hour of its last day, a short one's last row",
+            _sf_out_pair == [(-9.0, -9.0), (-1.0, -1.0)] and _sf_brief.outdoor_now(_SF_T0 + timedelta(hours=5)) == 2.0, f"{_sf_out_pair}")
+    _fh_dt.freeze(_SF_T0 + timedelta(hours=40))
+    _sf_tail = _sf_outdoor(_sf_out_of)
+    R.check("the hours past the end of a forecast that still covers now read its last day too, not its last row",
+            _sf_tail[:32] == [-1.0] * 32 and _sf_tail[32:80] == [-9.0] * 48 and _sf_tail[80:] == [-1.0] * 16, f"{_sf_tail[::4]}")
+    _sf_stamps = [_SF_T0 + timedelta(hours=h) for h in (*range(24), 23)]
+    R.check("and a last stamp that is there twice takes none of that day away",
+            _sf_step.read_instants(_sf_stamps, [_SF_T0 + timedelta(hours=h) for h in (23.5, 24, 49)]) == [_SF_T0 + timedelta(hours=h) for h in (23.5, 0, 1)]
+            and _sf_step.read_instants(_sf_stamps[:1] * 2, [_SF_T0]) == [_SF_T0] and _sf_step.read_instants([], [_SF_T0]) == [_SF_T0])
+    _sf_gusty = _sf_wf.WeatherFeed(_sf_rows([1.0]))
+    _sf_gusty.look(FakeState("x", attributes={"temperature": 1.0, "wind_speed": 36.0, "wind_speed_unit": "km/h"}))
+    R.check("past the forecast's end the wind of now is what the entity shows", _sf_gusty.wind_and_rain(_SF_T0 + timedelta(hours=9)) == (10.0, 0.0)
+            and _sf_gusty.wind_and_rain(_SF_T0) == (3.0, 0.0))
+    R.check("a unit that is no text reads as the metric default",
+            _sf_wf._forecast_in_model_units(FakeState("x", attributes={"wind_speed_unit": ["km/h"], "precipitation_unit": {}}), _sf_si_rows := [{"temperature": 1.0}]) is _sf_si_rows)
+
+    # What nobody knew is no sample, so a silent spell neither renews a stored level nor stores the default as one.
+    def _sf_silent(samples):
+        _fh_dt.freeze(_SF_T0)
+        coord = _FF_Coord(FakeHass(), FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _SF_WX}))
+        waited = _ek_mock.AsyncMock(side_effect=lambda: [coord._accuracy.record(x) for x in samples])
+        with _ek_mock.patch.object(coord._accuracy_store, "async_wait_for_read", waited):
+            for _ in range(2):
+                _asyncio.run(coord._update_current_state())
+        return coord, waited.await_count
+
+    _sf_kept, _sf_waits = _sf_silent([_br_co.AccuracySample(when=_SF_T0 - timedelta(days=6), outdoor_temp=-12.0)])
+    _sf_never, _ = _sf_silent([])
+    with _SfWarnings() as _sf_said:
+        for _sf_c in (_sf_kept, _sf_never):
+            _asyncio.run(_sf_c._fetch_weather_forecast())
+    R.check("the stored level is read once its store has been, once; it and the default are marked as known by nobody now, and named for what they are",
+            [(c._ctx._current_state.outdoor_temperature, c._weather.level_c, c._weather.level_known) for c in (_sf_kept, _sf_never)] == [
+                (-12.0, -12.0, False), (5.0, None, False)] and _sf_waits == 1
+            and [t.split("continue on ")[1] for t in _sf_said if "continue on" in t] == [
+                "the last known outdoor temperature, marked stale.", "the model's default outdoor temperature, marked stale."]
+            and _sf_rank._weather.level_known, f"{_sf_waits} {_sf_said}")
 
     # A forecast that has ended: its last day's shape, lifted to the live level; a thermometer still wins.
     _sf_day = [-10.0 + 4.0 * (h % 24 >= 12) for h in range(24)]
@@ -2484,12 +2533,22 @@ def _sf_pump(fails):
 with _ek_mock.patch.object(_sf_circ.off_restore, "async_arm", _ek_mock.AsyncMock(return_value=True)), _SfWarnings() as _sf_said:
     for _sf_fails in (True, True, True, False, True):
         _sf_pump(_sf_fails)
-R.check("a circulation pump that cannot be switched is named once an outage, and again after it worked in between (D1-s3-02)",
-        [t for t in _sf_said if "Could not command pump" in t] == ["Could not command pump switch.vvc: offline"] * 2, f"{_sf_said}")
+    _sf_circ.commanded(_sf_entry)["switch.vvc"] = False
+    _asyncio.run(_sf_circ.command(FakeHass({"switch.vvc": FakeState("off")}), _sf_entry, _sf_entry.data, _sf_circ.DHW, False, "withdrawn"))
+    _sf_pump(True)
+R.check("a circulation pump that cannot be switched is named once an outage, and again after it worked or was not wanted in between (D1-s3-02)",
+        [t for t in _sf_said if "Could not command pump" in t] == ["Could not command pump switch.vvc: offline"] * 3, f"{_sf_said}")
 with _SfWarnings() as _sf_said:
     _sf_fee_c = _FF_Coord(FakeHass(), FakeEntry(data={"grid_fee_mode": "rules", "grid_fee_rules": "garbage"}))
     for _ in range(3):
         _asyncio.run(_sf_fee_c._update_current_state())
+import pickle as _sf_pickle  # noqa: E402
+import subprocess as _sf_sub  # noqa: E402
+_sf_worker = _sf_sub.run(
+    [sys.executable, str(_sp_Path(_br_co.__file__).with_name("process_worker.py"))], capture_output=True, timeout=60,
+    input=b"".join(_sf_pickle.dumps((getattr(_log_4502.getLogger("solve"), word), (word,))) for word in ("warning", "error")))
+R.check("the one-shot solve worker leaves a warning to the process that read the settings, and says an error itself (D1-s3-02)",
+        _sf_worker.stderr == b"error\n" and _sf_worker.stdout.count(b"ok") == 2, f"{_sf_worker}")
 R.check("grid-fee rules that cannot be read are named once, not once a cycle (D1-s3-02)",
         len([t for t in _sf_said if "Invalid grid fee rules" in t]) == 1, f"{_sf_said}")
 
@@ -2654,7 +2713,9 @@ R.check("a refused token is refused in all its four shapes, by the cycle and by 
         _sf_refused == dict.fromkeys((200, 400, 401, 403), ("reauth", "invalid_auth")), f"{_sf_refused}")
 _sf_other = {"429": _sf_word(429, None), "503": _sf_word(503, _SF_REFUSED), "400 without a body": _sf_word(400, ValueError("no JSON")),
              "another error": _sf_word(200, {"errors": [{"message": "boom", "extensions": {"code": "INTERNAL_SERVER_ERROR"}}]}),
-             "odd errors": _sf_word(400, {"errors": ["x", {"extensions": "UNAUTHENTICATED"}, None]})}
+             "no error at all": _sf_word(200, {"errors": [], "data": None}), "odd errors": _sf_word(400, {"errors": ["x", {"extensions": "UNAUTHENTICATED"}, None]})}
+R.check("an error without a code is the token's to the form, which asks for nothing else, and no refusal to the cycle",
+        _sf_word(200, {"errors": [{"message": "bad token"}]}) == ("fail", "invalid_auth"))
 R.check("null control: any other failure asks for no new token and calls none wrong",
         set(_sf_other.values()) == {("fail", "cannot_connect")}, f"{_sf_other}")
 
@@ -2682,7 +2743,7 @@ R.check("and what is wrong with it is named", [_sf_tib.prices_from_tibber_payloa
 R.check("null control: a good reply still gives its rows", _sf_tib.prices_from_tibber_payload(
     _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row], "tomorrow": "x"}}}])) == [
         {"total": 1.0, "starts_at": "2026-01-15T06:00:00+00:00", "level": "CHEAP"}])
-_sf_bodies = {repr(b): _sf_word(200, b)[1] for b in ([], "ok", "no errors", 5, None, {}, {"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"name": "H"}}})}
+_sf_bodies = {repr(b): _sf_word(200, b)[1] for b in ([], "ok", "no errors", 5, None, {}, {"data": None}, {"errors": []}, {"data": {"viewer": None}}, {"data": {"viewer": {"name": "H"}}})}
 R.check("only a reply that names a viewer says a token is right (D1-s3-72)",
         [k for k, v in _sf_bodies.items() if v == "ok"] == ["{'data': {'viewer': {'name': 'H'}}}"]
         and set(_sf_bodies.values()) == {"ok", "cannot_connect"}, f"{_sf_bodies}")
@@ -2748,6 +2809,9 @@ R.check("each way a reply fails has its class and its words", _sf_said_why == [
 _SF_NO_ROWS = _sf_homes([{"currentSubscription": {"priceInfo": {"today": []}}}])
 _sf_twofold = [_asyncio.run(_sf_tib.fetch_prices(_SfSession(*replies), "tok")) for replies in (
     ((200, _SF_NO_ROWS), (503, None)), ((200, _SF_NO_ROWS), (200, _SF_NO_ROWS)), ((200, _SF_NO_ROWS), (401, None)), ((500, None), (200, _sf_homes([]))))]
+_sf_refused_once = _SfSession((200, _SF_REFUSED))
+_asyncio.run(_sf_tib.fetch_prices(_sf_refused_once, "tok"))
+R.check("a refused token is not asked with twice", len(_sf_refused_once.asked) == 1)
 R.check("where the hours fail too, the first reason stays with the later status; a refusal is its own",
         [(f.kind, f.status, str(f).split(";")[0]) for f in _sf_twofold] == [
             (_sf_pm.HTTP_STATUS, "503", "Tibber returned no usable price rows"), (_sf_pm.NO_PRICES, "", "Tibber returned no usable price rows"),

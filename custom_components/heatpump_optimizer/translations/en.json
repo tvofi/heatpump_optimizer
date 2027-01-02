@@ -2783,11 +2783,11 @@
     },
     "weather_feed_stale": {
       "title": "The weather forecast has stopped",
-      "description": "{entity} has delivered no usable forecast for at least six hours. Heating keeps being planned on the last forecast. Once that has ended, its last day is repeated, moved to the temperature your outdoor sensor measures or the weather entity shows. Plans are less accurate until the forecast returns. Check the weather integration. This notice clears itself as soon as a forecast arrives."
+      "description": "{entity} has delivered no usable forecast for at least six hours. Heating keeps being planned on the last forecast. Once that has ended, its last day is repeated, moved to the temperature your outdoor sensor measures or the weather entity shows. Plans are less accurate until the forecast returns. Check the weather integration, and that the entity offers hourly forecasts: daily ones alone are not enough. This notice clears itself as soon as a forecast arrives."
     },
     "weather_feed_stale_no_forecast": {
       "title": "The weather forecast has stopped",
-      "description": "{entity} has delivered no usable forecast for at least six hours, and no earlier forecast is held. Heating is planned on one constant outdoor temperature instead: the one your outdoor sensor measures or the weather entity shows, else the last one known. Plans cannot look ahead until a forecast returns. Check the weather integration. This notice clears itself as soon as a forecast arrives."
+      "description": "{entity} has delivered no usable forecast for at least six hours, and no earlier forecast is held. Heating is planned on one constant outdoor temperature instead: the one your outdoor sensor measures or the weather entity shows, else the last one known. Plans cannot look ahead until a forecast returns. Check the weather integration, and that the entity offers hourly forecasts: daily ones alone are not enough. This notice clears itself as soon as a forecast arrives."
     },
     "cop_degradation": {
       "title": "Heat pump efficiency has dropped",

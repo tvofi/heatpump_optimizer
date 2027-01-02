@@ -6548,6 +6548,14 @@ async def reconfigure_flow():
         f"{result} reloaded={hass.config_entries.reloaded}",
     )
 
+    # Whose token it was is noted beside it, and goes with it (D10-s1-74).
+    for word, kept in (("stale-token", "u-1"), ("tok-fresh", None)):
+        flow, entry, _, _ = rc_setup()
+        entry.data = {**entry.data, const.CONF_TIBBER_ACCOUNT: "u-1"}
+        await submit_reconfigure(flow, {**RC_SAME, const.CONF_TIBBER_TOKEN: word})
+        check("reconfigure", "happy", f"the noted account {'stays with its' if kept else 'goes with a replaced'} token",
+              (entry.data.get(const.CONF_TIBBER_TOKEN), entry.data.get(const.CONF_TIBBER_ACCOUNT)) == (word, kept), str(entry.data))
+
     # A rotated token: a new identity no other entry holds, written through
     # with the rest of the entry's data intact.
     flow, entry, _, hass = rc_setup()

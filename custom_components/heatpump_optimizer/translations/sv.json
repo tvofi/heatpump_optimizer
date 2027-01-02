@@ -2783,11 +2783,11 @@
     },
     "weather_feed_stale": {
       "title": "Väderprognosen har upphört",
-      "description": "{entity} har inte levererat någon användbar prognos på minst sex timmar. Värmen planeras vidare på den senaste prognosen. När den har tagit slut upprepas dess sista dygn, flyttat till den temperatur som din utegivare mäter eller väderentiteten visar. Planerna är mindre träffsäkra tills prognosen är tillbaka. Kontrollera väderintegrationen. Meddelandet försvinner av sig självt så snart en prognos kommer."
+      "description": "{entity} har inte levererat någon användbar prognos på minst sex timmar. Värmen planeras vidare på den senaste prognosen. När den har tagit slut upprepas dess sista dygn, flyttat till den temperatur som din utegivare mäter eller väderentiteten visar. Planerna är mindre träffsäkra tills prognosen är tillbaka. Kontrollera väderintegrationen, och att entiteten har timprognoser: bara dygnsprognoser räcker inte. Meddelandet försvinner av sig självt så snart en prognos kommer."
     },
     "weather_feed_stale_no_forecast": {
       "title": "Väderprognosen har upphört",
-      "description": "{entity} har inte levererat någon användbar prognos på minst sex timmar, och ingen tidigare prognos finns kvar. Värmen planeras i stället på en enda utetemperatur: den som din utegivare mäter eller väderentiteten visar, annars den senast kända. Planerna kan inte se framåt förrän en prognos är tillbaka. Kontrollera väderintegrationen. Meddelandet försvinner av sig självt så snart en prognos kommer."
+      "description": "{entity} har inte levererat någon användbar prognos på minst sex timmar, och ingen tidigare prognos finns kvar. Värmen planeras i stället på en enda utetemperatur: den som din utegivare mäter eller väderentiteten visar, annars den senast kända. Planerna kan inte se framåt förrän en prognos är tillbaka. Kontrollera väderintegrationen, och att entiteten har timprognoser: bara dygnsprognoser räcker inte. Meddelandet försvinner av sig självt så snart en prognos kommer."
     },
     "cop_degradation": {
       "title": "Värmepumpens verkningsgrad har sjunkit",

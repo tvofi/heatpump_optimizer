@@ -11,7 +11,10 @@ Matrix: one floor, two floors and named zones, heated by a floor or by
 radiators; each valve mode; a 500 l buffer tank, none, and one combi store; hot
 water on and off. Every house with an outdoor thermometer and without.
 
-RESULT moved_healthy: houses that differ while both feeds answer. 0 wanted.
+RESULT moved_thermometer: houses with a thermometer that differ while both feeds answer. 0 wanted.
+RESULT moved_forecast_only: houses without one that differ while both feeds answer: the first cycle of a start stood on the
+  model's default there (D1-s2-01), so they move by the repair.
+RESULT moved_unexplained: of those, houses whose first cycle did not stand on that default in the before tree. 0 wanted.
 RESULT moved_silent: houses without a thermometer that differ while the weather entity answers with no rows:
   the fault of D1-s2-01, so 0 would mean the comparison sees nothing.
 RESULT colder_silent: of those, houses planned less heat in the after tree at -15 degC. 0 wanted.
@@ -193,7 +196,10 @@ def main():
     silent = [name for name, arm in moved if arm == "silent weather"]
     print(f"RESULT houses={len(chosen)}")
     print(f"RESULT planned_healthy={sum(heat(row) is not None for (_n, arm), row in after.items() if arm != 'silent weather')}")
-    print(f"RESULT moved_healthy={len(moved) - len(silent)}")
+    alone = [name for name, arm in moved if arm == "forecast only"]
+    print(f"RESULT moved_thermometer={sum(arm == 'thermometer' for _n, arm in moved)}")
+    print(f"RESULT moved_forecast_only={len(alone)}")
+    print(f"RESULT moved_unexplained={sum(before[n, 'forecast only']['cycles'][0]['payload']['outdoor_temperature'] != 5.0 for n in alone)}")
     print(f"RESULT moved_silent={len(silent)}")
     print(f"RESULT colder_silent={sum((heat(after[n, 'silent weather']) or 0) < (heat(before[n, 'silent weather']) or 0) for n in silent)}")
 

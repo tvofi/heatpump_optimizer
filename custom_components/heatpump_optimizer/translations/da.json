@@ -2783,11 +2783,11 @@
     },
     "weather_feed_stale": {
       "title": "Vejrudsigten er stoppet",
-      "description": "{entity} har ikke leveret nogen brugbar udsigt i mindst seks timer. Opvarmningen planlægges videre på den seneste udsigt. Når den er slut, gentages dens sidste døgn, flyttet til den temperatur, udeføleren måler, eller vejrentiteten viser. Planerne er mindre præcise, indtil udsigten er tilbage. Kontrollér vejrintegrationen. Meddelelsen forsvinder af sig selv, så snart der kommer en udsigt."
+      "description": "{entity} har ikke leveret nogen brugbar udsigt i mindst seks timer. Opvarmningen planlægges videre på den seneste udsigt. Når den er slut, gentages dens sidste døgn, flyttet til den temperatur, udeføleren måler, eller vejrentiteten viser. Planerne er mindre præcise, indtil udsigten er tilbage. Kontrollér vejrintegrationen, og at entiteten har timeudsigter: kun døgnudsigter er ikke nok. Meddelelsen forsvinder af sig selv, så snart der kommer en udsigt."
     },
     "weather_feed_stale_no_forecast": {
       "title": "Vejrudsigten er stoppet",
-      "description": "{entity} har ikke leveret nogen brugbar udsigt i mindst seks timer, og der er ingen tidligere udsigt. Opvarmningen planlægges i stedet på én udetemperatur: den, udeføleren måler, eller vejrentiteten viser, ellers den senest kendte. Planerne kan ikke se fremad, før en udsigt er tilbage. Kontrollér vejrintegrationen. Meddelelsen forsvinder af sig selv, så snart der kommer en udsigt."
+      "description": "{entity} har ikke leveret nogen brugbar udsigt i mindst seks timer, og der er ingen tidligere udsigt. Opvarmningen planlægges i stedet på én udetemperatur: den, udeføleren måler, eller vejrentiteten viser, ellers den senest kendte. Planerne kan ikke se fremad, før en udsigt er tilbage. Kontrollér vejrintegrationen, og at entiteten har timeudsigter: kun døgnudsigter er ikke nok. Meddelelsen forsvinder af sig selv, så snart der kommer en udsigt."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet er faldet",

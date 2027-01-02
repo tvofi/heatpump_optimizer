@@ -71,7 +71,7 @@ def _unit_scale_of(state: Any, attribute: str, table: dict[Any, float]) -> float
     the Home Assistant metric default.
     """
     unit: Any = (getattr(state, "attributes", None) or {}).get(attribute)
-    scale = table.get(unit)
+    scale = table.get(unit) if isinstance(unit, str) else None
     if scale is None:
         if unit:
             _LOGGER.debug("Unknown %s %r; assuming the metric default", attribute, unit)
@@ -271,20 +271,29 @@ class WeatherFeed:
         self.outage = FeedOutage()
         #: The rows are a constant trajectory, not a provider's.
         self.fabricated = False
-        #: What the weather entity itself shows, degC, from this cycle's look at it.
-        self.live_c: float | None = None
-        #: The last outdoor temperature the house stood on, whoever knew it; ``None`` until one does.
+        #: What the weather entity itself shows, from this cycle's look at it: a row, or ``None``.
+        self.live: dict[str, Any] | None = None
+        #: The last outdoor temperature the house had, whoever knew it, and whether this cycle does.
         self.level_c: float | None = None
+        self.level_known = True
 
     def look(self, state: Any) -> None:
         """See what the weather entity shows now: the one answer there is before the first forecast is asked for."""
-        shown = _fabricated_forecast(state, 1)
-        self.live_c = shown[0]["temperature"] if shown else None
+        self.live = next(iter(_fabricated_forecast(state, 1)), None)
 
-    def note_level(self, level_c: float) -> float:
-        """Remember the outdoor temperature this cycle stands on, and hand it back."""
-        self.level_c = level_c
-        return level_c
+    def note_level(self, level_c: float | None, known: bool) -> None:
+        """Remember the outdoor temperature this cycle stands on, and whether anything measured or forecast it now."""
+        self.level_known = known
+        if level_c is not None:
+            self.level_c = level_c
+
+    def if_known(self, level_c: float) -> float | None:
+        """This cycle's level as a sample has it: none of one nobody knew, which the next start would take for the house's last."""
+        return level_c if self.level_known else None
+
+    @property
+    def _live_c(self) -> float | None:
+        return self.live["temperature"] if self.live else None
 
     async def async_refresh(self, hass: HomeAssistant, entity_id: str | None, entry_id: str) -> None:
         """Ask the weather entity for its hourly forecast; never raises."""
@@ -335,7 +344,7 @@ class WeatherFeed:
     def _stands_on(self) -> str:
         """What the plan has while the feed fails, in the log's words."""
         if not self.rows:
-            return "the last known outdoor temperature"
+            return "the model's default outdoor temperature" if self.level_c is None else "the last known outdoor temperature"
         return "the weather entity's current temperature" if self.fabricated else "the last forecast"
 
     def _recovered(self) -> None:
@@ -351,19 +360,24 @@ class WeatherFeed:
         return self.outage.stale_hours(dt_util.now())
 
     def outdoor_now(self, now: datetime) -> float | None:
-        """The outdoor temperature the plan starts on, degC; ``None`` where the feed knows none.
+        """The outdoor temperature the plan starts on, degC, as ``trajectories`` has it; ``None`` where the feed knows none.
 
         The plan is solved on the forecast, not on the outdoor thermometer, and
         without a thermometer nothing else ever overwrites the state's outdoor
         temperature, a constructor default every model reader then took (#282).
         """
-        row = covering_forecast_row(self.rows, now)
-        known = None if row is None else finite_float(row.get("temperature"))
-        return self.live_c if known is None else known
+        row = covering_forecast_row(self.rows, now) or self.live or self._repeated_row(now) or {}
+        return finite_float(row.get("temperature"))
+
+    def _repeated_row(self, now: datetime) -> dict[str, Any] | None:
+        """What an ended forecast says of ``now``: its last day's row (``read_instants``), or its last."""
+        dated = sorted(((at, row) for row in self.rows if (at := _row_start(row, now))), key=lambda item: item[0])
+        starts = [at for at, _ in dated]
+        return dated[bisect_right(starts, read_instants(starts, [now])[0]) - 1][1] if dated else None
 
     def wind_and_rain(self, now: datetime) -> tuple[float, float]:
-        """Wind (m/s) and precipitation (mm/h) of the row covering ``now``; calm and dry past the last row."""
-        row = covering_forecast_row(self.rows, now) or {}
+        """Wind (m/s) and precipitation (mm/h) of the row covering ``now``, past the last what the entity shows, else calm and dry."""
+        row = covering_forecast_row(self.rows, now) or self.live or {}
         return (
             max(0.0, finite_float(row.get("wind_speed"), 0.0)),
             max(0.0, finite_float(row.get("precipitation"), 0.0)),
@@ -420,7 +434,7 @@ class WeatherFeed:
         rows: list[tuple[float, float, float, float, float]] = []
         if timed:
             starts = [ts for ts, _ in timed]
-            for step_start in read_instants(starts, step_starts, ended):
+            for step_start in read_instants(starts, step_starts):
                 # Each entry holds until the next one begins; before the first
                 # entry the first is the best information there is, and past
                 # the last the last holds (`read_instants` says when not).
@@ -433,6 +447,6 @@ class WeatherFeed:
         outdoor, wind, precipitation, solar, humidity = np.reshape(rows, (-1, 5)).T.tolist()
         # An ended forecast says nothing of today's level for the thermometer to fade into (#4742),
         # and where there is no thermometer the weather entity's own temperature is that level (D1-s2-01).
-        level_c = self.live_c if ended and thermometer_c is None else thermometer_c
+        level_c = self._live_c if ended and thermometer_c is None else thermometer_c
         outdoor = hold_current_hour(outdoor, step_starts, level_c, decay_hours=math.inf if ended else OUTDOOR_ANCHOR_TAU_HOURS)
         return outdoor, wind, precipitation, solar, humidity

@@ -108,7 +108,10 @@ async def command(
     """
     entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
     record = commanded(entry)
-    if not entity_id or record.get(entity_id) == on or not delivers_to(hass.states.get(entity_id)):
+    if not entity_id or not delivers_to(hass.states.get(entity_id)):
+        return
+    if record.get(entity_id) == on:
+        log_held(entry, f"pump_command:{entity_id}", False)  # the plan went back to what the pump last took
         return
     try:
         async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it

@@ -2783,11 +2783,11 @@
     },
     "weather_feed_stale": {
       "title": "Die Wettervorhersage ist ausgefallen",
-      "description": "{entity} hat seit mindestens sechs Stunden keine brauchbare Vorhersage geliefert. Das Heizen wird mit der letzten Vorhersage weiter geplant. Ist sie abgelaufen, wird ihr letzter Tag wiederholt, verschoben auf die Temperatur, die der Außensensor misst oder die Wetter-Entität anzeigt. Die Pläne sind ungenauer, bis die Vorhersage zurück ist. Prüfe die Wetterintegration. Dieser Hinweis verschwindet von selbst, sobald eine Vorhersage eintrifft."
+      "description": "{entity} hat seit mindestens sechs Stunden keine brauchbare Vorhersage geliefert. Das Heizen wird mit der letzten Vorhersage weiter geplant. Ist sie abgelaufen, wird ihr letzter Tag wiederholt, verschoben auf die Temperatur, die der Außensensor misst oder die Wetter-Entität anzeigt. Die Pläne sind ungenauer, bis die Vorhersage zurück ist. Prüfe die Wetterintegration und ob die Entität stündliche Vorhersagen bietet: tägliche allein genügen nicht. Dieser Hinweis verschwindet von selbst, sobald eine Vorhersage eintrifft."
     },
     "weather_feed_stale_no_forecast": {
       "title": "Die Wettervorhersage ist ausgefallen",
-      "description": "{entity} hat seit mindestens sechs Stunden keine brauchbare Vorhersage geliefert, und es liegt keine frühere vor. Das Heizen wird stattdessen mit einer festen Außentemperatur geplant: der, die der Außensensor misst oder die Wetter-Entität anzeigt, sonst der letzten bekannten. Die Pläne können nicht vorausschauen, bis eine Vorhersage zurück ist. Prüfe die Wetterintegration. Dieser Hinweis verschwindet von selbst, sobald eine Vorhersage eintrifft."
+      "description": "{entity} hat seit mindestens sechs Stunden keine brauchbare Vorhersage geliefert, und es liegt keine frühere vor. Das Heizen wird stattdessen mit einer festen Außentemperatur geplant: der, die der Außensensor misst oder die Wetter-Entität anzeigt, sonst der letzten bekannten. Die Pläne können nicht vorausschauen, bis eine Vorhersage zurück ist. Prüfe die Wetterintegration und ob die Entität stündliche Vorhersagen bietet: tägliche allein genügen nicht. Dieser Hinweis verschwindet von selbst, sobald eine Vorhersage eintrifft."
     },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",

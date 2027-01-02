@@ -88,4 +88,9 @@ def run_worker() -> None:
 
 
 if __name__ == "__main__":
+    _bootstrap()
+    import logging  # after the bootstrap: its own imports are the stdlib's
+
+    # One process a solve: each would repeat what the parent warned of once when it read the same settings (D1-s3-02).
+    logging.disable(logging.WARNING)
     run_worker()

@@ -678,10 +678,12 @@ async def _outdoor_level(coord: HeatPumpOptimizerCoordinator, thermometer: Input
     entity_id = _ctx_of(coord)._config.weather_entity
     feed.look(coord.hass.states.get(entity_id) if entity_id else None)
     level = thermometer.value if thermometer.ok else feed.outdoor_now(now)
+    known = level is not None
     if level is None and feed.level_c is None:
         await coord._accuracy_store.async_wait_for_read()
         level = coord._accuracy.last_outdoor(now, _STORED_LEVEL_MAX_AGE)
-    return held if level is None else feed.note_level(level)
+    feed.note_level(level, known)
+    return held if level is None else level
 
 
 async def _observe_hybrid_interval(coord: Any, interval: thermal_learning.FabricInterval | None, opening: Any = None,
@@ -1079,9 +1081,9 @@ READING_SOURCES: dict[str, str] = {
     # Published by `_dhw_view`; the freshness of every temperature this
     # integration publishes belongs in one map.
     "dhw_temperature": CONF_DHW_TEMP_ENTITY,
-    # The one this map was missing. Without an outdoor thermometer the 5.0
-    # default is what the Outdoor sensor, the climate attribute and the
-    # modelled COP all read, every cycle, forever -- and nothing said so.
+    # The one this map was missing. Without an outdoor thermometer the Outdoor
+    # sensor, the climate attribute and the modelled COP read what the weather
+    # says (``_outdoor_level``), or the model's default, and nothing said so.
     "outdoor_temperature": CONF_OUTDOOR_TEMP_ENTITY,
 }
 
@@ -6550,7 +6552,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1935: the interval this prediction governs runs under a boost
             # overlay — either surface — so the sample it becomes is tagged.
             "boost_space": boost.space_boost_active(self),
-            "outdoor": ctx._current_state.outdoor_temperature,
+            "outdoor": self._weather.if_known(ctx._current_state.outdoor_temperature),
             "humidity": self._weather.humidity(dt_util.now()),
             "solar": ctx._current_state.solar_radiation,  # #2223, the sample's
             # T6 #52: the assumptions this interval starts under, for the

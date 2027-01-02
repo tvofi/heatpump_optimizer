@@ -2783,11 +2783,11 @@
     },
     "weather_feed_stale": {
       "title": "Værvarselet har stoppet",
-      "description": "{entity} har ikke levert noe brukbart varsel på minst seks timer. Oppvarmingen planlegges videre på det siste varselet. Når det er slutt, gjentas det siste døgnet i det, flyttet til temperaturen utesensoren måler eller værentiteten viser. Planene er mindre nøyaktige til varselet er tilbake. Kontroller værintegrasjonen. Meldingen forsvinner av seg selv så snart et varsel kommer."
+      "description": "{entity} har ikke levert noe brukbart varsel på minst seks timer. Oppvarmingen planlegges videre på det siste varselet. Når det er slutt, gjentas det siste døgnet i det, flyttet til temperaturen utesensoren måler eller værentiteten viser. Planene er mindre nøyaktige til varselet er tilbake. Kontroller værintegrasjonen, og at entiteten har timevarsler: bare døgnvarsler er ikke nok. Meldingen forsvinner av seg selv så snart et varsel kommer."
     },
     "weather_feed_stale_no_forecast": {
       "title": "Værvarselet har stoppet",
-      "description": "{entity} har ikke levert noe brukbart varsel på minst seks timer, og det finnes ikke noe tidligere varsel. Oppvarmingen planlegges i stedet på én utetemperatur: den utesensoren måler eller værentiteten viser, ellers den siste kjente. Planene kan ikke se framover før et varsel er tilbake. Kontroller værintegrasjonen. Meldingen forsvinner av seg selv så snart et varsel kommer."
+      "description": "{entity} har ikke levert noe brukbart varsel på minst seks timer, og det finnes ikke noe tidligere varsel. Oppvarmingen planlegges i stedet på én utetemperatur: den utesensoren måler eller værentiteten viser, ellers den siste kjente. Planene kan ikke se framover før et varsel er tilbake. Kontroller værintegrasjonen, og at entiteten har timevarsler: bare døgnvarsler er ikke nok. Meldingen forsvinner av seg selv så snart et varsel kommer."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet har falt",

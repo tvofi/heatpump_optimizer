@@ -94,7 +94,7 @@ def reply_failure(status: int, body: Any) -> PriceFailure | None:
         return PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)
     if not isinstance(body, Mapping):
         return PriceFailure("Tibber API returned no data", NO_PRICES)
-    if "errors" in body:
+    if errors:
         return PriceFailure(f"Tibber API errors: {errors}")
     return None
 

@@ -2980,10 +2980,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         entry = self._reconfigure_entry
         assert entry is not None
         effective = _in_force(entry)
-        for key in (
-            str(getattr(marker, "schema", marker))
-            for marker in _first_screen_schema(self.hass).schema
-        ):
+        for key in map(str, _first_screen_schema(self.hass).schema):
             # A first-screen slot the user cleared is a sensor they stopped
             # using; the user step's own description promises exactly that,
             # so the cleared value must not survive the update.
@@ -2991,8 +2988,9 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 effective[key] = user_input[key]
             else:
                 effective.pop(key, None)
-        # Both sides in one write, each key in its one place: an answer
-        # written to data under an options value would be shadowed by it.
+        if effective.get(CONF_TIBBER_TOKEN) != _in_force(entry).get(CONF_TIBBER_TOKEN):
+            effective.pop(CONF_TIBBER_ACCOUNT, None)  # a new token may be another account's: the cycle notes whose
+        # Both sides in one write: an answer written to data under an options value would be shadowed by it.
         data, options = placed(effective)
         self.hass.config_entries.async_update_entry(
             entry,
