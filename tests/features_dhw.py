@@ -3625,4 +3625,43 @@ def _tr_live():
 
 R.check("#4749: the live resolve hands on the signal it published", _tr_live() == [True, True], str(_tr_live()))
 
+
+async def _r13_bound(back_h):
+    """Real hours until a boost reaches its bound, the clock set ``back_h`` back after it started."""
+    rig, guard = _r12_guard()
+    guard.counted_from, rig.shown = _R12_T0 - timedelta(days=8), False
+    rig.action = {"dhw_reason": _DH_LEG}
+    _dh_dt.freeze(_R12_T0)
+    await guard.async_track_cycle(50.0)
+    for real in range(1, 40):
+        _dh_dt.freeze(_r12_h(real - back_h))
+        await guard.async_track_cycle(50.0)
+        if guard.switch_latched:
+            return real
+    return None
+
+
+_r13_bounds = {h: _asyncio.run(_r13_bound(h)) for h in (0, 3)}
+R.check("a boost's bound is counted from the first look past a clock set back, not the bound plus the step",
+        _r13_bounds == {0: 12, 3: 13}, f"{_r13_bounds}")
+
+
+async def _r13_holds(back_h):
+    """Whether a shown boost is still held ``DHW_LEGIONELLA_BOOST_MAX_HOURS`` after the first look past a clock set back."""
+    rig, guard = _r12_guard()
+    guard.counted_from = _R12_T0 - timedelta(days=8)
+    _dh_dt.freeze(_R12_T0)
+    await guard.async_track_cycle(50.0)
+    guard.cycle.climbed_at = None  # no stall: the bound alone ends the hold here
+    _dh_dt.freeze(_r12_h(0.5 - back_h))
+    before = guard.holding
+    _dh_dt.freeze(_r12_h(0.5 - back_h + DHW_LEGIONELLA_BOOST_MAX_HOURS))
+    return before, guard.holding
+
+
+_r13_held = {h: _asyncio.run(_r13_holds(h)) for h in (0, 3)}
+R.check("a held boost stops being held at its bound, the clock set back or not",
+        _r13_held == dict.fromkeys((0, 3), (True, False)), f"{_r13_held}")
+
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

@@ -13817,6 +13817,35 @@ R.check("a hot-water stretch, a retried write and a lost switch let go their lim
         _sf_windowed == {0: [91, 5, 30], 3: [92, 6, 31]}, f"{_sf_windowed}")
 
 
+def _sf_frequency(back_h):
+    """Minutes until the compressor frequency is written again, the clock set ``back_h`` back one minute after a write."""
+    coord = _sf_coord({"number.hz": _SfState("40", attributes={"min": 20, "max": 90, "step": 1, "unit_of_measurement": "Hz"})},
+                      entry_id="k", compressor_freq_entity="number.hz", freq_control_mode="control")
+    for _ in range(40):
+        coord._learned.freq_map.observe(45.0, 2.0, 20.0, 90.0)
+    coord._current_action = {"power": 2.0, "heat_pump_on": True}
+    t0, sent = _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc), []
+
+    async def call(_domain, _service, data=None, **_k):
+        sent.append(data["value"])
+    coord.hass.services.async_call = call
+    coord._freq_last_write = t0
+    try:
+        for m in range(1, 300):
+            _sf_coordinator.dt_util.freeze(t0 + _sf_td(minutes=m - 60 * back_h))
+            _fl_aio.run(coord._command_frequency())
+            if sent:
+                return m
+    finally:
+        _sf_coordinator.dt_util.freeze(None)
+    return None
+
+
+_sf_freqs = {h: _sf_frequency(h) for h in (0, 3)}
+R.check("a compressor frequency is written again its limit after the first look past a clock set back",
+        _sf_freqs == {0: 5, 3: 6}, f"{_sf_freqs}")
+
+
 def _sf_due_now():
     """The countdown's age the instant a cycle completes, and the overdue notice ten days later with a probe and without."""
     out = []
