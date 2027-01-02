@@ -7450,7 +7450,7 @@ def _bp_hold():
     """#4183 two-peak -10 C house with a hot-water tank of its own: the fixed and held valve's ``(objective, DHW miss)``, and whether the hold shipped."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
-        cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0)),
+        cop_flow_carnot=True, emitters_rated=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0)),
         _dsp_om.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
     hours, sides, real = np.arange(96) / 4, [], _dsp_om._better_objective
 

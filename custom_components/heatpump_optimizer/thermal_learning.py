@@ -349,8 +349,10 @@ def replay_step(
     ``tank_c`` is what the tank's probe read at the close: what the tank lost beyond the
     replay's went into the house, so the delivery is measured however strong the emitters are."""
     wind_speed, precipitation = weather
-    step = functools.partial(
-        model.simulate_step,
+    if tank_c is not None and house_heat_kw is None:
+        believed = replay_step(model, state, power, outdoor, weather, dt_h, hour_of_day, measured_heat_kw, None, source, room_heat_kw)
+        house_heat_kw = (model._step_emitter_kwh - model.params.buffer_tank_thermal_mass * (tank_c - believed.buffer_tank_temperature)) / dt_h
+    return model.simulate_step(
         state,
         power,
         outdoor,
@@ -365,13 +367,10 @@ def replay_step(
         # byte-inert.
         hour_of_day=hour_of_day,
         measured_heat_kw=measured_heat_kw,
+        house_heat_kw=house_heat_kw,
         source=source,
         room_heat_kw=room_heat_kw,
     )
-    if tank_c is not None and house_heat_kw is None:
-        believed = step()
-        house_heat_kw = (model._step_emitter_kwh - model.params.buffer_tank_thermal_mass * (tank_c - believed.buffer_tank_temperature)) / dt_h
-    return step(house_heat_kw=house_heat_kw)
 
 
 class FabricInterval(NamedTuple):
