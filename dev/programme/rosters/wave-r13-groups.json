@@ -1940,7 +1940,8 @@
     "Coordinator, 26 December, acceptance for p2 + p2b: on a slow machine running v11.2.0 a plan takes about 9 min (median, longest 12), the whole update cycle about 23 min; the background what-if gave way to the next cycle in 20 of 32 cycles, so its result was thrown away. Check on the box, solver slowed to that ratio: over 12 hours each price tile and the fuse advice completes, at most one extra solve per interval, no what-if is started that cannot end before the next cycle, none is cut off. If p2 (5227631d76) already does this, name the test that shows it; if not, p2b builds it. Report to the coordinator by the p2b handoff. [implemented: 9b4f4fb45d4]",
     "Part 4 round 2 handed off db4ead97b3b89181b8a42ab486be0f06c87f28be (body refused by body_push: the head did not merge into main; the fixer is merging). Opus delta review review-r12-class-close-product-p4-db4ead97 queued against 8c3ba902; acceptance: the reviewer's closed-loop table and the coordinator's ruling (limit follows the heat the reading implies, one condition for every house, #4929 and #4930 both cured). [implemented: ba7b69f92ef]",
     "p4 round 2 review, line 1: 'Fix review: merge db4ead97b3b89181b8a42ab486be0f06c87f28be' (probe/pre-class-close-product-p4-db4ead97-local 0b7891fd; pending-ci: gate). Main is not merged into that head (the verdict's note 1). [implemented: ba7b69f92ef]",
-    "Coordinator: p4 db4ead97 merge read; p4 is a member of release batch H. The tests/features_frozen_budgets.json conflict is resolved in batch H's join by a335cdecbc99aa2ad (re-measure the row), ad0b3d92c76b2f3fa reads that delta; no new head for p4. [implemented: ba7b69f92ef]"
+    "Coordinator: p4 db4ead97 merge read; p4 is a member of release batch H. The tests/features_frozen_budgets.json conflict is resolved in batch H's join by a335cdecbc99aa2ad (re-measure the row), ad0b3d92c76b2f3fa reads that delta; no new head for p4. [implemented: ba7b69f92ef]",
+    "Night findings of 2 January for this group (R12-CLASS-CLOSE-PRODUCT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Test-code faults: seven pins in tests/guard_pins.py that cannot fail, two refill-coil checks in tests/features.py that compare one call with itself, a check after a return in tests/features_model.py, tests/cycle_lane.py looking for the wrong caller, tests/stress.py comparing with a frozen 255.2, and tests/hastub dt.py as_utc reading a stamp without a zone as UTC. Source: probe/pre-t-par-b-text-tests-1@acb97e8ba80 RESULT.md, probe/pre-t-par-b-text-tests-2@a3951b15fde RESULT.md, probe/pre-t-par-b-text-tests-3@ca81cfb3283 RESULT.md."
    ],
    "wave": 12,
    "resume": {
@@ -2230,7 +2231,8 @@
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4735. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: All 12 members are closed and in v12.0.0 (#4887, #4889, #4924); measured at main, nine are whole. Left: #4599, decision 0013 (lines 208 to 210 and 231) still says an unanswered red blocks where fix-review.md step 11 says it never does; #4602, nothing checks decision status lines; #4575, agreement.mjs still passes a grammar written as an f-string, a RegExp built by concatenation, a template with a slot, or [0-9] for \\d, and a second spelling of a registered grammar. It does go red on a changed stamp.py merge-subject reader (divergent=3), but the wave-script job restores that reader from the base first, so by the workflow text the pull request itself would read green. From round 11 (#3747): Still true: tools/replay/dbg_bundle_gen.py builds its null-control row itself (48 rows differ from debugger.cycle_row); tools/replay/debug_replay.py judges fewer rules than tests/replay.py run_fixture (state_class, not_frozen, away and cycle_cost are missing). Read in the code, not run, since it needs a private bundle: debug_replay.py keeps the export's own entity ids in the seeded stores, and an uncut replay still seeds stores of export age. Round-11 findings with no recorded group or fixing pull request, to re-measure or drop: D15-s2-01, D15-s2-02, D15-s2-05, D15-s2-06, D15-s2-07, D15-s3-02, D15-s3-03, D17-s1-01, D8-s2-01. Owner to cut: R13-GOV-INSTRUMENTS.",
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4737. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: 8 of 11 members closed as completed and one as not planned; #4632 is delivered by this triage, #4639 is left (S). #4645 closed, but its unbuilt rest is a carry of this group. From round 11 (#3756): Still true: an always-bypass actor added to ruleset 22628467 or 23937752 gives 0 drift findings (the field is listed as unrecorded); brief_lint.mjs does not read the round-9 and round-10 rosters; the approval split in tools/pr/outside.py (lines 292, 304, 504) and budget_raise_gate.py rests on words in the body. Round-11 findings with no recorded group or fixing pull request, to re-measure or drop: D11-s1-01, D11-s1-02, D11-s1-05, D11-s1-06, D11-s2-01, D11-s2-02, D11-s2-03, D11-s3-01, D11-s3-02, D5-s10-02. Owner to cut: R13-GOV-INSTRUMENTS.",
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4738. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: All 7 members are closed, but the class has no entry in bugclasses.json and no check on main keeps it out, so nothing can be planted. Carried and open: D9-s3-05, a lower retained-memory floor in tests/cycle_lane.py, which needs a reading with less noise than the leak. Left: register the class, or fold it into I1 or N-structure-blind, and decide on a check. The members were not re-measured here. Owner to cut: R13-GOV-INSTRUMENTS.",
-    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4733. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: 20 of 21 members closed, #4677 open (S, its own row). Not whole although closed, by this group's carries: the archscore halves of #4672 (D7-k1-9, D7-k1-11), #4683 (D7-k1-27) and #4685 (D7-k1-31), and D7-s1-06, a nested literal counted twice. The halves in tests/structure.py are built. These are carry text, not re-measured here. Owner to cut: R13-ARCHSCORE-COUNTERS."
+    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4733. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: 20 of 21 members closed, #4677 open (S, its own row). Not whole although closed, by this group's carries: the archscore halves of #4672 (D7-k1-9, D7-k1-11), #4683 (D7-k1-27) and #4685 (D7-k1-31), and D7-s1-06, a nested literal counted twice. The halves in tests/structure.py are built. These are carry text, not re-measured here. Owner to cut: R13-ARCHSCORE-COUNTERS.",
+    "Night findings of 2 January for this group (R12-CLASS-CLOSE-GOV). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The delivery-status check with required rows exits 0 when git cannot be read. Source: the lead's wake notes of 2 January, probe/pre-t-par-b-text-tests-1@acb97e8ba80 RESULT.md.\n- A self-test that loses its verdict stays green, seven steps read only the exit status, and a tool with no self-test passes the refusal rule. Source: probe/pre-t-par-c-checks-say-red@10b048e8122 RESULT.md.\n- Issue 5497 is not built (nothing runs the scoped gate or ratchets on the merged tree before a recarry is pushed), roll-ups 4731 and 4737 must stay open, and these carries leave no trace in the diff: matrix settings built by the coordinator's own function, a plan lived on a colder day, zone-group rows of the setup matrix, the cycle-lane house, the cycle memory floor passing a doubled leak, unjudged test leads, named swap checks, and the no-version-edit control in prepr.sh. Source: probe/pre-t-par-c-checks-say-red@10b048e8122 RESULT.md.\n- The orchestrator tick never reports a stopped train, on main. Source: probe/pre-t-par-b-class-close-gov@069faba65ed RESULT.md.\n- 17 of that group's 65 open carries (48 to 63 and 75) have only a title and no text on origin, 19 (94 to 112) name owners that are in no roster (R13-GOV-INSTRUMENTS, R13-ARCHSCORE-COUNTERS), and its issue lists and dispatch cap are wrong. Source: probe/pre-t-par-b-class-close-gov@069faba65ed RESULT.md."
    ],
    "wave": 12,
    "resume": {
@@ -5252,7 +5254,9 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. Everyone in the home may read it; what it changes stays with administrators. Home Assistant opens an options menu to administrators only, so the others read it through the action and through a tab on the card, which is the last step here. It waits for no settings table: the page is an entry in the options menu and adds no setting. If R13-HOT-WATER-STEP is on main first, the row `hot_water` ships without the sentence about running short.",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-HELP-PAGE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Weekend figures, the pump meter, reload sensors, daylight saving and a comment's owner are smaller open points of the help page. Source: probe/pre-t-par-c-help-page@d326fb81de7 RESULT.md.\n- The help page and the cold alarm judge one reading against two different floors, and first-hour reads help_page.paths with no after edge. Source: probe/pre-t-par-x4-pages@1fbf858dc1e RESULT.md.\n- No sensor list says that nothing steers the pump (line 37 of the input-ranking note): add one sentence above the list, from the answer in help_page.paths. Source: probe/pre-t-par-e-input-ranking@187f3c7ca0 RESULT.md."
+   ],
    "resume": {
     "stage": "in-progress",
     "branch": "",
@@ -5385,7 +5389,8 @@
     "late-review-carries.md:32: iPhone download fix unproven on a phone",
     "From R12-OWNER-COMBI-LAYERED-P0 carry 1 (0-based) at roster 4600f0adf5ef: From P17's first review (probe/pre-simplify-p17-a0da6e41-local f2829105). Plan row revision 21 asks P17 to draw the combi store as one tank from the stored kind that P0 brings, with new browser rows; P17's branch does not hold it, and the row merges behind P0.",
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From batch D2 (aa6518b50e56b0732), ruled by the orchestrator: when a due disinfection cycle releases held-off steps of a manual plan, the reason shown is safety, the same as for a cold room or tank. Give it its own reason, disinfection, in three places: the card texts slots.released_one and slots.released_other (www/heatpump-optimizer-card.js), the plan sensors manual_override attribute (released_dhw, manual_plan.py record_solve), and the event heatpump_optimizer_manual_plan_released (notifier.py _manual, which reads only the first released row). Texts in all six languages and the event row in docs/automations.md. main behaves the same for a separate tank today. [Read at main 3080188d92: manual_plan.py:269-272 always gives the reason \"safety\"; the card shows it at 718-719]",
-    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4753. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: All 3 members are closed (#4805, #4919, #4923, v12.0.0) and their named fields read as repaired, but one shape is live on another surface: the card passes the raw indoor state to the chart's \"now\" label with a fixed \u00b0C (heatpump-optimizer-card.js:23169); fed 62.2 \u00b0F it shows \"62.2 \u00b0C\" while the tile shows \"62.2 \u00b0F\". The chart's history traces (about line 11886) look the same in the code, not run. The class is open in bugclasses.json with no detector: figure_currency without adopted goes red in tests/entities.py, but the same call written currency.figure_currency, and a new card tile with a fixed \u00b0C, stay green. S for the label, M with a check. Owner to cut: R13-GOV-INSTRUMENTS."
+    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4753. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: All 3 members are closed (#4805, #4919, #4923, v12.0.0) and their named fields read as repaired, but one shape is live on another surface: the card passes the raw indoor state to the chart's \"now\" label with a fixed \u00b0C (heatpump-optimizer-card.js:23169); fed 62.2 \u00b0F it shows \"62.2 \u00b0C\" while the tile shows \"62.2 \u00b0F\". The chart's history traces (about line 11886) look the same in the code, not run. The class is open in bugclasses.json with no detector: figure_currency without adopted goes red in tests/entities.py, but the same call written currency.figure_currency, and a new card tile with a fixed \u00b0C, stay green. S for the label, M with a check. Owner to cut: R13-GOV-INSTRUMENTS.",
+    "Night findings of 2 January for this group (R13-CARD-HOUSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The now label on the card is cut, and the savings table loses scroll and focus. Source: probe/pre-t-par-c-card-house@77cc3189f81 RESULT.md."
    ],
    "resume": {
     "stage": "in-progress",
@@ -5686,7 +5691,8 @@
     "late-review-carries.md:119: Combi slab store cannot reach 60 C",
     "late-review-carries.md:205: hold_steps dead branch",
     "late-review-carries.md:227: Combi slab store cannot reach 60 C",
-    "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (8) a combi store with only a buffer probe never detects an unplanned charge (coordinator.py:857); (9) card, service and model disagree on layouts for a zone-group house (not settled) [read at main 3080188d92, none run]"
+    "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (8) a combi store with only a buffer probe never detects an unplanned charge (coordinator.py:857); (9) card, service and model disagree on layouts for a zone-group house (not settled) [read at main 3080188d92, none run]",
+    "Night findings of 2 January for this group (R13-HOT-WATER-STEP). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A golden two-zone capacity-tariff plan gets worse, boost heating shows nothing delivered, and a zero start price splits charges. Source: probe/pre-t-par-c-hot-water-step@a9944acd4a3 RESULT.md.\n- Carries 0, 2, 4, 11, 18, 19, 22 and 24 of this group's own roster list (counted from 0) stay unbuilt: winter hot water missed in a layered combi house; the notice that a slab-direct combi store cannot disinfect; a 500 l combi store repeating disinfection daily at -15 C; a set-up check for the pump's outlet limit setting; disinfection never completing with a directly fed slab; hot water missed with the 57 C pump; and the two late-review entries that a combi slab store cannot reach 60 C. Give them a row of their own. Source: probe/pre-t-par-c-hot-water-step@a9944acd4a3 RESULT.md.\n- A tank of its own with set-point 55 and a pump outlet of 48, with no wish, spends 47 of 67 SEK a day on hot water chasing 55 on the group's real code; the limit the combi stores use would stop it. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md."
    ],
    "resume": {
     "stage": "in-progress",
@@ -5989,7 +5995,7 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -6019,7 +6025,9 @@
    ],
    "adr": "ADR-R13-006",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "the group's own commit [implemented: 98f10445c6dc474ac87a5afe5b96f9c4468d953b]"
+   ],
    "architect_note": "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies. Under way: ships in v12.0.1, before the plan. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies. Under way: ships in v12.0.1, before the plan. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -6508,7 +6516,8 @@
    "design": "adr",
    "carry": [
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source. At main 3080188d92: with M9-1 cured the metered cost is read from options, but an install whose energy counter is older than the window gets NO-READ (regret_oracle.py:386), so it is still not compared. Owner to cut: R13-GOV-INSTRUMENTS.",
-    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3758. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: No round-12 issue holds this class. The check is on main (tests/class_ratchet.py, 52 seams recorded, each of its six plants moves the count by one), but it is a ceiling, not zero. Repaired: 6 of 9 sweep instances (#3841, #3845, #3875, #4097). Still true: debug_ingest.py passes a bundle with an empty replay (stages_ok 20/20); dbg_bundle_gen.py never calls observe_bias (0 calls in 96 cycles); debug_replay.py reads pass with 0 cycles on an empty window. Those three are S; taking the 52 seams down is M. D15-s1-03 and D15-s2-03 have no recorded fix. Owner to cut: R13-GOV-INSTRUMENTS."
+    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3758. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: No round-12 issue holds this class. The check is on main (tests/class_ratchet.py, 52 seams recorded, each of its six plants moves the count by one), but it is a ceiling, not zero. Repaired: 6 of 9 sweep instances (#3841, #3845, #3875, #4097). Still true: debug_ingest.py passes a bundle with an empty replay (stages_ok 20/20); dbg_bundle_gen.py never calls observe_bias (0 calls in 96 cycles); debug_replay.py reads pass with 0 cycles on an empty window. Those three are S; taking the 52 seams down is M. D15-s1-03 and D15-s2-03 have no recorded fix. Owner to cut: R13-GOV-INSTRUMENTS.",
+    "Night findings of 2 January for this group (R13-REPLAY-HOME). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- An input without a row goes unnamed, an assumed state is lost, and a downgrade loses rows. Source: probe/pre-t-par-c-replay-home@3b45ecb3ad1 RESULT.md."
    ],
    "architect_note": "One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one id map, units and options of the install, nothing dropped without a name. It is the proof other groups use, so it goes first. Structured settings are re-serialised from their parsed value, never passed as text (privacy). E13-BUNDLE closes with one local run.",
    "brief": "One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one id map, units and options of the install, nothing dropped without a name. It is the proof other groups use, so it goes first. Structured settings are re-serialised from their parsed value, never passed as text (privacy). E13-BUNDLE closes with one local run."
@@ -6719,7 +6728,9 @@
    "classes": [],
    "adr": "ADR-R13-011",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-DAY-RECORD). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The own thermometer of a second or third zone group is kept in neither the day record nor the room history. Source: probe/pre-t-par-c-day-record@2cd462d7412 RESULT.md, probe/pre-t-par-c-day-record@2cd462d7412 FOUND.tsv.\n- An unavailable or stale indoor sensor is recorded as a made-up room temperature. Source: probe/pre-t-par-c-day-record@2cd462d7412 RESULT.md, probe/pre-t-par-c-day-record@2cd462d7412 FOUND.tsv.\n- The diagnosis of the last interval stores the same made-up value as the actual room temperature, on main too. Source: probe/pre-t-par-c-day-record@2cd462d7412 RESULT.md, probe/pre-t-par-c-day-record@2cd462d7412 FOUND.tsv.\n- The sun column must go into the day record while that branch is open. Source: probe/pre-t-par-e-look-back@7d53a1ba21c RESULT.md.\n- Five one-line changes leave the day record's tests green and each needs a check: day_record missing from the unload in __init__.py (up to six hours lost at reload); the lap comparison with NONE in day_record.py (ring past 1344 quarters never driven); the oldest row trimmed one too many; old rows not trimmed on load; and nothing saved for hours after a clock set back. Source: probe/pre-t-review-r13-day-record@f9071ef7523 RESULT.md, probe/pre-t-review-r13-day-record@f9071ef7523 FOUND.tsv."
+   ],
    "architect_note": "The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design.",
    "brief": "The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design."
   },
@@ -6781,7 +6792,9 @@
    ],
    "adr": "ADR-R13-011",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-CALENDAR-AND-SMALL). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The calendar raises over a daylight-saving turn. Source: probe/pre-t-par-c-calendar-and-small@23fa75c0174 RESULT.md.\n- The calendar does not ask whether the plan is in force. Source: probe/pre-t-par-c-calendar-and-small@23fa75c0174 RESULT.md.\n- The plan sensor size item is closed for the hot-water plan only, and the new calendar sidebar page needs a release line. Source: probe/pre-t-par-c-calendar-and-small@23fa75c0174 RESULT.md."
+   ],
    "architect_note": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size.",
    "brief": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size."
   },
@@ -6861,7 +6874,9 @@
    ],
    "adr": "ADR-R13-011",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-BLUEPRINTS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A charger with no power set counts as 11 kW, so old automations charge less until it is set; the release line must say it. Source: probe/pre-t-review-r13-blueprints@cf198c897d0 RESULT.md, probe/pre-t-review-r13-blueprints@cf198c897d0 FOUND.tsv."
+   ],
    "architect_note": "Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receipt held. Users must import them again: first in the notes.",
    "brief": "Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receipt held. Users must import them again: first in the notes."
   },
@@ -7014,7 +7029,8 @@
    "design": "owed",
    "carry": [
     "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged.",
-    "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel."
+    "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel.",
+    "Night findings of 2 January for this group (R13-SEAM-SPEED). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Of the winter days solved whole, zone groups with 35 l (286 s) and two zones with 35 l (141 s) take over 60 s, and eight kinds have no winter day solved whole; the slow-house list lacks the two-zone-group two-tank house (362 s). Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md, probe/pre-t-review2-r13-stress-guard@4684983e629 RESULT.md.\n- The ruled re-record of one speed ratio is not carried out. Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md, probe/pre-t-review-r13-seam-speed@e9e2de6ed9d RESULT.md.\n- A slow computer waits hours for its full plan on the first day after the update, and no test measures seconds. Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md.\n- The chain of kernel, record, engine and speed has two rules for how starts run and records the structure budgets again at every link. Source: probe/pre-t-review2-r13-chain@ec6b0a8d7cc RESULT.md."
    ],
    "architect_note": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; reflective_writes back to 13, its value at the baseline; golden plans equal, or claimed with their direction; duplication_copies and params_over_10 do not rise.",
@@ -7106,7 +7122,9 @@
    ],
    "adr": "ADR-R13-005",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SEAM-SOLVE-RECORD). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Carries 15 and 16 of R13-HOT-WATER-STEP's roster list (counted from 0) are handed here: the removal of the shortfall walk, the group continuation, the descents class and the efficiency column. Source: probe/pre-t-par-c-hot-water-step@a9944acd4a3 RESULT.md.\n- A learned approach makes the first plan dearer, and a hair above the running threshold counts as a start. Source: probe/pre-t-par-c-solve-record@20a4fb5200a RESULT.md.\n- Issue 5222 is partly closed only. Source: probe/pre-t-par-c-solve-record@20a4fb5200a RESULT.md.\n- dev/audit/harnesses/r12_slow_device_cycles.py:333 and r11_honest_dhw_runs.py:169 still read the requirement off the optimizer, which has none after a solve; and three lines have no test (optimizer.py:286 and 5579-5580, whatif.py:211). Source: probe/pre-t-review-r13-solve-record@bd6022a5613 RESULT.md, probe/pre-t-review-r13-solve-record@bd6022a5613 FOUND.tsv."
+   ],
    "architect_note": "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no `**` of a mapping into a package function; every golden plan equal, or claimed with its direction; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -7368,7 +7386,8 @@
     "Moved from R12-SEAM-solver-objective (built, on main at 9021428bab): Carry for #4590 (the rest of #4590: the cost of the descents a priced duty switch adds, and the auxiliary solves that repeat them) from R12-SEAM-solver-objective, optimizer._descend and dev/audit/harnesses/duty_switch_seeded_descent.py [effect: narrows]. Control: The memo ships the same plan to the bit (tests/features_plan.py, 'R12 #4590: the plan is the one the repeated descents ship') and removes one descent on most priced days. Starting the unpriced descent from the relaxed plan and the guess alone was measured and refused: the harness prints the loss, on two-zone winter days up to about two percent of the objective at an equal hot-water shortfall. Null control: its --null prices no stop and prints a loss of zero. Remeasure: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/duty_switch_seeded_descent.py, and h_duty_b1.py from refs/heads/r12pre/find/D9-k1 for entries and processor time with the switch priced and not. Brief: A smaller start set for the unpriced descent is legitimate only where the harness prints no loss on any day. What is left untried: the price-tile and fuse-advisor solves (coordinator._maybe_refresh_price_tile, _maybe_run_fuse_advisor) run the priced pipeline each cycle, and could run without the switch price if their published figures do not move. Read at 3080188d92 (v12.0.0): issue 4590 is closed; what this text leaves untried is still untried, and it has no carry file on main. Owner to cut: R13-SEAM-solver-objective, with coordinator.py for the two auxiliary solves.",
     "Moved from R12-SEAM-solver-objective (built, on main at 9021428bab): Carry for #4658 (the design revision of #4658's refill price, before any build) from R12-SEAM-solver-objective, the build at handoff-wip/r12-seam-solver-objective 707b8abfc0bda680d28db51c7b3045d4cc3f75e7 and its diagnosis at handoff-wip/r12-seam-solver-objective-diag 39b11684349b39c13b45446ecd47f280baf26b73 [effect: invalidates]. Control: The design prices every store's deficit at a refill price that falls from the median to the 25th percentile as the room's end temperature rises above the floor. Built so, tests/backtest.py failed two checks: 'storage pays where the spread is wide' (typical day -1.58 against the flat null's +0.86 SEK/day at 750 L) and 'an extreme spread is worth more than a typical one'. Null control: the same tree with the price function returning None read +2.93 on the typical day, and this group's head, which holds none of it, passes the suite. Pricing the buffer at the 25th percentile and the envelope at the falling price still read -0.11. Remeasure: PYTHONPATH=tests/hastub python3 tests/backtest.py at your merge base and with the revised price; the 750 L gain on the typical day has to stay above the flat null's by the check's own margin. Then terminal_credit.py from refs/heads/r12pre/find/D2-k3 for the finding's own ratio. Brief: The slope of the price in the room's end temperature is multiplied by the deficit of stores the room does not hold. Price the envelope's own shortfall below its margin instead, or find another form without that cross term, and settle at the price the objective used, since tests/backtest.py settles at the 25th percentile. A flat price and a tail far above the floor keep today's price bit for bit. Read at 3080188d92 (v12.0.0): issue 4658 is open and has no carry file on main. tests/backtest.py passes its 25 checks at main. Owner to cut: R13-SEAM-solver-objective.",
     "Away, `solve_bands` (#4749): one draw band holds for the whole plan, so hot-water draws before the stated return are counted while nobody is home. Lever: no draws planned. 300 l uniform store, 5 C, return 23:00: arrives at 47.2 C, 55.0 with the lever. A repair needs draws by step, zero before the return. Harness: nodraw.py on probe/pre-t-review-r13-tank-recovery-4.",
-    "Away, the reheat estimate (#4749) does not see a cap under the run power: silent mode, a quiet window or the fuse guard. Half power all day, the same house: 0.3 C short even with no draws planned (main is 17.5 C colder there). The planner passes those caps to `run_levels`, the estimate passes none."
+    "Away, the reheat estimate (#4749) does not see a cap under the run power: silent mode, a quiet window or the fuse guard. Half power all day, the same house: 0.3 C short even with no draws planned (main is 17.5 C colder there). The planner passes those caps to `run_levels`, the estimate passes none.",
+    "Night findings of 2 January for this group (R13-SEAM-OBJECTIVE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- _solve_objectives divides the pull to the target by band = target minus lowest, so a raised day temperature weakens it and some houses run cooler for one degree more. Change that line as its own commit (owner's yes of 2 January, 01:52Z). Source: probe/pre-t-poc-r13-day-warmth@438fa1789ee POC.md.\n- Carries 5, 6, 9, 13, 14 and 17 of R13-HOT-WATER-STEP's roster list (counted from 0) are handed to the objective seam: the second descent, the better-objective test at a derate, one judgement of missed hot water, the combi flux exchange, the coil start ranking and the unit stride. Source: probe/pre-t-par-c-hot-water-step@a9944acd4a3 RESULT.md.\n- The seam objective design has no null control, one commit dearer and carries without an owner. Source: probe/pre-t-par-e-seam-objective@b2970b88701 RESULT.md.\n- The page shows one of two figures for what a plan costs, and the reference basis moves in the objective's sixth commit. Source: probe/pre-t-par-x3-money@2cbb5f1bba3 RESULT.md.\n- The review's two.py shows the same two-zone house 2.4 SEK cheaper after moving a start value by 0.01 K; use it beside hop.py when judging the solver's search. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md."
    ],
    "architect_note": "Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY. One price for heat left in any store, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve. Where both are ready, R13-QUICK-SOLVE goes first in optimizer.py; an order, not an edge. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "Plans move here, once; only houses that do not pay in SEK have moved before, in R13-COMFORT-MONEY. One price for heat left in any store, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve. Where both are ready, R13-QUICK-SOLVE goes first in optimizer.py; an order, not an edge. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
@@ -7617,7 +7636,9 @@
    ],
    "adr": "ADR-R13-001",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SEAM-HOLD-LEDGER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A renamed entity stays on the plan value after a hold, worse than v12.0.0. Source: probe/pre-t-par-c-hold-ledger@92fcb448bff RESULT.md, probe/pre-t-par-x5-control@6a5f35dbe41 RESULT.md.\n- A rename of the space set-point or circulation pump, an options change of the hot-water set-point then Off, and the not-returned notice over a restart fail too. Source: probe/pre-t-par-c-hold-ledger@92fcb448bff RESULT.md.\n- A pump in cooling is still written the compressor frequency (coordinator.py 7727) and its night hours (pump_arbiter._write_night_schedule), though configuration.md says it is left alone; found by reading. Source: probe/pre-t-par-b-text-docs-1@2705ce0cff4 RESULT.md, probe/pre-t-par-b-text-docs-2@cb968bffa43 RESULT.md.\n- The disinfection switch and the arbiter slot bound have no owner, and the last told value is kept twice. Source: probe/pre-t-par-x5-control@6a5f35dbe41 RESULT.md.\n- After the valve, circulation-pump or frequency entity is renamed or replaced and the options name the new one, the new device is never commanded (0 calls in 185 minutes, on main too), because off_restore.py must first restore the old entity and refuses since it is gone. Source: probe/pre-t-review2-r13-write-door@b36b981fc9 RESULT.md.\n- A disinfection switch whose ON raised or read back late, but did arrive, stays on for good, on main too (disinfection.py _claim_on). Source: probe/pre-t-review2-r13-write-door@b36b981fc9 RESULT.md."
+   ],
    "architect_note": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04).",
    "brief": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04)."
   },
@@ -7711,7 +7732,8 @@
     "Moved from R12-SEAM-actuation-feedback-P2 (built, on main at 0a62438dcd): Routed from R12-SEAM-actuation-feedback (merged in #4935): Extra start: no mode select, 4 kW hot-water draw, tank from 44: 3 hot-water starts against 2, ends 42.0 against 43.2 C, 0.54 kWh more space heat. One cell, synthetic pump, cause not traced. Read at 3080188d92 (v12.0.0): no trace of the cause on main; not measured again. Owner to cut: R13-SEAM-actuation-feedback (pump_arbiter.py, freq_control.py, coordinator.py).",
     "Moved from R12-SEAM-actuation-feedback-P2 (built, on main at 0a62438dcd): Routed from R12-SEAM-actuation-feedback (merged in #4935): Failing test first over the no-probe cell through a re-solve. Read at 3080188d92 (v12.0.0): the other half stands: the opening rule is tested over unsettled, stopped and running, the three modes and a tank with no probe (tests/features_actuation.py, _al_rule, 5b48fd6a6b), without a re-solve. Owner to cut: R13-SEAM-actuation-feedback (pump_arbiter.py, freq_control.py, coordinator.py).",
     "# Record: three postponed parts of circulation planning are in no live group\nGroup: R13-INTAKE-R12-RESIDUE. Not lost code: a decision whose follow-up has no home.\n\nThe design (design/r12-owner-circulation-planning 07e77e493a, lines 155-157) kept part 1 and named three carries. #4953 passed parts 3 and 4 to \"R12-OWNER-CIRCULATION-PLANNING on the round 12 roster\"; #4962 merged part 1 and names none. The live roster holds none of the three (searched: ocp-p, 4-way, bill rise, water stands).\n- Part 2: the plan is told where the space pump's tank stop holds, and is made once more with the water still. Built in b864cf53bf and 75fe1cc3a0, taken out by 64c2335a96. The reason is in the design: \"It missed more hot water in 18 re-solved cases, all with a store that makes hot water; those stay out.\" The code (`PlannedStop`, `planned_stop_of`, `space_flow`, `pump_stands`) is still in tags `archive/handoff/r12-owner-emitter-p3-r1` 258c5e40f0 and `archive/handoff/r12-move-m8` 4193d9379b.\n- Part 3: the 4-way valve's law and how it is told apart.\n- Part 4: why the bill rises in combi stores.\nThose measurements are older than the layered store, so a new measurement comes before any of the three. For the architect: plan or refuse each, in one line.",
-    "# Leads: two things the first power loop did and main's does not\nGroup: R13-INTAKE-R12-RESIDUE (R12-SEAM-actuation-feedback-P2 is done; its open rows went there).\n\nThe loop of c2802d6e95 was replaced on purpose by another law (#4972, 1397b4ebcb). Neither point is shown to be a fault.\n1. After a hot-water leg. The old loop kept the start target while the water was still hot from the tank charge (`flow_anchor.settling`). Main's `_feedback` (pump_arbiter.py:909) does not ask. One pass on main, flow target, ceiling 45, draw 2 kW, supply still 52 C, open-loop target 37: it writes 45. At supply 35 it writes 35. How long that lasts and what it costs is not measured. Reproduce over a whole changeover first; close it with the number if the target follows the water down within a few passes.\n2. Diagnostics. The old loop named why it was off (`feedback_off`: indoor set-point, option off, no power meter, controlled temperature unread). Main's `diagnostics_view` (pump_arbiter.py:2331) gives no reason. #4747 stays open for installs whose controlled temperature is not read; this line would show it in a bundle.\nSource: tag `archive/handoff/r12-fix-actuation-feedback` (or the branch), c2802d6e95."
+    "# Leads: two things the first power loop did and main's does not\nGroup: R13-INTAKE-R12-RESIDUE (R12-SEAM-actuation-feedback-P2 is done; its open rows went there).\n\nThe loop of c2802d6e95 was replaced on purpose by another law (#4972, 1397b4ebcb). Neither point is shown to be a fault.\n1. After a hot-water leg. The old loop kept the start target while the water was still hot from the tank charge (`flow_anchor.settling`). Main's `_feedback` (pump_arbiter.py:909) does not ask. One pass on main, flow target, ceiling 45, draw 2 kW, supply still 52 C, open-loop target 37: it writes 45. At supply 35 it writes 35. How long that lasts and what it costs is not measured. Reproduce over a whole changeover first; close it with the number if the target follows the water down within a few passes.\n2. Diagnostics. The old loop named why it was off (`feedback_off`: indoor set-point, option off, no power meter, controlled temperature unread). Main's `diagnostics_view` (pump_arbiter.py:2331) gives no reason. #4747 stays open for installs whose controlled temperature is not read; this line would show it in a bundle.\nSource: tag `archive/handoff/r12-fix-actuation-feedback` (or the branch), c2802d6e95.",
+    "Night findings of 2 January for this group (R13-SEAM-STEP-PASS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Boost with no combined mode writes nothing, in v12.0.0 too. Source: probe/pre-t-deep-release-houses@43240dbecf7 RESULT.md.\n- Frequency control without a water set-point leaves the last frequency standing, in v12.0.0 too. Source: probe/pre-t-deep-release-houses@43240dbecf7 RESULT.md.\n- The idle step's tank gate is built twice (step-pass cure 2 and hybrid-source shape 4), and carries 5, 6, 7, 8 and 10 of R12-SEAM-actuation-feedback-P2 kept on the step pass were refused by its builder with no other builder named. Source: probe/pre-t-par-x5-control@6a5f35dbe41 RESULT.md."
    ],
    "architect_note": "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes two things from the groups before it: from the write door the answer that a command is still owed, and from the hold ledger the hand-back when an option is switched off (D12-s1-01), which has no exit today.",
    "brief": "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes two things from the groups before it: from the write door the answer that a command is still owed, and from the hold ledger the hand-back when an option is switched off (D12-s1-01), which has no exit today."
@@ -7783,7 +7805,9 @@
    ],
    "adr": "ADR-R13-005",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-HYBRID-SOURCE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Free solar power heats the tank today but not a held one (line 139 of the hybrid-source note, still open): decide it or say so in the option's text (an orchestrator ruling). Source: probe/pre-t-par-e-hybrid-source@d598f47033e RESULT.md.\n- hot_water_reason's codes need translated states beside refusal and freeze_reason in strings.json, in six languages, and a row in README's table of the hybrid entities; neither is in commit 5 of the note. Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.\n- Line 82 of the hybrid-source note accounts for 21 of its 24 kinds of house; name the other three. Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.\n- Home Assistant's stop gives back the power switch and not the hot-water set-point, and a gate that stood for idle steps now stands for months: settle with R13-SAFE-STOP who gives the set-point back (by reading, not run). Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md."
+   ],
    "architect_note": "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -7852,7 +7876,9 @@
    ],
    "adr": "ADR-R13-002",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SEAM-POWER-LOOP). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The power-loop review's list is point 0 and points A to J in FOUND.md of the source ref: 0 a landed plan asks above the level (blocking); A a climbing draw never gives a level; B a correctly configured minimum gains nothing; C some plans go under the minimum temperature; D one run's level binds the whole horizon; E the order with R13-SOLVE-INPUTS, R13-CAPS-AND-FLOORS and R13-SEAM-SOLVE-RECORD; F wording on the tank; G an estimated ceiling drops a measured level; H intervals over 30 minutes unmeasured; I min_electrical_power carries two facts; J is left as a test that the advisor asks again on a cold day. Source: probe/pre-t-par-e-power-loop@a2e1a136034 RESULT.md.\n- The 15 minutes are chosen (one plan step) and compared only with an earlier rule from the fifth minute, never with 10, 20 or 30. Say so, or sweep them. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The clock counts passes, not reports: a meter reporting each 20 minutes has 5.5 kW held while the pump draws 2.2 (rpl_solve.py meter). Measured harmless above; count from reports, as FeedbackRun.heard does. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- A meter 1.5 kW too high raises the booked energy from 19.7 to 26.4 kWh at equal draw, so forecast and saving follow the meter. One line in the docs of commit 4. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The level is the space run's, yet it also becomes the lowest level of hot-water charges: booked from 3.2 kW instead of 0.6, 5.7 kWh against 5.6 without a cap. Say it in the note. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The learners' control is specified, not built; commit 3 stays in the same pull request as commit 2. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The finder's own figure stays 0.960, so the closing text of #5064 must say that the plan follows the pump, not that the pump comes down. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- On a slow machine (solves of 60 s or more) solve_lead.landed counts the gone part of a step at the old plan's 0.6 kW, not the level the pump holds, so the rest of the step asks 4.93 instead of 3.2 kW and the level is lost; in the gone part a running leg should count at record.band.held_kw, with a failing test and both calls in the closed loop (point 0 of FOUND.md; the one point that sends the note back). Source: probe/pre-t-par-e-power-loop@a2e1a13603 RESULT.md."
+   ],
    "architect_note": "A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built.",
    "brief": "A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built."
   },
@@ -7909,7 +7935,9 @@
    "classes": [],
    "adr": "ADR-R13-001",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SAFE-STOP). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The safe-stop review asks: S9 needs the STOP exit on the mode and heating set-point rows and _row_waits must let STOP pass, or an orderly stop sends nothing; S9 must name the 2026-12-24 ruling that only the power switch is given back (owner decision); S5's renewal lends only the heating set-point, so say the mode is not covered or let the exit pass; S7's one start of 10 min lasts only to the next cycle; and a hung solver in a house without a timer and the disinfection switch outside HOLDS have no owner. The rules S4, S5 and S8 are designed and not run. Source: probe/pre-t-par-e-safe-stop@329879c9e3d RESULT.md.\n- The disinfection switch keeps its own record outside HOLDS, so \"one line per device by the ledger's own test\" has no line for it. Read. Source: probe/pre-t-par-e-safe-stop@329879c9e3 RESULT.md."
+   ],
    "architect_note": "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick. Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`.",
    "brief": "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick. Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`."
   },
@@ -8047,7 +8075,9 @@
    ],
    "adr": "ADR-R13-003",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-TIMED-WISH). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Who ends a wish has three shapes, and a wish under Away has two rules. Source: probe/pre-t-par-x1-wishes@82c3679a854 RESULT.md.\n- With both boosts on, the rooms get 1.0 of 5.0 kW and power_normalized still says 1.0. Source: probe/pre-t-review-design-r13-timed-wish@60a7edd099 RESULT.md.\n- Keep as tests: the days of 23 and 25 hours, and the two equal ends of point 5. Source: probe/pre-t-review-design-r13-timed-wish@60a7edd099 RESULT.md."
+   ],
    "architect_note": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared.",
    "brief": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared."
   },
@@ -8116,7 +8146,9 @@
    ],
    "adr": "ADR-R13-011",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-HONEST-SAVING). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Warmer rooms are charged for the sun, and an open month multiplies the stored heat. Source: probe/pre-t-par-c-honest-saving@fd035b4998d RESULT.md.\n- The docs sentence on more electricity is wrong and wrong-clock cases stay partly open. Source: probe/pre-t-par-c-honest-saving@fd035b4998d RESULT.md."
+   ],
    "architect_note": "The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. One length of a month, published. A peak window closes by the clock, whatever the call order.",
    "brief": "The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. One length of a month, published. A peak window closes by the clock, whatever the call order."
   },
@@ -8245,7 +8277,9 @@
    ],
    "adr": "ADR-R13-004",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-THERMOSTAT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The thermostat review's list is F1 to F14 in FOUND.md of the source ref, and that list is the carry: F1 a wish with an end is kept and answered but not acted on; F2 calls dropped without a word; F3 a turn up reads as a loss; F4 a heavy house meets it hours late unsaid; F5 section 1 of the note contradicts its section 8 and ADR-R13-004; F6 in homes with room groups one degree moves a room the wrong way; F7 three shapes of wishes.py; F8 what happens on updating, with the release note's first line; F9 the thermostat shows another figure than the plan aims at; F10 tonight said late means tomorrow; F11 budget payments unmeasured; F12 an endless wish keeps the first day's cost; F13 two rows of the note's Houses table say what their own figures do not; F14 the card shows another heat pump's rooms. Source: probe/pre-t-par-e-thermostat@2df7820160a RESULT.md.\n- The thermostat note's \"carries out\" still gives the answer to the quick solve; it takes a whole solve or the plan that ran before the turn. Source: probe/pre-t-par-e-quick-solve@219b0bf922 RESULT.md."
+   ],
    "architect_note": "Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change. A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update. Waits for the solve record, which carries the target per step, and not for the quick solve: until R13-QUICK-SOLVE the answer to a wish comes with the ordinary solve, up to a minute on a Pi 4, and the card shows that it is calculating. Today's text promises that the plan holds the value, which moves the room by 0.003 K (D17-s3-07); the text goes ahead as its own small pull request.",
    "brief": "Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change. A call without an end, as an automation makes it, keeps today's meaning: the value stays until it is changed. An end is given by the card and by the new action. Comfort mode keeps its stored target at the update. Waits for the solve record, which carries the target per step, and not for the quick solve: until R13-QUICK-SOLVE the answer to a wish comes with the ordinary solve, up to a minute on a Pi 4, and the card shows that it is calculating. Today's text promises that the plan holds the value, which moves the room by 0.003 K (D17-s3-07); the text goes ahead as its own small pull request."
   },
@@ -8300,7 +8334,9 @@
    "classes": [],
    "adr": "ADR-R13-003",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-HOT-WATER-WISH). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- When a wish cannot be met, nothing says so (500 l at 25 C, 2 kW, 50 C asked an hour ahead: the plan knows 33.3): let the action's answer carry the expected temperature and how much is missing. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- A full tank must count as reached where the pump would not start: 0.5 K is not the limit that counts when the pump waits for 5 or 10 K, so a full tank reads 1.3 K short (50.7 of 52), or hot water is ordered for six dear cycles and the wish ends as not reached. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- A wish for a full tank also buys a separate start of 0.15 to 0.36 kWh in the last half hour in most houses, for the last degree. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- The circulation loop's pump stops when the wish is met, which is when the shower starts; a window keeps it running. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- The due time is stored as the end less HELD: pin it, or a later release with another HELD moves every stored wish. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- set_temperature may come with an operation mode, and the prototype drops the mode. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- R13-PAUSE puts a pause in front of the chosen mode, so \"why it waits\" must name the pause beside Off, Comfort and Boost. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md."
+   ],
    "architect_note": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.",
    "brief": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself."
   },
@@ -8371,7 +8407,9 @@
    ],
    "adr": "ADR-R13-008",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-COP-LEARNER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- With an unanswered heater question the pump's own hot-water charge is called outside heat. Source: probe/pre-t-par-c-cop-learner@e69b14ea288 RESULT.md.\n- An on/off pump still learns a wrong efficiency, and issue 5133 is eased only. Source: probe/pre-t-par-c-cop-learner@e69b14ea288 RESULT.md.\n- Several places ask the efficiency at outdoor temperature alone, on main too. Source: probe/pre-t-par-c-cop-learner@e69b14ea288 RESULT.md."
+   ],
    "architect_note": "An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdoor temperature alone; a finite floor and a cap at Carnot. Measure the external-heat threshold on a real charge: it falls by a third at a hot tank. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdoor temperature alone; a finite floor and a cap at Carnot. Measure the external-heat threshold on a real charge: it falls by a third at a hot tank. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -8480,7 +8518,8 @@
     "Lost between rounds, from R11-INTAKE-R10-RESIDUE of round 10: on a pump that sets its own power, a reading close to what was asked is still learned from before there is evidence that the pump follows. Run at main 3080188d92, dev/audit/harnesses/cop_duty_floor.py prints `selfmod_independent=5/96_scale=0.987`, where 1.000 is right. The carry was marked moved to R11-OUTSIDE-SELF-SETTING-PUMP, which never got a copy. The known cost of curing it: holding those readings too would hold every reading of every install until MIN_SAMPLES pairs exist. Ask: accept it as a limit with a reason, or design it. Re-measure at your merge base.",
     "Lost between rounds, from R10-LEARNER-DEFAULT of round 10: on an install whose pump draws 0.3 kW at rest the house learner accepts nothing. Run at main 3080188d92, `dev/audit/harnesses/r10_demand_overbook.py owner_i03` gives 0 samples in 10 days and scale 1.0 where 0.6 is true. The refusal is the tracking-error gate at custom_components/heatpump_optimizer/coordinator.py:3582, which does not subtract the resting draw. #2919 cured another cause (no indoor thermometer) and #4195 the resting floor in draw_range.py, not this gate. Ask: let the gate allow for the learned resting draw; null control, an install that draws nothing at rest. Re-measure at your merge base.",
     "Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): From pull request 5031, forward-carry: without a pump entity or flow meter the valve shift can still read a false -6.7 K; a floor with two kinds of emitter stays at its nameplate. Read at 3080188d92 (v12.0.0): not measured again. Owner to cut: R13-SEAM-learners (thermal_learning.py, zone_learning.py).",
-    "# Carry: part of SIMPLIFY-P11 is still in the code\nGroup: R13-INTAKE-R12-RESIDUE. R12-SIMPLIFY-P11 is recorded as done and does not name it.\n\nWhat is missing: d8302df5c8 (\"the plant model's idle tests, unused defaults and second copies go\") is in main's history, but 28 of the 108 distinct product lines it removed stand on main 1a7fac2950. Most never left main's own line: merges kept the old side. Two came back with #5033: the `tank_law` arm (thermal_model.py:3279) and the second `pump_max_outlet_c` test (3217, 3597). It is the same thing that happened to P09 (R12-SIMPLIFY-P09 carry 0).\nStill there: `capacity_kwh_per_c` passed through heat_energy.py (338, 355, 588 and on) and coordinator.py:7094; the `tank_law` arm; `self.frequency or \"frequency\" in self.writes or ...` (thermal_model.py:1477); `zones or [\"upper_zone\"]` (process_plant.py:246).\nNot part of it: the away fallback (away.py:367, 647, 654) was put back on purpose by 0e053a14a9 \"restore away setback fallback\".\n\nWorth: less code, no behaviour. Before re-applying: #5033 changed the store, so read each removal again. Control: plans byte-identical, structure budgets down.\nSource: d8302df5c8; also in tag `archive/handoff/r12-carry-text-strings-dev` (or the branch), 19231fa2a1. Lines: method/removed-but-on-main.txt."
+    "# Carry: part of SIMPLIFY-P11 is still in the code\nGroup: R13-INTAKE-R12-RESIDUE. R12-SIMPLIFY-P11 is recorded as done and does not name it.\n\nWhat is missing: d8302df5c8 (\"the plant model's idle tests, unused defaults and second copies go\") is in main's history, but 28 of the 108 distinct product lines it removed stand on main 1a7fac2950. Most never left main's own line: merges kept the old side. Two came back with #5033: the `tank_law` arm (thermal_model.py:3279) and the second `pump_max_outlet_c` test (3217, 3597). It is the same thing that happened to P09 (R12-SIMPLIFY-P09 carry 0).\nStill there: `capacity_kwh_per_c` passed through heat_energy.py (338, 355, 588 and on) and coordinator.py:7094; the `tank_law` arm; `self.frequency or \"frequency\" in self.writes or ...` (thermal_model.py:1477); `zones or [\"upper_zone\"]` (process_plant.py:246).\nNot part of it: the away fallback (away.py:367, 647, 654) was put back on purpose by 0e053a14a9 \"restore away setback fallback\".\n\nWorth: less code, no behaviour. Before re-applying: #5033 changed the store, so read each removal again. Control: plans byte-identical, structure budgets down.\nSource: d8302df5c8; also in tag `archive/handoff/r12-carry-text-strings-dev` (or the branch), 19231fa2a1. Lines: method/removed-but-on-main.txt.",
+    "Night findings of 2 January for this group (R13-SEAM-LEARN-EVIDENCE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- After the update a house with a slab carries a house loss learned too high until it is relearned. Source: probe/pre-t-deep-release-paths@8f3c970c4cf RESULT.md.\n- Issue 5132 is not closed, since the heat counter includes hot water. Source: probe/pre-t-par-c-learn-evidence@d6eca61bc2c RESULT.md.\n- The learned frequency map is not reset on a meter swap, and late counter, two-step meter, moved sensor, room list, away-while-down and old snapshot cases stay. Source: probe/pre-t-par-c-learn-evidence@d6eca61bc2c RESULT.md.\n- Ownership of the rule 'no samples gives way' is settled by the second review: design/r13-learn-evidence owns it and keeps a value with no count (the #5070 pin); R13-EMITTER-KNOWN drops that case from its table test. Source: probe/pre-t-review-design-r13-emitter-known@bd8ec01355 RESULT.md, probe/pre-t-review-design-r13-emitter-known-2@0ead73ecd5 RESULT.md.\n- The roster still has no after edge on R13-SEAM-LEARN-EVIDENCE for the shared rule \"no samples gives way\" (an orchestrator ruling). Source: probe/pre-t-review-design-r13-emitter-known-2@0ead73ecd5 RESULT.md.\n- learning_freeze.py in the prototype keeps METERED_SPACE_HEAT in _INSTANT_KINDS while Stood.since answers a defrost over the whole interval: metered heat must refuse only a standing defrost, while store, ceiling and comfort also refuse one ended at most 30 minutes ago; offline, fault, cooling and external heat keep the whole interval. Source: probe/pre-t-review-design-r13-learn-evidence-3@3a48d290ee RESULT.md.\n- fold_flow_lift asks as a kind that folds a standing defrost although the water is read at one instant (figure off by -4.00 K against -0.24 K, defrost every 45 min): ask it as an instant kind, keep the room-air and room-source refusals, and add the failing test with its null. Source: probe/pre-t-review-design-r13-learn-evidence-3@3a48d290ee RESULT.md.\n- Pin the bound from both sides: at 120 min a defrost that ended 29 minutes ago is refused and one that ended 31 minutes ago is let through. Test the matrix at 1 of 16 by name, not by count. Source: probe/pre-t-review-design-r13-learn-evidence-3@3a48d290ee RESULT.md."
    ],
    "architect_note": "One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is never taken as a measurement. Snapshot health before the interval marks, or still fewer snapshots remain usable. Provisional folds under an open window need a design. Where no sensor can see it, the plan's word stays as the weakest evidence, as the documentation promises, and gives way to the first measurement. Control: a house with an indoor sensor and nothing else still learns; hot water off is a known split.",
    "brief": "One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is never taken as a measurement. Snapshot health before the interval marks, or still fewer snapshots remain usable. Provisional folds under an open window need a design. Where no sensor can see it, the plan's word stays as the weakest evidence, as the documentation promises, and gives way to the first measurement. Control: a house with an indoor sensor and nothing else still learns; hot water off is a known split."
@@ -8569,7 +8608,9 @@
    ],
    "adr": "ADR-R13-008",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-LEARNER-LAWS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Away promises of a commuter are not voided. Source: probe/pre-t-par-c-learner-laws@4b0bab2bf8e RESULT.md.\n- A clock set back over the first of a month closes the new month, and a demand window over midnight is counted twice. Source: probe/pre-t-par-c-learner-laws@4b0bab2bf8e RESULT.md.\n- The joined trees need one owner for the stored leads and pending rows, and the humidity rule, rescue record, grid fee and four goldens meet twice. Source: probe/pre-t-poc-r13-join-python@0efb0e7db87 RESULT.md."
+   ],
    "architect_note": "The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead.",
    "brief": "The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead."
   },
@@ -8690,7 +8731,8 @@
    "adr": "ADR-R13-008",
    "design": "owed",
    "carry": [
-    "RCA-R13-1 (rca-r13-hotfixes, measured at 4989674191b5): two learned figures keep a stored value with 0 samples, the shape of #5070: the hot-water standby rate once its anchors are stored, and the house heat-loss scale. This group lists the first, not the second. Control: with samples stored both are weighed. Probe: probes/reach.py on refs/heads/probe/pre-t-rca-r13-hotfixes. Settle the house scale here or with R13-SEAM-LEARN-EVIDENCE."
+    "RCA-R13-1 (rca-r13-hotfixes, measured at 4989674191b5): two learned figures keep a stored value with 0 samples, the shape of #5070: the hot-water standby rate once its anchors are stored, and the house heat-loss scale. This group lists the first, not the second. Control: with samples stored both are weighed. Probe: probes/reach.py on refs/heads/probe/pre-t-rca-r13-hotfixes. Settle the house scale here or with R13-SEAM-LEARN-EVIDENCE.",
+    "Night findings of 2 January for this group (R13-EMITTER-KNOWN). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A changed loop answer, a slab fed around the valve and a cool tank shift are unsettled suspicions about the new emitter start. Source: probe/pre-t-par-c-emitter-known@9826bb6e372 RESULT.md.\n- The valve's false shift is sent to R13-EMITTER-KNOWN, whose design does not list it as received. Source: probe/pre-t-review-design-r13-learn-evidence@bebee6829c RESULT.md."
    ],
    "architect_note": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
@@ -8788,7 +8830,8 @@
    "carry": [
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From the M1 fix review (merge at f07477bf, probe/pre-m1-input-boundary-f07477bf-local), notes m1-1 and m1-3: ten windows still outlast a clock set back; heat_energy._close first, since it books 9.7 kWh to 1.42 h where the null books 5.7 and gives a learner a wrong number. M1's body also dismisses five carries only because the check reads the round 11 list: beside this one and _fold_away (R12-SEAM-inputs-freshness-F), the four findings without a text and the shared one-hour limit in account_provenance are this group's to triage. [Read at main 3080188d92: done: heat_energy._close 8b42e3f8156; the one-hour limit is the parameter `max_sample_h`, 35e5ac9e48a. Owed: windows still one-sided in elapsed time in snapshots.py:97 `due`, supply_hold.py:281 `return_heating`, notifier.py `floor_return_silence`, power_guard.py `throttled`, whatif.py `limited_answer`, pump_arbiter.py `hold`; and the four findings without a text]",
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): coordinator.py, _plan_age_minutes(): a stamp ahead of the clock reads as age 0; the rule is unknown. First show what follows from it. [Read at main 3080188d92: coordinator.py:5251-5256 clamps a negative plan age to 0, so after a clock step back an old plan reads fresh]",
-    "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-inputs-freshness-F row 2) Design review of design/m1-input-boundary at 04128174 (verdict 544e81a3), ruled by the orchestrator: D7-s3-05 fourth site, _fold_away in coordinator.py, and the step-back staleness of the plan (_plan_is_stale through _plan_age_minutes) are fixed in this group. [Read at main 3080188d92: only the staleness half is owed: coordinator.py:5251-5256 clamps a negative plan age to 0, so after a clock step back an old plan reads fresh; `_fold_away` is built in 63778582dbb. Row 4 of the same group says the same]"
+    "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-inputs-freshness-F row 2) Design review of design/m1-input-boundary at 04128174 (verdict 544e81a3), ruled by the orchestrator: D7-s3-05 fourth site, _fold_away in coordinator.py, and the step-back staleness of the plan (_plan_is_stale through _plan_age_minutes) are fixed in this group. [Read at main 3080188d92: only the staleness half is owed: coordinator.py:5251-5256 clamps a negative plan age to 0, so after a clock step back an old plan reads fresh; `_fold_away` is built in 63778582dbb. Row 4 of the same group says the same]",
+    "Night findings of 2 January for this group (R13-SEAM-NOTICES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A clock set back leaves the plan not stale, and a restart leaves false notices up. Source: probe/pre-t-par-c-notices@c637d4ae152 RESULT.md.\n- One-sided time windows keep the peak guard for hours after a clock change, an override release is not announced, and notices stay after a downgrade. Source: probe/pre-t-par-c-notices@c637d4ae152 RESULT.md."
    ],
    "architect_note": "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold. D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank. The prototype shows the score, not the finished move: it still hands `hass` to every check, and block_duty fails 8 of 286. A check takes readings and settings only.",
    "brief": "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold. D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank. The prototype shows the score, not the finished move: it still hands `hass` to every check, and block_duty fails 8 of 286. A check takes readings and settings only.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; setpoint_check imports neither homeassistant nor issues and names no hass.",
@@ -8855,7 +8898,9 @@
    "classes": [],
    "adr": "ADR-R13-011",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-MESSAGE-PATH). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The event for a stale plan is not sent while updates fail, on main. Source: probe/pre-t-par-c-help-page@d326fb81de7 RESULT.md.\n- An unavailable thermometer is never told, so the cold alarm is blind. Source: probe/pre-t-par-c-message-path@85f03b99a79 RESULT.md.\n- Notices of a newer store version never reach the phone and a notice repeats every 12 hours at night. Source: probe/pre-t-par-c-message-path@85f03b99a79 RESULT.md.\n- A restart repeats the message about a silent sensor. Source: probe/pre-t-par-c-message-path@85f03b99a79 RESULT.md.\n- One line of the automations page is wrong about what is told. Source: probe/pre-t-par-c-message-path@85f03b99a79 RESULT.md.\n- On the joined surface every update fails and three settings notices have no message row. Source: probe/pre-t-poc-r13-join-surface@3e08e6c8023 RESULT.md."
+   ],
    "architect_note": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so.",
    "brief": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so."
   },
@@ -8912,7 +8957,9 @@
    "classes": [],
    "adr": "ADR-R13-008",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SENSOR-PLACEMENT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The review table's 0.05 to 0.2 are shares of the emitter's excess; in K per W/m2 their medians are .022, .045, .092 and .104, so a figure copied from the table must be converted. Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- design.md line 62 says a floor area entered \"too small\", but final.py multiplies the jump, so the harmful case is an area entered too large, and one entered too small hides a bad sensor. Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- A sensor stuck at its last value for 6 days ends the verdict, which then begins again (80 beginnings in 40 houses); a stale reading must give no look. Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- design.md line 24 is only half right: snapshots go on while a verdict stands, but the drift check gets no samples (the sample feed in coordinator.py). Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- design.md line 26 does not hold where the program sets the supply temperature: dropping the curve correction moves the set-point in the same cycle (coordinator.py). Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- The card would say \"Paused until its inputs are usable again.\" (heatpump-optimizer-card.js) and not give the real reason for the pause. Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- Diagnostics and documents must tell \"not judged\" apart from \"judged, no swing found\", and neither may say that the sensor is placed right. Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- In a room that gets twice the mean heat the reading is true, so the notice that says \"probably\" must name that second cause as well. Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md.\n- At the default interval the first verdict takes a median of 11 to 14 days, not the 4 to 12 the note says, and near the ceiling it comes and goes (at .04 up to 16 times in one winter). Source: probe/pre-t-review-design-r13-sensor-placement@3bb2802959 RESULT.md."
+   ],
    "architect_note": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.",
    "brief": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house."
   },
@@ -8981,7 +9028,8 @@
    "carry": [
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-learners-sysid-F row 0) Unjudged leads of handoff/audit-r12-judge-d5d6-late-c 118d903a (JUDGE.json `leads`, numbered by position): (7) sysid.py:121 _sweep_level / CYCLE_HOURS: A power-response sweep on an install with a 60 or 120 min interval skips levels, including the lowest ones, so the power map it was run for stays unfilled. Reproduce each first; one that does not reproduce is closed with the number, and none is a defect until then. [Read at main 3080188d92: sysid.py:1717-1741 counts half-hour levels from elapsed time, so a 60 or 120 minute interval still skips levels; read, not run]",
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-learners-sysid-F row 2) Unjudged lead: (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40) sysid.py: at a 120 min interval the ceiling probe ran 04:00-06:00, past its 23:00-05:00 window; the seam of D6-s1-88. Reproduce it first; one that does not reproduce is closed with the number, and it is no defect until then. [Read at main 3080188d92: the window counts cycles of 30 minutes, so a long interval can end late; not reproduced]",
-    "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (14) with one zone group, system identification mixes the group loss with the floor mass (sysid.py:441-446) [read at main 3080188d92, none run]"
+    "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (14) with one zone group, system identification mixes the group loss with the floor mass (sysid.py:441-446) [read at main 3080188d92, none run]",
+    "Night findings of 2 January for this group (R13-SYSID-ONE-FIT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A breeze ends the armed experiment with no reason named, snow counts as rain, a one-zone valve experiment is wasted and a dead leftover stays. Source: probe/pre-t-par-c-sysid-one-fit@9d8658dfa6e RESULT.md, probe/pre-t-review-r13-sysid-one-fit@54a088885e0 FOUND.tsv."
    ],
    "architect_note": "The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. Each lost check is named: dead with its code, or moved to `identify_slab`. The size of the one-zone experiment is decided here. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. Each lost check is named: dead with its code, or moved to `identify_slab`. The size of the one-zone experiment is decided here. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no reader of `_slab_fit_used` or `.identify()` remains; every removed check is listed by name; duplication_copies and params_over_10 do not rise.",
@@ -9175,7 +9223,9 @@
    ],
    "adr": "ADR-R13-010",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SEAM-READINGS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- In a home whose zones come from the setup form, the thermometers of the second and later zones are never read. Source: probe/pre-t-par-c-one-engine-end@3d80c4998de RESULT.md.\n- Carries 10 and 25 of R13-HOT-WATER-STEP's roster list (counted from 0) are handed here: a finished charge keeps reading as running, and a combi store with only a buffer probe never detects an unplanned charge. Source: probe/pre-t-par-c-hot-water-step@a9944acd4a3 RESULT.md.\n- The indoor thermometer is given to the first zone as measured, and zones start at 21 degrees until late thermometers read. Source: probe/pre-t-par-c-nzone-publish@a51c754b122 RESULT.md.\n- A left-over price entity prices the scenario savings, on main too. Source: probe/pre-t-par-c-seam-readings@91949a8dea3 RESULT.md.\n- A valve target taken from an entity that is away goes to zero, which every reader takes as the comfort ceiling. Source: probe/pre-t-par-c-seam-readings@91949a8dea3 RESULT.md."
+   ],
    "architect_note": "One table says when anything reads an optional slot, and one reader answers with the value, its age and whether it can be true. A dead meter that never repeats a value gets an age limit. A wrong row hides a real sensor: every row is tested both ways. Later zones get their reading and its lift as the first ones do (D17-s1-03); a solar reading has an upper limit (D1-s3-75).",
    "brief": "One table says when anything reads an optional slot, and one reader answers with the value, its age and whether it can be true. A dead meter that never repeats a value gets an age limit. A wrong row hides a real sensor: every row is tested both ways. Later zones get their reading and its lift as the first ones do (D17-s1-03); a solar reading has an upper limit (D1-s3-75)."
   },
@@ -9257,7 +9307,9 @@
    ],
    "adr": "ADR-R13-016",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NUMBER-DOOR). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The class ratchet records twice the measured figure for one row. Source: probe/pre-t-par-c-number-door@43b637b7658 RESULT.md.\n- The topology apply lets non-numbers into positions, on main. Source: probe/pre-t-par-c-number-door@43b637b7658 RESULT.md."
+   ],
    "architect_note": "Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. Wide and shallow: it closes the class by the check, not by the list.",
    "brief": "Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. Wide and shallow: it closes the class by the check, not by the list."
   },
@@ -9415,7 +9467,8 @@
    "adr": "ADR-R13-010",
    "design": "adr",
    "carry": [
-    "Round 12 left two small faults of the Tibber reader, measured at 4989674191b5. (a) Wider than #5264: the token check calls an empty answer valid and an empty error list a wrong token; add the answers {}, {\"data\": null} and {\"errors\": []}, 5 of 5 wrong today. (b) With #5263: an oddly shaped price answer raises inside the reader, 8 of 8; the caller catches it and keeps the held prices, so only the message to the user is unclear. Control: a whole answer reads the same before and after."
+    "Round 12 left two small faults of the Tibber reader, measured at 4989674191b5. (a) Wider than #5264: the token check calls an empty answer valid and an empty error list a wrong token; add the answers {}, {\"data\": null} and {\"errors\": []}, 5 of 5 wrong today. (b) With #5263: an oddly shaped price answer raises inside the reader, 8 of 8; the caller catches it and keeps the held prices, so only the message to the user is unclear. Control: a whole answer reads the same before and after.",
+    "Night findings of 2 January for this group (R13-SEAM-FEEDS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A weather outage plans flat past the forecast end, wind and rain read zero, the notice restarts with every reload, and a daily-only weather entity keeps a standing notice. Source: probe/pre-t-par-c-seam-feeds@27fd1807bae RESULT.md, probe/pre-t-review-r13-seam-feeds@534e94cd493 FOUND.tsv.\n- Half of one round finding about plain warnings is left in the thermal model and the hot-water schedule, with a sibling in plan step. Source: probe/pre-t-par-c-seam-feeds@27fd1807bae RESULT.md."
    ],
    "architect_note": "The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader invents 5 degrees. One Tibber client for setup and cycle. The detectors of snow, heater and outage hold the eleven attributes the coordinator writes from several places. A dead weather feed raises a notice and has a stand-in.",
    "brief": "The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader invents 5 degrees. One Tibber client for setup and cycle. The detectors of snow, heater and outage hold the eleven attributes the coordinator writes from several places. A dead weather feed raises a notice and has a stand-in.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; no assignment to a detector's field from outside its module; shared_inplace_writes stays 0.",
@@ -9545,7 +9598,8 @@
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): Answering no to a wood tank and picking a new probe in the same submit clears the volume and stores the probe, so the page reads yes again next time. [Read at main 3080188d92: quick_setup.py:230-240 `_wood_tank_keys` clears only probes in the current entry; a probe in the same submission is still written (derive, 340)]",
     "Moved from R12-OWNER-ASSISTANT-GUIDE (built, on main at 0cb9e028e7): Finding 1 of the design verdict on the assistant guide (design-verdict/r12-owner-assistant-guide 5b9be885), a precondition for the fixer: with the device page before the questions, a two-zone house loses the proposal of the valve write target (mixing_valve_write_target_kind) for a pump whose register says water-temperature control: four proposals with the questions first, three with the device page first; one zone is equal. Wanted: propose it once the two-zone answer is known, with a test over the whole quick path that a two-zone house with that register gets the same proposals; and the comment at the end of async_step_device_prefill on hot-water windows read for the new order. At main 3080188d92: modbus_prefill.py:250-256 still reads two_zone from what is stored, the device page comes first, and no test joins the two. Not run here: measure the four against three first.",
     "Moved from R12-OWNER-COMBI-LAYERED (built, on main at 3e0d92eee2): 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. Read at 3080188d92 (v12.0.0): measured for a coil store, a uniform store and a tank in tank, with one and two probes, one floor circuit and an on/off pump (refs/heads/probe/pre-t-field-house-final e45d06a310). The rest of the list is not read as covered there: fresh-water station, wood or solar heat, radiators, several circuits, a modulating pump, a pump without a diverter that charges the whole tank. The bar stays the owner's of 25 December: the live combi set-up is not worse than v11.2.0, on that harness.",
-    "Round 12 left one fault, measured at 4989674191b5: \"Reset to factory defaults\" keeps the sensor settings of the grid fee and of the second heat source, but switches off what reads them, so plans leave both out. Room heat sources are already right and are the control. The form says that fees return to their default; it does not mention the second heat source. Either the sensor goes with its switch or both stay, one rule for every such pair in the table."
+    "Round 12 left one fault, measured at 4989674191b5: \"Reset to factory defaults\" keeps the sensor settings of the grid fee and of the second heat source, but switches off what reads them, so plans leave both out. Room heat sources are already right and are the control. The form says that fees return to their default; it does not mention the second heat source. Either the sensor goes with its switch or both stay, one rule for every such pair in the table.",
+    "Night findings of 2 January for this group (R13-SETTINGS-TABLE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A comfort weight raised by the v12.0.0 learner stays raised after the update. Source: probe/pre-t-par-c-settings-table@2d3884dfc4e RESULT.md.\n- A settings reset removes typed water limits, quick setup takes one sensor for tank and loop, and a silent schedule caps nothing. Source: probe/pre-t-par-c-settings-table@2d3884dfc4e RESULT.md.\n- A dead weather feed gives no notice from this group, and the gap advisor and flat-price saving are named for other groups that do not hold them. Source: probe/pre-t-review-r13-settings-table@6025ba531e2 RESULT.md, probe/pre-t-review-r13-settings-table@6025ba531e2 FOUND.tsv."
    ],
    "architect_note": "One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. Form, services, learners and store read it; one judge checks the configuration a save would leave, on every door, and only the pair the save touches. Combi store in quick setup comes with it. The same judge runs at setup and raises a notice, so a fault stored long ago is found too (D15-s2-80, D12-s2-02).",
    "brief": "One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. Form, services, learners and store read it; one judge checks the configuration a save would leave, on every door, and only the pair the save touches. Combi store in quick setup comes with it. The same judge runs at setup and raises a notice, so a fault stored long ago is found too (D15-s2-80, D12-s2-02).  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; all 293 option rows equal: key, order, default, widget, group.",
@@ -9612,7 +9666,9 @@
    "classes": [],
    "adr": "ADR-R13-010",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-PRICE-SOURCES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The price-sources file list misses price_feed.py, coordinator.py, debugger.py, manifest.json, translations/ and README.md, and nothing says that a price sensor has no unit: ask in price_entity_error. Source: probe/pre-t-poc-r13-price-sources@097c68fef97 RESULT.md.\n- Two tables now say what a currency is worth. For MXN, TRY and ZAR the form bound (1) is below the level (1.87, 4.85, 1.66). The note carries TRY only; add the other two, and a test that the bound is not below the level. Source: probe/pre-t-review-design-r13-comfort-money@8b4ce00be4 RESULT.md.\n- Two prefilled defaults in const.py are sized for SEK and the note does not name them: the capacity charge of 45 per kW, which the solve uses, and the flat comparison price of 1.0; a euro home that accepts the first gets about 11 times the charge. Source: probe/pre-t-review-design-r13-comfort-money@8b4ce00be4 RESULT.md."
+   ],
    "architect_note": "Home Assistant's own Nord Pool, whose tomorrow comes only through an action. A price entity without a unit: setup asks once, and never guesses from the size.",
    "brief": "Home Assistant's own Nord Pool, whose tomorrow comes only through an action. A price entity without a unit: setup asks once, and never guesses from the size."
   },
@@ -9800,7 +9856,8 @@
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): D14-k1-14, #4557: one shape stays open, a synchronous handler for a named operational error with no record (4 sites in the finder's detector). Carried from R12-SEAM-test-barriers. At main 3080188d92: #4557 is closed; no later change names this shape. The detector is on the finder ref; re-run it first, 0 sites closes this. Owner to cut: R13-ERROR-RECORDS.",
     "Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 1 of 3, from the review at 84450037e0: A house without a thermometer, where day and night are about equally warm, gets a demand error under one point higher. Re-measure at your own base: tests/features_inputs.py drives read_instants; no run in the review replans from a measured room. Null control: a forecast that reaches the horizon's end plans as before.",
     "Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 2 of 3, from the review at 84450037e0: Without a thermometer, weather that turns colder in the forecast's last hours and stays cold gives a colder room than before; weather that turned mild and passes gives a warmer one. A house plans again from its measured room, which no run here does. Re-measure at your own base: tests/features_inputs.py drives read_instants; no run in the review replans from a measured room. Null control: a forecast that reaches the horizon's end plans as before.",
-    "Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 3 of 3, from the review at 84450037e0: A storm in the last day is repeated. Re-measure at your own base: tests/features_inputs.py drives read_instants; no run in the review replans from a measured room. Null control: a forecast that reaches the horizon's end plans as before."
+    "Forecast that has ended, its last whole day repeated (fix 7d91f77b2e), trade 3 of 3, from the review at 84450037e0: A storm in the last day is repeated. Re-measure at your own base: tests/features_inputs.py drives read_instants; no run in the review replans from a measured room. Null control: a forecast that reaches the horizon's end plans as before.",
+    "Night findings of 2 January for this group (R13-SEAM-LIFECYCLE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- An old plan's card is not flagged, fuse advice outlives the fuse, and a priced second source loses its last save. Source: probe/pre-t-par-c-seam-lifecycle@e76a8891682 RESULT.md.\n- The lifecycle builder's report shows no build of: lines 4 and 5 of prework-learner-and-scope.md, line 3 of prework-stale-and-restore.md, carries 51 and 69 of R13-INTAKE-R12-RESIDUE, and carries 15, 17, 18, 20, 21 and 22 of R12-CLASS-CLOSE-PRODUCT. Source: probe/pre-t-par-c-seam-lifecycle@e76a8891682 RESULT.md.\n- A factory reset undo skips the 7.5 migration, and a rooms design stands on a removed release function. Source: probe/pre-t-par-x6-stores@b5e6e62b9ee RESULT.md.\n- seam_cut_total reads 411 against a budget of 306: pay by giving HubWriteBuffer its own cached_property _plan_hub for the views and .hub. calls, passed to SolvePipeline as its third argument (tried: exactly 306); goldens run again. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md.\n- About 25 to 30 of the 411 are names that are no coordinator state (prices, series, timestamp, outdoor_temps, humidity, channel_pins): an old imprecision of the escape analysis, spread to five seams. The _plan_hub payment removes the spread. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md."
    ],
    "architect_note": "A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction, and an await of the cycle returns only if the entry lives and the mode is the one it began in. Energy is saved after the last interval is settled. P05's rest goes here.",
    "brief": "A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction, and an await of the cycle returns only if the entry lives and the mode is the one it began in. Energy is saved after the last interval is settled. P05's rest goes here."
@@ -9860,7 +9917,9 @@
    "classes": [],
    "adr": "ADR-R13-010",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-HUB-SPLIT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The hub split needs a new worker module, moves checks that go quiet and misses predecessors. Source: probe/pre-t-poc-r13-hub-split@328b7084d75 RESULT.md."
+   ],
    "architect_note": "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it ends three calls that go the wrong way, and takes 400 lines out of the hub.",
    "brief": "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it ends three calls that go the wrong way, and takes 400 lines out of the hub."
   },
@@ -9918,7 +9977,9 @@
    "classes": [],
    "adr": "ADR-R13-005",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-CAPS-AND-FLOORS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The caps-and-floors review leaves three changes: ask the tank and rooms for ceiling relief only where hot water may be made and heating may run (ceilings.relieved does not read dhw_blocked); ask for a new plan on a limit change only when the step in force breaks the new limit or a binding limit is lifted; and put the sentence explaining the mold-guard factor in the note, with one example. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf8 RESULT.md.\n- Owner decision still open: a person's boost passes the outside power limit (which may protect a main fuse, and a boost takes the pump's maximum), and the note does not list it among the decisions taken in the owner's place. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf8 RESULT.md.\n- The power-loop design note names only R13-SEAM-SOLVE-RECORD for solve_record.py and _solve_hubs, which this group and R13-SOLVE-INPUTS also edit. Rule for this group to keep: a held level over a power limit must not turn the whole day off (off_under_floor marks every step whose cap is under it); the limit wins for the run in hand. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The note takes its span from plan_stale_limit_minutes but the prototype writes that rule out again in ceilings.fold; ceilings cannot import the coordinator, so hand the value over with the readings or move the rule. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- The power-limit notice is tied to one plan and so comes and goes with the pump's starts (14 in two days): tie it to \"a limit under the lowest level stands\"; R13-SEAM-NOTICES and R13-MESSAGE-PATH own its lifetime and text. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- No test arm runs the weekly hygiene cycle under a power limit that always stands. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- A stored time ahead of the clock stops the mold guard's mean until the clock has caught up (point 13 of FOUND.md on the same ref). Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md."
+   ],
    "architect_note": "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today. The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it.",
    "brief": "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today. The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it."
   },
@@ -9972,7 +10033,9 @@
    "classes": [],
    "adr": "ADR-R13-011",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-BACKUP-HEATER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The backup heater raises the published saving through meter calibration, on main too. Source: probe/pre-t-par-b-backup-heater@d07cf97ba5b RESULT.md.\n- The heater's part of the saving and its message row are handed over and stand in no entry, and the brief is narrower than the idea. Source: probe/pre-t-par-b-backup-heater@d07cf97ba5b RESULT.md."
+   ],
    "architect_note": "What the electric heater costs, as one line of the same settlement and one row of the message table. No signal, no line.",
    "brief": "What the electric heater costs, as one line of the same settlement and one row of the message table. No signal, no line."
   },
@@ -10028,7 +10091,9 @@
    "classes": [],
    "adr": "ADR-R13-011",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-ALL-WELL). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The all-well design's heaviest open points (numbers as in FOUND.md): 13 two common healthy houses read 'needs a look' for good; 2 a dead pump at 12 C reads 'All is well'; 1 Ignore cannot end a red line; 8 a combi tank reads 'Hot water ready now' at 40.6 C; 9 a solar house reads amber every night; 3 'room temperature is not measured' to an owner who listed room sensors; FOUND.md has the rest. Source: probe/pre-t-par-e-all-well@6867f4affd4 RESULT.md, probe/pre-t-par-e-all-well@6867f4affd4 FOUND.md.\n- R13-ALL-WELL (its item 4) moves helpers that the input-ranking change deletes (line 68 of the input-ranking note). Source: probe/pre-t-par-e-input-ranking@187f3c7ca0 RESULT.md."
+   ],
    "architect_note": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault.",
    "brief": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault."
   },
@@ -10109,7 +10174,9 @@
    ],
    "adr": "ADR-R13-011",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SEAM-ENTITIES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- After repeated failed solves the entities still state the last plan's step, in six places, on main too. The fix branch reports it met (#5141) at 93e0b45e0f0 on handoff-wip/r13-seam-entities, unmerged: confirm all six in that diff. Source: probe/pre-t-par-c-seam-entities@8ad9f33882d RESULT.md, probe/pre-t-fix-r13-seam-entities@17ff4d97862 RESULT.md."
+   ],
    "architect_note": "An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. Every plan sensor and the card read one published `plan is too old`. New entities appear after the update, and plan sensors go unavailable in Off: release note.",
    "brief": "An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. Every plan sensor and the card read one published `plan is too old`. New entities appear after the update, and plan sensors go unavailable in Off: release note."
   },
@@ -10194,7 +10261,9 @@
    ],
    "adr": "ADR-R13-009",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-INPUT-RANKING). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The input-ranking review asks to revise: ask missing with what the home has answered (1); a row for compressor_freq_sensor (2); a gain needed, first in the order, for a switched-on feature without its sensor (3); let the indoor row see zone thermometers (4); drop the efficiency half where cop_measured is true (10); name the zone editor's required fields (9); compute the list once per configuration (6); show gain and basis to people (8); rank the floor return sensor little, after the meter (14); and it carries points 5, 7 and 13 to R13-HELP-PAGE, R13-FIRST-HOUR and R13-ALL-WELL. Source: probe/pre-t-par-e-input-ranking@187f3c7ca02 RESULT.md, probe/pre-t-par-e-input-ranking@187f3c7ca02 FOUND.md."
+   ],
    "architect_note": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; the removed rankings are deleted, not wrapped; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -10262,7 +10331,9 @@
    "classes": [],
    "adr": "ADR-R13-009",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-FIRST-HOUR). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A first set-up registers the card's files with no guard, so a failure there would stop every home from starting. Source: probe/pre-t-par-e-first-hour@58b6e72317b RESULT.md.\n- First-hour's review also names the card page key in old homes, the radiators of zone groups and the pictures. Source: probe/pre-t-par-e-first-hour@58b6e72317b RESULT.md.\n- R13-FIRST-HOUR takes the sensor list out of the text that the input-ranking change puts it into (best_first, first_steps; line 39 of that note), so the list needs its own placeholder. Source: probe/pre-t-par-e-input-ranking@187f3c7ca0 RESULT.md."
+   ],
    "architect_note": "The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed.",
    "brief": "The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed."
   },
@@ -10321,7 +10392,9 @@
    ],
    "adr": "ADR-R13-013",
    "design": "approved: design/r13-per-room-r5",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NZONE-PUBLISH). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A merge of zone publishing with the seam readings can read an age as a learner's yes or no without an error. Source: probe/pre-t-par-c-nzone-publish@a51c754b122 RESULT.md."
+   ],
    "architect_note": "`zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. The card's test fixture is shown to be the real shape. A box the diagram draws can be moved.",
    "brief": "`zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. The card's test fixture is shown to be the real shape. A box the diagram draws can be moved."
   },
@@ -10376,7 +10449,9 @@
    "classes": [],
    "adr": "ADR-R13-012",
    "design": "approved: house.md",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-CARD-HOUSE-ZONES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- In the zone card these have no owner: a dead zone thermometer gives no notice, the wanted and lowest marks are wrong at another hour, the Python for heat per zone and second source per step (step 10), and long zone names that differ only at the end. Source: probe/pre-t-poc-r13-card-zones@1491cd50f26 RESULT.md."
+   ],
    "architect_note": "Steps 5, 8, 9 and 10: the house for zone groups, with each group's name, temperature and line.",
    "brief": "Steps 5, 8, 9 and 10: the house for zone groups, with each group's name, temperature and line."
   },
@@ -10434,7 +10509,9 @@
    "classes": [],
    "adr": "ADR-R13-003",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-PAUSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A pause is undone by a turn-on or an automation, one false reading ends it and a room-list house cannot pause. Source: probe/pre-t-par-e-pause@ba0055ed61d RESULT.md.\n- A house with listed rooms and one cool zone: a block of heating never holds there ('the room is at the safety floor'). The pause draft's review says the block has the same fault as its pause; it does not say it ran it on main. Source: probe/pre-t-par-e-pause@ba0055ed61d RESULT.md."
+   ],
    "architect_note": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted.",
    "brief": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted."
   },
@@ -10490,7 +10567,9 @@
    "classes": [],
    "adr": "ADR-R13-012",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-FAMILY-VIEW). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Two of the four family-view buttons have no owner, and pause reads off in the all-well line. Source: probe/pre-t-poc-r13-family-view@6a58aeabc48 RESULT.md."
+   ],
    "architect_note": "A setting of the same card, never a second card: the house, the line, and the buttons this house has.",
    "brief": "A setting of the same card, never a second card: the house, the line, and the buttons this house has."
   },
@@ -10563,7 +10642,8 @@
    "design": "owed",
    "carry": [
     "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged.",
-    "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel."
+    "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel.",
+    "Night findings of 2 January for this group (R13-QUICK-SOLVE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The quick solve's limit on the sum of five price draws is not in the quick-solve entry. Source: probe/pre-t-review2-r13-stress-guard@4684983e629 RESULT.md.\n- The quick solve under 9 seconds has no measured figure. Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md.\n- A quick solve booked without a budget overwrites the pace the next budget is worked out from. Source: probe/pre-t-review2-r13-chain@ec6b0a8d7cc RESULT.md.\n- Question 3: a quick solve has one start, so side by side does not help it; the walk does. Its estimates stay unmeasured. Source: probe/pre-t-review-design-r13-speed@8294830e2b RESULT.md.\n- Two tanks and 10 l, the wish: quick says +14.6 a day, whole +1.2. The quick plan moves and meets the wish, so the page cannot know. Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md."
    ],
    "architect_note": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.",
    "brief": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; quick solve per kind of house: under 9 s on a Pi 4 it stays there, above it the listed figure only falls; duplication_copies and params_over_10 do not rise.",
@@ -10631,7 +10711,9 @@
    "classes": [],
    "adr": "ADR-R13-012",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-WHAT-IF-PAGE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A quick second day must carry the first day's plan instant, and tomorrow's first steps get today's limit. Source: probe/pre-t-par-x3-money@2cbb5f1bba3 RESULT.md.\n- Owner decision still open on the quick solve: four asks of seven show no figure at once and the final figure comes later than today in every ask, because the quick and whole solves run one after the other; the coordinator accepted this in the owner's place. Source: probe/pre-t-par-e-quick-solve@219b0bf922e RESULT.md.\n- A background what-if of pump B cut by an ask on pump A is booked as taking the whole interval and \"too slow\" for 24 h, because _give_way ends every pump's and what_if_time looks only at its own user_running; mark what is cut where it is cut, and test with two pumps. Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md.\n- The whole answer is compared with the quick now. With nothing changed the money moves up to 0.7 % of the day, but pump hours up to 1.75 h (C) and 1.25 h (D). Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md.\n- Two people on one home end each other's asks. superseded with the sliders untouched must ask again, or the figures stay pale for good. Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md.\n- \"Use these settings\" reloads the integration, so there is no plan until the first solve. Say that the new plan is being made, not \"no plan\". Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md.\n- With arrow keys every press counts as letting go: wait for a short rest before asking. The words \"calculating\" and \"not sure yet\" belong in a role=\"status\", pale alone says nothing to a screen reader. Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md.\n- \"Under 3 %\" has no meaning when a day costs about 0 or less (G costs 3.21). Source: probe/pre-t-review-design-r13-what-if-page@51de65da1b RESULT.md.\n- The what-if page note (points 2, 3 and 5 at 7c68308c94) still says the opposite of the quick-solve note (its own cut, a figure always shown at once, no reader of sure), so one of the two must change before either is built. Source: probe/pre-t-par-e-quick-solve@219b0bf922 RESULT.md."
+   ],
    "architect_note": "Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s. The saving shown at the ready positions is the one of R13-HONEST-SAVING.",
    "brief": "Six sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s. The saving shown at the ready positions is the one of R13-HONEST-SAVING."
   },
@@ -10686,7 +10768,9 @@
    "classes": [],
    "adr": "ADR-R13-012",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-LOOK-BACK). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The day record does not say over how many quarters a reading was settled, so look-back guesses from today's update interval and draws old repeats as readings: add that column in look-back's commit 2, cheapest in the record's build before its store's version 1 ships. Source: probe/pre-t-par-x4-pages@1fbf858dc1e RESULT.md.\n- Parts of the frozen look-back note have not been run: the debounced quarter of rule 3, the read field, the hours of rule 6, and the prototype on a day record newer than 3ee691acdd. Source: probe/pre-t-par-e-look-back@7d53a1ba21c RESULT.md.\n- After a start in the middle of a quarter, on and the energy cover part of it and read like a whole quarter. Say so to the page. Source: probe/pre-t-review-design-r13-day-record@e54d60c5ac RESULT.md.\n- After midnight, until the day's first interval is settled, Today says \"Nothing was recorded on this day.\" where it should say that nothing is recorded yet. Source: probe/pre-t-par-e-look-back@7d53a1ba21 RESULT.md.\n- The accepted card's own test needs a day of data: the day record's writer can make a made-up one, and its preview is what a stranger would read. Source: probe/pre-t-par-e-look-back@7d53a1ba21 RESULT.md.\n- look_back.cells and look_back._codes decode the day record's ring by hand; the reader belongs in day_record.py, which owns the form. Source: probe/pre-t-par-e-look-back@7d53a1ba21 RESULT.md.\n- look_back uses the present interval (every) for days recorded at another interval (by reading). Source: probe/pre-t-par-e-look-back@7d53a1ba21 RESULT.md.\n- A run of 30 s inside a quarter draws the whole quarter as running (390 minutes ran, 450 drawn); only the hover has the right minutes. Source: probe/pre-t-par-e-look-back@7d53a1ba21 RESULT.md.\n- With two pumps and a card that cannot tell which is its own, the card says \"Try again in a minute\" after 0, 5 and 60 minutes, where trying again never helps (two.mjs on the probe). Source: probe/pre-t-par-e-look-back@7d53a1ba21 RESULT.md."
+   ],
    "architect_note": "The page that reads the day record.",
    "brief": "The page that reads the day record."
   },
@@ -10768,7 +10852,8 @@
     "Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): Where the rest of the hot-water-only replay cost sits, from probe/pre-t-last-hold-speed f639b6fe6c: _compute_baseline_power steps the thermostat's baseline one step at a time through the zone engine (0.24 to 0.53 reference solves a cycle; 4800 demand calls, none at 4f332347cf), and _prepared_plant compares all house parameters at every step (4.3 of 16.9 microseconds a step; 7.4 at dfbf802919), which also slows sysid_estimator_frontier.py. install-away.json costs 3.3 % more solver work, not traced. Null control: with the hold stage off the ratio stays 3.0 on the same box, so the hold search is no longer the cause. Read at 3080188d92 (v12.0.0): _prepared_plant (zone_physics.py 820) still compares all parameters at each call, and _compute_baseline_power still steps one step at a time.",
     "Moved from R12-ONE-ENGINE-CPU (built, on main at 9021428bab): Design review 5de7b8d89d, item order-with-part-2: limits 30 s for every house a user can set up and median at most 1.1 times main's. Read at 3080188d92 (v12.0.0): the order half is over. No record of either limit being met over the houses a user can set up was found: the field house's longest solve is 7.0 processor seconds (probe/pre-t-field-house-final e45d06a310), and small stores behind a low outlet take 84 to 108 CPU seconds for one two-day case (pull request 5033).",
     "# Carry: a zone's own night target keeps the night allowance\nGroup: R13-NZONE-FULL-MODEL. No live group holds it (roster read at 9ad6e2e294).\n\nWhat is missing: `zone_solver.own_figures` clips a zone group's night targets at the group's own minimum (`inside`, zone_solver.py:140-151). The house's night floor is `min_temp - night_min_offset` (0.5 K unless set). A group with its own minimum gets no such allowance for its target, though its night bound (optimizer.py:2841) does have it. So the plan may let that room go to 19.5 at night and still aims at 20.\n\nWhy it was not dropped: pull request #4964 merged the house part and says of the rest \"(The multi-zone solver wiring from `e5d941771290` is deferred until `R12-NZONE-SOLVER` lands on `main`.)\" The solver landed with #4952, after #4964. No record of the deferral was found.\n\nEvidence, main 1a7fac2950 (probes/night_probe.py, night-main.txt, night-branch.txt): group minimum 20, night 20, house weekend night 19.5: main aims at 20 on weekend nights, the branch at 19.5. The branch's four checks run on main: three pass, one fails, \"own_figures lowers night everyday and weekend bounds by night_min_offset only when min_c is stored, never day\" (19.0 where it wants 18.5).\n\nReach today: small. `zone_groups.py:210-213` refuses a stored group whose night is under its own minimum, so only the weekend case above shows it. With one zone per room it becomes the ordinary case.\n\nBefore porting: (1) the refusal in `zone_groups.py` has to accept a night down to the night limit, as the house's form does; (2) `with_house_band` derives a minimum for zones the editor saves without one, and the branch's condition \"own minimum stored\" would then also hold for those: test that such a zone keeps today's floor.\nControl: a group without its own minimum, and every day target, unchanged to the bit.\nSource: tag `archive/handoff/r12-owner-night-minimum` (or the branch), e5d9417712; the change is in b08d953bb1 and e5d9417712.",
-    "# Note for the planner: what the six n-zone prototypes hold\nGroup: R13-NZONE-FULL-MODEL, which already points at them (\"prepared at handoff/r13-nzone-* (6 refs), design/r13-per-room-r5\"). HANDOVER.md:477-490 names each with its SHA. No new carry of the work itself.\n\n1. If these six become tags, that wildcard finds nothing: correct the note to `refs/tags/archive/handoff/r13-nzone-*`. The owner's word of 30 December is that every round 13 branch stays.\n2. Nothing says whether the code is to be reused, replaced or dropped. The reconciled design (design-nzone-r13/) does not mention the prototypes at all.\n3. `r13-nzone-integrated-v1` bffa124db3 joins the other five. Read it first. Main has none of: `zone_adjoint.py` (1081 lines), the joint pump-and-valve solver in `zone_solver.py` (`solve_joint_nzone`), `zone_actuation.py` (1025 lines, valve commands and their safety floor), the per-kind prior of the emitter learner, the one-room set-up guide with its card section, `tests/room_plant.py`, `tests/r13_nzone_p4.py`, `dev/audit/harnesses/r13_nzone_bench.py`.\n4. It differs from the single parts mostly in `valve_store.py`, `zone_groups.py` and `optimizer.py`; those differences were counted, not read.\n5. All six were cut on 29 December, before #5033 put every plan on one zone engine. Their engine hooks need re-doing. None was run here."
+    "# Note for the planner: what the six n-zone prototypes hold\nGroup: R13-NZONE-FULL-MODEL, which already points at them (\"prepared at handoff/r13-nzone-* (6 refs), design/r13-per-room-r5\"). HANDOVER.md:477-490 names each with its SHA. No new carry of the work itself.\n\n1. If these six become tags, that wildcard finds nothing: correct the note to `refs/tags/archive/handoff/r13-nzone-*`. The owner's word of 30 December is that every round 13 branch stays.\n2. Nothing says whether the code is to be reused, replaced or dropped. The reconciled design (design-nzone-r13/) does not mention the prototypes at all.\n3. `r13-nzone-integrated-v1` bffa124db3 joins the other five. Read it first. Main has none of: `zone_adjoint.py` (1081 lines), the joint pump-and-valve solver in `zone_solver.py` (`solve_joint_nzone`), `zone_actuation.py` (1025 lines, valve commands and their safety floor), the per-kind prior of the emitter learner, the one-room set-up guide with its card section, `tests/room_plant.py`, `tests/r13_nzone_p4.py`, `dev/audit/harnesses/r13_nzone_bench.py`.\n4. It differs from the single parts mostly in `valve_store.py`, `zone_groups.py` and `optimizer.py`; those differences were counted, not read.\n5. All six were cut on 29 December, before #5033 put every plan on one zone engine. Their engine hooks need re-doing. None was run here.",
+    "Night findings of 2 January for this group (R13-ONE-ENGINE-END). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Zones stand off with no reason, a floor loop in a radiator zone gets 55 degrees, and four places still ask the house under zones. Source: probe/pre-t-par-c-one-engine-end@3d80c4998de RESULT.md."
    ],
    "architect_note": "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
@@ -10833,7 +10918,9 @@
    "classes": [],
    "adr": "ADR-R13-013",
    "design": "approved: design/r13-per-room-r5",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NZONE-ROOM-LAW). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The room-law trial asks four changes: inside the law take the weaker of the nameplate and first-figure conductance per group and require a measured supply temperature before a shift is written; split heat by water and compare far-above ceilings with the first plan; solve ceilings every cycle with heat held and the pump once in the background (the full chain breaks 60 s at 32 rooms); give the judge a margin of 0.3 % with the plan in hand always a candidate. Source: probe/pre-t-poc-r13-room-law@db4698ebd45 RESULT.md.\n- The room law's water must take an unvalved circuit's conductance from emitters.nzone_start_uas, not the nameplate (2.8 to 12 times too strong); and the roster lacks the edges for what valve-houses and bare-valves read from other designs, in files they share. Source: probe/pre-t-par-x2-rooms@2893ce70818 RESULT.md.\n- With thermostats in place of bare valves, the approved plan's own slab house is worse by 11.1 a day, because the plan lowers the sunny room in a house that is short of heat. Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md."
+   ],
    "architect_note": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve.",
    "brief": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve."
   },
@@ -10898,7 +10985,9 @@
    "classes": [],
    "adr": "ADR-R13-013",
    "design": "approved: design/r13-per-room-r5",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NZONE-ACTUATION). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The trial asks for these changes to the actuation design: use the write door's Standing with two rules in place of C5's and C6's own test of ours; one hold-ledger HOLDS row for the family room_thermostat/<group id>; send half degrees to a climate that states no step; in C9 wait 10 s and re-read each room before its call; say what happens when persons close more rooms than a lift makes good; end control only when none of ten days counts (needs a ruling); do not cut a wish from a room's own thermostat to the band. Source: probe/pre-t-poc-r13-room-control@5791c4f5d8b POC.md."
+   ],
    "architect_note": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
    "brief": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days."
   },
@@ -11012,7 +11101,9 @@
    "classes": [],
    "adr": "ADR-R13-013",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NZONE-VALVE-HOUSES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The valve-houses design has open points on restart, idle thermostats, a layered tank and its order before the room law. Source: probe/pre-t-par-e-nzone-valve-houses@64f4347a0e9 RESULT.md."
+   ],
    "architect_note": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
    "brief": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set."
   },
@@ -11082,7 +11173,9 @@
    ],
    "adr": "ADR-R13-016",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-ONE-FACT-ONE-OWNER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The corrected score still falls to a respelling: thermal_params = _view(\"_ctx._thermal_params\") takes 18 to 10 with no code improved. The old counter saw no view, so it is no step back. Counting a path whose last name is private closes it. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md.\n- Re-read the plan's predictions for the three corrected score terms before the first refactoring. Source: probe/pre-t-review-r13-measures-honest@2c5ec2d0fb RESULT.md."
+   ],
    "architect_note": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; a name is added only for one fact, never for equal values; the comparing test fails when either side moves; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -11253,7 +11346,9 @@
    ],
    "adr": "ADR-R13-015",
    "design": "adr",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-RECORDS-ONE-READER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The records reader's size, files and order do not fit, verdict readers diverge and the bus double posts. Source: probe/pre-t-poc-r13-one-reader@07177d640db RESULT.md."
+   ],
    "architect_note": "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852.",
    "brief": "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852."
   },
@@ -11395,7 +11490,8 @@
    "design": "none",
    "carry": [
     "From R13-SEVERITY-TEXT (head 5841b72fa8): the approved definition of severity also names steps outside that group. effect, reach and effect_size as fields of dev/audit/config/finding.schema.json; the finding report of audit-find.js; the votes and verdicts of audit-verify.js; and the check that computes the level from them. DEFINITION.md on probe/pre-t-study-r13-severity lists the edits. Build them before the finders of round 14 start. Control: the judged findings of round 13 get the levels of PLAN/source/RERATED.tsv.",
-    "From R13-AUDIT-severity-text (approved at a964df2d1536, its body's forward-carry): D1, D2, D4, D12 and D16 now name input levels a finder covers, one of them uncrossed (D4: a limit a sentence names, in a house that raises it). No enumerator of `tools/audit/enumerate.py` prints those levels, so a finder's coverage of them is claimed and not counted. Print them as an audit universe, or write in the dimension which command lists them. Control: with one level removed from the brief's list the count moves by one."
+    "From R13-AUDIT-severity-text (approved at a964df2d1536, its body's forward-carry): D1, D2, D4, D12 and D16 now name input levels a finder covers, one of them uncrossed (D4: a limit a sentence names, in a house that raises it). No enumerator of `tools/audit/enumerate.py` prints those levels, so a finder's coverage of them is claimed and not counted. Print them as an audit universe, or write in the dimension which command lists them. Control: with one level removed from the brief's list the count moves by one.",
+    "Night findings of 2 January for this group (R13-AUDIT-UNIVERSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The audit-universe ledger reads green with no judge record and leaves cells unrun. Source: probe/pre-t-par-b-audit-universe@2b031f76069 RESULT.md."
    ],
    "architect_note": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.",
    "brief": "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted."
@@ -11553,7 +11649,9 @@
    "classes": [],
    "adr": "ADR-R13-017",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-AUDIT-PLAN-PERMANENT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The permanent audit plan's build note lists eleven points: (1) it needs two pull requests, the grader check-wave-script.mjs before audit-plan.js; (2) R13-POLICY-standin rewords the target sentence plan_check.py reads, with no roster edge; (3) seats are told to run a find.py nobody delivers; (4) the read stage needs a TABLE.tsv no tool writes; (5) the trial script ends REVIEWED for a change with no tree test; (6) 50 of 53 rows answered passes unless the caller states the rows; (7) with the calling session as architect the first revise is recorded as the owner's decision; (8) an update's publish reads before/PLAN.json, which no step writes; (9) the copy's own test throws from the group's folder and no CI step starts it; (10) make_packs.py and merged_bodies.py have no self-test; (11) audit-verify.js lints a draft path that moves. Source: probe/pre-t-par-b-audit-plan-permanent@7e680031b50 RESULT.md."
+   ],
    "architect_note": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator.",
    "brief": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator."
   },
@@ -11658,7 +11756,9 @@
    "classes": [],
    "adr": "ADR-R13-017",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-ONE-RECORD). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The reviewer sign of life and the multi-pull-request handoff sentences are missing from the one-record design. Source: probe/pre-t-par-e-one-record@e42502b2d94 RESULT.md."
+   ],
    "architect_note": "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database.",
    "brief": "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database."
   },
@@ -11715,7 +11815,9 @@
    "classes": [],
    "adr": "ADR-R13-011",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-MESSAGE-FORM). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The notifier must own the choices, a blueprint linked to main gives night rings, and the quiet word is taken. Source: probe/pre-t-par-b-message-form@6d62dbf55cc RESULT.md."
+   ],
    "architect_note": "The choices of the messages in the form: which urgency reaches the phone, and quiet hours that queue. Rows of the one settings table, never rows of their own. Until it lands the messages use the settings there are today.",
    "brief": "The choices of the messages in the form: which urgency reaches the phone, and quiet hours that queue. Rows of the one settings table, never rows of their own. Until it lands the messages use the settings there are today."
   },
@@ -11771,7 +11873,9 @@
    "classes": [],
    "adr": "ADR-R13-019",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NZONE-BARE-VALVES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Rule B5 counts from the last change of a room's value, but inputs.state_age reads last_reported, so a thermometer frozen for 26 h that still reports is one minute old there. Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md.\n- Rule C6 needs a tolerance for a valve position: 50 % reads back as 51 on a device with 99 steps and would stand as a person's move until the next day or night boundary (13.8 C after 16 h at -25 C, door shut). Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md.\n- The valve test should also show that the relay's timer starts again at each repeated order, or the valve moves every time the timer runs out (not measured). Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md."
+   ],
    "architect_note": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.",
    "brief": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it."
   },
@@ -11831,7 +11935,9 @@
    "classes": [],
    "adr": "ADR-R13-019",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-NZONE-BARE-FORM). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The bare-valve form is blocked by design points: zone list all or nothing, an exemption that never applies, and one thermostat used twice. Source: probe/pre-t-par-b-nzone-forms@568e40cd186 RESULT.md.\n- The setup test shuts an unproven valve for up to 2 h; if Home Assistant dies meanwhile the room is at 12.6 C after a day at 0 C outdoors and 2.5 C at -25 C. Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md."
+   ],
    "architect_note": "The form and the card for valves without a thermostat: the test at setup, the warning in the plain words of R13-NZONE-BARE-VALVES, its acceptance for each valve, and the switch that turns control on. The switch is offered only after the acceptance is stored; without it the writer refuses, whatever the form says. Without a buffer tank the room's share of the flow is asked for first. The warning stays visible in the form and on the card, and another valve in its place asks again. Six languages.",
    "brief": "The form and the card for valves without a thermostat: the test at setup, the warning in the plain words of R13-NZONE-BARE-VALVES, its acceptance for each valve, and the switch that turns control on. The switch is offered only after the acceptance is stored; without it the writer refuses, whatever the form says. Without a buffer tank the room's share of the flow is asked for first. The warning stays visible in the form and on the card, and another valve in its place asks again. Six languages."
   },
@@ -12050,7 +12156,8 @@
     "From R12-TEXT-docs-mechanics carry 4 (0-based) at roster 4600f0adf5ef: round12 register D5-s1-06",
     "From R12-TEXT-docs-mechanics carry 5 (0-based) at roster 4600f0adf5ef: round12 register D5-s1-08",
     "From R12-TEXT-docs-mechanics carry 6 (0-based) at roster 4600f0adf5ef: Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s9-02, D6-s1-85, D6-s1-87, D6-s1-96.",
-    "From R12-TEXT-docs-mechanics carry 7 (0-based) at roster 4600f0adf5ef: The user pages that still state facts 1, 2, 4, 6, 7 and 8 of R12-TEXT-act-wrong-first the old way (listed in that body) belong in this group's brief."
+    "From R12-TEXT-docs-mechanics carry 7 (0-based) at roster 4600f0adf5ef: The user pages that still state facts 1, 2, 4, 6, 7 and 8 of R12-TEXT-act-wrong-first the old way (listed in that body) belong in this group's brief.",
+    "Night findings of 2 January for this group (R13-TEXT-DOCS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Code: process_plant.py publishes a tank volume for an external hot-water station too, so the card shows litres (dashboard-card.md 819 says it does not). Text: automations.md line 58 writes a headroom in kW into an amperes entity, and line 15 says the sensor always reports for a house with a capacity tariff alone. Source: probe/pre-t-par-b-text-docs-1@2705ce0cff4 RESULT.md, probe/pre-t-par-b-text-docs-2@cb968bffa43 RESULT.md.\n- Downgrade warnings belong in the beta texts. Source: probe/pre-t-par-x6-stores@b5e6e62b9ee RESULT.md.\n- A trial's going-back text understates what is lost. Source: probe/pre-t-review-r13-beta-channel@60bf4c5b33e RESULT.md."
    ],
    "architect_note": "README and docs: 40 judged sentences and the sentences lost in a merge (#4379). Each product group already corrects what it makes false (R13-DOCS-CHANGE-FIRST), so this is the rest. With RELEASE_NOTES.md and SECURITY.md, which users read.",
    "brief": "README and docs: 40 judged sentences and the sentences lost in a merge (#4379). Each product group already corrects what it makes false (R13-DOCS-CHANGE-FIRST), so this is the rest. With RELEASE_NOTES.md and SECURITY.md, which users read."
@@ -12229,6 +12336,290 @@
    "carry": [],
    "architect_note": "",
    "brief": "Builds what R13-OWNER-PROPOSAL-TRIAGE accepted, before the round ends (owner ruling of 26 December). Nothing else enters here. Each build retires its local overlay in the same step. Cut into parts by owning seam once the triage is ruled."
+  },
+  {
+   "kind": "feature",
+   "class": "production",
+   "fixes": [],
+   "issues": [],
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "severity": "medium",
+   "wave": 3,
+   "findings": [],
+   "classes": [],
+   "carry": [],
+   "lane": "CORE",
+   "group": "R13-TANK-COLD-ALARM",
+   "source": "user",
+   "size": "S",
+   "after": [
+    "R13-MESSAGE-PATH"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/cold_watch.py",
+    "custom_components/heatpump_optimizer/notifier.py"
+   ],
+   "hot_files": [],
+   "brief": "A hot-water tank that stands below 40 degrees is told by the cold alarm, as a new small part beside the all-well line. Built after the message path, whose notifier and cold alarm it extends. Say what a house without a tank sensor is told, and what a house whose tank set-point is under that limit sees. The owner said yes on 2 January at 01:52Z.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "the fixer, after R13-MESSAGE-PATH",
+    "note": "prepared from the night findings of 2 January",
+    "pr": null
+   },
+   "seam": "surface"
+  },
+  {
+   "kind": "defect",
+   "class": "production",
+   "fixes": [],
+   "issues": [],
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "severity": "medium",
+   "wave": 3,
+   "findings": [],
+   "classes": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-SAVING-HOUSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The total counts the sun's heat as saved and never books the thermostat's morning heating, on main and v12.0.0. Source: probe/pre-t-review-r13-honest-saving@7478b7642de RESULT.md, probe/pre-t-review-r13-honest-saving@7478b7642de FOUND.tsv."
+   ],
+   "lane": "CORE",
+   "group": "R13-SAVING-HOUSE",
+   "source": "audit",
+   "size": "M",
+   "after": [
+    "R13-HONEST-SAVING",
+    "R13-SEAM-OBJECTIVE"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "hot_files": [],
+   "brief": "The month's saving compares the bill with a house run as a plain thermostat, and that house is set back to the target at every new plan, so the figure is wrong in both directions. The thermostat's house is carried on from cycle to cycle with its own room and tank temperature. The design brief is design-r13-saving-house; the evidence is probe/pre-t-review-r13-honest-saving and probe/pre-t-par-c-honest-saving. The designer's note lands on design/r13-saving-house before a fixer starts.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "the design, then its review",
+    "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-PINS, R13-SEAM-OBJECTIVE, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-QUICK-SOLVE, R13-NZONE-ACTUATION, R13-ONE-FACT-ONE-OWNER): a released fault with its own design; no open group may take it without widening its box",
+    "pr": null
+   },
+   "design": "owed"
+  },
+  {
+   "kind": "defect",
+   "class": "production",
+   "fixes": [],
+   "issues": [],
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "severity": "medium",
+   "wave": 3,
+   "findings": [],
+   "classes": [],
+   "carry": [
+    "Night findings of 2 January for this group (R13-OUTLET-OFFSET). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The outlet offset keeps the smallest gap ever seen and nothing brings it back, so noise learns it wrong (true 2 K, noise 0.3 K: it finds 1.1). Source: probe/pre-t-par-e-nzone-valve-houses@64f4347a0e9 RESULT.md."
+   ],
+   "lane": "CORE",
+   "group": "R13-OUTLET-OFFSET",
+   "source": "audit",
+   "size": "S",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py"
+   ],
+   "hot_files": [],
+   "brief": "A mixing valve's outlet thermometer that reads low moves the learned curve shift down, so the plan gets dearer and the rooms colder; this came with v12.0.0. The builder's state and harnesses are on probe/pre-t-fix-r13-outlet-offset and its code on handoff-wip/r13-outlet-offset. It joins the seam readings and the learner laws without a second owner of one fact.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "the fixer goes on from its branch",
+    "note": "prepared from the night findings of 2 January; overlap admitted (R13-FIX-TWO-FLOOR-VALVE, R13-EMITTER-KNOWN): a released fault with a builder already at work and no group",
+    "pr": null
+   }
+  },
+  {
+   "kind": "defect",
+   "class": "production",
+   "fixes": [],
+   "issues": [],
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "severity": "medium",
+   "wave": 3,
+   "findings": [],
+   "classes": [],
+   "carry": [],
+   "lane": "CORE",
+   "group": "R13-HUNG-CYCLE",
+   "source": "audit",
+   "size": "S",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "hot_files": [],
+   "brief": "An update cycle or a solve that never returns may leave the pump as it was last told, since the exit for an old plan runs from the cycle only. It is verified as real, in v12.0.0 too; the repair 38aef962d3ec and the verification are on probe/pre-t-review-r13-hung-cycle, and its review lands on probe/pre-t-review-r13-hung-cycle-fix. It is meant for the v12.0.1 release beside the frost leg and the away time.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "the review of the repair",
+    "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-NZONE-ACTUATION, R13-SAVING-HOUSE): a verified released fault that no group names",
+    "pr": null
+   }
+  },
+  {
+   "kind": "defect",
+   "class": "production",
+   "fixes": [],
+   "issues": [],
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "severity": "medium",
+   "wave": 3,
+   "findings": [],
+   "classes": [],
+   "carry": [],
+   "lane": "CORE",
+   "group": "R13-FROST-LEG",
+   "source": "audit",
+   "size": "S",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/duty_switch.py"
+   ],
+   "hot_files": [],
+   "brief": "The frost hold's Heating order is kept as a minimum heating leg of the plan, so the rooms are heated in a step meant for hot water: over eight days 147 minutes against 89 and 52 compressor starts against 35 (not all of the starts traced to this). New since v12.0.0, on main; the place is _kept_leg in duty_switch.py. Evidence is finding 1 on probe/pre-t-deep-release-houses. A builder is at work.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "the builder finishes, then its review",
+    "note": "prepared from the night findings of 2 January",
+    "pr": null
+   }
+  },
+  {
+   "kind": "defect",
+   "class": "production",
+   "fixes": [],
+   "issues": [],
+   "merged": {},
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "gates_finders": false,
+   "severity": "medium",
+   "wave": 3,
+   "findings": [],
+   "classes": [],
+   "carry": [],
+   "lane": "CORE",
+   "group": "R13-AWAY-TIME",
+   "source": "audit",
+   "size": "S",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "hot_files": [],
+   "brief": "The card shows the Away return time in UTC and saves the wrong hour, on main and in v12.0.0. Evidence is item 1 on probe/pre-t-par-c-card-house. A builder is at work.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "",
+    "commit": null,
+    "last_step": "",
+    "next_step": "the builder finishes, then its review",
+    "note": "prepared from the night findings of 2 January; overlap admitted (R13-ALL-WELL, R13-INPUT-RANKING, R13-FIRST-HOUR, R13-CARD-HOUSE-ZONES, R13-FAMILY-VIEW, R13-WHAT-IF-PAGE, R13-LOOK-BACK, R13-NZONE-FORM, R13-NZONE-BARE-FORM, R13-WHAT-IF-DAY-WARMTH): a released fault with a builder at work and no group",
+    "pr": null
+   }
   }
  ]
 }
