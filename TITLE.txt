@@ -1,0 +1,1 @@
+test: whole houses command devices, are held to the plan and to their settings by their own clock
