@@ -592,6 +592,22 @@ def _fb_draw_kw(hz):
     return 0.0 if hz <= 0 else 0.5 + (hz - 26.0) * 0.0269
 
 
+def _fb_bounds(run, inp, level):
+    """The lowest and the highest target the loop's limits leave ``run`` with its water at ``level``, °C."""
+    return _fb_pa._loop_limits(inp).of(run, level)[1:]
+
+
+def _fb_ask(held, target, base):
+    """The loop wants ``target`` this pass, ``base`` being today's."""
+    held.loop.run.due, held.loop.run.base_c = target, base
+
+
+def _fb_move(held, target, base):
+    """That target lands over the slot's record."""
+    _fb_ask(held, target, base)
+    _fb_pa._loop_landed(held, "space_setpoint", target, held.written.get("space_setpoint"))
+
+
 def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert_at=None,
             defrost=(), seed=7, read=False, **coord_kw):
     """Run the controller and the arbiter for ``minutes``; a dict of traces.
@@ -645,7 +661,7 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
             elif hz > 0:
                 hz = min(max(hz + 0.9 * (reg - ret) * dt, 26.0), 90.0)
             ret += (25.0 + 3.0 * _fb_draw_kw(hz) - ret) * dt / 60.0
-        run = held.feedback
+        run = held.loop.run
         trace.append((minute, hz, _fb_draw_kw(hz), reg, ret,
                       None if run is None else run.start))
     return {"coord": coord, "held": held, "starts": starts, "writes": writes,
@@ -674,7 +690,7 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
     c._thermal_params.max_electrical_power = top
     st, held = c.hass.states.get(_FB_SET), _fb_pa.state_for(c)
     st.attributes.update(min=20, max=60)
-    held.loaded, held.low_stop = True, _FB_T0 if stopped else None
+    held.loaded, held.loop.low_stop = True, _FB_T0 if stopped else None
     water, sup, reg, on, off_min, prog = supply - k * kw, supply, supply, True, 9.0, 0.0
     load, starts, sent, seen, rows = 4.0 * max(plan, pmin) * 0.9 if load is None else load, 0, [], 0, []
     duty, serve = _fb_pa._step_duty, lambda *a: "space" if not plan and a[2] >= _FB_T0 + timedelta(minutes=hot) else duty(*a)
@@ -685,7 +701,7 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
             __import__("sys").modules[type(held).__module__].STATES.pop(c, None)
             old, held = held, _fb_pa.state_for(c)
             held.written, held.dropped, held.loaded = dict(old.written), dict(old.dropped), True
-            held.low_stop = getattr(old, "low_stop", None)
+            held.loop.low_stop = old.loop.low_stop
         passes, used = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else []), 0.0
         for s in range(0, 60, 10):
             for at in (p for p in passes if s <= p < s + 10):
@@ -716,7 +732,7 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
             used += kw * dt
             water += (4.0 * kw - load) * dt / 60 / cap
             sup += (water + k * kw - sup) * min(1.0, dt / 2)
-        rows.append((m, used, sup, reg, getattr(held, "offset_k", 0.0)))
+        rows.append((m, used, sup, reg, held.loop.offset_k))
     return {"rows": rows, "sent": sent, "starts": starts / hours, "kw": sum(r[1] for r in rows) / len(rows),
             "first": sum(r[1] for r in rows[:60]) / 60, "top": max(r[1] for r in rows), "writes": len(sent) / hours}
 

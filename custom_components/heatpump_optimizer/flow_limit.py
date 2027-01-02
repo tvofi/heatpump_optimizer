@@ -38,7 +38,7 @@ def high_limit(sensor_c: float | None, manual_c: float | None, lowest_c: float) 
     Each source is judged alone first: one below ``lowest_c``, the lowest
     heating write (the gate plus its clearance, on the entity's step), leaves
     no heating value and is dropped; one equal to it is kept, the boundary
-    ``_feedback_bounds`` always had. The gate is bounded up to the entity's
+    ``power_loop.LoopLimits`` has. The gate is bounded up to the entity's
     minimum, so ``lowest_c`` sits above it, and a limit under the minimum is
     dropped here rather than written under it. ``sensor_c`` arrives with the
     crossed-pair rule already applied (``pump_arbiter._setpoint_limits_c``),

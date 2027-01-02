@@ -940,6 +940,8 @@ CONF_FROST_HOLD: Final = "frost_hold"
 DEFAULT_FROST_HOLD: Final = True
 CONF_FROST_HOLD_BELOW_C: Final = "frost_hold_below_c"
 DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
+#: A set-point reading this far from the value, K, still reads as the value.
+SETPOINT_TOLERANCE = 0.3
 #: Close the water set-point on measured power (R10-WATER-SETPOINT-FEEDBACK):
 #: on by default, as tvofi ruled (2026-11-09) for an install with a water
 #: unit and a power meter, the only installs it acts on.

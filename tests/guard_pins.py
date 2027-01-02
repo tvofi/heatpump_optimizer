@@ -32,6 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
+from plants import _fb_bounds
 from harness import with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
@@ -17522,7 +17523,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
                 written = pa._flow_target(inp, duty, now, boosted=boosted)
                 if written is None or written > bound + 1e-6:
                     c33_ok = False
-            _fb_lo, _fb_hi = pa._feedback_bounds(pa.FeedbackRun(now, 40.0, 0), inp, 40.0)
+            _fb_lo, _fb_hi = _fb_bounds(pa.power_loop.FeedbackRun(now, 40.0, 0), inp, 40.0)
             if _fb_hi > bound + 1e-6:
                 c33_ok = False
     hass_sep = FakeHass({
@@ -18298,7 +18299,7 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
             cs = _CS()
             if fb:
                 out = [pa.desired(cs, inp, "space", now + timedelta(minutes=k)) for k in range(3)][-1]
-                written = out.space_setpoint if pa.state_for(cs).feedback is not None else None
+                written = out.space_setpoint if pa.state_for(cs).loop.run is not None else None
             else:
                 asyncio.run(pa.apply(cs, now))
                 calls = [data["value"] for d, svc, data in hass.services.calls if d == "number" and svc == "set_value"]

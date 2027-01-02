@@ -5460,15 +5460,15 @@ try:
     _cl_pc = _ClPumpCoord()
     _cl_held = _cl_pump.state_for(_cl_pc)
     _cl_held.written, _cl_held.misses = {"space_setpoint": (23.0, _cl_t0)}, {"space_setpoint": 1}
-    _cl_saved_pump = (_cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut)
+    _cl_saved_pump = (_cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._cut)
     _cl_pump._observed = lambda inp, slot: 21.5
     _cl_pump._slot_entity = lambda config, slot: "number.pump_space"
     _cl_pump._differs = lambda slot, observed, value: True
-    _cl_pump._clamp_cut = lambda *args: False
+    _cl_pump._cut = lambda *args: False
     try:
         _cl_pump.hold(_cl_pc, _cl_t0 + timedelta(hours=1))
     finally:
-        _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut = _cl_saved_pump
+        _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._cut = _cl_saved_pump
 finally:
     for _cl_log in (_cl_latch_log, _cl_pump._LOGGER):
         _cl_log.removeHandler(_cl_tap)

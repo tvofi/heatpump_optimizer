@@ -131,7 +131,7 @@ from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plan
     _FB_LIMITS,
     _FB_LIMIT_KEYS,
     _FB_RETURN,
-    _FB_SET,
+    _FB_SET, _fb_ask, _fb_bounds, _fb_move,
     _FB_T0,
     _FbCoord,
     _LC_DATA,
@@ -66227,8 +66227,8 @@ R.check(
 
 def _fl_loop_hi(**kw):
     coord = _fcap_coord(**kw)[0]
-    run = _pa.FeedbackRun(_PA_T0, 40.0, _PA_T0)
-    return _pa._feedback_bounds(run, coord.arbiter_inputs(), 35.0)[1]
+    run = _pa.power_loop.FeedbackRun(_PA_T0, 40.0, _PA_T0)
+    return _fb_bounds(run, coord.arbiter_inputs(), 35.0)[1]
 
 
 _fl_loop = {"option 46": _fl_loop_hi(option=46), "sensor 52, option 58": _fl_loop_hi(sensor=52, option=58),
@@ -80164,7 +80164,7 @@ _R11AWB_RET = "sensor.r11awb_return"
 
 def _r11awb_fb(power, on=True, passes=((60, True),)):
     """A running run last seen a minute ago, then one pass per ``(seconds later, ...)`` at ``power`` kW:
-    ``(run, run kept, held.feedback)`` after the last."""
+    ``(run, run kept, held.loop.run)`` after the last."""
     hass = _r11ar_hass()
     hass.states.set(_R11AWB_RET, FakeState("27.0", unit="°C"))
     cfg = {**_r11ar_config(), "heat_pump_return_temp_entity": _R11AWB_RET, "heat_pump_supply_temp_entity": _R11AWB_RET}
@@ -80174,7 +80174,7 @@ def _r11awb_fb(power, on=True, passes=((60, True),)):
     _r11ar_dt.freeze(t)
     c._optimization_result = _r11ar_plan("ssssssss")
     held = _r11ar_pa.state_for(c)
-    rec = held.feedback = _r11ar_pa.FeedbackRun(t - timedelta(minutes=10), 26.4, t - timedelta(seconds=60))
+    rec = held.loop.run = _r11ar_pa.power_loop.FeedbackRun(t - timedelta(minutes=10), 26.4, t - timedelta(seconds=60))
     rec.running = True
     rec.draw_kw = 1.5
     out = None
@@ -80183,10 +80183,10 @@ def _r11awb_fb(power, on=True, passes=((60, True),)):
         _r11ar_dt.freeze(now)
         inp = _r11ar_replace(c.arbiter_inputs(), measured_power_kw=power)
         out = _r11ar_pa._feedback(held, inp, now, 26.4, on)
-    return rec, held.feedback, out
+    return rec, held.loop.run, out
 
 
-_r11awb_w = _r11ar_pa.FEEDBACK_WINDOW.total_seconds()
+_r11awb_w = _r11ar_pa.power_loop.FEEDBACK_WINDOW.total_seconds()
 # one stop pass; a stop at exactly one window after the first (still kept); one pass past the window
 _r11awb_a = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0),)))
 _r11awb_b = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0), (60 + _r11awb_w, 0))))
@@ -92465,7 +92465,7 @@ _DS_AT_INSTALL = {
     "electric_heat (hot-water booster)": _ds_reads("binary_sensor.booster", "on"),
     "fault": _ds_reads("binary_sensor.fault", "on"),
     # The loop's own record, as the feedback loop records it once it moved the target.
-    "feedback_loop": lambda c, now: setattr(_sa_pa.state_for(c), "feedback", _sa_pa.FeedbackRun(now, 30.0, now, sent_c=31.0)),
+    "feedback_loop": lambda c, now: setattr(_sa_pa.state_for(c).loop, "run", _sa_pa.power_loop.FeedbackRun(now, 30.0, now, sent_c=31.0)),
 }
 _ds_at_install = {name: _ds_episode(_DS_STOP, _DS_FLAGS, hook=(510, do))[0] for name, do in _DS_AT_INSTALL.items()}
 _ds_flags_quiet = _ds_episode(_DS_STOP, _DS_FLAGS, hook=(510, lambda c, now: [
@@ -95927,7 +95927,7 @@ R.check(
 # limit]. A step to 1.2 kW at minute 120 drives the loop up into a 27.6 degC
 # limit: the cut is adopted -- no miss, no repair, the target frozen at it.
 _fb_clamped = _fb_sim(plan_kw=[0.53] * 8 + [1.8] * 16, clamp=(10.0, 27.6))
-_fb_run = _fb_clamped["held"].feedback
+_fb_run = _fb_clamped["held"].loop.run
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK repeat, return limit 27.6 degC under a loop write: no "
     "miss and no repair, the cut is the run's upper bound and the target stays at it",
@@ -95949,7 +95949,7 @@ R.check(
 # they bound the loop before it writes, so the controller never has to cut.
 _FB_STEP_UP = {"plan_kw": [0.53] * 8 + [1.8] * 16, "clamp": (10.0, 27.6)}
 _fb_limit_hi = _fb_sim(limits=(None, 27.6), **_FB_STEP_UP)
-_fb_run = _fb_limit_hi["held"].feedback
+_fb_run = _fb_limit_hi["held"].loop.run
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK part 3, return limit 27.6 degC read from its sensor: no "
     "write passes it, so the controller cuts nothing, and no repair is raised",
@@ -95969,7 +95969,7 @@ R.check(
 _FB_STEP_DOWN = {"plan_kw": [1.2] * 8 + [0.53] * 16, "ceiling": 40.0, "clamp": (28.0, 50.0)}
 _fb_floor_blind = _fb_sim(**_FB_STEP_DOWN)
 _fb_floor = _fb_sim(limits=(28.0, None), **_FB_STEP_DOWN)
-_fb_run = _fb_floor["held"].feedback
+_fb_run = _fb_floor["held"].loop.run
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK part 3, minimum return target 28.0 degC read from its "
     "sensor: no write goes below it and the controller cuts nothing",
@@ -95982,7 +95982,7 @@ R.check(
     "R10-WATER-SETPOINT-FEEDBACK part 3 null control: the same block with no limit "
     "sensor writes below 28.0 degC and is cut there",
     min(w[1] for w in _fb_floor_blind["writes"]) < 28.0
-    and _fb_floor_blind["held"].feedback.cut_lo_c == 28.0,
+    and _fb_floor_blind["held"].loop.run.cut_lo_c == 28.0,
     f"lowest write {min(w[1] for w in _fb_floor_blind['writes'])}, "
     f"cut {_fb_floor_blind['held'].feedback.cut_lo_c}",
 )
@@ -96113,7 +96113,7 @@ def _fb_loop_write(unit, step, *, high=None, cut_hi=None, w_c=26.0, inlet=25.9):
     inp = coord.arbiter_inputs()
     now = _FB_T0 + timedelta(minutes=10)
     held = _fb_pa.state_for(coord)
-    held.feedback = _fb_pa.FeedbackRun(
+    held.loop.run = _fb_pa.power_loop.FeedbackRun(
         _FB_T0, w_c, now - timedelta(minutes=1), running=True, cut_hi_c=cut_hi)
     base = _fb_pa._flow_target(inp, "space", now)
     return _fb_pa._feedback(held, inp, now, base, True), _fb_pa._gate_c(inp)
@@ -96306,7 +96306,7 @@ _fb_resumed = _fb_passes(_fb_gap, [(30, 1.5, 26.0)])
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a run not seen for longer than its averaging window "
     "starts over with today's target",
-    _fb_resumed[0] is not None and _fb_pa.state_for(_fb_gap).feedback.start == _FB_T0 + timedelta(minutes=30),
+    _fb_resumed[0] is not None and _fb_pa.state_for(_fb_gap).loop.run.start == _FB_T0 + timedelta(minutes=30),
     f"wrote {_fb_resumed}",
 )
 # I2: a return at 15 degC, below the 20 degC gate, with the draw far over plan:
@@ -96327,8 +96327,8 @@ _fb_base_now = _fb_pa._flow_target(_fb_inter.arbiter_inputs(), "space", _FB_T0 +
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a hot-water pass inside a step resets the run; the next "
     "space pass writes today's target and starts a new start hold",
-    _fb_after[0] is not None and _fb_pa.state_for(_fb_inter).feedback is not None
-    and _fb_pa.state_for(_fb_inter).feedback.start == _FB_T0 + timedelta(minutes=31),
+    _fb_after[0] is not None and _fb_pa.state_for(_fb_inter).loop.run is not None
+    and _fb_pa.state_for(_fb_inter).loop.run.start == _FB_T0 + timedelta(minutes=31),
     f"wrote {_fb_after}, today's {_fb_base_now}",
 )
 
@@ -96339,12 +96339,12 @@ R.check(
 def _fb_cut(observed):
     coord = _FbCoord()
     held = _fb_pa.state_for(coord)
-    run = held.feedback = _fb_pa.FeedbackRun(_FB_T0, 27.0, _FB_T0)
+    run = held.loop.run = _fb_pa.power_loop.FeedbackRun(_FB_T0, 27.0, _FB_T0)
     run.running, run.prev_c, run.sent_c = True, 26.6, 27.0
     held.written["space_setpoint"] = (27.0, _FB_T0)
     coord.hass.states.get(_FB_SET).state = f"{observed:.1f}"
     _fb_pa.hold(coord, _FB_T0 + timedelta(minutes=1))
-    return held.written.get("space_setpoint"), run.cut_hi_c, run.cut_lo_c, held.feedback, held.misses
+    return held.written.get("space_setpoint"), run.cut_hi_c, run.cut_lo_c, held.loop.run, held.misses
 
 
 _fb_within_tol = _fb_cut(26.8)
@@ -96366,14 +96366,14 @@ _fb_other._config = EntryConfig.from_mapping(
     {**_fb_other._config.raw, "dhw_setpoint_entity": "number.fb_dhw"})
 _fb_other.hass.states.set("number.fb_dhw", FakeState("40", attributes={"min": 30, "max": 60}))
 _fb_other_held = _fb_pa.state_for(_fb_other)
-_fb_other_run = _fb_other_held.feedback = _fb_pa.FeedbackRun(_FB_T0, 27.0, _FB_T0)
+_fb_other_run = _fb_other_held.loop.run = _fb_pa.power_loop.FeedbackRun(_FB_T0, 27.0, _FB_T0)
 _fb_other_held.written["dhw_setpoint"] = (48.0, _FB_T0)
 _fb_pa.hold(_fb_other, _FB_T0 + timedelta(minutes=1))
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a hot-water set-point read differing from its record "
     "is dropped for a rewrite and leaves the space run as it was",
-    "dhw_setpoint" not in _fb_other_held.written and _fb_other_held.feedback is _fb_other_run,
-    f"written {_fb_other_held.written}, run kept {_fb_other_held.feedback is _fb_other_run}",
+    "dhw_setpoint" not in _fb_other_held.written and _fb_other_held.loop.run is _fb_other_run,
+    f"written {_fb_other_held.written}, run kept {_fb_other_held.loop.run is _fb_other_run}",
 )
 
 
@@ -96391,7 +96391,7 @@ def _fb_unit(power=1.5, inlet=26.0, **kw):
 def _fb_running(start_s, seen_s, samples=(), now=_FB_T0 + timedelta(hours=1), **fields):
     """A running FeedbackRun started ``start_s`` and last seen ``seen_s``
     seconds before ``now``, its window holding ``samples`` of (age s, kW)."""
-    run = _fb_pa.FeedbackRun(now - timedelta(seconds=start_s), fields.pop("w_c", 26.4),
+    run = _fb_pa.power_loop.FeedbackRun(now - timedelta(seconds=start_s), fields.pop("w_c", 26.4),
                              now - timedelta(seconds=seen_s))
     run.running = True
     for name, value in fields.items():
@@ -96400,8 +96400,8 @@ def _fb_running(start_s, seen_s, samples=(), now=_FB_T0 + timedelta(hours=1), **
 
 
 _FB_NOW = _FB_T0 + timedelta(hours=1)
-_FB_WIN_S = _fb_pa.FEEDBACK_WINDOW.total_seconds()
-_FB_HOLD_S = _fb_pa.FEEDBACK_START_HOLD.total_seconds()
+_FB_WIN_S = _fb_pa.power_loop.FEEDBACK_WINDOW.total_seconds()
+_FB_HOLD_S = _fb_pa.power_loop.FEEDBACK_START_HOLD.total_seconds()
 # The upper bound's filter is closed at the lowest heating write
 # (_heating_floor_c). A return-limit cut or an upper-limit sensor
 # (_space_limit_c) exactly on it is kept and bounds the loop there. One a step
@@ -96410,14 +96410,14 @@ _FB_HOLD_S = _fb_pa.FEEDBACK_START_HOLD.total_seconds()
 _fb_c, _fb_h, _fb_i = _fb_unit()
 _fb_lowest = _fb_pa._heating_floor_c(_fb_i)[1]
 _fb_edge_cut = {
-    off: _fb_pa._feedback_bounds(
+    off: _fb_bounds(
         _fb_running(3600, 0, cut_hi_c=round(_fb_lowest - off, 2)), _fb_i, 26.0)[1]
     for off in (0.0, 0.1)
 }
 _fb_edge_sensor = {}
 for _fb_off in (0.0, 0.1):
     _fb_c, _fb_h, _fb_i = _fb_unit(limits=(None, round(_fb_lowest - _fb_off, 2)))
-    _fb_edge_sensor[_fb_off] = (_fb_pa._space_limit_c(_fb_i), _fb_pa._feedback_bounds(
+    _fb_edge_sensor[_fb_off] = (_fb_pa._space_limit_c(_fb_i), _fb_bounds(
         _fb_running(3600, 0), _fb_i, 26.0)[1])
 R.check(
     "R11-OWNER-FLOWCAP: a return-limit cut or an upper-limit sensor exactly on the "
@@ -96433,8 +96433,8 @@ R.check(
 # under the replaced record, or over the write, is a cut.
 def _fb_bracket(observed):
     held = _fb_pa.ArbiterState()
-    held.feedback = _fb_running(3600, 0, prev_c=26.6, sent_c=27.0)
-    return _fb_pa._clamp_cut(held, "space_setpoint", 27.0, observed, _FB_NOW)
+    held.loop.run = _fb_running(3600, 0, prev_c=26.6, sent_c=27.0)
+    return _fb_pa._cut(held, "space_setpoint", 27.0, observed, _FB_NOW)
 
 
 _fb_ends = (_fb_bracket(26.6 - _fb_pa.SETPOINT_TOLERANCE), _fb_bracket(27.0 + _fb_pa.SETPOINT_TOLERANCE))
@@ -96446,7 +96446,7 @@ R.check(
 )
 # The off restore's edit adoption (R10-ARBITER-OFF-RESTORE's _edited) reads the
 # space slot before hold does, so a controller's clamp of a loop write is
-# _clamp_cut's and never a person's baseline: a 26.0 cut of a 25.0 -> 27.0
+# _cut's and never a person's baseline: a 26.0 cut of a 25.0 -> 27.0
 # loop move sits more than the hold tolerance from both ends. Control: a 24.0
 # reading outside the bracket, and the same 26.0 with no loop run, are edits.
 def _fb_edit(observed, run=True):
@@ -96454,7 +96454,7 @@ def _fb_edit(observed, run=True):
     held.written["space_setpoint"] = (27.0, _FB_NOW - timedelta(seconds=_fb_pa.ECHO_GRACE_S))
     held.space_before = 25.0
     if run:
-        held.feedback = _fb_running(3600, 0, prev_c=25.0, sent_c=27.0)
+        held.loop.run = _fb_running(3600, 0, prev_c=25.0, sent_c=27.0)
     return _fb_pa._edited(held, observed, _FB_NOW)
 
 
@@ -96468,7 +96468,7 @@ R.check(
 )
 # Roster Carry 8 of R10-ARBITER-OFF-RESTORE, live since #3405 merged: the off
 # restore's own-write refusal (_arm_space) reads the arbiter's last space
-# write, and a loop move that landed replaces that record (_note_sent).
+# write, and a loop move that landed replaces that record (_loop_landed).
 # The record it replaced is the run's prev_c, kept until the next one, so
 # an unarmed key (an upgrade) never captures the optimizer's own 26.0 as the
 # person's baseline, after one loop move or a second one with no write
@@ -96482,9 +96482,9 @@ def _fb_own(moves, wrote=True, arm=True):
     held = _fb_pa.state_for(coord)
     if wrote:
         held.written["space_setpoint"] = (26.0, _FB_NOW)
-        held.feedback = _fb_running(3600, 0)
+        held.loop.run = _fb_running(3600, 0)
     for target in moves:
-        _fb_pa._note_sent(held, held.feedback, target, 26.4)
+        _fb_move(held, target, 26.4)
     sent = _fb_aio.run(_fb_pa._arm_space(coord.arbiter_inputs(), coord.entry, held, _FB_SET, _FB_NOW)) if arm else None
     return sent, coord, held
 
@@ -96509,10 +96509,10 @@ R.check(
     "ends the run; an arbiter that never wrote captures it",
     _fb_own_one[0] is True and _fb_baseline(_fb_own_one[1]) == 30.0
     and _fb_own_two[0] is True and _fb_baseline(_fb_own_two[1]) == 30.0
-    and _fb_own_two[2].feedback.prev_c == 26.0
-    and _fb_rs_held.feedback is None and _fb_own_none[0] is True and _fb_baseline(_fb_own_none[1]) == 26.0,
+    and _fb_own_two[2].loop.run.prev_c == 26.0
+    and _fb_rs_held.loop.run is None and _fb_own_none[0] is True and _fb_baseline(_fb_own_none[1]) == 26.0,
     f"one {_fb_own_one[0]} {_fb_baseline(_fb_own_one[1])}, two {_fb_own_two[0]} {_fb_baseline(_fb_own_two[1])} "
-    f"(prev {_fb_own_two[2].feedback.prev_c}), restored run {_fb_rs_held.feedback}, "
+    f"(prev {_fb_own_two[2].loop.run.prev_c}), restored run {_fb_rs_held.loop.run}, "
     f"never wrote {_fb_own_none[0]} {_fb_baseline(_fb_own_none[1])}",
 )
 # Round 2 of Carry 8 (#3404's verdict at 4a5abf4a): the loop run ends on
@@ -96529,13 +96529,13 @@ def _fb_own_after(end):
     _sent, coord, held = _fb_own([25.8], arm=False)
     end(coord, held)
     held = _fb_pa.state_for(coord)  # a restart's is a fresh state
-    run = held.feedback
+    run = held.loop.run
     after = _fb_aio.run(_fb_pa._arm_space(coord.arbiter_inputs(), coord.entry, held, _FB_SET, _FB_NOW))
     return _fb_baseline(coord), None if run is None else run.prev_c, after
 
 
 def _fb_end_stale(coord, held):
-    held.feedback.seen = _FB_NOW - timedelta(seconds=_FB_WIN_S + 60)
+    held.loop.run.seen = _FB_NOW - timedelta(seconds=_FB_WIN_S + 60)
     coord.power = 1.5
     _fb_pa._feedback(held, coord.arbiter_inputs(), _FB_NOW, 26.4, True)
 
@@ -96592,7 +96592,7 @@ R.check(
 # take it as the person's), and a written record becomes the dropped one.
 # Control: before each, the fact is held.
 _fb_wr_sent, _fb_wr_coord, _fb_wr_held = _fb_own([25.8], arm=False)
-_fb_wr_before = dict(_fb_wr_held.dropped); _fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
+_fb_wr_before = dict(_fb_wr_held.dropped); _fb_ask(_fb_wr_held, 25.8, 26.4)
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("25.0", attributes={"min": 15, "max": 45, "step": 0.1}))
 _fb_aio.run(_fb_pa._write(_fb_wr_coord, _fb_wr_coord.arbiter_inputs(), "space_setpoint", 25.8, _FB_NOW))
 _fb_wr_written = _fb_wr_held.written.pop("space_setpoint", (None,))[0]
@@ -96624,7 +96624,7 @@ R.check(
 # reading leaves the hold tolerance and is adopted as a cut; the cut then
 # bounds the run, so the writes under it are that one unbroken wind-down.
 _fb_floor = _fb_sim(clamp=(26.4, 50.0))
-_fb_floor_run = _fb_floor["held"].feedback
+_fb_floor_run = _fb_floor["held"].loop.run
 _fb_under_at = [i for i, w in enumerate(_fb_floor["writes"]) if w[1] < 26.4]
 _fb_under = [_fb_floor["writes"][i] for i in _fb_under_at]
 R.check(
@@ -102835,7 +102835,7 @@ R.check(
 _mr_in = _FbCoord().arbiter_inputs()
 _mr_exp = lambda kind: _mr_dc_replace(_mr_in, action={"mode": "system_identification", "power": 2.0, **kind})  # noqa: E731
 _mr_run_at = lambda s, running=True: _mr_dc_setrun(  # noqa: E731
-    _mr_pa.FeedbackRun(_mr_now - timedelta(seconds=s), 30.0, _mr_now), running)
+    _mr_pa.power_loop.FeedbackRun(_mr_now - timedelta(seconds=s), 30.0, _mr_now), running)
 
 
 def _mr_dc_setrun(run, running):
@@ -102843,7 +102843,7 @@ def _mr_dc_setrun(run, running):
     return run
 
 
-_MR_HOLD_S = _mr_pa.FEEDBACK_START_HOLD.total_seconds()
+_MR_HOLD_S = _mr_pa.power_loop.FEEDBACK_START_HOLD.total_seconds()
 _mr_origins = [
     _mr_pa.pass_origin(_mr_exp({"kind": _MR_PROBE}), "space", False, None, _mr_now),
     _mr_pa.pass_origin(_mr_exp({"kind": _MR_FIT}), "space", True, _mr_run_at(600), _mr_now),
@@ -103999,7 +103999,7 @@ from heatpump_optimizer.const import CONF_BUFFER_TANK_TEMP_ENTITY as _SK_TANK  #
 from heatpump_optimizer.const import CONF_HEAT_PUMP_RETURN_TEMP_ENTITY as _SK_RETURN  # noqa: E402
 
 _SK_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
-_SK_SETTLE = _sk_pa.FEEDBACK_START_HOLD
+_SK_SETTLE = _sk_pa.power_loop.FEEDBACK_START_HOLD
 _SK_RAN = 0.75  # the run threshold the record is handed, kW
 
 

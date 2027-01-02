@@ -39,6 +39,8 @@ from plants import (  # the shared fixture plants, not local copies
     _CP_WEE,
     _CPD_CAP,
     _CpOnCfg,
+    _fb_ask,
+    _fb_bounds,
     _FB_IDS,
     _fb_sim,
     _FB_T0,
@@ -133,7 +135,7 @@ def _bb_unheld(passes, reads="off"):
     """The warnings after ``passes`` passes that each wrote ``auto`` a minute before, and whether it is still on record."""
     told, owner = [], _bb_owner()
     held = _bb_arb.state_for(owner)
-    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _observed=lambda *_args: reads, _clamp_cut=lambda *_args: False,
+    with _BrSwap(_bb_arb, _settled=lambda *_args: True, _observed=lambda *_args: reads, _cut=lambda *_args: False,
                  _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
         for _pass in range(passes):
             held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
@@ -2607,7 +2609,7 @@ _sw_loop = _fb_sim(minutes=30, unit="flow")
 R.check(
     "the feedback loop still runs through desired on a water set-point (the state "
     "it and the sweep's floor are read from)",
-    _sw_loop["held"].feedback is not None,
+    _sw_loop["held"].loop.run is not None,
 )
 _sw_built = []
 _sw_c_first.config_entry.runtime_data = _sw_c_first
@@ -3172,7 +3174,7 @@ R.check(
 )
 
 # A set-point reading exactly SETPOINT_TOLERANCE from the write is held, the
-# inclusive band _cut_of and the misdeclared-indoor bound read too; a larger
+# inclusive band cut_of and the misdeclared-indoor bound read too; a larger
 # gap differs. Two doubles differ by exactly fl(0.3) only below about 0.5
 # degC (the ulp of a larger value is coarser than fl(0.3)'s last bit), so the
 # edge is driven with the write at 0.0.
@@ -10185,21 +10187,21 @@ def _af_chk_outer_clamp():
     c = _af_coord(water=47.0, flow_heat_c=45.0, high_limit_c=44.0, step=0.5, power_kw=2.0)
     inp = c.arbiter_inputs(measured=2.0)
     held = _ca_pa.ArbiterState()
-    held.feedback = _ca_pa.FeedbackRun(_AF_T0 - timedelta(minutes=1), 40.0, _AF_T0 - timedelta(minutes=1), running=True)
-    b1 = _ca_pa._feedback_bounds(held.feedback, inp, 47.0)
+    held.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0 - timedelta(minutes=1), 40.0, _AF_T0 - timedelta(minutes=1), running=True)
+    b1 = _fb_bounds(held.loop.run, inp, 47.0)
     o1 = _ca_pa._feedback(held, inp, _AF_T0, 40.0, True)
     c2 = _af_coord(water=44.5, flow_heat_c=45.0, high_limit_c=44.0, step=0.5, power_kw=1.5)
-    h2 = _ca_pa.ArbiterState(offset_k=1.0)
-    b2 = _ca_pa._feedback_bounds(_ca_pa.FeedbackRun(_AF_T0, 40.0, _AF_T0, running=True), c2.arbiter_inputs(1.5), 45.5)
+    h2 = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(offset_k=1.0))
+    b2 = _fb_bounds(_ca_pa.power_loop.FeedbackRun(_AF_T0, 40.0, _AF_T0, running=True), c2.arbiter_inputs(1.5), 45.5)
     o2 = _ca_pa._feedback(h2, c2.arbiter_inputs(1.5), _AF_T0, 40.0, True)
     c3 = _af_coord(water=47.0, flow_heat_c=45.0, high_limit_c=44.2, step=0.5, power_kw=2.0)
     o3 = _ca_pa._feedback(_ca_pa.ArbiterState(), c3.arbiter_inputs(2.0), _AF_T0, 40.0, True)
-    return b1, o1, held.feedback.w_c, b2, o2, o3
+    return b1, o1, held.loop.run.w_c, b2, o2, o3
 
 
 _af_p1 = _af_try(_af_chk_outer_clamp)
 R.check(
-    "point1_ceiling_outer_clamp: _feedback_bounds keeps hi outer and _feedback never exceeds hi (offset + fractional step)",
+    "point1_ceiling_outer_clamp: LoopLimits keeps hi outer and _feedback never exceeds hi (offset + fractional step)",
     _af_p1 == ((46.7, 44.0), 44.0, 44.0, (45.2, 44.0), 44.0, 44.0),
     f"{_af_p1!r}",
 )
@@ -10369,17 +10371,17 @@ def _af_chk_origin_and_gap():
     for m in (0, 2, 4, 6):
         t = _AF_T0 + timedelta(minutes=m)
         _ca_pa._feedback(held, inp, t, 40.0, True)
-        got.append((m, _ca_pa.pass_origin(inp, "space", False, held.feedback, t)))
+        got.append((m, _ca_pa.pass_origin(inp, "space", False, held.loop.run, t)))
     # Exact 3-min gap (== FEEDBACK_WINDOW) keeps the run.
-    kept_run = held.feedback
+    kept_run = held.loop.run
     t_eq = _AF_T0 + timedelta(minutes=9)
     _ca_pa._feedback(held, inp, t_eq, 40.0, True)
-    kept_ok = held.feedback is kept_run and _ca_pa.pass_origin(inp, "space", False, held.feedback, t_eq) == "feedback"
+    kept_ok = held.loop.run is kept_run and _ca_pa.pass_origin(inp, "space", False, held.loop.run, t_eq) == "feedback"
     # 4-min gap (> 3-min FEEDBACK_WINDOW) resets run while offset_k=0.06 persists.
-    held.offset_k = 0.06
+    held.loop.offset_k = 0.06
     t_gap = _AF_T0 + timedelta(minutes=13)
     _ca_pa._feedback(held, inp, t_gap, 40.0, True)
-    return got, kept_ok, _ca_pa.pass_origin(inp, "space", False, held.feedback, t_gap), held.feedback.start == t_gap, held.offset_k
+    return got, kept_ok, _ca_pa.pass_origin(inp, "space", False, held.loop.run, t_gap), held.loop.run.start == t_gap, held.loop.offset_k
 
 
 _af_orig = _af_try(_af_chk_origin_and_gap)
@@ -10398,14 +10400,14 @@ def _af_chk_hold_expiry():
     for m in range(1, 30):
         t = _AF_T0 + timedelta(minutes=m)
         out = _ca_pa._feedback(held, c.arbiter_inputs(0.0), t, 42.0, True)
-        trace.append((m, out, round(held.offset_k, 4)))
+        trace.append((m, out, round(held.loop.offset_k, 4)))
     # Restarting at min 30 resets rec.start so pass_origin returns feedback_start.
     t_restart = _AF_T0 + timedelta(minutes=30)
     _ca_pa._feedback(held, c.arbiter_inputs(2.0), t_restart, 42.0, True)
     # base < lift uses base (min(base, lift)).
     c2 = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.5, power_kw=0.0)
     o_base = _ca_pa._feedback(_ca_pa.ArbiterState(), c2.arbiter_inputs(0.0), _AF_T0, 38.0, True)
-    return trace[0], trace[4], trace[5], trace[14], trace[28], held.feedback.start == t_restart, o_base
+    return trace[0], trace[4], trace[5], trace[14], trace[28], held.loop.run.start == t_restart, o_base
 
 
 _af_hold = _af_try(_af_chk_hold_expiry)
@@ -10421,9 +10423,9 @@ def _af_chk_clock_back():
     held = _ca_pa.ArbiterState()
     _ca_pa._feedback(held, c.arbiter_inputs(2.0), _AF_T0, 42.0, True)
     _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0 + timedelta(minutes=1), 42.0, True)
-    before = held.offset_k
+    before = held.loop.offset_k
     _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0, 42.0, True)
-    return round(before, 4), round(held.offset_k, 4)
+    return round(before, 4), round(held.loop.offset_k, 4)
 
 
 _af_clk = _af_try(_af_chk_clock_back)
@@ -10439,17 +10441,17 @@ def _af_chk_neutral_ask():
     c_cl = _af_coord(water=35.0, flow_heat_c=35.0, high_limit_c=35.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
     h_cl = _ca_pa.ArbiterState()
     _ca_pa._feedback(h_cl, c_cl.arbiter_inputs(2.0), _AF_T0, 35.0, True)
-    ask_clamped = h_cl.feedback.ask_k
+    ask_clamped = h_cl.loop.run.ask_k
     # Stop immediately after neutral ask_k=0.0: during 5-min hold still learns FEEDBACK_DOWN_K (+0.06/min), then stops at min 6.
     for m in range(1, 7):
         _ca_pa._feedback(h_cl, c_cl.arbiter_inputs(0.0), _AF_T0 + timedelta(minutes=m), 42.0, True)
-    off_after_6 = round(h_cl.offset_k, 4)
-    ask_after_6 = h_cl.feedback.ask_k
+    off_after_6 = round(h_cl.loop.offset_k, 4)
+    ask_after_6 = h_cl.loop.run.ask_k
     # Level below _heating_floor_c -> rec.ask_k == 0.0 even with wanted * sent > 0.
     c_low = _af_coord(water=16.0, entity_min=15.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
     h_low = _ca_pa.ArbiterState()
     _ca_pa._feedback(h_low, c_low.arbiter_inputs(2.0), _AF_T0, 35.0, True)
-    return ask_clamped, off_after_6, ask_after_6, h_low.feedback.ask_k
+    return ask_clamped, off_after_6, ask_after_6, h_low.loop.run.ask_k
 
 
 _af_neut = _af_try(_af_chk_neutral_ask)
@@ -10468,10 +10470,10 @@ def _af_chk_law_bounds():
     cf = _af_coord(unit="flow", water=28.0, sup_water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
     hf = _ca_pa.ArbiterState()
     out_flow = _ca_pa._feedback(hf, cf.arbiter_inputs(2.0), _AF_T0, 40.0, True)
-    # Flow with unread supply disables loop (returns base, clears held.feedback).
+    # Flow with unread supply disables loop (returns base, clears held.loop.run).
     cu = _af_coord(unit="flow", include_sup=False, water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=2.0)
     hu = _ca_pa.ArbiterState()
-    hu.feedback = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True)
+    hu.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True)
     out_unr = _ca_pa._feedback(hu, cu.arbiter_inputs(2.0), _AF_T0, 40.0, True)
     # Floor aim 1.1 * low when step_kw < 1.1 * low: low=1.0, step=0.5, draw=0.5 -> 35.0 + 1.0*(1.1 - 0.5) = 35.6.
     ca = _af_coord(unit="flow", water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[0.5, 0.5], floor_kw=1.0, p_max=6.0, power_kw=0.5)
@@ -10479,7 +10481,7 @@ def _af_chk_law_bounds():
     # aim >= top disables loop.
     ctop = _af_coord(unit="flow", water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[6.0, 6.0], floor_kw=1.0, p_max=6.0, power_kw=2.0)
     htop = _ca_pa.ArbiterState()
-    htop.feedback = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True)
+    htop.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True)
     out_top = _ca_pa._feedback(htop, ctop.arbiter_inputs(2.0), _AF_T0, 40.0, True)
     # Lower clamp lo = level - 0.3: water=35.0, aim=2.0, draw=4.0 -> 34.7 (not 33.0).
     clo = _af_coord(unit="flow", water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=4.0)
@@ -10490,22 +10492,22 @@ def _af_chk_law_bounds():
     out_nob = _ca_pa._feedback(_ca_pa.ArbiterState(), cf.arbiter_inputs(2.0), _AF_T0, None, True)
     # Running offset learning: follow -> unchanged; stall -> +0.18 capped at 3-min window, clamped at +-1.5 K.
     hpos = _ca_pa.ArbiterState()
-    recp = hpos.feedback = _ca_pa.FeedbackRun(_AF_T0, 36.0, _AF_T0, draw_kw=2.0, ask_k=1.0, running=True)
-    _ca_pa._learn_offset(hpos, recp, _AF_T0 + timedelta(minutes=1), 2.5)
-    follow_off = hpos.offset_k
-    _ca_pa._learn_offset(hpos, recp, _AF_T0 + timedelta(minutes=11), 2.5)  # 10 min capped to 3 min -> +0.18
-    cap_step = round(hpos.offset_k, 4)
+    recp = hpos.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 36.0, _AF_T0, draw_kw=2.0, ask_k=1.0, running=True)
+    _ca_pa.power_loop._learn_offset(hpos.loop, recp, _AF_T0 + timedelta(minutes=1), 2.5)
+    follow_off = hpos.loop.offset_k
+    _ca_pa.power_loop._learn_offset(hpos.loop, recp, _AF_T0 + timedelta(minutes=11), 2.5)  # 10 min capped to 3 min -> +0.18
+    cap_step = round(hpos.loop.offset_k, 4)
     for k in range(1, 12):
-        _ca_pa._learn_offset(hpos, recp, _AF_T0 + timedelta(minutes=11 + 3 * k), 2.5)
+        _ca_pa.power_loop._learn_offset(hpos.loop, recp, _AF_T0 + timedelta(minutes=11 + 3 * k), 2.5)
     hneg = _ca_pa.ArbiterState()
-    recn = hneg.feedback = _ca_pa.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
+    recn = hneg.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
     for k in range(1, 12):
-        _ca_pa._learn_offset(hneg, recn, _AF_T0 + timedelta(minutes=3 * k), 2.5)
+        _ca_pa.power_loop._learn_offset(hneg.loop, recn, _AF_T0 + timedelta(minutes=3 * k), 2.5)
     return (
-        out_ret, out_flow, hf.feedback.ask_k, out_unr, hu.feedback,
-        round(out_aim, 4), out_top, htop.feedback, round(out_lo, 4),
-        out_nop, hn.feedback, out_nob,
-        follow_off, cap_step, round(hpos.offset_k, 4), round(hneg.offset_k, 4),
+        out_ret, out_flow, hf.loop.run.ask_k, out_unr, hu.loop.run,
+        round(out_aim, 4), out_top, htop.loop.run, round(out_lo, 4),
+        out_nop, hn.loop.run, out_nob,
+        follow_off, cap_step, round(hpos.loop.offset_k, 4), round(hneg.loop.offset_k, 4),
     )
 
 
@@ -10519,7 +10521,7 @@ R.check(
 
 # 10. Boundary & mutation killers for FeedbackRun defaults, out=None, missing band/step, limits[0], served_kw, and kw>s
 def _af_chk_mut_killers():
-    fr_def = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0).draw_kw
+    fr_def = _ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0).draw_kw
     # i == len(legs) -> None; i == len(stamps) with rec.loaded & rec.order -> falls back to legs[i] (never IndexError)
     c2 = _af_coord(water=35.0, space=[2.0, 2.0], dhw=[0.4, 0.4], floor_kw=0.2, p_max=6.0, heat_min=10.0, dhw_min=10.0)
     h_oob = _al_ds.heating_level_kw(c2.arbiter_inputs().plan, 2)
@@ -10548,7 +10550,7 @@ def _af_chk_mut_killers():
     c_lim.hass.states.set("sensor.af_lo", FakeState("36.0", unit="°C"))
     c_lim.hass.states.set("sensor.af_hi", FakeState("44.0", unit="°C"))
     c_lim.config = _AlConfig.from_mapping({**dict(c_lim.config), "space_setpoint_low_limit_entity": "sensor.af_lo", "space_setpoint_high_limit_entity": "sensor.af_hi"})
-    b_lim = _ca_pa._feedback_bounds(_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0), c_lim.arbiter_inputs(2.0), 35.0)
+    b_lim = _fb_bounds(_ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0), c_lim.arbiter_inputs(2.0), 35.0)
     # served_kw public wrapper and kw > s (not >= s) when collapsed
     c_sk = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
     _al_ds.record_for(c_sk).loaded = True
@@ -10562,7 +10564,7 @@ def _af_chk_mut_killers():
     # _space_target directly on flow unit
     sp_dir = _ca_pa._space_target(c_lim.arbiter_inputs(2.0), c_lim.arbiter_inputs().plan, _AF_T0, "space", boosted=False)
     sp_want = _ca_pa._flow_target(c_lim.arbiter_inputs(2.0), "space", _AF_T0)
-    return fr_def, h_oob, h_ts_oob, o_unav, h_unav.feedback.ask_k, round(o_nl, 4), round(o_ns, 4), b_lim, sk_val, eq_val, sp_dir == sp_want
+    return fr_def, h_oob, h_ts_oob, o_unav, h_unav.loop.run.ask_k, round(o_nl, 4), round(o_ns, 4), b_lim, sk_val, eq_val, sp_dir == sp_want
 
 
 _af_mk = _af_try(_af_chk_mut_killers)
@@ -10594,7 +10596,7 @@ def _af_chk_pass_and_stopped_limit():
     lvl_arb = round(held.last_pass.level_kw, 9) if held.last_pass is not None else None
     # Unclamped non-zero offset_k moves output (35.0 + 0.5 = 35.5, not 35.0).
     co = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[2.0, 2.0], power_kw=2.0)
-    out_off = round(_ca_pa._feedback(_ca_pa.ArbiterState(offset_k=0.5), co.arbiter_inputs(2.0), _AF_T0, 40.0, True), 4)
+    out_off = round(_ca_pa._feedback(_ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(offset_k=0.5)), co.arbiter_inputs(2.0), _AF_T0, 40.0, True), 4)
     # Stopped pass honors space_setpoint_low_limit_entity without lifting above base (I3).
     csl = _af_coord(water=25.9, flow_heat_c=40.0, high_limit_c=40.0, step=0.1, space=[1.2, 1.2], power_kw=0.0)
     csl.hass.states.set("sensor.af_sl_lo", FakeState("28.0", unit="°C"))
@@ -10621,9 +10623,9 @@ def _af_chk_floor_and_neg_clamp():
     h_eqf = _ca_pa.ArbiterState()
     _ca_pa._feedback(h_eqf, c_eqf.arbiter_inputs(2.0), _AF_T0, 40.0, True)
     hneg = _ca_pa.ArbiterState()
-    recn = hneg.feedback = _ca_pa.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
-    _ca_pa._learn_offset(hneg, recn, _AF_T0 + timedelta(minutes=3), 2.5)
-    return h_eqf.feedback.ask_k, round(hneg.offset_k, 4)
+    recn = hneg.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 34.0, _AF_T0, draw_kw=2.5, ask_k=-1.0, running=True)
+    _ca_pa.power_loop._learn_offset(hneg.loop, recn, _AF_T0 + timedelta(minutes=3), 2.5)
+    return h_eqf.loop.run.ask_k, round(hneg.loop.offset_k, 4)
 
 
 _af_fn = _af_try(_af_chk_floor_and_neg_clamp)
@@ -10801,15 +10803,15 @@ def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=6
     ``last`` is the loop's own last value and ``hyst`` the pump's start hysteresis as read. The power entity reported ``age`` s
     ago, and ``before`` s before that."""
     c = _af_coord(water=reading, flow_heat_c=45.0, step=step, power_kw=draw, space=[1.0, 1.0], floor_kw=low, p_max=6.0, **limits)
-    held = _ca_pa.ArbiterState(offset_k=offset, low_stop=None if stopped is None else _AF_T0 - stopped)
-    held.feedback = _ca_pa.FeedbackRun(_AF_T0, reading, _AF_T0, running=True, loop_c=last)
-    held.feedback.start, held.feedback.raise_at = _AF_T0 - timedelta(seconds=since), waited and _AF_T0 - waited
+    held = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(offset_k=offset, low_stop=None if stopped is None else _AF_T0 - stopped))
+    held.loop.run = _ca_pa.power_loop.FeedbackRun(_AF_T0, reading, _AF_T0, running=True, loop_c=last)
+    held.loop.run.start, held.loop.run.raise_at = _AF_T0 - timedelta(seconds=since), waited and _AF_T0 - waited
     inp = c.arbiter_inputs(draw)
     inp.state.space_start_hysteresis_k = hyst
     c.hass.states.get(_AF_POW).last_reported = None if age is None else _AF_T0 - timedelta(seconds=age)
     if None not in (age, before):
-        held.feedback.reported = _AF_T0 - timedelta(seconds=age + before)
-        held.feedback.often_from = held.feedback.reported - timedelta(seconds=60)
+        held.loop.run.reported = _AF_T0 - timedelta(seconds=age + before)
+        held.loop.run.often_from = held.loop.run.reported - timedelta(seconds=60)
     return _ca_pa._feedback(held, inp, _AF_T0, 40.0, True), held
 
 
@@ -10855,7 +10857,7 @@ R.check("#5064: the target rounds up as before where the hysteresis read is no l
 
 def _sp_raise(*passes):
     """A run's answers to ``(seconds, kW under the plan)`` with 35 written last and a target of 36."""
-    run = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, loop_c=35.0)
+    run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, loop_c=35.0)
     return [run.placed(36.0, 20.0, 35.5, 4.5, short, _AF_T0 + timedelta(seconds=at)) for at, short in passes]
 
 
@@ -10884,11 +10886,11 @@ R.check("#5064: a draw the power entity reported over 2 minutes ago may hide a s
 
 def _sp_heard(*passes):
     """Whether a run's meter counts as one that reports often, at each ``(minute of the pass, minute it last reported)``."""
-    run, meter = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0), FakeState("2.5", unit="kW")
+    run, meter = _ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0), FakeState("2.5", unit="kW")
     out = []
     for at, reported in passes:
         meter.last_reported = _AF_T0 + timedelta(minutes=reported)
-        out.append(run.heard(meter, _AF_T0 + timedelta(minutes=at)))
+        out.append(run.heard(_ca_pa.state_age(meter, _AF_T0 + timedelta(minutes=at)), _AF_T0 + timedelta(minutes=at)))
     return out
 
 
@@ -10907,7 +10909,7 @@ def _sp_let_go(silent):
     c.hass.states.get(_AF_POW).last_reported, now = _AF_T0, _AF_T0 + timedelta(seconds=silent)
     inp = c.arbiter_inputs(2.5)
     inp.state.space_start_hysteresis_k = 5.0
-    return out, _ca_pa._feedback(held, inp, now, 40.0, True), _ca_pa._feedback(held, c.arbiter_inputs(0.0), now, 40.0, True) and held.low_stop is not None
+    return out, _ca_pa._feedback(held, inp, now, 40.0, True), _ca_pa._feedback(held, c.arbiter_inputs(0.0), now, 40.0, True) and held.loop.low_stop is not None
 
 
 _sp_gone = _af_try(lambda: [_sp_let_go(s) for s in (60, 121)])
@@ -10919,11 +10921,11 @@ def _sp_stops():
     """When a stop is kept, by whether its value was a kept one, and the store's round trip."""
     def one(*offs, low=True):
         c = _af_coord(water=36.0, flow_heat_c=45.0, step=1.0, power_kw=0.0, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
-        held = _ca_pa.ArbiterState(feedback=_ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, loop_c=35.0, low=low))
+        held = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(_ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, loop_c=35.0, low=low)))
         for off in offs:
             _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0 + timedelta(seconds=off), 40.0, True)
         return held
-    after = [one(*offs, **k).low_stop for offs, k in (((0,), {}), ((0, 120), {}), ((0, 120), {"low": False}))]
+    after = [one(*offs, **k).loop.low_stop for offs, k in (((0,), {}), ((0, 120), {}), ((0, 120), {"low": False}))]
     saved = {}
 
     class _Store:
@@ -10942,10 +10944,10 @@ def _sp_stops():
     back = []
     for stop in (_AF_T0, None):
         saved.clear()
-        held, fresh = _ca_pa.ArbiterState(low_stop=stop), _ca_pa.ArbiterState()
+        held, fresh = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(low_stop=stop)), _ca_pa.ArbiterState()
         __import__("asyncio").run(record.persist_record(held, _Store(), type("_SpOwner", (), {})()))
         __import__("asyncio").run(record.load_record(fresh, _Store, None))
-        back.append(fresh.low_stop)
+        back.append(fresh.loop.low_stop)
     return after, back
 
 
@@ -10959,10 +10961,10 @@ def _sp_limits():
     c = _af_coord(water=35.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
 
     def one(last, **k):
-        run = _ca_pa.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, loop_c=last, **k)
+        run = _ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, running=True, loop_c=last, **k)
         run.start, inp = _AF_T0 - timedelta(minutes=10), c.arbiter_inputs(2.5)
         inp.state.space_start_hysteresis_k = 5.0
-        return _ca_pa._feedback(_ca_pa.ArbiterState(feedback=run), inp, _AF_T0, 40.0, True), run.low
+        return _ca_pa._feedback(_ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(run)), inp, _AF_T0, 40.0, True), run.low
     cut, free = one(34.0, cut_lo_c=35.0), one(34.0)
     c.hass.states.set("sensor.sp_lo", FakeState("34.5", unit="°C"))
     c.config = type(c.config).from_mapping({**dict(c.config), "space_setpoint_low_limit_entity": "sensor.sp_lo"})
@@ -11052,9 +11054,9 @@ def _sp_kinds():
         out.append((_ca_pa._feedback(_ca_pa.state_for(first), first.arbiter_inputs(2.5), _AF_T0, 40.0, True),
                     _ca_pa.desired(none, none.arbiter_inputs(0.0), "space", _AF_T0).space_setpoint))
     c = _af_coord(water=36.0, flow_heat_c=45.0, step=1.0, power_kw=2.5, space=[1.0, 1.0], floor_kw=0.5, p_max=6.0)
-    held = _ca_pa.ArbiterState(feedback=_ca_pa.FeedbackRun(_AF_T0, 33.0, _AF_T0, running=True, loop_c=33.0))
+    held = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(_ca_pa.power_loop.FeedbackRun(_AF_T0, 33.0, _AF_T0, running=True, loop_c=33.0)))
     _ca_pa._feedback(held, c.arbiter_inputs(0.0), _AF_T0, 40.0, True)
-    return out, held.feedback.loop_c
+    return out, held.loop.run.loop_c
 
 
 _sp_kind = _af_try(_sp_kinds)
@@ -11605,14 +11607,14 @@ R.check("the set-point Fix button keeps its notice where the entity is away, mis
 
 def _wd_loop():
     """A loop target that moves less than the tolerance: what the run and the record say before and after it lands."""
-    held, rec = _ca_pa.ArbiterState(), _ca_pa.FeedbackRun(_WD_T0, 36.0, _WD_T0)
-    held.feedback, held.written["space_setpoint"] = rec, (36.0, _WD_T0)
-    _ca_pa._loop_landed(held, "space_setpoint", 36.1)  # not the loop's: nothing is booked
-    _ca_pa._loop_due(held, rec, 36.1, 40.0)
+    held, rec = _ca_pa.ArbiterState(), _ca_pa.power_loop.FeedbackRun(_WD_T0, 36.0, _WD_T0)
+    held.loop.run, held.written["space_setpoint"] = rec, (36.0, _WD_T0)
+    _ca_pa._loop_landed(held, "space_setpoint", 36.1, held.written["space_setpoint"])  # not the loop's: nothing is booked
+    _fb_ask(held, 36.1, 40.0)
     before = rec.sent_c, rec.prev_c, held.written["space_setpoint"][0], _ca_pa._value_due(held, "space_setpoint", held.written["space_setpoint"], 36.1)
-    _ca_pa._loop_landed(held, "space_setpoint", 36.1)
+    _ca_pa._loop_landed(held, "space_setpoint", 36.1, held.written["space_setpoint"])
     after = rec.sent_c, rec.prev_c, held.dropped.get("space_setpoint"), rec.due
-    _ca_pa._loop_due(held, rec, 36.0, 40.0)
+    _fb_ask(held, 36.0, 40.0)
     return before, after, rec.due, _ca_pa._value_due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
 
 
