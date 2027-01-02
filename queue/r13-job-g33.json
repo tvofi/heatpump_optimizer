@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g33",
+  "role": "designer",
+  "model": "pro",
+  "topic": "R13-LOOK-BACK-previews",
+  "pr": null,
+  "head": "260f032b892325d48deb5b06300f98a10ddfcc68",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g33.md",
+  "return_refs": [
+    "refs/heads/probe/agy-look-back-previews"
+  ],
+  "created_at": "2027-01-02T14:27:40Z"
+}
