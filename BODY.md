@@ -22,7 +22,7 @@ Follows the approved design `design/r13-power-loop` at `f118441ebad4`, in its or
 
 ## Head
 
-`@HEAD@`
+`a8eb6e05bacb2da6925f3d3fe6d2c13d57388e21`
 
 ## Figures
 
@@ -38,6 +38,7 @@ Its perturbation, the lower bound of the target left out, reads 0.164 kW for 0.9
 
 - this table: `python3 dev/audit/harnesses/r13_power_loop_step.py`
 - what a plan asks where it lands, 3.2 kW held and 0.6 asked before, solves of 0, 60, 180 and 400 s asked at minute 5 and 10: 3.2 in all eight; without the rules 4.93 (60 s, minute 5) and 3.53 (400 s, minute 10): `python3 tests/features_plan.py`
+- the same with the real solver, a floor house and radiators, 24 solves (the design's `rpl_lead.py`): the most a plan on a level asks over it and over what it booked is 0.0 kW, 1.733 without the rules; every row is the design's own
 - when a run holds a level, and when none: `python3 tests/features_actuation.py`
 - the learners: with 90 % copied intervals a pump that ignores its ask reads `does_not_follow` on the others; counted as asks, the same intervals do not: `python3 tests/features_inputs.py`
 - the structure table, two rows lower and none raised: `python3 tests/structure.py`
@@ -54,9 +55,29 @@ Each of the three landing rules in `solve_lead.py` put back to the base's line, 
 
 133 mutation sites of the lines this change adds or moves are killed and pinned, two are triaged as equivalent, none is left: `python3 tests/mutation_table.py --scope changed --max 0`.
 
+## Unpinned sites
+
+All of them stand on lines of the write door (R13-SEAM-WRITE-DOOR), merged in below this change; that group pins them, and they leave this list once it is on main.
+
+- `custom_components/heatpump_optimizer/arbiter_record.py:171 BOOLOP`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/arbiter_record.py:171 RETURN_DEL`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/circulation.py:128 RETURN_DEL`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/early_cutoff.py:319 CMP_BOUND`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/early_cutoff.py:319 GUARD_OFF`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/mixing_valve.py:256 RETURN_DEL`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/off_restore.py:816 RETURN_DEL`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/off_restore.py:832 GUARD_OFF`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_door.py:56 BOOLOP`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_door.py:56 CMP_BOUND`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_door.py:56 RETURN_DEL`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_door.py:75 BOOLOP`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_door.py:75 GUARD_OFF`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_record.py:98 GUARD_OFF`: the write door's, pinned by its own branch
+- `custom_components/heatpump_optimizer/write_record.py:155 GUARD_OFF`: the write door's, pinned by its own branch
+
 ## Null control
 
-- 57 golden scenarios, this tree against the hold ledger's head: byte-identical. No house in them has a live loop run: `python3 tests/env_drift.py --all`.
+- 57 golden scenarios, this tree against the joined hold ledger and write door: byte-identical. No house in them has a live loop run: `python3 tests/env_drift.py --all`.
 - The move of the loop: 150 closed loops of two hours, 18,000 minutes, over steps of 0.1 to 2 K, sensor steps, offsets, hysteresis, a hot-water start, a kill, a restart and a meter gone dark: every minute's draw, water, register and offset is equal to the base, `repr` for `repr`. That driver is the design's `same_writes.py`.
 - With a step of 0.1 K, the option off, no power meter, or a room set-point: no pass of 238 holds a level; in whole degrees 133 do.
 
@@ -69,7 +90,7 @@ Each of the three landing rules in `solve_lead.py` put back to the base's line, 
 
 ## Red checks
 
-none
+- `mutation`: the unpinned sites above, all on the write door's lines. The cheaper detector exists and ran here: `tests/mutation_table.py` against the joined base of this branch counts no site this change adds. It goes green when the write door's pins are on main.
 
 ## Forward-carry
 
