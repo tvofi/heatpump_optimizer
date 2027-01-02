@@ -22661,7 +22661,6 @@ def _drift_run(unhealthy_day=None):
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
     real_now = _dt_mod.now
     try:
-        # A first take before any judged day, a week on one the watch has judged in band, then day 0.
         for clean in (base - timedelta(days=8), base - timedelta(days=1), base):
             _dt_mod.now = lambda clean=clean: clean
             _asyncio.run(c._async_watch_learning_drift())
@@ -34614,15 +34613,10 @@ R.check(
 
 R.section("R4 D7-03 (#944) — the defrost flag freezes the shared learner gate")
 
-# ``freeze_reason`` deliberately does not carry the defrost flag: the derate
-# learner needs those intervals to count its duty. So the shared gate every
-# thermal learner consults has to read ``PumpSignals.defrosting`` itself. The
-# frost-band exclusion inside ``_learn_measured_cop`` cannot stand in for it —
-# defrosts happen below 0 °C too, where that band does not reach — and the
-# other three learners never had any guard at all. What reads the pump at the
-# instant is refused; what replays the interval is not (#5347).
+# ``freeze_reason`` leaves the defrost flag out, as the derate learner counts its duty on those intervals, so the shared
+# gate reads ``PumpSignals.defrosting`` itself; ``_learn_measured_cop``'s frost band misses the defrosts below 0 °C. What
+# reads the pump at the instant is refused; what replays the interval is not (#5347).
 from heatpump_optimizer import learning_freeze as _df_lf  # noqa: E402
-
 _df_gate = _t2_coord()
 _df_gate._pump_signals = PumpSignals(defrosting=True)
 R.check(
@@ -34664,8 +34658,7 @@ R.check(
     learners_of(_df_house).house_heat_loss_scale == learners_of(_df_clean).house_heat_loss_scale
     and learners_of(_df_house).house_heat_loss_samples == learners_of(_df_clean).house_heat_loss_samples,
     f"scale {learners_of(_df_house).house_heat_loss_scale:.4f}, "
-    f"{learners_of(_df_house).house_heat_loss_samples} samples: the replayed model's own "
-    "derate carries what a defrost takes",
+    f"{learners_of(_df_house).house_heat_loss_samples} samples: the replayed model's own derate carries what a defrost takes",
 )
 
 # Below the frost band the bespoke COP exclusion does not reach — which is why
@@ -56420,9 +56413,7 @@ R.check(
 
 # -- `pump_signals.watch_plant`, the defrost slot: a transition is a report by definition ------------
 from heatpump_optimizer import learning_freeze as _t4_lf, pump_signals as _t4_ps  # noqa: E402
-
 _t4_key = FakeEntry(data={})
-
 
 class _T4DefrostState:
     """The one attribute the defrost listener reads off a state."""
