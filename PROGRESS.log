@@ -136,3 +136,4 @@
 1798866392 CKPT new head 0d2d915128: one more golden claimed (cool_rainy_summer, hot water 1.71 to 1.47); nothing else changed. Scoped gate still running.
 1798866395 HB alive
 1798866398 HB waits for done-ed
+1798866640 HB waits for done-gate
