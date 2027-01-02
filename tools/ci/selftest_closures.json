@@ -15937,6 +15937,47 @@
    "objects": false,
    "git": []
   },
+  "refusal-sites": {
+   "run_sha": "355f46ecebc8f6872a31aab270640b68ea70c0e863f9e854607eaea016a84e23",
+   "files": [
+    ".gitattributes",
+    ".github/workflows/**",
+    ".gitignore",
+    "tests/features_actuation.py",
+    "tests/setup_outcomes.py",
+    "tests/throwaway_git.py",
+    "tools/**"
+   ],
+   "probes": [
+    ".",
+    "config",
+    "objects",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat",
+    "tools/ci",
+    "tools/ci/gate.py",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/check-wave-script.mjs",
+    "tools/policy/policy_lint.mjs"
+   ],
+   "dirs": [
+    ".github/workflows",
+    "tests",
+    "tools/audit/seat"
+   ],
+   "index": true,
+   "objects": true,
+   "git": [
+    "?",
+    "clone",
+    "diff",
+    "merge-base",
+    "show"
+   ]
+  },
   "regret-oracle": {
    "run_sha": "ce1dae7ef7bb16cb3968c50f47d1d326523dd6c25b2d15613a1e695508fe5675",
    "files": [
