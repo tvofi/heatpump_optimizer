@@ -12516,12 +12516,13 @@ async def _hl_closing():
     for name, reason, closing, want in (("a stop runs the hook", "stop", False, 1), ("a stop after an unload does not", "stop", True, 0),
                                         ("a removal does not", "remove", False, 0)):
         async with _HlUnit(before_stop=hook) as u:
-            with _BrSwap(_hl_or, HOLDS=kinds):
+            failed = []
+            with _BrSwap(_hl_or, HOLDS=kinds, log_held=lambda _o, key, on, *_a, **_k: on and failed.append(key)):
                 await u.arm()
                 u.held.closing, u.held.later = closing, lambda: hooked.append("timer")
                 hooked.clear()
                 await _hl_or.async_let_go(u.hass, u.entry, u.cfg, reason)
-            _hl_u[name] = hooked.count(1), "timer" in hooked, u.sent, [m for m in u.said if "hook" in m]
+            _hl_u[name] = hooked.count(1), "timer" in hooked, u.sent, failed
             _HL_U[name] = want, reason == "remove", [("number.u", 5.0)], []
     async with _HlUnit() as u:
         await u.arm()
