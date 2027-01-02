@@ -1,11 +1,11 @@
 INCOMPLETE
 
-# Live review of R13-SEAM-LIFECYCLE, until 2027-01-02 01:40Z
+# Live review of R13-SEAM-LIFECYCLE, until 2027-01-02 01:45Z
 The branch has no frozen head yet, so this is no verdict. Base 84e9033049; newest head seen 13d027b189.
 Findings: two blocking, both sent early, both corrected, both closed by my own run. One note, not sent. Nothing blocking is open.
 - L1 (sent at c0ea6fb6b4, closed at 03728ac8fa, run again at 13d027b189): a failed set-up no longer moves the outage heartbeat; 180 min old, recovery window open, hot water held back, as at the base.
 - L2 (sent at c0ea6fb6b4, closed at 02794f2b06, run again at 13d027b189): a reload 12 min into an interval keeps the hybrid house's month; 29.7 h, fuel 178.2 kWh, saving stated.
-- L3, note (13d027b189, coordinator.py _close_books): the cut interval's replay stands before both saves. With a model worker made to take 6 s, a hybrid house's unload takes 5.0 s and the energy record stays at the last cycle's (1.5 kWh, 02:30). The base books no cut interval either, and unloads at once. How slow a real worker starts is not measured.
+- L3, note (13d027b189, coordinator.py _close_books): the cut interval's replay stands before both saves. With a model worker made to take 6 s, a hybrid house's unload takes 5.0 s and its last energy save is not made (p7_slow_worker.py, p8_unsaved.py). The base makes no energy save at an unload, whatever the worker does, and unloads at once; the ledger and the slab record are written at both. An unload inside a solve kills the worker, so the replay then starts a new one; how long that takes on a small machine is not measured.
 
 ## The main questions
 1. Nothing learned is lost.
@@ -16,7 +16,7 @@ Findings: two blocking, both sent early, both corrected, both closed by my own r
    - A kill, and what the stores hold after an unload inside a real solve: not run.
 2. The mode. Off, comfort and boost pressed at each of the four writes of a cycle: 12 cells end as a press after the cycle does (03728ac8fa, 13d027b189; not run at the base).
 3. Energy before the last save: booked once, 29.5 to 29.7 h; L3 is the exception.
-4. No task left. Unload-race harness at 13d027b189: cells not finished, leaked not finished, late writes not finished, coordinators alive not finished. Nothing is kept at idle (03728ac8fa).
+4. No task left. Unload-race harness at 02794f2b06: 76 of 76 cells, 0 leaked registrations, 0 late writes, 0 coordinators alive, 0 escaped exceptions. At 13d027b189 one run was cut off after 170 s without a reading. Nothing is kept at idle (03728ac8fa).
 5. Against the hold ledger (359fca9573), by reading only: other store keys; at an unload the last saves end before the hand-back; at a stop the two run side by side.
 
 ## The finders' harnesses, base then head 03728ac8fa unless named
@@ -33,4 +33,4 @@ Every changed line of the package up to 13d027b189, with the callers and readers
 No gate, no mutation table, no closures, no mutant of mine. The surface suite at 02794f2b06 was stopped unfinished after ten minutes, so it says nothing.
 Probes: the files beside this one, next to rig.py and house.py of the finder's D1/s1 folder, HPO_TREE=<tree> python3 <probe>.
 
-Left: the frozen head's delta, scoped gate, mutation table and closures; the ledger under a hanging read; h_m2's two clobbered savers; m1_leaks at a head; a full disk, a kill and an unload inside a real solve, by run; the carries one by one; test changes outside features_surface.py, seam_map.json and the mutation ledger rows.
+Left: the frozen head's delta, scoped gate, mutation table and closures; the ledger under a hanging read; h_m2's two clobbered savers; m1_leaks at a head; a full disk, a kill and an unload inside a real solve, by run; a worker's start time on a small machine (L3); the carries one by one; test changes outside features_surface.py, seam_map.json and the mutation ledger rows.

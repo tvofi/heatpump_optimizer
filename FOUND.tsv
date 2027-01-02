@@ -1,4 +1,4 @@
 time_utc	head	finding	kind	settled_by	how_checked
 2027-01-02T00:45Z	c0ea6fb6b4	L1: a failed set-up writes the outage heartbeat (last_tick) as now, so the retry after a power cut opens no staggered recovery and no hot-water hold	blocking	03728ac8fa	p1_outage.py, own run at 03728ac8fa, 02794f2b06 and 13d027b189
 2027-01-02T00:58Z	c0ea6fb6b4	L2: the interval booked at a run's end has no replayed hybrid fuel, so one reload makes the month's saving not counted on a hybrid-source house	blocking	02794f2b06	p2_hybrid.py 30, own run at 02794f2b06 and 13d027b189
-not sent	13d027b189	L3: the cut interval's replay stands before both last saves; with a worker that takes 6 s a hybrid house's unload takes 5.0 s and the energy record is not saved (the base books no cut interval and unloads at once)	note		p7_slow_worker.py, run at 13d027b189 and 84e9033
+not sent	13d027b189	L3: the cut interval's replay stands before both last saves; with a worker that takes 6 s a hybrid house's unload takes 5.0 s and its last energy save is not made (the base makes no energy save at an unload and unloads at once)	note		p7_slow_worker.py and p8_unsaved.py, run at 13d027b189 and 84e9033049
