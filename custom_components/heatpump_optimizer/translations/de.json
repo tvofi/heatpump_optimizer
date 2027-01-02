@@ -2413,7 +2413,7 @@
       "scenario_invalid_number": "Gib eine gültige Zahl ein: {refused_fields}.",
       "too_many_pv_forecast_entities": "Wählen Sie höchstens 8 PV-Prognosesensoren aus.",
       "pv_forecast_unreadable": "Dieser Sensor enthält keine lesbare Prognosereihe in seinen Attributen (forecast, detailedForecast, detailedHourly oder watts). Ein reiner Zustandssensor liefert keinen Prognosehorizont.",
-      "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement.",
+      "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh), oder ihre Werte sind für die genannte Einheit zu hoch: über 150 kW, oft Watt mit der Angabe kW. Setzen Sie forecast_unit oder unit_of_measurement.",
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_brief_failed": "Die Konfigurationszusammenfassung konnte nicht erstellt werden. Zu prüfender gespeicherter Wert: {refused_fields}. Korrigiere ihn und versuche es erneut.",

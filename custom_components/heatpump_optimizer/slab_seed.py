@@ -66,7 +66,7 @@ def above_room_limit(config: Any, params: Any) -> float:
 
 
 def loop_of(reader: Any, config: Any, params: Any) -> tuple[bool, float]:
-    """This cycle's ``(stopped, limit_k)`` for :func:`seed` and :func:`judge`."""
+    """This cycle's ``(stopped, limit_k)`` for :func:`seed`."""
     return loop_stopped(reader), above_room_limit(config, params)
 
 
@@ -107,24 +107,17 @@ def refusal(return_c: float, room_c: float, signals: Any, stopped: bool = False,
 
 
 def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: bool = False,
-         limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> None:
-    """Advance ``state``'s slab from ``return_c`` unless the reading is refused.
+         limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
+    """Advance ``state``'s slab from ``return_c`` unless the reading is refused; whether it did.
 
-    Called before this cycle's pump signals are read, so ``signals`` are last
-    cycle's; :func:`judge` re-decides on this cycle's before the state publishes.
+    ``signals`` are this cycle's own. The answer is the learner's too: a slab the reading
+    moved is not also advanced by the model, and one it did not move is. Two verdicts, on
+    two cycles' signals, left it to neither in the first cycle after a hot-water run (D2-s1-73).
     """
-    if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped, limit_k) is None:
-        model.update_slab_from_return_temp(state, return_c)
-
-
-def judge(reading: Any, room_c: float, signals: Any, stopped: bool = False,
-          limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
-    """Whether this cycle's floor-return ``reading`` seeds the slab.
-
-    A refused reading leaves the slab to the model, as no sensor does.
-    """
-    value = reading.value if reading.ok else None
-    return value is not None and refusal(value, room_c, signals, stopped, limit_k) is None
+    if return_c is None or refusal(return_c, state.room_temperature, signals, stopped, limit_k) is not None:
+        return False
+    model.update_slab_from_return_temp(state, return_c)
+    return True
 
 
 def recorded(params: ThermalParameters) -> tuple[tuple[str, Slab], ...]:

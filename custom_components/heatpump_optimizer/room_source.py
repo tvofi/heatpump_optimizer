@@ -48,6 +48,7 @@ from .const import (
     ROOM_SOURCE_STORED_KINDS,
     ROOM_SOURCE_ZONE_BOTH,
     SURFACE_RANGE_C,
+    clamp,
     finite_float,
 )
 from .drift import stored_instant, utc_elapsed_seconds
@@ -359,7 +360,7 @@ def _zone_weights(zone: str, params: Any) -> tuple[float, ...]:
     if groups := getattr(params, "zone_groups", ()):
         shares = tuple(zone_arrays(groups).area_share.tolist())
     elif getattr(params, "two_zone_enabled", False):
-        upper = max(0.0, min(1.0, float(getattr(params, "upper_floor_area_ratio", 0.5))))
+        upper = clamp(float(getattr(params, "upper_floor_area_ratio", 0.5)), 0.0, 1.0)
         shares = (upper, 1.0 - upper)
     else:
         return 0.5, 0.5
@@ -481,26 +482,20 @@ def _step_stored(
     )
 
 
-def _read_slot_a(reader: Any, spec: RoomSpec) -> tuple[Any, Any, Any]:
+def _read_slot(reader: Any, spec: RoomSpec) -> tuple[Any, Any, Any]:
+    """The slot's surface, power and flag readings, each ``None`` where its kind has none."""
+    keys = _SLOT_CONF[spec.slot]
     return (
-        reader.read(CONF_ROOM_SOURCE_A_SURFACE_ENTITY, entity_id=spec.surface_entity) if spec.surface_entity else None,
-        reader.read_power_kw(CONF_ROOM_SOURCE_A_POWER_ENTITY) if spec.power_entity else None,
-        reader.read_bool(CONF_ROOM_SOURCE_A_FLAG_ENTITY, max_age_minutes=UNBOUNDED, entity_id=spec.flag_entity) if spec.flag_entity else None,
-    )
-
-
-def _read_slot_b(reader: Any, spec: RoomSpec) -> tuple[Any, Any, Any]:
-    return (
-        reader.read(CONF_ROOM_SOURCE_B_SURFACE_ENTITY, entity_id=spec.surface_entity) if spec.surface_entity else None,
-        reader.read_power_kw(CONF_ROOM_SOURCE_B_POWER_ENTITY) if spec.power_entity else None,
-        reader.read_bool(CONF_ROOM_SOURCE_B_FLAG_ENTITY, max_age_minutes=UNBOUNDED, entity_id=spec.flag_entity) if spec.flag_entity else None,
+        reader.read(keys["surface"], entity_id=spec.surface_entity) if spec.surface_entity else None,
+        reader.read_power_kw(keys["power"]) if spec.power_entity else None,
+        reader.read_bool(keys["flag"], max_age_minutes=UNBOUNDED, entity_id=spec.flag_entity) if spec.flag_entity else None,
     )
 
 
 def _step_slot(
     spec: RoomSpec, prev: SlotState, reader: Any, now: datetime, room_temp: float, dt_h: float,
 ) -> SlotState:
-    surf, pwr, flg = _read_slot_a(reader, spec) if spec.slot == "a" else _read_slot_b(reader, spec)
+    surf, pwr, flg = _read_slot(reader, spec)
     accuracy = "measured" if (not spec.stored and pwr is not None) else "estimated"
     firing_since, ignition_surf = _firing_clock(flg, surf, prev, now, room_temp)
     if (reason := _unknown_reason(surf, pwr, flg, firing_since, now)) is not None:
@@ -545,10 +540,6 @@ def observe_cycle(
     return updated
 
 
-def _clamp(value: float, bounds: tuple[float, float]) -> float:
-    return min(bounds[1], max(bounds[0], value))
-
-
 def _fold_tau(spec: RoomSpec, prev: SlotState, nxt: SlotState, dt_h: float) -> SlotState:
     """Fold the decay time from the surface's log cooling slope over a flag-off interval (D3b)."""
     if not spec.tau_learned or nxt.unknown or prev.unknown or prev.last_at is None:
@@ -559,7 +550,7 @@ def _fold_tau(spec: RoomSpec, prev: SlotState, nxt: SlotState, dt_h: float) -> S
     if x0 is None or x1 is None or min(x0, x1) < TAU_MIN_EXCESS_K or x1 >= x0 or dt_h <= 0.0:
         return nxt
     tau = learned_spec(spec, prev).decay_hours
-    tau = _clamp(tau + TAU_ALPHA * (_clamp(dt_h / math.log(x0 / x1), TAU_RANGE_H) - tau), TAU_RANGE_H)
+    tau = clamp(tau + TAU_ALPHA * (clamp(dt_h / math.log(x0 / x1), *TAU_RANGE_H) - tau), *TAU_RANGE_H)
     return replace(nxt, tau_h=tau, tau_samples=prev.tau_samples + 1)
 
 
@@ -590,7 +581,7 @@ def fold_coefficient(
         mx, mz, mxx, mxz = mx + w * (x - mx), mz + w * (z - mz), mxx + w * (x * x - mxx), mxz + w * (x * z - mxz)
         var = mxx - mx * mx
         if n + 1.0 >= COEFF_MIN_SAMPLES and var >= COEFF_MIN_EXCESS_SPREAD_K ** 2:
-            coeff = _clamp(coeff + COEFF_ALPHA * ((mxz - mx * mz) / var - coeff), COEFF_RANGE_KW_PER_K)
+            coeff = clamp(coeff + COEFF_ALPHA * ((mxz - mx * mz) / var - coeff), *COEFF_RANGE_KW_PER_K)
         states[spec.slot] = replace(st, coeff_kw_per_k=coeff, coeff_samples=st.coeff_samples + 1,
                                     coeff_moments=(n + 1.0, mx, mz, mxx, mxz))
         return spec.slot
@@ -630,13 +621,12 @@ def _fill_horizon(n_steps: int, dt_hours: float, cap_h: float, step_at: Any) -> 
     return out if bool(np.any(out > 0.0)) else None
 
 
-def _instant_forecast(st: SlotState, step_cap: float, n_steps: int, dt_hours: float) -> np.ndarray | None:
+def _instant_forecast(st: SlotState, n_steps: int, dt_hours: float) -> np.ndarray | None:
     if st.release_kw <= 0.0:
         return None
-    p_val = min(st.release_kw, step_cap) if step_cap > 0.0 else st.release_kw
     return _fill_horizon(
         n_steps, dt_hours, FORECAST_INSTANT_HOURS,
-        lambda t0, _t1: p_val * min(1.0, (FORECAST_INSTANT_HOURS - t0) / dt_hours),
+        lambda t0, _t1: st.release_kw * min(1.0, (FORECAST_INSTANT_HOURS - t0) / dt_hours),
     )
 
 
@@ -664,10 +654,10 @@ def slot_forecast(spec: RoomSpec, st: SlotState, n_steps: int, dt_hours: float) 
     """Bounded per-step kW series for one slot (B1-B3)."""
     if st.unknown or n_steps <= 0 or dt_hours <= 0.0:
         return None
-    step_cap = max(st.release_kw, spec.rated_kw)
     if not spec.stored:
-        return _instant_forecast(st, step_cap, n_steps, dt_hours)
-    return _stored_forecast(spec, st, step_cap, n_steps, dt_hours)
+        return _instant_forecast(st, n_steps, dt_hours)
+    # A stored peak is bounded by the rating the household gave, by its own release without one.
+    return _stored_forecast(spec, st, spec.rated_kw or st.release_kw, n_steps, dt_hours)
 
 
 def forecast(

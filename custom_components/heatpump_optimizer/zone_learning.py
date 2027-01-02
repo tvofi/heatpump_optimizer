@@ -135,18 +135,24 @@ class GroupWatch:
         self.cycles: deque[_Cycle] = deque(maxlen=64)
         self.calls: tuple[float | None, ...] = ()
         self.read: tuple[bool, ...] = ()
+        #: What the plan reads of each group this cycle, whoever may learn from it.
+        self.seen: tuple[float | None, ...] = ()
         #: Why each group's ratio stands still, ``code:group``; a group that learns is absent.
         self.held: dict[str, str] = {}
 
     def observe(
-        self, state: ThermalState, params: ThermalParameters, temps: Sequence[float | None], rooms: Sequence[RoomReading],
+        self, state: ThermalState, params: ThermalParameters, temps: Sequence[tuple[float | None, bool]], rooms: Sequence[RoomReading],
     ) -> None:
-        """This cycle's readings, onto ``state``: a group nothing reads keeps the temperature it had. Nothing without groups."""
+        """This cycle's readings (``inputs.read_groups``), onto ``state``: a group nothing reads keeps the temperature it had.
+
+        Nothing without groups. ``read`` is the learners' answer, not the plan's."""
         if not params.nzone_active:
             return
-        carried, _slab = zone_temperatures(params, state)
-        state.zone_temperatures = tuple(float(c if t is None else t) for t, c in zip(temps, carried.tolist()))
-        self.read, self.calls = tuple(t is not None for t in temps), group_calls(params.zone_groups, rooms)
+        if state.zone_temperatures is not None or any(t is not None for t, _whole in temps):  # before the first reading a zone has none
+            carried, _slab = zone_temperatures(params, state)
+            state.zone_temperatures = tuple(float(c if t is None else t) for (t, _whole), c in zip(temps, carried.tolist()))
+        self.seen = tuple(t for t, _whole in temps)
+        self.read, self.calls = tuple(whole for _t, whole in temps), group_calls(params.zone_groups, rooms)
 
     def close(self, at: datetime) -> None:
         """Keep this cycle's readings as the opening of the interval that starts ``at``."""
@@ -258,11 +264,19 @@ def carried(params: ThermalParameters, state: ThermalState, end: ThermalState | 
         zone_temperatures=tuple(float(own if ok else model) for own, model, ok in zip(air, end.zone_temperatures, read)))
 
 
-def carry(params: ThermalParameters, baseline: ThermalState | None, slabs_c: Mapping[str, float]) -> dict[str, Any]:
-    """The state's fields the interval's replays give: the unsensed house's slabs, by field, and the zone groups' as carried in ``baseline``."""
+def carry(
+    params: ThermalParameters, baseline: ThermalState | None, slabs_c: Mapping[str, float], seen: Sequence[float | None] = (),
+) -> dict[str, Any]:
+    """The state's fields the interval's replays give: the unsensed house's slabs, by field, and the zone groups' as carried in ``baseline``.
+
+    A group the plan reads (``seen``) keeps its reading, though the learners' baseline may hold the model's.
+    """
     fields: dict[str, Any] = {**slabs_c}
     if params.nzone_active and baseline is not None:
-        fields |= {"zone_temperatures": baseline.zone_temperatures, "zone_slab_temperatures": baseline.zone_slab_temperatures}
+        air = baseline.zone_temperatures
+        if air is not None and seen:
+            air = tuple(own if read is None else read for own, read in zip(air, seen))
+        fields |= {"zone_temperatures": air, "zone_slab_temperatures": baseline.zone_slab_temperatures}
     return fields
 
 

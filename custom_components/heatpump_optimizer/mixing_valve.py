@@ -22,10 +22,14 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, Final
+
+from .drift import utc_elapsed_seconds
 
 if TYPE_CHECKING:
-    from .inputs import SetpointGrid
+    from .entry_config import EntryConfig
+    from .inputs import InputReading, SetpointGrid
 
 # --- Modes -----------------------------------------------------------------
 #
@@ -126,6 +130,25 @@ def flow_setpoint(
     dt = target_temp - outdoor_temp
     q_hold = heat_loss_coefficient * (dt if dt > 0.0 else 0.0) - free_heat_kw
     return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if emitter_ua > 1e-6 else 1e-6)
+
+
+#: How long a lost target stands where no number was configured, seconds: as long as a room reading may be old.
+TARGET_HELD_SECONDS: Final = 6 * 3600.0
+
+
+def target_c(hass: Any, reading: InputReading, config: EntryConfig, last: float, now: datetime) -> float:
+    """The valve's target: the entity's, or the configured one while it is lost (D1-s2-03).
+
+    With none configured (0, the comfort ceiling) the ``last`` one stands for :data:`TARGET_HELD_SECONDS`
+    from the loss. An entity that is gone has no time of loss, so nothing of it stands.
+    """
+    if reading.ok_value is not None:
+        return reading.ok_value
+    configured = config.mixing_valve_target
+    if configured or reading.problem != "unavailable":
+        return configured
+    lost = getattr(hass.states.get(reading.entity_id), "last_changed", None)
+    return configured if lost is None or utc_elapsed_seconds(now, lost) > TARGET_HELD_SECONDS else last
 
 
 def target_above_comfort(target: float, comfort_ceiling: float) -> bool:

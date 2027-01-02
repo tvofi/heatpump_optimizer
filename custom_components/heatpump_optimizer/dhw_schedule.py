@@ -434,7 +434,7 @@ def windows_for_day(
     cannot name a day to override.
     """
     if day_overrides is not None and weekday is not None:
-        index = max(0, min(6, int(weekday)))
+        index = const.clamp(int(weekday), 0, 6)
         override = day_overrides[index] if index < len(day_overrides) else None
         if override is not None:
             return override
@@ -442,7 +442,7 @@ def windows_for_day(
         return holiday_windows
     if weekly is None or weekday is None:
         return fallback
-    return weekly[max(0, min(6, int(weekday)))]
+    return weekly[const.clamp(int(weekday), 0, 6)]
 
 
 def windows_in_force(
@@ -598,7 +598,7 @@ def overlap_fraction(
                 0.0, min(seg_end, win_end) - max(seg_start, win_start)
             )
 
-    return max(0.0, min(1.0, covered / length))
+    return const.clamp(covered / length, 0.0, 1.0)
 
 
 def hours_until_next_window(

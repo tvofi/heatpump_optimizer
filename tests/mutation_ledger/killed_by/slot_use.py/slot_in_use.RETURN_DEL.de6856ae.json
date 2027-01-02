@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_use.py:slot_in_use RETURN_DEL de6856ae",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return row is None or row(EntryConfig.from_mapping(config))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

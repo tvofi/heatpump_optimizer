@@ -30,7 +30,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .const import WOOD_TANK_MAX_TEMP
+from .const import WOOD_TANK_MAX_TEMP, clamp
 from .emitters import held_slabs
 from .zone_groups import zone_temperatures
 from .zone_solver import zone_table
@@ -153,7 +153,7 @@ class VirtualBattery:
         if stored <= 1e-9:
             return 0.0
         lost = self.discharge_rate_kw * hold_hours
-        return max(0.0, min(1.0, (stored - lost) / stored))
+        return clamp((stored - lost) / stored, 0.0, 1.0)
 
     def as_dict(self) -> Battery:
         autonomy = self.hours_of_autonomy

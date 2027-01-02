@@ -1168,9 +1168,16 @@ limits differ per input (six hours for the indoor, tank, floor-return and
 lower-floor temperatures, whose probes report only on change and can stay silent
 through a calm night; 180 minutes for outdoor; 30 for a power meter that polls,
 none for one that reports only on change and holds 0 W while the pump idles; 60
-for the valve outlet and the wood tank; with a configurable slack multiplier). The **Input
+for the valve outlet and the wood tank; with a configurable slack multiplier).
+A meter whose every report differs looks the same as one that reports only on
+change, and what one machine shows it may hold for as long as it runs steadily,
+so such a sensor has no limit. The whole-house meter is the exception: nothing holds a
+whole house at one figure for a day. Once it has been heard for a day, it is
+refused when it has stood at one figure over 100 W for a day, or for twice the longest stand it
+has shown, whichever is longer. A figure of ten of the meter's own steps or fewer is never refused. This record is kept in memory and starts again when Home Assistant does. The **Input
 Problem** binary sensor names which inputs are stale, how old they are, and why
-the learners paused. It is on by default, because it protects everything else
+the learners paused. A sensor of a function that is switched off, or of something
+the house does not have, is not named there: nothing stands on it. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
 and, for every learner that reads room air, while the open-window detector is tripped.
 

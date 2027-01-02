@@ -25,7 +25,7 @@ from .const import (
     POWER_UNIT_TO_KW,
 )
 from .drift import utc_instant, utc_step_starts
-from .inputs import has_value, read_entity_state
+from .inputs import has_value, plausible_kw, read_entity_state
 from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES
 from .replay_doc import PV_FORECAST_SPELLING, parse_pv_forecast_attributes
@@ -170,6 +170,14 @@ def _map_samples(
     return values, covered, reason
 
 
+def _past_ceiling(
+    rows: Sequence[tuple[datetime, datetime | None, float]], kind: str | None, unit_kind: str, scale: float,
+) -> bool:
+    """Whether any row is more than a house's panels give: the unit is then wrong for all of them, not for that row."""
+    kws = [v * scale for _, _, v in rows] if kind == "sample" else [kw for _, _, kw in _period_intervals(rows, unit_kind, scale)]
+    return any(not plausible_kw(CONF_PV_FORECAST_ENTITIES, kw) for kw in kws)
+
+
 def map_to_grid(
     rows: Sequence[tuple[datetime, datetime | None, float]] | None,
     unit: str | None,
@@ -189,6 +197,8 @@ def map_to_grid(
     if not rows:
         return zeros, empty, "invalid_series"
     unit_kind, scale = scaled
+    if _past_ceiling(rows, kind, unit_kind, scale):
+        return zeros, empty, "invalid_series"
     step_s = float(step_minutes) * 60.0
     step_starts_s = [_to_epoch(s) for s in step_starts]
     if kind == "sample":
@@ -281,7 +291,7 @@ async def save_errors(hass: Any, raw: Any) -> dict[str, str]:
             return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_no_unit"}
         if err is not None or not rows:
             return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_unreadable"}
-        if _unit_scale(unit, kind) is None:
+        if (scaled := _unit_scale(unit, kind)) is None or _past_ceiling(rows, kind, *scaled):
             return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_no_unit"}
     return {}
 

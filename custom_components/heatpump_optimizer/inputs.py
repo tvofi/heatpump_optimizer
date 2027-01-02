@@ -50,6 +50,7 @@ from .const import (
     ENERGY_UNIT_TO_KWH,
     CONF_BUFFER_ROOM_TEMP_ENTITY,
     CONF_COMPRESSOR_FREQ_ENTITY,
+    CONF_COMPRESSOR_FREQ_SENSOR,
     CONF_DHW_INLET_ENTITY,
     CONF_GRID_FEE_ENTITY,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
@@ -60,6 +61,7 @@ from .const import (
     CONF_HEAT_PUMP_ONLINE_ENTITY,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HOUSE_POWER_ENTITY,
     CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_POWER_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
@@ -73,6 +75,7 @@ from .const import (
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
     INPUT_PLAUSIBLE_RANGE_C,
     INPUT_RANGE_TEMPERATURE_ONLY,
+    MIN_RUNNING_DRAW_KW,
     POWER_UNIT_TO_KW,
     PRICE_ENERGY_TO_KWH,
     PRICE_MAJOR_SYMBOLS,
@@ -83,12 +86,13 @@ from .const import (
     STALENESS_SCALE_MIN,
     TEMPERATURE_UNIT_TO_C,
 )
-from .const import finite_float
+from .const import clamp, finite_float
 from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
-from .rooms import RoomReading, usable_c
+from .rooms import RoomReading, measured_c, usable_c, whole_c
+from .slot_use import slot_in_use
 from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
@@ -188,14 +192,25 @@ class InputHealth:
     readings: dict[str, InputReading] = field(default_factory=dict)
     #: The instant the readings' ages are measured from.
     read_at: datetime | None = None
+    #: The house the readings are of; None: every slot counts.
+    config: Mapping[str, Any] | None = None
 
     def record(self, reading: InputReading) -> InputReading:
         self.readings[reading.key] = reading
         return reading
 
+    def _failing(self) -> list[InputReading]:
+        """The readings that failed and are the house's to put right, by key: not one that is ``quiet``,
+        nor one of a slot nothing stands on (:func:`~.slot_use.slot_in_use`)."""
+        return [
+            reading for key, reading in sorted(self.readings.items())
+            if reading.entity_id and not reading.ok and not reading.quiet
+            and (self.config is None or slot_in_use(self.config, key))
+        ]
+
     @property
     def stale_keys(self) -> list[str]:
-        return sorted(k for k, r in self.readings.items() if r.stale and not r.quiet)
+        return [reading.key for reading in self._failing() if reading.stale]
 
     def live(self, key: str) -> float | None:
         """The value ``key`` read this cycle, or ``None`` unless that read is ok."""
@@ -205,11 +220,7 @@ class InputHealth:
     @property
     def missing_keys(self) -> list[str]:
         """Configured entities that produced no usable value at all."""
-        return sorted(
-            k
-            for k, r in self.readings.items()
-            if r.entity_id and not r.ok and not r.stale
-        )
+        return [reading.key for reading in self._failing() if not reading.stale]
 
     def ages(self) -> dict[str, float]:
         return {
@@ -221,14 +232,11 @@ class InputHealth:
     def details(self) -> list[InputProblem]:
         """Per-input evidence, so a user can see *why* something is flagged."""
         out: list[InputProblem] = []
-        for key in sorted(self.readings):
-            reading = self.readings[key]
-            if not reading.entity_id or reading.ok or reading.quiet:
-                continue
+        for reading in self._failing():
             out.append(
                 {
-                    "input": key,
-                    "entity_id": reading.entity_id,
+                    "input": reading.key,
+                    "entity_id": str(reading.entity_id),
                     "problem": reading.problem,
                     "age_minutes": (
                         round(reading.age_minutes, 1)
@@ -309,6 +317,8 @@ def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
     return window[0] <= value_c <= window[1]
 
 
+#: The most a house's panels can give, kW: half again the largest peak the options take, for a sun brighter than its rating.
+SOLAR_MAX_KW: Final = 150.0
 #: The most a power reading can be, kW, judged after unit conversion; past it the
 #: reading is a fault code or a wrong unit. Pump meter: over twice a 20 kW nameplate
 #: with its elements. Room source: above the 50 kW its rated power takes. The house
@@ -316,6 +326,7 @@ def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
 INPUT_POWER_MAX_KW: Final = {
     CONF_THERMAL_POWER_ENTITY: 100.0, CONF_POWER_ENTITY: 60.0,
     CONF_ROOM_SOURCE_A_POWER_ENTITY: 60.0, CONF_ROOM_SOURCE_B_POWER_ENTITY: 60.0,
+    CONF_PV_PRODUCTION_ENTITY: SOLAR_MAX_KW, CONF_PV_FORECAST_ENTITIES: SOLAR_MAX_KW,
 }
 #: The same for a water flow meter, kg/s (54 m3/h).
 INPUT_FLOW_MAX_KG_S: Final = 15.0
@@ -343,14 +354,63 @@ def max_age_for(
 
 def _scaled(base_minutes: float, scale: float) -> float:
     """An age limit times the user's staleness scale, clamped to its range."""
-    return base_minutes * min(max(float(scale), STALENESS_SCALE_MIN), STALENESS_SCALE_MAX)
+    return base_minutes * clamp(float(scale), STALENESS_SCALE_MIN, STALENESS_SCALE_MAX)
 
 
-#: Per ``hass``, the entity ids seen re-reporting an unchanged value: sources
-#: that poll, whose silence means they stopped. A side table on boost.py's
-#: precedent, so an entity whose value changed on its last write keeps the
-#: polling limit it earned on an earlier one.
-_POLLING_SOURCES: WeakKeyDictionary[Any, set[str]] = WeakKeyDictionary()
+@dataclass
+class _Source:
+    """What one entity has shown of how it reports."""
+
+    #: It repeated a value it already held: it polls, so silence means it stopped.
+    polls: bool = False
+    first: datetime | None = None
+    last: datetime | None = None
+    #: How long its running figure had stood at the newest read, and the longest stand a later report ended, minutes.
+    standing: float = 0.0
+    silence: float = 0.0
+    #: The newest figure, kW, and the smallest change between two: no finer than the step the meter shows.
+    kw: float = 0.0
+    step_kw: float = math.inf
+
+    def see(self, stamp: datetime | None, age: float | None, kw: float) -> None:
+        """One read of its figure ``kw``, reported at ``stamp`` and ``age`` minutes old.
+
+        A stand at rest is no silence: a meter that reads nothing each night would
+        otherwise be believed for days on the figure it died at.
+        """
+        if stamp is None or age is None or age < 0.0:
+            return
+        if self.last is not None and utc_instant(stamp) > utc_instant(self.last):
+            self.silence = max(self.silence, self.standing)
+            self.step_kw = min(self.step_kw, abs(kw - self.kw) or math.inf)
+        self.first, self.last, self.kw = self.first or stamp, stamp, kw
+        self.standing = age if abs(kw) > MIN_RUNNING_DRAW_KW else 0.0
+
+    def patience(self) -> float | None:
+        """The age past which its silence is no habit of its own, minutes.
+
+        ``None`` before a day was heard, at rest, and where the figure is too few of the meter's steps to show a house move.
+        """
+        if self.first is None or self.last is None or utc_instant(self.last) - utc_instant(self.first) < timedelta(minutes=SILENCE_LEAST_MINUTES):
+            return None
+        if abs(self.kw) <= max(MIN_RUNNING_DRAW_KW, SILENCE_STEPS * self.step_kw):
+            return None
+        return max(SILENCE_LEAST_MINUTES, SILENCE_FACTOR * self.silence)
+
+
+#: Per ``hass``, every source read so far. A side table on boost.py's precedent, so an entity
+#: whose value changed on its last write keeps the limit it earned on earlier ones.
+_SOURCES: WeakKeyDictionary[Any, dict[str, _Source]] = WeakKeyDictionary()
+
+#: The house meter's alone is judged by its silence. A source that never repeats a value cannot be told from one
+#: that reports on change, and had no age limit: a house meter dead at 6.4 kW was planned as 6.4 kW for ever. What one
+#: machine shows (a pump's draw, speed, flow or COP) it may hold for as long as it runs steadily, so a dead
+#: sensor of it looks like a live one and keeps no limit. Nothing holds a whole house at one figure for a day.
+SILENCE_LEAST_MINUTES: Final = 1440.0
+#: How many times its own longest stand at a running figure a house meter may stand, where that is longer.
+SILENCE_FACTOR: Final = 2.0
+#: How many of the meter's own steps its figure must be: one in whole kilowatts shows an empty house as 1 kW for a week.
+SILENCE_STEPS: Final = 10.0
 
 
 #: What may go quiet past its limit without being an Input Problem (D14-s2-01): the pump's flags, pushed on
@@ -381,24 +441,32 @@ def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
     )
     if owner is None:
         return seen
-    known = _POLLING_SOURCES.setdefault(owner, set())
-    if seen:
-        known.add(entity_id)
-    return entity_id in known
+    source = _SOURCES.setdefault(owner, {}).setdefault(entity_id, _Source())
+    source.polls = source.polls or seen
+    return source.polls
 
 
 def age_limit_for(
-    owner: Any, key: str, entity_id: str, state: Any, scale: float = 1.0
+    owner: Any, key: str, entity_id: str, state: Any, scale: float = 1.0, age_minutes: float | None = None,
 ) -> float | None:
     """The age limit for ``key``'s reading in ``state``, keyed on how it reports.
 
     The one freshness rule (R10 N-staleness, #2234): a polling source is held
     to :data:`~.const.INPUT_MAX_AGE_MINUTES`, and one seen only on change to
     :data:`~.const.INPUT_ON_CHANGE_MAX_AGE_MINUTES`, because its age measures
-    how still the value is rather than whether the source is alive.
+    how still the value is rather than whether the source is alive. Such a
+    house meter is held to its own record instead (:data:`SILENCE_LEAST_MINUTES`), unless
+    the house draws next to nothing. ``age_minutes`` is this read's.
     """
-    on_change = not source_polls(owner, entity_id, state)
-    return max_age_for(key, scale, on_change=on_change)
+    if source_polls(owner, entity_id, state):
+        return max_age_for(key, scale)
+    limit = max_age_for(key, scale, on_change=True)
+    if owner is None or limit is not None or key != CONF_HOUSE_POWER_ENTITY:
+        return limit
+    source: _Source = _SOURCES[owner][entity_id]
+    source.see(state_stamp(state), age_minutes, state_power_kw(state) or 0.0)
+    own = source.patience()
+    return None if own is None else _scaled(own, scale)
 
 
 def normalize_power_kw(value: float, unit: Any) -> float | None:
@@ -984,13 +1052,13 @@ def newly_read(
 
 def live_price_errors(
     hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any], key: str,
-    reads: Callable[[Mapping[str, Any]], bool],
+    reads: Callable[[Mapping[str, Any]], bool], now: Callable[[], datetime],
 ) -> dict[str, str]:
     """The refusal of a price entity the cycle's own reader could not read, once ``newly_read``."""
     merged = {**current, **submit}
     if not merged.get(key) or not newly_read(key, merged, current, reads):
         return {}
-    read = entry_reader(hass, EntryConfig.from_mapping(merged)).read(key)
+    read = entry_reader(hass, merged, now=now).read(key)
     return {key: "price_entity_empty"} if reading_price(read) is None else {}
 
 
@@ -1171,21 +1239,15 @@ class StateLookupHass:
         self.states = SimpleNamespace(get=get_state)
 
 
-def entry_reader(
-    hass: Any, config: Any, *, now: Callable[[], datetime] | None = None
-) -> InputReader:
+def entry_reader(hass: Any, config: Any, *, now: Callable[[], datetime]) -> InputReader:
     """The entity reader under the install's staleness rules: its watchdog switch and age scale.
 
-    The coordinator's place for those two options, as ``pump_arbiter._reader`` is the
-    arbiter's, so neither reads entities with the watchdog's defaults (D1-s2-52).
+    The one way a configured entity is read, so nothing reads with the watchdog's defaults
+    (D1-s2-52). ``now`` is the caller's clock and has no default: a reader left to the host's
+    judged a reading's age by another clock than the cycle it stood in (D14-s3-02).
     """
-    return InputReader(
-        hass,
-        config,
-        enabled=config.staleness_watchdog_enabled,
-        scale=config.staleness_max_age_scale,
-        now=now,
-    )
+    cfg = EntryConfig.from_mapping(config or {})
+    return InputReader(hass, cfg, enabled=cfg.staleness_watchdog_enabled, scale=cfg.staleness_max_age_scale, now=now)
 
 
 class InputReader:
@@ -1205,7 +1267,7 @@ class InputReader:
         self.enabled = bool(enabled)
         self.scale = float(scale)
         self._now: Callable[[], datetime] | None = now
-        self.health = InputHealth(read_at=self._utcnow())
+        self.health = InputHealth(read_at=self._utcnow(), config=config)
 
     def _utcnow(self) -> datetime:
         # The caller's clock (ADR-002 part 2): the coordinator hands in Home
@@ -1275,7 +1337,7 @@ class InputReader:
 
         if max_age_minutes is None:
             reading.max_age_minutes = age_limit_for(
-                self.hass, key, entity_id, state, self.scale
+                self.hass, key, entity_id, state, self.scale, self._age_minutes(state)
             )
         return reading, state
 
@@ -1541,15 +1603,27 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
 
 
-def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None) -> list[float | None]:
-    """Each zone group's own thermometer, None where it does not read or there is none.
+def read_groups(
+    reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None, rooms: Sequence[RoomReading] = (),
+) -> list[tuple[float | None, bool]]:
+    """Each zone group's temperature, None where nothing in it reads, and whether a learner may take it.
 
-    The indoor thermometer, ``indoor_c``, stands for a first group without its own.
+    Its own thermometer. Without one, the indoor thermometer ``indoor_c`` stands for the first group while it reads.
+    Otherwise it is the mean of its own rooms among ``rooms``, the thermostats the page was given:
+    of those that read, by the list's quorum, for the plan. A learner takes it only while all of them read
+    (:func:`.rooms.whole_c`), and never for the first group: its thermometer's return would
+    teach the step between two sensors as heat.
     """
-    return [
-        usable_c(read_room(reader, group.sensor_entity)) if group.sensor_entity else None if i else indoor_c
-        for i, group in enumerate(groups)
-    ]
+    def of(i: int, group: ZoneGroupSpec) -> tuple[float | None, bool]:
+        if group.sensor_entity:
+            own = usable_c(read_room(reader, group.sensor_entity))
+            return own, own is not None
+        if not i and indoor_c is not None:
+            return indoor_c, True
+        listed = [room for room in rooms if room.entity_id in group.rooms]
+        return measured_c(listed, False), i > 0 and whole_c(listed, False) is not None
+
+    return [of(i, group) for i, group in enumerate(groups)]
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
@@ -1565,26 +1639,30 @@ def _entity_state_reading(reader: InputReader, key: str, entity_id: str) -> tupl
     return reading, state
 
 
-def record_secondary(reader: InputReader, config: EntryConfig, *, live_fee: bool, hybrid: bool) -> None:
+#: The slots other passes read with readers of their own.
+_SECONDARY_KEYS = (
+    CONF_DHW_INLET_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY, CONF_GRID_FEE_ENTITY,
+    CONF_HYBRID_SOURCE_COST_ENTITY, CONF_PV_EXPORT_PRICE_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
+)
+
+
+def record_secondary(reader: InputReader, config: EntryConfig) -> None:
     """Record in ``reader.health`` the inputs other passes read with readers of their own.
 
     The solve, the settlement and the frequency map read these at their own
     instants, so a dead one was in no health record and the Input Problem
-    sensor read fine (D1-s2-11). A sensor is recorded only where its feature
-    is on: ``live_fee`` is the fee schedule's entity mode, ``hybrid`` the
-    configured second source. The forecast list shares one key, so its first failing entity
-    stands for it.
+    sensor read fine (D1-s2-11). A slot nothing stands on is left out
+    (:data:`~.slot_use.SLOT_IN_USE`). So is a compressor-frequency number beside a sensor that
+    reports: it is only written to, and one that takes a write is well, whatever it reads.
+    The forecast list shares one key, so its first failing entity stands for it.
     """
-    for key, enabled in (
-        (CONF_DHW_INLET_ENTITY, True), (CONF_BUFFER_ROOM_TEMP_ENTITY, True), (CONF_INDOOR_HUMIDITY_ENTITY, True),
-        (CONF_GRID_FEE_ENTITY, live_fee), (CONF_HYBRID_SOURCE_COST_ENTITY, hybrid), (CONF_PV_EXPORT_PRICE_ENTITY, config.pv_enabled),
-    ):
-        if enabled:
+    written = config.compressor_freq_sensor and delivers_to(reader.hass.states.get(config.compressor_freq_entity or ""))
+    for key in _SECONDARY_KEYS:
+        if slot_in_use(config, key) and not (written and key == CONF_COMPRESSOR_FREQ_ENTITY):
             reader.read(key)
-    reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=config.compressor_freq_sensor or config.compressor_freq_entity)
-    if hybrid:
+    if slot_in_use(config, CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY):
         reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED)
-    if config.pv_enabled:
+    if slot_in_use(config, CONF_PV_PRODUCTION_ENTITY):
         reader.read_power_kw(CONF_PV_PRODUCTION_ENTITY)
         for entity_id in config.pv_forecast_entities:
             reading = _entity_state_reading(reader, CONF_PV_FORECAST_ENTITIES, entity_id)[0]
