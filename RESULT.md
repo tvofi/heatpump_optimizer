@@ -1,5 +1,5 @@
-INCOMPLETE: live review of R13-LOOK-BACK, read and run at design/r13-look-back-wip 4900f51b2f1753eb50613bc86e260a7386ccaca4; the note was not frozen at 01:45Z
-No verdict on a frozen note. As it stands at that head it would be `revise` (`class-open`), for 1 and 2. FOUND.md has each finding with the change wanted.
+INCOMPLETE: Design review: revise 260f032b892325d48deb5b06300f98a10ddfcc68 class-open, for 1 and 2 (probes rerun on the frozen note's prototype)
+The other findings were read at 4900f51b2f; what the frozen note changed in them is being read.
 
 ## Findings by weight
 
