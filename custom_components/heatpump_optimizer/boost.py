@@ -28,7 +28,7 @@ from functools import partial
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 from weakref import WeakKeyDictionary
 
 from .store import QuarantiningStore, load_mapping, save_held
@@ -50,12 +50,17 @@ from .const import (
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     MODE_BOOST,
     SPACE_PUMP_FLOOR_MARGIN_C,
+    finite_float,
+    typed_number,
 )
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .zone_solver import widened_floor
 from .entity import has_hot_water
 from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 BOOST_STORE_VERSION = 1
 #: The switch's boost length, and the length of a boost stored without one.
@@ -160,7 +165,7 @@ class BoostOverlay:
 
 class _BoostCoord(Protocol):
     hass: Any
-    entry: Any
+    entry: HeatPumpOptimizerConfigEntry
 
     def adopt_action(self, action: CurrentAction) -> None: ...
 
@@ -838,8 +843,8 @@ def _restore_block(held: BoostState, channel: str, end: datetime, record: Mappin
 
 def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
     """A stored boost's (``block_<channel>``: block's) length; absent or outside its declaration, two hours."""
-    hours = (payload or {}).get("hours")
-    if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hours": hours}}):
+    hours = typed_number((payload or {}).get("hours"))
+    if hours is not None and admitted("boost", {channel: {"hours": hours}}):
         return timedelta(hours=hours)
     return _BOOST_WINDOW
 
@@ -853,9 +858,9 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> 
         held.space_settle_until = until
         # Boosted time outside its declaration -- unreadable, or longer than any
         # run between two instants -- reads as a start nobody saw: unknown (D1-s2-06).
-        hours = tail.get("boosted_h")
+        hours = typed_number(tail.get("boosted_h"))
         # A restored boost mode's unknown sum stays unknown, whichever restore ran first.
-        held.space_boosted = (timedelta(hours=hours) if isinstance(hours, (int, float))
+        held.space_boosted = (timedelta(hours=hours) if hours is not None
                               and admitted("boost", {"space_settle": {"boosted_h": hours}})
                               and held.space_boosted is not None else None)
     space = raw.get(CHANNEL_SPACE)
@@ -1126,14 +1131,8 @@ def _due_inside_horizon(coord: Any) -> bool:
     data = getattr(coord, "data", None)
     if not isinstance(data, Mapping):
         return False
-    due = data.get("dhw_legionella_due_in_hours")
-    if due is None:
-        return False
-    horizon = data.get("horizon_hours", 24.0)
-    try:
-        return float(due) < float(horizon)
-    except (TypeError, ValueError):
-        return False
+    due, horizon = finite_float(data.get("dhw_legionella_due_in_hours")), finite_float(data.get("horizon_hours", 24.0))
+    return due is not None and horizon is not None and due < horizon
 
 
 def _window_open(snap: Any, now: datetime) -> bool:

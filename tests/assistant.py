@@ -1178,7 +1178,7 @@ async def test_edge_branches_and_errors() -> None:
         and bad_item.error == "malformed-item"
         and any(r.reason_class == "duplicate-key" for r in parsed_sel.refused)
         and any(r.reason_class == "wrong-type" for r in bad_sel_type.refused)
-        and (not nan_ok and nan_cls == "out-of-range")
+        and (not nan_ok and nan_cls == "wrong-type")
         and len(joint_parsed.accepted) == 0
         and len(joint_parsed.refused) == 2
         and all(r.reason_class == "changes-plant-shape" for r in joint_parsed.refused)

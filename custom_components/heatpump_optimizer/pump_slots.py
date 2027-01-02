@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 
 from . import pump_mode, quiet_windows
 from .arbiter_record import NIGHT_KEYS
+from .const import finite_float
 from .entry_config import EntryConfig
 from .inputs import parse_bool, read_setpoint
 from .modbus_prefill import night_mode_write_ids, package_prefix
@@ -49,10 +50,7 @@ def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
     entity = slot_entity(config, slot)
     raw: Any = getattr(hass.states.get(entity) if entity else None, "state", None)
     if slot in NIGHT_KEYS:
-        try:
-            return int(round(float(raw)))
-        except (TypeError, ValueError, OverflowError):
-            return None
+        return None if (number := finite_float(raw)) is None else round(number)
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":

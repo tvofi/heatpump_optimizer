@@ -57,7 +57,7 @@ from weakref import WeakKeyDictionary
 from homeassistant.util import dt as dt_util
 
 from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
-from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
+from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float, typed_int, typed_number
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index
 from .inputs import read_dhw_running, reads_back, source_polls
 from .drift import stored_instant, utc_elapsed_seconds
@@ -289,12 +289,11 @@ class Direction:
 
 
 def _stored_number(value: Any, hi: float = math.inf) -> bool:
-    return (isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
-            and 0.0 <= value <= hi)
+    return (number := typed_number(value)) is not None and 0.0 <= number <= hi
 
 
 def _tally(value: Any) -> bool:
-    return isinstance(value, int) and _stored_number(value, _TALLY_MAX)
+    return typed_int(value) is not None and _stored_number(value, _TALLY_MAX)
 
 
 #: What each stored leaf must be before it is parsed; the stamps are parsed after.

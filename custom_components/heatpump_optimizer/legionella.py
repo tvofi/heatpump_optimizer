@@ -33,6 +33,7 @@ from .const import (
     DOMAIN,
     MODE_AUTO,
     MODE_ECONOMY,
+    typed_int,
     typed_number,
 )
 from .dhw_charges import shows_a_cycle
@@ -156,14 +157,13 @@ def read_record(stored: dict[str, Any]) -> CycleRecord:
         return stored_instant(stored.get(key), zone)
 
     last, confirmed = instant("last_cycle"), stored.get("confirmed") is True
-    periods = stored.get("overdue_periods")
     attempt = instant("last_attempt")
     return CycleRecord(
         last_cycle=last if confirmed else None,
         counted_from=instant("counted_from") or (None if confirmed else last),
         cycle_started=instant("cycle_started"),
         cycle_peak=typed_number(stored.get("cycle_peak")),
-        overdue_periods=periods if type(periods) is int else 0,
+        overdue_periods=typed_int(stored.get("overdue_periods")) or 0,
         switch=stored,
         latched=stored.get("disinfection_latched") is True,
         attempt=attempt,

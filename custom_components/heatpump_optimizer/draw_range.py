@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Deque, NamedTuple
 
@@ -43,7 +42,7 @@ import numpy as np
 
 from . import runs
 from .approach import BIN_MIN, ApproachProfile, entry_levels, ramp_levels, stored_config
-from .const import DEFAULT_HEAT_PUMP_MIN_POWER, finite_float, typed_number
+from .const import DEFAULT_HEAT_PUMP_MIN_POWER, finite_float, finite_floats, typed_int, typed_number
 from .drift import utc_elapsed_seconds
 from .thermal_model import InstallCapability, on_threshold_kw, planned_draw_runs
 
@@ -355,13 +354,12 @@ def _sweep_pass(run: SweepRun | None, rec: PassRecord) -> SweepRun | None:
 
 def _stored_sweep(raw: Any) -> SweepRun | None:
     """A stored record's last sweep, or ``None`` where it does not read whole."""
-    try:
-        levels = [(float(kw), float(low), float(high), float(c)) for kw, low, high, c in raw["levels"]]
-        run = SweepRun(float(raw["start_s"]), float(raw["last_s"]), float(raw["kwh"]), levels)
-    except (TypeError, ValueError, OverflowError, KeyError):
-        return None  # a level of any other length does not unpack
-    numbers = [run.start_s, run.last_s, run.kwh, *(v for level in levels for v in level)]
-    return run if bool(np.isfinite(numbers).all()) else None
+    if not isinstance(raw, dict) or not isinstance(raw.get("levels"), list):
+        return None
+    span = finite_floats([raw.get(key) for key in ("start_s", "last_s", "kwh")])
+    levels = [(row[0], row[1], row[2], row[3]) for level in raw["levels"]
+              if (row := finite_floats(level)) is not None and len(row) == 4]
+    return SweepRun(span[0], span[1], span[2], levels) if span is not None and len(levels) == len(raw["levels"]) else None
 
 
 def _sweep_row_at(row: tuple[Any, ...], level_kw: float) -> bool:
@@ -760,13 +758,10 @@ class DrawRange:
             isinstance(r, list) and len(r) >= 4 for r in rows
         )
         for entry in rows:
-            try:
-                drawn, asked = float(entry[0]), float(entry[1])
-            except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-                continue
-            if np.isfinite(drawn) and np.isfinite(asked) and drawn > RUNNING_FLOOR_KW and asked >= 0.0:
-                out.samples.append((drawn, asked))
-                out.commands.append(_command_cells(entry))
+            pair = _two_cells(entry, 0)
+            if pair is not None and pair[0] > RUNNING_FLOOR_KW and pair[1] >= 0.0:
+                out.samples.append(pair)
+                out.commands.append(_two_cells(entry, 2))
         out.idle.extend(_stored_idle(data.get("idle")))
         out.floor_kw, out.floor_since = _stored_floor(data, lo, len(out.samples))
         return out
@@ -844,9 +839,8 @@ def space_draw_kw(
 def _stored_idle(raw: Any) -> list[float]:
     """The readable idle readings of a stored record; a bad one is dropped."""
     return [
-        float(v) for v in (raw if isinstance(raw, list) else ())
-        if isinstance(v, (int, float)) and not isinstance(v, bool)
-        and np.isfinite(v) and v >= 0.0
+        idle for v in (raw if isinstance(raw, list) else ())
+        if (idle := finite_float(typed_number(v))) is not None and idle >= 0.0
     ]
 
 
@@ -856,20 +850,18 @@ def _stored_ceiling(data: Any) -> list[tuple[float, float, str]]:
     raw = data.get("ceiling") if isinstance(data, dict) else None
     rows = []
     for entry in raw if isinstance(raw, list) else ():
-        try:
-            drawn, when = float(entry[0]), float(entry[1])
-        except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+        if (pair := _two_cells(entry, 0)) is None:
             continue
         source = entry[2] if len(entry) > 2 else SOURCE_PROBE
-        if np.isfinite(drawn) and np.isfinite(when) and drawn > RUNNING_FLOOR_KW and source in (SOURCE_PROBE, SOURCE_SWEEP):
-            rows.append((drawn, when, source))
+        if pair[0] > RUNNING_FLOOR_KW and source in (SOURCE_PROBE, SOURCE_SWEEP):
+            rows.append((*pair, source))
     return rows
 
 
 def _stored_overdraws(data: Any) -> int:
     """A stored record's overdraw count; anything but a count reads 0."""
     raw = data.get("overdraws") if isinstance(data, dict) else None
-    return max(raw, 0) if type(raw) is int else 0
+    return max(typed_int(raw) or 0, 0)
 
 
 def _stored_floor(data: dict[str, Any], cfg_min: float, rows: int) -> tuple[float | None, int]:
@@ -878,19 +870,15 @@ def _stored_floor(data: dict[str, Any], cfg_min: float, rows: int) -> tuple[floa
     A floor that is no number, or not above the configured minimum it was
     learned over, reads unset; an absent or unreadable count reads 0.
     """
-    raw, since = data.get("floor_kw"), data.get("floor_since")
-    floor = finite_float(typed_number(raw))
+    floor, since = finite_float(typed_number(data.get("floor_kw"))), typed_int(data.get("floor_since"))
     keep = floor is not None and floor > cfg_min
-    return (floor if keep else None), (min(max(since, 0), rows) if type(since) is int else 0)
+    return (floor if keep else None), min(max(since or 0, 0), rows)
 
 
-def _command_cells(entry: Sequence[Any]) -> tuple[float, float] | None:
-    """A stored row's ``(written_c, ceiling_c)``, or ``None``."""
-    try:
-        written, ceiling = float(entry[2]), float(entry[3])
-    except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-        return None
-    return (written, ceiling) if np.isfinite(written) and np.isfinite(ceiling) else None
+def _two_cells(row: Any, first: int) -> tuple[float, float] | None:
+    """A stored row's two cells from ``first``, or ``None`` where either is no number."""
+    pair = finite_floats(list(row[first:first + 2])) if isinstance(row, (list, tuple)) else None
+    return (pair[0], pair[1]) if pair is not None and len(pair) == 2 else None
 
 
 def ask_evidence(draw: DrawRange | None) -> str:

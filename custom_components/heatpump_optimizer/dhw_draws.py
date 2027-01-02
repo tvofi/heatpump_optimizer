@@ -38,6 +38,8 @@ from typing import Any
 
 import numpy as np
 
+from .const import finite_float, typed_number
+
 from .dhw_schedule import Window, binding_windows, format_clock
 
 #: Occurrence totals kept per window — about six weeks of daily windows.
@@ -145,22 +147,12 @@ class DrawStats:
             for label, events in raw.items():
                 if isinstance(events, list):
                     stats.reservoirs[str(label)] = [
-                        float(e)
-                        for e in events[-MAX_EVENTS_PER_WINDOW:]
-                        if isinstance(e, (int, float)) and np.isfinite(np.float64(e)) and e >= 0
+                        kwh for e in events[-MAX_EVENTS_PER_WINDOW:]
+                        if (kwh := finite_float(typed_number(e))) is not None and kwh >= 0
                     ]
         stats._open_label = str(data.get("open_label", ""))
         stats._open_date = str(data.get("open_date", ""))
-        try:
-            # R5-D1-05 (#1296): ``max`` keeps +-inf (and would fold it into
-            # the reservoir when the occurrence closes), so a non-finite
-            # open occurrence resets to the absent-data default, like the
-            # per-event filter above.
-            stats._open_kwh = max(0.0, float(data.get("open_kwh", 0.0)))
-        except (TypeError, ValueError, OverflowError):
-            stats._open_kwh = 0.0
-        if not np.isfinite(stats._open_kwh):
-            stats._open_kwh = 0.0
+        stats._open_kwh = max(0.0, finite_float(data.get("open_kwh"), 0.0))
         return stats
 
 

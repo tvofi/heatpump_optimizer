@@ -41,7 +41,7 @@ from .const import (
     CONF_TIBBER_TOKEN,
     PRICE_SOURCE_ENTITY,
 )
-from .const import finite_float
+from .const import finite_float, finite_floats, stored_count
 from .currency import declared_currency, money_scale
 from .drift import comparable_ts, utc_instant
 from .entry_config import EntryConfig
@@ -122,24 +122,19 @@ def _stored_rows(raw: Any, width: int, what: str) -> list[list[float]] | None:
         and all(isinstance(s, list) and len(s) == width for s in raw)
     ):
         return None
-    try:
-        parsed = [[float(v) for v in s] for s in raw]
-    except (TypeError, ValueError, OverflowError):
-        parsed = None
-    if parsed is None or not np.all(np.isfinite(parsed)):
+    parsed = [bins for s in raw if (bins := finite_floats(s)) is not None]
+    if len(parsed) != 2:
         _LOGGER.warning("Persisted %s has a non-finite or unreadable bin; restarting it", what)
         return None
     return parsed
 
 
 def _stored_counts(raw: Any) -> list[int] | None:
-    """Two stored day counts, floored at zero as observing leaves them."""
+    """Two stored day counts, or ``None`` where either is no number; one observing could not leave is zero."""
     if not (isinstance(raw, list) and len(raw) == 2):
         return None
-    try:
-        return [max(0, int(v)) for v in raw]
-    except (TypeError, ValueError, OverflowError):
-        return None
+    counts = [finite_float(v) for v in raw]
+    return None if None in counts else [stored_count(v) or 0 for v in counts]
 
 
 def _in_domain(values: list[float], lo: float, hi: float, what: str) -> list[float]:
@@ -614,15 +609,12 @@ def _entries_by_day(entries: list[dict[str, Any]]) -> dict[str, dict[int, dict[i
     offsets: dict[str, set[timedelta | None]] = {}
     for entry in entries or []:
         starts_at = entry.get("starts_at") or entry.get("startsAt")
-        total = entry.get("total")
-        if not starts_at or total is None:
+        value = finite_float(entry.get("total"))
+        if not starts_at or value is None:
             continue
         try:
             when = datetime.fromisoformat(str(starts_at))
-            value = float(total)
-        except (TypeError, ValueError, OverflowError):
-            continue
-        if not np.isfinite(value):
+        except ValueError:
             continue
         day_key = when.date().isoformat()
         day = by_day.setdefault(day_key, {})
@@ -944,11 +936,7 @@ def apply_price_adjustments(
     extra = float(surcharge) if np.isfinite(surcharge) else 0.0
     out: list[dict[str, Any]] = []
     for entry in entries:
-        try:
-            total = float(entry.get("total", 0.0)) * factor + extra
-        except (TypeError, ValueError, OverflowError):
-            continue
-        if not np.isfinite(total):
+        if (raw := finite_float(entry.get("total", 0.0))) is None or not np.isfinite(total := raw * factor + extra):
             continue
         out.append({**entry, "total": total})
     return _keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)

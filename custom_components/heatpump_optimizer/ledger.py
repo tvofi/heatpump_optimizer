@@ -26,7 +26,7 @@ from typing import Any, Callable, Mapping, NamedTuple, Sequence, cast
 
 import numpy as np
 
-from .const import HYBRID_SOURCE, finite_float
+from .const import HYBRID_SOURCE, finite_float, stored_count
 from .drift import utc_elapsed_seconds, utc_shift
 from .payload import (
     RESISTIVE_LINES,
@@ -528,31 +528,20 @@ def migrate_ledger_v1(stored: dict[str, Any]) -> dict[str, Any]:
     return stored
 
 
-def _leaf(raw: Any) -> float:
-    """One persisted amount as a finite float; raises on anything else."""
-    if isinstance(raw, bool):
-        raise TypeError("a bool is not an amount")
-    value = float(raw)
-    if not math.isfinite(value):
-        raise ValueError("non-finite amount")
-    return value
-
-
-def _amount(entry: Mapping[str, Any]) -> dict[str, float] | None:
+def _amount(raw: Any) -> dict[str, float] | None:
     """One billed line (its kWh with its SEK), or None when either is unreadable."""
-    try:
-        return {"kwh": _leaf(entry["kwh"]), "sek": _leaf(entry["sek"])}
-    except (TypeError, ValueError, KeyError, IndexError, OverflowError):
+    if not isinstance(raw, Mapping):
         return None
+    kwh, sek = finite_float(raw.get("kwh")), finite_float(raw.get("sek"))
+    return None if kwh is None or sek is None else {"kwh": kwh, "sek": sek}
 
 
-def _mean(entry: Mapping[str, Any]) -> dict[str, Any] | None:
+def _mean(raw: Any) -> dict[str, Any] | None:
     """One meta mean (its sum with its count), or None when either is unreadable."""
-    try:
-        mean = {"sum": _leaf(entry["sum"]), "count": int(_leaf(entry["count"]))}
-    except (TypeError, ValueError, KeyError, IndexError, OverflowError):
+    if not isinstance(raw, Mapping):
         return None
-    return mean if mean["count"] >= 1 else None  # the first fold writes 1
+    total, count = finite_float(raw.get("sum")), stored_count(raw.get("count"))
+    return {"sum": total, "count": count} if total is not None and count else None  # the first fold writes 1
 
 
 def _clean_month(value: Any) -> tuple[dict[str, Any] | None, int]:

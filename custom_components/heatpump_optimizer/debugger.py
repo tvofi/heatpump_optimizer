@@ -308,10 +308,8 @@ def trace_cell(entity_id: str, state: str | None) -> str:
     """One minute's cell for ``entity_id`` reading ``state`` (``None``: no state)."""
     if state is None:
         return TRACE_GAP
-    try:
-        return _trace_number(float(state))
-    except ValueError:
-        pass
+    if (number := finite_float(state)) is not None:
+        return _trace_number(number)
     if state in _TRACE_WORDS:
         return state
     return _trace_text(state) if entity_id.partition(".")[0] in TRACE_TEXT_DOMAINS else TRACE_GAP

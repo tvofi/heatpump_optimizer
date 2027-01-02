@@ -87,10 +87,7 @@ def _parses(value: Any, parse: Any, size: int) -> bool:
 
 
 def _number(value: Any, domain: Domain) -> bool:
-    return (
-        isinstance(value, (int, float)) and not isinstance(value, bool)
-        and math.isfinite(value) and domain.lo <= value <= domain.hi
-    )
+    return (number := c.typed_number(value)) is not None and domain.lo <= number <= domain.hi
 
 
 def _declares_number(domain: Domain) -> bool:
@@ -104,7 +101,7 @@ def _declares_number(domain: Domain) -> bool:
 
 _KINDS: dict[str, Any] = {
     "real": _number,
-    "int": lambda v, d: isinstance(v, int) and _number(v, d),
+    "int": lambda v, d: c.typed_int(v) is not None and _number(v, d),
     "flag": lambda v, d: isinstance(v, bool),
     "text": lambda v, d: isinstance(v, str),
     "choice": lambda v, d: any(v == m and isinstance(v, bool) == isinstance(m, bool) for m in d.choices),

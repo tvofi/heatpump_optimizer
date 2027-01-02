@@ -83,6 +83,7 @@ from . import plan_rows, pump_arbiter, replay_doc, room_record, solve_gate
 from .const import (
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+    typed_number,
 )
 from .drift import stored_age_seconds
 from .inputs import OUTRANKS_STALE, describe_problem, health_summary
@@ -189,12 +190,11 @@ def _over_age(problem: Any) -> bool:
     records the age before it finds the fault, so the entry carries both an age
     and a limit, and the reader's own precedence keeps it over ``stale``.
     """
-    age = problem.get("age_minutes")
-    limit = problem.get("max_age_minutes")
+    age, limit = typed_number(problem.get("age_minutes")), typed_number(problem.get("max_age_minutes"))
     return (
         problem.get("problem") not in OUTRANKS_STALE
-        and isinstance(age, (int, float))
-        and isinstance(limit, (int, float))
+        and age is not None
+        and limit is not None
         and age > limit
     )
 
@@ -266,7 +266,7 @@ def _inputs_at(data: Mapping[str, Any], now: datetime) -> dict[str, Any]:
         return inputs
 
     def aged(minutes: Any) -> Any:
-        return round(minutes + elapsed / 60.0, 1) if isinstance(minutes, (int, float)) else minutes
+        return minutes if (age := typed_number(minutes)) is None else round(age + elapsed / 60.0, 1)
 
     if isinstance(ages := inputs.get("input_ages_minutes"), Mapping):
         inputs["input_ages_minutes"] = {key: aged(age) for key, age in ages.items()}

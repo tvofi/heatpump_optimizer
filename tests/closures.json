@@ -8709,6 +8709,8 @@
    "dev/audit/harnesses/r13_learner_laws_null.py",
    "dev/audit/harnesses/r13_loop_reading_null.py",
    "dev/audit/harnesses/r13_notice_house_null.py",
+   "dev/audit/harnesses/r13_number_door_null.py",
+   "dev/audit/harnesses/r13_number_door_spoiled.py",
    "dev/audit/harnesses/r13_setpoint_climb.py",
    "dev/audit/harnesses/r13_step_kernel_equal.py",
    "dev/audit/harnesses/r13_two_floor_valve_null.py",

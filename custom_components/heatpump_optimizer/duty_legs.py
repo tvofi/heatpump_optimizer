@@ -293,13 +293,9 @@ def plan_legs(
 
 def priced_pair(values: Any, upper: float = math.inf) -> tuple[float, float]:
     """A per-direction pair as two floats in ``[0, upper]``, else zero."""
-    try:
-        pair = [float(v) for v in values]
-    except (TypeError, ValueError):
+    if not isinstance(values, (list, tuple)) or len(values) != 2:
         return 0.0, 0.0
-    if len(pair) != 2:
-        return 0.0, 0.0
-    a, b = (max(v, 0.0) if math.isfinite(v) and v <= upper else 0.0 for v in pair)
+    a, b = (max(v, 0.0) if v <= upper else 0.0 for v in (finite_float(raw, 0.0) for raw in values))
     return a, b
 
 

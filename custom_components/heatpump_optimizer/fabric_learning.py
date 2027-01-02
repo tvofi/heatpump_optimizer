@@ -39,6 +39,7 @@ from .const import (
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
+    finite_floats,
 )
 from .drift import utc_elapsed_seconds
 from .thermal_model import (
@@ -496,10 +497,8 @@ def restored_gains_profile(stored: Any, held: list[float] | None) -> list[float]
     """The stored hourly gains, each at least 0; ``held`` where no 24 are stored, None where one is unreadable."""
     if not isinstance(stored, list) or len(stored) != 24:
         return held
-    try:
-        return [max(0.0, float(g)) for g in stored]
-    except (TypeError, ValueError, OverflowError):
-        return None
+    gains = finite_floats(stored)
+    return None if gains is None else [max(0.0, g) for g in gains]
 
 
 def fold_house_heat_loss_step(

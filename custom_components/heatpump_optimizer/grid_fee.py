@@ -122,11 +122,8 @@ def peak_window_shown(current: Mapping[str, Any]) -> str:
     as its option; anything else shows the default.
     """
     stored = current.get(CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW)
-    try:
-        minutes = float(stored)
-    except (TypeError, ValueError):
-        minutes = float("nan")
-    shown = str(int(minutes)) if minutes.is_integer() else ""
+    minutes = finite_float(stored)
+    shown = str(int(minutes)) if minutes is not None and minutes.is_integer() else ""
     return shown if shown in PEAK_WINDOW_OPTIONS else str(DEFAULT_PEAK_TARIFF_WINDOW)
 
 
@@ -220,11 +217,7 @@ def _parse_rule(line: str) -> FeeRule:
     body, sep, rate_token = line.rpartition("=")
     if not sep:
         raise GridFeeError(f"Rule '{line}' has no '= rate' part")
-    try:
-        rate = float(rate_token.strip().replace(",", "."))
-    except ValueError as err:
-        raise GridFeeError(f"Bad rate in '{line}'") from err
-    if not np.isfinite(rate):
+    if (rate := finite_float(rate_token.strip().replace(",", "."))) is None:
         raise GridFeeError(f"Bad rate in '{line}'")
 
     months: frozenset[int] | None = None

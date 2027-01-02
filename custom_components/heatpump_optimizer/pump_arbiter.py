@@ -207,7 +207,7 @@ from .entry_config import EntryConfig
 from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
-from .const import finite_float
+from .const import finite_float, typed_number
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
@@ -356,8 +356,8 @@ class ArbiterInputs:
     #: comfort-weight change publishes a new one (ADR-003), so one held across
     #: passes would judge on the old values. ``None`` only in a harness.
     opt_config: Any = None
-    #: The config entry, the key every off restore is armed on (:mod:`off_restore`).
-    entry: Any = None
+    #: The config entry, the key every off restore is armed on (:mod:`off_restore`); ``None`` only in a harness.
+    entry: HeatPumpOptimizerConfigEntry | None = None
     #: The running-draw window each pass record is handed to
     #: (``draw_range.note_pass``); ``None`` keeps none.
     draw: Any = None
@@ -700,9 +700,10 @@ def _flow_command(inp: ArbiterInputs, state: Any) -> FlowCommand | None:
         inp, "space_setpoint", _heat_ceiling_c(inp.config), _gate_floor_c(inp.config),
         rounding="down",
     )
-    if gate is None or ceiling is None or not isinstance(written[0], (int, float)):
+    asked = finite_float(typed_number(written[0]))
+    if gate is None or ceiling is None or asked is None:
         return None
-    return FlowCommand(float(written[0]), gate, _full_draw_c(inp, ceiling))
+    return FlowCommand(asked, gate, _full_draw_c(inp, ceiling))
 
 
 def _full_draw_c(inp: ArbiterInputs, ceiling_c: float) -> float:

@@ -1355,11 +1355,8 @@ class InputReader:
             return reading
 
         try:
-            raw_state: Any = getattr(state, "state", None)
-            value = _value_in_model_units(
-                state, float(raw_state), reading
-            )
-        except (TypeError, ValueError):
+            value = _value_in_model_units(state, finite_float(getattr(state, "state", None), math.nan), reading)
+        except ValueError:
             reading.problem = "not_numeric"
             return self.health.record(reading)
 

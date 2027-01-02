@@ -70,7 +70,7 @@ from typing import Any, TypeVar
 
 from homeassistant.util import dt as dt_util
 
-from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN
+from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN, finite_float
 from .payload import DefrostBucket
 
 _LOGGER = logging.getLogger(__name__)
@@ -237,12 +237,21 @@ class DefrostDerate:
         self, outdoor_temp: float, humidity: float | None
     ) -> tuple[int, int]:
         return (
-            _bucket_index(float(outdoor_temp), TEMP_EDGES),
-            _bucket_index(
-                float(humidity) if humidity is not None else 60.0,
-                HUMIDITY_EDGES,
-            ),
+            _bucket_index(outdoor_temp, TEMP_EDGES),
+            _bucket_index(finite_float(humidity, 60.0), HUMIDITY_EDGES),
         )
+
+    def _moved_cell(self, outdoor_temp: float, humidity: float | None) -> tuple[int, int] | None:
+        """The bucket an observation is about to move, or ``None`` without a readable outdoor temperature.
+
+        Every memoized answer stops being the answer then, so the memo goes: the next ask
+        recomputes from the new grids. A zero duty is a real observation and moves them too.
+        """
+        outdoor = finite_float(outdoor_temp)
+        if outdoor is None:
+            return None
+        self._factor_memo.clear()
+        return self._bucket(outdoor, humidity)
 
     @staticmethod
     def _trusted(raw: float, n: int) -> float | None:
@@ -322,7 +331,7 @@ class DefrostDerate:
         never hits (NaN compares unequal to itself), so it simply recomputes.
         """
         t = float(outdoor_temp)
-        h = float(humidity) if humidity is not None else HUMIDITY_CENTERS[0]
+        h = HUMIDITY_CENTERS[0] if humidity is None or not math.isfinite(humidity) else float(humidity)
         key = (t, h)
         memo = self._factor_memo
         hit = memo.get(key)
@@ -377,13 +386,11 @@ class DefrostDerate:
         module docstring for why that cannot see a defrost and why its error
         is biased optimistic.
         """
-        if delivered_ratio <= 0 or delivered_ratio > 3.0:
+        ratio = finite_float(delivered_ratio, 0.0)
+        if ratio <= 0 or ratio > 3.0 or (cell := self._moved_cell(outdoor_temp, humidity)) is None:
             return
-        t, h = self._bucket(outdoor_temp, humidity)
-        # The grids are about to move, so every memoized answer stops being
-        # the answer; the next ask recomputes from the new grids.
-        self._factor_memo.clear()
-        target = min(max(float(delivered_ratio), DERATE_MIN), DERATE_MAX)
+        t, h = cell
+        target = min(max(ratio, DERATE_MIN), DERATE_MAX)
         current = self.factors[t][h]
         self.factors[t][h] = (1.0 - DERATE_ALPHA) * current + DERATE_ALPHA * target
         self.counts[t][h] += 1
@@ -403,17 +410,13 @@ class DefrostDerate:
         "no defrost happened in this hour at 3 °C" is exactly the evidence
         that stops a bucket carrying a derate it no longer earns.
         """
-        duty = float(duty)
-        if not 0.0 <= duty <= 1.0:
+        share = finite_float(duty, -1.0)
+        if not 0.0 <= share <= 1.0 or (cell := self._moved_cell(outdoor_temp, humidity)) is None:
             return
-        t, h = self._bucket(outdoor_temp, humidity)
-        # As in observe(): the grids move here, so the memo is retired with
-        # them. A zero duty is a real observation and moves them like any
-        # other, so it invalidates too.
-        self._factor_memo.clear()
+        t, h = cell
         current = self.duty[t][h]
         was = self.duty_counts[t][h]
-        self.duty[t][h] = (1.0 - DUTY_ALPHA) * current + DUTY_ALPHA * duty
+        self.duty[t][h] = (1.0 - DUTY_ALPHA) * current + DUTY_ALPHA * share
         self.duty_counts[t][h] += 1
         self.duty_events[t][h] += max(0, int(events))
         if (
@@ -723,9 +726,7 @@ class DefrostWindow:
             ).total_seconds()
         except (AttributeError, TypeError):
             return None
-        if isinstance(raw, (int, float)) and not isinstance(raw, bool):
-            return float(raw)
-        return None
+        return finite_float(raw)
 
     def _accrue(self, now: Any) -> None:
         if self._state and self._since is not None:

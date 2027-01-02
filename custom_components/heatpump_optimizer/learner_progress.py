@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from .const import SOLAR_APERTURE_ALPHA, SOLAR_APERTURE_MIN_IRRADIANCE, SOLAR_APERTURE_MIN_SAMPLES
+from .const import SOLAR_APERTURE_ALPHA, SOLAR_APERTURE_MIN_IRRADIANCE, SOLAR_APERTURE_MIN_SAMPLES, finite_float, typed_number
 from .drift import stored_instant, utc_elapsed_seconds
 from .fabric_learning import (
     HOUSE_LOSS_MIN_DELTA,
@@ -117,9 +117,7 @@ def _snapshot_count(snap: Mapping[str, Any], path: tuple[str, ...]) -> float | N
         if not isinstance(value, Mapping):
             return None
         value = value.get(key)
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    return float(value) if math.isfinite(value) else None
+    return finite_float(typed_number(value))
 
 
 def gate_count(gate: Callable[[int], bool], samples: int, horizon: int = 10_000) -> int | None:

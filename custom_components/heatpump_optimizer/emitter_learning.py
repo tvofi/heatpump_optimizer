@@ -30,6 +30,9 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
+    finite_float,
+    typed_int,
+    typed_number,
 )
 from .emitters import (
     EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
@@ -296,11 +299,8 @@ def seed_scales_from_evidence(raw_evidence: Any, p: ThermalParameters) -> dict[s
     """One-time conversion of Part 1's stored ``emitter_evidence`` position into zone factors."""
     if not isinstance(raw_evidence, dict):
         return None
-    try:
-        pos = float(raw_evidence["position"])
-    except (KeyError, TypeError, ValueError):
-        return None
-    if not math.isfinite(pos) or pos <= 0.0:
+    pos = finite_float(raw_evidence.get("position"))
+    if pos is None or pos <= 0.0:
         return None
     pos = min(1.0, pos)
     specs, (today_all, first_all), entries = zone_specs(p), emitter_ends(p), zone_entries(p)
@@ -597,22 +597,17 @@ def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
 
 
 def _finite_real(val: Any) -> float:
-    if isinstance(val, bool) or not isinstance(val, (int, float)):
-        raise ValueError("real")
-    out = float(val)
-    if not math.isfinite(out):
-        raise ValueError("non-finite")
+    if (out := finite_float(typed_number(val))) is None:
+        raise ValueError("no finite number")
     return out
 
 
 def _parse_matrices(raw: dict[str, Any], n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    a_mat = np.array(raw["precision"], dtype=float)
-    b_vec = np.array(raw["rhs"], dtype=float)
-    prior = np.array(raw["prior_scales"], dtype=float)
+    a_mat = np.array([[_finite_real(v) for v in row] for row in raw["precision"]])
+    b_vec = np.array([_finite_real(v) for v in raw["rhs"]])
+    prior = np.array([_finite_real(v) for v in raw["prior_scales"]])
     if a_mat.shape != (n, n) or b_vec.shape != (n,) or prior.shape != (n,):
         raise ValueError("shape mismatch")
-    if not (np.isfinite(a_mat).all() and np.isfinite(b_vec).all() and np.isfinite(prior).all()):
-        raise ValueError("non-finite")
     if not ((prior >= START_MIN).all() and (prior <= START_MAX).all()):
         raise ValueError("prior bounds")
     return a_mat, b_vec, prior
@@ -629,16 +624,15 @@ def _parse_zone_payload(zones: dict[str, Any], ids: tuple[str, ...]) -> tuple[di
         if any(x < 0.0 for x in fp):
             raise ValueError("fingerprint")
         fps[zid] = fp
-        c = z.get("count", 0)
-        if isinstance(c, bool) or not isinstance(c, int):
+        if (c := typed_int(z.get("count", 0))) is None:
             raise ValueError("zone count")
         counts.append(max(0, c))
     return fps, counts
 
 
 def _parse_header(raw: dict[str, Any]) -> tuple[int, bool, bool]:
-    count, disagree, seeded = raw.get("count", 0), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
-    if type(count) is not int or not isinstance(disagree, bool) or not isinstance(seeded, bool):
+    count, disagree, seeded = typed_int(raw.get("count", 0)), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
+    if count is None or not isinstance(disagree, bool) or not isinstance(seeded, bool):
         raise ValueError("header")
     return count, disagree, seeded
 
@@ -676,7 +670,7 @@ def _load_learner(
         if "seed_position" not in raw:
             law = _old_law(specs, p.nzone_active, esum / ewt if ewt > 0.0 else 0.0)
             a_mat, b_vec, prior = _moved_start(a_mat, b_vec, prior if seed_flag else None, max(0, cnt) + max(z_counts), specs, law)
-        seed_position = _finite_real(raw.get("seed_position", float(seed_flag)))
+        seed_position = _finite_real(raw.get("seed_position", 1.0 if seed_flag else 0.0))
         lr.zone_ids, lr._specs, lr._fingerprints = ids, specs, fps
         lr._prior_scales, lr.A, lr.B = prior.copy(), a_mat, b_vec
         lr.scales, lr.seed_position = lr._solved(), min(1.0, max(0.0, seed_position))

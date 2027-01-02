@@ -16376,7 +16376,7 @@ R.check(
 )
 _p14_floor = [_p14_dr._stored_floor({"floor_kw": raw}, 1.0, 5)[0]
               for raw in (2.5, 1.0, True, "2.5", float("nan"), float("inf"), 10**400, None)]
-_p14_floats = [_p14_drift._finite_floats(raw) for raw in ([1, 2.5], [], [1, True], [1, float("nan")], [10**400], ["1"], None)]
+_p14_floats = [_p14_c.finite_floats(raw) for raw in ([1, 2.5], [], [1, True], [1, float("nan")], [10**400], ["1"], None)]
 R.check(
     "a stored floor and a stored drift reference take finite numbers only; null: 2.5 and [1, 2.5] are read",
     _p14_floor == [2.5] + [None] * 7 and _p14_floats == [[1.0, 2.5], []] + [None] * 5, f"{_p14_floor} {_p14_floats}",

@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import functools
 import logging
-import math
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
@@ -37,7 +36,7 @@ from typing import Any, Callable
 import numpy as np
 
 from .batchmath import row_sums
-from .const import HISTORY_LENGTH
+from .const import HISTORY_LENGTH, finite_float, typed_number
 from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
 from .drift import utc_elapsed_seconds
 from .grid_fee import GridFeeError, parse_month_range
@@ -448,41 +447,19 @@ class PeakTracker:
             kw for kw, _ in _stored_peaks(data.get("closed_peaks"), None)
         ]
         tracker._window_key = str(data.get("window_key", ""))
-        try:
-            tracker._window_sum = float(data.get("window_sum", 0.0))
-            tracker._window_samples = int(data.get("window_samples", 0))
-        except (TypeError, ValueError, OverflowError):
-            tracker._window_sum = 0.0
-            tracker._window_samples = 0
-        if not math.isfinite(tracker._window_sum):
-            # An inf window sum closes into an inf recorded peak; reset to
-            # the absent-data default.
-            tracker._window_sum = 0.0
-        try:
-            # Absent from pre-v4 payloads; 1.0 is the unmasked behaviour.
-            tracker._window_factor = float(data.get("window_factor", 1.0))
-        except (TypeError, ValueError, OverflowError):
-            tracker._window_factor = 1.0
-        if not math.isfinite(tracker._window_factor):
-            tracker._window_factor = 1.0
-        try:
-            # A restart mid-window must not close that window on the
-            # unweighted mean — that would readmit exactly the phantom
-            # chatty-meter peak the weighted fold exists to prevent.
-            tracker._window_wsum = float(data.get("window_wsum", 0.0))
-            tracker._window_weight = float(data.get("window_weight", 0.0))
-        except (TypeError, ValueError, OverflowError):
-            tracker._window_wsum = 0.0
-            tracker._window_weight = 0.0
-        if not (
-            math.isfinite(tracker._window_wsum)
-            and math.isfinite(tracker._window_weight)
-        ):
-            # Either accumulator non-finite makes the weighted mean it
-            # feeds non-finite; both reset together, as the except above
-            # already does for unparseable values.
-            tracker._window_wsum = 0.0
-            tracker._window_weight = 0.0
+        # The sum and its count are one mean: either unreadable, both reset, or the
+        # samples before a restart would count as 0 kW and halve the recorded peak.
+        total, samples = finite_float(data.get("window_sum", 0.0)), finite_float(data.get("window_samples", 0))
+        if total is not None and samples is not None:
+            tracker._window_sum, tracker._window_samples = total, int(samples)
+        # Absent from pre-v4 payloads; 1.0 is the unmasked behaviour.
+        tracker._window_factor = finite_float(data.get("window_factor"), 1.0)
+        # A restart mid-window must not close that window on the unweighted mean:
+        # that would readmit the phantom chatty-meter peak the weighted fold exists
+        # to prevent. Either accumulator unreadable, both reset.
+        wsum, weight = finite_float(data.get("window_wsum", 0.0)), finite_float(data.get("window_weight", 0.0))
+        if wsum is not None and weight is not None:
+            tracker._window_wsum, tracker._window_weight = wsum, weight
         if (
             min(
                 tracker._window_sum,
@@ -546,15 +523,10 @@ def _stored_peaks(peaks: Any, days: Any) -> list[tuple[float, str]]:
     labels = days if isinstance(days, list) else []
     ranked: list[tuple[float, str]] = []
     for index, p in enumerate(peaks):
-        if not isinstance(p, (int, float)):
-            continue
-        try:
-            value = float(p)
-        except OverflowError:  # a huge JSON int
-            continue
+        value = finite_float(typed_number(p))
         # observe() never folds a negative sample and a window counts at a
         # factor in [0, 1], so no recorded peak is negative (D1-s5-02).
-        if not math.isfinite(value) or value < 0.0:
+        if value is None or value < 0.0:
             continue
         day = labels[index] if index < len(labels) else ""
         ranked.append((value, day if isinstance(day, str) else ""))

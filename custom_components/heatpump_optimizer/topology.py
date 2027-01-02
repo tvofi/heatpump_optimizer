@@ -61,6 +61,8 @@ from .const import (
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
     buffer_cooling_rate_bounds,
+    finite_float,
+    typed_number,
 )
 from .setup_slots import SLOTS as _SLOTS, slot_driven
 from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
@@ -1651,7 +1653,7 @@ def rank_sensor_advisor(
     candidates = _advisor_candidates(config, params)
     if not candidates:
         return None
-    samples = [float(v) for v in hp_kw if isinstance(v, (int, float))]
+    samples = [kw for v in hp_kw if (kw := finite_float(typed_number(v))) is not None]  # holes dropped (#1226)
     power = (
         sum(samples) / len(samples)
         if samples

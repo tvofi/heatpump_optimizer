@@ -281,13 +281,7 @@ class ThermalParameters:
             "upper_floor_thermal_mass",
             "lower_floor_thermal_mass",
         ):
-            try:
-                value = float(getattr(self, name))
-            except (TypeError, ValueError):
-                value = THERMAL_MASS_FLOOR
-            if not np.isfinite(value) or value < THERMAL_MASS_FLOOR:
-                value = THERMAL_MASS_FLOOR
-            setattr(self, name, value)
+            setattr(self, name, max(finite_float(getattr(self, name), THERMAL_MASS_FLOOR), THERMAL_MASS_FLOOR))
         if len(self.zone_loss_ratios) != len(self.zone_groups):
             self.zone_loss_ratios = (1.0,) * len(self.zone_groups)
 
@@ -300,13 +294,7 @@ class ThermalParameters:
         # NOT a restored snapshot -- snapshots.py stores learner payloads,
         # never these fields, so saying so would name the wrong mechanism.
         for name in ("inter_zone_transfer", "window_area"):
-            try:
-                value = float(getattr(self, name))
-            except (TypeError, ValueError):
-                value = POSITIVE_PARAM_FLOOR
-            if not np.isfinite(value) or value < POSITIVE_PARAM_FLOOR:
-                value = POSITIVE_PARAM_FLOOR
-            setattr(self, name, value)
+            setattr(self, name, max(finite_float(getattr(self, name), POSITIVE_PARAM_FLOOR), POSITIVE_PARAM_FLOOR))
         self.zone_groups = tuple(replace(
             g, thermal_mass_kwh_per_k=max(g.thermal_mass_kwh_per_k, THERMAL_MASS_FLOOR),
             slab_mass_kwh_per_k=max(g.slab_mass_kwh_per_k, THERMAL_MASS_FLOOR) if g.emitter_kind == "slab" else 0.0,
@@ -3087,10 +3075,10 @@ class ThermalModel:
         profile = self.params.internal_gains_profile
         if profile is None or hour_of_day is None:
             return self.params.internal_gains
-        try:
-            return float(profile[int(hour_of_day) % 24])
-        except (TypeError, ValueError, IndexError):
+        hour = finite_float(hour_of_day)
+        if hour is None or len(profile) != 24:
             return self.params.internal_gains
+        return finite_float(profile[int(hour) % 24], self.params.internal_gains)
 
     def update_ecl110_displace_state(
         self,

@@ -175,6 +175,12 @@ class IrradianceSeries:
 _EMPTY = IrradianceSeries(times=(), values=(), resolution=timedelta(hours=1))
 
 
+def coordinate(latitude: Any, longitude: Any) -> tuple[float, float] | None:
+    """A place to ask for, or ``None`` where either half is no finite number."""
+    lat, lon = finite_float(latitude), finite_float(longitude)
+    return None if lat is None or lon is None else (lat, lon)
+
+
 def _parse_block(
     block: dict[str, Any], variable: str, max_value: float = _MAX_PLAUSIBLE_GHI
 ) -> IrradianceSeries:

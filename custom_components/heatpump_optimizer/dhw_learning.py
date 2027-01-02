@@ -17,7 +17,6 @@ freeze reason that is returned to the caller instead of written onto it.
 from __future__ import annotations
 
 import logging
-import math
 from collections.abc import Awaitable, Callable, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
@@ -38,6 +37,8 @@ from .const import (
     DHW_DAYTYPE_BLEND_K,
     DOMAIN,
     finite_float,
+    finite_floats,
+    stored_count,
 )
 from .drift import opens_day, utc_elapsed_seconds
 from .fabric_learning import StandbyDecay, sensor_changed
@@ -270,15 +271,14 @@ class StandbyCooling:
 
     def load(self, stored: dict[str, Any]) -> None:
         """Restore the rate and its sample count from the profile store."""
-        rate = stored.get("cooling_rate")
-        if rate is None or self.superseded(stored):
+        if stored.get("cooling_rate") is None or self.superseded(stored):
             return
-        try:
-            self.apply(float(rate))
-            self.samples = max(0, int(stored.get("cooling_samples", 0)))
-        except (TypeError, ValueError, OverflowError) as err:
-            _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
+        rate, samples = finite_float(stored["cooling_rate"]), stored_count(stored.get("cooling_samples", 0))
+        if rate is None or samples is None:
+            _LOGGER.debug("Could not load learned DHW cooling rate: %r is no rate with a count", stored["cooling_rate"])
             return
+        self.apply(rate)
+        self.samples = samples
         _LOGGER.info(
             "Loaded learned DHW tank cooling rate %.2f °C/h (%d samples)",
             self.rate,
@@ -456,15 +456,10 @@ class DhwProfileLearner:
         one -- the clip after the division moves the mean again -- so where
         that pass misses mean 1, the scale is solved for instead.
         """
-        try:
-            # R5-D1-05 (#1296): ``np.clip`` clamps +-inf and propagates NaN, so a
-            # non-finite hour from a corrupt store quarantines the whole profile to
-            # the default, like a length mismatch.
-            usable = len(profile) == 24 and all(math.isfinite(v) for v in profile)
-        except (TypeError, ValueError, OverflowError):
-            usable = False
+        # An unreadable hour quarantines the whole profile to the default, like a length mismatch.
+        hours = finite_floats(profile) or ()
         lo, hi = DHW_PROFILE_MIN_INTENSITY, DHW_PROFILE_MAX_INTENSITY
-        raw = np.clip(np.asarray(profile if usable else self._params().dhw_hourly_draw_pattern, dtype=float), lo, hi)
+        raw = np.clip(np.asarray(hours if len(hours) == 24 else self._params().dhw_hourly_draw_pattern, dtype=float), lo, hi)
         avg = float(np.mean(raw))
         out = raw if abs(avg - 1.0) <= 1e-12 else np.clip(raw / avg, lo, hi)
         if abs(float(np.mean(out)) - 1.0) > 1e-12:
@@ -541,12 +536,9 @@ class DhwProfileLearner:
         # rollback would blend a rolled-back pool with un-rolled-back
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
-        rate = profile.get("cooling_rate")
+        rate = finite_float(profile.get("cooling_rate"))
         if rate is not None and not self.standby.superseded(profile):
-            try:
-                self.standby.apply(float(rate))
-            except (TypeError, ValueError):
-                pass
+            self.standby.apply(rate)
 
     def _restore_daytypes(self, source: dict[str, Any], *, reset_missing: bool) -> None:
         """Restore the #18 day-type profiles and their day counts.
@@ -563,10 +555,7 @@ class DhwProfileLearner:
                 setattr(self, key, self.hourly_profile.copy())
             else:
                 continue
-            try:
-                self.daytype_samples[idx] = max(0, int(source.get(f"{key}_samples", 0)))
-            except (TypeError, ValueError, OverflowError):
-                self.daytype_samples[idx] = 0
+            self.daytype_samples[idx] = stored_count(source.get(f"{key}_samples")) or 0
 
     def apply_draws(self, draws: dict[str, Any]) -> None:
         """Restore the draw statistics, from the store or a learner snapshot."""

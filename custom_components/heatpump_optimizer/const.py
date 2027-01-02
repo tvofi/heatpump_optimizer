@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import sys
 import re
 from numbers import Real
 from typing import Any, Final, NamedTuple, overload
@@ -1662,8 +1663,34 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
 
 
 def typed_number(value: Any) -> int | float | None:
-    """``value`` where it is an int or a float, else None: a seam that parses neither text nor other types."""
-    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+    """``value`` where it is a finite int or float, else None: a seam that parses neither text nor other types."""
+    if type(value) is float or type(value) is int:  # most values, in one comparison: NaN, an infinity and an int past a double fail it
+        return value if -sys.float_info.max <= value <= sys.float_info.max else None
+    return value if isinstance(value, (int, float)) and finite_float(value) is not None else None
+
+
+def typed_int(value: Any) -> int | None:
+    """``value`` where it is a whole number and not a ``bool``, else None."""
+    number = typed_number(value)
+    return number if isinstance(number, int) else None
+
+
+def finite_floats(raw: Any) -> list[float] | None:
+    """``raw`` as a list of finite floats, or None: not a list, or one element is no number."""
+    if not isinstance(raw, list):
+        return None
+    values = [float(number) for v in raw if (number := typed_number(v)) is not None]
+    return values if len(values) == len(raw) else None
+
+
+def stored_count(raw: Any) -> int | None:
+    """A stored sample count a fold could have written, else None (D1-s2-03).
+
+    A count past int64 wedges the published state's ``np.isfinite`` on every cycle, across
+    restarts. No fold reaches 2**31 in a lifetime, so past it the count is corrupt, not evidence.
+    """
+    count = finite_float(raw)
+    return int(count) if count is not None and count.is_integer() and 0 <= count <= 2**31 else None
 
 
 def same_setting(stored: Any, posted: Any) -> bool:

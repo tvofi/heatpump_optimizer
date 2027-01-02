@@ -545,7 +545,8 @@ def f16(T):
                     if n.name in owners:
                         out.append(site("F16_small_rules", file, n, sym, False, "the owner"))
                         continue
-                    shaped = "finite_float(" in body or ("isfinite" in body and "bool" in body)
+                    # typed_number is finite_float less text: both refuse NaN, inf and bool.
+                    shaped = "finite_float(" in body or "typed_number(" in body or ("isfinite" in body and "bool" in body)
                     out.append(site("F16_small_rules", file, n, sym, not shaped,
                                     "refuses NaN, inf and bool as finite_float does" if shaped
                                     else "answers `finite number?` without finite_float's NaN/inf/bool refusal"))

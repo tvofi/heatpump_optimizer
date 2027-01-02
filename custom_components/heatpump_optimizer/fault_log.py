@@ -35,7 +35,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
-from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
+from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX, finite_float
 from .entry_config import EntryConfig
 from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
 from .store import QuarantiningStore, load_mapping, save_held
@@ -158,10 +158,7 @@ def flag_text(entity_id: str, state: str) -> tuple[str, str | None] | None:
     flag = parse_bool(state, strict=not is_flag_domain(entity_id))
     if flag is None:
         return None
-    try:
-        number: float | None = float(state)
-    except (TypeError, ValueError):
-        number = None
+    number = finite_float(state)
     source = "bitmap" if number is not None and number.is_integer() else "flag"
     if not flag:
         return (source, None)
@@ -186,10 +183,10 @@ def loaded(raw: Any, now_s: int) -> Log:
     episodes = [list(row) for row in raw.get("episodes") or () if len(row) == 4][-EPISODES_MAX:]
     opened = raw.get("open")
     return Log(
-        since_s=int(raw.get("since_s", now_s)),
+        since_s=raw.get("since_s", now_s),
         source=raw.get("source"),
         episodes=episodes,
-        dropped=int(raw.get("dropped", 0)),
+        dropped=raw.get("dropped", 0),
         open=list(opened) if isinstance(opened, list) and len(opened) == 2 else None,
         codes={k: list(v) for k, v in (raw.get("codes") or {}).items() if len(v) == 3},
     )
