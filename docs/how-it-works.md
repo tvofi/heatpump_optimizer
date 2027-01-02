@@ -1638,9 +1638,11 @@ against that:
   wrong in one direction is not noise; one day back inside clears it. A day on
   which too few promises could be checked neither counts nor clears.
   Only promises over dark hours with the room at least 6 °C above outdoors
-  count, as for the heat loss learner, and none that a stove, an open window,
-  a boost or a fault fell within. On a day with too few of them, the promises
-  one hour ahead can still show the model to be wrong, but not that it is right.
+  count, and none that a stove, an open window, a boost, a fault, or leaving or
+  coming home fell within. An hour is dark by the measured sun, or, without a
+  sun sensor or Open-Meteo, when the sun is below the horizon at home. On a day
+  with too few of them, the promises one hour ahead can still show the model to
+  be wrong, but not that it is right.
   They are the only ones used where the integration does not run the pump or the
   pump's draw does not follow what is asked. Two weeks on end without a judged
   day clear the alarm.

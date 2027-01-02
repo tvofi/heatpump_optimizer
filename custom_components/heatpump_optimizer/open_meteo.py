@@ -46,6 +46,7 @@ from typing import Any, Awaitable, TypedDict
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.sun import is_up
 
 from .const import (
     OPEN_METEO_FORECAST_URL,
@@ -58,6 +59,7 @@ from .const import (
 )
 from .drift import stored_instant, utc_instant, utc_step_starts
 from .replay_doc import MAX_COORDINATE_DECIMALS
+from .thermal_model import is_sunlit_interval
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -521,6 +523,12 @@ class OpenMeteoSolar:
             else None,
             "consecutive_failures": self._failures,
         }
+
+
+def is_dark(hass: HomeAssistant, now: datetime, irradiance: float | None) -> bool:
+    """Whether no sun warms the house now: by the measured ``irradiance``, and where there is
+    none (``None``: no source, or a lost one) by the sun being down at home."""
+    return not (is_up(hass, now) if irradiance is None else is_sunlit_interval(irradiance))
 
 
 def overlay_humidity_snow(
