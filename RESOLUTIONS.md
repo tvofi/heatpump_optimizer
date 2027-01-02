@@ -1,7 +1,6 @@
 # R13 batch 0 (two stacked branches): resolutions, per member, for its reviewer
 
-Base: origin/main 054dccdb97f + pull request 5800 (4c865d50d183).
-A: handoff-wip/r13-removal-main 7132885a52d. B: handoff-wip/r13-batch-0 128cf734628 (on A).
+Heads as in RESULT.md. A carries main at 496db1b2b42b.
 
 ## assistant-removal 0b422d248b (A, be96af0db1b)
 - tests/features_surface.py: both sides appended a section before the final exit. Kept both: pull request 5800's "D1-s2-71 (#5143)" section first, then "R13-ASSISTANT-REMOVAL: a home that used the assistants updates"; one sys.exit.
@@ -22,3 +21,11 @@ A: handoff-wip/r13-removal-main 7132885a52d. B: handoff-wip/r13-batch-0 128cf734
 
 ## Files two members share, merged without conflict
 tests/card.mjs (drawings, helpers), tests/card_browser.mjs, the card script, tests/features_surface.py (helpers' checks beside both appended sections). Read as merged hunks, not every line of each file.
+
+## Later merges into B
+- away-time a54fecf47e15 (60ba2a16cd78): tests/card.mjs, both new blocks kept whole, one closing brace added.
+- card-helpers 512df56888d5 (cap repair); the removal at 10015bdef140, aaf8770bb7fc and 7ed87f564039: no hand conflict.
+
+## D: solve-inputs d5d752131fcc on B
+No hand conflict. closures.json merged as sets; structure_budgets.json by the ledger driver, which wrote
+seam_cut_total 270 where the joined tree counts 273 (the removed cuts overlap): recorded as 273 in 4a1669686e63.
