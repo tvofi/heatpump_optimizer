@@ -22,7 +22,7 @@ carrying a second copy that would drift from it.
 
 ## The seven
 
-All in `.claude/workflows/policy_lint.mjs`'s acceptance, over two days. Each
+All in `tools/policy/policy_lint.mjs`'s acceptance, over two days. Each
 subject is the commit that repaired the one above it, which is why the list
 reads as one defect being chased rather than seven unrelated ones. None of these
 SHAs is reachable from `main`: the first six squash-merged as #614 and the last
@@ -111,7 +111,7 @@ Formula and units: `dev/governance/rules/defect-root-cause.md` ("The cost test")
 
 ## Decision
 
-Build `.claude/workflows/policy_lint_mutants.mjs`: for each name in production's
+Build `tools/policy/policy_lint_mutants.mjs`: for each name in production's
 `CORPUS_CHECK_NAMES`, empty that function's return, run the REAL acceptance, and
 demand a refusal. #683 added a second enumeration on the same terms --
 `LOOP_CHECK_NAMES`, the record mode's checks -- and with it one arm that is not

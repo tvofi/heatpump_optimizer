@@ -17,7 +17,7 @@ Read the linked canonical rule file before acting on paths matching its `paths:`
 # Antigravity Harness Adapter for `tvofi/heatpump_optimizer`
 
 - **Master entrypoint**: `{repo}/CLAUDE.md` (`{ref}`); this rule is auto-synced from it.
-- **Shell & seat env**: Antigravity has no `CLAUDE_ENV_FILE` and runs zsh. Wrap orchestrator commands with `bash tools/audit/seat/hpo_exec.sh <cmd>` (or `$HPO_PLUGIN_ROOT/scripts/hpo_exec.sh`; prepends `$HOME/.local/state/hpo/bin` Python 3.14/shims, exports `HPO_STATE_DIR` and `tvofi` noreply git identity, runs in bash).
+- **Shell & seat env**: Antigravity has no `CLAUDE_ENV_FILE` and runs zsh. Wrap orchestrator commands with `env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh <cmd>`, `<id8>` the first 8 characters of this conversation's id (prepends `$HOME/.local/state/hpo/bin` Python 3.14/shims, exports `HPO_STATE_DIR` and `tvofi` noreply git identity with the session's hash, runs in bash).
 - **Shared state & overlays (used as-is)**: `S={state_dir}` — `overlays/overlays.sh`, `beatd`, `tick_loop`, `beat_extras`, `resume-sync`, `loop-watchdog`, `s9/wake.sh`, `r11/proto/*`, and owner rulings index `$HPO_MEMORY_INDEX`.
 - **Antigravity skills**: load `hpo-orchestrator` (orchestrator contract + Antigravity wake/subagent/train runbook), `hpo-steward` (PR CI/review stewardship), and `hpo-policy-rules` (all canonical rules from `dev/governance/rules/`).
 - **Hooks active**: `hooks.json` enforces `pre-bash.sh`, `hpo-main-checkout-guard.sh`, `pre-edit.sh`, `stop-selfcheck.sh`, owner-only DX0 isolation, and auto-sync from `CLAUDE.md`.
