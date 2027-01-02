@@ -359,6 +359,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "vent_cusum/reference_cov": _ABSENT, "vent_cusum/reference_cov/#": Domain(
             "real", -REFERENCE_PRIOR_COV, REFERENCE_PRIOR_COV, whole=_REFIT),
         "immersion_events/#": _AT,
+        "moisture_mean": _ABSENT, "moisture_mean/#": Domain("real", 0.0, whole="the next humidity reading starts the mean anew"),
         "snow_accum_cm": _Z, "snow_accum_last": _AT0, "last_heavy_snow": _AT0,
         "capacity_envelope/~": Domain("int"), "capacity_envelope/*/0": Domain("real", _POS, whole=_BUCKET),
         # The capping samples: 0 for a bucket only a measured floor has

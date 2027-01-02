@@ -15158,7 +15158,7 @@ _FR_FACTS = {
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
         "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
-        "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
+        "snow_accum_last", "last_heavy_snow", "freq_fallback", "moisture_mean", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
     "dhw_profile": set(), "dhw_draws": set(), "price_model": set(), "duty_switch": set(),

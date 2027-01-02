@@ -162,7 +162,8 @@ class PowerLimit:
     def follow(self, hass: Any, entry: Any, config: EntryConfig, facts: Callable[[], Facts],
                refresh: Callable[[], Coroutine[Any, Any, None]]) -> None:
         """Hear every write of the limit's source, and refresh where the plan in force cannot wait with it."""
-        if not config.power_limit_entity or getattr(entry, "async_on_unload", None) is None:
+        on_unload = getattr(entry, "async_on_unload", None)
+        if not config.power_limit_entity or on_unload is None:
             return
         later: list[Callable[[], None]] = []
 
@@ -187,8 +188,8 @@ class PowerLimit:
             later.clear()  # the timer that calls is spent
             _changed(now)
 
-        entry.async_on_unload(async_track_state_change_event(hass, [config.power_limit_entity], _changed))
-        entry.async_on_unload(_drop)
+        on_unload(async_track_state_change_event(hass, [config.power_limit_entity], _changed))
+        on_unload(_drop)
         self._judge = lambda: _judged(facts()._replace(solving=False))
 
 
