@@ -8439,15 +8439,15 @@ try:
         }
         for h in range(48)
     ]
-    _solve_calls = []
-    _solve_series = _solve_coord._mold_floor_series
+    _solve_used = []
+    _solve_series, _solve_build = _solve_coord._mold_floor_series, _solve_coord._solve_record
 
-    def _record_solve_series(outdoor, *cap):
-        floors = _solve_series(outdoor, *cap)
-        _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
-        return floors
+    def _solve_recorded(*args):
+        record = _solve_build(*args)
+        _solve_used.append(record.inputs.limits.min_temp_floors)  # what the solver is handed, its cap included
+        return record
 
-    _solve_coord._mold_floor_series = _record_solve_series
+    _solve_coord._solve_record = _solve_recorded
 
     async def _solve_once():
         await _solve_coord._update_current_state()
@@ -8455,8 +8455,6 @@ try:
         _solve_coord.data = _solve_coord._build_data_dict()
 
     asyncio.run(_solve_once())
-    _solve_used = [floors for outdoor, floors in _solve_calls if len(outdoor) > 1]
-    _solve_calls.clear()
     _solve_entity = binary_sensor.MoldFloorBreachBinarySensor(
         _solve_coord, FakeEntry(data=_solve_config)
     )
