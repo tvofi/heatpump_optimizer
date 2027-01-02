@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.rise_start_c RETURN_DEL a0df2a71",
+  "killed_by": "tests/features_model.py",
+  "old": "        return self._previous[tank][1] if tank in self._previous else now_c",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

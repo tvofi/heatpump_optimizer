@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:max_pump_rise CMP_BOUND e0c51a5d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if capacity <= 1e-6:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if capacity < 1e-6:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

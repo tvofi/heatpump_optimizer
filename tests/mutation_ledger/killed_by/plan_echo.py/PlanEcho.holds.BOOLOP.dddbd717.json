@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:PlanEcho.holds BOOLOP dddbd717",
+  "killed_by": "tests/features_model.py",
+  "old": "        return (self.echo is not None or self.restore_due) and not install.reads_cop",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (self.echo is not None or self.restore_due) or not install.reads_cop`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

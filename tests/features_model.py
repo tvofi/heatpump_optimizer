@@ -17058,6 +17058,21 @@ R.check("the bounds are inclusive: a walk of 0.3, a share 0.12 from where it sto
         _cl_bound == [True, False, True, False, True, False, True, False]
         and _cl_met == [(True, True, False), (True, False, True), (False, False, True), (False, False, True), (True, True, True)]
         and _cl_take(_cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07), 1.0, 1.0, 1.0, _cl_drew), f"{_cl_bound} {_cl_met}")
+_cl_low, _cl_high = math.log(_tr_const.COP_SCALE_MIN), math.log(_tr_const.COP_SCALE_MAX)
+_cl_edges = [_cl_pe.PlanEcho(scale=s, rows=25, began=b) for s, b in (
+    (_cl_low + 0.01, _cl_low + 0.01), (_cl_high - 0.01, _cl_high - 0.01), (_cl_high - 0.015, _cl_high - 0.015))]
+_cl_edges = [(w._judge(), w.reseeded, w.echo is not None)[1:] for w in _cl_edges]
+_cl_mid = _cl_pe.PlanEcho(scale=0.25, ratio=0.2, rows=25, began=0.0)
+_cl_mid._judge()
+_cl_just = _cl_pe.PlanEcho(rows=30)
+_cl_just._mean(0.0, 0.06, 0.0)
+R.check("... a mean within 1 % of a clamp stands at it; a share that goes with its walk leaves the walk be, and a step of just 0.06 is a fold's",
+        _cl_edges == [(True, False), (True, False), (False, False)] and (_cl_mid.began, _cl_mid.rows) == (0.0, 25) and _cl_just.rows == 31, f"{_cl_edges} {_cl_mid} {_cl_just}")
+_cl_nought = _cl_pe.PlanEcho()
+_cl_nought.feed(1.0, 1.0, 0.0, 2.0, 6.0, _cl_plain)
+_cl_below = _cl_pe.PlanEcho.from_dict({"echo": {"scale": 0.1, "ratio": 0.1, "rows": -3, "last": 0.0, "share": 0.0, "spread": -1.0}})
+R.check("no ask at all reads as the least one, and a stored count or scatter under nought as none",
+        abs(_cl_nought.ratio - math.log(2e6)) < 1e-9 and (_cl_below.rows, _cl_below.spread) == (0, 0.0), f"{_cl_nought} {_cl_below}")
 _cl_hand = [_cl_pe.PlanEcho() for _ in range(3)]
 _cl_set = [_cl_fed(w, [(1.0, 0.95)] * 30 + [(s, 0.95)]) and w.rows for w, s in zip(_cl_hand, (math.exp(0.061), math.exp(0.059), math.exp(-0.061)))]
 R.check("a scale another hand set starts the watch over; no fold moves it that far", _cl_set == [1, 31, 1], f"{_cl_set}")
@@ -17114,6 +17129,11 @@ _cl_scaled = _cm_model("-7 7\n35 4.5 7.0\n55 3.2 4.3\n", cop_scale=1.6)
 R.check("... and under a learned scale: 4.5 x 1.6 at -7 C stands under 7.34, 7.0 x 1.6 at 7 C is cut to 11.01",
         abs(_cl_scaled.compute_cop(-7.0) - 7.2) < 1e-9 and abs(_cl_scaled.compute_cop(7.0) - 308.15 / 28.0) < 1e-9,
         f"{_cl_scaled.compute_cop(-7.0)} {_cl_scaled.compute_cop(7.0)}")
+_cl_least, _cl_ideal = _cm_model("-7 7\n35 1.0 1.2\n55 1.0 1.1\n", cop_scale=0.5), float(_cm_law.carnot_cop(55.0, -20.0))
+_cl_drawn = _cm_law.parse_map(f"-20 20\n20 7.32 9.99\n55 {_cl_ideal!r} 8.0\n")
+_cl_line = _cm_law.map_cop(_cl_drawn, -20.0, 40.0, 7.0), _cm_law.carnot_cop(40.0, -20.0)
+R.check("... a map's own figure may stand at Carnot and the line between two such is cut to it; a learned scale takes none under the resistive 1.0",
+        _cl_drawn.cop[1][0] == _cl_ideal and _cl_line[0] == _cl_line[1] and [_cl_least.compute_cop(o) for o in (-7.0, 7.0)] == [1.0, 1.0], f"{_cl_line}")
 _cl_wild = (np.nan, np.inf, -np.inf)
 _cl_hot = _cm_model(cop_flow_carnot=True)
 _cl_floor = {(o, f): _cl_hot.compute_cop(o, flow_temp=f) for o, f in [(x, 40.0) for x in _cl_wild] + [(2.0, np.inf), (np.inf, np.inf)]}
