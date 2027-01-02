@@ -13,7 +13,7 @@ Run on the install's own Home Assistant box. It reads, and only reads:
   MySQL/MariaDB through the driver the Home Assistant container ships
   (``MySQLdb``, else ``pymysql``), found at run time, in a read-only session.
   The URL's credentials are never printed, logged or written: the recorder is
-  named as ``scheme://host/database``;
+  named only by its kind (MySQL/MariaDB or SQLite database);
 * ``<config>/.storage/core.config_entries`` -- this integration's entry;
 * ``<config>/.storage/core.entity_registry`` -- the entities it publishes;
 * ``<config>/.storage/core.config`` -- the instance's time zone.

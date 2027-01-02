@@ -98,7 +98,7 @@ def bot(r):
 
 def own_completion(w, rid, fn):
     """#3885 L3 W2: the first sweep leaves run `rid`'s unfinished gate; `fn` finishes it, and the sweep of
-    its own completion runs. Returns the first sweep's (posts, sleeps, out), then the second's posts."""
+    its own completion runs. Returns the first sweep's (posts, sleeps, out), then both sweeps' accumulated posts."""
     rc, out = w.sweep()
     first = (list(w.posts), list(w.sleeps), out)
     fn(w)

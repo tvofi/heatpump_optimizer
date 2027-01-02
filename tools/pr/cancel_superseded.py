@@ -750,7 +750,7 @@ def self_test() -> int:
         EVENTS = saved
     check("sweep mutant: without the event filter the push run IS cancelled (the arm detects it)",
           91 in mutant, True)
-    # sweep, pinned arm by arm (each names the mutant it kills).
+    # sweep, pinned arm by arm.
     check("sweep: a run at an older head with a HIGHER id than the live head's run is never cancelled",
           sw(runs=sruns + [_r(110, S_OLD, branch=sb)])["cancel"], [101, 102])
     done = _r(96, S_OLD, status="completed", branch=sb)

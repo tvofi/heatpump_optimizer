@@ -274,7 +274,7 @@ mkcase() { # name head first-line
   printf '{"state": "open", "head": {"sha": "%s"}}' "$2" > "$d/pr.json"
   printf '%s\nevidence: /private/tmp/x/review-%s\nRESULT merge clean\n' "$3" "$1" > "$d/seat/verdict.md"
 }
-run() { # name args... ; the last arg defaults to the case's own verdict file
+run() { # name args...
   local d="$W/$1"; shift
   ( export STUB="$d" PATH="$W/bin:$PATH" TMPDIR="$d/tmp" HPO_IDENTITY_DIR="${IDDIR:-$W/id}"
     cd "$R" || exit 2

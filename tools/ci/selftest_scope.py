@@ -32,6 +32,7 @@ Per gated step it records:
   probes  repo paths a process stat'ed, tested or failed to open -- a file
           added or deleted there changes what the step sees;
   dirs    tracked directories a process listed;
+  git     git queries whose output can change what the step sees;
   index   whether a process opened the git index (it reads the file list);
   objects whether a process opened the object store (it reads committed
           content of paths no trace names);

@@ -7,7 +7,8 @@
 #   is-shallow-repository   A shallow clone answers "no common ancestor" to
 #                           `git merge-base origin/main HEAD`, and every scoped
 #                           command then measures against nothing. The fiction
-#                           is SILENT (HANDOVER trap 11), which is what makes it
+#                           is SILENT (HANDOVER.md: "A shallow clone turns
+#                           'commits ahead' into fiction"), which is what makes it
 #                           worth a line at session start rather than a rule.
 #   merge.claimnotes.driver .gitattributes routes the two claim files to
 #                           env_drift.merge_claim_file. The routing is tracked;
@@ -33,7 +34,7 @@
 #                           flag: CI restores tools/audit/*.sh from main
 #                           before it runs this hook's self-test, so a hook
 #                           calling a flag its own PR adds there fails CI.
-#   being BEHIND main       The fifth and sixth lines, and the trap the other
+#   being BEHIND main       The fourth and fifth lines, and the trap the other
 #                           three could not see (#1148). They were all present
 #                           and all green while an orchestrator checkout sat
 #                           **409 commits behind origin/main for 51 hours**

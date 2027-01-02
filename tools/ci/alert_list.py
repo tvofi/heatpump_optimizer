@@ -174,7 +174,7 @@ EMPTY = {12: sarif(), 11: sarif()}
 
 def world(analyses, sarifs, alerts, alerts_base=(), fail=(), limited=(), base_fails=False):
     """get(path, params, headers) over one fixture. Refuses (422/400) a listing without the
-    pinned sort/direction, an alert read carrying a ref, and a SARIF read without Accept."""
+    pinned sort/direction or an alert read carrying a ref; returns 404 for a SARIF read without Accept."""
     def get(path, params=None, headers=None):
         params = params or {}
         if any(f in path for f in fail):

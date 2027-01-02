@@ -819,8 +819,8 @@ def self_test() -> int:
         ro = reset(reviews=[rv(line())], paths=OP); ro[f"repos/{R}/pulls/{PR}/reviews"] = "ERR"
         st(chk()[0], 1, "class O REFUSE: the review list unreadable")
         ro[f"repos/{R}/pulls/{PR}/reviews"] = {"not": "a list"}; st(chk()[0], 1, "class O REFUSE: a review list that is no list of pages")
-        # The four existing writers under the owner's account, each body produced
-        # by the writer itself, never copied here.
+        # The existing owner writers: owner_body and _agent_approval_body are called
+        # directly; _post_carry's carry line is appended inline below.
         sh = real_run(["bash", "-c", 'eval "$(sed -n \'/^owner_body() {/,/^}/p\' "$1")"; owner_body "$2" "$3" "in force (scope all)"',
                        "x", str(ROOT / "tools/audit/seat/merge_pr.sh"), H, str(MID)], capture_output=True, text=True).stdout
         st(bool(sh) and str(MID) in sh, True, "merge_pr.sh's owner_body was called and produced a body")

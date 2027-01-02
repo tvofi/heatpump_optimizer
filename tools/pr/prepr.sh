@@ -5573,8 +5573,7 @@ if [ -n "$BODY" ] && [ "$BODY" != "--self-test" ]; then
   # number is not in the list it was given, and this script gave it none -- so
   # `Closes #N`, which `dev/governance/roles/fixer.md` step 7 REQUIRES of a fix
   # body, made the pre-PR gate exit non-zero with nothing wrong. CI does not
-  # catch that in either direction: `pr-contract` runs the same script as
-  # `preflight.sh ... || true`, so the check binds nowhere. Found by the first
+  # catch that in either direction when pr-contract runs the same script. Found by the first
   # body in twenty merges to carry a closing keyword. The list is now derived
   # as pr-contract derives it (`preflight_body`), so a hand-passed number can
   # no longer pass here a keyword CI refuses.
@@ -5670,9 +5669,7 @@ if [ -n "$BODY" ] && [ "$BODY" != "--self-test" ]; then
   # pr-body, fed every red a PUSHED commit of this branch carries -- the fix
   # reviewer's root-cause trigger (defect-root-cause.md), moved to push time,
   # where repairing it is one body edit instead of a review round (#1860). It
-  # runs after 7b because it reads the remote head ref 7b derives -- fetched
-  # now (`reds_head_sha` above), never 7b's unfetched mirror -- and needs the
-  # path list pr-body derived: without one the body check it feeds was not
+  # needs the path list pr-body derived: without one the body check it feeds was not
   # run, and the arm says so rather than feeding it nothing.
   # The read ran at step 1a2, before the slot (P351); this prints its answer.
   case "$EARLY_REDS_RC" in

@@ -725,7 +725,7 @@ def si_symbol(mod, dotted):
 
 
 def si_gate(mod, spec):
-    """A row or axis gate as a callable on an install, by its declared kind (k1-k3, k5)."""
+    """A row or axis gate as a callable on an install, by its declared kind (k1-k3, k5, k6)."""
     kind = spec.get("kind")
     if kind == "k1":
         fn, none = si_symbol(mod, spec["call"]), spec.get("true_when") == "none"

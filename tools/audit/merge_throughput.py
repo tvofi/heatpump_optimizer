@@ -408,7 +408,7 @@ def self_test() -> int:
 
 
 def bottleneck_self_test() -> int:
-    """The train-log reader's arms (proposal 2): a planted log with two batches,
+    """The train-log reader's arms (proposal 2): a planted log with three batches,
     the skip reasons classed, the running batch not done. Also the null control (a
     log of no batch is UNAVAILABLE, never zero skips) and the literals the
     reader keys on, pinned in the writer, `merge_train.py`."""
@@ -671,8 +671,7 @@ def flow_self_test() -> int:
                    "UNAVAILABLE" in text, text[:400])
 
         # --- #2883: every way a source can fail to be read -------------------
-        # The rule is the module's last line. Each arm below failed at the
-        # reviewed head: a crash, or a numeric zero where a reader had nothing.
+        # Each arm below failed at the reviewed head: a crash, or a numeric zero where a reader had nothing.
         import contextlib
         import io
 
@@ -1058,8 +1057,8 @@ def flow_closed(ctx: FlowCtx, a: datetime, b: datetime):
 def _bus_verdicts(ctx: FlowCtx):
     """(pr, time, kind, class) for every verdict on the bus, oldest first.
 
-    The grammar is `review_strength`'s -- its ref patterns and its
-    PREFIX_RE/VERDICT_RE, imported, never copied. Its `load()` is not used
+    The grammar is `review_strength`'s -- its PREFIX_RE/VERDICT_RE are
+    imported, never copied; the two ref patterns below are literals here. Its `load()` is not used
     because it reads `VERDICT.md` per verdict (the nonce, cloud family and
     model this board does not measure). That is ~900 `git show` calls and
     takes minutes on this repository, which a beat cannot pay per pass. None

@@ -324,9 +324,8 @@ def load_budgets(text: str) -> dict:
 
 
 def load_target(repo: str, rev: str) -> dict | None:
-    """The target file at `rev`, None when it is absent, refused when it is
-    malformed or its anchor is not an ancestor of `rev`: an unreadable target
-    is never no target."""
+    """The target file at `rev`, None when absent, refused when malformed:
+    an unreadable target is never no target."""
     r = _git(repo, "show", f"{rev}:{TARGET_BUDGETS}", check=False)
     if r.returncode != 0:
         return None

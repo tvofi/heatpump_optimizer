@@ -174,7 +174,7 @@ LOCALTUYA = {
 #: its labels are entity ids. A ``hand_shaped`` device is the set a user
 #: configured by hand, marked as such, and its labels are DP numbers.
 #:
-#: The three localtuya-shaped devices stand on the unique-id rule the
+#: The four localtuya-shaped devices stand on the unique-id rule the
 #: generated localtuya fixture records (``local_{device}_{dp}``), read out of
 #: it rather than restated, so ``--write-corpus`` needs no upstream checkout.
 CORPUS = {

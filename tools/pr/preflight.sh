@@ -188,7 +188,7 @@ fi
 #    script runs before a PUSH. A fix reviewer never pushes, and the reviewer is
 #    the seat this defect actually hurt. So the second home is the review seat's
 #    own start-up, and it is carried there rather than left open:
-#    dev/governance/roles/fix-review.md, its `Before step 1:` line, which gives
+#    dev/governance/roles/fix-review.md, which gives
 #    a comparison of the same kind, over dev/governance/roles/, as a command a
 #    reviewer runs by hand.
 set_of() { printf '%s\n' "$1" | sed '/^$/d' | sort -u; }

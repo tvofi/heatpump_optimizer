@@ -5,8 +5,8 @@
     python3 -I tools/ci/ghapi.py --self-test
 
 Every other module under `tools/ci/` is decision code over JSON that takes an
-injected `get`/`post` of exactly these signatures; this is the only module
-there that imports urllib (contract item 2), stdlib only.
+injected `get`/`post` of these signatures. Stdlib only; `ha_typing_bump.py`
+also imports urllib.
 
     get(path, params=None) -> Resp       Resp = (status: int, headers: dict, json)
     get(path, params, headers)           headers: extra request headers (alert_list's

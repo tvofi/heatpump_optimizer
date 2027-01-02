@@ -44,8 +44,8 @@ Usage:
     python3 tools/coverage/partition.py --coverage $W/out/coverage.json --roster $R
 
     --bar F        coverage bar in percent (default 95.0)
-    --roster PATH  wave roster to check for the residual group; required, since the
-                   default path holds no roster
+    --roster PATH  wave roster to check for the residual group; pass explicitly
+                   (the default path holds no roster)
     --self-test    run the refusals against synthetic inputs and exit
 """
 

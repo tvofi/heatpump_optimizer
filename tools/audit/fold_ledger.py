@@ -1151,7 +1151,7 @@ def _self_test_yield(expect):
         links = dict(rules=[f"{R}/rule.md", f"{R}/twin.md", f"{R}/late.md"])
         ledger(LEDGER, C=_entry(["R9 X-1"], **links), Q=_entry(["R9 Q-1"]))
         d5 = commit("move the rule", day(5))
-        # day 6: a second instance, two non-round rows (one by SHA, one with none) and a rule added with them.
+        # day 6: a second instance, three non-round rows, and a rule added with them.
         put(f"{R}/same.md", body("same"))
         links["rules"].append(f"{R}/same.md")
         ledger(LEDGER, C=_entry(["R9 X-1", "R9 X-2"], non_round_instances=[f"{side[:9]} a red", "#12 no sha", "deadbeef0 gone"], **links),

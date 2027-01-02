@@ -169,7 +169,7 @@ def _literals(tree) -> tuple[list[str], list[tuple[str, int, list[str]]]]:
 class TreeIndex:
     """One tree's derivation state, built once and shared by every lane: the
     tracked paths, every directory, the leaf directories, the files by base
-    name, and each module's scan. The five lanes share most of their modules
+    name, and each module's scan. The six lanes share most of their modules
     (custom_components, tests/hastub); scanning them once per lane was 654
     reads and parses of 151 files per `all_paths`."""
 

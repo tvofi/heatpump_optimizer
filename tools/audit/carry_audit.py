@@ -981,7 +981,7 @@ def roster_report(roster: dict, legacy: dict, open_issues: set[int] | None) -> l
 def owner_corpus(repo: Path = ROOT, ref: str | None = None, briefs_dir: str | None = None,
                  ledger: str | None = None) -> list[tuple[str, str]]:
     """Where an owner can hold a finding: every roster group's brief, carry,
-    architect note, resume, findings and files; each O-brief; the ledger;
+    architect note, resume, findings, files and rca; each O-brief; the ledger;
     each carry file."""
     roster = (roster_lib.show_roster(str(repo), ref) if ref else
               roster_lib.load_roster_file(str(repo / roster_lib.roster_path(str(repo)))))
@@ -2059,7 +2059,7 @@ def _self_test() -> int:
     check("P296: a supersede whose new destination is bad stays bad", r["status"] == "bad")
     r = sup_rows("R10-OVER", "Carry: R10-LIVE (item 0badc0de, supersedes R10-OVER)")
     check("P296: a supersede naming another item's id leaves this item bad", r["status"] == "bad")
-    # CARRY 0 / P310: `landed` -- each body item's GROUP carry holds the item id or its source.
+    # CARRY 0 / P310: `landed` -- each body item's GROUP brief or carry holds the item id (carry holds the source).
     Dl_roster = {"groups": [
         {"group": "R10-A", "resume": {"stage": "not-started"}, "brief": "Build the A arm.", "carry": []},
         {"group": "R10-B", "resume": {"stage": "not-started"}, "brief": "Build the B arm.", "carry": []},

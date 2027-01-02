@@ -6,7 +6,8 @@ Rule: the shipped set is the stems of custom_components/heatpump_optimizer/trans
 at the given tree; a hit is a bracketed literal ((), [], {}) in a tracked .py/.js/.mjs file under
 tests/, tools/, custom_components/ or www/ whose every element is a quoted shipped code (or
 '<code>.json'), with two or more elements, missing at least one shipped code. Prints
-`SUBSET <file>:<line> missing=<codes>` and a count line. Exit 0 always (advisory).
+`SUBSET <file>:<line> missing=<codes>` and a count line. Exit 0 on findings
+(advisory); non-zero on bad args or fewer than two catalogues.
 `--diff BASE...HEAD` reads the tree at HEAD (git show) and reports only lines that diff adds:
 the prepr arm, silent on literals a branch did not write.
 """

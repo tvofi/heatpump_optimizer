@@ -351,8 +351,7 @@ for dim in $ISOLATED_DIMS; do
   mkdir -p "$wt/dev/audit/rounds/round${ROUND}/${dim}"
   # A worktree is a real checkout, so this leaves tracked deletions in its status
   # rather than an absent file. That is the honest state and it costs nothing the
-  # gate can see; BASELINE.md below says so, and a finder restoring its tree
-  # around a mutant restores these with it.
+  # gate can see, and a finder restoring its tree around a mutant restores these with it.
   strip_earlier_rounds "$wt"
 done
 

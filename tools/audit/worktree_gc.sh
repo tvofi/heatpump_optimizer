@@ -576,8 +576,8 @@ PY
   st "$(gots failed-move "keep  $D/orch/seat-orph-fail  nondisposable-contents (ev-9)")" 1 "kept naming nondisposable-contents"
 
   # Carries 0 and 1 (R10-CLOSEOUT-INSTRUMENTS). Seat branches map to their topic's
-  # pull request on fix/<topic>; every removal arm keeps a worktree a process
-  # stands in; plain repo copies in a seat of a merged topic go; the seats root
+  # pull request on fix/<topic>; worktree removal arms keep a worktree a process
+  # stands in (orphan-seat scratch rm -rf does not call cwd_free); plain repo copies in a seat of a merged topic go; the seats root
   # is a colon-separated list.
   mkcase seatb; build seatb
   D="$W/seatb"; mkdir -p "$D/orch2" "$D/live"
@@ -764,8 +764,8 @@ head_on_remote() {
 
 # 0 when no live process holds the worktree and it may go; otherwise prints the
 # keep line (HELD_WAY, or cwd-unread when lsof or ps cannot say) and returns 1.
-# Every removal arm asks it: a worktree a process stands in, reads through
-# `git -C`, or has open goes on no arm.
+# Worktree removal arms ask it: a worktree a process stands in, reads through
+# `git -C`, or has open goes on no worktree arm (orphan-seat rm -rf skips it).
 cwd_free() { # wt-path real-path
   cwd_inside "$2"
   case $? in
@@ -948,7 +948,7 @@ classify() {
   if [ ! -d "$wt" ]; then printf 'keep  %s  missing\n' "$wt"; KEPT_N=$((KEPT_N+1)); return 0; fi
 
   if [ "$has_branch" -eq 1 ]; then
-    # Class A: a branch worktree goes only on an API-read MERGED pull request.
+    # Class A: a branch worktree goes on an API-read MERGED PR, or a merged/closed fix/<topic> PR below.
     state=$(pr_state_of "$branch")
     topic=0
     case "$state" in

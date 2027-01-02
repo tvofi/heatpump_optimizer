@@ -371,7 +371,7 @@ def judging(run: dict) -> bool:
 
 
 def waits_on(run_id: int, run: dict) -> bool:
-    """Whether a non-code run waits on `run` at its head: an earlier run, or a code run of any id."""
+    """Whether a non-code run waits on `run` at its head: an earlier run, a run with an unparseable title, or a code run of any id."""
     t = parse_title(run.get("title") or "")
     return run["id"] != run_id and (run["id"] < run_id or t is None or t[0] == "code")
 

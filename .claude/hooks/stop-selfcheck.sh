@@ -90,7 +90,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # touches the wrapper that reads the payload, asks git what changed and turns
   # a red linter into an exit status -- and that wrapper is where pre-edit.sh
   # was inert TWICE with its helpers all green. Without the end-to-end cases, replacing
-  # this file's final `exit 2` with `exit 0` leaves 13 of 13 passing and the
+  # this file's final `exit 2` with `exit 0` leaves every helper case passing and the
   # hook completely inert in production.
   #
   # A scratch repository rather than a seam in production code: the linter is a

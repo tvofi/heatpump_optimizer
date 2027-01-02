@@ -976,8 +976,8 @@ def mutant_preds(root: Path, changed: set[str]) -> list[tuple[str, str]]:
     T3 anchor; dev/audit/rca/R10-RCA-ROOT-CAUSE-DETECTABLE.md). The drivers are
     the ones governance.yml runs; a driver's plant targets are the repository
     paths its source quotes, and the driver itself counts as a target. A diff
-    touching none of them runs nothing, so the standing cost is the 2.3 s the
-    four drivers take, paid only by a diff that can move an anchor.
+    touching none of them runs nothing, so the six drivers run only for a
+    diff that can move an anchor.
     """
     wf = root / ".github" / "workflows" / "governance.yml"
     if not wf.is_file():

@@ -810,8 +810,8 @@ def self_test() -> int:
         check("rollback plant: a self-consistent copy of 16 contexts refuses, no PUT",
               rc == 2 and f.puts == [] and "expected exactly 17" in out, out)
 
-    # THE RULESET-OFF WINDOW (tvofi 2026-10-23, under the R10 mandate): --disable turns
-    # enforcement off for P2b's merge, --enable PUTs [gate] after it, --verify reads main's gate.
+    # THE RULESET-OFF WINDOW (tvofi 2026-10-23, under the R10 mandate): --disable removes
+    # required_status_checks while keeping enforcement active, --enable PUTs [gate] after it, --verify reads main's gate.
     with tempfile.TemporaryDirectory() as td:
         staged = os.path.join(td, "staged.json")
         Path(staged).write_text(json.dumps(ruleset))

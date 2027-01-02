@@ -15,7 +15,7 @@
 // The build is also the check. It exits 1, printing one FAIL line per failure. It fails on a README Documentation row
 // whose file does not exist, or an EXCLUDE entry that is no longer a row. It fails on an image that does not resolve,
 // a relative link to a file that is not tracked, or an anchor to a heading the target page does not have. It also fails
-// on a third-party image or raw-HTML resource (badges render as their words), two documents with one page name, or an
+// on a raw-HTML third-party resource (external Markdown images render as their alt text), two documents with one page name, or an
 // untracked stylesheet. Building zero pages fails too (the anchor).
 import fs from 'node:fs'
 import path from 'node:path'

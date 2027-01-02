@@ -220,7 +220,7 @@ def _is_py314_compatible_url(item: dict[str, Any]) -> bool:
 
 
 def fetch_pypi_release(pkg: str, version: str, *, opener=None) -> dict[str, Any]:
-    """Inspect one PyPI release JSON -> status, wheel/sdist flags, yanked, digests, newest upload."""
+    """Inspect one PyPI release JSON -> status, wheel/py314 flags, yanked, digests, newest upload."""
     code, data = _http_json(f"https://pypi.org/pypi/{pkg}/{version}/json", opener=opener)
     if code != 200 or not isinstance(data, dict):
         return {

@@ -701,7 +701,7 @@ if [ -f "$STUB/prepr-tree" ]; then
 fi
 echo "PRE-PR: stub ok"
 STUB
-# The stub gh: only the open-pull-request query, answered from a fixture.
+# The stub gh: open-pull-request query and auth token, answered from fixtures.
 cat > "$W/bin/gh" <<'STUB'
 #!/bin/bash
 printf 'gh %s\n' "$*" >> "$STUB/log"

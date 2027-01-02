@@ -9,8 +9,8 @@
     python3 -I tools/pr/codeql_scope.py --self-test
 
 `decide` prints one word on stdout, `analyze` or `skip`, and its reason on
-stderr. `.github/workflows/codeql.yml`'s `scope` job runs it once per leg, and
-the leg's init and analyze steps run unless the word is `skip`, so a leg that
+stderr. `ci.yml`'s prelude runs it once per leg and passes `legs` to
+`.github/workflows/codeql.yml`, whose init and analyze steps run unless the word is `skip`, so a leg that
 skips still reports its required `Analyze (<leg>)` context, as `success`.
 
 WHY (O17, 2026-10-18). A pull request whose diff is a roster or a delivery row
@@ -41,9 +41,9 @@ THE RULE, fail-closed in every arm:
     unverifiable chain, an entry without that job, or a changed file under
     `.github/` analyzes. A proof does not analyze what its entries'
     interaction alone could add; main's push run after the merge does;
-  * a leg skips only when EVERY changed file has a suffix on that leg's
-    INERT list -- an allow-list of what the leg's extractor provably never
-    reads, never a list of what it does, so an unknown suffix analyzes;
+  * a leg skips when no changed file is under ANALYZED_PREFIXES, or when
+    every changed file has a suffix on that leg's INERT list -- an allow-list
+    of what the leg's extractor provably never reads, so an unknown suffix analyzes;
   * a file under `.github/` (workflows, CodeQL configuration) analyzes every
     leg: it changes what the analysis is. This file is `.py`, on no leg's
     INERT list, so editing the decision analyzes every leg too;

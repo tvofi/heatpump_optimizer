@@ -10,7 +10,7 @@ Usage: python3 -I tools/audit/product_reads.py operation --ledger TSV [--repo DI
                state is the cell's. A row is `moved` (the check turns FAIL or its detail changes, after a
                write from the site in a pass of the cell's state) or `reached` (a hold site: `log_held` called
                from it in a pass of the cell's state before the ok check); both count. The state is read from
-               the plan the coordinator held at `pump_arbiter.apply` entry, by plain indexing (STATE_TOKENS);
+               the plan the coordinator held at `pump_arbiter.apply` entry, by plain indexing;
                a token with no entry prints `state not recorded`. Each moved write is compared with the plan:
                an indoor set-point against `optimal_setpoints[k]` (`target=plan` or `target=differs`).
   generality   universe `enumerate.py d12-cells --pairs`; a row is `<level cell>\t<source>\t<script>::<check>`.
