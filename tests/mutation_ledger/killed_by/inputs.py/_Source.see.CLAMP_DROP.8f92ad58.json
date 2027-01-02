@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:_Source.see CLAMP_DROP 8f92ad58",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            self.step_kw = min(self.step_kw, abs(kw - self.kw) or math.inf)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.step_kw = (self.step_kw)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
