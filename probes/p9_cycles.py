@@ -2,6 +2,8 @@
 
     python3 p9_cycles.py <tree> <out.jsonl> [part of a name]      then   python3 p9_cycles.py compare <base.jsonl> <head.jsonl>
     ... --save stores.json    at the end every learner gets a learned value and the tree writes its own stores
+    ... --inputs asked.jsonl  what every solve is given, one row a solve
+    ... --tick seconds        what the integration's own clock moves each time it is read (0.001): the computer's speed is no input of a comparison
     ... --open stores.json    the first start finds those stores: an update, where another tree wrote them
 
 The rooms cool, the switch follows the plan's commands and the meter the switch, the tank (where one is read) cools, a reading goes missing now and then.
@@ -11,6 +13,7 @@ import importlib
 import json
 import logging
 import sys
+import time
 from collections import defaultdict
 from dataclasses import fields, is_dataclass
 from datetime import datetime, timedelta, timezone
@@ -50,7 +53,7 @@ if sys.argv[1] == "compare":
 from lib import use  # noqa: E402
 
 tree, out = sys.argv[1:3]
-options = {name: sys.argv[sys.argv.index(name) + 1] for name in ("--save", "--open") if name in sys.argv}
+options = {name: sys.argv[sys.argv.index(name) + 1] for name in ("--save", "--open", "--inputs", "--tick") if name in sys.argv}
 pick = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else ""
 label = use(tree)
 logging.disable(logging.CRITICAL)
@@ -197,6 +200,7 @@ def house(name, cfg):
         hour = now.replace(minute=0)
         coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL", "starts_at": (START + timedelta(hours=h - 2)).isoformat()} for h in range(52)]
         coord._weather_forecast = [{"datetime": (hour + timedelta(hours=h)).isoformat(), "temperature": -4.0 + 0.2 * (h % 7), "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+        wind()
         before = len(hass.services.calls)
         data = asyncio.run(coord._async_update_data())
         coord.data = data
@@ -217,9 +221,44 @@ def house(name, cfg):
         KEPT[name] = {shelf: dict(vars(storage)[shelf]) for shelf in SHELVES}
 
 
+class Clock:
+    """The time module as the integration sees it, its monotonic clock moved by reading it."""
+
+    def __init__(self, tick):
+        self.now, self.tick = 1000.0, tick
+
+    def __getattr__(self, name):
+        return getattr(time, name)
+
+    def monotonic(self):
+        self.now += self.tick
+        return self.now
+
+
+CLOCK = Clock(float(options.get("--tick", 0.001)))
+
+
+def wind():
+    for name, module in list(sys.modules.items()):
+        if name.startswith("heatpump_optimizer") and module is not None:
+            for held in ("time", "_time_mod"):
+                if getattr(module, held, None) is time:
+                    setattr(module, held, CLOCK)
+
+
 worker = Worker()
 cm._ensure_worker = lambda: worker
-cm._run_in_process = lambda fn, args, cancelled=None: fn(*args)
+ASKED = open(options["--inputs"], "w") if "--inputs" in options else None
+
+
+def solved(fn, args, cancelled=None):
+    if ASKED:
+        ASKED.write(json.dumps({"fn": fn.__name__, "args": plain([vars(a) if hasattr(a, "__dict__") and not is_dataclass(a) else a for a in args])}, default=str) + "\n")
+        ASKED.flush()
+    return fn(*args)
+
+
+cm._run_in_process = solved
 with open(out, "w") as handle:
     for n, (hname, (extra, answers)) in enumerate(HOUSES.items()):
         for m, (tname, tank) in enumerate(TANKS.items()):
