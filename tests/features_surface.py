@@ -15892,6 +15892,9 @@ for _hs_i, _hs_p in enumerate((1.0, 3.0)):
     _hs_led.observe_spot_and_settle_savings(_ms_at(1, 1, _hs_i), _hs_p, {"baseline_kw": 1.0, "power": 2.0 - 2 * _hs_i}, 2.0 - 2 * _hs_i, 1.0)
 _hs_got = _hs_parts(_ms_l.build_savings_row(_hs_led, "2026-01", _ms_at(3, 1, 0), line_factor_scale=2.0))
 R.check("a row whose electricity is scaled up scales its cheaper hours the same way", _hs_got == ([4.0, 0.0, 0.0, 0.0], 0.0), str(_hs_got))
+_hs_got = _hs_parts(_hs_month(0.0, 0.5, hours=1, now=_ms_at(3, 1, 0)))
+R.check("a month the thermostat would have drawn nothing in has no mean price: its cost is electricity, not hours",
+        _hs_got == ([0.0, 0.0, 0.0, -0.5], 0.0), str(_hs_got))
 _hs_rows = [_hs_month(1.0, 0.5, wood_heated=True, fuel={"wood": [1.0, None]}), _hs_month(1.0, 0.4)]
 R.check("a month that states no saving has no parts, for fuel without a price and under the meter's floor alike",
         all(r["savings_sek"] is None and not {"cheaper_hours_sek", "cooler_rooms_sek", "less_energy_sek"} & set(r)

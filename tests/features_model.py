@@ -16942,11 +16942,11 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
 
 R.section("R13-HONEST-SAVING: one length of a month")
-from heatpump_optimizer import price_tiles as _hs_tiles, sensor as _hs_sensor  # noqa: E402
-_hs_terms = [_hs_sensor._gap_probe_terms({"dhw_enabled": True}, [draw, 0.0], [1.0], 1.0) for draw in (2.0, 0.0)]
-R.check("the gap advisor's month is the price tiles' month: its hours and its days",
-        getattr(_hs_tiles, "MONTH_DAYS", None) == 30.4 and _hs_tiles.MONTH_HOURS == 30.4 * 24
-        and [t["outdoor_hours"] for t in _hs_terms] == [30.4 * 24 / 2, 0.0], repr(_hs_terms))
+from heatpump_optimizer import dhw_learning as _hs_dhw, price_tiles as _hs_tiles, sensor as _hs_sensor  # noqa: E402
+_hs_terms = [_hs_sensor._gap_probe_terms({"dhw_enabled": True}, draws, [1.0], 1.0) for draws in ([2.0, 0.0], [0.0, 0.0], [])]
+R.check("the gap advisor's month and the hot-water advice's are the price tiles' month: its hours and its days",
+        30.4 == getattr(_hs_tiles, "MONTH_DAYS", None) == getattr(_hs_dhw, "MONTH_DAYS", None) and _hs_tiles.MONTH_HOURS == 30.4 * 24
+        and [t["outdoor_hours"] for t in _hs_terms] == [30.4 * 24 / 2, 0.0, 0.0], repr(_hs_terms))
 _hs_month = [(c["cost_per_day"], c.get("cost_per_month", 0.0)) for c in _sp((None, 0.0))[0]["candidates"]]
 R.check("a candidate's cost per month is its cost per day over the one mean month of 30.4 days",
         len(_hs_month) == 7 and all(abs(month - 30.4 * day) <= 30.4 * 0.005 + 0.005 and month > 0 for day, month in _hs_month), str(_hs_month))

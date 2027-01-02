@@ -26,12 +26,26 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+              "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_name, "1")
 
 HERE = Path(__file__).resolve()
 NEW = ("cheaper_hours_sek", "cooler_rooms_sek", "less_energy_sek")
 T0, LATER = datetime(2026, 1, 1, tzinfo=timezone.utc), datetime(2026, 2, 2, tzinfo=timezone.utc)
+
+
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
 
 
 def settled(ledger, result, prices, surplus, config, thermostat):
@@ -98,7 +112,7 @@ def rows_of(tree, shards, pool):
 def main():
     args = argparse.ArgumentParser()
     args.add_argument("--before", required="--child" not in sys.argv)
-    args.add_argument("--after", default=str(HERE.parents[3]))
+    args.add_argument("--after", default=str(repo_root(HERE)))
     args.add_argument("--jobs", type=int, default=4)
     args.add_argument("--child")
     got = args.parse_args()
