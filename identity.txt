@@ -1,0 +1,24 @@
+winter_cold  one zone   loss x1.00          thermostat booked  116.6, really bought  116.6 kWh heat a day | heat called saved a day (truth 0): planned   -0.0  measured   -0.0  idle   -0.0  carried   +0.0
+winter_cold  one zone   loss x1.15          thermostat booked  116.6, really bought  135.5 kWh heat a day | heat called saved a day (truth 0): planned   -0.0  measured  -18.9  idle   -0.0  carried   -1.2
+winter_cold  one zone   loss x0.87          thermostat booked  116.6, really bought  100.2 kWh heat a day | heat called saved a day (truth 0): planned   +0.0  measured  +16.4  idle   +0.0  carried   +1.0
+winter_cold  one zone   loss x1.00 windows  thermostat booked  116.6, really bought  116.6 kWh heat a day | heat called saved a day (truth 0): planned   -0.0  measured   -0.0  idle   -0.0  carried   +0.0
+winter_cold  two floors loss x1.00          thermostat booked  149.5, really bought  149.5 kWh heat a day | heat called saved a day (truth 0): planned   -0.1  measured   -0.1  idle   -0.1  carried   +0.0
+winter_cold  two floors loss x1.15          thermostat booked  149.5, really bought  173.5 kWh heat a day | heat called saved a day (truth 0): planned   -0.4  measured  -24.1  idle   -0.4  carried   -0.2
+winter_cold  two floors loss x0.87          thermostat booked  149.5, really bought  128.6 kWh heat a day | heat called saved a day (truth 0): planned   +0.1  measured  +20.8  idle   +0.1  carried   +0.2
+winter_cold  two floors loss x1.00 windows  thermostat booked  149.5, really bought  149.5 kWh heat a day | heat called saved a day (truth 0): planned   -0.1  measured   -0.1  idle   -0.1  carried   +0.0
+shoulder     one zone   loss x1.00          thermostat booked   25.3, really bought   21.4 kWh heat a day | heat called saved a day (truth 0): planned   +3.8  measured   +3.8  idle   -1.1  carried   +0.0
+shoulder     one zone   loss x1.15          thermostat booked   25.3, really bought   29.8 kWh heat a day | heat called saved a day (truth 0): planned   +4.3  measured   -4.5  idle   -0.8  carried   -0.6
+shoulder     one zone   loss x0.87          thermostat booked   25.3, really bought   14.1 kWh heat a day | heat called saved a day (truth 0): planned   +3.4  measured  +11.1  idle   -1.5  carried   +0.5
+shoulder     one zone   loss x1.00 windows  thermostat booked   25.3, really bought   21.4 kWh heat a day | heat called saved a day (truth 0): planned   +3.8  measured   +3.8  idle   -1.1  carried   +0.0
+shoulder     two floors loss x1.00          thermostat booked   36.1, really bought   35.1 kWh heat a day | heat called saved a day (truth 0): planned   +0.9  measured   +0.9  idle   -0.3  carried   +0.0
+shoulder     two floors loss x1.15          thermostat booked   36.1, really bought   45.8 kWh heat a day | heat called saved a day (truth 0): planned   +1.1  measured   -9.8  idle   -0.1  carried   -0.1
+shoulder     two floors loss x0.87          thermostat booked   36.1, really bought   25.9 kWh heat a day | heat called saved a day (truth 0): planned   +0.5  measured  +10.1  idle   -0.5  carried   +0.2
+shoulder     two floors loss x1.00 windows  thermostat booked   36.1, really bought   35.1 kWh heat a day | heat called saved a day (truth 0): planned   +0.9  measured   +0.9  idle   -0.3  carried   +0.0
+summer_warm  one zone   loss x1.00          thermostat booked    0.2, really bought    0.0 kWh heat a day | heat called saved a day (truth 0): planned   +5.3  measured   +5.3  idle   -3.2  carried   +0.0
+summer_warm  one zone   loss x1.15          thermostat booked    0.2, really bought    0.0 kWh heat a day | heat called saved a day (truth 0): planned  +13.2  measured   +3.6  idle   -2.8  carried   -0.0
+summer_warm  one zone   loss x0.87          thermostat booked    0.2, really bought    0.0 kWh heat a day | heat called saved a day (truth 0): planned   -3.0  measured   +7.4  idle   -3.6  carried   +0.0
+summer_warm  one zone   loss x1.00 windows  thermostat booked    0.2, really bought    0.0 kWh heat a day | heat called saved a day (truth 0): planned  +56.4  measured   +0.2  idle   -0.7  carried   -0.0
+summer_warm  two floors loss x1.00          thermostat booked    0.5, really bought    0.1 kWh heat a day | heat called saved a day (truth 0): planned   +1.8  measured   +1.8  idle   -4.4  carried   +0.0
+summer_warm  two floors loss x1.15          thermostat booked    0.5, really bought    0.1 kWh heat a day | heat called saved a day (truth 0): planned  +11.1  measured   +1.1  idle   -3.8  carried   -0.0
+summer_warm  two floors loss x0.87          thermostat booked    0.5, really bought    0.1 kWh heat a day | heat called saved a day (truth 0): planned   -8.5  measured   +2.7  idle   -5.1  carried   -0.0
+summer_warm  two floors loss x1.00 windows  thermostat booked    0.5, really bought    0.1 kWh heat a day | heat called saved a day (truth 0): planned  +51.4  measured   +0.2  idle   -1.1  carried   -0.0
