@@ -46,21 +46,27 @@ Part of #5307, #5317, #3744, #3784 and #4767: these collect a class of faults. T
 - The room report works on a copy of the history. #5197
 - The plan shown after a changed setting carries `first_solve_pending_since` and its bound, as the empty plan did.
 
+## The plan's carries, built or measured
+
+Built here from the plan's carries: the log line's one decimal; no next-room prediction during an experiment; an options save during a reset; an age limit for fan flags that poll; the silent handlers named by the finder's detector; the mark and bound on a republished plan; the plan hub beside the pipeline (`_plan_hub`).
+
+Measured and closed: the held current hour over zones, valves and hot water (no cell colder); the negative age of a source leg (already refused, a check added).
+
 ## Head
 
-`@HEAD@`
+`dd7d0225f3834f476b8d239ab1398586b1ef147a`
 
-Base: `84e9033049`, that is R13-FIX-STORE-SAVE and the small repairs for v12.0.1 with R13-REPLAY-HOME. R13-REPLAY-HOME is merged in at `08c11494b8`, not copied; its branch owns that change.
+Base: main at `15423b9ab7`, which holds R13-FIX-STORE-SAVE and the small repairs for v12.0.1. R13-REPLAY-HOME is merged in at `08c11494b8`, not copied; its branch owns that change. The figures below were read against `84e9033049`, the same two before main took the first; of the integration only the debug collection differs between them.
 
 ## Mutation proof
 
-Each planted by hand in the production file, with the check in `tests/features_surface.py` that refuses it.
+Each planted by hand in the production file, with the check in `tests/features_surface.py` that refuses it. Without the fix each check fails.
 
 | planted | refused by |
 |---|---|
 | the replay at the end has no bound | a replay slower than half the end's wait costs its interval alone |
 | the bound is twice the end's wait | the same check |
-| the settings of a reset are read before the unload | an options save that lands while a settings reset unloads the entry is kept |
+| the settings of a reset are not written, or are read before the unload | an options save that lands while a settings reset unloads the entry is kept |
 | the last reading of the meter is dropped at the end | the interval an entry's end cuts is booked once, as metered |
 | advice about another fuse is taken back | advice about another main fuse than the configured one |
 | the mark is left out beside a plan, or beside none | the plan sensor gives the marker beside that plan as beside none |
@@ -70,7 +76,7 @@ Each planted by hand in the production file, with the check in `tests/features_s
 | the solve writes to another plan hub than the views read | the plan a coordinator shows is the one its solve writes |
 | a reload does not republish its plan | the plan a reload republishes says it waits for the first solve |
 
-@PINS@
+Every guard, removable return and bound this diff adds is pinned under `killed_by`: `python3 tests/mutation_table.py --scope changed --max 0` passes on an empty pool. Rows whose line is gone are deleted.
 
 ## Null control
 
@@ -105,17 +111,17 @@ A hybrid house whose replay takes 6 s: the unload takes 2.5 s and its totals and
 
 ## Architecture score
 
-@ARCH@
+Architecture score: dS +0.0011 WORSENS (inadmissible: coord_footprint 2069->2097)
+
+- `coord_footprint` 2069 -> 2097: 18 of the 28 statements are `_book_open_interval`. No release before booked the interval a restart cuts, and booking it reads the coordinator's own meters, context and pending interval. 4 are the list of last saves, which has to be made where the saves live.
+
+Paid against it: the bound of the replay moved to `EntryTasks.in_time`, the unheard reading to `CycleDraw.cut`, and the reading of stored fuse advice to `FuseWatch`. The coordinator class is 46 lines shorter, one attribute is gone and one is written in fewer places. No budget is raised; five rows of `tests/structure_budgets.json` are lower.
 
 ## Red checks
 
 none
 
 ## Forward-carry
-
-Built here from the plan's carries: the log line's one decimal; no next-room prediction during an experiment; an options save during a reset; an age limit for fan flags that poll; the silent handlers named by the finder's detector; the mark and bound on a republished plan; the plan hub beside the pipeline (`_plan_hub`).
-
-Measured and closed: the held current hour over zones, valves and hot water (no cell colder); the negative age of a source leg (already refused, a check added).
 
 Left, each with its place:
 
