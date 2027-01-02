@@ -526,7 +526,7 @@ class Notifier:
                 "read": {who: at.isoformat() for who, at in self._read.items()}, "cold": cold_watch.dump(self._cold)}),
         )
 
-    def published(self, data: Payload | None) -> None:
+    def take_payload(self, data: Payload | None) -> None:
         """The coordinator tells its listeners: with a payload of its own after a cycle that succeeded, with the last one else."""
         measured, self._last = data is not None and data is not self._last, data
         if data is not None:
@@ -711,7 +711,7 @@ async def async_setup_notifier(
     note_unmeasured(hass, entry, coordinator.effective_config)
 
     def _on_update() -> None:
-        notifier.published(coordinator.data)
+        notifier.take_payload(coordinator.data)
 
     def _on_read() -> None:
         """Before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made."""
