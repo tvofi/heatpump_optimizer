@@ -396,8 +396,9 @@ T_slab = 0.7 × (T_return + 1 °C) + 0.3 × T_slab_model
 A floor circuit's return temperature is a good proxy for average slab
 temperature; the 70/30 merge keeps sensor noise out of a state variable the
 whole plan rests on. With floor heating on both floors the sensor reads the
-lower floor's slab, and the model alone moves the upper one; with floor heating
-only above, it reads that slab.
+lower floor's slab, and the model alone moves the upper one. Where the lower
+floor has no floor heating, the reading is shown but not used: the sensor sits
+in the lower floor's loop, so it says nothing about a slab upstairs.
 
 ### Knowing the lower floor rather than guessing it
 

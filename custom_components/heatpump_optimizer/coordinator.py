@@ -5895,9 +5895,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._manual_override = override
 
     async def _async_save_manual_plan(self) -> None:
-        override = self._manual_override
         await save_held(self._manual_plan_store, "manual plan", lambda: self._manual_plan_store.async_save(
-            {} if override is None else override.to_dict()))
+            lambda: {} if self._manual_override is None else self._manual_override.to_dict()))
 
     def _horizon_step_starts(self, solve_now: datetime, n_steps: int) -> list[datetime]:
         """The instant each solved step begins, matching the optimizer's own."""
@@ -6210,19 +6209,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         engage and release immediately.
         """
         ctx = getattr(self, "_ctx", self)
-        params = ctx._thermal_params
-        state = ctx._current_state
-        if store_short_of_tap(params, state.dhw_temperature):
-            return True
-        return any(t < floor for t, floor in self._floor_rails(dt_util.now()))
+        short = store_short_of_tap(ctx._thermal_params, ctx._current_state.dhw_temperature)
+        return short or any(t < floor for t, floor in self._floor_rails(dt_util.now()))
 
     def _floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = ()) -> list[tuple[float, float]]:
-        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now (``away.delivered_floors_c``)."""
+        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now."""
         ctx = getattr(self, "_ctx", self)
-        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, away_mode.delivered_floors_c(
-            ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
-                self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
-            self._mold_floor_series), listed)
+        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, self.comfort_floors_c(now), listed)
+
+    def comfort_floors_c(self, now: datetime) -> tuple[float, ...]:
+        """The comfort floor in force now, °C: each zone group's, heated or not, or the house's one (``away.delivered_floors_c``)."""
+        ctx = getattr(self, "_ctx", self)
+        return away_mode.delivered_floors_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
+            self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature, self._mold_floor_series)
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
@@ -6773,7 +6772,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._snapshot_ring = SnapshotRing.from_dict(stored)
 
     async def _async_save_snapshots(self) -> None:
-        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(self._snapshot_ring.as_dict()))
+        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(lambda: self._snapshot_ring.as_dict()))
 
     def _baseline_house_load(self, n_steps: int) -> np.ndarray:
         """Whole-house load excluding the heat pump, per step, in kW."""

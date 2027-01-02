@@ -10669,7 +10669,7 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
             and st_1z_wus.upper_slab_temperature is None and st_2z_wus.upper_slab_temperature == 21.0
             and se_map == {"slab_temperature": 23.0}
             and cn_1z == (20.0,) and cn_2z == (21.0, 19.0)
-            and rf_2slab == ("slab_temperature",) and "upper_slab_temperature" in rf_1slab
+            and rf_2slab == ("slab_temperature",) and rf_1slab == ()
             and ks_low_only == (24.0, None) and ks_both == (24.0, 25.0) and ks_up_only == (25.0, 25.0)
             and uhs_none == 0.0 and uhs_mig == 0.6 and uhs_user == 0.45
         ),
@@ -12952,7 +12952,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
         and tr_dhw.upper_slab is not None and abs(float(tr_dhw.upper_slab[-1]) - 23.0) > 1e-4 and walked.states[-1].upper_slab_temperature == float(tr_dhw.upper_slab[-1])
         and n_sub_stiff > n_sub_norm
         and upd_lo.slab_temperature > 22.0 and upd_lo.upper_slab_temperature == 23.0
-        and upd_up.slab_temperature > 22.0
+        and (upd_up.slab_temperature, upd_up.upper_slab_temperature) == (st_2sl.slab_temperature, 23.0)
     )
 
     # --- 3. emitter_learning.py (L255, L560, L716-720, L829, L853, L854x2) ---
