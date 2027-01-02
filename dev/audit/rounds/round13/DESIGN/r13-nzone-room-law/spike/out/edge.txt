@@ -1,0 +1,133 @@
+{"house": "equal rooms", "weather": "cold", "pump": "water", "found": "open", "P": 1780.62, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": 0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "equal rooms", "weather": "cold", "pump": "water", "found": "at wanted", "P": 1852.13, "days": 2, "x1.25": {"d": -50.4, "bill": 0.34, "under": -1.71, "mn": 0.04, "took": 0}, "s": 1}
+{"house": "equal rooms", "weather": "spike", "pump": "water", "found": "open", "P": 62.24, "days": 2, "x1.25": {"d": 0.23, "bill": 0.32, "under": -0.1, "mn": -0.0, "took": 0}, "s": 5}
+{"house": "equal rooms", "weather": "spike", "pump": "water", "found": "at wanted", "P": 89.42, "days": 2, "x1.25": {"d": -26.95, "bill": -2.3, "under": -9.08, "mn": 0.37, "took": 24}, "s": 7}
+{"house": "equal rooms", "weather": "spring", "pump": "water", "found": "open", "P": 28.91, "days": 2, "x1.25": {"d": -0.01, "bill": 0.08, "under": -0.05, "mn": 0.01, "took": 0}, "s": 8}
+{"house": "equal rooms", "weather": "frost", "pump": "water", "found": "open", "P": 516.49, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": 0.0, "mn": -0.0, "took": 0}, "s": 0}
+{"house": "equal rooms", "weather": "frost", "pump": "water", "found": "at wanted", "P": 563.76, "days": 2, "x1.25": {"d": -32.55, "bill": 0.39, "under": -1.95, "mn": 0.05, "took": 0}, "s": 0}
+{"house": "equal rooms", "weather": "spring", "pump": "water", "found": "at wanted", "P": 45.01, "days": 2, "x1.25": {"d": -15.83, "bill": -7.92, "under": -5.27, "mn": 0.26, "took": 24}, "s": 10}
+{"house": "equal rooms", "weather": "flat", "pump": "water", "found": "open", "P": 45.02, "days": 2, "x1.25": {"d": -0.04, "bill": -0.03, "under": -0.0, "mn": -0.0, "took": 0}, "s": 7}
+{"house": "equal rooms", "weather": "flat", "pump": "water", "found": "at wanted", "P": 69.13, "days": 2, "x1.25": {"d": -24.15, "bill": 1.02, "under": -9.41, "mn": 0.37, "took": 24}, "s": 7}
+{"house": "equal rooms", "weather": "thaw", "pump": "water", "found": "open", "P": 41.75, "days": 2, "x1.25": {"d": -0.11, "bill": -0.24, "under": 0.09, "mn": -0.05, "took": 0}, "s": 7}
+{"house": "sun in one room", "weather": "cold", "pump": "water", "found": "open", "P": 1401.47, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": 0.0, "mn": -0.0, "took": 0}, "s": 0}
+{"house": "sun in one room", "weather": "cold", "pump": "water", "found": "at wanted", "P": 1465.08, "days": 2, "x1.25": {"d": -44.86, "bill": 0.34, "under": -1.71, "mn": 0.04, "took": 0}, "s": 0}
+{"house": "sun in one room", "weather": "spike", "pump": "water", "found": "open", "P": 75.04, "days": 2, "x1.25": {"d": -15.09, "bill": -4.52, "under": -0.31, "mn": -0.06, "took": 24}, "s": 6}
+{"house": "equal rooms", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 62.24, "days": 2, "x1.25": {"d": -20.48, "bill": -7.75, "under": -7.08, "mn": 0.18, "took": 24}, "s": 8}
+{"house": "sun in one room", "weather": "spike", "pump": "water", "found": "at wanted", "P": 85.78, "days": 2, "x1.25": {"d": -25.83, "bill": -2.75, "under": -8.56, "mn": 0.3, "took": 24}, "s": 7}
+{"house": "sun in one room", "weather": "flat", "pump": "water", "found": "open", "P": 50.89, "days": 2, "x1.25": {"d": -7.57, "bill": -0.36, "under": -1.2, "mn": 0.11, "took": 24}, "s": 6}
+{"house": "sun in one room", "weather": "frost", "pump": "water", "found": "open", "P": 298.65, "days": 2, "x1.25": {"d": -12.91, "bill": 0.09, "under": -0.93, "mn": 0.0, "took": 24}, "s": 1}
+{"house": "sun in one room", "weather": "spring", "pump": "water", "found": "open", "P": 62.69, "days": 2, "x1.25": {"d": -34.89, "bill": -7.61, "under": -1.71, "mn": 0.32, "took": 24}, "s": 7}
+{"house": "sun in one room", "weather": "frost", "pump": "water", "found": "at wanted", "P": 414.7, "days": 2, "x1.25": {"d": -119.69, "bill": 1.46, "under": -8.28, "mn": 0.32, "took": 0}, "s": 1}
+{"house": "sun in one room", "weather": "spring", "pump": "water", "found": "at wanted", "P": 42.37, "days": 2, "x1.25": {"d": -14.61, "bill": -7.11, "under": -5.11, "mn": 0.25, "took": 24}, "s": 10}
+{"house": "sun in one room", "weather": "flat", "pump": "water", "found": "at wanted", "P": 66.42, "days": 2, "x1.25": {"d": -23.1, "bill": 1.68, "under": -8.95, "mn": 0.37, "took": 24}, "s": 8}
+{"house": "sun in one room", "weather": "thaw", "pump": "water", "found": "open", "P": 42.71, "days": 2, "x1.25": {"d": -2.25, "bill": -0.62, "under": 0.13, "mn": -0.04, "took": 20}, "s": 9}
+{"house": "one room wanted at 17", "weather": "cold", "pump": "water", "found": "open", "P": 1552.9, "days": 2, "x1.25": {"d": -4.34, "bill": 0.0, "under": -0.0, "mn": -0.0, "took": 9}, "s": 0}
+{"house": "one room wanted at 17", "weather": "spike", "pump": "water", "found": "open", "P": 124.22, "days": 2, "x1.25": {"d": -65.01, "bill": -3.09, "under": -6.81, "mn": 0.24, "took": 24}, "s": 6}
+{"house": "one room wanted at 17", "weather": "cold", "pump": "water", "found": "at wanted", "P": 1683.23, "days": 2, "x1.25": {"d": -139.48, "bill": 0.99, "under": -4.11, "mn": 0.17, "took": 0}, "s": 0}
+{"house": "sun in one room", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 60.89, "days": 2, "x1.25": {"d": -20.25, "bill": -7.78, "under": -6.8, "mn": 0.2, "took": 24}, "s": 10}
+{"house": "one room wanted at 17", "weather": "spike", "pump": "water", "found": "at wanted", "P": 109.52, "days": 2, "x1.25": {"d": -50.55, "bill": -1.02, "under": -11.6, "mn": 0.85, "took": 24}, "s": 8}
+{"house": "one room wanted at 17", "weather": "flat", "pump": "water", "found": "open", "P": 105.57, "days": 2, "x1.25": {"d": -62.08, "bill": 0.04, "under": -7.07, "mn": 0.32, "took": 24}, "s": 5}
+{"house": "one room wanted at 17", "weather": "frost", "pump": "water", "found": "open", "P": 500.79, "days": 2, "x1.25": {"d": -73.95, "bill": -0.16, "under": -3.73, "mn": 0.08, "took": 24}, "s": 1}
+{"house": "one room wanted at 17", "weather": "frost", "pump": "water", "found": "at wanted", "P": 690.67, "days": 2, "x1.25": {"d": -283.44, "bill": 2.34, "under": -12.79, "mn": 0.68, "took": 0}, "s": 1}
+{"house": "one room wanted at 17", "weather": "spring", "pump": "water", "found": "open", "P": 91.67, "days": 2, "x1.25": {"d": -64.08, "bill": -5.16, "under": -6.27, "mn": 0.47, "took": 24}, "s": 8}
+{"house": "one room wanted at 17", "weather": "flat", "pump": "water", "found": "at wanted", "P": 90.66, "days": 2, "x1.25": {"d": -47.23, "bill": 2.4, "under": -11.74, "mn": 0.84, "took": 24}, "s": 7}
+{"house": "one room wanted at 17", "weather": "spring", "pump": "water", "found": "at wanted", "P": 45.12, "days": 2, "x1.25": {"d": -17.61, "bill": -6.87, "under": -5.81, "mn": 0.32, "took": 24}, "s": 10}
+{"house": "one small emitter", "weather": "spike", "pump": "water", "found": "at wanted", "P": 448.71, "days": 2, "x1.25": {"d": -281.93, "bill": 8.9, "under": -14.26, "mn": 1.88, "took": 0}, "s": 2}
+{"house": "one small emitter", "weather": "spike", "pump": "water", "found": "open", "P": 317.01, "days": 2, "x1.25": {"d": -117.86, "bill": -0.43, "under": -3.86, "mn": 0.47, "took": 24}, "s": 4}
+{"house": "one small emitter", "weather": "cold", "pump": "water", "found": "open", "P": 2312.28, "days": 2, "x1.25": {"d": -0.0, "bill": 0.0, "under": -0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "one room wanted at 17", "weather": "thaw", "pump": "water", "found": "open", "P": 103.32, "days": 2, "x1.25": {"d": -63.72, "bill": -4.88, "under": -6.31, "mn": 0.43, "took": 24}, "s": 6}
+{"house": "one small emitter", "weather": "cold", "pump": "water", "found": "at wanted", "P": 2384.45, "days": 2, "x1.25": {"d": -42.6, "bill": 0.29, "under": -1.41, "mn": 0.03, "took": 0}, "s": 0}
+{"house": "one room wanted at 17", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 61.22, "days": 2, "x1.25": {"d": -21.62, "bill": -6.33, "under": -7.12, "mn": 0.25, "took": 24}, "s": 10}
+{"house": "one small emitter", "weather": "flat", "pump": "water", "found": "open", "P": 292.28, "days": 2, "x1.25": {"d": -118.12, "bill": -0.58, "under": -3.87, "mn": 0.47, "took": 24}, "s": 5}
+{"house": "one small emitter", "weather": "frost", "pump": "water", "found": "open", "P": 1046.53, "days": 2, "x1.25": {"d": -0.0, "bill": 0.0, "under": -0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "one small emitter", "weather": "frost", "pump": "water", "found": "at wanted", "P": 1133.39, "days": 2, "x1.25": {"d": -77.21, "bill": 0.71, "under": -2.76, "mn": 0.19, "took": 0}, "s": 1}
+{"house": "one small emitter", "weather": "flat", "pump": "water", "found": "at wanted", "P": 428.19, "days": 2, "x1.25": {"d": -285.08, "bill": 5.76, "under": -14.26, "mn": 1.88, "took": 0}, "s": 2}
+{"house": "one small emitter", "weather": "spring", "pump": "water", "found": "open", "P": 119.67, "days": 2, "x1.25": {"d": -77.05, "bill": -2.35, "under": -7.35, "mn": 1.54, "took": 24}, "s": 8}
+{"house": "one small emitter", "weather": "spring", "pump": "water", "found": "at wanted", "P": 88.93, "days": 2, "x1.25": {"d": -45.75, "bill": -2.05, "under": -7.27, "mn": 1.25, "took": 24}, "s": 8}
+{"house": "one leaky room", "weather": "spike", "pump": "water", "found": "open", "P": 478.9, "days": 2, "x1.25": {"d": -19.63, "bill": 0.04, "under": 0.49, "mn": 0.05, "took": 23}, "s": 1}
+{"house": "one leaky room", "weather": "spike", "pump": "water", "found": "at wanted", "P": 575.35, "days": 2, "x1.25": {"d": -131.28, "bill": 3.75, "under": -6.12, "mn": 0.45, "took": 0}, "s": 1}
+{"house": "one leaky room", "weather": "cold", "pump": "water", "found": "open", "P": 4891.51, "days": 2, "x1.25": {"d": -0.0, "bill": -0.0, "under": -0.0, "mn": 0.0, "took": 0}, "s": 0}
+{"house": "one leaky room", "weather": "cold", "pump": "water", "found": "at wanted", "P": 4978.82, "days": 2, "x1.25": {"d": -61.74, "bill": 0.3, "under": -1.35, "mn": 0.03, "took": 0}, "s": 1}
+{"house": "one small emitter", "weather": "thaw", "pump": "water", "found": "open", "P": 196.38, "days": 2, "x1.25": {"d": -128.12, "bill": 1.66, "under": -8.96, "mn": 1.6, "took": 24}, "s": 8}
+{"house": "one small emitter", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 224.36, "days": 2, "x1.25": {"d": -153.83, "bill": 6.59, "under": -14.29, "mn": 2.21, "took": 20}, "s": 7}
+{"house": "one leaky room", "weather": "flat", "pump": "water", "found": "at wanted", "P": 553.22, "days": 2, "x1.25": {"d": -133.04, "bill": 1.99, "under": -6.12, "mn": 0.45, "took": 0}, "s": 1}
+{"house": "one leaky room", "weather": "flat", "pump": "water", "found": "open", "P": 455.28, "days": 2, "x1.25": {"d": -19.69, "bill": -0.03, "under": 0.49, "mn": 0.05, "took": 24}, "s": 1}
+{"house": "one leaky room", "weather": "frost", "pump": "water", "found": "open", "P": 2454.61, "days": 2, "x1.25": {"d": -0.0, "bill": -0.0, "under": 0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "one leaky room", "weather": "frost", "pump": "water", "found": "at wanted", "P": 2524.56, "days": 2, "x1.25": {"d": -51.7, "bill": 0.33, "under": -1.57, "mn": 0.03, "took": 0}, "s": 1}
+{"house": "one leaky room", "weather": "spring", "pump": "water", "found": "at wanted", "P": 99.07, "days": 2, "x1.25": {"d": -48.09, "bill": 1.88, "under": -9.02, "mn": 1.32, "took": 24}, "s": 8}
+{"house": "one leaky room", "weather": "spring", "pump": "water", "found": "open", "P": 84.68, "days": 2, "x1.25": {"d": -33.82, "bill": -1.65, "under": -4.69, "mn": 0.73, "took": 24}, "s": 9}
+{"house": "one leaky room", "weather": "thaw", "pump": "water", "found": "open", "P": 167.42, "days": 2, "x1.25": {"d": -56.22, "bill": 1.04, "under": -4.42, "mn": 0.15, "took": 23}, "s": 4}
+{"house": "two slabs, sun", "weather": "cold", "pump": "water", "found": "open", "P": 293.21, "days": 2, "x1.25": {"d": 0.0, "bill": -0.0, "under": 0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "one leaky room", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 249.96, "days": 2, "x1.25": {"d": -142.77, "bill": 10.58, "under": -13.86, "mn": 1.38, "took": 18}, "s": 5}
+{"house": "two slabs, sun", "weather": "cold", "pump": "water", "found": "at wanted", "P": 422.25, "days": 2, "x1.25": {"d": -98.83, "bill": 1.03, "under": -6.43, "mn": 0.31, "took": 5}, "s": 1}
+{"house": "two slabs, sun", "weather": "spike", "pump": "water", "found": "open", "P": 117.04, "days": 2, "x1.25": {"d": -52.07, "bill": -10.0, "under": 0.86, "mn": -0.2, "took": 24}, "s": 4}
+{"house": "two slabs, sun", "weather": "spike", "pump": "water", "found": "at wanted", "P": 111.79, "days": 2, "x1.25": {"d": -46.73, "bill": -0.56, "under": -9.45, "mn": 1.43, "took": 24}, "s": 8}
+{"house": "two slabs, sun", "weather": "spring", "pump": "water", "found": "open", "P": 65.05, "days": 2, "x1.25": {"d": -28.38, "bill": -8.31, "under": 0.21, "mn": 0.14, "took": 20}, "s": 7}
+{"house": "two slabs, sun", "weather": "spring", "pump": "water", "found": "at wanted", "P": 55.44, "days": 2, "x1.25": {"d": -19.05, "bill": -6.35, "under": -4.4, "mn": 0.56, "took": 24}, "s": 8}
+{"house": "two slabs, sun", "weather": "flat", "pump": "water", "found": "open", "P": 95.03, "days": 2, "x1.25": {"d": -46.17, "bill": -3.63, "under": 0.88, "mn": -0.34, "took": 18}, "s": 7}
+{"house": "two slabs, sun", "weather": "frost", "pump": "water", "found": "open", "P": 98.3, "days": 2, "x1.25": {"d": -4.83, "bill": -0.04, "under": 0.1, "mn": 0.13, "took": 24}, "s": 3}
+{"house": "two slabs, sun", "weather": "frost", "pump": "water", "found": "at wanted", "P": 194.47, "days": 2, "x1.25": {"d": -100.14, "bill": 3.21, "under": -12.34, "mn": 1.12, "took": 21}, "s": 2}
+{"house": "two slabs, sun", "weather": "flat", "pump": "water", "found": "at wanted", "P": 91.23, "days": 2, "x1.25": {"d": -43.71, "bill": 3.46, "under": -9.96, "mn": 1.47, "took": 24}, "s": 6}
+{"house": "two slabs, sun", "weather": "thaw", "pump": "water", "found": "open", "P": 75.24, "days": 2, "x1.25": {"d": -32.06, "bill": -12.49, "under": 0.32, "mn": -0.14, "took": 20}, "s": 5}
+{"house": "sun, evening fire", "weather": "cold", "pump": "water", "found": "open", "P": 664.42, "days": 2, "x1.25": {"d": -0.0, "bill": 0.0, "under": -0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "sun, evening fire", "weather": "cold", "pump": "water", "found": "at wanted", "P": 740.53, "days": 2, "x1.25": {"d": -34.32, "bill": 0.35, "under": -1.73, "mn": 0.04, "took": 0}, "s": 1}
+{"house": "sun, evening fire", "weather": "spike", "pump": "water", "found": "open", "P": 61.6, "days": 2, "x1.25": {"d": -14.94, "bill": -4.94, "under": -0.38, "mn": -0.04, "took": 24}, "s": 6}
+{"house": "two slabs, sun", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 80.08, "days": 2, "x1.25": {"d": -36.51, "bill": -9.2, "under": -7.29, "mn": 1.24, "took": 24}, "s": 8}
+{"house": "sun, evening fire", "weather": "spike", "pump": "water", "found": "at wanted", "P": 71.99, "days": 2, "x1.25": {"d": -25.32, "bill": -4.64, "under": -7.74, "mn": 0.29, "took": 24}, "s": 9}
+{"house": "sun, evening fire", "weather": "spring", "pump": "water", "found": "open", "P": 50.87, "days": 2, "x1.25": {"d": -28.96, "bill": -2.69, "under": -2.28, "mn": 0.42, "took": 24}, "s": 7}
+{"house": "sun, evening fire", "weather": "frost", "pump": "water", "found": "open", "P": 149.47, "days": 2, "x1.25": {"d": -9.02, "bill": -0.25, "under": -0.56, "mn": 0.0, "took": 14}, "s": 2}
+{"house": "sun, evening fire", "weather": "spring", "pump": "water", "found": "at wanted", "P": 33.03, "days": 2, "x1.25": {"d": -11.13, "bill": -4.05, "under": -4.49, "mn": 0.31, "took": 24}, "s": 9}
+{"house": "sun, evening fire", "weather": "frost", "pump": "water", "found": "at wanted", "P": 279.53, "days": 2, "x1.25": {"d": -136.98, "bill": 4.44, "under": -14.29, "mn": 0.41, "took": 22}, "s": 2}
+{"house": "sun, evening fire", "weather": "flat", "pump": "water", "found": "open", "P": 48.39, "days": 2, "x1.25": {"d": -9.9, "bill": -1.38, "under": -1.22, "mn": 0.12, "took": 24}, "s": 10}
+{"house": "sun, evening fire", "weather": "flat", "pump": "water", "found": "at wanted", "P": 58.98, "days": 2, "x1.25": {"d": -20.5, "bill": 1.56, "under": -7.97, "mn": 0.37, "took": 24}, "s": 9}
+{"house": "sun, evening fire", "weather": "thaw", "pump": "water", "found": "open", "P": 34.5, "days": 2, "x1.25": {"d": -1.2, "bill": -0.66, "under": 0.1, "mn": -0.03, "took": 0}, "s": 6}
+{"house": "thick slab, short", "weather": "cold", "pump": "water", "found": "open", "P": 405.43, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": 0.0, "mn": 0.0, "took": 4}, "s": 1}
+{"house": "thick slab, short", "weather": "cold", "pump": "water", "found": "at wanted", "P": 506.05, "days": 2, "x1.25": {"d": -119.9, "bill": 2.15, "under": -7.87, "mn": 0.38, "took": 1}, "s": 1}
+{"house": "thick slab, short", "weather": "spike", "pump": "water", "found": "open", "P": 75.59, "days": 2, "x1.25": {"d": -18.01, "bill": -13.51, "under": 0.81, "mn": -0.36, "took": 0}, "s": 6}
+{"house": "sun, evening fire", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 48.62, "days": 2, "x1.25": {"d": -15.31, "bill": -4.29, "under": -6.2, "mn": 0.23, "took": 24}, "s": 9}
+{"house": "thick slab, short", "weather": "spike", "pump": "water", "found": "at wanted", "P": 84.15, "days": 2, "x1.25": {"d": -22.74, "bill": -4.04, "under": -7.01, "mn": 0.7, "took": 24}, "s": 7}
+{"house": "thick slab, short", "weather": "spring", "pump": "water", "found": "open", "P": 49.61, "days": 2, "x1.25": {"d": -9.94, "bill": -3.16, "under": -0.18, "mn": 0.15, "took": 15}, "s": 6}
+{"house": "thick slab, short", "weather": "flat", "pump": "water", "found": "open", "P": 57.27, "days": 2, "x1.25": {"d": -10.38, "bill": -3.51, "under": 0.57, "mn": -0.3, "took": 0}, "s": 5}
+{"house": "thick slab, short", "weather": "frost", "pump": "water", "found": "open", "P": 83.18, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": -0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "thick slab, short", "weather": "frost", "pump": "water", "found": "at wanted", "P": 157.07, "days": 2, "x1.25": {"d": -74.58, "bill": 2.66, "under": -12.19, "mn": 0.55, "took": 24}, "s": 2}
+{"house": "thick slab, short", "weather": "flat", "pump": "water", "found": "at wanted", "P": 64.53, "days": 2, "x1.25": {"d": -18.27, "bill": 1.57, "under": -7.25, "mn": 0.81, "took": 24}, "s": 7}
+{"house": "thick slab, short", "weather": "thaw", "pump": "water", "found": "open", "P": 55.99, "days": 2, "x1.25": {"d": -14.18, "bill": -10.91, "under": 0.5, "mn": -0.33, "took": 5}, "s": 6}
+{"house": "thick slab, short", "weather": "spring", "pump": "water", "found": "at wanted", "P": 52.15, "days": 2, "x1.25": {"d": -13.46, "bill": -8.27, "under": -3.68, "mn": 0.46, "took": 24}, "s": 13}
+{"house": "slab 4, short", "weather": "cold", "pump": "water", "found": "open", "P": 571.16, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": 0.0, "mn": 0.0, "took": 2}, "s": 1}
+{"house": "slab 4, short", "weather": "cold", "pump": "water", "found": "at wanted", "P": 687.69, "days": 2, "x1.25": {"d": -101.04, "bill": 0.96, "under": -5.49, "mn": 0.11, "took": 0}, "s": 1}
+{"house": "thick slab, short", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 66.32, "days": 2, "x1.25": {"d": -24.74, "bill": -10.37, "under": -5.74, "mn": 0.86, "took": 24}, "s": 7}
+{"house": "slab 4, short", "weather": "spike", "pump": "water", "found": "open", "P": 82.59, "days": 2, "x1.25": {"d": -21.82, "bill": -12.24, "under": 0.74, "mn": -0.29, "took": 1}, "s": 6}
+{"house": "slab 4, short", "weather": "spike", "pump": "water", "found": "at wanted", "P": 98.66, "days": 2, "x1.25": {"d": -35.38, "bill": -0.49, "under": -8.69, "mn": 1.37, "took": 24}, "s": 5}
+{"house": "slab 4, short", "weather": "flat", "pump": "water", "found": "open", "P": 60.6, "days": 2, "x1.25": {"d": -13.99, "bill": -3.03, "under": 0.34, "mn": -0.12, "took": 1}, "s": 4}
+{"house": "slab 4, short", "weather": "frost", "pump": "water", "found": "open", "P": 103.58, "days": 2, "x1.25": {"d": 0.0, "bill": -0.0, "under": -0.0, "mn": 0.0, "took": 0}, "s": 1}
+{"house": "slab 4, short", "weather": "spring", "pump": "water", "found": "open", "P": 50.14, "days": 2, "x1.25": {"d": -14.55, "bill": -7.01, "under": 0.02, "mn": 0.06, "took": 16}, "s": 8}
+{"house": "slab 4, short", "weather": "frost", "pump": "water", "found": "at wanted", "P": 213.76, "days": 2, "x1.25": {"d": -107.26, "bill": 1.77, "under": -12.18, "mn": 1.01, "took": 22}, "s": 1}
+{"house": "slab 4, short", "weather": "spring", "pump": "water", "found": "at wanted", "P": 51.53, "days": 2, "x1.25": {"d": -16.12, "bill": -7.0, "under": -4.07, "mn": 0.63, "took": 24}, "s": 8}
+{"house": "all slabs, sun", "weather": "spike", "pump": "water", "found": "open", "P": 65.69, "days": 2, "x1.25": {"d": -4.41, "bill": -0.59, "under": -0.33, "mn": -0.01, "took": 20}, "s": 1}
+{"house": "slab 4, short", "weather": "flat", "pump": "water", "found": "at wanted", "P": 78.84, "days": 2, "x1.25": {"d": -33.08, "bill": 2.45, "under": -9.0, "mn": 1.39, "took": 24}, "s": 8}
+{"house": "all slabs, sun", "weather": "spike", "pump": "water", "found": "at wanted", "P": 116.42, "days": 2, "x1.25": {"d": -54.97, "bill": -3.53, "under": -10.43, "mn": 1.2, "took": 24}, "s": 2}
+{"house": "all slabs, sun", "weather": "cold", "pump": "water", "found": "open", "P": 193.29, "days": 2, "x1.25": {"d": -0.73, "bill": 0.14, "under": 0.12, "mn": -0.02, "took": 10}, "s": 1}
+{"house": "all slabs, sun", "weather": "cold", "pump": "water", "found": "at wanted", "P": 324.35, "days": 2, "x1.25": {"d": -131.98, "bill": 1.44, "under": -11.8, "mn": 0.94, "took": 11}, "s": 1}
+{"house": "slab 4, short", "weather": "thaw", "pump": "water", "found": "open", "P": 59.56, "days": 2, "x1.25": {"d": -17.16, "bill": -12.26, "under": 0.47, "mn": -0.21, "took": 17}, "s": 7}
+{"house": "all slabs, sun", "weather": "spring", "pump": "water", "found": "at wanted", "P": 55.04, "days": 2, "x1.25": {"d": -20.52, "bill": -4.93, "under": -5.35, "mn": 0.59, "took": 24}, "s": 3}
+{"house": "slab 4, short", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 73.8, "days": 2, "x1.25": {"d": -31.53, "bill": -9.73, "under": -6.79, "mn": 1.2, "took": 24}, "s": 9}
+{"house": "all slabs, sun", "weather": "flat", "pump": "water", "found": "open", "P": 52.8, "days": 2, "x1.25": {"d": -4.39, "bill": -0.66, "under": -0.46, "mn": 0.14, "took": 22}, "s": 3}
+{"house": "all slabs, sun", "weather": "spring", "pump": "water", "found": "open", "P": 49.87, "days": 2, "x1.25": {"d": -15.59, "bill": -4.6, "under": -0.95, "mn": -0.17, "took": 23}, "s": 5}
+{"house": "all slabs, sun", "weather": "flat", "pump": "water", "found": "at wanted", "P": 97.44, "days": 2, "x1.25": {"d": -49.44, "bill": 2.05, "under": -10.46, "mn": 1.22, "took": 24}, "s": 3}
+{"house": "all slabs, sun", "weather": "frost", "pump": "water", "found": "at wanted", "P": 191.72, "days": 2, "x1.25": {"d": -116.26, "bill": 3.02, "under": -15.4, "mn": 1.33, "took": 24}, "s": 2}
+{"house": "all slabs, sun", "weather": "thaw", "pump": "water", "found": "open", "P": 41.31, "days": 2, "x1.25": {"d": -0.73, "bill": -0.63, "under": -0.03, "mn": 0.01, "took": 6}, "s": 2}
+{"house": "all slabs, sun", "weather": "frost", "pump": "water", "found": "open", "P": 77.83, "days": 2, "x1.25": {"d": -2.45, "bill": -0.01, "under": -0.15, "mn": -0.15, "took": 24}, "s": 2}
+{"house": "two sunny rooms", "weather": "cold", "pump": "water", "found": "open", "P": 1269.39, "days": 2, "x1.25": {"d": 0.0, "bill": 0.0, "under": 0.0, "mn": -0.0, "took": 0}, "s": 1}
+{"house": "all slabs, sun", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 82.81, "days": 2, "x1.25": {"d": -42.04, "bill": -11.18, "under": -7.67, "mn": 1.07, "took": 24}, "s": 2}
+{"house": "two sunny rooms", "weather": "cold", "pump": "water", "found": "at wanted", "P": 1330.37, "days": 2, "x1.25": {"d": -43.01, "bill": 0.34, "under": -1.71, "mn": 0.04, "took": 0}, "s": 1}
+{"house": "two sunny rooms", "weather": "spike", "pump": "water", "found": "open", "P": 64.85, "days": 2, "x1.25": {"d": -6.14, "bill": -3.64, "under": 0.07, "mn": -0.11, "took": 19}, "s": 5}
+{"house": "two sunny rooms", "weather": "spike", "pump": "water", "found": "at wanted", "P": 84.03, "days": 2, "x1.25": {"d": -24.93, "bill": -2.44, "under": -8.1, "mn": 0.22, "took": 24}, "s": 8}
+{"house": "two sunny rooms", "weather": "spring", "pump": "water", "found": "open", "P": 34.33, "days": 2, "x1.25": {"d": -8.1, "bill": -3.48, "under": -0.65, "mn": 0.09, "took": 24}, "s": 7}
+{"house": "two sunny rooms", "weather": "frost", "pump": "water", "found": "open", "P": 230.58, "days": 2, "x1.25": {"d": -3.24, "bill": 0.13, "under": -0.37, "mn": 0.02, "took": 24}, "s": 1}
+{"house": "two sunny rooms", "weather": "frost", "pump": "water", "found": "at wanted", "P": 336.73, "days": 2, "x1.25": {"d": -84.43, "bill": 1.71, "under": -7.06, "mn": 0.27, "took": 0}, "s": 1}
+{"house": "two sunny rooms", "weather": "flat", "pump": "water", "found": "open", "P": 45.65, "days": 2, "x1.25": {"d": -2.99, "bill": -0.41, "under": -1.12, "mn": 0.25, "took": 12}, "s": 6}
+{"house": "two sunny rooms", "weather": "spring", "pump": "water", "found": "at wanted", "P": 41.14, "days": 2, "x1.25": {"d": -15.03, "bill": -7.4, "under": -5.04, "mn": 0.32, "took": 24}, "s": 14}
+{"house": "two sunny rooms", "weather": "thaw", "pump": "water", "found": "open", "P": 41.16, "days": 2, "x1.25": {"d": -0.77, "bill": -0.37, "under": 0.11, "mn": -0.02, "took": 5}, "s": 7}
+{"house": "two sunny rooms", "weather": "flat", "pump": "water", "found": "at wanted", "P": 64.68, "days": 2, "x1.25": {"d": -22.04, "bill": 1.77, "under": -8.53, "mn": 0.37, "took": 24}, "s": 10}
+{"house": "two sunny rooms", "weather": "thaw", "pump": "water", "found": "at wanted", "P": 60.44, "days": 2, "x1.25": {"d": -20.3, "bill": -7.86, "under": -6.65, "mn": 0.22, "took": 24}, "s": 9}
+# x1.25        132 rows: mean -42.57 median -22.39 worst +0.23 (+0.4 %), worse by over 1: 0

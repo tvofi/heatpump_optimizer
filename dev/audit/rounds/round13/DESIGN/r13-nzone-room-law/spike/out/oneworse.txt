@@ -1,0 +1,7 @@
+one room wanted at 17 cold {'days': 2, 'err': (0.85, 1.15), 'every': 2.0} 136.16 law:  +4.64/5 under +0.63 first:  +0.31/0 under +0.22 5
+one room wanted at 17 cold {'days': 4, 'err': (0.85, 1.15), 'every': 2.0} 142.26 law:  +2.57/5 under +0.35 first:  +0.41/0 under +0.15 8
+one room wanted at 17 cold {'days': 6, 'err': (0.85, 1.15), 'every': 2.0} 144.66 law:  +1.75/5 under +0.24 first:  +0.32/0 under +0.10 11
+one room wanted at 17 cold {'days': 2, 'err': (0.85, 1.15), 'every': 0.5} 136.16 law:  +5.52/22 under +0.55 first:  -0.07/0 under +0.12 14
+one room wanted at 17 cold6 {'days': 2, 'err': (0.85, 1.15), 'every': 2.0} 90.1 law:  -8.82/24 under -2.52 first:  -0.08/0 under +0.34 12
+one room wanted at 17 cold10 {'days': 2, 'err': (0.85, 1.15), 'every': 2.0} 411.46 law:  +0.00/0 under +0.00 first:  +0.00/0 under +0.00 1
+one room wanted at 17 cold {'days': 6, 'err': (0.85, 1.15), 'every': 0.5} 144.66 law:  +1.86/22 under +0.19 first:  +0.03/0 under +0.05 27

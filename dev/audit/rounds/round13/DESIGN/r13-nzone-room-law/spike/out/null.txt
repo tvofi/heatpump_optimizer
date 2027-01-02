@@ -1,0 +1,13 @@
+RESULT moved_golden=0 of 50; bookkeeping alone in 0
+RESULT raised_golden=0 after, 0 before
+RESULT moved_houses=0 of 134; bookkeeping alone in 0
+RESULT raised_houses=0 after, 0 before
+RESULT moved_outlets=0 of 0; bookkeeping alone in 0
+RESULT raised_outlets=0 after, 0 before
+RESULT moved_peaks=0 of 0; bookkeeping alone in 0
+RESULT raised_peaks=0 after, 0 before
+RESULT colder=0.0000
+RESULT tank_colder=0.0000
+RESULT cost_up=0.0000
+RESULT score_up=0.0000
+RESULT cpu_ratio=1.059 median 1.028 worst 1.468 (golden|mild_windy_rain)

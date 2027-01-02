@@ -2,7 +2,7 @@
 
 Fills in Part 1 of `design/r13-per-room-r5` (50a1936267); fills ADR-R13-013 in and reverses nothing. Owning seam: solver, `room_alloc.py` (new, pure). Base read and measured: `handoff-wip/r13-chain-trial` 1813587dc4 (kernel, solve record, engine, speed joined); `emitters.nzone_start_uas` read at `handoff-wip/r13-emitter-known-wip` 1c7a20ded4. None is merged: the fixer reads the merged diff first. Paths without a folder are in `custom_components/heatpump_optimizer/`. A name marked (new) does not exist yet.
 
-**In short.** Build it, with five changes to Part 1. The law, the ceilings and the walk stand as approved. The water's figure, the judge, the starts, the place in the cycle and the end of the day change, because as written the law makes some homes worse. It plans in the background and writes nothing. No home gets another plan from this group.
+**In short.** Build it, with five changes to Part 1. The law, the ceilings and the walk stand as approved. As written it makes some homes worse. It plans in the background, writes nothing, and no home gets another plan from this group.
 
 ## Owner of each fact
 
@@ -18,11 +18,11 @@ Fills in Part 1 of `design/r13-per-room-r5` (50a1936267); fills ADR-R13-013 in a
 
 ## The five changes
 
-1. **The water's figure.** Part 1 names no owner, so the builder would meet the nameplate, 2.8 to 12 times too strong for radiators. The law takes `nzone_start_uas`, and splits heat by water, not by share. "Ceilings far above change nothing" is then true against the first plan, no longer against today's.
-2. **The judge asks for 1 % of the plan's objective.** Part 1 had no margin. Smaller promises did not come true.
-3. **The judge prices tonight's heat at tomorrow's worth.** Part 1's judge counts heat left at midnight at the price of electricity. In a house that is short of heat it is worth far more, so the law took heat out of a sunny slab and lost by it every following day. `worth` (new): `lam = a + M'lam`, where `a` is the day's cost by each node's start temperature, `M` the end by the start, heat held. It is one linear solve over 2 walks a node, 0.3 to 0.6 s on a Pi 4. A candidate is taken only if it wins both by the day's own objective and with `lam` in place of the end credit. No constant, no branch for slabs.
-4. **The starts.** Each run starts from the last law plan, its heat and its ceilings, moved on. The first of a day, or one without a last plan, is a whole solve; all others are quick. Part 1's second start is dropped.
-5. **After the live plan, never before it.** Part 1 put two to four solves into the cycle. The run becomes an entry of `solve_gate` `extras`, between the fuse question and the price tile, once per six-hour block: a cycle admits one such solve (`admit_background`), so behind the tile it would never run, and the tile waits one cycle in twelve. It uses `SolveInputs.instead`, the door `whatif.reference_cost` already has, so `optimize` gains no stage.
+1. **The water's figure.** Part 1 names no owner; the nameplate is 2.8 to 12 times too strong for radiators. The law takes `nzone_start_uas`, and splits heat by water, not by share. "Ceilings far above change nothing" is then true against the first plan, not today's.
+2. **The judge asks for 1 % of the plan's objective.** Without it two houses short of heat were worse, by 1.7 and 2.1.
+3. **The judge prices tonight's heat at tomorrow's worth.** Part 1 counts heat left at midnight at the price of electricity. In a house short of heat it is worth far more: the law took heat out of a sunny slab and lost by it on every later day. `worth` (new): `lam = a + M'lam`, where `a` is the day's cost by each node's start temperature, `M` the end by the start, heat held. One linear solve over 2 walks a node, 0.3 to 0.6 s on a Pi 4. A candidate is taken only if it wins both by the day's own objective and with `lam` in place of the end credit. No constant, no branch.
+4. **The starts.** Each run starts from the last law plan, its heat and its ceilings, moved on. The first of a day, or one without a last plan, is a whole solve; all others are quick. Part 1's second start is dropped: it brings 0.1 of 49 a day, and no house is worse without it (`second.txt`, 132 rows, thermostats found at the wanted temperature or 1 K over).
+5. **After the live plan, never before it.** The run is an entry of `solve_gate` `extras`, between the fuse question and the price tile, once per six-hour block: a cycle admits one such solve (`admit_background`), so behind the tile it would never run, and the tile waits one cycle in twelve. It uses `SolveInputs.instead`, the door `whatif.reference_cost` already has, so `optimize` gains no stage.
 
 ```mermaid
 sequenceDiagram
@@ -45,7 +45,7 @@ sequenceDiagram
 
 ## What it rests on
 
-Plant: the approved design's own, eleven houses, six weathers, no valve, each room's loss learned. Figures are a day's bill, comfort and end heat against today's code; below 0 is better. `spike/out/` holds every row.
+Plant: the approved design's own, eleven houses, six weathers, no valve, each room's loss learned. Figures are a day's bill, comfort and end heat against today's code; below 0 is better. But for the water's table, plan and today's code both hold the true figure. `spike/out/` holds every row.
 
 **The judge** (`judge.txt`, 66 houses and weathers, six days, a plan every 2 h, thermostats found open):
 
@@ -57,9 +57,26 @@ Plant: the approved design's own, eleven houses, six weathers, no valve, each ro
 | **all three: this note** | **-25.6** | **0.0** | **0** |
 | margin and worth, without the last plan | -25.0 | 0.0 | 0 |
 
-@@EMIT@@
+**The water's figure** (`emit.txt`, 132 rows, two days, a pump told a water temperature; today's plan on a nameplate nine times too strong):
 
-**In the product** (`spike/days.py`: its own physics, objective and solver, four closed days, a plan every 6 h, 3 rooms, against the first plan):
+| the law's figure over the truth | mean | worst | worse by over 1 |
+|---|---|---|---|
+| 9, the nameplate | -10.6 | +74.0 of 501 | 10 |
+| 3 (`three.txt`) | -20.5 | +35.7 of 299 | 13 |
+| 1.5 | -37.9 | +7.0 of 231 | 2 |
+| 1.25 (`edge.txt`) | -42.6 | +0.2 of 62 | 0 |
+| 1 | -49.7 | +4.2 of 35 | 1 |
+| 0.8 | -47.4 | +4.5 of 35 | 1 |
+| 0.65 | -39.6 | +17.8 of 149 | 7 |
+| 0.5 | -19.5 | +809 of 664 | 14 |
+
+One room off alone (`split.txt`): at 3, 2 and 0.5 times the truth 7, 5 and 3 rows are worse, by up to 12.4, 1.9 and 5.1. A figure too weak is not safe either: the plan then believes the water cannot carry the heat. So the first figure is good enough for a shadow and for nothing more. The one row at 1 and 0.8 is a fire in mild weather; its loss is in the pump's plan, not in the ceilings: today's code on the true figure loses 12.7 there.
+
+**Wrong models** (`wrong.txt`, 792 rows: loss and mass 15 % off either way or right, both kinds of pump, thermostats open or at the wanted temperature, two days): mean -32.0, one row worse by over 1, **+4.6 of 136** (one room at 17, a frost of -10 C, a tighter and heavier house). Part 1 loses 5.7 there. It is lost once, in the first day, 9 to 11 in all (`oneworse.txt`).
+
+**A plan every 30 minutes** (`half.txt`, 88 rows, four weathers, two days): mean -49.1, none worse.
+
+**In the product** (`spike/days.py`: its own physics, objective and solver, four closed days, a plan every 6 h, 3 rooms, bill and comfort without end heat, against the first plan):
 
 | house | first plan | margin only | margin and worth |
 |---|---|---|---|
@@ -83,7 +100,7 @@ Worth is strict: it gives a small gain away in radiator houses and has made none
 | whole, s | 42 to 158 | 48 to 212 |
 | quick minus whole | -0.1 to +0.9; **one small emitter +3.0, +8.5 and +15.9 (2.2 %)** | -1.4 to +1.2 (at most +1.7 %) |
 
-So: whole once a day, quick after it. With quick alone the house with a small emitter would start each chain wrong. Over 60 s on a Pi 4: the whole runs, once a day and behind the published plan. With 32 rooms the trial's quick chain took 77 to 124 s; a whole one was not run.
+So: whole once a day, quick after it. Quick alone starts the house with a small emitter wrong. Over 60 s on a Pi 4: the whole runs, once a day and behind the published plan. With 32 rooms the trial's quick chain took 77 to 124 s; a whole one was not run.
 
 ## Every kind of house
 
@@ -96,19 +113,17 @@ So: whole once a day, quick after it. With quick alone the house with a small em
 | a pump that regulates on a room, cooling, observe, off | none; the reason of C10 |
 | no thermostat, a silent one, one that is off | open, its last setpoint, closed (C7, C8) |
 
-**Null control.** `dev/audit/harnesses/r13_solve_record.py --before <base> --after <head>` over its 50 golden scenarios and 134 houses: 0 fields differ. The same with a room chosen: the live plan is equal to the last bit, only the room diagnostics differ. No golden moves, no claim.
+**Null control.** `dev/audit/harnesses/r13_solve_record.py --before <base> --after <head>` over its 50 golden scenarios and 134 houses: 0 plans differ (run so on the spike with the law off, `null.txt`). The same with a room chosen: the live plan is equal to the last bit, only the room diagnostics differ. No golden moves, no claim.
 
 **On updating a home sees nothing.** No form lets a person choose a room yet, so no home runs the law until R13-NZONE-FORM. Nothing is stored.
 
 ## Alternatives refused
 
 - **The nameplate, or a figure of the law's own.** The first loses (table); the second is a second owner.
-- **Changing the unit of `nzone_first_ua` here** (par-x2, finding 7). It moves live plans behind a valve, and this group moves none. R13-NZONE-VALVE-HOUSES has to prove those houses anew anyway.
-- **No ceilings in a house that is short of heat.** It cures the slab, and gives away up to 34 a day in the house with two slabs and up to 15 in the one with four.
-- **No room may end the day colder.** The same losses.
-- **Both plans played on for five days.** As good in the plant; in the product the repeated day sinks under the minimum, where the floor's price drowns all else. It also lost up to 7.7 in the leaky house, which worth does not.
+- **Changing the unit of `nzone_first_ua` here** (par-x2, finding 7). It moves live plans behind a valve; this group moves none. It goes to R13-NZONE-VALVE-HOUSES, which proves those houses anew.
+- **No ceilings in a house short of heat, or no room colder at midnight.** Either cures the slab and gives away up to 34 a day in the house with two slabs and up to 15 in the one with four.
+- **Both plans played on for five days.** In the product the repeated day sinks under the minimum, where the floor's price drowns all else; in the plant it lost up to 7.7 in the leaky house.
 - **Worth of one day only.** Leaves the thick slab at +9 to +14.
-- **Whole solves always.** 48 to 212 s for a difference within 1.7 %.
 - **The law inside the live solve.** It holds back a plan the pump waits for.
 
 ## Failing tests, in the order of the commits
@@ -130,10 +145,9 @@ So: whole once a day, quick after it. With quick alone the house with a small em
 - **R13-EMITTER-KNOWN:** `nzone_start_uas` public; its refusal "no water temperature is modelled there" gains "but by the room law".
 - **R13-SEAM-OBJECTIVE:** if its one price for heat left in a store is worth-like, `worth` goes there.
 - **The roster:** this group's files lack `zone_physics.py`, `valve_store.py`, `optimizer.py`, `thermal_model.py`, `inputs.py`, `coordinator.py`, `tests/room_plant.py`.
-- **R13-NZONE-ACTUATION, owed by this note:** a new row in C10, `emitter_unread`: before the first write a measured supply temperature has put each house's figure between 0.8 and 1.5 of the truth. It keeps the days of E7, which begin when a person chooses a room. A 1 % margin makes fewer days count, so its rule for staying has to be "none of ten", not "seven of ten".
-- **R13-NZONE-VALVE-HOUSES:** the unit above; it gets `openings`, the standing ceilings as a start and E8 as a call.
-- **R13-NZONE-BARE-VALVES:** a bare valve is a kind in `openings`; its opening for the least flow comes before the common lift.
+- **R13-NZONE-ACTUATION, owed by this note:** the one wrong-model row above has to be clear before the first write. A new row in C10, `emitter_unread`: before the first write a measured supply temperature has put each room's figure between 0.8 and 1.25 of the truth. It keeps the days of E7, which begin when a person chooses a room. A 1 % margin makes fewer days count, so its rule for staying has to be "none of ten", not "seven of ten".
+- **R13-NZONE-VALVE-HOUSES:** gets `openings`, the standing ceilings as a start, E8 as a call. **R13-NZONE-BARE-VALVES:** a bare valve is a kind in `openings`; for the least flow it opens before the common lift.
 
 ## Not shown
 
-The first figure against a real house: nobody has measured one. A single room's figure can be wrong where the total is right (above). Thermostats of another band, the minimum flow with a pump told water (Part 1's note 4) and more than one weather a cell in the product were not run again. Plant weathers are shifts of one day.
+The first figure against a real house. Thermostats of another band, the minimum flow with a pump told water (Part 1's note 4) and more than one weather a cell in the product were not run again. Plant weathers are shifts of one day.
