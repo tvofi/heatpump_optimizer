@@ -78,3 +78,4 @@
 1798856648 CKPT NEW HEAD fc31a282fb42f648d1dc2ebe091ef65aebb4d96d on handoff-wip/r13-hot-water-step: two clean commits on the solve record 7638c5c400 and main 33fe6194ce. Against cd167986da: two loops are ranges, one condition is split in two, dhw_charges_kw lies in dhw_charges.py, all pins are in. My own runs of this head are under way snapshot 64348cdca8c8
 1798856653 HB waits for done-z
 1798856660 HB alive
+1798856786 INBOX acked through 10
