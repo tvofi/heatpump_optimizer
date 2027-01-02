@@ -240,7 +240,7 @@ if __name__ != "__main__" or sys.argv[1] not in ("all", "table"):
                     why = ev.reason or "moved"
             drew = (kw + kd, q)
         o = HeatPumpOptimizer(tm.ThermalModel(p0), cfg); t = np.array(track + [[up, lo]]); n = len(t) - 1; v = np.ones(n)
-        comfort = float(np.sum(o._comfort_terms(t.mean(1), t[:, 0], t[:, 1], 21. * v, low_t * v, 23. * v, v)))
+        comfort = float(np.sum(o._comfort_terms_batch((t if two else t[:, :1]).T[None], 21. * v, low_t * v, 23. * v, v)))
         slabs = sum((5. if two else 8.) * (x - 21) for i, x in ((0, Su), (1, Sl)) if kind(i) == "floor" and r["ua"][i])
         m0 = tm.ThermalModel(p0); To = float(ot[:96].mean()); cheap = float(np.percentile(pr[:96], 25))
         held = (6. * (up + lo - 42) + slabs + (.2326 * (hw - 52) if r.get("dhw") else 0.)) / float(m0.compute_cop(To)) + C * (Tb - 35) / float(m0.marginal_cop(To, "buffer", Tb))

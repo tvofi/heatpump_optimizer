@@ -153,25 +153,23 @@ def candidates() -> None:
             dhw_draw_rates=rates, valve_targets=h.valve_targets)
         return hot_water_breach_cost(req, walk[4], h.prices) * self.config.price_weight
 
-    def spied(self, h, **kw):
-        seen, req_in = {}, np.array(self._dhw_requirement, dtype=float)
+    def spied(self, h, incumbent, **kw):
+        seen = {}
 
         def spy(*a, **k):
             out = kw["solve_space"](*a, **k)
-            seen["cand"], seen["req"] = (np.asarray(a[0], dtype=float), out), np.array(self._dhw_requirement, dtype=float)
+            seen["cand"] = out
             return out
-        got = real(self, h, **{**kw, "solve_space": spy})
+        got = real(self, h, incumbent, **{**kw, "solve_space": spy})
         if "cand" not in seen:
             log.append("  co_optimize: no scored candidate")
             return got
-        replanned, (cand_space, _status, score) = seen["cand"]
+        cand = seen["cand"]
         rates = kw["draw_rates"]
-        b_in = breach(self, h, np.asarray(kw["space_power"], dtype=float), np.asarray(kw["dhw_power"], dtype=float),
-                      req_in, rates)
-        b_c = breach(self, h, np.asarray(cand_space, dtype=float), replanned, seen["req"], rates)
-        adopted = bool(np.array_equal(np.asarray(got[1], dtype=float), replanned))
-        priced = score + b_c < kw["best_score"] + b_in - 1e-9
-        log.append(f"  incumbent {kw['best_score']:.4f} breach {b_in:.4f} | candidate {score:.4f} breach {b_c:.4f}"
+        b_in, b_c = (breach(self, h, plan.space, plan.dhw, plan.requirement, rates) for plan in (incumbent, cand))
+        adopted = bool(np.array_equal(got.dhw, cand.dhw))
+        priced = cand.objective_value + b_c < incumbent.objective_value + b_in - 1e-9
+        log.append(f"  incumbent {incumbent.objective_value:.4f} breach {b_in:.4f} | candidate {cand.objective_value:.4f} breach {b_c:.4f}"
                    f" | adopted {adopted} priced {priced} {'AGREES' if adopted == priced else 'DIFFERS'}")
         return got
 

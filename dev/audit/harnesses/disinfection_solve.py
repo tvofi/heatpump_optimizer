@@ -108,7 +108,7 @@ def solve(params, cfg, state, px, ot, wi, ra, so, start):
     return {"status": str(r.status)[:60], "reasons": list(r.dhw_reasons or ["idle"]), "pump": float(params.max_electrical_power),
             "combi": params.one_store, "space": keep(r.power_schedule),
             "hot": keep(r.dhw_power_schedule) if len(r.dhw_power_schedule or ()) else [0.0] * n, "heat": keep(heat), "floor": keep(floor), "target": keep(target_s), "ceil": keep(ceil_s), "max": cfg.max_temp,
-            "need": keep(o._dhw_requirement), "room": keep(r.room_temp_trajectory), "upper": keep(r.upper_temp_trajectory) if two else [],
+            "need": keep(r._dhw_requirement if hasattr(r, "_dhw_requirement") else o._dhw_requirement), "room": keep(r.room_temp_trajectory), "upper": keep(r.upper_temp_trajectory) if two else [],
             "lower": keep(r.lower_temp_trajectory) if two else [], "slab": keep(r.slab_temp_trajectory), "buffer": keep(r.buffer_temp_trajectory),
             "wood": keep(r.wood_temp_trajectory), "dhw": keep(r.dhw_temp_trajectory)}
 
