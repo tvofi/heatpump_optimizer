@@ -474,7 +474,7 @@ Every field and its range is documented in
 
 ### Your first week
 
-- **Immediately.** All 84 entities appear and the first plan is solved within one
+- **Immediately.** All 86 entities appear and the first plan is solved within one
   optimization interval (30 minutes by default). Add the dashboard card and you
   can see what it intends to do.
 - **Day one.** If you want the commissioning step test, first switch on *Allow a one-off measurement experiment* under **Learning, diagnostics & reset → Self-learning and diagnostics**. It is off on a fresh install, and until it is on, **Run System Identification** refuses a press with an error telling you to turn it on. With the
@@ -652,11 +652,13 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Mold Floor Breach | The measured room sits below the mold-safe floor the plan promises | Diagnostic; on when the measured room is below the mold floor by the configured margin (default 0.5 °C), typically because space heating is blocked. `floor_c`, `shortfall_c` and `space_blocked` in attributes |
 | Wood Cheaper Than Heat Pump | Burning wood costs less per kWh than running the heat pump | Disabled by default. Unavailable until the furnace is on, a wood-tank probe is set, and external-heat detection or the DHW wood coil is on. Type and packing must be set, billed price per m³ must exceed 0 (no silent default), and furnace efficiency must be 10–95 %. A usable wood tank alone is not enough. Attributes include `sek_per_kwh` (wood's price per kWh), `cheaper_hour_count`, and `cheaper_windows` (today's runs of planned heat-pump steps dearer than wood, with local `start` and `end`). `lighting_start` and `lighting_end` show when to light the furnace: from the lead time on **Heating system and heat storage** before the first window (never before the current step) to that window's start. On a day with no cheaper window, `cheaper_windows` is empty and both lighting times are empty |
 
-### Buttons (7 total)
+### Buttons (9 total)
 
 | Button | What it does |
 |---|---|
 | Optimize Now | Force an optimization run. Unavailable while one is in flight |
+| Too Cold | Ask for a degree more than the room has or is shown, for the rest of the day or the night, at least two hours |
+| Too Warm | Ask for a degree less, for as long |
 | Learning Run System Identification | Arm the commissioning step test for the next mild, cheap night. Refuses a press with an error until *Allow a one-off measurement experiment* is enabled on Learning, diagnostics & reset → Self-learning and diagnostics, which is off by default |
 | Learning Measure Power Response | Arm the power-response sweep for the next mild, cheap night: after an hour's settle the heat pump is held at up to five levels across its power range, half an hour each, and the metered draw at each held set-point is recorded. Hot water pauses meanwhile unless the tank falls below the pump's own start temperature. Needs Pump duty control set to Control, a flow or return set-point and a power meter, and the same option as the step test. It changes no setting; the result is in Download diagnostics |
 | Learning Reset Comfort Weight | Config. Undo the revealed-preference tuning |
@@ -676,7 +678,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Block DHW | switch | Holds hot water heating at zero for two hours |
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
-| Heat Pump Optimizer | climate | A virtual thermostat for your comfort target |
+| Heat Pump Optimizer | climate | A virtual thermostat: what the plan aims at now, and what you ask for instead |
 
 ### Conditional hybrid entities
 
@@ -722,10 +724,21 @@ until you turn it off, survives a restart, and does nothing while external heat
 detection is off. See [How it works](./docs/how-it-works.md#wood-furnaces-and-other-external-heat).
 
 The **climate entity** is a virtual thermostat with HVAC modes (off, heat, auto)
-and presets (auto, comfort, economy, boost). Its target temperature is *your*
-comfort target, not the per-step setpoint the optimizer is currently commanding,
-and setting it records a comfort-weight observation. Zone temperatures, hot-water
-status and the predictive factors ride in its attributes.
+and presets (auto, comfort, economy, boost). Its target temperature is what the
+plan aims at now: your day or night comfort temperature, or what you asked for
+instead, never the per-step setpoint the optimizer is currently commanding.
+Turning it asks for that temperature for the rest of the day or the night, at
+least two hours. The plan heats for it, no option is changed, and the schedule
+applies again afterwards. The card shows the request and its end, and offers
+*Always*. See
+[Asking for a room temperature](./docs/configuration.md#asking-for-a-room-temperature).
+Where comfort learning is on and the room stood short of what was shown, a turn
+is a comfort-weight observation. Zone temperatures, hot-water status and the
+predictive factors ride in its attributes.
+
+**Too Cold** and **Too Warm** ask for a degree past both the room and the
+temperature shown. In a house with zone groups there is one pair per heated
+group, named after it.
 
 ### Inverter frequency: observe first, control if you say so
 
@@ -761,7 +774,7 @@ that deliver them.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. Field-level
+17 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -771,6 +784,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 |---|---|---|
 | `run_optimization` | Fetch prices and weather and re-solve the 24 h plan now | — |
 | `set_away` | Turn the Plan-page away override on or off, and optionally set or clear the expected return | — |
+| `set_room_temperature` | Ask for a room temperature until an end, for the house or one heated zone, or go back to the schedule | Optional |
 | `set_mode` | Set the operating mode: auto, comfort, economy, boost or off | — |
 | `set_boost` | Start a hot-water or space-heating boost of a chosen length (15 minutes to 8 hours), add time to the running one, or stop it; optionally for one heat pump | — |
 | `set_thermal_parameters` | Tune the thermal model directly at runtime | — |
@@ -792,8 +806,8 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 (the eight that change the configuration or what the integration has learned).
 A logged-in user who is not an administrator gets an *Unauthorized* error, and
 the card hides the buttons that would call them; automations and scripts,
-which run with no user, can call them. The other eight — running the
-optimizer, mode, away, boost, the manual plan, the simulation and the interval
+which run with no user, can call them. The other nine — running the
+optimizer, mode, away, the room temperature, boost, the manual plan, the simulation and the interval
 diagnosis — are open to every user, like the entities they mirror.
 
 `assign_entity` and `apply_topology` are what the card's Setup page calls when
