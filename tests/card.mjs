@@ -21209,6 +21209,37 @@ print(json.dumps({
   check("R13 D4-s1-01: on a phone every box fits the canvas and every row stays whole inside its box",
     spill.length === 0, `${spill.length}: ${spill.slice(0, 3).join(" | ")}`);
 
+  // The canvas of a 320 px phone: a title's lines, and all its words.
+  const titles = [];
+  for (const [lang, topo] of Object.entries(houses.full)) {
+    vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+    const d = draw(topo, 259), unfit = (t) => width(t, 13, true) > d.boxes[0].w - 24;
+    for (const m of d.html.matchAll(/<text class="setup-title"[^>]*>([\s\S]*?)<\/text>/g)) {
+      const lines = m[1].split(/<[^>]*>/).filter(Boolean);
+      if (lines.some((t) => unfit(t) || t.endsWith("…"))) titles.push(`${lang}: ${lines.join(" / ")}`);
+    }
+    const tops = [...d.html.matchAll(/<rect class="setup-box"[^>]* y="([\d.]+)"/g)].length;
+    if (tops !== d.boxes.length) titles.push(`${lang}: ${tops} boxes`);
+  }
+  check("R13: on a 320 px phone every box's title is whole inside its box, in six languages", titles.length === 0, titles.join(" | "));
+
+  // Every dot of the process drawing stands where at least three pipes meet.
+  const dots = [];
+  for (const [name, topo] of [...Object.entries(houses.zones), ["floors", houses.floors], ["full", houses.full.en]]) {
+    const g = geo(topo.plant, net(topo.plant)), markup = fn("processViewHtml")(topo, {});
+    for (const m of markup.matchAll(/<circle class="pv-junction" cx="([\d.]+)" cy="([\d.]+)"/g)) {
+      const [X, Y] = [Number(m[1]), Number(m[2])], ways = new Set();
+      for (const pts of Object.values(g.paths)) for (let i = 1; i < pts.length; i++) {
+        const [[ax, ay], [bx, by]] = [pts[i - 1], pts[i]];
+        if (Math.abs(ax - X) < 0.6 && Math.abs(bx - X) < 0.6) { if (Math.min(ay, by) < Y - 1 && Math.max(ay, by) > Y - 1) ways.add("up"); if (Math.max(ay, by) > Y + 1 && Math.min(ay, by) < Y + 1) ways.add("down"); }
+        if (Math.abs(ay - Y) < 0.6 && Math.abs(by - Y) < 0.6) { if (Math.min(ax, bx) < X - 1 && Math.max(ax, bx) > X - 1) ways.add("left"); if (Math.max(ax, bx) > X + 1 && Math.min(ax, bx) < X + 1) ways.add("right"); }
+      }
+      if (ways.size < 3) dots.push(`${name}: ${X},${Y} ${[...ways]}`);
+    }
+    if (!markup.includes("pv-junction")) dots.push(`${name}: no dot at all`);
+  }
+  check("R13: every junction dot of the process drawing has at least three pipes at it", dots.length === 0, dots.join(" | "));
+
   vm.runInContext('setLanguage("en")', ctx);
   const topo = houses.zones.five;
   const wide = draw(topo, 1200), phone = draw(topo, 340), unlaid = draw(topo, 0);
@@ -21231,6 +21262,10 @@ print(json.dumps({
     picking: false, unsetOpen: new Set(), slotLive: () => null, solarFallback: () => null, canvasPx: px }).frame.W;
   check("R13: on a canvas too narrow for its boxes the editor, which a finger cannot scroll, keeps the authored 720",
     editorFrame(327) === 720 && editorFrame(1200) > 720 && editorFrame(0) > 720, `${editorFrame(327)}/${editorFrame(1200)}`);
+  const editorPx = (px) => (/viewBox="0 0 ([\d.]+) [\d.]+" style="width:([\d.]+)px"/.exec(fn("setupSvgHtml")(houses.full.en, { editing: true, edit: { positions: {}, edges: houses.full.en.edges },
+    picking: false, unsetOpen: new Set(), slotLive: () => null, solarFallback: () => null, canvasPx: px }).html) || []).slice(1).join("/");
+  check("R13: the editor's drawing shrinks with a narrow canvas to 560 px, so a finger reaches what it reached before",
+    /^720\/560,720\/560,720\/600,(\d+)\/\1$/.test([259, 419, 600, 900].map(editorPx).join()), [259, 419, 600, 900].map(editorPx).join());
   const moved = draw({ ...houses.full.de, positions: { heat_pump: [260, 400] } }, 0);
   const middle = moved.boxes.find((b) => b.place === "buffer_tank").x;
   const editor = Object.create(fn("LayoutEditor").prototype);

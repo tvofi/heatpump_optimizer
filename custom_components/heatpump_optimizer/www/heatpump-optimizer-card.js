@@ -7508,6 +7508,8 @@ function setupFrame(slots, canvasPx, arranged, editing) {
   return { stacked: true, colW, W: colW + SETUP_GUTTER + 12, narrow: true };
 }
 
+const SETUP_EDITOR_MIN_PX = 560;
+
 // The setup drawing's visual vocabulary (R10-UX-SETUP). One flat card per
 // place, in the product's own materials: the surface, border, radius and type
 // scale the Plan, Savings, Advisor and Health tabs already use.
@@ -7534,6 +7536,7 @@ const SETUP_INSET = 0;
 // (R10-CARD-VOICE) -- so every card draws one; the row-less 32-unit card
 // that once drew none is gone. Both ends follow `SETUP_PAD`, so the rule
 // under a title starts where the title starts.
+const SETUP_TITLE_LINE = 16;
 const shapeDivider = (x, y, w) => ({
   d: `M ${x + SETUP_PAD} ${y + 21.5} L ${x + w - SETUP_PAD} ${y + 21.5}`,
   cls: "setup-accent divider",
@@ -8554,6 +8557,11 @@ function readingOrderBoxes(boxes) {
   );
 }
 
+/** How wide a drawing `W` units wide is drawn, in CSS px. A finger drags in the editor and does not scroll,
+ * so there the drawing shrinks with a narrow canvas, down to SETUP_EDITOR_MIN_PX. */
+const setupDrawnPx = (W, canvasPx, editing) =>
+  editing ? Math.min(W, Math.max(SETUP_EDITOR_MIN_PX, canvasPx)) : W;
+
 function setupSvgHtml(topo, ctx) {
   let boxesOut = null;
   // The width this diagram is drawn at, in CSS px, through the ctx thunk;
@@ -8566,9 +8574,9 @@ function setupSvgHtml(topo, ctx) {
     editing || Object.keys(stored).length > 0, editing);
   // ViewBox units per CSS pixel at the width this drawing lands in, 0 until
   // the canvas has been laid out once (the chart's #256 contract). A measured
-  // canvas draws one unit as one pixel. Most targets in here convert their
+  // canvas draws one unit as one pixel, but in the editor on a narrow one. Most targets in here convert their
   // pixel floor through this one value (editor port hits use a fixed radius).
-  const unitsPerPx = canvasPx > 0 ? 1 : drawnWidth > 0 ? W / drawnWidth : 0;
+  const unitsPerPx = canvasPx > 0 ? W / setupDrawnPx(W, canvasPx, editing) : drawnWidth > 0 ? W / drawnWidth : 0;
   // A target no smaller than a finger or a pointer needs; as drawn until the width is known.
   const hitSize = (size) => (unitsPerPx > 0 ? Math.max(size, _targetMinPx() * unitsPerPx) : size);
   const r2 = (n) => Math.round(n * 100) / 100;
@@ -8741,6 +8749,10 @@ function setupSvgHtml(topo, ctx) {
     for (const row of unsetRows) {
       row.fit = fitSlotRow(row.slot.label, [L("setup.not_configured")], inner, 12, narrow);
     }
+    // A title wraps in its box as a row does; a zone's own name may be any length and is shortened.
+    b.titleLines = b.place.startsWith(ZONE_PLACE) ? [ellipsize(b.title, inner, 13, true)]
+      : wrapText(b.title, captionW, captionW, 2, 13 * GLYPH_BOLD_FACTOR);
+    b.headH = SETUP_TITLE_LINE * (b.titleLines.length - 1);
     b.liveRows = liveRows;
     b.unsetRows = unsetRows;
     // Open when ANY of the box's unset slots was asked for by name.
@@ -8772,7 +8784,7 @@ function setupSvgHtml(topo, ctx) {
     const cfgW = inner - 2 * SETUP_CHIP_PAD;
     b.cfgLines = wrapText(b.cfgPage, cfgW, cfgW, 3, 12);
     b.cfgH = SETUP_CHIP_H + SETUP_CHIP_LINE * (b.cfgLines.length - 1);
-    b.h = 24 + pad + rowH * (
+    b.h = 24 + b.headH + pad + rowH * (
       b.lead.length + lines(liveRows) + lines(b.foldOpen ? unsetRows : []) +
       b.extra.length + (b.foldLines ? b.foldLines.length : 0)
     ) + b.cfgH + 2;
@@ -9147,7 +9159,7 @@ function setupSvgHtml(topo, ctx) {
     // right end -- it is the reading, and a reading split across lines is not
     // one -- and the label takes what is left of that line and the whole
     // width of the next.
-    let y = b.y + 20 + rowH;
+    let y = b.y + b.headH + 20 + rowH;
     const rowHtml = (row, cls) => {
       const fit = row.fit;
       const title = L("setup.click_to_assign_title", { label: row.slot.label });
@@ -9281,7 +9293,7 @@ function setupSvgHtml(topo, ctx) {
     // own surface, border and radius (`.setup-box` in the stylesheet). The
     // header rule under a title and the type disc on its corner are the
     // only decoration on it.
-    const divider = shapeDivider(b.x, b.y, colW);
+    const divider = shapeDivider(b.x, b.y + b.headH, colW);
     // The type disc straddles the card's outer top corner, where no pipe
     // lands (pipes meet a card at its edge midpoints) and no text runs. It is
     // a picture of what the title already says, so it is hidden from the
@@ -9307,7 +9319,8 @@ function setupSvgHtml(topo, ctx) {
         <path class="${divider.cls}" d="${divider.d}" />
         ${badge}
         <text class="setup-title" x="${b.x + SETUP_PAD}"
-          y="${b.y + 17}">${esc(b.place.startsWith(ZONE_PLACE) ? ellipsize(b.title, inner, 13, true) : b.title)}</text>
+          y="${b.y + 17}">${b.titleLines.map((t, i) => (i
+      ? `<tspan x="${b.x + SETUP_PAD}" y="${b.y + 17 + i * SETUP_TITLE_LINE}">${esc(t)}</tspan>` : esc(t))).join("")}</text>
         ${rows.join("")}${ports}
       </g>`);
     const attached = pipesByBox.get(b.place);
@@ -9321,7 +9334,7 @@ function setupSvgHtml(topo, ctx) {
   // focusable buttons, and "img" would flatten them out of the
   // accessibility tree.
   const out = `<svg class="setup-svg${editing ? " editing" : ""}" viewBox="0 0 ${W} ${H}"${
-    canvasPx > 0 ? ` style="width:${W}px"` : ""}
+    canvasPx > 0 ? ` style="width:${setupDrawnPx(W, canvasPx, editing)}px"` : ""}
     xmlns="http://www.w3.org/2000/svg" role="group"
     aria-label="${esc(L("setup.svg_aria"))}">${parts.join("")}</svg>`;
   return { html: out, boxes: boxesOut, frame: { W, stretch } };
@@ -20292,6 +20305,20 @@ function processOrder(net, paths) {
     .sort((a, b) => PROCESS_RANK[a.side] - PROCESS_RANK[b.side] || net.segments.indexOf(a) - net.segments.indexOf(b));
 }
 
+/** In how many directions pipe is drawn from the point `at`. */
+function processWays(at, paths) {
+  const near = (a, b) => Math.abs(a - b) < 0.6, ways = new Set();
+  for (const pts of Object.values(paths)) pts.slice(1).forEach((q, i) => {
+    const p = pts[i], d = near(p[0], q[0]) ? 1 : 0, here = [at.x, at.y];
+    if (!near(here[1 - d], p[1 - d])) return;
+    for (const end of [p[d], q[d]]) {
+      const inside = (here[d] - p[d]) * (here[d] - q[d]) <= 0.4;
+      if (inside && !near(end, here[d])) ways.add(`${d}${end > here[d]}`);
+    }
+  });
+  return ways.size;
+}
+
 /** Proper orthogonal crossings away from shared junctions: later rank bridges earlier. */
 function processCrossings(net, paths, jpos) {
   const pieces = (id) => layoutSegments(paths[id] || []);
@@ -20738,7 +20765,8 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
       + `${bridge}<path class="pv-casing${still}" d="${d}" stroke-width="${pipeW + (still ? S.outline : S.casing)}" />${core}`
       + `<path class="${cls}" d="${d}"${paint(s, "stroke")} />${dots}${chev}</g>`;
   }).join("");
-  const tees = Object.values(geom.junctions).map((j) =>
+  // A dot marks where pipes join; where only one is drawn past the tee there is nothing to join.
+  const tees = Object.values(geom.junctions).filter((j) => processWays(j, geom.paths) > 2).map((j) =>
     `<circle class="pv-junction" cx="${j.x}" cy="${j.y}" r="${G.teeR}" />`).join("");
   const hostLink = geom.boxes.cooling && geom.boxes.heat_pump
     ? `<path class="pv-host-link" stroke-dasharray="4 3" d="M${geom.boxes.cooling.x + geom.boxes.cooling.w} ${geom.boxes.cooling.y + geom.boxes.cooling.h * 0.5} H${geom.boxes.heat_pump.x}" />` : "";
