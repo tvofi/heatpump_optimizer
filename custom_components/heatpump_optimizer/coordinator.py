@@ -3845,7 +3845,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
             return issues.settle(self.hass, self.entry, await _with_sensor_advisor(self, self._build_data_dict()), lambda: {
-                "cop_degradation": self._learned.cop_health_cusum.tripped, "freq_watchdog": self._freq_fallback, "accuracy_drift": self._snapshot_ring.alarmed})
+                "cop_degradation": (self._learned.cop_health_cusum.tripped, self._learned.store), "freq_watchdog": (self._freq_fallback, self._learned.store), "accuracy_drift": (self._snapshot_ring.alarmed, self._snapshot_store)})
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -7706,7 +7706,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         # On the entity's step and range before the dedup: the record is the value sent (D16-s1-01).
         target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))
-        now = dt_util.now()
+        self._freq_last_write = not_ahead(self._freq_last_write, now := dt_util.now())
         if (
             self._freq_last_write is not None
             and utc_elapsed_seconds(now, self._freq_last_write)

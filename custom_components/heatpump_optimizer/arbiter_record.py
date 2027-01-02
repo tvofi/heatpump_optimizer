@@ -26,7 +26,7 @@ from .const import (
     CONF_OUTDOOR_TEMP_ENTITY,
     DOMAIN,
 )
-from .drift import stored_instant
+from .drift import not_ahead, stored_instant, utc_elapsed_seconds, utc_shift
 from .inputs import state_age
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
@@ -272,6 +272,15 @@ class ArbiterState:
         """Stop holding ``slots``: their write records go."""
         for slot in slots:
             self.written.pop(slot, None)
+
+    def waiting(self, slot: str, now: datetime, wait: timedelta) -> bool:
+        """Whether ``slot``'s retry is not due. One further off than ``wait``, its length, is counted from now:
+        the clock was set back since it was stamped."""
+        due = self.retry.get(slot)
+        if due is None:
+            return False
+        due = self.retry[slot] = utc_shift(cast(datetime, not_ahead(utc_shift(due, -wait), now)), wait)
+        return utc_elapsed_seconds(now, due) < 0
 
     def miss(self, slot: str) -> int:
         """The pump does not hold ``slot``: its record goes, to be written again; the misses in a row."""

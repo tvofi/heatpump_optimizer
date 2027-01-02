@@ -34,7 +34,7 @@ from homeassistant.util import dt as dt_util
 
 from . import issues
 from .const import CONF_HEAT_PUMP_FAULT_ENTITY, MODE_OFF
-from .drift import utc_elapsed_seconds
+from .drift import not_ahead, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .inputs import UNBOUNDED, InputReader
 
@@ -93,7 +93,11 @@ def holding(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any, *, off:
         changed = getattr(hass.states.get(reading.entity_id), "last_changed", None)
         latch.since = min(dt_util.as_utc(changed), now) if changed is not None else now
     latch.entity = reading.entity_id
-    return _move(latch, hass, entry.entry_id, latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds())
+    # A hold lasts as long as its alarm, whatever the clock does; one not yet
+    # begun is counted from now where the clock was set back past ``since``.
+    latch.since = not_ahead(latch.since, now)
+    return _move(latch, hass, entry.entry_id, latch.since is not None and (
+        latch.holding or utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds()))
 
 
 def _move(latch: FaultLatch, hass: Any, entry_id: str, on: bool) -> bool:

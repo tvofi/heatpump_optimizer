@@ -62,7 +62,7 @@ from .const import (
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     DHW_DISINFECTION_LOST_MINUTES,
 )
-from .drift import utc_elapsed_seconds
+from .drift import not_ahead, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .freq_control import FREQ_MODE_CONTROL
 from .inputs import UNBOUNDED, parse_bool
@@ -234,7 +234,7 @@ class DisinfectionSwitch:
             if owned == self.entity_id and problem != "missing_entity":
                 # The configured switch, unavailable: wait for it.
                 continue
-            since = self._unreadable_since.setdefault(owned, now)
+            since = self._unreadable_since[owned] = not_ahead(self._unreadable_since.get(owned), now) or now
             if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0:
                 continue
             self._unreadable_since.pop(owned, None)

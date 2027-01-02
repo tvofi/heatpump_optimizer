@@ -13260,7 +13260,7 @@ def _sf_borne_out(stands, probe=None, handed=True, key=None):
     for load in (coord._learned.async_start(), coord._legionella.async_load()):
         _fl_aio.run(load)
     _sf_issues._HANDED.pop(coord.hass, None)  # another start before this one's first whole cycle
-    _sf_issues.settle(coord.hass, coord.entry, {}, lambda: dict.fromkeys(("accuracy_drift", "cop_degradation", "freq_watchdog"), stands))
+    _sf_issues.settle(coord.hass, coord.entry, {}, lambda: dict.fromkeys(("accuracy_drift", "cop_degradation", "freq_watchdog"), (stands, coord._learned.store)))
     return tuple(_sf_up(coord.hass))
 
 
@@ -13711,6 +13711,110 @@ _sf_ends = [(_sf_power.GuardState(_last_event=_sf_at).throttled(_sf_at + _sf_td(
             for sec, days in ((0, 0), (10, _sf_snapshots.SNAPSHOT_INTERVAL_DAYS))]
 R.check("each of the two limits holds from the stamp itself to just before its end",
         _sf_ends == [(True, False), (False, True)], f"{_sf_ends}")
+
+
+from heatpump_optimizer import disinfection as _sf_disinfection, store as _sf_store  # noqa: E402
+
+
+def _sf_unread(unread):
+    """The latch notices left after a whole cycle whose learning and snapshot stores were, or were not, read."""
+    coord = _sf_coord(entry_id="u", heat_pump_power_entity="sensor.p", heat_pump_thermal_power_entity="sensor.q")
+    latches = ("accuracy_drift", "cop_degradation", "freq_watchdog")
+    for issue_id in latches:
+        _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, entry_id="u")
+    keys = [coord._learned.store._store_key, coord._snapshot_store._store_key]
+    if unread:
+        _sf_store._UNREAD.update(dict.fromkeys(keys, "disk busy"))
+    coord._mode = _sf_coordinator.MODE_OFF
+    for name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast", "_async_learn_price_shape"):
+        setattr(coord, name, _cr_noop)
+    coord._skip_solve_once = False
+    try:
+        _fl_aio.run(coord._async_update_data())
+    finally:
+        for key in keys:
+            _sf_store._UNREAD.pop(key, None)
+    return tuple(i for i in _sf_up(coord.hass) if i in latches)
+
+
+_sf_unreads = [_sf_unread(unread) for unread in (True, False)]
+R.check("a store that was not read takes no latch's notice down; null control: read, and no latch standing, each goes",
+        _sf_unreads == [("accuracy_drift", "cop_degradation", "freq_watchdog"), ()], f"{_sf_unreads}")
+
+
+def _sf_fault(back_h, ignored=False):
+    """``(held, notice up)`` each half hour of a standing fault alarm, the clock set ``back_h`` back an hour in."""
+    hass, entry, t0 = _SfHass({}), FakeEntry(entry_id="k"), _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc)
+    alarm = _SfState("on")
+    alarm.last_changed = t0
+    hass.states.set("binary_sensor.f", alarm)
+    cfg, seen = {"heat_pump_fault_entity": "binary_sensor.f", "fault_hold": True}, []
+    try:
+        for real in range(15, 300, 30):
+            now = t0 + _sf_td(minutes=real - (60 * back_h if real >= 75 else 0))
+            _sf_coordinator.dt_util.freeze(now)
+            held = _sf_fault_hold.holding(entry, hass, cfg, off=False, now=now)
+            seen.append((held, "pump_fault_hold" in _sf_up(hass)))
+    finally:
+        _sf_coordinator.dt_util.freeze(None)
+    return seen
+
+
+def _sf_early_fault(back_h):
+    """Real minutes from the alarm until the hold starts, the clock set ``back_h`` back five minutes in."""
+    hass, entry, t0 = _SfHass({}), FakeEntry(entry_id="k"), _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc)
+    alarm = _SfState("on")
+    alarm.last_changed = t0
+    hass.states.set("binary_sensor.f", alarm)
+    for real in range(0, 600):
+        now = t0 + _sf_td(minutes=real - (60 * back_h if real >= 5 else 0))
+        if _sf_fault_hold.holding(entry, hass, {"heat_pump_fault_entity": "binary_sensor.f", "fault_hold": True},
+                                  off=False, now=now):
+            return real
+    return None
+
+
+_sf_faults = {h: _sf_fault(h) for h in (0, 3)}
+R.check("a fault hold outlasts a clock set back while its alarm stands; null control: the clock left alone",
+        _sf_faults == dict.fromkeys((0, 3), [(True, True)] * 10), f"{_sf_faults}")
+_sf_early = {h: _sf_early_fault(h) for h in (0, 3)}
+R.check("a fault not yet held is held ten minutes after a clock set back, not ten plus the step",
+        _sf_early == {0: 10, 3: 15}, f"{_sf_early}")
+
+
+def _sf_windows(back_h):
+    """Minutes until each further limit on elapsed time lets go, the clock set ``back_h`` back one minute after its stamp."""
+    t0, out = _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc), []
+
+    def at(minute):
+        return t0 + _sf_td(minutes=minute - 60 * back_h)
+
+    def first(lets_go):
+        return next((m for m in range(1, 1500) if lets_go(at(m))), None)
+
+    held = _sf_arb.ArbiterState()
+    inp = _SfNS(state=_SfNS(outdoor_temperature=0.0), mode="auto", action={}, plan=None)
+    with _ms_mock.patch.object(_sf_arb, "_below_plan", lambda *_a: True):
+        _sf_arb._leased(inp, held, "dhw", t0)
+        out.append(first(lambda now: _sf_arb._leased(inp, held, "dhw", now) is None))
+    retried = _sf_arb.ArbiterState()
+    inp = _SfNS(hass=_SfHass({}), entry_id="k", config={})
+    _sf_coordinator.dt_util.freeze(t0)
+    _sf_arb._not_held(inp, retried, "mode", {"entity": "x", "observed": "1", "value": "2"}, t0)
+    _sf_coordinator.dt_util.freeze(None)
+    out.append(first(lambda now: not _fl_aio.run(_sf_arb._held_back(inp, None, retried, "mode", "sensor.ro", now))
+                     or _sf_arb.utc_elapsed_seconds(now, retried.retry["mode"]) >= 0))
+    lost = _sf_disinfection.DisinfectionSwitch.__new__(_sf_disinfection.DisinfectionSwitch)
+    lost.owned, lost.lost, lost._readings, lost._unreadable_since, lost.hass = ["switch.old"], [], {}, {}, _SfHass({})
+    with _ms_mock.patch.object(_sf_disinfection.DisinfectionSwitch, "entity_id", property(lambda _s: "switch.new")):
+        _fl_aio.run(lost.release(t0))
+        out.append(first(lambda now: (_fl_aio.run(lost.release(now)), bool(lost.lost))[1]))
+    return out
+
+
+_sf_windowed = {h: _sf_windows(h) for h in (0, 3)}
+R.check("a hot-water stretch, a retried write and a lost switch let go their limit after the first look past a clock set back",
+        _sf_windowed == {0: [91, 5, 30], 3: [92, 6, 31]}, f"{_sf_windowed}")
 
 
 def _sf_due_now():

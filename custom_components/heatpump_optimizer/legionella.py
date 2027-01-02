@@ -547,7 +547,7 @@ class LegionellaGuard:
         self._note_peak(dhw_temp, now)
         cycle, started = cast(RunningCycle, self.cycle), self.boost_started or now
         why = self._interrupted(started)
-        expired = utc_elapsed_seconds(now, started) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
+        expired = utc_elapsed_seconds(now, cycle.bound(now, started)) >= DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
         credited = self._credited(started)
         if commanded and self._action().get("cycle_shown") and not cycle.shown:
             cycle.shown = opened = True
@@ -739,7 +739,7 @@ class LegionellaGuard:
         return (
             cast(RunningCycle, self.cycle).shown
             and not self._credited(started)
-            and utc_elapsed_seconds(dt_util.now(), started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
+            and utc_elapsed_seconds(dt_util.now(), cast(RunningCycle, self.cycle).bound(dt_util.now(), started)) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
             and params.legionella_cycle_active
             and self._interrupted(started) is None
             and not cast(RunningCycle, self.cycle).given_up(dt_util.now())

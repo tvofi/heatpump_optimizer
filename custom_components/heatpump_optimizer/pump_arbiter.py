@@ -1393,7 +1393,7 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, served: str | None, now: dat
     if served != "dhw" and (served != "idle" or held.dhw_since is None):
         held.dhw_since = None
         return served
-    held.dhw_since = held.dhw_since or now
+    held.dhw_since = not_ahead(held.dhw_since, now) or now
     cap = COLD_LEASE_MINUTES if float(inp.state.outdoor_temperature) < COLD_RAIL_C else LEASE_MINUTES
     lapsed = (utc_elapsed_seconds(now, held.dhw_since) > cap * 60.0
               and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))
@@ -1593,7 +1593,7 @@ async def _held_back(
 ) -> bool:
     """A write that differs but is not sent this pass: its retry is not due, the
     mode slot is read-only (D12-s2-02), or its off restore is not armed."""
-    if slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:
+    if held.waiting(slot, now, timedelta(minutes=RETRY_MINUTES)):
         return True
     if slot == "mode" and entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS:
         return True

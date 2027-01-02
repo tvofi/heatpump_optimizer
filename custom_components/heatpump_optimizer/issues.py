@@ -251,16 +251,17 @@ class FloorReturnWatch:
 _WATCHES: WeakKeyDictionary[Any, FloorReturnWatch] = WeakKeyDictionary()
 
 
-def settle(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Payload, latched: Callable[[], dict[str, bool]]) -> Payload:
+def settle(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Payload, latched: Callable[[], dict[str, tuple[bool, Any]]]) -> Payload:
     """At the end of a whole cycle, read ``data``, returned, for a silent sensor and clear what no one says again.
 
     ``latched`` tells, of the notices a stored latch answers for, whether it
-    stands: one :func:`adopt` handed the entry, at whichever start, goes where it does not.
+    stands and which store holds it: one :func:`adopt` handed the entry, at whichever start, goes where
+    it does not, unless that store was not read, where the latch in memory says nothing.
     """
     watch: FloorReturnWatch = _WATCHES.get(entry) or _WATCHES.setdefault(entry, FloorReturnWatch(hass, entry.entry_id))
     watch.handle(data)
-    for issue_id, stands in latched().items():
-        if not stands:
+    for issue_id, (stands, store) in latched().items():
+        if not (stands or store.keeps_document()):
             clear_issue(hass, issue_id, entry.entry_id)
     clear_unraised(hass, entry.entry_id)
     return data

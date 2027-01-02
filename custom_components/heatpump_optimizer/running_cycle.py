@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import math
 from datetime import datetime
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, cast
 
-from .drift import utc_elapsed_seconds
+from .drift import not_ahead, utc_elapsed_seconds
 
 #: A held cycle that climbs slower than a degree in this time is stalled and
 #: over, minutes: at a slower pace the twelve hours of a cycle would add less
@@ -52,6 +52,8 @@ class RunningCycle:
     def __init__(self, started: datetime | None, now: datetime | None = None, programme_on: bool = False,
                  programme_off: bool = False, shown: bool = False) -> None:
         self.started = started
+        #: Where the boost's upper bound counts from, once it has been counted.
+        self.bound_from: datetime | None = None
         #: The plan has shown the tank reaching the temperature and holding it:
         #: only such a cycle is held, any other ends as the plan moves on.
         self.shown = shown
@@ -65,6 +67,12 @@ class RunningCycle:
         #: The configured programme switch read ON, and then OFF by itself.
         self.programme_was_on = programme_on
         self.programme_went_off = programme_off
+
+    def bound(self, now: datetime, started: datetime) -> datetime:
+        """Where the boost's upper bound counts from: ``started``, or now where the clock was set back past it.
+        Its own stamp, since ``started`` also orders the credit and the interrupts."""
+        self.bound_from = cast(datetime, not_ahead(self.bound_from or started, now))
+        return self.bound_from
 
     def note_peak(self, tank_c: float | None, now: datetime, step_c: float = 0.0) -> None:
         """Keep the highest reading and when the tank last climbed.
