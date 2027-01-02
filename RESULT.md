@@ -1,4 +1,21 @@
-INCOMPLETE
+Fix review: request-changes 3964a994e2f81138dda558ebde94f7f15356d5df
 
-1. BLOCK, frost protection, not whole (`weather_feed.py` `current_c`). The made-up stand-in rows count as "the row covering now". A house without an outdoor sensor, first reply empty while the entity shows 6 °C, then the entity silent: this head reads 6.0 °C for 48 h and an idle step switches the pump off; v12.0.0 and the base read None and hold.
+One block (item 1). Judged as the delta over eae08981da66b897a69132b48eed30cd6302ea13; base = c30f79a4c5.
+Docs: what the frost hold reads with no outdoor sensor; the stored account mark | frost hold, outdoor reading, forecast, stale, missing | `docs/how-it-works.md` "Frost hold" ("or while the outdoor reading is stale or missing") and the `frost_hold` option text in the strings: still false in the case of item 1, true once it is repaired.
+
+1. BLOCK, frost protection, the last block is closed only in part (`weather_feed.py` `current_c`). The rows made up from the entity's own temperature when no forecast ever came (`fabricated`) still count as "the row covering now", so they outlive the reading they copy by up to 48 h. No outdoor sensor, first reply empty while the entity shows 6 °C, then the entity silent: at +1, +24 and +47 h this head reads 6.0 °C and an idle step switches the pump off; v12.0.0 and the base read None and hold. First fetch raising, entity answering to +20 h: this head is off to +67 h, the base and v12.0.0 hold from +49 h. The tank stop, the Outdoor Temperature sensor and the stored sample read the same 6.0. No check asks: the new one only tries a real forecast.
+   Repair tried on a copy: `current_c` skips the covering row while `self.fabricated`, so it reads the entity or nothing. All four readers then give None from the first silent cycle, the plan keeps 6.0, and the seam's 89 checks stay green. It owes a check with an empty first reply and a silent entity, for each reader.
    Carry: #5090
+2. Note: the head does not merge into today's main: conflicts in coordinator.py, docs/architecture.md, tests/closures.json, tests/features.py and tests/seam_map.json (the base itself merges clean). The body names the first two and features.py; the two test ledgers are not named.
+   Carry: R13-SEAM-NOTICES
+3. Note: back on v12.0.0, a token change there moves the mark from data to options. If that token is another account's, the first reauthentication after the return writes the old mark back into data, and a second one before any price came is refused as `tibber_wrong_account`. One good price fetch puts it right.
+   Carry: dismissed: needs two dead tokens in a row after a downgrade, and heals by itself
+4. Note: body figures. At this head the score is dS +0.4553 and coord_footprint 1949, not +0.4560 and 1948. "The frost hold ... else nothing" under "Since eae08981da66" is not true in the case of item 1.
+   Carry: dismissed: put right with the new head's body
+
+The last block's own case (48 h at 6 °C, then all silent), old head -> this head: +49 h and +144 h 6.0, pump off -> None, holds. The entity answering -12 °C after the end: -12, holds. Given back: the next good forecast at 6 °C lets the pump off again. Last notes 2 (screen) and 3 (stored sample): closed for a real forecast, open as item 1 says.
+With an outdoor sensor: unavailable, 999 and -127 read None and hold, at all four trees; an entity showing 999 reads None.
+Account mark, own cases: one account on two entries gives two marks and each renews its own; another account is refused on both; the same mark again after each fetch; after a restart from stored data the same answers; an entry from before the change takes any token once, is marked at the next prices, then refuses another account; v12.0.0 parses the entry with the mark in it. The user id is in no mark.
+Hand breaks, one at a time: each of the four readers back on the repeated day turns its own check red; the mark without the entry turns two red. Clean: features_inputs.py 503 green here; structure.py and doc_claims.py green; the mutation ledger 0 unpinned, five sites triaged as the body says; scope units 4508 and 4517 as the body says. No claim file, version or notes heading touched.
+Null control, sixteen houses, base against this head: with a thermometer 14 identical, the two moved are the hot-water houses without a tank (57.63 to 57.62 and 56.54 to 56.48 kWh); forecast only 16 moved, 0 unexplained; silent weather 16 moved, none colder. As the body says.
+Not run here: the whole gate, a live price query, the finder's harnesses whose code the delta does not touch, the base against itself for the two moved houses.
