@@ -14092,4 +14092,12 @@ for _qs_at in (1.0, 2.0):
     _qs_opt._multi_start_minimize(lambda x, at=_qs_at: float(np.sum((x - at) ** 2)), [np.zeros(2), np.ones(2)], [(0.0, 3.0)] * 2)
 R.check("every search of a solve is judged for the sure sign, not the first alone", len(_qs_meter.searches) == 2, str(_qs_meter.searches))
 
+from heatpump_optimizer import price_tiles as _qs_tiles  # noqa: E402
+
+_qs_book: dict = {}
+for _qs_tile, _qs_more in (("target_minus_1", {}), ("cap_75", {"min_room_temperature": 18.5})):
+    _qs_tiles.record(_qs_book, _qs_tile, {}, {"monthly_held_cost_delta": 2.0, **_qs_more}, _QS_T0)
+R.check("a degree tile, which solves nothing, carries no coldest room; a tile that solved keeps its own",
+        "min_room_temperature" not in _qs_book["target_minus_1"] and _qs_book["cap_75"]["min_room_temperature"] == 18.5, str(_qs_book))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
