@@ -63,7 +63,7 @@ WORDS = frozenset((
     "dhw_reason dhw_setpoint disinfection economy fault heat_curve house idle-instead idle_capacity idle_fuse "
     "idle_silent_mode implausible lower missing_entity mixing_valve mode no-rise no_flow none not-startable "
     "not_boolean not_configured not_numeric off online power_switch pump_control pump_mode quiet_off quiet_silent "
-    "relax settling silent space-instead space_reason space_setpoint stale step system_identification unavailable "
+    "relax settling silent space-instead space_reason space_setpoint stale start step system_identification unavailable "
     "unknown_unit unknown_value upper"
 ).split())
 #: The values a sentence takes that may be such codes.
@@ -105,6 +105,7 @@ class PageSource(NamedTuple):
     early_cutoff: Mapping[str, Any]
     switch_priced: bool
     currency: str | None
+    mode: str | None = None
 
 
 def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
@@ -127,6 +128,7 @@ def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
         early_cutoff=early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
         switch_priced=duty_switch.record_for(coord).learner.directions["dhw_space"].usable,
         currency=coord.currency,
+        mode=coord.mode,
     )
 
 
@@ -261,6 +263,19 @@ def _set_up(src: PageSource, stored: EntryConfig, now: datetime) -> dict[str, An
     }
 
 
+def _cycle_facts(src: PageSource) -> dict[str, Any]:
+    """What the latest cycle did, which is newer than the payload while updates fail."""
+    read_at, shown = getattr(src.health, "read_at", None), src.data.get("input_ages_at")
+    return {
+        "update_failed": src.update_failed,
+        "read_at": shown,
+        # whether a cycle has read the sensors since the payload was built
+        "health_live": read_at is not None and (shown is None or read_at > shown),
+        "rooms_dead": {r.entity_id: str(r.problem) for r in src.readings if rooms.usable_c(r) is None},
+        "commanded": src.held.supply is not None,
+    }
+
+
 def _facts(src: PageSource) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
     inputs, cfg, result, health, start = src.inputs, src.settings, src.result, src.health, src.start
@@ -278,7 +293,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "paths": ways,
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
-        "update_failed": src.update_failed,
+        **_cycle_facts(src),
         "room_order": [r.entity_id for r in src.readings],
         "failures": src.failures,
         "health_read": bool(health and health.readings),
@@ -327,6 +342,8 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
         "frost_hold": frost_hold.diagnostics_view(src.held, src.inputs),
     }
     data = dict(src.data)
+    if src.mode is not None:  # the mode in force, which the last published payload may be behind
+        data["mode"] = src.mode
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
@@ -374,13 +391,15 @@ class _Words:
             return self._own[name][str(value)]
         if name in _CODED and str(value) in WORDS:
             return self(f"word_{value}")
-        if name in ("until", "at"):
+        if name in ("until", "at", "read"):
             when = dt_util.parse_datetime(str(value))
             return value if when is None else dt_util.as_local(when).strftime("%Y-%m-%d %H:%M")
         return value
 
     def say(self, row_id: str, part: Part, admin: bool) -> str:
         values = {name: "-" if v is None else self.word(name, v) for name, v in part.values.items()}
+        if "read" in part.values and part.values["read"] is None:
+            values["read"] = self("word_start")
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
         if "given" in part.values:  # a notice's title takes its own values
@@ -391,8 +410,11 @@ class _Words:
 
 
 def language_of(asked: Any, own: str) -> str:
-    """The language an answer is given in: a shipped one that was asked for, else Home Assistant's ``own``."""
-    return asked if asked in SHIPPED_LANGUAGES else own
+    """The language an answer is given in: one of the shipped codes asked for, Home Assistant's ``own``
+    where none was asked for, and English for anything else.
+    """
+    wanted = own if asked in (None, "") else asked
+    return wanted if wanted in SHIPPED_LANGUAGES else "en"
 
 
 async def _words(hass: Any, language: str) -> _Words:
@@ -435,7 +457,8 @@ async def troubleshoot(
         if admin:
             row["where"] = [p.where for p in parts if p.where]
         rows.append(row)
-    lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(row['text'])}" for row in rows]
+    # a sentence that several parts of one row share is read once
+    lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(dict.fromkeys(row['text']))}" for row in rows]
     answer = {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
     if admin:
         integration = await async_get_integration(src.hass, const.DOMAIN)

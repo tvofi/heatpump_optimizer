@@ -2594,7 +2594,7 @@
         "name_plan_dhw": "Holder planen den laveste varmtvandstemperatur",
         "unproved": "Dette blev ikke læst, så intet kan siges.",
         "check_failed": "Denne kontrol mislykkedes ({error}).",
-        "run_pump_off": "Tilstanden er Slukket: programmet planlægger og sender intet. Vælg en anden tilstand.",
+        "run_pump_off": "Tilstanden er Fra: programmet planlægger og sender intet. Vælg en anden tilstand.",
         "run_pump_plans_only": "Nej: pumpen følger sin egen styring, og planen sparer intet, før der er valgt en måde at styre pumpen på. Kun overvåget: {watched}. Styret ved siden af pumpen: {others}.",
         "run_pump_stale": "Ikke nu: planen er for gammel til at følge.",
         "run_pump_settings": "Indstillingerne kunne ikke læses.",
@@ -2603,7 +2603,7 @@
         "run_pump_commands": "Ja, via {path}.",
         "plan_mode": "Der laves ingen plan i tilstanden {mode}.",
         "plan_failed": "Den seneste beregning mislykkedes, {n} i træk. Årsagen findes under \"Download diagnosticering\".",
-        "plan_none": "Der er ikke lavet en plan siden start. Den første kan tage nogle minutter.",
+        "plan_none": "Der er ikke lavet en plan siden start.",
         "plan_stale": "Lavet for {age} min. siden, ældre end den må være. Programmet sender intet ud fra den.",
         "plan_short": "Forkortet: enheden nåede ikke hele længden i tide.",
         "plan_made": "Lavet for {age} min. siden, fuld længde.",
@@ -2637,7 +2637,7 @@
         "pump_dhw_blocked": "Dens egen tilstand har det varme vand slukket.",
         "pump_mode_ok": "Dens tilstand tillader det.",
         "holds_frost": "Holdes tændt: det er koldt ude, og en pumpe uden strøm kan ikke beskytte sig.",
-        "holds_frost_no_reading": "Holdes tændt for at beskytte den: udesensoren svarer ikke.",
+        "holds_frost_no_reading": "Holdes tændt for at beskytte den: udetemperaturen kendes ikke.",
         "holds_frost_unread": "Frost kan ikke vurderes: ingen udetemperatur.",
         "holds_frost_off": "Holdes ikke tændt på grund af frost.",
         "holds_fault": "Kommandoer venter, til fejlen er væk.",
@@ -2700,8 +2700,8 @@
         "symptom_j": "Det jeg ændrede havde ingen virkning, eller blev afvist",
         "symptom_k": "Der sker intet efter en genstart",
         "not_loaded": "Integrationen kører ikke, så der er intet at vise. Ret det, der stoppede den, og prøv igen.",
-        "run_pump_update_failed": "Den seneste opdatering mislykkedes, så det siden viser kan være gammelt. Intet vides at blive sendt nu.",
-        "plan_update_failed": "Den seneste opdatering mislykkedes; planen, der vises andre steder, blev læst før det.",
+        "run_pump_update_failed": "Ingen opdatering er lykkedes siden {read}, så det siden viser kan være gammelt. Intet vides at blive sendt nu.",
+        "plan_update_failed": "Ingen opdatering er lykkedes siden {read}; planen, der vises andre steder, er fra før det.",
         "run_pump_plans_only_bare": "Nej: pumpen følger sine egne indstillinger, og planen sparer intet, før der er valgt en måde at styre pumpen på.",
         "sensors_problem_now": "{role}: {problem}.",
         "sensors_room_dead": "Rumtermometer {n}: {problem}.",
@@ -2712,7 +2712,7 @@
         "rooms_average_only": "{c} °C, gennemsnittet af rummene.",
         "rooms_average_low": "{c} °C, gennemsnittet af rummene, under det laveste tilladte på dette tidspunkt, {lo} °C.",
         "obeyed_missed_nostart": "Ikke i {n} af {m} trin. Senest: {last}.",
-        "obeyed_unmeasured_wait": "Intet trin er vurderet endnu.",
+        "obeyed_unmeasured_wait": "Intet trin viser endnu, om den gør det.",
         "obeyed_delivered_part": "Set i {n} af de seneste {m} trin; ikke alle de andre kunne vurderes.",
         "hot_water_now_plain": "{c} °C i tanken.",
         "plan_cold_breach_unknown": "Nej: op til {gap} °C under den. Ingen enkelt grænse vides at være årsagen.",
@@ -2761,6 +2761,7 @@
         "word_missing_entity": "entiteten findes ikke",
         "word_unavailable": "utilgængelig",
         "word_stale": "for gammel",
+        "word_start": "start",
         "word_not_numeric": "ikke et tal",
         "word_implausible": "en usandsynlig værdi",
         "word_unknown_value": "en ukendt værdi",
@@ -2778,7 +2779,7 @@
         "word_step": "i gang",
         "word_relax": "køler af",
         "hot_water_unread": "Ikke læst siden start.",
-        "old": "Den seneste opdatering mislykkedes, så dette er ikke kendt nu.",
+        "old": "Ingen opdatering er lykkedes siden {read}, så dette er ikke kendt nu.",
         "rooms_room_below": "Rum {n}: {c} °C, under det laveste tilladte på dette tidspunkt, {lo} °C.",
         "rooms_group_now": "Zonegruppe {n}: {c} °C; det laveste tilladte på dette tidspunkt er {lo} °C.",
         "rooms_group_below": "Zonegruppe {n}: {c} °C, under det laveste tilladte på dette tidspunkt, {lo} °C.",
@@ -4235,7 +4236,7 @@
         },
         "language": {
           "name": "Sprog",
-          "description": "Svarets sprog. Tomt giver Home Assistants sprog."
+          "description": "Svarets sprog: da, de, en, fi, nb eller sv. Tomt giver Home Assistants sprog; andet besvares på engelsk."
         }
       }
     }

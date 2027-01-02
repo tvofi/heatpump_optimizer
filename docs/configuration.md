@@ -630,9 +630,9 @@ warmth.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours and allows more swing. |
-| How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. |
+| How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. The same number buys about the same warmth in every currency. |
 | Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. Above 72 minutes, a silence counts as a power outage only after one and a quarter intervals. |
-| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
+| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at what 0.1 SEK is worth in your currency instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
 | Caution with guessed prices | 0.0 | 0.0–2.0 | Beyond the published horizon prices come from your learned daily shape. This adds a premium proportional to how wrong those guesses have tended to be. 0 trusts them at face value. |
 | Hold a safety margin where the model is unsure | off | on/off | Raises the comfort floor by the model's own expected error at that horizon, capped at 0.8 °C and shrinking as accuracy improves. |
 | Compressor replacement cost | 0 | 0–100 000, scaled up for a small-unit currency | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
@@ -1063,15 +1063,17 @@ writes, at every 15-minute plan step:
   a leg counts the idle steps after it. When a re-plan changes the step being
   served, the pump leaves neither a hot-water leg nor a heating leg entered
   from hot water before its shortest length, and enters no duty the plan gives
-  less than that duty's shortest leg. A leg the plan made long enough starts
-  however late the plan came, and its shortest length then carries it into the
-  next step. A limit or an order that leaves the step no hot water ends the leg
-  at once: the main fuse, a power limit, an off window, a hand-set plan, or hot
-  water blocked or switched off. Heating that is kept on while the plan asks
-  for hot water alone is asked for at its lowest level, not at the heating
-  ceiling. A boost, a block, a disinfection cycle and a mode the plan does not
-  command are never held. The plan prices the heating minutes this moves to hot
-  water as heat the house does not get.
+  less than that duty's shortest leg. A hot-water leg the plan made long enough
+  starts however late the plan came, and its shortest length then carries it
+  into the next step. Heating with hot water after it starts only while its
+  shortest leg is left, so a late plan does not cut a charge in two. A limit or
+  an order that leaves the step no hot water ends the leg at once: the main
+  fuse, a power limit, an off window, a hand-set plan, or hot water blocked or
+  switched off. Heating that is kept on while the plan asks for hot water alone
+  is asked for at its lowest level, not at the heating ceiling. A boost, a
+  block, a disinfection cycle and a mode the plan does not command are never
+  held. The plan prices the heating minutes this moves to hot water as heat the
+  house does not get.
   Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The

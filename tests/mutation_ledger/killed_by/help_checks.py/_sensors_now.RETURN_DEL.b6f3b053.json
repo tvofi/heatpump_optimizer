@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_sensors_now RETURN_DEL b6f3b053",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return [*out, *_beside(ev, {})[1], _old(ev)]  # a group thermometer is read when asked",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

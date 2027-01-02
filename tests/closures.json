@@ -2074,6 +2074,7 @@
    "dev/audit/harnesses/r12_unread_flags.py",
    "dev/audit/harnesses/r12_whatif_fit.py",
    "dev/audit/harnesses/r12_zone_plan_plant.py",
+   "dev/audit/harnesses/r13_comfort_money.py",
    "dev/audit/harnesses/r13_loop_reading_null.py",
    "dev/audit/harnesses/r13_setpoint_climb.py",
    "dev/audit/harnesses/r13_two_floor_valve_null.py",
@@ -4698,6 +4699,7 @@
    "dev/audit/harnesses/r12_unread_flags.py",
    "dev/audit/harnesses/r12_whatif_fit.py",
    "dev/audit/harnesses/r12_zone_plan_plant.py",
+   "dev/audit/harnesses/r13_comfort_money.py",
    "dev/audit/harnesses/r13_loop_reading_null.py",
    "dev/audit/harnesses/r13_setpoint_climb.py",
    "dev/audit/harnesses/r13_two_floor_valve_null.py",
@@ -8598,6 +8600,7 @@
    "dev/audit/harnesses/r12_unread_flags.py",
    "dev/audit/harnesses/r12_whatif_fit.py",
    "dev/audit/harnesses/r12_zone_plan_plant.py",
+   "dev/audit/harnesses/r13_comfort_money.py",
    "dev/audit/harnesses/r13_loop_reading_null.py",
    "dev/audit/harnesses/r13_setpoint_climb.py",
    "dev/audit/harnesses/r13_two_floor_valve_null.py",
@@ -10038,7 +10041,8 @@
    "tests/profiles.py",
    "tests/stress.py",
    "tests/stress_budgets.json",
-   "tests/structure.py"
+   "tests/structure.py",
+   "tools/audit/enumerate.py"
   ],
   "tests/structure.py": [
    "custom_components/heatpump_optimizer/__init__.py",
