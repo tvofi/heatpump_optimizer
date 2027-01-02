@@ -1,28 +1,56 @@
-# R13-SEAM-STEP-PASS: state
+# R13-SEAM-STEP-PASS: state of the work
 
-Written 2 Jan 2027, 00:50Z. Code: `refs/heads/handoff-wip/r13-step-pass-wip`. This file and RESULT.md: `refs/heads/probe/pre-t-fix-r13-step-pass`.
-Base of the work: `handoff-wip/r13-hold-ledger-wip` at 5be658db90f4 (it holds write-door-wip ef20ecc172e2; its merge base with main is 4989674191b5). Main is at 33fe6194ce6a and is not merged in yet.
+Written 2 Jan 2027, 01:38Z. Code: `refs/heads/handoff-wip/r13-step-pass-wip` at 573c15ac2225, three commits on `handoff-wip/r13-hold-ledger-wip` 01e5fb170141. This file and RESULT.md: `refs/heads/probe/pre-t-fix-r13-step-pass`. Work tree: `/srv/ci/fix/fsp/w` on hpo-burst2, clean.
 
-## Where it stands
+## Next command
 
-- Done: the code below this group is read whole (write door, hold ledger, arbiter, duty switch, supply, circulation, disinfection, legionella, the coordinator's step). The finders' harnesses have run on the unchanged base (numbers below). Nothing is built yet.
-- Next: commit 1 and 2 of the order below.
-- Not run: no test suite, gate, closure, pin or architecture score.
+    cd /srv/ci/fix/fsp/w && grep -n FAIL ../out/fa_c3.txt; tail -3 ../out/fa_c3.txt; cat ../out/c3/n_circ.txt; git fetch -q origin && git merge origin/handoff-wip/r13-hold-ledger-wip
 
-## Before-numbers, at 5be658db90f4, unchanged code
+`out/fa_c3.txt` is the whole of tests/features_actuation.py at 573c15ac2225, started 01:37Z in the background. The base has moved on (b0f0e2cc516a at 01:35Z); merge it in, then run the two sections and the finders' harnesses again. Then step 4.
 
-| issue | harness (on the finders' branch `dispatch/judge-r13`, folder `reports-judge-pass1`) | before | wanted |
+## Steps
+
+| step | what | state |
+|---|---|---|
+| 1 | failing tests for the rows (06577f9211) | pushed |
+| 2 | `Reach` and the rows, #5092 #5186 #5236 (c086d2faa25a) | pushed |
+| 3 | space pump, #5103 #5104 (573c15ac2225) | pushed; not complete without step 8, see below |
+| 4 | effective plan for every reader, #5083 | not begun |
+| 5 | served record and its levels (frequency for the duty served) | not begun |
+| 6 | one pass, #5211 #5210, carry 1 | not begun |
+| 7 | text | not begun |
+| 8 | coordinator.py, alone, on the lead's word | not begun |
+
+## Measured after steps 2 and 3
+
+| what | on | result | before, at 5be658db90f4 |
 |---|---|---|---|
-| #5092 hot water off is still written | D12/s1/dhw_off_writes.py | 8 of 8 houses written; 8 h (cold) and 6 h (mild) parked at 55 °C | 0; 0 |
-| #5186 idle step, no supply switch, charges the tank | D16/s1/idle_tank.py | 90 of 90 min (two pumps), 60 of 90 min (two pumps) | 0 |
-| #5236 select without a combined mode is never handed back | D16/s1/single_duty.py | 180 of 180, 180 of 180, 85 of 85 min; disinfection in heating only 1 | 0; 0 |
-| #5103 space pump starts on a warm hot-water step | D16/s1-twin/d16_s1_twin_full.py | no number: the script stops on its own list of line numbers of the older tree | 0 starts |
-| #5104 space pump is never paused without a curve output | D17/s1/n_circ.py | 0 of 24 warm idle steps; cold house 0 of 8 | 22; 0 |
-| #5083 hot-water step the pump refuses switches the supply on | D16/s2-twin/h_f2_dhw_supply_mismatch.py | 5 of 5 | 0 |
-| #5210 disinfection switch comes on late | D16/s2/late_disinfection.py | 246 min over 12 cells, worst 43 | 0 |
-| #5211 reason of the step before is used at the boundary | D16/s2-twin/h_f4_stale_action_race.py | 10 K, both ways, and still 10 K after the supply's tick | 0 |
-| the class of tonight (#5209, frequency for the plan's step) | D16/s2/freq_split.py | 365 of 1410 min | 0 |
-| the same, duty kept or held | kept_leg.py (from the review of `handoff-wip/r13-freq-split-ready`) | b 1 write, 5 min; d 1 write, 10 min; a shown wrong 3 min, a15 8 min; h (no mode select) 1 write, 5 min | 0 everywhere |
+| D12/s1/dhw_off_writes.py | c086d2faa25a | written in 0 of 8 houses | 8 of 8 |
+| D16/s1/idle_tank.py | c086d2faa25a | 0 of 90 min on all four pumps; its null controls 0 | 90, 90, 60, 60 |
+| D16/s1/single_duty.py | c086d2faa25a | 0 of 180, 0 of 180, 0 of 85 min; disinfection in heating only 0; its null controls 0 | 180, 180, 85; 1 |
+| kept_leg.py | c086d2faa25a | as before: b 1 write 5 min, d 1 write 10 min, h 1 write 5 min, a shown wrong 3 min, a15 8 min | the same; step 5 is to cure it |
+| own section, the rows, 8 checks | c086d2faa25a | 8 pass | 7 fail on 01e5fb170141; the eighth is the null control |
+| own section, the space pump, 2 checks | 573c15ac2225 | 2 pass | on 01e5fb170141 the first fails, the null control passes |
+| D17/s1/n_circ.py | 573c15ac2225 | still running at 01:38Z | paused 0 of 24, 24 of 24, cold house 0 of 8, curve output 0 of 24 |
+| tests/features_actuation.py, whole | 573c15ac2225 | still running at 01:38Z: 0 pass, 0 fail so far | not run on the base |
+
+Not run on any commit: the other suites, the gate, closures, pins, tests/doc_claims.py, `tests/closure.py no-copies`, architecture score, the null control over 432 houses. tests/structure.py has run on 01e5fb170141 only (`out/structure_base.txt`, not read).
+
+## Open points in what is built
+
+- **Step 3 must not be merged without step 8.** `circulation.SpaceFacts.served` (the heat pump serves the house now, whatever the plan books) has a default and nobody fills it. Until the coordinator hands it over, a heating leg kept over a hot-water step would leave the space pump standing while the heat pump heats the house.
+- `_leased` now keeps counting while a heating leg is kept on a step that asked for hot water. That line is read for every select, not only for those without a combined mode. Its effect on the other kinds of house is not measured: the 432-house null control is owed before this stands.
+- The check "D16-k2-11 domain" in tests/features_actuation.py expects 50 °C on an idle step with no power switch. Step 2 makes that the gate (30 °C) unless the tank is short of the tap. The expectation is not changed yet, so that check is expected to fail in `out/fa_c3.txt`.
+- The circulation grid check was changed in step 3: it demanded that the pump behind a 500 L tank stands on an idle step. It now stands there for the tank stop alone, because the plan gives the rooms heat out of the tank on steps where it books no power. That the old rule would have cost such a house comfort is reasoned, not measured: a closed-loop run is owed.
+- docs/how-it-works.md, docs/configuration.md and the option's text say that with a wood tank outside the plan the pump "pauses in idle slots only". After step 3 it does not pause there. Step 7.
+- pump_arbiter.py is over 2000 lines, so its added lines count against `module_excess_loc`: to be paid, not raised.
+- #5103 has no number from the finder's script (it stops on its own list of line numbers). An own harness is owed; the recipe is its lines 1362 to 1383.
+
+## Tools in /srv/ci/fix/fsp (this server only)
+
+`bin/run_find.sh <tree> <label> [harness...]` finders' harnesses, output in `out/<label>/`; use the tree `t1`, never `w` (it copies files in). `bin/bg.sh <tree> <label>` my section alone, in the background. `bin/dbg.sh <tree> <snippet>` a snippet on the test file's names. `bin/ed.py <tree> <spec>` exact replacements; it writes block by block, so a refused spec may be half applied. `red` is the unchanged base with my tests.
+
+The cut as written at 00:50Z follows.
 
 ## The design in one paragraph (ADR-R13-002)
 
