@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_heater_status_values CMP_BOUND 935086f9",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if raw_active <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if raw_active < 0.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

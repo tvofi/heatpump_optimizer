@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:_heater_source RETURN_DEL d277bd6c",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return LINE_IMMERSION",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

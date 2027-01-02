@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_heater_status_values RETURN_DEL ec5c8b21",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return status, round(raw_active, 2), round(kwh, 3), round(sek, 2), _heater_extra_sek(sek, cop)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:heater_free_calibration CMP_BOUND 9f84c23e",
+  "killed_by": "tests/features_surface.py",
+  "old": "    has_line = any(ledger.line(month, name)[\"kwh\"] > 0.0 or ledger.line(month, name)[\"sek\"] > 0.0 for name in RESISTIVE_LINES)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`has_line = any(ledger.line(month, name)[\"kwh\"] >= 0.0 or ledger.line(month, name)[\"sek\"] > 0.0 for name in RESISTIVE_LINES)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

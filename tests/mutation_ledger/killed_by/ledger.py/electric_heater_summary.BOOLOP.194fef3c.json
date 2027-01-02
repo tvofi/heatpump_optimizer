@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:electric_heater_summary BOOLOP 194fef3c",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if k.startswith(HEATER_HOURS_PREFIX) and (val := _meta_sum(meta, k)) > 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if k.startswith(HEATER_HOURS_PREFIX) or (val := _meta_sum(meta, k)) > 0.0`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

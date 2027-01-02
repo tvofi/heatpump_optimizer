@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:_heater_source BOOLOP 13d446f1",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if heat.backup_heater is True and heat.dhw_booster is True:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if heat.backup_heater is True or heat.dhw_booster is True:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

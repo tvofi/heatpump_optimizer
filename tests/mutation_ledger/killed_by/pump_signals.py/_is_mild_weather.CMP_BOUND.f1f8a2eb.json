@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:_is_mild_weather CMP_BOUND f1f8a2eb",
+  "killed_by": "tests/features_surface.py",
+  "old": "        and outdoor_c >= HEATER_MILD_OUTDOOR_C",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and outdoor_c > HEATER_MILD_OUTDOOR_C`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

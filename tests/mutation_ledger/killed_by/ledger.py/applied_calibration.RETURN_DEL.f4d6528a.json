@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:applied_calibration RETURN_DEL f4d6528a",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return (heater_free, \"heater_free\") if heater_free is not None else (min(1.0, measured), \"heater_cap\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
