@@ -77095,12 +77095,12 @@ R.check(
 )
 _dbg_init = (_DBG_ROOT / "custom_components/heatpump_optimizer/__init__.py").read_text()
 R.check(
-    "DBG-1 the entry sets the collector up and flushes it at unload, and coordinator.py "
+    "DBG-1 the entry sets the collector up, its last save is the entry's, and coordinator.py "
     "names no debugger",
-    "async_setup_debugger" in _dbg_init and "async_unload_debugger" in _dbg_init
+    "async_setup_debugger" in _dbg_init and ".at_end(" in inspect.getsource(_dbg.async_setup_debugger)
     and "debugger" not in (
         _DBG_ROOT / "custom_components/heatpump_optimizer/coordinator.py").read_text(),
-    "the wiring is missing from __init__.py, or coordinator.py grew a debugger line",
+    "the wiring is missing, or coordinator.py grew a debugger line",
 )
 
 
@@ -103469,6 +103469,7 @@ class _RhOwner:
     def __init__(self, entry_id):
         self.hass = FakeHass({})
         self.entry = type("E", (), {"entry_id": entry_id, "async_on_unload": lambda self, func: None})()
+        self.tasks, self.last = type("T", (), {"at_end": lambda _self, _name, save: self.last.append(save)})(), []
 async def _rh_off_loop(history): return _rr.identifiability_report(history)
 async def _rh_cycles(owner, n, readings, first=0):
     for k in range(first, first + n):
@@ -103479,10 +103480,9 @@ async def _rh_cycles(owner, n, readings, first=0):
 _rh_storage._DISK.clear()
 _rh_none = _RhOwner("rh_none")
 _rh_aio.run(_rh_cycles(_rh_none, 30, []))
-_rh_aio.run(_rr.async_flush(_rh_none))
 R.check(
     "no room list: no record, no store file and no row (invariant i); the report and the sensor state read None",
-    _rr.record_of(_rh_none) is None and not any("room_history" in k for k in _rh_storage._DISK)
+    _rr.record_of(_rh_none) is None and _rh_none.last == [] and not any("room_history" in k for k in _rh_storage._DISK)
     and _rr.report_of(_rh_none) is None and _rh.separable_count(None) is None,
     f"{sorted(_rh_storage._DISK)}",
 )
@@ -103493,10 +103493,10 @@ _rh_before = _RH_KEY in _rh_storage._DISK
 _rh_aio.run(_rh_cycles(_rh_owner, 1, [_RhReading("sensor.a", 20.0)], first=_rr.SAVE_EVERY_ROWS))
 _rh_saved = _RH_KEY in _rh_storage._DISK
 _rh_storage._DISK.clear()
-_rh_aio.run(_rr.async_flush(_rh_owner))
+_rh_aio.run(_rh_owner.last[0]())
 _rh_clean_flush = _RH_KEY not in _rh_storage._DISK
 _rh_aio.run(_rh_cycles(_rh_owner, 3, [_RhReading("sensor.a", 20.0)], first=_rr.SAVE_EVERY_ROWS + 1))
-_rh_aio.run(_rr.async_flush(_rh_owner))
+_rh_aio.run(_rh_owner.last[0]())
 _rh_flushed = _fi_json.loads(_rh_storage._DISK.get(_RH_KEY, "{}"))
 R.check(
     "a save at exactly SAVE_EVERY_ROWS closed rows, not one before (the 12th cycle closes the 11th row); "
