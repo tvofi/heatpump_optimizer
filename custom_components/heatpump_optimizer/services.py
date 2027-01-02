@@ -1029,7 +1029,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
     # sit in permanent slight violation, which is close to undiagnosable
     # from the outside. Hence a hard failure here.
     for entry in targets:
-        _refuse_no_deadband(updates, {**entry.data, **entry.options}, "apply_schedule_dhw_min_no_deadband")
+        _refuse_no_deadband(updates, {**entry.options, **entry.data}, "apply_schedule_dhw_min_no_deadband")
 
     # #1910: every target before any write, so a refused call leaves every entry untouched.
     for entry in targets:
