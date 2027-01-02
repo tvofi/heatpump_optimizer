@@ -992,8 +992,6 @@ def spawn_restore_session(
     ends, and at once where ``spawn`` returns no task: a coroutine closed or
     cancelled before its first step never runs a ``finally``.
     """
-    if room_source.configured(config):
-        coord.tasks.at_end(_ROOM_SOURCE, lambda: persist_room_source(coord, coord.effective_config, throttle=False))
     gate = _RESTORES[coord] = asyncio.Event()
     task = spawn(restore_session(coord, adopt_away, config, read_entity))
     if task is None:

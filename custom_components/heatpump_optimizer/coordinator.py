@@ -892,8 +892,17 @@ def _accuracy_freeze_allows_sample(reason: str | None, unplanned: bool = False) 
     return not unplanned and (reason is None or reason == boost.FREEZE_REASON)
 
 
+def keep_last_saves(coord: "HeatPumpOptimizerCoordinator") -> None:
+    """Take the last saves of a run that came up: one whose first refresh failed lived through nothing its heartbeat may claim (#22)."""
+    config = coord.effective_config
+    coord.tasks.at_end("the books", functools.partial(_close_books, coord))
+    coord.tasks.at_end("the slab", coord.slab_keep.async_flush)
+    coord.tasks.at_end("the tanks", _ctx_of(coord).tanks.async_flush)
+    if room_source.configured(config):
+        coord.tasks.at_end("the room sources", functools.partial(boost.persist_room_source, coord, config, throttle=False))
+
+
 async def _close_books(coord: Any) -> None:
-    """The last save of the energy and money: the open interval is booked first (D15-s3-75)."""
     _book_open_interval(coord)
     await coord._async_save_energy_totals()
     await coord._async_save_ledger()
@@ -2793,12 +2802,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: draw_range.meter_on_kw(self._accuracy.draw, self._ctx._thermal_params), lambda kw: (
             self._immersion_active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
         # Deferred: MQTT may not be up yet, and the stores are on disk.
-        # Tracked (D1-02): an untracked task still runs against whatever
-        # hass becomes after unload; tracking costs one set entry.
+        # Tracked (D1-02): an untracked task outlives the unload.
         self.tasks.spawn(self._async_setup_ecl110_state_subscription(), stop=True)
         self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239
-        for name, save in (("the books", functools.partial(_close_books, self)), ("the slab", self.slab_keep.async_flush), ("the tanks", tanks.async_flush)):
-            self.tasks.at_end(name, save)
         backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, refresh=self.async_request_refresh, spawn=self.tasks.spawn)
         for load in (
             self._dhw_learner.async_load_profile,
@@ -4230,13 +4236,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_shutdown(self, restore: Callable[[], Awaitable[None]] | None = None) -> None:
         """Shut down the coordinator.
 
-        The latch is set before anything is awaited, so every point that
-        would command the pump or write a store declines from here on (#237).
-        The base class's shutdown cancels the timer and the debouncer
-        (D10-06), and our own listeners go. Then the entry's work ends
-        (:meth:`~.entry_tasks.EntryTasks.end`): armed writes land, the running
-        refresh and the rest are cancelled and awaited, saves are awaited.
-        Only then is ``restore``, the unload's hand-back, written.
+        The latch is set before anything is awaited, so every point that would command
+        the pump declines from here on (#237). Then the entry's work ends and its last
+        saves run (:meth:`~.entry_tasks.EntryTasks.end`), and only then is ``restore``,
+        the unload's hand-back, written.
         """
         refresh, self._refresh_task = self._refresh_task, None
         self._entry_released = True
@@ -6664,8 +6667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _async_watch_learning_drift(self) -> None:
         """The #42 heartbeat: weekly snapshot, daily bias check, rollback."""
-        # Never before the persisted ring has loaded: the first heartbeat would snapshot
-        # half-loaded learners into an empty ring, over eight weeks of insurance.
+        # Never before the persisted ring has loaded: half-loaded learners would be snapshot over it.
         await self._snapshot_store.async_wait_for_read()
         now = dt_util.now()
 

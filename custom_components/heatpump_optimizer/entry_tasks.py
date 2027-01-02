@@ -88,15 +88,17 @@ class EntryTasks:
 
     async def _at_stop(self) -> None:
         self._unhook = None  # left in place: taken out while Home Assistant walks its jobs, it would hide the next one
-        self._leave(await self._over(self._start_last()))
+        self._start_last()
+        self._leave(await self._over(set()))
 
-    def _start_last(self) -> set[Any]:
-        """Every last save, started side by side: one that hangs holds no other back."""
+    def _start_last(self) -> None:
+        """Start every last save, side by side: one that hangs holds no other back."""
         last, self._last = self._last, {}
         if self._unhook is not None:
             self._unhook()
             self._unhook = None
-        return {asyncio.ensure_future(_last_save(name, save)) for name, save in last.items()}
+        for name, save in last.items():
+            self.spawn(_last_save(name, save))
 
     async def _over(self, tasks: set[Any], passed: frozenset[Any] = frozenset()) -> set[Any]:
         """Wait, bounded, for ``tasks`` and all store work but ``passed``; what still runs then."""
@@ -129,7 +131,8 @@ class EntryTasks:
         for task in stop:
             task.cancel()
         left = await self._over(stop)
-        left |= await self._over(self._start_last(), frozenset(left))  # a last save is of what the cancelled work left
+        self._start_last()  # after the cancelled work: what it left is what they save
+        left |= await self._over(set(), frozenset(left))
         self._ended = True
         for task in left:  # a read and the save waiting for it, in one sweep: neither goes on alone
             task.cancel()

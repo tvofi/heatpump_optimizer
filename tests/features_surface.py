@@ -13,6 +13,7 @@ def _spawn_on(hass):  # EntryTasks.spawn for a hass built by hand
     return lambda coro, **_k: hass.async_create_task(coro)
 
 
+import dataclasses
 import json as _fl_json
 import pathlib as _fl_pathlib
 import sys
@@ -2161,14 +2162,13 @@ async def _fl_unload():
     await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _FlTasks(hass, entry))
     _FL_CLOCK[0] += 1000.0
     await _fl_fire(hass, "sensor.fd", "P3", 10)
-    action = hass.state_listeners[0][1]
+    action, rec = hass.state_listeners[0][1], _fl._RECORDS[entry]
     await _fl.async_close(entry)
     await _fl.async_close(entry)
     saves = _fl_storage.SAVE_COUNTS.get(_fl_key(entry), 0)
     action(_fl_types.SimpleNamespace(data={"entity_id": "sensor.fd", "new_state": _fl_state("OK", 20)}))
     for _ in range(3):
         await _fl_aio.sleep(0)
-    rec = _fl._RECORDS[entry]
     return (saves, _fl_storage.SAVE_COUNTS.get(_fl_key(entry), 0), rec.log.open, rec.log.episodes,
             hass.state_listeners, getattr(hass, "timers", []))
 
@@ -16106,8 +16106,8 @@ from unittest import mock as _sl_mock  # noqa: E402
 import heatpump_optimizer as _sl_integration  # noqa: E402
 from harness import ha_setup_entry as _sl_setup, ha_stop_event as _sl_stop, ha_unload_entry as _sl_unload  # noqa: E402
 from heatpump_optimizer import coordinator as _sl_co, debugger as _sl_dbg, duty_switch as _sl_duty  # noqa: E402
-from heatpump_optimizer import fault_log as _sl_fault, ledger as _sl_ledger, legionella as _sl_leg  # noqa: E402
-from heatpump_optimizer import price_tiles as _sl_tiles, room_history as _sl_rooms, room_record as _sl_rr  # noqa: E402
+from heatpump_optimizer import emitters as _sl_emitters, ledger as _sl_ledger, legionella as _sl_leg  # noqa: E402
+from heatpump_optimizer import price_tiles as _sl_tiles, room_record as _sl_rr  # noqa: E402
 from heatpump_optimizer import solve_gate as _sl_gate, solve_pipeline as _sl_sp, worker_pipe as _sl_pipe  # noqa: E402
 
 
@@ -16393,7 +16393,7 @@ def _sl_throttled():
         for t in (n.targets if isinstance(n, _cr_ast.Assign) else [n.target]))}
 
 
-_SL_LAST = {"boost": "room source state", "debugger": "the debug collection", "fault_log": "the fault record",
+_SL_LAST = {"boost": "the room sources", "debugger": "the debug collection", "fault_log": "the fault record",
             "room_record": "the room history", "slab_keep": "the slab", "tank_memory": "the tanks"}
 
 
@@ -16460,6 +16460,31 @@ async def _sl_books(how, *, minutes=12.0, read_min=None, pending=True):
         return tuple(round(saved.get(k, 0.0) - before[k], 4) for k in sorted(keys, key=lambda k: not k.endswith("_kwh")))
     finally:
         _ss_dt.freeze(None)
+
+
+async def _sl_never_up():
+    """What a run that came up and was cut, then a setup whose first refresh fails, leave of the heartbeat and the counters."""
+    _hass, _entry, coord = await _sl_up("sl_never_up")
+    coord._energy_totals["total_energy_kwh"] = 5.0
+    await coord._async_save_energy_totals()
+    key = next(k for k in _ss_storage._DISK if "sl_never_up" in k and k.endswith("energy"))
+    cut = {**_ss_json.loads(_ss_storage._DISK[key]), "last_tick": (_ss_dt.now() - _ss_td(hours=3)).isoformat()}
+    _ss_storage._DISK[key] = _ss_json.dumps(cut)
+    hass, entry = _sl_hass(), FakeEntry(data=dict(_SL_DATA), entry_id="sl_never_up")
+    hass.states.set("sensor.prices", FakeState("unavailable"))
+    refused = False
+    try:
+        await _sl_setup(_sl_integration, hass, entry)
+    except Exception as err:  # noqa: BLE001 -- named below
+        refused = type(err).__name__
+    await _ss_tasks.settled(entry)
+    await _sl_turns()
+    return refused, _ss_json.loads(_ss_storage._DISK[key]) == cut
+
+
+_sl_got = _asyncio.run(_sl_never_up())
+R.check("a setup whose first refresh fails saves no heartbeat: the next one still sees the power cut before it (#22)",
+        _sl_got == ("ConfigEntryNotReady", True), f"{_sl_got}")
 
 
 _sl_cases = {"stop": ("stop", {}), "unload": ("unload", {}), "none open": ("stop", {"pending": False}),
@@ -16706,6 +16731,20 @@ R.check("a log line gives a saving one decimal, and a saving there is none of as
 _sl_got = [_sl_duty._heated("space_dhw", _sl_duty.SwitchContext(source_leg_s=s)) for s in (None, -3600.0, _sl_duty.SOURCE_LEG_MIN_S - 1, _sl_duty.SOURCE_LEG_MIN_S)]
 R.check("a source leg written ahead of a clock set back has set up no circuit, as one of unknown age has not",
         _sl_got == [False, False, False, True], f"{_sl_got}")
+
+
+def _sl_fans(polls, age_h):
+    """The zones a fan convector's flag, last written off ``age_h`` ago by a source that ``polls`` or not, holds still."""
+    at = _ss_dt.utcnow() - _ss_td(hours=age_h)
+    hass = FakeHass({"switch.fan": FakeState("off", last_updated=at - _ss_td(hours=1) if polls else at, last_reported=at)})
+    config = {"lower_fan_entity": "switch.fan", "zone_emitters": {"house": [{"kind": "fan_convectors", "size": 4.0}]}}
+    reader = _sl_co.entry_reader(hass, _sl_co.EntryConfig.from_mapping(config), now=_ss_dt.utcnow)
+    return len(_sl_emitters.still_fans(reader, _sl_co.ThermalParameters.from_config(config)))
+
+
+_sl_got = {(p, h): _sl_fans(p, h) for p in (False, True) for h in (0.5, 3.0)}
+R.check("a fan flag whose polling source went silent on off stops holding the fan still after an hour; null controls, a fresh one and "
+        "one written on change hold it", _sl_got == {(False, 0.5): 1, (False, 3.0): 1, (True, 0.5): 1, (True, 3.0): 0}, f"{_sl_got}")
 
 
 async def _sl_reloaded():

@@ -321,6 +321,7 @@ async def async_setup_entry(
     # with the entry at unload. Assigned once the first refresh has
     # succeeded, so a ``ConfigEntryNotReady`` leaves nothing half-built behind.
     entry.runtime_data = coordinator
+    coordinator_module.keep_last_saves(coordinator)
     # An unload's deferred hand-back ends here (owner ruling "B", #3529): kept
     # armed for a plan mode's first plan to retake the pump, else written now.
     await (await _async_lazy(hass, "off_restore")).async_setup(hass, entry, coordinator.effective_config)

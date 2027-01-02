@@ -7320,7 +7320,7 @@ async def _zr_reset(coord):
     kept = []
 
     async def _rewrite(_coord, _voided, settings):
-        kept.append(settings)
+        kept.append(settings())
         return False
     with _zr_mock.patch.object(_zr_cm, "_async_rewrite_entry", _rewrite):
         await _zr_cm.async_factory_reset(coord, _zr_cm.FACTORY_RESET_SCOPES[0])

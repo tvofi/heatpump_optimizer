@@ -47,6 +47,7 @@ import asyncio
 import dataclasses
 import inspect
 import json
+import logging
 import math
 import statistics
 import time
@@ -130,6 +131,9 @@ _HEALTH = ("problem_inputs", "input_ages_minutes", "learners_frozen")
 _COLLECTORS: WeakKeyDictionary[Any, DebugCollector] = WeakKeyDictionary()
 
 _IDLE = {"active": False, "final": False, "rows": 0, "bytes": 0, "started_at": None}
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
@@ -258,7 +262,8 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
     for key in keys:
         try:
             text = (folder / key).read_text(encoding="utf-8")
-        except (OSError, ValueError):
+        except (OSError, ValueError) as err:
+            _LOGGER.debug("Store %s not read for the bundle: %s", key, err)
             continue
         doc = _parsed(text)
         if isinstance(doc, dict):

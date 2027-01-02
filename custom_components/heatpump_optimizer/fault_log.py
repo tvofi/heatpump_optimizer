@@ -328,8 +328,8 @@ def _release(rec: _Record) -> bool:
 
 
 async def async_close(entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Unsubscribe, cancel the deferred save, then save; a second call does nothing."""
-    rec = _RECORDS.get(entry)
+    """Unsubscribe, cancel the deferred save, then save, and let the record go; a second call does nothing."""
+    rec = _RECORDS.pop(entry, None)
     if rec is not None and _release(rec):
         await _save(rec)
 

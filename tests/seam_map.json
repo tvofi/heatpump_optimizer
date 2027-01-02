@@ -260,6 +260,7 @@
   "coordinator.async_adopt_heat_loss_refit": "learning",
   "coordinator.async_arm_sysid": "learning",
   "coordinator.async_factory_reset": "learning",
+  "coordinator.keep_last_saves": "core",
   "coordinator.model_restart_advice": "views",
   "coordinator.predicted_next_room_temp": "core",
   "describe_setup": "core",

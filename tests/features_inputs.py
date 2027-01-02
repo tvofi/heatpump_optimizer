@@ -5212,9 +5212,14 @@ R.section("R12-SEAM-entry-config-F: the room record at a Home Assistant stop, an
 from harness import FakeEntry as _st_entry  # noqa: E402
 
 
+class _StHass(FakeHass):
+    def async_create_task(self, coro, name=None, eager_start=True):
+        return _rf_aio.get_running_loop().create_task(coro)
+
+
 class _StOwner:
     def __init__(self, entry_id):
-        self.hass, self.entry = FakeHass({}), _st_entry(entry_id=entry_id)
+        self.hass, self.entry = _StHass({}), _st_entry(entry_id=entry_id)
         self.tasks = EntryTasks(self.hass, self.entry)
 
 
