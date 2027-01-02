@@ -2,8 +2,8 @@
 
 Counting service calls passes a house whose pump was told the wrong thing. Here
 each entity the optimizer commands is a device: a call changes its state at
-once, with the stamp and the listeners a change has in Home Assistant, and a
-call the entity could not take is refused as Home Assistant refuses it.
+once, with the stamp and the listeners a change has in Home Assistant. A call
+the entity could not take is refused as Home Assistant refuses it.
 :class:`Clock` runs the integration's own intervals and timers between the
 cycles, which the test double only accepts.
 
