@@ -4,3 +4,12 @@ sent_utc	head	finding	blocking	settled_by	how_checked
 23:33Z	5258ae0883	F3 debugger.py:468-477 sensor_sanity and :551 week_solve_ms still count published rows, not planning cycles (sibling of 5413)	blocking	open	probes/p7_rows_as_cycles.py
 23:34Z	5258ae0883	F4 tests/replay.py:3626-3627 fetched_prices: an unavailable row in the middle of the price sensor's record gives no price although the home's issued prices hold it	blocking	open	probes/p8_price_hole.py
 23:34Z	5258ae0883	F5 debugger.py:1130-1131: the self-tests repaired at setup run before the first solve, so the solver test is stored as no_plan for good	blocking	open	probes/p6_self_tests_at_setup.py
+23:31Z	44a94ae2ea	F1 settled: one bisect a row	closed	44a94ae2ea	my p1 at the new head: 10 s sensor 0.17 s (was extrapolated 9 min); 17696 random cells equal to the brute-force reading
+23:43Z	44a94ae2ea	F6 tests/replay.py deliver: a compressor run between two cycles is not counted, its confirming timer never fires (2 recorded runs: 0 starts, live 2)	note	open	probes/p9_short_run.py replay 2 / timers 2
+23:57Z	01f8bb21cd	F2 settled: each quarter takes the last price shown inside it	closed	01f8bb21cd	my p4: 30 of 30 quarters (was 1 of 30)
+23:57Z	01f8bb21cd	F3 settled: sensor_sanity and week_solve_ms count planning cycles	closed	01f8bb21cd	my p7 at both heads: one and three publishes a cycle both give 12 missing, 84 flat, 96 solves (was 36, 252, 288)
+23:57Z	01f8bb21cd	F4 settled for an unavailable row; the hole without rows is F8	closed	01f8bb21cd	my p8: 7 of 7 quarters priced (was 1 of 7)
+23:57Z	01f8bb21cd	F5 again: after an options save the reload's handed-over payload carries the old solve time, so the self-tests begin at the first solve's start edge, without a plan; after a restart they now wait	blocking	open	probes/p16_reload_worker.py (own solve worker, real executor); p6 for the restart
+23:59Z	01f8bb21cd	F6 settled: the armed one-shot timers ring between cycles	closed	01f8bb21cd	my p9: 2 recorded runs, 2 starts (was 0)
+00:00Z	01f8bb21cd	F7 tools/replay/home_download.py metered: the last power reading stands through a hole in the record (Home Assistant off, no rows), so the booked check fails a sound home (60 minutes off in a run: booked 1.830, metered 3.203 kWh)	blocking	open	probes/p12_hole.py off_unavailable 60, whole as the null control
+00:00Z	01f8bb21cd	F8 tests/replay.py Recording.shown: a quarter inside a hole without rows takes the last price before the hole, not the issued one (7 of 8 quarters of two hours)	blocking	open	probes/p17_price_hole_no_rows.py
