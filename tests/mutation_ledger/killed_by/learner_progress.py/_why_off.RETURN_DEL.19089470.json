@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learner_progress.py:_why_off RETURN_DEL 19089470",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return frozen[0] if frozen is not None and frozen[0].startswith(\"no_sensor:\") else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

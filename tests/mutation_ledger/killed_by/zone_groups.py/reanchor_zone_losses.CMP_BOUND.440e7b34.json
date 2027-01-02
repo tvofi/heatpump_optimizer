@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:reanchor_zone_losses CMP_BOUND 440e7b34",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    a, phi = confidence[0], [b * (loss > 0) for b, loss in zip(confidence[1], zones_now)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`a, phi = confidence[0], [b * (loss >= 0) for b, loss in zip(confidence[1], zones_now)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

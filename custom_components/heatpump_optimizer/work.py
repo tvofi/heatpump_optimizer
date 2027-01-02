@@ -297,19 +297,15 @@ def _held_refusal(params: Any, config: Any, minutes: float) -> str:
 
 def _day_refusal(params: Any, config: Any, inputs: Any) -> str:
     """The reasons read from how much heat the first day needs, at the house's own target."""
-    dt, two = config.dt_hours, params.two_zone_enabled
+    dt = config.dt_hours
     outdoor = np.asarray(inputs.forecast.outdoor_temps, dtype=float)[:round(24.0 / dt)]
     hours = outdoor.size * dt
-    loss, mass = (
-        (params.upper_floor_heat_loss + params.lower_floor_heat_loss,
-         params.upper_floor_thermal_mass + params.lower_floor_thermal_mass) if two
-        else (params.heat_loss_coefficient, params.room_thermal_mass))
-    lost_kw = loss * (config.target_temp - outdoor) - _IDLE_GAIN_KW
+    lost_kw = emitters.configured_loss(params) * (config.target_temp - outdoor) - _IDLE_GAIN_KW
     need = float(np.sum(np.maximum(lost_kw, 0.0))) * dt
     sun = inputs.forecast.solar_radiation
     if sun is not None:
         lost_kw = lost_kw - np.resize(np.asarray(sun, dtype=float), outdoor.size) * params.window_area * _SUN_KW_PER_W
-    held = (sum(s.mass for s in emitters.slabs(params)) + mass) * (config.target_temp - config.min_temp)
+    held = params.envelope_thermal_mass * (config.target_temp - config.min_temp)
     ask = max(0.0, float(np.sum(np.maximum(lost_kw, 0.0))) * dt - held)
     if params.dhw_enabled:
         drawn = params.dhw_daily_consumption * WATER_SPECIFIC_HEAT * _DRAW_RISE_K * hours / 24.0

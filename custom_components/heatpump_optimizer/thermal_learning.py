@@ -1501,8 +1501,8 @@ class ThermalLearning:
         fields = [field for field in slab_fields(params) if unsensed or field not in read_fields(params)]
         if not fields:
             return {}
-        if (carried := zone_learning.house_slab_c(params, self._last_house_sample)) is not None:
-            return {"slab_temperature": carried}
+        if params.nzone_active and (carried := self._last_house_sample) is not None and carried.zone_slab_temperatures is not None:
+            return slab_estimates(fields, carried, None)
         since = self._space_interval(prior_at and slab_prior(prior, interval), prior_at)
         replayed = await self._replay_interval(since, "Slab estimate", self.measured_heat_kw()) if since is not None else None
         planned = self._ports.planned_value or (lambda key: self._ports.planned_slab() if key == "slab_temp_trajectory" else None)
@@ -1577,13 +1577,13 @@ class ThermalLearning:
             return clean
         observed, save = ctx_state, False
         if interval is None or not fold or not (open_ := zone_learning.measurable(
-                zones, interval.state, zone_learning.watch_of(self, ctx_params).hold(ctx_params, interval.start, interval.end, self._ports.room_report()))):
+                zones, ctx_params, interval.state, zone_learning.watch_of(self, ctx_params).hold(ctx_params, interval.start, interval.end, self._ports.room_report()))):
             return clean
         if (predicted := await self._replay_fabric(interval, heat_kw, "Lower floor loss")) is None:
             return clean
         open_ = zone_learning.quarter_zones(open_, ctx_params, interval.state)
         for zone_id, split, residual, target in zone_learning.fold_splits(
-                open_, self.splits, self.house_heat_loss_scale, interval.state, observed, predicted, interval.dt_h):
+                open_, self.splits, self.house_heat_loss_scale, ctx_params, interval.state, observed, predicted, interval.dt_h):
             self._apply_split(zone_id, split)
             _LOGGER.debug("Learned %s loss split: residual %.3f°C over %.2fh suggests ratio %.3f, model now %.3f (%d samples)",
                           zone_id, residual, interval.dt_h, target, split.ratio, split.samples)

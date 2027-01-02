@@ -19729,6 +19729,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && byK(5).zones.filter((r) => r.measured).every((r) => !/the temperature is the model's/.test(row(silent, r.group_id))));
   const boosted = { ...byK(2), learner_progress: { zone_g1: { phase: "frozen", progress: 0, waiting_for: "boost_space", frozen_until: null } } };
   check("zone groups: a hold that is the house's own keeps its own words", /Paused while a boost runs/.test(row(html(card(boosted, "health")), "g1")));
+  const unsensed = { ...byK(2), learner_progress: { zone_g1: { phase: "off", progress: null, waiting_for: "no_sensor:g1" } } };
+  check("zone groups: a zone without a thermometer says it keeps the settings' share, and promises no resume",
+    /It has no thermometer of its own/.test(row(html(card(unsensed, "health")), "g1")) && !/Paused/.test(row(html(card(unsensed, "health")), "g1")), row(html(card(unsensed, "health")), "g1"));
   const lang = fn("STRINGS");
   const codes = Object.keys(lang.en).filter((k) => k.startsWith("health.zone_why_")).map((k) => k.slice("health.zone_why_".length)).sort();
   check("zone groups: every reason the learner can give has words here, and no other does (null control: an unknown code is silent)",

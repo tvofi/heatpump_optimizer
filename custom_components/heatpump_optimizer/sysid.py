@@ -57,7 +57,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import zone_heat, house_emitters, House, opened_house, slabs, zone_conductances
+from .emitters import configured_loss, zone_heat, house_emitters, House, opened_house, slabs, zone_conductances
 from .valve_store import node_draw, slab_at_rest, through_slab
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
@@ -432,11 +432,10 @@ class HousePlant:
         ``capacity`` their mass, as :meth:`SystemIdentification.arm` seeds the
         fit -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
-        two_zone = p.two_zone_enabled
         if p.several_zones and p.nzone_active:
             mass = sum(g.thermal_mass_kwh_per_k for g in p.zone_groups)
         else:
-            mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if two_zone else p.room_thermal_mass
+            mass = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass
         slab_mass, slab_transfer = declared_slab(p)
         return cls(
             ua=p.house_heat_loss_base * p.house_heat_loss_scale,
@@ -1334,10 +1333,7 @@ def adoption_decision(
         return refuse(why)
     if result.heat_loss_kw_per_c is None:
         return refuse("the fit returned no heat-loss coefficient")
-    if params.two_zone_enabled:
-        base_u = params.upper_floor_heat_loss + params.lower_floor_heat_loss
-    else:
-        base_u = params.heat_loss_coefficient
+    base_u = configured_loss(params)
     if not base_u > 1e-6:
         return refuse("no configured heat-loss coefficient to scale")
     # The blend weight comes from the same interval as the gate: a fit at

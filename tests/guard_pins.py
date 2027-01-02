@@ -1237,7 +1237,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         zones = zgmod.zone_arrays(p.zones)
         circuits = vsmod.zone_circuits(p)
         flow = vsmod.nzone_flow_set(p, np.array([[0.2, 0.2]]), [5.0], None)[0]
-        node = zones.node(*zgmod.zone_temperatures(p, s))[:, None]
+        node = np.where(zones.is_slab, *zgmod.zone_temperatures(p, s)[::-1])[:, None]
         try:
             got = vsmod.nzone_valve_delivery(
                 p, circuits, node, (np.array([T_buf]), np.array([30.0]) if two else None),
@@ -6925,7 +6925,7 @@ def _msv_valve_delivery(q_buf_loss, ext):
     p = tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", wood_tank_configured=True)
     zones = zg.zone_arrays(p.zones)
     flow = vs.nzone_flow_set(p, np.array([[1.0, 1.0]]), [0.0], None)[0]
-    node = zones.node(*zg.zone_temperatures(p, state))[:, None]
+    node = np.where(zones.is_slab, *zg.zone_temperatures(p, state)[::-1])[:, None]
     out = vs.nzone_valve_delivery(
         p, vs.zone_circuits(p), node, (np.array([30.0]), np.array([20.0])),
         flow, (np.array([0.0]), np.array([q_buf_loss]), ext), 0.25, None)
@@ -9497,6 +9497,8 @@ def main() -> int:
         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
     for name, ok in _r13_step_kernel_pins().items():
         R.check(f"R13-SEAM-STEP-KERNEL {name}", ok)
+    for name, ok in _r13_one_engine_pins().items():
+        R.check(f"R13-ONE-ENGINE-END {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -10309,11 +10311,8 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and len(em.zone_ids(True)) == 2
         and em.unknown_kinds({}) == ()
     )
-    checks["emitters setup_heat_share bounded in (0, 1) and upper_heat_share fallback"] = (
-        0.0 < em.setup_heat_share(0.4, "radiator", "floor") < 1.0
-        and 0.0 < em.setup_heat_share(0.5, "floor", "floor") < 1.0
-        and abs(em.setup_heat_share(0.5, "floor", "floor") - 0.5) < 1e-9
-        and 0.0 <= em.upper_heat_share(0.35, 0.4, (None, None)) <= 1.0
+    checks["emitters upper_heat_share fallback"] = (
+        0.0 <= em.upper_heat_share(0.35, 0.4, (None, None)) <= 1.0
     )
     h1 = em.house_emitters(p1)
     h2 = em.house_emitters(p2)
@@ -10374,11 +10373,9 @@ def _r12_batch_e_pins() -> dict[str, bool]:
     )
     specs1 = el.zone_specs(p1)
     specs2 = el.zone_specs(p2)
-    checks["emitter_learning zone_specs, exchange_matrix, prior_mats"] = (
+    checks["emitter_learning zone_specs, prior_mats"] = (
         len(specs1) == 1
         and len(specs2) == 2
-        and el._exchange_matrix(p1) == ((0.0,),)
-        and len(el._exchange_matrix(p2)) == 2
         and el._prior_mats(np.ones(2))[0].shape == (2, 2)
     )
     checks["emitter_learning seed_scales_from_evidence rejects invalid payloads"] = (
@@ -10473,20 +10470,19 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and zl.clipped(100.0) < 100.0
         and abs(zl.clipped(1.0) - 1.0) < 1e-12
     )
-    sz = zl.SplitZone("lower", 0.15, 4.0)
+    sz = zl.SplitZone("lower", 1, 0.15, 4.0)
     s_dark = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=0.0, solar_radiation=0.0)
     s_sun = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=0.0, solar_radiation=500.0)
     s_warm = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=20.0, solar_radiation=0.0)
     checks["zone_learning measurable dark, sunlit, low-delta, held"] = (
-        zl.measurable((sz,), s_dark) == (sz,)
-        and zl.measurable((sz,), s_sun) == ()
-        and zl.measurable((sz,), s_warm) == ()
-        and zl.measurable((sz,), s_dark, {"lower": "frozen"}) == ()
-        and sz.air_c(s_dark) == 21.0
+        zl.measurable((sz,), p2, s_dark) == (sz,)
+        and zl.measurable((sz,), p2, s_sun) == ()
+        and zl.measurable((sz,), p2, s_warm) == ()
+        and zl.measurable((sz,), p2, s_dark, {"lower": "frozen"}) == ()
     )
     s_obs = ThermalState(room_temperature=20.5, lower_floor_temperature=20.5, outdoor_temperature=0.0, solar_radiation=0.0)
     s_pred = ThermalState(room_temperature=20.8, lower_floor_temperature=20.8, outdoor_temperature=0.0, solar_radiation=0.0)
-    folded = list(zl.fold_splits((sz,), {"lower": zl.Split(1.0, 0)}, 1.0, s_dark, s_obs, s_pred, 0.5))
+    folded = list(zl.fold_splits((sz,), {"lower": zl.Split(1.0, 0)}, 1.0, p2, s_dark, s_obs, s_pred, 0.5))
     checks["zone_learning fold_splits moves ratio upward when room cooled faster than predicted"] = (
         len(folded) == 1
         and folded[0][0] == "lower"
@@ -10501,9 +10497,8 @@ def _r12_batch_e_pins() -> dict[str, bool]:
     checks["zone_learning GroupWatch observe, close, over"] = (
         isinstance(vals, tuple) and isinstance(flags, tuple) and len(vals) == len(flags)
     )
-    checks["zone_learning house_slab_c, carried, carry, stored/saved/swapped"] = (
-        (zl.house_slab_c(p1, s1) is None or isinstance(zl.house_slab_c(p1, s1), float))
-        and isinstance(zl.carried(p1, s1, None, ()), ThermalState)
+    checks["zone_learning carried, carry, stored/saved/swapped"] = (
+        isinstance(zl.carried(p1, s1, None, ()), ThermalState)
         and isinstance(zl.carry(p1, None, {}), dict)
         and zl.stored_splits({}, ()) == {}
         and zl.saved_splits(p1, {}) == {}
@@ -10547,11 +10542,11 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
     ze_0, _ = em.read_zone_emitters({"house": [{"kind": EMITTER_RADIATORS, "size": 0.0}]})
     ze_p, _ = em.read_zone_emitters({"house": [{"kind": EMITTER_RADIATORS, "size": 5.0}]})
 
-    # told_entries: nzone_active & two_zone both answered
+    # zone_entries: nzone_active & two_zone both answered
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab", slab_transfer_kw_per_k=0.5)
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct", slab_transfer_kw_per_k=0.5)
-    te_nz = em.told_entries(ThermalParameters(zone_groups=(g1, g2), lower_floor_emitter=EMITTER_RADIATORS))
-    te_2z = em.told_entries(ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_RADIATORS))
+    te_nz = em.zone_entries(ThermalParameters(zone_groups=(g1, g2), lower_floor_emitter=EMITTER_RADIATORS))
+    te_2z = em.zone_entries(ThermalParameters(two_zone_enabled=True, upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_RADIATORS))
 
     # _form_places, emitter_form, answered_emitters, _answered_floor, lists_*_fan
     fp_2, fp_1 = em._form_places(True), em._form_places(False)
@@ -10659,7 +10654,7 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
     sf_off = em.still_fans(SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False)), p_fan1)
 
     return {
-        "emitters constants, read_zone_emitters, told_entries": (
+        "emitters constants, read_zone_emitters, zone_entries": (
             consts_ok and ze_0[0][1][0].size is None and ze_p[0][1][0].size == 5.0
             and te_nz[0][0].kind == EMITTER_FLOOR and te_2z == ((em.Emitter(EMITTER_FLOOR),), (em.Emitter(EMITTER_RADIATORS),))
         ),
@@ -10737,7 +10732,7 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
 
     # zone_specs, _nzone_specs, seed_scales_from_evidence
     g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="slab",
-                       slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5, adjacency=(("g1", 0.9), ("missing", 0.5), ("g2", 0.3)))
+                       slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.5, adjacency=(("g2", 0.3),))
     g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="direct", adjacency=(("g1", 0.3),))
     p_nz = ThermalParameters(zone_groups=(g1, g2))
     p_2z = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="smart_write", upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR)
@@ -10756,8 +10751,10 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
     sp_mix = el.ZoneSpec("m", ((EMITTER_FLOOR, 0.5, 0.0), (EMITTER_RADIATORS, 0.5, 0.3), (EMITTER_FAN_CONVECTORS, 0.5, 0.0)), 2.0, 0.2, 0.2, 2.0, 0.5)
     zud_0 = el._zone_unit_draw(sp_mix, 40.0, 20.0, 22.0, 0.0)
     zud_1 = el._zone_unit_draw(sp_mix, 40.0, 20.0, 22.0, 1.0)
-    # _exchange_matrix
-    ex_nz = el._exchange_matrix(p_nz)
+    # the exchange each sample carries: the engine's own matrix
+    ex_nz, ex_one = (el.make_sample(
+        p, 0.0, tank_c=None, outlet_c=None, rooms_c=(), outdoor_c=0.0, pump_heat_kw=None, pump_on=False, has_heat_meter=False,
+        has_outlet=False).exchange_kw_per_k for p in (p_nz, ThermalParameters()))
 
     # _nzone_vectors, _read_zone_vectors, _read_outlet, _cycle_stop_and_refused, build_cycle_sample
     st_nz = ThermalState(room_temperature=20.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0,
@@ -10837,12 +10834,12 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
             and sb0.shape == (0,) and sb_sing[0] == el.SCALE_MAX and abs(sb1[0] - 1.5) < 1e-12
             and abs(sb_diag0[1] - 2.0) < 1e-12 and sb_coup[0] == el.SCALE_MAX and sb_coup[1] == el.SCALE_MIN
         ),
-        "el core: zone_specs, seed_scales, _zone_unit_draw, _exchange_matrix": (
+        "el core: zone_specs, seed_scales, _zone_unit_draw, exchange": (
             len(sp_nz) == 2 and not sp_2z[0].direct_to_tank
             and seed_bad is None and seed_hi == seed_1 and seed_short is None
             and seed_clip is not None and seed_clip["upper"] == el.SCALE_MAX
             and zud_0 == (0.0, 0.0, 0.0, 0.0) and zud_1[1] > 0.0 and zud_1[2] > 0.0 and zud_1[3] > 0.0
-            and ex_nz == ((0.0, 0.3), (0.3, 0.0))
+            and ex_nz == ((0.0, 0.3), (0.3, 0.0)) and ex_one == ((0.0,),)
         ),
         "el core: vectors, outlet, stop_and_refused, build_cycle_sample": (
             nv_r == (20.5, None) and nv_c == (0.0, None) and nv_m == (False, False)
@@ -10980,11 +10977,6 @@ def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
         rp_none == p2
         and isinstance(rp_part, ThermalParameters)
         and isinstance(rp_full, ThermalParameters)
-    )
-    checks["zone_learning zone_emitter_heat_kw None vs warm water"] = (
-        zl.zone_emitter_heat_kw(p2, s2, None) == {}
-        and isinstance(zl.zone_emitter_heat_kw(p2, s2, 42.0), dict)
-        and isinstance(zl.zone_emitter_heat_kw(p_rad, s2, 42.0), dict)
     )
     checks["zone_learning quarter_zones and separable_zones"] = (
         zl.quarter_zones((), p2, s2) == ()
@@ -11429,35 +11421,27 @@ def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
         topology_layout_override="valve_upper_direct_slab",
         slab_heat_transfer=0.4,
     )
-    sz_lo = tc_zl.SplitZone("lower", 0.2, 4.0)
+    sz_lo = tc_zl.SplitZone("lower", 1, 0.2, 4.0)
     st_warm = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
                            slab_temperature=23.0, buffer_tank_temperature=45.0, outdoor_temperature=0.0,
                            zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(24.0,))
     st_cold = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
                            slab_temperature=23.0, buffer_tank_temperature=45.0, outdoor_temperature=20.0)
-    # loss_kw = 0.2 * 1.0 * (20 - 0) = 4.0; quarter = 1.0
-    checks["zone_learning emitter_under_quarter exact boundaries"] = (
-        tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, None) is True
-        and tc_zl.emitter_under_quarter(ThermalParameters(), sz_lo, st_warm, 0.1) is True
-        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_cold, 0.0) is True
-        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, 0.99) is True
-        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, 1.0) is False
-        and tc_zl.emitter_under_quarter(p_v2, sz_lo, st_warm, 1.01) is False
+    st_wet = dataclasses.replace(st_warm, zone_slab_temperatures=(24.0, 20.0))
+    (kw_nz, kw_cold), kw_dir = ([tc_vs.zone_draws_kw(p_nz, st_wet, c).tolist() for c in (40.0, 10.0)], tc_vs.zone_draws_kw(p_v2_dir, st_warm, 35.0))
+    ua_nz = tc_em.zone_conductances(p_nz)
+    checks["valve_store.zone_draws_kw: each zone's conductance over its slab or air, 0 from colder water, a slab around the valve too"] = (
+        np.allclose(kw_nz, [ua_nz[0] * (40.0 - 24.0), ua_nz[1] * (40.0 - 20.0)], atol=1e-12) and kw_cold == [0.0, 0.0]
+        and np.allclose(kw_dir, [ua * (35.0 - node) for ua, node in zip(tc_em.zone_conductances(p_v2_dir), (21.0, 23.0))], atol=1e-12)
     )
-    g_slab, g_dir = p_nz.zone_groups[0], p_nz.zone_groups[1]
-    checks["zone_learning _group_node_temp slab vs air and bounds"] = (
-        tc_zl._group_node_temp(g_slab, 0, st_warm) == 24.0
-        and tc_zl._group_node_temp(g_dir, 1, st_warm) == 20.0
-        and tc_zl._group_node_temp(g_dir, 5, st_warm) == 21.0
-    )
-    z_kw_nz = tc_zl.zone_emitter_heat_kw(p_nz, st_warm, 40.0)
-    z_kw_dir = tc_zl.zone_emitter_heat_kw(p_v2_dir, st_warm, 35.0)
-    z_kw_cold = tc_zl.zone_emitter_heat_kw(p_nz, st_warm, 10.0)
-    checks["zone_learning zone_emitter_heat_kw nzone, slab_fed_direct, clamping"] = (
-        set(z_kw_nz.keys()) == {"g0", "g1"}
-        and all(v >= 0.0 for v in z_kw_nz.values())
-        and all(v == 0.0 for v in z_kw_cold.values())
-        and isinstance(z_kw_dir, dict) and len(z_kw_dir) >= 1
+    # A zone whose loss is exactly four times what its emitters gave: a quarter is not under a quarter.
+    kw_lo = tc_vs.zone_draws_kw(p_v2, st_warm, 45.0)[1]
+    at_quarter, over, under = (sz_lo._replace(base_u=kw_lo * part / 20.0) for part in (4.0, 3.99, 4.01))
+    checks["zone_learning quarter_zones exact boundaries, and where the rule does not apply"] = (
+        tc_zl.quarter_zones((at_quarter, over, under), p_v2, st_warm) == (under,)
+        and tc_zl.quarter_zones((over,), dataclasses.replace(p_v2, emitter_output=()), st_warm) == (over,)
+        and tc_zl.quarter_zones((over,), dataclasses.replace(p_v2, mixing_valve_mode="none"), st_warm) == (over,)
+        and tc_zl.quarter_zones((over,), dataclasses.replace(p_v2, two_zone_enabled=False), st_warm) == (over,)
     )
     checks["zone_learning quarter_zones filters when emitter_output set"] = (
         tc_zl.quarter_zones((sz_lo,), ThermalParameters(mixing_valve_mode=tc_mv.MODE_MANUAL), st_warm) == (sz_lo,)
@@ -12131,14 +12115,8 @@ def _r12_batch_e_tail_pins() -> dict[str, bool]:
     st_hot = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
                           slab_temperature=23.0, buffer_tank_temperature=50.0, outdoor_temperature=0.0,
                           zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(24.0,))
-    kw_hot = tl_zl.zone_emitter_heat_kw(p_nz, st_hot, 45.0)
-    kw_cold = tl_zl.zone_emitter_heat_kw(p_nz, st_hot, 15.0)
-    sz_lo = tl_zl.SplitZone("lower", 0.2, 4.0)
-    checks["zone_learning.zone_emitter_heat_kw clamping and quarter_zones empty output"] = (
-        kw_hot["g0"] > 0.0 and kw_hot["g1"] > 0.0
-        and kw_cold["g0"] == 0.0 and kw_cold["g1"] == 0.0
-        and tl_zl.quarter_zones((sz_lo,), p_2z_ans, st_hot) == (sz_lo,)
-    )
+    sz_lo = tl_zl.SplitZone("lower", 1, 0.2, 4.0)
+    checks["zone_learning.quarter_zones without learned emitters keeps the zone"] = tl_zl.quarter_zones((sz_lo,), p_2z_ans, st_hot) == (sz_lo,)
 
     return checks
 
@@ -12710,28 +12688,9 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
         _zl.replay_params(p_rp0, [0.0, 0.0]).emitter_open_part == 1.0
         and _zl.replay_params(p_rp1, [0.0, 0.0]).emitter_open_part == 0.0
     )
-    sz_q = _zl.SplitZone(zone_id="house", base_u=0.2, capacity=5.0)
-    p_q1 = ThermalParameters(two_zone_enabled=False, mixing_valve_mode=THROTTLE)
+    sz_q = _zl.SplitZone(zone_id="house", place=1, base_u=0.2, capacity=5.0)
     p_q2 = ThermalParameters(two_zone_enabled=True, mixing_valve_mode=THROTTLE)
     st_warm = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=20.0)
-    checks["zone_learning.emitter_under_quarter circuit_count<=1 and loss_kw<=1e-9"] = (
-        _zl.emitter_under_quarter(p_q1, sz_q, st_warm, 10.0) is True
-        and _zl.emitter_under_quarter(p_q2, sz_q, st_warm, 10.0) is True
-    )
-    st_gn = ThermalState(room_temperature=19.0, outdoor_temperature=0.0, zone_temperatures=(21.0,), zone_slab_temperatures=(24.0,))
-    checks["zone_learning._group_node_temp bounds"] = (
-        _zl._group_node_temp(gs0, 0, st_gn) == 24.0
-        and _zl._group_node_temp(gs0, 1, st_gn) == 19.0
-        and _zl._group_node_temp(g0, 0, st_gn) == 21.0
-        and _zl._group_node_temp(g0, 1, st_gn) == 19.0
-    )
-    st_ck = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=40.0)
-    c_noslab = SimpleNamespace(zone=0, kind="floor", slab=None, ua=0.5, bend=0.0)
-    p_ck = SimpleNamespace(two_zone_enabled=False, slab_fed_direct=False, topology_layout_override="valve_upper_direct_slab")
-    checks["zone_learning._circuit_heat_kw slab is None and clamp>=0"] = (
-        _zl._circuit_heat_kw(p_ck, st_ck, 15.0, [30.0], c_noslab, lambda _e, _b: 1.0, "floor") == 0.0
-        and _zl._circuit_heat_kw(p_ck, st_ck, 30.0, [10.0], c_noslab, lambda _e, _b: 1.0, "floor") > 0.0
-    )
     checks["zone_learning.quarter_zones no emitter_output returns input"] = (
         _zl.quarter_zones((sz_q,), p_q2, st_warm) == (sz_q,)
     )
@@ -13006,20 +12965,14 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     zc_zero = em.zone_conductances(p_nz0)
     sf_nz = em.still_fans(SimpleNamespace(read_bool=lambda _k: SimpleNamespace(ok=True, flag=False)), p_nz0)
     p_2z_mv = _dc_replace(p_2sl, emitter_output=(("upper", 1.0), ("lower", 1.0)))
-    sz_up = zl.SplitZone("upper", 0.12, lambda st: st.upper_floor_temperature)
-    st_warm = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=20.0, buffer_tank_temperature=40.0)
+    sz_up = zl.SplitZone("upper", 0, 0.12, 4.0)
     st_cold = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
-    euq_1z = zl.emitter_under_quarter(_dc_replace(p_1z, mixing_valve_mode=mv.MODE_MANUAL), sz_up, st_cold, 100.0)
-    euq_0loss = zl.emitter_under_quarter(p_2z_mv, sz_up, st_warm, 100.0)
-    euq_hi = zl.emitter_under_quarter(p_2z_mv, sz_up, st_cold, 5.0)
-    c_fl_noslab = SimpleNamespace(zone=0, kind=K.EMITTER_FLOOR, slab=None, ua=0.3, bend=0.0)
-    chk_noslab = zl._circuit_heat_kw(p_2z_mv, _dc_replace(st_cold, slab_temperature=30.0), 35.0, (30.0, 30.0), c_fl_noslab, em.steepening, K.EMITTER_FLOOR)
+    euq_1z = zl.quarter_zones((sz_up,), _dc_replace(p_1z, mixing_valve_mode=mv.MODE_MANUAL, emitter_output=(("house", 1.0),)), st_cold)
     qz_no_eo = zl.quarter_zones((sz_up,), _dc_replace(p_2z_mv, emitter_output=()), st_cold)
     qz_with_eo = zl.quarter_zones((sz_up,), p_2z_mv, st_cold)
     out["emitters L644/L679 & zone_learning L425/L428/L442/L466"] = (
         zc_zero == [0.0, 0.0] and sf_nz == ()
-        and euq_1z is True and euq_0loss is True and euq_hi is False
-        and abs(chk_noslab - 0.3 * (35.0 - 20.0)) < 1e-6
+        and euq_1z == (sz_up,)
         and qz_no_eo == (sz_up,) and qz_with_eo == ()
     )
 
@@ -14752,8 +14705,6 @@ def _r12_batch_r_pins() -> dict[str, bool]:
     rows_off = lp._split_rows(st_tz, p_tz, cfg_tz_off, {zl.LOWER: (5, None)}, {"lower": 0.08})
     out["zone_learning & learner_progress splits"] = (
         zl.split_keys(p_tz) == (zl.LOWER,) and zl.split_keys(p_ng) == ("g1",)
-        and zl.inputs_set(zl.LOWER, cfg_tz_on) and not zl.inputs_set(zl.LOWER, cfg_tz_off)
-        and zl.inputs_set("g1", cfg_tz_off)
         and len(zl.split_zones(p_tz, cfg_tz_on)) == 1 and len(zl.split_zones(p_tz, cfg_tz_off)) == 0
         and len(zl.split_zones(p_ng, cfg_tz_off)) == 1
         and lp._split_row(zl.LOWER) == "lower" and lp._split_row("g1") != "lower"
@@ -18948,12 +18899,6 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     rdr_fan = SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False))
     em_679 = em.still_fans(rdr_fan, p_nz_fan) == ()
 
-    # --- 3. zone_learning.py:428 CMP_BOUND ---
-    p_zl = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", house_heat_loss_scale=1.0)
-    z_zl = zl.SplitZone("lower", 1e-9, 2.0)
-    st_zl = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=20.0)
-    zl_428 = zl.emitter_under_quarter(p_zl, z_zl, st_zl, 1.0) is True
-
     # --- 4. thermal_model.py:3699 GUARD_OFF & 3865 CLAMP_DROP ---
     p_2slab = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
@@ -19126,7 +19071,6 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         "batch-e-36 emitter_learning L829 empty covariance guard": el_829,
         "batch-e-36 emitter_learning L853-854 var clamp & zero excess_weight": el_853 and el_854,
         "batch-e-36 emitters L679 still_fans nzone guard": em_679,
-        "batch-e-36 zone_learning L428 exact 1e-9 loss_kw": zl_428,
         "batch-e-36 thermal_model L3699 upper slab filled in & L3865 stiff step exact": tm_3699 and tm_3865,
         "batch-e-36 sysid L290 bent clamp & L757 identifiability bounds": sid_290 and sid_757,
         "batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs": sens_280,
@@ -19934,6 +19878,107 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         "valve_store.nzone_valve_delivery: the delivery without the source is worked out only where a capped source leaves the circuits behind": (
             asked == [(0, True), (0, True), (0, True), (1, True)]),
         "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
+    }
+
+
+def _r13_one_engine_pins() -> dict[str, bool]:
+    """The zone list's owners by hand figures: which temperature, slab, loss and target each kind of house reads."""
+    from heatpump_optimizer import battery as bat, entry_config as ec, fabric_learning as fl, learner_progress as lp, tank_memory as mem
+    from heatpump_optimizer import valve_store as vs, zone_groups as zg, zone_learning as zl, zone_solver as zs
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+    replace = dataclasses.replace
+    kinds = {f"{above}/{below}": ThermalParameters(two_zone_enabled=True, upper_floor_emitter=above, lower_floor_emitter=below, lower_floor_loss_ratio=1.5)
+             for above in ("floor", "radiators") for below in ("floor", "radiators")}
+    slab = {"emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.5}
+    groups = ThermalParameters(two_zone_enabled=True, lower_floor_loss_ratio=1.5, zone_loss_ratios=(1.0, 2.0), zone_groups=(
+        zg.ZoneGroupSpec("a", "a", thermal_mass_kwh_per_k=3.0, **slab), zg.ZoneGroupSpec("b", "b", sensor_entity="sensor.b")))
+    one = ThermalParameters(lower_floor_loss_ratio=1.5)
+    at = ThermalState(room_temperature=20.0, slab_temperature=25.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0, outdoor_temperature=13.0,
+                      zone_temperatures=(22.0, 18.0), zone_slab_temperatures=(27.0, 18.0))
+    read = {name: [x.tolist() for x in zg.zone_temperatures(p, state)] for name, p, state in (
+        ("one", one, at), ("groups", groups, at), ("too few", groups, replace(at, zone_temperatures=(1.0,), zone_slab_temperatures=(1.0,))),
+        ("radiators above", kinds["radiators/floor"], at), ("slab above", kinds["floor/floor"], at),
+        ("slab above read", kinds["floor/floor"], replace(at, upper_slab_temperature=24.0)))}
+    slabs = {name: zg.house_slabs(p, np.array([30.0, 31.0]), 29.0) for name, p in (*kinds.items(), ("groups", groups), ("one", one))}
+    after = {name: zg.with_zone_temperatures(p, at, np.array([21.0, 19.0]), np.array([30.0, 31.0])) for name, p in kinds.items()}
+    tracks = {name: ThermalModel(p).simulate_trajectory_batch(at, np.zeros((1, 2)), WeatherSeries(outdoor_temps=np.zeros(2)), dt_hours=0.25) for name, p in kinds.items()}
+    zones = {name: zl.split_zones(p, SimpleNamespace(lower_floor_temp_entity="sensor.low")) for name, p in (("floors", kinds["radiators/floor"]), ("groups", groups), ("one", one))}
+    cold = {t: len(zl.measurable(zones["floors"], kinds["radiators/floor"], replace(at, outdoor_temperature=t))) for t in (13.0, 13.1)}
+    owner = type("Owner", (), {})()
+    free = [zl.separable_zones(owner, p) for p in (one, kinds["radiators/floor"], groups)]
+    zl.watch_of(owner, groups).held = {"b": "unread:b"}
+    house = OptimizationConfig(min_temp=19.0, max_temp=23.0, comfort_temp_day=21.0, comfort_temp_night=20.0, night_min_offset=0.5,
+                               comfort_temp_night_weekend=18.0, holiday_comfort_night=17.0)
+
+    def own(**zone):
+        return zs._own_targets(house, zs.ZoneComfort("z", **zone))
+
+    view = [[(c.name, round(c.capacity_kwh_per_c, 9)) for c in bat.build(p, at, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0).components
+             if c.name in ("house", "upper_floor", "lower_floor")] for p in (groups, kinds["radiators/floor"], one)]
+    stand = [mem.TankMemory.stand_in(SimpleNamespace(records={}), p, ec.EntryConfig.from_mapping({}), datetime(2026, 1, 3, tzinfo=UTC))("buffer")[1]
+             for p in (groups, replace(groups, two_zone_enabled=False), replace(groups, zone_groups=groups.zone_groups[:1]), one)]
+    setpoints = [len(HeatPumpOptimizer(ThermalModel(p), house)._zone_setpoints(np.zeros(2), [None, None])[0]) for p in (groups, kinds["radiators/floor"], one)]
+    edge = [zg.reanchor_zone_losses((1.0, (1.0,)), (1.0, (1.0,)), 1.0, (ratio,), (1.0, (sure,)), scale_bounds=(0.1, 9.0), ratio_bounds=(0.5, 2.0))[3]
+            for ratio, sure in ((0.5, 1.0), (2.0, 1.0), (0.4, 1.0), (2.5, 1.0), (0.4, 0.0))]
+    zero = zg.reanchor_zone_losses((0.1, (0.1, 0.1)), (0.2, (0.0, 0.1)), 1.0, (1.0, 1.0), (1.0, (1.0, 1.0)), scale_bounds=(0.4, 2.0), ratio_bounds=(0.2, 5.0))
+    lost = []
+    for item in ({"group_id": "a", "label": "A", "floor": None}, {"group_id": "a", "label": "A", "sensor_entity": None}):
+        try:
+            zg.deserialize_zone_groups([item])
+            lost.append("")
+        except ValueError as refused:
+            lost.append(str(refused))
+    off, *others = (lp.learner_progress(lp.LearnerInputs(False, 3, None, None, None, None), why) for why in (("no_sensor:b", None), ("ventilation", None), None))
+    floors = kinds["radiators/floor"]
+    return {
+        "zone_temperatures: each kind of house's own fields, the house's one figure where a state holds too few": read == {
+            "one": [[20.0], [25.0]], "groups": [[22.0, 18.0], [27.0, 18.0]], "too few": [[20.0, 20.0], [25.0, 25.0]],
+            "radiators above": [[21.0, 19.0], [25.0, 25.0]], "slab above": [[21.0, 19.0], [21.0, 25.0]], "slab above read": [[21.0, 19.0], [24.0, 25.0]]},
+        "house_slabs: two floors keep their own, an only one above is the house's too, other houses have the mean": slabs == {
+            "floor/floor": (30.0, 31.0), "floor/radiators": (30.0, 30.0), "radiators/floor": (None, 31.0), "radiators/radiators": (None, None),
+            "groups": (None, 29.0), "one": (None, 29.0)},
+        "with_zone_temperatures: the same, and a house without a slab keeps the figure it had": {
+            name: (state.upper_slab_temperature, state.slab_temperature) for name, state in after.items()} == {
+            "floor/floor": (30.0, 31.0), "floor/radiators": (30.0, 30.0), "radiators/floor": (None, 31.0), "radiators/radiators": (None, 25.0)},
+        "house_tracks: the house's slab opens where the state has it, or at the only slab above; without one it stands": (
+            {name: (float(got["slab"][0, 0]), got["upper_slab"] is None) for name, got in tracks.items()} == {
+                "floor/floor": (25.0, False), "floor/radiators": (21.0, False), "radiators/floor": (25.0, True), "radiators/radiators": (25.0, True)}
+            and tracks["radiators/radiators"]["slab"].tolist() == [[25.0] * 3] and tracks["radiators/floor"]["slab"][0, 2] < 25.0),
+        "split_zones and measurable: a zone after the first, by its own air, from exactly 6 K on": (
+            [[(z.zone_id, z.place) for z in found] for found in zones.values()] == [[(zl.LOWER, 1)], [("b", 1)], []] and cold == {13.0: 1, 13.1: 0}),
+        "separable_zones: every zone but a group held back": (
+            free == [(True,), (True, True), (True, True)] and zl.separable_zones(owner, groups) == (True, False)),
+        "_own_targets: a night one the allowance under a minimum the group states, no further, and not under one worked out": (
+            own(night_c=20.0, min_c=20.0) == {"comfort_temp_night": 20.0, "comfort_temp_night_weekend": 19.5, "holiday_comfort_night": 17.0}
+            and own(night_c=20.0, min_c=20.0, from_house=True)["comfort_temp_night_weekend"] == 20.0
+            and own(night_c=20.0)["comfort_temp_night_weekend"] == 19.0 and own(day_c=25.0, max_c=24.0)["comfort_temp_day"] == 24.0
+            and own(day_c=23.5, max_c=24.0)["target_temp"] == 23.5 and zs._own_targets(
+                replace(house, comfort_temp_day_weekend=22.0), zs.ZoneComfort("z", day_c=23.5, max_c=24.0))["comfort_temp_day_weekend"] == 24.0
+            and own() == {}),
+        "the learned level's terms: the first zone's alone, or with groups the whole house's": (
+            fl.house_loss_terms(floors) == (floors.upper_floor_heat_loss, floors.upper_floor_thermal_mass)
+            and fl.house_loss_terms(one) == (one.heat_loss_coefficient, one.room_thermal_mass)
+            and np.allclose(fl.house_loss_terms(groups), ((0.08 + 0.07) * 1.5, 5.0))
+            and [fl.learned_zone_temperature(at, p) for p in (one, floors)] == [20.0, 21.0]
+            and np.allclose([fl.house_heat_loss_anchor(p, 2.0) for p in (one, floors, groups)], [one.heat_loss_coefficient, 0.08 + 0.14, 0.15 * 1.5])),
+        "the written flow's limit: a zone's slab behind the valve alone asks for the floor-heating one": [
+            vs._written_flow_cap(p) for p in (kinds["radiators/radiators"], kinds["radiators/floor"], groups, replace(groups, zone_groups=groups.zone_groups[1:]),
+                                              replace(groups, zone_groups=tuple(replace(g, bypasses_valve=g.emitter_kind == "slab") for g in groups.zone_groups)))] == [
+            55.0, 45.0, 45.0, 55.0, 55.0] and [vs._written_flow_cap(replace(groups, zone_groups=groups.zone_groups[1:], **told)) for told in (
+                {"lower_floor_emitter": "floor"}, {"upper_floor_emitter": "floor"}, {"lower_floor_emitter": "radiators"})] == [45.0, 45.0, 55.0],
+        "learner rows: a group without a thermometer says so itself, one with it what holds it back, the lower floor nothing": [
+            {name: None if why is None else why[0] for name, (_inputs, why) in lp._split_rows(at, p, SimpleNamespace(lower_floor_temp_entity=None), told, {name: None for name in ("lower", "zone_b")}).items()}
+            for p, told in ((replace(groups, zone_groups=(groups.zone_groups[0], zg.ZoneGroupSpec("b", "b"))), {"b": (0, None)}), (groups, {"b": (0, "unread:b")}),
+                            (floors, {zl.LOWER: (0, None)}))] == [{"zone_b": "no_sensor:b"}, {"zone_b": "unread:b"}, {"lower": None}],
+        "battery, tank memory and set-points: zone groups beside two floors run as groups": (
+            view == [[("house", 5.0)], [("upper_floor", 3.0), ("lower_floor", 8.0)], [("house", one.room_thermal_mass)]]
+            and stand == ["assumed", "assumed", None, None] and setpoints == [0, 2, 0]),
+        "reanchor_zone_losses: a zone set to lose nothing leaves the house its total": abs(zero[0] * (0.2 + 0.1 * zero[1][1]) - 0.3) < 1e-12 and zero[1][0] == 1.0,
+        "reanchor_zone_losses: a ratio on a bound is kept, one past it with samples behind it is reset": edge == [frozenset()] * 2 + [frozenset({0})] * 2 + [frozenset()],
+        "a stored group refuses an unknown key that holds nothing, and takes a known one": "unknown floor" in lost[0] and lost[1] == "",
+        "learner_progress: an off learner says that its zone has no thermometer, and no freeze of another's": (
+            [(row["phase"], row["waiting_for"]) for row in (off, *others)] == [("off", "no_sensor:b"), ("off", None), ("off", None)]),
     }
 
 

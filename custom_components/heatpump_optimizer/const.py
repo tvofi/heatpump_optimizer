@@ -1489,6 +1489,7 @@ DEFAULT_TARGET_TEMP: Final = 21.0
 DEFAULT_MIN_TEMP: Final = 19.0
 DEFAULT_MAX_TEMP: Final = 23.0
 DEFAULT_NIGHT_MIN_OFFSET: Final = 0.5  # K
+NIGHT_MIN_OFFSET_MAX: Final = 3  # K, the most the form offers
 DEFAULT_COMFORT_TEMP_DAY: Final = 21.0
 DEFAULT_COMFORT_TEMP_NIGHT: Final = 19.5
 #: The day/night comfort selectors' own range. The cross-field rules in

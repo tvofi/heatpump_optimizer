@@ -15552,7 +15552,7 @@ function zoneWhy(code, other) {
  * the verdict it came from. "" while nothing is published about the group. */
 function healthZoneRow(group, learning, held, groups) {
   const { row, place, label } = group;
-  const [code, about] = String(held && held.phase === "frozen" ? held.waiting_for : "").split(":");
+  const [code, about] = String(held && ["frozen", "off"].includes(held.phase) ? held.waiting_for : "").split(":");
   const named = (id) => (groups.find((g) => g.id === id) || {}).label;
   const why = zoneWhy(code, named(about));
   const share = readNumber(row.call_share);

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:quarter_zones CMP_BOUND 807233ce",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not params.emitter_output or not mixing_valve.is_throttling(params.mixing_valve_mode) or len(params.zones) <= 1:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not params.emitter_output or not mixing_valve.is_throttling(params.mixing_valve_mode) or len(params.zones) < 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

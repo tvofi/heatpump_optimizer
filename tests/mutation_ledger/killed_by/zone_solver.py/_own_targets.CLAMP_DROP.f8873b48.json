@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_own_targets CLAMP_DROP f8873b48",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        out |= {name: min(max(house[name] + moved, low), top) for name in (weekend, *day_only) if name in house}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out |= {name: (max(house[name] + moved, low)) for name in (weekend, *day_only) if name in house}`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

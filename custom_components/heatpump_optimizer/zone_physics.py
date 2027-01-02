@@ -37,7 +37,8 @@ from .valve_store import (
     tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, zone_circuits,
 )
 from .zone_groups import (
-    ZoneArrays, house_temperatures, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+    ZoneArrays, house_slabs, house_temperatures, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_readings,
+    zone_temperatures,
 )
 
 if TYPE_CHECKING:
@@ -759,8 +760,8 @@ class _PreparedPlant:
         "params", "emitter_factor", "zones", "circuits", "places", "places_t", "slabs", "slabs_t",
         "throttled", "k", "n_nodes", "u0", "u0_t", "u0_bytes", "eigh0",
         "ratio_ratio", "root_prod", "area_share_t", "solar_share_t", "share_t", "share_sum",
-        "masses_t", "two_floors_slabs", "worst_1t", "worst_2t", "ops_cache",
-        "limits_cache", "horizon_cache", "nzone_active", "two_floors", "stamp", "watch", "seen",
+        "masses_t", "floors", "worst_1t", "worst_2t", "ops_cache",
+        "limits_cache", "horizon_cache", "nzone_active", "stamp", "watch", "seen",
     )
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
@@ -787,8 +788,7 @@ class _PreparedPlant:
         self.share_t = () if self.circuits.share is None else tuple(float(v) for v in self.circuits.share.tolist())
         self.share_sum = sum(self.share_t)
         self.masses_t = () if self.circuits.masses is None else tuple(float(v) for v in self.circuits.masses.tolist())
-        self.two_floors_slabs = floor_slabs(p) if p.two_floors else (None, None)
-        self.nzone_active, self.two_floors = p.nzone_active, p.two_floors
+        self.floors, self.nzone_active = floor_slabs(p), p.nzone_active
         self.worst_1t: float | None = None
         self.worst_2t: float | None = None
         self.ops_cache: dict[tuple[bytes, float], tuple[np.ndarray, np.ndarray]] = {}
@@ -870,21 +870,6 @@ def _prepared_plant(model: ThermalModel, emitter_factor: float) -> _PreparedPlan
     plant = _PreparedPlant(model, emitter_factor)
     model._prepared_plant = plant
     return plant
-
-
-def _state_tuples(plant: _PreparedPlant, state: ThermalState) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    k = plant.k
-    if not plant.nzone_active:
-        if k <= 1:
-            return (float(state.room_temperature),), (float(state.slab_temperature),)
-        fl0 = plant.two_floors_slabs[0]
-        s0 = float(state.slab_temperature if fl0 is None else (
-            state.room_temperature + 1.0 if state.upper_slab_temperature is None else state.upper_slab_temperature))
-        return (float(state.upper_floor_temperature), float(state.lower_floor_temperature)), (s0, float(state.slab_temperature))
-    zt, zs = state.zone_temperatures, state.zone_slab_temperatures
-    air_t = zt if (zt is not None and len(zt) == k) else (float(state.room_temperature),) * k
-    slab_t = zs if (zs is not None and len(zs) == k) else (float(state.slab_temperature),) * k
-    return air_t, slab_t
 
 
 def _held_list(plant: _PreparedPlant, step: StepInput, u_t: tuple[float, ...], sun_kw: float, ig: float) -> list[float]:
@@ -979,7 +964,7 @@ def _step_unvalved_fast(
     if not plant.nzone_active and plant.k == 1:
         return _step_unvalved_1z(model, plant, state, step, dt_hours, limits, drive)
     held = _held_list(plant, step, drive.u_t, drive.sun_kw, model.internal_gains_at(step.hour_of_day))
-    air_t, slab_t = _state_tuples(plant, state)
+    air_t, slab_t = zone_readings(state, plant.k if plant.nzone_active else 0, plant.floors)
     x_list = [*air_t, *(slab_t[s] for s in plant.slabs_t)]
     q_list, refused = _direct_q_list(plant, x_list, drive.pump_kw, step, dt_hours, limits)
     rise = np.einsum("kj,j->k", drive.gain_air, np.array(held))
@@ -1016,7 +1001,7 @@ def _step_valved_fast(
 ) -> ThermalState:
     p = model.params
     law, rise, vstep, n_sub, dt, two_tank = _step_valved_prep(model, plant, state, step, dt_hours)
-    air_t, slab_t = _state_tuples(plant, state)
+    air_t, slab_t = zone_readings(state, plant.k if plant.nzone_active else 0, plant.floors)
     x = np.array([*air_t, *(slab_t[s] for s in plant.slabs_t)], dtype=np.float64)
     driven = np.empty(plant.n_nodes + len(plant.places), dtype=np.float64)
     buffer = np.array([float(state.buffer_tank_temperature)], dtype=np.float64)
@@ -1059,18 +1044,10 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
     air_view = run.air[:, :, -1:] if end_only else run.air
     room, upper, lower, slab = house_temperatures(
         zone_arrays(p.zones), np.moveaxis(air_view, 1, 2), np.moveaxis(run.slab, 1, 2))
-    upper_slab_track: np.ndarray | None = None
-    slab_start = start.slab_temperature
-    if p.two_floors:
-        fl = floor_slabs(p)
-        if fl[0] is not None:
-            upper_slab_track = np.array(run.slab[:, 0, :])
-            slab_track = run.slab[:, 1, :] if fl[1] is not None else run.slab[:, 0, :]
-            slab_start = start.slab_temperature if fl[1] is not None else run.slab[0, 0, 0]  # the only slab is the upper one
-        else:
-            slab_track = run.slab[:, 1, :] if fl[1] is not None else np.full_like(room, start.slab_temperature)
-    else:
-        slab_track = np.full_like(room, start.slab_temperature) if slab is None else slab
+    upper_slab, slab_track = house_slabs(p, np.moveaxis(run.slab, 1, 2), slab)
+    slab_start = run.slab[0, 0, 0] if upper_slab is slab_track is not None else start.slab_temperature  # an only slab above is the house's
+    if slab_track is None:
+        slab_track = np.full_like(room, start.slab_temperature)
     if end_only:
         opened = {"room": room, "upper": upper, "lower": lower, "slab": slab_track}
     else:
@@ -1082,7 +1059,7 @@ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourc
         for name, (_, first) in tracks.items():
             opened[name][:, 0] = first
     return {**opened, "buffer": run.buffer, "wood": run.wood, "refused": run.refused,
-            "source": run.source if sourced else None, "upper_slab": upper_slab_track, "zone_air": run.air, "zone_slab": run.slab}
+            "source": run.source if sourced else None, "upper_slab": None if upper_slab is None else np.array(upper_slab), "zone_air": run.air, "zone_slab": run.slab}
 
 
 def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:

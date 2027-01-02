@@ -25,8 +25,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    emitter_circuits,
-    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, in_series, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
+    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, in_series, loop_stopped, names_floor_heating, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -286,27 +285,28 @@ class DrawingCircuit(NamedTuple):
     bend: float = 0.0
 
 
+def _drawing_circuits(p: ThermalParameters, state: ThermalState, flow_c: float) -> tuple[np.ndarray, list[DrawingCircuit]]:
+    """The zone of each emitter circuit, and the circuit behind a valve that holds ``flow_c``."""
+    circuits, (zone, on_slab), (air, slab) = zone_circuits(p), _circuit_places(p, zone_arrays(p.zones)), zone_temperatures(p, state)
+    return zone, [DrawingCircuit(ua, math.inf if around else float(flow_c), node, bend) for ua, around, node, bend in zip(
+        circuits.ua[:, 0].tolist(), circuits.bypasses_valve[:, 0].tolist(),
+        np.where(on_slab, slab[zone], air[zone]).tolist(), circuits.bend or (0.0,) * len(zone))]
+
+
+def zone_draws_kw(p: ThermalParameters, state: ThermalState, water_c: float) -> np.ndarray:
+    """What each zone's emitters take of water at ``water_c``, kW, whatever the valve holds."""
+    zone, circuits = _drawing_circuits(p, state, math.inf)
+    drawn: np.ndarray = np.bincount(zone, [_circuit_draw([circuit], water_c) for circuit in circuits], len(p.zones))
+    return drawn
+
+
 def _valve_draw_circuits(
-    model: "ThermalModel", state: ThermalState, outdoor_temp: float,
-    wind_speed: float, precipitation: float, house: House | None = None,
+    model: "ThermalModel", state: ThermalState, outdoor_temp: float, wind_speed: float, precipitation: float,
 ) -> list[DrawingCircuit]:
-    """Each emitter circuit behind the valve as ``DrawingCircuit(ua, top_c, node_c, bend)``,
-    at the configured curve: the circuits ``nzone_valve_delivery`` draws through."""
-    p = model.params
+    """Each emitter circuit behind the valve at the configured curve: the circuits ``nzone_valve_delivery`` draws through."""
     flow = nzone_flow_set(
-        p, zone_loss(model, [wind_speed], [precipitation]), [outdoor_temp], None)[0]
-    air, slab = zone_temperatures(p, state)
-    if p.nzone_active:
-        zones = zone_arrays(p.zones)
-        ua_k = zone_conductances(p)
-        tops = np.where(zones.bypasses_valve, math.inf, flow).tolist()
-        nodes = zones.node(air, slab).tolist()
-        return [DrawingCircuit(float(u), float(t), float(n), 0.0) for u, t, n in zip(ua_k, tops, nodes)]
-    h = house or house_emitters(p)
-    return [
-        DrawingCircuit(float(c.ua), math.inf if d else float(flow), float(air[c.zone] if c.slab is None else slab[c.zone]), c.bend)
-        for c, d in zip(h.circuits, h.direct)
-    ]
+        model.params, zone_loss(model, [wind_speed], [precipitation]), [outdoor_temp], None)[0]
+    return _drawing_circuits(model.params, state, flow)[1]
 
 
 def _circuit_draw(circuits: list[DrawingCircuit], tank: float) -> float:
@@ -316,7 +316,7 @@ def _circuit_draw(circuits: list[DrawingCircuit], tank: float) -> float:
 
 def valve_hold_temperature(
     model: "ThermalModel", state: ThermalState, need_kw: float,
-    outdoor_temp: float, wind_speed: float, precipitation: float, house: House | None = None,
+    outdoor_temp: float, wind_speed: float, precipitation: float,
     circuits: list[DrawingCircuit] | None = None,
 ) -> float:
     """The lowest tank temperature whose draw behind the valve is ``need_kw``.
@@ -326,8 +326,7 @@ def valve_hold_temperature(
     (R10-BUFFER-STORE), and so where its first step starts from.
     """
     p = model.params
-    circuits = circuits or _valve_draw_circuits(
-        model, state, outdoor_temp, wind_speed, precipitation, house)
+    circuits = circuits or _valve_draw_circuits(model, state, outdoor_temp, wind_speed, precipitation)
     # The draw is piecewise linear in the tank temperature, kinked where a
     # circuit starts drawing (its zone) and where its curve caps it; the
     # highest kink is the curve's top, or the cap behind a direct slab.
@@ -409,7 +408,7 @@ def settled_floors(
 def valve_charge_demand(
     model: "ThermalModel", state: ThermalState, need_kw: float,
     outdoor_temp: float, wind_speed: float, precipitation: float,
-    dt_hours: float, house: House | None = None,
+    dt_hours: float,
 ) -> float:
     """Thermal kW a pump behind a valve makes this step so its emitters
     receive ``need_kw`` the next: what they draw at the tank's present
@@ -426,8 +425,7 @@ def valve_charge_demand(
     if need_kw <= 0.0:
         return 0.0
     p = model.params
-    circuits = _valve_draw_circuits(
-        model, state, outdoor_temp, wind_speed, precipitation, house)
+    circuits = _valve_draw_circuits(model, state, outdoor_temp, wind_speed, precipitation)
     tank = state.buffer_tank_temperature
     goal = valve_hold_temperature(
         model, state, need_kw, outdoor_temp, wind_speed, precipitation, circuits=circuits)
@@ -1002,9 +1000,10 @@ def _bent_flows(
 
 
 def _written_flow_cap(p: ThermalParameters) -> float:
-    """Maximum written flow cap: 45 C when any floor circuit sits behind the valve, 55 C otherwise."""
-    h = house_emitters(p)
-    has_floor = any(c.slab is not None and not d for c, d in zip(h.circuits, h.direct))
+    """Maximum written flow cap: 45 C when any floor circuit sits behind the valve, 55 C otherwise.
+    Floor heating the house was told of and no zone group names may stand behind it too."""
+    around = [zone.bypasses_valve for zone in p.zones if zone.emitter_kind == "slab"]
+    has_floor = not all(around) if around else p.nzone_active and names_floor_heating(p)
     cap = FLOOR_FLOW_MAX_C if has_floor else RADIATOR_FLOW_MAX_C
     return min(cap, p.pump_max_outlet_c or cap)
 
@@ -1153,10 +1152,10 @@ def zone_circuits(p: ThermalParameters, emitter_factor: float = 1.0) -> ZoneCirc
             (np.array(zone_conductances(p), dtype=np.float64) * emitter_factor)[:, None], zones.bypasses_valve[:, None],
             bool(np.any(zones.bypasses_valve)), buffer_capacity(p), p.wood_tank_thermal_mass,
             (), False, zones.emitter_share, zones.heated, zones.c_node)
-    ecs = emitter_circuits(p)
+    house = house_emitters(p)
+    ecs = house.circuits
     ua = (np.array([c.ua for c in ecs], dtype=np.float64) * emitter_factor)[:, None]
-    direct = p.two_zone_enabled and p.slab_fed_direct
-    bypass = np.array([direct and c.slab is not None for c in ecs], dtype=bool)[:, None]
+    bypass = np.array(house.direct, dtype=bool)[:, None]
     bends = tuple(c.bend for c in ecs)
     slab_pos = {k: len(zones.c_air) + j for j, k in enumerate(np.flatnonzero(zones.is_slab).tolist())}
     places = np.array([c.zone if c.slab is None else slab_pos[c.zone] for c in ecs], dtype=np.intp)

@@ -135,7 +135,7 @@ _br_table("an interval counts the metered draw where there is one, the plan's sh
 def _bb_slab(params, lower=None):
     """The slab after half an hour that warms it to half a degree over the lower zone it opened at."""
     coord = _br_coord("bb_slab")
-    learners_of(coord)._last_house_sample = _bb_air
+    learners_of(coord)._last_house_sample = _br_replace(_bb_air, slab_temperature=26.0)  # as a replay's end has it
     coord._ctx = _br_replace(coord._ctx, _thermal_params=params)
     closed = None if lower is None else _bb_ns(state=_bb_ns(lower_floor_temperature=lower))
 

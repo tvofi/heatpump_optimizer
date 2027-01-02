@@ -133,7 +133,7 @@ from .thermal_model import (
     power_for_heat_kw,
     added_power_for_heat_per_cop_kw,
 )
-from .emitters import house_emitters, opened_house
+from .emitters import opened_house
 from .valve_store import (
     HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
     settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
@@ -1049,7 +1049,6 @@ def _level_held_state(
     outdoor, wind, rain, _ = weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     p = model.params
-    house = house_emitters(p)
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
 
     def need(h: ThermalState) -> float:
@@ -1060,8 +1059,7 @@ def _level_held_state(
         h = held_zones(model, state, weather0, tuple(
             min(own, temp) for own in target) if isinstance(target, tuple) else temp)
         if valved and (h_need := need(h)) > 0.0:
-            h.buffer_tank_temperature = valve_hold_temperature(
-                model, h, h_need, outdoor, wind, rain, house)
+            h.buffer_tank_temperature = valve_hold_temperature(model, h, h_need, outdoor, wind, rain)
         return h
 
     def unreachable(h: ThermalState) -> bool:
@@ -3908,7 +3906,7 @@ class HeatPumpOptimizer:
         and with zone groups, whose pump still takes one.
         Both zones map the one power schedule onto the band in force.
         """
-        if self.model.params.nzone_active or not self.model.params.two_zone_enabled:
+        if not self.model.params.two_floors:
             return [], []
         upper = self._power_to_setpoints(power, times)
         return upper, list(upper)

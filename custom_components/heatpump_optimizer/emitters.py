@@ -146,8 +146,8 @@ def zone_ids(two_zone: bool) -> tuple[str, ...]:
 Told = tuple[tuple[Emitter, ...], ...]
 
 
-def told_entries(p: ThermalParameters) -> Told:
-    """What the house says each zone has: the configured list, else the one kind its floor's answer names.
+def zone_entries(p: ThermalParameters) -> Told:
+    """Each zone's emitters, which the model runs as told: the configured list, else the one kind its floor's answer names.
 
     A house that never answered for both floors has radiators above and floor heating
     below; one zone without an answer has floor heating. So has a house of zone
@@ -161,14 +161,9 @@ def told_entries(p: ThermalParameters) -> Told:
     return tuple([listed.get(zone) or (Emitter(kind),) for zone, kind in zip(zone_ids(p.two_zone_enabled), kinds)])
 
 
-def floor_kinds(told: Told) -> Told:
-    """What the model runs each zone on: every zone runs the emitters it is told."""
-    return told
-
-
-def zone_entries(p: ThermalParameters) -> Told:
-    """Each zone's emitters as the model runs them (:func:`floor_kinds`)."""
-    return floor_kinds(told_entries(p))
+def names_floor_heating(p: ThermalParameters) -> bool:
+    """Whether the house itself was told of floor heating, by a floor's answer or in its list of emitters, whatever its zone groups say."""
+    return EMITTER_FLOOR in (p.upper_floor_emitter, p.lower_floor_emitter, *(one.kind for _zone, entries in p.zone_emitters for one in entries))
 
 
 def _form_places(two_zone: bool) -> dict[str, str]:
@@ -359,13 +354,6 @@ def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
 def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
     """Each zone's part of the pump's heat, in zone order."""
     return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
-
-
-def setup_heat_share(ratio: float, upper: str, lower: str) -> float:
-    """The share the setup stores for the upper floor with ``ratio`` of the area: its part of the heat where the
-    model runs both floors as told, else the radiators' part, as the model of before reads it."""
-    told = (Emitter(upper),), (Emitter(lower),)
-    return ratio if floor_kinds(told) == told else _radiators_part(ratio, (upper, lower))
 
 
 def _radiators_part(ratio: float, kinds: tuple[str | None, str | None]) -> float:

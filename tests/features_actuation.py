@@ -7356,6 +7356,44 @@ R.check("a house whose groups store thermostats and valves writes to the heat pu
         _zr_stored == _zr_slots and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
         and _zr_reached == _zr_plain, str(_zr_reached))
 
+# Zones saved by the setup form, read by the coordinator, solved for real: one plan published, one cycle written.
+from heatpump_optimizer import config_flow as _zf_cf, plan_rows as _zf_rows, zone_flow as _zf_zf  # noqa: E402
+
+_ZF_ROOMS = ["sensor.zf_kitchen", "sensor.zf_bed"]
+
+
+async def _zf_saved():
+    """The options the zone editor leaves of two zones, one on a slab."""
+    entry = FakeEntry(data={"room_temperature_entities": _ZF_ROOMS}, unique_id="zf")
+    flow = _zf_cf.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = FakeHass()
+    flow.hass.config_entries.entries.append(entry)
+    for room, label, emitter in zip(_ZF_ROOMS, ("Kitchen", "Bedroom"), ("slab", "direct")):
+        await flow.async_step_zone_groups({_zf_zf.FIELD_PICK: _zf_zf.PICK_ADD})
+        await flow.async_step_zone_group({_zf_zf.FIELD_LABEL: label, _zf_zf.FIELD_ROOMS: [room], _zf_zf.FIELD_EMITTER: emitter, _zf_zf.FIELD_AREA: 40.0})
+    await flow.async_step_zone_groups({_zf_zf.FIELD_PICK: _zf_zf.PICK_DONE})
+    return entry.options
+
+
+async def _zf_run():
+    saved = await _zf_saved()
+    hass, _entry, coord, _landed = await _lc_setup(**saved, room_temperature_entities=_ZF_ROOMS)
+    before = len(hass.services.calls)
+    data = await coord._async_update_data()
+    return saved, coord, data, hass.services.calls[before:]
+
+
+_zf_options, _zf_coord, _zf_data, _zf_calls = _lc_run(_zf_run())
+_zf_groups, _zf_plan = _zf_coord._ctx._thermal_params.zone_groups, _zf_coord._optimization_result
+R.check("zones saved by the setup form are read, planned each on its own track, published, and the cycle writes the pump",
+        [(g["label"], g["rooms"]) for g in _zf_options["zone_groups"]] == [("Kitchen", _ZF_ROOMS[:1]), ("Bedroom", _ZF_ROOMS[1:])]
+        and [(g.label, g.emitter_kind, g.from_house) for g in _zf_groups] == [("Kitchen", "slab", True), ("Bedroom", "direct", True)]
+        and set(_zf_plan.zone_temps) == {g.group_id for g in _zf_groups}
+        and all(len(track) == len(_zf_plan.power_schedule) + 1 for track in _zf_plan.zone_temps.values())
+        and not _zf_plan.status.startswith("failed") and _zf_rows.horizon_of(_zf_data)["schedule_steps"] == len(_zf_plan.power_schedule)
+        and any("switch.hp" in str(call) for call in _zf_calls),
+        f"{_zf_plan and _zf_plan.status} {sorted(_zf_data)[:60]} {_zf_calls}")
+
 
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:reanchor_zone_losses BOOLOP f4d4b353",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                   if phi[k] and not ratio_bounds[0] <= r <= ratio_bounds[1]}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if phi[k] or not ratio_bounds[0] <= r <= ratio_bounds[1]}`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

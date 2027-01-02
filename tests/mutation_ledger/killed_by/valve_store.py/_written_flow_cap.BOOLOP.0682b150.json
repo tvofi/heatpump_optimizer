@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_written_flow_cap BOOLOP 0682b150",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    has_floor = not all(around) if around else p.nzone_active and names_floor_heating(p)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`has_floor = not all(around) if around else p.nzone_active or names_floor_heating(p)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

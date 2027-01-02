@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 import numpy as np
 from types import SimpleNamespace
 from profiles import solve_inputs, prices, weather
-from heatpump_optimizer import away, const, pump_schedule as PS, valve_store
+from heatpump_optimizer import away, const, emitters, pump_schedule as PS, valve_store
 from heatpump_optimizer import optimizer as O, thermal_model as TM
 from heatpump_optimizer.thermal_model import channel_heating_steps
 START, DT = datetime(2026, 1, 15), 0.25
@@ -62,7 +62,7 @@ class Plant:
         s.has_dhw, s.direct = bool(p.dhw_enabled), bool(p.slab_fed_direct)
         if s.two: s.ua_out, s.c_air = [j(p.upper_floor_heat_loss), j(p.lower_floor_heat_loss)], [j(p.upper_floor_thermal_mass), j(p.lower_floor_thermal_mass)]
         else: s.ua_out, s.c_air = [j(p.heat_loss_coefficient)], [j(p.room_thermal_mass)]
-        ua = tuple(c.ua for c in valve_store.emitter_circuits(p)) if s.two else (0.0, valve_store.valve_ua(p))
+        ua = tuple(c.ua for c in emitters.emitter_circuits(p)) if s.two else (0.0, valve_store.valve_ua(p))
         loss = sum(s.ua_out)
         if real_emitters: ua = (s.ua_out[0] * 36 / 34 * 1.2, s.ua_out[1] * 36 / 14 * 1.2) if s.two else (0.0, loss * 36 / 14 * 1.2)
         s.ua, s.k_slab, s.c_slab, s.k_z = [j(u) for u in ua], j(p.slab_heat_transfer), j(p.slab_thermal_mass), 0.25

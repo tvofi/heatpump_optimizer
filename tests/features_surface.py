@@ -180,8 +180,8 @@ R.check("an interval no meter read has no actual cost; a metered one costs its e
 _br_lower = _br_zl.split_zones(_br_two, _br_probe)
 R.check("the lower floor learns a ratio of its own only where the house has two floors and that floor a thermometer",
         _br_zl.split_zones(_br_two, _br_none) == () == _br_zl.split_zones(_br_replace(_br_two, two_zone_enabled=False), _br_probe)
-        and [(z.base_u, z.capacity) for z in _br_lower or ()] == [(0.07, 4.0)], repr(_br_lower))
-_br_dark = {name: _br_say(lambda: len(_br_zl.measurable(_br_lower or (), _br_tm.ThermalState(
+        and [(z.place, z.base_u, z.capacity) for z in _br_lower or ()] == [(1, 0.07, 4.0)], repr(_br_lower))
+_br_dark = {name: _br_say(lambda: len(_br_zl.measurable(_br_lower or (), _br_two, _br_tm.ThermalState(
     lower_floor_temperature=20.0, outdoor_temperature=out, solar_radiation=sun)))) for name, out, sun in (
         ("6 K", 14.0, 0.0), ("5.9 K", 14.1, 0.0), ("20 K", 0.0, 0.0), ("20 K in the sun", 0.0, 400.0))}
 R.check("a floor teaches its loss from 6 K over the outdoor air on, in the dark only",
@@ -262,7 +262,7 @@ R.check("the settled house behind its valve holds a temperature for each group",
         len(getattr(_br_rest, "zone_temperatures", None) or ()) == 2, repr(_br_rest)[:200])
 _br_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
 _br_fcirc = _br_vs.zone_circuits(_br_floors)
-_br_fnode = _br_zg.zone_arrays(_br_floors.zones).node(*_br_zg.zone_temperatures(_br_floors, _br_start))[:, None]
+_br_fnode = _br_np.where(_br_zg.zone_arrays(_br_floors.zones).is_slab, *_br_zg.zone_temperatures(_br_floors, _br_start)[::-1])[:, None]
 _br_flows = [_br_say(_br_vs.nzone_valve_delivery, _br_floors, _br_fcirc, _br_fnode,
                      (_br_np.array([_br_start.buffer_tank_temperature]), None), 35.0,
                      (_br_np.array([3.0]), _br_np.array([0.1]), 0.0), 0.25, None)]
@@ -972,11 +972,6 @@ _bd_three = _br_replace(_br_house, zone_groups=(_bd_floor, _bd_hall, _bd_attic),
 _bd_air = _br_replace(_br_start, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 19.0))
 
 
-_br_table("a group after the first is read by its own air where the state has it, and any other zone by the lower floor's",
-          lambda place, airs: _br_zl.SplitZone("z", 0.1, 2.0, (), place).air_c(_br_replace(_bd_air, zone_temperatures=airs, lower_floor_temperature=17.0)),
-          ((1, (21.0, 19.0)), 19.0), ((0, (21.0, 19.0)), 17.0), ((1, None), 17.0))
-
-
 def _bd_named(r, groups=(_bd_floor, _bd_hall)):
     """What the report says of two groups whose calling moves together by ``r``."""
     rooms = SimpleNamespace(rooms={name: {"call": [0.0, 1.0], "t": [20.0, 21.0]} for name in ("climate.a", "climate.c")})
@@ -1031,8 +1026,8 @@ _br_table("a device is named by the entry's title, or in the user's language whe
 
 # Which zones an interval teaches.
 def _bd_open(outdoor=0.0, **more):
-    zones = _br_zl.split_zones(more.pop("params", _bd_house), _br_probe)
-    return [z.zone_id for z in _br_zl.measurable(zones, _br_replace(_bd_air, outdoor_temperature=outdoor, lower_floor_temperature=30.0), **more)]
+    params = more.pop("params", _bd_house)
+    return [z.zone_id for z in _br_zl.measurable(_br_zl.split_zones(params, _br_probe), params, _br_replace(_bd_air, outdoor_temperature=outdoor, lower_floor_temperature=30.0), **more)]
 
 
 _br_table("a group after the first with a thermometer learns, from six degrees over the outdoor air in its own air on, unless it is held back",
@@ -1045,7 +1040,7 @@ def _bd_folded(seen, model, was=None):
     """The splits one interval folds where the second group's air ends at ``seen`` and the model's at ``model``."""
     zones = _br_zl.split_zones(_bd_house, _br_probe)
     end = lambda t: _br_replace(_bd_air, zone_temperatures=(21.0, t))
-    got = _br_zl.fold_splits(zones, {} if was is None else {"r": was}, 1.0, _bd_air, end(seen), end(model), 1.0)
+    got = _br_zl.fold_splits(zones, {} if was is None else {"r": was}, 1.0, _bd_house, _bd_air, end(seen), end(model), 1.0)
     return [(name, split.samples, _br_round(residual), "less" if split.ratio < 1.0 else "more") for name, split, residual, _target in got]
 
 
@@ -1153,8 +1148,8 @@ _br_table("an interval gives the state the house's slab where one was fitted, an
           lambda params, base, slabs_c: _br_zl.carry(params, base, slabs_c),
           ((_br_floors, _bd_air, {"slab_temperature": 25.0}), {"slab_temperature": 25.0}), ((_br_floors, _bd_air, {}), {}), ((_bd_house, None, {}), {}),
           ((_bd_house, _bd_air, {}), {"zone_temperatures": (21.0, 19.0), "zone_slab_temperatures": (26.0, 19.0)}))
-_br_table("the groups' slabs read as the one slab there is; none without groups, without a state and before one is carried",
-          _br_zl.house_slab_c, ((_bd_house, _bd_air), 26.0), ((_br_floors, _bd_air), None), ((_bd_house, None), None), ((_bd_house, _br_start), None))
+_br_table("the house's own slab follows the replay's, which is the groups' mean by mass", lambda end: _br_zl.carried(_bd_house, _bd_air, end, (True, True)).slab_temperature,
+          ((_br_replace(_bd_air, slab_temperature=26.75),), 26.75), ((None,), _bd_air.slab_temperature))
 
 
 # Why a group's ratio stands still.
@@ -1232,8 +1227,8 @@ R.check("lower-floor-id round-trip: 1.4 / 9 loads into lower split, publishes, a
 _br_table("a zone's place is told from any other part of the plant's", _br_zg.is_zone_place, (("upper_zone",), True), (("lower_zone",), True),
           (("zone_r",), True), (("buffer",), False))
 _br_table("the groups' arrays are read-only and hold a group's slab where it has one",
-          lambda groups: (lambda a: (a.node(_br_np.array([1.0, 2.0]), _br_np.array([3.0, 4.0])).tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
-          ((_bd_house.zone_groups,), ([3.0, 2.0], False, [3.0, 2.0])))
+          lambda groups: (lambda a: (a.is_slab.tolist(), a.c_air.flags.writeable, a.c_air.tolist()))(_br_zg.zone_arrays(groups)),
+          ((_bd_house.zone_groups,), ([True, False], False, [3.0, 2.0])))
 
 
 def _bd_pair(stored, live, void=False, ratios=(1.0,)):
@@ -3161,7 +3156,7 @@ R.check(
 # `ThermalParameters` floors a thermal mass, so the mass gate is driven with a
 # stand-in carrying the fields the fold reads.
 _FAB_MASSLESS = _fab_ns(
-    two_zone_enabled=False, nzone_active=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
+    nzone_active=False, zone_loss_bases=(0.15,), zones=(_fab_ns(thermal_mass_kwh_per_k=1e-6),), internal_gains=0.3
 )
 R.check(
     "fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded",
@@ -11542,7 +11537,7 @@ for _nz_kind, _nz_by in _nz_it.product(("direct", "slab"), (False, True)):
     _nz_p = _NzP(mixing_valve_mode="manual", zone_groups=(_nz_zg.ZoneGroupSpec(
         "a", "a", emitter_kind=_nz_kind, bypasses_valve=_nz_by, slab_mass_kwh_per_k=2.0 * (_nz_kind == "slab"),
         slab_transfer_kw_per_k=0.3 * (_nz_kind == "slab")),))
-    _nz_node = _nz_zg.zone_arrays(_nz_p.zone_groups).node(np.array([[20.0]]), np.array([[24.0]]))
+    _nz_node = np.where(_nz_zg.zone_arrays(_nz_p.zone_groups).is_slab, 24.0, np.array([[20.0]]))
     _nz_kw = _zone_delivery(
         _nz_p, _nz_node, (np.array([50.0]), None), 30.0, np.array([99.0]), 0.0, 0.25, None).stores[0, 0]
     _nz_got[_nz_kind, _nz_by] = _nz_kw / _nz_vs.valve_ua(_nz_p)
