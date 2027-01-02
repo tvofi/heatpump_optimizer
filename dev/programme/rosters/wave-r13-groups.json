@@ -5129,7 +5129,7 @@
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
-    "next_step": "Part two at handoff-wip/r13-loops-end-p2 9252fb3197: builder result, then review, then open (issues 5358, 5422).",
+    "next_step": "part two at 9252fb31973b; review queued as review-r13-loops-end-p2",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-loops-end",
     "pr": 5038
    }
@@ -5224,7 +5224,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "#5041, #5042, #5048 merged. Owed: the trial run at the next stable release before HA_TYPING_AUTOMERGE; read the red beta arm; the review notes.",
+    "next_step": "HA 2027.1 tests at 0294599ca6fd, in review; opens after 5811",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-ha-deps-pr1, -pr2",
     "pr": 5048
    }
@@ -5724,7 +5724,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "built 758ead2decd7 over the solve record; final review once that one is repaired",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/LAUNCH-PLAN.md | set-files files ['custom_components/heatpump_optimizer/dhw_planner.py'] -> ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/duty_ledger.py', 'custom_components/heatpump_optimizer/heat_energy.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/strings.json']; hot_files [] -> ['optimizer.py', 'strings.json'] | set-size M -> L | set-field class solver -> production | set-field kind feature -> defect",
     "pr": null
    }
@@ -6165,7 +6165,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved at b8605d7d6be0; two rows are paid and three raised on handoff-wip/r13-measures-honest-2, then it merges",
+    "next_step": "final review: request-changes 12be81e8de5e; repair running as fix-r13-measures-honest-d",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6937,7 +6937,7 @@
     "branch": "handoff-wip/r13-step-kernel",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "reviewed: merge 4f22da566f81; in handoff-wip/r13-batch-chain",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-ONE-ZONE-EXPERIMENT-SIZE, R13-FIX-TWO-FLOOR-VALVE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7104,7 +7104,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 4e684befd1fe; final review with the trial join kernel + engine + speed running",
+    "next_step": "final review: request-changes 4e684befd1fe; repair running as fix-r13-solve-record-d",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-SEAM-SPEED): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7625,7 +7625,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built a7838d05138e over the write door; final review running; conflicts with write-door-2 in four files",
+    "next_step": "final review: request-changes a7838d05138e; repair running as fix-r13-hold-ledger-d",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7849,7 +7849,8 @@
    "adr": "ADR-R13-005",
    "design": "owed",
    "carry": [
-    "Night findings of 2 January for this group (R13-HYBRID-SOURCE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Free solar power heats the tank today but not a held one (line 139 of the hybrid-source note, still open): decide it or say so in the option's text (an orchestrator ruling). Source: probe/pre-t-par-e-hybrid-source@d598f47033e RESULT.md.\n- hot_water_reason's codes need translated states beside refusal and freeze_reason in strings.json, in six languages, and a row in README's table of the hybrid entities; neither is in commit 5 of the note. Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.\n- Line 82 of the hybrid-source note accounts for 21 of its 24 kinds of house; name the other three. Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.\n- Home Assistant's stop gives back the power switch and not the hot-water set-point, and a gate that stood for idle steps now stands for months: settle with R13-SAFE-STOP who gives the set-point back (by reading, not run). Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md."
+    "Night findings of 2 January for this group (R13-HYBRID-SOURCE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Free solar power heats the tank today but not a held one (line 139 of the hybrid-source note, still open): decide it or say so in the option's text (an orchestrator ruling). Source: probe/pre-t-par-e-hybrid-source@d598f47033e RESULT.md.\n- hot_water_reason's codes need translated states beside refusal and freeze_reason in strings.json, in six languages, and a row in README's table of the hybrid entities; neither is in commit 5 of the note. Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.\n- Line 82 of the hybrid-source note accounts for 21 of its 24 kinds of house; name the other three. Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.\n- Home Assistant's stop gives back the power switch and not the hot-water set-point, and a gate that stood for idle steps now stands for months: settle with R13-SAFE-STOP who gives the set-point back (by reading, not run). Source: probe/pre-t-par-e-hybrid-source@d598f47033 RESULT.md.",
+    "From the final review of R13-SEAM-LIFECYCLE (probe/pre-t-review-r13-seam-lifecycle-final, note 2, `pairs_interval`): in a hybrid house cut in mid-solve, the time after that cycle's reads is not booked when it is under 3 minutes: 2.542 kWh where other houses book 2.550. Re-measure at your base."
    ],
    "architect_note": "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
@@ -7981,7 +7982,8 @@
    "design": "owed",
    "carry": [
     "Night findings of 2 January for this group (R13-SAFE-STOP). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The safe-stop review asks: S9 needs the STOP exit on the mode and heating set-point rows and _row_waits must let STOP pass, or an orderly stop sends nothing; S9 must name the 2026-12-24 ruling that only the power switch is given back (owner decision); S5's renewal lends only the heating set-point, so say the mode is not covered or let the exit pass; S7's one start of 10 min lasts only to the next cycle; and a hung solver in a house without a timer and the disinfection switch outside HOLDS have no owner. The rules S4, S5 and S8 are designed and not run. Source: probe/pre-t-par-e-safe-stop@329879c9e3d RESULT.md.\n- The disinfection switch keeps its own record outside HOLDS, so \"one line per device by the ledger's own test\" has no line for it. Read. Source: probe/pre-t-par-e-safe-stop@329879c9e3 RESULT.md.",
-    "The design is approved at f3cdc32374f9 (design-verdict/r13-safe-stop). The second review's six notes for the builder (probe/pre-t-review-design-r13-safe-stop-2) are part of the order; the first decides whether an orderly stop in a hot-water run gives the rooms back at all. One point without an owner there, a hung solver in a house without a timed switch, is R13-HUNG-CYCLE's."
+    "The design is approved at f3cdc32374f9 (design-verdict/r13-safe-stop). The second review's six notes for the builder (probe/pre-t-review-design-r13-safe-stop-2) are part of the order; the first decides whether an orderly stop in a hot-water run gives the rooms back at all. One point without an owner there, a hung solver in a house without a timed switch, is R13-HUNG-CYCLE's.",
+    "From the final review of R13-MESSAGE-PATH (probe/pre-t-review-r13-message-path-final, `token_refused.py`, `core_auth.py`): when the price account's sign-in is refused, Home Assistant 2026.12.4 arms no next refresh, no plan is made, and a pump the plan had switched off stays off; 48 of 48 hours in three kinds of pump control, the same in v12.0.0. Control: an update that merely fails keeps the plan going. The repair of the hung cycle acts only while a cycle is in flight and does not help here. Owed: with a refused sign-in the pump ends where a stopped optimizer leaves it, by the same rule as the crash, and the optimizer goes on without prices."
    ],
    "architect_note": "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick. Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`.",
    "brief": "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick. Covers houses with a timed switch. For a driven curve or set point without one the check row says `not covered`."
@@ -8418,7 +8420,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built 3facc7a1c2a6; final review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-KERNEL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8501,7 +8503,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 8efefaa3be32; final review running",
+    "next_step": "final review: request-changes 8efefaa3be32; repair running as fix-r13-learn-evidence-d",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8828,7 +8830,7 @@
     "branch": "handoff-wip/r13-notices",
     "commit": null,
     "last_step": "",
-    "next_step": "built e93b801c1f6c; final review running",
+    "next_step": "final review: request-changes e93b801c1f6c; repair running as fix-r13-notices-d",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-PASS, R13-HOT-WATER-WISH): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8927,7 +8929,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 6b587fdfbd2d over notices; final review running; the re-cut of the D6 seats comes as a commit of its own",
+    "next_step": "final review: request-changes 6b587fdfbd2d; repair running as fix-r13-message-path-d",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-CALENDAR-AND-SMALL, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-SEAM-NOTICES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9829,7 +9831,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built dd7d0225f383 over replay-home; final review running",
+    "next_step": "final review: merge dd7d0225f383; merges after R13-REPLAY-HOME",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-HOT-WATER-WISH, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-SEAM-NOTICES, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-FIX-STORE-SAVE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9982,7 +9984,8 @@
    "adr": "ADR-R13-010",
    "design": "adr",
    "carry": [
-    "Night findings of 2 January for this group (R13-HUB-SPLIT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The hub split needs a new worker module, moves checks that go quiet and misses predecessors. Source: probe/pre-t-poc-r13-hub-split@328b7084d75 RESULT.md."
+    "Night findings of 2 January for this group (R13-HUB-SPLIT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The hub split needs a new worker module, moves checks that go quiet and misses predecessors. Source: probe/pre-t-poc-r13-hub-split@328b7084d75 RESULT.md.",
+    "From the final review of R13-SEAM-LIFECYCLE (probe/pre-t-review-r13-seam-lifecycle-final, notes 3 and 4): `_close_books` skips the save of totals and heartbeat when booking raises (seen only with a cut of exactly zero length on a frozen clock); `keep_last_saves` asks `room_source.configured`, which `persist_room_source` asks itself: without it `coord_footprint` falls by one and `features_surface` passes."
    ],
    "architect_note": "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it ends three calls that go the wrong way, and takes 400 lines out of the hub.",
    "brief": "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it ends three calls that go the wrong way, and takes 400 lines out of the hub."
@@ -12610,13 +12613,13 @@
    "hot_files": [],
    "brief": "An update cycle or a solve that never returns may leave the pump as it was last told, since the exit for an old plan runs from the cycle only. It is verified as real, in v12.0.0 too; the repair 38aef962d3ec and the verification are on probe/pre-t-review-r13-hung-cycle, and its review lands on probe/pre-t-review-r13-hung-cycle-fix. It is meant for the v12.0.1 release beside the frost leg and the away time.",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "",
     "commit": null,
     "last_step": "",
     "next_step": "approved at 0729969f69a3; joined with the frost leg on handoff-wip/r13-release-2",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-NZONE-ACTUATION, R13-SAVING-HOUSE): a verified released fault that no group names",
-    "pr": null
+    "pr": 5810
    }
   },
   {
