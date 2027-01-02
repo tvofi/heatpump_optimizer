@@ -1,7 +1,7 @@
-Design done: 4ee4999f4d760a2d570a7df6d5b686cac0f1894f
+Design done: 18b8a1a93d9764103a8b1638e6bcae3b4877b646
 R13-SEAM-POWER-LOOP, round 2, on refs/heads/design/r13-power-loop, a fast-forward from 39bbaaeb0a. It answers the review beb7cb094c and the live review (FOUND.md of 01:35Z).
 Note: dev/audit/rounds/round13/DESIGN/r13-power-loop/design.md. The plan's safe default alone (ADR-R13-002): no new write under the water.
-Tree of the spike: refs/heads/design/r13-power-loop-wip, 9bcb9d934a, on the write door at cac7ac6edc; read against its head ef20ecc172 and main 4989674191.
+Tree of the spike: refs/heads/design/r13-power-loop-wip, 93933f4314, on the write door at cac7ac6edc; read against its head ef20ecc172 and main 4989674191.
 
 1. A limit under the held level. A solve takes the level up only where no step of its horizon is limited under it, asked of the solver's own predicate. Otherwise it is today's solve.
    One winter day, 3.2 kW held, limit 3.0 kW all day, kWh of heating today / round 1 / now: floor 15.8 / 0.0 / 15.8; two zones 24.7 / 0.0 / 24.7; radiators with hot water 10.7 / 0.0 / 10.7 (the tank 5.7 / 0.0 / 5.7).
