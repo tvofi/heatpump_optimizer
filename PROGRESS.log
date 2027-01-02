@@ -1,2 +1,3 @@
 1798848288 INIT r12-fix-r13-seam-lifecycle
 1798848291 HB alive
+1798848693 CKPT base harnesses read; predecessors merged snapshot 0b2f032b15b2
