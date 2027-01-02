@@ -3,3 +3,4 @@ PROGRESS 2027-01-02T16:13:00Z g23 point1-fixed dead.py garage+6h(17.0) hall+5h(1
 PROGRESS 2027-01-02T16:21:40Z g23 merged=18734f93b0a86abf5fef40c9d62822098acad869 structure=0; doc_claims class_ratchet harness_headers features_surface running
 PROGRESS 2027-01-02T16:41:50Z g23 merged=18734f93b0a86abf5fef40c9d62822098acad869 structure=0 class_ratchet=P11(18>17,fix-planned) entities=running
 PROGRESS 2027-01-02T16:55:10Z g23 head=fd8218a87462fe34330e96efad2b5a7a01ae07fb structure=0 class_ratchet=0(P11=17) D6-claims-committed; running doc_claims harness_headers features_surface entities features mutation_table
+PROGRESS 2027-01-02T17:11:55Z g23 head=9f6f5c26365ed760f5caf3ef14c1932d6ba7e88b features_surface+harness_headers running
