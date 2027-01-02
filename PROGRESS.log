@@ -10,3 +10,4 @@
 1798850187 HB waits for done-mut
 1798850361 HB alive
 1798850370 INBOX acked through 1
+1798850532 CKPT review finding 1 fixed, reproduced before and after snapshot 306dc7fc3723
