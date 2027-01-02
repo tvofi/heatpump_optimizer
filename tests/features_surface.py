@@ -16038,6 +16038,7 @@ R.check(
     "#5141: the plan sensors then read 'no plan' with the house's settings still on them for the card, the climate shows no "
     "saving, the wood advice is unavailable, and Last Optimization carries the verdict and its limit",
     not _sg_all["sensor.heat_pump_optimizer_wood_burn_advisor"].available
+    and _sg_all["sensor.heat_pump_optimizer_indoor_temperature_predicted"]._missing() != "first_plan"
     and _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
     and _sg_attrs["active_now"] is bool(_sg_full["space_plan"]["active_now"])
     and _sg_attrs["total_cost"] is None and "why_now" not in _sg_attrs and "floor_breach_c" not in _sg_attrs

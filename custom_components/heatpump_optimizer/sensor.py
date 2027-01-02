@@ -1934,7 +1934,7 @@ def _no_governing_plan(entity: Any) -> str | None:
     if entity.native_value is not None:
         return None
     # No plan yet, or a plan that is not what runs the room this interval.
-    return "plan_not_in_control" if plan_rows.horizon_of(entity._data()) else "first_plan"
+    return "plan_not_in_control" if plan_rows.horizon_of(entity.coordinator.data or {}) else "first_plan"
 
 
 class PredictedIndoorTempSensor(HeatPumpOptimizerSensorBase):
