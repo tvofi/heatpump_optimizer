@@ -648,7 +648,6 @@ class DhwProfileLearner:
 
         frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT, since=previous_time)
         if frozen:
-            self.standby.decay.interrupt()
             await self._learn_released(self.unflagged.end())
             return frozen
         # The usage hours and the draws are the occupied house's: an away
