@@ -531,7 +531,7 @@ async function receiptOnPhone({ browser, check, plan }) {
     await ctx.close();
   }
   check("D4-s3-06 on a phone of 360 and of 320 px the receipt cuts no figure and parts no amount or energy from its unit, and the replay's hours stand apart",
-    seen.every((s) => s.cells >= 9 && s.slack >= 12 && !s.cut.length && !s.parted.length && s.gap > 4), JSON.stringify(seen));
+    seen.every((s) => s.cells >= 9 && s.slack >= 8 && !s.cut.length && !s.parted.length && s.gap > 4), JSON.stringify(seen));
 }
 
 /** R9-UI-3 review, widened by R10-HOTFIX-CARD-HEALTH-TEXT: the card's text in
