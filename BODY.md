@@ -65,6 +65,15 @@ On main the check finds 171 hand-written reads and fails; here it finds 45, each
 - Seams the class census still lists: P1 from 70 to 35, P2 from 33 to 31, both recorded. `PYTHONPATH=tests/hastub python3 tests/class_ratchet.py P1 P2`
 - The package loses about 220 lines net.
 
+## Review points answered
+
+- The class record was twice the measured count: fixed, P1 is recorded at 35 and P2 at 31.
+- `apply_topology` let a position through that is not a number: fixed, the call is refused.
+- `zone_learning.stored_splits` had its own copy of the count rule: fixed, it uses `stored_count`.
+- Ten places a reviewer had left unexamined were read. Nine take a value already checked: in `zone_flow.py` by the form, in `coordinator.py`, `topology.py` and `price_model.py` by an earlier reader, in `issued_forecasts.py` and `draw_range.py` by a test beside the read.
+- The tenth is not closed. `scenario_offer.py` converts the recorder's hourly statistics with `float()`, as main does. It drops what is not finite, but text would raise, and the check does not see a read of a statistics row. The recorder stores these as numbers, so no case at a home is known.
+- In a damaged heat curve record, an unreadable `previous` now reads as none. If the write it belongs to was lost too, the curve's own setting can pass as a change made by hand. A record whose `previous` is empty does the same on main, and text there used to stop the writes for good.
+
 ## Red checks
 
 none
