@@ -103974,6 +103974,7 @@ _rh_ul_coord = _rh_ul_entry.runtime_data
 _rh_aio.run(_rh_cycles(_rh_ul_coord, 3, [_RhReading("sensor.a", 20.0)]))
 _rh_storage._DISK.pop(_RH_UL_KEY, None)
 _rh_ul_before = _RH_UL_KEY in _rh_storage._DISK
+_rh_ul_hass.async_create_task = lambda coro, name=None, eager_start=True: _asyncio.ensure_future(coro)
 _rh_ul_ok = _asyncio.run(_ha_unload_entry(_integ, _rh_ul_hass, _rh_ul_entry))
 _rh_ul_doc = _fi_json.loads(_rh_storage._DISK.get(_RH_UL_KEY, "{}"))
 R.check(

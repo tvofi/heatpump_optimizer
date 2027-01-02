@@ -723,7 +723,7 @@ def _republish_handover_ages(coord: Any, handover: Payload, bound: timedelta) ->
     handover["plan_age_minutes"] = round(age, 1) if age is not None else None
     handover["plan_stale"] = coord._plan_is_stale()
     handover["next_optimization"] = dt_util.now()  # the background solve setup requested
-    handover.update(solve_gate.mark_first_solve_pending({}, bound))
+    handover.update(solve_gate.keep_first_solve_marker(handover, solve_gate.mark_first_solve_pending({}, bound)))  # a second reload waits since the first
     return handover
 
 
