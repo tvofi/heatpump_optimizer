@@ -15,6 +15,7 @@ man_onoff	none	built	now	89.46	91.0	0.0	19.88	0.0	43.8	0.0	11	3.3	0.0	2 h
 one	day	reach	all	131.93	92.8	0.0	19.75	0.0	43.6	0.0	2	31.8	1.2	1 h
 one	day	reach	now	87.81	75.1	0.0	18.99	0.0	43.6	0.0	5	-12.2	0.04	1 h
 one	day	reach	stood	131.14	92.4	0.0	19.72	0.0	43.6	0.0	2	31.2	0.24	1 h
+one	eve	built	life	66.65	81.8	0.0	19.73	0.0	42.8	0.0	12	1.0	0.0	2 h
 one	eve	reach	all	87.66	84.8	0.0	20.18	0.0	42.8	0.0	10	8.4	0.83	1 h
 one	eve	reach	now	66.65	81.8	0.0	19.73	0.0	42.8	0.0	12	1.0	0.0	1 h
 one	eve	reach	stood	66.65	81.8	0.0	19.73	0.0	42.8	0.0	12	1.0	0.0	1 h
@@ -32,6 +33,7 @@ one_nodhw_onoff	low	hold	all	94.38	68.2	58.5	18.33	6.0	99.0	0.0	5	-16.5	5.83	-
 one_onoff	eve	reach	all	83.16	85.8	1.5	20.08	0.0	43.8	0.0	9	7.8	0.04	1 h
 one_onoff	eve	reach	now	83.16	85.8	1.5	20.08	0.0	43.8	0.0	9	7.8	0.11	1 h
 one_onoff	low	built	all	120.38	75.2	64.5	18.47	5.5	43.5	0.0	9	-17.7	1.38	1 h
+one_onoff	low	built	life	111.77	75.2	64.5	18.74	2.2	43.8	0.0	14	-16.8	1.06	2 h
 one_onoff	low	built	now	111.77	75.2	64.5	18.74	2.2	43.8	0.0	14	-16.8	1.06	2 h
 one_onoff	low	hold	all	117.16	78.8	67.5	18.05	7.7	39.0	1.3	5	-7.3	5.83	-
 one_onoff	low	off	all	0.0	0.0	0.0	10.02	207.4	-20.8	14.8	0	-195.1	13.07	-
@@ -42,6 +44,7 @@ one_onoff	low	reach	stood	118.25	77.0	66.0	18.64	1.5	43.8	0.0	13	-10.2	1.16	1 h
 one_onoff	low	trim	all	84.12	87.5	75.0	20.5	0.0	43.8	0.0	11	11.0	0.19	-
 one_onoff	none	off	all	83.16	85.8	0.0	20.08	0.0	43.8	0.0	9	7.8	0.0	-
 one_onoff	zero3h	built	all	83.16	85.8	3.5	20.08	0.0	43.8	0.0	9	7.8	0.04	1 h
+one_onoff	zero3h	built	life	83.16	85.8	3.5	20.08	0.0	43.8	0.0	9	7.8	0.04	2 h
 one_onoff	zero3h	built	now	83.16	85.8	3.5	20.08	0.0	43.8	0.0	9	7.8	0.11	2 h
 one_onoff	zero3h	off	all	81.5	89.2	0.0	20.17	0.0	30.8	4.5	10	19.2	4.59	-
 one_onoff	zero3h	reach	all	83.16	85.8	3.5	20.08	0.0	43.8	0.0	9	7.8	0.04	1 h
@@ -51,6 +54,7 @@ two	day	built	now	140.12	96.0	0.0	16.3	75.3	43.7	0.0	1	-19.6	2.95	2 h
 two	day	reach	all	140.12	96.0	0.0	16.19	75.3	43.6	0.0	1	-19.6	6.82	1 h
 two	day	reach	now	140.12	96.0	0.0	16.3	75.3	43.7	0.0	1	-19.6	2.95	1 h
 two	day	reach	stood	140.12	96.0	0.0	16.19	75.3	43.6	0.0	1	-19.6	6.82	1 h
+two	eve	built	life	120.53	124.1	0.0	19.12	0.0	42.8	0.0	7	29.0	0.01	2 h
 two	eve	reach	all	135.16	124.1	0.0	18.89	0.1	42.8	0.0	8	27.3	3.83	1 h
 two	eve	reach	now	118.86	123.2	0.0	19.08	0.0	42.8	0.0	7	26.2	0.0	1 h
 two	eve	reach	stood	121.09	123.5	0.0	19.11	0.0	42.8	0.0	7	27.0	0.06	1 h

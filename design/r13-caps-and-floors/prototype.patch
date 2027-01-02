@@ -1,9 +1,9 @@
 diff --git a/custom_components/heatpump_optimizer/ceilings.py b/custom_components/heatpump_optimizer/ceilings.py
 new file mode 100644
-index 0000000000..593530048d
+index 0000000000..098b31357e
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/ceilings.py
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,65 @@
 +"""The ceilings on the pump: one fold of everything that sets one, and when a limit no level fits under gives way."""
 +from __future__ import annotations
 +
@@ -15,6 +15,7 @@ index 0000000000..593530048d
 +import numpy as np
 +
 +from . import quiet_windows, runs
++from .dhw_schedule import hour_in_windows
 +from .entry_config import EntryConfig
 +from .inputs import StateLookupHass, entry_reader
 +from .payload import REASON_IDLE_FUSE, REASON_IDLE_POWER_LIMIT
@@ -31,9 +32,10 @@ index 0000000000..593530048d
 +) -> quiet_windows.QuietCompose:
 +    """Every ceiling on the pump and what set each step's: the fuse and the learned capacity, another automation's limit, an ask's, the silent hours."""
 +    caps, reasons, entry = r.caps, r.cap_reasons, EntryConfig.from_mapping(r.config_raw)
-+    if outside_kw is not None:  # until the next plan but one: each plan reads the limit anew
++    if outside_kw is not None:  # for as long as this plan may stay in force
 +        outside = np.full(n_steps, params.max_electrical_power)
-+        outside[:int(np.ceil(entry.optimization_interval / 30.0 / config.dt_hours))] = outside_kw
++        life_h = max(3 * entry.optimization_interval, 90.0) / 60.0 + max(0.0, r.taken_at.timestamp() - start.timestamp()) / 3600.0
++        outside[:int(np.ceil(round(life_h / config.dt_hours, 6)))] = outside_kw
 +        caps, reasons = quiet_windows.tighten_caps(caps, reasons, outside, REASON_IDLE_POWER_LIMIT)
 +    if "power_cap_kw" in overrides:
 +        caps, reasons = quiet_windows.tighten_caps(caps, reasons, np.full(n_steps, float(overrides["power_cap_kw"])), REASON_IDLE_FUSE)
@@ -60,7 +62,8 @@ index 0000000000..593530048d
 +        short = (np.minimum(rows["upper"], rows["lower"]) if params.two_floors else rows["room"])[0][1:] < floors
 +    if params.dhw_enabled:
 +        tank = optimizer.model.simulate_trajectory_with_dhw(state, off, off, weather, step_hours=step_hours, dt_hours=dt).dhw
-+        short = short | (tank[1:] < params.dhw_store.store_temp_for_tap(params.dhw_min_temp))
++        short = short | (tank[1:] < [params.dhw_store.store_temp_for_tap(
++            params.dhw_min_temp if hour_in_windows(float(h), params.dhw_windows) else params.dhw_idle_min_temp) for h in step_hours])
 +    last = max(0, (int(np.argmax(short)) if short.any() else len(off)) - runs.steps_at_least(timedelta(hours=2), dt))
 +    assert limits.power_caps_extra is not None and limits.power_caps_reasons is not None
 +    caps, why = (np.concatenate([held[:last], lifted[last:]]) for held, lifted in zip(
@@ -92,7 +95,7 @@ index 62a28e8e04..7bb4c9cbe8 100644
  # The hybrid second heat source's keys (#4001); hybrid_source.py says what each means.
  CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index feb225ed1d..c159c8f027 100644
+index feb225ed1d..48c94a9206 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -87,9 +87,11 @@ from .store_schema import admitted
@@ -137,7 +140,7 @@ index feb225ed1d..c159c8f027 100644
          record_secondary(reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
                           live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
 +        ctx.moisture.take_in(
-+            live_humidity(reader, ctx._config), reader.read(CONF_INDOOR_HUMIDITY_TEMP_ENTITY).ok_value or _ctx_of(self)._current_state.room_temperature,
++            live_humidity(reader, ctx._config), reader.read(CONF_INDOOR_HUMIDITY_TEMP_ENTITY).ok_value if ctx._config.indoor_humidity_temp_entity else _ctx_of(self)._current_state.room_temperature,
 +            dt_util.utcnow().timestamp())
  
          # The defrost derate's humidity bucket is resolved from this, so it has

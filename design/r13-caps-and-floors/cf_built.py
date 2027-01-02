@@ -106,7 +106,7 @@ def main():
             caps = None
             if lim is not None:
                 caps = np.full(48, hi)
-                m = 48 if o.span == "all" else 2
+                m = 48 if o.span == "all" else 3 if o.span == "life" else 2
                 if lim >= lo or o.rule == "off":
                     caps[:m] = lim
                 elif o.rule == "built":
