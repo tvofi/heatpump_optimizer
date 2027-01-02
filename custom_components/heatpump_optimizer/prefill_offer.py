@@ -87,17 +87,13 @@ def qualifies(
 def offered(
     devices: Mapping[str, Iterable[EntityRecord]],
     minimum: int = QUALIFYING_MINIMUM,
-) -> dict[str, Resolution]:
-    """``device_id -> resolution`` for the devices worth offering, id order.
+) -> bool:
+    """Whether any device here is worth offering: the first one that is ends the search.
 
-    The whole input of the offer: one device's records per registry device, as
-    ``config_flow.py`` reads them. Sorted by device id, so the same registry
-    offers the same set in the same order rather than in dict-iteration order,
-    and each device is resolved once, through the options page's own resolver.
+    The names of every entity in the home are read where none is, so the caller
+    runs it off the event loop (#5506).
     """
-    found: dict[str, Resolution] = {}
-    for device_id in sorted(devices):
-        resolution = device_prefill.resolve_with_fallback(devices[device_id])
-        if qualifies(resolution, minimum):
-            found[device_id] = resolution
-    return found
+    return any(
+        qualifies(device_prefill.resolve_with_fallback(records), minimum)
+        for records in devices.values()
+    )

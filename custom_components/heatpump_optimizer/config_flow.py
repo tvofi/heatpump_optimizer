@@ -2195,8 +2195,8 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                 self._abort_if_unique_id_configured()
             if self._reconfigure_entry is not None:
                 return await self._async_save_reconfigure(self._data)
-            if _prefill_offer_stored(self.hass) and prefill_offer.offered(
-                _records_by_device(self.hass)
+            if _prefill_offer_stored(self.hass) and await self.hass.async_add_executor_job(
+                prefill_offer.offered, _records_by_device(self.hass)
             ):
                 # #1067 W1067-POST1: the device the user has just added is in
                 # the registry, and this is the moment the pre-fill is worth
