@@ -638,7 +638,8 @@ async def _restore_one(
     try:
         if past is None:  # an entity its slot has left has no write in flight
             await _quiet(held, key)
-        hold = past or held.armed.get(key)
+        # either may have been given back meanwhile
+        hold = held.armed.get(key) if past is None else next((h for _was, h in held.left if h is past), None)
         if hold is None:
             return False
         restorer, was = _restorer(key, config), hold.as_row()

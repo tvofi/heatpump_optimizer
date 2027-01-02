@@ -56,14 +56,17 @@ async def async_migrated(
 
 
 async def _slot_holds(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> dict[str, Any]:
-    """The holds :data:`ROW` stood for, one per slot the arbiter's record or that release's rule names."""
+    """The holds :data:`ROW` stood for, one per slot the arbiter's record or that release's rule names and a service can write.
+
+    Without the value last written: that record was saved after a call and never moved by one that raised, so it may be
+    older than the pump. An exit then writes the value before once more than it may need to."""
     record = await load_mapping(store_of(hass, entry.entry_id), "the pump duty record") or {}
     written, before = (found if isinstance(found := record.get(k), Mapping) else {} for k in ("written", "night_before"))
     sent = {slot: pair[0] for slot, pair in written.items() if isinstance(pair, (list, tuple)) and pair and writable(slot, pair[0])}
     rest = _rested(hass, config, "silent" in sent) | {slot: value for slot, value in before.items() if writable(slot, value)}
-    return {HOLD_KEYS[slot]: {"entity_id": entity, "value": as_held(rest.get(slot)), "written": as_held(sent.get(slot))}
-            for slot in (*SLOTS, *NIGHT_KEYS)
-            if slot != "space_setpoint" and (slot in rest or slot in sent) and (entity := slot_entity(config, slot))}
+    return {HOLD_KEYS[slot]: {"entity_id": entity, "value": as_held(rest.get(slot))}
+            for slot in (*SLOTS, *NIGHT_KEYS) if slot != "space_setpoint" and (slot in rest or slot in sent)
+            and (entity := slot_entity(config, slot)) and entity.partition(".")[0] not in ("sensor", "binary_sensor")}
 
 
 def _rested(hass: HomeAssistant, config: EntryConfig, silent: bool) -> dict[str, Any]:

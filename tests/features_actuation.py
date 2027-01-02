@@ -12413,6 +12413,41 @@ async def _hl_giving():
         _HL_U["a write in flight, and two exits at once"] = [], [0, 1], [("number.u", 5.0)]
 
 
+async def _hl_twice():
+    """Two exits at once over two entities their slots have left, the first slow: each is given back once."""
+    async with _HlUnit() as u:
+        answered, take = _asyncio.Event(), u.write
+
+        async def write(hass, entity, value):
+            if entity == "number.u":
+                await answered.wait()
+            return await take(hass, entity, value)
+        u.write = write
+        await u.arm()
+        u.held.armed.clear()
+        u.held.left = [("_hl_u", _hl_or.Hold("number.u", 5.0)), ("_hl_u", _hl_or.Hold("number.v", 7.0))]
+        tries = []
+        for _n in range(2):
+            tries.append(_asyncio.ensure_future(u.give()))
+            for _m in range(9):
+                await _asyncio.sleep(0)
+        answered.set()
+        _hl_u["two exits over two entities left"] = *await _asyncio.gather(*tries), sorted(u.sent), u.held.left
+        _HL_U["two exits over two entities left"] = 1, 1, [("number.u", 5.0), ("number.v", 7.0)], []
+
+
+async def _hl_row():
+    """What v12.0.0's row becomes: a hold on each entity a service can write, and no value last written."""
+    from heatpump_optimizer import hold_migration
+    for mode in ("select.pump_mode", "sensor.pump_mode"):
+        hass, entry = _hl_plant(heat_pump_mode_entity=mode)
+        await _ca_pa.store_of(hass, entry.entry_id).async_save({"written": {"mode": ["HEATDHW", 0], "dhw_setpoint": [50.0, 0], "silent": [True, 0]}})
+        new = await hold_migration.async_migrated(hass, entry, {"armed": {hold_migration.ROW: None}}, _hl_or._FACTORIES)
+        _hl_u[f"the row with {mode}"] = {v["entity_id"]: (v["value"], v.get("written")) for v in new["armed"].values()}
+        _HL_U[f"the row with {mode}"] = {**({mode: ("HEATDHW", None)} if mode.startswith("select") else {}),
+                                         "number.dhw_set": (50.0, None), _HL_SILENT: (0.0, None)}
+
+
 async def _hl_closing():
     hooked = []
 
@@ -12507,7 +12542,7 @@ async def _hl_reading():
     _HL_U["the arbiter"] = 50.0, 52.0, [("mode", "heat", "release")], True, [], [True, False, False]
 
 
-for _hl_part in (_hl_arming, _hl_giving, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
+for _hl_part in (_hl_arming, _hl_giving, _hl_twice, _hl_row, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
     _hl_u[_hl_part.__name__], _HL_U[_hl_part.__name__] = _hl_run(_hl_part()), None
 R.check("the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person",
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
