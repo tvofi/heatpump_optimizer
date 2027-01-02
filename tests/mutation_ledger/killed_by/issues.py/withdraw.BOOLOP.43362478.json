@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issues.py:withdraw BOOLOP 43362478",
-  "killed_by": "tests/features_surface.py",
-  "old": "        if domain == DOMAIN and issue_id.endswith(suffix):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if domain == DOMAIN or issue_id.endswith(suffix):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}
