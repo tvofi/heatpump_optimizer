@@ -13,6 +13,8 @@ Code on `handoff-wip/r13-seam-speed`, on the predecessor's 4f22da566f. `BODY.md`
 - **`tools/policy/budget_raise_gate.py`** learns the fields of the new `tests/work_budgets.json`. The gate of the base does not know them and will count every figure in it as a raise.
 - The body's last architecture line, dS +17.8556, holds the predecessor's gain. This branch alone reads 0. Write it anew once the predecessor has merged.
 
+The four points of the group's new carry are answered in the body, under "The group's carries".
+
 ## Checks
 - Green at this head: stress (140 checks). Green one or two commits earlier, with only `tests/stress.py` changed since: features, features_plan, features_model, features_surface, guard_pins, entities, doc_claims, golden, env_drift (no drift), finite_boundary, harness_headers, class_ratchet, debug_collect, cycle_lane.
 - Mutation table: nothing unpinned. Typing, structure, no-copies, closures and prepr (scoped): passed.

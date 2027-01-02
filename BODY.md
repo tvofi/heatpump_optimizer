@@ -108,6 +108,16 @@ Whole days of 96 quarters, Pi 4 seconds, `dev/audit/harnesses/r13_slow_houses.py
 
 `tests/arch_score.py` was not finished here: it re-scores the history on four workers and ran past 50 minutes on this box. `tools/audit/archscore/score.py --diff` was run instead.
 
+## The group's carries
+
+- **The owner's standing goal, 60 s in every house:** answered in `tests/work_budgets.json`. Each of the 35 kinds over it says what takes the time and what would lower it next.
+- **Limits are read on full days only:** done. Every listed figure is a day of 96 quarters. Control, one tank of 35 l: six hours take 2 s and 24 hours 48 s, at 159 and 925 gradients.
+- **Two zone groups with a tank of 35 l:** listed, 66 s with one tank and 327 s with two. All 56 kinds are winter days solved whole.
+- **The ruled re-record of a speed ratio:** done, `summer/1z/space/valve` at 4.05.
+- **A slow computer after the update:** fixed, an older store counts as one kill at most. Seconds are still not gated, as said above.
+- **Two rules for how starts run:** carried to the group that lands second, below.
+- **Structure budgets recorded at every link of the chain:** dismissed. Each link must leave the table true at its own head, and the last merge records it anew.
+
 ## Forward-carry
 
 - The quick solve under 9 s has no figure per kind: one start, so only the walk helps it, about 1.4 to 1.5 times per batch. Carry: R13-QUICK-SOLVE
