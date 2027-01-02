@@ -39,3 +39,4 @@
 1798891873 INIT r13-ci-time
 1798891878 HB waits for done-fetch
 1798892015 HB alive
+1798892102 CKPT both diffs and the git readers of the five jobs read snapshot 7a460738536b
