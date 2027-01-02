@@ -1,23 +1,30 @@
-INCOMPLETE
-e-nzone-valve-houses: live design review of R13-NZONE-VALVE-HOUSES. Read: the note at 0859267645 (work in progress, not frozen). As it stands it would be `revise`. Details and rows in FOUND.md on this ref, by the same numbers.
+Done
+Design review: revise 1597c59d6340c1b3d0609e72dbee5e6aa82e6364
 
-Findings by weight
-1. A home that has run a month on main's readings and then chooses control gets worse: one room at 17, +38.3 (252.1 to 290.4), coldest room -1.28 to -1.62; one small emitter at wanted, +87.2 (1285.1 to 1372.3). Note rule 6; `HALF_LIFE_H` 365 days in emitter_learning.py. Should: the learner starts over at the choice, or the right readings for every valve house from the update; this row in the proof. Proven by a run on a copy of the designer's harness. (FOUND 2)
-2. The gate never opens: rule 1 asks for an empty `reason`, which is main's 0.30 bound the note itself refuses; and it flips at every hot-water run, which by C11 rewrites the thermostats. `_update_reason`, `_void_learner`. Should: stored counts. Proven by reading and by run (`total_only` after 37 days). (FOUND 1)
-3. The learned split is wrong by 42 % in the designer's own row the note leaves out (one small emitter, open, one emitter -40 %); that row fails the note's rule. Proven from out/split.txt. (FOUND 3)
-4. Rule 4 is multiplied by `hvac_action` through `water_moves`: on/off rooms and radiator valves that say idle are read wrong; with on/off thermostats the room at 17 is learned 56 % too strong and the law costs +12.8. `_nzone_vectors`, `_open_parts`. Proven by reading and by run. (FOUND 6, 12)
-5. The sunny room clears on the readings, not on the law: with the same readings the law loses in 5 of 7 weathers. Proven from out/. (FOUND 4)
-6. Equal rooms lose 4.8 in w0 with loss, emitters and curve exactly right; the mean hides it, and the floor is not the umbrella's. Proven from out/budget.txt. (FOUND 11)
-7. Rules 2 to 5 act in a home that chose control and is refused it; the failure table says today's plan. (FOUND 7)
-8. Rule 5 pays nothing in any row: strike it or show where it pays. (FOUND 5)
-9. Every valve in the proof is set exactly right; the reading is lost at a restart while control goes on. (FOUND 9, 13)
-10. `valve_evidence` in valve_store.py is an import cycle; test 7 is no test of a suite. (FOUND 10)
+Class: harness (1: the text builds another start than the one measured), architecture-unsound (2: one fact in two lifetimes). Two sentences and one correction, no new design. Nothing in the note changes a home's plan and the gate stays shut; both are right. Numbers in brackets are those of FOUND.md. Rows: my runs on the harness of e1f06b221fcb or 0859267645, weather named; the newest head was read, not rerun.
 
-Followed and found right
-- The note's table follows from out/ (recounted: rules 2 to 5, the last column of the sunny room, the budget line).
-- The learner comes right within 7 % in ten days from a start three times too strong or too weak, where all rooms are wrong alike.
-- No double count of the opening in the plan: `zone_open_parts` is set in a replay only.
-- E3 and the learner read the same verdict (`group_identifiability_report`), so "admitted" and "taught its own days" do go together.
-- The room law does name the last plan's ceilings as a start (part 1, point 5).
+## Findings, by weight
 
-Left: my rows for the two start variants, a learner started over and a hand-set curve are running; the next version of the note is unread.
+1. (17) Any house where the law runs, through R13-NZONE-ROOM-LAW. "Each plan also starts from the last plan's ceilings" (In short, test 6, the last section). The harness carries the whole last plan, pump heat and ceilings (`from_standing`), and only that pays. Ceilings alone, sunny room, weather 1: 125.5 against today's 120.1, +5.4. The whole plan: 108.2, -11.9. The room law's part 1, point 5 also names the ceilings only, with the pump's heat from the first plan. Should: "starts from the last plan, its pump heat and its ceilings", in all three places. Proven by run, one weather.
+2. (13) A house under control that restarts. Rule 1 stores "seen open and seen regulating"; where the offset lives is not said, and the shift is in memory (`ValveCurveShift()` in thermal_learning.py has no store). The gate is then open and the correction gone, the state the note prices at up to 28. Should: fact, offset and slope stored as one, and test 5's restart checks the offset. Proven by reading.
+3. (15) The one weather that keeps the gate shut is a house E3 never lets in. "E3 would let in that room alone": `_collinear` asks it of every room, the first too, and four equal rooms are four twins; none enters. So +4.8 (and +2.8, +4.7 with the valve 3 K off) cannot hold the gate, and "the equal rooms' bad weather first" sends the builder to the wrong row. What decides is the room E3 admits, alone: sunny room, before rule 3's last change, +3.2 in weather 0 and +2.6 in weather 3 (floor 0.1); room at 17, weather 0, -6.2. Should: those rows first. Proven by reading and by run.
+4. (6) On/off thermostats and actuators. Rule 5 keeps the measured share there. Read once each half hour it teaches 0.51 of the truth in the room at 17 and the law costs +37.5; the law's own opening teaches 1.56, +12.8 (weather 0). Neither clears. That their rows are owed stands in the answers only. Should: a line in the table of houses, they stay out until their rows clear. Proven by run, one cell.
+5. (16) Every house the outlet rule serves, the hotfix's too. The offset is the smallest gap ever seen and nothing brings it back. The class alone on a made tank and curve, true offset 2 K: with noise of 0.3 K it finds 1.1, with 0.5 K 0.8 after ten days and 0.4 after sixty; with the tank's top 2 K warmer than its sensor while charging 0.0, with 4 K -2.0, the wrong side. Noise is named as open, layers are not. Should: layers named, one row, and the hotfix told before it is merged. Proven by run without a house. `Carry: the outlet hotfix (item 16)`.
+6. (12) A room whose thermostat reports idle at its setpoint. `_nzone_vectors` sets `water_moves` false and `_open_parts` gives 0, whatever rule 5 says. Should: say which of the two counts. Proven by reading.
+7. (10) After "evidence lost: C11, then the same" today's plan runs on which learner? And nothing tests the first write, when the copy takes over. Should: one sentence, one test.
+
+decision: orchestrator: built now, this group changes no home's plan; the gate's commit waits for rows. Whether it takes a slot before R13-NZONE-ROOM-LAW has landed.
+
+## Followed and found right
+
+- "The copy starts empty". A month on main's readings, seven days of shadow, one room at 17, weather 0: a copy of what main has learned +47.3 (coldest room -1.28 to -1.70), an empty copy -8.0. One small emitter at wanted: +87.2 and 0.0.
+- The row the note calls not run, today's plan with the same extra start: sunny room, weather 1, no change at all (120.13 twice on main's readings, 108.72 twice on the corrected). The gain of the start is the law's.
+- Stored figures instead of `reason`: with a start three times too weak `reason` is None while three rooms have been taught no day; with one three times too strong it never is.
+- A start three times too strong comes right within 4 % in ten days; three times too weak within 7 % in equal rooms, 14 to 16 % low in the room that differs.
+- The valve turned by hand 3 K down or up, equal rooms, weather 1: the law still gains 40.4 and 51.0.
+- The sun struck from the balance: my count of its worth was -0.1, +1.1, -1.0.
+- The table of e1f06b221fcb: every mean, error and weather above the floor comes out of its rows. No opening is counted twice in the plan; E3 and the learner read the same report.
+
+## Left
+
+- Not rerun: the newest harness, its rows with the shift in warm rooms, the nine weathers of any item above. The outlet hotfix was not on origin under the name the note gives, so unread. R13-SENSOR-PLACEMENT read in part.

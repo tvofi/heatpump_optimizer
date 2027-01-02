@@ -1,8 +1,20 @@
 # Found on R13-NZONE-VALVE-HOUSES, live design review
 
-Fifth version, against the frozen note e1f06b221fcb4f571f187de3a08f9c672ab07cdb. Numbers as before, 16 is new.
-**`Design review: revise e1f06b221fcb4f571f187de3a08f9c672ab07cdb`.** Each open item is a sentence or a row, no new design.
-Settled by the frozen note: 3, 4, 7, 8, 11. Found right after all: 9, and 14 with a limit. Open, heaviest first: 2, 1, 6, 13, 15, 16, 12, 5, 10.
+Sixth version, against 1597c59d6340c1b3d0609e72dbee5e6aa82e6364. Numbers as before, 17 is new.
+**`Design review: revise 1597c59d6340c1b3d0609e72dbee5e6aa82e6364`**, for 17 and 13: two sentences. 15 is a correction.
+Settled by that head: 1, 2, 3, 4, 5, 7, 8, 11. Found right after all: 9, and 14 with a limit. Open, heaviest first: 17, 13, 15, 6, 16, 12, 10.
+
+17. **The start that pays is the whole last plan, not its ceilings.** [run, sunny room, w1] `from_standing` carries the pump's heat and the ceilings:
+   108.2 against today's 120.1 (-11.9). Ceilings alone, the pump's heat from the plan just made: 125.5 (+5.4). "In short", test 6 and the
+   last section say "the last plan's ceilings", and the room law's part 1, point 5 says the same with the pump's heat from the first plan: its
+   builder would build the one that loses. Wanted: "starts from the last plan, its pump heat and its ceilings", in all three places.
+   The row you call not run: today's plan with the same extra start changes nothing there (120.13 twice, 108.72 twice on the corrected
+   readings). The gain is the law's.
+15. **Correction: E3 lets in no room of the equal rooms either.** `_collinear` asks every room, the first too; four equal rooms are four twins. So
+   the weather that alone keeps the gate shut (+4.8) is a house that never comes to it. With only room 0 set, harness of e1f06b221fcb:
+   sunny room +3.2 (w0), +2.6 (w3), room at 17 -6.2 (w0). Those rows decide, run them first on your new rule 3.
+
+What follows was written against e1f06b221fcb.
 
 2. **Rule 6 does not say what the shadow's copy of the learner starts from, and that decides 38 and 87.** [run, harness of 0859267645, w0]
    30 days on main's readings, 7 days of shadow on the corrected ones, two days of the law. A copy of what main has learned: one room at
@@ -119,4 +131,8 @@ one-at-17 w0 W scaled   J   244.690 under  24.955 coldest -1.275 below 0.000 cpu
 Your frozen harness, the updating house:
 
 ```
+one-at-17 w0 shadow on a copy of what main has learned: today J 252.7 law 300.0 rise +47.3 coldest -1.28 to -1.70 under the minimum 0.00 to 0.54 held0.55 0.99 0.99 0.99 sd 0.16 0.58 0.58 0.58 windows 884 days 0-35 offset 0.0
+one-at-17 w0 shadow on an empty copy: today J 252.7 law 244.7 rise -8.0 coldest -1.28 to -1.28 under the minimum 0.00 to 0.00 held1.01 1.00 1.00 1.00 sd 0.30 0.58 0.58 0.58 windows 167 days 0-6 offset 0.0
+small-wanted w0 shadow on a copy of what main has learned: today J 1285.1 law 1369.9 rise +84.8 coldest -5.30 to -5.77 under the minimum 32.39 to 34.24 held1.04 0.86 0.86 0.86 sd 0.14 0.67 0.67 0.67 windows 884 days 0-35 offset 0.0
+small-wanted w0 shadow on an empty copy: today J 1285.1 law 1285.1 rise +0.0 coldest -5.30 to -5.30 under the minimum 32.39 to 32.39 held1.01 1.00 1.00 1.00 sd 0.32 0.58 0.58 0.58 windows 167 days 0-6 offset 0.0
 ```
