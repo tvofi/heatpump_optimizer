@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/circulation.py:command GUARD_OFF 438aea0b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if sent:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -5064,6 +5064,8 @@ STATELESS_EXEMPT: tuple[tuple[str, str, str], ...] = (
     ("README.md", "Home Assistant 2025.6.0 and Python", "the minimum Home Assistant release, stated at installation"),
     ("README.md", "at version 2.2.0", "the fork's attribution names the upstream release it began from, as NOTICE does"),
     ("README.md", "Versions 2.3.0 onward", "the fork's attribution names which releases are this fork's own work"),
+    ("docs/configuration.md", "Before you install v12.0.0 or an earlier release again",
+     "what a person does before going back to a release that cannot read today's record of what the pump goes back to"),
 )
 
 

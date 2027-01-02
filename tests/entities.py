@@ -3889,12 +3889,16 @@ def _p2_match_channel_line(n, parents):
 
 
 def _p2_match_literal_domain(domains):
-    """``*.async_call("<domain>", ...)``: an entity write naming its domain
+    """``*.async_call("<domain>", ...)``, or the write door's ``call`` and ``send_command``,
+    which take ``hass`` first: an entity write naming its domain
     as a literal rather than taking it from the entity."""
     def m(n, parents):
-        return (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-                and n.func.attr == "async_call" and n.args
-                and isinstance(n.args[0], ast.Constant) and n.args[0].value in domains)
+        if not isinstance(n, ast.Call):
+            return False
+        at = {"async_call": 0, "call": 1, "send_command": 1}.get(getattr(n.func, "attr", getattr(n.func, "id", None)))
+        return (at is not None and len(n.args) > at
+                and isinstance(n.args[at], ast.Constant) and n.args[at].value in domains)
+    m.live = True  # no writer spells one any more; the plant in _P2_PLANTS shows that the rule still finds one
     return m
 
 
@@ -4171,7 +4175,7 @@ def _p2_registry(sources):
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
                  # R11-OWNER-FAULT-HOLD: when the alarm's VALUE turned on.
-                 "fault_hold.py::holding":
+                 "fault_hold.py::_since":
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
@@ -4228,11 +4232,7 @@ def _p2_registry(sources):
              match=_p2_match_literal_domain(
                  {"select", "switch", "input_select", "input_boolean", "number", "input_number"}),
              owners=["pump_arbiter.py::on_off_service"],
-             dispositions={
-                 "coordinator.py::HeatPumpOptimizerCoordinator._command_frequency":
-                     "the compressor_freq slot is number-only "
-                     "(config_flow's _entity_of('number'))",
-             }),
+             dispositions={}),
         # #1644 (D1-s2-51, D1-s2-91): a cycle step owns its own failure. The
         # owner is the fence; `requires` names the steps it must still hold.
         dict(fact="fenced_cycle_step", finding="D1-s2-51",
@@ -4670,14 +4670,14 @@ def _p2_registry(sources):
         dict(fact="scenario_stat_unit_scale", finding="D7-k3-7",
              match=_p2_match_unit_scale, owners=[], dispositions={}),
         dict(fact="supply_switch_reading", finding="D7-k3-M8-B",
-             match=_p2_match_switch_slot, owners=["pump_arbiter.py::supply_on", "pump_arbiter.py::supply_switch"],
+             match=_p2_match_switch_slot, owners=["pump_arbiter.py::_supply_reads", "pump_arbiter.py::supply_switch"],
              dispositions={
                  **{site: "asks whether a switch is configured, not what it reads" for site in (
                      "config_flow.py::_power_switch", "config_flow.py::", "early_cutoff.py::arm", "frost_hold.py::_active",
                      "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
-                     "pump_arbiter.py::_supply_restorer")},
+                     "pump_arbiter.py::_supply_restorer", "pump_arbiter.py::_supply_restored")},
                  "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
                  "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "pump_arbiter.py::_adopt": "the reading is supply_on's; the state object gives its age (switch_age)",
@@ -5827,6 +5827,7 @@ _EC_RESIDUAL = {
     # field cannot serve either call. The entry is module-wide because this
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
+    "number_restore.py": "the valve's restore asks for the valve mode, which EntryConfig does not declare, as emitters.py does",
     "presets.py": "preset_from_config reads the questionnaire's answers and the settings "
                   "flow's current options into a BuildingPreset, and house_grade and setup_floors hand it "
                   "the coordinator's merged config to build the typical house it measures "
@@ -49059,7 +49060,11 @@ R.check(
 # that seam is closed in price_model and pinned by tests/features.py.
 # D7-s2-61 emptied it: the two coordinator power reads now parse through
 # inputs.state_power_kw, so their float() is inputs.py's.
-_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {}
+_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {
+    ("off_restore.py", "shown", "float(on)"): (None, "a switch's flag as 1.0 or 0.0, which has no unit"),
+    ("write_door.py", "shows", "finite_float(getattr(state, 'attributes', {}).get(attribute, getattr(state, 'state', None)))"): (
+        None, "compared with the value just sent to the same entity, in the unit that entity takes"),
+}
 
 
 def _p8_state_obj(n, objs):
@@ -51308,7 +51313,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "_judged"): 1,
-        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1,
         ("curve_learning.py", "record_miss"): 1,
         # #4572: real transition/watchdog latches that the static body-assignment rule cannot prove
         ("coordinator.py", "_observe_frequency"): 1, ("fault_hold.py", "_move"): 1,
@@ -51329,7 +51334,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_async_watch_learning_drift"): 1, ("ledger.py", "roll_receipts"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT: a baseline with no writer left is
         # named once and disarmed in the same call, so it cannot repeat.
-        ("off_restore.py", "_restore_baseline"): 1,
+        ("off_restore.py", "_restore_one"): 1,
         # R11 D14-s2-03: a fit that raises ends the experiment in the same
         # call (phase done, a refusal published), so it logs once per night armed.
         ("sysid.py", "_finish"): 1,
@@ -51340,10 +51345,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # sets ``cooling_asked`` in the same call; it logs again only after
         # the mode has left cooling and the flag cleared.
         ("supply_hold.py", "note_cooling"): 1,
-        # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
-        # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
-        # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_to_heat"): 1,
         # D9-s2-02: once per cause among the newest 64, in a dict the rule
         # does not read as a latch; one dropped warns again if it returns.
         ("coordinator.py", "_best_effort_cycle_step"): 1,
@@ -51396,7 +51397,6 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
     "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
-        ("circulation.py", "command"): 1,
         ("disinfection.py", "release"): 1,
     },
 }
@@ -51616,6 +51616,44 @@ R.check(
              ("levels.py", "at_kw_debug")} & set(_r10_log_verdict(_r10_log_planted)),
     f"mismatch {_r10_log_verdict(_r10_log_found)}; read {sum(_r10_log_found.values())} sites",
 )
+
+
+def _r13_past_the_door(sources):
+    """Each service call, or the bound method handed on, outside ``write_door.py`` (ADR-R13-001), as
+    (module, function). One that returns a response is a read and no command."""
+    found = []
+
+    def walk(name, node, fn):
+        for child in ast.iter_child_nodes(node):
+            inner = child.name if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+            read = isinstance(child, ast.Call) and isinstance(child.func, ast.Attribute) and child.func.attr == "async_call" \
+                and any(k.arg == "return_response" and getattr(k.value, "value", None) is True for k in child.keywords)
+            if isinstance(child, ast.Attribute) and child.attr == "async_call" or isinstance(child, ast.Constant) and child.value == "async_call":
+                found.append((name, inner))
+            for part in ([*child.args, *child.keywords] if read else [child]):
+                walk(name, part, inner)
+
+    for name, source in sources.items():
+        if name != "write_door.py":
+            walk(name, ast.parse(source), "<module>")
+    return found
+
+
+_r13_door_planted = _r13_past_the_door({"write_door.py": "async def call(h):\n    await h.services.async_call('a', 'b')\n", "planted.py": (
+    "async def direct(h):\n    await h.services.async_call('a', 'b', {}, blocking=True)\n"
+    "async def handed(h):\n    return partial(h.services.async_call, 'a')\n"
+    "async def aliased(h):\n    services = h.services\n    await services.async_call('a', 'b')\n"
+    "async def named(h):\n    await getattr(h.services, 'async_call')('a')\n"
+    "async def no_response(h):\n    await h.services.async_call('a', 'b', return_response=False)\n"
+    "async def reads(h):\n    return await h.services.async_call('a', 'b', return_response=True)\n"
+    "async def inside(h):\n    return await h.services.async_call('a', await h.services.async_call('c', 'd'), return_response=True)\n")})
+R.check("every command to a device leaves through write_door.py: no other module makes a service call that returns no response (ADR-R13-001); "
+        "null: the planted calls are found, direct, handed on, aliased and by name, and a read is not",
+        not (_r13_door := _r13_past_the_door(_r10_sources))
+        and [fn for _name, fn in _r13_door_planted] == ["direct", "handed", "aliased", "named", "no_response", "inside"],
+        f"tree {_r13_door}; planted {_r13_door_planted}")
+
+
 def _r12_latch_owners(sources):
     """The barrier above trusts ``log_held``, which latches only with an owner: without one it
     logs every call. A carrier is ``log_held``, ``async_call_held`` or a function handing them its

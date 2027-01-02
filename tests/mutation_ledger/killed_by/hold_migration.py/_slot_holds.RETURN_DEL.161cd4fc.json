@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hold_migration.py:_slot_holds RETURN_DEL 161cd4fc",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return {HOLD_KEYS[slot]: {\"entity_id\": entity, \"value\": as_held(rest.get(slot))} for slot in named if (entity := _written_to(config, slot))}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

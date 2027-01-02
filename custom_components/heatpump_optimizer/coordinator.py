@@ -169,7 +169,6 @@ from .inputs import (
     InputReading,
     InputReturnWatch,
     StateLookupHass,
-    delivers_to,
     entry_reader,
     normalize_price_per_kwh,
     on_entity_grid,
@@ -178,12 +177,10 @@ from .inputs import (
     read_rooms,
     read_start_hysteresis,
     reading_price,
-    setpoint_grid,
     stale_summary,
     state_unit,
     step_bounds,
     temperature_c,
-    write_setpoint_c,
     record_secondary,
 )
 from .external_heat import (
@@ -366,7 +363,8 @@ from .optimizer import (
     slab_settlement_caps,
 )
 # After every other import: the numbers' restores register behind theirs.
-from . import number_restore
+from . import number_restore, write_door
+from .write_record import Sent
 
 if TYPE_CHECKING:  # annotations only; tests/hastub carries neither name
     from homeassistant.core import Event
@@ -568,23 +566,6 @@ def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -
                 ),
             },
         )
-
-
-async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str | None:
-    """Write the valve target; ``None`` when written, else why it was not.
-
-    A failure is swallowed into the reason, so a balky valve never breaks
-    planning: an entity of a domain smart_write cannot command, or the write
-    raising. The target caps what the valve delivers, so it rounds down onto
-    the entity's step.
-    """
-    try:
-        if await write_setpoint_c(hass, entity_id, target, rounding="down"):
-            return None
-    except Exception as err:  # noqa: BLE001 - never break planning
-        return f"could not be commanded: {err}"
-    return (f"is a {entity_id.split('.', 1)[0]}; smart_write can command "
-            "number, input_number and climate entities")
 
 
 def covering_forecast_row(
@@ -2477,13 +2458,13 @@ def _price_entity_state(hass: Any, config: Mapping[str, Any]) -> Any:
 def _disinfection_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: dict[str, Any]) -> DisinfectionSwitch:
     """The pump's disinfection switch, wired to this Home Assistant (#1067).
 
-    Its writes are ``hass.services.async_call`` and each one is judged by the
+    Its writes are ``write_door.call`` and each one is judged by the
     entity's state read immediately before and after it, so the reader is the
     live state machine rather than the cycle's input snapshot.
     """
     return DisinfectionSwitch(
         config,
-        hass.services.async_call,
+        functools.partial(write_door.call, hass),
         lambda entity_id: getattr(hass.states.get(entity_id), "state", None),
         functools.partial(off_restore.guarded, hass, entry, "disinfection"),
     )
@@ -2546,8 +2527,9 @@ async def _async_hand_back(coord: Any) -> bool:
     if stale:
         day_record.hear(coord, day_record.DayRecord.note_let_go, dt_util.now())
     faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
-    await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
-    await number_restore.async_release_on_off(coord.hass, coord.entry, config)
+    await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale)  # which the latch just read holds too
+    if coord._freq_fallback and not faulted:  # control stood down: the register is the pump's again (D16-s3-04)
+        await off_restore.async_restore(coord.hass, coord.entry, config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
     return stale
 
 
@@ -3469,19 +3451,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return setpoint_sweep(self._thermal_model, params, float(ctx._current_state.outdoor_temperature),
                               _sweep_price(kwh_price, self._prices), self._dhw_learner.draw_stats.quantile)
 
-    async def _async_drive_pumps(self) -> None:
-        """#6: follow the plan with the circulation pumps, transitions only.
-        Only entities the user explicitly configured are ever touched, and
-        each is commanded exactly once per state change (``circulation``
-        owns the write, its record and its restore). Off writes nothing.
+    async def _async_drive_pumps(self) -> bool:
+        """#6: follow the plan with the circulation pumps, transitions only; True while a command is owed.
+        Only entities the user explicitly configured are ever touched, each
+        once per change of the plan's answer (``circulation`` owns the write,
+        its record and its restore). Off writes nothing.
         """
         ctx = getattr(self, "_ctx", self)
         vvc_entity = ctx._config.vvc_pump_entity
         space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
         if space_entity is None:
             circulation.forget_stop(self.entry)
+        owed = False
         if self._mode == MODE_OFF:
-            return
+            return owed
         now = dt_util.now()
         params = ctx._thermal_params
         if vvc_entity:
@@ -3493,9 +3476,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 now, params if scheduled else None, ctx._config.vvc_lead_minutes,
                 away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now),
             )
-            await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason)
+            owed = await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason) is Sent.OWED
         if space_entity:
-            await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now))
+            owed = await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now)) is Sent.OWED or owed
+        return owed
 
     # ------------------------------------------------------------------
     # Measured power, COP learning and external heat detection
@@ -5170,8 +5154,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
         return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, [
             lambda: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
-            lambda: _best_effort_cycle_step(functools.partial(
-                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),
+            lambda: heat_curve.owed_after(self.entry, _best_effort_cycle_step(functools.partial(
+                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s")),
             lambda: _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s"),
             lambda: _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s"),
             lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])
@@ -5202,16 +5186,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:
             target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
-        valve, key = self._valve_target, number_restore.VALVE_RESTORE
-        if not delivers_to(self.hass.states.get(entity_id)) or not await off_restore.in_flight(self.hass, self.entry, key, valve.command(
-            target, lambda: self._arm_step(off_restore.async_arm(self.hass, self.entry, ctx._config, key)),
-            lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),
-        )):
-            return False
-        if log_held(self, "valve_write", valve.problem is not None, "Valve write entity %s %s", entity_id, valve.problem):
-            return True
-        _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
-        return False
+        return await number_restore.command_valve(
+            self.hass, self.entry, ctx._config, self._valve_target, target, self._arm_step) is Sent.OWED
     def _plan_age_minutes(self) -> float | None:
         """Minutes since the last successful solve; None before the first."""
         if self._last_optimization is None:
@@ -7602,9 +7578,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """One cycle of #61: watchdog first, then the kW-per-Hz fold.
 
         The learning fold skips every interval :func:`_freq_fold_blocked`
-        refuses -- immersion (#11 owns resistive draw) and a defrost among
-        them. The watchdog rests only through a defrost: divergence
-        evidence is about the write path, not about what the meter reads.
+        refuses (immersion, #11, and a defrost among them). The watchdog judges
+        the write path, so it rests through a defrost and a latched fault (D16-s3-75).
         """
         ctx = getattr(self, "_ctx", self)
         if (
@@ -7633,7 +7608,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # idle must not stand control down.
             watch_active = (
                 planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min
-                and not defrost_interval(self._pump_signals.defrosting)
+                and not defrost_interval(self._pump_signals.defrosting) and not fault_hold.held(self.entry)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
                 # Three consecutive divergent ticks: the hardware is not
@@ -7669,7 +7644,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
         if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
-                or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
+                or fault_hold.held(self.entry):
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
         target = self._learned.freq_map.recommend(pump_arbiter.served_kw(self, self._commanded_split()), hz_min, hz_max)
@@ -7685,20 +7660,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             < FREQ_WRITE_MIN_INTERVAL_S
         ):
             return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
-        try:
-            if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
-                target, lambda: self._arm_step(off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE)),
-                lambda hz: self.hass.services.async_call(
-                    "number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),
-            )):
-                return False
-        except Exception as err:  # noqa: BLE001 - never break the cycle
-            log_held(self.entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
-            return True
-        log_held(self.entry, "freq_write", False)
-        self._freq_last_write = now
-        _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", target, entity_id)
-        return False
+        sent = await number_restore.command_frequency(
+            self.hass, self.entry, _ctx_of(self)._config, self._freq_watchdog, target, self._arm_step)
+        if sent:
+            self._freq_last_write = now
+        return sent is Sent.OWED
 
     def _freq_view(self) -> FreqControl:
         """#61's publication: the map, the stage, and what control WOULD do.

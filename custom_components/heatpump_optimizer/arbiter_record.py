@@ -31,6 +31,7 @@ from .inputs import state_age
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 from .tank_memory import probe_readings
+from .write_record import Standing
 
 if TYPE_CHECKING:
     from .inputs import InputReader
@@ -120,6 +121,9 @@ class FeedbackRun:
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
     sent_c: float | None = None
     prev_c: float | None = None
+    #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
+    due: float | None = None
+    base_c: float | None = None
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
@@ -155,7 +159,7 @@ class ArbiterState:
 
     #: slot -> (value written, when); the ownership record, persisted.
     written: dict[str, tuple[Any, datetime]] = field(default_factory=dict)
-    #: slot -> the last write a loop move dropped from ``written`` to resend
+    #: slot -> the last write a loop move replaced in ``written``
     #: (:func:`_note_sent`), read while that record is missing, until a
     #: restore or release ends it; persisted with it. A loop run's reset
     #: keeps it. A write lands only once the off restore is armed, which
@@ -203,6 +207,8 @@ class ArbiterState:
     low_stop: datetime | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
+    #: The last supply write, asked for until it arrived; the step tick sends it again (D16-s2-02).
+    supply_told: Standing = field(default_factory=Standing)
     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
     #: Where the interval the fabric learners last closed opened (``coordinator._learning_frozen``); never persisted.
     interval_from: datetime | None = None
@@ -229,10 +235,12 @@ class ArbiterState:
     #: still owes a write (:meth:`run_tail`).
     step_cut: datetime | None = None
     step_pending: bool = False
+    #: The places of the tail's writers that owe, and whether the run about to start is that step's again
+    #: (``pump_arbiter.run_writers``).
+    owing: set[int] = field(default_factory=set)
+    again: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
-    night_before: dict[str, Any] = field(default_factory=dict)
 
     def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
         """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
@@ -244,6 +252,11 @@ class ArbiterState:
             return 0.0
         return hyst_k - SENSOR_STEP_K / 2 if hyst_k > max(step_k, SENSOR_STEP_K) else 0.0
 
+    @property
+    def supply_owed(self) -> bool:
+        """Whether the last supply write is still to arrive."""
+        return self.supply_told.asked is not None and not self.supply_told.under_way
+
     def end_hold(self, now: datetime | None = None) -> None:
         """No supply write is held any more, landed or dead: one that was, was held until ``now``."""
         if self.supply_held:
@@ -252,19 +265,6 @@ class ArbiterState:
     def departed(self) -> datetime | None:
         """The last instant a write was held: now while one is."""
         return dt_util.utcnow() if self.supply_held else self.held_at
-
-    def keep_own(self, slot: str, reading: Any) -> None:
-        """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return
-        (D16-s3-01, D16-s3-05). An unread silent switch is kept as not silent, an unread register not at all."""
-        if slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before:
-            reading = False if reading is None and slot == "silent" else reading
-            if reading is not None:
-                self.night_before[slot] = reading
-
-    def returned(self, slot: str) -> None:
-        """``slot`` has its own value back: nothing is owed there and nothing held."""
-        del self.night_before[slot]
-        self.drop((slot,))
 
     def drop(self, slots: Iterable[str]) -> None:
         """Stop holding ``slots``: their write records go."""
@@ -278,7 +278,7 @@ class ArbiterState:
         return self.misses[slot]
 
     def own_space_write(self) -> Any:
-        """The arbiter's own last space write, or ``None``: its record, else the one a loop move dropped to be sent
+        """The arbiter's own last space write, or ``None``: its record, else the one a loop move replaced
         (``pump_arbiter._note_sent``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
         record = self.written.get("space_setpoint")
         return record[0] if record is not None else self.dropped.get("space_setpoint")
@@ -313,8 +313,6 @@ NIGHT_KEYS = {
     "night_end_hour": "end_hour",
     "night_end_minute": "end_minute",
 }
-#: The slots a release returns to what each read before the first write (``ArbiterState.night_before``).
-OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
 
 
 def state_for(coord: Any) -> ArbiterState:
@@ -342,7 +340,6 @@ async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, 
     await save_held(owner, "the pump duty record", lambda: store.async_save(lambda: {
         "written": {k: [v, at.isoformat()] for k, (v, at) in held.written.items()},
         "dropped": dict(held.dropped),
-        "night_before": dict(held.night_before),
         "low_stop": held.low_stop and held.low_stop.isoformat(),
         "log": list(held.log),
     }))
@@ -371,10 +368,7 @@ async def load_record(
         if at is not None and writable(slot, value):
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
-    held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
     held.low_stop = stored_instant(raw.get("low_stop"), dt_util.DEFAULT_TIME_ZONE)
-    if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
-        held.night_before.setdefault("silent", False)
     log = raw.get("log")
     rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
             for i, r in enumerate(log if isinstance(log, list) else ()))

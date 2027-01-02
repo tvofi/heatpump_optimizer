@@ -23,6 +23,9 @@ Accepted refusals are an "unavailable" / STATE_UNAVAILABLE comparison, `.availab
 `delivers_to(...)`, or a `number_reading(...)` compared with None or tested for truth. The last is
 accepted although `number_reading` returns None only with no state object, so unavailable is not caught.
 Text after the write, and text in no condition, is no guard.
+A record made by the ANSWER of a write is none of this class: the write's callee is annotated `-> Sent`
+(`write_record.Sent`, which the write door answers, false where the entity could not hear), and the record's
+value, or a condition on its path, reads that answer. Which way the condition reads it is not checked.
 Not read, so not claimed: which entity a condition tests, a service called by
 `getattr` or a name computed at run time without `await`, and modules below the package's top level.
 
@@ -639,22 +642,62 @@ class Guard:
         return False
 
 
+def _answers(pack: Package, key, guard: Guard) -> tuple[set[int], set[str]]:
+    """The calls of ``key`` that answer `Sent`, by id, and the local names holding an answer."""
+    calls, names = set(), set()
+    for n in pack.writes(key):
+        made = pack.targets(key, n.func)
+        if not made or any(ast.unparse(pack.fns[t].returns or ast.Constant(None)) != "Sent" for t in made):
+            continue
+        calls.add(id(n))
+        cur = n
+        while isinstance(cur, ast.expr):
+            cur = guard.parent[cur]
+            if isinstance(cur, ast.NamedExpr):
+                names |= _target_names(cur.target)
+        if isinstance(cur, ast.Assign):
+            names |= set().union(*(_target_names(t) for t in cur.targets))
+    return calls, names
+
+
+def _by_answer(guard: Guard, rec: ast.AST, calls: set[int], names: set[str]) -> bool:
+    """True when the record's value, or a condition on its path, reads an answer."""
+    def reads(e: ast.AST) -> bool:
+        return any(id(c) in calls or (isinstance(c, ast.Name) and c.id in names) for c in ast.walk(e))
+    if reads(getattr(rec, "value", None) or rec):
+        return True
+    cur = rec
+    while cur is not guard.fn:
+        par = guard.parent[cur]
+        if isinstance(par, ast.If) and cur is not par.test and reads(par.test):
+            return True
+        for field in ("body", "orelse", "finalbody"):
+            block = getattr(par, field, None)
+            if isinstance(block, list) and cur in block and any(
+                    isinstance(st, ast.If) and reads(st.test) and (_exits(st.body) or _exits(st.orelse))
+                    for st in block[:block.index(cur)]):
+                return True
+        cur = par
+    return False
+
+
 def scan(pkg: Path):
     pack, seams = Package(pkg), []
     for (f, q), fn in pack.fns.items():
-        nodes = pack.nodes[f, q]
+        nodes, guard = pack.nodes[f, q], Guard(fn)
+        answers = _answers(pack, (f, q), guard)
         rec = []
         for n in nodes:
             if isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
                 tgts = n.targets if isinstance(n, ast.Assign) else [n.target]
-                if any(isinstance(t, (ast.Attribute, ast.Subscript)) for t in tgts):
-                    rec.append(n.lineno)
-            elif isinstance(n, ast.Call) and name_of(n) in RECORD_CALLS:
+                made = any(isinstance(t, (ast.Attribute, ast.Subscript)) for t in tgts)
+            else:
+                made = isinstance(n, ast.Call) and name_of(n) in RECORD_CALLS
+            if made and not (any(answers) and _by_answer(guard, n, *answers)):
                 rec.append(n.lineno)
         writes = sorted((w for w in pack.writes((f, q)) if any(r > w.lineno for r in rec)), key=lambda w: w.lineno)
         if not writes:
             continue
-        guard = Guard(fn)
         loose = [w for w in writes if not guard.stops(w)]
         first = (loose or writes)[0].lineno
         seams.append((f, q, first, min(r for r in rec if r > first), bool(loose)))
@@ -697,12 +740,45 @@ class Pump:
         await hass.services.async_call("number", "set_value", {"value": now})
         self.memo = now
 
+    async def door(self, hass, state) -> Sent:
+        if not delivers_to(state):
+            return Sent.OWED
+        await hass.services.async_call("switch", "turn_on", {})
+        return Sent.LANDED
+
+    async def told_under(self, hass, state):
+        if sent := await self.door(hass, state):
+            self.memo = True
+        self.owed = sent is Sent.OWED
+
+    async def told_after(self, hass, state):
+        if not await self.door(hass, state):
+            return
+        self.memo = True
+
     async def no_write(self, stdin):
         await hass.services.async_call("weather", "get_forecasts", {})
         await hass.services.async_call("ai_task", "generate_data", {}, return_response=True)
         self.memo = True
 '''
 PLANTS = {
+    "answer-dropped": '''
+
+async def planted(hass, held: Pump, state):
+    sent = await held.door(hass, state)
+    held.memo = True
+''',
+    "answer-untyped": '''
+
+async def planted_send(hass):
+    await hass.services.async_call("switch", "turn_on", {})
+    return True
+
+
+async def planted(hass, held):
+    if await planted_send(hass):
+        held.memo = True
+''',
     "direct": '''
 async def planted(self, hass, eid):
     await hass.services.async_call("switch", "turn_on", {"entity_id": eid})

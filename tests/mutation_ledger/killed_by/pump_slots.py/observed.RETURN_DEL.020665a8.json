@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_slots.py:observed RETURN_DEL 020665a8",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return slot_reading(hass, slot, slot_entity(config, slot))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

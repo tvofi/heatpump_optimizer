@@ -37,6 +37,8 @@ class RegistryEntry:
     # string enum, or None while enabled.
     disabled_by: str | None = None
     entity_category: str | None = None
+    # Upstream's random id, which a new ``entity_id`` or unique id leaves as it is.
+    id: str | None = None
 
 
 class EntityRegistry:
