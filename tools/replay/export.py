@@ -509,8 +509,11 @@ def build_export(
                   file=sys.stderr)
         if price_entity:
             inputs.add(price_entity)
+        # The recorder drops a select's option list; the registry keeps it.
+        offered = {e["entity_id"]: e["capabilities"].get("options") for e in registry if e.get("capabilities")}
         states = {
-            eid: read_states(rec, eid, start.timestamp(), end.timestamp())
+            eid: _doc.with_options(
+                read_states(rec, eid, start.timestamp(), end.timestamp()), offered.get(eid))
             for eid in sorted(inputs | set(published))
         }
     finally:
@@ -535,7 +538,10 @@ def build_export(
     if untimed(sealed):
         raise SystemExit("refusing to write: sealing lost the document's times: "
                          + "; ".join(untimed(sealed)))
+    if named := _doc.withheld(entry, sealed, conf):
+        print(f"settings the file does not carry whole: {', '.join(named)}", file=sys.stderr)
     return sealed
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])

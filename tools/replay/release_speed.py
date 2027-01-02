@@ -46,6 +46,7 @@ import contextlib
 import copy
 import io
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -58,6 +59,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "replay"
 MARK = "RELEASE_SPEED "
 ARMS = ("old", "new", "null")
+#: The counts of work a replay's solves are compared on.
+WORK = ("evals", "dhw_steps")
 
 _SOLVER_FLOAT_KEYS = (
     "buffer_tank_volume",
@@ -144,6 +147,7 @@ def child(tree: Path, fixture: Path, plant: float) -> dict:
 
     import replay
     from heatpump_optimizer import optimizer as om
+    from heatpump_optimizer.thermal_model import ThermalModel
 
     # The replay traces memory on alternate cycles; a traced solve is slower.
     tracemalloc.start = tracemalloc.stop = lambda *a, **k: None
@@ -151,7 +155,13 @@ def child(tree: Path, fixture: Path, plant: float) -> dict:
 
     solves: list[tuple[float, float]] = []  # (solve CPU ms, reference CPU ms)
     evals = [0]
+    steps = [0]
     minimize, optimize = om._scoped_minimize, om.HeatPumpOptimizer.optimize
+    dhw_step = ThermalModel.simulate_dhw_step
+
+    def stepping(*a, **k):
+        steps[0] += 1
+        return dhw_step(*a, **k)
 
     def counting(*a, **k):
         res = minimize(*a, **k)
@@ -172,14 +182,15 @@ def child(tree: Path, fixture: Path, plant: float) -> dict:
         return out
 
     om._scoped_minimize = counting
+    ThermalModel.simulate_dhw_step = stepping
     om.HeatPumpOptimizer.optimize = timed
     stress.reference_solve()  # scipy's first-call costs
     out = replay.run_fixture(fixture, None)
-    if not solves or not evals[0]:
+    if not solves:
         raise SystemExit(f"no solve was seen on {fixture.name}: nothing measured")
     return {"solve_ms": sum(s for s, _ in solves),
             "ref_ms": statistics.median(r for _, r in solves),
-            "evals": evals[0], "solves": len(solves), "cycles": out["cycles"]}
+            "evals": evals[0], "dhw_steps": steps[0], "solves": len(solves), "cycles": out["cycles"]}
 
 
 def measure(tree: Path, fixture: Path, plant: float) -> dict:
@@ -204,17 +215,20 @@ def measure(tree: Path, fixture: Path, plant: float) -> dict:
 
 
 def judge(rows: dict[str, list[dict]]) -> tuple[bool, dict[str, float]]:
-    """Red only beyond the null: paired per round, on time over the reference."""
+    """Red only beyond the null: paired per round, on time over the reference and on each
+    count of work: SciPy's evaluations and the hot-water planner's steps. A house without
+    space heating is planned by that planner alone and makes no evaluation."""
     ratio = lambda a, b: (a["solve_ms"] / a["ref_ms"]) / (b["solve_ms"] / b["ref_ms"])
     time_new = statistics.median(map(ratio, rows["new"], rows["old"]))
     time_null = max(max(r, 1.0 / r) for r in map(ratio, rows["null"], rows["old"]))
-    evals_new = statistics.median(n["evals"] / o["evals"]
-                                  for n, o in zip(rows["new"], rows["old"]))
-    evals_null = max(max(z["evals"] / o["evals"], o["evals"] / z["evals"])
-                     for z, o in zip(rows["null"], rows["old"]))
-    figures = {"time": time_new, "time_null": time_null,
-               "evals": evals_new, "evals_null": evals_null}
-    return time_new > time_null or evals_new > evals_null, figures
+    figures = {"time": time_new, "time_null": time_null}
+    for key in WORK:
+        def share(a, b, key=key):
+            """``a``'s count over ``b``'s: 1 where neither did any, unbounded where only ``a`` did."""
+            return a[key] / b[key] if b[key] else (math.inf if a[key] else 1.0)
+        figures[key] = statistics.median(map(share, rows["new"], rows["old"]))
+        figures[f"{key}_null"] = max(max(share(z, o), share(o, z)) for z, o in zip(rows["null"], rows["old"]))
+    return any(figures[key] > figures[f"{key}_null"] for key in ("time", *WORK)), figures
 
 
 def report(fixture: str, rows: dict[str, list[dict]]) -> bool:
@@ -222,16 +236,16 @@ def report(fixture: str, rows: dict[str, list[dict]]) -> bool:
     for arm in ARMS:
         ms = [r["solve_ms"] for r in rows[arm]]
         ref = [r["ref_ms"] for r in rows[arm]]
-        ev = sorted({r["evals"] for r in rows[arm]})
+        work = ", ".join(f"{key} " + "/".join(map(str, sorted({r[key] for r in rows[arm]}))) for key in WORK)
         print(f"  {arm:5s} solve CPU ms median {statistics.median(ms):9.1f} "
               f"[{min(ms):.1f}..{max(ms):.1f}]  ref ms median {statistics.median(ref):.2f} "
-              f"[{min(ref):.2f}..{max(ref):.2f}]  evals {'/'.join(map(str, ev))} "
+              f"[{min(ref):.2f}..{max(ref):.2f}]  {work} "
               f"in {rows[arm][0]['solves']} solves")
         print("        each (ms/ref): " + "  ".join(
             f"{r['solve_ms']:.0f}/{r['ref_ms']:.2f}" for r in rows[arm]))
     red, f = judge(rows)
     print(f"  new/old time over reference {f['time']:.3f} (null up to {f['time_null']:.3f}); "
-          f"evals {f['evals']:.4f} (null up to {f['evals_null']:.4f}) -> "
+          + "; ".join(f"{key} {f[key]:.4f} (null up to {f[f'{key}_null']:.4f})" for key in WORK) + " -> "
           f"{'RED' if red else 'green'}")
     return red
 
@@ -298,8 +312,8 @@ def plant_check(rounds: int) -> int:
 
 def self_test() -> int:
     """Verdict and perturbation checks on synthetic rows and fixtures."""
-    def mk(specs: list[tuple[float, float, int]]) -> list[dict]:
-        return [{"solve_ms": ms, "ref_ms": ref, "evals": ev} for ms, ref, ev in specs]
+    def mk(specs: list[tuple[float, float, int]], steps: int = 50) -> list[dict]:
+        return [{"solve_ms": ms, "ref_ms": ref, "evals": ev, "dhw_steps": steps} for ms, ref, ev in specs]
 
     def rows(new: float, null: float, evals: int = 100) -> dict:
         return {
@@ -359,6 +373,19 @@ def self_test() -> int:
              "new": mk([(1000.0, 10.0, 100), (1000.0, 10.0, 120), (1000.0, 10.0, 120)]),
              "null": mk([(1000.0, 10.0, 105)] * 3),
          })[0]),
+    ]
+
+    # A house without space heating: its solves make no evaluation, only planner steps.
+    def tank(new: int, null: int = 50, evals: int = 0) -> bool:
+        row = (1000.0, 10.0, 0)
+        return judge({"old": mk([row] * 3), "new": mk([(1000.0, 10.0, evals)] * 3, new),
+                      "null": mk([row] * 3, null)})[0]
+
+    cases += [
+        ("a house with no evaluation on any arm is judged, and green at equal steps", not tank(50)),
+        ("more hot-water steps than the null moved are red, fewer or as many are not",
+         tank(60, 55) and not tank(55, 60) and not tank(40, 55)),
+        ("evaluations where the old release made none are red", tank(50, evals=1)),
     ]
 
     # Perturbation checks: distinct change per round, options override data, filename kept.

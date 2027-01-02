@@ -4198,12 +4198,16 @@ def _p2_registry(sources):
                      "on the historical grid via np.searchsorted; no live state age is decided",
                  # #2271: the replay half copies the recorder's rows, as the
                  # export copies them out of SQLite; no age is decided there.
-                 "debugger.py::_since":
+                 "debugger.py::Recorded.records":
                      "cuts a recorded history at the window's start by each "
-                     "row's own last_updated, the export's SQL window rule",
-                 "debugger.py::_record":
-                     "writes a recorded row's last_updated and last_reported "
-                     "verbatim, the export's row shape; nothing reads them as an age",
+                     "row's own last_updated, the export's SQL window rule, and "
+                     "writes it verbatim; nothing reads it as an age",
+                 "debugger.py::Recorded._reported":
+                     "picks the latest recorded last_reported of one state for "
+                     "the export's reported cell; nothing reads it as an age",
+                 "setup_history.py::async_reported.read":
+                     "copies each recorded row's last_updated and last_reported "
+                     "out of the recorder for that cell; no age is decided",
                  # #2234: which age TABLE applies, never the age itself.
                  "inputs.py::source_polls":
                      "compares last_reported with last_updated, the re-report "
@@ -4314,8 +4318,12 @@ def _p2_registry(sources):
                  lambda n: isinstance(n.op, ast.Mod) and (
                      getattr(n.right, "value", None) in (7, 12)
                      or getattr(n.right, "id", None) == "size")),
-             owners=["dhw_schedule.py::cyclic_span"],
-             dispositions={}),
+             owners=["dhw_schedule.py::cyclic_span"], dispositions={
+                 "replay_doc.py::_selector_days":
+                     "the export loads replay_doc standalone with no sibling import; "
+                     "tests/debug_collect.py holds its day selector to dhw_schedule's own "
+                     "parser over random texts",
+             }),
         # D2-s2-01 (R10-PUMP-MODEL): which law a price is taken from is decided
         # once per plant, by the valve flag, in compute_cop. The flag is a
         # SPACE-circuit fact -- it says whether a passed flow temperature is

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:Recorded._reported GUARD_OFF 726e4b7b",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        if newest and live is not None and live.state == state.state and live.last_updated <= state.last_updated:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

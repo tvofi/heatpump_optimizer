@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:clean_value BOOLOP ad856d8f",
+  "killed_by": "tests/debug_collect.py",
+  "old": "            scalar = isinstance(value, (int, float, str)) and not isinstance(value, bool)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`scalar = isinstance(value, (int, float, str)) or not isinstance(value, bool)`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

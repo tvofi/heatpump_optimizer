@@ -19,10 +19,13 @@ follows the plan. The baseline is the release's own
 A row — described or recorded bundle — is refused through the same proof, and
 printed NOT RUN with the reason, when its settings did not reach the solve: a
 stored key (outside a bundle row's ``unread`` list) the replay never read, or
-a key the solved configuration holds with another value. A supplied bundle whose
-settings are not read exits non-zero. An unknown ``--install`` label, a missing
-baseline ref, or a run that compares zero rows exits non-zero. Two houses whose
-figures are identical on the same day are printed SUSPECT.
+a key the solved configuration holds with another value. The entry is first taken
+through the release's own migration, as Home Assistant does: a key that renames is
+proved under its new name. Any row asked for that this tree did not run exits
+non-zero and is named, as do an unknown ``--install`` label, a missing baseline ref
+and a run that compares zero rows; a row only the baseline did not run is named
+NOT COMPARED. Two houses whose figures are identical on the same day are printed
+SUSPECT.
 
     python3 tools/replay/install_replay.py                      # against the newest release
     python3 tools/replay/install_replay.py --baseline v11.2.0
@@ -55,6 +58,8 @@ REGISTER = ROOT / "dev" / "audit" / "config" / "bundles.json"
 for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components", HERE):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+
+import home_download  # noqa: E402
 
 MARK = "<<<replay-json>>>"
 TZ_NAME = "Europe/Stockholm"
@@ -300,6 +305,21 @@ class Probe:
         entry_config.from_mapping = classmethod(from_mapping)
 
 
+def held(solved, keys: Iterable[str]) -> dict:
+    """What the configuration last solved holds under each of ``keys``. A value it
+    holds parsed into objects of its own (``zone_groups``) is reported as the stored
+    value those were parsed from, and as nothing where the parse left none."""
+    def plain(key: str) -> object:
+        value = getattr(solved, key, solved.raw.get(key))
+        try:
+            json.dumps(value)
+        except TypeError:
+            return solved.raw.get(key) if value else None
+        return value
+
+    return {key: plain(key) for key in keys}
+
+
 def _same(stored: object, solved: object) -> bool:
     if isinstance(stored, bool) != isinstance(solved, bool):
         return False
@@ -320,7 +340,6 @@ def run_one(fixture: Path, stores: Path | None) -> dict:
     if stores:
         import debug_replay
 
-        debug_replay.enable_store_loads()
         debug_replay.seed_stores(json.loads(stores.read_text()))
     return replay_mod.run_fixture(fixture, None, None)
 
@@ -347,20 +366,18 @@ def run_row(tree: Path, doc: dict, work: Path, stores: dict | None = None) -> di
     out = json.loads(line[len(MARK):])
     if out["counts"].get("cycle"):
         return {"not_run": f"a cycle raised: {out['results']['cycle'][0][:200]}"}
-    if not out.get("plan"):
-        return {"not_run": "no cycle published a plan"}
     return out
 
 
 def _entry_config(doc: dict) -> dict | None:
-    """Merged ``data`` and ``options`` from ``doc['entry']``; None when malformed."""
+    """``home_download.config_of`` the document; None when its entry is malformed."""
     entry = doc.get("entry")
     if not isinstance(entry, dict):
         return None
     data, options = entry.get("data"), entry.get("options")
     if not isinstance(data, dict) or (options is not None and not isinstance(options, dict)):
         return None
-    return {**data, **(options if isinstance(options, dict) else {})}
+    return home_download.config_of(doc)
 
 
 def proved_row(tree: Path, doc: dict, work: Path, keys: Iterable[str],
@@ -377,34 +394,39 @@ def proved_row(tree: Path, doc: dict, work: Path, keys: Iterable[str],
     out = run_row(tree, doc, work, stores)
     if "not_run" in out:
         return out
-    ignored = set(unread)
-    problems = settings_proof_from(out, cfg, [k for k in keys if k not in ignored])
+    # The entry as the release's own migration left it: a key it renamed is proved
+    # under its new name, and one it took out is named beside the row's figures.
+    solved, ignored = out["config"], set(unread)
+    asked = ({*keys} | (solved.keys() - cfg.keys())) - ignored
+    problems = settings_proof_from(out, solved, sorted(asked & solved.keys()))
     if problems:
         return {"not_run": "settings not read: " + "; ".join(problems)}
-    return out
+    if not out.get("plan"):
+        return {"not_run": "no cycle published a plan"}
+    return {**out, "migrated": sorted(asked - solved.keys())}
 
 
 def described_row(tree: Path, label: str, description: dict, day: str, work: Path,
-                  interval: int = STEP_MIN) -> dict:
+                  interval: int = STEP_MIN, *, unread: Iterable[str] = ()) -> dict:
     cfg, _ids = materialize(settings(description, day, interval))
     refused = validator_errors(cfg)
     if refused:
         return {"not_run": f"the options flow refuses the configuration: {refused}"}
     return proved_row(tree, synthesize(description, day, interval),
                       work / label / day / str(interval) / tree.name,
-                      sorted(settings(description, day, interval)))
+                      sorted(settings(description, day, interval)), unread=unread)
 
 
 def bundle_row(tree: Path, bundle: dict, work: Path, *, unread: Iterable[str] = ()) -> dict:
     """One recorded bundle's replay half in ``tree``, proved against every
     stored entry key outside ``unread``."""
-    if not bundle.get("replay"):
-        return {"not_run": "the bundle holds no replay half"}
-    doc = {**bundle["replay"], "measure": True}
+    if why := home_download.missing_replay(bundle):
+        return {"not_run": why}
+    doc = {**bundle["replay"], "measure": True, "issued_prices": home_download.issued_prices(bundle)}
     cfg = _entry_config(doc)
     if cfg is None:
         return {"not_run": "settings not read: entry is missing or malformed"}
-    return proved_row(tree, doc, work, sorted(cfg), bundle.get("stores"), unread=unread)
+    return proved_row(tree, doc, work, sorted(cfg), home_download.seed_documents(bundle)[0], unread=unread)
 
 
 def settings_proof_from(out: dict, cfg: dict, keys: list[str]) -> list[str]:
@@ -478,6 +500,8 @@ def no_effect(rows: dict[tuple[str, str], dict]) -> list[str]:
 def row_text(label: str, day: str, current: dict, previous: dict) -> str:
     if "not_run" in current:
         return f"{label:12} {day:18} NOT RUN: {current['not_run']}"
+    if gone := current.get("migrated"):
+        day = f"{day} (the migration took out {', '.join(gone)})"
     if "not_run" in previous:
         figures = " ".join(f"{f}={current['plan'][f]}" for f in FIGURES)
         return f"{label:12} {day:18} {figures} | baseline NOT RUN: {previous['not_run']}"
@@ -505,24 +529,35 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
     if unknown:
         print(f"refused: unknown install label(s): {', '.join(unknown)}", file=sys.stderr)
         return 1
-    described = {d["install"]: d["config"] for d in register.get("described", [])}
+    rows = {d["install"]: d for d in register.get("described", [])}
+    described = {label: row["config"] for label, row in rows.items()}
     wanted = [(label, day, every) for label in described for day in days for every in intervals
               if not installs or label in installs]
 
     def both(item):
         label, day, every = item
-        return item, tuple(described_row(tree, label, described[label], day, work, every)
+        return item, tuple(described_row(tree, label, described[label], day, work, every,
+                                         unread=rows[label].get("unread") or ())
                            for tree in (current, baseline))
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         done = list(pool.map(both, wanted))
     now = {(label, f"{day}@{every}"): pair[0] for (label, day, every), pair in done}
     compared = 0
+    refused: list[str] = []
+    uncompared: list[str] = []
+
+    def count(name: str, new: dict, old: dict) -> int:
+        """Whether the row was compared; one this tree did not run is an answer not given."""
+        if "not_run" in new:
+            refused.append(name)
+        elif "not_run" in old:
+            uncompared.append(name)
+        return "not_run" not in new and "not_run" not in old
+
     for (label, day, every), (new, old) in done:
         print(row_text(label, f"{day}@{every}", new, old), flush=True)
-        if "not_run" not in new and "not_run" not in old:
-            compared += 1
-    bad_bundles = False
+        compared += count(f"{label} {day}@{every}", new, old)
     for entry in register.get("bundles", []):
         label = entry["install"]
         if installs and label not in installs:
@@ -530,26 +565,25 @@ def replay_all(register: dict, current: Path, baseline: Path, days: list[str], w
         if label not in bundles:
             print(f"{label:12} {'recorded':18} NOT RUN: its bundle is not in the tree; "
                   f"pass --bundle {label}=PATH")
+            if installs:  # asked for by name
+                refused.append(f"{label} recorded")
             continue
-        import debug_ingest
-
-        bundle = debug_ingest.load_bundle(bundles[label])
-        if not bundle.get("replay"):
-            print(f"{label:12} {'recorded':18} NOT RUN: the bundle holds no replay half")
-            continue
+        bundle = home_download.load_bundle(bundles[label])
         unread = entry.get("unread") or ()
         pair = [bundle_row(tree, bundle, work / label / "recorded" / tree.name, unread=unread)
                 for tree in (current, baseline)]
         print(row_text(label, "recorded", *pair))
-        if "not_run" not in pair[0] and "not_run" not in pair[1]:
-            compared += 1
-        if pair[0].get("not_run", "").startswith("settings not read:"):
-            bad_bundles = True
+        compared += count(f"{label} recorded", *pair)
     for line in no_effect(now) + suspects(now):
         print(line)
     if compared == 0:
         print("refused: compared 0 rows (no described or bundle row ran on both trees)", file=sys.stderr)
-    return 1 if bad_bundles or compared == 0 else 0
+    if uncompared:
+        print(f"NOT COMPARED: the baseline did not run {len(uncompared)} row(s): {', '.join(uncompared)}")
+    if refused:
+        print(f"refused: this tree did not run {len(refused)} of the rows asked for: {', '.join(refused)}",
+              file=sys.stderr)
+    return 1 if refused or compared == 0 else 0
 
 
 def self_test() -> int:
@@ -628,6 +662,31 @@ def self_test() -> int:
                             unread=("solar_location",))
         R.check("a bundle whose legitimately unread key is named in its row runs",
                 "not_run" not in listed, listed.get("not_run", ""))
+
+        # One described house refused beside one that ran: named, and no success.
+        both = {"described": [{"install": "issue-runs", "config": base},
+                              {"install": "issue-refused", "config": {**base, "pv_peek_kw": 6.0}}]}
+
+        def asked(name: str, reg: dict, *trees: Path) -> tuple[int, str]:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                rc = replay_all(reg, *trees, ["plain"], work / name, 2, {}, None, (30,))
+            return rc, buf.getvalue()
+
+        rc_part, text_part = asked("partly", both, ROOT, other)
+        R.check("a described install this tree did not run fails the run and is named, though another was compared",
+                rc_part != 0 and "refused: this tree did not run 1 of the rows asked for: issue-refused plain@30"
+                in text_part and "| same" in text_part, f"rc={rc_part} {text_part!r}")
+        listed_reg = {"described": [both["described"][0], {**both["described"][1], "unread": ["pv_peek_kw"]}]}
+        rc_listed, text_listed = asked("listed", listed_reg, ROOT, other)
+        R.check("the same install with that key on its unread list is compared",
+                rc_listed == 0 and "NOT RUN" not in text_listed, f"rc={rc_listed} {text_listed!r}")
+        renamed = described_row(ROOT, "renamed", {"buffer_tank_temp_entity": True, "buffer_tank_volume": 300.0,
+                                                  "mixing_valve_mode": "manual", "dhw_combi_tank_enabled": True},
+                                "plain", work)
+        R.check("a setting the release renamed is migrated as Home Assistant does, proved under its new name",
+                renamed.get("migrated") == ["dhw_combi_tank_enabled"] and "combi_store" in renamed["held"],
+                str(renamed.get("not_run") or renamed["migrated"]))
 
         same_house = {("a", "plain"): good, ("b", "plain"): good}
         R.check("two identical houses are suspect", len(suspects(same_house)) == 1)

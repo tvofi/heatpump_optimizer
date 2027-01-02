@@ -56,6 +56,17 @@ def _shift(iso: str | None, days: int) -> str | None:
     return (datetime.fromisoformat(iso) + timedelta(days=days)).isoformat()
 
 
+def _shift_times(node: object, days: int) -> object:
+    """``node`` with every ISO time in it moved ``days`` days: a price list names the
+    hours its prices hold for, and a repeated day's prices hold on that day."""
+    from heatpump_optimizer.replay_doc import ISO_TIME
+    if isinstance(node, str) and ISO_TIME.match(node):
+        return _shift(node, days)
+    if isinstance(node, dict):
+        return {key: _shift_times(value, days) for key, value in node.items()}
+    return [_shift_times(value, days) for value in node] if isinstance(node, list) else node
+
+
 def extend_fixture(days: int) -> dict:
     """Repeat the recorded day ``days`` times, shifting stamps by whole days."""
     fixture = json.loads(FIXTURE.read_text())
@@ -66,7 +77,7 @@ def extend_fixture(days: int) -> dict:
         for day in range(days):
             for updated, state, attrs, reported in rows:
                 extended.append([
-                    _shift(updated, day), state, attrs, _shift(reported, day)])
+                    _shift(updated, day), state, _shift_times(attrs, day), _shift(reported, day)])
         out_states[entity] = extended
     fixture["states"] = out_states
     fixture["window"] = {

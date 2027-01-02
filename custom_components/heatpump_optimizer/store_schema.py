@@ -735,6 +735,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # one row per collector load, close and start.
         "rows/#/learners_frozen": _FLAG, "rows/#/freeze_reason": _TEXT,
         "rows/#/input_health": _TEXT,
+        # D15-s3-08: when the row's cycle read its inputs, the same for each of its publishes.
+        "rows/#/cycle": _AT,
         "trace/#/start": _AT, "trace/#/n": _COUNT, "trace/#/gap": _TEXT,
         "trace/#/cols/~": _TEXT, "trace/#/cols/*": _TEXT,
         "lifecycle/#/t": _AT, "lifecycle/#/event": _TEXT, "lifecycle/#/version": _TEXT,

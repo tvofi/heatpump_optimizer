@@ -204,6 +204,184 @@ def parse_pv_forecast_attributes(
             continue
         return tuple(rows), unit, kind, None
     return None, None, None, (first_err or "invalid_series") if seen_attr else "no_forecast_attribute"
+
+
+# THE SETTINGS WRITTEN IN A GRAMMAR: hot-water windows, quiet hours, fee rules, months,
+# the COP map. Their text breaks every rule for free text (spaces, colons, commas), so
+# it is never passed on as text. Each is read into numbers and named days or months, and
+# written again from those alone; what does not read is dropped like any free text, and
+# ``withheld`` names it (D15-s1-73). The readers are this file's own, as it imports no
+# sibling: ``tests/debug_collect.py`` holds each to the product's own parser.
+_DAY_SETS = {"daily": range(7), "everyday": range(7), "all": range(7),
+             "weekdays": range(5), "weekend": range(5, 7), "weekends": range(5, 7)}
+_WEEK = (("mon", "mån", "man"), ("tue", "tis"), ("wed", "ons"), ("thu", "tor"), ("fri", "fre"),
+         ("sat", "lör", "lor"), ("sun", "sön", "son"))
+_FEE_DAYS = {name: index for index, names in enumerate(_WEEK) for name in names}
+#: A hot-water selector names a day by its first two letters.
+_DAY_NAMES = tuple(names[0][:2] for names in _WEEK)
+_FEE_MONTHS = {name: index for index, names in enumerate((
+    ("jan",), ("feb",), ("mar",), ("apr",), ("may", "maj"), ("jun",), ("jul",), ("aug",),
+    ("sep",), ("oct", "okt"), ("nov",), ("dec",))) for name in names}
+_CLOCK = re.compile(r"^\s*(\d{1,2})(?::(\d{1,2}))?\s*$")
+_SELECTOR = re.compile(r"^[a-z]{2}(\s*[-,]\s*[a-z]{2})*$")
+_SELECTED = re.compile(r"^([A-Za-z][A-Za-z,\s-]*?)\s+(?=\d)")
+
+
+def _clock(text: str) -> str:
+    """``HH`` or ``HH:MM`` as ``HH:MM``; ``ValueError`` for anything else."""
+    found = _CLOCK.match(text)
+    if found is None:
+        raise ValueError
+    hour, minute = int(found[1]), int(found[2] or 0)
+    if minute > 59 or hour * 60 + minute > 24 * 60:
+        raise ValueError
+    return f"{hour:02d}:{minute:02d}"
+
+
+def _selector_days(text: str) -> list[int]:
+    """A hot-water day selector as weekday numbers; empty for no selector, ``ValueError``
+    for a range between anything but two days."""
+    word = text.strip().lower()
+    if word in _DAY_SETS:
+        return list(_DAY_SETS[word])
+    if not _SELECTOR.match(word):
+        return []
+    parts = re.sub(r"\s+", "", word).split("-")
+    try:
+        ends = [[_DAY_NAMES.index(day) for day in part.split(",")] for part in parts]
+    except ValueError:
+        return []
+    if len(ends) == 1:
+        return sorted(set(ends[0]))
+    (first,), (last,) = ends
+    return sorted((first + step) % 7 for step in range((last - first) % 7 + 1))
+
+
+def _span(text: str) -> str:
+    """One ``start-end`` range of two different clock times, or the whole day's 00:00-00:00."""
+    first, sep, last = text.partition("-")
+    start, end = _clock(first), _clock(last if sep else "")
+    if start == end != "00:00":
+        raise ValueError
+    return f"{start}-{end}"
+
+
+def _windows(text: str) -> str:
+    """Times of day, each after the days it applies to where the text named some."""
+    out: list[str] = []
+    waiting: list[str] = []  # a day list's comma splits it: "Sa,Su 08:00-09:30"
+    for chunk in re.split(r"[,;\n]", re.sub("[\u2013\u2014]", "-", text)):
+        if not (chunk := chunk.strip()):
+            continue
+        if not re.search(r"\d", chunk):
+            waiting.append(chunk)
+            continue
+        found = _SELECTED.match(chunk)
+        named = _selector_days(",".join([*waiting, found[1]])) if found else []
+        if not named and (found or waiting):
+            raise ValueError
+        waiting = []
+        prefix = "" if len(named) in (0, 7) else ",".join(_DAY_NAMES[day].capitalize() for day in named) + " "
+        out.append(prefix + _span(chunk[found.end():] if found else chunk))
+    if waiting:
+        raise ValueError
+    return ", ".join(out)
+
+
+def _named_range(text: str, names: Mapping[str, int]) -> str:
+    """``Nov-Mar`` or ``Jul`` in the names' first spellings."""
+    spelled = {index: name for name, index in reversed(list(names.items()))}
+    ends = [names.get(end.strip()) for end in text.strip().lower().split("-", 1)]
+    if None in ends:
+        raise ValueError
+    return "-".join(spelled[end].capitalize() for end in ends if end is not None)
+
+
+def _months(text: str) -> str:
+    return ", ".join(_named_range(chunk, _FEE_MONTHS)
+                     for chunk in re.split("[;,]", text) if chunk.strip())
+
+
+def _finite_text(text: str) -> str:
+    number = float(text.strip().replace(",", ".").replace("\u2212", "-"))
+    if not math.isfinite(number):
+        raise ValueError
+    return repr(number)
+
+
+def _fee_rule(text: str) -> str:
+    """``[months] [days] [hours] = rate``, each part at most once."""
+    body, sep, rate = text.rpartition("=")
+    parts: dict[str, str] = {}
+    for token in body.split():
+        if ":" in token or token.replace("-", "").isdigit():
+            kind, said = "hours", _windows(token).replace(", ", ",")
+        elif token.partition("-")[0].lower() in _FEE_MONTHS:
+            kind, said = "months", _named_range(token, _FEE_MONTHS)
+        else:
+            kind, said = "days", _named_range(token, _FEE_DAYS)
+        if kind in parts:
+            raise ValueError
+        parts[kind] = said
+    if not sep:
+        raise ValueError
+    return " ".join([parts[kind] for kind in ("months", "days", "hours") if kind in parts]
+                    + ["=", _finite_text(rate)])
+
+
+def _fee_rules(text: str) -> str:
+    """Fee rules, one after each ``;``. A comma between two digits is a decimal comma."""
+    return "; ".join(_fee_rule(rule) for chunk in re.split(r"[\r\n;]", text)
+                     for rule in re.split(r"(?<!\d),|,(?!\d)", chunk) if rule.strip())
+
+
+def _cop_map(text: str) -> str:
+    """The COP map's rows of numbers; a comment line is free text and is left out."""
+    rows = [[_finite_text(cell) for cell in re.split(r"[;\t ]+", line.strip()) if cell]
+            for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    if not all(rows):
+        raise ValueError
+    return "\n".join(" ".join(row) for row in rows)
+
+
+def _dated(pattern: str) -> Callable[[str], str]:
+    """The reader of a word that may hold a year, which the rule against house numbers would
+    refuse: a text of ``pattern``'s groups, or a word judged as any other is."""
+    def read(text: str) -> str:
+        if found := re.fullmatch(pattern, text):
+            return "_".join(found.groups())
+        if not text_ok(text):
+            raise ValueError
+        return text
+
+    return read
+
+
+#: Each setting written in a grammar -> the reader that writes it again.
+STRUCTURED: dict[str, Callable[[str], str]] = {
+    **dict.fromkeys(("dhw_windows", "holiday_dhw_windows", "silent_mode_windows", "quiet_silent_windows",
+                     "quiet_off_windows", "peak_tariff_hours",
+                     *(f"dhw_windows_{day}" for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun"))),
+                    _windows),
+    "peak_tariff_months": _months, "grid_fee_rules": _fee_rules, "heat_pump_cop_map": _cop_map,
+    # ``pre_1960``, ``1960_1980`` or ``post_2005``; a grid company's product by its yearly price list.
+    "building_era": _dated(r"(pre|post|(?:19|20)\d\d)_((?:19|20)\d\d)"),
+    "dso_product": _dated(r"([a-z]+(?:_[a-z]+)*_effekt)_(20\d\d)"),
+}
+
+
+def structured(key: object, value: object) -> str | None:
+    """``value`` written again from what it says, for a setting ``STRUCTURED`` names;
+    ``None`` for any other key, and for a text its reader refuses."""
+    reader = STRUCTURED.get(str(key))
+    if reader is None or not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return reader(value) or None
+    except ValueError:
+        return None
+
+
 LABEL = re.compile(r"^[A-Za-z\u00b0][A-Za-z0-9 _+\-./()\u00b0%\u00b2\u00b3]{0,39}$")
 ISO_TIME = re.compile(r"^\d{4}-\d\d-\d\d([T ][\d:.]+([+-]\d\d:\d\d|Z)?)?$")
 #: A street address: a word of three letters or more, a space, underscore or
@@ -248,9 +426,10 @@ def conf_keys(const: Mapping[str, object]) -> frozenset[str]:
     """The entry allowlist: the string each ``CONF_*`` name of a loaded ``const``
     module's namespace is bound to. The integration passes its own; the export
     loads the installed ``const.py`` and passes that (#2271: the line pattern it
-    used before missed the two values wrapped onto a second line)."""
-    return frozenset(value for name, value in const.items()
-                     if name.startswith("CONF_") and isinstance(value, str))
+    used before missed the two values wrapped onto a second line). A ``CONF_*`` tuple
+    holds several keys: the seven days' hot-water windows are one name."""
+    return frozenset(key for name, value in const.items() if name.startswith("CONF_")
+                     for key in (value if isinstance(value, tuple) else (value,)) if isinstance(key, str))
 
 
 def tibber_price_candidates(registry: list[Json]) -> list[str]:
@@ -345,24 +524,28 @@ def _is_coordinate(key: str) -> bool:
     return str(key).lower() in COORDINATE_KEYS
 
 
+def _coordinate(value: int | float | str, dropped: list[str]) -> float | None:
+    """A coordinate cut to ``MAX_COORDINATE_DECIMALS``; ``None`` for what is no number."""
+    if not numeric(value):
+        if isinstance(value, str):
+            dropped.append(value)
+        return None
+    return round(float(value), MAX_COORDINATE_DECIMALS)
+
+
 def clean_value(node: object, dropped: list[str]) -> object:
     """``node`` with every unsafe string nulled, every unsafe key gone."""
     if isinstance(node, dict):
         out: Json = {}
         for key, value in node.items():
+            if value is not None and structured(key, value) == value:
+                out[key] = value
+                continue
             if SECRET_KEY.search(str(key)) or not KEY.match(str(key)):
                 _collect_strings(value, dropped, bool(SECRET_KEY.search(str(key))))
                 continue
-            if _is_coordinate(key) and isinstance(value, (int, float, str)) \
-                    and not isinstance(value, bool):
-                if numeric(value):
-                    out[key] = round(float(value), MAX_COORDINATE_DECIMALS)
-                    continue
-                if isinstance(value, str):
-                    dropped.append(value)
-                out[key] = None
-                continue
-            out[key] = clean_value(value, dropped)
+            scalar = isinstance(value, (int, float, str)) and not isinstance(value, bool)
+            out[key] = _coordinate(value, dropped) if _is_coordinate(key) and scalar else clean_value(value, dropped)
         return out
     if isinstance(node, list):
         return [clean_value(v, dropped) for v in node]
@@ -455,7 +638,15 @@ def _entry_shape(key: str, value: object) -> object:
         if isinstance(value, (list, tuple)):
             return [v for v in value if isinstance(v, str) and ENTITY_ID.match(v)]
         return _DROP
-    if isinstance(value, str) and re.search(r"\s", value):
+    return _text_shape(key, value) if isinstance(value, str) else value
+
+
+def _text_shape(key: str, value: str) -> object:
+    """A setting's text: written again where ``STRUCTURED`` reads it, else one word."""
+    if key in STRUCTURED and value.strip():
+        said = structured(key, value)
+        return _DROP if said is None else said
+    if re.search(r"\s", value):
         return _DROP  # free text: a name, an address -- dropped, never masked
     return value
 
@@ -550,17 +741,22 @@ def _no_credential(value: object) -> bool:
     return isinstance(value, bool) or value in (None, "", [], {})
 
 
+def _too_precise(key: str, value: object) -> int | None:
+    """A coordinate's decimal places when it holds more than may leave, else ``None``."""
+    places = json_decimal_places(value) if _is_coordinate(key) else None
+    return places if places is not None and places > MAX_COORDINATE_DECIMALS else None
+
+
 def _walk(node: object, path: str, found: list[str]) -> None:
     if isinstance(node, dict):
         for key, value in node.items():
             here = f"{path}.{key}" if path else str(key)
             if SECRET_KEY.search(str(key)) and not _no_credential(value):
                 found.append(f"{here}: a credential-named key carries a value")
-            if _is_coordinate(key):
-                places = json_decimal_places(value)
-                if places is not None and places > MAX_COORDINATE_DECIMALS:
-                    found.append(f"{here}={value!r}: {places} decimals")
-            _walk(value, here, found)
+            if places := _too_precise(key, value):
+                found.append(f"{here}={value!r}: {places} decimals")
+            if value is None or structured(key, value) != value:
+                _walk(value, here, found)
     elif isinstance(node, list):
         for i, value in enumerate(node):
             _walk(value, f"{path}[{i}]", found)
@@ -616,6 +812,45 @@ def _state_violations(states: Json) -> list[str]:
                 elif _attr_shape(key, attrs[key]) != attrs[key]:
                     found.append(f"states.{entity_id}[{i}].{key}: not the shape this attribute has")
     return found
+
+
+def _carries_less(held: object, kept: object) -> bool:
+    """Whether ``kept``, the document's copy of ``held``, lacks a part of it."""
+    if kept is None:
+        return held not in (None, "", [], {}, ())
+    if isinstance(kept, dict):
+        return any(_carries_less(value, kept.get(key)) for key, value in cast(Json, held).items())
+    return isinstance(kept, list) and (
+        len(cast("list[Any]", held)) != len(kept) or any(map(_carries_less, cast("list[Any]", held), kept)))
+
+
+def withheld(entry: Json, doc: Json, conf: frozenset[str]) -> list[str]:
+    """The settings of ``entry`` that ``doc`` does not carry whole, by name and never by
+    value, so a replay can say which house it is not (D15-s1-73). A key outside ``conf``
+    is not this integration's, so its name is not given away either."""
+    kept = doc["entry"]
+    return sorted({str(key) for section in ("data", "options")
+                   for key, value in (entry.get(section) or {}).items()
+                   if key in conf and _carries_less(value, kept[section].get(key))})
+
+
+def unread(raw: Json, sealed: Json) -> dict[str, list[str]]:
+    """The entities of ``sealed`` with a state, or a select's option, that ``raw``, the
+    masked document it was sealed from, held and the rules for text refused."""
+    rows = [(eid, before, after) for eid, held in raw["states"].items()
+            for before, after in zip(held, sealed["states"][eid])]
+    return {"states": sorted({eid for eid, before, after in rows if _carries_less(before[1], after[1])}),
+            "options": sorted({eid for eid, before, after in rows
+                               if before[2] and _carries_less(before[2].get("options"), after[2].get("options"))})}
+
+
+def with_options(rows: Iterable[list[Any]], options: object) -> list[list[Any]]:
+    """``state_rows``' rows with a select's option list on each row that carries
+    attributes and has none: the recorder never stores it, and a mode word can be read
+    only beside it (D15-s3-03)."""
+    return [[updated, state, {**attrs, "options": list(options)}
+             if options and isinstance(attrs, Mapping) and not attrs.get("options") else attrs, reported]
+            for updated, state, attrs, reported in rows] if isinstance(options, (list, tuple)) else list(rows)
 
 
 # --- building the document ----------------------------------------------------

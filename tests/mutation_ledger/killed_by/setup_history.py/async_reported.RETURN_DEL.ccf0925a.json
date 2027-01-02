@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:async_reported RETURN_DEL ccf0925a",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return await get_instance(hass).async_add_executor_job(read)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

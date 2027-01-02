@@ -1,4 +1,4 @@
-"""Stand-in for ``homeassistant.components.recorder.history``'s one call here.
+"""Stand-in for the two calls of ``homeassistant.components.recorder.history`` made here.
 
 ``get_significant_states`` over states a test records with ``record(hass,
 entity_id, states)``: each a ``State``-shaped object (``state``,
@@ -9,8 +9,13 @@ before ``end_time``, and, with ``include_start_time_state``, the last one
 updated before ``start_time``, which upstream returns stamped AT
 ``start_time``. Its start-state query selects ``literal(0)`` as
 ``last_updated_ts`` and ``LazyState`` falls back to ``start_time_ts``, as
-``last_reported`` then falls back to that. ``significant_changes_only`` is
-ignored: every recorded state is a change.
+``last_reported`` then falls back to that. Every other state's ``last_reported``
+is its ``last_updated`` too: the call selects no such column (``_stmt_and_join_
+attributes(..., include_last_reported=False)``, at the floor and in 2026.12).
+``significant_changes_only`` is ignored: every recorded state is a change.
+
+``state_changes_during_period`` is the call that does select it. It returns the
+rows that changed the state, never one that changed attributes alone.
 """
 from __future__ import annotations
 
@@ -40,7 +45,7 @@ def get_significant_states(
     out: dict[str, list[Any]] = {}
     for entity_id in entity_ids or ():
         states = hass.data.get(_RECORDED, {}).get(entity_id, [])
-        rows = [s for s in states if s.last_updated > start_time
+        rows = [_as_written(s) for s in states if s.last_updated > start_time
                 and (end_time is None or s.last_updated < end_time)]
         before = [s for s in states if s.last_updated < start_time]
         if include_start_time_state and before:
@@ -50,3 +55,32 @@ def get_significant_states(
         if rows:
             out[entity_id] = rows
     return out
+
+
+def _as_written(state: Any) -> Any:
+    row = copy.copy(state)
+    row.last_reported = row.last_updated
+    return row
+
+
+def state_changes_during_period(
+    hass: Any,
+    start_time: datetime,
+    end_time: datetime | None = None,
+    entity_id: str | None = None,
+    no_attributes: bool = False,
+    descending: bool = False,
+    limit: int | None = None,
+    include_start_time_state: bool = True,
+) -> dict[str, list[Any]]:
+    if descending or limit is not None or include_start_time_state:
+        raise NotImplementedError("the stub answers the one form setup_history asks")
+    if not entity_id:
+        raise ValueError("entity_id must be provided")
+    rows, before = [], None
+    for state in hass.data.get(_RECORDED, {}).get(entity_id, []):
+        if state.state != before and state.last_updated > start_time and (
+                end_time is None or state.last_updated < end_time):
+            rows.append(copy.copy(state))
+        before = state.state
+    return {entity_id: rows} if rows else {}

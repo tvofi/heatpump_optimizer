@@ -41,6 +41,9 @@ for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components"
     if s not in sys.path:
         sys.path.insert(0, s)
 
+import home_download  # noqa: E402
+from home_download import load_bundle, missing_replay, read_download, unwrap_download  # noqa: E402,F401
+
 SCHEMAS = ("hpo-debug/1", "hpo-debug/2", "hpo-debug/3")
 SCHEMA = SCHEMAS[-1]
 #: ``homeassistant.components.diagnostics.REDACTED``: what both passes write.
@@ -59,32 +62,6 @@ def load_export():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def read_download(path: Path) -> dict:
-    """The file as handed, gunzipped and parsed, with any wrapper intact: the
-    reader for a harness that measures the wrapper itself."""
-    raw = path.read_bytes()
-    if path.suffix == ".gz" or raw[:2] == b"\x1f\x8b":
-        import gzip
-        raw = gzip.decompress(raw)
-    return json.loads(raw)
-
-
-def load_bundle(path: Path) -> dict:
-    return unwrap_download(read_download(path))
-
-
-def unwrap_download(doc: dict) -> dict:
-    """The bundle itself: Home Assistant's "Download diagnostics" file nests it
-    under ``data.debug``; a bare bundle (it carries its own ``schema``) is
-    returned as it is."""
-    if isinstance(doc, dict) and "schema" not in doc:
-        inner = (doc.get("data") or {}).get("debug") if isinstance(
-            doc.get("data"), dict) else None
-        if isinstance(inner, dict):
-            return inner
-    return doc
 
 
 class Results:
@@ -145,6 +122,15 @@ def decode_trace(blocks: list) -> dict:
     span = int((minutes[-1] - minutes[0]) / timedelta(minutes=1)) + 1 if minutes else 0
     return {"minutes": minutes, "cols": cols, "redacted": redacted, "broken": broken,
             "missing": span - len(minutes)}
+
+
+def _redacted_fields(node: object, path: str = "") -> set[str]:
+    """Each field a diagnostics pass redacted, as ``store_schema.off_domain`` spells it."""
+    if isinstance(node, str):
+        return {path} if REDACTED in node else set()
+    items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+    return {found for key, value in items
+            for found in _redacted_fields(value, f"{path}/{key}" if path else str(key))}
 
 
 def trace_stage(bundle: dict, results: Results) -> None:
@@ -245,12 +231,16 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     results.check("manifest-cycles", isinstance(manifest.get("cycles"), int)
                   and manifest["cycles"] > 0)
     results.check("manifest-version", bool(manifest.get("integration_version")))
+    # A cycle that publishes more than once has a row for each; before the manifest
+    # counted both, ``cycles`` was the rows.
     results.check("rows-match", len(bundle.get("cycle_rows") or [])
-                  == manifest.get("cycles"))
+                  == manifest.get("rows", manifest.get("cycles")))
 
     print("stage 2: privacy gate over the replay half (export.violations)")
     export = load_export()
-    replay_doc = bundle.get("replay") or {}
+    why = missing_replay(bundle)
+    results.check("replay-present", why is None, why or "")
+    replay_doc = {} if why else bundle["replay"]
     found = export.violations(replay_doc)
     results.check("replay-clean", not found, "; ".join(found[:3]))
 
@@ -265,6 +255,7 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     print("stage 3: store documents through the real loaders")
     from heatpump_optimizer import store as store_mod
     from heatpump_optimizer.accuracy import AccuracyTracker
+    from heatpump_optimizer.store_schema import off_domain
     stores = copy.deepcopy(bundle.get("stores") or {})
     results.check("stores-present", bool(stores), f"{len(stores)} stores")
     undeclared = [k for k in stores if store_mod.store_name(k) is None]
@@ -272,6 +263,9 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     dirty = [k for k, document in stores.items()
              if store_mod.quarantines(document)]
     results.check("stores-sanitize-idempotent", not dirty, ",".join(dirty[:3]))
+    off = [f"{k}: {field}" for k, document in stores.items() if k not in undeclared
+           for field in off_domain(k, document) if field not in _redacted_fields(document)]
+    results.check("stores-in-domain", not off, "; ".join(off[:3]))
 
     accuracy_docs = [k for k in stores if k.endswith("_accuracy")]
     if corrupt == "accuracy" and accuracy_docs:
@@ -549,6 +543,13 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         "manifest": variant(manifest__trace={**bundle["manifest"]["trace"], "minutes": 4}).fails,
         "claimed": variant(manifest__trace={**bundle["manifest"]["trace"], "arbiter": "present"}).fails,
         "lifecycle": variant(lifecycle=[{"t": "2026-01-15T12:00:00+00:00"}]).fails,
+        "no replay": variant(replay=None).fails,
+        "no configuration": variant(replay__entry={}).fails,
+        "no state": variant(replay__states={"sensor.price": []}).fails,
+        "text for a number": variant(
+            stores={**bundle["stores"], "x_energy": {"total_energy_kwh": "seven"}}).fails,
+        "a redacted number": variant(
+            stores={**bundle["stores"], "x_energy": {"total_energy_kwh": REDACTED}}).fails,
     }
     present = copy.deepcopy(bundle)
     present["manifest"]["trace"]["arbiter"] = "present"
@@ -612,11 +613,14 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         ("debug ingest: a trace key spelled like an entity id fails trace-keys",
          "trace-keys" in keyed.fails and "trace-keys" not in clean.fails, ",".join(keyed.fails)),
         ("debug ingest: an unknown schema, an empty trace, a manifest whose minutes disagree, "
-         "a claimed arbiter column that is missing and a lifecycle row without its event "
-         "each fail their own check",
+         "a claimed arbiter column that is missing, a lifecycle row without its event, a replay "
+         "half that is missing or holds no configuration or no state, and a stored number "
+         "replaced by text each fail their own check; a redacted field does not",
          arms == {"schema": ["schema"], "empty": ["trace-present", "trace-manifest"],
                   "manifest": ["trace-manifest"], "claimed": ["trace-arbiter"],
-                  "lifecycle": ["lifecycle-rows"]}, str(arms)),
+                  "lifecycle": ["lifecycle-rows"], "no replay": ["replay-present"],
+                  "no configuration": ["replay-present"], "no state": ["replay-present"],
+                  "text for a number": ["stores-in-domain"], "a redacted number": []}, str(arms)),
         ("debug ingest: a present arbiter column passes trace-arbiter; an absent one leaves it "
          "unfinished",
          "trace-arbiter" in arbiter.passed and "trace-arbiter" in clean.unfinished,
@@ -625,6 +629,7 @@ def gate_checks() -> list[tuple[str, bool, str]]:
          lead == [None, None, "7"], str(lead)),
         ("debug ingest: the CLI ingests a clean bundle and exits 0", rc == 0, str(rc)),
         *_sweep_gate_checks(clean),
+        *home_download.gate_checks(),
     ]
 
 

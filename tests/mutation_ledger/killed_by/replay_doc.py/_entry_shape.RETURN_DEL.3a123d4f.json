@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_entry_shape RETURN_DEL 3a123d4f",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return _text_shape(key, value) if isinstance(value, str) else value",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}
