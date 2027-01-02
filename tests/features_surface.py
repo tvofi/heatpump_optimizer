@@ -2421,7 +2421,7 @@ R.check(
 
 # The entry's own path: setup subscribes, the download carries the section, unload saves.
 async def _fl_entry_path(entry_id, options):
-    hass = FakeHass({"sensor.fd": FakeState("E5")})
+    hass = _FlHass({"sensor.fd": FakeState("E5")})
     _fl_seed_prices(hass)
     entry = FakeEntry(data=_FL_LC_DATA, options=options, entry_id=entry_id)
     await _fl_setup_entry(_fl_integ, hass, entry)
