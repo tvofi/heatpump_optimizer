@@ -1388,8 +1388,7 @@ class MeasuredCop:
         one (``refusal``) read no interval, nor does this one where not ``read`` (an experiment's: the
         step the last row earned is not taken inside it)."""
         if self.echo.restore_due:
-            self.echo.restore_due, self.probe = False, ScaleProbe()
-            return float(np.clip(configured(), COP_SCALE_MIN, COP_SCALE_MAX))
+            self.echo.restore_due, self.probe.restore_due = False, True
         return self.probe.owed_scale(
             configured, now, read and self.refusal not in (COP_REFUSED_FROZEN, COP_REFUSED_NO_POWER))
 

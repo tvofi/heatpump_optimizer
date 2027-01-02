@@ -17007,7 +17007,7 @@ _cl_plain, _cl_writes = _cl_probe({}), _cl_probe({"compressor_freq_entity": "num
 
 
 def _cl_fed(watch, rows, install=_cl_plain):
-    return [watch.echoes(scale, 2.0, 2.0 * ratio, install) for scale, ratio in rows]
+    return [watch.echoes(scale, scale, 2.0, 2.0 * ratio, 6.0, install) for scale, ratio in rows]
 
 
 def _cl_walk(ratio, steps=200, begin=1.0, reach=1.5, answer=0.0):
@@ -17015,9 +17015,9 @@ def _cl_walk(ratio, steps=200, begin=1.0, reach=1.5, answer=0.0):
     return [(begin * reach ** (i / steps), ratio * reach ** (answer * i / steps)) for i in range(steps + 1)]
 
 
-_cl_shares = {a: any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, answer=a))) for a in (0.0, 0.2, 0.3, 1.0)}
-R.check("the draw answered where its share of the ask moved by more than a quarter of the walk, in all of it, however near the ask it is",
-        _cl_shares == {0.0: True, 0.2: True, 0.3: False, 1.0: False} and any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.999))), f"{_cl_shares}")
+_cl_shares = {a: any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, answer=a))) for a in (0.0, 0.3, 0.7, 1.0)}
+R.check("the draw answered where its share of the ask moved with the walk, however near the ask it is",
+        _cl_shares == {0.0: True, 0.3: True, 0.7: False, 1.0: False} and any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.999))), f"{_cl_shares}")
 _cl_step = [(0.74 * math.exp(0.4 * i / 200), 0.74 / 1.15 * math.exp(0.4 * i / 200)) for i in range(201)]
 R.check("a pump whose true efficiency steps, and whose walk then brings the share back to where it was, is no echo",
         not any(_cl_fed(_cl_pe.PlanEcho(), [(0.74, 1.0)] * 48 + _cl_step)) and not any(_cl_fed(_cl_pe.PlanEcho(), [(1.35, 1.0)] * 48 + [(s, 1.0) for s in (1.0,) * 200])))
@@ -17036,21 +17036,34 @@ _cl_found.restore_due = False
 _cl_leaves = _cl_fed(_cl_found, [(1.0, 0.8)] * 24)
 R.check("the finding stands while the ratio does, owes the configured scale again where another is put back, and is void once the ratio has left it by 7 %",
         _cl_stays[0] == [True] * 50 and _cl_again == ([True], True) and _cl_leaves[0] and not _cl_leaves[-1] and _cl_found.echo is None, f"{_cl_found_at} {_cl_leaves}")
-_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=24, began=0.0)._judge(clamped)
-             for s, r, clamped in ((0.3, -0.02, False), (0.299, -0.02, False), (0.5, 0.125, False), (0.5, 0.126, False), (0.5, -0.126, False))]
-_cl_met = [_cl_pe.PlanEcho(scale=s, rows=24, began=0.0, reseeded=again) for s, again in ((0.15, False), (0.149, False), (0.05, True), (0.049, True))]
-_cl_met = [(w._judge(True), w.echo is not None) for w in _cl_met]
+_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=n, began=0.0)._judge()
+             for s, r, n in ((0.3, -0.02, 25), (0.299, -0.02, 25), (0.3, 0.12, 25), (0.3, 0.121, 25), (-0.3, 0.02, 25), (-0.3, -0.19, 25), (0.25, 0.1249, 24), (0.25, 0.125, 24))]
+_cl_met = [_cl_pe.PlanEcho(scale=0.47, rows=rows, began=0.47 - walked, reseeded=again)
+           for walked, rows, again in ((0.151, 25, False), (0.149, 25, False), (0.149, 25, True), (0.0, 24, True), (-0.1, 24, True))]
+_cl_met = [(w._judge(), w.echo is not None, w.reseeded) for w in _cl_met]
 _cl_drew = next(d for d in (1.0 + k / 64 for k in range(1, 64)) if math.log(d) - (math.log(d) - 0.07) == 0.07)
-R.check("the bounds are inclusive: a walk of 0.3, a share that moved by a quarter of it either way, one that left the finding by 0.07; "
-        "at a clamp a walk of 0.15 is judged, a shorter one begins again, and one of 0.05 is judged after that",
-        _cl_bound == [True, False, True, False, False] and _cl_met == [(True, True), (True, False), (True, True), (False, False)]
-        and _cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07).echoes(1.0, 1.0, _cl_drew, _cl_plain), f"{_cl_bound} {_cl_met}")
+R.check("the bounds are inclusive: a walk of 0.3, a share 0.12 from where it stood, one that left the finding by 0.07; "
+        "at a clamp a walk of 0.15 is judged, a shorter one sends the scale back, once, and 24 intervals there are judged, at half the step",
+        _cl_bound == [True, False, True, False, True, False, True, False]
+        and _cl_met == [(True, True, False), (True, False, True), (False, False, True), (False, False, True), (True, True, True)]
+        and _cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07).echoes(1.0, 1.0, 1.0, _cl_drew, 6.0, _cl_plain), f"{_cl_bound} {_cl_met}")
 _cl_hand = [_cl_pe.PlanEcho() for _ in range(3)]
 _cl_set = [_cl_fed(w, [(1.0, 0.95)] * 30 + [(s, 0.95)]) and w.rows for w, s in zip(_cl_hand, (math.exp(0.061), math.exp(0.059), math.exp(-0.061)))]
 R.check("a scale another hand set starts the watch over; no fold moves it that far", _cl_set == [1, 31, 1], f"{_cl_set}")
-_cl_clamped = _cl_pe.PlanEcho()
-_cl_reseed = _cl_fed(_cl_clamped, [(1.6, 0.95)] * 48)
-R.check("a scale first read at a clamp owes the configured one, once", (_cl_reseed, _cl_clamped.reseeded) == ([False] * 23 + [True] + [False] * 24, True))
+_cl_clamped, _cl_heats = _cl_pe.PlanEcho(), _cl_pe.PlanEcho()
+_cl_back = [_cl_fed(w, [(1.6, 0.95)] * 24 + [(1.0, r)] * 24 + [(1.6, 0.95)] * 60) for w, r in ((_cl_clamped, 0.95), (_cl_heats, 0.95 / 1.6))]
+R.check("a scale first read at a clamp goes back to the configured one, and the step tells: an echo where the share stands, never again where it went along",
+        _cl_back[0] == [False] * 23 + [True] + [False] * 23 + [True] * 61 and _cl_back[1] == [False] * 23 + [True] + [False] * 84
+        and (_cl_clamped.reseeded, _cl_heats.reseeded, _cl_heats.echo) == (True, True, None), f"{_cl_clamped} {_cl_heats}")
+_cl_lost = _cl_pe.PlanEcho()
+_cl_fed(_cl_lost, [(1.0, 1.0)] * 30 + [(1.0, 0.8)] * 60)
+_cl_top = [_cl_pe.PlanEcho(echo=e) for e in (None, -0.32)]
+R.check("a share that leaves both the place it began at and the one the walk takes it to begins the walk again; a draw at the pump's maximum is no word of either",
+        0.09 < _cl_lost.share - math.log(0.8) < 0.12 and [(w.echoes(1.0, 1.0, 4.0, d, 3.0, _cl_plain), w.rows) for w in _cl_top for d in (2.91, 2.9)] == [(False, 0), (False, 1), (True, 0), (True, 1)],
+        f"{_cl_lost} {_cl_top}")
+_cl_held = _cl_pe.PlanEcho(rows=30, last=0.0)
+R.check("a held interval, asked at a scale long past, is not another hand's: the scale in force tells",
+        not _cl_held.echoes(1.3, 1.0, 2.0, 2.0, 6.0, _cl_plain) and _cl_held.rows == 31 and _cl_held.last == 0.0)
 _cl_declared = _cl_pe.PlanEcho()
 R.check("where the plan writes the power each interval is an echo and the configured scale is owed once; where heat or a COP is read, none is",
         _cl_fed(_cl_declared, [(1.2, 0.95)], _cl_writes) == [True] and _cl_declared.restore_due
@@ -17061,13 +17074,13 @@ R.check("... once; and the watch is stored whole, nothing before its first inter
         _cl_fed(_cl_declared, [(1.2, 0.95)], _cl_writes) == [True] and not _cl_declared.restore_due
         and [w.as_dict() for w in _cl_kept] == [w.as_dict() for w in (_cl_found, _cl_clamped, _cl_pe.PlanEcho(**{**vars(_cl_kept[2])}), _cl_first)]
         and _cl_kept[2].echo is not None and _cl_pe.PlanEcho().as_dict() == {}
-        and [_cl_pe.PlanEcho.from_dict(raw) for raw in (None, {"echo": 3}, {"echo": {"scale": 0.1, "ratio": "x", "rows": 5, "last": 0.0, "low": 0.0, "high": 0.0}})] == [_cl_pe.PlanEcho()] * 3)
+        and [_cl_pe.PlanEcho.from_dict(raw) for raw in (None, {"echo": 3}, {"echo": {"scale": 0.1, "ratio": "x", "rows": 5, "last": 0.0, "share": 0.0}})] == [_cl_pe.PlanEcho()] * 3)
 _cl_record = _cl_acc.MeasuredCop(echo=_cl_first)
 R.check("the record keeps the watch, and has no word of it before there is one",
         _cl_acc.MeasuredCop.from_dict(_cl_record.as_dict()).echo.as_dict() == _cl_first.as_dict() != {} and "echo" not in _cl_acc.MeasuredCop().as_dict())
 _cl_owed = _cl_acc.MeasuredCop(echo=_cl_pe.PlanEcho(restore_due=True), probe=_cl_acc.ScaleProbe(base=1.2))
-R.check("the scale owed is the configured one within the clamps, ahead of the heat-ask probe's, which starts over",
-        (_cl_owed.owed_scale(lambda: 2.0, _CL_T0), _cl_owed.echo.restore_due, _cl_owed.probe.base, _cl_owed.owed_scale(lambda: 2.0, _CL_T0)) == (1.6, False, None, None))
+R.check("the scale owed is the configured one within the clamps, and the heat-ask probe goes on from it",
+        (_cl_owed.owed_scale(lambda: 2.0, _CL_T0), _cl_owed.echo.restore_due, _cl_owed.probe.base, _cl_owed.probe.restore_due) == (1.6, False, 1.6, False))
 
 _cl_carnot = _cm_model("-20 20\n20 7.32 9.99\n80 3.53 5.88\n", cop_flow_carnot=True)
 _cl_at = {(o, s): _cl_carnot.compute_cop(o, flow_temp=s) / _cm_law.carnot_cop(s, o) for o in (-25.0, -20.0, 0.0) for s in (40.0, 45.5, 79.0)}

@@ -22,16 +22,24 @@ from .thermal_model import InstallCapability
 ECHO_ROWS = 24
 #: How far the scale walks, as a log, before the share is judged: 35 %.
 ECHO_WALK = 0.3
-#: The walk judged at a clamp, where it can grow no longer: 5 %.
-ECHO_CLAMPED = 0.05
-#: The share stood still where its mean moved by no more than this part of the
-#: walk. A pump that delivers the heat moves it by the whole, at rest by none.
-ECHO_STILL = 0.25
+#: The share stood still where its mean ended less than this part of the walk
+#: further on. A pump that delivers the heat carries it on by the whole.
+ECHO_STILL = 0.5
+#: How far, as a log, the share may be from both of those, still where it began
+#: and carried on by the walk: further, the pump itself changed, and the walk
+#: begins again from there.
+ECHO_LOST = 0.12
 #: How far the share may leave the one it echoed at, as a log, before the
 #: finding is void: another pump, another control, or a wrong finding.
 ECHO_BAND = 0.07
 #: No fold moves the scale this far, as a log: somebody else set it.
 ECHO_JUMP = 0.06
+#: A draw this near the pump's maximum is the maximum: it would be the same at
+#: any ask above it, and says nothing of whether the pump follows.
+ECHO_FULL = 0.97
+#: The mean scale this near a clamp, as a log, has come to stand there.
+ECHO_EDGE = 0.01
+_LOW, _HIGH = math.log(COP_SCALE_MIN), math.log(COP_SCALE_MAX)
 
 
 @dataclass
@@ -39,34 +47,37 @@ class PlanEcho:
     """The watch: where the walk began, the running means, and what it found."""
 
     #: The running means of log scale and of log metered over asked, how many
-    #: rows they hold, and the last row's log scale.
+    #: rows they hold, and the log scale the last row left in force.
     scale: float = 0.0
     ratio: float = 0.0
     rows: int = 0
     last: float = 0.0
-    #: The mean scale where the walk began, None until ``ECHO_ROWS`` rows are in,
-    #: and the least and the most the mean share has been since.
+    #: The mean scale and the mean share where the walk began, None until ``ECHO_ROWS`` rows are in.
     began: float | None = None
-    low: float = 0.0
-    high: float = 0.0
+    share: float = 0.0
     #: The share the pump was found to echo the plan at; None: it was not.
     echo: float | None = None
     #: The scale owes the configured one, once: what was folded read the plan.
     restore_due: bool = False
-    #: A walk too short at a clamp was begun again from the configured scale, once.
+    #: A walk too short at a clamp sent the scale back to the configured one.
     reseeded: bool = False
 
-    def echoes(self, cop_scale: float, asked_kw: float, drawn_kw: float, install: InstallCapability) -> bool:
-        """Read one interval about to fold; True where its draw is the plan's echo.
+    def echoes(self, read_scale: float, in_force: float, asked_kw: float, drawn_kw: float, max_kw: float,
+               install: InstallCapability) -> bool:
+        """Read one interval about to fold, asked at ``read_scale``; True where its draw is the plan's echo.
 
         Never on an install that reads its heat or its COP. Where the plan
         writes the compressor's power itself it needs no finding out. Otherwise
         the walk is judged once it is ``ECHO_WALK`` long, or has met a clamp.
-        One that meets it after less than half of that says little: it starts
-        again from the configured scale, once, and is judged there next time."""
+        One that meets it after less than half of that says little: the scale
+        goes back to the configured one, and ``ECHO_ROWS`` intervals there tell
+        whether the share went with it. That is done once, and again only when a
+        whole walk has been judged since."""
         if install.reads_cop:
             return False
-        self._mean(math.log(cop_scale), math.log(drawn_kw / max(asked_kw, 1e-6)))
+        if drawn_kw >= ECHO_FULL * max_kw:
+            return self.echo is not None
+        self._mean(math.log(read_scale), math.log(in_force), math.log(drawn_kw / max(asked_kw, 1e-6)))
         if install.plan_writes_power():
             self.restore_due = self.restore_due or self.echo is None
             self.echo = self.ratio
@@ -74,30 +85,40 @@ class PlanEcho:
             if abs(self.ratio - self.echo) <= ECHO_BAND:
                 return True
             self._restart()
-        return self.rows >= ECHO_ROWS and self._judge(not COP_SCALE_MIN < cop_scale < COP_SCALE_MAX)
+        return self.rows >= ECHO_ROWS and self._judge()
 
-    def _judge(self, clamped: bool) -> bool:
+    def _judge(self) -> bool:
         """Begin a walk, or judge the one under way: True where it reads an echo, or starts again."""
-        if self.began is None:
-            self._begin()
-        self.low, self.high = min(self.low, self.ratio), max(self.high, self.ratio)
-        walked = abs(self.scale - (self.began or 0.0))
-        if clamped and not self.reseeded and walked < ECHO_WALK / 2.0:
+        began = self.scale if self.began is None else self.began
+        walked, moved = self.scale - began, self.ratio - self.share
+        if self.rows == ECHO_ROWS and self.began is not None:
+            return self._answered(walked)
+        if self.began is None or min(abs(moved), abs(moved - walked)) > ECHO_LOST:
+            self.began, self.share = self.scale, self.ratio
+            walked = moved = 0.0
+        clamped = not _LOW + ECHO_EDGE < self.scale < _HIGH - ECHO_EDGE
+        if clamped and not self.reseeded and abs(walked) < ECHO_WALK / 2.0:
             self.reseeded = self.restore_due = True
             self._restart()
+            self.began, self.share = self.scale, self.ratio
             return True
-        if walked < (ECHO_CLAMPED if clamped else ECHO_WALK):
+        if abs(walked) < (ECHO_WALK / 2.0 if clamped else ECHO_WALK):
             return False
-        if self.high - self.low > ECHO_STILL * walked:
-            self._begin()
+        self.reseeded = self.reseeded and clamped
+        return self._answered(walked)
+
+    def _answered(self, walked: float) -> bool:
+        """Close the walk: an echo where the share stood still, else a new walk from here."""
+        if (self.ratio - self.share) * walked >= ECHO_STILL * walked * walked:
+            self.began, self.share = self.scale, self.ratio
             return False
         self.echo, self.restore_due, self.began = self.ratio, True, None
         return True
 
-    def _mean(self, scale: float, ratio: float) -> None:
+    def _mean(self, scale: float, in_force: float, ratio: float) -> None:
         """Take one interval into both running means. Another hand set a scale that jumps: the watch
         starts over, and a finding that stands owes the configured scale again."""
-        if self.rows and abs(scale - self.last) > ECHO_JUMP:
+        if self.rows and abs(in_force - self.last) > ECHO_JUMP:
             if self.echo is None:
                 self._restart()
             self.restore_due = self.echo is not None
@@ -105,11 +126,7 @@ class PlanEcho:
         step = 1.0 / min(self.rows, ECHO_ROWS)
         self.scale += step * (scale - self.scale)
         self.ratio += step * (ratio - self.ratio)
-        self.last = scale
-
-    def _begin(self) -> None:
-        """Begin a walk at the means as they stand."""
-        self.began, self.low, self.high = self.scale, self.ratio, self.ratio
+        self.last = in_force
 
     def _restart(self) -> None:
         """Fresh means, no walk, no finding."""
@@ -126,10 +143,10 @@ class PlanEcho:
         raw = raw.get("echo") if isinstance(raw, dict) else None
         raw = raw if isinstance(raw, dict) else {}
         watch = cls(restore_due=raw.get("restore_due") is True, reseeded=raw.get("reseeded") is True)
-        kept = [finite_float(raw.get(k)) for k in ("scale", "ratio", "last", "low", "high", "rows")]
+        kept = [finite_float(raw.get(k)) for k in ("scale", "ratio", "last", "share", "rows")]
         figures = [v for v in kept if v is not None]
         if len(figures) == len(kept):
-            watch.scale, watch.ratio, watch.last, watch.low, watch.high = figures[:-1]
+            watch.scale, watch.ratio, watch.last, watch.share = figures[:-1]
             watch.rows = int(max(figures[-1], 0.0))
             watch.began, watch.echo = finite_float(raw.get("began")), finite_float(raw.get("echo"))
         return watch
