@@ -25,7 +25,7 @@ for two in (False, True):
             end = s
             for _q in range(2):
                 end = opt.model.simulate_step(end, 1.0, 0.0, 2.0, 0.0, 0.0, 0.25, source=HY._available_step(cfg) if burns else None)
-            pending = {"when": when, "diag": {"state": s, "planned": plan}, "reference_target": 21.0, "hybrid_basis": True, "hybrid_reason": reason, "hybrid_cost": 0.5}
+            pending = {"when": when, "diag": {"rain": 0.0, "state": s, "planned": plan}, "reference_target": 21.0, "hybrid_basis": True, "hybrid_reason": reason, "hybrid_cost": 0.5}
             more = (HY.ran(cfg, pending),) if hasattr(HY, "ran") else ()
             got = SH.settled(house, opt, pending, end, 0.5, 2.0, *more)
             plain = opt._compute_baseline_power(CALM, plain, 0.25, np.full(2, 21.0), start=plain)[1]

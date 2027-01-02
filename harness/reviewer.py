@@ -89,7 +89,7 @@ def one(job):
         for _ in range(2): pred=opt.model.simulate_step(pred,kw,x,wind,0.,y,.25,valve_target=vt,source=src)
         gas=a.run(kw,x,y,q/2,wind,*([] if kind=="mine" else [vt,src])) or 0.; b.run(tkw,x,y,q/2,wind)
         nx=float(O[k+1]); e,f=a.state(nx),b.state(nx); cop=opt.model.compute_cop(x)
-        pend={"when":when,"diag":{"state":s,"planned":{"electrical_power":kw,"outdoor_temp":x,"wind_speed":wind,"precipitation":0.,"solar_radiation":y,"external_heat_kw":0.,"humidity":None}},
+        pend={"when":when,"diag":{"rain":0.,"state":s,"planned":{"electrical_power":kw,"outdoor_temp":x,"wind_speed":wind,"precipitation":0.,"solar_radiation":y,"external_heat_kw":0.,"humidity":None}},
               "reference_target":goal,"reference_dhw_kw":WATER,"comfort_kw":0.,"steady_cop":cop,"power":kw+WATER,"spot_price":pr,"grid_fee":0.,"wood_heated":None,"valve_target":vt}
         so=opt
         if o.get("fuel") and gas>0: pend["fuel"]={"hybrid":[gas,GP]}
@@ -106,8 +106,10 @@ def one(job):
         tot["dh"]+=heat(e)-heat(s)-heat(f)+heat(t); tot["th"]+=heat(pred)-heat(s); tot["fuel"]+=gas*.5*GP; tot["gaskwh"]+=gas*.5; cops.append(cop); lows.append((s.room_temperature,t.room_temperature))
     each=tot["paid"]/tot["kwh"]/np.mean(cops); key=f"2026-{mon:02d}"
     row=L.build_savings_row(led,key,datetime(2026,mon+2,1,tzinfo=timezone.utc),hybrid_configured=bool(gas_on))
+    idle=row['savings_sek'] is None and row['heat_unseen']  # the month states none; what it would have said stands here
+    if row['savings_sek'] is None: row={**row,'savings_sek':row['baseline_sek']-row['actual_sek']-(tot['fuel'] if gas_on else 0.)}
     truth=tot["twin"]-tot["paid"]+tot["dh"]*each-tot["fuel"]; today=tot["today"]-tot["paid"]+tot["th"]*each-tot["fuel"]; R=np.array(lows)
-    return f"{name:34s} bill {tot['paid']:7.1f} fuel {tot['fuel']:6.1f} true {truth:7.1f} | shown {row['savings_sek']:7.1f} off {row['savings_sek']-truth:+7.1f} ({100*(row['savings_sek']-truth)/tot['paid']:+5.1f}% of bill) | today off {today-truth:+7.1f} | room {R[:,0].mean():.1f} twin {R[:,1].mean():.1f} gap {led.reference_house['gap']['room_temperature']:+.1f} gas {tot['gaskwh']:.0f} vt {min(vts or [0]):.0f}..{max(vts or [0]):.0f}"
+    return f"{name:34s} bill {tot['paid']:7.1f} fuel {tot['fuel']:6.1f} true {truth:7.1f} | shown {row['savings_sek']:7.1f} off {row['savings_sek']-truth:+7.1f}{' NONE STATED' if idle else ''} ({100*(row['savings_sek']-truth)/tot['paid']:+5.1f}% of bill) | today off {today-truth:+7.1f} | room {R[:,0].mean():.1f} twin {R[:,1].mean():.1f} gap {led.reference_house['gap']['room_temperature']:+.1f} gas {tot['gaskwh']:.0f} vt {min(vts or [0]):.0f}..{max(vts or [0]):.0f}"
 
 W={"opens":23.}
 SETS={
@@ -132,5 +134,5 @@ SETS={
    ("1z 500 l manual (null)",{"buffer_tank_volume":500.,"mixing_valve_mode":"manual"})) for f in(False,True) if not(f and "null" in n)],
 }
 if __name__=="__main__":
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as ex:
         for r in ex.map(one,[j for a in sys.argv[1:] for j in SETS[a]]): print(r,flush=True)
