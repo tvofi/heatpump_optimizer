@@ -32,7 +32,6 @@ import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any, Iterable, Mapping, TypedDict
-from weakref import WeakKeyDictionary
 
 import aiohttp
 import numpy as np
@@ -215,8 +214,45 @@ class PriceShapeModel:
     residual_var: list[list[float]] = field(
         default_factory=lambda: [[0.0] * HOURS_PER_DAY for _ in range(2)]
     )
+    #: ``price_now``'s held day: the list, date and fee it was read for.
+    _day: tuple[list[dict[str, Any]], date, float, np.ndarray] | None = field(
+        default=None, repr=False, compare=False)
 
     # -- learning -----------------------------------------------------------
+
+    def price_now(
+        self, current: float | None, entries: list[dict[str, Any]], now: datetime,
+        fee_at: Any, local_fn: Any = None,
+    ) -> PriceNow:
+        """``current``, and where it sits among today's published all-in prices.
+
+        The share of the day's quarter-hours that are cheaper, plus half the
+        share that cost the same; the day's cheapest reads 0, so one long
+        cheap stretch is cheap and a flat day is never dear. ``fee_at`` gives
+        the fee ``current`` was built with. ``None`` without a current price
+        or a published price from local midnight on. The day is held for one
+        price list, date and fee: the cycle asks several times.
+        """
+        if current is None:
+            return {"current_price": None, "price_day_rank": None}
+        today, fee_now = now.date(), fee_at(now) or 0.0
+        held = self._day
+        if held is None or held[0] is not entries or held[1:3] != (today, fee_now):
+            midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            steps = [
+                at for at in utc_step_starts(midnight, 100, timedelta(minutes=15), 0)
+                if at.date() == today
+            ]
+            known = known_prices_for(entries, steps, local_fn)
+            day = np.array([spot + (fee_at(at) or 0.0) for spot, at in zip(known, steps)])
+            held = self._day = (entries, today, fee_now, day)
+        day = held[3]
+        if not day.size:
+            return {"current_price": current, "price_day_rank": None}
+        same = np.isclose(day, current, rtol=0.0, atol=1e-9)
+        cheapest = current <= float(day.min()) + 1e-9
+        rank = 0.0 if cheapest else float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
+        return {"current_price": current, "price_day_rank": rank}
 
     def observe_day(self, when: datetime, hourly_prices: list[float]) -> bool:
         """Fold one complete day of hourly prices into the shape.
@@ -839,44 +875,6 @@ def known_prices_for(
 class PriceNow(TypedDict):
     current_price: float | None
     price_day_rank: float | None
-
-
-#: The day's all-in prices per coordinator, rebuilt for a new list, date or fee.
-_DAY_PRICES: WeakKeyDictionary[Any, tuple[list[dict[str, Any]], date, float, np.ndarray]] = WeakKeyDictionary()
-
-
-def price_now(
-    owner: Any, current: float | None, entries: list[dict[str, Any]], now: datetime,
-    fee_at: Any, local_fn: Any = None,
-) -> PriceNow:
-    """``current``, and where it sits among today's published all-in prices.
-
-    The rank is the share of the day's quarter-hours that are cheaper, plus
-    half the share that cost the same; the day's cheapest price reads 0, so
-    one long cheap stretch is cheap and a flat day is never dear. ``fee_at``
-    gives the fee the current price was built with, at an instant. ``None``
-    without a current price or a published price from local midnight on.
-    """
-    if current is None:
-        return {"current_price": None, "price_day_rank": None}
-    today, fee_now = now.date(), fee_at(now) or 0.0
-    held = _DAY_PRICES.get(owner)
-    if held is None or held[0] is not entries or held[1:3] != (today, fee_now):
-        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        steps = [
-            at for at in utc_step_starts(midnight, 100, timedelta(minutes=15), 0)
-            if at.date() == today
-        ]
-        known = known_prices_for(entries, steps, local_fn)
-        day = np.array([spot + (fee_at(at) or 0.0) for spot, at in zip(known, steps)])
-        held = _DAY_PRICES[owner] = (entries, today, fee_now, day)
-    day = held[3]
-    if not day.size:
-        return {"current_price": current, "price_day_rank": None}
-    same = np.isclose(day, current, rtol=0.0, atol=1e-9)
-    cheapest = current <= float(day.min()) + 1e-9
-    rank = 0.0 if cheapest else float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
-    return {"current_price": current, "price_day_rank": rank}
 
 
 def covers_now(

@@ -15825,7 +15825,7 @@ R.check(
 R.section("R13-BLUEPRINTS: each blueprint reads what the integration publishes")
 import yaml as _r13b_yaml  # noqa: E402
 from heatpump_optimizer import manual_plan as _r13b_mp  # noqa: E402
-from heatpump_optimizer.price_model import price_now as _r13b_price_now  # noqa: E402
+from heatpump_optimizer.price_model import PriceShapeModel as _R13bModel  # noqa: E402
 
 try:
     from jinja2.nativetypes import NativeEnvironment as _r13b_Env
@@ -15877,12 +15877,8 @@ def _r13b_render(text, **ctx):
 
 
 
-class _R13bOwner:
-    """A coordinator as the day cache sees it: something to hold its day on."""
-
-
 def _r13b_rank(current, rows, now, fee_at):
-    return _r13b_price_now(_R13bOwner(), current, rows, now, fee_at)["price_day_rank"]
+    return _R13bModel().price_now(current, rows, now, fee_at)["price_day_rank"]
 
 
 # -- the price the day is at ------------------------------------------------
@@ -15913,9 +15909,9 @@ R.check(
     _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda at: 1.0) == 0.75,
     "fee not applied",
 )
-_r13b_held = _R13bOwner()
+_r13b_held = _R13bModel()
 _r13b_moved = tuple(
-    _r13b_price_now(_r13b_held, 2.0, rows, _r13b_noon, _r13b_no_fee)["price_day_rank"]
+    _r13b_held.price_now(2.0, rows, _r13b_noon, _r13b_no_fee)["price_day_rank"]
     for rows in (_r13b_rows, _r13b_rows, [{"starts_at": r["starts_at"], "total": 2.0} for r in _r13b_rows])
 )
 R.check(
