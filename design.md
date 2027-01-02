@@ -81,7 +81,7 @@ Real coordinator, every entity; `spike/matrix.py`. Houses: one zone, two zones, 
 
 Tank and second source without a valve change none of these by more than 0.4 K; the coldest tank water moves by 0.00 K in all 36.
 
-Turned 1.5 K down: 0.0 K in most, at most 0.33 K cooler, cost -0.2 to +0.3: these plans already ride under the target by evening.
+Turned 1.5 K down: no room moves in 30 of the 36, by 0.01 to 0.33 K cooler in five, and 0.36 K *warmer* in one (rooms, tank, second source: another plan of nearly the same score); cost -1.6 to +0.4. These plans already ride under the target by evening.
 
 | question | round 1 | now |
 |---|---|---|

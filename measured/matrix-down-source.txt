@@ -1,0 +1,18 @@
+one+source                   19-22h 19.72/19.72 -> 19.72/19.72 | top 20.60/20.60 | cost -0.1 on 21 | saving 10 -> 9 | tank low +0.00 | valve None | as
+one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | top 21.23/21.23 | cost +0.0 on 31 | saving -2 -> -2 | tank low +0.00 | valve None | a
+one+written+source           19-22h 20.51/20.51 -> 20.51/20.51 | top 20.72/20.72 | cost -0.1 on 25 | saving 1 -> 0 | tank low +0.00 | valve 21.0 | ask
+two+source                   19-22h 18.90/20.12 -> 18.90/20.12 | top 21.22/20.60 | cost -0.0 on 18 | saving 7 -> 9 | tank low +0.00 | valve None | ask
+two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | top 21.28/21.20 | cost +0.1 on 25 | saving -0 -> 0 | tank low +0.00 | valve None | as
+two+written+source           19-22h 21.01/20.71 -> 21.01/20.71 | top 21.16/20.89 | cost -1.6 on 24 | saving 1 -> 1 | tank low +0.00 | valve 21.0 | ask
+rooms+source                 19-22h 19.07/18.69/18.57 -> 18.95/18.61/18.52 | top 25.90/20.38/20.36 | cost -0.0 on 23 | saving 16 -> 18 | tank low +0.0
+rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.67/21.55/20.52 | cost +0.0 on 23 | saving 1 -> 1 | tank low +0.00 
+rooms+written+source         19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.52/21.39/20.50 | cost -1.4 on 24 | saving 1 -> 2 | tank low +0.00 
+one+tank+source              19-22h 19.72/19.72 -> 19.72/19.72 | top 20.60/20.60 | cost +0.0 on 24 | saving 11 -> 11 | tank low +0.00 | valve None | a
+one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | top 21.23/21.23 | cost +0.0 on 34 | saving -0 -> -1 | tank low +0.00 | valve None | a
+one+written+tank+source      19-22h 20.51/20.51 -> 20.51/20.51 | top 20.72/20.72 | cost +0.0 on 28 | saving 2 -> 2 | tank low +0.00 | valve 21.0 | ask
+two+tank+source              19-22h 18.90/20.12 -> 18.90/20.12 | top 21.23/20.60 | cost +0.0 on 21 | saving 8 -> 11 | tank low +0.00 | valve None | as
+two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | top 21.28/21.20 | cost +0.0 on 30 | saving 1 -> 1 | tank low +0.00 | valve None | ask
+two+written+tank+source      19-22h 21.01/20.71 -> 21.01/20.71 | top 21.13/20.87 | cost +0.0 on 24 | saving 3 -> 3 | tank low +0.00 | valve 21.0 | ask
+rooms+tank+source            19-22h 18.78/18.53/18.46 -> 19.15/18.75/18.61 | top 25.91/20.40/20.37 | cost +0.4 on 26 | saving 17 -> 19 | tank low +0.0
+rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.67/21.55/20.52 | cost +0.1 on 27 | saving 2 -> 2 | tank low +0.00 
+rooms+written+tank+source    19-22h 22.19/21.13/20.40 -> 22.19/21.13/20.40 | top 22.46/21.32/20.46 | cost +0.2 on 26 | saving 3 -> 3 | tank low +0.00 
