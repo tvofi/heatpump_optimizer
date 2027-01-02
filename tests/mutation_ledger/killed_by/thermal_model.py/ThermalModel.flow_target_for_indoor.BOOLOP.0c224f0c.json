@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_target_for_indoor BOOLOP 0c224f0c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        p = replace(self.params, emitters_rated=True) if nameplate and self.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES else self.params",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`p = replace(self.params, emitters_rated=True) if nameplate or self.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES else self.params`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

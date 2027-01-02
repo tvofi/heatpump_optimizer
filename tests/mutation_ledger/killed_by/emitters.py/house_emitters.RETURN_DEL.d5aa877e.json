@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:house_emitters RETURN_DEL d5aa877e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return _cache_put(_HOUSE_CACHE, key, house._replace(stiffness=stiffness, air=air))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

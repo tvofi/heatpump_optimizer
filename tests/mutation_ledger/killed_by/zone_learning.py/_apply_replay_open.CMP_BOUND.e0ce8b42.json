@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:_apply_replay_open CMP_BOUND e0ce8b42",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        zone_water_moves=tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`zone_water_moves=tuple((g.group_id, c >= 0.0) for g, c in zip(params.zone_groups, known)),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
