@@ -1,0 +1,9 @@
+-10.0 C, radiators over floor valve_upper_direct_slab: reference ends upper 20.61 lower 23.59, 79.7 kWh; plan's mean upper 17.94 lower 20.17, 58.6 kWh, saving shown 38.4 %
+-10.0 C, radiators over floor single_tank_valve : reference ends upper 20.61 lower 23.59, 79.7 kWh; plan's mean upper 17.95 lower 20.15, 58.3 kWh, saving shown 37.4 %
+-10.0 C, floor over radiators single_tank_valve : reference ends upper 21.77 lower 20.79, 79.9 kWh; plan's mean upper 18.75 lower 18.32, 55.0 kWh, saving shown 41.3 %
+-10.0 C, radiators over radiators single_tank_valve : reference ends upper 20.71 lower 21.84, 93.6 kWh; plan's mean upper 18.15 lower 19.08, 60.1 kWh, saving shown 40.8 %
+-10.0 C, floor over floor single_tank_valve : reference ends upper 20.91 lower 21.96, 71.5 kWh; plan's mean upper 18.36 lower 19.26, 43.4 kWh, saving shown 44.3 %
+ 0.0 C, radiators over floor valve_upper_direct_slab: reference ends upper 20.73 lower 22.83, 33.8 kWh; plan's mean upper 18.67 lower 20.21, 21.6 kWh, saving shown 50.3 %
+ 0.0 C, radiators over floor single_tank_valve : reference ends upper 20.73 lower 22.83, 33.8 kWh; plan's mean upper 18.60 lower 20.09, 20.6 kWh, saving shown 50.9 %
+ 0.0 C, floor over radiators single_tank_valve : reference ends upper 21.64 lower 20.86, 33.1 kWh; plan's mean upper 19.20 lower 18.88, 20.1 kWh, saving shown 46.7 %
+ 0.0 C, radiators over radiators single_tank_valve : reference ends upper 20.81 lower 21.56, 40.0 kWh; plan's mean upper 18.67 lower 19.28, 23.7 kWh, saving shown 51.9 %

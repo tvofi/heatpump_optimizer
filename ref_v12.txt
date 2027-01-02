@@ -1,0 +1,14 @@
+-10.0 C, radiators over floor valve_upper_direct_slab: reference ends upper 21.24 lower 20.95, 70.4 kWh; plan's mean upper 19.07 lower 19.53, 49.5 kWh, saving shown 42.5 %
+-10.0 C, radiators over floor single_tank_valve : reference ends upper 21.24 lower 20.95, 70.4 kWh; plan's mean upper 19.09 lower 19.48, 48.2 kWh, saving shown 42.7 %
+-10.0 C, floor over radiators single_tank_valve : reference ends upper 20.90 lower 22.72, 72.0 kWh; plan's mean upper 18.49 lower 19.69, 50.9 kWh, saving shown 44.0 %
+-10.0 C, radiators over radiators single_tank_valve : reference ends upper 20.73 lower 21.54, 70.4 kWh; plan's mean upper 18.96 lower 19.66, 55.7 kWh, saving shown 40.5 %
+-10.0 C, floor over floor single_tank_valve : reference ends upper 20.92 lower 21.66, 70.9 kWh; plan's mean upper 18.56 lower 19.34, 44.7 kWh, saving shown 44.8 %
+ 0.0 C, radiators over floor valve_upper_direct_slab: reference ends upper 21.15 lower 20.97, 32.5 kWh; plan's mean upper 19.82 lower 20.52, 24.6 kWh, saving shown 47.6 %
+ 0.0 C, radiators over floor single_tank_valve : reference ends upper 21.15 lower 20.97, 32.5 kWh; plan's mean upper 19.91 lower 20.27, 23.2 kWh, saving shown 46.4 %
+ 0.0 C, floor over radiators single_tank_valve : reference ends upper 20.93 lower 22.14, 33.2 kWh; plan's mean upper 19.47 lower 20.27, 25.5 kWh, saving shown 48.1 %
+ 0.0 C, radiators over radiators single_tank_valve : reference ends upper 20.82 lower 21.36, 32.4 kWh; plan's mean upper 19.63 lower 20.10, 26.4 kWh, saving shown 46.8 %
+ 0.0 C, floor over floor single_tank_valve : reference ends upper 20.95 lower 21.44, 32.7 kWh; plan's mean upper 19.77 lower 20.34, 24.0 kWh, saving shown 49.3 %
+plan at -12.0, tank at most 38.0: 46.5 kWh, 31 of 96 steps at full power, room at 12 and 24 h 20.68 19.16, tank highest 35.0, told []
+plan at -12.0, tank at most 60.0: 46.5 kWh, 31 of 96 steps at full power, room at 12 and 24 h 20.68 19.16, tank highest 35.0, told []
+plan at 0.0, tank at most 38.0: 20.8 kWh, 0 of 96 steps at full power, room at 12 and 24 h 21.09 20.71, tank highest 38.0, told []
+plan at 0.0, tank at most 60.0: 20.8 kWh, 3 of 96 steps at full power, room at 12 and 24 h 21.14 20.69, tank highest 43.1, told []

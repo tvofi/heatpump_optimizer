@@ -1,0 +1,4 @@
+zones second zone 16.0 C: shift at each 10 days [-0.4, -1.2, -1.8, -2.4, -3.2, -3.8], resets 0, comfortable days 1, last day 2027-01-29, open day's worst margin 2.0, zones read [21.0, 16.0], lower floor 21.0
+zones second zone 21.0 C: shift at each 10 days [-0.4, -0.98, -1.38, -1.78, -2.18, -2.78], resets 0, comfortable days 0, last day 2027-01-29, open day's worst margin 2.0, zones read [21.0, 21.0], lower floor 21.0
+floors second zone 16.0 C: shift at each 10 days [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], resets 0, comfortable days 0, last day 2027-01-29, open day's worst margin -3.0, zones read None, lower floor 16.0
+floors second zone 21.0 C: shift at each 10 days [-0.6, -1.0, -1.4, -1.8, -2.39, -2.79], resets 0, comfortable days 2, last day 2027-01-29, open day's worst margin 2.0, zones read None, lower floor 21.0
