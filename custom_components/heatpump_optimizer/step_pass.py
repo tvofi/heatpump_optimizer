@@ -42,7 +42,7 @@ class SupplyWiring:
     row: Callable[[], Awaitable[Any]] | None = None
     #: The cycle's hand-back, where a cycle is in flight (``coordinator._async_owed_back``).
     owed_back: Callable[[], Awaitable[None]] | None = None
-    #: Whether frequency control has a pump in the other duty than the step's (:func:`.pump_arbiter.barred`), which the tail then corrects.
+    #: Whether a pump in the other duty (:func:`.pump_arbiter.barred`), or a standing space pump while the house is heated (:func:`.pump_arbiter.heats_house`), owes a tail.
     kept: Callable[[], bool] = lambda: False
 
 
@@ -66,7 +66,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
     """The minute pass, in the cycle's own order (ADR-R13-002): the row, the supply, the tail.
 
     A hand-back owed while a cycle is in flight comes first. The row cuts a new step's action (:func:`.pump_arbiter._cut_step`). The tail
-    (:func:`_step_writes`) runs for a new step, a write owed or a pump in the other duty. A pass that finds a row under way
+    (:func:`_step_writes`) runs for a new step, a write owed or a kept pass (``wiring.kept``). A pass that finds a row under way
     goes past it, and one that finds a tail ends there, so passes never queue.
 
     The cycle writes once per interval, so a step change would otherwise reach the pump up to one interval late (#2492).
@@ -117,8 +117,8 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
 
 async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, **tail: Any) -> bool:
     """Under ``tail_lock``: where :func:`.pump_arbiter.step_gate` holds, re-cut a new step's action and run the tail;
-    stamp the step either way. An experiment keeps its action, and has the tail run only for a write owed or a pump in the
-    other duty. False where nothing ran: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
+    stamp the step either way. An experiment keeps its action, and has the tail run only for a write owed or a
+    kept pass. False where nothing ran: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
     cuts, kept = step_gate(inp, now), wiring.kept()
     late = held.step_pending or kept

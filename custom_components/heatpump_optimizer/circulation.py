@@ -159,6 +159,14 @@ def forget_stop(entry: HeatPumpOptimizerConfigEntry) -> None:
     held.tank, held.alone = pump_schedule.TankStop(), False
 
 
+def space_stands(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str | None) -> bool:
+    """Whether ``entity_id`` stands off for a cause other than the tank stop or a person's switch-off."""
+    if not entity_id or _standing(entry).alone or _reading(hass, entity_id) != 0.0:
+        return False
+    told = commanded(entry).get(entity_id)
+    return told is None or told.written != 1.0
+
+
 @dataclass(frozen=True)
 class SpaceFacts:
     """What one pass knows of the space pump."""

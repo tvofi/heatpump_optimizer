@@ -5275,8 +5275,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         step_pass.note_supply(pump_arbiter.state_for(self), step_pass.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
             self._cut_action, functools.partial(self._async_step_tail, True), functools.partial(_async_row, self), functools.partial(_async_owed_back, self),
-            lambda: self._freq_mode() == FREQ_MODE_CONTROL
-            and pump_arbiter.barred(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)), on, asked)
+            lambda: self._freq_mode() == FREQ_MODE_CONTROL and pump_arbiter.barred(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)
+            or pump_arbiter.heats_house(self) and circulation.space_stands(self.hass, self.entry, _space_pump_to_drive(self))), on, asked)
 
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""

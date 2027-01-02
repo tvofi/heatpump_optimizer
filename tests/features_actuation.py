@@ -14106,4 +14106,114 @@ R.check("null control: the pump runs on a step that gives the house heat, and on
         "does, the house is cold or nothing reads it", set(_sp_runs.values()) == {"turn_on"}, f"{_sp_runs}")
 
 
+# R13-SEAM-STEP-PASS (F1): when the hot-water lease lapses inside a step, the minute pass wakes the tail so the space
+# pump starts in that minute; and _space_facts passes heats_house(coord) as served=.
+def _sp_lapse_circ():
+    """Drive a hot-water lease lapse inside a step through step_pass.supply_tick on the real coordinator."""
+    async def _run():
+        t0, options = _TS_T0, ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling"]
+        def _num(v, lo, hi, st, u):
+            return FakeState(v, unit=u, last_updated=t0 - timedelta(hours=2), attributes={"min": lo, "max": hi, "step": st})
+        hass = FakeHass({
+            "switch.hp": FakeState("off", last_updated=t0 - timedelta(hours=2)),
+            "switch.circ": FakeState("off"),
+            "select.mode": FakeState("Heating", last_updated=t0 - timedelta(hours=2), attributes={"options": options}),
+            "number.dhw": _num("50", 25, 65, 1, "°C"), "number.space": _num("35", 20, 63, 0.5, "°C"),
+            "sensor.tank": FakeState("47", unit="°C"), "sensor.indoor": FakeState("20.6", unit="°C"),
+            "sensor.outdoor": FakeState("4.0", unit="°C"), "sensor.power": FakeState("0.05", unit="kW"),
+        })
+        def _put(e, text):
+            s = hass.states.get(e)
+            f = FakeState(text, last_updated=_ca_dt.utcnow(), attributes=s.attributes)
+            f.last_changed = _ca_dt.utcnow() if text != s.state else s.last_changed
+            hass.states.set(e, f)
+        async def _call(_domain, service, data=None, **_k):
+            e = (data or {}).get("entity_id")
+            v = (data or {}).get("option", (data or {}).get("value", (data or {}).get("temperature", service)))
+            if e and hass.states.get(e) is not None:
+                _put(e, {"turn_on": "on", "turn_off": "off"}.get(service, str(v)))
+        hass.services.async_call = _call
+        entry = FakeEntry(data={
+            "price_source": "entity", "price_entity": "sensor.prices", "weather_entity": "weather.home", "frost_hold": False,
+            "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": "select.mode",
+            "space_circulation_pump_entity": "switch.circ", "dhw_setpoint_entity": "number.dhw",
+            "space_setpoint_entity": "number.space", "space_setpoint_unit": "flow", "dhw_temp_entity": "sensor.tank",
+            "dhw_tank_volume": 200.0, "dhw_setpoint": 50.0, "indoor_temp_entity": "sensor.indoor",
+            "outdoor_temp_entity": "sensor.outdoor", "heat_pump_power_entity": "sensor.power",
+            "heat_pump_min_power": 1.0, "heat_pump_max_power": 4.0, "staleness_watchdog_enabled": False,
+            "mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0, "buffer_tank_volume": 0.0,
+            "dhw_enabled": True, "pump_duty_mode": "control",
+        }, entry_id=f"sp_lapse_{next(_R11AR_IDS)}")
+        coord = Coord(hass, entry)
+        entry.runtime_data, coord._mode = coord, "auto"
+        plan = coord._optimization_result = _r11ar_plan("d" * 96, t0)
+        plan.room_temp_trajectory = [21.0] * 97
+        plan.displace_schedule = [0.0] * 96
+        held = _ca_pa.state_for(coord)
+        out = {}
+        try:
+            _ca_dt.freeze(t0 + timedelta(seconds=20))
+            await coord._update_current_state()
+            coord._last_optimization = _ca_dt.now()
+            coord._cut_action()
+            await coord._apply_action()
+            async with held.tail_lock:
+                await held.run_tail(coord._async_step_tail)
+            # Step 8 starts at minute 120; keep the plan fresh and place dhw_since so the 90-minute lease holds at 121 and lapses at 122.
+            _ca_dt.freeze(t0 + timedelta(minutes=120, seconds=20))
+            coord._last_optimization = _ca_dt.now()
+            held.dhw_since = t0 + timedelta(minutes=31, seconds=20)
+            _put("sensor.power", "2.4")
+            await _step_pass.supply_tick(held, held.wiring, _ca_dt.now())
+            for minute in (121, 122):
+                _ca_dt.freeze(t0 + timedelta(minutes=minute, seconds=20))
+                await _step_pass.supply_tick(held, held.wiring, _ca_dt.now())
+                out[minute] = (hass.states.get("select.mode").state, hass.states.get("switch.circ").state, _ca_pa.heats_house(coord))
+            return out
+        finally:
+            _ca_dt.freeze(None)
+    return _ca_run(_run())
+
+
+_sp_lapse = _sp_lapse_circ()
+R.check("when the hot-water lease lapses inside a step, the minute pass runs the tail and starts the space circulation pump in that minute",
+        _sp_lapse == {121: ("DHW (Hot Water)", "off", False), 122: ("Heating + DHW", "on", True)}, f"{_sp_lapse!r}")
+
+_sp_served_sw = dict(heat_pump_switch_entity="switch.hp", pump_duty_mode="control", states={"sensor.indoor": FakeState("22.0", unit="°C"), "switch.hp": FakeState("on")})
+_sp_served = {
+    label: _sp_circ(f"served_{i}", duty="d", before=lambda c, d=duty: setattr(_ca_pa.state_for(c), "served", SimpleNamespace(duty=d)), **_sp_served_sw)
+    for i, (label, duty) in enumerate((("space served", "space"), ("dhw served", "dhw")))
+}
+R.check("_space_facts passes heats_house as served=: on a hot-water step serving heating the space pump turns on; null control: serving hot water turns it off",
+        _sp_served == {"space served": "turn_on", "dhw served": "turn_off"}, f"{_sp_served!r}")
+
+def _sp_stands_edges():
+    out = {}
+    for label, state, written, alone, entity in (
+        ("none configured", "off", 0.0, False, None),
+        ("running", "on", 0.0, False, "switch.circ"),
+        ("unavailable", "unavailable", 0.0, False, "switch.circ"),
+        ("tank stop", "off", 0.0, True, "switch.circ"),
+        ("person switched off", "off", 1.0, False, "switch.circ"),
+        ("never commanded", "off", None, False, "switch.circ"),
+        ("commanded off", "off", 0.0, False, "switch.circ"),
+    ):
+        hass = FakeHass({"switch.circ": FakeState(state)})
+        entry = FakeEntry(data={}, entry_id=f"sp_st_{next(_R11AR_IDS)}")
+        _ts_circ._standing(entry).alone = alone
+        if written is not None:
+            _ts_circ.commanded(entry)["switch.circ"] = _ts_circ.Standing(written=written)
+        out[label] = _ts_circ.space_stands(hass, entry, entity)
+    return out
+
+
+_sp_st = _sp_stands_edges()
+_SP_ST = {
+    "none configured": False, "running": False, "unavailable": False, "tank stop": False,
+    "person switched off": False, "never commanded": True, "commanded off": True,
+}
+R.check("circulation.space_stands is true only when a configured pump stands off with no tank stop and no standing on command",
+        _sp_st == _SP_ST, f"{_sp_st!r}")
+
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
