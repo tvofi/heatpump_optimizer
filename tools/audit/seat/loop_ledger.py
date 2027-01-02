@@ -20,12 +20,17 @@ set-field` repair) or when no target roster is loaded; `--round N` narrows the
 refusal check to round N while `names` still spans all loaded rosters.
 
 WHICH GROUPS OWE WHICH FIELDS (`owed`):
-  an escape (`is_escape`: source outside, or a hotfix or bug group whose files
-  include custom_components/; scorecard line E's two sets) owes found_by,
+  an escape (`is_escape`: source outside, a hotfix or bug group touching
+  custom_components/, or a source user group touching custom_components/ with
+  kind defect, fix or none and found_by of owner or outside, excluding any
+  group carrying `escape: false`; scorecard line E's two sets) owes found_by,
   owned_by and caused_by; any other hotfix group (roster_lib.is_hotfix) owes
   found_by and caused_by (card P7); a group with an `rca` record owes caused_by,
   family and cm_kind (card L1). A field present but outside its vocabulary is
-  unrecorded.
+  unrecorded. While a source user group of kind defect or fix carries neither
+  an admissible found_by nor `escape: false`, `escapes` reads
+  `escapes unread (N groups of kind defect or fix from a user carry no found_by)`
+  and not a number (`scorecard.user_escape_unread`).
 
 PERIODS: each roster is one round (its file's N). A week is the ISO week of
 the commit that last wrote the group's `"group":` line (`git blame` at the
@@ -113,7 +118,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script'
 import roster_lib  # noqa: E402
 import round_metrics  # noqa: E402  the producer of --runs's directory: its reader and clock
 import topic_grammar  # noqa: E402  the merge-subject grammar's one owner, shared with round_metrics and merge_train
-from scorecard import escape_sets  # noqa: E402  line E's two sets are the escapes
+from scorecard import escape_sets, user_escape_unread  # noqa: E402  line E's two sets are the escapes
 
 ESCAPE_FIELDS = ("found_by", "owned_by", "caused_by")
 HOTFIX_FIELDS = ("found_by", "caused_by")
@@ -130,8 +135,13 @@ _GROUP_LINE = re.compile(r'^\s*"group":\s*"([^"]+)"')
 
 
 def is_escape(g: dict) -> bool:
-    """Scorecard line E's two sets: an outside group, or a hotfix or bug group touching the product."""
+    """Scorecard line E's two sets (`scorecard.escape_sets`)."""
     return any(escape_sets([g]))
+
+
+def found_by_ok(g: dict) -> bool:
+    """Whether `g` carries an admissible `found_by` word (`roster_lib.convergence_why`)."""
+    return roster_lib.recorded(g, ("found_by",), ())
 
 
 def owed(g: dict) -> tuple:
@@ -161,9 +171,12 @@ def unrecorded(groups: list, names, root=None) -> list[tuple[str, tuple[str, ...
     return out
 
 
+def _shown(gap: list) -> str:
+    return ", ".join(gap[:SHOWN]) + (" ..." if len(gap) > SHOWN else "")
+
+
 def _unread(what: str, gap: list, n: int) -> str:
-    shown = ", ".join(gap[:SHOWN]) + (" ..." if len(gap) > SHOWN else "")
-    return f"{what} unread ({len(gap)} of {n} owing groups unrecorded: {shown})"
+    return f"{what} unread ({len(gap)} of {n} owing groups unrecorded: {_shown(gap)})"
 
 
 def _counts(c: collections.Counter) -> str:
@@ -197,9 +210,17 @@ def reads(groups: list, every: list) -> list[str]:
     esc = [g for g in groups if is_escape(g)]
     out = []
     gap = _gap(esc, ("found_by", "owned_by"), names)
-    out.append(_unread("escapes", gap, len(esc)) if gap else
-               f"escapes {len(esc)} by found_by {_counts(collections.Counter(g['found_by'] for g in esc))} "
-               f"by owned_by {_counts(collections.Counter(g['owned_by'] for g in esc))}")
+    ugap = user_escape_unread(groups, found_ok=found_by_ok)
+    if ugap:
+        why = f"{len(ugap)} groups of kind defect or fix from a user carry no found_by"
+        if gap:
+            why += f"; {len(gap)} of {len(esc)} owing groups unrecorded: {_shown(gap)}"
+        out.append(f"escapes unread ({why})")
+    elif gap:
+        out.append(_unread("escapes", gap, len(esc)))
+    else:
+        out.append(f"escapes {len(esc)} by found_by {_counts(collections.Counter(g['found_by'] for g in esc))} "
+                   f"by owned_by {_counts(collections.Counter(g['owned_by'] for g in esc))}")
     gap = _gap(esc, ("caused_by",), names)
     if gap:
         out.append(_unread("injected", gap, len(esc)))
@@ -1217,6 +1238,12 @@ MUTANTS = {
     "main: shallow exit": ('return 2 if got.get("refused") else 0', "return 0", "propose: a shallow clone is refused"),
     "main round positive": ("if a.round is not None and a.round < 1:", "if False:",
                             "CLI --round < 1 is refused"),
+    "user escape unread branch": ("    if ugap:\n", "    if False:\n",
+                                  "user escapes: defect or fix without found_by or escape: false"),
+    "user escape found_by_ok": ("found_ok=found_by_ok", "found_ok=None",
+                                "user escapes: inadmissible found_by counts as missing found_by"),
+    "user escape unread with gap": ('        if gap:\n            why += ', '        if False:\n            why += ',
+                                    "user escapes: both missing found_by and missing owned_by appear in unread"),
 }
 _MUTANT_RUN = ("import runpy, sys; p, *dirs = sys.argv[1:]; sys.path[:0] = dirs; "
                "sys.argv = [p, '--self-test', '--no-mutants']; runpy.run_path(p, run_name='__main__')")
@@ -1359,6 +1386,40 @@ def self_test(mutants: bool = True) -> int:
         _self_test_reds(check, Path(tmp), repo)
         _self_test_close(check, Path(tmp))
         _self_test_bugs(check, Path(tmp))
+        u_d = {"group": "U-DEF", "source": "user", "kind": "defect", "files": ["custom_components/a.py"],
+               "found_by": "owner", "owned_by": "D1"}
+        u_f = {"group": "U-FIX", "source": "user", "kind": "fix", "files": ["custom_components/b.py"],
+               "found_by": "outside", "owned_by": "D2"}
+        u_n = {"group": "U-NONE", "source": "user", "files": ["custom_components/c.py"],
+               "found_by": "owner", "owned_by": "D3"}
+        u_feat = {"group": "U-FEAT", "source": "user", "kind": "feature", "files": ["custom_components/f.py"]}
+        u_feat_o = {**u_feat, "group": "U-FEAT-O", "found_by": "owner"}
+        u_no = {"group": "U-NO-ESC", "source": "user", "kind": "defect", "files": ["custom_components/d.py"], "escape": False}
+        u_rev = {"group": "U-REV", "source": "user", "kind": "defect", "files": ["custom_components/e.py"], "found_by": "reviewer"}
+        check("user escapes: defect, fix, and kind-none touching product with owner or outside count; feature and escape: false stay out",
+              reads([u_d, u_f, u_n, u_feat, u_feat_o, u_no, u_rev],
+                    [u_d, u_f, u_n, u_feat, u_feat_o, u_no, u_rev])[0]
+              == "escapes 3 by found_by {outside: 1, owner: 2} by owned_by {D1: 1, D2: 1, D3: 1}")
+        u_unowned = {k: v for k, v in u_d.items() if k != "owned_by"}
+        check("user escapes: missing owned_by prints unread and never guesses",
+              reads([u_unowned, u_f, u_n], [u_unowned, u_f, u_n])[0]
+              == "escapes unread (1 of 3 owing groups unrecorded: U-DEF)")
+        u_gap1 = {"group": "U-GAP1", "source": "user", "kind": "defect", "files": ["custom_components/a.py"]}
+        u_gap2 = {"group": "U-GAP2", "source": "user", "kind": "fix", "files": ["tools/x.py"]}
+        check("user escapes: defect or fix without found_by or escape: false reads unread count, not a number",
+              reads([u_gap1, u_gap2, u_feat, u_no], [u_gap1, u_gap2, u_feat, u_no])[0]
+              == "escapes unread (2 groups of kind defect or fix from a user carry no found_by)")
+        check("user escapes: both missing found_by and missing owned_by appear in unread",
+              reads([u_gap1, u_unowned], [u_gap1, u_unowned])[0]
+              == "escapes unread (1 groups of kind defect or fix from a user carry no found_by; "
+                 "1 of 1 owing groups unrecorded: U-DEF)")
+        u_bad = {"group": "U-BAD", "source": "user", "kind": "defect", "files": ["custom_components/a.py"],
+                 "found_by": "nobody"}
+        check("user escapes: inadmissible found_by counts as missing found_by",
+              reads([u_bad], [u_bad])[0]
+              == "escapes unread (1 groups of kind defect or fix from a user carry no found_by)")
+        check("NULL: kind feature from a user stays out either way",
+              reads([u_feat, u_feat_o], [u_feat, u_feat_o])[0] == "escapes 0 by found_by {} by owned_by {}")
     if mutants:
         _mutants(check)
     print(f"loop_ledger self-test: {len(fails)} failed")

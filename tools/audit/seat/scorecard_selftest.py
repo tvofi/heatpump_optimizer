@@ -133,11 +133,59 @@ def cases(sc, gate_py: Path) -> dict[str, bool]:
          {"group": "D", "files": ["custom_components/d.py"]}]
     e = sc.line_escapes(g)
     r["E planted: one outside, two product hotfix or bug groups, two open"] = "outside reports 1;" in e and "product 2;" in e and "open among both 2" in e
-    r["E null: a round with no escape adds none"] = "reports 0; hotfix or bug groups touching the product 0; open among both 0" in sc.line_escapes([{"group": "D"}])
+    r["E null: a round with no escape adds none"] = "reports 0; hotfix, bug or user-reported escape groups touching the product 0; open among both 0" in sc.line_escapes([{"group": "D"}])
     r["E split: unread, naming the count, while an escape records no owning dimension"] = "by owning dimension unread (3 of 3 owing groups unrecorded" in e
     g[0]["owned_by"], g[1]["owned_by"], g[2]["owned_by"] = "D8", "none", "D8"
     r["E split: by owning dimension once every escape records one"] = "by owning dimension {D8: 2, none: 1}" in sc.line_escapes(g)
     r["E split null: a round with no escape splits none"] = sc.line_escapes([{"group": "D"}]).endswith("by owning dimension {}")
+    # E user-reported escapes and `escape: false` (E13-ESCAPE-FIELDS)
+    u_ok = {"group": "U1", "source": "user", "kind": "defect", "files": ["custom_components/u.py"],
+            "found_by": "owner", "owned_by": "D2", "resume": {"stage": "fix"}}
+    u_out = {"group": "U2", "source": "user", "kind": "fix", "files": ["custom_components/u.py"],
+             "found_by": "outside", "owned_by": "D1", "resume": {"stage": "done"}}
+    u_none_kind = {"group": "U3", "source": "user", "files": ["custom_components/u.py"],
+                   "found_by": "owner", "owned_by": "D3", "resume": {"stage": "done"}}
+    u_no_prod = {"group": "U4", "source": "user", "kind": "defect", "files": ["tools/u.py"],
+                 "found_by": "owner", "owned_by": "D1"}
+    u_rev = {"group": "U5", "source": "user", "kind": "defect", "files": ["custom_components/u.py"],
+             "found_by": "reviewer"}
+    u_feat_none = {"group": "U6", "source": "user", "kind": "feature", "files": ["custom_components/u.py"]}
+    u_feat_owner = {"group": "U7", "source": "user", "kind": "feature", "files": ["custom_components/u.py"],
+                    "found_by": "owner"}
+    u_no_esc = {"group": "U8", "source": "user", "kind": "defect", "files": ["custom_components/u.py"], "escape": False}
+    u_no_esc_owner = {"group": "U9", "source": "user", "kind": "fix", "files": ["custom_components/u.py"],
+                      "found_by": "owner", "escape": False}
+    u_gap_d = {"group": "U10", "source": "user", "kind": "defect", "files": ["custom_components/u.py"]}
+    u_gap_f = {"group": "U11", "source": "user", "kind": "fix", "files": ["tools/u.py"]}
+    u_gap_str = {"group": "U12", "source": "user", "kind": "defect", "files": ["custom_components/u.py"], "escape": "no"}
+    u_gap_true = {"group": "U13", "source": "user", "kind": "defect", "files": ["custom_components/u.py"], "escape": True}
+    u_gap_none = {"group": "U14", "source": "user", "kind": "defect", "files": ["custom_components/u.py"], "escape": None}
+    u_gap_blank = {"group": "U15", "source": "user", "kind": "defect", "files": ["custom_components/u.py"], "found_by": "   "}
+    u_none_nofb = {"group": "U16", "source": "user", "files": ["custom_components/u.py"]}
+    u_hf_dup = {"group": "R12-HOTFIX-DUP", "source": "user", "kind": "defect", "files": ["custom_components/u.py"],
+                "found_by": "owner", "owned_by": "D1", "resume": {"stage": "fix"}}
+    out_no_esc = {"group": "O1", "source": "outside", "escape": False}
+    hf_no_esc = {"group": "R12-HOTFIX-NO", "files": ["custom_components/u.py"], "escape": False}
+    audit_defect = {"group": "A1", "source": "audit", "kind": "defect", "files": ["custom_components/u.py"]}
+    audit_owner = {"group": "A2", "source": "audit", "kind": "defect", "files": ["custom_components/u.py"], "found_by": "owner"}
+    r["E user escapes: source user touching product with owner or outside found_by"] = \
+        sc.escape_sets([u_ok, u_out, u_none_kind, u_no_prod, u_rev, u_feat_none, u_feat_owner,
+                        u_no_esc, u_no_esc_owner, out_no_esc, hf_no_esc, u_none_nofb, audit_defect, audit_owner]) \
+        == ([], [u_ok, u_out, u_none_kind])
+    r["E user escape: HOTFIX-named user escape is counted once"] = len(sc.escape_sets([u_hf_dup])[1]) == 1
+    r["E user null: kind feature stays out with or without found_by"] = \
+        sc.escape_sets([u_feat_none, u_feat_owner]) == ([], []) and sc.user_escape_unread([u_feat_none, u_feat_owner]) == []
+    r["E user unread: defect or fix without admissible found_by or strict escape: false"] = \
+        [x["group"] for x in sc.user_escape_unread(
+            [u_ok, u_out, u_none_kind, u_no_prod, u_rev, u_feat_none, u_feat_owner, u_no_esc, u_no_esc_owner,
+             u_gap_d, u_gap_f, u_gap_str, u_gap_true, u_gap_none, u_gap_blank, u_none_nofb, audit_defect, audit_owner]
+        )] == ["U10", "U11", "U12", "U13", "U14", "U15"]
+    e_u = sc.line_escapes([u_ok, u_out, u_none_kind])
+    r["E line: user escapes count and open among them"] = \
+        "outside reports 0;" in e_u and "touching the product 3; open among both 1;" in e_u
+    r["E line: unread user defect or fix groups are reported"] = \
+        "unread (2 groups of kind defect or fix from a user carry no found_by)" in sc.line_escapes([u_gap_d, u_gap_f]) \
+        and "unread (" not in sc.line_escapes([u_ok, u_out, u_no_esc, u_feat_none])
     # C / K
     cn = sc.line_ck(runs([("success", 1)] * 4), "all fine\n")
     r["C, K null: no cancelled run and no recycle line are both 0"] = "C 0; K 0" in cn
@@ -226,8 +274,24 @@ MUTANTS = {
     "H production beside": ('r["class"] == "production" for r in code', 'r["class"] != "x" for r in code', "H: hotfix"),
     "E outside": ('x.get("source") == "outside"', 'x.get("source") != "outside"', "E planted"),
     "E hotfix name": ('"HOTFIX" in x["group"]', '"HOTFIXX" in x["group"]', "E planted"),
-    "E product files": ('f.startswith("custom_components/")', 'f.startswith("custom_componentsX/")', "E planted"),
+    "E product files": ('str(f).startswith("custom_components/")', 'str(f).startswith("custom_componentsX/")', "E planted"),
     "E open": ('.get("stage") != "done"', '.get("stage") == "done"', "E planted"),
+    "E no_escape strict false": ('x.get(NO_ESCAPE_KEY) is False', 'NO_ESCAPE_KEY in x', "E user unread:"),
+    "E escape_sets drops no_escape": ('kept = [x for x in groups if not _is_no_escape(x)]', 'kept = list(groups)', "E user escapes:"),
+    "E user escape ignores source": ('x.get("source") == "user"\n            and x.get("kind") in (None,', 'True\n            and x.get("kind") in (None,', "E user escapes:"),
+    "E user escape ignores kind": ('and x.get("kind") in (None, *USER_ESCAPE_KINDS)', 'and True', "E user null:"),
+    "E user escape ignores product": ('and _touches_product(x)\n            and x.get("found_by")', 'and True\n            and x.get("found_by")', "E user escapes:"),
+    "E user escape ignores found_by": ('and x.get("found_by") in USER_ESCAPE_FOUND_BY)', 'and True)', "E user escapes:"),
+    "E user escape drops outside": ('USER_ESCAPE_FOUND_BY = ("owner", "outside")', 'USER_ESCAPE_FOUND_BY = ("owner",)', "E user escapes:"),
+    "E user escape drops owner": ('USER_ESCAPE_FOUND_BY = ("owner", "outside")', 'USER_ESCAPE_FOUND_BY = ("outside",)', "E user escapes:"),
+    "E user unread ignores source": ('if x.get("source") == "user"\n            and x.get("kind") in USER_ESCAPE_KINDS', 'if True\n            and x.get("kind") in USER_ESCAPE_KINDS', "E user unread:"),
+    "E user unread ignores kind": ('and x.get("kind") in USER_ESCAPE_KINDS', 'and True', "E user null:"),
+    "E user unread ignores no_escape": ('and not _is_no_escape(x)', 'and True', "E user unread:"),
+    "E user unread ignores ok": ('and not ok(x)]', 'and True]', "E user unread:"),
+    "E user unread blank found_by": ('isinstance(g.get("found_by"), str) and bool(g["found_by"].strip())', 'g.get("found_by") is not None', "E user unread:"),
+    "E user unread drops fix": ('USER_ESCAPE_KINDS = ("defect", "fix")', 'USER_ESCAPE_KINDS = ("defect",)', "E user unread:"),
+    "E user unread drops defect": ('USER_ESCAPE_KINDS = ("defect", "fix")', 'USER_ESCAPE_KINDS = ("fix",)', "E user unread:"),
+    "E line_escapes drops unread": ('if ugap else ""', 'if False else ""', "E line: unread"),
     "C streak": ('cur = cur + 1 if r["c"] == "cancelled" else 0', 'cur = cur + 1 if r["c"] == "cancelled" else cur', "C planted"),
     "C window": ("WINDOW_CANCEL = 50", "WINDOW_CANCEL = 51", "C window:"),
     "C window lower": ("WINDOW_CANCEL = 50", "WINDOW_CANCEL = 49", "C window lower:"),

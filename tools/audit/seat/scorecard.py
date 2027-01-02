@@ -55,12 +55,16 @@ THE LINES (rule, then the null control the self-test holds it to):
            `tools .github .claude dev/governance` against `custom_components blueprints`.
            NULL: a frozen machinery gives a flat or falling ratio (the ratio
            of two unchanged counts is unchanged).
-  E        escapes: roster groups whose source is `outside`, and hotfix or bug
-           groups (group names HOTFIX, or kind bug|hotfix) whose files include
-           the product (`custom_components/`); and how many of both are still
-           open (resume.stage not `done`). Beside them are both sets split by
-           owning dimension (`owned_by`, card P7), unread while any of them
-           has none (loop_ledger.owned_split).
+  E        escapes: roster groups whose source is `outside`, hotfix or bug
+           groups (group names HOTFIX, or kind bug|hotfix) touching the product
+           (`custom_components/`), and `source: user` groups touching the product
+           with kind defect, fix or none and `found_by` of `owner` or `outside`
+           (excluding any group carrying `escape: false`); how many of both are
+           still open (resume.stage not `done`). Beside them are both sets split
+           by owning dimension (`owned_by`, card P7), unread while any of them
+           has none (loop_ledger.owned_split), and an unread clause while any
+           `source: user` group of kind `defect` or `fix` carries neither an
+           admissible `found_by` nor `escape: false` (user_escape_unread).
            NULL: a round with no escape adds none.
   C        detection delay: the longest run of consecutive cancelled main runs
            in the last 50 runs (cancelled runs included, ordered by stamp).
@@ -224,31 +228,78 @@ def line_hotfix(rows: list[dict]) -> str:
             f"production merges among them {prod}  (naming measure, no null control)")
 
 
+USER_ESCAPE_KINDS = ("defect", "fix")
+USER_ESCAPE_FOUND_BY = ("owner", "outside")
+NO_ESCAPE_KEY = "escape"
+
+
+def _touches_product(x: dict) -> bool:
+    return any(str(f).startswith("custom_components/") for f in (x.get("files") or []))
+
+
+def _is_no_escape(x: dict) -> bool:
+    return x.get(NO_ESCAPE_KEY) is False
+
+
+def _user_escape(x: dict) -> bool:
+    return (x.get("source") == "user"
+            and x.get("kind") in (None, *USER_ESCAPE_KINDS)
+            and _touches_product(x)
+            and x.get("found_by") in USER_ESCAPE_FOUND_BY)
+
+
 def escape_sets(groups: list[dict]) -> tuple[list, list]:
     """Line E's two sets, which loop_ledger.py reads as the escapes: outside groups, and
-    hotfix or bug groups touching the product."""
-    out = [x for x in groups if x.get("source") == "outside"]
-    ph = [x for x in groups if ("HOTFIX" in x["group"] or x.get("kind") in ("bug", "hotfix"))
-          and any(f.startswith("custom_components/") for f in (x.get("files") or []))]
+    hotfix, bug, or owner/outside-found user groups touching the product (excluding any
+    group carrying `escape: false`)."""
+    kept = [x for x in groups if not _is_no_escape(x)]
+    out = [x for x in kept if x.get("source") == "outside"]
+    ph = [x for x in kept if (("HOTFIX" in x["group"] or x.get("kind") in ("bug", "hotfix"))
+                              and _touches_product(x)) or _user_escape(x)]
     return out, ph
+
+
+def user_escape_unread(groups: list[dict], found_ok=None) -> list[dict]:
+    """User groups of kind defect or fix carrying neither an admissible found_by nor `escape: false`."""
+    ok = found_ok or (lambda g: isinstance(g.get("found_by"), str) and bool(g["found_by"].strip()))
+    return [x for x in groups
+            if x.get("source") == "user"
+            and x.get("kind") in USER_ESCAPE_KINDS
+            and not _is_no_escape(x)
+            and not ok(x)]
+
+
+def _loop_ledger():
+    """loop_ledger, imported here so this module's mutant copies, which run without their
+    siblings, still load: there it returns None."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script's directory
+    try:
+        import loop_ledger
+    except ImportError:
+        return None
+    return loop_ledger
 
 
 def owned_split(groups: list[dict]) -> str:
     """loop_ledger.owned_split, imported here so this module's mutant copies, which run
     without their siblings, still load: there the split prints unread."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script's directory
-    try:
-        import loop_ledger
-    except ImportError:
+    ll = _loop_ledger()
+    if ll is None:
         return "by owning dimension unread (no loop_ledger.py beside scorecard.py)"
-    return loop_ledger.owned_split(groups, {x.get("group") for x in groups})
+    return ll.owned_split(groups, {x.get("group") for x in groups})
 
 
 def line_escapes(groups: list[dict]) -> str:
     out, ph = escape_sets(groups)
     openn = sum((x.get("resume") or {}).get("stage") != "done" for x in out + ph)
-    return (f"E       roster groups from outside reports {len(out)}; hotfix or bug groups touching the product "
-            f"{len(ph)}; open among both {openn}; " + owned_split(groups))
+    ll = _loop_ledger()
+    split = (ll.owned_split(groups, {x.get("group") for x in groups}) if ll
+             else "by owning dimension unread (no loop_ledger.py beside scorecard.py)")
+    ugap = user_escape_unread(groups, found_ok=ll.found_by_ok if ll else None)
+    tail = (f"; unread ({len(ugap)} groups of kind defect or fix from a user carry no found_by)"
+            if ugap else "")
+    return (f"E       roster groups from outside reports {len(out)}; hotfix, bug or user-reported escape groups "
+            f"touching the product {len(ph)}; open among both {openn}; {split}{tail}")
 
 
 def cancel_streak(runs: list) -> int:

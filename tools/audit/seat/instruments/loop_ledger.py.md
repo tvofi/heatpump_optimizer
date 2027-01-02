@@ -19,11 +19,18 @@
   - `parent` — the roster group this one descends from;
   - `follows` — the fix a re-report follows (a fix that did not fix).
 
-  Every outside group and every hotfix or bug group touching the product owes
-  `found_by`, `owned_by` and `caused_by`; any other hotfix group `found_by` and
-  `caused_by`; a group with an `rca` record `caused_by`, `family` and
-  `cm_kind`. When: the orchestrator sets them at intake and at the RCA's
-  landing, and runs
+  Every outside group, every hotfix or bug group touching the product, and
+  every `source: user` group touching the product with kind `defect`, `fix` or
+  none and `found_by` of `owner` or `outside` (excluding any group carrying
+  `"escape": false`, ruled in `scorecard.escape_sets`) owes `found_by`,
+  `owned_by` and `caused_by`; any other hotfix group `found_by` and `caused_by`;
+  a group with an `rca` record `caused_by`, `family` and `cm_kind`. While a
+  `source: user` group of kind `defect` or `fix` carries neither an admissible
+  `found_by` nor `"escape": false`, `escapes` reads
+  `escapes unread (N groups of kind defect or fix from a user carry no found_by)`
+  and not a number (`scorecard.user_escape_unread`). Note: `roster_edit.py
+  set-field` does not yet admit `escape`. When: the orchestrator sets them at
+  intake and at the RCA's landing, and runs
 
       python3 -I tools/audit/seat/loop_ledger.py [--roster-ref REF]
 
