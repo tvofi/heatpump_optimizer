@@ -16155,6 +16155,81 @@ _ST_PAIRS = {
     "grid_fee_rules_unused": ("grid_fees", {"grid_fee_rules": "06:00-22:00 = 0.25"}, {"grid_fee_mode": "rules"}),
     "peak_offpeak_unused": ("grid", {"peak_tariff_enabled": True, "peak_tariff_hours": "07:00-19:00"}, {"peak_tariff_offpeak_factor": 0.5}),
 }
+#: Every number field as the form first offered it, ``key:low..high/step/unit``, ``!`` where an answer is required:
+#: a box field renders any step, so a coarser one in the table shows nowhere else (a figure is rounded to it).
+_ST_FIGURES = dict(item.split(":", 1) for item in """
+price_vat:0..2/0.01/- price_surcharge:0..2/0.01/money/kWh flow_min_lift_k:0.5..15/0.5/K flow_heat_c:30..70/0.5/°C
+frost_hold_below_c:-15..10/0.5/°C space_setpoint_high_limit_c:30..70/0.5/°C compressor_freq_min_hz:1..250/1/Hz
+compressor_freq_max_hz:1..250/1/Hz mode_leg_heat_min_minutes:0..15/1/min mode_leg_dhw_min_minutes:0..15/1/min
+target_temperature:15..28/0.5/°C! min_temperature:14..25/0.5/°C! night_min_offset:0..3/0.1/K!
+max_temperature:18..28/0.5/°C! comfort_temp_day:16..26/0.5/°C! comfort_temp_night:15..24/0.5/°C!
+day_start_hour:0..23/1/-! day_end_hour:1..24/1/-! comfort_temp_day_weekend:16..26/0.5/°C
+comfort_temp_night_weekend:15..24/0.5/°C day_start_hour_weekend:0..23/1/- day_end_hour_weekend:1..24/1/-
+holiday_comfort_temp_day:16..26/0.5/°C holiday_comfort_temp_night:15..24/0.5/°C holiday_day_start_hour:0..23/1/-
+holiday_day_end_hour:1..24/1/- thermal_bridge_frsi:0.3..0.98/0.01/- mold_floor_breach_margin:0..5/0.1/°C
+dhw_min_temperature:35..55/1/°C dhw_idle_min_temperature:10..55/1/°C dhw_setpoint:40..65/1/°C
+dhw_legionella_temperature:55..70/1/°C dhw_legionella_interval_days:1..30/1/days dhw_tank_volume:50..1500/10/L
+dhw_daily_consumption:50..1500/10/L/day dhw_cooling_rate:0.05..3/0.05/°C/h dhw_inlet_temp:2..25/0.5/°C
+dhw_inlet_seasonal_amplitude:0..8/0.5/°C greywater_recovery_effectiveness:0..0.9/0.05/-
+dhw_legionella_min_interval_days:1..14/1/days shower_flow_lpm:4..20/0.5/L/min vvc_lead_minutes:0..120/5/min
+mixing_valve_target:0..30/0.5/°C buffer_tank_volume:10..1500/5/L buffer_max_temperature:40..90/1/°C
+tank_room_temperature:-10..35/0.5/°C combi_dhw_effectiveness:0.1..1/0.01/- combi_potable_volume_l:0..500/1/L
+wood_tank_volume:50..3000/50/L external_heat_min_rise:0.5..10/0.1/°C/h external_heat_decay_minutes:15..360/15/min
+wood_price_sek_m3:0..10000/10/money/m³ wood_furnace_efficiency:10..95/1/% wood_lighting_lead_minutes:0..240/15/min
+hybrid_source_cost:0..10/0.01/money/kWh hybrid_source_capacity_kw:0..100/0.5/kW hybrid_source_hold_temp:0..90/1/°C
+hybrid_source_design_spread:2..30/0.5/K room_source_a_surface_coeff:0..2/0.01/kW/°C
+room_source_a_firing_kwh:0.5..200/0.5/kWh room_source_a_burn_hours:0.1..12/0.1/h
+room_source_a_decay_hours:0.1..48/0.5/h room_source_a_factor:0.1..10/0.1/- room_source_a_rated_kw:0..50/0.1/kW
+room_source_b_surface_coeff:0..2/0.01/kW/°C room_source_b_firing_kwh:0.5..200/0.5/kWh
+room_source_b_burn_hours:0.1..12/0.1/h room_source_b_decay_hours:0.1..48/0.5/h room_source_b_factor:0.1..10/0.1/-
+room_source_b_rated_kw:0..50/0.1/kW house_thermal_mass:0.5..80/0.5/kWh/°C
+house_heat_loss_coefficient:0.01..1/0.01/kW/°C slab_thermal_mass:0.1..60/0.5/kWh/°C
+slab_heat_transfer:0.02..5/0.1/kW/°C heat_pump_cop_nominal:1.5..6/0.1/- heat_pump_max_power:1..20/0.5/kW
+heat_pump_min_power:0..10/0.5/kW heat_pump_max_outlet_temp:40..85/1/°C heat_pump_cop_partload_derate:0..0.5/0.01/-
+upper_floor_thermal_mass:0.25..60/0.5/kWh/°C lower_floor_thermal_mass:0.25..60/0.5/kWh/°C
+upper_floor_heat_loss:0.001..1/0.01/kW/°C lower_floor_heat_loss:0.001..1/0.01/kW/°C
+inter_zone_heat_transfer:0.01..3/0.1/kW/°C radiator_power_fraction:0..1/0.05/-
+upper_floor_area_ratio:0.1..0.9/0.05/- solar_orientation_factor:0..1/0.05/- price_weight:0.1..10/0.1/-!
+comfort_weight:0.1..20/0.1/-! optimization_interval:10..120/5/min! compressor_cycling_cost:0..10/0.05/money
+price_risk_lambda:0..2/0.05/- compressor_replacement_cost:0..100000/100/money
+compressor_rated_starts:1000..1e+06/1000/- ecl110_mqtt_qos:0..2/1/- ecl110_displace_min:-30..0/0.5/°C
+ecl110_displace_max:0..30/0.5/°C ecl110_pid_time_constant_hours:0.25..6/0.25/h heat_curve_offset_band_k:0.5..5/0.5/K
+heat_curve_persistent_band_k:0.5..5/0.5/K heat_curve_persistent_writes_per_day:0..48/1/-
+heat_curve_persistent_min_dwell_minutes:15..360/15/min window_area:0.01..50/0.5/m²
+solar_heat_gain_coefficient:0.1..1/0.05/- wind_sensitivity_factor:0..0.5/0.01/-
+rain_heat_loss_multiplier:1..1.5/0.01/- peak_tariff_price_per_kw:0..500/1/money/kW
+peak_tariff_peaks_averaged:1..10/1/- peak_tariff_offpeak_factor:0..1/0.05/- main_fuse_amperes:0..125/1/A
+main_fuse_phases:1..3/1/- peak_guard_margin_kw:0..3/0.1/kW silent_mode_power_fraction:0.6..1/0.05/-
+grid_fee_fixed:0..5/0.01/money/kWh contract_fixed_price:0..10/0.01/money/kWh
+scenario_flat_price:0..10/0.01/money/kWh scenario_scale:0..10/0.05/- scenario_offset:-10..10/0.01/money/kWh
+scenario_currency_factor:0.001..1000/0.01/- pv_peak_kw:0..100/0.1/kWp pv_system_efficiency:0.3..1/0.01/-
+pv_export_price:0..10/0.01/money/kWh away_temperature:5..21/0.5/°C away_dhw_min_temperature:10..55/1/°C
+staleness_max_age_scale:0.5..10/0.5/-
+""".split())
+
+
+def _st_figure(row):
+    f, need = row.field, "!" if row.required else ""
+    if isinstance(f, _st_rng.Money):
+        return f"{-f.high if f.signed else 0:g}..{f.high:g}/{f.step:g}/money{f.per}{need}"
+    return f"{f.low:g}..{f.high:g}/{f.step:g}/{f.unit or '-'}{need}"
+
+
+_st_rows = (*_st_rng.SETUP_ROWS, *_st_rng.OPTION_ROWS)
+_st_tabled = {r.key: _st_figure(r) for r in _st_rows if isinstance(r.field, (_st_rng.Number, _st_rng.Money))}
+_st_needed = {r.key for r in _st_rows if r.required and r.key not in _st_tabled}
+_st_moved = {k: (_ST_FIGURES.get(k), _st_tabled.get(k)) for k in _ST_FIGURES.keys() | _st_tabled
+             if _ST_FIGURES.get(k) != _st_tabled.get(k)}
+#: The drawn field against its row: the limits, the unit, a slider's step and whether it must be answered.
+_st_drawn = [
+    (r.key, w.widget.config) for r, w in zip(_st_rng.OPTION_ROWS, _ze_cf._OPTION_FIELDS, strict=True)
+    if w.required != r.required or isinstance(r.field, _st_rng.Number) and (
+        (w.widget.config["min"], w.widget.config["max"], w.widget.config.get("unit_of_measurement"), w.widget.config["step"])
+        != (r.field.low, r.field.high, r.field.unit, r.field.step if r.field.slider else "any"))
+]
+R.check("each field's step, range, unit and whether it is required are the ones recorded, and the form draws its row",
+        not _st_moved and _st_needed == {"weather_entity"} and not _st_drawn,
+        f"moved {_st_moved}; required {sorted(_st_needed)}; drawn otherwise {_st_drawn[:3]}")
 _st_codes = {rule.code for rule in _st_rules.RULES}
 R.check("every rule of the judge is driven below, by name", _st_codes == _ST_PAIRS.keys(), str(sorted(_st_codes ^ _ST_PAIRS.keys())))
 _st_got = {}
