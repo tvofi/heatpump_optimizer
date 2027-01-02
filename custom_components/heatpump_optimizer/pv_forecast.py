@@ -62,7 +62,7 @@ def _period_intervals(
     unit_kind: str,
     scale: float,
 ) -> list[tuple[float, float, float]]:
-    """Convert canonical period rows into ``(start_s, end_s, kw)`` intervals, without those no panels could give."""
+    """Convert canonical period rows into ``(start_s, end_s, kw)`` intervals."""
     starts_s = [_to_epoch(s) for s, _, _ in rows]
     spacings = [
         starts_s[i + 1] - starts_s[i]
@@ -82,8 +82,7 @@ def _period_intervals(
         if p1 <= p0:
             continue
         kw = val * scale if unit_kind == "power" else (val * scale) / ((p1 - p0) / 3600.0)
-        if plausible_kw(CONF_PV_FORECAST_ENTITIES, kw):
-            intervals.append((p0, p1, kw))
+        intervals.append((p0, p1, kw))
     return intervals
 
 
@@ -150,10 +149,8 @@ def _map_samples(
     n_steps = len(step_starts_s)
     values = np.zeros(n_steps, dtype=float)
     covered = np.zeros(n_steps, dtype=bool)
-    points = [(_to_epoch(s), v * scale) for s, _, v in rows if plausible_kw(CONF_PV_FORECAST_ENTITIES, v * scale)]
-    if not points:
-        return values, covered, "invalid_series"
-    ts, kws = np.array(points, dtype=float).T
+    ts = np.array([_to_epoch(s) for s, _, _ in rows], dtype=float)
+    kws = np.array([v * scale for _, _, v in rows], dtype=float)
     h_start = step_starts_s[0]
     if float(ts[-1]) <= h_start:
         return values, covered, "past_only"
@@ -171,6 +168,14 @@ def _map_samples(
 
     reason = None if bool(np.all(covered)) else "partial_coverage"
     return values, covered, reason
+
+
+def _past_ceiling(
+    rows: Sequence[tuple[datetime, datetime | None, float]], kind: str | None, unit_kind: str, scale: float,
+) -> bool:
+    """Whether any row is more than a house's panels give: the unit is then wrong for all of them, not for that row."""
+    kws = [v * scale for _, _, v in rows] if kind == "sample" else [kw for _, _, kw in _period_intervals(rows, unit_kind, scale)]
+    return any(not plausible_kw(CONF_PV_FORECAST_ENTITIES, kw) for kw in kws)
 
 
 def map_to_grid(
@@ -192,6 +197,8 @@ def map_to_grid(
     if not rows:
         return zeros, empty, "invalid_series"
     unit_kind, scale = scaled
+    if _past_ceiling(rows, kind, unit_kind, scale):
+        return zeros, empty, "invalid_series"
     step_s = float(step_minutes) * 60.0
     step_starts_s = [_to_epoch(s) for s in step_starts]
     if kind == "sample":
@@ -284,7 +291,7 @@ async def save_errors(hass: Any, raw: Any) -> dict[str, str]:
             return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_no_unit"}
         if err is not None or not rows:
             return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_unreadable"}
-        if _unit_scale(unit, kind) is None:
+        if (scaled := _unit_scale(unit, kind)) is None or _past_ceiling(rows, kind, *scaled):
             return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_no_unit"}
     return {}
 

@@ -5704,7 +5704,7 @@ _FF_SECOND = {
     _in_const.CONF_PV_PRODUCTION_ENTITY: "kW", _in_const.CONF_PV_EXPORT_PRICE_ENTITY: "SEK/kWh",
     _in_const.CONF_HYBRID_SOURCE_COST_ENTITY: "SEK/kWh",
 }
-_FF_ON = {"pv_enabled": True, "pv_peak_kw": 5.0, "hybrid_source_enabled": True, "dhw_enabled": True, "mixing_valve_mode": "manual"}
+_FF_ON = {"pv_enabled": True, "pv_peak_kw": 5.0, "hybrid_source_enabled": True, "dhw_enabled": True, "mixing_valve_mode": "manual", "mold_guard_enabled": True}
 _FF_CFG = {key: f"sensor.{key}" for key in _FF_SECOND}
 _FF_MORE = {**_FF_CFG, _in_const.CONF_PV_FORECAST_ENTITIES: ["sensor.fc_a", "sensor.fc_b", "sensor.fc_c"],
             _in_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler"}
@@ -5754,9 +5754,8 @@ R.check(
     (_ff_held, _ff_held_keys) == ({}, []) and all(rows == ids for rows, ids in _FF_IDS), f"{_ff_held} {_ff_held_keys} {_FF_IDS}",
 )
 R.check(
-    "a switched-off feature's dead sensors are no problem: only the two read whatever is on",
-    set(_ff_off) == {_FF_CFG[k] for k in (
-        _in_const.CONF_INDOOR_HUMIDITY_ENTITY, _in_const.CONF_COMPRESSOR_FREQ_SENSOR)}, repr(_ff_off),
+    "a switched-off feature's dead sensors are no problem: only the speed sensor, read whatever is on",
+    set(_ff_off) == {_FF_CFG[_in_const.CONF_COMPRESSOR_FREQ_SENSOR]}, repr(_ff_off),
 )
 _ff_pair = {_in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz", _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
 _ff_pair_r = _InReader(FakeHass({"number.hz": _ff_at("40"), "sensor.hz": FakeState("unavailable")}), _ff_pair, now=lambda: _FR_NOW)
@@ -7385,7 +7384,8 @@ _SR_ROWS = (
     (_in_const.CONF_WOOD_TANK_BOTTOM_ENTITY, ({"wood_furnace_enabled": True},), _SR_COLD),
     (_in_const.CONF_BUFFER_ROOM_TEMP_ENTITY, (
         {"buffer_tank_temp_entity": "sensor.b"}, {"mixing_valve_mode": "manual"}, {"two_zone_mode": "on"},
-        {"two_zone_mode": "off", "zone_groups": _SR_TWO_GROUPS}), {}),
+        {"two_zone_mode": "off", "zone_groups": _SR_TWO_GROUPS}), {"two_zone_mode": "on", "zone_groups": _SR_TWO_GROUPS[:1]}),
+    (_in_const.CONF_INDOOR_HUMIDITY_ENTITY, ({"mold_guard_enabled": True},), {"mold_guard_enabled": False}),
     (_in_const.CONF_LOWER_FLOOR_TEMP_ENTITY, ({"two_zone_mode": "on"}, {"upper_floor_area_ratio": 0.5}), {"two_zone_mode": "off"}),
     (_in_const.CONF_COMPRESSOR_FREQ_ENTITY, ({}, {"compressor_modulation": "modulating"}), {"compressor_modulation": "on_off"}),
 )
@@ -7421,7 +7421,7 @@ _SR_ALWAYS = {
     "house_supply_temp_entity", "house_return_temp_entity", _in_const.CONF_SPACE_PUMP_ENTITY, "buffer_tank_temp_entity",
     "mixing_valve_write_entity", "vvc_pump_entity", "valve_outlet_temp_entity", _in_const.CONF_COP_ENTITY,
     _in_const.CONF_HEAT_ENERGY_ENTITY, "compressor_freq_sensor", "heat_pump_backup_heater_entity", "heat_pump_capacity_limited_entity",
-    "heat_pump_dhw_booster_entity", "dhw_disinfection_switch_entity", "indoor_humidity_entity",
+    "heat_pump_dhw_booster_entity", "dhw_disinfection_switch_entity",
     *(key for key, _slot, _role in _sr_rs.ENTITY_ROLES),
 }
 _sr_published = {row[0] for row in _sr_slots.SLOTS}
@@ -7605,13 +7605,24 @@ def _sr_solar(kind, *watts):
     return float(values.max()), int(covered.sum()), why
 
 
-R.check("a solar forecast past what any roof gives is no row: its steps are left to the modelled sun; 1000 kW still counts (D1-s3-75)",
-        [_sr_solar("period", *w) for w in ((2000, 1e308, 2000), (2000, 1e6, 2000), (1e308,) * 3)]
-        == [(2.0, 4, "partial_coverage"), (1000.0, 8, None), (0.0, 0, "invalid_series")]
-        and _sr_solar("sample", 2000, 1e308, 2000) == (2.0, 8, None) and _sr_solar("sample", *(1e308,) * 3) == (0.0, 0, "invalid_series"),
-        str([_sr_solar(k, 2000, 1e308, 2000) for k in ("period", "sample")]))
-R.check("the solar meter has the same ceiling", [_pw_read(_in_const.CONF_PV_PRODUCTION_ENTITY, v, "kW")[:2] for v in ("1000", "1001")]
-        == [(1000.0, None), (None, "implausible")])
+_sr_sun = {k: [_sr_solar(k, *w) for w in ((2000, 1e308, 2000), (2000, 150001, 2000), (2000, 150000, 2000))] for k in ("period", "sample")}
+R.check("one row past what any roof gives says the unit of the list is wrong: none of it counts, and 150 kW still does (D1-s3-75)",
+        _sr_sun == {"period": [(0.0, 0, "invalid_series")] * 2 + [(150.0, 8, None)],
+                    "sample": [(0.0, 0, "invalid_series")] * 2 + [(131.5, 8, None)]}, str(_sr_sun))
+
+
+def _sr_page(unit, watts):
+    """What the panels' page answers to a forecast of hourly energy whose rows carry ``unit``."""
+    rows = [{"start": t.isoformat(), "value": w} for t, w in zip(_sr_hours, watts)]
+    state = FakeState("1", attributes={"forecast": rows, "forecast_unit": unit, "forecast_kind": "period"})
+    return _sl_asyncio.run(_sr_pvf.save_errors(FakeHass({"sensor.pv": state}), ["sensor.pv"]))
+
+
+R.check("the page refuses a winter list in watts labelled kilowatts, and takes it labelled right, as power or as energy",
+        [_sr_page(u, (200, 800, 300)) for u in ("kW", "kWh", "W", "Wh")] == [{_in_const.CONF_PV_FORECAST_ENTITIES: "pv_forecast_no_unit"}] * 2 + [{}] * 2,
+        str([_sr_page(u, (200, 800, 300)) for u in ("kW", "kWh", "W", "Wh")]))
+R.check("the solar meter has the same ceiling", [_pw_read(_in_const.CONF_PV_PRODUCTION_ENTITY, v, "kW")[:2] for v in ("150", "151")]
+        == [(150.0, None), (None, "implausible")])
 
 
 def _sr_mean(read_min, cycle_min=30):

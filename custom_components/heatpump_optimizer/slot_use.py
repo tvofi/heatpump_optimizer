@@ -22,6 +22,7 @@ from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
     CONF_HYBRID_SOURCE_ENABLED,
+    CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_MODE,
     CONF_MIXING_VALVE_TARGET_ENTITY,
@@ -60,9 +61,10 @@ SLOT_IN_USE: Final[Mapping[str, Callable[[EntryConfig], bool]]] = {
     CONF_EXTERNAL_HEAT_ENTITY: _fire_watched,
     CONF_WOOD_TANK_TOP_ENTITY: wood_furnace_on,
     CONF_WOOD_TANK_BOTTOM_ENTITY: wood_furnace_on,
-    # The tank is modelled for two floors, for zone groups and behind a valve, and loses its heat to this room.
+    # The tank is modelled for two floors, for several zone groups and behind a valve, and loses its heat to this room.
     CONF_BUFFER_ROOM_TEMP_ENTITY: lambda c: bool(c.buffer_tank_temp_entity) or mixing_valve.buffer_modelled(
-        two_zone_from_config(c) or bool(c.zone_groups), c.get(CONF_MIXING_VALVE_MODE)),
+        len(c.zone_groups) > 1 if c.zone_groups else two_zone_from_config(c), c.get(CONF_MIXING_VALVE_MODE)),
+    CONF_INDOOR_HUMIDITY_ENTITY: lambda c: c.mold_guard_enabled,
     CONF_MIXING_VALVE_TARGET_ENTITY: lambda c: mixing_valve.is_throttling(c.get(CONF_MIXING_VALVE_MODE)),
     CONF_LOWER_FLOOR_TEMP_ENTITY: two_zone_from_config,
     # The number is the one a modulating pump is driven on; what the pump reports has a slot of its own.

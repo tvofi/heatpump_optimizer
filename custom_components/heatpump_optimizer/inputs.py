@@ -317,8 +317,8 @@ def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
     return window[0] <= value_c <= window[1]
 
 
-#: The most a house's panels can give, kW: ten times the largest peak the options take.
-SOLAR_MAX_KW: Final = 1000.0
+#: The most a house's panels can give, kW: half again the largest peak the options take, for a sun brighter than its rating.
+SOLAR_MAX_KW: Final = 150.0
 #: The most a power reading can be, kW, judged after unit conversion; past it the
 #: reading is a fault code or a wrong unit. Pump meter: over twice a 20 kW nameplate
 #: with its elements. Room source: above the 50 kW its rated power takes. The house
