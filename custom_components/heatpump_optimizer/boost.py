@@ -298,8 +298,8 @@ class BoostState:
         return all(self.block_in_force(c, now) for c in self.channels)
 
     def expire(self, now: datetime) -> None:
-        """Settle what has ended, each at its own end and not at this look."""
-        for wish in self.book.lapse(now):
+        """Settle the boosts and blocks that have ended, each at its own end and not at this look."""
+        for wish in self.book.lapse(now, wishes.ON_THE_ACTION):
             self._over(wish, wish.until or now)
         self._clear_spent(now)
 
@@ -355,7 +355,7 @@ class BoostState:
     def restore_boost(self, channel: str, end: datetime, length: timedelta, now: datetime, kind: str = wishes.BOOST) -> None:
         """Adopt a stored wish, held to its own ``length`` from ``now`` before any cycle runs."""
         self.book.put(wishes.Wish(kind, channel, utc_shift(end, -length), end))
-        self.book.lapse(now)
+        self.book.lapse(now, (kind,))
 
     def extend(self, channel: str, now: datetime, delta: timedelta, *, block: bool = False) -> None:
         """Add ``delta`` to the running boost (or block), its start kept; off, start one of ``delta``.
@@ -640,13 +640,19 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     action: CurrentAction = {**base} if base else {}
     overlay(action, held, specs)
     coord.adopt_action(action)
-    if (first := held.book.next_end()) is None:
-        held.end.drop()
-    else:
-        due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
-        held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
+    arm_end(coord, now)
     if held.space_settle_until != tail:
         _schedule_persist(coord)
+
+
+def arm_end(coord: Any, now: datetime) -> None:
+    """The one timer, set for the next end in the book."""
+    held = held_for(coord)
+    if (first := held.book.next_end()) is None:
+        held.end.drop()
+        return
+    due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
+    held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
 
 
 def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
@@ -661,6 +667,8 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
 
 #: Each stored wish: its key in the document, its kind and its channel.
 AWAY_KEY = f"{wishes.AWAY}_{wishes.HOUSE}"
+#: The wishes for the whole house whose end is always known: a stored one without it is none.
+_TIMED_HOUSE = (wishes.PAUSE, wishes.PAUSE_CUT)
 _STORED = tuple((prefix + channel, kind, channel) for kind, prefix in ((wishes.BOOST, ""), (wishes.BLOCK, "block_")) for channel in CHANNELS)
 
 
@@ -673,7 +681,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
     payload: dict[str, Any] = {}
     for wish in held.book.held.values():
         record = payload[wish.target if wish.kind == wishes.BOOST else f"{wish.kind}_{wish.target}"] = wish.as_record()
-        if wish.length == _BOOST_WINDOW:  # the switch's two hours are not written
+        if wish.length == _BOOST_WINDOW and wish.kind in wishes.ON_THE_ACTION:  # the switch's two hours are not written
             record.pop("hours", None)
     if held.cool_off:
         payload["block_cool_off"] = True
@@ -722,7 +730,13 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime) -> No
             held.restore_boost(channel, end, _restored_length(key, record), now, kind)
     if isinstance(away := raw.get(AWAY_KEY), Mapping) and held.book.get(wishes.AWAY, wishes.HOUSE) is None:
         held.book.put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, _parse_until(away.get("until"))))
-        held.book.lapse(now)
+    for kind in _TIMED_HOUSE:
+        row = raw.get(f"{kind}_{wishes.HOUSE}")
+        end = _parse_until(row.get("until")) if isinstance(row, Mapping) else None
+        if end is not None and held.book.get(kind, wishes.HOUSE) is None:
+            hours = row.get("hours")
+            held.book.put(wishes.Wish(kind, wishes.HOUSE, utc_shift(end, -timedelta(hours=hours)) if isinstance(hours, (int, float)) else None, end))
+    held.book.lapse(now, (wishes.AWAY, *_TIMED_HOUSE))
     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
@@ -1049,14 +1063,20 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
 
 
 def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool = False) -> str | None:
-    """Released when a zone a thermometer reads is at the comfort floor in force less economy's widening, never under 15 degC."""
-    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
+    """Released by a measured room at the house's lowest temperature, or by the arbiter's cold lease."""
     room_k = RESUME_ROOM_K if resume else 0.0
-    if any(float(air) <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k for air in _zones_read_c(snap)):
+    if room_at_lowest(comfort_floor_c, snap, room_k):
         return RELEASE_ROOM
     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
         return RELEASE_COLD
     return None
+
+
+def room_at_lowest(comfort_floor_c: float, snap: Any, room_k: float = 0.0) -> bool:
+    """Whether a zone a thermometer reads is at the house's own lowest temperature: the comfort floor in force
+    less economy's widening, never under 15 degC. The one line a block and a pause both give way to."""
+    lowest_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
+    return any(float(air) <= lowest_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k for air in _zones_read_c(snap))
 
 
 def _zones_read_c(snap: Any) -> list[float]:

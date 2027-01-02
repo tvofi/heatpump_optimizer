@@ -1,7 +1,7 @@
 """What a person asked for until when: one record, one answer to "has it ended"."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
@@ -15,6 +15,9 @@ from .drift import utc_elapsed_seconds, utc_shift
 BOOST = "boost"
 BLOCK = "block"
 AWAY = "away"
+PAUSE = "pause"
+#: A pause a cold room ended, kept until the time the person chose: the notice that says so stands as long.
+PAUSE_CUT = "pause_cut"
 HOUSE = "house"
 #: Laid on the action in hand; the end of any other kind needs a new plan.
 ON_THE_ACTION = (BOOST, BLOCK)
@@ -60,9 +63,12 @@ class Wishes:
         wish = self.get(kind, target)
         return wish is not None and not wish.ended(now)
 
-    def lapse(self, now: datetime) -> list[Wish]:
-        """Take out and return what has ended; hold the rest to its own length from ``now``."""
-        over = [w for w in self.held.values() if w.ended(now)]
+    def lapse(self, now: datetime, kinds: Collection[str]) -> list[Wish]:
+        """Take out and return what has ended of ``kinds``; hold the rest to its own length from ``now``.
+
+        Each writer lapses its own kinds. A kind that changes the mode or the plan ends at a cycle's
+        start alone: anywhere else the action in hand is still the one cut under it."""
+        over = [w for w in self.held.values() if w.kind in kinds and w.ended(now)]
         for wish in over:
             del self.held[wish.kind, wish.target]
         for key, wish in self.held.items():

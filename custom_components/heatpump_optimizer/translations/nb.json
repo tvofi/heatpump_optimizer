@@ -796,6 +796,12 @@
     },
     "assistant_ai_task_failed": {
       "message": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
+    },
+    "pause_end_not_ahead": {
+      "message": "The end of the pause must lie ahead."
+    },
+    "pause_room_too_cold": {
+      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
     }
   },
   "options": {
@@ -3161,6 +3167,10 @@
           "combi_store_invalid": "Velg en av de tre tanktypene."
         }
       }
+    },
+    "pause_ended_cold": {
+      "title": "The pause ended early: the room is cold",
+      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
     }
   },
   "device": {
@@ -3597,11 +3607,17 @@
       },
       "optimizer_active": {
         "name": "Optimalisering aktiv"
+      },
+      "pause": {
+        "name": "Pause"
       }
     },
     "datetime": {
       "away_return": {
         "name": "Borte: forventet hjemkomst"
+      },
+      "pause_until": {
+        "name": "Pause Until"
       }
     }
   },

@@ -36,8 +36,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import away as away_mode, boost, hybrid_source, pump_arbiter
-from .const import MODE_AUTO, MODE_OFF
+from . import away as away_mode, boost, hybrid_source, pause, pump_arbiter
+from .const import MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, live_mode, off_the_action, publish_then_refresh
@@ -59,6 +59,7 @@ async def async_setup_entry(
         [
             OptimizerEnableSwitch(coordinator, entry),
             AwaySwitch(coordinator, entry),
+            PauseSwitch(coordinator, entry),
             BoostDhwSwitch(coordinator, entry),
             BoostSpaceSwitch(coordinator, entry),
             BlockDhwSwitch(coordinator, entry),
@@ -109,7 +110,7 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
         if self.is_on:
             self.async_write_ha_state()
             return
-        await self.coordinator.async_set_mode(MODE_AUTO, refresh=False)
+        await self.coordinator.async_set_mode(self.coordinator.mode_to_come_back, refresh=False)
         publish_then_refresh(self)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
@@ -149,6 +150,35 @@ class AwaySwitch(_KeyedSwitch):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_away(active=False, refresh=False)
+        publish_then_refresh(self)
+
+
+class PauseSwitch(_KeyedSwitch):
+    """The optimizer Off for two hours, then back in the mode chosen; "Pause until" gives it another end (``pause``)."""
+
+    _attr_translation_key = "pause"
+    _unique_key = "pause"
+
+    @property
+    def is_on(self) -> bool:
+        return pause.wish_of(self.coordinator) is not None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        wish = pause.wish_of(self.coordinator)
+        return None if wish is None or wish.until is None else {"finishes_at": dt_util.as_utc(wish.until).isoformat()}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """A running pause keeps its end: a scene does not cut one set until the evening to two hours."""
+        if self.is_on:
+            self.async_write_ha_state()
+            return
+        await self.coordinator.async_pause(pause.for_length(dt_util.now()))
+        publish_then_refresh(self)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.is_on:
+            await self.coordinator.async_pause(None)
         publish_then_refresh(self)
 
 

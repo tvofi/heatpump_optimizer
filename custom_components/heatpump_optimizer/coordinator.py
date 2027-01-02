@@ -215,7 +215,7 @@ from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
 from . import mixing_valve
-from . import off_restore
+from . import off_restore, pause
 from . import topology
 from . import pv as pv_model
 from . import presets
@@ -2525,13 +2525,15 @@ def _plan_let_go(coord: Any) -> bool:
     frequency and the valve are all cut from the plan, so all stop being
     written on it, and ``off_restore.async_cycle`` hands them back.
     """
-    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
+    return coord.mode in SOLVING_MODES and bool(coord._plan_is_stale())
 
 
 async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
     stale = _plan_let_go(coord)
-    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale)
+    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord.mode == MODE_OFF, stale)
+    if coord.mode == MODE_OFF:
+        off_restore.watch_answer(coord.hass, coord.entry, lambda: coord.tasks.spawn(coord.async_request_refresh()))
     if coord._freq_fallback and not fault_hold.held(coord.entry):  # control stood down: the register is the pump's again (D16-s3-04)
         await off_restore.async_restore(coord.hass, coord.entry, _ctx_of(coord)._config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
     return stale
@@ -2940,7 +2942,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry.entry_id,
             lambda: _ctx_of(self)._thermal_params,
             ctx._config,
-            action=lambda: {} if self._mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
+            action=lambda: {} if self.mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
             dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
             interrupted=lambda since: cycle_interrupt(since, self.plan_mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
@@ -3155,13 +3157,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._unsub_ecl110_state: Any = None
     @property
     def mode(self) -> str:
-        """Return current operation mode."""
-        return self._mode
+        """The operation mode in force: Off in a pause, else the one chosen."""
+        return pause.mode_in_force(self, self._mode)
 
     @property
     def plan_mode(self) -> str:
         """The mode the cycle runs: ``mode`` unless nobody is home (``away.mode_in_force``)."""
-        return away_mode.mode_in_force(self._mode, self._away_state)
+        return away_mode.mode_in_force(self.mode, self._away_state)
     # -- collaborator interfaces (#1739) --------------------------------------
     #
     # The collaborators used to reach these private members directly; each
@@ -3186,8 +3188,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             MODE_OFF: {"mode": "off", "power_normalized": 0.0, "heat_pump_on": False,
                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
-        }[self._mode]
-        if self._mode != MODE_OFF and (override := self._manual_override) is not None:
+        }[self.mode]
+        if self.mode != MODE_OFF and (override := self._manual_override) is not None:
             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
             row = apply_fixed_pin(row, override.judge_now(
                 plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
@@ -3455,11 +3457,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         vvc_entity = ctx._config.vvc_pump_entity
-        space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
+        space_entity = None if self.mode == MODE_OFF else _space_pump_to_drive(self)
         if space_entity is None:
             circulation.forget_stop(self.entry)
         owed = False
-        if self._mode == MODE_OFF:
+        if self.mode == MODE_OFF:
             return owed
         now = dt_util.now()
         params = ctx._thermal_params
@@ -3905,6 +3907,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_read_inputs(self) -> None:
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
+        await pause.async_settle(self, self._mode_moved)  # before the prices, whose outage raises
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
         recovered = await self._fetch_tibber_prices()
         issues.log_price_recovered(recovered, self.last_update_success)
@@ -4058,7 +4061,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(
             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
-            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
+            params.max_electrical_power, optimizer_active=self.mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
         return solve_record.SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
@@ -4069,7 +4072,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
-                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
+                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self.mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
                     config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
                 min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
                 # v5.3.0: never promise heat the pump's current mode cannot
@@ -4157,19 +4160,44 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
 
-    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
-        """Set the operation mode, once a startup load has landed (R6)."""
-        await self._accuracy_store.async_wait_for_read()
-        boost.note_mode_change(self, self._mode, mode)  # #1935: the mode's settling tail
-        was, self._mode = self._mode, mode  # before the await: a choice made while Off restores is the newer one (#4751)
-        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
-        if mode not in SOLVING_MODES:
+    async def _mode_moved(self, was: str) -> None:
+        """``mode`` is no longer ``was``, by a choice or by a pause: what the change owes, in one place."""
+        now_in = self.mode
+        boost.note_mode_change(self, was, now_in)  # #1935: the mode's settling tail
+        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, now_in)
+        if now_in not in SOLVING_MODES:
             # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
             # scored against a fixed rule's room or tank, they charge the model with errors it never made.
             self._accuracy.void_pending()
             self._dhw_accuracy.void_pending()
+
+    async def async_pause(self, wish: wishes.Wish | None) -> None:
+        """Off until ``wish`` ends, or back now: the chosen mode stays as it is, an Off chosen becomes Auto (``pause``)."""
+        await boost.session_restored(self)
+        await self._accuracy_store.async_wait_for_read()
+        was = self.mode
+        pause.put(self, wish, dt_util.now())
+        await boost.persist(self)  # the record first: a stop during the hand-back goes on with it
+        await self._mode_moved(was)
+        if wish is not None and self._mode == MODE_OFF:
+            self._mode = MODE_AUTO
+            await self._async_save_accuracy()
+
+    @property
+    def mode_to_come_back(self) -> str:
+        """What the on-switch gives: the mode chosen, Auto where that is Off."""
+        return MODE_AUTO if self._mode == MODE_OFF else self._mode
+
+    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
+        """Set the operation mode, once a startup load has landed (R6)."""
+        await self._accuracy_store.async_wait_for_read()
+        was, paused, self._mode = self.mode, pause.wish_of(self), mode  # before the await: a choice made while Off restores is the newer one (#4751)
+        pause.put(self, None, dt_util.now())  # any mode chosen ends a pause
+        await self._mode_moved(was)
         _LOGGER.info("Operation mode set to: %s", mode)
         await self._async_save_accuracy()
+        if paused is not None:
+            await boost.persist(self)
         if refresh:
             await self.async_request_refresh()
 
@@ -5161,7 +5189,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
         if await heat_curve.publish(
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
-            mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still,
+            mode_off=self.mode == MODE_OFF, released=self._entry_released, still=still,
         ):
             self._ecl110_last_payload = legacy_payload
             self._ecl110_current_displace = float(displace_int)
@@ -5169,7 +5197,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
-        if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
+        if not (action := self._current_action) or self.mode == MODE_OFF or _space_let_go(self):
             return
         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
@@ -5183,7 +5211,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _overlay_boost(self) -> None:
         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self._mode == MODE_OFF, no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
+                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.mode == MODE_OFF, no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
@@ -5206,7 +5234,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
+        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self.mode == MODE_OFF or _space_let_go(self):
             return False
         entity_id = ctx._config.mixing_valve_write_entity
         if not entity_id:
@@ -5244,7 +5272,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         stale = await _async_hand_back(self)
-        if not self._current_action or self._mode == MODE_OFF:
+        if not self._current_action or self.mode == MODE_OFF:
             return
         if stale:
             # The plan's "cheap hour" may now be the peak: stop actuating, as with
@@ -5621,7 +5649,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         result = self._optimization_result
 
         data: Payload = {
-            "mode": self._mode,
+            "mode": self.mode,
             "current_action": self._current_action,
             "last_optimization": self._last_optimization,
             "next_optimization": self._next_optimization,
@@ -6849,7 +6877,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         config = away_mode.config_from_mapping(ctx._config)
         now = dt_util.now()
-        boost.held_for(self).expire(now)
+        wishes.book_of(self).lapse(now, (wishes.AWAY,))
         wish = away_mode.wish_of(self)
         written = self._away_state
         presence_raw, presence_attrs = self._entity_state(config.presence_entity)
@@ -6886,7 +6914,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Persist the Plan-page override. The only writer of that store."""
         await boost.session_restored(self)
         now = dt_util.now()
-        boost.held_for(self).expire(now)
+        wishes.book_of(self).lapse(now, (wishes.AWAY,))
         self._away_state = away_mode.press(self, self._away_state, active, return_time, now)
         await boost.persist(self)
         await away_mode.persist_override(self, self._away_state)
@@ -7692,7 +7720,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         map with no evidence writes NOTHING: None is never a frequency.
         """
         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
-        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
+        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self.mode == MODE_OFF or _plan_let_go(self) \
                 or fault_hold.held(self.entry):
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
@@ -8104,7 +8132,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
         hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
-        (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
+        (coord.mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
     ), taken_at=dt_util.utcnow())
 
 # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the

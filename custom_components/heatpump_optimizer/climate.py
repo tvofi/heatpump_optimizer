@@ -297,7 +297,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         await self._async_set_mode(mode, "manual_preset")
 
     async def async_turn_on(self) -> None:
-        await self._async_set_mode(MODE_AUTO, "manual_turn_on")
+        await self._async_set_mode(self.coordinator.mode_to_come_back if self.coordinator.mode == MODE_OFF else MODE_AUTO, "manual_turn_on")
 
     async def async_turn_off(self) -> None:
         await self._async_set_mode(MODE_OFF, "manual_turn_off")
