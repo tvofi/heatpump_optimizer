@@ -11878,8 +11878,10 @@ async def _hl_gone(hass, entry, final):
 
 
 def _hl_run(coro):
+    async def _bounded():  # a scenario that waits for ever fails its check
+        return await _asyncio.wait_for(coro, 30)
     try:
-        return _asyncio.run(coro)
+        return _asyncio.run(_bounded())
     except Exception as err:  # noqa: BLE001 - a scenario that breaks fails its check by name
         return repr(err)
     finally:
