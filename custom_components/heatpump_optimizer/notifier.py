@@ -32,7 +32,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Container, Coroutine, Iterable, Mapping
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import CoreState, Event, HomeAssistant, callback
@@ -288,8 +288,6 @@ def note_unmeasured(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, co
 
 
 EVENT_MESSAGE = f"{DOMAIN}_message"
-#: ``EVENT_MESSAGE``'s data, as ``docs/automations.md`` lists it.
-MESSAGE_DATA = ("entry_id", "id", "urgency", "group", "title", "message", "url", "button")
 #: After Home Assistant has started, s: older versions arm the automations only on the event that says so.
 ARMED_S = 60.0
 #: A cycle raises its notices one after another; this long after the first, s, they are told together, a message a group.
@@ -299,6 +297,19 @@ GATHER_S = 10.0
 SETTLE_S = 3 * 3600.0
 #: The page each of the table's buttons opens.
 _PAGES: dict[str, str] = {"repairs": "/config/repairs", "integration": f"/config/integrations/integration/{DOMAIN}"}
+
+
+class Message(TypedDict):
+    """``EVENT_MESSAGE``'s data, as ``docs/automations.md`` lists it."""
+
+    entry_id: str
+    id: str
+    urgency: str
+    group: str
+    title: str
+    message: str
+    url: str
+    button: str
 
 
 def once_heard(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, tell: Callable[[], None]) -> None:
@@ -389,7 +400,7 @@ def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told
 _NOTIFIERS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, Notifier] = WeakKeyDictionary()
 
 
-def waiting(entry: HeatPumpOptimizerConfigEntry, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
+def waiting(entry: HeatPumpOptimizerConfigEntry, since: datetime, until: datetime | None) -> list[Message]:
     """What ``entry`` told from ``since`` to ``until``, still stands and was not urgent, a message each."""
     notifier = _NOTIFIERS.get(entry)
     return [] if notifier is None else notifier.messages_held(since, until)
@@ -505,11 +516,11 @@ class Notifier:
         urging = (ISSUE_HOUSE_COLD,) if cold_watch.measured(self._cold, now) else ()
         new, changed = self._outbox.sync(self._standing(), now, time.monotonic() - self._born, self._seen, urging)
         for message in new:
-            self._hass.bus.async_fire(EVENT_MESSAGE, self._message(message))
+            self._hass.bus.async_fire(EVENT_MESSAGE, dict(self._message(message)))
         if changed:
             self._spawn(self._async_save())
 
-    async def async_start(self, entry: HeatPumpOptimizerConfigEntry) -> None:
+    async def async_begin(self, entry: HeatPumpOptimizerConfigEntry) -> None:
         """Load the texts, listen to Repairs, and tell from when an automation can hear it; all of it ends with ``entry``."""
         for category in ("issues", "exceptions"):
             await async_get_translations(self._hass, self._hass.config.language, category, {DOMAIN})
@@ -543,9 +554,8 @@ class Notifier:
         """Drop the timer a burst armed."""
         if self._gathering is not None:
             self._gathering()
-            self._gathering = None
 
-    def messages_held(self, since: datetime, until: datetime | None) -> list[dict[str, Any]]:
+    def messages_held(self, since: datetime, until: datetime | None) -> list[Message]:
         """What quiet hours held back, a message each, in today's words."""
         return [self._message([oid]) for oid in self._outbox.held_back(since, until, self._standing())]
 
@@ -554,17 +564,18 @@ class Notifier:
         notices = dict.fromkeys(issues.up_now(self._hass, self._entry_id), "up")
         return notices | {oid: occurrence.key for seen in self._seen.values() for oid, occurrence in seen.items()}
 
-    def _message(self, ids: list[str]) -> dict[str, Any]:
-        """``MESSAGE_DATA`` of one message: what ``ids``, of one group, say, a line each."""
+    def _message(self, ids: list[str]) -> Message:
+        """What ``ids``, of one group, say, a line each."""
         row, up = messages.row_of(ids[0]), issues.up_now(self._hass, self._entry_id)
         events = {oid: occurrence for seen in self._seen.values() for oid, occurrence in seen.items()}
         lines = [self._text("issues", up[oid][0], "title", up[oid][1]) if oid in up
                  else " ".join(self._text("exceptions", key, "message", self._named(filled)) for key, filled in events[oid].told)
                  for oid in ids]
         page = row.button or "repairs"
-        return dict(zip(MESSAGE_DATA, (
-            self._entry_id, ids[0], row.urgency, row.group, self._title, "\n".join(lines), _PAGES[page],
-            self._text("exceptions", f"message_button_{page}", "message", {})), strict=True))
+        return {
+            "entry_id": self._entry_id, "id": ids[0], "urgency": row.urgency, "group": row.group, "title": self._title,
+            "message": "\n".join(lines), "url": _PAGES[page],
+            "button": self._text("exceptions", f"message_button_{page}", "message", {})}
 
     def _named(self, placeholders: dict[str, str]) -> dict[str, str]:
         """``placeholders`` with an entity by the name its owner sees, where it has one."""
@@ -604,4 +615,4 @@ async def async_setup_notifier(
         notifier.tell()
 
     entry.async_on_unload(coordinator.async_add_listener(_on_update))
-    await notifier.async_start(entry)
+    await notifier.async_begin(entry)

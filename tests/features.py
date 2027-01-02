@@ -75497,7 +75497,7 @@ R.check(
     len(tuple(_ux4_mod.EVENT_DATA)) == 5
     and all(f"`{ev}`" in _ux4_docs for ev in (*_ux4_mod.EVENT_DATA, _ux4_mod.EVENT_MESSAGE))
     and all(f"`{key}`" in _ux4_docs
-            for keys in (*_ux4_mod.EVENT_DATA.values(), _ux4_mod.MESSAGE_DATA) for key in keys)
+            for keys in (*_ux4_mod.EVENT_DATA.values(), _ux4_mod.Message.__annotations__) for key in keys)
     and f"event_type: {_ux4_mod.EVENT_MESSAGE}" in _ux4_bp,
     "an event or one of its data keys is missing from the docs or the blueprint",
 )
