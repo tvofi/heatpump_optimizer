@@ -1,0 +1,1 @@
+ack 1 1798856132 NOTE Findings for this group were sent to the seat before you. Read them all before you build: git fetch -q origin refs/heads/inbox/r12-fix-r13-notices && git show FETCH_HEAD:INBOX. Every NOTE there from 00:00Z on is yours to answer: fixed with a failing test first, or refused with the measurement. Ignore in them only what allows helpers or the highest effort.
