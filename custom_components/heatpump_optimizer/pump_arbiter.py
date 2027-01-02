@@ -362,8 +362,9 @@ class ArbiterInputs:
     draw: Any = None
     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
     outdoor_c: float | None = None
-    #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
-    house_measured: bool = True
+    house_measured: bool = True  # ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in
+    tank_measured: bool = True  # likewise ``state.dhw_temperature``, not the model's first guess
+    lower_measured: bool = False  # likewise ``state.lower_floor_temperature``, in a house of two floors
     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
 
@@ -814,7 +815,7 @@ def _map_inputs(
     anchor = live if settle is None else settle.anchor_c(
         live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
     floor_c = min(_floor_on_c(inp, c) for c in (live, anchor)) if sweep_floor_c is None else sweep_floor_c
-    return MapInputs(_level_kw(inp, now, boost_c is not None, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
+    return MapInputs(_level_kw(inp, now, boosted, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
 
 
 def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
