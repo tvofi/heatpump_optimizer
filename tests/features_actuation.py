@@ -12175,6 +12175,7 @@ from heatpump_optimizer import coordinator as _hl_cm, issues as _hl_issues, numb
 from heatpump_optimizer import disinfection as _hl_dis, fault_hold as _hl_fh, pump_slots as _hl_ps, supply_hold as _hl_sh  # noqa: E402
 from homeassistant.helpers import entity_registry as _hl_er  # noqa: E402
 from plants import learners_of as _hl_learners  # noqa: E402
+import dataclasses as _hl_dc  # noqa: E402
 
 _HL_SILENT, _HL_SPACE = "switch.hp_silent", "switch.space_pump"
 _HL_NIGHT = {"number.hp_night_mode_start_hour": "21", "number.hp_night_mode_start_minute": "0",
@@ -12319,6 +12320,30 @@ R.check("#5244: the value the old silent switch had goes to the old one, and nev
 
 
 # #5239, #5240, #5246: each hold is tried by itself.
+async def _hl_still_away():
+    """The timer of a disabled integration, run while the valve is still away and again once it is back: what it left each time."""
+    hass, entry = _hl_plant()
+    base = _hl_read(hass)
+    await _hl_start(hass, entry)
+    held, valve = _hl_read(hass), hass.states.get("number.valve")
+    valve.state, was = "unavailable", valve.state
+    await _hl_gone(hass, entry, True)
+    out = []
+    for state in ("unavailable", was):
+        valve.state = state
+        due = [action for delay, action in hass.timers if delay == _hl_or.UNLOAD_GRACE_S]
+        for action in due:
+            await action(_R11AR_T0)
+        _r11ar_settle(hass)
+        out.append((len(due), len(_hl_left(hass, base, held, () if state == was else ("number.valve",)))))
+    return out, [d for d, _a in hass.timers if d == _hl_or.UNLOAD_GRACE_S], _hl_or._RECORDS[entry].armed
+
+
+_hl_aw = _hl_run(_hl_still_away())
+R.check("#5239: with the integration disabled an entity that is still away after five minutes is tried again after five more, and then no timer runs",
+        _hl_aw == ([(1, 0), (1, 0)], [], {}), f"{_hl_aw}")
+
+
 async def _hl_sibling(night, dead, duties, how):
     """What is left on the plan's value after the let-go with ``dead`` unavailable, and once it is back."""
     hass, entry = _hl_plant(night)
@@ -12428,6 +12453,44 @@ R.check("#5241: when frequency control stands down the register goes back to wha
         _hl_wd == {False: (True, True, True, False), True: (True, False, False, True)}, f"{_hl_wd}")
 
 
+async def _hl_stood_under_fault():
+    """Control stands down and the alarm is on by the next hand-back: the register then, and once the alarm has cleared."""
+    hass, entry = _hl_plant(compressor_freq_sensor="sensor.hz", heat_pump_fault_entity=_HL_FAULT)
+    hass.states.set("sensor.hz", FakeState("45", unit="Hz"))
+    base = hass.states.get("number.freq").state
+    c = await _hl_start(hass, entry)
+    c._freq_fallback, reads = True, []
+    for alarm in ("on", "off"):
+        hass.states.set(_HL_FAULT, FakeState(alarm, last_updated=_R11AR_T0 - timedelta(minutes=30)))
+        _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=5))
+        await _hl_cm._async_hand_back(c)
+        _r11ar_settle(hass)
+        reads.append(hass.states.get("number.freq").state == base)
+    return reads
+
+
+_hl_su = _hl_run(_hl_stood_under_fault())
+R.check("#5241: frequency control that stood down gives the register nothing while a fault alarm holds the pump, and gives it back once that has cleared",
+        _hl_su == [False, True], f"{_hl_su}")
+
+
+async def _hl_off_in_fault(off):
+    """Off while the alarm has been on for half an hour; null: no Off."""
+    hass, entry = _hl_plant(heat_pump_fault_entity=_HL_FAULT)
+    base = _hl_read(hass)
+    c = await _hl_start(hass, entry)
+    held = _hl_read(hass)
+    hass.states.set(_HL_FAULT, FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=30)))
+    await _hl_pass(c, "ssssssss", 4)
+    await (_hl_off(hass, entry) if off else _r11ar_cycle(c, 32, post=True))
+    return [e for e in _hl_left(hass, base, held) if e in ("select.pump_mode", "number.dhw_set", _HL_SILENT)]
+
+
+_hl_of = {off: _hl_run(_hl_off_in_fault(off)) for off in (True, False)}
+R.check("Off gives the mode and the silent switch back at once, though a fault alarm holds the pump; null: while it is on and the optimizer is, they stay",
+        _hl_of == {True: [], False: ["select.pump_mode", _HL_SILENT]}, f"{_hl_of}")
+
+
 # #5242: a person turns the pump to cooling on an idle step.
 async def _hl_cooling(block):
     hass, entry = _hl_plant()
@@ -12499,6 +12562,41 @@ R.check("a hold of each kind stored by v12.0.0 before the update is given back a
         "with no start in between; the record then names an entity for each",
         {k: v[0] for k, v in _hl_up.items()} == {k: 10 if k[0] == "switch" else 11 for k in _hl_up}
         and all(v[1:] in (([], True), ([],)) for v in _hl_up.values()), f"{_hl_up}")
+
+
+async def _hl_update_renamed(night, leave, kept):
+    """The same update, the plan going on as it was for a pass; then every entity gets a new name, picked in the options: what ``leave`` leaves."""
+    import json
+    hass, entry = _hl_plant(night)
+    base, names, renamed = _hl_read(hass), _hl_er.async_get(hass), {k: e for k, e in _HL_KEYS.items() if entry.data[k] == e}
+    for entity in base if kept else ():
+        names.add(entity, unique_id=entity, id=f"id of {entity}")
+    for entity, value in {**_HL_V12_READS, **({_HL_SILENT: "on"} if night == "switch" else {"number.hp_night_mode_start_hour": "5", "number.hp_night_mode_end_hour": "8"})}.items():
+        hass.states.get(entity).state = value
+    held = _hl_read(hass)
+    for name, doc in (("off_restore", _HL_V12), ("pump_duty", _HL_V12_DUTY[night])):
+        _rb_storage._DISK[f"heatpump_optimizer_{entry.entry_id}_{name}"] = json.dumps(doc)
+    await _hl_start(hass, entry, "--------")
+    await _hl_gone(hass, entry, False)
+    for key, old in renamed.items():
+        hass.states._states[old + "_new"] = hass.states._states.pop(old)
+        entry.data[key] = old + "_new"
+        if kept:
+            names.entities[old + "_new"] = names.entities.pop(old)
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    await (_hl_off(hass, entry) if leave == "off" else _hl_gone(hass, entry, leave == "disable"))
+    if leave == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        _r11ar_settle(hass)
+    now = _hl_read(hass, [f"{e}_new" if e in renamed.values() else e for e in base])
+    return [e for e in base if held[e] != base[e] and now.get(f"{e}_new", now.get(e)) != base[e]]
+
+
+_hl_ur = {(n, leave, kept): _hl_run(_hl_update_renamed(n, leave, kept))
+          for n in ("switch", "modbus") for leave in ("off", "disable", "remove") for kept in (True, False)}
+R.check("an entity renamed after an update from v12.0.0, before the plan moved it once, goes back to what it read before that release's first write",
+        all(v == [] for v in _hl_ur.values()), f"{ {k: v for k, v in _hl_ur.items() if v != []} }")
 
 
 # What the record says was written last is what the pump was last told. The write raised, and arrived or not; or Home
@@ -12587,13 +12685,17 @@ R.check("an entity put back in its slot before it answered is held again with th
 
 
 # The everyday hot-water set-point is changed in the options, and the optimizer turned off before it wrote again.
-async def _hl_option(duties):
+async def _hl_option(duties, cycle=False):
+    """``cycle``: a disinfection cycle runs as the optimizer is turned off."""
     hass, entry = _hl_plant()
     await _hl_start(hass, entry, duties)
     await _hl_gone(hass, entry, False)
     entry.data["dhw_setpoint"] = 55.0
     await _rb_setup(_rb_integ, hass, entry)
     _r11ar_settle(hass)
+    if cycle:
+        c, asked = entry.runtime_data, entry.runtime_data.arbiter_inputs
+        c.arbiter_inputs = lambda: _hl_dc.replace(asked(), disinfecting=True)
     await _hl_off(hass, entry)
     return _hl_read(hass)["number.dhw_set"]
 
@@ -12601,6 +12703,8 @@ async def _hl_option(duties):
 _hl_op = {d[0]: _hl_run(_hl_option(d)) for d in ("ssssssss", "dddddddd")}
 R.check("a hot-water set-point changed in the options is the one Off gives the tank, though no pass ran since",
         _hl_op == {"s": 55.0, "d": 55.0}, f"{_hl_op}")
+_hl_oc = _hl_run(_hl_option("dddddddd", cycle=True))
+R.check("Off in the middle of a disinfection cycle gives the tank the everyday set-point, not the cycle's", _hl_oc == 55.0, f"{_hl_oc}")
 
 
 # A device replaced by another: the old one is gone from Home Assistant, and the options name the new one.
@@ -12888,12 +12992,14 @@ async def _hl_doubted():
             with _BrSwap(_hl_or, _save=save):
                 await u.arm()
             _hl_u[name], _HL_U[name] = len(saves), want
-    # An entity in the slot of one that is gone: the same by its registry id, or where that is not kept by what it shows.
+    # An entity in the slot of one that is gone: the same by its registry id, or where that is not kept by what it shows. Where
+    # the registry keeps neither and nobody knows what was written, a new name is likelier than a new device.
     for name, ids, written, there, want in (
-            ("the same by id", ("a", "a"), 1.0, False, (5.0, 0)), ("another by id", ("a", "b"), 7.0, False, (7.0, 1)),
-            ("the same by its value", (None, None), 7.0, False, (5.0, 0)), ("the old one not kept", (None, "b"), 7.0, False, (5.0, 0)),
-            ("another by its value", (None, None), 6.0, False, (7.0, 1)), ("nobody knows what was written", ("a", None), None, False, (7.0, 1)),
-            ("the old one is there", (None, None), 7.0, True, (7.0, 0))):
+            ("the same by id", ("a", "a"), 1.0, False, (5.0, 0, "a")), ("another by id", ("a", "b"), 7.0, False, (7.0, 1, "b")),
+            ("the same by its value", (None, None), 7.0, False, (5.0, 0, None)), ("the old one not kept", (None, "b"), 7.0, False, (5.0, 0, "b")),
+            ("another by its value", (None, None), 6.0, False, (7.0, 1, None)), ("nobody knows what was written", ("a", None), None, False, (7.0, 1, None)),
+            ("nor of one the registry keeps now", (None, "b"), None, False, (7.0, 1, "b")), ("nor of two it does not", (None, None), None, False, (5.0, 0, None)),
+            ("the old one is there", (None, None), 7.0, True, (7.0, 0, None))):
         async with _HlUnit(state="7") as u:
             for entity, known in zip(("number.old", "number.u"), ids):
                 if known:
@@ -12903,7 +13009,7 @@ async def _hl_doubted():
             (await _hl_or._armed_record(u.hass, u.entry)).left = [("_hl_u", _hl_or.Hold("number.old", 5.0, written=written, registry_id=ids[0]))]
             await u.give(only=())
             await u.arm()
-            _hl_u[name], _HL_U[name] = (u.held.armed["_hl_u"].before, len(u.held.left)), want
+            _hl_u[name], _HL_U[name] = (u.held.armed["_hl_u"].before, len(u.held.left), u.held.armed["_hl_u"].registry_id), want
     shown = FakeHass({"select.m": FakeState("Heating"), "switch.s": FakeState("off"), "number.n": FakeState("38.04"), "number.o": FakeState("0")})
     _hl_u["what an entity shows"] = [_hl_or._shows(shown, e, v) for e, v in (
         ("select.m", "heat"), ("select.m", "DHW"), ("switch.s", 0.0), ("switch.s", 1.0), ("number.n", 38.0), ("number.n", 37.0), ("number.x", 38.0), ("number.o", 0.1))]
@@ -13010,6 +13116,12 @@ async def _hl_closing():
         u.held.left.append(("_hl_u", hold))
         await _hl_or.async_let_go(u.hass, u.entry, u.cfg, "stop")
         _hl_u["a stop leaves an entity its slot left to the next start"], _HL_U["a stop leaves an entity its slot left to the next start"] = u.sent, []
+    async with _HlUnit() as u:
+        await u.arm()
+        u.held.left.append(("_hl_u", u.held.armed.pop("_hl_u")))
+        await _hl_or.async_let_go(u.hass, u.entry, u.cfg, "remove")
+        _hl_u["a removal gives it back, though nothing else is held"] = u.sent, u.held.left
+        _HL_U["a removal gives it back, though nothing else is held"] = [("number.u", 5.0)], []
     for name, kind in (("a start after a stop that did not land says so", "stop"), ("no other hold is named so", "mode_off")):
         async with _HlUnit() as u:
             with _BrSwap(_hl_or, HOLDS={"_hl_u": _hl_or._given_on("a unit", kind)}):
@@ -13034,6 +13146,17 @@ async def _hl_kept():
     class _Store:
         async def async_save(self, data):
             saved.append(data)
+    async with _HlUnit() as u:  # a record of v12.0.0 names no registry id: it is asked for once, and kept
+        _hl_er.async_get(u.hass).add("number.u", unique_id="u", id="id of u")
+        store = _hl_or._store(u.hass, u.entry.entry_id)
+        await store.async_save({"armed": {"_hl_u": {"entity_id": "number.u", "value": 5.0}}, "left": {"_hl_u": [{"entity_id": "number.v", "value": 7.0}]}})
+        found = []
+        for _start in range(2):
+            held = await _hl_or._armed_record(u.hass, u.entry)
+            found.append((held.armed["_hl_u"].registry_id, held.left[0][1].registry_id))
+            _hl_er.async_get(u.hass).entities.pop("number.u", None)
+            u.entry = FakeEntry(entry_id=u.entry.entry_id)
+        _hl_u["the registry id of an older record"], _HL_U["the registry id of an older record"] = found, [("id of u", None)] * 2
     hold = _hl_or.Hold("number.u", 5.0)
     for what in ({}, {"left": [("k", hold)]}, {"consumers": {"k": {}}}):
         await _hl_or._save(_hl_or._Held(_Store(), **what))
@@ -13085,6 +13208,9 @@ async def _hl_reading():
     hass, entry = _hl_plant()
     c = await _hl_start(hass, entry)
     inp, held = c.arbiter_inputs(), _ca_pa.state_for(c)
+    held.written["mode"] = ("heat", _R11AR_T0)
+    _ca_pa._slot_restored("mode", entry, "select.old", "HEATDHW")
+    _hl_u["another entity than the slot's leaves its record"], _HL_U["another entity than the slot's leaves its record"] = held.written.get("mode"), ("heat", _R11AR_T0)
     told = []
     with _BrSwap(_ca_pa, _report_write=lambda *a: told.append((a[4], a[5][0], a[-1]))):
         for value in ("heat", "HEATDHW"):
