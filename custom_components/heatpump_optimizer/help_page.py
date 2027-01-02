@@ -254,7 +254,6 @@ def _set_up(src: PageSource, stored: EntryConfig, now: datetime) -> dict[str, An
         "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
         "quiet": None if quiet is None else _WINDOW_WORDS.get(quiet, quiet),
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
-        "detect": bool(cfg.get(const.CONF_EXTERNAL_HEAT_ENABLED, False)),
         # stopping between hot water and heating counts as nothing until learned, and only pump control learns it
         "switch_price_learned": src.switch_priced if stored.pump_duty_mode != "off" else None,
         "currency": src.currency,

@@ -2830,10 +2830,11 @@
         "saving_none": "Inget är räknat än den här månaden.",
         "saving_not_comparable": "Den här månaden har ingen siffra att jämföra med.",
         "saving_month": "{money} {currency} hittills, {pct} %.",
-        "efficiency_lower": "Lägre än förut i samma väder. Se över filter, utedel och köldmedium.",
+        "efficiency_lower": "Lägre än pumpen brukar ge i samma väder. Se över filter, utedel och köldmedium.",
         "efficiency_no_meter": "Ingen elmätare för pumpen är inställd.",
         "efficiency_unmeasured": "Inte uppmätt: mätarna gav inget att bedöma det på.",
         "efficiency_last": "{cop}, uppmätt {at}. För lite hittills att jämföra med.",
+<<<<<<< HEAD
         "efficiency_as_before": "{cop}, som förut i samma väder.",
         "copy_report": "Kopiera detta om du vill be om hjälp. Det nämner ingen givare, inget rum och ingen person:",
         "name_prices": "Elpriser",
@@ -2854,6 +2855,10 @@
         "notices_no_record": "Inte känt förrän givarna har lästs en gång.",
         "notices_open": "{notice}. Det står under Reparationer i Home Assistant.",
         "notices_none": "Inga."
+=======
+        "efficiency_as_before": "{cop}, vad pumpen brukar ge i samma väder.",
+        "copy_report": "Kopiera detta om du vill be om hjälp. Det nämner ingen givare, inget rum och ingen person:"
+>>>>>>> r13-help-page-2
       }
     },
     "help_symptom": {
