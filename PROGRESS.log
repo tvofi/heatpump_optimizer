@@ -27,3 +27,4 @@
 1798860675 HB alive
 1798860744 HB waits for done-record
 1798861003 CKPT merged speed head 9bcb92555c; timing record running snapshot 30879db98487
+1798861202 HB waits for done-record
