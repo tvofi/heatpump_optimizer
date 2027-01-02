@@ -502,6 +502,9 @@ Earlier versions started at the heat pump's figure. Where that was too strong, t
 learned heat loss had grown to make up for it. After the update that learned value
 stays, and its count starts over, so the next dark hours can correct it quickly.
 
+Until the emitters are measured, the heat-loss learning does not rely on either
+figure: with a sensor in the tank, what the tank loses tells it what the house got.
+
 **Storing hot is not free.** A heat pump loses efficiency the hotter it must
 push water, and that penalty is the whole economics of a thermal store: it
 decides whether moving heat into a cheap hour pays. The model accounts for it,
