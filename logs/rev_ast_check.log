@@ -1,0 +1,46 @@
+b23403f34ee0bc4bc089eb25f54cde1b73355051
+START=2027-01-02T14:12:03Z
+CMD: env PYTHONDONTWRITEBYTECODE=1 TMPDIR=<tmp> nice -n 18 <venv-python> <job>/rev_ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 b23403f34ee0bc4bc089eb25f54cde1b73355051
+OK   tests/card_rig.mjs: JS non-comment code identical (595 non-empty code lines)
+OK   tests/case_select.py: AST+tokens equal (excl. docstrings/comments); 1290 non-doc strings, 23 directives unchanged
+OK   tests/ci_ratchet.py: AST+tokens equal (excl. docstrings/comments); 1170 non-doc strings, 3 directives unchanged
+OK   tests/closure.py: AST+tokens equal (excl. docstrings/comments); 2691 non-doc strings, 4 directives unchanged
+OK   tests/comment_ratchet.py: AST+tokens equal (excl. docstrings/comments); 340 non-doc strings, 1 directives unchanged
+OK   tests/config_flow_steps.py: AST+tokens equal (excl. docstrings/comments); 7066 non-doc strings, 37 directives unchanged
+OK   tests/coverage_ratchet.py: AST+tokens equal (excl. docstrings/comments); 205 non-doc strings, 0 directives unchanged
+OK   tests/delivery_status.py: AST+tokens equal (excl. docstrings/comments); 278 non-doc strings, 3 directives unchanged
+OK   tests/doc_claims.py: AST+tokens equal (excl. docstrings/comments); 4388 non-doc strings, 11 directives unchanged
+OK   tests/dom_stub.mjs: JS non-comment code identical (161 non-empty code lines)
+OK   tests/edge.py: AST+tokens equal (excl. docstrings/comments); 184 non-doc strings, 6 directives unchanged
+OK   tests/env_drift.py: AST+tokens equal (excl. docstrings/comments); 810 non-doc strings, 3 directives unchanged
+OK   tests/features_dhw.py: AST+tokens equal (excl. docstrings/comments); 1581 non-doc strings, 30 directives unchanged
+OK   tests/ha_contract.py: AST+tokens equal (excl. docstrings/comments); 1501 non-doc strings, 6 directives unchanged
+OK   tests/ha_floor.py: AST+tokens equal (excl. docstrings/comments); 320 non-doc strings, 1 directives unchanged
+OK   tests/hastub/homeassistant/components/binary_sensor.py: AST+tokens equal (excl. docstrings/comments); 5 non-doc strings, 0 directives unchanged
+OK   tests/hastub/homeassistant/components/sensor.py: AST+tokens equal (excl. docstrings/comments); 30 non-doc strings, 0 directives unchanged
+OK   tests/hastub/homeassistant/data_entry_flow.py: AST+tokens equal (excl. docstrings/comments); 2 non-doc strings, 0 directives unchanged
+OK   tests/hastub/homeassistant/helpers/entity.py: AST+tokens equal (excl. docstrings/comments); 6 non-doc strings, 0 directives unchanged
+OK   tests/hastub/homeassistant/helpers/selector.py: AST+tokens equal (excl. docstrings/comments); 21 non-doc strings, 0 directives unchanged
+OK   tests/hastub/homeassistant/util/dt.py: AST+tokens equal (excl. docstrings/comments); 2 non-doc strings, 0 directives unchanged
+OK   tests/host_probe.py: AST+tokens equal (excl. docstrings/comments); 72 non-doc strings, 0 directives unchanged
+OK   tests/issue996_count.py: AST+tokens equal (excl. docstrings/comments); 39 non-doc strings, 0 directives unchanged
+OK   tests/lane_skip.py: AST+tokens equal (excl. docstrings/comments); 379 non-doc strings, 1 directives unchanged
+OK   tests/layout.py: AST+tokens equal (excl. docstrings/comments); 773 non-doc strings, 0 directives unchanged
+OK   tests/manual_plan.py: AST+tokens equal (excl. docstrings/comments); 864 non-doc strings, 9 directives unchanged
+OK   tests/md_tables.mjs: JS non-comment code identical (97 non-empty code lines)
+OK   tests/nightly_ha.py: AST+tokens equal (excl. docstrings/comments); 1151 non-doc strings, 14 directives unchanged
+OK   tests/nightly_status.py: AST+tokens equal (excl. docstrings/comments); 301 non-doc strings, 0 directives unchanged
+OK   tests/open_meteo.py: AST+tokens equal (excl. docstrings/comments); 396 non-doc strings, 9 directives unchanged
+OK   tests/plan_view.py: AST+tokens equal (excl. docstrings/comments); 220 non-doc strings, 2 directives unchanged
+OK   tests/plants.py: AST+tokens equal (excl. docstrings/comments); 449 non-doc strings, 72 directives unchanged
+OK   tests/profiles.py: AST+tokens equal (excl. docstrings/comments); 101 non-doc strings, 0 directives unchanged
+OK   tests/requirements-ci.txt: txt non-comment lines identical (946 lines)
+OK   tests/rolling.py: AST+tokens equal (excl. docstrings/comments); 242 non-doc strings, 2 directives unchanged
+OK   tests/throwaway_git.py: AST+tokens equal (excl. docstrings/comments); 368 non-doc strings, 0 directives unchanged
+OK   tests/typing_ruler.py: AST+tokens equal (excl. docstrings/comments); 464 non-doc strings, 1 directives unchanged
+OK   tests/validate.py: AST+tokens equal (excl. docstrings/comments); 184 non-doc strings, 1 directives unchanged
+OK   tests/wood_advisor.py: AST+tokens equal (excl. docstrings/comments); 337 non-doc strings, 4 directives unchanged
+OK   tests/worker_deadlines.py: AST+tokens equal (excl. docstrings/comments); 305 non-doc strings, 12 directives unchanged
+Checked 40 file(s) (36 .py, 3 .mjs, 1 .txt, 0 other): PASS
+END=2027-01-02T14:12:44Z
+0
