@@ -14022,7 +14022,7 @@ for _cs_state in _cs_live.values():
 def _cs_pinned():
     # A paced turn (a slow machine) copies what it pins, so the snapshot must be plain data.
     try:
-        return _CsTurn("fuse", None, True).pin("snapshot", lambda: _qw_mod.state_snapshot(_CS_SILENT, _cs_live.get))
+        return _CsTurn("fuse", None).pin("snapshot", lambda: _qw_mod.state_snapshot(_CS_SILENT, _cs_live.get))
     except TypeError as err:
         return err
 
