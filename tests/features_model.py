@@ -17647,9 +17647,9 @@ def _le_at(minutes):
     return _LA_T0 + _la_td(minutes=minutes)
 
 
-def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charge=(0, 0), back=0):
+def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charge=(0, 0), back=0, heard=()):
     """A meter after reads every ``every`` minutes; the mode left its duty and came back at the minutes ``excursions`` and named
-    hot water over ``charge``; ``back``: the clock ran that many minutes ahead before the first of them."""
+    hot water over ``charge``; ``back``: the clock ran that many minutes ahead before the first of them; ``heard``: (minute, duty) words between two reads."""
     m, changed, closed = _la_he.HeatEnergyMeter(), -600, []
     for t in range(0, until + 1, every):
         if back and t == 0:
@@ -17658,6 +17658,8 @@ def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charg
                 m.observe_counters(_le_at(back + early), None if counter is None else counter(0) + early / 100.0, None, configured=counter is not None,
                                    cadence_h=every / 60.0, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
         changed = max([changed, *(x for x in (*excursions, *charge) if 0 < x <= t)])
+        for minute, duty in (word for word in heard if t - every < word[0] < t):
+            m.dwell.hear(_le_at(minute), duty, _le_at(minute))
         if t in silent:
             m.observe_mode(_le_at(t), None, False, None)
         else:
@@ -17695,15 +17697,17 @@ R.check("D12-s3-01: a charge under an idle plan is booked as hot water; null con
         [_la_he.dhw_share(a) for a in _le_idle] == [1.0, 0.0], f"{_le_idle}")
 
 
-def _le_late(ends, late, every=5):
-    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``."""
+def _le_late(ends, late, every=5, heard=False):
+    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``,
+    ``heard``: the mode's words tell of it."""
     heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - ends + 4)) / 60.0 if ends else 0.0)  # noqa: E731
-    return _le_meter((ends,) if ends else (), every, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
+    words = ((ends - 4, _la_he.DHW), (ends - 0.1, _la_he.SPACE)) if heard and ends else ()
+    return _le_meter((ends - 0.1,) if ends else (), every, heard=words, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
 
 
-_le_spans = {(x, late): _le_late(x, late) for x in (0, *range(110, 230, 5)) for late in (0, 10, 15)}
-R.check("D12-s3-72: a counter that reports late taints the span its heat falls in; null control, without the charge every span has its figure",
-        all((spans.count(None) == 1) is bool(x) and (x or len(spans) >= 3) for (x, _), spans in _le_spans.items()),
+_le_spans = {(x, late, heard): _le_late(x, late, heard=heard) for x in (0, *range(110, 230, 5)) for late in (0, 10, 15) for heard in (False, True)}
+R.check("D12-s3-72: a charge between two reads taints the span its heat falls in, heard or not and however late the counter; null control, without the charge every span has its figure",
+        all((spans.count(None) == 1) is bool(x) and (x or len(spans) >= 3) for (x, *_), spans in _le_spans.items()),
         f"{[(case, spans) for case, spans in _le_spans.items() if (spans.count(None) == 1) is not bool(case[0])]}")
 
 _le_back = [_le_by(excursions=range(13, 300, 30), back=back).by for back in (0, 525600)]
