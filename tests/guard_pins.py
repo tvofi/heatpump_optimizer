@@ -17753,6 +17753,8 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     sh_over = vs.ValveCurveShift()
     sh_over.observe(31.0, 30.0, (20.6,), 23.0, 40.0, mode="manual", max_flow_c=70.0, now_h=0.0)
     sh_over.observe(29.0, 30.5, (20.6,), 23.0, 40.0, mode="manual", max_flow_c=70.0, now_h=0.1)  # an outlet over the tank counts as no gap
+    over_0 = sh_over.current(0.1)
+    sh_over.observe(28.0, 30.5, (20.6,), 23.0, 40.0, mode="manual", max_flow_c=70.0, now_h=0.2)
     sh_lb0 = vs.ValveCurveShift()
     sh_lb0.observe(27.0, 40.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0)
     sh_lb0.observe(30.0, 30.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0)
@@ -17768,7 +17770,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
         and abs(pos_12 - 4.0) < 1e-9
         and abs(sh_reg_edge.current(0.0) - (-4.0)) < 1e-9
         and abs(sh_gap_edge.current(0.1) - 1.0) < 1e-9
-        and grown_0 == 0.0 and abs(sh_grown.current(0.1) - (-13.0)) < 1e-9 and sh_over.current(0.1) == 0.0
+        and grown_0 == 0.0 and abs(sh_grown.current(0.1) - (-13.0)) < 1e-9 and over_0 == 0.0 and abs(sh_over.current(0.2) - (-12.0)) < 1e-9
         and sh_lb0.updated_at_h == 0.0 and sh_lb0.current(1.0) == 0.0
         and abs(sh_eq.current(1.5) - 4.0) < 1e-9
     )
