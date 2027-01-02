@@ -1,11 +1,14 @@
-Design done: 5c1eea0a68fbc8249fb46094697db29df888c535
+Design done: fe6d9c1fa2f036edf0f17748e8eb4de2beaad215
 
-Group R13-NZONE-BARE-VALVES. Measured on main 4989674191b5 with the plan of the approved rooms design (50a19362678f). Note and spike: dev/audit/rounds/round13/DESIGN/r13-nzone-bare-valves/ on design/r13-nzone-bare-valves.
-- A valve that takes a position never goes under 25 % (linear), 50 % (ball), 65 % (equal percentage) or 70 % (curve not known): about half the heat.
-- 14 days at -25 C after a crash, six kinds of room: coldest 8.5 C; with all rooms lowered at once 5.9 C.
-- A valve that is only open or shut stays open, unless a two-step test proves that it opens by itself.
-- At a stop all valves open at once, beside the restore table, so the pump's power never waits for one.
-- 84 cells of houses, weathers and ways to heat: one worse than today over two days (slabs at a flat price, +2.2 of 105); over six days that house is better.
+Group R13-NZONE-BARE-VALVES, round 2, after the review of 5c1eea0a68fb (8020af479a6e). Only the note changed; no new run, the review's figures are marked R in it.
+1. Test: the relay's own timer, the warm pipe felt, a second shut right before the cut, any order from Home Assistant voids it.
+2. One lowest position, 75 %, for every valve; the curve question is gone.
+3. B8 replaces E2-E4: the person confirms sensor and valve by the pipe; a cold room whose valve reads open keeps all valves open.
+4. One row in HOLDS with STOP; the heat pump's order goes first.
+5. The review's figures are in: 5.2 and 2.9 C after a crash with the pump left at -6.0 K; flow 1.8 h; 9 moves; the house that is worse.
+6. The warning says that the room and its water pipes can freeze, and promises nothing.
+7. Setup table added, with what is off and why.
+8. The proof lives in the evidence store of room_actuation, not in the options.
 
-Weak points: textbook valve curves, no measured valve; the cold numbers need a running heat pump; simulated houses; the start after a crash is a planned test, not a run.
-For the owner: (1) leave open-or-shut valves uncontrolled until proven; (2) accept the two-step test as proof. Recommended: yes to both.
+Not proven: 75 % as a position (only half and 90 % of the heat were run); B8's check at setup; B8 in a house short of heat; that a relay's timer starts anew at each order; measured valves and radios.
+The note is longer than two pages: the setup table and the failure rows were asked for.
