@@ -1,15 +1,15 @@
-Second review: no blocking finding e36625c8885d25c5cad923876b4cb0ef9ca2cd40
-R13-WRITE-DOOR, second reviewer, 2 January 2027. Base 4989674191b5. Read and probed at 9dc5479681, 9ee7ed67e6, 55db8fafbc, ad56, ef20ecc172 and e36625c888, each delta whole. Head and base always on the same server.
+Second review: no blocking finding a278a0e0cd84a6f7d377948dbd3bf0bd988d309a
+R13-WRITE-DOOR, second reviewer, 2 January 2027. Base 4989674191b5. Read and probed at 9dc5479681, 9ee7ed67e6, 55db8fafbc, ad56, ef20ecc172 and e36625c888, each delta whole; a278a0e0cd after it changes one sentence of docs/how-it-works.md and no code. Head and base always on the same server.
 
 ## Blocking, sent at once, both repaired
 1. At 9ee7ed67e6, heat curve (heat_curve.py:466), by probe: a call that raised spent the day's write guard. After a fault of 16 minutes the offset stayed wrong for 360 / 240 / 120 more minutes (cycle 120 / 60 / 30), after one of 21 hours for 210; main 0. At 55db8fafbc: 0.
-2. At ef20ecc172 (one fault with the first reviewer's W10), by probe: a change by hand around a short outage of a thermostat, number valve or circulation pump was written over. 18 judged rows: 11 wrong; main 7, all lost commands it never sends again; e36625c888 none. Five of the orders in a real Home Assistant too: e36625c888 all right, main wrong for 3 of 10 devices.
+2. At ef20ecc172 (one fault with the first reviewer's W10), by probe: a change by hand around a short outage of a thermostat, number valve or circulation pump was written over. 18 judged rows: 11 wrong; main 7, all lost commands it never sends again; e36625c888 none. Five of the orders in a real Home Assistant too: e36625c888 all right, main wrong in 3 of 10 readings.
 
 ## Open, none blocking
 3. Medium, main too, by probe in a real Home Assistant, in no issue or plan I found: after the valve, circulation-pump or frequency entity is renamed or replaced and the options name the new one, the new device is never commanded: 0 calls in 185 minutes, and a later unload does not hand it back. off_restore.py:502 must first restore the OLD entity, :562 refuses since it is gone, and a refused arming refuses each write. The fixer is told. Carry: R13-SEAM-HOLD-LEDGER.
 4. Medium, main too, limit 8 of the body: a disinfection switch whose ON raised or read back late, but arrived, stays on for good (disinfection.py `_claim_on`). Carry: R13-SEAM-HOLD-LEDGER.
 5. Low to medium, main too, limit 7: in Comfort and Boost an owed write waits for the next cycle, not the next minute (devices away in minutes 29 to 32: sent at 60 with a cycle of 30, at 240 with one of 120).
-6. Low, limit 3: a number valve set by hand on the device to exactly its old value is put back, at most six times a day; main leaves it.
+6. Low, limit 3: a number valve set by hand on the device to exactly its old value is put back, at most six times a day; main leaves it. And on all three kinds (thermostat, number valve, circulation pump) a change made while the device was out of reach is replaced by the plan's value at the next step; main leaves it. The documents say the second since a278a0e0cd.
 7. Low, main too, by path: the peak guard's nudge and release go outside `run_writers`, so one that raises waits for the next quarter.
 8. Low, main too, by probe: a hot-water set-point call that raises but arrives while the entry unloads or is removed leaves the tank at its 30 °C gate.
 9. Low, this change only, 1 of 45 random cases: after a restart with the power switch away for a minute, the owed OFF lands when the minimum run ends, a minute before the heating step, and the minimum pause holds ON, mode and target back 9 minutes. Main lost that OFF and left the pump on.
@@ -29,6 +29,7 @@ The only call to a device is the door's: write_door.py:60. Through it: inputs.py
 - Safety: with every limit of the day spent the early cut-off, the ON for freezing, the seven restores at Off and the ON at a stop all go out; an owed ON cannot undo a cut, which refuses ON for 10 minutes first. Legionella asks no limit (read). Home Assistant stopped while the plan holds the switch off: ON, or named at the next start where the call raised twice.
 - Two owners in one minute, read: power switch (plan, cut-off, peak guard, fault and frost hold), set-points (arbiter, restore, repair flow). A hanging call holds the tail as on main and is given up after 10 s at a stop.
 - °F, steps of 0.1 to 1, ranges without a step value; stored data of v12.0.0 (formats unchanged); the repair's text in six languages.
+- The new sentence of docs/how-it-works.md, by probe: turned back 1 minute after the command, or changed while out of reach, is put right; turned back 3 minutes after it is left alone on a thermostat and a pump (a number valve: finding 6); a restart writes the plan's value anew.
 
 ## Not read or not done
 Whole test scripts, gate and mutation table (the machine's own run); the issues' texts; audit tools but service_calls.py; the fixer's coming commits after this head. Probes and outputs: `review2-r13-write-door/` (lib.py, who2.py, outages.txt at ef20ecc172, outages-e36625c888.txt, standing.patch).
