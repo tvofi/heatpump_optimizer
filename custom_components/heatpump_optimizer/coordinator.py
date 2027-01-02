@@ -2538,18 +2538,18 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 
 
 def _plan_let_go(coord: Any) -> bool:
-    """Whether the cycle has stopped actuating: a plan mode whose plan is stale.
+    """Whether the cycle has stopped actuating: a stale plan, in a plan mode or in a fixed one not carried out yet (#5817).
 
-    The one let-go predicate: the supply, the space circulation pump, the
-    frequency and the valve are all cut from the plan, so all stop being
-    written on it, and ``off_restore.async_cycle`` hands them back.
+    The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
-    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
+    return bool(coord._plan_is_stale()) and (
+        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in SOLVING_MODES)
 
 
 async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
     stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
+    frost_hold.let_go(pump_arbiter.state_for(coord), coord.arbiter_inputs, stale)
     faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
     await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
     await number_restore.async_release_on_off(coord.hass, coord.entry, config)

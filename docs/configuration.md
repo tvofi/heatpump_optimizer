@@ -2034,7 +2034,9 @@ store.
 **`set_mode`** takes `mode`: `auto` (full optimization), `comfort` (hold the
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
 comfort floor to ride out expensive hours, never below 15 °C), `boost` (maximum
-heating power) or `off`.
+heating power) or `off`. Chosen while no electricity price can be fetched,
+`comfort` and `boost` take over from the plan once it is older than three solve
+cycles (at least 90 minutes).
 
 **`set_boost`** starts, extends or stops one boost; the dashboard card's boost
 row calls it. `channel` (required) is `dhw` for hot water or `space` for space

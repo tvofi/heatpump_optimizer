@@ -548,7 +548,10 @@ on, or switches it back on, while the outdoor temperature is below the
 *Frost hold below* option (+2 °C by default), or while the outdoor reading is
 stale or missing; with no outdoor sensor the weather forecast's value for now
 is the reading. The hold ends once the reading is 1 K above the threshold,
-so a reading on the threshold does not switch the pump on and off. The early
+so a reading on the threshold does not switch the pump on and off. It also
+ends when the plan is older than three solve cycles (at least 90 minutes) and
+the optimizer stops following it: the switch stays on, and the pump's own
+control heats the house until a new plan comes. The early
 cut-off, which switches the pump off when the room is past its target, is
 held the same way. With **Pump duty control** at Control the space set-point
 is held at the pump's own minimum (the entity's minimum, or the controller's
