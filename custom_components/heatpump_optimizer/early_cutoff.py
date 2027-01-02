@@ -49,7 +49,7 @@ cooling (the user's season, which no writer touches) are exempt too, as are
 an install with no switch, a two-zone house whose lower floor is below
 its target, and a house of zone groups where one an emitter heats, other than
 the first, is below its own target. The first group is the one the threshold
-is read for, and the thermometer (:func:`_thermometer`). It writes only the power switch, through ``pump_arbiter.switch_supply``,
+is read for, and the thermometer (:func:`_thermometer`). It writes only the power switch, through ``power_switch.switch_supply``,
 the switch's one writer. The ECL110 displacement, the arbiter's slots and
 the peak guard keep their own writers. The arbiter
 writes nothing while the switch reads off, so it cannot switch the pump
@@ -85,7 +85,8 @@ from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, ROOM_AIR_RANGE_C, SOLVING_MODE
 from .entry_config import EntryConfig
 from .inputs import entry_reader, parse_bool, room_temperature_c
 from .plan_step import plan_step_index
-from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
+from .power_switch import switch_supply
+from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
 from .supply_hold import tank_reason
 from .write_record import Sent

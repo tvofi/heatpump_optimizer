@@ -4226,11 +4226,11 @@ def _p2_registry(sources):
                      getattr(n.left, "value", None), getattr(n.right, "value", None))),
              owners=["thermal_model.py::on_threshold_kw"], dispositions={}),
         # D12-s2-02: the domain that writes a configured entity comes from
-        # the entity (pump_arbiter.on_off_service, #1526), never a literal.
+        # the entity (power_switch.on_off_service, #1526), never a literal.
         dict(fact="entity_write_domain", finding="D12-s2-02",
              match=_p2_match_literal_domain(
                  {"select", "switch", "input_select", "input_boolean", "number", "input_number"}),
-             owners=["pump_arbiter.py::on_off_service"],
+             owners=["power_switch.py::on_off_service"],
              dispositions={}),
         # #1644 (D1-s2-51, D1-s2-91): a cycle step owns its own failure. The
         # owner is the fence; `requires` names the steps it must still hold.

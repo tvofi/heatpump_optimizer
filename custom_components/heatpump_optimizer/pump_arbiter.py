@@ -167,7 +167,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows, write_door
+from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, power_switch, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -217,6 +217,7 @@ from .inputs import (
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
+from .power_switch import SUPPLY as SUPPLY, switch_supply as switch_supply
 from .write_record import Sent, delivers_to
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
@@ -1868,46 +1869,6 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
         pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
 
 
-def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
-    """The ``(domain, service)`` that switches ``entity_id`` on or off (#1526).
-
-    Routed by the target's own domain: Home Assistant resolves
-    ``switch.turn_on`` only against ``switch.*`` entities, and the heat-pump
-    slot also accepts ``input_boolean`` and ``climate`` targets.
-    """
-    return entity_id.split(".", 1)[0], "turn_on" if on else "turn_off"
-
-
-async def _send_supply(hass: Any, entity_id: str, on: float) -> Sent:
-    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
-                                 lambda: switch_reads(hass, entity_id) is bool(on))
-
-
-async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> Sent:
-    """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched.
-
-    Armed, booked and disarmed only for a switch that hears the call; one that is away is owed (D16-s2-76)."""
-    key = f"supply_write:{entity_id}"
-    if log_held(entry, f"supply_away:{entity_id}", not delivers_to(hass.states.get(entity_id)),
-                "Heat pump switch %s is missing or unavailable: not switched until it is back", entity_id):
-        return Sent.OWED
-    try:
-        async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
-                return Sent.HELD
-            if sent := await _send_supply(hass, entity_id, on):
-                if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
-                    await off_restore.async_disarm(hass, entry, SUPPLY)
-                log_held(entry, key, False)
-                if (coord := getattr(entry, "runtime_data", None)) is not None:
-                    duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
-                await off_restore.landed(entry, SUPPLY, float(on))
-            return sent
-    except Exception as err:  # noqa: BLE001 -- the next tick writes again
-        log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
-        return write_door.owed(hass, entity_id)
-
-
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
     """The cycle's and the step tick's switch write: the step's mode first.
 
@@ -2234,15 +2195,14 @@ async def _load(coord: Any) -> None:
 
 boost.bind_cold_lease(block_cold_lease)
 
-#: The holds of the power switch and of the space set-point; the others' are :data:`HOLD_KEYS`'.
-SUPPLY = "pump_arbiter_supply"
+#: The hold of the space set-point; the other slots' are :data:`HOLD_KEYS`', the power switch's :data:`power_switch.SUPPLY`.
 CONSUMER = "pump_arbiter_space"
 
 
 def _supply_restorer(config: EntryConfig) -> off_restore.Restorer:
     """The power switch's restore: on, the pump's own thermostats in charge."""
     return off_restore.Restorer(
-        config.heat_pump_switch_entity or "", _send_supply, neutral=1.0, restored=_supply_restored, switch=True, waits=_blocked)
+        config.heat_pump_switch_entity or "", power_switch.send, neutral=1.0, restored=_supply_restored, switch=True, waits=_blocked)
 
 
 def _blocked(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reason: str) -> bool:
