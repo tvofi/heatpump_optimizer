@@ -23473,9 +23473,9 @@ _a5_seed_missing = [
     not in (
         config_flow.STORED,
         config_flow.DYNAMIC,
-        config_flow._SUGGESTED,
+        config_flow.setting_ranges.SUGGESTED,
     )
-    and not isinstance(row.default, (config_flow._Computed, config_flow._Suggested))
+    and not isinstance(row.default, (config_flow.Computed, config_flow.Follows, config_flow.Suggested))
     and row.default is not None
     and row.key not in _a5_seed_opts
 ]
