@@ -130,12 +130,12 @@ from golden import (  # noqa: E402
 )
 
 from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
-from heatpump_optimizer import emitters as em_loops  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
     FREQ_MODE_OBSERVE,
 )
+from heatpump_optimizer import emitters as em_loops  # noqa: E402
 from heatpump_optimizer.presets import (  # noqa: E402
     EMITTER_FLOOR,
     EMITTER_RADIATORS,
