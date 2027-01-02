@@ -104,12 +104,10 @@ R.check(
 
 R.section("The rule, not a roster")
 
-# Population is every default-on sensor async_setup_entry adds. The
-# predicate is the pair of payloads that differ only by night_advice:
-# a sensor whose None is caused by a missing power key (or any other
-# absent field) is in both sets; a sensor whose None is caused by
-# missing night_advice leaves the light set. Naming WoodBurnAdvisor
-# here would be the fourteenth roster entry the finding refused.
+# Population is every default-on sensor async_setup_entry adds. The predicate
+# compares payloads differing only by night_advice. A sensor whose None comes
+# from another absent field stays in both sets; one needing night_advice leaves
+# the light set. Naming WoodBurnAdvisor here would be a fourteenth roster entry.
 _idle_mute = set(_mute_reporters(WOOD_IDLE))
 _light_mute = set(_mute_reporters(WOOD_LIGHT))
 _caused_by_missing_advice = sorted(_idle_mute - _light_mute)
@@ -177,9 +175,8 @@ R.check(
 R.section("Today's cheaper windows and the lighting window")
 
 # Driven through the production view builder. A ready config at 1275 SEK/m3
-# of mixed packed wood at 75 % burns at 1275 / (1700 * 0.75) = 1.0 SEK/kWh;
-# with a flat COP of 3 the pump's heat costs price / 3, so wood is cheaper
-# exactly on the steps priced above 3.0.
+# of mixed packed wood (75%) burns at 1275 / (1700 * 0.75) = 1.0 SEK/kWh.
+# With flat COP 3, wood is cheaper whenever electricity exceeds 3.0 SEK/kWh.
 from datetime import datetime as _dt, timedelta as _td, timezone as _tz
 
 from heatpump_optimizer import binary_sensor as _bs

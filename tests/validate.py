@@ -106,15 +106,11 @@ def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over)
         # difference at whatever the price is then.
         #
         # Judging the whole schedule against a flat "share of slots" bar
-        # measured the tank rather than the planner, and v5.1.10 made that
-        # visible: the planning ceiling used to be the disinfection
-        # temperature (60 C) rather than the owner's own charge limit (55 C
-        # by default), so the store looked 5 C deeper than they had asked
-        # for. With the honest, smaller store the same optimal plan carries
-        # 37% of its energy in the top price quartile where it used to carry
-        # 17% -- not because it stopped shifting, but because there is less
-        # to shift with. The "does it pre-charge at all" half of that bar
-        # survives as the outside-the-window check just below.
+        # measured the tank rather than the planner. The planning ceiling is
+        # the owner's charge limit (55 C default), not disinfection (60 C),
+        # so the store holds less to shift (top-quartile share rises). The
+        # "does it pre-charge at all" half survives as the outside-window check
+        # below.
         dhw_kwh = dhw_pw.sum()*DT
         if dhw_kwh > 0.2 and pr.max()/max(pr.min(), 0.01) > 2.0:
             exp_slots = pr >= np.percentile(pr, 75)
@@ -166,10 +162,7 @@ def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over)
 
     # ---- compressor cycling ----
     #
-    # Reported rather than asserted on, because the point of measuring it is to
-    # decide whether a cycling penalty is worth paying for at all. A plan that
-    # does not chatter does not need one, and the penalty is not free: it buys
-    # smoothness with savings.
+    # Asserted via issue() when total starts exceed one per hour of horizon.
     starts = r.compressor_starts
     total_starts = starts + edge_count(np.asarray(r.dhw_power_schedule or []))
     if total_starts > N * DT:  # more than one start per hour of horizon
@@ -201,15 +194,11 @@ def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over)
     # temperature swing when that saves money, not to license running the
     # pump while the house sits above target with nowhere to fall.
     #
-    # The test is against the comfort TARGET, not the floor. Measured both
-    # ways: a floor-relative band flags "april shoulder" (coasts to 19.9 C)
-    # and "summer cool rainy" (20.5 C), and both are legitimate -- the
-    # optimizer pulls toward target, so heat bought while the house would
-    # otherwise sit 1.1 K below it is buying real comfort. What is NOT
-    # legitimate is heat bought when coasting has no comfort deficit at all:
-    # there the room trajectory is the same with the heat and without it, so
-    # the comfort term has no gradient and the energy is pure waste. That is
-    # exactly the v5.4.0 defect ("valve summer flat" bought 8.73 kWh at a
+    # The test is against the comfort TARGET, not the floor. A floor-relative
+    # band flags "april shoulder" (19.9 C) and "summer cool rainy" (20.5 C),
+    # both legitimate: the optimizer pulls toward target, buying comfort.
+    # Heating with no comfort deficit at all has no gradient and is pure waste.
+    # That is the v5.4.0 defect ("valve summer flat" bought 8.73 kWh at a
     # flat price -- no arbitrage available -- while coasting to 21.0 C
     # against a 21.0 C target, and reported 100 % savings for it).
     #

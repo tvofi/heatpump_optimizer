@@ -26,10 +26,9 @@ call made in its repository (a production tool the test drives runs its own):
          GIT_CONFIG_PARAMETERS, GIT_CONFIG_COUNT, ...) and every inherited
          GIT_CONFIG_KEY_*/GIT_CONFIG_VALUE_*; then a fixed identity, no
          global or system config, and `maintenance.auto=false` plus
-         `gc.auto=0` through GIT_CONFIG_COUNT. GIT_CONFIG_PARAMETERS is DROPPED,
-         not overridden: git reads it after GIT_CONFIG_COUNT, so an inherited
-         `-c maintenance.auto=true` would win over the value set here (the
-         #2051 review, measured under git 2.55.0).
+         `gc.auto=0` through GIT_CONFIG_COUNT. GIT_CONFIG_PARAMETERS is
+         DROPPED, not overridden. Git reads it after GIT_CONFIG_COUNT, so an
+         inherited `-c maintenance.auto=true` would win (git 2.55.0, #2051).
   local  `throwaway_git_init()` writes the same two keys into the new
          repository's own config (`throwaway_git_clone()` through `clone -c`), so a git call made WITHOUT this environment
          -- the tool under test -- still reads auto-maintenance as off. The

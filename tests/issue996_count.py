@@ -15,11 +15,10 @@ replaced the passive tripwire with an executable one, in three parts:
   * THIS script counts those lines and says when the third instance has
     landed, which re-opens the declined grammar decision.
 
-The thread is the ledger. The two instances the decision already priced
-(v5.1.7's search-path chaos, #992's valve_storage_small_tank) were seeded
-into the thread as marker lines when this mechanism landed, so the count
-starts at two and this script holds no state of its own -- no baked-in
-history, nothing to go stale if the decision is re-baselined.
+The thread is the ledger. The two instances already priced (v5.1.7's
+search-path chaos, #992's valve_storage_small_tank) were seeded as marker
+lines when this landed. The count starts at two with no local state or baked-in
+history to go stale on re-baseline.
 
 Hand-run by the record seat; the gate never runs it (NOT_A_TEST in
 `tests/closure.py` -- `tests/entities.py` imports it and pins its

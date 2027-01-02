@@ -293,10 +293,12 @@ def report(found: dict[str, list[str]], n: int, verbose: bool) -> None:
 # from the merge base. It refuses three changes moving away from the target,
 # so it enforces immediately:
 #
-#   new-reference  a changed file gains a line citing a LANDED retired path.
-#   unswept        this diff lands a move, and a live line still cites it.
-#   placement      an added file sits outside every category (unless under a
-#                  planned move not yet made), or at a path already moved.
+#   new-reference: a changed file gains a line citing a LANDED retired path.
+#
+#   unswept: this diff lands a move, and a live line still cites it.
+#
+#   placement: an added file sits outside every category (unless planned),
+#   or at a path already moved.
 #
 # A retired entry has LANDED when no tracked file sits under its old path.
 # Exemptions are keyed on the ENTRY, never on the line. A line is exempt
@@ -313,12 +315,10 @@ def exempt(old: str, new: str | None, line: str) -> bool:
                 or re.search(r"\b(?:locate|canon)\(\s*['\"`]" + o + r"/?['\"`]", line)
                 or re.search(r"layout:old=" + o + r"(?![\w./-])", line))
 
-# Text the guard does not read, though the reference arm still counts it:
-# the policy-lint config, whose keys are spelt old ON PURPOSE (`canon`'s
-# spelling until R9-RO-9 retires `canon`, so a key spelt new matches nothing);
-# root-cause records, whose subject is often the old path that broke; and the
-# the generated rule/skill copies, whose text is their source's (guarded at the
-# source, and `rules_sync.mjs --check` refuses a copy that drifts from it).
+# Text the guard skips (the reference arm still counts it):
+# policy-lint config uses old spellings on purpose until R9-RO-9 retires `canon`.
+# Root-cause records often cite the old path that broke. Generated rule/skill
+# copies are guarded at their source and verified by `rules_sync.mjs --check`.
 GUARD_EXEMPT = ("dev/governance/config/", "dev/audit/rca/", ".claude/rules/", ".cursor/rules/", ".agents/skills/")
 
 
@@ -520,8 +520,8 @@ def gitignore_self_test() -> int:
 
 
 def guard_self_test() -> int:
-    """A two-commit repo per case on a stub manifest: the base, then the
-    change staged, each case naming how many findings of which kind it owes."""
+    """One repo with a single ``base`` commit; each case stages its change on
+    the index and names how many findings of each kind it owes."""
     m = {"categories": [{"name": "docs", "globs": ["docs/*.md"], "why": "t"},
                         {"name": "tools", "globs": ["tools/**"], "why": "t"},
                         {"name": "arch", "globs": ["arch/**"], "why": "t"},

@@ -168,10 +168,9 @@ if abs(slot_d - dw) > 0.01:
 
 # #2492, the owner's acceptance: the card's Savings tab equals
 # ``ledger.savings_months`` cell for cell. The tab reads the monthly-savings
-# sensor's attributes, so the payload carries what that sensor publishes over
-# a ledger settled through the production path -- a closed month whose meter
-# exceeds the plan's model by a fixed factor, and an open one priced over a
-# varying profile -- beside the ledger's own rows, which card.mjs compares.
+# sensor's attributes. The payload carries that sensor's output over a closed
+# month (meter above plan) and an open month (varying profile), beside the
+# ledger rows card.mjs compares.
 # The closed month's booked reference stays above ledger.METER_FLOOR of its
 # meter (0.6 kW against 1.56 x a 0.65 kW plan), so its saving publishes.
 from harness import FakeCoordinator, FakeEntry

@@ -2,10 +2,9 @@
 
 Not a script: ``tests/features.py`` calls ``run`` at the place these checks
 used to sit, so they report, and kill their mutants, as feature checks.
-They live in their own file because CodeQL's Python extractor spends most of
-the analysis job's 45 minutes on ``features.py`` alone: these 387 lines inside
-it took its extraction from 817-1389 s on main to over 2100 s, and
-``codeql / Analyze (python)`` never finished (#3232). Here they extract in
+They live in their own file because CodeQL spends most of its analysis budget
+on ``features.py``. Inside ``features.py``, these 387 lines pushed extraction
+past 2100 s so ``codeql / Analyze (python)`` timed out (#3232). Here they extract in
 seconds. A file of its own, not a second script, because the CI ratchet's
 ``script_runs_per_push`` budget counts every runnable test script.
 
@@ -627,10 +626,9 @@ def run(R, _parent: int) -> None:
     R.section("worker read timeout — a silent worker is reaped, not waited on")
 
     # ``_run_in_process`` blocked in ``pickle.load`` with no deadline while it held
-    # ``_PROCESS_LOCK``. A worker that was alive but never answered (one install:
-    # no completed solve for ~55 minutes, one core busy) raised nothing, so the
-    # #511 fallback never fired, every later solve and reload queued on the lock,
-    # and Home Assistant's stop ran into the supervisor's timeout.
+    # ``_PROCESS_LOCK``. A silent live worker (~55 min hang, one core busy) raised
+    # nothing, so the #511 fallback never fired. Later solves queued on the lock
+    # and stop hit the supervisor's timeout.
     import threading as _wt_threading
     import time as _wt_time
 
@@ -891,10 +889,9 @@ def run(R, _parent: int) -> None:
         )
 
 
-        # A worker whose pipe lands at a descriptor >= FD_SETSIZE (1024) -- Home
-        # Assistant raises its soft fd limit past it -- must still be waited on
-        # with the deadline, not read as a transport fault (select.select refuses
-        # such a descriptor; the #3232 review's regression).
+        # A worker pipe with fd >= FD_SETSIZE (1024) must still be waited on
+        # with the deadline, not treated as a transport fault. Home Assistant
+        # raises the soft fd limit past 1024, where select.select refuses.
         import resource as _wt_resource  # noqa: E402
         import gc as _wt_gc  # noqa: E402
 
