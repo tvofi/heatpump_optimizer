@@ -1,2 +1,24 @@
 INCOMPLETE
-Live design review of R13-THERMOSTAT (design/r13-thermostat-wip at 831e49ed933b). Findings as they come: FOUND.md on this ref. The design is not frozen.
+Live design review of R13-THERMOSTAT (design/r13-thermostat-wip at 831e49ed933b, prototype with the 01:19Z commit). Not frozen. Every finding with its figures and its fix: FOUND.md on this ref.
+
+By weight (who meets it; what happens; what should; how proven):
+1. F6 Homes with room groups. One degree up at night takes a room set back to 17 to 20.5 with a floor of 20.0; one down takes a bathroom without set-back 2.5 K down. Should: the distance of the two schedules in that step. Run on `zone_configs`.
+2. F1 Anyone who asks for the figure shown, with an end. Kept, answered "there, costs 0", and the plan falls to 20.1. Should: the floor follows asked-and-not-down. Run: 4 houses, and the events rig.
+3. F2 Automations at the schedule's switch, and anyone in the first minute after a start. The call is dropped without a word. Should: only a whole degree beside a shown half. Run on the climate entity, both orders.
+4. F12 A wish without an end: the first day's cost stays on the card. Read, and seen on the rig an hour on.
+5. F9 The thermostat shows 20.5 where the plan aims at 21.0 by day or 19.5 at night. Run on the configuration.
+6. F4 A heavy house: met seven hours after the end, the answer does not say so. The note's table and the code.
+7. F3 The day of a turn up reads as a loss of 1 to 19. Run, with the other reference beside it.
+8. F10 `tonight` said at 22:30 is tomorrow 22:00. Run.
+9. F11 Seven structure rows over the budget without a payment named. From the designer's own run, base against prototype.
+10. F13, F7, F5, F8: two rows of "Houses" against their table; three shapes of `wishes.py`; the learner; the release note's first line.
+
+Followed and found right:
+- Ends are times of the schedule, kept over a restart; ended while down is dropped; none stays none; an unreadable one is dropped, not endless.
+- What judges the house reads the schedule's own floor (shortfall 0, no slot taken back; the ablation shows both).
+- Away hides a wish and gives it back; the last one who turned wins; the same figure again keeps its first end.
+- A second turn cannot get the first one's price: the answer is kept under the whole wish. A group's press reads that group's own temperature.
+- The coldest tank water does not move; compressor starts do not rise (27, 28, 30, 19 against 30 over seven houses).
+- Moving the floor by the turned degrees is rightly refused: it moves nothing.
+
+Left: what later days of a wish for good cost; a valve set by hand asked for more than it gives; golden and the 56 houses again after the last edits; the card with two heat pumps; the verdict, once the note is frozen.
