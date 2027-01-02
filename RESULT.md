@@ -2,7 +2,7 @@ INCOMPLETE
 R13-SEAM-READINGS, live review. Head seen last: 044abdd3fafb (2 January 00:42Z). Merge base of its own commits: 397aae14c6. No `Fix done` yet.
 
 ## Findings (FOUND.tsv has the text, the head and the run that settled each)
-1, 5, 6 blocking, 2, 3, 4, 7, 9, 10 notes, 8 a remark for the squash: all sent while the fixer built, all settled at 044abdd3fafb by my own runs. 11, a note on a text of the panels' page, sent 00:54Z: open.
+1, 5, 6 blocking, 2, 3, 4, 7, 9, 10 notes, 8 a remark for the squash: all sent while the fixer built, all settled at 044abdd3fafb by my own runs. Open: 11, a note on a text of the panels' page, sent 00:54Z; 12, a note on a pump meter that falls silent, sent 01:11Z.
 
 ## Every sensor: how old it may be (minutes, reports on change / polls) -> what stands in for it. Same at base and head unless a difference is named below
 - Outdoor 180/180 -> the forecast's hour. Solar meter 90/90 -> the forecast's radiation, else 0. Indoor 360 -> mean of the room thermostats, else the plan's own value; learners stop.
@@ -22,7 +22,7 @@ R13-SEAM-READINGS, live review. Head seen last: 044abdd3fafb (2 January 00:42Z).
 7. A later zone without a thermometer: never read -> the mean of its own rooms, by quorum for the plan; learners take it only while all its rooms read. The first zone falls back to its rooms for the plan alone.
 8. A heat meter that does not see hot water: its reading used in a hot water run -> none, and the store's learner gets a known zero.
 9. Panels' production over 150 kW: used -> refused and named. A forecast list with one value over 150 kW: used -> refused whole, the built-in model stands in, the options page refuses it. 10. Supply water under 0 C into the curve's bias: used -> refused.
-11. The pump meter fails at a cycle's close: no mean -> the mean of what was metered, where that is half the cycle or more.
+11. The pump meter fails at a cycle's close: no mean -> the mean of what was metered, where that is half the cycle or more; one that falls silent counts as metered to the end of that cycle (finding 12).
 12. The slab: seeded on last cycle's signals, judged on this one's -> one verdict on this cycle's. 13. Every reader is handed its caller's clock; some fell back to the host's. 14. A stove's stored peak is held to its rating.
 With every sensor live no field given to the solve differs (p_table, 0dfe02bbf067; of 511 failing cells 447 are the same at both ends, the other 64 are these). Golden comparison of the own commits at 742df3265f: 57 of 57 unmoved.
 
