@@ -52091,6 +52091,8 @@ _UXH_CONST = {
     and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)
 }
 _UXH_READS = {"read", "read_state", "read_bool", "read_power_kw", "read_flow_kg_s"}
+from heatpump_optimizer import room_source as _uxh_rs  # noqa: E402
+_UXH_ROLES = {f'keys[{role!r}]': role for role in ("surface", "power", "flag")}
 _uxh_keys: set[str] = set()
 _uxh_odd: list[str] = []
 for _uxh_f in sorted(_UXH_PKG.glob("*.py")):
@@ -52121,6 +52123,10 @@ for _uxh_f in sorted(_UXH_PKG.glob("*.py")):
         # enumerated at their own call sites.
         if (_uxh_f.name == "inputs.py" and _uxh_a == "key") or _uxh_a == "reader":
             continue
+        # A room source's three reads take their key from its slot's own row.
+        if _uxh_f.name == "room_source.py" and ast.unparse(_uxh_arg) in _UXH_ROLES:
+            _uxh_keys.update(key for key, _slot, role in _uxh_rs.ENTITY_ROLES if role == _UXH_ROLES[ast.unparse(_uxh_arg)])
+            continue
         _uxh_names = [_uxh_a] if _uxh_a.startswith("CONF_") else _uxh_tuples.get(_uxh_loops.get(_uxh_a, ""), [])
         if not _uxh_names or any(n not in _UXH_CONST for n in _uxh_names):
             _uxh_odd.append(f"{_uxh_f.name}:{_uxh_c.lineno} {_uxh_a}")
@@ -52132,7 +52138,7 @@ def _uxh_walk(node: object) -> None:
     if isinstance(node, dict):
         for k, v in node.items():
             if k == "data" and isinstance(v, dict):
-                _UXH_FIELDS.update(f for f in v if f.endswith("_entity"))
+                _UXH_FIELDS.update(f for f in v if f.endswith(("_entity", "_sensor")))
             _uxh_walk(v)
 
 
@@ -53867,6 +53873,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'log_close'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'meter_of'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'observed_duty'): ('non_parameter', 'cycle duty derivation; learns no model parameter'),
+    ('heat_energy.py', 'hot_water_alone'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'ran_hot_water'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'replay_gate'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),

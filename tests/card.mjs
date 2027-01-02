@@ -14489,7 +14489,7 @@ check("without an indoor reading the corner now label is absent",
         for (const [k, v] of Object.entries(n)) {
           if (k === "data" && v && typeof v === "object") {
             for (const [f, l] of Object.entries(v)) {
-              if (f.endsWith("_entity") && f !== "ai_task_entity" && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
+              if ((f.endsWith("_entity") || f === "compressor_freq_sensor") && f !== "ai_task_entity" && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
             }
           }
           walk(v, path.concat(k));
