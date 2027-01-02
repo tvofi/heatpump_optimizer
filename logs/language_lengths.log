@@ -1,0 +1,50 @@
+[
+  {
+    "lang": "de",
+    "keys": 941,
+    "total": 41943,
+    "plan": 2583,
+    "maxDateLen": 25,
+    "maxDate": "Donnerstag, 10. September"
+  },
+  {
+    "lang": "fi",
+    "keys": 941,
+    "total": 39164,
+    "plan": 2415,
+    "maxDateLen": 27,
+    "maxDate": "keskiviikko 11. maaliskuuta"
+  },
+  {
+    "lang": "da",
+    "keys": 941,
+    "total": 38582,
+    "plan": 2391,
+    "maxDateLen": 21,
+    "maxDate": "torsdag 10. september"
+  },
+  {
+    "lang": "sv",
+    "keys": 941,
+    "total": 37498,
+    "plan": 2266,
+    "maxDateLen": 20,
+    "maxDate": "torsdag 10 september"
+  },
+  {
+    "lang": "nb",
+    "keys": 941,
+    "total": 37189,
+    "plan": 2246,
+    "maxDateLen": 21,
+    "maxDate": "torsdag 10. september"
+  },
+  {
+    "lang": "en",
+    "keys": 941,
+    "total": 35770,
+    "plan": 2221,
+    "maxDateLen": 23,
+    "maxDate": "Wednesday, September 16"
+  }
+]
