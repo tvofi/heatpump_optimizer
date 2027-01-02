@@ -2,10 +2,10 @@
 
 Standing seat (`standing.md`; `orchestrator.md` s5), haiku low.
 **Input:** orchestrator queue lines (PR, head, role, or relay), critical path first.
-**Routing:** 3 queues checked via `queue_pre_flight.py` (mechanical: low, fixes: mid, design/review: top).
+**Routing:** by queue (mechanical: low, fixes: mid, design/review: top).
 
-**Dispatch**: `tools/pr/approve_held_runs.sh`, `bus.sh dispatch` (cards C4, C8
-refuse there), `cloud_dispatch.py --role reviewer` at the printed head and
+**Dispatch**: `tools/pr/approve_held_runs.sh`, `bus.sh dispatch` (card C4
+refuses there; C8 where a merge verdict is posted), `cloud_dispatch.py --role reviewer` at the printed head and
 nonce, and `dispatch/reviewer-rev-<pr>` publish. Report `fire-owed <ref>`.
 Never dispatch a reviewer for `record/autofix` PRs. At handoff (no PR):
 `bus.sh dispatch-handoff <topic> <tip> <reviewer>`, then

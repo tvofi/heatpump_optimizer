@@ -137,7 +137,7 @@ GEOMETRIES = (
     ("draw-0700", 7 * 60, 10),  # The draw ends before the charge.
     ("draw-0720", 7 * 60 + 20, 10),  # The draw starts 10 min before the charge.
     ("draw-0735", 7 * 60 + 35, 10),  # The draw starts during the charge.
-    ("draw-0745", 7 * 60 + 45, 10),  # Draw 5 min after the last heated sample.
+    ("draw-0745", 7 * 60 + 45, 10),  # Draw 10 min after the last heated sample.
     ("draw-0800", 8 * 60, 10),  # Past the settle window (control).
     ("long-0700", 7 * 60, 40),  # A 40-min charge: the dip recovers while heated.
     ("long-0745", 7 * 60 + 45, 40),  # A draw during the long charge.
