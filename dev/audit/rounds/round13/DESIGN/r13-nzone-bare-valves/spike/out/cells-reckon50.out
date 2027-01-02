@@ -1,0 +1,85 @@
+house                  layout pump  weather      J today  75 %, half heat       25 % equal      25 % linear       25 % quick           proven   unproven, half
+equal rooms            direct heat  as spike      124.80            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct heat  cold         3529.83            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct heat  spring         57.61            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct heat  flat price     89.93            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct water as spike      124.94            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct water cold         3534.98            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct water spring         57.76            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            direct water flat price     89.92            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun in one room        direct heat  as spike      136.98           -12.54           -20.00           -17.78            -4.27           -20.84           -20.84
+sun in one room        direct heat  cold         2774.70            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun in one room        direct heat  spring        108.46           -29.12           -48.79           -37.00            -9.35           -52.78           -52.78
+sun in one room        direct heat  flat price     99.60           -10.80           -13.60           -13.25            -4.46           -12.30           -12.30
+sun in one room        direct water as spike      137.02           -16.04           -19.02           -17.73            -4.28           -20.67           -20.67
+sun in one room        direct water cold         2785.94            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun in one room        direct water spring        108.51           -27.49           -48.49           -36.71            -9.19           -52.54           -52.54
+sun in one room        direct water flat price     99.60           -10.63           -13.60           -13.25            -4.47           -12.19           -12.19
+one room wanted at 17  direct heat  as spike      246.43          -126.40          -127.66          -127.65           -64.09          -126.54          -126.54
+one room wanted at 17  direct heat  cold         3078.58            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one room wanted at 17  direct heat  spring        180.60          -117.07          -121.98          -120.87           -51.72          -123.36          -123.36
+one room wanted at 17  direct heat  flat price    209.59          -119.23          -118.75          -118.67           -51.28          -118.55          -118.55
+one room wanted at 17  direct water as spike      246.48          -120.71          -124.55          -126.62           -64.11          -124.42          -124.42
+one room wanted at 17  direct water cold         3084.46            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one room wanted at 17  direct water spring        180.62          -117.02          -121.50          -121.87           -51.58          -122.22          -122.22
+one room wanted at 17  direct water flat price    209.63          -118.86          -116.95          -118.36           -51.28          -116.87          -116.87
+one small emitter      direct heat  as spike      626.77          -140.91           -24.02           -97.57           -65.60           -32.72           -75.75
+one small emitter      direct heat  cold         4584.46            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one small emitter      direct heat  spring        236.21          -119.69          -132.90          -138.33           -22.34          -122.20           -74.47
+one small emitter      direct heat  flat price    577.56          -138.02           -25.83          -120.82           -75.91           -28.11           -98.89
+one small emitter      direct water as spike      627.58          -140.58           -20.94          -120.73           -72.47           -29.83           -66.40
+one small emitter      direct water cold         4589.33            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one small emitter      direct water spring        236.48          -120.29          -126.28          -135.06           -22.64          -121.42           -89.23
+one small emitter      direct water flat price    578.42          -137.70           -22.67          -121.09           -83.53           -25.27           -59.38
+one leaky room         direct heat  as spike      949.77            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         direct heat  cold         9698.00            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         direct heat  spring        167.90           -17.94           -51.96           -55.18           -19.68           -43.99           -39.55
+one leaky room         direct heat  flat price    902.51            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         direct water as spike      954.02            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         direct water cold         9704.03            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         direct water spring        168.05           -15.03           -47.43           -51.96           -19.81           -44.70           -39.84
+one leaky room         direct water flat price    906.82            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+two slabs, sun         direct heat  as spike      134.54            -3.44            -4.25            -5.75            +3.87            -4.37            -4.73
+two slabs, sun         direct heat  cold          582.11            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+two slabs, sun         direct heat  spring         90.37            -7.31           -16.29            -8.69            -3.18           -16.90           -12.14
+two slabs, sun         direct heat  flat price    105.46            -3.91            -7.03            -6.73            +6.39            -5.93            -7.22
+two slabs, sun         direct water as spike      134.72            -3.54            -3.94            -5.88            +4.15            -4.92            -5.09
+two slabs, sun         direct water cold          582.55            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+two slabs, sun         direct water spring         90.41            -7.82           -15.67            -7.65            -3.19           -17.30           -12.61
+two slabs, sun         direct water flat price    105.44            +2.20            -7.41            -6.89            +2.52            -5.27            -7.43
+sun, evening fire      direct heat  as spike      141.58           -22.86            -6.94            -2.17           +11.84            -5.17            -5.32
+sun, evening fire      direct heat  cold         1317.95            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun, evening fire      direct heat  spring        107.61           -21.77           -53.01           -39.72            -8.56           -54.91           -54.91
+sun, evening fire      direct heat  flat price    103.83           -19.90           -22.90           -20.91            +0.10           -23.49           -23.49
+sun, evening fire      direct water as spike      141.61           -22.29            -6.51            -8.89           +10.73            +0.30            -0.54
+sun, evening fire      direct water cold         1329.14            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun, evening fire      direct water spring        107.69           -20.11           -51.56           -39.48            -7.56           -54.73           -54.73
+sun, evening fire      direct water flat price    103.87           -19.83           -22.83           -20.87            +0.15           -23.21           -23.21
+equal rooms            valve  heat  as spike      124.08            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            valve  heat  cold         3230.27            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+equal rooms            valve  heat  spring         51.46            -0.02            -0.03            -0.03            -0.03            -0.03            -0.03
+equal rooms            valve  heat  flat price     88.27            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun in one room        valve  heat  as spike      134.51           -12.91           -19.43           -19.50            +2.16           -20.42           -20.42
+sun in one room        valve  heat  cold         2546.96            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun in one room        valve  heat  spring        103.03           -29.84           -49.68           -37.04            -6.70           -52.00           -52.00
+sun in one room        valve  heat  flat price     97.94           -11.48           -13.68           -13.29            -4.29           -13.69           -13.69
+one room wanted at 17  valve  heat  as spike      241.49          -123.01          -123.81          -123.79           -54.68          -124.12          -124.12
+one room wanted at 17  valve  heat  cold         2813.45            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one room wanted at 17  valve  heat  spring        176.76          -123.46          -125.25          -125.79           -39.26          -127.26          -127.26
+one room wanted at 17  valve  heat  flat price    204.70          -118.87          -115.02          -116.76           -47.99          -116.44          -116.44
+one small emitter      valve  heat  as spike      648.65           -44.78            -0.40            -0.84            +2.99            -2.12            -0.19
+one small emitter      valve  heat  cold         4470.94            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one small emitter      valve  heat  spring        285.54           -75.05           -64.45           -66.12           -54.69           -65.43           -65.70
+one small emitter      valve  heat  flat price    596.39           -40.33           +17.44           +17.44           +17.44           +16.79           +16.79
+one leaky room         valve  heat  as spike      926.79            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         valve  heat  cold         8988.80            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+one leaky room         valve  heat  spring        164.08            -4.26            +0.75            +0.75            +0.75            -2.91            -1.25
+one leaky room         valve  heat  flat price    879.35            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+two slabs, sun         valve  heat  as spike      142.95            -1.33            -0.86            -0.86            -0.86            -0.75            -0.75
+two slabs, sun         valve  heat  cold          601.55            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+two slabs, sun         valve  heat  spring        116.31           -11.89           -17.65           -15.43           -30.79           -21.47           -20.13
+two slabs, sun         valve  heat  flat price    108.44            -0.29            -0.24            -0.24            -0.24            -0.23            -0.23
+sun, evening fire      valve  heat  as spike      105.94           -13.30           -17.28           -16.73            +0.24           -17.74           -17.74
+sun, evening fire      valve  heat  cold         1222.16            +0.00            +0.00            +0.00            +0.00            +0.00            +0.00
+sun, evening fire      valve  heat  spring         85.77           -16.32           -39.57           -30.79            -7.51           -35.15           -35.15
+sun, evening fire      valve  heat  flat price     88.00           -10.91           -13.63           -13.22            -3.99           -13.66           -13.66
