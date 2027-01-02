@@ -18291,9 +18291,10 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
             _C_IN: SimpleNamespace(ok=True, ok_value=19.0, problem=None),
         }.get(k, SimpleNamespace(ok=False, ok_value=None, problem="not_configured")),
     )
-    _tl_ls = object.__new__(_tl_gp.ThermalLearning); _tl_ls.valve_shift = vs.ValveCurveShift()
+    _thawed = SimpleNamespace(defrost_window=lambda: SimpleNamespace(peek=lambda _t: SimpleNamespace(any_defrost=False)), signals=lambda: SimpleNamespace(defrosting=False))
+    _tl_ls = object.__new__(_tl_gp.ThermalLearning); _tl_ls.valve_shift, _tl_ls._ports = vs.ValveCurveShift(), _thawed
     _sh_still = _tl_ls.observe_valve_shift(_rd_run, _m_ls, _st_ls, 1.0, loop_still=True)
-    _tl_ls2 = object.__new__(_tl_gp.ThermalLearning); _tl_ls2.valve_shift = vs.ValveCurveShift()
+    _tl_ls2 = object.__new__(_tl_gp.ThermalLearning); _tl_ls2.valve_shift, _tl_ls2._ports = vs.ValveCurveShift(), _thawed
     _sh_run = _tl_ls2.observe_valve_shift(_rd_run, _m_ls, _st_ls, 1.0, loop_still=False)
     # Coordinator cycle wiring: circulation.observe_flow sees a mid-cycle pump toggle (space_pump_mixed)
     # while the entity reads on -> loop_still=True suppresses valve_curve_shift_k.

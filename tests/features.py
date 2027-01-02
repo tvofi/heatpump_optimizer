@@ -10534,7 +10534,7 @@ def reachable(name: str) -> str | None:
 
 # Decided by several keys together (the written flow by mode, entity and kind); volume by the furnace toggle (#463): a lone CONF_WOOD_TANK_VOLUME
 # does not infer a tank, so the single-key probe cannot see it.
-toggle_gated = {"wood_tank_volume", "one_store", "dhw_effectiveness", "dhw_charge_below", "combi_read_lower_probe", "valve_flow_written", "heated_area_m2"}
+toggle_gated = {"wood_tank_volume", "one_store", "dhw_effectiveness", "dhw_charge_below", "combi_read_lower_probe", "valve_flow_written", "heated_area_m2", "floor_return_loop"}
 probe = {name: reachable(name) for name in declared - runtime_only - validated_enums}
 # R12-OWNER-COMBI-LAYERED: combi fields are gated on CONF_COMBI_STORE (with dhw_enabled and a buffer store).
 _cb_on = ThermalParameters.from_config({
