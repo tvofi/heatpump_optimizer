@@ -8,7 +8,7 @@ fails is printed with failing=0. M0 is the unmutated null run. Run it on a scrat
 tree: it rewrites a production file per mutant and restores it in a `finally`.
 
 Anchors are the line the fix now has, not the line it had when this proof was written: every
-anchor below is unique in the tree it names, and the harness asserts that before writing. Three
+anchor below is unique in the tree it names, and the harness asserts that before writing. Two
 mutants are retired, with the reason printed beside the run (``RETIRED``): their predicate is not
 in the tree any more, so there is nothing left for them to degenerate.
 

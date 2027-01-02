@@ -14,7 +14,7 @@ both ends (null control). The issue arm (verdict/3417) drives `Carry: #N`
 for every issue an open group lists, keyed by owner stage (`Dests.owned`),
 with no carry file or O-brief. Output prints
 `RESULT issue_accepted[<owner stage>]=<n> of <m>`; issues a live group also
-lists count under that live owner's stage.
+lists count under `live`.
 Reads only: `git show`; writes a temporary copy of the two modules.
 """
 from __future__ import annotations
