@@ -1,0 +1,14 @@
+{
+  "id": "r13-trial-g2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R12-TEXT-comments-tooling",
+  "pr": null,
+  "head": "463533c559bf",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-trial-g2.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r12-text-comments-tooling-agy"
+  ],
+  "created_at": "2027-01-02T10:13:16Z"
+}
