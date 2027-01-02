@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_plateau_aware_topk_sum_batch BOOLOP 4f9cb9ae",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if (k != 1 and not blend_several) or x.shape[1] <= k:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (k != 1 or not blend_several) or x.shape[1] <= k:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}
