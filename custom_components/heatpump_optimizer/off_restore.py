@@ -887,11 +887,9 @@ async def async_cycle(
     failed at the mode change (D16-s3-04). ``stale`` (the plan is stale in a plan
     mode) and ``cooling`` (the pump's mode reads cooling) give back what
     :data:`HOLDS` names for them, and every cycle what this config does not
-    command any more (D16-s3-71). A latched fault holds all but Off. Nothing held is a dictionary test.
+    command any more (D16-s3-71). A latched fault holds all but Off.
     """
     held = await _armed_record(hass, entry)
-    if not held.armed and not held.left:
-        return 0
     if off:
         return await async_restore(hass, entry, config, OFF)
     if fault_hold.held(entry):
