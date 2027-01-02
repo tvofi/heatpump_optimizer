@@ -4195,6 +4195,8 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         sysid.SystemIdentification.conditions_met = lambda self, *a, **k: (True, "ready")
         sysid.SystemIdentification._over_excursion = lambda self, room: False
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
+        # A still night: in wind the fit waits, and this arm checks where the fit runs.
+        cm.HeatPumpOptimizerCoordinator._current_weather = lambda self: (0.0, 0.0)
         real_update = cm.HeatPumpOptimizerCoordinator._async_update_data
 
         async def armed(self):
