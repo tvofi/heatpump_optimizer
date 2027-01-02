@@ -22,7 +22,7 @@ from .const import (
 from .disinfection import DisinfectionSwitch
 from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
-from .issues import clear_issue, keep, set_issue
+from .issues import clear_found_switches, clear_issue, handed, keep, row, set_issue
 from .pump_arbiter import cycle_write
 from .thermal_model import ThermalParameters
 
@@ -205,7 +205,7 @@ def reverted(
     """
     refused = switch.controlling and switch.unhonoured
     if switch.controlling and not refused and switch.memo is not True and ahead():
-        return raised or keep(hass, "dhw_disinfection_reverted", entry_id)  # no ON has held or failed yet
+        return raised or keep(hass, "dhw_disinfection_reverted", entry_id, switch.entity_id)  # no ON has held or failed yet
     if refused == raised:
         return raised
     set_issue(
@@ -227,7 +227,7 @@ def write_failed(
     ``ahead`` under control: an ON is sent in a boost alone.
     """
     if switch.failed is None and switch.controlling and ahead():
-        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id)
+        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id, switch.entity_id)
     if bool(switch.failed) == raised:
         return raised
     # Not persistent: the write is retried every cycle, and the notice
@@ -256,3 +256,17 @@ def unverified(hass: HomeAssistant, entry_id: str, target: float) -> None:
         placeholders={"target": f"{target:.0f}"},
         entry_id=entry_id,
     )
+
+
+def judge_handed(hass: HomeAssistant, entry_id: str, lost: list[str], probe: bool, attempted: bool) -> None:
+    """Take down what an update gave this entry of another's (``issues.adopt``), its own record once read.
+
+    ``unverified`` is said only without a tank sensor and ``unreachable`` only with one, each of a booked
+    attempt, but for a cycle that was cut off (``_moved``): that one goes with this entry's next good cycle.
+    """
+    clear_found_switches(hass, entry_id, lost)
+    cut = getattr(row(hass, "dhw_legionella_unreachable", entry_id), "translation_key", None) == "dhw_legionella_unreachable_moved"
+    for issue_id, mine in (("dhw_legionella_unverified", attempted and not probe),
+                           ("dhw_legionella_unreachable", probe and (attempted or cut))):
+        if not mine and handed(hass, issue_id, entry_id):
+            clear_issue(hass, issue_id, entry_id)

@@ -396,6 +396,14 @@ def _emitter_record_trust(config: Any) -> dict[str, bool]:
     return {"metered": install.measured_power or install.measured_heat, "duty_unseen": install.measured_heat and not install.duty_named}
 
 
+async def async_start(learned: ThermalLearning) -> None:
+    """A set-up's load, and the end of an efficiency watch, and its notice, no COP is measured for now (D10-s2-02)."""
+    await learned.async_load()
+    if not probe_install(learned._ports.config()).cop_measured(dhw=False):
+        learned.cop_health_cusum.load({})
+        learned._ports.cop_watch(None)
+
+
 class ThermalLearning:
     """The house, buffer, COP, aperture, gains, capacity, curve and flow learners."""
 
@@ -506,12 +514,6 @@ class ThermalLearning:
     def _longest_h(self, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:
         """The longest gap that is still one cycle here, hours."""
         return longest_sample_hours(self._ports.config().optimization_interval, floor)
-
-    async def async_start(self) -> None:
-        """A set-up's load, and the end of an efficiency watch no COP is measured for now (D10-s2-02)."""
-        await self.async_load()
-        if not probe_install(self._ports.config()).cop_measured(dhw=False):
-            self.cop_health_cusum.load({})
 
     async def async_load(self) -> None:
         """Load the learned buffer cooling rate and house heat loss scale."""

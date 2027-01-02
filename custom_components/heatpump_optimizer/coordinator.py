@@ -42,7 +42,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, UpdateFailed
 from .entity import action_heating_channels, device_naming
 from .payload import (
@@ -711,14 +711,6 @@ async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
     """Publish ``data``, else the cycle's payload and the published first-solve marker (no plan lands here), outside a cycle: ``async_set_updated_data`` re-arms the interval."""
     coord.data = data if data is not None else solve_gate.keep_first_solve_marker(coord.data or {}, await _with_sensor_advisor(coord, coord._build_data_dict()))
     coord.async_update_listeners()
-
-
-def _await_first_plan(coord: Any) -> None:
-    """No plan is out: keep what the load before said of that, and say it where none is two intervals from now."""
-    gate, minutes = solve_gate.gate_for(coord), 2.0 * _interval_in_force(coord)
-    issues.keep_unplanned(coord.hass, gate)
-    late = functools.partial(issues.async_warn_unplanned, coord.hass, gate, coord.entry.title, minutes, lambda: coord._mode)
-    coord.entry.async_on_unload(async_call_later(coord.hass, 60.0 * minutes, late))
 
 
 def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
@@ -2642,15 +2634,6 @@ def _load_event_memory(coord: Any, stored: Mapping[str, Any]) -> None:
         )
 
 
-async def _async_start_learned(coord: Any) -> None:
-    """Load the learners, then take down the two notices whose latch does not stand in what this entry stored."""
-    await coord._learned.async_start()
-    if not coord._learned.cop_health_cusum.tripped:
-        _note_cop_watch(coord, None)
-    if not coord._freq_fallback:
-        issues.clear_issue(coord.hass, "freq_watchdog", coord.entry.entry_id)
-
-
 def _note_cop_watch(coord: Any, baseline: float | None) -> None:
     """The health watch tripped against ``baseline``, or released."""
     if baseline is None:
@@ -2747,7 +2730,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
             tanks.async_restore,
-            functools.partial(_async_start_learned, self),
+            functools.partial(thermal_learning.async_start, self._learned),
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
@@ -2958,7 +2941,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # modelled lower zone, a contradictory band): raised once per
         # offending value, cleared unconditionally (issues.ConfigNotices).
         self._config_notices = issues.ConfigNotices(entry.entry_id)
-        self._floor_return = issues.FloorReturnWatch(hass, entry.entry_id)
         self._fuse = FuseWatch()
         self._ledger = MonthlyLedger()
         self._ledger_store: LedgerStore[dict[str, Any]] = LedgerStore(
@@ -3831,10 +3813,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
-            data = await _with_sensor_advisor(self, self._build_data_dict())
-            self._floor_return.handle(data)
-            issues.clear_unraised(self.hass, self.entry.entry_id)
-            return data
+            return issues.settle(self.hass, self.entry, await _with_sensor_advisor(self, self._build_data_dict()), lambda: {
+                "cop_degradation": self._learned.cop_health_cusum.tripped, "freq_watchdog": self._freq_fallback, "accuracy_drift": self._snapshot_ring.alarmed})
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -3907,13 +3887,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         handover, self._reload_handover = self._reload_handover, None
         await boost.session_restored(self)
+        unplanned = functools.partial(issues.await_first_plan, self.hass, self.entry, solve_gate.gate_for(self), 2.0 * _interval_in_force(self), lambda: self._mode)
         if handover is not None and away_mode.published_under(self._away_state, handover):
             _LOGGER.debug(
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
             )
-            if handover.get("last_optimization") is None:
-                _await_first_plan(self)
+            if handover.get("last_optimization") is None: unplanned()
             return _republish_handover_ages(self, handover)
 
         try:
@@ -3922,7 +3902,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            _await_first_plan(self)
+            unplanned()
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
@@ -4592,9 +4572,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         else:
             _LOGGER.debug("Weather forecast still failing (%s)", reason)
         self._weather_outage_cycles += 1
-        now = dt_util.now()
         # Not ahead: the clock may have been set back since the outage began.
-        self._weather_stale_since = not_ahead(self._weather_stale_since, now) or now
+        self._weather_stale_since = not_ahead(self._weather_stale_since, now := dt_util.now()) or now
 
     def _weather_fetch_recovered(self) -> None:
         """Clear the outage and the staleness after a successful fetch."""
@@ -6736,8 +6715,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._snapshots_loaded = True
         if stored is not None:
             self._snapshot_ring = SnapshotRing.from_dict(stored)
-        if not self._snapshot_ring.alarmed:  # an adopted notice, which this entry's own ring does not bear out
-            issues.clear_issue(self.hass, "accuracy_drift", self.entry.entry_id)
 
     async def _async_save_snapshots(self) -> None:
         await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(lambda: self._snapshot_ring.as_dict()))

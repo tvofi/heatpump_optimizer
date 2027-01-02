@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta
+from functools import partial
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, Mapping, NamedTuple, cast
 
 from homeassistant.core import HomeAssistant
@@ -45,7 +46,7 @@ from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice, credit_m
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .issues import LOST_SWITCH, clear_found_switches, clear_issue, create_issue, set_issue
+from .issues import LOST_SWITCH, clear_issue, create_issue, set_issue
 from .thermal_model import ThermalParameters
 
 if TYPE_CHECKING:
@@ -273,6 +274,11 @@ def predates(plan_start: datetime | None, credit: datetime | None) -> bool:
     return plan_start is not None and credit is not None and utc_elapsed_seconds(plan_start, credit) < 0
 
 
+def _cycle_ahead(guard: LegionellaGuard) -> bool:
+    """Whether a cycle is still to come: disinfection runs, and the optimizer, whose action is empty at Off, plans."""
+    return guard._params().legionella_cycle_active and bool(guard._action())
+
+
 async def _close_disabled(guard: LegionellaGuard) -> None:
     """Clear a running cycle when disinfection is disabled, persisting a cleared stored start.
 
@@ -413,9 +419,8 @@ class LegionellaGuard:
         """Load the cycle record; a fresh install counts from now, confirming nothing."""
         try:
             self._adopt(read_record(await self.store.async_load() or {}))
-            clear_found_switches(self.hass, self.entry_id, self.disinfect.lost)
-            if self.attempt is None:  # no cycle of this entry fell short: an adopted notice speaks of another's
-                self.clear_attempt_notices()
+            legionella_notices.judge_handed(
+                self.hass, self.entry_id, self.disinfect.lost, self._has_probe(), self.attempt is not None)
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
         if self.anchor is None:
@@ -617,10 +622,6 @@ class LegionellaGuard:
         elif verdict.notice and verdict.peak is not None:
             self.raise_unreachable_issue(float(verdict.peak), target, verdict.notice, started)
 
-    def _cycle_ahead(self) -> bool:
-        """Whether a cycle is still to come: disinfection runs, and the optimizer, whose action is empty at Off, plans."""
-        return self._params().legionella_cycle_active and bool(self._action())
-
     async def _drive_switch(self, on: bool) -> bool:
         """Put the pump's disinfection switch in the boost's state.
 
@@ -670,11 +671,12 @@ class LegionellaGuard:
         changed = (switch.dump(), self.switch_latched) != self._switch_saved
         if changed:
             await self.async_save()
+        ahead = partial(_cycle_ahead, self)
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
-                self.hass, self.entry_id, switch, self.reverted_notice, self._cycle_ahead)
+                self.hass, self.entry_id, switch, self.reverted_notice, ahead)
         self.write_failed_notice = legionella_notices.write_failed(
-            self.hass, self.entry_id, switch, self.write_failed_notice, self._cycle_ahead)
+            self.hass, self.entry_id, switch, self.write_failed_notice, ahead)
         return changed
 
     async def async_release_switch(self) -> None:

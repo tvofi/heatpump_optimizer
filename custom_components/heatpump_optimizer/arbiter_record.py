@@ -319,6 +319,22 @@ NIGHT_KEYS = {
 OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
 
 
+ISSUE_IGNORED = "pump_write_ignored"
+
+
+def keep_ignored(held: ArbiterState, hass: Any, entry_id: str | None, controls: bool) -> None:
+    """Under control, what the load before said of an ignored write stands until :func:`judge_ignored`, over a pass that writes nothing too."""
+    if controls and issues.keep(hass, ISSUE_IGNORED, entry_id):
+        held.ignored = issues.placeholder(hass, ISSUE_IGNORED, entry_id, "entity") or ""
+
+
+def judge_ignored(held: ArbiterState, hass: Any, entry_id: str | None, taken: set[Any], written: list[Any]) -> None:
+    """Take the kept notice down once its entity is ``taken``, or none the settings have ``written``."""
+    if held.ignored is not None and not held.retry and (held.ignored in taken or held.ignored not in written):
+        held.ignored = None
+        issues.clear_issue(hass, ISSUE_IGNORED, entry_id)
+
+
 def state_for(coord: Any) -> ArbiterState:
     held = STATES.get(coord)
     if held is None:
