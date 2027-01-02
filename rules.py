@@ -58,8 +58,20 @@ def keep(self, outlet, tank, rooms, target, curve, *, mode, max_flow_c, now_h):
     return fold(self, outlet, tank, curve, max(outlet, curve) <= tank - M, max_flow_c, now_h)
 
 
-if NAME in ("simple", "gap", "keep"):
-    V.ValveCurveShift.observe = {"simple": simple, "gap": gap, "keep": keep}[NAME]
+def moved(self, outlet, tank, rooms, target, curve, *, mode, max_flow_c, now_h):
+    """`simple`, and a gap 2 K wider than the least one seen proves it too: an open valve's gap is the probe's error at any tank temperature."""
+    if mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
+        return None
+    owner = V.valve_sample_owner(outlet, tank, rooms, target)
+    if owner not in ("shift",) or outlet is None or tank is None:
+        return owner
+    g = tank - outlet
+    self.least = min(getattr(self, "least", g), max(g, 0.0))
+    return fold(self, outlet, tank, curve, g >= M and (curve <= tank - M or g >= self.least + M), max_flow_c, now_h)
+
+
+if NAME in ("simple", "gap", "keep", "moved"):
+    V.ValveCurveShift.observe = {"simple": simple, "gap": gap, "keep": keep, "moved": moved}[NAME]
 if NAME in ("scale3",):  # the designer's third version: the offset of an open valve corrects every reading, none before one was seen
     import numpy as np
     from heatpump_optimizer import coordinator as cm, thermal_learning
