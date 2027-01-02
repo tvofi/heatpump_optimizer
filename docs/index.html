@@ -421,7 +421,7 @@ footer a { padding-block: 9px }
       <li class="st" data-step="5"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">5</span>Learn</h3>
         <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Afterwards: compare prediction against reality, nudge the learned parameters</p>
-        <p data-src="README.md#what-it-does">Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last healthy snapshot.</p>
+        <p data-src="README.md#what-it-does">Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last one it had found accurate.</p>
         <p data-copy>The full theory: <a href="how-it-works.html">how it works</a></p>
       </div></li>
     </ol>
@@ -482,7 +482,7 @@ footer a { padding-block: 9px }
       <p>A 24-hour model-predictive plan is re-solved on every interval against the full forecast trajectory, not against the weather right now. Space heating and hot water share one compressor, so they are planned against each other rather than one after the other.</p></article>
     <article class="feat" data-src="README.md#what-it-does"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span>
       <h3 data-feature>Learns your house.</h3>
-      <p>The heat-loss scale, tank cooling rates, the COP curve and its defrost derate, the solar aperture, and internal gains are all estimated from your own house. So are how the loss splits between floors, your hot-water draw statistics, your revealed comfort preference, and a cool-only heat-curve correction. Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last healthy snapshot.</p></article>
+      <p>The heat-loss scale, tank cooling rates, the COP curve and its defrost derate, the solar aperture, and internal gains are all estimated from your own house. So are how the loss splits between floors, your hot-water draw statistics, your revealed comfort preference, and a cool-only heat-curve correction. Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last one it had found accurate.</p></article>
     <article class="feat" data-src="README.md#what-it-does"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
       <h3 data-feature>Knows what your electricity actually costs.</h3>
       <p>It prices spot prices from Tibber or a price sensor, time-of-use grid transfer fees, and the monthly capacity (effekt) tariff with its billing clock. PV self-consumption is priced at what consuming actually costs you, and a learned diurnal price prior fills the unpublished part of the horizon. A live peak guard and a main-fuse headroom advisor act inside the metering window the plan never saw, and a contract comparison settles the month three ways so you can see what your tariff choice is worth.</p></article>
