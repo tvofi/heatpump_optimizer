@@ -23,3 +23,4 @@
 1798853331 HB alive
 1798853350 HB waits for done-mut1
 1798853459 INBOX acked through 3
+1798853548 CKPT join note read: the rename map goes into RESULT.md; pins under way snapshot ce0e97dafd7c
