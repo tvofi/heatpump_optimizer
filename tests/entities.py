@@ -34210,7 +34210,8 @@ _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
             _ns_job("mutation-ledger-plan", "success"),
             _ns_job("nightly-gate", "success"),
             _ns_job("nightly-gate-record", "success"),
-            _ns_job("setup-outcomes", "success"),
+            *(_ns_job(f"setup-outcomes ({_shard})", "success") for _shard in range(3)),
+            _ns_job("setup-outcomes-reach", "success"),
             _ns_job("fast", "skipped")]
 _NS_LAST_NIGHT = _ns_run(1, "2026-09-10T02:17:00Z")
 _NS_CASES = {

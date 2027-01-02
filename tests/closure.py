@@ -254,6 +254,7 @@ NOT_A_TEST = {
     # (R12-OWNER-SETUP-TESTS, p1): run by nightly.yml and the scoped PR selector,
     # never wired into fast. Not INERT because doc_claims.py and class_ratchet.py
     # read every tests/*.py file.
+    "house_devices.py",
     "house_plant.py",
     "setup_outcomes.py",
 }
@@ -3984,6 +3985,7 @@ def replay_decision(files: list[str], source: str | None = None) -> tuple[bool, 
 
 SETUP_OUTCOMES_FILES = frozenset({
     "tests/setup_outcomes.py",
+    "tests/house_devices.py",
     "tests/house_plant.py",
     "tests/generality_matrix.py",
     "tests/harness.py",

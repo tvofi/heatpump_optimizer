@@ -754,9 +754,8 @@ jobs:
   # Whole-house setup outcomes (R12-OWNER-SETUP-TESTS, p1): runs the accepted
   # house matrix, 55 combi 24 h lane, coordinator-driven #4942 cap check,
   # #4939/#4941 step-size check, and cooling checks across all 8 spellings, and
-  # uploads the sys.monitoring PY_START per-house reach map artifact for the
-  # scoped PR selector. Shard cap (120 min) is provisional until post-D2
-  # quiet-box measurement locks it.
+  # records which functions each house enters. Every shard takes each third
+  # job of one order, so the slow kinds of house are spread over them.
   setup-outcomes:
     needs: [nightly-gate]
     if: >-
@@ -764,6 +763,10 @@ jobs:
       && needs.nightly-gate.outputs.setup_outcomes == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -782,14 +785,60 @@ jobs:
           --build-constraint tests/requirements-build.txt
           -r tests/requirements-ci.txt
 
-      - name: Run whole-house setup outcomes and emit reach map
+      - name: Run this shard's houses, each one's row written as it finishes
         env:
           PYTHONPATH: tests/hastub
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
           NUMEXPR_NUM_THREADS: "1"
-        run: python3 tests/setup_outcomes.py --nightly --emit-reach "$RUNNER_TEMP/setup-outcomes-reach.json"
+        run: python3 tests/setup_outcomes.py --nightly --shard "${{ matrix.shard }}/3" --parts "$RUNNER_TEMP/night"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: setup-outcomes-part-${{ matrix.shard }}
+          path: ${{ runner.temp }}/night
+          if-no-files-found: warn
+
+  # Judges the night from the shards' rows and writes the reach map the pull
+  # requests select by. It runs after a shard that was cut off too: what that
+  # shard measured is in the map, and the houses it did not reach are named.
+  setup-outcomes-reach:
+    needs: [nightly-gate, setup-outcomes]
+    if: >-
+      !cancelled() && github.event_name != 'push' && inputs.lanes != 'beat'
+      && needs.nightly-gate.outputs.setup_outcomes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Install pinned test dependencies
+        run: >-
+          pip install --require-hashes
+          --build-constraint tests/requirements-build.txt
+          -r tests/requirements-ci.txt
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: setup-outcomes-part-*
+          path: ${{ runner.temp }}/night
+
+      - name: Judge the night and write the reach map
+        env:
+          PYTHONPATH: tests/hastub
+        run: >-
+          python3 tests/setup_outcomes.py --nightly --merge --parts "$RUNNER_TEMP/night"
+          --emit-reach "$RUNNER_TEMP/setup-outcomes-reach.json"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -838,7 +887,8 @@ jobs:
   # rests on this run; a skipped one keeps its last green run.
   nightly-gate-record:
     needs: [nightly-gate, mutation-nightly, mutation-ledger-plan,
-            mutation-ledger, mutation-ledger-push, slow, setup-outcomes, nightly-ha]
+            mutation-ledger, mutation-ledger-push, slow, setup-outcomes,
+            setup-outcomes-reach, nightly-ha]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'push'
       && inputs.lanes != 'beat'

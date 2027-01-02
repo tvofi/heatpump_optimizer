@@ -54,6 +54,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
 import argparse  # noqa: E402
 import ast  # noqa: E402
 import asyncio  # noqa: E402
+import contextlib  # noqa: E402
 import copy  # noqa: E402
 import hashlib  # noqa: E402
 import json  # noqa: E402
@@ -65,8 +66,8 @@ import time  # noqa: E402
 import traceback  # noqa: E402
 import warnings  # noqa: E402
 from collections import Counter  # noqa: E402
-from collections.abc import Mapping  # noqa: E402
-from concurrent.futures import ProcessPoolExecutor  # noqa: E402
+from collections.abc import Iterator, Mapping  # noqa: E402
+from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
 from dataclasses import fields  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -119,8 +120,6 @@ from profiles import comfort_rows, house_kind, prices, solve_inputs, unswept_kin
 
 NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 PR_BUDGET_SECONDS = 300
-PROVISIONAL_SHARD_CAP_MINUTES = 120
-NIGHTLY_SHARE = (1, 7)
 CURATED_REL = "dev/audit/config/setup_curated.json"
 BUNDLES_REL = "dev/audit/config/bundles.json"
 REACH_SCHEMA_VERSION = 2
@@ -141,6 +140,7 @@ WATCHED_DATA_FILES = (
     CURATED_REL,
     BUNDLES_REL,
     "tests/setup_outcomes.py",
+    "tests/house_devices.py",
     "tests/house_plant.py",
     "tests/generality_matrix.py",
     "tests/harness.py",
@@ -192,28 +192,9 @@ SKIP_OC_RUNTIME = {
     "unwidened_min_temp",
 }
 
-# Known-red registry: (label, open_issue). An entry without an issue fails,
-# and an entry whose check passes fails as stale.
-KNOWN_RED: dict[str, int] = {}
-
-# Pre-D2 combi defects (#4938 over_max, #4939/#4941 dhw_floor_violation) isolated
-# strictly to combi_tank_active houses when --allow-known-d2-red is passed.
-KNOWN_D2_COMBI_ERR_PREFIXES: tuple[str, ...] = (
-    "over_max=",
-    "dhw_floor_violation=",
-)
-
-
-def _is_known_d2_combi_only(entry: Mapping[str, Any], errs: list[str]) -> bool:
-    """Return True only for a combi house failing solely on pre-D2 combi defects."""
-    if not errs:
-        return False
-    cfg = entry.get("config")
-    if not isinstance(cfg, Mapping):
-        return False
-    if not TM.ThermalParameters.from_config(cfg).one_store:
-        return False
-    return all(e.startswith(KNOWN_D2_COMBI_ERR_PREFIXES) for e in errs)
+#: What is known to be red: (house or check, how its fault begins) -> the open issue. Any other fault fails, and so does a row
+#: here whose fault is gone.
+KNOWN_RED: dict[tuple[str, str], int] = {}
 
 # Switches whose plan effect requires seeded learner history or trigger events
 # (printed explicitly as "config exercised; solver/plan effect not covered").
@@ -1276,6 +1257,7 @@ def _run_coordinator_cycles(
         "read_keys_count": len(read_keys) if track_reads else 0,
         "unread_stored_count": len(unread_stored),
         "unread_stored": unread_stored,
+        "read_stored": sorted(k for k in cfg if k in read_keys),
         "unread_ents": unread_ents,
         "disqualified_levels": sorted(set(unread_ents) | set(unread_stored)),
         "http_post_calls": session.post_calls if session is not None else 0,
@@ -2515,6 +2497,7 @@ def compute_catalog_hash(
                     else h.get("stress_axes")
                 ),
                 "config": h["config"],
+                "device_states": h.get("device_states"),
             }
             for h in curated_houses
         ],
@@ -2533,8 +2516,6 @@ def build_reach_artifact(
     return {
         "schema_version": REACH_SCHEMA_VERSION,
         "catalog_hash": compute_catalog_hash(breadth_rows, curated_houses),
-        "provisional_shard_cap_min": PROVISIONAL_SHARD_CAP_MINUTES,
-        "nightly_share": list(NIGHTLY_SHARE),
         "materialized_houses": list(breadth_rows),
         "curated": list(curated_reach),
         "houses": list(breadth_reach),
@@ -2634,12 +2615,16 @@ def select_pr_jobs(
     """
     cur_by_id = {str(h["id"]): h for h in curated_houses}
     cur_entries = list(reach_map.get("curated", ())) if reach_map else []
+    if reach_map:  # a house the night was cut off before: nobody knows what it reaches, so any change may
+        cur_entries += [
+            {"id": hid, "funcs": None, **classify_house(h["config"], climate=h.get("climate"), day=h.get("day"))}
+            for hid, h in cur_by_id.items() if hid not in {str(e.get("id")) for e in cur_entries}]
     br_entries = list(reach_map.get("houses", ())) if reach_map else []
     mat_rows = list(reach_map.get("materialized_houses", ())) if reach_map else []
     all_entries = cur_entries + br_entries
     freq: Counter[str] = Counter()
     for e in all_entries:
-        for fn in e.get("funcs", ()):
+        for fn in e.get("funcs") or ():
             freq[fn] += 1
     total_universe = len(cur_entries) + len(br_entries) if reach_map else len(curated_houses)
 
@@ -2648,10 +2633,10 @@ def select_pr_jobs(
             return True
         if not changed_funcs:
             return False
-        return bool(set(e.get("funcs", ())) & changed_funcs)
+        return e.get("funcs") is None or bool(set(e["funcs"]) & changed_funcs)
 
     def _key(e: Mapping[str, Any], idx_key: str) -> tuple[int, float, str]:
-        hits = set(e.get("funcs", ())) & changed_funcs
+        hits = set(e.get("funcs") or ()) & changed_funcs
         rarest = min((freq[fn] for fn in hits), default=total_universe + 1)
         return (rarest, float(e.get("cpu_s", 1.0)), str(e.get(idx_key, "")))
 
@@ -2677,9 +2662,14 @@ def select_pr_jobs(
 
     # If no reach map is present, run curated houses directly (no 74 s M.houses() rebuild).
     if reach_map is None:
+        seen_kinds: set[str] = set()
+        ranked = []
         for h in curated_houses:
-            hid = str(h["id"])
             tax = classify_house(h["config"], climate=h.get("climate"), day=h.get("day"))
+            ranked.append((tax["axis_a"] in seen_kinds, h, tax))
+            seen_kinds.add(tax["axis_a"])
+        for _again, h, tax in sorted(ranked, key=lambda row: row[0]):  # a house of each kind first
+            hid = str(h["id"])
             job = {"kind": "curated", "id": hid, "entry": dict(h), "axis_a": tax["axis_a"], "axis_b": tax["axis_b"]}
             if _try_add(job, 2.0, "pass1", allow_first=(not chosen_jobs)):
                 seen_cur.add(hid)
@@ -2784,80 +2774,151 @@ def select_pr_jobs(
     }
 
 
-def _run_job_worker(args: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
-    """Top-level picklable worker executing one curated or breadth job."""
-    job, spec = args
+#: Checks that are no house, each ``{"ok": ...}``.
+CHECKS = ("refused", "cooling", "combi_24h", "combi_4942", "combi_4939_4941")
+
+
+def run_check(name: str) -> dict[str, Any]:
+    """One of ``CHECKS``."""
+    if name == "refused":
+        bad = [rr for fx in load_curated_fixtures(ROOT)["refused"] if not (rr := run_refused_fixture(fx))["ok"]]
+        return {"ok": not bad, "bad": bad}
+    return {"cooling": check_cooling_all, "combi_24h": check_combi_24h_lane, "combi_4942": check_combi_cap_4942,
+            "combi_4939_4941": check_combi_step_size_4939_4941}[name]()
+
+
+def run_job(job: Mapping[str, Any], spec: Mapping[str, Any], *, until: float | None = None, reach: bool = False) -> dict[str, Any]:
+    """One house or check: its row, its faults, its CPU seconds and, with ``reach``, the functions it entered.
+
+    ``until``: the instant (``time.time``) after which none begins; one that does not is ``{"late": True}``.
+    """
+    name = {"job_id": job["id"], "kind": job["kind"]}
+    if until is not None and time.time() > until:
+        return {**name, "late": True}
+    began = time.process_time()
+    with ReachRecorder(ROOT) if reach else contextlib.nullcontext() as recorder:
+        if job["kind"] == "check":
+            out = run_check(job["id"])
+            errs = [] if out["ok"] else [json.dumps(out, default=str)[:2000]]
+        elif job["kind"] == "curated":
+            out = run_curated_house(job["entry"], do_twin=True)
+            errs = _realistic_failure_reasons(out)
+        else:
+            out = run_house(int(job["i"]), job["row"], spec, do_twin=True)
+            errs = _house_failure_reasons(out)
+    fails, known = split_known(job["id"], errs)
+    return {**name, "out": out, "errs": fails, "known": known, "cpu_s": round(time.process_time() - began, 3),
+            "funcs": sorted(recorder.hits) if recorder is not None else []}
+
+
+def _run_job_worker(args: tuple[Any, ...]) -> dict[str, Any]:
+    """:func:`run_job` in a process of its own; a house that raises is a row with a fault, not the end of the run."""
+    job, spec, until, reach = args
     warnings.simplefilter("ignore")
     logging.disable(logging.CRITICAL)
-    if job["kind"] == "curated":
-        out = run_curated_house(job["entry"], do_twin=True)
-        errs = _realistic_failure_reasons(out)
-        return {"job_id": job["id"], "kind": "curated", "out": out, "errs": errs}
-    out = run_house(int(job["i"]), job["row"], spec, do_twin=True)
-    errs = _house_failure_reasons(out)
-    return {"job_id": job["id"], "kind": "breadth", "out": out, "errs": errs}
+    try:
+        return run_job(job, spec, until=until, reach=reach)
+    except Exception as err:  # noqa: BLE001 - the row says it
+        where = traceback.extract_tb(err.__traceback__)[-1]
+        return {"job_id": job["id"], "kind": job["kind"], "out": {}, "known": [], "cpu_s": 0.0, "funcs": [],
+                "errs": [f"raised {type(err).__name__}: {err} ({Path(where.filename).name}:{where.lineno})"]}
 
 
-def execute_jobs_parallel(
-    jobs: list[dict[str, Any]],
-    spec: dict[str, Any],
-    *,
-    max_workers: int = MAX_PR_WORKERS,
-) -> list[dict[str, Any]]:
-    """Run selected PR jobs using bounded ``ProcessPoolExecutor`` (inline when workers<=1 or len<=1)."""
-    if not jobs:
-        return []
-    workers = max(1, min(int(max_workers), MAX_PR_WORKERS, len(jobs)))
+def jobs_as_they_finish(
+    jobs: list[dict[str, Any]], spec: dict[str, Any], *, workers: int, seconds: float | None = None, reach: bool = False,
+) -> Iterator[dict[str, Any]]:
+    """The rows of ``jobs``, begun in their order on up to ``MAX_PR_WORKERS`` processes (inline on one); none begins after ``seconds``."""
+    until = None if seconds is None else time.time() + seconds
+    workers = max(1, min(int(workers), MAX_PR_WORKERS, len(jobs)))
     if workers <= 1:
-        results: list[dict[str, Any]] = []
-        for job in jobs:
-            if job["kind"] == "curated":
-                out = run_curated_house(job["entry"], do_twin=True)
-                errs = _realistic_failure_reasons(out)
-            else:
-                out = run_house(int(job["i"]), job["row"], spec, do_twin=True)
-                errs = _house_failure_reasons(out)
-            results.append({"job_id": job["id"], "kind": job["kind"], "out": out, "errs": errs})
-        return results
+        yield from (run_job(job, spec, until=until, reach=reach) for job in jobs)
+        return
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(_run_job_worker, [(j, spec) for j in jobs]))
+        for done in as_completed([pool.submit(_run_job_worker, (job, spec, until, reach)) for job in jobs]):
+            yield done.result()
 
 
-def run_pass0_probes(
-    refused_fixtures: list[Mapping[str, Any]],
-    *,
-    allow_known_d2_red: bool = False,
-) -> dict[str, Any]:
-    """Pass 0: fast mandatory probes (CopyFilter, refused fixtures, cooling, combi checks)."""
-    fails: list[str] = []
-    cf = check_copy_filter_self_test()
-    if not cf["ok"]:
-        fails.append(f"copy_filter: {cf}")
-    refused_results = [run_refused_fixture(fx) for fx in refused_fixtures]
-    for rr in refused_results:
-        if not rr["ok"]:
-            fails.append(f"refused:{rr['id']} actual={rr['actual']} expected={rr['expected']}")
-    cool = check_cooling_all()
-    if not cool["ok"]:
-        fails.append("cooling_all")
-    c42 = check_combi_cap_4942((6,))
-    if not c42["ok"]:
-        if allow_known_d2_red:
-            print(f"EXPECTED_RED_D2 combi_4942={json.dumps(c42)}")
-        else:
-            fails.append("combi_4942")
-    c39 = check_combi_step_size_4939_4941()
-    if not c39["ok"]:
-        fails.append("combi_4939_4941")
+# ---------------------------------------------------------------------------
+# The night: every house, in shards, each row written as it finishes
+# ---------------------------------------------------------------------------
+
+def night_jobs(rows: list[Mapping[str, Any]], curated: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Every check and every house, in the order all shards agree on."""
+    return [
+        *({"kind": "check", "id": name} for name in CHECKS),
+        *({"kind": "curated", "id": str(h["id"]), "entry": dict(h)} for h in curated),
+        *({"kind": "breadth", "id": f"breadth_{i:03d}", "i": i, "row": dict(row)} for i, row in enumerate(rows)),
+    ]
+
+
+def night_row(done: Mapping[str, Any]) -> dict[str, Any]:
+    """What a shard keeps of a finished job: its faults, what the reach map needs, and what it read and commanded."""
+    out = done["out"]
+    devices = out.get("devices") or {}
     return {
-        "ok": not fails,
-        "fails": fails,
-        "copy_filter_ok": bool(cf["ok"]),
-        "refused_count": len(refused_results),
-        "cooling_ok": bool(cool["ok"]),
-        "combi_4942_ok": bool(c42["ok"]),
-        "combi_39_41_ok": bool(c39["ok"]),
+        **{key: done[key] for key in ("job_id", "kind", "errs", "known", "cpu_s", "funcs")},
+        **{key: out.get(key) for key in ("i", "tier", "axis_a", "axis_b", "config_hash", "outcome_sig")},
+        "read": out.get("read_stored") or [], "unread": out.get("unread_stored") or [],
+        "commanded": sorted(devices.get("writes") or ()), "idle": devices.get("idle") or [],
+        "held": devices.get("held") or {}, "judged": devices.get("judged") or {},
     }
+
+
+def run_night(jobs: list[dict[str, Any]], spec: dict[str, Any], part: Path, *, workers: int) -> None:
+    """Run ``jobs`` and append each one's row to ``part`` as it finishes: a run that is cut off keeps what it measured."""
+    part.parent.mkdir(parents=True, exist_ok=True)
+    with part.open("w") as sink:
+        for done in jobs_as_they_finish(jobs, spec, workers=workers, reach=True):
+            row = night_row(done)
+            sink.write(json.dumps(row) + "\n")
+            sink.flush()
+            print(f"{'FAIL' if row['errs'] else 'ok  '} {row['job_id']} {row['cpu_s']:.0f} CPU s {'; '.join(row['errs'])}", flush=True)
+
+
+def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
+    """Say what a whole night shows; how many things are wrong with it."""
+    ran = {row["job_id"]: row for row in rows}
+    wrong = 0
+    for row in sorted(rows, key=lambda row: row["job_id"]):
+        for fault in row["errs"]:
+            wrong += 1
+            print(f"FAIL {row['job_id']}: {fault}", file=sys.stderr)
+        for fault in row["known"]:
+            print(f"KNOWN RED {row['job_id']}: {fault}")
+    if missing := [job["id"] for job in jobs if job["id"] not in ran]:
+        wrong += 1
+        print(f"FAIL not run: {', '.join(missing)}", file=sys.stderr)
+    houses = [{**row, "id": row["job_id"]} for row in rows if row["config_hash"]]
+    for s in detect_suspect_identical(houses):
+        wrong += 1
+        print(f"FAIL SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}", file=sys.stderr)
+    unread, idle = (sorted({x for row in rows for x in row[no]} - {x for row in rows for x in row[yes]})
+                    for no, yes in (("unread", "read"), ("idle", "commanded")))
+    print(f"NOT COVERED, a setting no house's cycles read: {', '.join(unread) or 'none'}")
+    print(f"NOT COVERED, a device no house commands: {', '.join(idle) or 'none'}")
+    judged, held = (sum((Counter(row[key]) for row in rows), Counter()) for key in ("judged", "held"))
+    print(f"minutes judged: {json.dumps(dict(sorted(judged.items())))}")
+    print(f"minutes a documented rule held a device off the plan: {json.dumps(dict(sorted(held.items())))}")
+    print(f"RESULT setup_outcomes jobs={len(jobs)} ran={len(rows)} cpu_s={sum(row['cpu_s'] for row in rows):.0f} wrong={wrong}")
+    return wrong
+
+
+def reach_of(rows: list[dict[str, Any]], built: list[Mapping[str, Any]], curated: list[Mapping[str, Any]]) -> dict[str, Any]:
+    """The reach map of the houses that ran."""
+    keys = ("tier", "axis_a", "axis_b", "cpu_s", "funcs")
+    return build_reach_artifact(
+        built, [{"i": r["i"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "breadth" and r["funcs"]],
+        curated, [{"id": r["job_id"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "curated" and r["funcs"]])
+
+
+def run_pass0_probes() -> list[str]:
+    """Pass 0: fast mandatory probes (CopyFilter, refused fixtures, cooling, combi checks); what each says is wrong."""
+    fails = [] if (cf := check_copy_filter_self_test())["ok"] else [f"copy_filter: {cf}"]
+    for name in CHECKS:
+        if name != "combi_24h":  # minutes: the night's
+            out = run_check(name)
+            fails += split_known(name, [] if out["ok"] else [f"{name}: {json.dumps(out, default=str)[:2000]}"])[0]
+    return fails
 
 
 def select_fallback_axis_cover(rows: list[Mapping[str, str]], costs: list[float] | None = None) -> list[int]:
@@ -2876,14 +2937,13 @@ def select_fallback_axis_cover(rows: list[Mapping[str, str]], costs: list[float]
     return chosen
 
 
-def _verify_known_red(checks: Mapping[str, bool]) -> list[str]:
-    errs: list[str] = []
-    for name, issue in KNOWN_RED.items():
-        if not isinstance(issue, int) or issue <= 0:
-            errs.append(f"known-red entry {name!r} lacks open issue number")
-        elif checks.get(name) is True:
-            errs.append(f"stale known-red entry {name!r} (#{issue}) now passes")
-    return errs
+def split_known(job_id: str, errs: list[str]) -> tuple[list[str], list[str]]:
+    """``errs`` of one house or check as (what fails it, what is known): ``KNOWN_RED``, each row with its open issue."""
+    rows = {start: issue for (house, start), issue in KNOWN_RED.items() if house == job_id}
+    known = [f"{e} (#{rows[start]})" for e in errs for start in rows if e.startswith(start)]
+    fails = [e for e in errs if not e.startswith(tuple(rows))]
+    fails += [f"known red no longer: {start!r} (#{issue})" for start, issue in rows.items() if not any(e.startswith(start) for e in errs)]
+    return fails, known
 
 
 def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "", strict: bool = False) -> list[str]:
@@ -2932,7 +2992,52 @@ def _house_failure_reasons(out: Mapping[str, Any]) -> list[str]:
 # Self-test & CLI
 # ---------------------------------------------------------------------------
 
-def run_self_test(*, allow_known_d2_red: bool = False) -> int:
+#: Which rule of the judge each device answers to, and a quick hand-made house that has it.
+JUDGED_BY: dict[str, tuple[str, str]] = {
+    "switch": ("power switch", "nv_direct_nordic_winter"),
+    "mode": ("mode", "nv_dhw_tank_winter"),
+    "tank_setpoint": ("tank set-point", "nv_dhw_tank_winter"),
+    "room_setpoint": ("room set-point", "nv_direct_nordic_winter"),
+    "flow_setpoint": ("water set-point", "nv_onoff_duty_control"),
+    "return_setpoint": ("water set-point", "nv_dhw_tank_winter"),
+    "valve": ("valve", "stv_store_combi_tank_in_tank"),
+    "compressor_frequency": ("compressor", "nv_room_source_b_instant"),
+    "curve_offset": ("curve offset", "nv_dhw_power_tariff"),
+    "curve_stored": ("stored curve", "vuds_two_zone_dhw_tank"),
+    "hot_water_loop": ("hot-water loop", "nv_dhw_away_mild"),
+    "rooms_pump": ("rooms' pump", "two_tank_wood_store"),
+    "silent_switch": ("silent switch", "nv_dhw_quiet_hours"),
+}
+
+
+def told_wrong(entry: Mapping[str, Any], entity: str) -> list[str]:
+    """The faults of a house where every command to ``entity`` arrives as another: what is switched is switched the other way,
+    a mode is the cooling one, a number is the lowest the device takes."""
+    real = house_devices.Devices.async_call
+
+    async def wrong(self: Any, domain: str, service: str, data: Any = None, *args: Any, **kwargs: Any) -> Any:
+        if (data or {}).get("entity_id") in (entity, [entity]):
+            attrs = self.get(entity).attributes
+            service = {"turn_on": "turn_off", "turn_off": "turn_on"}.get(service, service)
+            data = {**data, **{key: wrongly for key, wrongly in (
+                ("option", next((o for o in attrs.get("options") or () if o.startswith("Cool")), None)),
+                ("value", attrs.get("min")), ("temperature", attrs.get("min_temp"))) if key in data}}
+        return await real(self, domain, service, data, *args, **kwargs)
+
+    house_devices.Devices.async_call = wrong
+    try:
+        return run_curated_house(entry, do_twin=False)["devices"]["faults"]
+    finally:
+        house_devices.Devices.async_call = real
+
+
+def _told_wrong_worker(args: tuple[Mapping[str, Any], str]) -> list[str]:
+    warnings.simplefilter("ignore")
+    logging.disable(logging.CRITICAL)
+    return told_wrong(*args)
+
+
+def run_self_test() -> int:
     """Fast deterministic self-test covering read proof, controls, outer feeds, cooling, reach, and D2 detector."""
     warnings.simplefilter("ignore")
     logging.disable(logging.CRITICAL)
@@ -3166,14 +3271,21 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
             f"ra={ra_mb} fn={sorted(fn_mb)}",
         )
 
-    # 10. Known-red guard + #4942 / #4939 / #4941 D2 detector check.
-    arm("known-red guard clean", not _verify_known_red({}))
+    # 10. The known-red table, and the combi cap through the coordinator (#4942).
+    real_known = dict(KNOWN_RED)
+    try:
+        KNOWN_RED.clear()
+        KNOWN_RED[("h", "over_max=")] = 1
+        arm("a known red is no failure, any other fault is, and so is a known red that is gone",
+            split_known("h", ["over_max=1.2"]) == ([], ["over_max=1.2 (#1)"])
+            and split_known("h", ["over_max=1.2", "refused"])[0] == ["refused"]
+            and split_known("h", []) == (["known red no longer: 'over_max=' (#1)"], [])
+            and split_known("other", ["over_max=1.2"]) == (["over_max=1.2"], []))
+    finally:
+        KNOWN_RED.clear()
+        KNOWN_RED.update(real_known)
     c4942 = check_combi_cap_4942((6,))
-    if allow_known_d2_red:
-        print(f"EXPECTED_RED_D2 combi_4942={json.dumps(c4942)}")
-        arm("combi_4942 detector executes through coordinator", bool(c4942["rows"]))
-    else:
-        arm("combi_4942 coordinator-driven cap <= 3.0 kW", c4942["ok"], json.dumps(c4942))
+    arm("combi_4942 coordinator-driven cap <= 3.0 kW", c4942["ok"], json.dumps(c4942))
 
     # 11. ReachRecorder smoke test via sys.monitoring PY_START (consecutive runs).
     with ReachRecorder(ROOT) as rr:
@@ -3539,7 +3651,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
 
             globals()["diff_changed_symbols"] = lambda base, repo=ROOT: (False, {f"{REPO_PREFIX}tariff.py:peak_cost"}, ["probe"])
             globals()["load_curated_fixtures"] = lambda repo=ROOT: {"houses": mini_cur, "refused": cur_refused[:1]}
-            globals()["run_pass0_probes"] = lambda ref, **kw: {"ok": True, "fails": []}
+            globals()["run_pass0_probes"] = lambda: []
             M.houses = lambda *a, **kw: (_ for _ in ()).throw(AssertionError("M.houses() must not run on valid materialized reach artifact or curated fallback"))
             M.load_population = lambda *a, **kw: ({}, [row0], spec_p)
             M.house_config = lambda row, sp, **kw: dict(min_cfg)
@@ -3570,8 +3682,17 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
             globals()["check_combi_cap_4942"] = lambda *a, **kw: {"ok": True}
             globals()["check_combi_step_size_4939_4941"] = lambda *a, **kw: {"ok": True}
             globals()["check_cooling_all"] = lambda *a, **kw: {"ok": True}
-            rc_nightly_fail = main(["--nightly", "--allow-known-d2-red"])
+            rc_nightly_fail = main(["--nightly", "--workers", "1"])
             arm("--nightly exits non-zero when house fails over_max", rc_nightly_fail == 1, f"rc={rc_nightly_fail}")
+            globals()["run_house"] = _spy_run_house
+            night, reach_out = Path(td) / "night", Path(td) / "night-reach.json"
+            for shard in range(3):
+                main(["--nightly", "--workers", "1", "--shard", f"{shard}/3", "--parts", str(night)])
+            merge = ["--nightly", "--merge", "--parts", str(night), "--emit-reach", str(reach_out)]
+            rc_whole, whole = main(merge), load_reach_artifact(reach_out, mini_cur)
+            (night / "part-1.jsonl").unlink()
+            arm("three shards are one night, and a night that lacks a shard fails", rc_whole == 0 and main(merge) == 1, f"rc={rc_whole}")
+            arm("the merged night writes a reach map a pull request can read", whole[1] is None, f"{whole[1]}")
     finally:
         M.houses = real_m_houses
         M.load_population = real_m_load_pop
@@ -3586,6 +3707,16 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         globals()["check_combi_step_size_4939_4941"] = real_c39
         globals()["check_cooling_all"] = real_cool
 
+    # 17. The judge of the devices refuses each device that is told something else than the plan has, and one left as it was told.
+    table, by_id = curated_data["devices"], {h["id"]: h for h in cur_houses}
+    with ProcessPoolExecutor(max_workers=MAX_PR_WORKERS) as pool:
+        told = {name: pool.submit(_told_wrong_worker, (by_id[house], next(iter(table[name]["states"]))))
+                for name, (_rule, house) in JUDGED_BY.items()}
+    for name, (rule, house) in JUDGED_BY.items():
+        said = told[name].result()
+        arm(f"the judge refuses a {name} told wrong", any(f.startswith(f"{rule}: ") for f in said), f"{house}: {said}")
+        arm(f"and a {name} that is not handed back", any(f.startswith("release: ") for f in said), f"{house}: {said}")
+
     # 18. Smoke-check bounded ProcessPoolExecutor across every layout + hybrid + combi + away.
     cur_by_id = {h["id"]: h for h in cur_houses}
     smoke_ids = (
@@ -3599,21 +3730,9 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     )
     smoke_jobs = [{"kind": "curated", "id": sid, "entry": cur_by_id[sid]} for sid in smoke_ids]
     smoke_layouts = {tag for j in smoke_jobs for tag in classify_house(j["entry"]["config"])["axis_b"]} & layouts
-    arm("_is_known_d2_combi_only allows only pre-D2 combi errors on combi houses",
-        _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "dhw_floor_violation=33.0<45.0"])
-        and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "missed_hot_water=0.5"])
-        and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["owner_bill_unreconciled=1.0 vs 2.0"])
-        and not _is_known_d2_combi_only(cur_by_id["stv_store_hybrid_dhw_tank"], ["over_max=1.2"]))
     arm("section 18 curated smoke covers every layout", smoke_layouts == layouts, f"missing={sorted(layouts - smoke_layouts)}")
-    par_res = execute_jobs_parallel(smoke_jobs, spec_p, max_workers=MAX_PR_WORKERS)
-    par_bad: list[dict[str, Any]] = []
-    for r in par_res:
-        errs = r["errs"]
-        if errs:
-            if allow_known_d2_red and _is_known_d2_combi_only(cur_by_id[r["job_id"]], errs):
-                print(f"EXPECTED_RED_D2 curated={r['job_id']} errs={json.dumps(errs)}")
-            else:
-                par_bad.append({"id": r["job_id"], "errs": errs})
+    par_res = list(jobs_as_they_finish(smoke_jobs, spec_p, workers=MAX_PR_WORKERS))
+    par_bad = [{"id": r["job_id"], "errs": r["errs"]} for r in par_res if r["errs"]]
     par_by_id = {r["job_id"]: r["out"] for r in par_res}
     hyb_out = par_by_id["stv_store_hybrid_dhw_tank"]
     cmbh_out = par_by_id["stv_store_combi_hybrid"]
@@ -3652,194 +3771,77 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     return 0
 
 
+def _select(args: argparse.Namespace) -> int:
+    """A pull request's own run: Pass 0, then the houses its diff reaches, none begun after ``--budget-s``."""
+    curated = load_curated_fixtures(ROOT)
+    _described, desc_status = load_described_installs(ROOT)
+    if desc_status:
+        print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
+    fails = [f"pass0: {fault}" for fault in run_pass0_probes()]
+    reach_data, reach_err = load_reach_artifact(args.reach_map, curated["houses"])
+    reaches_all, changed_funcs, reasons = diff_changed_symbols(args.diff, ROOT)
+    if reach_data is None:
+        print(f"reach artifact {reach_err}; a house of each kind first, then the other hand-made ones ({reasons})")
+    plan = select_pr_jobs(
+        reach_data, curated["houses"], reaches_all=reaches_all, changed_funcs=changed_funcs, budget_s=args.budget_s)
+    jobs = plan["jobs"]
+    spec = M.load_population()[2] if any(j["kind"] == "breadth" for j in jobs) else {}
+    results = list(jobs_as_they_finish(jobs, spec, workers=args.workers, seconds=args.budget_s)) if jobs else []
+    late = [res["job_id"] for res in results if res.get("late")]
+    ran = [res for res in results if not res.get("late")]
+    print(f"reached {plan['reached']}, run {len(ran)}, left to the night {max(0, plan['reached'] - len(ran))} passes={plan['passes']}")
+    if late:
+        print(f"not run, the {args.budget_s:.0f} seconds were over: {', '.join(late)}")
+    for res in ran:
+        fails += [f"{res['kind']}={res['job_id']}: {fault}" for fault in res["errs"]]
+        for fault in res["known"]:
+            print(f"KNOWN RED {res['job_id']}: {fault}")
+    fails += [f"SUSPECT_IDENTICAL sig={s['sig']} ids={s['ids']}" for s in detect_suspect_identical([res["out"] for res in ran])]
+    for fault in fails:
+        print(f"FAIL setup_outcomes {fault}", file=sys.stderr)
+    return 1 if fails else 0
+
+
+def _nightly(args: argparse.Namespace) -> int:
+    """One shard of the night, or what the shards' parts show together."""
+    shard, shards = (int(n) for n in args.shard.split("/"))
+    curated = load_curated_fixtures(ROOT)["houses"]
+    built = [] if args.only else M.houses()["houses"]
+    jobs = [job for job in night_jobs(built, curated) if args.only in (None, job["kind"])]
+    with tempfile.TemporaryDirectory() as scratch:
+        parts = args.parts or Path(scratch)
+        if not args.merge:
+            run_night(jobs[shard::shards], M.load_population()[2], parts / f"part-{shard}.jsonl", workers=args.workers)
+            if shards > 1:
+                return 0  # the merge judges the night
+        rows = [json.loads(line) for part in sorted(parts.rglob("part-*.jsonl")) for line in part.read_text().splitlines()]
+    if args.emit_reach is not None:
+        args.emit_reach.parent.mkdir(parents=True, exist_ok=True)
+        args.emit_reach.write_text(json.dumps(reach_of(rows, built, curated)))
+    return 1 if judge_night(jobs, rows) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Whole-house setup outcome checks and PR reach selector.")
     parser.add_argument("--self-test", action="store_true", help="Run fast deterministic self-tests.")
-    parser.add_argument("--allow-known-d2-red", action="store_true", help="Document pre-D2 combi #4942/#4938/#4939/#4941 red instead of failing.")
-    parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (curated + 163 breadth + 55 combi + cooling).")
-    parser.add_argument("--curated-only", action="store_true", help="Run Pass 0 refused fixtures and curated realistic houses only.")
+    parser.add_argument("--nightly", action="store_true", help="Run every check and house, or one shard of them.")
+    parser.add_argument("--only", choices=("check", "curated"), help="Of the night, only the checks or the hand-made houses.")
+    parser.add_argument("--shard", default="0/1", help="I/N: every Nth job from I; with N over 1 the parts are judged by --merge.")
+    parser.add_argument("--parts", type=Path, help="Folder each shard writes its rows to, a line for each finished job.")
+    parser.add_argument("--merge", action="store_true", help="Judge the night from the parts in --parts; run nothing.")
     parser.add_argument("--emit-reach", type=Path, help="Write v2 sys.monitoring reach map JSON (with catalog_hash + materialized_houses).")
     parser.add_argument("--select", action="store_true", help="Run Pass 0 probes and 4-pass PR selector within budget.")
     parser.add_argument("--reach-map", type=Path, help="Path to nightly reach map JSON.")
     parser.add_argument("--diff", default="origin/main", help="Base ref for PR diff reach selection.")
-    parser.add_argument("--budget-s", type=float, default=PR_BUDGET_SECONDS, help="PR selection CPU budget in seconds.")
-    parser.add_argument("--workers", type=int, default=MAX_PR_WORKERS, help="Max bounded ProcessPoolExecutor workers for PR selector.")
-    parser.add_argument("--probe-combi", action="store_true", help="Run 55 combi 24 h lane + #4942 + #4939/#4941 checks.")
+    parser.add_argument("--budget-s", type=float, default=PR_BUDGET_SECONDS,
+                        help="CPU seconds a pull request's houses may be planned for, and the seconds after which none begins.")
+    parser.add_argument("--workers", type=int, default=MAX_PR_WORKERS, help="Processes, up to the most a runner has cores for.")
     args = parser.parse_args(argv)
-
-    if args.self_test:
-        return run_self_test(allow_known_d2_red=args.allow_known_d2_red)
-
-    rc = 0
-    if args.curated_only:
-        curated = load_curated_fixtures(ROOT)
-        described, desc_status = load_described_installs(ROOT)
-        if desc_status:
-            print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
-        ref_res = [run_refused_fixture(fx) for fx in curated["refused"]]
-        failed = 0
-        for rr in ref_res:
-            if not rr["ok"]:
-                failed += 1
-                print(f"FAIL refused={rr['id']}: actual={rr['actual']} expected={rr['expected']}", file=sys.stderr)
-        outs: list[dict[str, Any]] = []
-        for entry in curated["houses"]:
-            out = run_curated_house(entry, do_twin=True)
-            outs.append(out)
-            errs = _realistic_failure_reasons(out)
-            if errs:
-                if args.allow_known_d2_red and _is_known_d2_combi_only(entry, errs):
-                    print(f"EXPECTED_RED_D2 curated={entry['id']} errs={json.dumps(errs)}")
-                else:
-                    failed += 1
-                    print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
-        suspects = detect_suspect_identical(outs)
-        for s in suspects:
-            print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
-        print(
-            f"RESULT setup_outcomes_curated refused={len(ref_res)} curated={len(outs)} "
-            f"described={len(described)} described_status={desc_status or 'ok'} "
-            f"suspect_identical={len(suspects)} failed={failed}"
-        )
-        if failed != 0 or suspects:
-            rc = 1
-        if not args.probe_combi:
-            return rc
-
     if args.select:
-        curated = load_curated_fixtures(ROOT)
-        cur_by_id = {str(h["id"]): h for h in curated["houses"]}
-        _described, desc_status = load_described_installs(ROOT)
-        if desc_status:
-            print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
-        p0 = run_pass0_probes(curated["refused"], allow_known_d2_red=args.allow_known_d2_red)
-        reach_data, reach_err = load_reach_artifact(args.reach_map, curated["houses"])
-        reaches_all, changed_funcs, reasons = diff_changed_symbols(args.diff, ROOT)
-        if reach_data is None:
-            print(f"reach artifact {reach_err}; fallback runs curated+probes directly ({reasons})")
-        plan = select_pr_jobs(
-            reach_data,
-            curated["houses"],
-            reaches_all=reaches_all,
-            changed_funcs=changed_funcs,
-            budget_s=args.budget_s,
-        )
-        jobs = plan["jobs"]
-        left = max(0, plan["reached"] - len(jobs))
-        print(f"reached {plan['reached']}, run {len(jobs)}, left to the night {left} passes={plan['passes']}")
-        failed = 0 if p0["ok"] else len(p0["fails"])
-        for pf in p0["fails"]:
-            print(f"FAIL pass0: {pf}", file=sys.stderr)
-        if not jobs:
-            return 0 if failed == 0 else 1
-        spec: dict[str, Any] = {}
-        if any(j["kind"] == "breadth" for j in jobs):
-            _, _, spec = M.load_population()
-        results = execute_jobs_parallel(jobs, spec, max_workers=args.workers)
-        for res_item in results:
-            if res_item["errs"]:
-                entry = cur_by_id.get(res_item["job_id"]) if res_item["kind"] == "curated" else None
-                if args.allow_known_d2_red and entry is not None and _is_known_d2_combi_only(entry, res_item["errs"]):
-                    print(f"EXPECTED_RED_D2 curated={res_item['job_id']} errs={json.dumps(res_item['errs'])}")
-                else:
-                    failed += 1
-                    print(f"FAIL setup_outcomes {res_item['kind']}={res_item['job_id']}: {', '.join(res_item['errs'])}", file=sys.stderr)
-        suspects = detect_suspect_identical([r["out"] for r in results])
-        for s in suspects:
-            print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
-        if failed != 0 or suspects:
-            rc = 1
-        if not args.probe_combi:
-            return rc
-
-    if args.probe_combi:
-        c24 = check_combi_24h_lane()
-        c42 = check_combi_cap_4942((6,))
-        c39 = check_combi_step_size_4939_4941()
-        print(json.dumps({"combi_24h": c24, "combi_4942": c42, "combi_4939_4941": c39}))
-        return 0 if (rc == 0 and c24["ok"] and c42["ok"] and c39["ok"]) else 1
-
+        return _select(args)
     if args.nightly:
-        curated = load_curated_fixtures(ROOT)
-        described, desc_status = load_described_installs(ROOT)
-        if desc_status:
-            print(f"{desc_status} bundles.json described ({BUNDLES_REL})")
-        ref_res = [run_refused_fixture(fx) for fx in curated["refused"]]
-        failed = 0
-        for rr in ref_res:
-            if not rr["ok"]:
-                failed += 1
-                print(f"FAIL refused={rr['id']}: actual={rr['actual']} expected={rr['expected']}", file=sys.stderr)
-        curated_reach: list[dict[str, Any]] = []
-        all_outs: list[dict[str, Any]] = []
-        for entry in curated["houses"]:
-            t0 = time.process_time()
-            with ReachRecorder(ROOT) as rr:
-                out = run_curated_house(entry, do_twin=True)
-            cpu_s = round(time.process_time() - t0, 3)
-            curated_reach.append({
-                "id": str(entry["id"]),
-                "tier": str(entry["tier"]),
-                "axis_a": out["axis_a"],
-                "axis_b": out["axis_b"],
-                "cpu_s": cpu_s,
-                "funcs": sorted(rr.hits),
-            })
-            all_outs.append(out)
-            errs = _realistic_failure_reasons(out)
-            if errs:
-                if args.allow_known_d2_red and _is_known_d2_combi_only(entry, errs):
-                    print(f"EXPECTED_RED_D2 curated={entry['id']} errs={json.dumps(errs)}")
-                else:
-                    failed += 1
-                    print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
-
-        built = M.houses()
-        rows = built["houses"]
-        _, _, spec = M.load_population()
-        reach_entries: list[dict[str, Any]] = []
-        for i, row in enumerate(rows):
-            t0 = time.process_time()
-            with ReachRecorder(ROOT) as rr:
-                out = run_house(i, row, spec, do_twin=True)
-            cpu_s = round(time.process_time() - t0, 3)
-            reach_entries.append({
-                "i": i,
-                "axis_a": out["axis_a"],
-                "axis_b": out["axis_b"],
-                "cpu_s": cpu_s,
-                "funcs": sorted(rr.hits),
-            })
-            all_outs.append(out)
-            errs = _house_failure_reasons(out)
-            if errs:
-                failed += 1
-                print(f"FAIL setup_outcomes house={i}: {', '.join(errs)}", file=sys.stderr)
-        suspects = detect_suspect_identical(all_outs)
-        for s in suspects:
-            print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
-        if args.emit_reach is not None:
-            args.emit_reach.parent.mkdir(parents=True, exist_ok=True)
-            args.emit_reach.write_text(json.dumps(
-                build_reach_artifact(rows, reach_entries, curated["houses"], curated_reach)
-            ))
-        c24 = check_combi_24h_lane()
-        c42 = check_combi_cap_4942((6,))
-        c39 = check_combi_step_size_4939_4941()
-        cool = check_cooling_all()
-        print(
-            f"RESULT setup_outcomes curated={len(curated['houses'])} refused={len(ref_res)} "
-            f"houses={len(rows)} described={len(described)} described_status={desc_status or 'ok'} "
-            f"suspect_identical={len(suspects)} failed={failed} "
-            f"combi24_ok={c24['ok']} combi4942_ok={c42['ok']} combi39_41_ok={c39['ok']} "
-            f"cooling_ok={cool['ok']}"
-        )
-        ok_all = failed == 0 and not suspects and cool["ok"] and c39["ok"]
-        if not args.allow_known_d2_red:
-            ok_all = ok_all and c24["ok"] and c42["ok"]
-        return 0 if ok_all else 1
-
-    return run_self_test(allow_known_d2_red=args.allow_known_d2_red)
+        return _nightly(args)
+    return run_self_test()
 
 
 if __name__ == "__main__":
