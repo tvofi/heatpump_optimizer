@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_valved_flows BOOLOP 0566fff7",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return _Flows(got.stores, buffer + rate * dt, wood, refused, wood_refused, 0.0, drawn, got.wood_draw, got.wood_loss, got.short and not two_tank)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return _Flows(got.stores, buffer + rate * dt, wood, refused, wood_refused, 0.0, drawn, got.wood_draw, got.wood_loss, got.short or not two_tank)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

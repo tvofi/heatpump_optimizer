@@ -24,7 +24,7 @@ import logging
 import math
 import re
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
 from collections.abc import Callable
 from typing import Any, TypedDict
 
@@ -186,8 +186,9 @@ def map_from_config(text: Any, includes_defrost: Any) -> CopMap | None:
         return None
 
 
-def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, maximum: Callable[..., Any] = np.maximum) -> Any:
-    """The Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
+@lru_cache(maxsize=512)
+def carnot_law(rating_c: float, t_out_c: float, ref_c: float, maximum: Callable[..., Any] = np.maximum) -> Callable[[Any], Any]:
+    """As a function of ``flow_c``: what the outdoor fixes is worked out once. The Carnot COP at ``flow_c`` over the one at ``ref_c``, floored at
     :data:`CARNOT_RATIO_FLOOR`: the one lift ratio of the scalar law
     (``maximum=max``), the batch twin and the map's above-range rule, which
     are elementwise in ``flow_c``. The callers apply their own rule for a
@@ -205,11 +206,18 @@ def carnot_ratio(rating_c: float, t_out_c: float, flow_c: Any, ref_c: float, max
     """
     low = rating_c - (1.0 - 0.3) / 0.025
     t_out = (low if t_out_c < low else rating_c if t_out_c > rating_c else t_out_c) + 273.15
-    # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
-    flow_k = flow_c + 273.15
-    carnot_flow = flow_k / maximum(flow_k - t_out, 1.0)
     carnot_ref = (ref_c + 273.15) / max(ref_c + 273.15 - t_out, 1.0)
-    return maximum(CARNOT_RATIO_FLOOR, carnot_flow / carnot_ref)
+
+    zero_k, least_k, out_k, at_ref, floor = (
+        map(np.array, (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR)) if maximum is np.maximum  # a batch reads an array faster than a number
+        else map(float, (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR)))  # an equal numpy number finds the same law kept
+
+    def ratio(flow_c: Any) -> Any:
+        # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.
+        flow_k = flow_c + zero_k
+        return maximum(floor, flow_k / maximum(flow_k - out_k, least_k) / at_ref)
+
+    return ratio
 
 
 def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: float) -> Any:
@@ -217,24 +225,32 @@ def map_cop(cop_map: CopMap, outdoor_c: float, supply_c: Any, lift_outdoor_c: fl
 
     Bilinear inside the grid; outdoor held at the edge columns; supply held at
     the bottom row below it. Above the top row, the top row's COP times
-    :func:`carnot_ratio` of the supply to the top row's supply, taken at the
+    :func:`carnot_law` of the supply to the top row's supply, taken at the
     rating outdoor ``lift_outdoor_c``, the ratio's own cap.
     """
+    return map_law(cop_map, outdoor_c, lift_outdoor_c)(supply_c)
+
+
+def map_law(cop_map: CopMap, outdoor_c: float, lift_outdoor_c: float) -> Callable[[Any], Any]:
+    """:func:`map_cop` as a function of the supply: the outdoor's column is read once."""
     xo, ys, z = cop_map.grid
     o = np.clip(outdoor_c, xo[0], xo[-1])
-    s = np.asarray(supply_c, dtype=float)
-    sc = np.clip(s, ys[0], ys[-1])
     i = np.clip(np.searchsorted(xo, o, side="right") - 1, 0, len(xo) - 2)
-    j = np.clip(np.searchsorted(ys, sc, side="right") - 1, 0, len(ys) - 2)
     wo = (o - xo[i]) / (xo[i + 1] - xo[i])
-    ws = (sc - ys[j]) / (ys[j + 1] - ys[j])
-    low = z[j, i] * (1.0 - wo) + z[j, i + 1] * wo
-    high = z[j + 1, i] * (1.0 - wo) + z[j + 1, i + 1] * wo
-    value = low * (1.0 - ws) + high * ws
-    above = s > ys[-1]
-    if np.any(above):
-        value = np.where(above, value * carnot_ratio(lift_outdoor_c, lift_outdoor_c, s, float(ys[-1])), value)
-    return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
+    column, over = z[:, i] * (1.0 - wo) + z[:, i + 1] * wo, carnot_law(lift_outdoor_c, lift_outdoor_c, float(ys[-1]))
+
+    def value_at(supply_c: Any) -> Any:
+        s = np.asarray(supply_c, dtype=float)
+        sc = np.clip(s, ys[0], ys[-1])
+        j = np.clip(np.searchsorted(ys, sc, side="right") - 1, 0, len(ys) - 2)
+        ws = (sc - ys[j]) / (ys[j + 1] - ys[j])
+        value = column[j] * (1.0 - ws) + column[j + 1] * ws
+        above = s > ys[-1]
+        if np.any(above):
+            value = np.where(above, value * over(s), value)
+        return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's
+
+    return value_at
 
 
 def law_anchor(cop_map: CopMap | None) -> str | None:
@@ -270,7 +286,7 @@ def law_moved(stored: Any, cop_map: CopMap | None) -> bool:
     return bool(stored.get(ANCHOR_KEY) != law_anchor(cop_map))
 
 
-def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Callable[[], float]) -> Any:
+def priced_law(params: Any, outdoor_c: float, tank: bool, derate: Callable[[], float]) -> Callable[[Any], Any]:
     """The COP law under ``params.cop_map``, scalar (0-d) or per tank.
 
     The map replaces the nameplate factor and the flow lift. The learned
@@ -279,16 +295,15 @@ def priced(params: Any, outdoor_c: float, supply_c: Any, tank: bool, derate: Cal
     ``supply_c`` ``None`` prices the reference flow; a store's water (``tank``)
     is floored at it first, so a cold tank earns no boost (D2-s2-01), while a
     curve flow below it is the machine's own supply and reads the lower rows.
-    """
-    ref = params.cop_flow_reference_temp
-    if supply_c is None:
-        supply_c = ref
-    elif tank:
-        supply_c = np.fmax(supply_c, ref)
-    cop = map_cop(params.cop_map, outdoor_c, supply_c, params.cop_reference_temp) * params.cop_scale
-    if params.defrost_derate is not None and not params.cop_map.includes_defrost:
-        cop = cop * derate()
-    return np.maximum(cop, 1.0)
+    A function of the supply."""
+    ref, law = params.cop_flow_reference_temp, map_law(params.cop_map, outdoor_c, params.cop_reference_temp)
+    worn = derate() if params.defrost_derate is not None and not params.cop_map.includes_defrost else None
+
+    def cop_at(supply_c: Any) -> Any:
+        cop = law(ref if supply_c is None else np.fmax(supply_c, ref) if tank else supply_c) * params.cop_scale
+        return np.maximum(cop if worn is None else cop * worn, 1.0)
+
+    return cop_at
 
 
 def map_lift(params: Any, outdoor_c: float, supply_c: float) -> float:

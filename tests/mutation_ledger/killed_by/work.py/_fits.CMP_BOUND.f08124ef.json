@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:_fits CMP_BOUND f08124ef",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return pace.need > 0.0 and speed > 0.0 and pace.need / speed <= DEADLINE_S",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return pace.need >= 0.0 and speed > 0.0 and pace.need / speed <= DEADLINE_S`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
+}

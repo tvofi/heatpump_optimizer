@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:<module> CONST 75333d9d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "_KEPT_SUB_STEPS = 72",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_KEPT_SUB_STEPS = 144`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

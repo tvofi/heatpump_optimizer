@@ -153,7 +153,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, plan_breach, runs, work
-from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, run_sequentially, scored_outcomes
+from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, scored_outcomes, side_by_side
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1571,6 +1571,11 @@ class _Descents:
             self.batch, self.memo = self.law, self._law_memo
 
 
+def _moved_start(pair: tuple[Any, Any], start: np.ndarray, bounds: list[tuple[float, float]], maxiter: int, shared: Any) -> np.ndarray:
+    """Where one start of the continuation ends, its batches asked beside the other starts'."""
+    return np.asarray(_lbfgsb_run(pair[0], shared(pair[1]), start, bounds, (), maxiter).x, dtype=float)
+
+
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
@@ -1580,7 +1585,8 @@ def _with_continuation(
         return cands
     opt._breach_width_k = _CONTINUATION_WIDTH_K
     try:
-        moved = [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
+        with _one_blas_thread():  # as in ``_multi_start_minimize``
+            moved = side_by_side([partial(_moved_start, pair, start, bounds, maxiter) for start in cands])
     finally:
         opt._breach_width_k = 0.0
     if score_batch is not None:
@@ -1671,7 +1677,7 @@ def _multi_start_minimize(
 
     try:
         with _one_blas_thread():  # runs that overlap would give back each other's count
-            outcomes = (run_sequentially if shared_memos is not None else run_in_order)(descend, len(starts))
+            outcomes = run_in_order(descend, len(starts))
         # Every solved candidate is polished (``_Descents.run``), not only the raw best (#1208, #1463).
         ended, last_error = scored_outcomes(
             outcomes, lambda x: float(memoized(x, *args)), score_batch, shared_memos[1] if shared_memos is not None else None,
@@ -2683,8 +2689,7 @@ class OptimizationConfig:
     # Priced as the plan's start count (``runs.start_count``) on candidates
     # committed to runs after a relaxed solve (``_commit_runs``), rather than
     # as a minimum-runtime constraint: that would make it a MILP, which is not
-    # affordable inside a 30-second Home Assistant update on the hardware
-    # this usually runs on.
+    # affordable in the 60 s a whole plan may take on a Raspberry Pi 4.
     #: Currency the user configured for one compressor start; every solve
     #: prices ``start_price``, which reads it.
     #: Mirrors ``const.DEFAULT_CYCLING_COST`` rather than restating it, so the

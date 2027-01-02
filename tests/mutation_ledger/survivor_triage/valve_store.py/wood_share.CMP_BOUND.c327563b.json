@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND c327563b",
+  "old": "    if np.minimum.reduce(beside, axis=None) >= 0.0:",
+  "reason": "Equivalent (CMP_BOUND). At a least `beside` of exactly 0 the mutant works the branches out, and the last line, `np.where(r1, 1.0, draw)`, gives 1.0 in every row, as r1 is `beside >= 0.0`.",
+  "verdict": "equivalent"
+}

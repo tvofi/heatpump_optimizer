@@ -11529,7 +11529,7 @@ def _nz_small_room(substeps=None):
     with _nz_mock.patch.object(_nz_zp, "nzone_flow_set", lambda *_a: [45.0] * 8), \
             _nz_mock.patch.object(_nz_zp, "nzone_substeps", real if substeps is None else lambda *_a: substeps):
         run = _nz_zp.simulate_nzone(
-            _NzM(p), _NzS(room_temperature=20.0, buffer_tank_temperature=60.0), lambda _i, tank, _rows: 0.0 * tank,
+            _NzM(p), _NzS(room_temperature=20.0, buffer_tank_temperature=60.0), _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 0.0 * tank),
             _NzW(outdoor_temps=np.full(8, 20.0)), (1, 8), 0.25)
     return run.air[0, 0]
 
@@ -11634,7 +11634,7 @@ _nz_p2, _nz_z2 = _nz_two.params, _nz_zg.zone_arrays(_nz_two.params.zone_groups)
 _nz_h = 0.02
 _nz_s2 = _NzS(room_temperature=20.0, slab_temperature=23.0, buffer_tank_temperature=34.0, wood_tank_temperature=31.0)
 _nz_w2 = _NzW(outdoor_temps=np.array([-5.0]), external_heat_kw=np.array([2.0]))
-_nz_r2 = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank, _rows: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
+_nz_r2 = _nz_zp.simulate_nzone(_nz_two, _nz_s2, _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 6.0 + 0.0 * tank), _nz_w2, (1, 1), _nz_h)
 _nz_curve = _nz_vs.nzone_flow_set(_nz_p2, _nz_zg.zone_loss(_nz_two, [0.0], [0.0]), [-5.0], None)[0]
 _nz_caps = (_nz_vs.buffer_capacity(_nz_p2), _nz_p2.wood_tank_thermal_mass)
 _nz_flux = _nz_vs.two_tank_coupling_kw(_nz_p2, 6.0, 34.0, 31.0, _nz_caps, _nz_h)
@@ -11662,13 +11662,13 @@ _nz_flat = _zone_delivery(
 R.check("stores at the zones' own temperature give nothing", not _nz_flat.stores.any())
 _nz_hot = _nz_zp.simulate_nzone(
     _nz_two, _nz_replace(_nz_s2, wood_tank_temperature=_nz_const.WOOD_TANK_MAX_TEMP, buffer_tank_temperature=_nz_p2.buffer_max_temp),
-    lambda _i, tank, _rows: 30.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([15.0]), external_heat_kw=np.array([9.0])),
+    _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 30.0 + 0.0 * tank), _NzW(outdoor_temps=np.array([15.0]), external_heat_kw=np.array([9.0])),
     (1, 1), _nz_h)
 R.check("a full tank takes no more: each stands at its ceiling and books what it refused",
         _nz_hot.buffer[0, 1] == _nz_p2.buffer_max_temp and _nz_hot.wood[0, 1] == _nz_const.WOOD_TANK_MAX_TEMP
         and _nz_hot.refused[0, 0] > 20.0 and _nz_hot.wood_refused[0, 0] > 5.0, f"{_nz_hot.refused} {_nz_hot.wood_refused}")
 _nz_above = _nz_zp.simulate_nzone(
-    _nz_two, _nz_replace(_nz_s2, buffer_tank_temperature=_nz_p2.buffer_max_temp + 10.0), lambda _i, tank, _rows: 0.0 * tank, _nz_w2,
+    _nz_two, _nz_replace(_nz_s2, buffer_tank_temperature=_nz_p2.buffer_max_temp + 10.0), _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 0.0 * tank), _nz_w2,
     (1, 1), _nz_h)
 R.check("a tank read above its ceiling cools at its own rate, never down to the ceiling at once",
         _nz_p2.buffer_max_temp + 5.0 < _nz_above.buffer[0, 1] < _nz_p2.buffer_max_temp + 10.0 and not _nz_above.refused.any())
@@ -11677,14 +11677,14 @@ R.check("a tank read above its ceiling cools at its own rate, never down to the 
 # wood tank: that part is not the buffer's to refuse, and is counted out of it once.
 _nz_over_m = _NzM(_nz_replace(_nz_p2, pump_max_outlet_c=45.0, zone_groups=_nz_p2.zone_groups))
 _nz_over_s = _nz_replace(_nz_s2, buffer_tank_temperature=50.0, wood_tank_temperature=44.0)
-_nz_over_r = _nz_zp.simulate_nzone(_nz_over_m, _nz_over_s, lambda _i, tank, _rows: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
+_nz_over_r = _nz_zp.simulate_nzone(_nz_over_m, _nz_over_s, _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 6.0 + 0.0 * tank), _nz_w2, (1, 1), _nz_h)
 _nz_cross = _nz_vs.two_tank_coupling_kw(_nz_over_m.params, 6.0, 50.0, 44.0, _nz_caps, _nz_h)
 _nz_gone = float(_nz_over_r.emitted[0, 0] - _nz_over_r.wood_draw[0, 0]) + _nz_vs.buffer_loss_kw(_nz_over_m.params, 50.0)
 R.check("a buffer above the pump's outlet refuses the pump's heat less the coupling flux, and cools by its draw and loss alone",
         _nz_cross > 0.1 and abs(_nz_over_r.refused[0, 0] - (6.0 - _nz_cross)) < 1e-9
         and abs(_nz_caps[0] * float(50.0 - _nz_over_r.buffer[0, 1]) / _nz_h - _nz_gone) < 1e-8,
         f"{_nz_over_r.refused} {_nz_cross} {_nz_gone}")
-_nz_burn = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank, _rows: 0.0 * tank, _NzW(
+_nz_burn = _nz_zp.simulate_nzone(_nz_two, _nz_s2, _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 0.0 * tank), _NzW(
     outdoor_temps=np.array([15.0]), external_heat_kw=np.array([20.0])), (1, 1), _nz_h)
 R.check("a wood fire under the tank's ceiling warms it by all the heat it does not give away",
         _nz_burn.wood[0, 1] > 31.5 and not _nz_burn.wood_refused.any(), f"{_nz_burn.wood}")
@@ -11769,10 +11769,10 @@ _nz_free_m = _nz_plant(3, "none", None, max_electrical_power=4.0)
 _nz_lim = _nz_vs.direct_limits(_nz_free_m.params, 0.25)
 _nz_warm = _nz_replace(_NzS(), zone_temperatures=(_nz_lim[1] - 0.5, 20.0, 20.0), zone_slab_temperatures=(20.0, 22.0, 20.0))
 _nz_push = _nz_zp.simulate_nzone(
-    _nz_free_m, _nz_warm, lambda _i, tank, _rows: 8.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25,
+    _nz_free_m, _nz_warm, _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 8.0 + 0.0 * tank), _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25,
     limits=_nz_lim)
 _nz_metered = _nz_zp.simulate_nzone(
-    _nz_free_m, _nz_warm, lambda _i, tank, _rows: 8.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25)
+    _nz_free_m, _nz_warm, _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 8.0 + 0.0 * tank), _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25)
 _nz_e = _nz_zg.zone_arrays(_nz_free_m.params.zone_groups).emitter_share
 _nz_expect = _nz_vs.direct_excess_kw(8.0 * _nz_e[0], _nz_lim[1] - 0.5, _nz_e[0] * _nz_lim[0], _nz_lim[1], 1.0, 0.25)
 R.check("without a valve the one group half a kelvin under the hottest flow refuses its own excess and no other does; "
@@ -11846,7 +11846,7 @@ _nz_src = _nz_vs.SourceStep(50.0, None, 5.0)
 _nz_node3 = np.array([[19.0, 24.0, 21.0]])
 _nz_split = _zone_delivery(_nz_m3.params, _nz_node3, (np.array([26.0]), None), 34.0, np.array([3.0]), 0.0, 0.25, _nz_src)
 _nz_run3 = _nz_zp.simulate_nzone(
-    _nz_m3, _nz_replace(_nz_s3, buffer_tank_temperature=22.0), lambda _i, tank, _rows: 0.0 * tank, _NzW(
+    _nz_m3, _nz_replace(_nz_s3, buffer_tank_temperature=22.0), _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 0.0 * tank), _NzW(
         outdoor_temps=np.array([-15.0]), second_source=_nz_vs.SecondSource(capacity_kw=np.array([50.0]), design_spread_k=5.0)),
     (1, 1), 0.25)
 R.check("a second source tops every group's circuit up to its heat at the curve, store and source together",
@@ -11874,7 +11874,7 @@ _nz_light = _NzM(_NzP(max_electrical_power=12.0, zone_groups=(
 _nz_ll = _nz_vs.direct_limits(_nz_light.params, 1.0)
 with np.errstate(all="raise"):
     _nz_lr = _nz_zp.simulate_nzone(
-        _nz_light, _NzS(room_temperature=_nz_ll[1] - 20.0), lambda _i, tank, _rows: 5.0 + 0.0 * tank,
+        _nz_light, _NzS(room_temperature=_nz_ll[1] - 20.0), _nz_zp.PumpHeat(lambda _i, _rows: lambda tank: 5.0 + 0.0 * tank),
         _NzW(outdoor_temps=np.array([0.0])), (1, 1), 1.0, limits=_nz_ll)
 R.check("a room of 0.1 kWh/K twenty kelvin under the hottest flow takes 2 kW over an hour and refuses the rest",
         _nz_ll[0] * 20.0 > 5.0 and abs(_nz_lr.refused[0, 0] - 3.0) < 1e-9, f"{_nz_ll} {_nz_lr.refused}")
@@ -15817,6 +15817,76 @@ R.check(
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
+R.section("R13-SEAM-SPEED: the walk behind a valve asks the tanks' bounds of many sub-steps at once")
+sys.path.insert(0, str(_fh_Path(__file__).resolve().parents[1] / "dev" / "audit" / "harnesses"))
+import r13_slow_houses as _vh  # noqa: E402
+
+
+def _vh_same(one, other):
+    return all((one[k] is None and other[k] is None) or np.array_equal(one[k], other[k]) for k in one)
+
+
+def _vh_walks(name, **opens):
+    """One house's tracks walked as shipped, and with every sub-step asking; the shipped walk's counts."""
+    with _vh.counted() as seen:
+        shipped = _vh.gradient_batch(_vh.built(name), **opens)
+    with _vh.asked_at_once():
+        return shipped, _vh.gradient_batch(_vh.built(name), **opens), dict(vars(seen))
+
+
+_vh_budgets = _vh.budgets()["houses"]
+_vh_runs = {name: _vh_walks(name) for name in _vh.HOUSES}
+_vh_moved = [name for name, (shipped, asked, _) in _vh_runs.items() if not _vh_same(shipped, asked)]
+R.check("in every kind of house behind a valve the walk ends on the floats of one that asks in each sub-step (#5434)", _vh_moved == [], f"{_vh_moved}")
+#: How far each count may stand from its record. Sub-steps and schedules are exact. `calls` follows the last bit of a float.
+#: Where the two parts of a draw add up short in that bit, the stores are summed once more. Processors round it differently,
+#: up to 7 calls from the record over 51 starts a last bit apart. One call more in each run of steps adds 24 or more in every kind.
+_VH_SLACK = {"sub_steps": 0, "sub_step_rows": 0, "calls": 16}
+_vh_counts = {name: ({**seen, "calls": _vh.calls_of(_vh.built(name))}, _vh_budgets.get(name, {})) for name, (_, _, seen) in _vh_runs.items()}
+_vh_off = {name: f"{seen} against {({k: held.get(k) for k in seen})}" for name, (seen, held) in _vh_counts.items()
+           if any(k not in held or abs(n - held[k]) > _VH_SLACK[k] for k, n in seen.items())}
+R.check("a gradient of each kind of house takes exactly the sub-steps and schedules tests/work_budgets.json holds and its function calls to "
+        "within 16, which may only fall; where the calls fell, write the new counts there",
+        _vh_off == {} and set(_vh_budgets) == set(_vh.HOUSES), f"{_vh_off}")
+with _vh.asked_at_once():
+    _vh_lost = {name: _vh.calls_of(_vh.built(name)) for name in _vh.HOUSES if not name.startswith("second source")}
+R.check("null: a walk that asks the bounds in every sub-step takes another number of calls in every kind, but for the second source, which always asks; "
+        "more of them where no bound binds",
+        all(abs(calls - _vh_budgets[name]["calls"]) > _VH_SLACK["calls"] for name, calls in _vh_lost.items())
+        and all(_vh_lost[name] - _vh_budgets[name]["calls"] > _VH_SLACK["calls"]
+                for name in ("one tank, 35 l", "upper valved, slab direct, 10 l", "joined tanks, 100 l")),
+        f"{[n for n, c in _vh_lost.items() if abs(c - _vh_budgets[n]['calls']) <= _VH_SLACK['calls']]}")
+_vh_told = {name: (house["optimizer"].model.params, house["optimizer"].config, house["state"])
+            for name, house in ((name, _vh.built(name)) for name in _vh.HOUSES)}
+_vh_twice = [(one, other) for k, one in enumerate(_vh_told) for other in list(_vh_told)[:k] if _vh_told[one] == _vh_told[other]]
+R.check("no two kinds in the list are the same house under two names", _vh_twice == [], f"{_vh_twice}")
+_vh_bends = {name: _nz_vs.zone_circuits(_vh_told[name][0]).has_bend for name in _vh.HOUSES}
+R.check("the kinds named for it have emitters whose output bends, and no other has",
+        all(bends == name.startswith("bent") for name, bends in _vh_bends.items()), f"{[n for n, b in _vh_bends.items() if b]}")
+_vh_unsaid = [name for name, held in _vh_budgets.items() if held["pi4_s"] > 60.0
+              and not (held.get("gradients") and held.get("us_per_sub_step") and held.get("largest_part") and held.get("next_step"))]
+R.check("each kind of house whose plan takes over 60 s on a Raspberry Pi 4 says what takes the time and what would lower it next",
+        _vh_unsaid == [] and any(held["pi4_s"] > 60.0 for held in _vh_budgets.values()), f"{_vh_unsaid}")
+
+#: Houses in which each bound binds: a cold tank that cannot back the draw, a tank and a wood tank at their ceilings.
+_VH_BINDS = {
+    "the tank's store": ("one tank, one zone, 35 l", {"buffer_tank_temperature": 20.0}),
+    "the tank's ceiling": ("one tank, 35 l", {"buffer_tank_temperature": 69.9, "free_kw": 9.0}),
+    "the tank's ceiling beside a wood tank": ("joined tanks, 100 l", {"buffer_tank_temperature": 69.9, "wood_tank_temperature": 69.0}),
+    "the wood tank's ceiling": ("two tanks, 60 l", {"wood_tank_temperature": 94.5, "free_kw": 25.0}),
+}
+_vh_bound = {bound: _vh_walks(name, **opens) for bound, (name, opens) in _VH_BINDS.items()}
+with _nz_mock.patch.object(_nz_zp, "_bound_at", lambda *_a: None):
+    _vh_unasked = {bound: _vh.gradient_batch(_vh.built(name), **opens) for bound, (name, opens) in _VH_BINDS.items()}
+R.check("where a bound binds the walk goes back to it and ends on the same floats; null: a walk that never asks ends elsewhere, in each of the four",
+        all(_vh_same(shipped, asked) for shipped, asked, _ in _vh_bound.values())
+        and not any(_vh_same(_vh_unasked[bound], asked) for bound, (_, asked, _) in _vh_bound.items()),
+        f"{ {b: (_vh_same(s, a), _vh_same(_vh_unasked[b], a)) for b, (s, a, _) in _vh_bound.items()} }")
+_vh_kept = {bound: seen["sub_steps"] for bound, (_, _, seen) in _vh_bound.items()}
+R.check("a bound that keeps binding is asked at once: no walk takes half as many sub-steps again as one that asks in each",
+        all(steps <= 1.5 * 96 * _nz_zp.nzone_substeps(
+            (_p := _vh.built(_VH_BINDS[bound][0])["optimizer"].model.params), _nz_zg.zone_arrays(_p.zones), 0.25, _p.wood_tank_volume > 0)
+            for bound, steps in _vh_kept.items()), f"{_vh_kept}")
 # ---------------------------------------------------------------------------
 # One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the
 # steady house agree on, and what a second source may not cost the rooms.

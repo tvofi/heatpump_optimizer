@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/work.py:stored_pace RETURN_DEL 30252666",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return Pace(**{name: type(blank)(max(blank, finite_float(held.get(name), blank))) for name, blank in Pace()._asdict().items()})",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

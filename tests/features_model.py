@@ -422,7 +422,7 @@ R.check("outdoor outside the axis holds the edge column",
 _cm_dhw65 = 1.5 * (338.15 / 58.0) / (328.15 / 48.0)
 R.check("a tank above the top row pays the Carnot lift from it",
         abs(_cm1.compute_cop_dhw(-7.0, 65.0) - _cm_dhw65) < 1e-12
-        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_ratio(7.0, 7.0, 65.0, 55.0)),
+        and _cm1.compute_cop_dhw(-7.0, 65.0) == float(1.5 * _cm_law.carnot_law(7.0, 7.0, 55.0)(65.0)),
         f"{_cm1.compute_cop_dhw(-7.0, 65.0)!r} vs {_cm_dhw65!r}")
 _cm_flat = _cm_model("-20 0 20\n35 3 3.5 4\n55 2.5 2.5 2.5\n")
 _cm_rows = [[_cm_flat.compute_cop_dhw(o, s) for o in np.arange(-25.0, 31.0, 1.0)] for s in (65.0, 70.0, 75.0)]
@@ -632,13 +632,14 @@ R.check("the nameplate lift is the Carnot ratio, capped at the rating outdoor an
         _cm_lift == {20.0: _cm_at[7.0], 7.0: _cm_at[7.0], 0.0: _cm_at[0.0], -21.0: _cm_at[-21.0], -40.0: _cm_at[-21.0]}
         and _cm_at[7.0] < _cm_at[0.0] < _cm_at[-21.0] < 1.0 and _cm_np_tm.flow_lift_factor(0.0, 35.0) == 1.0,
         f"{_cm_lift} against {_cm_at}")
-_cm_rows = _cm_law.carnot_ratio(7.0, 0.0, np.array([30.0, 55.0, 2000.0]), 35.0)
+_cm_rows = _cm_law.carnot_law(7.0, 0.0, 35.0)(np.array([30.0, 55.0, 2000.0]))
 R.check("the kernel is elementwise for the batch twin, bitwise the scalar's, and floored at 0.25",
         _cm_rows[1] == _cm_lift[0.0] and _cm_rows[2] == 0.25 and _cm_rows[0] > 1.0
-        and _cm_law.carnot_ratio(7.0, 0.0, 2000.0, 35.0, max) == 0.25, f"{_cm_rows!r}")
+        and _cm_law.carnot_law(7.0, 0.0, 35.0, max)(2000.0) == 0.25
+        and _cm_law.carnot_law(7.0, 0.0, 35.0, max)(float("nan")) == 0.25, f"{_cm_rows!r}")
 
 R.check("the kernel keeps a 1 K minimum lift on the flow and on the reference",
-        _cm_law.carnot_ratio(40.0, 40.0, 40.5, 35.0, max) == 313.65 / 308.15, f"{_cm_law.carnot_ratio(40.0, 40.0, 40.5, 35.0, max)!r}")
+        _cm_law.carnot_law(40.0, 40.0, 35.0, max)(40.5) == 313.65 / 308.15, f"{_cm_law.carnot_law(40.0, 40.0, 35.0, max)(40.5)!r}")
 # The nameplate law through the same kernel: a tank at or below the reference
 # flow pays no lift and earns no boost, on the scalar law and on the batch twin.
 # The twin's rows are the scalar's bitwise at the live outdoor.
@@ -1692,15 +1693,15 @@ def _tr_readers():
                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
                 walk(child, scope)
         walk(tree, ())
-    return found - {_TR_LOSS_LAW}
+    return found - _TR_LOSS_LAWS
 
 
-# The buffer's standing-loss law reads the room for its callers: a call of it is a read.
-_TR_LOSS_LAW = ("valve_store", "buffer_loss_kw")
+# The buffer's standing-loss law, whole and at one tank, reads the room for its callers: a call of it is a read.
+_TR_LOSS_LAWS = {("valve_store", "buffer_loss_kw"), ("valve_store", "buffer_loss_law")}
 
 
 def _tr_loss_call(node):
-    return isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == _TR_LOSS_LAW[1]
+    return isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) in {name for _, name in _TR_LOSS_LAWS}
 
 
 def _tr_fixed_ambients():
@@ -2008,7 +2009,7 @@ def _tr_groups(room, mode):
     """One zone group's day under a pump at rest, its tank opening at 50 °C."""
     model = _tr_tm.ThermalModel(_tr_params(room, zone_groups=_TR_GROUPS, mixing_valve_mode=mode, buffer_tank_volume=750.0))
     return _tr_zp.simulate_nzone(
-        model, _tr_tm.ThermalState(buffer_tank_temperature=50.0), lambda _i, tank, _rows: 0.0 * tank,
+        model, _tr_tm.ThermalState(buffer_tank_temperature=50.0), _tr_zp.PumpHeat(lambda _i, _rows: lambda tank: 0.0 * tank),
         _tr_tm.WeatherSeries(outdoor_temps=np.full(8, 0.0)), (1, 8), 0.25)
 
 
@@ -2033,7 +2034,7 @@ def _tr_emitter_drawn(room):
 from heatpump_optimizer import zone_physics as _tr_zp  # noqa: E402
 
 _TR_DRIVERS = {
-    ("zone_physics", "_stood"): (lambda r: float(_tr_zp._stood(_tr_params(r), 50.0, 0.25)), "less"),
+    ("zone_physics", "_standing"): (lambda r: float(_tr_zp._standing(_tr_params(r), 0.25)(50.0)), "less"),
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
@@ -2225,7 +2226,7 @@ R.section("the buffer's room follows an optional sensor, the number its fallback
 # control, bitwise equal to no probe for every reader.
 _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
-    ("zone_physics", "_stood"),
+    ("zone_physics", "_standing"),
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("valve_store", "valve_charge_demand"),
     ("zone_physics", "_valved_flows"),
@@ -2278,7 +2279,7 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
                 _tr_buf_readers.add((_stem, ".".join(scope)))
             _tr_bwalk(child, scope)
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
-_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
+_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), *_TR_LOSS_LAWS}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp",
         _tr_buf_readers == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")

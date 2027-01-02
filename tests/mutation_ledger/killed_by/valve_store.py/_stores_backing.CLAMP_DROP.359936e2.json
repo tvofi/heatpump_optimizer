@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_stores_backing CLAMP_DROP 359936e2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        held = np.maximum(ext - q_wood_loss + C_w * np.maximum(T_wood - floor_temp, _ZERO_KW) / max(dt, 1e-6), _ZERO_KW)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held = (ext - q_wood_loss + C_w * np.maximum(T_wood - floor_temp, _ZERO_KW) / max(dt, 1e-6))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
+}

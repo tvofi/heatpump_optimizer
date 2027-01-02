@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat RETURN_DEL 3574577e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return PumpHeat(lambda i, rows: lambda tank: cast(np.ndarray, known[i][rows]), known)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

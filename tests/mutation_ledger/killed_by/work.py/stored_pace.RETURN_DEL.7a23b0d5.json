@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:stored_pace RETURN_DEL 7a23b0d5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return pace._replace(kills=min(pace.kills, 1)) if old else pace  # a full solve is tried after two hours, not after a day",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:_fits CLAMP_DROP 6985a99e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    speed = min(pace.speed, gain * pace.short_speed) if pace.short_speed else pace.speed",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`speed = (pace.speed) if pace.short_speed else pace.speed`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
