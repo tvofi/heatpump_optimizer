@@ -526,13 +526,14 @@ weekday plan.
 | Holiday day starts at | the weekday start | 00–23 | Hour the holiday daytime temperature takes over. |
 | Holiday day ends at | the weekday end | 01–24 | Hour the holiday night temperature takes over. |
 
-Four mold-guard fields complete the page:
+Five mold-guard fields complete the page:
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Keep cold surfaces below mold humidity | off | on/off | The coldest spot in the house sits well below room temperature, and mold starts where its surface humidity stays above 80 %. With this on, the plan will not coast below the temperature that keeps that spot safe. It never heats past your comfort target. |
-| Indoor humidity sensor | none | a `humidity` sensor | Required for the guard: without a live reading it stays off regardless of the switch. |
-| Worst thermal bridge factor (fRsi) | 0.75 | 0.3–0.98 | How cold your worst surface gets: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder spot and a more cautious guard. |
+| Indoor humidity sensor | none | a `humidity` sensor | Required for the guard: without a live reading it stays off regardless of the switch. The floor follows a slow mean of the indoor moisture over about a day, so an hour of shower hardly moves it and a damp week does. |
+| Temperature beside the humidity sensor | none | a `temperature` sensor | The temperature where the humidity is measured. Empty, the indoor temperature is used. While it is set but gives no reading there is no floor, as without a humidity reading. |
+| Worst thermal bridge factor (fRsi) | 0.75 | 0.3–0.98 | How cold your worst surface gets: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder spot and a more cautious guard. It sets the floor the guard holds: with 50% humidity at 21 °C indoors and 0 °C outside, a factor of 0.75 keeps the rooms above 18.1 °C and 0.65 above 20.9 °C, but never above your comfort target. Without the guard and a live humidity reading there is no such floor. Lower it only for a spot you have measured colder. |
 | Mold floor breach warning margin | 0.5 °C | 0–5 °C | How far below the mold floor the measured room may fall before the Mold Floor Breach binary sensor turns on. The warning exists because a hot-water-only mode cannot hold the floor, so the room can free-cool below it while the plan still promises the floor. |
 
 ### Hot water
@@ -1750,7 +1751,8 @@ opt-in learners are on **Advanced learning features**.
 |---|---|---|---|
 | Main fuse size | 0 A | 0–125 | From your grid contract. Entering it caps nothing by itself: switch on *Keep the plan under the main fuse* below to hold the plan under it. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
 | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
-| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold: `floor_breach_c` on the plan sensor is the worst planned shortfall, `floor_breach_causes` the limits behind it, and past 0.5 °C a repair notice names them. All three are given only in the Auto and Economy modes, the ones that plan. Quiet Off windows and a pump mode that blocks heating report the same way, for the hot water too. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
+| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold: `floor_breach_c` on the plan sensor is the worst planned shortfall, `floor_breach_causes` the limits behind it, and past 0.5 °C a repair notice names them. All three are given only in the Auto and Economy modes, the ones that plan. Quiet Off windows and a pump mode that blocks heating report the same way, for the hot water too. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. A boost, the Comfort mode and a measuring experiment are held to the fuse too: while it leaves less than the pump's lowest level they wait. |
+| Power limit from another automation | none | a `sensor`, `number` or `input_number` in W, kW or MW | The most the heat pump may be planned to draw, for example from a load balancer. Each plan holds it for as long as the plan may stay in force: three optimization intervals, at least 90 minutes. Only a pump it stops is certain to draw less. A limit under the pump's lowest level stops the pump, and two hours before the rooms or the hot water would leave their floor the pump runs at its lowest level again; a repair notice says so. A boost you start yourself passes the limit, and so do the Comfort and Boost modes; for a boost the card and a repair notice say by how much and at what cost. A limit that protects the main fuse belongs in the fields above, which none of them passes. A new limit asks for a new plan at once only where the plan in force would break it by more than 0.1 kW, or where a limit that held it is lifted. The limit ends when its entity is unavailable, or has not been written for 6 hours (30 minutes for a sensor that reports at regular times), so write one that is meant to stand at least that often. The plan sensors' `power_limit` attribute names the limit held now, or why there is none, and `power_limit_gives_way_at` when the plan lets it give way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
 | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
 | Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. On an on/off compressor those windows drop their power ceiling where the pump cannot run under it, so the plan still heats inside them; the pump's silent switch is still held on. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
@@ -2074,7 +2076,7 @@ On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
 `dhw_setpoint` are validated but not stored, so a schedule never switches hot
 water on; that is `apply_topology`'s `dhw` field.
 
-**`assign_entity`** assigns or clears one optional slot: `key` is one of the 48
+**`assign_entity`** assigns or clears one optional slot: `key` is one of the 49
 assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
 `pv_production_entity`, `indoor_temp_entity`, `lower_floor_temp_entity`,
 `floor_return_temp_entity`, `heat_pump_switch_entity`, `heat_pump_power_entity`,
@@ -2092,7 +2094,7 @@ assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
 `heat_pump_backup_heater_entity`, `heat_pump_capacity_limited_entity`,
 `heat_pump_dhw_booster_entity`, `dhw_inlet_entity`,
 `dhw_disinfection_switch_entity`, `buffer_room_temp_entity`,
-`indoor_humidity_entity`, and the room heat sources'
+`indoor_humidity_entity`, `indoor_humidity_temp_entity`, and the room heat sources'
 `room_source_a_surface_entity`, `room_source_a_power_entity`,
 `room_source_a_flag_entity`, `room_source_b_surface_entity`,
 `room_source_b_power_entity`, `room_source_b_flag_entity`) and `entity_id` is the
