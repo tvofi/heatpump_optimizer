@@ -15564,11 +15564,12 @@ R.check("full_tracks=False matches full_tracks=True bit for bit on air, and on t
         and np.array_equal(_oc_bt_full["buffer"][:, -1:], _oc_bt_end["buffer"])
         and all(np.array_equal(_oc_bt_full[k][:, -1:], _oc_bt_end[k]) for k in ("room", "upper", "lower", "slab")))
 _oc_s_wood = _NzS(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=38.0, wood_tank_temperature=60.0)
+_oc_m_wood = _NzM(_nz_replace(_oc_p_v, wood_tank_configured=True, wood_tank_volume=500.0))
 _oc_wood_full, _oc_wood_end = (
-    _oc_m_v.simulate_trajectory_batch(_oc_s_wood, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=kept)["wood"] for kept in (True, False))
+    _oc_m_wood.simulate_trajectory_batch(_oc_s_wood, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=kept)["wood"] for kept in (True, False))
 R.check("full_tracks=False keeps the end of the wood tank, for every schedule",
-        _oc_wood_full.shape == (18, 17) and np.array_equal(_oc_wood_full[:, -1:], _oc_wood_end),
-        f"{_oc_wood_full.shape} {_oc_wood_end.shape}")
+        _oc_wood_full.shape == (18, 17) and np.array_equal(_oc_wood_full[:, -1:], _oc_wood_end) and float(_oc_wood_end.max()) < 59.9,
+        f"{_oc_wood_full.shape} {_oc_wood_end.shape} {float(_oc_wood_end.max())}")
 
 _oc_w_src = _nz_weather(
     16, second_source=_nz_vs.SecondSource(capacity_kw=np.full(16, 50.0), design_spread_k=5.0))

@@ -745,7 +745,7 @@ def simulate_nzone(
     dt = dt_hours / n_sub
     sky, ext_arr, ops, laws, rise = plant.horizon_ops(model, weather, n, dt)
 
-    lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
+    lift = None if weather.second_source is None or not source_lifts(p, throttled, two_tank) else weather.second_source
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
     circuits = plant.circuits
     places = plant.places

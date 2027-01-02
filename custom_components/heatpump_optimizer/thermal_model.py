@@ -3489,14 +3489,14 @@ class ThermalModel:
         two-zone step about division-vs-reciprocal ulps apply here doubly.
 
         ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
-        ``full_tracks=False`` keeps only the final step of slabs and house
+        ``full_tracks=False`` keeps only the final step of slabs, tanks and house
         summaries for callers that score comfort and terminal energy alone.
 
         Returns dict of arrays shaped [B, n+1]: room, slab, upper, lower,
         buffer, wood (None when not modelled), plus refused [B, n] and source
         [B, n], the second source's kW (None without one). With zone groups also
-        zone_air and zone_slab, [B, K, n+1] (or [B, K, 1] for zone_slab when
-        ``full_tracks=False``).
+        zone_air and zone_slab, [B, K, n+1]. What ``full_tracks=False`` shortens
+        has 1 in place of n+1.
         """
         p = self.params
         power_arr = np.asarray(power_matrix, dtype=float)

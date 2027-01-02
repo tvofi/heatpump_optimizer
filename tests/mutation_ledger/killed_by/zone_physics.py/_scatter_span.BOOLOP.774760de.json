@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_scatter_span BOOLOP 774760de",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if woods is not None and burnt_span is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if woods is not None or burnt_span is not None:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

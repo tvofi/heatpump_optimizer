@@ -1734,7 +1734,7 @@ def controls() -> list[tuple[str, bool, str]]:
          a["clean"], owner_rulers[j])
         for (j, f), a in draws.items() if f == owner and "clean" in a
     ]
-    owner_rows += [(lr, val, {"ref_ms": 24.0, "loop_ref_ms": lr, "cpu_ratio": 900.0,
+    owner_rows += [(lr, val, {"ref_ms": 24.0, "loop_ref_ms": lr, "cpu_ratio": 400.0,
                               "peak_kib": 2900.0, "loop_cpu_ratio": val}, (24.0, lr))
                    for _, f, lr, val in COST_LOOP_ONLY_DRAWS if f == owner]
     loop_clean_ok = []
@@ -2101,9 +2101,9 @@ def controls() -> list[tuple[str, bool, str]]:
     pair("headroom:over_the_cap", headroom_offenders(1798.0, 30),
          headroom_offenders(1798.0, 45) + headroom_offenders(836.1, 30))
     # The cap covers the lane at its cost budget on the slowest runner on
-    # record; 57, which covers that draw's own wall time and not the rest of
-    # the lane at budget, does not.
-    pair("headroom:cap_covers_the_budget", headroom_offenders(budget_wall_s(), 57),
+    # record; 45, which covers the owner fixture's wall time at budget and not
+    # the rest of the lane, does not.
+    pair("headroom:cap_covers_the_budget", headroom_offenders(budget_wall_s(), 45),
          headroom_offenders(budget_wall_s(),
                             replay_timeout_minutes(REPLAY_WORKFLOW.read_text())))
     pair("headroom:cap_unread", headroom_offenders(1.0, None), headroom_offenders(1.0, 30))

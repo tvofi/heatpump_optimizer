@@ -198,8 +198,7 @@ def install():
             return inner
 
         def counting(x, *a):
-            key = np.asarray(x, dtype=float).tobytes()
-            if key in memo_dict:
+            if LS.point_key(x) in memo_dict:
                 S["memo_hits"] += 1
                 S["memo_rows"] += 1 + int(np.asarray(x).size)
             return inner(x, *a)
