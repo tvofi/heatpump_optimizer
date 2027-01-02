@@ -131,7 +131,7 @@
 - #4973 Splits dashboard card responsibilities into focused modules.
 - #4977 Simplifies shortfall handling and moves stateless documentation assets (Batch O).
 - #4965 Refines user-facing product strings and setup documentation (Batch 8).
-- #4968 Aligns dashboard card comments, mechanics documentation, and production code comments (Batch 9).
+- #4968 Aligns mechanics documentation and production code comments (Batch 9).
 
 ### Development and tests
 
@@ -323,7 +323,7 @@
 
 **Do first:** if you left the two-zone model on Automatic and have saved only a floor-area share or a solar orientation, your house is planned as two zones after this update. To stay on one zone, set two-zone to Off.
 
-**Grid fee entity:** if you use one and it is unavailable, stale or out of range, no price is formed until it reads again, and no fee or savings figure is booked for that time.
+**Grid fee entity:** if you use one and it is unavailable, stale or out of range, the plan prices those hours at the fixed fee alone, and no fee or savings figure is published or booked until it reads again.
 
 **Disinfection with a combined tank:** the planned temperature on a disinfection day can now stop at 58.7 to 59.5 °C instead of 60 °C, because the plan now shows the heat the house draws in the same step. The heat delivered is the same.
 
@@ -386,7 +386,7 @@ Nothing else needs doing.
 
 **If an automation or template compares these sensor values, update it.** Predictive Optimization Insight reports "no_forecast" instead of "no forecast". Second Heat Source Status reports "availability_unknown" instead of "unknown". Pump Duty Step reports "unmeasured" instead of "unknown".
 
-**The price source, Tibber token and weather forecast are now changed under Reconfigure**, not on the Sensors and entities page. Your stored settings are moved there automatically when the integration starts (config entry 1.2 to 1.3); you do not need to enter them again.
+**The price source, Tibber token and weather forecast are now changed under Reconfigure**, not on the Sensors and entities page. Your stored settings are moved there automatically when the integration starts (config entry 7.2 to 7.3); you do not need to enter them again.
 
 Nothing else needs doing.
 
@@ -736,7 +736,7 @@ No action is needed to update.
 
 - #4154 Add optional buffer-room temperature sensor entity with numeric fallback in the config flow and optimization inputs (`R11-D12-tank-ambient-entity`).
 - #4293 Add a `0.20x` smooth-guess energy seed in the DHW-path first space solve and re-derive the `#921` stop-rule check (`R11-D0-GUESS-ENERGY-SEED`).
-- #4289 Remove the dead `_off_breaches_` helper from the cold-rank remeasurement cleanup (`R11-COLD-RANK-BOUND-REMEASURE`).
+- #4289 Remove the `_off_breaches_` helper so an all-off plan that misses hot water can be ranked (`R11-COLD-RANK-BOUND-REMEASURE`).
 
 ### Evidence, tests and tooling
 
@@ -958,7 +958,7 @@ No action is needed to update. The new heat-price series is hidden by default; t
 - #4200 An optional house-circuit flow meter is read at the replay's emitter node, with three options-flow slots, and system identification books the pump's measured heat per sample (R11-OWNER-FLOW-METER-HEAT-P2).
 - #4067 Firewood's cost is subtracted from the planned and monthly saving at the configured firewood price, labelled estimated; a per-source fuel interface carries it, with wood as its first supplier (R11-OWNER-WOOD-COST-SAVING).
 - #4195 On a control surface no flow set-point drives, an interval the plan left idle teaches the idle draw, so standby consumption is no longer booked as space draw (R11-D12-idle-floor).
-- #4120 With no fresh indoor reading, the room temperature is no longer seeded with the 21.0 default (R11-D12-no-indoor-house).
+- #4120 With no fresh indoor reading, the room temperature is no longer seeded with the 21.0 default (R11-D12-no-indoor-house); the seed change itself shipped earlier, with #4136 in v10.2.5.
 - #4205 A hot-water share entered from running heating that an idle step ends is treated as a cut-short charge in the minimum-run rule (R11-OUTSIDE-RUNS-RESIDUE carry 3).
 - #4153 Mutation pins for the coordinator and repairs survivors (R11-MUTPIN-coordinator, R11-MUTPIN-repairs).
 
@@ -1004,15 +1004,15 @@ No change to the integration's behaviour.
 
 ## v10.2.5
 
-**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and store cell-loader contract tightening; the rest is CI and tooling.**
+**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners and the card's charge slots, and store cell-loader contract tightening; the rest is CI and tooling.**
 
 No action is needed to update.
 
 ### Integration changes
 
 - #4136 Installs without indoor learners (R11 D12 no-indoor learners).
-- #4174 The DHW-path space solve seeds are anchored on thermostat demand.
-- #4169 The card's charge slots are floored on the re-intake seeds.
+- #4174 A harness for the DHW-path space solve seeds; no production change.
+- #4169 The card's charge slots get a minimum tap size.
 - #4170 Store cell-loader hardening: tighten night-register bounds, pair-integrity domains, and floor comments.
 
 ### Evidence, tests and tooling
@@ -1092,7 +1092,7 @@ No action is needed to update.
 - #4097 Heat block: the supply write is held through a block, and the block is reported on its panel.
 - #4113 Tank ambient (R11-D12-tank-ambient): a tank's standing loss is taken against its own room, not a fixed 20 C.
 - #4114 Cooling writers (R11-D12-cooling-writers): no space-circuit writer writes while the pump reads cooling.
-- #4112 Wood/heat-pump tank probe (R11-D12-wood-hp-tank-probe): the external-heat detector reads the tank level only from a probe.
+- #4112 Wood/heat-pump tank probe (R11-D12-wood-hp-tank-probe): the external-heat detector reads the tank level from a probe, or on the two-tank layout from the previous plan's estimate when none reads.
 - #4116 Card buffer label (R11-D12-card-buffer-label): the setup diagram names the buffer by the model's own buffer rule.
 
 ### Evidence, tests and tooling
