@@ -5227,7 +5227,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "HA 2027.1 tests at 0294599ca6fd, in review; opens after 5811",
+    "next_step": "its parts are on main, the 2027.1 tests too (0294599ca6fd); left: 5821 and the bump of 5056, after v12.1.0",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-ha-deps-pr1, -pr2",
     "pr": 5048
    }
@@ -6678,7 +6678,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved at 9dea0c7ff83a; joined on handoff-wip/r13-batch-0",
+    "next_step": "on main (9dea0c7ff83a); carries to settle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7289,7 +7289,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved at 6b675afc88c9; joined on handoff-wip/r13-batch-0 with the card groups",
+    "next_step": "on main (6b675afc88c9); carries to settle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8039,7 +8039,7 @@
     "branch": "handoff-wip/r13-hotfix-block-floor",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "on main with #5800; carries to settle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-dev-docs, R12-TEXT-verify-docs, R13-FIX-FREQ-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": 5800
    },
@@ -8730,7 +8730,7 @@
     "branch": "handoff-wip/r13-hotfix-loop-reading",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "on main with #5800; carries to settle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-tests, R13-FIX-TWO-FLOOR-VALVE, R13-CALENDAR-AND-SMALL, R13-THERMOSTAT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": 5800
    },
@@ -9444,7 +9444,7 @@
     "branch": "handoff-wip/r13-hotfix-tibber-home",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "on main with #5800; carries to settle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": 5800
    },
@@ -9812,7 +9812,7 @@
     "branch": "handoff-wip/r13-hotfix-store-save",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "on main with #5800; carries to settle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-comments-tests, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-SEAM-POWER-LOOP, R13-FIX-BLOCK-FLOOR, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-LEARNER-LAWS, R13-SEAM-NOTICES, R13-MESSAGE-PATH, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": 5800
    },
@@ -12731,7 +12731,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved at 0729969f69a3; joined with the frost leg on handoff-wip/r13-release-2",
+    "next_step": "on main (0729969f69a3); carries to settle",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-NZONE-ACTUATION, R13-SAVING-HOUSE): a verified released fault that no group names",
     "pr": 5810
    }
