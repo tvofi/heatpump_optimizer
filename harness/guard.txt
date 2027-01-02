@@ -1,0 +1,3 @@
+ok   energy booked, whole and broken: 49.905 49.905 ; savings lines when broken: []
+ok   the diagnosis is given ['electrical_power', 'external_heat_kw', 'hour_of_day', 'humidity', 'outdoor_temp', 'solar_radiation', 'wind_speed']
+rc 0

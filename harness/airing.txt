@@ -1,0 +1,6 @@
+ok   1 zone, window by none  : bill  181.3 true  136.9 shown  136.9 off   +0.0
+ok   1 zone, window by clock : bill  243.4 true  151.9 shown  156.5 off   +4.7
+ok   1 zone, window by warmth: bill  247.3 true   70.9 shown   79.8 off   +8.8
+ok   2 zone, window by none  : bill  290.1 true  118.3 shown  118.3 off   -0.0
+ok   2 zone, window by clock : bill  369.7 true  109.3 shown  112.9 off   +3.5
+ok   2 zone, window by warmth: bill  494.5 true  -86.1 shown  -22.9 off  +63.2

@@ -1,3 +1,7 @@
+   .. 13 11:30 {'base': -5.7, 'true_kwh': 6.66, 'base_kwh': 5.91, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 13 23:30 {'base': -7.49, 'true_kwh': 8.9, 'base_kwh': 7.42, 'planned': 0.0, 'measured': 0.0, 'idle': -0.23}
+   .. 14 11:30 {'base': -15.89, 'true_kwh': 16.78, 'base_kwh': 12.45, 'planned': 0.0, 'measured': 0.0, 'idle': -0.23}
+   .. 14 23:30 {'base': -17.98, 'true_kwh': 19.0, 'base_kwh': 13.66, 'planned': 0.0, 'measured': 0.0, 'idle': -1.38}
 shoulder exact room : 2 days, room 20.0..21.0, room heat bought 5.9 kWh/day, hot water 5.2; cycles without a plan 0
    booked as heat kept -15.8 kWh; the integration's own start states rose -18.1; the plant -21.9   (+1.1 kWh a day never kept)
    the plan's weather beside the house's, largest gap in a step: sun 51 W/m2, outdoors 0.0 K
@@ -8,5 +12,5 @@ shoulder exact room : 2 days, room 20.0..21.0, room heat bought 5.9 kWh/day, hot
    idle      books    -1.4 kWh: saving wrong by -7.51 a day, -225 a month
    whole row: paid 13.05, saving 27.56, of it heat left in the house -2.72, comfort -0.05
    CARRIED: thermostat's room bill 30.85, really 30.33; heat beyond the thermostat's booked -15.8 kWh, really -18.0; stated 27.56, truth 26.67, off +0.89 = +0.44 a day
-   gas booked 0.0 kWh, burnt 0.0; hours without a reading 0.0; pace [[87.09990461638282], [-2.8051435057350664], [1.857051978376421], [0.17359006417190057], [-0.1297597054812265]]
+   gas booked 0.0 kWh, burnt 0.0; hours without a reading 0.0; taught [[87.09990461638282], [-2.8051435057350664], [1.857051978376421], [0.17359006417190057], [-0.1297597054812265], [0.0], [0.0], [0.0], [0.0]]
    model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)

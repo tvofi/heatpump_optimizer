@@ -274,7 +274,7 @@ async def main():
         off = room - true + (stored - kept) / cop * price
         print(f"   CARRIED: thermostat's room bill {room:.2f}, really {true:.2f}; heat beyond the thermostat's booked {stored:+.1f} kWh, really {kept:+.1f}; stated {row['savings_sek']}, truth {(row['savings_sek'] or 0.0) - off:.2f}, off {off:+.2f} = {off / DAYS:+.2f} a day")
         fuel = coord._ledger.line(month, L.FUEL_LINE_PREFIX + "hybrid")
-        print(f"   gas booked {fuel['kwh']:.1f} kWh, burnt {sum(FED):.1f}; hours without a reading {(coord._ledger.months[month]['meta'].get('hybrid' + L.UNPRICED_META_SUFFIX) or {}).get('sum', 0.0)}; pace {coord._ledger.reference_house.get('pace')}")
+        print(f"   gas booked {fuel['kwh']:.1f} kWh, burnt {sum(FED):.1f}; hours without a reading {(coord._ledger.months[month]['meta'].get('hybrid' + L.UNPRICED_META_SUFFIX) or {}).get('sum', 0.0)}; taught {coord._ledger.reference_house.get('taught')}")
     learned = coord._thermal_params
     print(f"   model at the end: loss {learned.heat_loss_coefficient:.4f} (start {p.heat_loss_coefficient:.4f}), window area {learned.window_area:.2f} (start {p.window_area:.2f})", flush=True)
     dt_util.freeze(None)

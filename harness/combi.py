@@ -3,7 +3,7 @@
 Run as arms.py. plain: both houses heat rooms and water alike, the saving is 0. shift: the rooms 1 K up in the cheapest 8 hours and 1 K down
 in the dearest 8, and hot water bought in the cheapest 6. The house is the model itself (taps and charge included) with its loss scaled.
 """
-import arms, sys, numpy as np
+import arms, os, sys, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 
@@ -29,7 +29,7 @@ def one(job):
         kw, tkw = float(np.mean(th(s, aim, s)[0])), float(np.mean(th(t, goal, t)[0])); tdw = held(t); dw = tdw if ctl == "plain" else held(s) if r < 12 else 0.
         e, f = go(s, kw, dw, x, y, k), go(t, tkw, tdw, x, y, k)
         gap = house[0] or {}
-        now = SH.step(opt, gap, s, e, {"electrical_power": kw, "outdoor_temp": x, "wind_speed": 2., "precipitation": 0., "solar_radiation": y, "humidity": None, "external_heat_kw": 0.}, .5, goal, fire=False, pace=house[1]); house = (now.gap, now.pace)
+        now = SH.step(opt, gap, s, e, {"electrical_power": kw, "outdoor_temp": x, "wind_speed": 2., "precipitation": 0., "solar_radiation": y, "humidity": None, "external_heat_kw": 0.}, .5, goal, fire=False, taught=house[1]); house = (now.gap, now.taught)
         if k >= 144:
             E = .5 * pr; tot["paid"] += (kw + dw) * E; tot["kwh"] += (kw + dw) * .5; tot["twin"] += (tkw + tdw) * E; tot["dh"] += heat(e) - heat(s) - heat(f) + heat(t); tot["kw"] += (now.kw + tdw) * E; tot["sh"] += now.stored_kwh
             tot["water"] += dw * .5; tot["twater"] += tdw * .5; cops.append(opt.model.compute_cop(x))
@@ -40,5 +40,5 @@ def one(job):
 
 if __name__ == "__main__":
     jobs = [(n, c, l, int((sys.argv[1:] or [30])[0])) for n in ("1z combi dhw", "2z combi dhw") for c in ("plain", "shift") for l in (1., .87)]
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", "4"))) as ex:
         for r in ex.map(one, jobs): print(r, flush=True)

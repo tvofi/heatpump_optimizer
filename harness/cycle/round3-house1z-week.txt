@@ -1,0 +1,26 @@
+   .. 12 11:30 {'base': -11.1, 'true_kwh': 11.82, 'base_kwh': 10.41, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 12 23:30 {'base': -6.94, 'true_kwh': 18.13, 'base_kwh': 19.38, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 13 11:30 {'base': -17.83, 'true_kwh': 28.34, 'base_kwh': 28.94, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 13 23:30 {'base': -15.33, 'true_kwh': 34.81, 'base_kwh': 37.09, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 14 11:30 {'base': -26.93, 'true_kwh': 45.14, 'base_kwh': 46.11, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 14 23:30 {'base': -24.97, 'true_kwh': 51.69, 'base_kwh': 54.03, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 15 11:30 {'base': -36.76, 'true_kwh': 62.02, 'base_kwh': 62.89, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 15 23:30 {'base': -35.01, 'true_kwh': 68.6, 'base_kwh': 70.71, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 16 11:30 {'base': -46.92, 'true_kwh': 78.92, 'base_kwh': 79.47, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 16 23:30 {'base': -45.31, 'true_kwh': 85.5, 'base_kwh': 87.21, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 17 11:30 {'base': -57.33, 'true_kwh': 95.8, 'base_kwh': 95.88, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 17 23:30 {'base': -55.89, 'true_kwh': 102.4, 'base_kwh': 103.54, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 18 11:30 {'base': -67.92, 'true_kwh': 112.75, 'base_kwh': 112.23, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 18 23:30 {'base': -66.38, 'true_kwh': 119.36, 'base_kwh': 119.95, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+mild house room : 7 days, room 19.4..21.4, room heat bought 16.0 kWh/day, hot water 3.5; cycles without a plan 0
+   booked as heat kept -23.8 kWh; the integration's own start states rose -20.5; the plant -19.9   (-0.5 kWh a day never kept)
+   the plan's weather beside the house's, largest gap in a step: sun 8 W/m2, outdoors 0.0 K
+   the thermostat's room heat: booked 17.18 kWh/day, a real one in this house 17.05; error of the thermostat's bill -9.45 a day
+   paid 14.54 a day at 0.75 per kWh, COP 3.02; kept beyond the thermostat house -22.4 kWh
+   planned   books    +0.0 kWh: saving wrong by -8.66 a day, -260 a month
+   measured  books   -20.5 kWh: saving wrong by -9.39 a day, -282 a month
+   idle      books    +0.0 kWh: saving wrong by -8.66 a day, -260 a month
+   whole row: paid 101.81, saving 214.22, of it heat left in the house -5.88, comfort 1.07
+   CARRIED: thermostat's room bill 257.76, really 242.98; heat beyond the thermostat's booked -23.8 kWh, really -22.4; stated 214.22, truth 199.78, off +14.44 = +2.06 a day
+   gas booked 0.0 kWh, burnt 0.0; hours without a reading 0.0; taught [[241.8908489266063], [-1.8165611689915635], [0.7561174754037592], [1.1366623714462092], [0.01722919947234144], [0.0], [0.0], [0.0], [0.0]]
+   model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)

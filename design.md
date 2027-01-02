@@ -1,117 +1,117 @@
 # R13-SAVING-HOUSE: the thermostat's house is carried on, not set back at every plan
 
-Second round. Base `origin/main` 33fe6194ce (main since then: nothing in this seam). After R13-HONEST-SAVING. Shares one step of the basis with R13-SEAM-OBJECTIVE (6f20c0ac05e1).
-Prototype in its product shape: `design/r13-saving-house-wip` 851de85b61. Scripts and outputs: `harness/` beside this note. SEK throughout; "off" is shown less true.
+Third round. Base `origin/main` 8cc5845e0b, merged into the prototype. After R13-HONEST-SAVING. Shares one step of the basis with R13-SEAM-OBJECTIVE (6f20c0ac05e1).
+Prototype in its product shape: `design/r13-saving-house-wip` 0772de33aa943d1101219c2c327db666dbfd02e7. Scripts and outputs: `harness/` beside this note. SEK throughout; "off" is shown less true.
 
-**The fault.** Every plan starts the thermostat's house as if it had always stood at the target now in force (`_thermostat_held_state`), and the month books that plan's first steps. So the thermostat never pays for the morning after a cooler night and never keeps the sun's heat.
+**The fault.** Every plan starts the thermostat's house as if it had always stood at the target now in force (`_thermostat_held_state`), and the month books that plan's first steps.
 
-**Owner of each fact.** New `saving_house.py`: where the thermostat's house stands, and its one step. `ledger.MonthlyLedger` stores it. `hybrid_source.ran`: what the second heat source did in an interval. `optimizer.py`: the thermostat's rule, its target and hot water per step. `ledger.build_savings_row`: unchanged.
+**Owner of each fact.** New `saving_house.py`: where the thermostat's house stands, and its one step. `ledger.MonthlyLedger` stores it, and `ledger.build_savings_row` withholds (rule 7). `hybrid_source.ran`: what the second heat source did in an interval. `optimizer.py`: the thermostat's rule, its target and hot water per step.
 
 ## Shape
 
 ```
-plan step -> target, hot water, valve target, comfort_kw, steady_cop -> pending snapshot (has state, weather, command, source)
-next cycle -> settled(kept house, pending, state now, longest, ran) -> baseline_kw, stored_kw_th, the house -> booked in one ledger call
+plan step -> target, hot water, valve target, comfort_kw, steady_cop -> pending snapshot (has state, weather, rain, command, source)
+next cycle -> settled(kept house, pending, state now, longest, ran) -> baseline_kw, stored_kw_th, heat unseen and given, the house -> booked in one ledger call
 ```
 
-1. **Kept is the gap:** per room, slab and space tank the degrees between the thermostat's house and the real one, the instant, and per room five sums (rule 5). In the ledger's own file, so house and money are saved together.
-2. **The step.** The thermostat's house opens at the real opening state plus the gap. The model moves it under its own rule, and the real house as it was commanded: power, **written valve target and second heat source included**. Their difference is the new gap. What the model did not foresee, the surprise, happens to both houses, without being named, except by 3 to 5.
-3. **A source's heat stays in the real house.** A detected fire: the whole surprise does (ruling of 4 November). A second heat source: the step is told of it, so no surprise arises.
-4. **A window.** A room that loses over 0.3 K more in an interval than the model says, in a house warmer than the thermostat's, keeps that loss to itself until the two meet.
-5. **A quick room.** How much more a room moves than the model says is one number per room: the slope of the surprise on the modelled change, forgotten over ten days, never below 0. The thermostat's room moves by the same factor.
+1. **Kept is the gap:** per room, slab and space tank the degrees between the thermostat's house and the real one, the instant, and per room nine sums (rules 4 and 5). In the ledger's own file, so house and money are saved together.
+2. **The step.** The thermostat's house opens at the real opening state plus the gap. The model moves it under its own rule, and the real house as it was commanded, written valve target and second heat source included. Their difference is the new gap. What the model did not foresee, the surprise, happens to both houses, except by 3 to 5.
+3. **A source's heat stays in the real house.** A detected fire: the whole surprise does (ruling of 4 November). A second heat source: the step is told of it.
+4. **A window opened for warmth.** A room that loses over 0.3 K more in half an hour than the model says has a window open. Airing follows the clock: some minutes a day, however warm the room. A window opened for warmth follows the room: it is open whenever the room is that warm. So each room counts the intervals as warm as where its windows open on average, and those with one open. Over a quarter, the loss is the warmth's: the warmer house keeps it until the two meet. Else both houses lose it.
+5. **A quick room.** How much more a room moves than the model says is one number per room: the slope of the surprise on the modelled change, never below 0. The thermostat's room moves by the same factor. Both records fade over ten days.
 6. **Booked:** the thermostat's draw plus hot water as today; and the real house's change of heat less the thermostat's. COP, price and calibration stay.
-7. **Restarted, as the real house,** where there is none, after 2 h unsettled (`PAIR_MAX_H`), or with other stores. A restart books nothing.
+7. **No saving is stated** for a month whose house lost over 15 % of the heat it was given in ways the model does not know. Which house lost it is then a guess that can be wrong by all of it.
+8. **Restarted, as the real house,** where there is none, after 2 h unsettled (`PAIR_MAX_H`), or with other stores. A restart books nothing.
 
-Rules 4 and 5 are new: both take out of the shared surprise what follows from how warm the house was run. Without a gap both are 0, so a plain thermostat still reads 0.
+Without a gap rules 4 and 5 do nothing, so a plain thermostat still reads 0.
 
 | event or house | what happens |
 |---|---|
-| **second heat source, one zone or two** | `source` of the step, from the same snapshot its fuel is booked on; the thermostat's house has none |
-| **its availability cannot be read** | the surprise stays in the real house, as with a fire; the month states no saving, as today (run: 8 hours unread, none stated), and the gap goes on right into the next one |
-| source switched off, or the pump cooling | known: none |
-| written valve | the commanded target moves the real house; hand-set and read valves as before |
-| combi store | taps and charge are surprise in the one tank, shared; the thermostat's hot water is held by definition |
+| second heat source, one zone or two | `source` of the step, from the snapshot its fuel is booked on; the thermostat's house has none |
+| its availability cannot be read | the surprise stays in the real house; the month states no saving, as today |
+| **rain** | a key beside the diagnosis's inputs, not among them (`diag["rain"]`): "unexplained" reads as today |
+| **a fault in the step** | `saving_house.guarded`: the interval books no saving, its energy is booked |
 | restart of Home Assistant; data gap, pause | the gap is read back; the interval is not booked, as today |
 | changed setting, away, boost | carried on; both cool and warm; the real house alone |
-| space tank; wood tank | carried like a room; the thermostat's is empty |
+| combi store; space tank; wood tank | taps and charge are shared surprise; carried like a room; the thermostat's is empty |
 
 **Removed:** the stored-heat walk of `_settlement_schedule`, most of `_settlement_tracks`, the month's `_thermostat_held_state`.
 
 ## Which part of the surprise is shared
 
-The reviewer's house (air, slab, a slow wall the model lacks, people, windows), 30 days, every rule on the same house (`arms.py`, `rules.txt`). Largest off, low and high:
+The reviewer's houses and more (`houses.txt`, 112 rows), 30 days, heated 1 or 2 K ahead by price, every rule on the same house, nothing withheld. Largest off, low / high:
 
-| rule | model itself | January: loss, mass, wall | pump gives 0.8 / 1.25 | April, windows | thermometer, 0.1 K noise |
+| windows (true saving) | all shared | **rules 4 and 5** | round 2 | the trial: above 5 degrees | without rule 5 |
 |---|---|---|---|---|---|
-| all shared (round 1) | 0 | -50 / **+119** | +16 / +93 | -1 / **+182** | 0 / +73 |
-| rule 4 alone | 0 | -50 / +119 | +16 / +93 | -18 / +5 | -23 / +48 |
-| **rules 4 and 5** | **0** | **-50 / +49** | **-38 / +62** | **-13 / +9** | **-30 / 0** |
-| every loss in a warmer house its own | 0 | -73 / +42 | -30 / +40 | -79 / -1 | **-167** / 0 |
-| in the ratio of the two houses' warmth to outdoors | 0 | -50 / +112 | +17 / +94 | +1 / +166 | 0 / +74 |
-| the gap fades in a day | **-63** | -79 / +64 | -18 / +56 | -74 / +105 | -63 / +39 |
-| shared as its day's mean | 0 | -48 / +78 | -3 / +74 | 0 / +39 | -37 / +20 |
-| slope on the room's own warmth | 0 | -184 / +29 | -50 / +18 | -170 / -1 | -96 / +1 |
+| plain thermostat (0) | 0 | **0** | 0 | 0 | 0 |
+| airing 1 to 5 times a day, one zone (3 to 238) | -19 / +22 | **-19 / +22** | **-258** / +19 | **-114** / +22 | 0 / +88 |
+| the same, two floors (95, 167) | +4 / +5 | **+4 / +5** | -90 / -69 | +4 / +5 | +4 / +81 |
+| opened at 21.5 to 24 degrees, one zone (-110 to 199) | +12 / **+169** | **-7 / +39** | -7 / +39 | 0 / +85 | -46 / +87 |
+| the same, two floors (-140 to 57) | +115 / +196 | **-18 / +78** | -18 / +72 | +109 / +186 | -18 / +78 |
+| both habits in one house (39, -51) | +118 / +126 | **-59 / -30** | -70 / -59 | -18 / +52 | -130 / -30 |
+| open every night, heated 2 K ahead (-157 to 113) | +33 / +201 | **+33 / +201** | +28 / +197 | +28 / +201 | +30 / +215 |
 
-"Share only what does not depend on warmth", fitted straight (last row), reads people and sun as warmth. The cause of the January excess is **timing**: the kWh are right to 0.2 %, but a room quicker than its model hands the thermostat heat in the cheap hours and takes it back in the dear ones. Hence rule 5.
-Rule 5 per room and never below 0: one number for a house, or a negative one, made two floors worse (+38 for +21).
-The reviewer's arms on the product's own step (`reviewer.txt`): 239 shown for 166 is now 190; 121 for 76 is 67; April 28 for -40 is -46.
+**Why not an outdoor limit.** At 5 degrees, airing in a mild coastal winter still reads -3 for 49, and January windows opened at 22 add 52 to 137. Outdoors says what a window costs, not why it was opened.
+**Why a quarter.** Airing fills 2 to 18 % of the intervals that warm, windows opened for warmth 34 to 99 %. At cycles of 15 minutes the second falls to 24 to 31 %: the weakest spot. A fifth or a third read within 6 of a quarter in one zone at 30 minutes (`limit.txt`).
+**The last row has no rule.** A window that holds the room at 21 all night takes the heat as it comes: no single large loss, and nothing to tell it from a poor wall. No third rule is added; rule 7 withholds 16 of its 18 rows.
 
 ## The bound
 
-**The rule errs high where the pump gives more heat than learned, or the room is much quicker than its model; otherwise near 0 or low. Highest seen: with the COP right 49 on a true January saving of 166 (5 % of the bill); with a pump that gives a quarter more than believed 62 on 125 (7 %). Lowest: -50 on 152; -199 on 1151 where the pump gives a fifth less.**
-Sentence for `docs/dashboard-card.md`, after "can still be wrong": *"The saving is a comparison with a simulated house, not a measurement. In our tests it read up to a third too high in winter, and up to half too high where the heat pump gave a quarter more heat than the integration had learned; it can also read too low. A heat meter brings it closer."*
+Every row, off on the true saving, share of the bill:
+
+| stated | too high | too low |
+|---|---|---|
+| a month; windows shut, airing or for warmth; pump as learned | +49 on 166 (5 %), +47 on 57 (3 %); a tank that carries the day +44 on 70 (6 %) | -14 on 201 (1 %); April, small pump behind a valve, -12 (4 %) |
+| a month; the pump gives a quarter or a fifth more or less | +62 on 125 (7 %), +160 on 926 (8 %) | -38 on 223 (3 %); -199 on 1151 (9 %), which rule 7 should withhold |
+| **January, windows open every night, heated ahead into them** | **+201 on 111 (13 %)** | -19 on 236 (1 %) |
+| a week, the solver's plan | **two floors, independent house: +41 on 205 (30 %)**; one floor +14 on 200 (14 %) | **two floors, windows at 22: -80 on 130 (44 %)**; windows open at night, April -34 on 60 (30 %), May -23 on 33 (60 %) |
+
+The solver's lows are windows the warmer thermostat's house would have opened: nobody saw them.
+**None stated** (rule 7): July; windows open every night from March to October in a house heated 2 K ahead; most of April's windows opened for warmth; a house that loses a quarter more than learned, until it is learned. Airing up to three times a day loses at most 11 % unseen and keeps its saving. Five times, three times twenty minutes, or twice in a house with a 750 l tank run hot, loses 17 to 21 % and states none, though it was right within 23. Without rule 7 the worst is +137 on -122 (47 %).
+Sentence for `docs/dashboard-card.md`, after "can still be wrong": *"The saving is a comparison with a simulated house, not a measurement. Over a month it was within 5 % of the bill in most of our test houses, and within 8 % where the heat pump gave clearly more or less heat than the integration had learned. In a January house heated ahead while its windows stood open every night, it showed 200 kr too much, 13 % of the bill. Over a single week it was up to a third of the bill too high and close to half too low, and in May more. A month in which over 15 % of the heat was lost in ways the integration cannot explain states no saving. A heat meter brings it closer."*
 
 ## Measured
 
-Sixteen kinds of house, 30 days, a plan every half hour (`month.py`). The house loses 13 % less than the model knows; in July its windows open at 24.5 degrees.
+Sixteen kinds of house, 30 days, a plan every half hour (`month.py`), losing 13 % less than the model knows; in July windows open at 24.5 degrees.
 
-| month | run by, night | bill | true saving | today, off | carried, off |
+| month | run by, night 21 / 19.5 | bill | true saving | today, off | carried, off |
 |---|---|---|---|---|---|
-| January | plain, 21 / 19.5 | 2420 to 3575 | 0 | -434 to +198 / -498 to -306 | -1 to +39 / -1 to +21 |
-| | by price, 21 / 19.5 | 1625 to 2862 | 13 to 1061 | -431 to +299 / -421 to -240 | -12 to +15 / -1 to +22 |
-| April | plain, 21 / 19.5 | 260 to 635 | 0 | +12 to +58 / -286 to -95 | -5 to +1 / -1 to +3 |
-| | by price, 21 / 19.5 | 247 to 368 | 2 to 280 | +21 to +61 / -238 to -74 | -12 to -3 / -5 to +8 |
+| January | plain | 2420 to 3575 | 0 | -434 to +198 / -498 to -306 | -1 to +39 / -1 to +21 |
+| | by price | 1625 to 2862 | 13 to 1061 | -431 to +299 / -421 to -240 | -12 to +15 / -1 to +22 |
+| April | plain | 260 to 635 | 0 | +12 to +58 / -286 to -95 | -5 to +1 / -1 to +3 |
+| | by price | 247 to 368 | 2 to 280 | +21 to +61 / -238 to -74 | -12 to -3 / -5 to +8 |
 | July | all four | 51 to 52 | 0 | +92 to +104 | -0.5 to 0 |
 
-A plain thermostat reads at most 1.4 % of its bill, in July 0; the worst of all rows is 3.5 % (small pump behind a valve, April, 12).
+| the solver's plan, January, 8 days | true | today, off | round 2, off | now, off |
+|---|---|---|---|---|
+| **airing at 7 and 21, floor 19 / 20.5 / 21** | 114 / 84 / 55 | -19 / -18 / -17 | **-9 / -13 / -18** | **+1 / +5 / +3** |
+| no airing, two weathers | 103, 100 | +5, +4 | +8, +5 | +8, +5 |
 
-| what the review asked for | off before | off now |
-|---|---|---|
-| gas, fixed schedule, 30 days, one zone / two | -976 / -1045 | +0.4 / -0.7 |
-| gas, the solver's plan, 8 days, one / two | -182 / not run | -0.2 / +0.4 |
-| **gas, the whole update cycle, a day, one / two** | **-26.1** / -32.9 | **+1.4 / -0.1** |
-| written valve, 30 days, one / two | -23 / -23 | +0.4 / -0.6 |
-| combi store, 30 days, by price, one / two (true 364 to 416); plain | not run | -0.1, +4.3 / -4.1, +0.6; -4.2 to +0.2 |
-| the solver's plan, January, 8 days, two weathers (true 103, 100) | +21, +19 (today's row +5, +4) | +8, +5 |
-| the same, April, windows at 23 (true 31) | -8 (today's row +5) | -7 |
-
-Whole cycle with its solver, a day (`cycle/`; today, then carried): July, windows +2.60, 0.00; January as the model -13.56, +0.18; 500 l behind a valve -10.59, -0.30; loses 15 % more -15.20, -0.15; two floors behind a valve, 15 % more -10.20, -1.71; April as the model, +0.44; independent house, a January week, one zone -9.61, +2.06, **two floors -3.90, +5.90**.
-Sixteen independent houses (`tests/house_plant.py`), five January days, run by price, true 61 to 82: today -44 to -16, carried +9 to +22; with the COP right -65 to -30 and -5 to +14. Plain thermostat: -1 to +2. The rest of it is the COP. Carry: R13-COP-LEARNER.
-Away, pause, boost: 0.0 to -1.5 (`events.txt`). A restart every day: +2 to +6 a week. Cycles of 15 to 60 minutes: within 0.7. One step: 0.3 to 1.5 ms.
+As in round 2, run again: gas and written valve, one zone and two, 30 days and the solver's 8, -0.7 to +0.5; combi store -4 to +4 on 364 to 416. Whole update cycle, a day (`cycle/`): gas +1.40 / -0.08; July 0.00; January as the model +0.18; valve -0.30; two floors, valve, 15 % leakier -1.71; the independent house's week +2.06, two floors +5.90 (today -3.90). Sixteen independent houses, five days, true 61 to 82: today -44 to -16, carried +9 to +22; with the COP right -5 to +14. Carry: R13-COP-LEARNER.
+Away, pause, boost: 0.0 to -1.5. The house thrown away every day: +10, +21 in 15 days. Cycles of 15 and 60 minutes: within 1.8. A step: 0.4 to 1.4 ms.
 
 ## Alternatives refused
 
-- **Keep the temperatures, not the gap:** a wrong heat loss parts the houses, and a plain thermostat "saves". **Start from the real house at every plan:** a house heated ahead hides its saving. **The step inside the solve:** it books the plan, not what ran.
-- **The source's booked kWh as free heat in the step** (the review's trial: +2.9, -1.8): it leaves out where on the valve's flow the source sits, and is missing wherever the fuel is. The snapshot names the source itself.
-- **The open-window detector in place of 0.3 K:** it starts late and needs its own evidence; the two read within 26 a month of each other.
-- **The room's mass corrected in the model:** only system identification sets it, and a changed model changes plans. Rule 5's number is the month's alone. Likewise a COP estimated here: the COP has its owner.
+- **Keep the temperatures, not the gap:** a wrong heat loss parts the houses, and a plain thermostat "saves". **Start from the real house at every plan:** a house heated ahead hides its saving.
+- **The whole loss to the warmer house, not only until they meet:** a plain thermostat with windows at 22 reads -8, the house with both habits -120. **Six more forms of sharing** (`rules.txt`, round 2): all worse.
+- **No saving in mild months** instead of rule 7: open nights mislead as much in October, and April's true savings of up to 280 would be hidden.
 
 ## On the day of the update
 
-`REFERENCE_BASIS` 7 to 8, **one step for this group and R13-SEAM-OBJECTIVE, in one release**: whichever lands second leaves the 8 as it stands and adds its half of the comment; neither goes out alone. Open month and all before keep their two columns, badged "old basis", without a saving; the first whole month states one. v12.0.0 ignores the new key.
-
-**Decided in the owner's place.** (1) Blank until the next month begins. (2) Comfort money stays R13-HONEST-SAVING's. (3) It ships with the bound above: in the month runs it is nearer the truth than today's row in every kind of house; today's row is nearer over the solver's eight days and on the two-floor independent week, by up to 2 a day, where two errors cancel. The sentence goes into the docs in the same pull request.
+`REFERENCE_BASIS` 7 to 8, **one step for this group and R13-SEAM-OBJECTIVE, in one release**: whichever lands second leaves the 8 as it stands and adds its half of the comment; neither goes out alone. v12.0.0 ignores the new key.
+**What a person sees:** the open month and all before keep their two columns, badged "old basis", without a saving, so up to a month with none. The first whole month states one, and it can differ from what they were used to by hundreds (the January rows above), most where the night is cooler. A withheld month says "the house lost heat the integration cannot explain". The release note says all three.
+**Decided in the owner's place.** (1) Blank until the next month begins. (2) Comfort money stays R13-HONEST-SAVING's. (3) Rule 7 hides some savings that were right. (4) It ships with the bound above. Over a month today's row is clearly nearer only for two floors opened at 23 (+9, now +47) and January nights open (+46, now +201); over the solver's eight days without airing and the two-floor independent week by up to 2 a day.
 
 ## Evidence plan
 
-**Siblings:** `grep -rnE 'baseline_kw|stored_kw_th|SETTLEMENT_KEYS|settlement_step' custom_components/heatpump_optimizer/`: `scenario_savings.py` reads the restated `baseline_kw`, no change; `hybrid_source.settled_snapshot` still books the fuel.
-**Failing first.** `tests/features_cycle.py`: **the second source, one zone and two, read, unread and off** (`harness/test_second_source.py`: 4 of 6 fail on round 1's prototype by 0.98 and 1.65 kWh in four hours, 6 pass now); the written valve; a restart keeps house and sums; 2 h unsettled restarts it; a fire's heat is not shared. `tests/features.py`: plain thermostat, three seasons, one zone, two, valve, wood tank, combi, three groups, within 1.5 % of the bill; model mass 11.5 for 3.5 within 5 %; windows at 22 in a house heated 2 K ahead not above the truth by more than 2 % of the bill. `tests/finite_boundary.py`: a broken stored house or sum starts anew and costs no month. `tests/entities.py`: an open month of basis 7 states nothing.
-**Expectations that change,** read on round 1's prototype: `tests/features.py` 14, `tests/features_model.py` 2, `tests/features_surface.py` 1, `tests/entities.py` module map and three checks, `tests/doc_claims.py` one. Goldens 57 of 57 unmoved then; this round touches no plan. `tests/finite_boundary.py` passes now.
-**Null controls:** the plain thermostat; the model as the house; an interval without a plan's target passes unchanged.
-**Mutants:** the sign in the gap; the closing state for the foreseen one; the fire's arm; unread taken as off; the source dropped; the valve target dropped; 0.3 K; the meeting point; the floor at 0; the forgetting; the 2 h; the shape test; the hot-water term.
-**Commits:** (1) failing tests; (2) `saving_house.py`, `hybrid_source.ran`, the snapshot's keys, the ledger's field and schema, the one call, basis 8; (3) the removal in `optimizer.py`; (4) docs with the sentence above, release note.
-**Size M:** 237 lines added, 60 removed in seven files. `class_excess_loc` +6, `max_class_loc` +2, `coord_footprint` +2 (dS -0.0014) to be paid in `coordinator.py` and `ledger.py`; no raise asked.
+**Siblings:** `grep -rnE 'baseline_kw|stored_kw_th|SETTLEMENT_KEYS|settlement_step|below_meter_floor' custom_components/heatpump_optimizer/`: `scenario_savings.py` no change; `hybrid_source.settled_snapshot` still books the fuel; `notifier.py` and the card's six languages gain `heat_unseen` beside `below_meter_floor` (not in the prototype).
+**Failing first.** `tests/features_cycle.py`: **airing at 7 and 21, one zone and two** (`harness/test_airing.py`: round 2's prototype is red by 67 and 66, now +5 and +4; windows for warmth beside it); the second source (`harness/test_second_source.py`); **a raising step books the energy and no saving, and the diagnosis gets no rain** (`harness/test_guard.py`); the written valve; a restart keeps house and sums; 2 h unsettled restarts it; a fire's heat is not shared. `tests/features.py`: plain thermostat, three seasons, every kind of house, within 1.5 % of the bill; windows at 22 in a house heated 2 K ahead within 5 %; 14 and 16 % unseen on either side of rule 7. `tests/finite_boundary.py`: a broken stored house or sum costs no month. `tests/entities.py`: a month of basis 7 states nothing.
+**Run on this prototype:** `tests/features_cycle.py`, `tests/finite_boundary.py` and `tests/doc_claims.py` pass. Expectations to change: `tests/features.py` 3 and `tests/features_surface.py` 1 (basis 7, the settled keys); `tests/features_model.py` stops where it reads `_settlement_schedule`'s `stored_kw_th`, now gone (the rest of it not run); `tests/entities.py` 4, all the new file in module map and closures. Goldens 57 of 57 unmoved in round 1; no plan touched since.
+**Null controls:** the plain thermostat; the model as the house; an interval without a plan's target.
+**Mutants:** the gap's sign; closing for foreseen state; the fire's arm; unread as off; source or valve target dropped; 0.3 K and its half hour; the quarter; the meeting point; the floor at 0; the fading; the 2 h; the shape test; the hot water; 15 %; the guard.
+**Commits:** (1) failing tests; (2) the step, its snapshot keys, the ledger and schema, rule 7, the guarded call, basis 8; (3) the removal in `optimizer.py`; (4) card, docs, release note.
+**Size M:** 290 lines added, 63 removed in seven files, the card's strings to come. `tests/structure.py`: `class_excess_loc` +9 and `max_class_loc` +2, to be paid in `coordinator.py` and `ledger.py`; no raise asked.
 **Hot files:** `ledger.py`, `store_schema.py`, `coordinator.py` after R13-HONEST-SAVING; `optimizer.py` in either order with R13-SEAM-OBJECTIVE.
 
 **Open.** An open month scales "heat left in the house" up to a whole month, though it is the change of a level. Carry: R13-HONEST-SAVING.
-**Not run.** A restart through the real store and a detected fire in the whole cycle. Carry: R13-SAVING-HOUSE (the failing tests above). Windows at cycles other than 30 minutes, where 0.3 K is a smaller or larger loss. Carry: R13-SAVING-HOUSE. The scoped gate, and the changed expectations on this round's prototype. Carry: R13-SAVING-HOUSE.
+**Not run.** A restart through the real store and a detected fire in the whole cycle; the scoped gate and the archscore on this prototype. Carry: R13-SAVING-HOUSE.

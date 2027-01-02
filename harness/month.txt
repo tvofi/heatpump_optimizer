@@ -119,6 +119,15 @@ house                  season  run by night real loss     bill    truth |    tod
 2z wood set valve      spring  plain  19.5  x0.87        548.3      0.0 |   -186.5   -186.5 |      1.6     +1.6
 2z wood set valve      spring  shift  21    x0.87        320.3     39.2 |     95.4    +56.3 |     32.3     -6.9
 2z wood set valve      spring  shift  19.5  x0.87        331.9    216.3 |     67.8   -148.5 |    222.9     +6.6
+3 groups               winter  plain  21    x0.87       2561.9      0.0 |     12.3    +12.3 |     -1.3     -1.3
+3 groups               winter  plain  19.5  x0.87       2825.3      0.0 |   -305.7   -305.7 |     -0.9     -0.9
+3 groups               winter  shift  21    x0.87       2020.7    541.6 |    625.4    +83.8 |    541.2     -0.4
+3 groups               winter  shift  19.5  x0.87       2307.2    517.9 |    277.5   -240.4 |    518.3     +0.4
+3 groups               spring  plain  21    x0.87        289.7      0.0 |     19.7    +19.7 |     -0.2     -0.2
+3 groups               spring  plain  19.5  x0.87        376.3      0.0 |    -94.8    -94.8 |     -0.1     -0.1
+3 groups               spring  shift  21    x0.87        265.4     23.6 |     48.7    +25.1 |     21.1     -2.5
+3 groups               spring  shift  19.5  x0.87        276.4     99.2 |     25.1    -74.1 |     96.5     -2.7
+house                  season  run by night real loss     bill    truth |    today      off |  carried      off
 1z no tank             summer  plain  21    windows       51.1      0.0 |    104.3   +104.3 |      0.0     +0.0
 1z no tank             summer  plain  19.5  windows       51.1      0.0 |    103.9   +103.9 |      0.0     +0.0
 1z no tank             summer  shift  21    windows       51.1     -0.0 |    104.3   +104.3 |     -0.5     -0.5
@@ -179,14 +188,6 @@ house                  season  run by night real loss     bill    truth |    tod
 2z wood set valve      summer  plain  19.5  windows       51.1      0.0 |     91.7    +91.7 |      0.0     +0.0
 2z wood set valve      summer  shift  21    windows       51.1      0.0 |     92.6    +92.6 |      0.0     +0.0
 2z wood set valve      summer  shift  19.5  windows       51.1      0.0 |     91.7    +91.7 |      0.0     +0.0
-3 groups               winter  plain  21    x0.87       2561.9      0.0 |     12.3    +12.3 |     -1.3     -1.3
-3 groups               winter  plain  19.5  x0.87       2825.3      0.0 |   -305.7   -305.7 |     -0.9     -0.9
-3 groups               winter  shift  21    x0.87       2020.7    541.6 |    625.4    +83.8 |    541.2     -0.4
-3 groups               winter  shift  19.5  x0.87       2307.2    517.9 |    277.5   -240.4 |    518.3     +0.4
-3 groups               spring  plain  21    x0.87        289.7      0.0 |     19.7    +19.7 |     -0.2     -0.2
-3 groups               spring  plain  19.5  x0.87        376.3      0.0 |    -94.8    -94.8 |     -0.1     -0.1
-3 groups               spring  shift  21    x0.87        265.4     23.6 |     48.7    +25.1 |     21.1     -2.5
-3 groups               spring  shift  19.5  x0.87        276.4     99.2 |     25.1    -74.1 |     96.5     -2.7
 3 groups               summer  plain  21    windows       51.1      0.0 |    104.4   +104.4 |      0.0     +0.0
 3 groups               summer  plain  19.5  windows       51.1      0.0 |    103.9   +103.9 |      0.0     +0.0
 3 groups               summer  shift  21    windows       51.1      0.0 |    104.4   +104.4 |      0.0     +0.0

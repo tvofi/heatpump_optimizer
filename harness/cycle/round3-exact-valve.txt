@@ -1,3 +1,7 @@
+   .. 12 11:30 {'base': -13.32, 'true_kwh': 12.89, 'base_kwh': 10.45, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 12 23:30 {'base': -10.51, 'true_kwh': 20.35, 'base_kwh': 20.07, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 13 11:30 {'base': -24.01, 'true_kwh': 34.38, 'base_kwh': 30.96, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
+   .. 13 23:30 {'base': -21.56, 'true_kwh': 42.49, 'base_kwh': 40.71, 'planned': 0.0, 'measured': 0.0, 'idle': 0.0}
 mild exact room {'buffer_tank_volume': 500.0, 'mixing_valve_mode': 'manual'}: 2 days, room 18.9..21.4, room heat bought 14.9 kWh/day, hot water 5.5; cycles without a plan 0
    booked as heat kept -33.4 kWh; the integration's own start states rose -28.0; the plant -38.4   (-2.7 kWh a day never kept)
    the plan's weather beside the house's, largest gap in a step: sun 8 W/m2, outdoors 0.0 K
@@ -8,5 +12,5 @@ mild exact room {'buffer_tank_volume': 500.0, 'mixing_valve_mode': 'manual'}: 2 
    idle      books    +0.0 kWh: saving wrong by -6.52 a day, -195 a month
    whole row: paid 30.81, saving 63.21, of it heat left in the house -8.37, comfort 1.68
    CARRIED: thermostat's room bill 81.34, really 81.83; heat beyond the thermostat's booked -33.4 kWh, really -32.9; stated 63.21, truth 63.81, off -0.60 = -0.30 a day
-   gas booked 0.0 kWh, burnt 0.0; hours without a reading 0.0; pace [[87.09990461638282], [-2.1995058824797056], [0.18375768359249364], [0.21437278092491643], [-0.005480563814065324]]
+   gas booked 0.0 kWh, burnt 0.0; hours without a reading 0.0; taught [[87.09990461638282], [-2.1995058824797056], [0.18375768359249364], [0.21437278092491643], [-0.005480563814065324], [0.0], [0.0], [0.0], [0.0]]
    model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)
