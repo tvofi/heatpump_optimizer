@@ -135,7 +135,7 @@ For the fixer: 15 minutes is a chosen figure; count a late meter from its report
 ## Answers to the live review
 
 - **A, rows that never held a level: taken.** Solves on a level: second heat source 0 of 48, wood stove 1 of 48, one tank for both 0 of 36, floor at 2.5 kW and two zones at 4.0 kW 0 of 48, radiators at 4.0 kW 7 of 48; round 1's rows kept no count. The first three gain nothing: 10.6, 5.8 and 7.8 kWh over the plan stay. With the second heat source the draw climbs in each run and starts the 15 minutes again; with one tank 7.0 of the 7.8 kWh fall where the plan books nothing. Starting again only at a fall is open: the rows would have to be run again.
-- **B, a configured minimum that is right: not taken.** There the pump does what the plan's lowest level says; what is left is that the plan books part of a step. The setting `clamp_planned_levels` stops that today. Setting it unasked changes the plan of every such house and is not measured: open, for R13-CAPS-AND-FLOORS.
+- **B, a configured minimum that is right: not taken.** There the pump does what the plan's lowest level says; what is left is that the plan books part of a step. Whole runs stop that, and today only a pump planned as on/off gets them. Giving them to every house changes plans where no level was held and is not measured: open, for R13-CAPS-AND-FLOORS.
 - **2, plans under the minimum: taken**, in *The limit wins*.
 - **3, one run's level binds the day: taken as text.** Later runs, hot water, pinned steps and the start price follow it too. The forecast cost and saving move when a hold begins (heating by -2.3 to +4.8 kWh in the table) and back at the first solve after the stop. How often in a day is not measured.
 - **4, the nearly full tank: taken**, corrected in *Houses*.
