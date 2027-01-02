@@ -1,8 +1,8 @@
-ts=2027-01-02T15:20:58Z
-killed_by_unique_rows=1335/1335 resolved_killed=1318 equiv_twin=1 stale_pin_guard_pins=1 unresolved_features_cells=16
+ts=2027-01-02T15:57:00Z
+killed_by_unique_rows=1335/1335 resolved_killed=1318 equiv_twin=1 stale_pin_guard_pins=1 unresolved_features_cells=16 (verify_16_plus_dl done=11 killed=0)
+trace_features_16=DONE wall=9213.21s rc=1(runpy sys.path bootstrap quirk) zero_hit=7 (all 16 kb & 8 debt hit, 8/15 listed hit)
 equiv_sites_verified=35/35 counterexamples=0 (break-one perturb=1)
 debt_p2=COMPLETE (21 drivers + env_drift 9/9 = 176 rows, killed=1: accuracy.py:235 by typing_ruler 29->30, errors=0)
-debt_other_rows=16 killed_sites=1 (debt:accuracy.py:235:GUARD_OFF:eb1bcbd4) [optimality+boost_drift_replay DONE; finite_boundary running]
-listed_results_rows=381 killed_sites=21/36 (+5 prior = 26/41) [config_flow_steps DONE; class_ratchet running]
-m5_card_drift=rc=0 wall=19.05s (identical in all 50 states)
-active_jobs=trace_features_16(cpu=51m24s), listed_p1(class_ratchet+), debt_other(finite_boundary+)
+debt_other_rows=18 killed_sites=1 (debt:accuracy.py:235:GUARD_OFF:eb1bcbd4) [optimality+boost_drift_replay DONE; finite_boundary running]
+listed_results_rows=386 killed_sites=21/36 (+5 prior = 26/41) [config_flow_steps DONE; class_ratchet running]
+active_jobs=verify_16_plus_dl(pid=1863049), listed_p1(class_ratchet+), debt_other(finite_boundary+)
