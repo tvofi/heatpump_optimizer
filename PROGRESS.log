@@ -122,3 +122,4 @@
 1798893509 CKPT all runs green at 6a407a5f; writing result snapshot 49e3e13e7d70
 1798893551 DONE finished
 1798894025 HB alive
+1798894233 CKPT harnesses at both heads done; suite scripts and mutants running snapshot 2759551bdf13
