@@ -135,8 +135,7 @@ class Standing:
         somebody set ahead of an outage stays theirs, and one set after it is no loss. A command still :attr:`asked`
         for arrived once the entity shows it, and is over where a ``person`` sets another value: neither is sent again.
         """
-        if self._settled(before, after, person, tolerance, now):
-            return
+        self._settle(before, after, person, tolerance, now)
         if after != before and _near(before, tolerance, self.written):
             self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
         if away:
@@ -149,15 +148,10 @@ class Standing:
             self.gone, self.raised_at = late_call or (self.gone and before is None), None
             self.theirs = self.theirs or person or not self._dropped(after, tolerance)
 
-    def _settled(self, before: float | None, after: float | None, person: bool, tolerance: float, now: float) -> bool:
-        """Whether the change ends the command still :attr:`asked` for: it arrived, or a ``person`` set another value."""
-        if self.asked is None or after is None or after == before:
-            return False
-        ours = _near(after, tolerance, self.asked[0])
-        if ours or person:
+    def _settle(self, before: float | None, after: float | None, person: bool, tolerance: float, now: float) -> None:
+        """Record the command still :attr:`asked` for where the change ends it: it arrived, or a ``person`` set another value."""
+        if self.asked is not None and after is not None and after != before and (person or _near(after, tolerance, self.asked[0])):
             self.landed(now)
-            self.theirs = not ours
-        return ours or person
 
     def _dropped(self, value: float | None, tolerance: float) -> bool:
         """Whether the entity shows ``value`` because it dropped ours: after an outage, or one from before ours, which a

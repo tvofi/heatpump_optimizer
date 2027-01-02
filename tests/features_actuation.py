@@ -12113,6 +12113,22 @@ R.check("a command on its way has arrived once the entity shows it and is over w
         _wd_as == [(False, 24.0, False), (False, 24.0, True)] + [(True, None, None)] * 4, f"{_wd_as!r}")
 
 
+async def _wd_heard(entity, *states):
+    """What the record of an entity that is on or off shows once it was told on and went through ``states``."""
+    c, told = _rb_coord({entity: FakeState(states[0])}), _wr.Standing()
+    c.hass.state_listeners = []
+    told.sending(1.0)
+    _hc_or.watch_switch(c.hass, c.entry, entity, lambda: told)
+    for old, new in zip(states, states[1:]):
+        for ids, heard in c.hass.state_listeners:
+            heard(SimpleNamespace(data={"entity_id": ids[0], "old_state": FakeState(old), "new_state": FakeState(new)}))
+    return told.written
+
+
+_wd_hd = [_wd_run(_wd_heard(*case)) for case in (("switch.p", "off", "on"), ("climate.p", "off", "heat"), ("switch.p", "on", "off"), ("climate.p", "heat", "off"), ("switch.p", "off", "unknown"))]
+R.check("a switch and a climate entity are heard to have taken an on; null: one that goes off or unknown has not", _wd_hd == [1.0, 1.0, None, None, None], f"{_wd_hd!r}")
+
+
 async def _wd_reads(write, entity, state):
     """What ``write`` answers where its call raises and the entity then shows ``state``."""
     hass = FakeHass(states={entity: FakeState("20", unit="°C", attributes={"step": 0.5})})
