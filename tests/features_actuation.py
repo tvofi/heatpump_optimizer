@@ -12262,4 +12262,53 @@ R.check(
     set(map(tuple, _fl_kept.values())) == {((0, "dhw"), (10, "heat"), (20, "dhw"))}, f"{_fl_kept}",
 )
 
+
+R.section("A plan on the level the pump holds (#5064)")
+
+import dataclasses as _pl_dc  # noqa: E402
+import numpy as _pl_np  # noqa: E402
+from heatpump_optimizer import solve_lead as _pl_lead  # noqa: E402
+from heatpump_optimizer.optimizer import SolveInputs as _PlInputs, SolveLimits as _PlLimits  # noqa: E402
+from heatpump_optimizer.solve_record import SolveRecord as _PlRecord  # noqa: E402
+
+
+@_pl_dc.dataclass
+class _PlBand:
+    run_level_kw: float | None
+
+
+@_pl_dc.dataclass
+class _PlPlan:
+    """A plan of two hours: one that books the same in each step, or one in force."""
+
+    power_schedule: list
+    dhw_power_schedule: list
+    duty_floor_kw: float | None = None
+    timestamps: tuple = tuple(_FB_T0 + timedelta(minutes=15 * k) for k in range(8))
+
+
+def _pl_plan(space, dhw=(0.0,)):
+    """``space`` and ``dhw``, kW, each step by step, the last one kept on."""
+    return _PlPlan(*([*row, *[row[-1]] * (8 - len(row))] for row in (space, dhw)))
+
+
+def _pl_lands(booked, minute, lead_s, *, level=3.2, force=(0.6,), dhw=(0.0,)):
+    """A solve asked at ``minute`` that lands ``lead_s`` later and books ``booked`` kW: the level it kept, what it counts as run
+    in the steps that are over, kW, and what it asks of the pump where it lands. The plan in force asks 0.6 of a pump that holds 3.2."""
+    record = _pl_lead.held_record(
+        _PlRecord(None, None, _PlInputs(state=None, forecast=None, limits=_PlLimits()), _PlBand(level)),
+        _pl_plan(force, dhw), _FB_T0 + timedelta(minutes=minute), lead_s)
+    kept, limits = record.band.run_level_kw, record.inputs.limits
+    params = SimpleNamespace(max_electrical_power=6.0, min_electrical_power=kept or 0.6, band_low_kw=0.6 if kept else None)
+    got = _pl_lead.landed(_pl_plan((booked,)), limits, SimpleNamespace(model=SimpleNamespace(params=params)))
+    return kept, None if limits.held_kw is None else limits.held_kw[0].tolist(), round(got.power_schedule[int((minute + lead_s / 60) // 15)], 2)
+
+
+_pl_asked = {(at, lead): _pl_lands(3.2, at, lead)[2] for at in (5, 10) for lead in (0, 60, 180, 400)}  # a solve of seconds expects 0
+R.check("#5064: a plan that books the level the pump holds asks that level where it lands, however long its solve took",
+        set(_pl_asked.values()) == {3.2}, f"{_pl_asked}")
+_pl_mean = (_pl_lands(2.15, 5, 180, level=1.6), _pl_lands(2.15, 5, 180, level=None))
+R.check("#5064: on a level a plan that books more than it asks for what it booked; null: without a level the rest of the step makes up the part that is over",
+        (_pl_mean[0][2], _pl_mean[1][2]) == (2.15, 3.92), f"{_pl_mean}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
