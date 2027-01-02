@@ -15145,7 +15145,7 @@ _FR_FACTS = {
     "thermal_learning": {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
-        "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
+        "lower_floor_loss_anchor", "heat_loss_zone_entities", "house_heat_loss_emitters", "cop_nominal_anchor",
         "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },

@@ -3209,7 +3209,7 @@ _fab_anchor_2 = _fab.heat_loss_anchors(_fab_p2, {}, False, 1.7)
 R.check(
     "fabric: the stored anchors in one zone and in two",
     set(_fab_anchor_1)
-    == {"house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities"}
+    == {"house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities", "house_heat_loss_emitters"}
     and _fab_anchor_1["house_heat_loss_anchor"] == 0.15
     and _fab_anchor_1["lower_floor_loss_anchor"] is None
     and _fab_anchor_2["house_heat_loss_anchor"] == 0.199

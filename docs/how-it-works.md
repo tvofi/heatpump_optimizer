@@ -498,6 +498,10 @@ the plan measures the real strength within days and moves from this start toward
 it. Where the optimizer writes the valve's water temperature, it never asks for
 more than 45 °C with a floor loop behind the valve, or 55 °C without one.
 
+Earlier versions started at the heat pump's figure. Where that was too strong, the
+learned heat loss had grown to make up for it. After the update that learned value
+stays, and its count starts over, so the next dark hours can correct it quickly.
+
 **Storing hot is not free.** A heat pump loses efficiency the hotter it must
 push water, and that penalty is the whole economics of a thermal store: it
 decides whether moving heat into a cheap hour pays. The model accounts for it,
