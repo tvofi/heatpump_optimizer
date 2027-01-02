@@ -1,4 +1,4 @@
-INCOMPLETE
+PoC done
 # R13-NZONE-ROOM-LAW: what a trial found (2 January 2027)
 
 **In short.** The law, the walk, the ceilings and the judge fit today's code. **The approved design does not fit in one place: the water.** The houses it admits (no mixing valve) run on the nameplate emitters, here nine times the first figure, and no learner corrects that. Planned on them, room control made the day worse. The group's place in the plan stands; the design needs the four changes below first.
@@ -32,20 +32,21 @@ The shift (C14) at the same temperatures, `cool`, 8 rooms: 0.18 K on the namepla
 | 8 rooms, cool / mixed | 18 / 12 | 3 / 4 | 22 / 22 | 0.7 / 0.7 | 10 / 15 | **33 / 38** | +23 / +33 |
 | 32 rooms, cool / mixed | 39 / 29 | 7 / 11 | 29 / 77 | 2.1 / 1.6 | 23 / 53 | **53 / 132** | +37 / +94 |
 | cool, 3 / 8 rooms, changes 1 and 2 | 5 / 20 | 1 / 3 | 13 / 50 | 0.6 / 0.2 | 6 / 18 | **19 / 68** | +15 / +48 |
+| 32 rooms, cool / mixed, changes 1 and 2 | 42 / 29 | 7 / 11 | 81 / 29 | 1.5 / 5.0 | 42 / 43 | **124 / 77** | +87 / +73 |
 
 - A gradient batch costs 45, 80, 195 ms with the law (3, 8, 32 rooms), 8, 17, 59 today; a descent also takes more of them.
-- **The rooms are cheap; solving the pump again is not.** Ceilings with the heat held bring 58 to 88 % of the gain on the nameplate. With changes 1 and 2 it was 56 and 74 % with 3 rooms, 1 % in `cool` with 8.
-- From the last plan and ceilings one more round costs 3 to 27 s (`cool`), 9 to 55 s (`mixed`), for at most 0.4.
+- **The rooms are cheap; solving the pump again is not.** Ceilings with the heat held bring 58 to 88 % of the gain in `cool` and `mixed` on the nameplate, 26 to 41 % in `sun`. With changes 1 and 2: 50 to 74 % with 3 and 32 rooms, but 1 % in `cool` with 8.
+- From the last plan and ceilings one more round costs 3 to 38 s (`cool`), 9 to 55 s (`mixed`), for at most 0.4; once it ended 0.6 worse.
 - The second start won by more than 2 % in 5 of 44 houses, by 4 to 10 % in four, by half of a gain of 2 in one.
 - "Until solving again gains nothing": 5 solves and 59 s for 0.09 of 39.
 - With hot water the whole solve alone takes 7, 13, 55 s; the law was not run there.
 
-**Change:** ceilings every cycle with the heat held, one pump solve after them in the background, the first plan solved at most twice, the second start once a day. As designed, the chain breaks the owner's 60 s at 32 rooms, and at 8 after changes 1 and 2.
+**Change:** ceilings every cycle with the heat held, one pump solve after them in the background, the first plan solved at most twice, the second start once a day. The chain breaks the owner's 60 s in `mixed` at 32 rooms, and after changes 1 and 2 in both at 32 and in `cool` at 8.
 
 **4. The judge needs a margin.** `_better_objective` takes any gain over 1e-9. In `alike` it took ceilings worth 0.000004: E7 would count that day and open control for no gain. Another quick solve without ceilings moves the objective by up to 0.2 %, and once ended 0.8 % **worse** than its start.
 **Change:** a margin of 0.3 %, and the plan in hand always stays a candidate. No run needed a second judge.
 
-**5. How often a ceiling binds.** Of the room-quarters with the pump running: `cool` 20 to 25 %, `mixed` 21 to 50 % on the nameplate; `cool` 12 to 14 % with changes 1 and 2. `alike` reads 9 % for no gain, so count gains, not ceilings.
+**5. How often a ceiling binds.** Of the room-quarters with the pump running: `cool` 20 to 25 %, `mixed` 21 to 50 % on the nameplate; `cool` 11 to 14 % with changes 1 and 2. `alike` reads 9 % for no gain, so count gains, not ceilings.
 
 **6. May a person see the figure?** Not `room_gain`: it is mostly comfort (`sun`, 3 rooms: -377, while the bill rises by 0.8). Nor the bill: on the nameplate it was promised 4.0 lower and came out 7.6 higher; with changes 1 and 2, 1.2 lower and 1.4 higher (`cool`, 3 rooms, day 1). Show which rooms are held, and at what temperature; money only after shadow days compared with the meter.
 
