@@ -53689,6 +53689,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._grid_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_frequency'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_insurance'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._max_pump_rise'): ('non_parameter', "the outside-heat detector's threshold, from the meter and the tank's water; writes no learned state"),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._interval_space_power'): ('guarded', ('ran_hot_water', 'unplanned_charge', 'resistive'), 'features.py', '_interval_space_power'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
