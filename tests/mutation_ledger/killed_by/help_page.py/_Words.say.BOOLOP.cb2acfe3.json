@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_Words.say BOOLOP cb2acfe3",
+  "killed_by": "tests/help_checks.py",
+  "old": "        return f\"{text} ({self.where(part)})\" if admin and part.where else text",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return f\"{text} ({self.where(part)})\" if admin or part.where else text`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
