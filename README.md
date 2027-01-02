@@ -1158,9 +1158,11 @@ rather than as compliance with your local rules for hot water hygiene. Every cos
 and saving it reports is the output of a model, not an accounting record.
 Where this documentation says "guaranteed", "safe" or "supported", it describes
 what the plan is solved to achieve or what the integration can interoperate
-with, never a warranty or a commitment to provide support. If the integration
-or Home Assistant stops, the heat pump stays wherever it was last told to be,
-except that a normal stop turns a power switch the optimizer turned off back on.
+with, never a warranty or a commitment to provide support. At a normal stop,
+the integration turns a power switch it turned off back on, and if you entered
+**Switch auto-on timer**, it also returns the heat pump's mode and set-points.
+After a crash, power cut, or lost network, every device stays where it was
+last set unless the switch has its own timer or script that brings it back.
 
 This project is not affiliated with, endorsed by, or supported by Home
 Assistant, HACS, Tibber, or any heat pump or controller manufacturer; their

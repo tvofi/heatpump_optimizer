@@ -1,0 +1,55 @@
+name: Stop-safety recipe
+description: Share a relay or device timer setup tested when Home Assistant stops.
+title: "[Stop recipe]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to share a relay, smart plug, or device script that brings heating back when Home Assistant stops. Nothing is published in the docs without your permission below.
+  - type: input
+    id: device
+    attributes:
+      label: Make and model
+      placeholder: e.g. Shelly Plus 1PM, Tasmota plug, ESPHome board
+    validations:
+      required: true
+  - type: textarea
+    id: wiring
+    attributes:
+      label: How it is connected
+      description: Describe the physical wiring or connection between the relay/device and the heat pump input.
+    validations:
+      required: true
+  - type: textarea
+    id: entities
+    attributes:
+      label: Which signal goes to which entity
+      description: List the entity ids and domains (switch.*, select.*, number.*) and what each controls on the heat pump.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: pump_settings
+    attributes:
+      label: What to turn off on the pump
+      description: Any internal timer, schedule, or setting on the heat pump itself that must be turned off or adjusted.
+    validations:
+      required: false
+  - type: textarea
+    id: tested
+    attributes:
+      label: What the pump does when Home Assistant stops (tested by pulling the plug)
+      description: What happened when you pulled the plug or killed Home Assistant, how long until heat returned, and whether a repeated off restarted the timer. Include the test date.
+    validations:
+      required: true
+  - type: dropdown
+    id: permission
+    attributes:
+      label: May we print this recipe in the documentation?
+      options:
+        - "Yes, with my GitHub username"
+        - "Yes, without my name"
+        - "No"
+    validations:
+      required: true

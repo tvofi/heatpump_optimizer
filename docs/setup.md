@@ -352,3 +352,57 @@ The setup flow — including the finish-setup menu — runs when an entry is
 
 A second heat pump gets a second entry, added through the same flow as the
 first.
+
+## If Home Assistant stops
+
+At a normal stop (restart or shutdown), Home Assistant gives the integration a
+short window (at most 10 seconds inside Home Assistant's 20-second shutdown
+budget) to turn back on a power switch it had switched off. If you have entered
+**Switch auto-on timer (minutes)** (`heat_pump_switch_return_minutes`), a
+normal stop also lends the heat pump's mode and set-points back — including
+during a hot-water run — while keeping their holds on disk so the next start
+resumes cleanly.
+
+A crash, power cut, or lost network gives Home Assistant no time to run
+anything:
+
+- Without a timer on the switch, an off order stays until Home Assistant
+  returns.
+- With a timer on the switch and **Switch auto-on timer (minutes)** entered
+  (30–240 min; suggested 120; empty means none), the optimizer repeats its own
+  off order every quarter of that time once verified in two long pauses, and
+  lends the mode and set-points back before each off. If Home Assistant stops
+  suddenly, the switch turns itself back on after the remaining time.
+- A crash during a hot-water run still leaves the pump on hot water until Home
+  Assistant returns (unless the device itself resets the mode).
+- Heat curve offsets, mixing valve targets, compressor frequency limits, and
+  a heating circulation pump that is off in a pause keep their last value.
+- A disinfection switch turned on by the optimizer stays on after a crash in a
+  run.
+
+**What a relay or device recipe must do:** every `turn_off` of the `switch.*`
+entity Home Assistant sees restarts the timer; when the timer expires the
+contact closes without Home Assistant; and the entity reports the actual
+contact state, not the last order. A helper (`input_boolean`) in front of a
+relay never passes repeated off orders through and is not covered.
+
+All recipes below are taken from the makers' public documents and have **not
+been tried yet** by this project. Check the **If Home Assistant stops** rule on
+the **Set-up check** page in the options to verify your own switch across two
+long pauses.
+
+| Relay / device | Setting | What restarts it | Ends a person's own off | Status |
+|---|---|---|---|---|
+| Shelly, Gen 2 and later (order) | `toggle_after` seconds in `Switch.Set`, or `off,<seconds>` on MQTT `<prefix>/command/switch:<id>` (via a template switch whose state reads the Shelly entity) | Each order that carries it | No | Not tried yet |
+| Shelly, Gen 2 and later (device settings) | `auto_on`, `auto_on_delay` | Any off, including a push on the relay | Yes | Not tried yet |
+| Shelly, Gen 1 | `timer` seconds in the order, or `auto_on` in device settings | The order; any off | No; yes | Not tried yet |
+| Tasmota | `PulseTime<x>` 112–64900 (seconds + 100), with `PowerOnState 5` (inverted; unplug once after changing) | Any off (`Power<x>`) | Yes | Not tried yet |
+| ESPHome (timer) | A script in `mode: restart`: `delay`, then `switch.turn_on`, started by the switch's `on_turn_off` | Any off | Yes | Not tried yet |
+| ESPHome (lost contact) | `api.connected` with `state_subscription_only` in an `interval`; can also restore the mode select to heating | Home Assistant's absence | No | Not tried yet |
+| Z-Wave, Zooz ZEN15 (fw 1.6+) | Parameter 33, Auto-On Timer (0–99 min) | Any off | Yes | Not tried yet |
+| Zigbee, Tuya, others | Nothing established | — | — | Not tried yet |
+| Helper (`input_boolean`) in front of a relay | Never: unchanged state fires no event | — | — | Not covered |
+
+To share a wiring or timer setup you have tested yourself by pulling the plug,
+use the **Stop-safety recipe** issue template. Nothing is printed on this page
+without your explicit permission in that form.
