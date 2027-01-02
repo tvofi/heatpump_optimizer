@@ -91,7 +91,7 @@ index 539cf10481..a7956f9cc1 100644
  
  
 diff --git a/tests/env_drift.py b/tests/env_drift.py
-index c59ae7d802..e94adea9e3 100644
+index c59ae7d802..a1f6a9ee46 100644
 --- a/tests/env_drift.py
 +++ b/tests/env_drift.py
 @@ -68,14 +68,16 @@ A claim describes exactly ONE diff, and two rules keep it that way:
@@ -169,7 +169,28 @@ index c59ae7d802..e94adea9e3 100644
  CACHE_ENV_PREFIXES = (
      "NPY_", "NUMPY_", "SCIPY_",
      "OPENBLAS_", "MKL_", "OMP_", "NUMEXPR_", "VECLIB_", "BLIS_", "GOTOBLAS_",
-@@ -1448,7 +1452,10 @@ def _claimed_full_at(repo: str, ref: str, relpath: str) -> tuple[str | None, dic
+@@ -813,7 +817,7 @@ def capture_tree(root: str, out_path: str, everything: bool) -> None:
+         payloads["config_flow"] = golden.capture_config_flow()
+     else:
+         payloads = {n: golden.capture(n, golden.SCENARIOS[n]) for n in SENSITIVE}
+-    # The worker writes exactly one file, and its only caller passes a
++    # The worker writes exactly one file, and both its callers pass a
+     # path inside a tempfile.mkdtemp() directory. Refuse anything outside
+     # the system temp root so a mistyped or hostile --capture argument
+     # cannot turn the worker into an arbitrary-file writer.
+@@ -898,8 +902,9 @@ def may_drift_exempt_diffs(fixture: str, diffs: list[str]) -> list[str]:
+ # included, since their move is evidence the shape occurred here -- is stale
+ # like any claim nothing matched. Being a bare line, it is a claim in every
+ # other respect: it expires with `claims-for:`, is judged by the inherited and
+-# record-PR rules, excuses only when this branch wrote it, and is refused by
+-# the merge driver when both sides rewrote its line.
++# record-PR rules, and excuses only when this branch wrote it. The merge driver
++# keys it on the whole line before `#`. Two sides that rewrote it differently
++# leave two shapes, both kept; only reasons that differ are refused.
+ 
+ SHAPE_CLAIM_MARKER = "shape:"
+ _SHAPE_LINE = re.compile(r"shape:\s+(\S+)\s+(\S+)\s+->\s+(\S+)")
+@@ -1448,7 +1453,10 @@ def _claimed_full_at(repo: str, ref: str, relpath: str) -> tuple[str | None, dic
  
  
  def _may_drift(repo: str) -> dict[str, str]:
@@ -181,7 +202,7 @@ index c59ae7d802..e94adea9e3 100644
  
      An ordinary claim asserts "this scenario moved". For the five fixtures in
      ``SENSITIVE`` that assertion is not a property of the branch at all: they
-@@ -1485,7 +1492,7 @@ def _may_drift(repo: str) -> dict[str, str]:
+@@ -1485,7 +1493,7 @@ def _may_drift(repo: str) -> dict[str, str]:
      Written as comment lines (``# may-drift: <name> -- <reason>``) so that
      `_claimed`, which reads any non-comment line as a claim, is untouched --
      and so that the entries stay out of the inherited-claims comparison,
@@ -190,7 +211,7 @@ index c59ae7d802..e94adea9e3 100644
      claim about one release's diff, and it does not expire with VERSION.
      """
      path = os.path.join(repo, CLAIM_FILE)
-@@ -1522,12 +1529,10 @@ def may_drift_error(
+@@ -1522,12 +1530,10 @@ def may_drift_error(
      a real regression:
  
      * it may only name fixtures in ``MAY_DRIFT_ALLOWED``: the five in
@@ -207,7 +228,7 @@ index c59ae7d802..e94adea9e3 100644
      * a name cannot be both claimed and may-drift, because the two say
        different things about the same scenario and only one can be checked.
      """
-@@ -1612,8 +1617,8 @@ def claim_version_error(repo: str) -> str | None:
+@@ -1612,8 +1618,8 @@ def claim_version_error(repo: str) -> str | None:
      """Why the claim file is not stamped for this tree — None when it is.
  
      Public on purpose: tests/entities.py calls it too, so the rule holds in
@@ -218,7 +239,27 @@ index c59ae7d802..e94adea9e3 100644
      """
      version = _repo_version(repo)
      declared, _ = _claimed(repo)
-@@ -2542,8 +2547,9 @@ def record_pr_claims_error(
+@@ -1874,12 +1880,13 @@ def _union_comments(
+ ) -> list[str] | None:
+     """Three-way union of comment lines — theirs first, then ours.
+ 
+-    Comment lines assert nothing: ``_parse_claims`` reads only the first
+-    ``claims-for:`` out of them and ignores the rest, so keeping both sides
+-    is always sound. ``theirs`` leads so main's accumulated notes stay in
+-    their order and this branch's note lands last, which is the resolution
+-    every seat here wrote by hand. Union is safe *here* and nowhere else in
+-    this file — see ``merge_claim_file``.
++    It is for notes, which assert nothing, so keeping both sides is sound.
++    The caller decides the two comment lines that bear value one by one: the
++    ``claims-for:`` stamp and a ``may-drift`` entry (``_marker_key``,
++    ``merge_marker_decision``). ``theirs`` leads so main's accumulated notes
++    stay in their order and this branch's note lands last, which is the
++    resolution every seat here wrote by hand. Union is safe *here* and nowhere
++    else in this file — see ``merge_claim_file``.
+     """
+     with tempfile.TemporaryDirectory() as td:
+         paths = []
+@@ -2542,8 +2549,9 @@ def record_pr_claims_error(
      """Why a docs/roster three-dot changed a claim file — None when it did not.
  
      If the three-dot touches neither integration Python nor the bundled
@@ -230,7 +271,7 @@ index c59ae7d802..e94adea9e3 100644
  
      The rule used to be "both lists must be empty", and that is the same
      rule whenever the baseline claims nothing, which is why every existing
-@@ -2588,8 +2594,7 @@ def three_dot_files(repo: str, ref: str) -> list[str]:
+@@ -2588,8 +2596,7 @@ def three_dot_files(repo: str, ref: str) -> list[str]:
      ``stdout`` without ``returncode`` returned an EMPTY list for a failure and
      for a genuinely unchanged tree alike, and the caller reads empty as "no file
      needs a claim". Measured: a ref that RESOLVES but shares no history with
@@ -240,7 +281,7 @@ index c59ae7d802..e94adea9e3 100644
      ``git diff ref...HEAD`` exit 128 with "no merge base", and
      ``check_claims_hygiene`` then returned None, which is its all-clear.
      The caller's ``_rev`` guard does not cover it: ``_rev`` asks whether the ref
-@@ -2637,8 +2642,8 @@ def stale_claims_judged(repo: str, ref: str) -> bool:
+@@ -2637,8 +2644,8 @@ def stale_claims_judged(repo: str, ref: str) -> bool:
  #: never at column 0.
  RUNNER_CONDITIONAL_INSTANCE_MARKER = "996-instance:"
  
@@ -251,7 +292,7 @@ index c59ae7d802..e94adea9e3 100644
  #: valve_storage_small_tank, both seeded into the #996 thread as marker
  #: lines. The thread is the ledger; this constant is only the threshold.
  RUNNER_CONDITIONAL_REOPEN_AT = 3
-@@ -2654,9 +2659,10 @@ def branch_authored_stale_claims(
+@@ -2654,9 +2661,10 @@ def branch_authored_stale_claims(
      line: the line exists because the branch's own evidence expected drift,
      and this capture found none. A claim the baseline already carries --
      same name, same reason lines -- was written for another diff; that is
@@ -265,7 +306,7 @@ index c59ae7d802..e94adea9e3 100644
      rewritten claim (#1255's parse), so it counts as authored; a baseline
      with no claim file at all cannot have written any of them.
      """
-@@ -2955,9 +2961,9 @@ def main() -> int:
+@@ -2955,9 +2963,9 @@ def main() -> int:
  
      if len(sys.argv) >= 2 and sys.argv[1] == "--fixtures":
          # Levels 1-3 against the committed fixtures and nothing else: no
@@ -278,7 +319,7 @@ index c59ae7d802..e94adea9e3 100644
          repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
          rest = sys.argv[2:]
          return check_fixtures(repo, rest[0] if rest else None)
-@@ -3127,9 +3133,9 @@ def main() -> int:
+@@ -3127,9 +3135,9 @@ def main() -> int:
  
      tmp = tempfile.mkdtemp(prefix="env_drift_")
      # The worktree is built even on a hit: it costs a second or two against
@@ -292,10 +333,22 @@ index c59ae7d802..e94adea9e3 100644
      # These two are resolved a second or so apart -- long enough for a
      # `git fetch` in another worktree sharing this .git to move origin/main
 diff --git a/tests/gate_lock.py b/tests/gate_lock.py
-index 78f6107709..590da28e5c 100644
+index 78f6107709..492a31d2c8 100644
 --- a/tests/gate_lock.py
 +++ b/tests/gate_lock.py
-@@ -638,9 +638,10 @@ def _speed_scale() -> float:
+@@ -93,8 +93,9 @@ TICKET_PREFIX = "ticket-"
+ # of HEAVY_SLOTS slots, taken by `take_slot`, is that cap made mechanical.
+ #
+ # THE POOL IS ITS OWN LOCK DIR, `lock_dir/<POOL_DIRNAME>`, for two reasons. Its
+-# reclaim tests read `flock_available` and `_abandoned_hold` on the directory
+-# they reclaim in, and a pool sharing the single lease's directory would read
++# reclaim (`_free_slot`) reads `flock_available`, through `_orphaned`, on the
++# directory it reclaims in, and a pool sharing the single lease's directory
++# would read
+ # that lease's flock -- a stress run holding it would freeze every dead slot
+ # until expiry. And a shared directory would put the pool's waiters and the
+ # lease's waiters in one FIFO, so the oldest waiter for either resource would
+@@ -638,9 +639,10 @@ def _speed_scale() -> float:
  
  
  def wait_bound_for(scope_run: str) -> float:
@@ -309,7 +362,7 @@ index 78f6107709..590da28e5c 100644
      Scaled by ``host_probe.runner_speed_factor`` when ``HPO_PROBE_S`` is set."""
      scale = _speed_scale()
      try:
-@@ -1078,13 +1079,14 @@ def _recorded_seconds(script: str) -> float | None:
+@@ -1078,13 +1080,14 @@ def _recorded_seconds(script: str) -> float | None:
  
  
  def needs_lease(scope_run: str) -> str:
