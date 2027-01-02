@@ -33,3 +33,4 @@
 1798890368 CKPT commit 4 built, suites running snapshot 42e89ac44c72
 1798890494 HB alive
 1798890553 HB waits for done-self30
+1798890967 HB waits for done-features_plan.t4
