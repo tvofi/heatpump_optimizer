@@ -2887,7 +2887,7 @@ def _a6_order_free_checks(of) -> None:
 #: Each subtree :func:`_a6_kept_arm` removes, as the load at the base wrote it back.
 _A6_ABSENT = {
     "away override": {"active": False, "migrated_helpers": True, "return_time": None},
-    "comfort": {"configured_weight": 5.0, "evidence": 0.0, "history": [], "last_update": None,
+    "comfort": {"configured_weight": 5.0, "per_currency": True, "evidence": 0.0, "history": [], "last_update": None,
                 "learned_weight": 5.0, "overrides": 0},
     "days seen": [], "fuse advice": {}, "ledger months": {}, "month reports": {}, "score day": {},
     "tile overrides": None,

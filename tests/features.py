@@ -28613,7 +28613,6 @@ _HPO_SERVICE_MAP = {
     "diagnose_interval": "handle_diagnose_interval",
     "debug_collect": "handle_debug_collect",
     "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
-    "export_tuning_brief": "handle_export_tuning_brief", "suggest_settings": "handle_suggest_settings",
 }
 _hpo_hass = FakeHass()
 _asyncio.run(_ha_setup_component(_integ, _hpo_hass))
@@ -42504,8 +42503,6 @@ _ET_KEYS = {
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"}, "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
-    **{f"assistant_{k}": set() for k in ("entry_id_required", "brief_failed", "bad_format", "too_many")},  # R11-AI-SETUP-ASSISTANT-P2
-    **{f"assistant_{k}": set() for k in ("one_source", "ai_task_unavailable", "ai_task_failed")},  # R11-AI-SETUP-ASSISTANT-P3
 }
 
 
@@ -42583,7 +42580,7 @@ _GER_REQUIRED = {
     "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"},
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
-    "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"}, "suggest_settings": {"answer": "{}"},
+    "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"},
 }
 _ger_actions = sorted(_et_idle.services.async_services()[_DOMAIN])
 _ger_bad, _ger_unreached = [], []
@@ -42936,9 +42933,8 @@ _et_check(
 
 #: The keys no _et_check above drives, by the script that asserts them. A new key is driven above or named here.
 _ET_NOT_DRIVEN_HERE = set((
-    # assistant.py, boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
-    "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
-    "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
+    # boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
+    "block_length_needs_all boost_all_needs_block "
     "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout process_worker_killed "
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes tibber_fetch_failed_several_homes "
     # features_surface.py, config_flow_steps.py
@@ -85571,7 +85567,7 @@ with_config(_fd_ov, {"comfort_learning_enabled": True})
 _fd_ov._prices = [{"total": 1.0, "starts_at": "2099-01-01T00:00:00+00:00"}]
 _fd_ov_seen = []
 _fd_ov._comfort_learner = _FdNS(record_override=_fd_ov_seen.append,
-                                configured_weight=1.0, effective_weight=1.0)
+                                weight_in_force=lambda _learning: 1.0)
 _fd_dt.freeze(_FD_T0)
 _fd_ov.record_setpoint_override(22.0)
 _fd_dt.freeze(None)

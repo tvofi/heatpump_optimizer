@@ -451,6 +451,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, whole=_ESTIMATOR),
         "comfort/evidence": _R._replace(whole=_ESTIMATOR),
         "comfort/overrides": _COUNT._replace(whole=_ESTIMATOR), "comfort/last_update": _AT0,
+        "comfort/per_currency": _FLAG,
         # One override's row, as record_override writes it: kept or dropped whole.
         **{f"comfort/history/#/{k}": d._replace(whole="an unreadable cell drops its override's history row")
            for k, d in (("t", _AT), *((k, _R) for k in (
