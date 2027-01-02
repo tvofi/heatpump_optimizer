@@ -21094,6 +21094,26 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   check("and two circuits of 0.07 kW share a running step, where one of 0.05 kW shares none", /tt-shared/.test(shared(0.07, 0.07)) && !/tt-shared/.test(shared(0.07, 0.05)));
   check("the shared step's kW is written by the rule of its rows", /\b12 kW/.test(shared(6.05, 6)), shared(6.05, 6));
 
+  const drawing = (pairs) => {
+    const states = structuredClone(both);
+    states[DEFAULT_SPACE].attributes.forecast = times.map((t, i) => ({ t, price: 1, space_power: (pairs[i] || [0, 0])[0] }));
+    states[DEFAULT_DHW].attributes.forecast = times.map((t, i) => ({ t, price: 1, dhw_power: (pairs[i] || [0, 0])[1] }));
+    return build(states, { what_if: true });
+  };
+  const hatched = (pairs) => drawing(pairs).shadowRoot.innerHTML.includes('patternTransform="rotate(45)"');
+  check("the chart hatches a step two circuits of 0.07 kW share, and none where one draws 0.05 kW",
+    hatched([[0.07, 0.07], [0.07, 0.07]]) && !hatched([[0.07, 0.05], [0.07, 0.05]]));
+  const beside = drawing([[1, 0.07], [0, 0], [1, 1]]);
+  const box = { width: 900, height: 420, left: 0, top: 0 };
+  beside._onPointerMove({ clientX: (beside._plot.scaleX(first) / fn("VIEW_W")) * box.width, currentTarget: { getBoundingClientRect: () => box } });
+  const over = beside.shadowRoot.querySelector(".tooltip").innerHTML;
+  check("hovering hot water's 0.07 kW beside 1 kW of space does not explain it as idle", !!over && !/tt-why/.test(over), over);
+  const share = [[1, 0.07], [0, 0], [1, 0.07]].map(([space_power, dhw_power], i) => ({ t: times[i], price: 1, space_power, dhw_power }));
+  const idle = fn("idleWhyHtml")([{ field: "dhw_power", value: 0, t: Date.parse(times[1]) }], { dhw: share });
+  const clock = (i) => fn("fmtClock")(Date.parse(times[i]));
+  const ran = [fn("L")("why.coast_dhw", { from: clock(0), to: clock(1) }), fn("L")("why.next_dhw", { time: clock(2), price: fn("fmtPrice")(1), unit: "" })];
+  check("the last and next run of an idle circuit include a step where its share is 0.07 kW", ran.every((line) => idle.includes(fn("esc")(line))), idle);
+
   const days = ["mo", "tu-fr", "sa, su", "mo,", "monday", ""].map((w) => String(cardOwner("dayList")(w))).join("|");
   check("dayList: two-letter days, singly, in a list or as a span, and null for any other word", days === "mo|tu-fr|sa,su|null|null|null", days);
 
