@@ -228,6 +228,8 @@ def _entry_tasks():
 
 
 class _PaCoord:
+    plan_mode = property(lambda self: self._mode)
+
     def __init__(self, options, duties="dds-", flow=True, duty="control"):
         self.tasks = _entry_tasks()
         self.hass = FakeHass({
@@ -535,6 +537,8 @@ _FB_LIMITS = ("sensor.fb_low_limit", "sensor.fb_high_limit")
 class _FbCoord:
     """The published surface the arbiter reads, with the meter and defrost
     flag the simulation sets each pass."""
+
+    plan_mode = property(lambda self: self._mode)
 
     def __init__(self, *, unit="return", power_entity=True, feedback=None, lift=0.5,
                  ceiling=32.0, plan_kw=0.53, step=0.1, mode=None, limits=(None, None)):

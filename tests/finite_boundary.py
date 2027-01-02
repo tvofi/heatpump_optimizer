@@ -466,6 +466,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(coord._legionella.async_save())
     try:
         from heatpump_optimizer import boost, away
+        boost.held_for(coord).book.put(boost.wishes.Wish("away", "house", None, _dt.datetime(2026, 1, 1, 12, tzinfo=_dt.timezone.utc)))
         run(boost.persist(coord))
         run(away.persist_override(coord, coord._away_state))
         run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
@@ -1625,8 +1626,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     boost.held_for(coord).set("dhw", True, _A4_NOW)
     run(boost.persist(coord))
     away = importlib.import_module("heatpump_optimizer.away")
-    coord._away_state.override_active = True
-    coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
+    coord._away_state.next_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
     # Both hybrid flags off their defaults, so a loader keeping either default is seen.
     run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
@@ -2865,7 +2865,7 @@ def _a6_order_free_checks(of) -> None:
 
 #: Each subtree :func:`_a6_kept_arm` removes, as the load at the base wrote it back.
 _A6_ABSENT = {
-    "away override": {"active": False, "migrated_helpers": True, "return_time": None},
+    "away override": {"active": False, "migrated_helpers": True, "return_time": None, "wish": True},
     "comfort": {"configured_weight": 5.0, "per_currency": True, "evidence": 0.0, "history": [], "last_update": None,
                 "learned_weight": 5.0, "overrides": 0},
     "days seen": [], "fuse advice": {}, "ledger months": {}, "month reports": {}, "score day": {},
@@ -3411,7 +3411,7 @@ def _load_admission_arm(by_name) -> None:
         _storage._DISK[prefix + "boost"] = json.dumps({"ignore_extheat_block": word})
         _storage._DISK[prefix + "snapshots"] = json.dumps({"drift_inputs_healthy": word, "alarmed": word})
         _storage._DISK[_so._OFFER_STORE_KEY] = json.dumps(dict.fromkeys(("install_declined", "connect_offered", "connect_declined"), word))
-        await _aw.restore_override(coord, lambda p: adopted.update(p) or _aw.apply_override_payload(_aw.AwayState(), p), {}, lambda _e: (None, {}))
+        await _aw.restore_override(coord, lambda p: adopted.update(p) or _aw.apply_override_payload(coord, _aw.AwayState(), p), {}, lambda _e: (None, {}))
         await _bo.restore(coord)
         await coord._async_load_snapshots()
         offer = await _so.load_offer_state(coord.hass)
@@ -3915,7 +3915,7 @@ def _boundary_notes_arm(by_name) -> None:
 
     def _late(name, doc):
         return ["/".join(map(str, p)) for p, d, v in _epochs(name, doc)
-                if any(c * d.epoch_s > t0.timestamp() for c in _cells(v))]
+                if any(c * d.epoch_s > t0.timestamp() + 3600.0 * d.ahead_h for c in _cells(v))]
 
     original = QuarantiningStore.async_load
 
@@ -3970,8 +3970,8 @@ def _boundary_notes_arm(by_name) -> None:
                 got, disk = _run(name, key, doc)
                 late += [f"{name}:{p}" for p in _late(name, got)]
                 # Each reads as the clock in its own unit: seconds, or minutes.
-                late += [f"{name}:{'/'.join(map(str, p))}={v}" for p, _d, v in _epochs(name, got)
-                         if not all(int(c) in (int(t0.timestamp()), int(t0.timestamp() // 60)) for c in _cells(v))]
+                late += [f"{name}:{'/'.join(map(str, p))}={v}" for p, d, v in _epochs(name, got)
+                         if not d.ahead_h and not all(int(c) in (int(t0.timestamp()), int(t0.timestamp() // 60)) for c in _cells(v))]
                 unsaved += [f"{name}:{p}" for p in _late(name, disk)]
             iso = _with_instants(healthy, far, _dt.timezone.utc)
             if name not in LEAD_OPT_OUTS:
@@ -4021,6 +4021,7 @@ def _boundary_notes_arm(by_name) -> None:
     unset = seconds._replace(ahead_unset=True)
     rules = [
         (seconds, now + 5.0, now), (seconds, int(now) + 5, int(now)), (seconds, now - 5.0, now - 5.0), (seconds, True, True),
+        (seconds._replace(ahead_h=1.0), now + 9000.0, now + 3600.0), (seconds._replace(ahead_h=1.0), now + 3599.0, now + 3599.0),
         (seconds, None, None), (unset, now + 5.0, None), (unset, now, now), (unset, now - 5.0, now - 5.0),
         (_store_schema.Domain("instant"), "2026-06-01T12:00:00Z", "2026-06-01T12:00:00Z"),
         (_store_schema.Domain("instant"), "2026-06-01T12:00:01Z", "2026-06-01T12:00:00+00:00"),

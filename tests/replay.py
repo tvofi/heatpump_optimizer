@@ -4215,10 +4215,10 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         # so the solve's comfort is untouched.
         from heatpump_optimizer import away as away_mode
 
-        away_mode.expire_override = lambda active, ret, now: (True, now + timedelta(hours=12))
         real_resolve = away_mode.resolve
 
         def resolve(config, **kw):
+            kw.update(override_active=True, override_return_time=kw["now"] + timedelta(hours=12))
             orig = kw["comfort_at"]
             kw["comfort_at"] = lambda t: orig(t) + 2.0
             return real_resolve(config, **kw)

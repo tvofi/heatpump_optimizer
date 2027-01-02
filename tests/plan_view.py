@@ -206,7 +206,7 @@ views["savings"] = {
 # inputs with the climate's own verdict.
 import homeassistant.util.dt as _sp_dt
 from datetime import timedelta, timezone
-from harness import FakeHass, FakeState
+from harness import FakeHass, FakeState, hold_wish
 from heatpump_optimizer import boost as _sp_boost
 from heatpump_optimizer.climate import HeatPumpOptimizerClimate
 from heatpump_optimizer.const import MODE_COMFORT
@@ -247,9 +247,9 @@ def _sp_publish(minutes, recut=True):
 _sp_rows = {"solve instant, step 0 off": (_sp_publish(5), ("idle", False, False)),
             "past the boundary, step 1 on": (_sp_publish(20), ("heating", True, False)),
             "past the next boundary, off again": (_sp_publish(35), ("idle", False, False))}
-_sp_boost.held_for(_sp_coord).until[_sp_boost.CHANNEL_SPACE] = _SP_T0 + timedelta(hours=3)
+hold_wish(_sp_boost.held_for(_sp_coord), _sp_boost.CHANNEL_SPACE, _SP_T0 + timedelta(hours=3), hours=3.0)
 _sp_rows["space boost on an off step"] = (_sp_publish(40), ("heating", True, False))
-_sp_boost.held_for(_sp_coord).until.clear()
+_sp_boost.held_for(_sp_coord).book.held.clear()
 _sp_rows["hot-water step"] = (_sp_publish(65), ("heating", False, True))
 _sp_coord._mode = MODE_COMFORT
 _sp_boost.adopt_plan(_sp_coord, _sp_coord._fixed_mode_action())

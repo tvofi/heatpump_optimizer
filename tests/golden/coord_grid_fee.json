@@ -328,6 +328,7 @@
   "measured_power_available": false,
   "min_temperature": 17.0,
   "mode": "auto",
+  "mode_in_force": "auto",
   "optimization_status": "not_run",
   "outage_recovery_active": false,
   "outdoor_forecast_temperature": -5.0,

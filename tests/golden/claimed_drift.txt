@@ -74,6 +74,14 @@
 # the two assistant pages are gone and both menus that offered them are one
 # entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
 config_flow  # the assistant pages and their two menu entries are removed
+# R13-TIMED-WISH: each coordinator payload gains one leaf, `mode_in_force`: the mode
+# that runs, beside the chosen `mode`. With no wish held the two are alike. No float moves.
+coord_all_features  # the payload gains mode_in_force, the mode that runs
+coord_dhw  # the payload gains mode_in_force, the mode that runs
+coord_grid_fee  # the payload gains mode_in_force, the mode that runs
+coord_minimal  # the payload gains mode_in_force, the mode that runs
+coord_pv_forecast_sensor  # the payload gains mode_in_force, the mode that runs
+coord_two_zone  # the payload gains mode_in_force, the mode that runs
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum

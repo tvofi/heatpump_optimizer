@@ -363,7 +363,7 @@ def _bb_displace(asked):
         sent.append(displace)
 
     house = _bb_ns(_ctx=_bb_ns(_config=_bb_ns(curve_learning_enabled=False)), _ecl110_displace_min=-5.0, _ecl110_displace_max=5.0, _current_action=None,
-                   hass=None, entry=None, _mode="auto", _entry_released=False)
+                   hass=None, entry=None, plan_mode="auto", _entry_released=False)
     with _BrSwap(_br_co.heat_curve, ecl110_legacy_payload=lambda *_args: {}, publish=publish):
         _br_at_noon(lambda: _bb_co.async_publish_ecl110_command(house, asked, True))
     return sent
@@ -878,6 +878,20 @@ R.check(
     "the same tick writes neither the supply nor the frequency, and the supply stays off",
     all(r[0]["switch.hp"] == "off" and r[1][:2] == [0, 0] for r in _fh_hung_null), f"{_fh_hung_null!r}",
 )
+
+
+def _fh_last(err):
+    async def _before(c, _now):
+        c.last_update_success, c.last_exception = False, err
+    return _before
+
+
+_fh_refused = {type(e).__name__: _asyncio.run(_fh_hung_scn(in_flight=False, before=_fh_last(e))) for e in (_OU_AuthFailed("token"), _fh_update_failed("no price"))}
+R.check(
+    "... a refused sign-in, after which Home Assistant starts no cycle: the minute tick hands the stale plan's supply, frequency and valve back; "
+    "null: after any other failed cycle the next one does",
+    [(r[0]["switch.hp"], r[1][:3]) for r in _fh_refused.values()] == [("on", [1, 1, 1]), ("off", [0, 0, 0])], f"{_fh_refused!r}",
+)
 _fh_hung_off = [_asyncio.run(_fh_hung_scn("displace", stale=False, off=True, ticks=n))[0]["switch.hp"] for n in (0, 2)]
 R.check(
     "... an Off waiting behind a displace command that never returns leaves the supply off; the minute tick passes the "
@@ -961,12 +975,12 @@ async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False, off=False, p
         for m in [_MODE_OFF] * off + [mode] * (mode is not None):
             await c.async_set_mode(m, refresh=False)
             if m == _MODE_OFF:
-                _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action(), m)
+                _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
                 await c._actuate_plan()
         if pause is not None:
             dhw = _LG_PINS.PIN_OFF if pause == "both" else None
             row = _LG_PINS.apply_fixed_pin(c._fixed_mode_action(), _LG_PINS.FixedPins(_LG_PINS.PIN_OFF, dhw, dhw is None), 0.0, 2.0)
-            _fh_coordinator.boost.adopt_plan(c, row, mode)
+            _fh_coordinator.boost.adopt_plan(c, row)
             await c._actuate_plan()
         await _start(c._async_update_data())
         if hung:
@@ -1003,6 +1017,8 @@ for _lg_name, _lg_got, _lg_want in (
     ("#5817: behind a cycle that never returns, Comfort chosen on a stale plan: the minute tick brings the switch on",
      _lg(_LG_COMFORT, frost=False, hung=True), (_LG_OWN, False, False)),
     ("#5817: ... Off and then Comfort chosen: the tick ends the hold", _lg(_LG_COMFORT, off=True, hung=True), (_LG_OWN, False, True)),
+    ("... null control: Economy chosen on a plan five minutes old lets nothing go, the two share a plan",
+     _lg("economy", frost=False, stale=False), (("off", "DHW (Hot Water)", "25"), False, False)),
     ("... null control: on a plan five minutes old the tick lets nothing go",
      _lg(_LG_COMFORT, frost=False, stale=False, hung=True), (("off", "DHW (Hot Water)", "25"), False, False)),
 ):
@@ -1017,8 +1033,10 @@ async def _lg_gone_scn(mode, adopted):
     c._last_optimization = _fh_dt.now() - timedelta(hours=10)
     if adopted is not None:
         c._mode = adopted
-        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action(), adopted)
+        await c._mode_moved()
+        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action())
     c._mode = mode
+    await c._mode_moved()
     return _fh_coordinator._plan_let_go(c)
 
 
@@ -1031,12 +1049,11 @@ R.check(
 
 
 async def _lg_base_scn(way):
-    """The mode the base is noted under: after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
+    """Whether a plan is owed once Comfort is chosen, and after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
     c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
     await _r11ar_drive(c)
-    c._pipeline.effects.adopt(c._current_action, _R11AR_T0)
-    plan = _fh_coordinator.boost.base_mode(c)
     await c.async_set_mode(_LG_COMFORT, refresh=False)
+    chosen = _fh_coordinator.boost.held_for(c).owes_plan
 
     async def _reads():
         if way == "failed":
@@ -1047,13 +1064,13 @@ async def _lg_base_scn(way):
         c._pipeline.effects.fixed_mode() if way == "solve" else await c._async_update_data()
     except _fh_update_failed:
         pass
-    return plan, _fh_coordinator.boost.base_mode(c)
+    return chosen, _fh_coordinator.boost.held_for(c).owes_plan
 
 
 _lg_bases = {w: _asyncio.run(_lg_base_scn(w)) for w in ("cycle", "solve", "failed")}
 R.check(
-    "#5817: a plan's action is noted under no fixed mode, and Comfort's own under Comfort on each way it is adopted",
-    _lg_bases == dict.fromkeys(("cycle", "solve", "failed"), (None, _LG_COMFORT)), f"{_lg_bases!r}",
+    "#5817: Comfort chosen owes the plan in hand no more time, and each way its own action is adopted pays that",
+    _lg_bases == dict.fromkeys(("cycle", "solve", "failed"), (True, False)), f"{_lg_bases!r}",
 )
 _lg_calls = []
 _fh_coordinator.frost_hold.let_go(_fh_coordinator.pump_arbiter.ArbiterState(), lambda: _lg_calls.append(1), True)
