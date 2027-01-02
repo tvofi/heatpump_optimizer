@@ -26,7 +26,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from collections.abc import Awaitable, Mapping
+from collections.abc import Awaitable
 from typing import Any, Callable
 
 import numpy as np
@@ -35,10 +35,7 @@ import numpy as np
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
 from .const import (
-    CONF_COMPRESSOR_FREQ_ENTITY,
-    CONF_FREQ_CONTROL_MODE,
-    FREQ_MODE_CONTROL as FREQ_MODE_CONTROL,
-    FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
+    CONF_COMPRESSOR_FREQ_ENTITY, FREQ_MODE_CONTROL as FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
     finite_float,
 )
 from .entry_config import EntryConfig
@@ -98,31 +95,6 @@ def mode_in_force(config: Any, stood_down: bool) -> str:
             and not stood_down and not stands_down_on_off(config)):
         return FREQ_MODE_CONTROL
     return FREQ_MODE_OBSERVE
-
-
-def mode_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
-    """The refusals of a page that saves the frequency mode: only a number
-    entity can be written, and only on a compressor that modulates; a sensor
-    alone observes."""
-    merged = {**current, **submit}
-    cfg = EntryConfig.from_mapping(merged)
-    if cfg.freq_control_mode != FREQ_MODE_CONTROL:
-        return {}
-    if not cfg.compressor_freq_entity:
-        return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}
-    if stands_down_on_off(merged):
-        return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_modulating"}
-    return {}
-
-
-def modulation_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
-    """The refusal of a page that saves the compressor's modulation, when this
-    save is what declares it on/off under frequency control. It refuses the
-    page, not a field: the pair's other half is on another page. A pair
-    already stored only observes, and does not block another edit."""
-    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):
-        return {"base": "freq_control_needs_modulating"}
-    return {}
 
 
 def defrost_interval(defrosting: bool | None) -> bool:

@@ -148,7 +148,13 @@ async def load_translations(hass: HomeAssistant, flow_type: str) -> dict[str, st
 
 #: What the errors naming a field and its range read, and the form errors that do.
 REFUSED_PLACEHOLDER: Final = "refused_fields"
-_NAMING_ERRORS: Final = frozenset({"stored_value_out_of_range", "scenario_invalid_number"})
+_NAMING_ERRORS: Final = frozenset({
+    "stored_value_out_of_range", "scenario_invalid_number", "min_above_target", "max_below_target", "night_above_day",
+    "day_window_empty", "comfort_outside_band", "night_below_limit", "min_power_above_max", "freq_min_not_below_max",
+})
+#: The errors that send the user to another page, which each names by its own title (D4-s2-08): ``{page}``.
+PAGE_PLACEHOLDER: Final = "page"
+_PAGE_ERRORS: Final[Mapping[str, str]] = {"freq_control_needs_modulating": "thermal_model"}
 
 
 def named_range(label: str, low: float | None = None, high: float | None = None, unit: str | None = None,
@@ -163,24 +169,38 @@ def named_range(label: str, low: float | None = None, high: float | None = None,
     return f"{label} ({accepts} {unit})" if unit else f"{label} ({accepts})"
 
 
-def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: Mapping[str, str]
-                   ) -> dict[str, str]:
-    """The placeholder naming each field of ``schema`` a ``_NAMING_ERRORS`` code
-    refuses, by label and declared range (D4-s2-04); empty when none does.
+def _named_field(label: str, widget: Any, accepted: tuple[float | None, float | None]) -> str:
+    """A field as an error names it, its own range narrowed to ``accepted``."""
+    bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
+    lows = [low for low in (bounds.get("min"), accepted[0]) if low is not None]
+    highs = [high for high in (bounds.get("max"), accepted[1]) if high is not None]
+    return named_range(label, max(lows, default=None), min(highs, default=None), bounds.get("unit_of_measurement"))
+
+
+def refused_fields(flow: Any, step_id: str | None, schema: vol.Schema, errors: Mapping[str, str],
+                   accepted: Mapping[str, tuple[float | None, float | None]]) -> dict[str, str]:
+    """The placeholders of a refusal: each field of ``schema`` a ``_NAMING_ERRORS`` code refuses, by label and by the
+    range it takes (D4-s2-04), and the page another setting stands on; empty when neither is asked for.
+
+    The range is the field's own, narrowed to ``accepted`` where another setting bounds it (#4423).
 
     A form is shown from a callback, so the labels are the ones already
     loaded for the server language; a label not loaded yet reads as its key.
     """
     flow_type = "options" if isinstance(flow, OptionsFlow) else "config"
-    named: list[str] = []
-    for section, marker, widget in _fields(schema):
-        if errors.get(key := str(marker)) not in _NAMING_ERRORS:
-            continue
-        label = field_label(async_get_cached_translations(
-            flow.hass, flow.hass.config.language, flow_type, DOMAIN), step_id, section, key, flow_type)
-        bounds = widget.config if isinstance(widget, selector.NumberSelector) else {}
-        named.append(named_range(label, bounds.get("min"), bounds.get("max"), bounds.get("unit_of_measurement")))
-    return {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
+    pages = {_PAGE_ERRORS[code] for code in errors.values() if code in _PAGE_ERRORS}
+    words = async_get_cached_translations(flow.hass, flow.hass.config.language, flow_type, DOMAIN)
+    named = [
+        _named_field(
+            field_label(words, step_id, section, key, flow_type), widget,
+            (None, None) if errors[key] == "stored_value_out_of_range" else accepted.get(key, (None, None)))
+        for section, marker, widget in schema_fields(schema)
+        if errors.get(key := str(marker)) in _NAMING_ERRORS
+    ]
+    found = {REFUSED_PLACEHOLDER: ", ".join(named)} if named else {}
+    for page in pages:
+        found[PAGE_PLACEHOLDER] = words.get(f"component.{DOMAIN}.{flow_type}.step.{page}.title") or page
+    return found
 
 
 async def translated_menu(
@@ -199,14 +219,14 @@ async def translated_menu(
     return {entry: translations.get(f"{prefix}{entry}") or label for entry, label in labels.items()}
 
 
-def _fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
+def schema_fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
     """``(section, marker, widget)`` per field of a page schema, in render
     order; the after-save choice is flow control, not a setting."""
     out: list[tuple[str | None, Any, Any]] = []
     for marker, value in schema.schema.items():
         inner = getattr(value, "schema", None)
         if isinstance(inner, vol.Schema):
-            out.extend((str(marker), leaf, widget) for _none, leaf, widget in _fields(inner))
+            out.extend((str(marker), leaf, widget) for _none, leaf, widget in schema_fields(inner))
         elif str(marker) != CONF_AFTER_SAVE:
             out.append((None, marker, value))
     return out
@@ -267,7 +287,7 @@ def index(
     for page in pages:
         step = f"{base}{page.step}."
         title = translations.get(f"{step}title") or page.label
-        for section, marker, widget in _fields(schema_of(page.step, current, hass)):
+        for section, marker, widget in schema_fields(schema_of(page.step, current, hass)):
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
             found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,

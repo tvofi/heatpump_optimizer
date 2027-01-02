@@ -8,7 +8,7 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
@@ -176,7 +176,7 @@ def note_price_outage(
     """
     bridged = bool(covering)
     if cycles > 1:
-        _LOGGER.debug("Tibber still failing (%s)", reason)
+        _LOGGER.debug("Prices still failing (%s)", reason)
     elif bridged:
         _LOGGER.warning("%s; planning on the last published prices", reason)
     else:
@@ -193,9 +193,9 @@ def log_price_recovered(cycles: int | None, bridged: bool) -> None:
     if not cycles:
         return
     if bridged:
-        _LOGGER.info("Tibber prices recovered after %d failed cycle(s)", cycles)
+        _LOGGER.info("Prices recovered after %d failed cycle(s)", cycles)
     else:
-        _LOGGER.debug("Tibber prices recovered after %d failed cycle(s)", cycles)
+        _LOGGER.debug("Prices recovered after %d failed cycle(s)", cycles)
 
 
 def sync_combi_store_issue(
@@ -211,6 +211,16 @@ def sync_combi_store_issue(
         data={"entry_id": entry_id} if entry_id is not None else None,
         entry_id=entry_id,
     )
+
+
+def sync_setting_faults(hass: Any, entry_id: str, standing: Mapping[str, bool]) -> None:
+    """Raise or clear the notice of each fault the stored settings hold (``setting_rules.standing``).
+
+    Each id carries the entry and names no holder: every saved option reloads the entry, and :func:`release` would
+    drop the id and with it the user's "ignored". A start clears what was mended, a removal all of them.
+    """
+    for fault, held in standing.items():
+        set_issue(hass, f"setting_{fault}_{entry_id}", held, translation_key=f"setting_{fault}")
 
 
 #: Shortened plans in a row before the notice: a day of them at the default interval.

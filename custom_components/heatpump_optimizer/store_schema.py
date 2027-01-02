@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, NamedTuple
 
 from . import const as c
-from .comfort_learning import COMFORT_WEIGHT_MAX, COMFORT_WEIGHT_MIN
+from .comfort_learning import COMFORT_WEIGHT_MIN
 from .curve_learning import BIAS_MAX, BIAS_MIN
 from .emitter_learning import SCALE_MAX, SCALE_MIN, START_MAX, START_MIN
 from .draw_range import ASK_FOLLOWS, ASK_IGNORED, ASK_PENDING, MAP_COLUMNS, RUNNING_FLOOR_KW
@@ -302,10 +302,15 @@ _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
 #: The sensors learned evidence is fitted on.
 _LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
+#: The highest comfort weight a version before the learner took the settings' own range could store. Admitted, so an
+#: upgrade keeps the evidence; ``ComfortLearner.from_dict`` clips the weight itself.
+_COMFORT_WEIGHT_STORED_MAX = 40.0
 
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
 
+_EMITTER_TOTAL = Domain("real", 0.0, whole=_EMITTERS)
+_PAIR_COUNT = Domain("int", 0, whole=_PAIR)
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
         "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
@@ -401,9 +406,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_output/seed_position": _POSITION,
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
-        "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
-        "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
-        "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_sum": _EMITTER_TOTAL,
+        "emitter_output/excess_weight": _EMITTER_TOTAL,
+        "emitter_output/excess_max": _EMITTER_TOTAL,
         **{f"emitter_output/{k}": Domain("choice", choices=(True, False), whole=_EMITTERS, unread="written True on save; _load_learner drops unconfirmed unmetered records" if k == "pump_off_confirmed" else "")
            for k in ("states_disagree", "seeded_from_evidence", "pump_off_confirmed")},
         "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
@@ -419,8 +424,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "price_model": {
         "model/shapes/#/#": Domain("real", 1 / _SHAPE, _SHAPE, whole=_ROW),
         "model/quarter_factors/#/#": Domain("real", 1 / _QUARTER, _QUARTER, whole=_ROW),
-        "model/days/#": Domain("int", 0, whole=_PAIR),
-        "model/quarter_days/#": Domain("int", 0, whole=_PAIR),
+        "model/days/#": _PAIR_COUNT,
+        "model/quarter_days/#": _PAIR_COUNT,
         "model/residual_var/#/#": Domain("real", 0.0, RESIDUAL_VAR_MAX, whole=_PAIR),
         # Sets of day keys: PriceShapeLearner.restore drops an unreadable day alone.
         **{f"{k}/#": _DAY._replace(order_free="_newest_days reads the days as a set, ranked by date")
@@ -445,10 +450,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "peaks/window_factor": Domain("real", 0.0, 1.0, whole=_WINDOW),
         # The stored configured weight keys the estimator: unreadable or since
         # changed, the estimator restarts.
-        "comfort/configured_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, unread=(
+        "comfort/configured_weight": Domain("real", COMFORT_WEIGHT_MIN, _COMFORT_WEIGHT_STORED_MAX, unread=(
             "the configured weight is the options' on every load (ComfortLearner.from_dict)"),
             whole="the configured weight keys the comfort estimator: unreadable, the estimator restarts"),
-        "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, whole=_ESTIMATOR),
+        "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, _COMFORT_WEIGHT_STORED_MAX, whole=_ESTIMATOR),
         "comfort/evidence": _R._replace(whole=_ESTIMATOR),
         "comfort/overrides": _COUNT._replace(whole=_ESTIMATOR), "comfort/last_update": _AT0,
         # One override's row, as record_override writes it: kept or dropped whole.

@@ -20,9 +20,16 @@ APPLY_STEP = "setup_check_apply"
 #: The page that asks the building questions, the emitters among them, and the one that asks what is on the power meter.
 _BUILDING, _METER = "building_preset", "entities_pump"
 _STATES = (setup_check.QUESTION, setup_check.FITS, setup_check.UNCHECKED)
-_CONFIRM_SCHEMA = vol.Schema({vol.Required("confirm", default=False): selector.BooleanSelector()})
 _Validate = Callable[[dict[str, Any], dict[str, Any]], tuple[dict[str, str], dict[str, Any]]]
 _NOTE_REFUSALS = frozenset({"transient_ceiling_cap", "out_of_widget_range", "still_learning", "cop_unmeasured", "scale_at_limit"})
+
+
+def confirm_field() -> dict[Any, Any]:
+    """The explicit confirmation a form asks for before it acts."""
+    return {vol.Required("confirm", default=False): selector.BooleanSelector()}
+
+
+_CONFIRM_SCHEMA = vol.Schema(confirm_field())
 
 
 async def proposals(hass: HomeAssistant, proposed: Mapping[str, str]) -> str:
@@ -90,13 +97,13 @@ def _suggestion_lines(
     """Render actionable and status-only suggestions in the user's words."""
     rows = []
     for item in suggestions:
-        value = setup_check.format_figure(item.measured, item.step, item.unit)
+        value = setup_check.format_figure(item.measured, item.rounding, item.unit)
         label = labels.get(item.key, item.key)
         source = notes.get(item.source, item.source)
         detail = (
             errors.get(item.why_refused) or notes.get(item.why_refused, item.why_refused)
             if item.why_refused
-            else notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.step, item.unit)
+            else notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.rounding, item.unit)
         )
         rows.append(f"- {label}: {value} ({source}; {detail})")
     return "\n".join(rows) or "-"
@@ -119,7 +126,7 @@ async def _shown(
     shown["suggestions"] = _suggestion_lines(suggestions, labels, errors, notes)
     template = notes.get("take_over", "Use {value} for {setting}")
     actions = {
-        f"take_over_{item.key}": template.format(value=setup_check.format_figure(item.measured, item.step, item.unit), setting=labels.get(item.key, item.key))
+        f"take_over_{item.key}": template.format(value=setup_check.format_figure(item.measured, item.rounding, item.unit), setting=labels.get(item.key, item.key))
         for item in suggestions if not item.why_refused
     }
     return shown, actions
@@ -165,8 +172,8 @@ async def _apply_placeholders(
     disarm = notes.get("preset_disarm_note", "") if item.key == const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT and preset_on else ""
     return {
         "setting": labels.get(item.key, item.key),
-        "measured": setup_check.format_figure(item.measured, item.step, item.unit).removesuffix(f" {item.unit}"),
-        "entered": notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.step, item.unit),
+        "measured": setup_check.format_figure(item.measured, item.rounding, item.unit).removesuffix(f" {item.unit}"),
+        "entered": notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.rounding, item.unit),
         "unit": item.unit,
         "source": notes.get(item.source, item.source),
         "note": f"\n{disarm}" if disarm else "",
@@ -242,5 +249,5 @@ def bind_steps(cls: type[Any], nodes: Sequence[Any], fields: Sequence[Any], vali
     """Attach the set-up check, confirm step, and all four ``take_over_<key>`` steps to ``cls``."""
     cls.async_step_setup_check = check_step(nodes, fields, validate)
     cls.async_step_setup_check_apply = apply_step(nodes, validate)
-    for key in setup_check.SUGGESTED_SPECS:
+    for key in setup_check.SUGGESTED_KEYS:
         setattr(cls, f"async_step_take_over_{key}", take_over_step(key, nodes, validate))

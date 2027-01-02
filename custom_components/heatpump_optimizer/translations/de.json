@@ -283,8 +283,8 @@
           "heat_pump_fault_entity": "Optional. Ein, solange die Wärmepumpe eine Störung meldet. Der Optimierer pausiert sein Lernen, solange sie ein ist. Ohne eine Störungstext-Entität werden Beginn und Ende jeder Störung für Diagnose herunterladen gespeichert, bei einem numerischen Wert mit dem Code in Hex. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist."
         },
         "sections": {
-          "indoor": {
-            "name": "Raumtemperaturen",
+          "temperatures": {
+            "name": "Innen- und Außentemperatur",
             "data": {
               "indoor_temp_entity": "Innentemperatursensor",
               "outdoor_temp_entity": "Außentemperatursensor"
@@ -359,7 +359,9 @@
           "building_foundation": "Fundament",
           "heated_area_m2": "Beheizte Wohnfläche",
           "upper_floor_emitter": "Heizung im Obergeschoss",
-          "lower_floor_emitter": "Heizung im Untergeschoss"
+          "lower_floor_emitter": "Heizung im Untergeschoss",
+          "combi_store": "Kombispeicher (gemeinsamer Speicher für Heizung und Warmwasser)",
+          "mixing_valve_mode": "Mischventil"
         },
         "data_description": {
           "two_zone": "Ein bei einem Haus mit zwei getrennt beheizten Etagen, aus bei einer. Bei einem Zwei-Zonen-Haus kann der Optimierer das per Estrich beheizte Untergeschoss gegen das Obergeschoss abwägen.",
@@ -374,7 +376,9 @@
           "building_foundation": "Ein Kriechkeller erhöht den Wärmeverlust; ein beheizter Keller vergrößert sowohl die Verlustfläche als auch die thermische Masse.",
           "heated_area_m2": "Alles wird hiermit skaliert, daher lohnt es sich, diese Zahl möglichst genau anzugeben.",
           "upper_floor_emitter": "Heizkörper reagieren in Minuten, Fußbodenheizung in Stunden. Wird nur für ein Zwei-Zonen-Haus verwendet; dort legt sie den Wärmespeicher des Obergeschosses fest und wie dessen Wärme abgegeben wird. Ein Haus mit einer Zone wird allein aus der Heizungsangabe der unteren Etage modelliert.",
-          "lower_floor_emitter": "Ein beheizter Estrich ist ein großer Speicher, der aktiv aufgeladen wird. Dadurch ist Vorheizen sowohl wertvoller als auch notwendiger."
+          "lower_floor_emitter": "Ein beheizter Estrich ist ein großer Speicher, der aktiv aufgeladen wird. Dadurch ist Vorheizen sowohl wertvoller als auch notwendiger.",
+          "combi_store": "Für einen Speicher, der Heizung und Warmwasser versorgt. Ist das Wasser oben deutlich wärmer als unten, meist um mehr als 10 Grad? Ja: Warmwasser wird oben und Heizungswasser unten geplant. Kein deutlicher Unterschied: Eine Warmwasserladung erwärmt auch den unteren Teil. Tank-in-Tank: ein kleinerer Warmwasserspeicher im größeren. Zwei getrennte Speicher: kein Kombispeicher. Ein Kombispeicher erfordert ein drosselndes Mischventil, mindestens 100 L in seinen beiden Teilen zusammen, eingeschaltetes Warmwasser und keine Holzheizschlange am Warmwasser.",
+          "mixing_valve_mode": "Ein Ventil zwischen Speicher und Heizung. Wähle hier für jedes Ventil „Von Hand eingestellt“. Ein Ventil, das der Optimierer liest oder steuert, wählst du später auf der Seite Heizsystem und Wärmespeicher, wo seine Entität genannt wird."
         }
       },
       "setup_overview": {
@@ -465,13 +469,13 @@
       "silent_mode_fraction_uncapped": "Ein übernommener Flüstermodus-Zeitplan braucht eine im Flüstermodus beibehaltene Leistung unter 1.0: bei 1.0 begrenzt der Zeitplan nichts. Senken Sie sie oder leeren Sie den Zeitplan.",
       "silent_mode_under_floor": "Bei einem Ein/Aus-Verdichter darf die Obergrenze des Flüstermodus-Zeitplans (die im Flüstermodus beibehaltene Leistung mal die Maximalleistung) nicht unter der Mindestleistung liegen: Die Pumpe kann nicht unter ihrer Mindestleistung laufen und wird daher für das ganze Fenster als aus geplant. Erhöhen Sie die im Flüstermodus beibehaltene Leistung, senken Sie die Mindestleistung oder leeren Sie den Zeitplan.",
       "dhw_min_too_close": "Ein Warmwasser-Minimum so nahe am Sollwert lässt dem Speicher kein Arbeitsband; halte mindestens 5 °C Abstand unter dem Sollwert.",
-      "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur.",
-      "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur.",
-      "night_above_day": "Die Nachttemperatur liegt über der Tagestemperatur.",
-      "night_below_limit": "Die Nachttemperatur liegt unter dem, worauf das Haus nachts abkühlen darf.",
-      "day_window_empty": "Der Tag würde zu oder vor seinem Beginn enden und ließe überhaupt keinen Tageszeitraum übrig.",
-      "comfort_outside_band": "Die Komforttemperatur am Tag muss innerhalb des Komfortbereichs liegen, die in der Nacht darf nicht darüber liegen",
-      "min_power_above_max": "Die Mindestleistung der Wärmepumpe liegt über ihrer maximalen Leistung.",
+      "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur. Zulässig: {refused_fields}.",
+      "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur. Zulässig: {refused_fields}.",
+      "night_above_day": "Die Nachttemperatur liegt über der Tagestemperatur. Zulässig: {refused_fields}.",
+      "night_below_limit": "Die Nachttemperatur liegt unter dem, worauf das Haus nachts abkühlen darf. Zulässig: {refused_fields}.",
+      "day_window_empty": "Der Tag würde zu oder vor seinem Beginn enden und ließe überhaupt keinen Tageszeitraum übrig. Zulässig: {refused_fields}.",
+      "comfort_outside_band": "Die Komforttemperatur am Tag muss innerhalb des Komfortbereichs liegen, die in der Nacht darf nicht darüber liegen. Zulässig: {refused_fields}.",
+      "min_power_above_max": "Die Mindestleistung der Wärmepumpe liegt über ihrer maximalen Leistung. Zulässig: {refused_fields}.",
       "stored_value_out_of_range": "Außerhalb des normalerweise akzeptierten Bereichs: {refused_fields}. Der Bereich wurde erweitert, damit die Seite dennoch gespeichert werden kann – prüfe den Wert und korrigiere ihn, falls er falsch aussieht.",
       "flow_target_needs_two_zone": "„Vorlauftemperatur“ wird aus der eigenen Vorlaufkurve des Zwei-Zonen-Gebäudemodells abgeleitet, die bei diesem Eintrag nicht konfiguriert ist. Konfiguriere zuerst das Zwei-Zonen-Modell oder belasse dies auf „Innentemperatur“.",
       "prefill_device_unreadable": "Dieses Gerät konnte nicht gelesen werden. Seine Integration hat hier noch keine Zuordnung, oder keine seiner Entitäten enthält einen Wert. Lass das Gerät leer, um das Vorbefüllen zu überspringen und die Einrichtung fortzusetzen; der Weg über das Modbus-Paket-Präfix befindet sich auf der Optionsseite unter „Aus einem Wärmepumpengerät vorbefüllen“.",
@@ -489,7 +493,10 @@
       "zone_no_emitter": "Mindestens eine Zone braucht eine Wärmeübergabe.",
       "zone_groups_refused": "Diese Zonen lassen sich nicht zusammen speichern. Prüfe Räume, Fläche und Ziele jeder Zone.",
       "zone_night_above_day": "Setze das Nachtziel höchstens so hoch wie das Tagesziel.",
-      "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden."
+      "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
+      "tank_read_as_loop": "Ein Sensor ist sowohl für den Pufferspeicher als auch für den Rücklauf des Boden- oder Heizkörperkreises gewählt. In der beschriebenen Anlage ist das verschiedenes Wasser, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer. Es steht bei den Sensoren.",
+      "combi_needs_store": "Ein Kombispeicher erfordert ein drosselndes Mischventil, mindestens 100 L in seinen beiden Teilen zusammen, eingeschaltetes Warmwasser und keine Holzheizschlange am Warmwasser. Ändere das oder wähle bei Kombispeicher „Zwei getrennte Speicher“.",
+      "combi_store_max_below_dhw": "Mit diesen Warmwassereinstellungen muss der Kombispeicher {store_needed} °C erreichen, aber die „Maximale Pufferspeichertemperatur“ begrenzt ihn auf {store_max} °C. Erhöhe diese Grenze auf mindestens {store_needed} °C oder senke die Warmwassertemperaturen."
     },
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
@@ -515,6 +522,9 @@
     },
     "set_thermal_params_house_field_two_zone": {
       "message": "{field} gilt nur für ein Ein-Zonen-Modell; diese Installation rechnet mit zwei Zonen. Setze upper_floor_thermal_mass und lower_floor_thermal_mass in dieser Aktion und den Wärmeverlust jeder Zone auf der Optionsseite Zwei-Zonen-Modell."
+    },
+    "set_thermal_params_house_field_turns_two_zone": {
+      "message": "{field} gilt nur für ein Ein-Zonen-Modell, und ein Etagenwert im selben Aufruf schaltet zwei Zonen ein. Lass die Etagenwerte weg, um bei einer Zone zu bleiben, oder lass {field} weg."
     },
     "set_thermal_params_zone_field_one_zone": {
       "message": "{field} gilt nur für ein Zwei-Zonen-Modell; diese Installation rechnet mit einer Zone. Setze house_thermal_mass und house_heat_loss_coefficient in dieser Aktion oder schalte auf der Optionsseite Zwei-Zonen-Modell zwei Zonen ein."
@@ -746,6 +756,18 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt die Ruhezeit {other} am {day}"
+    },
+    "setting_tank_read_as_loop": {
+      "message": "Das ist auch der Sensor des Pufferspeichers. Das Wasser des Kreises ist in der beschriebenen Anlage nicht das des Speichers, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer."
+    },
+    "setting_silent_mode_fraction_uncapped": {
+      "message": "Der Flüstermodus-Zeitplan in den Optionen begrenzt bei einer Leistung von 1.0 nichts. Sende silent_mode_power_fraction unter 1.0 oder leere zuerst diesen Zeitplan in den Optionen."
+    },
+    "setting_valve_control_needs_entity": {
+      "message": "Das Mischventil steht auf Vom Optimierer gesteuert und schreibt in diese Entität. Wähle eine andere Entität oder stelle das Ventil in den Optionen zuerst auf Von Hand eingestellt."
+    },
+    "setting_disinfection_control_needs_entity": {
+      "message": "Die Warmwasserdesinfektion steht auf Steuern und schaltet diese Entität. Stelle sie zuerst in den Optionen auf Beobachten zurück oder wähle einen anderen Schalter."
     }
   },
   "options": {
@@ -886,8 +908,8 @@
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog danach führt."
         },
         "sections": {
-          "credentials": {
-            "name": "Konto und Wetter",
+          "pricing": {
+            "name": "Strompreis",
             "data": {
               "price_entity": "Preissensor (Nord Pool oder ähnlich)",
               "price_surcharge": "Aufschlag pro kWh",
@@ -896,36 +918,18 @@
             "data_description": {
               "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
               "price_surcharge": "Wird nach der MwSt. addiert, in derselben Währung wie die Preise.",
-              "price_vat": "Angewendet als Wert × MwSt.-Faktor + Aufschlag. 1,0 lässt die Sensorwerte unverändert."
+              "price_vat": "Angewendet als Wert × MwSt.-Faktor + Aufschlag. 1,0 lässt die Sensorwerte unverändert. Gib 1,25 für 25 % MwSt. ein, nicht den Steuersatz selbst."
             }
           },
-          "indoor": {
-            "name": "Raumtemperaturen",
+          "temperatures": {
+            "name": "Innen- und Außentemperatur",
             "data": {
               "indoor_temp_entity": "Innentemperatursensor",
-              "outdoor_temp_entity": "Außentemperatursensor",
-              "space_setpoint_entity": "Sollwert-Entität der Raumheizung (optional)",
-              "space_setpoint_unit": "Was diese Sollwert-Entität erwartet",
-              "flow_min_lift_k": "Mindesthub über dem Eingangswasser (K)",
-              "flow_heat_c": "Obergrenze der Heizungsvorlauftemperatur (°C)",
-              "space_setpoint_power_feedback": "Geplanter Leistung über die gemessene Aufnahme folgen",
-              "space_setpoint_low_limit_entity": "Sensor für den minimalen Sollwert des Reglers (optional)",
-              "space_setpoint_high_limit_entity": "Sensor für den maximalen Sollwert des Reglers (optional)",
-              "space_setpoint_high_limit_c": "Maximaler Sollwert des Reglers (°C, optional)"
+              "outdoor_temp_entity": "Außentemperatursensor"
             },
             "data_description": {
               "indoor_temp_entity": "Optional. Die tatsächliche Raumtemperatur. Ohne sie vertraut der Optimierer seinem eigenen Modell, das mit der Zeit abdriftet.",
-              "outdoor_temp_entity": "Optional. Ein lokales Außenthermometer ist für die aktuelle Stunde genauer als die Vorhersage.",
-              "space_setpoint_entity": "Optional. Eine Zahl, ein Helfer oder eine Climate-Entität, die der Sollwert der Raumheizung der Pumpe ist. Steht die Steuerung der Pumpenfunktion auf Steuern, schreibt der Optimierer sie in jedem Planschritt, wie die Steuerung der Pumpenfunktion beschreibt, und das Ausschalten von Optimierer aktiv schreibt den Wert zurück, den die Entität vor dem ersten Schreiben zeigte. Bei Aus oder Beobachten wird sie nur gelesen, um zu bemerken, wenn sie nicht gelesen werden kann.",
-              "space_setpoint_unit": "Innentemperatur ist richtig für einen Raum- oder Thermostat-Sollwert. Vorlauftemperatur gilt für einen Regler, dessen Sollwert eine Wassertemperatur ist, auf der er seinen Vorlauf hält. Rücklauftemperatur gilt für einen Regler, der den Sollwert als Ziel für das Rücklaufwasser nimmt (angenommen zum Beispiel für eine Luxtronik über ihre Smart-Home-Schnittstelle); er wird wie ein Vorlauf-Sollwert geschrieben, wobei der Nennhaltewert, die Wetterkurve und die 25-°C-Schwelle um 5 K nach unten in Rücklaufwerte verschoben werden. Eine Version vor dieser Option liest Rücklauftemperatur als Innentemperatur: Stelle vor einem Downgrade wieder auf Vorlauftemperatur um. Würde ein Innentemperaturziel auf eine Vorlauf-Entität zeigen, würden etwa 21 °C an ein Gerät gesendet, das 35–45 °C erwartet, und das Haus würde stark unterheizt. Die Einheit ist eine Angabe: Der Optimizer leitet sie nie aus der Entität ab, nur das Vorausfüllen aus einem Wärmepumpengerät schlägt eine vor. Bei „Steuerung der Pumpenfunktion“ auf „Steuern“ schreibt der Optimizer die Raumtemperatur (Innentemperatur) bzw. die Wassertemperatur (Vorlauftemperatur, Rücklauftemperatur) des Plans in diese Entität.",
-              "flow_min_lift_k": "Mit Steuerung der Pumpenfunktion auf Steuern ist der bei der niedrigsten Planleistung geschriebene Wasser-Sollwert das gemessene Eingangswasser plus dieser Wert: Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass, und bei einer Entität mit Rücklauftemperatur nur die ersten drei. 5 K passt zu einem Regler, der seinen Vorlauf auf dem Sollwert hält. Von einem Regler, der die Zahl als Ziel für das Rücklaufwasser nimmt, wird angenommen, dass er seinen Verdichter umso stärker laufen lässt, je weiter das Ziel über dem Rücklauf liegt, er will also wahrscheinlich weniger; 1–2 K ist ein Ausgangspunkt, der an der gemessenen Frequenz und Leistung des Verdichters zu prüfen ist, kein gemessener Wert.",
-              "flow_heat_c": "Der bei voller Planleistung geschriebene Wasser-Sollwert und der höchste, der geschrieben wird, solange der Plan die Führung hat. 55 °C passt zu einem Vorlaufziel. Wähle ihn bei einer Entität mit Rücklauftemperatur über dem höchsten Rücklauf, den du im normalen Heizbetrieb siehst, plus dem Hub, und nicht höher, als der Regler annimmt; bei einer Niedertemperatur-Fußbodenheizung können 35–40 °C ein Ausgangspunkt sein, der an Messungen zu prüfen ist. Unter 30 °C wird nicht angeboten: Die Schwelle, die aus bedeutet, liegt bei 25 °C für ein Vorlaufziel und bei 20 °C für ein Rücklaufziel. Ein Raumheizungs-Boost oder der Boost-Modus schreibt stattdessen in jedem Schritt das eigene Maximum der Sollwert-Entität (höchstens 70 °C); ein anderer Wert als 55 °C begrenzt auch das, also stelle bei einer Niedertemperatur-Fußbodenheizung einen ein.",
-              "frost_hold": "Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Steuerung der Pumpenfunktion auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren.",
-              "frost_hold_below_c": "Die Außentemperatur, unter der ein Leerlaufschritt die Pumpe eingeschaltet lässt. Standardmäßig +2 °C.",
-              "space_setpoint_power_feedback": "Standardmäßig an. Wirkt nur mit Steuerung der Pumpenfunktion auf Steuern, einer Einheit Vorlauf- oder Rücklauftemperatur und einem Leistungssensor der Wärmepumpe; sonst ändert sich nichts. Im Betrieb wird der Wasser-Sollwert auf der geregelten Temperatur (Rücklauf bei Rücklauf, Vorlauf bei Vorlauf; ein nicht gelesener Vorlauf schaltet den Regelkreis ab) plus einem Sensoroffset im Speicher (innerhalb von ±1,5 K) plus 1 K pro kW gehalten, die die gemessene Aufnahme unter der geplanten Leistung liegt (mindestens 10 % über der Mindestleistung, bei einem geteilten Zweiphasenschritt zuzüglich Warmwasser), begrenzt auf 0,3 K (bei gröberem Einstellschritt bis zur gelesenen Starthysterese) unter dieser Temperatur sowie durch die Obergrenzen von Sollwert und Regler. Eine stehende Pumpe fordert 5 Minuten lang die Startanhebung an, bevor sie auf den offenen Wert zurückfällt. Ausgeschaltet folgt der Sollwert allein der geplanten Leistung: Eingangswasser plus Hub bei kleinster Leistung, ansteigend bis zur Obergrenze des Heizungsvorlaufs bei voller Leistung. Anforderungen an den Regler: seine Heizungshysterese höchstens der Hub (bei einer Luxtronik zum Beispiel 0,5 K), sonst startet ein stehender Verdichter nicht; sein minimales Rücklaufziel unter dem Rücklauf der Heizperiode; seine Integration fragt ihn mindestens alle 10 Minuten ab und stellt nach einem Reglerneustart die Heizbetriebsart wieder her, denn ein Regler kann Gesetztes verwerfen, wenn er nicht abgefragt wird (eine Luxtronik Smart Home Interface etwa verwirft nach 600 s ohne Zugriff alle gesetzten Werte); und kein zweites Werkzeug schreibt dieselben Register (eine Luxtronik etwa verwirft Schreibvorgänge dann stillschweigend).",
-              "space_setpoint_low_limit_entity": "Optional. Ein Temperatursensor, der den niedrigsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return target minimum“, Eingang 10104). Damit bleibt Geplanter Leistung über die gemessene Aufnahme folgen im Lauf auf oder über diesem Wert und hebt den Start-Hold-Hub im Stillstand bis dorthin an, ohne über den offenen Wert zu gehen, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Auch von Frostschutz verwendet (hebt den gehaltenen Heizungs-Sollwert auf diese Untergrenze an).",
-              "space_setpoint_high_limit_entity": "Optional. Ein Temperatursensor, der den höchsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return limit“, Eingang 10103). Kein Wassersollwert darüber wird geschrieben: Geplanter Leistung über die gemessene Aufnahme folgen, ein Boost und jeder Heizschritt bleiben darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Mit einem unten eingetragenen maximalen Sollwert gilt der niedrigere der beiden; leer ändert sich nichts.",
-              "space_setpoint_high_limit_c": "Optional. Der höchste Wert, den die Pumpe für die Sollwert-Entität oben annimmt, wo er unter dem eigenen Maximum der Entität liegt. Kein Wassersollwert darüber wird geschrieben, auch nicht bei einem Boost. Mit einem Sensor für den maximalen Sollwert gilt der niedrigere der beiden. Leer gilt das eigene Maximum der Entität."
+              "outdoor_temp_entity": "Optional. Ein lokales Außenthermometer ist für die aktuelle Stunde genauer als die Vorhersage."
             }
           },
           "plant": {
@@ -943,6 +947,29 @@
               "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst (bei einem Untergeschoss mit Heizkörpern im Heizkörperkreis): das Wasser, das aus diesem Kreis zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme dieser Kreis hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als dieser Kreis, und der Plan hielte ihn für voll und plante keine Heizung. Bei einem Fußbodenkreis wird ein Wert mehr als 12 K über dem Raum ignoriert und meldet einen Reparaturhinweis; für einen Kreis, der unter Heizung im Untergeschoss auf Heizkörper gestellt ist, gilt diese Grenze nicht, sobald die thermischen Werte aus dem Gebäudetyp abgeleitet sind, außer bei Heizkörpern auf beiden Etagen eines Zwei-Zonen-Hauses. Leer lassen, wenn es keinen Sensor in diesem Kreis gibt.",
               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird. Hat der Optimierer ihn ausgeschaltet, wird er wieder eingeschaltet, wenn Home Assistant beendet oder die Integration entladen oder entfernt wird.",
               "lower_floor_temp_entity": "Optional, nur bei zwei Zonen. Ein echtes Thermometer in der unteren Zone. Ohne eines wird das untere Geschoss mit dem Wert des Haupt-Raumsensors geplant und dargestellt, sodass ein Erdgeschoss, das wärmer oder kühler als das Obergeschoss ist, unsichtbar bleibt."
+            }
+          },
+          "space_setpoint": {
+            "name": "Heizungs-Sollwert",
+            "data": {
+              "space_setpoint_entity": "Sollwert-Entität der Raumheizung (optional)",
+              "space_setpoint_unit": "Was diese Sollwert-Entität erwartet",
+              "flow_min_lift_k": "Mindesthub über dem Eingangswasser (K)",
+              "flow_heat_c": "Obergrenze der Heizungsvorlauftemperatur (°C)",
+              "space_setpoint_power_feedback": "Geplanter Leistung über die gemessene Aufnahme folgen",
+              "space_setpoint_low_limit_entity": "Sensor für den minimalen Sollwert des Reglers (optional)",
+              "space_setpoint_high_limit_entity": "Sensor für den maximalen Sollwert des Reglers (optional)",
+              "space_setpoint_high_limit_c": "Maximaler Sollwert des Reglers (°C, optional)"
+            },
+            "data_description": {
+              "space_setpoint_entity": "Optional. Eine Zahl, ein Helfer oder eine Climate-Entität, die der Sollwert der Raumheizung der Pumpe ist. Steht die Steuerung der Pumpenfunktion auf Steuern, schreibt der Optimierer sie in jedem Planschritt, wie die Steuerung der Pumpenfunktion beschreibt, und das Ausschalten von Optimierer aktiv schreibt den Wert zurück, den die Entität vor dem ersten Schreiben zeigte. Bei Aus oder Beobachten wird sie nur gelesen, um zu bemerken, wenn sie nicht gelesen werden kann.",
+              "space_setpoint_unit": "Innentemperatur ist richtig für einen Raum- oder Thermostat-Sollwert. Vorlauftemperatur gilt für einen Regler, dessen Sollwert eine Wassertemperatur ist, auf der er seinen Vorlauf hält. Rücklauftemperatur gilt für einen Regler, der den Sollwert als Ziel für das Rücklaufwasser nimmt (angenommen zum Beispiel für eine Luxtronik über ihre Smart-Home-Schnittstelle); er wird wie ein Vorlauf-Sollwert geschrieben, wobei der Nennhaltewert, die Wetterkurve und die 25-°C-Schwelle um 5 K nach unten in Rücklaufwerte verschoben werden. Eine Version vor dieser Option liest Rücklauftemperatur als Innentemperatur: Stelle vor einem Downgrade wieder auf Vorlauftemperatur um. Würde ein Innentemperaturziel auf eine Vorlauf-Entität zeigen, würden etwa 21 °C an ein Gerät gesendet, das 35–45 °C erwartet, und das Haus würde stark unterheizt. Die Einheit ist eine Angabe: Der Optimizer leitet sie nie aus der Entität ab, nur das Vorausfüllen aus einem Wärmepumpengerät schlägt eine vor. Bei „Steuerung der Pumpenfunktion“ auf „Steuern“ schreibt der Optimizer die Raumtemperatur (Innentemperatur) bzw. die Wassertemperatur (Vorlauftemperatur, Rücklauftemperatur) des Plans in diese Entität.",
+              "flow_min_lift_k": "Mit Steuerung der Pumpenfunktion auf Steuern ist der bei der niedrigsten Planleistung geschriebene Wasser-Sollwert das gemessene Eingangswasser plus dieser Wert: Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass, und bei einer Entität mit Rücklauftemperatur nur die ersten drei. 5 K passt zu einem Regler, der seinen Vorlauf auf dem Sollwert hält. Von einem Regler, der die Zahl als Ziel für das Rücklaufwasser nimmt, wird angenommen, dass er seinen Verdichter umso stärker laufen lässt, je weiter das Ziel über dem Rücklauf liegt, er will also wahrscheinlich weniger; 1–2 K ist ein Ausgangspunkt, der an der gemessenen Frequenz und Leistung des Verdichters zu prüfen ist, kein gemessener Wert.",
+              "flow_heat_c": "Der bei voller Planleistung geschriebene Wasser-Sollwert und der höchste, der geschrieben wird, solange der Plan die Führung hat. 55 °C passt zu einem Vorlaufziel. Wähle ihn bei einer Entität mit Rücklauftemperatur über dem höchsten Rücklauf, den du im normalen Heizbetrieb siehst, plus dem Hub, und nicht höher, als der Regler annimmt; bei einer Niedertemperatur-Fußbodenheizung können 35–40 °C ein Ausgangspunkt sein, der an Messungen zu prüfen ist. Unter 30 °C wird nicht angeboten: Die Schwelle, die aus bedeutet, liegt bei 25 °C für ein Vorlaufziel und bei 20 °C für ein Rücklaufziel. Ein Raumheizungs-Boost oder der Boost-Modus schreibt stattdessen in jedem Schritt das eigene Maximum der Sollwert-Entität (höchstens 70 °C); ein anderer Wert als 55 °C begrenzt auch das, also stelle bei einer Niedertemperatur-Fußbodenheizung einen ein.",
+              "space_setpoint_power_feedback": "Standardmäßig an. Wirkt nur mit Steuerung der Pumpenfunktion auf Steuern, einer Einheit Vorlauf- oder Rücklauftemperatur und einem Leistungssensor der Wärmepumpe; sonst ändert sich nichts. Im Betrieb wird der Wasser-Sollwert auf der geregelten Temperatur (Rücklauf bei Rücklauf, Vorlauf bei Vorlauf; ein nicht gelesener Vorlauf schaltet den Regelkreis ab) plus einem Sensoroffset im Speicher (innerhalb von ±1,5 K) plus 1 K pro kW gehalten, die die gemessene Aufnahme unter der geplanten Leistung liegt (mindestens 10 % über der Mindestleistung, bei einem geteilten Zweiphasenschritt zuzüglich Warmwasser), begrenzt auf 0,3 K (bei gröberem Einstellschritt bis zur gelesenen Starthysterese) unter dieser Temperatur sowie durch die Obergrenzen von Sollwert und Regler. Eine stehende Pumpe fordert 5 Minuten lang die Startanhebung an, bevor sie auf den offenen Wert zurückfällt. Ausgeschaltet folgt der Sollwert allein der geplanten Leistung: Eingangswasser plus Hub bei kleinster Leistung, ansteigend bis zur Obergrenze des Heizungsvorlaufs bei voller Leistung. Anforderungen an den Regler: seine Heizungshysterese höchstens der Hub (bei einer Luxtronik zum Beispiel 0,5 K), sonst startet ein stehender Verdichter nicht; sein minimales Rücklaufziel unter dem Rücklauf der Heizperiode; seine Integration fragt ihn mindestens alle 10 Minuten ab und stellt nach einem Reglerneustart die Heizbetriebsart wieder her, denn ein Regler kann Gesetztes verwerfen, wenn er nicht abgefragt wird (eine Luxtronik Smart Home Interface etwa verwirft nach 600 s ohne Zugriff alle gesetzten Werte); und kein zweites Werkzeug schreibt dieselben Register (eine Luxtronik etwa verwirft Schreibvorgänge dann stillschweigend).",
+              "space_setpoint_low_limit_entity": "Optional. Ein Temperatursensor, der den niedrigsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return target minimum“, Eingang 10104). Damit bleibt Geplanter Leistung über die gemessene Aufnahme folgen im Lauf auf oder über diesem Wert und hebt den Start-Hold-Hub im Stillstand bis dorthin an, ohne über den offenen Wert zu gehen, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Auch von Frostschutz verwendet (hebt den gehaltenen Heizungs-Sollwert auf diese Untergrenze an).",
+              "space_setpoint_high_limit_entity": "Optional. Ein Temperatursensor, der den höchsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return limit“, Eingang 10103). Kein Wassersollwert darüber wird geschrieben: Geplanter Leistung über die gemessene Aufnahme folgen, ein Boost und jeder Heizschritt bleiben darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Mit einem unten eingetragenen maximalen Sollwert gilt der niedrigere der beiden; leer ändert sich nichts.",
+              "space_setpoint_high_limit_c": "Optional. Der höchste Wert, den die Pumpe für die Sollwert-Entität oben annimmt, wo er unter dem eigenen Maximum der Entität liegt. Kein Wassersollwert darüber wird geschrieben, auch nicht bei einem Boost. Mit einem Sensor für den maximalen Sollwert gilt der niedrigere der beiden. Leer gilt das eigene Maximum der Entität."
             }
           },
           "frost": {
@@ -2115,7 +2142,7 @@
       },
       "factory_reset": {
         "title": "Auf Werkseinstellungen zurücksetzen",
-        "description": "Setzt die Einstellungen, die gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Die Ersparnisbilanz, die abgerechneten Spitzen und die Betriebsart bleiben in jedem Fall erhalten. Wähle, was zurückgesetzt werden soll:\n\n- **Einstellungen**: Jede Einstellung auf diesen Seiten (Komfort, Warmwasser, Preise und Entgelte, das thermische Modell, Modi und Funktionen) geht auf ihren Standardwert zurück. Deine Sensoren und anderen zugewiesenen Entitäten, die Zonen und Heizflächen, Vorhandensein und Typ des Warmwasserspeichers sowie das Puffervolumen (nicht die Volumen von Warmwasser- oder Holzspeicher), die Ventil-, Rohrschlangen-, Speicherkopplungs-, Pumpeneinlass-, Wärmetauscher- und Kesselkonfiguration, das Anlagenlayout und die Diagrammpositionen, Arten und Zonen der Raumwärmequellen, Zielarten von Ventil und Heizkurve, die Sollwert-Einheit, das Modbus-Vorausfüllpräfix, die Preisquelle, die Quelle der Solarprognose, die MQTT-Einstellungen der Heizkurve und die Hauptsicherung bleiben erhalten, sodass der Optimierer mit deinem Haus verbunden bleibt.\n- **Gelernte Werte**: Was der Optimierer über dein Haus gelernt hat (Wärmeverlust, der Anteil der unteren Etage, das Komfortgewicht, COP, Abkühlung und Verbrauch beim Warmwasser, Abtauen, die Heizkurve, eine Raumwärmequelle und der Verlauf der Vorhersagegenauigkeit), wird vergessen, und das Lernen beginnt von vorn mit den Einstellungen.\n- **Beides**.\n\nBevor sich etwas ändert, wird eine Momentaufnahme erstellt. Bis zur nächsten wöchentlichen Momentaufnahme, etwa eine Woche, macht die Aktion „Gelernten Snapshot wiederherstellen“ das Zurücksetzen rückgängig: Die Einstellungen und gelernten Werte kommen zurück, wie sie waren, mit deinen Sensoren, wie sie jetzt sind. Die Integration wird danach neu geladen und plant sofort wieder.",
+        "description": "Setzt die Einstellungen, die gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Die Ersparnisbilanz, die abgerechneten Spitzen und die Betriebsart bleiben in jedem Fall erhalten. Wähle, was zurückgesetzt werden soll:\n\n- **Einstellungen**: Jede Einstellung auf diesen Seiten (Komfort, Warmwasser, Preise und Entgelte, das thermische Modell, Modi und Funktionen) geht auf ihren Standardwert zurück. Deine Sensoren und anderen zugewiesenen Entitäten, die Zonen und Heizflächen, Vorhandensein und Typ des Warmwasserspeichers sowie das Puffervolumen (nicht die Volumen von Warmwasser- oder Holzspeicher), die Ventil-, Rohrschlangen-, Speicherkopplungs-, Pumpeneinlass-, Wärmetauscher- und Kesselkonfiguration, das Anlagenlayout und die Diagrammpositionen, Arten und Zonen der Raumwärmequellen, Zielarten von Ventil und Heizkurve, die Sollwert-Einheit, das Modbus-Vorausfüllpräfix, die Preisquelle, die Quelle der Solarprognose, die MQTT-Einstellungen der Heizkurve und die Hauptsicherung bleiben erhalten, sodass der Optimierer mit deinem Haus verbunden bleibt. Ein Modus, der einen deiner Sensoren liest, etwa ein aktuelles Netzentgelt, Solarmodule oder ein zweiter Wärmeerzeuger, bleibt mit ihm an.\n- **Gelernte Werte**: Was der Optimierer über dein Haus gelernt hat (Wärmeverlust, der Anteil der unteren Etage, das Komfortgewicht, COP, Abkühlung und Verbrauch beim Warmwasser, Abtauen, die Heizkurve, eine Raumwärmequelle und der Verlauf der Vorhersagegenauigkeit), wird vergessen, und das Lernen beginnt von vorn mit den Einstellungen.\n- **Beides**.\n\nBevor sich etwas ändert, wird eine Momentaufnahme erstellt. Bis zur nächsten wöchentlichen Momentaufnahme, etwa eine Woche, macht die Aktion „Gelernten Snapshot wiederherstellen“ das Zurücksetzen rückgängig: Die Einstellungen und gelernten Werte kommen zurück, wie sie waren, mit deinen Sensoren, wie sie jetzt sind. Die Integration wird danach neu geladen und plant sofort wieder.",
         "data": {
           "scope": "Was zurückgesetzt werden soll",
           "confirm": "Ja, zurücksetzen"
@@ -2187,8 +2214,8 @@
       "dhw_window_too_short": "Ein Warmwasser-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher würde ein kürzeres Fenster einen ganzen Schritt gelten, länger als eingegeben. Für Warmwasser zu einer festen Uhrzeit das Fenster zur Viertelstunde zu oder vor ihr beginnen lassen.",
       "dhw_windows_overlap_off": "Ein Warmwasser-Zeitfenster überlappt eine deiner Auszeiten. Die Wärmepumpe bleibt dann aus, das Wasser würde also nicht erwärmt. Ändere das Zeitfenster oder zuerst die Auszeit.",
       "freq_control_needs_number": "Steuern schreibt die Frequenz über eine Number-Entität. Wähle eine aus oder belasse den Modus auf Beobachten: Ein Frequenzsensor allein kann nur beobachtet werden.",
-      "freq_control_needs_modulating": "Der Kompressor ist als Ein/Aus angegeben, oder seine geplanten Stufen sind auf das begrenzt, was ein Ein/Aus-Kompressor fahren kann; es gibt also keine Frequenz zu steuern. Belasse den Frequenzmodus auf Beobachten oder gib den Kompressor in den Einstellungen zu Haus und Heizsystem als modulierend an.",
-      "freq_min_not_below_max": "Die niedrigste Kompressorfrequenz muss unter der höchsten liegen. Gib den kleineren Wert als niedrigste ein: Bei leerem oder vertauschtem Bereich lernt die Frequenzkarte nichts.",
+      "freq_control_needs_modulating": "Der Kompressor ist als Ein/Aus angegeben, oder seine geplanten Stufen sind auf das begrenzt, was ein Ein/Aus-Kompressor fahren kann; es gibt also keine Frequenz zu steuern. Belasse den Frequenzmodus auf Beobachten oder gib den Kompressor auf der Seite {page} als modulierend an.",
+      "freq_min_not_below_max": "Die niedrigste Kompressorfrequenz muss unter der höchsten liegen. Gib den kleineren Wert als niedrigste ein: Bei leerem oder vertauschtem Bereich lernt die Frequenzkarte nichts. Zulässig: {refused_fields}.",
       "flow_meter_needs_probes": "Ein Wasserdurchflusssensor braucht beide Vor- und Rücklauftemperaturfühler der Wärmepumpe am selben Wasser. Lege sie auf der Wärmepumpen-Seite fest oder entferne den Durchflusssensor.",
       "cop_entity_needs_power": "Ein COP-Sensor braucht den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler, um seine Werte zu gewichten. Lege einen fest oder entferne den COP-Sensor.",
       "house_flow_meter_needs_probes": "Ein Durchflusssensor des Hauskreises braucht beide Vor- und Rücklauftemperaturfühler des Hauskreises am selben Wasser. Lege sie fest oder entferne den Durchflusssensor des Hauskreises.",
@@ -2196,6 +2223,7 @@
       "silent_mode_window_too_short": "Ein Flüstermodus-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
       "silent_mode_fraction_uncapped": "Ein übernommener Flüstermodus-Zeitplan braucht eine im Flüstermodus beibehaltene Leistung unter 1.0: bei 1.0 begrenzt der Zeitplan nichts. Senken Sie sie oder leeren Sie den Zeitplan.",
       "silent_mode_under_floor": "Bei einem Ein/Aus-Verdichter darf die Obergrenze des Flüstermodus-Zeitplans (die im Flüstermodus beibehaltene Leistung mal die Maximalleistung) nicht unter der Mindestleistung liegen: Die Pumpe kann nicht unter ihrer Mindestleistung laufen und wird daher für das ganze Fenster als aus geplant. Erhöhen Sie die im Flüstermodus beibehaltene Leistung, senken Sie die Mindestleistung oder leeren Sie den Zeitplan.",
+      "valve_control_needs_entity": "Vom Optimierer gesteuert schreibt den Zielwert in den eigenen Regler des Ventils und braucht daher die Entität. Wähle sie hier oder stelle das Ventil auf Von Hand eingestellt.",
       "disinfection_control_needs_entity": "Steuern schaltet den Desinfektionsschalter der Pumpe ein und aus und braucht daher einen. Wähle oben den Schalter oder setze den Modus zurück auf Beobachten.",
       "dhw_min_too_close": "Ein Warmwasser-Minimum so nahe am Sollwert lässt dem Speicher kein Arbeitsband; halte mindestens 5 °C Abstand unter dem Sollwert.",
       "invalid_grid_fee_rules": "Diese Entgeltregeln konnten nicht gelesen werden. Eine Regel pro Zeile, etwa „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“.",
@@ -2211,14 +2239,14 @@
       "grid_fee_rules_implausible": "Eine Entgeltregel hat einen Satz über {fee_bound} {currency}/kWh. Netzentgelte betragen in Währungen wie der Krone oder dem Euro einige Zehntel einer Einheit pro kWh, in Währungen wie dem Forint oder dem Yen einige zehn Einheiten; ein so großer Wert ist daher fast immer in öre oder Cent eingegeben, wo ganze {currency} gemeint waren – in Kronen 25 statt 0,25.",
       "invalid_peak_months": "Diese Monate konnten nicht gelesen werden. Verwende Bereiche wie „Nov-Mar“ oder einzelne Monate wie „Jul“.",
       "invalid_peak_hours": "Diese Stunden konnten nicht gelesen werden. Verwende 24-Stunden-Bereiche wie „07:00-19:00“.",
-      "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur.",
-      "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur.",
-      "night_above_day": "Die Nachttemperatur liegt über der Tagestemperatur.",
-      "night_below_limit": "Die Nachttemperatur liegt unter dem, worauf das Haus nachts abkühlen darf.",
-      "day_window_empty": "Der Tag würde bei oder vor seinem Beginn enden und ließe überhaupt keinen Tageszeitraum übrig.",
-      "comfort_outside_band": "Die Komforttemperatur am Tag muss innerhalb des Komfortbereichs liegen, die in der Nacht darf nicht darüber liegen",
+      "min_above_target": "Die Mindesttemperatur liegt über der Zieltemperatur. Zulässig: {refused_fields}.",
+      "max_below_target": "Die Höchsttemperatur liegt unter der Zieltemperatur. Zulässig: {refused_fields}.",
+      "night_above_day": "Die Nachttemperatur liegt über der Tagestemperatur. Zulässig: {refused_fields}.",
+      "night_below_limit": "Die Nachttemperatur liegt unter dem, worauf das Haus nachts abkühlen darf. Zulässig: {refused_fields}.",
+      "day_window_empty": "Der Tag würde bei oder vor seinem Beginn enden und ließe überhaupt keinen Tageszeitraum übrig. Zulässig: {refused_fields}.",
+      "comfort_outside_band": "Die Komforttemperatur am Tag muss innerhalb des Komfortbereichs liegen, die in der Nacht darf nicht darüber liegen. Zulässig: {refused_fields}.",
       "partload_derate_above_limit": "Dieser COP-Verlust ist für das Leistungsband zu steil: Die abgegebene Wärme würde sinken, wenn die Leistung Richtung Maximum steigt. Halte ihn unter Band / (Band + maximale Leistung), wobei Band die maximale minus die minimale Leistung ist: höchstens 0,44 bei einer 1-5-kW-Pumpe, höchstens 0,16 bei einer 4-5-kW-Pumpe.",
-      "min_power_above_max": "Die Mindestleistung der Wärmepumpe liegt über ihrer maximalen Leistung.",
+      "min_power_above_max": "Die Mindestleistung der Wärmepumpe liegt über ihrer maximalen Leistung. Zulässig: {refused_fields}.",
       "stored_value_out_of_range": "Außerhalb des normalerweise akzeptierten Bereichs: {refused_fields}. Der Bereich wurde erweitert, damit die Seite dennoch gespeichert werden kann – prüfe den Wert und korrigiere ihn, falls er falsch aussieht.",
       "flow_target_needs_two_zone": "„Vorlauftemperatur“ leitet sich aus der eigenen Vorlaufkurve des Zwei-Zonen-Gebäudemodells ab, die dieser Eintrag nicht konfiguriert hat. Konfiguriere zuerst das Zwei-Zonen-Modell oder lass es bei „Innentemperatur“.",
       "flow_curve_needs_direct_plant": "Die Bepreisung der Vorlauftemperaturanhebung ist für ein System ohne Mischventil gedacht. Mit Ventil bepreist die Temperatur des Pufferspeichers die Anhebung bereits, sie würde also doppelt gezählt. Stelle das Ventil auf „Kein Mischventil“ oder schalte dies aus.",
@@ -2233,9 +2261,9 @@
       "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
       "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden.",
       "hybrid_needs_valve": "Der zweite Wärmeerzeuger braucht ein drosselndes Mischventil zwischen Pufferspeicher und Heizkreis.",
-      "hybrid_direct_slab": "Der zweite Wärmeerzeuger ist mit direkt aus dem Speicher versorgtem Estrich nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
-      "hybrid_two_tank": "Der zweite Wärmeerzeuger ist im Zwei-Speicher-Layout nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
-      "hybrid_slab_shunt": "Der zweite Wärmeerzeuger ist mit einer Mischergruppe im Estrichkreis nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
+      "hybrid_direct_slab": "Der zweite Wärmeerzeuger ist mit direkt aus dem Speicher versorgtem Estrich nicht modelliert. Wähle das Layout mit einem Speicher und Ventil im Tab Anlage der Dashboard-Karte oder schalte die Quelle aus.",
+      "hybrid_two_tank": "Der zweite Wärmeerzeuger ist im Zwei-Speicher-Layout nicht modelliert. Wähle das Layout mit einem Speicher und Ventil im Tab Anlage der Dashboard-Karte oder schalte die Quelle aus.",
+      "hybrid_slab_shunt": "Der zweite Wärmeerzeuger ist mit einer Mischergruppe im Estrichkreis nicht modelliert. Wähle das Layout mit einem Speicher und Ventil im Tab Anlage der Dashboard-Karte oder schalte die Quelle aus.",
       "hybrid_with_wood": "Der zweite Wärmeerzeuger und der Holzofen können nicht beide eingeschaltet sein. Schalte einen davon aus.",
       "room_source_needs_input": "Wähle mindestens einen Sensor oder Schalter für diese Raumwärmequelle, damit die Wärmeabgabe verfolgt werden kann.",
       "room_source_entity_shared": "Diese Entität ist bereits einer anderen Wärmequelle zugewiesen. Wähle eine andere Entität oder schalte das doppelte Feld aus.",
@@ -2258,7 +2286,14 @@
       "zone_night_above_day": "Setze das Nachtziel höchstens so hoch wie das Tagesziel.",
       "emitter_kinds_against_answer": "Fußbodenheizung muss sowohl in dieser Liste als auch in der Antwort für dieses Geschoss oben stehen, oder in keiner von beiden: Die Antwort bestimmt, wie viel Wärme der Boden speichert.",
       "emitter_size_without_kind": "Diese Größe gehört zu keiner Heizfläche. Wählen Sie die Art in der Liste desselben Geschosses, oder leeren Sie die Größe.",
-      "combi_store_max_below_dhw": "Mit diesen Warmwassereinstellungen muss der Kombispeicher {store_needed} °C erreichen, aber die „Maximale Pufferspeichertemperatur“ begrenzt ihn auf {store_max} °C. Erhöhe diese Grenze auf mindestens {store_needed} °C oder senke die Warmwassertemperaturen."
+      "combi_store_max_below_dhw": "Mit diesen Warmwassereinstellungen muss der Kombispeicher {store_needed} °C erreichen, aber die „Maximale Pufferspeichertemperatur“ begrenzt ihn auf {store_max} °C. Erhöhe diese Grenze auf mindestens {store_needed} °C oder senke die Warmwassertemperaturen.",
+      "grid_fee_needs_entity": "Das Netzentgelt wird von einem Sensor gelesen, aber keiner ist gewählt. Wähle den Sensor oder eine andere Art von Entgelt.",
+      "tank_read_as_loop": "Ein Sensor ist sowohl für den Pufferspeicher als auch für den Rücklauf des Boden- oder Heizkörperkreises gewählt. In der beschriebenen Anlage ist das verschiedenes Wasser, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer. Es steht bei den Sensoren.",
+      "price_vat_is_a_rate": "Der Preis wird mit dieser Zahl malgenommen, sie ist also nicht der Steuersatz selbst: Gib 1,25 für 25 % MwSt. ein, oder 1, wenn der Sensor sie schon enthält. Werte unter 0,5 werden nicht angenommen.",
+      "fuse_guard_needs_fuse": "Der Plan kann nur unter der Hauptsicherung bleiben, wenn ihre Größe bekannt ist. Gib sie in Ampere ein oder schalte den Schutz aus.",
+      "pv_needs_peak_power": "Bei 0 kWp wird kein Solarstrom geplant. Gib die Spitzenleistung der Module ein, wähle einen Prognosesensor oder schalte die Solarmodule aus.",
+      "grid_fee_rules_unused": "Entgeltregeln sind eingegeben, aber das Entgelt steht auf keines, sie würden also nicht verwendet. Wähle hier zeitabhängige Regeln oder leere die Regeln.",
+      "peak_offpeak_unused": "Bei 1,0 zählen die Stunden außerhalb der Spitze voll, Spitzenstunden und freie Wochenenden ändern also nichts. Gib weniger als 1,0 ein (0, wenn sie gar nicht zählen) oder entferne beides."
     },
     "abort": {
       "already_configured": "Ein anderer Eintrag verwendet diese Preisquelle bereits mit diesen Entitäten, daher wurde nichts gespeichert. Ändern Sie jenen Eintrag oder wählen Sie hier andere Entitäten.",
@@ -2562,6 +2597,59 @@
         "layered": "Ja, Warmwasser oben und Heizungswasser unten",
         "uniform": "Kein deutlicher Unterschied",
         "tank_in_tank": "Es ist ein Tank-in-Tank: ein kleinerer Warmwasserspeicher im größeren"
+      }
+    },
+    "boost_channel": {
+      "options": {
+        "dhw": "Warmwasser",
+        "space": "Raumheizung",
+        "all": "Alles"
+      }
+    },
+    "operation_mode": {
+      "options": {
+        "auto": "Automatik",
+        "comfort": "Komfort",
+        "economy": "Sparen",
+        "boost": "Boost",
+        "off": "Aus"
+      }
+    },
+    "tank_coupling": {
+      "options": {
+        "separate": "Jeder Speicher hat eigene Rohre",
+        "joined": "Die Speicher sind durch Rohre verbunden"
+      }
+    },
+    "pump_inlet": {
+      "options": {
+        "buffer_bottom": "Vom Boden des Pufferspeichers",
+        "joining_pipe": "Vom Rohr, das die Speicher verbindet"
+      }
+    },
+    "dhw_exchanger": {
+      "options": {
+        "coil": "Eine Rohrschlange im Speicher",
+        "jacket": "Ein Mantel um den Speicher"
+      }
+    },
+    "restore_source": {
+      "options": {
+        "snapshot": "Der zuletzt gespeicherte Stand",
+        "refit": "Eine neue Anpassung aus jüngeren Daten"
+      }
+    },
+    "heat_loss_learner": {
+      "options": {
+        "house_heat_loss_scale": "Der Wärmeverlust des ganzen Hauses",
+        "lower_floor_loss_ratio": "Der Anteil des Untergeschosses daran"
+      }
+    },
+    "debug_action": {
+      "options": {
+        "start": "Sammeln starten",
+        "stop": "Sammeln beenden",
+        "status": "Status anzeigen"
       }
     }
   },
@@ -2980,6 +3068,22 @@
           "combi_store_invalid": "Wähle eine der drei Speicherarten."
         }
       }
+    },
+    "setting_valve_control_needs_entity": {
+      "title": "Das Mischventil hat keine Entität zum Steuern",
+      "description": "Das Mischventil soll vom Optimierer gesteuert werden, aber die Entität, in die er schreibt, ist nicht gewählt. Das Ventil wird nie gestellt. Wähle die Entität unter Heizsystem und Wärmespeicher in den Optionen oder stelle das Ventil auf Von Hand eingestellt. Dieser Hinweis verschwindet, sobald das gespeichert ist."
+    },
+    "setting_grid_fee_needs_entity": {
+      "title": "Das Netzentgelt hat keinen Sensor zum Lesen",
+      "description": "Das Netzentgelt soll von einem Sensor gelesen werden, aber keiner ist gewählt. Der Plan rechnet ohne das Entgelt, und verbrauchte Energie wird ohne Preis gebucht. Wähle den Sensor oder eine andere Art von Entgelt auf der Seite für Netzentgelte in den Optionen. Dieser Hinweis verschwindet, sobald das gespeichert ist."
+    },
+    "setting_tank_read_as_loop": {
+      "title": "Der Sensor des Pufferspeichers ist auch für den Heizkreis gewählt",
+      "description": "Ein Sensor steht sowohl für den Pufferspeicher als auch für den Rücklauf des Fußboden- oder Heizkörperkreises. In der beschriebenen Anlage ist das verschiedenes Wasser. Der Messwert wird nur für den Speicher verwendet; die Temperatur des Bodens wird stattdessen berechnet. Wähle den Sensor am Rücklaufrohr des Kreises oder leere das Feld auf der Seite für Sensoren und Entitäten in den Optionen. Dieser Hinweis verschwindet, sobald das gespeichert ist."
+    },
+    "setting_price_vat_is_a_rate": {
+      "title": "Der MwSt.-Faktor kürzt den Strompreis",
+      "description": "Die Preise deines Sensors werden mit einer Zahl unter 0,5 malgenommen, Plan und Kosten rechnen also mit weniger als dem halben Preis. Das sieht nach einem Steuersatz aus: 25 % MwSt. werden als 1,25 eingegeben, und 1 lässt den Preis des Sensors, wie er ist. Berichtige MwSt.-Faktor auf der Seite für Sensoren und Entitäten in den Optionen. Dieser Hinweis verschwindet, sobald das gespeichert ist."
     }
   },
   "device": {
@@ -3553,7 +3657,7 @@
         },
         "buffer_cooling_rate": {
           "name": "Abkühlrate des Pufferspeichers",
-          "description": "Wie schnell der Pufferspeicher bei ausgeschalteter Pumpe abkühlt, in °C pro Stunde bei 25 °C über Umgebungstemperatur. Wird automatisch gelernt, wenn ein Temperatursensor für den Pufferspeicher konfiguriert ist; ein hier gesetzter Wert startet den gelernten Wert neu und setzt die Stichprobenzahl zurück."
+          "description": "Wie schnell der Pufferspeicher bei ausgeschalteter Pumpe abkühlt, in °C pro Stunde bei 25 °C über Umgebungstemperatur. Wird automatisch gelernt, wenn ein Temperatursensor für den Pufferspeicher konfiguriert ist; ein hier gesetzter Wert startet den gelernten Wert neu und setzt die Stichprobenzahl zurück. Der Wert bleibt in dem Rahmen, den ein Speicher deiner Größe verlieren kann."
         },
         "dhw_schedule_enabled": {
           "name": "Warmwasser-Zeiträume aktiviert",

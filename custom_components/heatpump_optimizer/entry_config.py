@@ -25,6 +25,7 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float, typed_number
 from .plan_step import PLAN_STEP_MINUTES
+from .setting_ranges import readers_in_use
 from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
 _LOGGER = logging.getLogger(__name__)
@@ -595,6 +596,12 @@ _WIRING: dict[str, str] = {
     const.CONF_MIXING_VALVE_MODE: "valve topology",
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "what the valve's write entity is",
     const.CONF_SPACE_SETPOINT_UNIT: "what the setpoint entity's number means",
+    const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C: "the hottest water the house takes: without it a boost writes the entity's maximum",
+    const.CONF_FLOW_HEAT_C: "the hottest water the plan asks for: the default is too hot for a floor loop",
+    const.CONF_HEATER_ON_POWER_METER: "what the heat pump's power meter measures",
+    const.CONF_HEAT_METER_SEES_DHW: "what the heat meter measures",
+    const.CONF_COP_SEES_DHW: "what the COP sensor measures",
+    const.CONF_NO_COOLING_CIRCUIT: "what the pump is piped to",
     const.CONF_TOPOLOGY_LAYOUT: "the plant layout",
     const.CONF_TOPOLOGY_POSITIONS: "the plant diagram's sensor positions",
     const.CONF_ECL110_COMMAND_TOPIC: "the controller's MQTT wiring",
@@ -704,11 +711,13 @@ def factory_settings(
     so the defaults have one home. The topology a dropped key implied -- the
     caller's parsed parameters, ``two_zone`` ``dhw`` ``wood`` -- is pinned
     first: an auto-mode house is two-zone by its zone masses, and dropping
-    those would make it single-zone; the DHW and wood flags likewise.
+    those would make it single-zone; the DHW and wood flags likewise. A mode
+    that reads an assigned entity stays with it (``setting_ranges.READ_BY``):
+    the entity is kept, and its default would leave it unread.
     """
     pinned = dict(zip(FACTORY_PINNED, (const.TWO_ZONE_MODE_ON if two_zone else const.TWO_ZONE_MODE_OFF, dhw, wood)))
     data_side, options_side = with_settings((data, {**options, **pinned}), ({}, {}))
-    return placed({**data_side, **options_side})
+    return placed({**data_side, **options_side, **readers_in_use({**data, **options})})
 
 
 #: The fields only one topology reads. On two zones every reader takes the

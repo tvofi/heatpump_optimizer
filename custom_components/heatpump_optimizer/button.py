@@ -145,19 +145,9 @@ class SystemIdentificationButton(_OptimizerButtonBase):
         refused = await async_arm_sysid(self.coordinator, sweep=self._sweep)
         off_the_action(self, self.coordinator.async_request_refresh())
         if refused == sysid.ARM_REFUSED_DISABLED:
-            raise ServiceValidationError(
-                f"System identification is turned off for {self._entry.entry_id}",
-                translation_domain=DOMAIN,
-                translation_key="system_identification_disabled",
-                translation_placeholders={"entry_ids": self._entry.entry_id},
-            )
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="system_identification_disabled", translation_placeholders={"entry_ids": self._entry.entry_id})
         if refused is not None:
-            raise ServiceValidationError(
-                f"System identification was not armed for {self._entry.entry_id}: {refused}",
-                translation_domain=DOMAIN,
-                translation_key=f"system_identification_not_armed_{refused.key}",
-                translation_placeholders={"entry_ids": self._entry.entry_id, **refused.values},
-            )
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=f"system_identification_not_armed_{refused.key}", translation_placeholders={"entry_ids": self._entry.entry_id, **refused.values})
 
 
 class PowerResponseSweepButton(SystemIdentificationButton):
@@ -250,12 +240,7 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
             _LOGGER.debug(
                 "The interval diagnosis could not run for %s: %s", self._entry.entry_id, err
             )
-            raise HomeAssistantError(
-                f"The interval diagnosis could not run for {self._entry.entry_id}",
-                translation_domain=DOMAIN,
-                translation_key="diagnose_interval_failed",
-                translation_placeholders={"entry_ids": self._entry.entry_id},
-            ) from err
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="diagnose_interval_failed", translation_placeholders={"entry_ids": self._entry.entry_id}) from err
 
 
 class DebugFinalizeButton(_OptimizerButtonBase):
