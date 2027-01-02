@@ -244,7 +244,7 @@
 -- Constructor defaults on the install the flow actually produces
   ok   the shipping flow, every form untouched, configures no thermometer at all
   ok   and stores the 200 L tank the page pre-fills, with hot water OFF: an untouched wizard answers the presence question no (R9 D12-s3-01)
-heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T16:09:26.303437+00:00 is ahead of the clock; bounded to 2026-01-15T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T17:10:59.536948+00:00 is ahead of the clock; bounded to 2026-01-15T00:00:00+00:00
   ok   at CYCLE 1 nothing in D8-01's entities publishes a constructor default
   ok   and at STEADY STATE (cycle 10, past the slab seed's decay) the residual stays empty: climate is gated, so the solve-derived money is not published
 
@@ -547,7 +547,7 @@ heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T16:09:26.303
   ok   a stale plan, or no plan yet, publishes no floor for the cold damp room
   ok   at a step boundary the step starting there covers now, not the one ending
   ok   a shortfall exactly at the configured margin fires the breach
-heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T16:10:07.609452+00:00 is ahead of the clock; bounded to 2026-01-15T06:07:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2027-01-02T17:11:42.970212+00:00 is ahead of the clock; bounded to 2026-01-15T06:07:00+00:00
   ok   the breach floor is the solve's own floor at the forecast step covering now
   ok   the breach attribute reports a space block
   ok   no binary sensor crashes before the first update
@@ -2168,28 +2168,28 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   a live agent between commands keeps the lock
   ok   a crashed hold lets take('successor') steal
   ok   a lease whose named owner process is gone is stolen (#1143)
-gate_lock: waiting for the lease held by other until 2027-01-02 16:11:51.095633+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by other until 2027-01-02 17:13:27.543911+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   run.sh leases a FULL or stress run itself, for the scripts that measure alone, and a second one waits
   ok   the heavy-slot capacity is the cap unless the owner raises it (#2267)
 lease class: dispatched=47 (floor 30) lease=['tests/stress.py', 'tests/harness_headers.py'] slot=22 none=23 unleased_but_heavy=[]
   ok   every script run.sh dispatches through `leased` is classified, and none heavy is left unleased (#2341)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:51.778277+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:51.778277+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:51.778277+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:53.484370+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:28.228396+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:28.228396+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:28.228396+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:29.739483+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:54.187429+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:30.442786+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   gate lease queue: FIFO: three waiters take in arrival order, no one jumps
   ok   gate lease queue: renew is refused while a ticket waits; the holder re-queues behind
   ok   gate lease queue: a dead or expired ticket is skipped, a live one behind it is not
   ok   gate lease queue: null control: with no live waiter renew extends and a take succeeds
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:54.692329+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:54.692329+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for the lease held by h until 2027-01-02 16:11:55.298507+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
-gate_lock: waiting for a heavy slot (0:h until 2027-01-02 16:11:55.500525+00:00)
-gate_lock: waiting for a heavy slot (0:h until 2027-01-02 16:11:55.500525+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 16:11:55.904101+00:00)
-gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 16:11:55.904101+00:00)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:30.950786+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:30.950786+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 17:13:31.564330+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2027-01-02 17:13:31.767143+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2027-01-02 17:13:31.767143+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 17:13:32.173902+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 17:13:32.173902+00:00)
   ok   gate lease priority: priority: an urgent waiter takes before an older normal one, after its ticket rewrite
   ok   gate lease priority: priority: a ticket rewrite keeps its priority and its arrival stamp
   ok   gate lease priority: priority: aging promotes a normal waiter past a later urgent one, and only past the window
@@ -2204,7 +2204,7 @@ gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 16:11:55.904101+0
   ok   gate lease priority: concurrency control: a valid owner landing after the broken read survives the reap
   ok   gate lease priority: concurrency control: a rival in the reap's rename gap leaves one owner and no grave
   ok   gate lease priority: concurrency control: a directory at the slot path is reclaimed, not raised
-gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 16:09:56.581060+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 17:11:33.146105+00:00)
   ok   heavy-slot hold: a live holder keeps its slot past its lease, and a fifth taker is blocked
   ok   heavy-slot hold: a slot whose named process is gone is stolen at once (null control)
   ok   heavy-slot hold: a legacy slot with no pid is freed on expiry; a fresh one is respected
@@ -2220,7 +2220,7 @@ gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 16:09:56.581060+0
   ok   run.sh records a wait past its bound as #skip, named unrun, and a run within it by its rc (P206)
   ok   run.sh's lane console prints SKIP, not ok, for a script that waited past its bound
   ok   run.sh names a script ended before its summary apart from a failed check (R10 carry)
-gate_lock: waiting for the lease held by seat until 2027-01-02 16:12:19.296476+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by seat until 2027-01-02 17:13:55.936992+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
 gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
 gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
   ok   a seat label never taken fails at once; a held one re-queues behind a waiter
@@ -2234,8 +2234,8 @@ gate_lock: waiting for the lease held by w, at the head of the queue (yours? exp
   ok   the widening rule itself leaves the card out
   ok   while still widening to the rest of the integration
   ok   the widening rule leaves the quality-scale register out too
-  baseline worktree add failed on baseline-1759903-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
-  baseline worktree add failed on baseline-1759903-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-2171901-1 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
+  baseline worktree add failed on baseline-2171901-2 (exit 128): fatal: invalid reference: 0000000000000000000000000000000000000000
   ok   a refused baseline worktree add reports git's own reason, not a bare exit 128 (#2119)
   ok   a resolvable ref builds the baseline worktree and unregisters cleanly (null control)
   ok   concurrent gate instances name distinct baseline worktrees (#2119)
@@ -2382,7 +2382,7 @@ Tibber API error: 500; planning on the last published prices
   FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.5 for dictionary value @ data['house_thermal_mass']"]]
   ok   a5:service_bounds fails an out-of-range bound and passes the yaml edges
   ok   a8:register_once  [16 registered after two entries; catalog 16; extra=[]; missing=[]]
-  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['apply_topology__dup', 'assign_entity__dup', 'set_mode__dup']; missing=[]]
+  FAIL a8:register_once  [19 registered after two entries; catalog 16; extra=['clear_manual_plan__dup', 'reset_heat_loss_learners__dup', 'restore_learned_snapshot__dup']; missing=[]]
   ok   a8:register_once fails a doubled catalog and passes the yaml set
   ok   a8:deregister  [16 registered after unload; catalog 16; extra=[]; missing=[]]
   FAIL a8:deregister  [0 registered after unload; catalog 16; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan']]
@@ -2456,7 +2456,7 @@ Tibber API error: 500; planning on the last published prices
   FAIL hb:positive_control  [a 600 ms spin read as 500.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
   FAIL hb:positive_control  [a 600 ms spin read as 600.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 2 of 2 (at most 3)]
   ok   hb:positive_control passes on any one try that reads all three, and never on three readings split across tries
-  ..   hb:positive_control| stall >= 212 ms; loop thread:
+  ..   hb:positive_control| stall >= 224 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23555, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2466,8 +2466,8 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
   ..   hb:positive_control|   File "<cache-path>", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpt0iolh5_/py-spy', '1759903']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmp_oe6c3dl/py-spy', '2171901']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 206 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23555, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2481,7 +2481,7 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
   ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
+  ..   hb:positive_control| stall >= 207 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23557, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2493,7 +2493,7 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 209 ms; loop thread:
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23557, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2506,8 +2506,8 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
-  ..   hb:positive_control| stall >= 210 ms; loop thread:
+  ok   hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 203 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23558, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2517,7 +2517,7 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
   ..   hb:positive_control|   File "<cache-path>", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpzwx7j1g9/py-spy', '1759903']' timed out after 0.5 seconds
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpfiqfsif1/py-spy', '2171901']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23558, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
@@ -2528,8 +2528,8 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
   ..   hb:positive_control|   File "<cache-path>", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpzwx7j1g9/py-spy', '1759903']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 206 ms; loop thread:
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpfiqfsif1/py-spy', '2171901']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23558, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2542,8 +2542,8 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ok   hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 201 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23559, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2564,11 +2564,33 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
   ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
   ..   hb:positive_control|   File "<cache-path>", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2321, in _hb_spin
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (active+gil)
   ..   hb:positive_control|     _hb_spin (nightly_ha.py:1)
-  ok   hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ok   hb:positive_control  [a 600 ms spin read as 604.0 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23560, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
+  ..   hb:positive_control|   File "<cache-path>", line 205, in run
+  ..   hb:positive_control|   File "<cache-path>", line 128, in run
+  ..   hb:positive_control|   File "<cache-path>", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
+  ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
+  ..   hb:positive_control|   File "<cache-path>", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpuyot69cw/py-spy', '2171901']' timed out after 0.5 seconds
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23560, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
+  ..   hb:positive_control|   File "<cache-path>", line 205, in run
+  ..   hb:positive_control|   File "<cache-path>", line 128, in run
+  ..   hb:positive_control|   File "<cache-path>", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
+  ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
+  ..   hb:positive_control|   File "<cache-path>", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpuyot69cw/py-spy', '2171901']' timed out after 0.5 seconds
   ..   hb:positive_control| stall >= 204 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23560, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
@@ -2579,31 +2601,21 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
   ..   hb:positive_control|   File "<cache-path>", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpd3mip344/py-spy', '1759903']' timed out after 0.5 seconds
+  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpuyot69cw/py-spy', '2171901']' timed out after 0.5 seconds
+  FAIL hb:positive_control  [a 600 ms spin read as 759.5 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+  ..   hb:positive_control| stall >= 202 ms; loop thread:
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23561, in <module>
+  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
+  ..   hb:positive_control|   File "<cache-path>", line 205, in run
+  ..   hb:positive_control|   File "<cache-path>", line 128, in run
+  ..   hb:positive_control|   File "<cache-path>", line 713, in run_until_complete
+  ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
+  ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
+  ..   hb:positive_control|   File "<cache-path>", line 94, in _run
+  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
+  ..   hb:positive_control| sampler rc=0:
+  ..   hb:positive_control| Thread 1 (idle)
   ..   hb:positive_control| stall >= 204 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23560, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
-  ..   hb:positive_control|   File "<cache-path>", line 205, in run
-  ..   hb:positive_control|   File "<cache-path>", line 128, in run
-  ..   hb:positive_control|   File "<cache-path>", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
-  ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
-  ..   hb:positive_control|   File "<cache-path>", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpd3mip344/py-spy', '1759903']' timed out after 0.5 seconds
-  ..   hb:positive_control| stall >= 206 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23560, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
-  ..   hb:positive_control|   File "<cache-path>", line 205, in run
-  ..   hb:positive_control|   File "<cache-path>", line 128, in run
-  ..   hb:positive_control|   File "<cache-path>", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
-  ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
-  ..   hb:positive_control|   File "<cache-path>", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler did not run: TimeoutExpired: Command '['<tmp>/tmpd3mip344/py-spy', '1759903']' timed out after 0.5 seconds
-  FAIL hb:positive_control  [a 600 ms spin read as 758.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
-  ..   hb:positive_control| stall >= 203 ms; loop thread:
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23561, in <module>
   ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
   ..   hb:positive_control|   File "<cache-path>", line 205, in run
@@ -2625,18 +2637,6 @@ Tibber API error: 500; planning on the last published prices
   ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
   ..   hb:positive_control|   File "<cache-path>", line 94, in _run
   ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2318, in _hb_spin
-  ..   hb:positive_control| sampler rc=0:
-  ..   hb:positive_control| Thread 1 (idle)
-  ..   hb:positive_control| stall >= 205 ms; loop thread:
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23561, in <module>
-  ..   hb:positive_control|   File "<repo>/tests/entities.py", line 23546, in _hb_spy_run
-  ..   hb:positive_control|   File "<cache-path>", line 205, in run
-  ..   hb:positive_control|   File "<cache-path>", line 128, in run
-  ..   hb:positive_control|   File "<cache-path>", line 713, in run_until_complete
-  ..   hb:positive_control|   File "<cache-path>", line 684, in run_forever
-  ..   hb:positive_control|   File "<cache-path>", line 2070, in _run_once
-  ..   hb:positive_control|   File "<cache-path>", line 94, in _run
-  ..   hb:positive_control|   File "<repo>/tests/nightly_ha.py", line 2321, in _hb_spin
   ..   hb:positive_control| sampler rc=0:
   ..   hb:positive_control| Thread 1 (idle)
   FAIL hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
@@ -2765,7 +2765,7 @@ Tibber API error: 500; planning on the last published prices
   ok   changing the portable node recorder invalidates every closure
   ok   node recording works without strace
   ok   the portable node recorder sees repo files the script opened
-closure: updated 1 closure(s) in <tmp>/tmpjhmuvfsz/closures.json
+closure: updated 1 closure(s) in <tmp>/tmpp28rophy/closures.json
   tests/card.mjs                4 files
   ok   a Darwin node re-record unions instead of replacing
   ok   the gate's own workflow is a gate file
@@ -2795,7 +2795,7 @@ closure: updated 1 closure(s) in <tmp>/tmpjhmuvfsz/closures.json
   ok   marketplace.yml runs CI's own hassfest and validate units weekly and on dispatch, read-only, a red never hidden (#2965 C5)
   ok   the closure recorder unions a traced child's repo reads into the record (R9 D14-s5-01, #4573)
   ok   the recorder files a traced Python child's INERT reads apart from the closure (R9-F10.9d): LICENSE is in inert_reads and in no file list
-closure: updated 1 closure(s) in <tmp>/closure-inert-nc33yta0/closures.json
+closure: updated 1 closure(s) in <tmp>/closure-inert-jk07zheh/closures.json
   tests/layout.py               3 files
   ok   inert_reads: the audit-hook record files LICENSE, the fold writes and clears per script, a --partial merge writes it, and check refuses a table missing it (R9-F10.9d)
   ok   a docs-only change still costs the closures check nothing
@@ -3032,7 +3032,7 @@ closures-autofix: dropped 1 recorded path(s) this tree does not have: tests/repl
   ok   an untouched claim file is not an inherited-claims rewrite
   ok   lines a branch inherited excuse no drift and go stale for nobody
   ok   a claim line written beside an inherited one is the branch's own
-  DRIFT wood_coil: 1 leaves moved vs 2d5fbc99112e951501af25d0929ddf43cdda6947
+  DRIFT wood_coil: 1 leaves moved vs 7a9b6589761bb1430c3ce220d9c69e738201af9b
          wood_coil.v: 1 vs 2
   ok   a carried claim line does not excuse a moved fixture
   ok   main() judges drift and staleness with excusing_claims, not the raw file
@@ -3850,33 +3850,33 @@ MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 1 not sta
 -- The replay lane: controls, sanitiser, fixture, wiring
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
-reading the recorder: SQLite database <tmp>/tmpf5qslqhe/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmprlm4ry1b/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmplbqanry5/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpfjqpkaik/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpid1gqlb8/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpb5fj9934/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpgpoys795/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpsdnvbq99/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmplkthlhu8/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpxgca3xgd/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpaaz_1nbz/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpkig63ywy/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp69u1c12k/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp4036c7qy/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpwfmj6t9p/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmphydiuge9/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp2llhg074/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp0f_5omzb/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp9vve53qw/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpu8xl_b6d/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpug7j4c9g/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpge3_tna2/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpwttul5s2/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmp98fe8f_m/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpmuh3crlt/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpq3ph_v_n/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpigjvli1l/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpa7qu9jaw/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp7fj_2zgh/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpagajmfpn/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp0sie6q7n/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmporhg5iqn/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpzgsw291x/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp97oacvhp/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpdeziq4fh/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp2k05hiwx/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpknxs3bfg/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp68u1tuw9/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpc648_jzg/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp_yzuo_38/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpwszl4724/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpmaiiaeu9/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpxlestnz3/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpbg59yagm/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpdg33avy3/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp57kmi1i6/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpuyaoppns/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmp2lk8hnke/home-assistant_v2.db
 left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
-reading the recorder: SQLite database <tmp>/tmpfvxg15u1/home-assistant_v2.db
-reading the recorder: SQLite database <tmp>/tmpvvacsoy7/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpteobwya9/home-assistant_v2.db
+reading the recorder: SQLite database <tmp>/tmpmh9rc_he/home-assistant_v2.db
   ok   replay control:finite
   ok   replay control:unit
   ok   replay control:state_class

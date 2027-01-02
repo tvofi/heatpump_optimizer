@@ -29,7 +29,7 @@
   ok   dev/audit/rounds/round3/D2/window_size_sweep.py RESULT options_selector_choices matches header
   ok   dev/audit/rounds/round3/D5/option_doc_coverage.py exists
   ok   dev/audit/rounds/round3/D5/option_doc_coverage.py header names at least one EXPECTED RESULT
-  dev/audit/rounds/round3/D5/option_doc_coverage.py: cpu=0.5s of the 60s bound
+  dev/audit/rounds/round3/D5/option_doc_coverage.py: cpu=0.6s of the 60s bound
   ok   dev/audit/rounds/round3/D5/option_doc_coverage.py exits 0
   ok   dev/audit/rounds/round3/D5/option_doc_coverage.py costs at most 50% of its CPU bound
   ok   dev/audit/rounds/round3/D5/option_doc_coverage.py RESULT option_pages_unrendered matches header
@@ -45,7 +45,7 @@
   ok   dev/audit/rounds/round4/D10/qs_rules.py RESULT declared_mismatch matches header
   ok   dev/audit/rounds/round4/D6/claims.py exists
   ok   dev/audit/rounds/round4/D6/claims.py header names at least one EXPECTED RESULT
-  dev/audit/rounds/round4/D6/claims.py: cpu=2.4s of the 60s bound
+  dev/audit/rounds/round4/D6/claims.py: cpu=2.3s of the 60s bound
   ok   dev/audit/rounds/round4/D6/claims.py exits 0
   ok   dev/audit/rounds/round4/D6/claims.py costs at most 50% of its CPU bound
   ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_extracted matches header
@@ -77,13 +77,13 @@
   ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py RESULT unridged_fitted_typical_s001 matches header
   ok   dev/audit/rounds/round4/D9/h2_cycle.py exists
   ok   dev/audit/rounds/round4/D9/h2_cycle.py header names at least one EXPECTED RESULT
-  dev/audit/rounds/round4/D9/h2_cycle.py: cpu=2.6s of the 60s bound
+  dev/audit/rounds/round4/D9/h2_cycle.py: cpu=2.5s of the 60s bound
   ok   dev/audit/rounds/round4/D9/h2_cycle.py exits 0
   ok   dev/audit/rounds/round4/D9/h2_cycle.py costs at most 50% of its CPU bound
   ok   dev/audit/rounds/round4/D9/h2_cycle.py RESULT msm_entries_per_cycle matches header
   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py exists
   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py header names at least one EXPECTED RESULT
-  dev/audit/rounds/round4/D9/h7_memory_gate.py: cpu=3.5s of the 60s bound
+  dev/audit/rounds/round4/D9/h7_memory_gate.py: cpu=3.7s of the 60s bound
   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py exits 0
   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py costs at most 50% of its CPU bound
   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_recorded matches header
@@ -104,7 +104,7 @@
   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exists
   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
-  dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=3.7s of the 60s bound
+  dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=3.8s of the 60s bound
   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exits 0
   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py costs at most 50% of its CPU bound
   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
