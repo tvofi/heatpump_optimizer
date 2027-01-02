@@ -60,7 +60,7 @@ class _SwitchState:
 _STATE: WeakKeyDictionary[Any, _SwitchState] = WeakKeyDictionary()
 
 
-def _state(entry: Any) -> _SwitchState:
+def _state(entry: HeatPumpOptimizerConfigEntry) -> _SwitchState:
     return _STATE.setdefault(entry, _SwitchState())
 
 
@@ -106,7 +106,7 @@ def _identity(config: Any) -> dict[str, Any]:
     return {"entity": cfg.heat_pump_switch_entity, "minutes": cfg.heat_pump_switch_return_minutes}
 
 
-def _timer_row(entry: Any, config: Any, *, create: bool = False) -> dict[str, Any]:
+def _timer_row(entry: HeatPumpOptimizerConfigEntry, config: Any, *, create: bool = False) -> dict[str, Any]:
     kept = off_restore.consumer_state(entry, SUPPLY)
     want = _identity(config)
     row = kept.get("timer")
@@ -123,7 +123,7 @@ def _in_window(age_s: float | None, time_s: float) -> bool:
     return age_s is not None and time_s - MARGIN.total_seconds() <= age_s <= time_s + LATE.total_seconds()
 
 
-def came_back(entry: Any, config: Any, now: datetime) -> bool | None:
+def came_back(entry: HeatPumpOptimizerConfigEntry, config: Any, now: datetime) -> bool | None:
     """Whether the switch as entered came back by itself lately; False if noted missing; None not known."""
     row = _timer_row(entry, config)
     if not row:
@@ -135,7 +135,7 @@ def came_back(entry: Any, config: Any, now: datetime) -> bool | None:
     return None
 
 
-def proof_status(entry: Any, config: Any, now: datetime) -> dict[str, Any]:
+def proof_status(entry: HeatPumpOptimizerConfigEntry, config: Any, now: datetime) -> dict[str, Any]:
     """Current stop-proof and last-lend facts for the settings check."""
     row = _timer_row(entry, config)
     came_at = _fresh(row, "came_at", now) or (_fresh(row, "at", now) if row.get("came") is True else None)
@@ -155,7 +155,7 @@ def proof_status(entry: Any, config: Any, now: datetime) -> dict[str, Any]:
     }
 
 
-def _last_off(entry: Any) -> datetime | None:
+def _last_off(entry: HeatPumpOptimizerConfigEntry) -> datetime | None:
     st = _STATE.get(entry)
     if st is not None and st.sent_off is not None:
         return st.sent_off
@@ -163,7 +163,7 @@ def _last_off(entry: Any) -> datetime | None:
     return None if hold is None else hold.last_off
 
 
-def _last_on(entry: Any) -> bool:
+def _last_on(entry: HeatPumpOptimizerConfigEntry) -> bool:
     """Whether the last order was our on, landed or not, which the switch may not show yet (S4)."""
     st = _STATE.get(entry)
     if st is not None and st.ordered_on:
@@ -171,13 +171,16 @@ def _last_on(entry: Any) -> bool:
     return bool(getattr(off_restore.held_for(entry, SUPPLY), "written", None))
 
 
-def _owe_off(entry: Any) -> None:
+def _owe_off(entry: HeatPumpOptimizerConfigEntry) -> None:
     coord = getattr(entry, "runtime_data", None)
     if coord is not None and not _last_on(entry):
         state_for(coord).supply_told.sending(0.0)
 
 
-def _record_return(entry: Any, config: Any, now: datetime, age_s: float | None, pause_s: float | None, repeats: int, time_s: float) -> None:
+def _record_return(
+    entry: HeatPumpOptimizerConfigEntry, config: Any, now: datetime, age_s: float | None, pause_s: float | None,
+    repeats: int, time_s: float,
+) -> None:
     row = _timer_row(entry, config, create=True)
     if repeats >= 1:
         if _in_window(pause_s, time_s):
@@ -196,7 +199,7 @@ def _record_return(entry: Any, config: Any, now: datetime, age_s: float | None, 
         row["other_min"] = mins
 
 
-def came_on(config: Any, entry: Any, dropout: bool = False) -> None:
+def came_on(config: Any, entry: HeatPumpOptimizerConfigEntry, dropout: bool = False) -> None:
     """The held switch came on without an order or a person: prove the timer, or note a wrong return (S7)."""
     st = _state(entry)
     sent = st.sent_off if st.sent_off is not None else _last_off(entry)
@@ -209,13 +212,13 @@ def came_on(config: Any, entry: Any, dropout: bool = False) -> None:
     _record_return(entry, config, now, _age_s(now, sent), _age_s(now, pause_start or sent), repeats, time.total_seconds())
 
 
-def going_off(entry: Any, now: datetime) -> bool:
+def going_off(entry: HeatPumpOptimizerConfigEntry, now: datetime) -> bool:
     """Whether a timed off was sent so lately that the switch may still read on (S6)."""
     age_s = _age_s(now, _last_off(entry))
     return age_s is not None and age_s < ECHO.total_seconds()
 
 
-def off_again(entry: Any, config: Any, now: datetime) -> bool:
+def off_again(entry: HeatPumpOptimizerConfigEntry, config: Any, now: datetime) -> bool:
     """Whether an off goes to a switch that already reads off (S1-S4, S7, S8)."""
     time = limit(config)
     if time is None:
@@ -231,7 +234,7 @@ def off_again(entry: Any, config: Any, now: datetime) -> bool:
     return age_s >= (time_s / 4.0 if came_back(entry, config, now) else time_s)
 
 
-def _mark_elapsed(entry: Any, config: Any, now: datetime, time: timedelta) -> bool:
+def _mark_elapsed(entry: HeatPumpOptimizerConfigEntry, config: Any, now: datetime, time: timedelta) -> bool:
     """Record ``not_back`` or ``held_past`` once N + 5 real minutes have elapsed while the switch stays off."""
     st = _state(entry)
     sent = _last_off(entry)
@@ -255,7 +258,7 @@ def _mark_elapsed(entry: Any, config: Any, now: datetime, time: timedelta) -> bo
     return False
 
 
-def _record_lend(entry: Any, *, timed_out: bool) -> None:
+def _record_lend(entry: HeatPumpOptimizerConfigEntry, *, timed_out: bool) -> None:
     lend: dict[str, bool] = {}
     for key in _TIMED_KEYS:
         hold = off_restore.held_for(entry, key)
