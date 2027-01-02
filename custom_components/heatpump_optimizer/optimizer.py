@@ -2668,6 +2668,7 @@ class OptimizationConfig:
     away_band: Mapping[str, Any] = field(default_factory=dict)
     zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
     zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
+    home_fields: Mapping[str, float] = field(default_factory=dict)  # a house with groups: its comfort fields before any mode
     zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
 
     horizon_hours: float = 24.0
