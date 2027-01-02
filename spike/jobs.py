@@ -38,7 +38,7 @@ class Refused(Exception):
 def git(*a, text=None, env=None, ok=False):
     r = subprocess.run(["git", *a], input=text, capture_output=True, text=True, env={**os.environ, **(env or {})})
     if ok:
-        return r.returncode, r.stdout.strip()
+        return r.returncode, (r.stderr if r.returncode else r.stdout).strip()
     if r.returncode:
         raise Unread(f"git {a[0]}: {r.stderr.strip()[-200:]}")
     return r.stdout.strip()
@@ -84,9 +84,18 @@ def commit(t, msg, *parents):
 
 
 def push(*moves):
-    """All the (ref, old, new) moves or none; False when a ref is no longer at its old commit."""
+    """All the (ref, old, new) moves or none. False when a ref is no longer at its old commit. A failed answer is read back: the
+    moves may have been made, or origin takes no push at all, which is not the same as having lost."""
     a = [f"--force-with-lease={r}:{old or ''}" for r, old, _ in moves] + ["origin"]
-    return git("push", "-q", "--atomic", *a, *[f"{new or ''}:{r}" for r, _, new in moves], ok=True)[0]==0
+    for n in range(4):
+        code, why = git("push", "-q", "--atomic", *a, *[f"{new or ''}:{r}" for r, _, new in moves], ok=True)
+        at = refs(*[r for r, _, _ in moves]) if code else {}
+        if code==0 or all(at.get(r)==new for r, _, new in moves):
+            return True
+        if any(at.get(r)!=old for r, old, _ in moves):
+            return False
+        time.sleep(random.random() * (n + 1))
+    raise Unread(f"origin takes no push: {why[-200:]}")
 
 
 def lead(edit, *also):
@@ -149,10 +158,12 @@ def close(jid, tip, how, pr=None):
     review that was asked before there was one, when its Subject is a topic."""
     def edit(names, at):
         now = at.get(JOB + jid)
-        if jid + ".md" not in names:
-            raise Refused(f"{jid} is not in the queue")
         if (now or "-")!=tip:
             raise Refused(f"{jid} moved to {now}: read it again")
+        if jid + ".md" not in names:
+            if not now:
+                raise Refused(f"{jid} is not in the queue")
+            return names, f"close {jid} {now} stray: {how}", [(JOB + jid, now, None), (f"{DONE}{jid}-stray-{now[:8]}", None, now)]
         rec, moves, first = files(now), [], ""
         if now:
             first, brief = first_line(rec), read(names[jid + ".md"])
@@ -224,9 +235,10 @@ def say(jid, text, folder=None, result=False, work=None):
     seat's unfinished work: as a second parent it lives as long as the record does."""
     ref = JOB + jid
     at = refs(Q, ref, "refs/heads/design/*")
-    if ref not in at:
+    names = files(at.get(Q))
+    if ref not in at or jid + ".md" not in names:
         raise Refused(f"{jid} is closed: stop")
-    names, old = files(at.get(Q)), files(at[ref])
+    old = files(at[ref])
     new = {}
     for root, _, fs in os.walk(folder or ""):
         for f in fs:
@@ -234,7 +246,7 @@ def say(jid, text, folder=None, result=False, work=None):
             new[os.path.relpath(p, folder)] = blob(open(p, encoding="utf-8").read())
     if result:
         verdict(first_line(new), read(names[jid + ".md"]), at)
-    read_to = int((re.findall(r"^Read: (\d+)$", git("log", "--format=%B", at[ref]), re.M) or ["0"])[0])
+    read_to = int((re.findall(r"^Read: (\d+)$", git("log", "-1", "--first-parent", "--format=%B", at[ref]), re.M) or ["0"])[0])
     said = read(names[jid + ".say"]).splitlines() if jid + ".say" in names else []
     c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}", at[ref], work)
     if not push((ref, at[ref], c)):

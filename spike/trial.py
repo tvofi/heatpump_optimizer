@@ -202,7 +202,24 @@ def t_deliver():
     assert jobs.push(("refs/heads/verdict/8", None, jobs.commit(jobs.tree({"VERDICT.md": jobs.files(tip(jid))["RESULT.md"]}), "signed verdict")))
     print("once signed on verdict/8:", refused(jobs.close, jid, tip(jid), "posted", "8") or "closed")
     at = jobs.refs("refs/*"); print("unfinished work kept by the archive:", jobs.git("merge-base", "--is-ancestor", work, at[jobs.DONE + jid], ok=True)[0]==0, "| by a branch:", any(jobs.git("merge-base", "--is-ancestor", work, s, ok=True)[0]==0 for r, s in at.items() if r.startswith("refs/heads/")))
-    print("the log:", jobs.git("log", "-1", "--skip=2", "--format=%s", jobs.refs(jobs.Q)[jobs.Q]))
+    assert jobs.push((jobs.JOB + "late", None, jobs.commit(jobs.tree({}), "take late")))      # a claim that crossed a close
+    print("a claim that crossed a close:", jobs.board(), "| the seat:", refused(jobs.say, "late", "here"), end=" | ")
+    jobs.close("late", tip("late"), "crossed"); print("closed:", jobs.board(), [r for r in jobs.refs("refs/jobs/*") if "late-stray" in r][0][:25] + "...")
+    real, n = jobs.git, []
+    def lost(*a, **k):                            # the push is made, its answer is lost
+        r = real(*a, **k)
+        if a[0]=="push" and not n:
+            n.append(1); return 1, "connection reset"
+        return r
+    jobs.add("once", brief(d, "o", Kind="fix", Model="opus")); jobs.git = lost; jid, _ = jobs.take("opus"); jobs.git = real
+    print("a claim whose answer was lost:", jid, "| the board:", jobs.board())
+    jobs.git = lambda *a, **k: (1, "denied by a rule") if a[0]=="push" else real(*a, **k)
+    try:
+        jobs.say("once", "here")
+    except jobs.Unread as e:
+        print("an origin that takes no push:", e)
+    jobs.git = real
+    print("the log:", jobs.git("log", "-1", "--grep=void", "--format=%s", jobs.refs(jobs.Q)[jobs.Q]))
 
 
 if __name__=="__main__":

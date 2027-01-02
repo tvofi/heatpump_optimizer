@@ -1,17 +1,17 @@
 trial.py on a scratch origin: design, deliver, tell, race, closerace
 
 board, both returned:
-   RETURNED review-r13-a 5e4bbcac7b8a Design review: approve 828d7864fb76ee28e6612f9dddd7f5bdb1d2d014
-   RETURNED review-r13-b 42e38e11a150 Design review: approve 1663986265b087b3c43d5f16cb24000692c8fa72
+   RETURNED review-r13-a e1bef98873b3 Design review: approve 5bfc1c7a4cba27e10341005c20d3ef19f8aed1bf
+   RETURNED review-r13-b b1f996017508 Design review: approve 5b8ec7b125bd4daa88ff1bd9cf69455af8453147
 board, one closed:
-   RETURNED review-r13-b 42e38e11a150 Design review: approve 1663986265b087b3c43d5f16cb24000692c8fa72
+   RETURNED review-r13-b b1f996017508 Design review: approve 5b8ec7b125bd4daa88ff1bd9cf69455af8453147
 design-verdict written by the close: ['r13-a'] | the other still owed: True
 close on a moved design: the design moved under the review | still owed: True
 the same id again: review-r13-a has been used: one job, one record
 a closed seat speaks: review-r13-a is closed: stop
-a verdict on another head: the result names b044fc1360b3, the job asked about a0ca235f2abb
+a verdict on another head: the result names caa5cddf302d, the job asked about 78863dbebcca
 messages: ['1 STOP', '2 NOTE two'] then []
-46 minutes later: ['SILENT review-7 76f44c35d734 46 min']
+46 minutes later: ['SILENT review-7 0f4246eb572e 46 min']
 origin gone: exit 2 UNREAD
 taken first: b-first
 close before confirm: verdict/7 does not hold this verdict: confirm it first | still owed: True
@@ -21,10 +21,13 @@ close on a moved design: the design moved under the review
 the same, called void: closed | verdict branches: [] | board: []
 asked before its pull request: verdict/8 does not hold this verdict: confirm it first | once signed on verdict/8: closed
 unfinished work kept by the archive: True | by a branch: False
-the log: close review-z c35f8313d7ba187270239b0719150eb6aae77f22 void: the design moved: Design review: approve 5845425dd71ac90917250754671eea4de169bfc9
-tell: two writers, 30 messages each: 60 kept, numbers in order True, each 0.17 s in the middle, 5.58 s at most
-race: 60 jobs, two seats at once: 31+29 claims, held twice 0, never held 0, 19 s
-close against say: 25 jobs, words written 60, lost 0, closes refused and read again 50, left in the queue 0, job branches left 0
+a claim that crossed a close: ['STRAY late 5275e185c317 its job is closed'] | the seat: late is closed: stop | closed: [] refs/jobs/done/late-stray...
+a claim whose answer was lost: once | the board: []
+an origin that takes no push: origin takes no push: denied by a rule
+the log: close review-z edd38bd27629d45d1102b7da705d6c405d6b74e9 void: the design moved: Design review: approve c1d58d557e9bc4a351163ef137dca4f971d7be0c
+tell: two writers, 30 messages each: 60 kept, numbers in order True, each 0.29 s in the middle, 9.00 s at most
+race: 60 jobs, two seats at once: 33+27 claims, held twice 0, never held 0, 29 s
+close against say: 25 jobs, words written 135, lost 0, closes refused and read again 113, left in the queue 0, job branches left 0
 
 On the base, with bus.sh as it is: a reviewer on a machine with an empty state folder hands in its verdict
   bus.sh push-verdict 7 VERDICT.md ev
@@ -36,6 +39,11 @@ The same verdict by the record, on the same machine
 On the base: prune_refs.plan over main, jobs and job/x, no pull request, tips 7 h old
   ('job/x', 'residue-no-pr', 'archive-delete'), ('jobs', 'residue-no-pr', 'archive-delete'), ('main', 'keep', 'keep')
 
+boardtime.py 100, on a machine with a load of 72
+board, 100 jobs, first: 4.08 s, 15 lines: 10 returned, 5 open
+board, 100 jobs, again: 4.57 s, 15 lines: 10 returned, 5 open
+take among 100: 0.27 s; say: 0.27 s
+
 replay.py on a clone of the repository, 250 real jobs
 results a close refused, then called void: 4
    review-hotfix-r13-block-floor: 'Fix review: request_changes a5659b528068c89df7bed69889e17533': verdict/review-hotfix-r13-block-floor does not hold this verdict: confirm it fir
@@ -44,3 +52,4 @@ results a close refused, then called void: 4
    review-r13-beta-channel: 'Fix review: request_changes 00578b12712991cfc04ee4bc90a3c4ba': verdict/review-r13-beta-channel does not hold this verdict: confirm it first
 250 real jobs, 796 branches -> 1 branch and 250 archived records; their results: {'no result line': 222, 'Design review: revise': 8, 'Design review: approve': 5, 'Fix review: merge': 9, 'Fix review: blocked': 6}; design verdicts written by the close: 13
 commits lost 0, results that differ 0, a close takes 0.91 s in the middle, 1.56 s at most (add, record and close: 731 s)
+a new clone's default fetch of the branches, before: 800.6 MB in 289.6 s
