@@ -2532,8 +2532,9 @@ async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
     stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
     faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
-    await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
-    await number_restore.async_release_on_off(coord.hass, coord.entry, config)
+    await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale)  # which the latch just read holds too
+    if coord._freq_fallback and not faulted:  # control stood down: the register is the pump's again (D16-s3-04)
+        await off_restore.async_restore(coord.hass, coord.entry, config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
     return stale
 
 
@@ -7630,9 +7631,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """One cycle of #61: watchdog first, then the kW-per-Hz fold.
 
         The learning fold skips every interval :func:`_freq_fold_blocked`
-        refuses -- immersion (#11 owns resistive draw) and a defrost among
-        them. The watchdog rests only through a defrost: divergence
-        evidence is about the write path, not about what the meter reads.
+        refuses (immersion, #11, and a defrost among them). The watchdog judges
+        the write path, so it rests through a defrost and a latched fault (D16-s3-75).
         """
         ctx = getattr(self, "_ctx", self)
         if (
@@ -7661,7 +7661,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # idle must not stand control down.
             watch_active = (
                 planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min
-                and not defrost_interval(self._pump_signals.defrosting)
+                and not defrost_interval(self._pump_signals.defrosting) and not fault_hold.held(self.entry)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
                 # Three consecutive divergent ticks: the hardware is not

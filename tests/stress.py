@@ -33,12 +33,14 @@ import ast
 import concurrent.futures
 import contextlib
 import copy
+import dataclasses
 import gc
 import inspect
 import io
 import itertools
 import json
 import os
+import re
 import resource
 import shutil
 import subprocess
@@ -85,7 +87,9 @@ for _threads in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 import numpy as np
 from scipy.optimize import minimize
 
-from profiles import DT, house, prices, weather
+from profiles import DT, SOLVE_SHAPES, house, prices, weather
+from heatpump_optimizer import mixing_valve, zone_groups, zone_physics
+from heatpump_optimizer import work as solve_work
 from heatpump_optimizer import optimizer as optimizer_module
 from heatpump_optimizer.valve_store import SecondSource
 from heatpump_optimizer.thermal_model import WeatherSeries
@@ -474,7 +478,10 @@ SCENARIO_WORK_FACTOR = float(os.environ.get("STRESS_WORK_FACTOR", "1.80"))
 #: here. Count growth the counts themselves vouch for is divided out
 #: before the comparison (kernel_cost_over_verdict), so #1208's restarts,
 #: which legitimately sit at 1.80x of both counts on an unchanged plan,
-#: do not false-red.
+#: do not false-red. Two growths that each stay under their own factor multiply
+#: (D9-s3-76). Over a kind of house the time itself is held to 1.41x
+#: (judge_kind_time); one scenario may still take 1.80 x 1.41 = 2.5x the time
+#: where its kind's sum does not show it.
 SCENARIO_KERNEL_FACTOR = float(os.environ.get("STRESS_KERNEL_FACTOR", "1.80"))
 #: How far this run's objective value may sit from the recorded one and
 #: still count as the same basin, relative.
@@ -935,6 +942,8 @@ class SolverWork:
         self.calls = 0
         self.simulate_steps = 0
         self.kernel_ms = 0.0
+        #: The hot-water step's part of both, judged apart (D9-s3-74).
+        self.dhw_steps, self.dhw_kernel_ms = 0, 0.0
 
     def __enter__(self) -> "SolverWork":
         outer = self
@@ -982,7 +991,10 @@ class SolverWork:
             outer.simulate_steps += 1
             _t0 = time.process_time()
             res = SolverWork._dhw_step_wrapped(*args, **kwargs)
-            outer.kernel_ms += (time.process_time() - _t0) * 1000.0
+            _ms = (time.process_time() - _t0) * 1000.0
+            outer.kernel_ms += _ms
+            outer.dhw_steps += 1
+            outer.dhw_kernel_ms += _ms
             return res
 
         optimizer_module._scoped_minimize = counting
@@ -1145,6 +1157,8 @@ def build_case(
     power_cap_kw: float | None = None,
     pin_off_steps: tuple[int, ...] | None = None,
     hybrid_cost: float | None = None,
+    stop_probability: float = 0.0,
+    work_budget: float | None = None,
 ):
     """One fully specified run of the optimizer.
 
@@ -1160,6 +1174,13 @@ def build_case(
     Nothing in ``stress.py`` or ``optimality.py`` passed either argument
     before, so a regression confined to that shape was invisible to the whole
     gate (#287) -- not under-budgeted, UNSAMPLED.
+
+    ``stop_probability`` is the learned chance that a switch between heating and
+    hot water stops the compressor. With a price on a start (``cycling``) it is
+    what makes the solver run its second descent and its switch candidate.
+
+    ``work_budget`` cuts the solve short after that much counted work, as the
+    product does on a machine too slow for the full one (``work.Work``).
     """
     price_key, weather_key = SEASONS[season]
     cfg = house(two_zone=two_zone, dhw=dhw)
@@ -1181,6 +1202,7 @@ def build_case(
         min_temp=cfg["min_temperature"],
         max_temp=cfg["max_temperature"],
         cycling_cost=cycling,
+        duty_switch_stop_probability=(stop_probability, stop_probability),
     )
     if tariff:
         opt_cfg.peak_price_per_kw = 20.0
@@ -1266,6 +1288,7 @@ def build_case(
             power_caps_extra=caps_extra,
             second_source=second_source,
             source_cost=source_cost,
+            work_budget=work_budget,
         ))
     solve_cpu_ms = (time.process_time() - _cpu_before) * 1000.0
     solve_thread_ms = (time.thread_time() - _thread_before) * 1000.0
@@ -1286,6 +1309,7 @@ def build_case(
         # seams. A kernel that got slower per call moves no count and
         # leaves the plan bit-identical; only its own time moves.
         "solver_kernel_ms": work.kernel_ms,
+        "solver_dhw": (work.dhw_steps, work.dhw_kernel_ms),
         "model": model,
         "params": params,
         "config": opt_cfg,
@@ -1303,6 +1327,7 @@ def build_case(
         "space_pins": space_pins,
         "second_source": second_source,
         "source_cost": source_cost,
+        "work_budget": work_budget,
     }
 
 
@@ -2048,6 +2073,19 @@ def work_over_verdict(
     return observed > recorded * factor
 
 
+def vouched_work(evals: int, base_evals: int, simulate: int | None, base_simulate: int | None) -> float:
+    """How much more a solve may cost for the work it was counted doing: the larger count ratio, never under 1.
+
+    A solve also costs what no count moves. One that drops evaluations is
+    cheaper and dearer per evaluation, so work saved lowers no allowance: the
+    baseline's own cost stays allowed.
+    """
+    ratio = evals / base_evals
+    if isinstance(base_simulate, int) and base_simulate > 0 and simulate is not None:
+        ratio = max(ratio, int(simulate) / base_simulate)
+    return max(1.0, ratio)
+
+
 def simulate_work_factor(table: dict, label: str, base_sim: int) -> float:
     """The simulate-channel factor for one scenario: its recorded allowance
     where one applies, else SCENARIO_WORK_FACTOR.
@@ -2067,6 +2105,31 @@ def simulate_work_factor(table: dict, label: str, base_sim: int) -> float:
     if isinstance(allow, dict) and base_sim < allow["baseline_below"]:
         return float(allow["factor"])
     return SCENARIO_WORK_FACTOR
+
+
+#: A hot-water kernel reading below this many ms is one the clock cannot judge:
+#: a few hundred 5-10 us calls, each timed by two reads of the same clock.
+DHW_KERNEL_MIN_MS = 5.0
+
+
+def kernel_parts(
+    here_ms: float, base_ms: float, vouched: float,
+    here_dhw: tuple[int, float] | None, base_dhw: tuple[int | None, float | None],
+) -> list[tuple[str, float, float, float]]:
+    """``(name, here, baseline, vouched work)`` of each kernel judged on its own (D9-s3-74).
+
+    The hot-water step is a small share of the kernel seconds, so twice its cost
+    never reaches SCENARIO_KERNEL_FACTOR in the sum; it is judged on its own
+    steps. ``*_dhw`` is ``(steps, ms)``. A baseline that does not meter it apart
+    is judged on the sum, as before.
+    """
+    base_steps, base_dhw_ms = base_dhw
+    if here_dhw is None or not base_steps or base_dhw_ms is None or base_dhw_ms < DHW_KERNEL_MIN_MS:
+        return [("kernel", here_ms, base_ms, vouched)]
+    steps, dhw_ms = here_dhw
+    parts = [("space kernel", here_ms - dhw_ms, base_ms - base_dhw_ms, vouched),
+             ("hot-water kernel", dhw_ms, base_dhw_ms, max(1.0, steps / base_steps))]
+    return [part for part in parts if part[2] > 0.0]
 
 
 def kernel_cost_over_verdict(
@@ -2109,9 +2172,39 @@ def kernel_cost_over_verdict(
 #: an unchanged tree (1.0) and the regression the gate must see, so the
 #: margin against a false failure equals the margin against a miss. What it
 #: does not see is a slowdown confined to fewer than half the covered
-#: scenarios; that stays with the per-scenario channels above and with the
-#: whole-sweep sum, which sweep_budget_verdict holds to the same factor.
+#: scenarios. The same ratios are therefore also read per scenario
+#: (judge_solve_cpu, D9-s3-71), and the time itself per kind of house and day
+#: (judge_kind_time, D9-s3-02). A reading over the factor is solved again on both
+#: trees before it counts.
 SWEEP_SOLVE_CPU_FACTOR = DETECTION_TARGET ** 0.5
+#: A Raspberry Pi 4 core's time over this machine's, the assumption
+#: dev/governance/dimensions/criteria/D9-criteria.md states. Printed, never judged.
+PI4_FACTOR = 5.0
+
+
+def solve_cpu_ratios(
+    observed_ms: dict[str, float],
+    observed_evals: dict[str, int],
+    observed_simulate: dict[str, int],
+    baseline: dict[str, dict],
+    covered: list[str],
+) -> dict[str, float]:
+    """Each ``covered`` scenario's solve CPU over the baseline's, on work the counts vouch for.
+
+    ``covered`` is work_drift_compare's population (same plan both sides).
+    A scenario with no positive solve CPU on either side is not judged, and
+    has no entry.
+    """
+    ratios = {}
+    for label in covered:
+        entry = baseline.get(label) or {}
+        base_ms = entry.get("solve_cpu_ms")
+        got_ms = observed_ms.get(label, 0.0)
+        if not isinstance(base_ms, (int, float)) or base_ms <= 0.0 or got_ms <= 0.0:
+            continue
+        vouched = vouched_work(observed_evals[label], entry["evals"], observed_simulate[label], entry.get("simulate"))
+        ratios[label] = got_ms / (float(base_ms) * vouched)
+    return ratios
 
 
 def solve_cpu_median(
@@ -2121,29 +2214,104 @@ def solve_cpu_median(
     baseline: dict[str, dict],
     covered: list[str],
 ) -> tuple[float | None, int]:
-    """The median, over ``covered``, of this tree's solve CPU per unit of
-    the baseline's on work the counts vouch for; and how many it judged.
-
-    ``covered`` is work_drift_compare's population (same plan both sides).
-    A scenario with no positive solve CPU on either side is not judged, and
-    the count returned says how many were; None when none were. Shared by
-    the sweep and the checks that prove it can fail, so a test cannot pass
-    by re-implementing the statistic it pins.
+    """The median of solve_cpu_ratios, and how many it judged; None when none
+    were. Shared by the sweep and the checks that prove it can fail, so a test
+    cannot pass by re-implementing the statistic it pins.
     """
-    ratios = []
-    for label in covered:
-        entry = baseline.get(label) or {}
-        base_ms = entry.get("solve_cpu_ms")
-        got_ms = observed_ms.get(label, 0.0)
-        if not isinstance(base_ms, (int, float)) or base_ms <= 0.0 or got_ms <= 0.0:
-            continue
-        vouched = observed_evals[label] / entry["evals"]
-        if isinstance(entry.get("simulate"), int) and entry["simulate"] > 0:
-            vouched = max(vouched, observed_simulate[label] / entry["simulate"])
-        ratios.append(got_ms / (float(base_ms) * vouched))
-    if not ratios:
-        return None, 0
-    return float(np.median(ratios)), len(ratios)
+    ratios = solve_cpu_ratios(observed_ms, observed_evals, observed_simulate, baseline, covered)
+    return (float(np.median(list(ratios.values()))) if ratios else None), len(ratios)
+
+
+def judge_solve_cpu(ratios: dict[str, float], remeasure) -> tuple[list[str], str]:
+    """``(slow scenarios, note)`` of solve_cpu_ratios.
+
+    One reading of one solve moves by up to 1.44x on unchanged work (#346), so
+    a scenario over SWEEP_SOLVE_CPU_FACTOR is solved again on both trees and its
+    medians decide. ``remeasure(labels)`` returns ``(ratios, note)``, the ratios
+    None when the re-solve failed: the first readings then stand.
+    """
+    doubt = sorted(label for label, ratio in ratios.items() if solve_cpu_over_verdict(ratio))
+    note = "no scenario's solve CPU over the factor"
+    if doubt:
+        again, note = remeasure(doubt)
+        ratios = {**ratios, **(again or {})}
+    return [f"{label}: {ratio:.2f}x" for label, ratio in sorted(ratios.items()) if solve_cpu_over_verdict(ratio)], note
+
+
+def judge_kind_time(
+    observed_ms: dict[str, float], baseline: dict[str, dict], kinds: dict[str, tuple[str, ...]], remeasure,
+) -> tuple[dict[str, tuple[float, int]], list[str], str]:
+    """``({kind: (time ratio, scenarios)}, kinds without a baseline, note)`` over solve_kinds' names.
+
+    A kind's time is its scenarios' solve CPU, summed on both trees, whatever
+    work the solves took and whether or not a plan changed, as
+    sweep_budget_verdict reads the sweep. So neither more work at a dearer price
+    nor a cheap day that kept its plan can hide a dearer heating day. A kind over
+    SWEEP_SOLVE_CPU_FACTOR has a scenario over it; those are solved again first.
+    ``remeasure(labels)`` returns ``({label: (ms here, ms there)}, note)``, or
+    None for the readings when it failed: the first then stand.
+
+    Meant stricter than the count channels: growth they pass is refused here
+    where a kind takes longer by it. It sees one re-planned scenario only as
+    far as that moves its kind's sum; the sweep prints each one apart.
+    """
+    read = {label: (ms, float(baseline[label]["solve_cpu_ms"])) for label, ms in observed_ms.items()
+            if float((baseline.get(label) or {}).get("solve_cpu_ms") or 0.0) > 0.0}
+    members: dict[str, list[str]] = {}
+    for label, names in kinds.items():
+        for kind in names:
+            members.setdefault(kind, [])
+            if label in read:
+                members[kind].append(label)
+
+    def grown() -> dict[str, tuple[float, int]]:
+        return {kind: (sum(read[lb][0] for lb in labels) / sum(read[lb][1] for lb in labels), len(labels))
+                for kind, labels in sorted(members.items()) if labels}
+
+    doubt = sorted({lb for kind, (ratio, _) in grown().items() if solve_cpu_over_verdict(ratio)
+                    for lb in members[kind] if solve_cpu_over_verdict(read[lb][0] / read[lb][1])})
+    note = "no kind's solve time over the factor"
+    if doubt:
+        again, note = remeasure(doubt)
+        read.update(again or {})
+    return grown(), sorted(kind for kind, labels in members.items() if not labels), note
+
+
+def second_look(
+    repo: str, ref: str, labels: list[str], rounds: int = BUDGET_REMEASURE_ROUNDS
+) -> tuple[dict[str, dict] | None, dict[str, dict] | None, str]:
+    """``(this tree's rows, ref's rows, note)`` of ``labels``, each side solved ``rounds`` times
+    in turn in a fresh process, with the median solve CPU; rows None when a solve failed."""
+    sides: dict[str, list[dict]] = {"base": [], "here": []}
+    started = time.perf_counter()
+    with baseline_worktree(repo, ref) as (worktree, tmp, where):
+        if worktree is None:
+            return None, None, f"no worktree to re-solve {labels} in: {where}"
+        for turn in range(rounds):
+            for side, root in (("base", worktree), ("here", repo)):
+                rows, note = capture_work_rows(root, os.path.join(tmp, f"cpu{turn}{side}.json"), labels)
+                if rows is None or set(labels) - set(rows):
+                    return None, None, f"re-solving {labels} ({side}) failed: {note}"
+                sides[side].append(rows)
+    here, base = (
+        {lb: {**got[0][lb], "solve_cpu_ms": float(np.median([rows[lb]["solve_cpu_ms"] for rows in got]))}
+         for lb in labels}
+        for got in (sides["here"], sides["base"])
+    )
+    return here, base, (
+        f"solve CPU: re-solved {len(labels)} scenario(s) {rounds}x on both trees in "
+        f"{time.perf_counter() - started:.1f} s; "
+        + "; ".join(f"{lb} median {here[lb]['solve_cpu_ms']:.0f} ms against {base[lb]['solve_cpu_ms']:.0f} ms"
+                    for lb in labels)
+    )
+
+
+def second_ratios(here: dict[str, dict] | None, base: dict[str, dict] | None) -> dict[str, float] | None:
+    """solve_cpu_ratios of a second look's rows; None when it failed."""
+    if here is None or base is None:
+        return None
+    columns = ({lb: row[key] for lb, row in here.items()} for key in ("solve_cpu_ms", "evals", "simulate"))
+    return solve_cpu_ratios(*columns, base, list(here))
 
 
 def solve_cpu_over_verdict(ratio: float) -> bool:
@@ -2271,7 +2439,9 @@ def cpu_scaler(factor: float = 2.0):
 
 
 def per_call_cost_rounds(
-    probe: dict, rounds: int = KERNEL_ARM_ROUNDS, solve=None
+    probe: dict, rounds: int = KERNEL_ARM_ROUNDS, solve=None,
+    seams: tuple[str, ...] = ("_batch_wrapped", "_step_wrapped"),
+    channel=lambda run: float(run.get("solver_kernel_ms", 0.0)),
 ):
     """Solve ``probe`` plain, with every kernel seam call's CPU doubled, and
     plain again, ``rounds`` times interleaved; return the three arms' median
@@ -2295,27 +2465,26 @@ def per_call_cost_rounds(
 
     ``solve(kind)`` returns one run dict for ``kind`` in "base", "slow" and
     "null"; left None it is the real solve above. A stub is how the round
-    and batch decisions are pinned without a clock.
+    and batch decisions are pinned without a clock. ``seams`` are the
+    SolverWork attributes doubled and ``channel`` reads the meter off a run.
     """
-    saved_batch = SolverWork._batch_wrapped
-    saved_step = SolverWork._step_wrapped
+    saved = {seam: getattr(SolverWork, seam) for seam in seams}
     _cost_twice = cpu_scaler(2.0) if solve is None else None
 
     def _real(kind: str) -> dict:
         if kind != "slow":
             return build_case(**probe)
-        SolverWork._batch_wrapped = _cost_twice(saved_batch)
-        SolverWork._step_wrapped = _cost_twice(saved_step)
+        for seam, real in saved.items():
+            setattr(SolverWork, seam, _cost_twice(real))
         try:
             return build_case(**probe)
         finally:
-            SolverWork._batch_wrapped = saved_batch
-            SolverWork._step_wrapped = saved_step
+            for seam, real in saved.items():
+                setattr(SolverWork, seam, real)
             # build_case's own __exit__ re-published the wrappers onto the
             # production seams, so restoring the class attributes alone
             # would leave the doublers reachable from the module.
-            ThermalModel.simulate_trajectory_batch = saved_batch
-            ThermalModel.simulate_step = saved_step
+                setattr(ThermalModel, real.__name__, real)
 
     solve = solve or _real
     base_ms, slow_ms, null_ms = [], [], []
@@ -2335,11 +2504,11 @@ def per_call_cost_rounds(
     for _ in range(rounds * KERNEL_ARM_BATCHES):
         if len(base_ms) >= rounds and len(base_ms) % rounds == 0 and not _in_doubt():
             break
-        base_ms.append(float(solve("base").get("solver_kernel_ms", 0.0)))
+        base_ms.append(channel(solve("base")))
         slower = solve("slow")
-        slow_ms.append(float(slower.get("solver_kernel_ms", 0.0)))
+        slow_ms.append(channel(slower))
         null = solve("null")
-        null_ms.append(float(null.get("solver_kernel_ms", 0.0)))
+        null_ms.append(channel(null))
     return (float(np.median(base_ms)), float(np.median(slow_ms)),
             float(np.median(null_ms)), slower, null)
 
@@ -2621,6 +2790,66 @@ def memory_stale_axes(
         yield "traced peak", traced_peak, recorded_traced
 
 
+#: What a quick solve's row is called: its scenario's label and this. The sweep
+#: prints these rows and grades none: one descent's evaluations hang on the last
+#: bit of a price (70, or 108 to 208, on shoulder/one-store/dhw), and no product
+#: code solves this way yet. R13-QUICK-SOLVE brings both the solve and its limit.
+QUICK = " (quick solve)"
+
+
+def solve_again(stress, run, quick=False):
+    """Solve ``run``'s house once more with its own plan in hand, as the next cycle does.
+
+    ``quick`` is the answer to a wish: the day a degree warmer, each descent
+    from one start, the plan in hand (ADR-R13-007). Until the product has such a
+    solve of its own, this is where the one it will have is read. Returns the
+    keys of build_case the meters need. The source is embedded in both capture
+    drivers, so both trees are solved by the same text.
+    """
+    import dataclasses as _dc
+    import inspect as _inspect
+    import time as _time
+    import numpy as _np
+    from heatpump_optimizer import optimizer as _opt
+    from heatpump_optimizer.thermal_model import ThermalModel as _Model
+
+    config, several = run["config"], _opt._multi_start_minimize
+    if quick:
+        config = _dc.replace(config, **{
+            name: getattr(config, name) + 1.0 for name in ("target_temp", "comfort_temp_day", "comfort_temp_night")})
+    opt = _opt.HeatPumpOptimizer(_Model(run["params"]), config)
+    opt._prev_shipped_plan = _np.asarray(run["result"].power_schedule, dtype=float).copy()
+
+    def from_one(objective, candidates, *args, move_starts=None, **kwargs):
+        return several(objective, candidates[:1], *args, **kwargs)
+
+    given = {
+        "initial_state": run["initial"], "prices": run["prices"], "outdoor_temps": run["outdoor"],
+        "wind_speeds": run["wind"], "precipitation": run["rain"], "solar_radiation": run["solar"],
+        "start_time": stress.START, "pv_surplus": run["surplus"], "space_pins": run["space_pins"],
+        "power_caps_extra": run["power_caps_extra"],
+        "second_source": run.get("second_source"), "source_cost": run.get("source_cost"),
+        "work_budget": run.get("work_budget"),
+    }
+    known = _inspect.signature(stress.solve_inputs).parameters
+    inputs = stress.solve_inputs(**{k: v for k, v in given.items() if k in known})
+    work = stress.SolverWork()
+    if quick:
+        _opt._multi_start_minimize = from_one
+    try:
+        before = _time.process_time()
+        with work:
+            result = opt.optimize(inputs=inputs)
+        cpu_ms = (_time.process_time() - before) * 1000.0
+    finally:
+        _opt._multi_start_minimize = several
+    return {
+        "result": result, "solve_cpu_ms": cpu_ms, "solver_evals": work.evaluations, "solver_calls": work.calls,
+        "solver_simulate_steps": work.simulate_steps, "solver_kernel_ms": work.kernel_ms,
+        "solver_dhw": (work.dhw_steps, work.dhw_kernel_ms) if hasattr(work, "dhw_steps") else None,
+    }
+
+
 #: The worker that captures one tree's solver work, run as a fresh
 #: interpreter against a repository root.
 #:
@@ -2644,13 +2873,15 @@ import json, os, sys, time
 root, out_path = sys.argv[1], sys.argv[2]
 # An optional JSON list of labels: the kernel doubt band's re-solve
 # (KERNEL_DOUBT_FLOOR) solves only the scenarios it names.
-only = set(json.loads(sys.argv[3])) if len(sys.argv) > 3 else None
+only = json.loads(sys.argv[3]) if len(sys.argv) > 3 else None
+# The scenarios whose quick solve is read beside the full one.
+quick = json.loads(sys.argv[4]) if len(sys.argv) > 4 else []
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
 import stress
 from heatpump_optimizer.thermal_model import ThermalModel
-
+''' + textwrap.dedent(inspect.getsource(solve_again)) + f"QUICK = {QUICK!r}\n" + '''
 # The simulate-work meter is counted HERE, by the driver over the seams,
 # rather than read out of the tree's SolverWork (#1229): the baseline half
 # of the comparison is an older tree whose build_case() may predate the
@@ -2780,6 +3011,12 @@ for combo in stress.sweep_combinations():
         # MEDIAN against this tree's: see solve_cpu_drift().
         "solve_cpu_ms": round(float(run.get("solve_cpu_ms") or 0.0), 3),
     }
+    # The hot-water kernel apart, from a tree that meters it so (D9-s3-74).
+    if run.get("solver_dhw"):
+        rows[label]["dhw_steps"], rows[label]["dhw_kernel_ms"] = run["solver_dhw"]
+    if label in quick:
+        again = solve_again(stress, run, quick=True)
+        rows[label + QUICK] = {"solve_cpu_ms": round(again["solve_cpu_ms"], 3)}
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
@@ -2899,11 +3136,10 @@ root, out_path, specs_path = sys.argv[1:4]
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
-import inspect, numpy as np, stress
+import inspect, stress
 from heatpump_optimizer import optimizer as _opt
-from heatpump_optimizer.thermal_model import ThermalModel
 PACKAGE = os.path.dirname(os.path.abspath(_opt.__file__))
-''' + textwrap.dedent(inspect.getsource(production_calls)) + '''
+''' + textwrap.dedent(inspect.getsource(production_calls)) + textwrap.dedent(inspect.getsource(solve_again)) + '''
 rows = {}
 with open(specs_path, encoding="utf-8") as fh:
     specs = json.load(fh)
@@ -2915,35 +3151,7 @@ for combo in specs:
         rows[label] = {"unbuildable": str(exc)}
         continue
     run, files = production_calls(lambda: stress.build_case(**combo), PACKAGE)
-    warm_model = ThermalModel(run["params"])
-    warm_opt = _opt.HeatPumpOptimizer(warm_model, run["config"])
-    warm_opt._prev_shipped_plan = np.asarray(
-        run["result"].power_schedule, dtype=float
-    ).copy()
-    warm_work = stress.SolverWork()
-
-    _si_params = inspect.signature(stress.solve_inputs).parameters
-    _warm_kw = {
-        "initial_state": run["initial"],
-        "prices": run["prices"],
-        "outdoor_temps": run["outdoor"],
-        "wind_speeds": run["wind"],
-        "precipitation": run["rain"],
-        "solar_radiation": run["solar"],
-        "start_time": stress.START,
-        "pv_surplus": run["surplus"],
-        "space_pins": run["space_pins"],
-        "power_caps_extra": run["power_caps_extra"],
-    }
-    for _opt_key in ("second_source", "source_cost"):
-        if _opt_key in _si_params:
-            _warm_kw[_opt_key] = run.get(_opt_key)
-
-    def _run_warm():
-        with warm_work:
-            return warm_opt.optimize(inputs=stress.solve_inputs(**_warm_kw))
-
-    warm_result, warm_files = production_calls(_run_warm, PACKAGE)
+    warm, warm_files = production_calls(lambda: solve_again(stress, run), PACKAGE)
     rows[label] = {
         "calls": files,
         "evals": int(run["solver_evals"]),
@@ -2951,9 +3159,9 @@ for combo in specs:
         "objective": float(run["result"].objective_value),
         "warm": {
             "calls": warm_files,
-            "evals": int(warm_work.evaluations),
-            "simulate": int(warm_work.simulate_steps),
-            "objective": float(warm_result.objective_value),
+            "evals": int(warm["solver_evals"]),
+            "simulate": int(warm["solver_simulate_steps"]),
+            "objective": float(warm["result"].objective_value),
         },
     }
 with open(out_path, "w") as fh:
@@ -3022,9 +3230,7 @@ def calls_drift(here: dict[str, dict], baseline: dict[str, dict]) -> dict[str, l
             out["replanned"].append(label)
             continue
         out["covered"].append(label)
-        vouched = h["evals"] / b["evals"]
-        if b["simulate"] > 0:
-            vouched = max(vouched, h["simulate"] / b["simulate"])
+        vouched = vouched_work(h["evals"], b["evals"], h["simulate"], b["simulate"])
         verdict = calls_over_verdict(h["calls"], b["calls"], vouched)
         if verdict:
             out["over"].append(f"{label}: {verdict}")
@@ -3084,7 +3290,7 @@ def git_commit(repo: str, rev: str) -> str | None:
 
 
 def capture_work_rows(
-    root: str, out_path: str, labels: list[str] | None = None
+    root: str, out_path: str, labels: list[str] | None = None, quick: list[str] | None = None
 ) -> tuple[dict | None, str]:
     """Run one tree's sweep in a child process and read back its work rows.
 
@@ -3097,14 +3303,15 @@ def capture_work_rows(
     the counts do not move at all, so CPU is judged here only where the
     signal clears that movement: the kernel seconds per scenario, because
     an exact 2x of per-call kernel cost doubles them with both counts flat
-    (SCENARIO_KERNEL_FACTOR 1.80 sits between), and the whole solve only
-    as the sweep's median (SWEEP_SOLVE_CPU_FACTOR), never per scenario.
+    (SCENARIO_KERNEL_FACTOR 1.80 sits between), and the whole solve as the
+    sweep's median, or per scenario once solved again (judge_solve_cpu).
+    ``quick`` names the scenarios whose quick solve gets a row of its own.
     """
     env = dict(os.environ)
     env["PYTHONPATH"] = os.path.join(root, "tests", "hastub")
     proc = subprocess.run(
         [sys.executable, "-c", WORK_PROBE_DRIVER, root, out_path]
-        + ([] if labels is None else [json.dumps(sorted(labels))]),
+        + [json.dumps(None if labels is None else sorted(labels)), json.dumps(quick or [])],
         capture_output=True, text=True, env=env,
     )
     if proc.returncode != 0:
@@ -3174,7 +3381,7 @@ def baseline_worktree(repo: str, ref: str):
 
 
 def capture_baseline_work(
-    repo: str, ref: str, labels: list[str] | None = None
+    repo: str, ref: str, labels: list[str] | None = None, quick: list[str] | None = None
 ) -> tuple[dict | None, str]:
     """The baseline half of the comparison: ``ref``'s own solver work.
 
@@ -3197,7 +3404,7 @@ def capture_baseline_work(
         if worktree is None:
             return None, where
         rows, note = capture_work_rows(
-            worktree, os.path.join(tmp, "baseline.json"), labels
+            worktree, os.path.join(tmp, "baseline.json"), labels, quick
         )
         if rows is None:
             return None, f"the baseline capture failed -- {note}"
@@ -3252,6 +3459,7 @@ def work_drift_compare(
     baseline: dict[str, dict],
     doubt_over_factor: bool = False,
     table: dict | None = None,
+    observed_dhw: dict[str, tuple[int, float]] | None = None,
 ) -> WorkDrift:
     """Judge this tree's solver work against the baseline's, per scenario.
 
@@ -3343,6 +3551,16 @@ def work_drift_compare(
                 f"{sim_factor:.2f}x factor, on an unchanged "
                 f"plan (objective {_fmt_objective(objective)})"
             )
+        # The hot-water steps on their own, a few hundred among the many
+        # thousands above: their kernel is judged on them (kernel_parts).
+        base_wet = entry.get("dhw_steps")
+        got_wet = (observed_dhw or {}).get(label, (0, 0.0))[0]
+        if isinstance(base_wet, int) and base_wet > 0 and work_over_verdict(got_wet, base_wet):
+            verdict.sim_over.append(
+                f"{label} took {got_wet} hot-water steps against the baseline's {base_wet} = "
+                f"{got_wet / base_wet:.2f}x, over the {SCENARIO_WORK_FACTOR:.2f}x factor, on an "
+                f"unchanged plan (objective {_fmt_objective(objective)})"
+            )
         # The per-call-cost channel (round-5 D9-07). The counts above
         # vouch for the WORK this solve did; this judges what each unit
         # of that work cost in kernel CPU, against the baseline captured
@@ -3354,27 +3572,29 @@ def work_drift_compare(
         if (isinstance(base_kernel, (int, float))
                 and not isinstance(base_kernel, bool)
                 and base_kernel > 0.0):
-            vouched = got / base_evals
-            if isinstance(base_sim, int) and base_sim > 0:
-                vouched = max(vouched, int(got_sim) / base_sim)
-            if kernel_cost_over_verdict(got_kernel, float(base_kernel), vouched):
-                if doubt_over_factor:
-                    # One reading over the factor is where the nightly's
-                    # null control died (#1947); it is re-measured with the
-                    # band's scenarios and the medians decide. The label is
-                    # reported either way -- in cost_doubt for the
-                    # re-measure, in cost_over if the medians confirm.
-                    verdict.cost_doubt.append(label)
-                else:
-                    verdict.cost_over.append(
-                        f"{label} spent {got_kernel:.0f} ms of kernel CPU "
-                        f"against the baseline's {float(base_kernel):.0f} ms = "
-                        f"{got_kernel / float(base_kernel):.2f}x, over the "
+            over, doubtful = [], False
+            for name, here_ms, base_ms, vouched in kernel_parts(
+                got_kernel, float(base_kernel), vouched_work(got, base_evals, got_sim, base_sim),
+                (observed_dhw or {}).get(label), (entry.get("dhw_steps"), entry.get("dhw_kernel_ms")),
+            ):
+                if kernel_cost_over_verdict(here_ms, base_ms, vouched):
+                    over.append(
+                        f"{label} spent {here_ms:.0f} ms of {name} CPU "
+                        f"against the baseline's {base_ms:.0f} ms = "
+                        f"{here_ms / base_ms:.2f}x, over the "
                         f"{SCENARIO_KERNEL_FACTOR:.2f}x factor on work the "
                         f"counts vouch at {vouched:.2f}x, on an unchanged plan "
                         f"(objective {_fmt_objective(objective)})"
                     )
-            elif got_kernel > float(base_kernel) * vouched * KERNEL_DOUBT_FLOOR:
+                elif here_ms > base_ms * vouched * KERNEL_DOUBT_FLOOR:
+                    doubtful = True
+            # One reading over the factor is where the nightly's null control
+            # died (#1947); it is re-measured with the band's scenarios and the
+            # medians decide. The label is reported either way -- in cost_doubt
+            # for the re-measure, in cost_over if the medians confirm.
+            if over and not doubt_over_factor:
+                verdict.cost_over.extend(over)
+            elif over or doubtful:
                 verdict.cost_doubt.append(label)
         if stale_cheap_verdict(got, base_evals):
             # REPORTED, NOT FAILED, and the asymmetry is the point (#387).
@@ -3415,6 +3635,7 @@ def judge_work(
     rounds: int = KERNEL_DOUBT_ROUNDS,
     remeasure=None,
     table: dict | None = None,
+    observed_dhw: dict[str, tuple[int, float]] | None = None,
 ) -> tuple[WorkDrift, bool, str]:
     """work_drift_compare, with the kernel doubt band re-measured.
 
@@ -3437,12 +3658,15 @@ def judge_work(
     drift = work_drift_compare(
         observed_evals, observed_simulate, observed_objective,
         observed_kernel, baseline, doubt_over_factor=True, table=table,
+        observed_dhw=observed_dhw,
     )
     doubt = list(drift.cost_doubt)
     if not doubt:
         return drift, True, "no scenario in the kernel doubt band"
     base_ms: dict[str, list[float]] = {label: [] for label in doubt}
     here_ms: dict[str, list[float]] = {label: [] for label in doubt}
+    base_dhw: dict[str, list[float]] = {label: [] for label in doubt}
+    here_dhw: dict[str, list[float]] = {label: [] for label in doubt}
     started = time.perf_counter()
     if remeasure is None:
         with baseline_worktree(repo, ref) as (worktree, tmp, where):
@@ -3456,22 +3680,28 @@ def judge_work(
                     return drift, False, f"re-solving {doubt} at {where} failed: {note}"
                 for label in doubt:
                     base_ms[label].append(float(rows[label].get("kernel_ms", 0.0)))
-                    run = build_case(**dict(combos_by_label[label]))
+                    run = build_case(**combos_by_label[label])
                     here_ms[label].append(float(run.get("solver_kernel_ms", 0.0)))
+                    if label in (observed_dhw or {}) and "dhw_kernel_ms" in rows[label]:
+                        base_dhw[label].append(float(rows[label]["dhw_kernel_ms"]))
+                        here_dhw[label].append(float(run["solver_dhw"][1]))
         where = f"a worktree of {ref}"
     else:
         here_ms, base_ms = remeasure(doubt)
         where = "a stubbed re-measure"
-    kernel = dict(observed_kernel)
+    kernel, dhw = dict(observed_kernel), dict(observed_dhw or {})
     rebased = dict(baseline)
     for label in doubt:
         kernel[label] = float(np.median(here_ms[label]))
         rebased[label] = dict(
             baseline[label], kernel_ms=float(np.median(base_ms[label]))
         )
+        if base_dhw[label]:
+            dhw[label] = (dhw[label][0], float(np.median(here_dhw[label])))
+            rebased[label]["dhw_kernel_ms"] = float(np.median(base_dhw[label]))
     judged = work_drift_compare(
         observed_evals, observed_simulate, observed_objective, kernel, rebased,
-        table=table,
+        table=table, observed_dhw=dhw,
     )
     return judged, True, (
         f"kernel doubt band: re-solved {len(doubt)} scenario(s) "
@@ -3905,6 +4135,82 @@ def sweep_combinations() -> list[dict]:
              hybrid_cost=1.2,
              label="winter/1z/space/valve-hybrid")
     )
+    # One house of the setup matrix per shape of solve the houses above never
+    # run (profiles.SOLVE_SHAPES, D9-s3-01), in the cheapest season that runs it:
+    # a valve is held back only where a dear hour is worth waiting for.
+    for season, shape, dhw in (
+        ("summer", "zone-groups", False), ("summer", "zone-groups", True),
+        ("winter", "valve-hold", False), ("summer", "wood-coil", True),
+        ("summer", "one-store", True),
+    ):
+        plant = SOLVE_SHAPES[shape]
+        combinations.append(
+            dict(season=season, two_zone=plant["two_zone"], dhw=dhw, config=plant["config"],
+                 state=plant["state"], label=f"{season}/{shape}/{'dhw' if dhw else 'space'}")
+        )
+    # Two solves a plain day never needs (D9-s3-73): a manual plan so cold that
+    # its pins are released round by round until none is left, and a learned
+    # stop at a switch between heating and hot water.
+    _FREE = (5, 11, 21, 22, 27, 28, 31)
+    combinations.extend([
+        dict(season="winter", building="heavy_old", dhw=False, hours=8, state={"slab_temperature": 19.0},
+             pin_off_steps=tuple(i for i in range(32) if i not in _FREE), label="winter/1z/space/pins-released"),
+        dict(season="winter", building="typical_slab", dhw=True, hours=16, cycling=0.5,
+             stop_probability=0.5, label="winter/1z/dhw/priced-stop"),
+    ])
+    # Every other kind of house there is (house_kind), a summer day each. A day of
+    # 24 hours, as a home plans it: under 16 the solver runs its starts in
+    # another way.
+    _groups = SOLVE_SHAPES["zone-groups"]
+    _stores = {
+        "tank": {"dhw": False, "config": {**_valve, "mixing_valve_mode": "manual"}, "state": {"buffer_tank_temperature": 32.0}},
+        "small-tank": {"dhw": False, "config": {**_valve, "buffer_tank_volume": 35.0, "mixing_valve_mode": "manual"},
+                       "state": {"buffer_tank_temperature": 32.0}},
+        "wood-tank": {"dhw": False, "config": {**_valve, **_wood, "mixing_valve_mode": "manual"},
+                      "state": {"buffer_tank_temperature": 32.0, "wood_tank_temperature": 55.0}},
+        **{name: {"dhw": True, **{k: SOLVE_SHAPES[name][k] for k in ("config", "state")}} for name in ("wood-coil", "one-store")},
+    }
+    for zones, two_zone, more, names in (
+        ("1z", False, {"config": {}, "state": {}}, ("small-tank",)),
+        ("2z", True, {"config": {}, "state": {}}, ("small-tank", "one-store")),
+        ("groups", False, _groups, tuple(_stores)),
+    ):
+        for name in names:
+            combinations.append(
+                dict(season="summer", two_zone=two_zone, dhw=_stores[name]["dhw"],
+                     config={**_stores[name]["config"], **more["config"]}, state={**_stores[name]["state"], **more["state"]},
+                     label=f"summer/{zones}/{name}")
+            )
+    # Little water behind a valve (#5434): the walk takes four to nine sub-steps
+    # a step, and a winter day of it is the dearest solve there is, 42 s here for
+    # two zones. So the day is whole and the solve is cut short: the rows see
+    # what each evaluation costs. How many there are is fixed by the budget; only
+    # the summer days above show that, and a heating day that takes more of them
+    # in a house with a small tank is not seen.
+    _CUT_SHORT = solve_work.LEAST_UNITS / 16
+    for label, two_zone, name, more in (
+        ("1z/small-tank", False, "small-tank", {}),
+        ("2z/small-tank", True, "small-tank", {}),
+        ("groups/small-tank", False, "small-tank", _groups),
+        ("2z/two-tanks-100l", True, "wood-tank", {"config": {"buffer_tank_volume": 100.0, "wood_tank_volume": 100.0}}),
+        ("1z/hybrid-60l", False, "small-tank", {"config": {"buffer_tank_volume": 60.0, "hybrid_source_enabled": True}}),
+    ):
+        combinations.append(
+            dict(season="winter", two_zone=two_zone, dhw=False, work_budget=_CUT_SHORT,
+                 config={**_stores[name]["config"], **more.get("config", {})},
+                 state={**_stores[name]["state"], **more.get("state", {})},
+                 **({"hybrid_cost": 1.2} if "hybrid" in label else {}), label=f"winter/{label}")
+        )
+    # A day with heating for five more kinds of house. Above they stand in summer,
+    # where a quick solve is over after two evaluations. Eight kinds still have no
+    # heating day solved whole, and a solver that takes more evaluations on one
+    # passes there: the three with little water, zone groups with each other store,
+    # and two zones with one tank for both. Their winter days cost 150 to 2600
+    # reference solves each; R13-SEAM-SPEED owes them for its limit per kind.
+    for label in ("summer/2z/space/valve-direct-slab", "summer/2z/space/wood-two-tank", "summer/zone-groups/dhw",
+                  "summer/wood-coil/dhw", "summer/one-store/dhw"):
+        summer = next(c for c in combinations if c["label"] == label)
+        combinations.append({**summer, "season": "shoulder", "label": label.replace("summer", "shoulder")})
     return combinations
 
 
@@ -3924,8 +4230,8 @@ class _PlantSeen(Exception):
     pass
 
 
-def plant_axes(combos: list[dict]) -> dict[str, tuple[str, str]]:
-    """``{label: (mixing_valve_mode, topology_layout)}`` of each built plant.
+def built_plants(combos: list[dict]) -> dict[str, tuple]:
+    """``{label: (optimizer, inputs)}`` as build_case hands them to optimize().
 
     optimize() is replaced by a sentinel for the duration, so nothing is
     solved; a combo whose build never reaches optimize() raises, rather than
@@ -3933,11 +4239,10 @@ def plant_axes(combos: list[dict]) -> dict[str, tuple[str, str]]:
     """
     real = optimizer_module.HeatPumpOptimizer.optimize
 
-    def sentinel(self, *args, **kwargs):
-        p = self.model.params
-        raise _PlantSeen((p.mixing_valve_mode, p.topology_layout))
+    def sentinel(self, *args, inputs, **kwargs):
+        raise _PlantSeen((self, inputs))
 
-    seen: dict[str, tuple[str, str]] = {}
+    seen: dict[str, tuple] = {}
     optimizer_module.HeatPumpOptimizer.optimize = sentinel
     try:
         for combo in combos:
@@ -3952,9 +4257,135 @@ def plant_axes(combos: list[dict]) -> dict[str, tuple[str, str]]:
     return seen
 
 
+def plant_axes(combos: list[dict]) -> dict[str, tuple[str, str]]:
+    """``{label: (mixing_valve_mode, topology_layout)}`` of each built plant."""
+    return {
+        label: (opt.model.params.mixing_valve_mode, opt.model.params.topology_layout)
+        for label, (opt, _) in built_plants(combos).items()
+    }
+
+
+#: What house_kind may name: each of these zones with each of these stores.
+HOUSE_ZONES = ("one zone", "two zones", "zone groups")
+HOUSE_STORES = ("no tank", "a tank", "a small tank behind a valve", "a wood tank", "a coil in the wood tank", "a tank for both")
+#: Kinds no scenario is, with the reason.
+UNBUILT_KINDS = dict.fromkeys(
+    ("one zone, a wood tank", "one zone, a coil in the wood tank"),
+    "the model plans a wood tank only beside two heating circuits: in one zone the same house is 'one zone, a tank'",
+)
+
+
+def house_kind(params) -> str:
+    """The kind of house a plant is, by what its heat passes: its zones and its stores."""
+    zones = HOUSE_ZONES[2 if params.nzone_active else 1 if params.two_zone_enabled else 0]
+    store = HOUSE_STORES[
+        5 if params.one_store
+        else 4 if params.dhw_coil_active
+        else 3 if params.two_tank_modelled
+        else 1 if params.buffer_is_store
+        else 2 if mixing_valve.is_throttling(params.mixing_valve_mode)
+        else 0]
+    return f"{zones}, {store}"
+
+
+def unswept_kinds(swept) -> list[str]:
+    """The kinds of house that neither stand in ``swept`` nor in ``UNBUILT_KINDS``."""
+    every = {f"{zones}, {store}" for zones, store in itertools.product(HOUSE_ZONES, HOUSE_STORES)}
+    return sorted(every - set(swept) - set(UNBUILT_KINDS))
+
+
+def solve_kinds(opt, inputs) -> tuple[str, ...]:
+    """What one solve belongs to: its kind of house first, then each part of the
+    day that adds work of its own. Read off the built plant, never off the label."""
+    parts = {
+        "hot water": opt.model.params.dhw_enabled,
+        "a second source": inputs.forecast.second_source is not None,
+        "a power tariff": opt.config.peak_price_per_kw > 0,
+        "own solar": inputs.forecast.pv_surplus is not None,
+        "priced starts": opt.config.start_price > 0,
+        "pinned steps": inputs.limits.space_pins is not None,
+        "a power cap": inputs.limits.power_caps_extra is not None,
+    }
+    return (house_kind(opt.model.params), *(name for name, on in parts.items() if on))
+
+
+def sub_steps(opt) -> int:
+    """How many sub-steps the plant's walk takes in one step: over one only behind a valve with little water."""
+    p = opt.model.params
+    return zone_physics.nzone_substeps(p, zone_groups.zone_arrays(p.zones), DT, p.two_tank_modelled)
+
+
+def quick_population(kinds: dict[str, tuple[str, ...]], table: dict) -> list[str]:
+    """The dearest scenario on record of each kind of house: the one its quick solve is read on."""
+    def cost(label: str) -> float:
+        return float((table.get(label) or {}).get("ratio", 0.0))
+
+    dearest: dict[str, str] = {}
+    for label, (kind, *_) in kinds.items():
+        if kind not in dearest or cost(label) > cost(dearest[kind]):
+            dearest[kind] = label
+    return sorted(dearest.values())
+
+
+def solve_seams(source: str = optimizer_module.__file__) -> dict[int, str]:
+    """``{line: call}`` of every solve call inside the solver's module.
+
+    ``enumerate.py d9-solves`` names them. It is handed a tree that holds the
+    solver's module alone: an entry from another module runs the same optimize().
+    """
+    package = os.path.join("custom_components", "heatpump_optimizer")
+    with tempfile.TemporaryDirectory() as tree:
+        os.makedirs(os.path.join(tree, package))
+        shutil.copy(source, os.path.join(tree, package, "optimizer.py"))
+        printed = subprocess.run(
+            [sys.executable, os.path.join(repository_root(), "tools", "audit", "enumerate.py"),
+             "d9-solves", "--repo", tree],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    found = re.findall(r"^\S+ (\S+) <- \S+:(\d+) (.+)$", printed, re.M)
+    return {int(line): f"{callee} <- {scope}" for callee, line, scope in found}
+
+
+#: Solve calls no scenario runs, by what ``solve_seams`` prints, with the reason.
+UNSWEPT_SEAMS = {
+    "optimize <- optimize_in_process": "the worker's door to the optimize() every scenario runs",
+}
+
+
+@contextlib.contextmanager
+def lines_reached(path: str, wanted):
+    """The ``wanted`` lines of ``path`` that run inside the block, as a set that fills.
+
+    Each place reports once and is then switched off, so a timed solve pays nothing for it.
+    """
+    mon, tool, hit = sys.monitoring, 3, set()
+
+    def on_line(code, line):
+        if code.co_filename == path and line in wanted:
+            hit.add(line)
+        return mon.DISABLE
+
+    mon.use_tool_id(tool, "hpo-solve-seams")
+    try:
+        mon.register_callback(tool, mon.events.LINE, on_line)
+        mon.set_events(tool, mon.events.LINE)
+        yield hit
+    finally:
+        mon.set_events(tool, 0)
+        mon.register_callback(tool, mon.events.LINE, None)
+        mon.free_tool_id(tool)
+        mon.restart_events()
+
+
+def unswept_seams(seams: dict[int, str], hit: set[int]) -> list[str]:
+    """The solve calls that neither ran nor stand in ``UNSWEPT_SEAMS``, by name and line."""
+    return [f"{call} (line {line})" for line, call in sorted(seams.items())
+            if line not in hit and call not in UNSWEPT_SEAMS]
+
+
 def unsampled_plant_axes(seen: dict[str, tuple[str, str]]) -> list[str]:
     """Production axis values no sampled plant reaches, by name."""
-    from heatpump_optimizer import mixing_valve, topology
+    from heatpump_optimizer import topology
 
     required = {f"layout:{key}" for key, lay in topology.LAYOUTS.items() if lay.selectable}
     required |= {f"valve_mode:{mode}" for mode in mixing_valve.MODES}
@@ -4022,6 +4453,39 @@ if __name__ == "__main__":
         "plant-axis coverage: an axis nobody samples is named",
         unsampled_plant_axes({"x": ("none", "no_valve")}) != [],
         "a sweep of one no-valve plant must leave the valve axes unsampled",
+    )
+
+    _walked: dict[str, int] = {}  # by kind, the solves a work budget cuts short left out
+    for _opt, _inputs in built_plants(sweep_combinations()).values():
+        if _inputs.limits.work_budget is None:
+            _kind = house_kind(_opt.model.params)
+            _walked[_kind] = max(_walked.get(_kind, 0), sub_steps(_opt))
+    R.check(
+        "the sweep walks several sub-steps a step behind a small tank, a kind of its own for each kind of zones (#5434)",
+        {kind for kind, steps in _walked.items() if steps > 1}
+        >= {f"{zones}, a small tank behind a valve" for zones in HOUSE_ZONES},
+        repr(_walked),
+    )
+    _one_zone_wood = built_plants([dict(
+        season="summer", two_zone=False, dhw=True, label="x",
+        **{k: SOLVE_SHAPES["wood-coil"][k] for k in ("config", "state")})])["x"][0].model.params
+    R.check(
+        "every kind of house house_kind can name is in the sweep with a solve no budget "
+        "cuts short, or cannot be built; one that left the sweep is named",
+        not unswept_kinds(_walked)
+        and unswept_kinds(set(_walked) - {"zone groups, a tank"}) == ["zone groups, a tank"]
+        and not set(UNBUILT_KINDS) & set(_walked)
+        and house_kind(_one_zone_wood) == "one zone, a tank",
+        f"missing {unswept_kinds(_walked)}; one zone with a wood tank is {house_kind(_one_zone_wood)!r}",
+    )
+    _seams = solve_seams()
+    R.check(
+        "solve-call coverage: a call nothing ran is named, one that ran is not, "
+        "and every exemption names a call that exists (D9-s3-73)",
+        len(unswept_seams(_seams, set())) == len(_seams) - len(UNSWEPT_SEAMS) > 0
+        and not unswept_seams(_seams, set(_seams))
+        and set(UNSWEPT_SEAMS) <= set(_seams.values()),
+        f"{len(_seams)} calls, exempt {sorted(UNSWEPT_SEAMS)}",
     )
 
     # The recorder's exemption, narrow in both directions: a timing miss fails
@@ -5309,6 +5773,164 @@ if __name__ == "__main__":
         and [f.split()[0] for f in _over_drift.cost_over] == [_probe_label],
         f"{_over_note}; per-call-cost fired {_over_drift.cost_over}",
     )
+    # ...and the hot-water kernel (D9-s3-74): the same arm on a house with hot
+    # water, judged by the same rule with the hot-water seconds handed in.
+    _by_label = {c["label"]: {k: v for k, v in c.items() if k != "label"} for c in sweep_combinations()}
+    _wet_label = "summer/1z/dhw"
+    _wbase_ms, _wslow_ms, _wnull_ms, _wslow, _wnull = per_call_cost_rounds(
+        _by_label[_wet_label], seams=("_dhw_step_wrapped",), channel=lambda run: run["solver_dhw"][1])
+    _wrow = {
+        "evals": int(_wnull["solver_evals"]), "simulate": int(_wnull["solver_simulate_steps"]),
+        "objective": float(_wnull["result"].objective_value),
+        "kernel_ms": float(_wnull["solver_kernel_ms"]), "dhw_kernel_ms": _wbase_ms, "dhw_steps": _wnull["solver_dhw"][0],
+    }
+
+    def _wet_rule(run, dhw_ms):
+        # The space kernel held at the baseline's, so that only the hot-water part moves.
+        return work_drift_compare(
+            {_wet_label: int(run["solver_evals"])}, {_wet_label: int(run["solver_simulate_steps"])},
+            {_wet_label: float(run["result"].objective_value)}, {_wet_label: _wrow["kernel_ms"] - _wbase_ms + dhw_ms},
+            {_wet_label: _wrow}, observed_dhw={_wet_label: (run["solver_dhw"][0], dhw_ms)},
+        ).cost_over
+
+    R.check(
+        "a hot-water kernel twice as dear per call fires, and the unchanged one does "
+        "not (D9-s3-74)",
+        len(_wet_rule(_wslow, _wslow_ms)) == 1 and not _wet_rule(_wnull, _wnull_ms),
+        f"{_wet_label}: {_wbase_ms:.1f} ms of hot-water kernel plain, {_wnull_ms:.1f} ms plain again, "
+        f"{_wslow_ms:.1f} ms doubled, of {_wrow['kernel_ms']:.1f} ms in both kernels",
+    )
+
+    # A solver that does less is never slower for it. A tenth of the evaluations
+    # at half the CPU, as one start instead of several reads on a summer day,
+    # with the hot-water kernel untouched; and twice the hot-water steps, which
+    # the many thousand space steps beside them would hide.
+    _less = {"evals": 10, "simulate": 1000, "objective": 1.0, "kernel_ms": 30.0, "dhw_steps": 300, "dhw_kernel_ms": 20.0}
+    _more = {**_less, "evals": 100, "simulate": 10000, "kernel_ms": 60.0}
+
+    def _fired(here, base, apart=True):
+        columns = [{"x": here[key]} for key in ("evals", "simulate", "objective", "kernel_ms")]
+        judged = work_drift_compare(
+            *columns, {"x": base}, observed_dhw={"x": (here["dhw_steps"], here["dhw_kernel_ms"])} if apart else None)
+        return len(judged.sim_over), len(judged.cost_over)
+
+    _wet_2x = {**_more, "kernel_ms": 80.0, "dhw_kernel_ms": 40.0}
+    R.check(
+        "...a third of the kernel time made twice as dear fires apart, and the sum of "
+        "both kernels does not see it (D9-s3-74)",
+        _fired(_wet_2x, _more) == (0, 1) and _fired(_wet_2x, _more, apart=False) == (0, 0),
+        f"apart {_fired(_wet_2x, _more)}, in the sum {_fired(_wet_2x, _more, apart=False)}",
+    )
+
+    R.check(
+        "a solver that drops evaluations and gets cheaper fires no cost verdict, and "
+        "twice the hot-water steps fire the work one",
+        solve_cpu_ratios({"x": 50.0}, {"x": 10}, {"x": 1000}, {"x": {**_more, "solve_cpu_ms": 100.0}}, ["x"]) == {"x": 0.5}
+        and _fired(_less, _more) == (0, 0)
+        and calls_over_verdict({"a.py": 500}, {"a.py": 1000}, vouched_work(10, 100, 1000, 10000)) is None
+        and _fired({**_more, "dhw_steps": 600, "dhw_kernel_ms": 40.0}, _more) == (1, 0),
+        f"less work {_fired(_less, _more)}, twice the hot-water steps "
+        f"{_fired({**_more, 'dhw_steps': 600, 'dhw_kernel_ms': 40.0}, _more)}",
+    )
+
+    # The solve's time per kind and per scenario, on the sweep's own kinds and
+    # the recorded costs: some scenarios ``factor`` times as dear, the rest as
+    # recorded. ``again`` is what the second look reads for a slow one.
+    _sweep_kinds = {label: solve_kinds(*built) for label, built in built_plants(sweep_combinations()).items()}
+    _cost = {label: float(entry["ratio"]) for label, entry in load_budget_table().items() if label in _sweep_kinds}
+
+    def _of(kind):
+        # The recorded rows alone: a new scenario reaches --record-budgets below.
+        return sorted((lb for lb in _cost if kind in _sweep_kinds[lb]), key=_cost.__getitem__)
+
+    def _slow_kinds_of(slow, factor, again=None, drop=()):
+        base = {label: {"solve_cpu_ms": ms} for label, ms in _cost.items() if label not in drop}
+        here = {label: ms * (factor if label in slow else 1.0) for label, ms in _cost.items()}
+        times, unread, _ = judge_kind_time(
+            here, base, _sweep_kinds, lambda labels: (again and dict.fromkeys(labels, (again, 1.0)), "stub"))
+        return [kind for kind, (ratio, _) in times.items() if solve_cpu_over_verdict(ratio)], unread
+
+    _taxed, _tanked = _of("a power tariff"), _of("two zones, a tank")
+    _sum_2x = sum(_cost[lb] * (2 if lb in _taxed else 1) for lb in _cost) / sum(_cost.values())
+    R.check(
+        "twice the solve CPU on every scenario with a power tariff fires for that "
+        "kind of day, where the sweep's sum does not (D9-s3-02)",
+        "a power tariff" in _slow_kinds_of(_taxed, 2.0)[0] and not solve_cpu_over_verdict(_sum_2x),
+        f"{_slow_kinds_of(_taxed, 2.0)[0]}, the sweep's sum {_sum_2x:.2f}x",
+    )
+    _every_house = sorted({_sweep_kinds[lb][0] for lb in _cost})
+    R.check(
+        "1.79x the work at 1.40x the cost of each, both under their factors, fires for "
+        "every kind of house it can fall on (D9-s3-76)",
+        all(kind in _slow_kinds_of(_of(kind), 1.79 * 1.40)[0] for kind in _every_house),
+        repr({kind: _slow_kinds_of(_of(kind), 1.79 * 1.40)[0] for kind in _every_house}),
+    )
+    R.check(
+        "a dearer heating day fires for its kind beside a cheap day left as it was; an "
+        "unchanged sweep and a dearer cheap day pass, a second look clears a reading, "
+        "and a kind the baseline never solved is named",
+        _slow_kinds_of(_tanked[1:], 2.9) == (["two zones, a tank"], [])
+        and _slow_kinds_of([], 1.0) == _slow_kinds_of(_tanked[:1], 2.9) == ([], [])
+        and _slow_kinds_of(_tanked, 2.9, again=1.0) == ([], [])
+        and _slow_kinds_of(_tanked, 2.9, drop=_tanked) == ([], ["two zones, a tank"]),
+        f"{_tanked}: {_slow_kinds_of(_tanked[1:], 2.9)}, {_slow_kinds_of(_tanked[:1], 2.9)}",
+    )
+
+    def _slow_ones(slow, again=lambda reading: reading):
+        ratios = {label: 2.0 if label in slow else 1.0 for label in _sweep_kinds}
+        lines, _ = judge_solve_cpu(ratios, lambda labels: (again({lb: ratios[lb] for lb in labels}), "stub"))
+        return [line.split(":")[0] for line in lines]
+
+    R.check(
+        "twice the solve CPU on one scenario fires for that scenario (D9-s3-71)",
+        _slow_ones(["shoulder/pv"]) == ["shoulder/pv"], repr(_slow_ones(["shoulder/pv"])),
+    )
+    R.check(
+        "...a reading the second look does not confirm fires nothing, one that "
+        "could not be taken again stands, and an unchanged sweep is not re-solved",
+        _slow_ones(_taxed, lambda reading: dict.fromkeys(reading, 1.1)) == []
+        and _slow_ones(_taxed, lambda reading: None) == sorted(_taxed)
+        and _slow_ones([], lambda reading: 1 / 0) == [],
+        "the second look decides only what it measured",
+    )
+    # The sweep takes minutes to show that a verdict lost its result; the source
+    # shows it here, as it does for the coverage floors above.
+    _source = ast.parse(open(__file__, encoding="utf-8").read())
+    _set = {ast.unparse(n.targets[0]): ast.unparse(n.value) for n in ast.walk(_source) if isinstance(n, ast.Assign)}
+    _graded = {ast.unparse(n.args[1]) for n in ast.walk(_source)
+               if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "timing_check" and len(n.args) > 1}
+    R.check(
+        "the sweep fails on what judge_solve_cpu and judge_kind_time return, over the factor",
+        {"not _slow_solves", "not _slow_kinds"} <= _graded
+        and _set.get("(_slow_solves, _cpu_note)", "").startswith("judge_solve_cpu(")
+        and _set.get("(_kind_times, _unread_kinds, _kind_note)", "").startswith("judge_kind_time(")
+        and _set.get("_slow_kinds", "").endswith("in _kind_times.items() if solve_cpu_over_verdict(ratio)]"),
+        f"graded {sorted(_graded)}; _slow_kinds = {_set.get('_slow_kinds')}",
+    )
+    *_again_rows, _again_note = second_look(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
+    _again_ratios = second_ratios(*_again_rows)
+    R.check(
+        "the second look solves a named scenario on both trees",
+        _again_ratios is not None and list(_again_ratios) == [_probe_label] and _again_ratios[_probe_label] > 0.0,
+        _again_note,
+    )
+    R.check(
+        "every shape of solve the setup matrix hands over is a kind of house of its own",
+        len({_sweep_kinds[label][0] for label in _by_label for shape in SOLVE_SHAPES if f"/{shape}/" in label}) == len(SOLVE_SHAPES),
+        repr({label: kinds[0] for label, kinds in _sweep_kinds.items()}),
+    )
+    # The quick solve is one descent from the plan in hand: on a day whose full
+    # solve ranks several starts it takes fewer evaluations than the next
+    # cycle's solve from the same plan.
+    _full = build_case(**_by_label["winter/2z/space"])
+    _next, _fast = (solve_again(sys.modules[__name__], _full, quick=q) for q in (False, True))
+    R.check(
+        "a quick solve descends from fewer starts than the next cycle's, and leaves the solver as it was",
+        0 < _fast["solver_calls"] < _next["solver_calls"]
+        and optimizer_module._multi_start_minimize.__name__ == "_multi_start_minimize",
+        f"{_fast['solver_calls']} descents and {_fast['solver_evals']} evaluations against "
+        f"{_next['solver_calls']} and {_next['solver_evals']}",
+    )
 
     # ===========================================================================
     # The sweep
@@ -5317,6 +5939,8 @@ if __name__ == "__main__":
 
     combinations = sweep_combinations()
     record_mode = "--record-budgets" in sys.argv
+    _kinds = {label: solve_kinds(*built) for label, built in built_plants(combinations).items()}
+    _quick = quick_population(_kinds, load_budget_table())
 
     if "--record-memory" in sys.argv:
         # Memory-only recording (#949): no sweep, no solver-work baseline,
@@ -5335,6 +5959,7 @@ if __name__ == "__main__":
     # comparison against the machine. The fingerprint table this replaces
     # made main red on two of the four full-scope pushes that followed it.
     baseline_work: dict = {}
+    baseline_quick: dict = {}
     if record_mode:
         baseline_note = "skipped: --record-budgets has nothing to compare"
         print(f"  solver-work baseline: {baseline_note}")
@@ -5350,7 +5975,7 @@ if __name__ == "__main__":
         )
         _baseline_started = time.perf_counter()
         baseline_work, baseline_note = capture_baseline_work(
-            repository_root(), WORK_DRIFT_REF
+            repository_root(), WORK_DRIFT_REF, quick=_quick
         )
         _baseline_s = time.perf_counter() - _baseline_started
         if baseline_work is None:
@@ -5361,10 +5986,12 @@ if __name__ == "__main__":
                 f"  solver-work baseline: {baseline_note}, captured in "
                 f"{_baseline_s:.0f} s on this machine"
             )
-            if len(baseline_work) != len(combinations):
+            # The quick rows apart: printed, never graded (QUICK).
+            baseline_quick = {lb: baseline_work.pop(lb) for lb in list(baseline_work) if lb.endswith(QUICK)}
+            if len(baseline_work) != len(_kinds):
                 print(
                     f"    NOTE: the baseline solved {len(baseline_work)} "
-                    f"scenarios and this tree runs {len(combinations)}; the "
+                    f"scenarios and this tree runs {len(_kinds)}; the "
                     f"difference is named scenario by scenario below"
                 )
 
@@ -5417,6 +6044,7 @@ if __name__ == "__main__":
     observed_evals: dict[str, int] = {}
     observed_simulate: dict[str, int] = {}
     observed_kernel: dict[str, float] = {}
+    observed_dhw: dict[str, tuple[int, float]] = {}
     observed_objective: dict[str, float] = {}
     observed_solve_cpu: dict[str, float] = {}
     if not record_mode and not budget_table:
@@ -5440,6 +6068,8 @@ if __name__ == "__main__":
     # fifty-one runs to save nothing, since no sweep combination repeats.
     REUSED_BY_ECONOMICS = ("winter/2z/dhw", "winter/tariff", "winter/1z/dhw")
 
+    quick_ms: dict[str, float] = {}
+    _reached: set[int] = set()
     for combo in combinations:
         label = combo.pop("label")
         # Time the reference immediately before the solve it will judge, so the
@@ -5447,7 +6077,12 @@ if __name__ == "__main__":
         sample_ms = calibration.sample()
         unit_ms = max(calibration.unit_ms, 1e-6)
         budget_ms = live_solve_budget_ratio() * unit_ms
-        run = build_case(**combo)
+        with lines_reached(optimizer_module.__file__, _seams) as _hit:
+            run = build_case(**combo)
+        _reached |= _hit
+        if label in _quick and not record_mode:
+            # The quick solve, read beside the full one it follows.
+            quick_ms[label] = solve_again(sys.modules[__name__], run, quick=True)["solve_cpu_ms"]
         if label in REUSED_BY_ECONOMICS:
             _case_cache[case_key(combo)] = run
         solve_ms = float(run["solve_cpu_ms"])          # CPU: the load-free clock
@@ -5466,6 +6101,7 @@ if __name__ == "__main__":
         # that moves when neither count does, ``.get`` for the same
         # failing-first reason.
         observed_kernel[label] = float(run.get("solver_kernel_ms", 0.0))
+        observed_dhw[label] = run["solver_dhw"]
         # NaN when the solve failed, which same_basin() reads as "cannot
         # tell" rather than as agreement.
         observed_objective[label] = float(run["result"].objective_value)
@@ -5545,6 +6181,14 @@ if __name__ == "__main__":
         "hot water is available when promised",
         worst_dhw <= 2.0,
         f"worst shortfall {worst_dhw:.1f} °C",
+    )
+    _unswept = unswept_seams(_seams, _reached)
+    R.check(
+        "every solve call inside the solver ran in some scenario, or is exempt by "
+        "name (D9-s3-01, D9-s3-73)",
+        not _unswept,
+        f"never ran: {'; '.join(_unswept)} -- a solve no scenario reaches can get "
+        "slower in any amount and no channel here moves",
     )
     # The guard can only mean something if the ruler was actually measured. A
     # calibration that silently produced nothing would turn the check below into
@@ -5662,6 +6306,7 @@ if __name__ == "__main__":
             observed_evals, observed_simulate, observed_objective,
             observed_kernel, baseline_work, repository_root(),
             WORK_DRIFT_REF, combos_by_label, table=budget_table,
+            observed_dhw=observed_dhw,
         )
         print(f"  {_doubt_note}")
         R.check(
@@ -5710,6 +6355,13 @@ if __name__ == "__main__":
             "ThermalModel.simulate_step and simulate_trajectory_batch have "
             "stopped reaching the kernel, so the checks below cannot fail "
             "and mean nothing",
+        )
+        _wet = [label for label, kinds in _kinds.items()
+                if "hot water" in kinds and min(observed_dhw[label]) <= 0]
+        R.check(
+            "the hot-water kernel was metered apart in every solve with hot water (D9-s3-74)",
+            not _wet,
+            f"no hot-water kernel seconds: {', '.join(_wet)}",
         )
         R.check(
             "this tree's solver work has a baseline to be judged against",
@@ -5810,6 +6462,69 @@ if __name__ == "__main__":
             "second and no production call, so this is the only channel "
             "that sees it under SCENARIO_BUDGET_FACTOR",
         )
+        # The time per kind of house and day, and the same ratios per scenario,
+        # after a second look at each reading over the factor (D9-s3-02,
+        # D9-s3-71). A scenario both ask about is solved again once.
+        _looked: dict[str, tuple[dict, dict]] = {}
+
+        def _look(labels):
+            note = "already solved again"
+            if new := [lb for lb in labels if lb not in _looked]:
+                here, base, note = second_look(repository_root(), WORK_DRIFT_REF, new)
+                if here is None:
+                    return None, None, note
+                _looked.update({lb: (here[lb], base[lb]) for lb in new})
+            return {lb: _looked[lb][0] for lb in labels}, {lb: _looked[lb][1] for lb in labels}, note
+
+        def _look_ratios(labels):
+            here, base, note = _look(labels)
+            return second_ratios(here, base), note
+
+        def _look_ms(labels):
+            here, base, note = _look(labels)
+            return here and {lb: (here[lb]["solve_cpu_ms"], base[lb]["solve_cpu_ms"]) for lb in here}, note
+
+        _slow_solves, _cpu_note = judge_solve_cpu(
+            solve_cpu_ratios(observed_solve_cpu, observed_evals, observed_simulate, baseline_work, drift.covered),
+            _look_ratios,
+        )
+        _kind_times, _unread_kinds, _kind_note = judge_kind_time(observed_solve_cpu, baseline_work, _kinds, _look_ms)
+        print(f"  {_cpu_note}\n  {_kind_note}")
+        for _kind, (_ratio, _n) in _kind_times.items():
+            print(f"    {_kind}: {_ratio:.3f}x the solve time over {_n} scenario(s)")
+        _moved = {
+            lb: ms / baseline_work[lb]["solve_cpu_ms"] for lb, ms in sorted(observed_solve_cpu.items())
+            if lb in baseline_work and lb not in drift.covered}
+        for _label, _ratio in _moved.items():
+            if solve_cpu_over_verdict(_ratio):
+                print(f"    re-planned and {_ratio:.2f}x the solve time, one reading, not graded: {_label}")
+        if _unread_kinds:
+            print(f"    NOT JUDGED, the baseline solved none of them: {'; '.join(_unread_kinds)}")
+        _slow_kinds = [f"{kind}: {ratio:.2f}x" for kind, (ratio, _) in _kind_times.items() if solve_cpu_over_verdict(ratio)]
+        timing_check(
+            "no kind of house and no kind of day the baseline also solved takes longer "
+            "to solve (D9-s3-02)",
+            not _slow_kinds,
+            f"{'; '.join(_slow_kinds)}; over the {SWEEP_SOLVE_CPU_FACTOR:.3f}x factor. "
+            "A change that means to cost this says so in its pull request and "
+            "passes on tvofi's approving review of this red, as the "
+            "production-call check does; once merged it is the baseline",
+        )
+        timing_check(
+            "no single scenario got slower to solve per unit of counted work (D9-s3-71)",
+            not _slow_solves,
+            f"{'; '.join(_slow_solves)}; over the {SWEEP_SOLVE_CPU_FACTOR:.3f}x factor",
+        )
+        print(f"  the quick solve beside the full one, each kind's dearest scenario; "
+              f"seconds of a Pi 4 at {PI4_FACTOR:.0f}x this machine (D9-criteria.md):")
+        for _label in _quick:
+            _quick_s, _full_s = (ms * PI4_FACTOR / 1000.0 for ms in (quick_ms[_label], observed_solve_cpu[_label]))
+            _there = baseline_quick.get(_label + QUICK)
+            _beside = f", {quick_ms[_label] / _there['solve_cpu_ms']:.2f}x the baseline's, not graded" if _there else ""
+            _spec = combos_by_label[_label]
+            _cut = ", cut short by a work budget" if _spec.get("work_budget") else ""
+            print(f"    {_kinds[_label][0]}: {_quick_s:.1f} s quick{_beside}; {_full_s:.1f} s full "
+                  f"({_label}, {_spec.get('hours', 24)} h{_cut})")
         # The production-call channel (round 9): every call production
         # bytecode executes, both trees, one scenario per family.
         _calls_pop = calls_population(sweep_combinations(), budget_table)
@@ -5860,6 +6575,9 @@ if __name__ == "__main__":
             )
             # Warm-start captures (#4593): calls_drift divides out eval growth,
             # so work_drift_compare judges warm evals/simulate separately.
+            # No kernel seconds are read here (D9-s3-72): the kernels know
+            # nothing of a solve's start, so one that got dearer is dearer in
+            # the cold solves too, where the sweep judges it.
             _warm_here = project_warm_calls(_calls_here)
             _warm_base = project_warm_calls(_calls_base)
             _wcd = calls_drift(_warm_here, _warm_base)

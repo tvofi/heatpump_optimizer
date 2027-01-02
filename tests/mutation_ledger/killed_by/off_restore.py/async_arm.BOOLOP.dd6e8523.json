@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_arm BOOLOP dd6e8523",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if hold is None or (hold.before is None and not restorer.write_unread):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if hold is None or (hold.before is None or not restorer.write_unread):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

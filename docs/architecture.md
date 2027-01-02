@@ -114,7 +114,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 18 services, entry migrations
+├── __init__.py           # Setup and unload, the 16 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -122,10 +122,7 @@ custom_components/heatpump_optimizer/
 │                         #   non-finite numeric leaves
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
-├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
-├── assistant.py          # Pure AI setup assistant core: catalog projection,
-│                         #   shape guard, redacted brief table, hpo-suggest/1 parser
-├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
+├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
 ├── schema_lib.py         # The schema library the form and service modules share, typed as
@@ -290,8 +287,9 @@ custom_components/heatpump_optimizer/
 │                         #   the legs of a both step the arbiter serves
 ├── heat_curve.py         # The heat-curve displace's outputs: the MQTT topics
 │                         #   and a number entity, kind offset or persistent
-├── off_restore.py        # The one owner of the off and unload restore: what
-│                         #   a writer restores when the optimizer lets go
+├── off_restore.py        # The hold ledger: each entity the optimizer wrote, the
+│                         #   value before, and which exit gives it back
+├── hold_migration.py     # Reads the ledger as v12.0.0 and earlier stored it
 ├── circulation.py        # The circulation pumps' one owner: the write, its
 │                         #   record and the off restore (ADR-004)
 ├── number_restore.py     # The off restore of the compressor frequency and
@@ -359,7 +357,7 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 18 services: schemas, handlers and registration
+├── services.py           # The domain's 16 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -376,7 +374,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 18 service definitions
+├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── da.json           # Danish
@@ -393,8 +391,8 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
+and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `hold_migration`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
 `store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
@@ -471,12 +469,11 @@ declared Python 3.13, and it is comfortably above the 2024.6.0 that
 `runtime_data` needs.
 
 **The floor is now 2025.6.0, set by an API again.** The eight actions that change an
-installation's configuration or learned state, plus the two read-only AI setup
-assistant actions (`export_tuning_brief` and `suggest_settings`), are registered
+installation's configuration or learned state are registered
 admin-only, through
 Home Assistant's `async_register_admin_service`. At 2025.2.0 that helper takes no
-`supports_response` and drops the handler's return value, so nine of those
-ten actions would lose the response an automation reads; at 2025.6.0 it passes
+`supports_response` and drops the handler's return value, so seven of those
+eight actions would lose the response an automation reads; at 2025.6.0 it passes
 `supports_response` through and returns the response. 2025.6.0's own metadata
 says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_owe CMP_BOUND d4a5ac93",
+  "old": "    if hold.owed_since is None or hold.owed_since > now:",
+  "reason": "Equivalent (CMP_BOUND). The branch sets owed_since to now, so at the one instant the bound moves, owed_since equal to now, it assigns the value that is there.",
+  "verdict": "equivalent"
+}

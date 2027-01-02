@@ -20,7 +20,7 @@ classification — and they are run the same way against either end of the fix:
 
 It reads the tree it is pointed at by putting that worktree's ``tests``,
 ``tests/hastub`` and ``custom_components`` first on ``sys.path``, so the two
-ends are measured with their own modules. Pure measurement: it always exits 0
+ends are measured with their own modules. Pure measurement: it exits 0 once the tree loads
 and asserts nothing, so a red is read off the printed lines, not a traceback.
 """
 from __future__ import annotations

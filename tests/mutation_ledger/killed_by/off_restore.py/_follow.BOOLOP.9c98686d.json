@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_follow BOOLOP 9c98686d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "                    restorer.would_arm(hold) or (key == was and _renamed(hass, hold, restorer))):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`restorer.would_arm(hold) or (key == was or _renamed(hass, hold, restorer))):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

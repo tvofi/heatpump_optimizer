@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_slot_restorer BOOLOP f2979a0d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        ours=duty_mode(config) == DUTY_CONTROL and (not silent or bool(quiet_windows.silent_rows(config.quiet_silent_windows))),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`ours=duty_mode(config) == DUTY_CONTROL or (not silent or bool(quiet_windows.silent_rows(config.quiet_silent_windows))),`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
