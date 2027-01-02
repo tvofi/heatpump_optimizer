@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:Stood.observe CMP_BOUND 8957faeb",
+  "killed_by": "tests/features_model.py",
+  "old": "        back = {why: [(began, not_ahead(ended, now) or now) for began, ended in spans if utc_elapsed_seconds(now, ended) < 86400.0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`back = {why: [(began, not_ahead(ended, now) or now) for began, ended in spans if utc_elapsed_seconds(now, ended) <= 86400.0]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
