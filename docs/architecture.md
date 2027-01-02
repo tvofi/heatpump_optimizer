@@ -113,7 +113,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 17 services, entry migrations
+├── __init__.py           # Setup and unload, the 18 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -128,7 +128,9 @@ custom_components/heatpump_optimizer/
 │                         #   the one Home Assistant runs
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
 ├── payload.py            # The typed contract of the payload the coordinator publishes
-├── notifier.py           # The documented events, fired from the payload on each update
+├── notifier.py           # The documented events and the owner's messages, told once each, and the cold alarm's state
+├── messages.py           # The one table of what the owner is told: urgency, group, button
+├── cold_watch.py         # The cold alarm's rule: a measured room that stays too cold, pure
 ├── thermal_model.py      # Two-zone house + slab + buffer + DHW tank physics
 ├── cop_law.py            # The COP law's shared pieces: a user performance map
 │                         #   (parse, fingerprint, interpolation) and the Carnot lift ratio
@@ -358,7 +360,7 @@ custom_components/heatpump_optimizer/
 ├── help_page.py          # Gathers that evidence, words it, decides what a member sees
 ├── plan_start.py         # Which sensors were read when a plan was made
 ├── store_probes.py       # Which probe each of the two stores reads, records and falls back on
-├── services.py           # The domain's 17 services: schemas, handlers and registration
+├── services.py           # The domain's 18 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -375,7 +377,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 17 service definitions
+├── services.yaml         # The 18 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── da.json           # Danish

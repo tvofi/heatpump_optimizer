@@ -1,4 +1,4 @@
-"""The domain's seventeen services: schemas, handlers and registration.
+"""The domain's eighteen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -36,6 +36,7 @@ from . import comfort_band
 from . import debugger
 from . import help_page
 from . import mixing_valve
+from . import notifier
 from . import quiet_windows, room_source
 from . import setup_slots
 from . import topology, valve_store
@@ -83,6 +84,7 @@ from .const import (
     SERVICE_SET_AWAY,
     SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
+    SERVICE_GET_MESSAGES,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
     WOOD_PACKINGS,
@@ -362,6 +364,16 @@ SERVICE_SCHEMA_DEBUG_COLLECT = vol.Schema(
     {
         vol.Required("action"): vol.In(debugger.DEBUG_ACTIONS),
         vol.Optional("entry_id"): cv.string,
+    }
+)
+
+SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
+    {
+        vol.Required("since"): cv.datetime,
+        vol.Optional("until"): cv.datetime,
+        vol.Optional("groups"): [cv.string],
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("reader"): cv.string,
     }
 )
 
@@ -1494,6 +1506,14 @@ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[s
     }}
 
 
+
+
+async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    """What quiet hours held back and still stands, of each entry (``notifier.waiting``)."""
+    data, now = call.data, dt_util.utcnow()
+    since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
+    return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
+                         for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
 def async_register_services(hass: HomeAssistant) -> None:
     """The service handlers, registered by ``async_setup``.
 
@@ -1631,4 +1651,9 @@ def async_register_services(hass: HomeAssistant) -> None:
         partial(handle_debug_collect, hass),
         schema=SERVICE_SCHEMA_DEBUG_COLLECT,
         supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
+        schema=SERVICE_SCHEMA_GET_MESSAGES, supports_response=SupportsResponse.ONLY,
     )

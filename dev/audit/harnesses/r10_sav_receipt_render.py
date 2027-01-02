@@ -21,9 +21,10 @@ Asserted arms (rc 1 on DEFECT):
   no-saving the event's ``saving_sek`` is null on a wood house: the message
             states no saving, so it carries no note.
 
-Usage: python3 dev/audit/harnesses/r10_sav_receipt_render.py [blueprint.yaml]
-The default blueprint is the tree's; pass another file (a ``git show`` of an
-older head) to measure that one.
+Usage: python3 dev/audit/harnesses/r10_sav_receipt_render.py <blueprint.yaml>
+with a ``git show`` of a head before R13-MESSAGE-PATH. Since then the notifier
+tells the receipt (``notifier._receipt_told``) and the blueprint holds no text
+of it; ``tests/entities.py`` drives that.
 """
 from __future__ import annotations
 
@@ -49,7 +50,6 @@ def repo_root(start):
 
 
 ROOT = repo_root(__file__)
-DEFAULT_BP = ROOT / "blueprints/automation/notifications.yaml"
 CARD = ROOT / "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
 
 
@@ -70,7 +70,7 @@ def receipt_message(path: pathlib.Path) -> str:
 
 
 def main() -> int:
-    path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_BP
+    path = pathlib.Path(sys.argv[1])
     note = re.search(r'"savings\.wood_note": "([^"]+)"', CARD.read_text()).group(1)
     # autoescape=True (CodeQL py/jinja2/autoescape-false). It escapes only an
     # expression's output; the note is the template's literal text, which no

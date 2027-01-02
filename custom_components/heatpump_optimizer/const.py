@@ -775,6 +775,9 @@ SERVICE_DEBUG_COLLECT: Final = "debug_collect"
 SERVICE_RESET_HEAT_LOSS: Final = "reset_heat_loss_learners"
 #: R10-FACTORY-RESET — one entry's settings, learners or both to their defaults.
 SERVICE_FACTORY_RESET: Final = "factory_reset"
+
+#: What a notification automation held back in quiet hours and still stands.
+SERVICE_GET_MESSAGES: Final = "get_messages"
 MANUAL_PLAN_STORE_VERSION: Final = 1
 # A full solve is seconds of CPU. Dragging a slider must not trigger one per
 # pixel, so simulation requests are rate-limited to this interval.

@@ -25,7 +25,7 @@ from dataclasses import replace
 from pathlib import Path as _Path
 from types import SimpleNamespace
 
-from harness import notice_key, FakeHass
+from harness import FakeHass, log_rows
 import harness as _harness
 import numpy as np
 
@@ -707,7 +707,7 @@ def run(R, _parent: int) -> None:
             and type(_wt_raised).__name__ == "UpdateFailed"
             and getattr(_wt_raised, "translation_key", None) == "process_worker_timeout"
             and _wt_hass.jobs == [_coord._run_in_process]
-            and [i for i in _wt_hass.issues if notice_key(i[1]) == "solve_worker_fallback"] == [],
+            and log_rows(_wt_hass, "solve_worker_fallback") == [],
             f"raised {_wt_raised!r}; returned {_wt_plan!r}; jobs={_wt_hass.jobs!r} "
             f"issues={_wt_hass.issues!r}",
         )

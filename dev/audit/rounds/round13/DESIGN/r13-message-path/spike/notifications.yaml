@@ -1,0 +1,85 @@
+blueprint:
+  name: Heat Pump Optimizer - notifications
+  description: >-
+    Sends the optimizer's messages to your phone, trouble first. During quiet hours only what needs you now is
+    sent; the rest waits and comes as one message when they end, without what has ended since.
+  domain: automation
+  author: tvofi
+  source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml
+  input:
+    notify_entity:
+      name: Notify target
+      selector: {entity: {domain: notify}}
+    phone_action:
+      name: Phone action, for a button (optional)
+      description: The name of your phone's notify action, as notify.mobile_app_my_phone. Messages then carry a button.
+      default: ""
+      selector: {text: {}}
+    notify_receipt: {name: Monthly receipt, default: true, selector: {boolean: {}}}
+    notify_comfort: {name: House cold or going cold, default: true, selector: {boolean: {}}}
+    notify_input_stale: {name: Sensors, default: true, selector: {boolean: {}}}
+    notify_plan_stale: {name: The plan, default: true, selector: {boolean: {}}}
+    notify_manual_release: {name: Manual plan released, default: true, selector: {boolean: {}}}
+    notify_trouble: {name: "Heat pump, hot water and prices", default: true, selector: {boolean: {}}}
+    notify_settings: {name: Settings and offers, default: false, selector: {boolean: {}}}
+    quiet_start: {name: Quiet hours start, default: "22:00:00", selector: {time: {}}}
+    quiet_end: {name: Quiet hours end, default: "07:00:00", selector: {time: {}}}
+mode: queued
+max: 20
+variables:
+  phone_action: !input phone_action
+  on_receipt: !input notify_receipt
+  on_comfort: !input notify_comfort
+  on_input: !input notify_input_stale
+  on_plan: !input notify_plan_stale
+  on_manual: !input notify_manual_release
+  on_trouble: !input notify_trouble
+  on_settings: !input notify_settings
+  groups: >-
+    {{ (['money'] if on_receipt else []) + (['house'] if on_comfort else []) + (['sensors'] if on_input else [])
+       + (['plan'] if on_plan else []) + (['manual'] if on_manual else [])
+       + (['pump', 'hot_water', 'prices'] if on_trouble else []) + (['settings'] if on_settings else []) }}
+  quiet_start: !input quiet_start
+  quiet_end: !input quiet_end
+  now_time: "{{ now().strftime('%H:%M:%S') }}"
+  quiet: >-
+    {{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)
+       or (quiet_start > quiet_end and (now_time >= quiet_start or now_time < quiet_end)) }}
+trigger:
+  - platform: event
+    event_type: heatpump_optimizer_message
+    id: message
+  - platform: time
+    at: !input quiet_end
+    id: morning
+action:
+  - if: "{{ trigger.id == 'morning' }}"
+    then:
+      - condition: "{{ quiet_start != quiet_end }}"
+      - variables:
+          since: >-
+            {{ today_at(quiet_start) - timedelta(days=1 if quiet_start > quiet_end else 0) }}
+      - action: heatpump_optimizer.get_messages
+        data: {since: "{{ since }}", groups: "{{ groups }}"}
+        response_variable: waiting
+      - variables: {messages: "{{ waiting.messages }}"}
+    else:
+      - condition: >-
+          {{ trigger.event.data.group in groups and trigger.event.data.urgency != 'log'
+             and (trigger.event.data.urgency == 'act_now' or not quiet) }}
+      - variables: {messages: "{{ [dict(trigger.event.data)] }}"}
+  - condition: "{{ messages | count > 0 }}"
+  - variables:
+      title: "{{ messages[0].title }}"
+      text: "{{ messages | map(attribute='message') | join('\n') }}"
+  - if: "{{ phone_action == '' }}"
+    then:
+      - action: notify.send_message
+        target: {entity_id: !input notify_entity}
+        data: {title: "{{ title }}", message: "{{ text }}"}
+    else:
+      - action: "{{ phone_action }}"
+        data:
+          title: "{{ title }}"
+          message: "{{ text }}"
+          data: {tag: "heatpump_optimizer_{{ messages[0].id }}", url: "{{ messages[0].url }}", clickAction: "{{ messages[0].url }}", actions: [{action: URI, title: "{{ messages[0].button }}", uri: "{{ messages[0].url }}"}]}

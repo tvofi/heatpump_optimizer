@@ -1,0 +1,70 @@
+away10                                        alarms    4 in   4 of 100 houses {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 1} 
+away10big                                     alarms    1 in   1 of 100 houses {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 1} 
+away3                                         alarms    3 in   3 of 100 houses {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+away12                                        alarms    3 in   3 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 2} 
+away16                                        alarms    1 in   1 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+deadreturn                                    alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 12.9/70.4/100.0, room median/min 12.0/7.9
+deadafter                                     alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 22.5/78.7/110.5, room median/min 12.3/8.6
+deadlater                                     alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 10.6/52.2/52.2, room median/min 16.5/12.8
+raised                                        alarms    9 in   7 of 100 houses {'light': 1, 'leaky': 6, 'default': 1, 'slab': 0, 'heavy slab': 1} 
+deadraised                                    alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 11.0/55.7/76.5, room median/min 16.6/11.9
+calm                                          alarms    1 in   1 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+dead                                          alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 11.0/55.7/76.5, room median/min 16.6/11.9
+off8in24                                      alarms   84 in  38 of 100 houses {'light': 0, 'leaky': 0, 'default': 0, 'slab': 65, 'heavy slab': 19} 
+off2in8                                       alarms   47 in  34 of 100 houses {'light': 0, 'leaky': 3, 'default': 13, 'slab': 25, 'heavy slab': 6} 
+off2in6                                       alarms    0 in   0 of 100 houses  
+off1in4                                       alarms    0 in   0 of 100 houses  
+off2in4                                       alarms    0 in   0 of 100 houses  
+deadoff8in24                                  alarms  111 in 100 of 100 houses  | found 93, standing before 9, h median/90%/max 12.2/36.2/60.2, room median/min 15.5/4.3
+deadoff2in8                                   alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 14.2/40.3/62.2, room median/min 15.6/9.3
+deadoff2in6                                   alarms    0 in   0 of 100 houses  | found 0
+deadoff1in4                                   alarms    0 in   0 of 100 houses  | found 0
+deadoff2in4                                   alarms    0 in   0 of 100 houses  | found 0
+== other lengths of the floor memory, hours (the rule's is 120)
+away10       FLOOR_MEMORY=48                  alarms   21 in  21 of 100 houses {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 18} 
+away10       FLOOR_MEMORY=72                  alarms   11 in  11 of 100 houses {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 8} 
+away10       FLOOR_MEMORY=168                 alarms    4 in   4 of 100 houses {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 1} 
+away10       FLOOR_MEMORY=240                 alarms    3 in   3 of 100 houses {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+away12       FLOOR_MEMORY=48                  alarms   25 in  25 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 4, 'heavy slab': 20} 
+away12       FLOOR_MEMORY=72                  alarms   20 in  20 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 19} 
+away12       FLOOR_MEMORY=168                 alarms    2 in   2 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 1} 
+away12       FLOOR_MEMORY=240                 alarms    1 in   1 of 100 houses {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+deadafter    FLOOR_MEMORY=48                  alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 22.5/40.2/40.2, room median/min 12.3/8.6
+deadafter    FLOOR_MEMORY=72                  alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 22.5/64.2/64.3, room median/min 12.3/8.6
+deadafter    FLOOR_MEMORY=168                 alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 22.5/78.7/110.5, room median/min 12.3/8.6
+deadafter    FLOOR_MEMORY=240                 alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 22.5/78.7/110.5, room median/min 12.3/8.6
+deadreturn   FLOOR_MEMORY=48                  alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 12.9/52.2/52.3, room median/min 12.0/7.9
+deadreturn   FLOOR_MEMORY=72                  alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 12.9/70.4/76.2, room median/min 12.0/7.9
+deadreturn   FLOOR_MEMORY=168                 alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 12.9/70.4/100.0, room median/min 12.0/7.9
+deadreturn   FLOOR_MEMORY=240                 alarms  100 in 100 of 100 houses  | found 100, standing before 0, h median/90%/max 12.9/70.4/100.0, room median/min 12.0/7.9
+== refused: a second clock of so many hours that Off windows do not stop (not in cold_watch.py; the alarm when either clock is over)
+deadoff1in4  LONG_HOLD=12                     alarms  105 in 100 of 100 houses  | found 96, standing before 4, h median/90%/max 17.0/46.6/66.3, room median/min 14.5/4.3
+deadoff1in4  LONG_HOLD=24                     alarms  104 in 100 of 100 houses  | found 97, standing before 3, h median/90%/max 29.0/58.6/78.3, room median/min 11.7/-2.2
+deadoff1in4  LONG_HOLD=48                     alarms  104 in 100 of 100 houses  | found 97, standing before 3, h median/90%/max 53.0/82.6/102.3, room median/min 7.0/-7.5
+deadoff2in4  LONG_HOLD=12                     alarms   70 in  64 of 100 houses  | found 4, standing before 96, h median/90%/max 14.0/16.9/18.2, room median/min 15.6/9.2
+deadoff2in4  LONG_HOLD=24                     alarms   92 in  86 of 100 houses  | found 5, standing before 95, h median/90%/max 26.0/28.5/30.2, room median/min 14.0/5.3
+deadoff2in4  LONG_HOLD=48                     alarms  102 in 100 of 100 houses  | found 6, standing before 94, h median/90%/max 44.2/52.1/54.2, room median/min 4.3/-0.2
+deadoff2in6  LONG_HOLD=12                     alarms  123 in 100 of 100 houses  | found 71, standing before 29, h median/90%/max 16.7/40.5/62.0, room median/min 14.7/4.8
+deadoff2in6  LONG_HOLD=24                     alarms  117 in 100 of 100 houses  | found 73, standing before 27, h median/90%/max 28.3/52.4/74.0, room median/min 12.0/-1.3
+deadoff2in6  LONG_HOLD=48                     alarms  117 in 100 of 100 houses  | found 80, standing before 20, h median/90%/max 52.2/76.1/98.0, room median/min 8.1/-5.8
+deadoff2in8  LONG_HOLD=12                     alarms  104 in 100 of 100 houses  | found 96, standing before 4, h median/90%/max 14.2/42.9/62.2, room median/min 15.6/10.6
+deadoff2in8  LONG_HOLD=24                     alarms  104 in 100 of 100 houses  | found 97, standing before 3, h median/90%/max 14.2/42.3/62.2, room median/min 15.6/10.6
+deadoff2in8  LONG_HOLD=48                     alarms  104 in 100 of 100 houses  | found 98, standing before 2, h median/90%/max 14.2/41.6/62.2, room median/min 15.6/9.3
+deadoff8in24 LONG_HOLD=12                     alarms  120 in 100 of 100 houses  | found 88, standing before 14, h median/90%/max 12.2/36.2/60.2, room median/min 15.6/5.2
+deadoff8in24 LONG_HOLD=24                     alarms  120 in 100 of 100 houses  | found 88, standing before 14, h median/90%/max 12.2/36.2/60.2, room median/min 15.6/5.2
+deadoff8in24 LONG_HOLD=48                     alarms  116 in 100 of 100 houses  | found 89, standing before 13, h median/90%/max 12.2/36.2/60.2, room median/min 15.6/4.3
+off1in4      LONG_HOLD=12                     alarms  194 in  77 of 100 houses {'light': 57, 'leaky': 71, 'default': 36, 'slab': 25, 'heavy slab': 5} 
+off1in4      LONG_HOLD=24                     alarms  171 in  76 of 100 houses {'light': 47, 'leaky': 65, 'default': 31, 'slab': 23, 'heavy slab': 5} 
+off1in4      LONG_HOLD=48                     alarms  136 in  73 of 100 houses {'light': 35, 'leaky': 52, 'default': 26, 'slab': 18, 'heavy slab': 5} 
+off2in4      LONG_HOLD=12                     alarms   75 in  66 of 100 houses {'light': 22, 'leaky': 5, 'default': 10, 'slab': 18, 'heavy slab': 20} 
+off2in4      LONG_HOLD=24                     alarms   97 in  87 of 100 houses {'light': 27, 'leaky': 9, 'default': 21, 'slab': 20, 'heavy slab': 20} 
+off2in4      LONG_HOLD=48                     alarms  107 in 100 of 100 houses {'light': 27, 'leaky': 20, 'default': 20, 'slab': 20, 'heavy slab': 20} 
+off2in6      LONG_HOLD=12                     alarms  336 in  98 of 100 houses {'light': 118, 'leaky': 93, 'default': 54, 'slab': 51, 'heavy slab': 20} 
+off2in6      LONG_HOLD=24                     alarms  302 in  97 of 100 houses {'light': 96, 'leaky': 86, 'default': 52, 'slab': 50, 'heavy slab': 18} 
+off2in6      LONG_HOLD=48                     alarms  265 in  96 of 100 houses {'light': 78, 'leaky': 72, 'default': 48, 'slab': 50, 'heavy slab': 17} 
+off2in8      LONG_HOLD=12                     alarms  166 in  77 of 100 houses {'light': 40, 'leaky': 65, 'default': 30, 'slab': 25, 'heavy slab': 6} 
+off2in8      LONG_HOLD=24                     alarms  161 in  77 of 100 houses {'light': 38, 'leaky': 63, 'default': 29, 'slab': 25, 'heavy slab': 6} 
+off2in8      LONG_HOLD=48                     alarms  130 in  73 of 100 houses {'light': 28, 'leaky': 46, 'default': 25, 'slab': 25, 'heavy slab': 6} 
+off8in24     LONG_HOLD=12                     alarms  251 in  96 of 100 houses {'light': 33, 'leaky': 84, 'default': 50, 'slab': 65, 'heavy slab': 19} 
+off8in24     LONG_HOLD=24                     alarms  251 in  96 of 100 houses {'light': 33, 'leaky': 84, 'default': 50, 'slab': 65, 'heavy slab': 19} 
+off8in24     LONG_HOLD=48                     alarms  220 in  93 of 100 houses {'light': 20, 'leaky': 71, 'default': 45, 'slab': 65, 'heavy slab': 19} 

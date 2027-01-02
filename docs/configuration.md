@@ -1938,15 +1938,15 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-17 services are registered under the `heatpump_optimizer` domain. The thirteen
+18 services are registered under the `heatpump_optimizer` domain. The fourteen
 that act on a specific config entry also accept an `entry_id`: optional on
-twelve, where omitting it applies the call to every loaded entry, and required
-on `factory_reset`. Of those thirteen,
+thirteen, where omitting it applies the call to every loaded entry, and required
+on `factory_reset`. Of those fourteen,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other seven
-act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
+entry — `get_messages`
+only answers, and the other seven act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
 Eight services need an administrator: `set_thermal_parameters`,
@@ -1955,7 +1955,7 @@ Eight services need an administrator: `set_thermal_parameters`,
 `reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
-before. The other eight are open to every user.
+before. The other ten are open to every user.
 
 There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
 any automation or script that calls it.
@@ -2209,6 +2209,8 @@ on its seventh day, against under 2 MB without the minute readings. The forecast
 rows come on top: about 1.1 to 1.8 kB for each plan, which at 48 plans a day is roughly
 8 to 13 MB more written on the seventh day. So leave the option off when no bug report
 needs it.
+
+**`get_messages`** (returns response) answers with `messages`: what the `heatpump_optimizer_message` event has told from `since` until `until` (now, if left out), as far as it still applies and did not need you at once. Each has the event's own data ([docs/automations.md](automations.md)). `groups` and `entry_id` limit it. A named `reader` is given each message once; without one nothing is changed.
 
 ---
 
