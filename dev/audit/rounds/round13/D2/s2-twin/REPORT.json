@@ -1,0 +1,434 @@
+{
+  "dimension": "D2",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D2/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D2.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d2-identities --cells | grep '^M2 '",
+      "universe": 39,
+      "examined": 39,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        }
+      ],
+      "evidence": "All 39 D2.M2 cells (cop-monotone x5, carnot-band x5, derate-unit-interval x5, capacity-envelope x15, priced-inputs-surface x9) were examined across the 160 files reported by check_scopes.py --seat D2-s2, with baseline sweeps executed in dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py and 8 findings reproduced by standalone harnesses (d2_s2_71 through d2_s2_78). Redispatched carry C1 (round 12 s2 report unarchived) was discharged by executing the full M2 cell universe from scratch. Known open D2-s3-06 (tariff.py peak_cost) is outside D2.M2 and was not re-reported."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D2-s2-71",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "cop_map bilinear interpolation and clamping exceed Carnot and accept non-monotone grids",
+      "severity": "medium",
+      "claim": "A cop_map whose every knot passes cop_law._grid_refusal (v <= carnot_cop(s, o)) exceeds the Carnot COP upper bound under bilinear interpolation inside the grid and under outdoor-edge clamping, and parse_map accepts inverted non-monotone maps.",
+      "mechanism": "carnot_cop(s, o) = (s + 273.15) / (s - o) is strictly convex in supply temperature s, so linear interpolation along the supply axis between two Carnot-valid knots lies strictly above carnot_cop in the interior (1.1736x at (-20, 45.5) for grid (-20, 20) x (20, 80)). Outdoor clamping holds COP constant below xo[0] while carnot_cop keeps falling (1.2631x at (-25, 45.5)). Separately, _grid_refusal checks neither monotonicity in outdoor/supply axes nor the Carnot bound after multiplying by cop_scale (a valid 0.65x Carnot map reaches 1.0322x at cop_scale=1.6).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py",
+        "value": 1.2631,
+        "unit": "ratio",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; deterministic arithmetic ratio",
+        "tolerance": "±0.001",
+        "load1": 7.44,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "cop_law:map_cop",
+      "perturbation": {
+        "change": "Replace conservative map (-20 20 / 20 3.0 5.0 / 80 1.5 2.5) with Carnot-valid tangent map (-20 20 / 20 7.32 9.99 / 80 3.53 5.88) and evaluate at (-25.0, 45.5)",
+        "expected_direction": "up",
+        "observed_value": "0.5227 -> 1.2631 (inside -20,45.5: 1.1736; scaled 0.65x map at 1.6: 1.0322; non_monotone_accepted: 1)"
+      },
+      "metric_definition": "Ratio of ThermalModel.compute_cop(outdoor_c, flow_temp=supply_c) under a parse_map-accepted CopMap to carnot_cop(supply_c, outdoor_c).",
+      "phenomenon_property": "For every accepted CopMap and finite (outdoor_c, supply_c) with supply_c > outdoor_c + 1, priced COP does not exceed carnot_cop(supply_c, outdoor_c) (and _grid_refusal refuses non-monotone grids or warns/clamps interpolation and outdoor clamping).",
+      "seam_rule": "rg -n 'def _grid_refusal|def map_cop|carnot_cop\\(' custom_components/heatpump_optimizer/cop_law.py",
+      "reproduction_steps": [
+        "Parse '-20 20\\n20 7.32 9.99\\n80 3.53 5.88' via cop_law.parse_map (accepted: every knot <= carnot_cop).",
+        "Call ThermalModel(ThermalParameters(cop_map=cmap, cop_flow_carnot=True)).compute_cop(-20.0, flow_temp=45.5) -> 5.70925 vs Carnot 4.86489 (1.1736x).",
+        "Call compute_cop(-25.0, flow_temp=45.5) -> 5.70925 vs Carnot 4.51986 (1.2631x).",
+        "Parse '-10 10\\n35 4.0 2.0\\n55 5.0 3.0' via cop_law.parse_map -> accepted despite inverted axes."
+      ],
+      "proposed_fix_scope": "In cop_law.py, cap map_cop output at carnot_cop(supply_c, outdoor_c) (or interpolate in Carnot-efficiency eta space) and reject non-monotone grids in _grid_refusal.",
+      "files": [
+        "custom_components/heatpump_optimizer/cop_law.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-wrong-law"
+    },
+    {
+      "id": "D2-s2-72",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "cop_law.map_cop returns NaN on outdoor=NaN or flow=inf instead of flooring at 1.0",
+      "severity": "low",
+      "claim": "Under a cop_map, ThermalModel.compute_cop returns NaN for outdoor_temp=NaN or flow_temp=inf (with a RuntimeWarning in carnot_ratio), whereas the nameplate law returns the finite resistive floor 1.0.",
+      "mechanism": "cop_law.map_cop passes NaN outdoor_c through np.clip/np.searchsorted/bilinear interpolation without a finiteness guard, and passes flow_temp=inf into carnot_ratio where inf / inf yields NaN. Neither map_cop nor priced applies a finiteness fallback before returning, bypassing the 1.0 resistive floor guaranteed by _cop_law line 2911 on the nameplate branch.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; deterministic count",
+        "tolerance": "exact",
+        "load1": 7.44,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "cop_law:priced",
+      "perturbation": {
+        "change": "Switch ThermalParameters.cop_map from None (nameplate) to valid CopMap '-15 7 / 35 2.7 4.8 / 55 1.8 2.9'",
+        "expected_direction": "up",
+        "observed_value": "0 -> 2 non-finite outputs ([1.0, 1.0] -> [nan, nan])"
+      },
+      "metric_definition": "Count of non-finite results from ThermalModel.compute_cop across probes (outdoor=NaN, flow=40.0) and (outdoor=7.0, flow=inf).",
+      "phenomenon_property": "For non-finite outdoor_c or supply_c, cop_law.priced returns finite values at or above the 1.0 resistive floor, matching the nameplate law.",
+      "seam_rule": "rg -n 'def map_cop|def priced|def carnot_ratio' custom_components/heatpump_optimizer/cop_law.py",
+      "reproduction_steps": [
+        "Construct ThermalModel with cop_map='-15 7\\n35 2.7 4.8\\n55 1.8 2.9' and cop_flow_carnot=True.",
+        "Call compute_cop(float('nan'), flow_temp=40.0) -> nan (nameplate returns 1.0).",
+        "Call compute_cop(7.0, flow_temp=float('inf')) -> nan with RuntimeWarning (nameplate returns 1.0)."
+      ],
+      "proposed_fix_scope": "Guard non-finite outdoor_c/supply_c in cop_law.map_cop and cop_law.carnot_ratio so outputs remain finite and >= 1.0.",
+      "files": [
+        "custom_components/heatpump_optimizer/cop_law.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s2-73",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "delivered_ratio and DefrostDerate.observe pass NaN, permanently poisoning COP to NaN",
+      "severity": "medium",
+      "claim": "A single NaN predicted_power_kw passes accuracy.delivered_ratio and DefrostDerate.observe, permanently poisoning factors[t][h] to NaN so both ThermalModel.compute_cop and _batch_cop return NaN past the 1.0 floor even after subsequent valid observations.",
+      "mechanism": "accuracy.delivered_ratio checks <= 0.05 (both False for NaN) and DefrostDerate.observe checks <= 0 or > 3.0 (both False for NaN), unlike sibling observe_duty (if not 0.0 <= duty <= 1.0) and from_dict (which sanitizes NaN to 1.0). Once factors[2][1] becomes NaN, min(max(nan, 0.55), 1.0) and the EWMA stay NaN until restart, and Python max(nan, 1.0) / numpy maximum propagate NaN past the resistive floor. Separately, _bucket silently folds NaN outdoor/humidity into bucket 0 ((0, 1) and (2, 0)), while direct DefrostDerate.factor(1.0, nan) falls through _interp_position to the humid center 85.5% (0.899684).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; deterministic count",
+        "tolerance": "exact",
+        "load1": 7.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "defrost:DefrostDerate.observe",
+      "perturbation": {
+        "change": "Change AccuracySample.predicted_power_kw from 2.0 (finite control) to float('nan'), pass delivered_ratio into DefrostDerate.observe, then feed valid observe(1.0, 85.0, 0.85)",
+        "expected_direction": "up",
+        "observed_value": "0 -> 2 non-finite COP outputs (factor 0.9925 -> nan; scalar/batch 2.9713 -> nan)"
+      },
+      "metric_definition": "Count of non-finite COP outputs across ThermalModel.compute_cop(1.0, 85.0) and _batch_cop(1.0, 85.0, [35.0], False) after one delivered_ratio -> observe cycle plus one valid recovery observation.",
+      "phenomenon_property": "Non-finite delivered_ratio, outdoor_temp, or humidity observations are rejected without mutating DefrostDerate grids, and factor() returns a finite value within [DERATE_MIN, DERATE_MAX].",
+      "seam_rule": "rg -n 'def observe|def observe_duty|def _bucket|def _interp_position' custom_components/heatpump_optimizer/defrost.py custom_components/heatpump_optimizer/accuracy.py",
+      "reproduction_steps": [
+        "Build AccuracySample(predicted_power_kw=float('nan'), actual_power_kw=2.0) and call accuracy.delivered_ratio -> nan.",
+        "Call DefrostDerate.observe(1.0, 85.0, nan) followed by DefrostDerate.observe(1.0, 85.0, 0.85) -> factors[2][1] remains nan.",
+        "Call ThermalModel.compute_cop(1.0, 85.0) and _batch_cop(1.0, 85.0, [35.0], False) -> both return nan."
+      ],
+      "proposed_fix_scope": "Add math.isfinite checks in accuracy.delivered_ratio and DefrostDerate.observe (plus non-finite outdoor/humidity handling in observe, observe_duty, and factor).",
+      "files": [
+        "custom_components/heatpump_optimizer/defrost.py",
+        "custom_components/heatpump_optimizer/accuracy.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s2-74",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "coordinator._max_pump_rise omits tank flow lift, masking external heat sources",
+      "severity": "medium",
+      "claim": "HeatPumpOptimizerCoordinator._max_pump_rise calls compute_cop(outdoor_temperature) with no flow_temp for both DHW and buffer tanks, overstating maximum rise rate by 1.610x at 55 C (1.888x at 65 C DHW) and causing ExternalHeatDetector to miss a real external heat source.",
+      "mechanism": "On every plant (including direct plants without a mixing valve), DHW charges pay tank flow lift via marginal_cop(outdoor, 'dhw', tank_temp); behind a throttling valve, buffer charges also pay lift via marginal_cop(outdoor, 'buffer', tank_temp). Because _max_pump_rise omits flow_temp, charge_offset_*_k, and pump_max_outlet_c taper, it reports 90.517 C/h instead of 56.229 C/h at 55 C / 7 C (and 47.952 C/h at 65 C DHW). Feeding that inflated ceiling into ExternalHeatDetector raises its 1.6x threshold from 89.97 to 144.83 C/h, missing a 103.46 C/h rise.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_74_max_pump_rise_lift.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_74_max_pump_rise_lift.py",
+        "value": 1.6098,
+        "unit": "ratio",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; deterministic ratio",
+        "tolerance": "±0.005",
+        "load1": 7.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._max_pump_rise",
+      "perturbation": {
+        "change": "Replace _max_pump_rise's unlifted compute_cop(outdoor) ceiling (90.517 C/h) with marginal_cop(outdoor, 'buffer', 55.0) ceiling (56.229 C/h) for ExternalHeatDetector observing a 103.46 C/h tank rise",
+        "expected_direction": "down",
+        "observed_value": "1.6098 -> 1.0000 ratio (dhw65: 1.8877; ExternalHeatDetector.state.active: 0 -> 1)"
+      },
+      "metric_definition": "Ratio of HeatPumpOptimizerCoordinator._max_pump_rise(tank) to the rise rate computed with ThermalModel.marginal_cop(outdoor, tank, tank_temp) at outdoor=7 C, tank=55 C (and 65 C DHW).",
+      "phenomenon_property": "_max_pump_rise(tank) prices tank output with the same marginal_cop(outdoor, tank, tank_temp) law as the optimizer and DHW planner.",
+      "seam_rule": "rg -n 'compute_cop\\(' custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Instantiate HeatPumpOptimizerCoordinator with buffer_tank_volume=200, dhw_tank_volume=200, max_electrical_power=6.0 at outdoor=7 C, tank=55 C.",
+        "Call _max_pump_rise('dhw') (direct plant) -> 90.517 C/h vs marginal_cop true 56.229 C/h (1.6098x; 1.8877x at 65 C DHW).",
+        "Call _max_pump_rise('buffer') (smart_read valve) -> 90.517 vs 56.229 C/h (1.6098x).",
+        "Feed a 103.46 C/h rise into ExternalHeatDetector -> active=False under 90.517 C/h vs active=True under 56.229 C/h."
+      ],
+      "proposed_fix_scope": "In coordinator._max_pump_rise, call self._thermal_model.marginal_cop(outdoor, tank, tank_temp) using current dhw_temperature / buffer_tank_temperature (falling back to setpoint when unsensed).",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s2-75",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "coordinator._interval_space_power resistive conversion omits flow lift and part-load derate",
+      "severity": "medium",
+      "claim": "When a backup resistive element runs alongside the compressor, coordinator._interval_space_power converts element heat to compressor-equivalent draw via drawn[1] / compute_cop(outdoor, humidity), omitting throttled buffer flow lift and heat_pump_cop_partload_derate.",
+      "mechanism": "Line 3585 divides resistive element kW by unlifted compute_cop(outdoor_temperature, humidity=ambient_humidity) instead of inverting delivered_heat_kw at the throttled buffer COP via power_for_heat_kw. At outdoor=7 C, buffer=55 C, mixing_valve_mode='smart_read', cop_partload_derate=0.25, and (3.0 kW comp + 1.0 kW element), it returns 3.2857 kW instead of 3.6406 kW (-0.3549 kW electrical, -0.5430 kW thermal replayed into the heat-loss learner); with a 3.0 kW element, error grows to -1.2900 kW electrical (-1.6822 kW thermal).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py",
+        "value": 0.3549,
+        "unit": "kW",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; deterministic arithmetic error",
+        "tolerance": "±0.005",
+        "load1": 7.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._interval_space_power",
+      "perturbation": {
+        "change": "Switch mixing_valve_mode from 'none' with partload_derate=0.0 (control) to 'smart_read' with heat_pump_cop_partload_derate=0.25",
+        "expected_direction": "up",
+        "observed_value": "0.0000 -> 0.3549 kW electrical error (valve_only: 0.1742 kW; 3 kW element: 1.2900 kW; thermal err: 0.5430 kW)"
+      },
+      "metric_definition": "Absolute difference (kW) between coordinator._interval_space_power() and power_for_heat_kw(params, cop_eff, delivered_heat_kw(params, cop_eff, 3.0) + elem_kw) for 3.0 kW compressor + 1.0 kW element.",
+      "phenomenon_property": "Replaying the compressor-equivalent draw returned by _interval_space_power through delivered_heat_kw recovers the sum of compressor thermal output and resistive element kW.",
+      "seam_rule": "rg -n 'split_draw|compute_cop\\(' custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Configure HeatPumpOptimizerCoordinator with mixing_valve_mode='smart_read', heat_pump_cop_partload_derate=0.25, backup_heater=True, outdoor=7 C, buffer=55 C.",
+        "Measure 4.0 kW with commanded split (3.0, 0.0) so element.split_draw returns (3.0, 1.0).",
+        "Call _interval_space_power() -> 3.2857 kW vs true equivalent 3.6406 kW (thermal replay 0.5430 kW short)."
+      ],
+      "proposed_fix_scope": "In coordinator._interval_space_power, compute the effective buffer COP via marginal_cop(outdoor, 'buffer', buffer_temp, humidity) and invert the total thermal output via power_for_heat_kw.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s2-76",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "capacity_envelope bakes humid defrost derate into stored ceiling, capping dry-air pump",
+      "severity": "medium",
+      "claim": "thermal_learning._fold_capacity stores a frosted thermal ceiling carrying defrost_derate(bucket*3, humidity), causing coordinator._capacity_caps to falsely cap a healthy 6.0 kW pump at 4.88 kW (-18.6%, pl=0.0) or 4.42 kW (-26.4%, pl=0.25) on dry frost-free forecasts.",
+      "mechanism": "_fold_capacity multiplies measured thermal output by cop(bucket*3, hum) / cop(out, hum), keeping the humid defrost derate (0.7391 at 1 C, 85% RH after 20 duty=0.20 samples) embedded in capacity_envelope[bucket][0]. When _capacity_caps evaluates a dry forecast (35% RH, no frost), it divides that frosted thermal ceiling (14.096 kW at pl=0.0; 10.572 kW at pl=0.25) by the higher frost-free COP, producing a spurious electrical cap below the demonstrated 6.0 kW draw.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py",
+        "value": 1.1182,
+        "unit": "kW",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; deterministic arithmetic result",
+        "tolerance": "±0.02",
+        "load1": 7.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "thermal_learning:ThermalLearning._fold_capacity",
+      "perturbation": {
+        "change": "Switch forecast humidity passed to _capacity_caps from 85% RH (matching fold conditions) to 35% RH (dry frost-free day)",
+        "expected_direction": "up",
+        "observed_value": "0.0000 -> 1.1182 kW drop at pl=0.0 (1.5847 kW drop at pl=0.25: 6.0 -> 4.4153 kW)"
+      },
+      "metric_definition": "Electrical cap reduction below nameplate 6.0 kW (6.0 - cap_kw) returned by coordinator._capacity_caps after folding 6.0 kW evidence at 1 C, 85% RH with defrost duty 0.20.",
+      "phenomenon_property": "Folding full-nameplate 6.0 kW evidence obtained under humid defrost derate does not cap the pump below 6.0 kW on a dry frost-free forecast at the same outdoor bucket.",
+      "seam_rule": "rg -n 'capacity_envelope|_fold_capacity|def _capacity_caps' custom_components/heatpump_optimizer/thermal_learning.py custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Train DefrostDerate at (1.0 C, 85% RH) with 20 samples of observe_duty(0.20) (factor ~0.7391).",
+        "Fold 6.0 kW nameplate thermal output at (1.0 C, 85% RH) via _fold_capacity and set bucket sample count to 10.",
+        "Evaluate _capacity_caps([1.0], [85.0]) -> None (6.0 kW) vs _capacity_caps([1.0], [35.0]) -> 4.8818 kW (pl=0.0) / 4.4153 kW (pl=0.25)."
+      ],
+      "proposed_fix_scope": "Normalise out the defrost derate (store frost-free thermal ceiling) in _fold_capacity, or divide _capacity_caps by frost-free COP when the ceiling came from a frosted interval.",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_learning.py",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D2-s2-77",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "quiet_windows.measured_ceiling_kw Hz branch lacks standby on_threshold_kw guard",
+      "severity": "low",
+      "claim": "In quiet_windows.measured_ceiling_kw, the power_entity branch rejects standby draws below on_threshold_kw (0.3 kW -> None), whereas the sibling compressor_freq_sensor branch accepts the equivalent 5 Hz standby reading and silent_cap_kw returns a spurious 3.60 kW floor cap.",
+      "mechanism": "Line 447 checks kw >= on_threshold_kw(...) before accepting a power_entity reading, per the docstring requirement that standby draws are not silent ceilings (D6-s11-07). Lines 456-457 only check hz > 0.0 and hz_max > 0.0 before returning hz / hz_max * p_max, so a 5 Hz / 100 Hz idle reading (0.30 kW equivalent on a 6.0 kW pump) is accepted and clamped up to CAPACITY_FLOOR_FRACTION * p_max = 3.60 kW by silent_cap_kw.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py",
+        "value": 3.6,
+        "unit": "kW",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; deterministic arithmetic result",
+        "tolerance": "exact",
+        "load1": 6.99,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "quiet_windows:measured_ceiling_kw",
+      "perturbation": {
+        "change": "Switch quiet_windows sensor source from power_entity=0.3 kW to equivalent compressor_freq_sensor=5 Hz (hz_max=100, p_max=6.0 -> 0.3 kW) with min_power=1.0 kW",
+        "expected_direction": "up",
+        "observed_value": "0.0000 (None) -> 3.6000 kW spurious silent ceiling"
+      },
+      "metric_definition": "Ceiling (kW) returned by quiet_windows.silent_cap_kw (0.0 for None) while capacity_limited_entity is on and draw equivalent is 0.3 kW (< on_threshold_kw=0.5 kW).",
+      "phenomenon_property": "Both power_entity and compressor_freq_sensor branches of measured_ceiling_kw reject standby readings below on_threshold_kw.",
+      "seam_rule": "rg -n 'def measured_ceiling_kw|on_threshold_kw|_within_nameplate' custom_components/heatpump_optimizer/quiet_windows.py",
+      "reproduction_steps": [
+        "Set capacity_limited_entity='on', p_max=6.0, min_power=1.0 (on_threshold_kw=0.5 kW).",
+        "With power_entity=0.3 kW only -> measured_ceiling_kw returns None, silent_cap_kw returns None.",
+        "With compressor_freq_sensor=5 Hz (hz_max=100) only -> measured_ceiling_kw returns 0.30 kW, silent_cap_kw returns 3.60 kW."
+      ],
+      "proposed_fix_scope": "Apply the same >= on_threshold_kw(ThermalParameters.from_config(config)) check (or hz >= hz_min check) to the compressor_freq_sensor return path in quiet_windows.measured_ceiling_kw.",
+      "files": [
+        "custom_components/heatpump_optimizer/quiet_windows.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s2-78",
+      "scope": "D2-s2",
+      "step": "D2.M2",
+      "title": "flow_lift.FlowCurveBias.observe lacks a lower supply-temperature bound",
+      "severity": "low",
+      "claim": "FlowCurveBias.observe rejects measured_supply above FLOW_SUPPLY_MAX_C (75.0 C) but accepts unphysical sub-freezing readings such as -10.0 C, immediately clamping bias_k to -15.0 K and erasing weather-curve flow-lift pricing above 35 C.",
+      "mechanism": "Line 394 checks if measured_supply > FLOW_SUPPLY_MAX_C: return, with no corresponding lower bound (unlike sibling ChargeOffset.observe in the same module, which checks 0.0 <= lead <= FLOW_SUPPLY_MAX_C). A faulty -10.0 C reading against a 25.0 C curve records samples=1 and bias_k=-15.0 K, shifting a 36.4 C curve at -20 C down to 21.4 C and removing its flow-lift penalty (COP rises from 1.1143 to 1.1375).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; deterministic count",
+        "tolerance": "exact",
+        "load1": 5.98,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "flow_lift:FlowCurveBias.observe",
+      "perturbation": {
+        "change": "Change measured_supply passed to FlowCurveBias.observe from 80.0 C (> FLOW_SUPPLY_MAX_C) to -10.0 C (sub-freezing)",
+        "expected_direction": "up",
+        "observed_value": "0 -> 1 accepted samples (bias_k: 0.00 -> -15.00 K; compute_cop(-20 C) delta: +0.0232)"
+      },
+      "metric_definition": "Count of samples accepted by FlowCurveBias.observe(measured_supply, 25.0) for out-of-range supply sensor readings.",
+      "phenomenon_property": "FlowCurveBias.observe refuses unphysical supply temperatures below freezing (e.g. < 0 C or < FLOW_SUPPLY_MIN_C) just as it refuses readings above FLOW_SUPPLY_MAX_C.",
+      "seam_rule": "rg -n 'FLOW_SUPPLY_MAX_C|def observe\\(' custom_components/heatpump_optimizer/flow_lift.py",
+      "reproduction_steps": [
+        "Instantiate FlowCurveBias and call observe(80.0, 25.0) -> samples=0, bias_k=0.0.",
+        "Instantiate FlowCurveBias and call observe(-10.0, 25.0) -> samples=1, bias_k=-15.0.",
+        "Evaluate ThermalModel with flow_curve_cop=True, heat_loss_coefficient=0.4, flow_curve_indoor_target=22.0 at -20 C -> curve drops 36.4 -> 21.4 C and COP rises 1.1143 -> 1.1375."
+      ],
+      "proposed_fix_scope": "Add a lower-bound check (e.g., measured_supply < 0.0 or < FLOW_SUPPLY_MIN_C) in FlowCurveBias.observe alongside the existing FLOW_SUPPLY_MAX_C check.",
+      "files": [
+        "custom_components/heatpump_optimizer/flow_lift.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "Nameplate COP monotonicity and Carnot band hold across all 5 climates, 3 modes (direct_no_curve, direct_curve, valved_carnot), cop_nominal in {2.5..6.0}, cop_scale in {0.5, 1.0, 1.6} at default cop_flow_reference_temp=35.0, and flows 25..75 C.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+      "value": "nameplate_mono_viols=0, nameplate_carnot_viols=0, nameplate_max_eta=0.9348 (summer_cool/valved_carnot/nom=6.0/s=1.6/t=22.0/ft=75.0)"
+    },
+    {
+      "claim": "Scalar compute_cop and batch _batch_cop match bitwise across valve, flow_curve_cop, charge_offset_space_k, pump_max_outlet_c, cop_map, outdoor, and humidity (including NaN).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+      "value": "parity_max_diff=0.000000000000"
+    },
+    {
+      "claim": "DefrostDerate.factor stays within [DERATE_MIN=0.55, DERATE_MAX=1.0] across all 5 climates and is continuous across all TEMP_EDGES, TEMP_CENTERS, FROST_BAND_MIN_C, and FROST_BAND_MAX_C; partload round-trip, carnot_ratio range, and derated_cop/derated_factor parity all pass.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+      "value": "derate_viols=0, max_edge_jump=0.00000013, pl_rt_errs=0, carnot_ratio_viols=0, derated_parity_viols=0"
+    },
+    {
+      "claim": "Baseline 15-cell capacity-envelope round-trip (5 climates x 3 modulations) recovers the exact 4.2 kW ceiling when forecast humidity matches fold conditions and cop_scale is unchanged.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+      "value": "capacity_rt_max_err=0.000000 kW"
+    },
+    {
+      "claim": "dhw_planner._plan_dhw_min_cost omission of (1 - dhw_charge_below) in LP objective and headroom constraint is inert under refill_premium because headroom == 0 wherever premium > 0, scaling both E cost and displacement slope uniformly (only shortfall_price=1000*(max(|prices|)+1) stays unscaled).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+      "value": "combi_hr_nonzero_at_prem=0, lp_early_kwh=0.2488"
+    },
+    {
+      "claim": "silent_mode.compose keeps a 3.6 kW cap on an on_off pump with min_power=4.0 kW (unlike quiet_windows.compose which drops caps below level_floor_kw), but config_flow._silent_floor_errors refuses saving that configuration through the UI.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+      "value": "silent_compose_onoff_caps=(3.5999999999999996, 6.0), save_err={'silent_mode_power_fraction': 'silent_mode_under_floor'}"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D2/s2-twin/m2_sweep.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_74_max_pump_rise_lift.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py",
+    "dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D2-s1",
+      "file": "custom_components/heatpump_optimizer/thermal_model.py",
+      "symbol": "ThermalModel.effective_heat_loss_coefficient",
+      "what": "At precipitation=0.1 mm/h, rain_intensity jumps from 0.0 to min(0.1/2.0, 1.0)=0.05 (step jump in U_eff rather than ramping continuously from 0.1 to 2.0 mm/h)."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "symbol": "sweep_band_k",
+      "what": "flow_setpoint_driven returns True for flow/return setpoint units with on_off modulation even when no space_setpoint_entity is configured; _flow_command guards on written['space_setpoint'], whereas sweep_band_k and sysid.py:2823 (ceiling_probe_install) do not."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "CurrentCOPSensor.native_value",
+      "what": "CurrentCOPSensor (line 700) and ObservedCOPSensor._modelled_cop (line 1785) call model.compute_cop(outdoor_temp) with no flow_temp, publishing the unlifted space curve beside measured_cop on throttling-valve installs."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "HeatPumpOptimizerCoordinator._defrost",
+      "what": "Line 5453 publishes defrost_derate via self._defrost.factor(outdoor, self._current_humidity()) even when cop_map.includes_defrost=True disables applying the derate in cop_law.priced."
+    }
+  ]
+}

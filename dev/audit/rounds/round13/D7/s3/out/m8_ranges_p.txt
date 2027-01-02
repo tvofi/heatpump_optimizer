@@ -1,0 +1,13 @@
+DISAGREE set_boost duration SERVICE_SCHEMA_SET_BOOST (0, {'yaml': False, 'schema': True}) (495, {'yaml': False, 'schema': True})
+DISAGREE set_boost extend SERVICE_SCHEMA_SET_BOOST (0, {'yaml': False, 'schema': True}) (495, {'yaml': False, 'schema': True})
+DISAGREE set_thermal_parameters dhw_tank_volume SERVICE_SCHEMA_SET_THERMAL_PARAMS (1500, {'yaml': False, 'schema': True, 'options': True})
+DISAGREE set_thermal_parameters buffer_cooling_rate SERVICE_SCHEMA_SET_THERMAL_PARAMS (30.5, {'yaml': False, 'schema': True})
+DISAGREE simulate_plan wood_price_sek_m3 SERVICE_SCHEMA_SIMULATE_PLAN (0, {'yaml': False, 'schema': True}) (10001, {'yaml': False, 'schema': True})
+fields without a schema of their own: []
+RESULT card_comfort_max=24 degC
+RESULT options_comfort_max=26 degC
+RESULT numeric_fields=49 count
+RESULT fields_disagreeing=5 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.71 load
+RESULT swapins=0 count
