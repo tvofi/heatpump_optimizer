@@ -49,7 +49,7 @@ Two fixes of test code came out of the round on 13d027b189, both committed: `fea
 | entities | 13d027b189 | 3 of 3554 failed, all three the learner census, fixed after; the repeat on 0213cd81b1 was still running |
 | features | f8aa68b9a4 | past the old stop at line 54927, 4911 ok, no FAIL so far, not finished |
 | features_plan | 13d027b189 | no FAIL, cut at 1500 s under load: needs a longer limit |
-| block_duty | 13d027b189 | rc 1 after 20 s, cause not looked at; its base reading is not taken |
+| block_duty | 13d027b189 | rc 1 after 20 s, cause not looked at; its base reading is not taken: `FAIL _heat_block_panel runs  [TypeError: _panel_coord.<locals>.<lambda>() got an unexpected keyword argument 'eager_start']` |
 | class_ratchet | 13d027b189 | rc 1, two classes, see below |
 | boost_drift_replay, replay | 13d027b189 | not read to an end |
 
