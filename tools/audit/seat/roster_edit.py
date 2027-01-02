@@ -22,7 +22,7 @@
     python3 tools/audit/seat/roster_edit.py set-bug     <group> <finding-id|#issue> <row JSON | ->
     python3 tools/audit/seat/roster_edit.py set-bugs    ALL @<{group: {key: row}} file>
     python3 tools/audit/seat/roster_edit.py set-files   <group> [--add <path>...] [--set-files <p,p | ->]
-        [--set-hot <p,p | ->] [--cite <ref>@<sha>]
+        [--set-hot <p,p | ->] [--set-new <p,p | ->] [--cite <ref>@<sha>]
         [--at-sha SHA] [--checkout DIR] [--roster-ref BR] [--branch OUT]
         [--roster-path PATH] [--worktree DIR] [--lint-cwd DIR] [--push]
         [--message MSG]
@@ -176,7 +176,8 @@ resolve is refused whether or not the text names a proposal.
   set-files    writes `files` (--add appends, --set-files replaces whole, `-`
                for none) and `hot_files` (--set-hot, `-` for none) for one
                existing group. A path new to `files` must be in the tree at
-               origin/main or at the cited sha; a hot token must be a
+               origin/main or at the cited sha, unless `new_files`
+               (--set-new) says it is still to be written; a hot token must be a
                basename of the resulting files or one some group already
                holds. Old values and the cite go to resume.note; a value
                already held writes nothing, and every other field stays
@@ -282,6 +283,18 @@ def _absorb_into(roster, group, into):
     if not roster_lib.carry_receivable(host):
         raise Refuse(f"set-stage: --into {into} is {hstage}, not a live group that can take "
                      "its carries (roster_lib.carry_receivable)")
+    groups = {x.get("group"): x for x in roster.get("groups", [])}
+    held, stack = {into}, [into]  # the host and everything it waits for
+    while stack:
+        for a in groups.get(stack.pop(), {}).get("after") or []:
+            if a not in held:
+                held.add(a)
+                stack.append(a)
+    left = [a for a in groups[group].get("after") or []
+            if a not in held and a in groups and roster_lib.gates(groups[a])]
+    if left:
+        raise Refuse(f"set-stage: {group} waits for {', '.join(left)}, which {into} does not; "
+                     f"set-after {into} first, so the work cannot be left behind")
 
 
 #: The resume fields set-resume may write. stage and branch are the roster's
@@ -312,6 +325,9 @@ def op_set_resume(roster, group, field, value, rel="", legacy=None):
         why = _stage_why(value, rel, group)
         if why:
             raise Refuse(why)
+        if value == "absorbed":
+            raise Refuse(f"set-resume: {group} is absorbed by set-stage --into <host>, "
+                         "which checks the host and its after-edges")
     if field == "commit" and not SHA_RE.match(value):
         raise Refuse(f"--field commit needs a sha: {value!r}")
     if field == "pr":
@@ -1064,14 +1080,15 @@ def _paths(spec, what):
 
 
 def op_set_files(roster, group, add=(), set_files=None, set_hot=None,
-                 cite=None, cite_check=None, in_tree=None):
+                 cite=None, cite_check=None, in_tree=None, set_new=None):
     """Write a group's `files` (`--add` appends, `--set-files` replaces whole,
-    `-` for none) and `hot_files` (`--set-hot`, `-` for none). A path new to
-    `files` must be in the tree (`in_tree`); a hot token must be a basename of
+    `-` for none), `hot_files` (`--set-hot`, `-` for none) and `new_files`
+    (`--set-new`, the files still to be written). A path new to `files` must be
+    in the tree (`in_tree`) or in `new_files`; a hot token must be a basename of
     the group's resulting files or one some group already holds."""
     g = _need(roster, group)
-    if not add and set_files is None and set_hot is None:
-        raise Refuse("set-files needs --add, --set-files or --set-hot")
+    if not add and set_files is None and set_hot is None and set_new is None:
+        raise Refuse("set-files needs --add, --set-files, --set-hot or --set-new")
     if cite is not None and cite_check:
         why = cite_check(cite)
         if why:
@@ -1081,8 +1098,12 @@ def op_set_files(roster, group, add=(), set_files=None, set_hot=None,
     if set_files is not None:
         files = _paths(set_files, "path")
     files += [p for p in dict.fromkeys(add) if p not in files]
+    old_new = list(g.get("new_files") or [])
+    new = old_new if set_new is None else _paths(set_new, "new path")
+    if set_new is not None and (stray := [p for p in new if p not in files]):
+        raise Refuse(f"set-files: --set-new names {stray}, not in the group's files")
     for p in files:
-        if p not in old_files and in_tree and not in_tree(p, cite):
+        if p not in old_files and p not in new and in_tree and not in_tree(p, cite):
             raise Refuse(f"set-files: {p!r} is not in the tree at origin/main"
                          + (f" or at {cite}" if cite else ""))
     hot = old_hot
@@ -1102,6 +1123,11 @@ def op_set_files(roster, group, add=(), set_files=None, set_hot=None,
     if hot != old_hot:
         g["hot_files"] = hot
         notes.append(f"hot_files {old_hot} -> {hot}")
+    if new != old_new:
+        g["new_files"] = new
+        if not new:
+            del g["new_files"]
+        notes.append(f"new_files {old_new} -> {new}")
     if notes:
         _note_append(g, _cited("set-files " + "; ".join(notes), cite))
 
@@ -1118,7 +1144,7 @@ def apply_files_op(roster, a, value, rel, checkout, worktree):
     else:
         op_set_files(roster, a.group, a.add or (), a.set_files, a.set_hot,
                      a.cite, cite_check,
-                     lambda p, c: path_in_tree(checkout, p, c))
+                     lambda p, c: path_in_tree(checkout, p, c), a.set_new)
 
 
 def added_texts(before, after):
@@ -1588,6 +1614,8 @@ def build_parser():
                    "(comma list, - for none)")
     p.add_argument("--set-hot", help="set-files: replace hot_files whole "
                    "(comma list, - for none)")
+    p.add_argument("--set-new", help="set-files: the files still to be written "
+                   "(comma list, - for none)")
     p.add_argument("--checkout", default=".")
     p.add_argument("--roster-ref", default=None,
                    help="the base ref (default main)")
@@ -1637,7 +1665,7 @@ def parse_op(argv):
     if a.op in ("drop-carry", "mark-carry") and value is None and a.match is None:
         p.error(f"{a.op} needs an index or --match")
     if a.op == "set-files" and value is not None:
-        p.error("set-files takes --add, --set-files or --set-hot, no value")
+        p.error("set-files takes --add, --set-files, --set-hot or --set-new, no value")
     if a.into is not None and a.op != "set-stage":
         p.error("--into is a set-stage flag")
     if a.reason is not None and a.op != "append-group":
@@ -1647,8 +1675,8 @@ def parse_op(argv):
     if a.op not in ("set-size", "set-files") and a.cite:
         p.error("--cite is a set-size / set-files flag")
     if a.op != "set-files" and (a.add or a.set_files is not None
-                                or a.set_hot is not None):
-        p.error("--add, --set-files and --set-hot are set-files flags")
+                                or a.set_hot is not None or a.set_new is not None):
+        p.error("--add, --set-files, --set-hot and --set-new are set-files flags")
     if a.op != "set-files" and a.match is None and (
             value is None or (value == "" and a.op not in ("set-resume",
                                                            "set-size"))):
@@ -2453,6 +2481,12 @@ def _self_test() -> int:
 
     check("set-after rc", edit("set-after", "R9-C", "R9-B,R9-F") == 0)
     check("set-after round-trip", after_of("R9-C") == ["R9-B", "R9-F"])
+    check("set-after keeps the order given, never sorted",
+          edit("set-after", "R9-C", "R9-F,R9-B") == 0
+          and after_of("R9-C") == ["R9-F", "R9-B"])
+    check("set-after trims the space around a listed group",
+          edit("set-after", "R9-C", "R9-B, R9-F") == 0
+          and after_of("R9-C") == ["R9-B", "R9-F"])
     check("set-after - clears the edges",
           edit("set-after", "R9-C", "-") == 0 and after_of("R9-C") == [])
     t0 = tip()
@@ -2849,6 +2883,18 @@ def _self_test() -> int:
           and grp("R9-A").get("files") == ["README.md"]
           and more_refusal("set-files", "R9-A", "--set-files",
                            "README.md,no/such.py")[0] == 2)
+    check("set-files --set-new marks a path still to write, which then needs no tree entry",
+          more("set-files", "R9-A", "--set-files", "README.md,no/such.py",
+               "--set-new", "no/such.py") == 0
+          and grp("R9-A").get("files") == ["README.md", "no/such.py"]
+          and grp("R9-A").get("new_files") == ["no/such.py"])
+    rc, said = more_refusal("set-files", "R9-A", "--set-new", "no/other.py")
+    check("set-files --set-new refuses a path the group's files do not hold",
+          rc == 2 and "not in the group's files" in said, (rc, said[-300:]))
+    check("set-files --set-new - removes the key",
+          more("set-files", "R9-A", "--set-new", "-") == 0
+          and "new_files" not in grp("R9-A")
+          and more("set-files", "R9-A", "--set-files", "README.md") == 0)
     check("set-files names no op flag on another op",
           more_refusal("set-after", "R9-B", "--add", "README.md",
                        value="R9-A")[0] == 2)
@@ -3274,9 +3320,28 @@ def _self_test() -> int:
           wedit("set-stage", "R9-WX", "absorbed", into="R9-A") == 0
           and at_w("R9-WX")["resume"]["stage"] == "absorbed"
           and at_w("R9-WX")["resume"]["absorbed_into"] == "R9-A")
+    check("set-resume --field stage absorbed is refused: it would skip the host and its edges",
+          refuses("set-stage", "set-resume", "R9-WX", "absorbed", field="stage", branch=W))
     check("a later open stage drops the stale absorbed_into",
           wedit("set-stage", "R9-WX", "in-progress") == 0
           and "absorbed_into" not in at_w("R9-WX")["resume"])
+    # absorb checks after-edges: what the absorbed group waits for, the host waits for.
+    for name, after in (("R9-ED", []), ("R9-ED2", []), ("R9-EM", ["R9-ED"]), ("R9-EH", []),
+                        ("R9-EX", ["R9-ED", "R9-ED2", "R9-WD", "R9-EH"])):
+        wedit("append-group", name, jgroup(name, after=after))
+    rc, out = said_w("set-stage", "R9-EX", "absorbed", into="R9-EH")
+    check("set-stage absorbed refuses a host missing the group's after-edges, and names them",
+          rc == 2 and "R9-ED, R9-ED2" in out and "R9-WD" not in out
+          and at_w("R9-EX")["resume"]["stage"] == "not-started", (rc, out[-300:]))
+    wedit("set-after", "R9-EH", "R9-EM")
+    rc, out = said_w("set-stage", "R9-EX", "absorbed", into="R9-EH")
+    check("an edge in the host's closure counts; the one still missing is named alone",
+          rc == 2 and "R9-ED2" in out and "R9-ED," not in out, (rc, out[-300:]))
+    wedit("set-after", "R9-EH", "R9-EM,R9-ED2")
+    check("with every open after-edge on the host or its closure the group is absorbed "
+          "(a done group and the host itself need none)",
+          wedit("set-stage", "R9-EX", "absorbed", into="R9-EH") == 0
+          and at_w("R9-EX")["resume"]["stage"] == "absorbed")
 
     # run --batch (carry 13): a batch of one is byte-identical to the single
     # path; a refused op is skipped and rolled back; one push carries the rest.

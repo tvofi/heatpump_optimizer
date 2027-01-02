@@ -43,6 +43,11 @@ A head two groups' topics match belongs to the LONGER topic only, so a
 sibling's pull request (`r10-deeplink-census` against `r10-deeplink`) never
 decides the shorter group's stage.
 
+BRIEF-CHANGED is the handoff pin. The first pass that sees a group's open pull
+request records a digest of its brief and carries in `resume.brief_pin`; every
+later pass prints `BRIEF-CHANGED <group>` while the group is open and differs.
+The pin is not moved, and a new pull request number takes a new one.
+
 RECORD-INVALID is the commit predicate. Every `resume.commit` is resolved by
 prefix (`git rev-parse --disambiguate`) in the checkout and must name one commit,
 and a done group's must be an ancestor of `origin/main` (an open group's records
@@ -70,6 +75,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import re
@@ -659,6 +665,41 @@ def apply_plan(roster: dict, changes: list[Change], appends: list[tuple],
         roster_edit.op_append_carry(roster, dest, text)
 
 
+def brief_digest(group: dict) -> str:
+    """The brief a seat is handed: `brief` and its carries, marks stripped."""
+    text = [group.get("brief"),
+            [roster_lib.carry_text(c) for c in group.get("carry") or []]]
+    return hashlib.sha256(json.dumps(text).encode("utf-8")).hexdigest()[:16]
+
+
+def pin_briefs(roster: dict, prs: list[PR]) -> list[str]:
+    """Record in `resume.brief_pin` the brief of each derivable group whose pull
+    request is open and not yet pinned; the groups pinned. The pin is taken on
+    the first pass that sees the pull request, so growth before that is unseen."""
+    by_group = matches(roster, prs)
+    pinned = []
+    for g in roster.get("groups", []):
+        resume = g.get("resume") or {}
+        pr = chosen(by_group.get(g["group"]) or [])
+        if (pr is None or pr.state != OPEN or not roster_lib.is_open(g)
+                or resume.get("stage") not in DERIVABLE_STAGES
+                or (resume.get("brief_pin") or {}).get("pr") == pr.number):
+            continue
+        resume["brief_pin"] = {"pr": pr.number, "sha": brief_digest(g)}
+        pinned.append(g["group"])
+    return pinned
+
+
+def grown_briefs(roster: dict) -> list[tuple[str, int]]:
+    """(group, pr) for each open group whose brief is no longer the pinned one."""
+    out = []
+    for g in roster.get("groups", []):
+        pin = (g.get("resume") or {}).get("brief_pin")
+        if pin and roster_lib.is_open(g) and pin.get("sha") != brief_digest(g):
+            out.append((g["group"], pin.get("pr")))
+    return out
+
+
 # ------------------------------------------------------------------ the flow
 def branch_base(checkout: str, roster_ref: str | None) -> str:
     """`--roster-ref` reduced to a branch name: `origin/<b>` and
@@ -742,6 +783,9 @@ def sync(a) -> int:
                             legacy)
         for gid, why in invalid_commits(a.checkout, roster):
             print(f"roster_sync: RECORD-INVALID {gid} {why}")
+        for gid, number in grown_briefs(roster):
+            print(f"roster_sync: BRIEF-CHANGED {gid}: brief or carry differs from "
+                  f"what PR #{number} was handed; tell its seat")
         # The carries are judged against the roster this pass will write: a
         # destination this pass makes done refuses the carry, and the stage
         # writes are applied in memory first on a copy.
@@ -749,6 +793,10 @@ def sync(a) -> int:
         apply_plan(projected, changes, [], legacy)
         appends, refusals = carry_plan(projected, transitions, a.repo,
                                        a.pr_state)
+        apply_plan(projected, [], appends, legacy)
+        pins = pin_briefs(projected, prs)
+        for gid in pins:
+            print(f"roster_sync: {gid}: pin the brief its pull request was handed")
         for c in changes:
             if c.was == c.stage:
                 print(f"roster_sync: {c.group}: record PR #{c.pr} for stage "
@@ -773,7 +821,7 @@ def sync(a) -> int:
             print(f"roster_sync: carry {dest} += {text[:100]!r}")
         for number, dest, why in refusals:
             print(f"roster_sync: REFUSED Carry: {dest} from #{number}: {why}")
-        if not changes and not appends:
+        if not changes and not appends and not pins:
             print(f"roster_sync: no derived change on {branch}; nothing written")
             return 0
         if not a.apply:
@@ -798,11 +846,14 @@ def sync(a) -> int:
             projected = copy.deepcopy(roster)
             apply_plan(projected, changes, [], legacy)
             appends, _ = carry_plan(projected, transitions, a.repo, a.pr_state)
-            if not changes and not appends:
+            due = copy.deepcopy(projected)
+            apply_plan(due, [], appends, legacy)
+            if not changes and not appends and not pin_briefs(due, prs):
                 print(f"roster_sync: {branch} already carries these; "
                       "nothing written")
                 return False
             apply_plan(roster, changes, appends, legacy)
+            pin_briefs(roster, prs)  # after the appends: they are in the brief
             return True
 
         try:
@@ -1319,6 +1370,13 @@ def self_test() -> int:
               by["R9-OPEN"]["resume"]["stage"] == "in-progress"
               and by["R9-OPEN"]["resume"].get("pr") == 12,
               by["R9-OPEN"]["resume"])
+        check("the handoff is pinned: an open PR's group records its brief",
+              (by["R9-OPEN"]["resume"].get("brief_pin") or {}).get("pr") == 12,
+              by["R9-OPEN"]["resume"])
+        check("... and a group with no open PR is not pinned (null control)",
+              "brief_pin" not in by["R9-LIVE"]["resume"]
+              and "brief_pin" not in by["R9-NOPR"]["resume"],
+              (by["R9-LIVE"]["resume"], by["R9-NOPR"]["resume"]))
         check("a deferred stage is never overwritten",
               by["R9-DEFER"]["resume"]["stage"] == "deferred",
               by["R9-DEFER"]["resume"])
@@ -1417,6 +1475,24 @@ def self_test() -> int:
               git("-C", str(bare), "show", f"{branch}:{ROSTER}") == before)
         check("and it writes nothing (the round-trip rule's own words)",
               "nothing written" in out, out)
+        check("an unchanged brief is not reported (null control)",
+              "BRIEF-CHANGED" not in out, out)
+        # The brief grows after its handoff: the next pass says so, and keeps
+        # saying so, because the pin is the handoff's and is not moved.
+        grow = root / "grow"
+        throwaway_git_clone(bare, grow)
+        git("-C", str(grow), "checkout", "-q", branch)
+        grown = json.loads((grow / ROSTER).read_text(encoding="utf-8"))
+        roster_lib.groups_of(grown)["R9-OPEN"]["carry"] = ["added late"]
+        (grow / ROSTER).write_text(roster_edit.dump(grown), encoding="utf-8")
+        git("-C", str(grow), "commit", "-qam", "a brief grows")
+        git("-C", str(grow), "push", "-q", "origin", branch)
+        for again in ("first", "second"):
+            rc, out, err = calls(drv, state, "--apply")
+            check(f"a brief grown after its handoff is reported, {again} pass",
+                  rc == 0 and "BRIEF-CHANGED R9-OPEN" in out
+                  and "BRIEF-CHANGED R9-SIB-2" not in out, (rc, out, err))
+        tip = git("-C", str(bare), "rev-parse", f"refs/heads/{branch}")
 
         # UNREADABLE: a read that fails refuses and writes nothing.
         rc, out, err = calls(drv, root / "no-such.json", "--apply")
