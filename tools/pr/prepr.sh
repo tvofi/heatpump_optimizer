@@ -221,6 +221,7 @@ tools/policy/policy_lint_envmatrix.mjs builds the six environment shapes CI decl
 .claude/workflows/budget_raise_gate.py reads a review off the GitHub API, not the tree; this script never reaches the network
 tools/policy/budget_raise_gate.py reads a review off the GitHub API, not the tree; this script never reaches the network
 tests/coverage_ratchet.py needs the coverage payload of a full gate run; coverage-grader-head-copy runs the head copy on the pull request
+tools/ci/selftest_step.sh is the shell governance.yml gives a self-test step, so it grades a step where the step runs; this script runs no CI step, and the judge step holds the refusals of the wrapper
 '
 # No `| grep -q` below: under `pipefail` a grep that exits on its first match
 # can SIGPIPE the writer, and the pipeline then reads as no match: the first
