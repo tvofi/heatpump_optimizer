@@ -5693,9 +5693,9 @@ R.check("the hot-water solve settles against caps that room heat lowers: the sla
 
 
 def _rh_settle(rk):
-    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None,
+    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, solar_gains=None, money_prices=None, initial_state=None,
                         second_source=None, source_cost=None)
-    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"] if caps else 0.0), \
+    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps.get("slab", 0.0) if caps else 0.0), \
             mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
         return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
 
@@ -13652,12 +13652,16 @@ def _sh_readers(p, start):
             "battery": sum(c.stored_kwh for c in view.components)}
 
 
-def _sh_gain(p, field, kwh, **base):
-    """What each reader gains from ``kwh`` more in one store."""
-    mass = {slab.field: slab.mass for slab in _oe_em.slabs(p)}[field]
+def _sh_rise(p, field, kelvin, **base):
+    """What each reader gains from ``kelvin`` more in one store."""
     was = {**_SH_START, **base}
-    low, high = _sh_readers(p, base), _sh_readers(p, {**base, field: was[field] + kwh / mass})
+    low, high = _sh_readers(p, base), _sh_readers(p, {**base, field: was[field] + kelvin})
     return {name: high[name] - low[name] for name in low}
+
+
+def _sh_gain(p, field, kwh, **base):
+    """What each reader gains from ``kwh`` more in one slab."""
+    return _sh_rise(p, field, kwh / {slab.field: slab.mass for slab in _oe_em.slabs(p)}[field], **base)
 
 
 _sh_like = _fl_house(_FL_FLOOR, _FL_FLOOR)
@@ -13666,6 +13670,34 @@ _sh_kwh = {name: 1.0 for name in ("stored heat", "stored heat, capped", "settlem
 R.check("two like floors with floor heating: 1 kWh in either slab counts alike for every reader, and is 1 kWh",
         all(abs(up - low) < 1e-9 and up > 0.0 for up, low in zip(*(_sh_got[f].values() for f in _sh_got)))
         and all(abs(_sh_got[f][name] - kwh) < 1e-9 for f in _sh_got for name, kwh in _sh_kwh.items()), f"{_sh_got}")
+
+# One end state has one price, and one list says which tanks it is read from (#5089).
+def _sh_tanked(zones, litres, mode):
+    return _oe_replace(_oe_P(mixing_valve_mode=mode, buffer_tank_volume=litres), two_zone_enabled=zones)
+
+
+def _sh_prices(p, outdoor, sun):
+    """An end short of every store's cap: what the plan's score asks for it, and what the saving settles it at."""
+    opt, out, gains, prices = _sh_opt(p), np.full(_SH_N, outdoor), np.full(_SH_N, sun), np.linspace(0.5, 2.0, _SH_N)
+    caps = opt._settlement_caps(out, solar_gains=gains)
+    full = _oe_State(room_temperature=caps["room"], upper_floor_temperature=caps["room"], lower_floor_temperature=caps["room"],
+                     slab_temperature=caps["slab"], buffer_tank_temperature=caps["buffer"], outdoor_temperature=outdoor)
+    end = _oe_replace(full, room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=caps["slab"] - 0.3,
+                      buffer_tank_temperature=caps["buffer"] - 9.0)
+    score = _rh_end(opt, prices, out, gains)(*(np.array([v]) for v in (20.0, end.slab_temperature, 20.0, 20.0, end.buffer_tank_temperature)))
+    return score, opt._deferred_energy_cost(full, end, prices, out, caps=caps)
+
+
+_sh_one = {(z, l, m, sky): _sh_prices(_sh_tanked(z, l, m), *sky) for z in (False, True) for l in (35.0, 90.0, 500.0) for m in ("none", "manual")
+           for sky in ((-5.0, 0.0), (15.0, 0.0), (18.0, 2.0))}
+R.check("one end of a plan has one price: its score and the saving ask the same for it, whatever tank the house has (#5089)",
+        all(score > 0.0 and abs(score - saving) < 1e-6 for score, saving in _sh_one.values()),
+        repr({k: v for k, v in _sh_one.items() if abs(v[0] - v[1]) >= 1e-6}))
+_sh_five = {(z, l, m): (got["settlement row"], got["stored heat"]) for z, l, m in (
+    (False, 35.0, "none"), (True, 35.0, "none"), (True, 90.0, "manual"), (True, 500.0, "none"), (True, 500.0, "manual"))
+    for got in [_sh_rise(_sh_tanked(z, l, m), "buffer_tank_temperature", 5.0)]}
+R.check("5 K more in a tank that is no store books no stored heat in the month; in 500 l behind a valve its 2.90 kWh, whole",
+        all(abs(kwh - (2.90 if k == (True, 500.0, "manual") else 0.0)) < 0.01 for k, got in _sh_five.items() for kwh in got), repr(_sh_five))
 
 _sh_uneven = _fl_house(_FL_FLOOR, _FL_FLOOR, upper_floor_heat_loss=0.05, lower_floor_heat_loss=0.09, upper_floor_area_ratio=0.4,
                        house_heat_loss_scale=1.2, lower_floor_loss_ratio=1.1, internal_gains=0.3)
