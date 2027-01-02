@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:ceiling RETURN_DEL 15c651a5",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return quiet_windows.tighten_caps(fuse_caps(config, house_kw), None, capacity_kw, REASON_IDLE_CAPACITY)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}
