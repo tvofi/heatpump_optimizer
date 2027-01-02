@@ -14489,7 +14489,7 @@ check("without an indoor reading the corner now label is absent",
         for (const [k, v] of Object.entries(n)) {
           if (k === "data" && v && typeof v === "object") {
             for (const [f, l] of Object.entries(v)) {
-              if (f.endsWith("_entity") && f !== "ai_task_entity" && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
+              if (f.endsWith("_entity") && typeof l === "string") (fields[f] ||= []).push([path.concat(k), l]);
             }
           }
           walk(v, path.concat(k));
@@ -15607,11 +15607,6 @@ check("without an indoor reading the corner now label is absent",
           },
         };
       } },
-    { name: "setup+assistant_proposal", page: "setup", prep: (c) => {
-      c._asstAnswer = "{\"format\":\"hpo-suggest/1\",\"items\":[{\"key\":\"price_weight\",\"value\":1.5,\"reason\":\"test\"}]}";
-      c._asstResult = { accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "test" }], refused: [] };
-      c._render();
-    } },
     { name: "editor", make: () => {
       // The rig's createElement makes a plain stub node, not the registered
       // class, so the editor is built from its constructor.
@@ -17049,240 +17044,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     JSON.stringify({ paths: srcPaths.length, dChips }));
 }
 
-// --- AI setup assistant section on Setup tab (R11-AI-SETUP-ASSISTANT-P2) ---
-{
-  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
-  st[DEFAULT_SPACE].attributes.setup_topology = {
-    layout: "single_buffer",
-    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
-  };
-  const nonAdmin = new Card();
-  nonAdmin.setConfig({ type: "custom:heatpump-optimizer-card" });
-  nonAdmin.hass = { states: st, user: { is_admin: false }, callService: async () => ({}) };
-  nonAdmin._onCardClick({});
-  nonAdmin.dialog.page = "setup";
-  nonAdmin._render();
-  check("setup assistant section is hidden from non-admin users",
-    !nonAdmin.shadowRoot.querySelector(".setup-assistant"));
-
-  const calls = [];
-  const adminCard = new Card();
-  adminCard.setConfig({ type: "custom:heatpump-optimizer-card" });
-  adminCard.hass = {
-    states: st,
-    user: { is_admin: true },
-    callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
-    callService: async (domain, svc, data) => {
-      calls.push([domain, svc, data]);
-      if (svc === "export_tuning_brief") return { response: { prompt: "PROMPT <script>bad</script>" } };
-      if (svc === "suggest_settings") {
-        return {
-          response: {
-            accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "<b>safe</b>" }],
-            refused: [{ key: "target_temp", reason_class: "not-suggestible" }],
-            unchanged: [],
-            staged: Boolean(data.stage),
-          },
-        };
-      }
-      return {};
-    },
-  };
-  adminCard._onCardClick({});
-  adminCard.dialog.page = "setup";
-  adminCard._render();
-  const exportBtn = adminCard.shadowRoot.querySelector(".asst-export");
-  check("setup assistant section renders for admins with export, validate, apply",
-    Boolean(exportBtn && adminCard.shadowRoot.querySelector(".asst-validate")
-    && adminCard.shadowRoot.querySelector(".asst-apply")));
-  await Promise.all((exportBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
-  const briefEl = adminCard.shadowRoot.querySelector(".asst-brief");
-  check("Show what is sent calls export_tuning_brief and HTML-escapes prompt",
-    calls.some(([, svc]) => svc === "export_tuning_brief")
-    && briefEl && !collect(adminCard.shadowRoot).join("\n").includes("<script>bad</script>"));
-  adminCard._asstAnswer = '{"format":"hpo-suggest/1","items":[{"key":"price_weight","value":1.5,"reason":"ok"}]}';
-  const validateBtn = adminCard.shadowRoot.querySelector(".asst-validate");
-  await Promise.all((validateBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
-  const applyBtn = adminCard.shadowRoot.querySelector(".asst-apply");
-  check("validate renders table and enables apply button",
-    Boolean(adminCard.shadowRoot.querySelector(".asst-table") && applyBtn
-    && applyBtn.getAttribute("disabled") == null && (applyBtn._listeners.click || []).length > 0
-    && calls.some(([, svc, d]) => svc === "suggest_settings" && d.stage === false)));
-  await Promise.all((applyBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, preventDefault() {} })));
-  check("apply calls suggest_settings with stage true",
-    calls.some(([, svc, d]) => svc === "suggest_settings" && d.stage === true));
-}
-
-// --- AI setup assistant: AI Task entity picker (R11-AI-SETUP-ASSISTANT-P3) ---
-{
-  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
-  st[DEFAULT_SPACE].attributes.setup_topology = {
-    layout: "single_buffer",
-    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
-  };
-  const stub = { stopPropagation() {}, preventDefault() {} };
-  const fire = (el) => Promise.all((el._listeners.click || []).map((f) => f(stub)));
-  const mk = (states, services) => {
-    const calls = [];
-    const c = new Card();
-    c.setConfig({ type: "custom:heatpump-optimizer-card" });
-    c.hass = {
-      states, services, user: { is_admin: true },
-      callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
-      callService: async (domain, svc, data) => {
-        calls.push([domain, svc, data]);
-        return { response: {
-          accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "ok" }],
-          refused: [], unchanged: [], staged: Boolean(data.stage) } };
-      },
-    };
-    c._onCardClick({});
-    c.dialog.page = "setup";
-    c._render();
-    return { c, calls };
-  };
-  const withAi = { ...st,
-    "ai_task.b": { state: "unknown", attributes: { supported_features: 1 } },
-    "ai_task.a": { state: "unknown", attributes: { supported_features: 3 } },
-    "ai_task.img": { state: "unknown", attributes: { supported_features: 4 } } };
-  const svc = { ai_task: { generate_data: {} } };
-
-  const none = mk(st, {});
-  check("AI Task picker hidden without the ai_task generate_data service",
-    !none.c.shadowRoot.querySelector(".asst-ai-entity") && !none.c.shadowRoot.querySelector(".asst-ask"));
-  const noSvc = mk(withAi, {});
-  check("AI Task picker hidden with entities but no ai_task service",
-    !noSvc.c.shadowRoot.querySelector(".asst-ask"));
-  const noBit = mk({ ...st, "ai_task.img": withAi["ai_task.img"] }, svc);
-  check("AI Task picker hidden with the service but no entity supporting generate data",
-    !noBit.c.shadowRoot.querySelector(".asst-ask"));
-
-  const { c, calls } = mk(withAi, svc);
-  const sel = c.shadowRoot.querySelector(".asst-ai-entity");
-  const html = collect(c.shadowRoot).join("\n");
-  check("AI Task picker shown with service and capable entities, sorted, incapable omitted",
-    Boolean(sel && c.shadowRoot.querySelector(".asst-ask") && c.shadowRoot.querySelector(".asst-note"))
-    && html.indexOf("ai_task.a") !== -1 && html.indexOf("ai_task.a") < html.indexOf("ai_task.b")
-    && !html.includes("ai_task.img"));
-
-  await fire(c.shadowRoot.querySelector(".asst-ask"));
-  const ask = calls.filter(([, s]) => s === "suggest_settings");
-  check("Ask calls suggest_settings with exactly entry_id, ai_task_entity, stage false",
-    ask.length === 1 && JSON.stringify(Object.keys(ask[0][2]).sort()) === '["ai_task_entity","entry_id","stage"]'
-    && ask[0][2].ai_task_entity === "ai_task.a" && ask[0][2].stage === false && !("answer" in ask[0][2]));
-  check("Ask renders the result and enables Apply",
-    Boolean(c.shadowRoot.querySelector(".asst-table"))
-    && c.shadowRoot.querySelector(".asst-apply").getAttribute("disabled") == null);
-
-  await fire(c.shadowRoot.querySelector(".asst-apply"));
-  const ap = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
-  const parsed = ap.length === 1 && JSON.parse(ap[0][2].answer);
-  check("Apply after Ask sends the accepted items as answer text, stage true, no entity",
-    ap.length === 1 && !("ai_task_entity" in ap[0][2]) && parsed.format === "hpo-suggest/1"
-    && JSON.stringify(parsed.items) === JSON.stringify([{ key: "price_weight", value: 1.5, reason: "ok" }]));
-
-  c._asstAnswer = '{"format":"hpo-suggest/1","items":[]}';
-  await fire(c.shadowRoot.querySelector(".asst-validate"));
-  await fire(c.shadowRoot.querySelector(".asst-apply"));
-  const ap2 = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
-  check("a paste Validate after Ask returns Apply to the paste path",
-    ap2.length === 2 && ap2[1][2].answer === c._asstAnswer && !("ai_task_entity" in ap2[1][2]));
-}
-
-// R11-HOTFIX-AI-ASK-SILENT: Ask returned in seconds with a result the owner
-// never saw -- nothing changed while it ran, and the result rendered below the
-// brief with an empty status. Every call now shows a busy state, and every
-// terminal outcome writes a status line the card scrolls into view.
-{
-  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
-  st[DEFAULT_SPACE].attributes.setup_topology = {
-    layout: "single_buffer",
-    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
-  };
-  const stub = { stopPropagation() {}, preventDefault() {} };
-  const fire = (el) => Promise.all((el._listeners.click || []).map((f) => f(stub)));
-  const svc = { ai_task: { generate_data: {} } };
-  const states = { ...st, "ai_task.a": { state: "unknown", attributes: { supported_features: 1 } } };
-  const mk = (reply) => {
-    const calls = [];
-    const c = new Card();
-    c.setConfig({ type: "custom:heatpump-optimizer-card" });
-    c.hass = {
-      states, services: svc, user: { is_admin: true },
-      callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
-      callService: (domain, s, data) => { calls.push([domain, s, data]); return reply(s, data); },
-    };
-    c._onCardClick({});
-    c.dialog.page = "setup";
-    c._render();
-    return { c, calls };
-  };
-  const q = (c, sel) => c.shadowRoot.querySelector(sel);
-  const status = (c) => (q(c, ".asst-status") || {}).textContent || "";
-  const btns = (c) => [...c.shadowRoot.querySelectorAll(".asst-btn"), q(c, ".asst-ai-entity")];
-  const NP = Object.getPrototypeOf(q(mk(async () => ({})).c, ".asst-status"));
-  const scrolls = [];
-  NP.scrollIntoView = function (o) { scrolls.push([this.className, o && o.block]); };
-  const res = (accepted, refused, unchanged) => ({ response: { accepted, refused, unchanged, staged: false } });
-  const ITEM = { key: "price_weight", current: 1.0, value: 1.5, reason: "ok" };
-
-  // In progress: the call is held open while the card is read.
-  let release;
-  const held = mk(() => new Promise((r) => { release = () => r(res([ITEM], [], [])); }));
-  const askEl = q(held.c, ".asst-ask");
-  const pending = fire(askEl);
-  check("Ask in progress: every assistant button and the picker are disabled",
-    btns(held.c).every((el) => el && el.disabled != null && el.disabled !== false),
-    btns(held.c).map((el) => el && el.className + "=" + el.disabled).join(","));
-  check("Ask in progress: the Ask button says it is working and the status names the entity",
-    q(held.c, ".asst-ask").textContent === "Working…" && q(held.c, ".asst-ask").getAttribute("aria-busy") === "true"
-    && status(held.c) === "Asking ai_task.a — this can take up to a minute…", status(held.c));
-  await fire(askEl);
-  check("Ask in progress: a second press makes no second call",
-    held.calls.filter(([, s]) => s === "suggest_settings").length === 1);
-  scrolls.length = 0;
-  release();
-  await pending;
-  const kids = [...q(held.c, ".setup-assistant").children].map((el) => el.className);
-  check("Ask result: the status names the count and the buttons are live again",
-    status(held.c) === "Suggestions: 1 — review them below, then press Apply."
-    && q(held.c, ".asst-ask").disabled == null && q(held.c, ".asst-ask").textContent === "Ask"
-    && q(held.c, ".asst-apply").disabled == null && !q(held.c, ".asst-ai-entity").disabled, status(held.c));
-  check("Ask result: the status sits above the table and is scrolled into view",
-    kids.indexOf("asst-status") !== -1 && kids.indexOf("asst-status") < kids.indexOf("asst-table")
-    && JSON.stringify(scrolls) === '[["asst-status","start"]]', `${kids} ${JSON.stringify(scrolls)}`);
-
-  // Each outcome a reply can carry says which one it is.
-  const outcomes = [
-    ["accepted and refused", res([ITEM], [{ key: "target_temp", reason_class: "x" }], []),
-      "Suggestions: 1, refused: 1 — review them below, then press Apply."],
-    ["no usable item", res([], [{ key: "a", reason_class: "x" }, { key: "b", reason_class: "y" }], []),
-      "No usable suggestion: all 2 were refused (listed below)."],
-    ["nothing to change", res([], [], ["price_weight"]), "No changes to apply."],
-    ["no item at all", res([], [], []), "The answer proposed no settings."],
-  ];
-  for (const [label, reply, want] of outcomes) {
-    const o = mk(async () => reply);
-    scrolls.length = 0;
-    await fire(q(o.c, ".asst-ask"));
-    check(`Ask outcome visible: ${label}`, status(o.c) === want && scrolls.length === 1, status(o.c));
-  }
-  // Every failure the action raises -- transport, timeout, unavailable entity,
-  // unreadable answer -- reaches the status line, and the controls come back.
-  for (const [label, msg] of [["timeout", "did not return a usable answer within 60 seconds"],
-    ["unavailable", "No AI Task entity that can generate data is available"],
-    ["unreadable", "could not be read as an hpo-suggest/1 JSON object"]]) {
-    const o = mk(async () => { throw new Error(msg); });
-    scrolls.length = 0;
-    await fire(q(o.c, ".asst-ask"));
-    check(`Ask failure visible: ${label}`,
-      status(o.c).startsWith("Could not run assistant action:") && status(o.c).includes(msg)
-      && scrolls.length === 1 && btns(o.c).filter((el) => el.className !== "asst-btn asst-apply").every((el) => !el.disabled)
-      && !o.c._asstBusy, status(o.c));
-  }
-  delete NP.scrollIntoView;
-}
-
 // R11-OWNER-CARD-STARTUP-LOADING: the card says "loading" instead of an error
 // while Home Assistant starts (phase 1) and while the first plan is solved
 // (phase 3). Every doubt renders today's text byte for byte; the null
@@ -18608,8 +18369,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const text = shown(page);
     check("process card: it holds the figures, the drawing, the temperature ramp, the balance strip, the legend and the BETA mark",
       ["pv-kpi", "pv-svg", "pv-ramp-bar", "pv-balance-strip", "pv-legend", 'class="pv-beta"'].every((c) => text.includes(c)));
-    check("process card: no Setup | Process switch, no assistant, no plumbing answer and no control of any kind",
-      !/pv-switch"|data-setup-view|setup-assistant|<button|<input|<select|<textarea|role="button"/.test(text), (/<button[^>]*>|<input[^>]*>|<select[^>]*>/.exec(text) || [""])[0]);
+    check("process card: no Setup | Process switch, no plumbing answer and no control of any kind",
+      !/pv-switch"|data-setup-view|<button|<input|<select|<textarea|role="button"/.test(text), (/<button[^>]*>|<input[^>]*>|<select[^>]*>/.exec(text) || [""])[0]);
     check("process card: show_stats false leaves out the figures and nothing else",
       !bodyOf(mount(full, { show_stats: false })).includes("pv-kpi") && bodyOf(page).endsWith(bodyOf(mount(full, { show_stats: false }))));
     const titleOf = (config) => /<span class="title">([^<]*)</.exec(shown(mount(full, config)))[1];
@@ -19231,7 +18992,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const seriesPaintFn = vm.runInContext("seriesPaint", ctx);
   const themeFallbacksFn = vm.runInContext("themeFallbacks", ctx);
   const scenCss = vm.runInContext("SCENARIO_SAVINGS_CSS", ctx);
-  const asstCss = vm.runInContext("ASSISTANT_CSS", ctx);
   const receiptCss = vm.runInContext("RECEIPT_CSS", ctx);
   const cardStyleFn = vm.runInContext("cardStyleBlock", ctx);
   const valueClearEm = vm.runInContext("VALUE_LABEL_CLEAR_EM", ctx);
@@ -19444,21 +19204,18 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("R12 #4427: card editor computeHelper answers every TERM field in all STRINGS languages without raw keys",
     helperBad.length === 0, helperBad.slice(0, 10).join(", "));
 
-  // #4429: type tokens for every HTML text rule and font-family: inherit on .asst-btn
+  // #4429: type tokens for every HTML text rule
   check("R12 #4429: CARD_SCALE_TOKENS and DIALOG_SCALED_TOKENS define --hpo-text-xl",
     scaleTokens["--hpo-text-xl"] === "28px" && scaledList.includes("--hpo-text-xl"),
     `xl=${scaleTokens["--hpo-text-xl"]} inScaled=${scaledList.includes("--hpo-text-xl")}`);
-  check("R12 #4429: RECEIPT_CSS, ASSISTANT_CSS, SCENARIO_SAVINGS_CSS use type tokens instead of literal px or 2em",
-    !/font-size\s*:\s*\d+(?:\.\d+)?px/.test(receiptCss + asstCss + scenCss)
+  check("R12 #4429: RECEIPT_CSS, SCENARIO_SAVINGS_CSS use type tokens instead of literal px or 2em",
+    !/font-size\s*:\s*\d+(?:\.\d+)?px/.test(receiptCss + scenCss)
     && /font-size\s*:\s*var\(--hpo-text-xl,\s*28px\)/.test(receiptCss),
-    `pxMatches=${(receiptCss + asstCss + scenCss).match(/font-size\s*:\s*[^;]+/g)?.join(" | ")}`);
+    `pxMatches=${(receiptCss + scenCss).match(/font-size\s*:\s*[^;]+/g)?.join(" | ")}`);
   check("R12 #4429: .empty in cardStyleBlock sizes from var(--hpo-text-base, 14px)",
     /\.empty\s*\{[^}]*font-size\s*:\s*var\(--hpo-text-base,\s*14px\)/.test(cardStyleFn(false))
     && /\.empty\s*\{[^}]*font-size\s*:\s*var\(--hpo-text-base,\s*14px\)/.test(cardStyleFn(true)),
     "missing font-size token on .empty");
-  check("R12 #4429: .setup-assistant .asst-btn sets font-family: inherit",
-    /\.setup-assistant\s+\.asst-btn\s*\{[^}]*font-family\s*:\s*inherit/.test(asstCss),
-    asstCss.slice(asstCss.indexOf(".asst-btn"), asstCss.indexOf(".asst-btn") + 220));
 }
 
 // ---- D4-s1-01/D4-s3-01, D4-s1-02/D4-s3-02, D4-s3-03 regressions ----
@@ -20016,9 +19773,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     JSON.stringify(read) === JSON.stringify([{ days: "daily", start: "06:00", end: "08:30" }, { days: "daily", start: "17:00", end: "00:00" }]), JSON.stringify(read));
   const can = [undefined, null, {}, { callService: "soon" }, { callService() {} }].map((h) => String(owner("canCall")(h))).join(" ");
   check("canCall: only a connection with a service function takes a call", can === "false false false false true", can);
-  const lines = ["errors.could_not_save", "advisor.apply_failed", "setup.assistant_err"].map((key) => String(owner("failedCall")(null, key, { message: "the fuse blew" })));
+  const lines = ["errors.could_not_save", "advisor.apply_failed"].map((key) => String(owner("failedCall")(null, key, { message: "the fuse blew" })));
   check("failedCall: the reason stands in the line, whichever name the line gives its place",
-    lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 3, lines.join(" | "));
+    lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 2, lines.join(" | "));
   const panel = fn("WhatIfPanel").prototype, steps = [], kept = { dhwWindows: ["a", "b", "c"], quietWindows: ["q"], woodSlots: ["w"] };
   const drop = (index, key) => panel.removeRow && panel.removeRow.call(
     { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") } },

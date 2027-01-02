@@ -860,10 +860,6 @@ pump gives no heat, as in a defrost. On desktop the diagram scales cleanly to fi
 dialog; on tablet and phone viewports it keeps a legible minimum width and
 scrolls sideways, with a hint above the drawing while it does.
 
-Administrators also see an **AI setup assistant** section below the diagram. **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`), while the reply box and **Validate** run deterministic checks without changing settings (`suggest_settings`). **Apply** stages accepted changes for five minutes and links to integration settings, where **Configure** opens the single-use review form. Proposals expired after five minutes or opened elsewhere must be applied again. Suggestions may be wrong, you review every
-value before saving, and comfort and hot-water temperatures are never proposed.
-**Ask** appears when an AI Task entity can generate data and sends the brief to the selected entity. While a call runs every button disables, and the status line then shows the suggestion count or why none was usable.
-
 ## The process view as its own card
 
 This card is optional: it puts the process view on a dashboard in addition to
@@ -919,7 +915,7 @@ as on a phone, the drawing keeps its size and scrolls sideways, with a hint abov
 ### What it does not do
 
 The card only shows. It changes no setting, starts nothing and has no
-buttons. Assigning sensors, the plumbing answers and the AI setup assistant stay on
+buttons. Assigning sensors and the plumbing answers stay on
 the Setup tab of the main card. It redraws when a value it shows has changed.
 The flow dashes stand still while the card is scrolled out of sight, and always
 when your system asks for reduced motion.
