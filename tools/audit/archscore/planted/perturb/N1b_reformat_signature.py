@@ -1,5 +1,5 @@
 """N1b (NULL): reformat one function signature -- tariff.peak_cost_smooth's
-eleven parameters, one per line, re-wrapped three or four per line (valid
+eleven parameters, one per line, re-wrapped 3, 3, 2, 2, 1 per line (valid
 PEP 8 hanging indent; the AST is identical).
 """
 import ast, sys

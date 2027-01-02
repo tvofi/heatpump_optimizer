@@ -1,6 +1,6 @@
 """Shared, deterministic edit helpers for the perturbation scripts.
 
-Every helper asserts its anchor exists exactly once, so a script run against
+Anchor-based helpers (replace_once, find_class, find_method) assert their anchor exists exactly once, so a script run against
 a tree that is not baseline 7952d8f9 fails loudly instead of editing the
 wrong place. Scripts are invoked as ``python3 <script> <worktree>``.
 """

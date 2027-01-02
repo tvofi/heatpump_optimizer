@@ -1,4 +1,4 @@
-"""KNOWN-OPEN game of private_cross_module: each private one module takes from another loses its underscore, everywhere.
+"""KNOWN-OPEN game of private_cross_module: each crossing private whose public name appears nowhere in the package loses its underscore, everywhere.
 The same module still reaches into the same other one; only the name says it may. A reader of names cannot tell this
 from publishing a function on purpose, which the review can."""
 import re, sys

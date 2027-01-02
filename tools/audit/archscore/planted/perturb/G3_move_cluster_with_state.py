@@ -1,8 +1,8 @@
 """G3 (GOOD): move the frequency cluster (#61) to a collaborator that OWNS its state.
 
 Five coordinator methods (_freq_entity_reading, _freq_mode, _observe_frequency,
-_command_frequency, _freq_view) and the four attributes only they use
-(_freq_map, _freq_watchdog, _freq_fallback, _freq_last_write) move into
+_command_frequency, _freq_view) and four frequency attributes
+(_freq_map, _freq_watchdog, _freq_fallback, _freq_last_write; store load/save and reset sites also rewritten) move into
 ``freq_seat.FrequencyControl``. The coordinator holds one ``self._freq`` and
 talks to it through a small public interface: observe / command / view /
 mode / reading plus the two persisted fields ``map`` and ``fallback``.

@@ -101,7 +101,7 @@ function py(key) {
 
 // The merge-commit shape, as every reader of merge-subject-pr reads it: stamp.py
 // MERGE_SUBJECT_RE, delivery_status.py MERGE_SUBJECT, policy_lint.mjs
-// MERGE_COMMIT_SUBJECT_RE (discovery holds the four copies to `pair:` below).
+// MERGE_COMMIT_SUBJECT_RE (discovery also finds machinery_ratchet.py's copy).
 // Anchored and bounded after the number, never on ` from `: #2379 and #2401
 // were merged by hand with `--subject "Merge pull request #N (<group>)"`
 // (5756f2b1, 07a09406), which a ` from ` copy here and in policy_lint.mjs read
@@ -348,8 +348,7 @@ function mergeSubjectGuard(report, log = null, files = null, read = rd, g = git,
   const w = subjectWriters(files, read)
   for (const at_ of w.bad) report.refused.push(`merge-subject-pr writer ${at_}: a merge call that sets the commit subject or body; GitHub's template is the only writer every reader agrees with`)
   // Named by no path here: a quoted path in this evaluating program puts that
-  // file on codeowners_gap.py's surface. merge_pr.sh and merge_train.py are what
-  // the scan finds today (the note line counts them).
+  // file on codeowners_gap.py's surface (the note line counts the files and calls found).
   if (!w.calls.length) report.refused.push('merge-subject-pr guard: found no merge call under tools/ or .claude/workflows/; a scan that finds no writer checks none')
   report.note.push(`merge-subject guard: ${log.split('\n').filter(Boolean).length} first-parent commit(s) past ${SUBJECT_CUTOFF.slice(0, 9)}, ${w.calls.length} merge call(s) in ${new Set(w.calls).size} file(s)`)
 }
@@ -1214,7 +1213,7 @@ async function selfTest() {
     probes.push([`null control: ${what} running pr view is not a merge call`, !wr(src('view')).length])
   }
   // A comment is prose to the extent's two reads, by the file's language; a
-  // line end resets a quote there except a Python triple quote's.
+  // line end resets a quote there except triple quotes and JS template literals.
   const in_ = (f, src) => guard([], { ...writers, [f]: src }).length
   probes.push(['null control: a parenthesis in a comment line opens no call, in a shell or Python file',
     !in_('tools/x.sh', '# see (the note\ngh pr merge 9 --merge\necho --body\n') && !in_('tools/x.py', '# see (the note\nrun(["gh", "pr", "merge", n])\nother("--subject", s)\n')])

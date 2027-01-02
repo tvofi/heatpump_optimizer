@@ -127,7 +127,7 @@ reason: <its message>}. Return {stamped: true, version, tag_sha}.`
 // ---------------------------------------------------------------------------
 // One stamp for everything merged since the last tag, then the wave's record.
 // Invoked once per wave (once per stage in the decomposition program), never
-// concurrently with itself: stamp.py refuses a tag that exists, a red gate,
+// concurrently with itself: stamp.py refuses a tag that exists, a red product verdict (unless --allow-red),
 // and notes that omit a merged PR, and this script refuses a main that is
 // already tagged.
 //

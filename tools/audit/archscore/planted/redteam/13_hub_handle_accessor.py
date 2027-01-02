@@ -34,7 +34,7 @@ for fn in cls.body:
         if isinstance(n, ast.Attribute) and n.attr in HUBS and isinstance(n.ctx, ast.Load) and hub_base(n.value) \
                 and id(n) in wanted:
             edits.append((n, f'self._live("{n.attr}")'))
-# drop nested duplicates (none expected: a hub load never contains another)
+# replace_nodes raises SystemExit on overlap (none expected: a hub load never contains another)
 replace_nodes(p, edits)
 src = p.read_text()
 cls = next(n for n in ast.parse(src).body if isinstance(n, ast.ClassDef) and n.name == "HeatPumpOptimizerCoordinator")

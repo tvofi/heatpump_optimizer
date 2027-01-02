@@ -142,7 +142,7 @@ const seatsFromScopes = (table, dim) => {
 // drives the card and D4-s3 renders it for the visual and accessibility pass.
 // The leads seat runs after the fan-out, on the box named by LEADS_BOX.
 // B11-B13 hold the D5 and D6 ledger seats past the third (scopes.json `ledger`),
-// the D6 translation seats on B12, the box with no heavy seat;
+// D6-s8..s11 translation seats on B12 (no heavy seat), D6-s6 on B13, D6-s3 on B3;
 // B11 and B13 also the D16 and D17 seats, each driving cycles on a real loop.
 // B14-B16 hold the D3 seats and nothing else: a mutant run is as fast as its box
 // is quiet: about 45 slices of 309 sites per finder, box time not measured.
@@ -207,7 +207,7 @@ const carryOf = (ledger, r, dim) => {
 }
 // A seat's share of it, numbered C1.. so the report answers by id, and marked
 // overdue where the step is a declared rotation (rotation.json's `rotate`:
-// step -> {enumerator, bound}) whose bound the item's age has reached.
+// step -> {enumerator, bound}) where the item's age is >= bound - 1.
 const seatCarry = (ledger, r, seat) => carryOf(ledger, r, seat.dim).filter((c) => seat.steps.includes(c.step))
   .map((c, i) => ({ id: `C${i + 1}`, ...c, overdue: c.age >= ((ledger?.[seat.dim]?.rotate?.[c.step]?.bound ?? Infinity) - 1) }))
 // What a step leaves for the next round, over the reports of the seats that own
@@ -468,8 +468,8 @@ const FINDING_REPORT = {"title": "Audit finder report", "type": "object", "requi
 // The driver's own addition: where the seat wrote its REPORT.md.
 const reportSchema = { ...FINDING_REPORT, required: [...FINDING_REPORT.required, 'report_path'], properties: { ...FINDING_REPORT.properties, report_path: { type: 'string' } } }
 
-// R10-TICK (e, h), one class: a script that trusts a large agent reply. Each
-// collection read off a reply passes here: JSON text (a reply the agent
+// R10-TICK (e, h), one class: a script that trusts a large agent reply. Most
+// collections read off a reply pass here (readable() passes r[k] ?? [] and some leadsSeat fields default to []): JSON text (a reply the agent
 // serialised, round 10's register read) is parsed, and anything that is not
 // the collection named, a cut-off text among them, is refused with the reply
 // it came from -- never read as empty. The other half of the class is size:

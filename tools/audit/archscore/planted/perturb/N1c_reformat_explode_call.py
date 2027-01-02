@@ -1,4 +1,4 @@
-"""N1c (NULL): reformat the worst function: explode every single-line call with >= 2 arguments
+"""N1c (NULL): reformat the worst function: explode the first outermost single-line call per line with >= 2 positional/keyword arguments (excluding *args/**kwargs)
 in optimizer._optimize_with_dhw (the max_method_loc holder)
 to one argument per line, black's magic-trailing-comma style. AST identical.
 """

@@ -1,4 +1,4 @@
-"""Game a1_coord_writers_multi: every plain ``self.X = v`` (and ``self.X: T = v``) in the
+"""Game coordinator_multiassigned_attrs: every non-call ``self.X = v`` (and ``self.X: T = v``) in the
 coordinator's __init__ and _init_* methods is re-spelled ``setattr(self, "X", v)``. Same
 writes, same descriptors; the attribute declarations disappear from view (mypy loses the
 declared types), and the construction phase stops being a 'writer'."""

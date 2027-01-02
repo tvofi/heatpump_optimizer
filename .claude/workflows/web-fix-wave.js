@@ -215,7 +215,7 @@ const VERDICT_CLASSES = [
   // missing "none exists" line). The unsplit word stays taught: fix-review.md
   // step 11 still teaches it, and its count is the residue a D13 round reads.
   'root-cause-detectable', 'root-cause-unrecorded',
-  // fix-review.md's standing absorb bullet (P-R11-SELFTEST-ABSORB): the
+  // P-R11-SELFTEST-ABSORB (tools/audit/seat/selftest_absorb.py): the
   // mechanical review's `selftest_absorb.py verify` printed a line other than
   // SELFTEST-ABSORB VERIFIED, so the regenerated table and the head's differ.
   'absorb-verify',

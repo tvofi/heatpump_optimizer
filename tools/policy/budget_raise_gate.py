@@ -36,7 +36,7 @@ ratchets compare against NaN and infinity as if they were caps, and pass.
 WHAT IT DOES WITH ONE. No raise: exit 0, and the API is never asked. A raise:
 exit 0 only when the owner's latest decisive review (APPROVED,
 CHANGES_REQUESTED or DISMISSED; a COMMENTED review decides nothing) is APPROVED
-and was submitted on this exact head SHA, by the login AND numeric id AND
+and was submitted on this exact head SHA (or a commit approval_carries carries to it), by the login AND numeric id AND
 account type pinned below, and does not say in its own body that an agent gave
 it (AGENT_DECLARED below) -- or, if it does, cites one mandate the owner
 recorded on a record issue (RECORD_ISSUES) that covers budget raises and was
@@ -111,8 +111,8 @@ AGENT_DECLARED = re.compile(
 # Any later comment by the same account that names the id beside any form of
 # "revoke" voids it (MANDATE_REVOKED): the grant is strict and the kill switch
 # loose, because over-revoking fails safe. An agent's review names the id, as
-# "mandate <id>" or as the comment's `issuecomment-<id>` URL, and that word
-# keeps it declared an agent's: authorship is never hidden to pass.
+# "mandate <id>" or as the comment's `issuecomment-<id>` URL (note: AGENT_DECLARED
+# matches the word "mandate" or agent footer, not a bare issuecomment URL).
 DEFAULT_REPO = "tvofi/heatpump_optimizer"
 # The programme's coordination and record issue, THE one definition every
 # writer and reader imports (a shell or workflow that cannot import it is
@@ -328,8 +328,7 @@ def _leaf_raise(kind: str, key: str, old, new, have_old: bool, have_new: bool,
     """Why this leaf's change is a raise, or None when it is not one."""
     if kind == FREE or (have_old and have_new and old == new):
         return None
-    # `json` reads NaN and Infinity, and the ratchets compare against them as
-    # caps: `x <= nan` and `x <= inf` never refuse, so either is no cap at all.
+    # `json` reads NaN and Infinity, which are not valid finite caps (ratchets refuse non-finite caps too).
     if kind in (MAX, MAX0, MIN, OVERRIDE, CAPFILE) and have_new and not _finite(new):
         return f"{key}: {old!r} -> {new!r} (not a finite number, so no cap at all)"
     if kind == FROZEN:
@@ -459,7 +458,7 @@ def mandate_state(cid, comment, thread, at, at_repr, when="review",
     reader whose act needs the scope in `covers` (`what` names that act in
     the refusal) and calls its moment `when`.
 
-    THE one reading of a mandate, shared by its two readers (fixer.md step
+    THE one reading of a mandate, shared across readers (outside.py, merge_pr.sh, orchestrator_tick.py, and merge_train.py as well as this gate; fixer.md step
     17): this gate's review check (mandate_check, judged at the review's
     submission and scoped for a raise) and merge_train.py's policy stop
     (judged at the merge itself, scoped for policy merging -- when the
@@ -674,9 +673,8 @@ def approval(reviews: list[dict], head: str, mandate_fn=None, mandate_validator=
     that cites one mandate `mandate_fn(id)` -> (comment, thread) shows in force
     (mandate_check). An agent's other reviews decide nothing, as before.
     `mandate_validator(review, cid, comment, thread) -> (bool, str)` replaces
-    that reading for the gate's second reader -- merge_train.py, which judges
-    the same mandate_state rules at the merge moment and scoped for policy
-    merging (R9-RO-13); omitted, the gate's own raise reading stands.
+    that reading for other callers such as merge_train.py, which judges
+    mandate_state at merge time (policy or raise scope, R9-RO-13); omitted, the gate's own raise reading stands.
     `justify() -> (bool, str)`, when given, must also pass for a mandated
     approval to decide (the raise justification); the owner's own never asks."""
     check_mandate = mandate_validator or mandate_check
@@ -1033,8 +1031,7 @@ def self_test() -> int:
     check("ci: a key the ratchet does not know is frozen (the consumer refuses it too)",
           raised(I, i0, {**i0, "jobs_per_day": 3}), True)
 
-    # A non-finite head value is no cap at all: each ratchet compares against
-    # it and passes (`ok cut_views 110 <= nan`).
+    # A non-finite head value is refused as a raise here (ratchets also refuse non-finite caps).
     for label, bad in (("NaN", float("nan")), ("+inf", float("inf")), ("-inf", float("-inf")),
                        ("a string", "110"), ("null", None), ("a bool", True)):
         check(f"structure: a metric set to {label} is a raise", raised(S, s0, {**s0, "cut_views": bad}), True)
@@ -1454,7 +1451,7 @@ def self_test() -> int:
     # Every tracked budget file, as it stands: the schema must know it, a copy
     # must not raise against itself, every cap moved the strict way must be
     # routine, and every cap moved the loose way must be a raise. A key the
-    # schema no longer matches falls to `frozen`, which the strict move reds.
+    # schema no longer matches falls to `frozen` (moved() skips frozen keys).
     here = os.path.dirname(os.path.abspath(__file__))
     try:
         root = subprocess.run(["git", "-C", here, "rev-parse", "--show-toplevel"],

@@ -18,8 +18,8 @@ file this reader loads was restored from the base. The wave-script job once
 restored a hand-written list that had drifted, and on a head whose readers
 agreed it read `divergent=2`: the base's reader ran against head copies of
 `tests/delivery_status.py`, `tools/release/stamp.py` and what they load. So the
-list is derived here, from this file's transitive import closure over the
-directories it puts on sys.path plus every file it loads through
+list is derived here, from this file's transitive import closure over SEARCH
+(note: tools/pr is added dynamically for figure_block, outside SEARCH) plus every file it loads through
 `locate("...")`, and `--out` and `--run` refuse to answer while a pathspec of
 that job's "Restore the check source from the base commit" step misses one
 (the file, a directory above it, or a glob whose `*` stays within one path
@@ -48,9 +48,8 @@ sys.path.insert(0, str(ROOT / Path(locate("tools/audit/round4/D11/governance_cos
 # --- the restore precondition ---------------------------------------------
 WORKFLOW = ".github/workflows/governance.yml"
 JOB = "wave-script"
-# The directories this reader puts on sys.path, then what the modules it loads
-# add: tests/, tools/release/, the D11 library's directory (both layouts),
-# tools/policy/ and tools/audit/seat/ (budget_raise), and tools/seat/.
+# Directories searched for transitive imports (note: tools/pr is put on sys.path
+# for figure_block outside this tuple; tools/seat/ does not exist).
 SEARCH = ("tools/policy", "", "tests", "tools/release", "tools/audit/seat",
           "tools/seat", "tools/audit/round4/D11", "dev/audit/rounds/round4/D11",
           "tools/audit/round6/D11/fix", "dev/audit/rounds/round6/D11/fix")
@@ -505,7 +504,7 @@ def raise_justification():
     by budget_raise_gate.py's `justification` (a section present and failing,
     what the gate refuses at merge) for agreement.mjs to compare with
     policy_lint.mjs's `raiseJustification` (the body contract, Triage P-F),
-    which asks the gate only when it finds the heading itself. The corpus: the
+    which asks the gate when it finds the heading or when the diff touches a *_budgets.json. The corpus: the
     pr-body fixtures, and one failing section under each line break and
     whitespace where Python's `splitlines()`/`strip()` and JS's
     `split('\\n')`/`trim()` part."""

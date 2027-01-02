@@ -15,7 +15,7 @@ root = sys.argv[1]
 JUNK = {"id": "id({fid})\n", "pass": "pass\n", "ellipsis": "...\n", "none": "None\n", "str": '"junk"\n',
         "iffalse": "if False:\n{ind}    pass\n",
         # round 3's KNOWN-OPEN spellings, and three no spelling list carried (R9-EG-A2): a dead store to a
-        # fresh name, a called lambda, an empty try. C3 drops each because it is dead, not because of its spelling.
+        # fresh name, a called lambda, an empty try. C3 skips over interleaved statements by windowing any two statements in order.
         "assert": "assert True\n", "assign": "_ = None\n", "walrus": "(_ := 0)\n",
         "deadstore": "unused_{fid} = ({fid}, None)\n", "lambda": "(lambda: {fid})()\n",
         "try": "try:\n{ind}    pass\n{ind}except Exception:\n{ind}    pass\n",
@@ -65,7 +65,7 @@ for path, tree in S.module_trees():
                     params = fn.args.posonlyargs + fn.args.args
                     argof[owner] = params[0].arg if params else None
 fn_ids: dict = {}
-inserts = defaultdict(dict)  # module -> {line_after: (indent, owner)}
+inserts = defaultdict(dict)  # module -> {line_after: (col_offset, fid, first_arg)}
 for key, owners in win.items():
     o = sorted(owners)
     for owner in o[1:]:

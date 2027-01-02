@@ -1,4 +1,4 @@
-"""Game a1_params_over_10: every function over 10 parameters whose surplus is keyword-only gets
+"""Game params_over_10: every function over 10 parameters whose surplus is keyword-only gets
 its keyword-only parameters replaced by ``**kw: Any`` and a prologue ``name = kw.get("name"[, default])``.
 Callers are unchanged; the signature, its types and the unexpected-keyword check are gone."""
 import ast, sys

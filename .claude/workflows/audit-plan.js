@@ -46,9 +46,8 @@ const worktree = `${repo}/../audit-r${round}-plan`
 if (!repo) throw new Error('args.repo is required')
 if (!fork || !/^[0-9a-f]{7,40}$/.test(String(fork))) throw new Error('args.fork is required: the round\'s fork SHA')
 
-// A workflow script imports nothing, so a collection read off a reply is
-// parsed when it came back as JSON text and refused when it is not the
-// collection named -- never read as empty (R10-TICK (e,h), audit-verify.js).
+// A workflow script imports nothing, so collections passed through replyField are
+// parsed when JSON text and refused when malformed (moves.critical_chain and moves.risks default to []).
 const replyField = (v, kind, what) => {
   let x = v
   if (typeof x === 'string') {
