@@ -1217,10 +1217,11 @@ class ValveCurveShift:
         if owner != "shift" or outlet is None or tank is None:
             return owner
         lb = outlet - curve
-        if lb < 0.0 and not running:
-            self.shift_k = min(self.shift_k, 0.0)  # either cause ends a shift upwards
-            return "shift"
         regulating = outlet <= tank - VALVE_REGULATING_MARGIN_K
+        if lb < 0.0 and not running:
+            if regulating:  # either cause ends a shift upwards; water as cool as its tank shows neither
+                self.shift_k = min(self.shift_k, 0.0)
+            return "shift"
         active = self.current(now_h)
         if not regulating and lb <= 0.0:
             if active < lb:

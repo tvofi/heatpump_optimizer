@@ -9498,8 +9498,8 @@ def _emitter_known_pins() -> dict[str, bool]:
             [shift(36.0, True), shift(36.0, False), shift(36.0, False, 5.0), shift(36.0, False, -3.0), shift(40.0, False, 5.0), shift(44.0, False), shift(49.0, False)]
             == [("shift", -4.0), ("shift", 0.0), ("shift", 0.0), ("shift", -3.0), ("shift", 0.0), ("shift", 4.0), ("shift", 6.0)]),
         "valve_store.ValveCurveShift.observe: a valve open to a tank as cold as the water bounds the shift from one side only": (
-            [shift(39.5, True, -9.0, 40.0, 45.0), shift(40.0, False, 5.0, 40.0), shift(44.0, False, 1.0, 44.5), shift(44.0, False, 5.0, 44.5)]
-            == [("shift", -5.5), ("shift", 5.0), ("shift", 4.0), ("shift", 5.0)]
+            [shift(39.5, True, -9.0, 40.0, 45.0), shift(40.0, False, 5.0, 40.0), shift(44.0, False, 1.0, 44.5), shift(44.0, False, 5.0, 44.5), shift(36.0, False, 5.0, 36.5)]
+            == [("shift", -5.5), ("shift", 5.0), ("shift", 4.0), ("shift", 5.0), ("shift", 5.0)]
             and [shift(o, True, -9.0, 40.0, 45.0, aged=True) for o in (39.5, 35.0)] == [("shift", 0.0), ("shift", 0.1)]),
         "valve_store.observe_valve_shift: a pump that reads off moves nothing": (
             [round(vs.observe_valve_shift(vs.ValveCurveShift(), r, model, cold, 0.1), 6) for r in (warm, off)] == [3.0, 0.0]),
