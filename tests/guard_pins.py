@@ -3916,10 +3916,10 @@ def _lrn_pin_96fe4cec():
 
 def _lrn_pin_1a24365a():
     """D3-wave-1a24365a55bfb2c7: the scale holds at 1.0 for one sample and for 40 of zero variance; 29 varied ones adopt (null)."""
-    deg = {"n": 40.0, "var": 0.0, "cov": 0.0, "mx": 1.96, "my": 0.5}
-    ok = {"n": 29.0, "var": 0.5, "cov": 0.05, "mx": 2.0, "my": 0.5}
+    deg = {"n": 40.0, "k": 40.0, "var": 0.0, "cov": 0.0, "mx": 1.96, "my": 8.0, "vy": 0.0}
+    ok = {"n": 29.0, "k": 29.0, "var": 0.5, "cov": 0.05, "mx": 1.96, "my": 8.0, "vy": 0.005}
     return (_lrn_solar()[1] == 1.0 and _lrn_solar(preset=deg)[1] == 1.0
-            and _lrn_solar(preset=ok)[1] == 1.087994)
+            and _lrn_solar(preset=ok)[1] == 1.1)
 
 
 def _lrn_pin_d3cad40f():
@@ -7524,18 +7524,13 @@ def _pin_mpc_38072755_margins():
     return _mpc_margins(0.5) == _mpc_margins(1.0) and _mpc_margins(2.0) != _mpc_margins(1.0)
 
 
-def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
+def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None):
     """_fold_solar_aperture over one 500 W/m2 step; the moments it leaves."""
-    m = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0, **(seed or {})}
-    host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
+    m = {"n": 0.0, "k": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "vy": 0.0, "scale": 1.0, **(seed or {})}
+    host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=SimpleNamespace(solar_aperture_scale=1.0),
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
                            _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
-    patches = [mock.patch.object(LEARNERS_CODE, "_zone_capacity", lambda params: capacity)]
-    if alpha is not None:
-        patches.append(mock.patch.object(LEARNERS_CODE, "SOLAR_APERTURE_ALPHA", alpha))
-    with contextlib.ExitStack() as stack:
-        for p in patches:
-            stack.enter_context(p)
+    with mock.patch.object(LEARNERS_CODE, "_zone_capacity", lambda params: capacity):
         learners_of(host)._fold_aperture(SimpleNamespace(solar_radiation=500.0), 0.3, dt_h)
     return m
 
@@ -7556,12 +7551,16 @@ def _pin_mpc_13bad77a():
     """_fold_solar_aperture: the sample that brings the count to exactly SOLAR_APERTURE_MIN_SAMPLES moves the scale,
     the one before does not; a variance of exactly 1e-6 moves nothing, 2e-6 does (13bad77a)."""
     n = float(coordinator_mod.SOLAR_APERTURE_MIN_SAMPLES)
-    spread = {"var": 1.0, "cov": 0.2, "mx": 1.0, "my": 0.0}
-    at_min = _mpc_aperture(seed={"n": n - 1.0, **spread})["scale"]
-    below = _mpc_aperture(seed={"n": n - 2.0, **spread})["scale"]
-    still = {"n": n, "cov": 0.5, "mx": 2.0, "my": 0.0}
-    at_var = _mpc_aperture(seed={**still, "var": 1e-6}, alpha=0.0)["scale"]
-    over_var = _mpc_aperture(seed={**still, "var": 2e-6}, alpha=0.0)["scale"]
+    spread = {"var": 1.0, "cov": 0.2, "mx": 1.0, "my": 0.0, "vy": 0.04}
+    at_min = _mpc_aperture(seed={"k": n - 1.0, **spread})["scale"]
+    below = _mpc_aperture(seed={"k": n - 2.0, **spread})["scale"]
+    # The sample at the mean gain shrinks the variance by 1/k: the seed that leaves exactly 1e-6.
+    seed_var = 1e-6 * (n + 1.0) / n
+    while (left := seed_var + (0.0 - seed_var) / (n + 1.0)) != 1e-6:
+        seed_var = math.nextafter(seed_var, 1.0 if left < 1e-6 else 0.0)
+    still = {"k": n, "cov": 0.5, "mx": 2.0, "my": 1.2, "vy": 1.0}
+    at_var = _mpc_aperture(seed={**still, "var": seed_var})["scale"]
+    over_var = _mpc_aperture(seed={**still, "var": 2e-6})["scale"]
     return at_min != 1.0 and below == 1.0 and at_var == 1.0 and over_var != 1.0
 
 
