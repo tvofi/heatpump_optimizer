@@ -119,7 +119,7 @@ async def command(
     if not delivers_to(state):
         return Sent.OWED
     told = commanded(entry).get(entity_id) or Standing()
-    again = told.written == on and told.resend(state, reading, 0.0, now, by_hand=True)
+    again = told.written == on and told.resend(state, reading, 0.0, now)
     log_held(entry, f"pump_not_held:{entity_id}", told.written == on and told.misses >= 2,
              "Pump %s does not keep what it is told: told again every %d h", entity_id, NOT_HELD_RETRY_S // 3600)
     if told.written == on and not again:
@@ -132,12 +132,12 @@ async def command(
                           text="Could not command pump %s: %s", args=(entity_id,))
     if sent:
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
-        told.note(float(on), now, reading)
+        told.note(float(on), now, reading, by_hand=True)
         commanded(entry)[entity_id] = told
         off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
         await off_restore.landed(entry, pump, float(on))
     else:
-        told.unsent()
+        told.unsent(now)
     return sent
 
 

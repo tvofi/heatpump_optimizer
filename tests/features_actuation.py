@@ -11022,12 +11022,12 @@ def _wd_standing(*passes, person=(), by_hand=False):
     """``resend``'s answer per ``(hours, reading)`` of a standing 1.0 written at 0 over 0.0, landing where due; ``person``: the passes a person
     set; an hour given as text: the entity went away before it."""
     held, out = _wr.Standing(), []
-    held.note(1.0, 0.0, 0.0)
+    held.note(1.0, 0.0, 0.0, by_hand=by_hand)
     for i, (hours, reading) in enumerate(passes):
         held.gone, hours = held.gone or isinstance(hours, str), float(hours)
         state = SimpleNamespace(context=SimpleNamespace(user_id="u" if i in person else None))
         try:
-            due = held.resend(state, reading, 0.25, hours * 3600.0, by_hand=by_hand)
+            due = held.resend(state, reading, 0.25, hours * 3600.0)
         except Exception as err:  # noqa: BLE001
             return [f"{type(err).__name__}: {err}"]
         if due:
@@ -11066,13 +11066,68 @@ def _wd_saw(at, shown=1.0, after=0.0):
     """Whether an entity sent 1.0 at 0 counts as having kept it, when it stops showing ``shown`` at ``at``."""
     held = _wr.Standing()
     held.note(1.0, 0.0, 0.0)
-    held.saw(shown, after, False, 0.25, at)
+    held.saw(shown, after, False, False, 0.25, at)
     return held.kept
 
 
 _wd_kp = [_wd_saw(*case) for case in ((89.0,), (90.0,), (90.0, 0.75), (90.0, 0.7), (90.0, None), (90.0, 1.0, 1.0), (90.0, 1.0, None))]
 R.check("an entity kept the value where it still showed it, within the tolerance, as the 90 s grace ended and then showed another or none",
         _wd_kp == [False, True, True, False, False, False, True], f"{_wd_kp!r}")
+
+
+def _wd_marks():
+    """What a standing 2.0, written over 1.0 on an entity that read 0.0, is sent again at hour 2 for: the changes before it, then the reading."""
+    out = {}
+    for name, by_hand, steps, reading in (
+        ("away, back with ours, then another", False, ((2.0, None, 1), (None, 2.0, 0), (2.0, 5.0, 0)), 5.0), ("the same on a knob, undone", True, ((2.0, None, 1), (None, 2.0, 0), (2.0, 0.0, 0)), 0.0),
+        ("another, then away", False, ((2.0, 5.0, 0), (5.0, None, 1), (None, 5.0, 0)), 5.0), ("undone on a knob, then away", True, ((2.0, 0.0, 0), (0.0, None, 1), (None, 0.0, 0)), 0.0),
+        ("the one before, then away", False, ((2.0, 0.0, 0), (0.0, None, 1), (None, 7.0, 0)), 7.0), ("away twice, a default between", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, None, 1), (None, 7.0, 0)), 7.0),
+        ("away, a default that stands", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, 7.0, 0)), 7.0), ("another, ours again, then away", False, ((2.0, 5.0, 0), (5.0, 2.0, 0), (2.0, None, 1), (None, 7.0, 0)), 7.0),
+        ("the earlier command, late", False, ((2.0, 1.0, 0),), 1.0), ("the earlier one on a knob that kept ours", True, ((2.0, 1.0, 0),), 1.0),
+        ("away, back with a default, then another", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, 5.0, 0)), 5.0), ("no value, not away", False, ((2.0, None, 0), (None, 9.0, 0)), 9.0),
+        ("a call that raised and had arrived", False, "raise", 9.0), ("a call not made", False, "held", 9.0), ("one that raised and arrives a minute on", False, (60.0, (2.0, 9.0, 0)), 9.0),
+        ("another, a minute and a half on", False, (90.0, (2.0, 9.0, 0)), 9.0), ("one that arrived, then another", False, (60.0, (2.0, 9.0, 0), (9.0, 5.0, 0)), 5.0)):
+        held = _wr.Standing()
+        held.note(1.0, 0.0, 0.0)
+        held.note(2.0, 0.0, 0.0, by_hand=by_hand)
+        since = steps[0] if steps and isinstance(steps[0], float) else None
+        if steps == "raise" or since is not None:
+            held.unsent(3600.0)
+        elif steps == "held":
+            held.unsent()
+        for before, after, away in () if isinstance(steps, str) else steps[since is not None:]:
+            held.saw(before, after, False, bool(away), 0.25, 3600.0 + (since or 0.0))
+        out[name] = held.resend(None, reading, 0.25, 7200.0)
+    return out
+
+
+_wd_mk = _wd_marks()
+R.check("an outage ends once the entity shows our value again, and a value somebody set before it stays theirs; an earlier command that lands late, and a call that "
+        "raised and arrived, are the optimizer's own and are put right",
+        [k for k, due in _wd_mk.items() if due] == ["the one before, then away", "away twice, a default between", "away, a default that stands", "another, ours again, then away", "the earlier command, late", "a call that raised and had arrived", "one that raised and arrives a minute on"],
+        f"{_wd_mk!r}")
+
+
+async def _wd_stop():
+    """The tank stop's off raises and arrives, then Home Assistant stops: whether the pump is told on again."""
+    hass, calls = _wd_hass({"switch.p": FakeState("off")})
+    real, entry, key = hass.services.async_call, FakeEntry(data={"space_circulation_pump_entity": "switch.p"}), {"space_circulation_pump_entity": "switch.p"}
+
+    async def late(*args, **kw):
+        await real(*args, **kw)
+        if args[1] == "turn_off":
+            raise RuntimeError("the device answered late")
+    hass.services.async_call = late
+    with _WdClock() as clock, _WdLog():
+        said = []
+        for on in (True, True, False, True):
+            said.append((await _wd_ci.command(hass, entry, key, _wd_ci.SPACE, on, "t")).name)
+            clock.on(minutes=10)
+    return said, hass.states.get("switch.p").state
+
+
+_wd_st = _wd_run(_wd_stop())
+R.check("a pump whose off raised and arrived is told on again when that is asked next", _wd_st == (["LANDED", "HELD", "OWED", "LANDED"], "on"), f"{_wd_st!r}")
 R.check("an entity that holds each value and loses it again gets it six times a day, no more",
         _wd_s["lost each hour"].count(True) == _wr.RESENDS_PER_DAY == 6, f"{_wd_s['lost each hour']!r}")
 
@@ -11081,11 +11136,11 @@ def _wd_unsent():
     """A resend that did not land is no miss: it is due again at once; one of a value not held stays latched."""
     held = _wr.Standing()
     held.note(1.0, 0.0, 0.0)
-    first = held.resend(None, 0.0, 0.25, 3600.0, by_hand=False)
+    first = held.resend(None, 0.0, 0.25, 3600.0)
     held.unsent()
-    again = held.resend(None, 0.0, 0.25, 3660.0, by_hand=False)
+    again = held.resend(None, 0.0, 0.25, 3660.0)
     held.note(1.0, 3660.0)
-    latched = held.resend(None, 0.0, 0.25, 7200.0, by_hand=False)
+    latched = held.resend(None, 0.0, 0.25, 7200.0)
     held.unsent()
     return first, again, latched, held.misses
 
@@ -11544,7 +11599,7 @@ def _wd_day():
         held.resent.clear()
         held.resent.extend([3600.0] + [7200.0] * 5)
         held.misses, held.written_at = 0, 7200.0
-        out.append(held.resend(None, 0.0, 0.25, 3600.0 + hours * 3600.0, by_hand=False))
+        out.append(held.resend(None, 0.0, 0.25, 3600.0 + hours * 3600.0))
     return out
 
 
@@ -11734,6 +11789,8 @@ async def _wd_who(entity, case):
         for minute in range(0, 24 * 60, 5):
             if minute == 10 and case == "soon":
                 put(old)
+            if case == "blip" and minute in (50, 55, 65):
+                put({50: None, 55: "on" if pump else 24, 65: hand}[minute])
             if minute == 50 and case.startswith("cut"):
                 put(None)
             elif minute == 50 and case in ("before", "hand", "person", "touch"):
@@ -11757,14 +11814,14 @@ async def _wd_who(entity, case):
     return len(calls) - 1, listening, len(hass.state_listeners)
 
 
-_WD_CASES = ("none", "lost", "cut old", "cut default", "before", "hand", "person", "touch", "soon")
+_WD_CASES = ("none", "lost", "cut old", "cut default", "before", "hand", "person", "touch", "soon", "blip")
 _wd_wh = {e: [_wd_run(_wd_who(e, c)) for c in _WD_CASES] for e in ("climate.v", "switch.p", "number.v")}
 R.check("a thermostat and a pump are sent a command again that never arrived, and one lost to a power cut, back with the old value or the default; what is undone "
-        "or set there by hand later, if before the next step, is left alone, whoever did it; null: nothing is sent where nothing changed; one listener, gone with the entry",
-        all(_wd_wh[e] == [(n, 1, 0) for n in (0, 1, 1, 1, 0, 0, 0, 0, 0)] for e in ("climate.v", "switch.p")), f"{_wd_wh!r}")
+        "or set there by hand later, before the next step or after a short dropout too, is left alone, whoever did it; null: nothing is sent where nothing changed; one listener, gone with the entry",
+        all(_wd_wh[e] == [(n, 1, 0) for n in (0, 1, 1, 1, 0, 0, 0, 0, 0, 0)] for e in ("climate.v", "switch.p")), f"{_wd_wh!r}")
 R.check("a valve behind a number is sent its target again after each of these, and where it reads the value from before the write; another value set by hand, "
         "and a signed-in person's, are left alone",
-        _wd_wh["number.v"] == [(n, 1, 0) for n in (0, 1, 1, 1, 1, 0, 0, 1, 1)], f"{_wd_wh!r}")
+        _wd_wh["number.v"] == [(n, 1, 0) for n in (0, 1, 1, 1, 1, 0, 0, 1, 1, 0)], f"{_wd_wh!r}")
 
 
 async def _wd_cut(fail, spent=0, late=False):
