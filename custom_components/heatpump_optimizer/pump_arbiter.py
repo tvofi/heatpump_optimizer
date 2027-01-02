@@ -1078,15 +1078,28 @@ def _dhw_target(inp: ArbiterInputs) -> float:
     return dhw_step_target_c(inp.params, _disinfection_step(inp), _grid(inp, "dhw_setpoint"))
 
 
-def makes_no_dhw(inp: ArbiterInputs, signals: Any) -> bool:
-    """Whether the mode the select shows now, else the cycle's reading, makes no hot water, whoever wrote it: what the
-    disinfection switch's ON waits for, asked when it is due (D16-s2-04)."""
-    return bool(replace(signals, mode=pump_mode.shown(_slot_state(inp, "mode"), signals, strict=True), mode_observed=True).makes_no_dhw)
+def _live(coord: Any, signals: Any) -> Any:
+    """``signals``, the cycle's reading, with the mode the select shows now and whose it is (:func:`own`)."""
+    mode = pump_mode.shown(_slot_state(coord.arbiter_inputs(), "mode"), signals, strict=True)
+    return own(coord, replace(signals, mode=mode, mode_owned=False, mode_observed=signals.mode_observed or mode.known))
 
 
-def heats_house(held: ArbiterState, inp: ArbiterInputs) -> bool:
+def makes_no_dhw(coord: Any, signals: Any) -> bool:
+    """Whether the pump's mode makes no hot water now, whoever wrote it: what the disinfection switch's ON waits for (D16-s2-04)."""
+    return bool(_live(coord, signals).makes_no_dhw)
+
+
+def asked_split(coord: Any, signals: Any) -> tuple[float, float]:
+    """What the running action asks of the compressor, (space, hot water) kW, in the mode the pump shows now: a person's Cool
+    between two cycles asks it for no heat (#5209)."""
+    split: tuple[float, float] = _live(coord, signals).plan_split(coord.arbiter_inputs().action or {})
+    return split
+
+
+def heats_house(coord: Any) -> bool:
     """Whether the pump heats the house now whatever the step books: a frost hold, or a pass that served heating (a leg kept,
     the other duty's turn) or left the pump to its own thermostats."""
+    held, inp = state_for(coord), coord.arbiter_inputs()
     served = held.served
     return held.frost_holding or (
         _controls(inp) and duty_mode(inp.config) == DUTY_CONTROL and supply_on(inp) is not False

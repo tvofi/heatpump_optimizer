@@ -9033,6 +9033,10 @@ R.check("null control: a pump in the other duty has the step's writers run each 
 R.check("null control: an idle step after heating starts no pass but the 31 minutes' and the two cycles', and owes no frequency",
         _fk_passes == (33, [False] * 3), f"{_fk_passes}")
 
+_fk_cool = [_r11ar_try(lambda word=word: _fk_day("sdss", turns={10: word}, every=60, minutes=46)[0]) for word in ("Cooling", "Heating")]
+R.check("#5209: a person's Cool between two cycles has no later step's frequency sent, before any cycle has read it; null control: the mode the optimizer wrote, shown again, has",
+        [[m for m, *_ in day if m >= 10] for day in _fk_cool if isinstance(day, list)][0] == [] != [m for m, *_ in _fk_cool[1] if m >= 10], f"{_fk_cool}")
+
 _fk_turned = [(0, 30.0), (8, 40.0), (15, 30.0)]
 _fk_plain = {
     "steps long enough for every leg": _r11ar_try(lambda: _fk_day("sdsd", minutes=46)),
@@ -13870,7 +13874,7 @@ def _sp_heats(duty=None, served=True, switch="on", frost=False, mode=_PA_AUTO, *
     c._mode, held = mode, _ca_pa.state_for(c)
     c.hass.states.get("switch.hp").state = switch
     held.frost_holding, held.served = frost, SimpleNamespace(duty=duty) if served else None
-    return _ca_pa.heats_house(held, c.arbiter_inputs())
+    return _ca_pa.heats_house(c)
 
 
 _sp_heat = {"a heating leg kept": _sp_heats("space"), "left to its thermostats": _sp_heats(None), "a frost hold": _sp_heats("dhw", frost=True)}

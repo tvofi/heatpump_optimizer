@@ -2531,7 +2531,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
         holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
         forecast_c=forecast_outdoor_now(coord._weather_forecast, now), external_heat=freezes.external_heat,
         overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
-        or freezes.hybrid_source, served=pump_arbiter.heats_house(pump_arbiter.state_for(coord), coord.arbiter_inputs()))
+        or freezes.hybrid_source, served=pump_arbiter.heats_house(coord))
 
 
 def _plan_let_go(coord: Any) -> bool:
@@ -2971,7 +2971,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
-            dhw_blocked=lambda: pump_arbiter.makes_no_dhw(self.arbiter_inputs(), self._pump_signals), publish=functools.partial(_publish_params, self),
+            dhw_blocked=lambda: pump_arbiter.makes_no_dhw(self, self._pump_signals), publish=functools.partial(_publish_params, self),
             interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
 
@@ -5269,7 +5269,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
             self._cut_action, functools.partial(self._async_step_tail, True), functools.partial(_async_row, self), functools.partial(_async_owed_back, self),
             lambda: self._freq_mode() == FREQ_MODE_CONTROL
-            and pump_arbiter.barred(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)), on, asked)
+            and pump_arbiter.barred(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)), on, asked)
 
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
@@ -7653,7 +7653,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         if self._freq_mode() == FREQ_MODE_CONTROL:
             watch_active = (
-                planned_draw_runs(pump_arbiter.served_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)) and reported >= hz_min
+                planned_draw_runs(pump_arbiter.served_kw(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)) and reported >= hz_min
                 and not defrost_interval(self._pump_signals.defrosting) and not fault_hold.held(self.entry)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
@@ -7693,7 +7693,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 or fault_hold.held(self.entry):
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
-        kw, duty, step = await pump_arbiter.lead_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
+        kw, duty, step = await pump_arbiter.lead_kw(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)
         target, barred = self._freq_watchdog.due(duty, step, self._learned.freq_map.recommend(kw, hz_min, hz_max)), duty != step
         hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)  # the rounding below stays inside (D16-s1-03)
         if target is None or hz_min > hz_max:
@@ -7725,7 +7725,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         recommended = None
         exhausted = False
         if mode != "unconfigured":
-            target = pump_arbiter.served_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
+            target = pump_arbiter.served_kw(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)
             recommended = self._learned.freq_map.recommend(target, hz_min, hz_max)
             # "Running flat out on faith" must be visible: the flat-out
             # answer above the map's evidence is deliberate, but the user
