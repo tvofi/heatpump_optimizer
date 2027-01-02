@@ -2,7 +2,7 @@ Fix done: d5d752131fcc6bd834cc601ec1610dc3cc679909
 
 # fix-r13-solve-inputs
 
-Head d5d752131fcc6bd834cc601ec1610dc3cc679909 on handoff-wip/r13-solve-inputs-wip, main 4989674191b5 merged in; it merges with main at 33fe6194ce without a conflict. Title and body: TITLE.txt, BODY.md. No pull request was opened.
+Head d5d752131fcc6bd834cc601ec1610dc3cc679909 on handoff-wip/r13-solve-inputs (its -wip twin is the same commit), main 4989674191b5 merged in; it merges with main at 33fe6194ce without a conflict. Title and body: TITLE.txt, BODY.md. No pull request was opened.
 
 The plan and every what-if are bounded by one function from one set of readings. In 85 houses (every install of the generality matrix and twelve with a limit or state of their own) the plan's inputs are main's to the last figure, and a what-if for nothing is solved from the plan's own inputs; on main it differed in all 84 it could answer and raised in one. In the twelve, solved, it answers 0; on main 7 did not. Monthly figures equal main's line by line.
 
