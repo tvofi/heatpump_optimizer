@@ -1,28 +1,22 @@
-# State: design of R13-SEAM-POWER-LOOP, round 2 (2 January 2027, 00:32Z)
+# State: design of R13-SEAM-POWER-LOOP, round 2 (2 January 2027, 00:55Z)
 
-Spike: `refs/heads/design/r13-power-loop-wip`. The note on `design/r13-power-loop` is still the one of round 1.
+Draft of the note: `dev/audit/rounds/round13/DESIGN/r13-power-loop/design.md` on `design/r13-power-loop-wip`, beside the spike.
+`design/r13-power-loop` still has round 1's. The shape is settled; what is missing is two rows, the score and the hand-off.
 
-The shape now:
-- `solve_record.run_level` gives the planner the held level only where no step of the horizon is capped under it, by the
-  solver's own test `runs.off_under_floor`; otherwise the solve is today's, on the same objects. `solve_record.on_level` applies it.
-- The pump's own band stays beside the level (`ThermalParameters.band_low_kw`), so its part-load efficiency and the curve
-  displacement are not moved by it.
-- The record of a solve is the house's own. Only the optimizer of the plan, and of a what-if about this moment, is built on
-  the level. The fuse advisor and the price tiles are not, and the advisor asks nothing while the plan in force carries one.
+The shape: `solve_record.run_level` gives a solve the held level only where no step of its horizon is limited under it, by the solver's
+own test `runs.off_under_floor`; otherwise the solve is today's, on the same objects. `solve_record.on_level` applies it; the pump's own
+band stays beside it (`band_low_kw`). Only the plan, and a what-if about now, are solved on a level. The fuse advisor and the price tiles
+are not, and the advisor asks nothing while the plan in force is on one.
 
-Measured:
-- One solve (`r13_power_loop_solve.py`, level 3.2 kW): floor, radiators, both with hot water, light, two zones, second heat
-  source, wood stove with a four-way valve. With a limit under the level in any step the plan is today's, step for step; round 1
-  booked 0.0 kWh there (floor 15.8 to 0.0 at 3.0 kW all day, as the review found). With a configured part-load loss of 0.2
-  round 1 planned 16.0 instead of 12.8 kWh; now 12.8.
-- Closed loop, floor, a limit of 2.5 kW from 22 to 06 (the review's row): the new rule equals main in every quarter of an hour
-  (17.5 kWh, one start, cost 18.30, coldest 18.88 C); round 1's rule 16.1 kWh, two starts, 18.67 C.
-- A limit close over the level (4.0 kW): two zones plan the colder zone 0.16 K lower than today (16.84 C, minimum 17.0). Not
-  judged in the closed loop yet; radiators at 4.0 kW are running.
-- Real coordinator (`r13_power_loop_asks.py`): the advisor's and the power tile's solves are the house's own; on round 1's
-  shape the same check fails three times, at 3.2 kW. A what-if that changes nothing answers 0.0, with and without a level.
+Measured since the last state:
+- Houses with a throttling valve take the level: one solve at 3.2 kW moves the coldest planned zone by 0.00 (second heat source),
+  -0.04 (wood stove, four-way valve) and +0.02 K (one tank for both), and a limit of 3.0 kW gives each of them today's plan.
+- Closed loop: wood stove with a four-way valve, one day, equal to today's (5.8 kWh over the plan, 7 starts in both). Radiators under a
+  limit of 4.0 kW, over the level: 5.1 to 2.5 kWh over the plan, cost -0.81 of 21.8, coldest 17.9 C, no hour under the minimum.
+- The finder's harness: 0.960 / 0.600 / 0.080 kW at 1 / 0.5 / 0.1 K, as today and as in round 1. Null houses: 0 passes held in tenths,
+  with the option off, without a meter and with a room set-point.
+- The newest write door (ef20ecc172) leaves the loop's files alone; the spike meets it in import lines and one constant's place.
 
-Running: closed loop with round 1's rule on `source` and `wood_4way`, then `combi`; one solve per limit on the valve houses.
-
-Open: whether houses with a throttling valve take the level at all (the solver's own repair of a full tank can switch a step
-off under it); the finder's harness at both ends; then the note and RESULT.md.
+Running: closed loop of the second heat source (a day) and of one tank for both (to midnight); the architecture score; the new rule
+against round 1's on a day without a limit; one solve per limit on the remaining kinds of house.
+Next: fill the rows in, lint, hand off.
