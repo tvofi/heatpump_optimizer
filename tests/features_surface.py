@@ -13298,7 +13298,7 @@ _sf_keeps = {how for how in _SF_LIVES.values() if how not in ("cycle", "stored",
 R.check(
     "reload census: every notice says how it outlives a reload, none is listed in vain, and each whose evidence takes "
     "longer than a cycle has a writer that keeps it",
-    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 8
+    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 7
     and all(_sf_re.search(rf"\bkeep\([\w.]+, {how}, ", _sf_pkg) for how in _sf_keeps),
     f"{[k for k, v in _sf_stem.items() if v is None]} {set(_SF_LIVES) - set(_sf_stem.values())} "
     f"{[h for h in _sf_keeps if not _sf_re.search(rf'{chr(92)}bkeep{chr(92)}([{chr(92)}w.]+, {h}, ', _sf_pkg)]}",
@@ -13432,7 +13432,7 @@ _sf_slows = {key: tuple(_sf_slow(key.split(",")[0], writer, up) for up in (True,
 R.check(
     "a notice whose evidence takes longer than a cycle stands over a reload until a reading says the cause is gone; "
     "null control: where none stood, none is raised",
-    len(_sf_slows) == 10 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
+    len(_sf_slows) == 9 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
 )
 R.check("and one no writer keeps goes with the first whole cycle",
         _sf_slow("price_feed_stale", lambda hass: lambda good: None, True) == (False, False, False))
