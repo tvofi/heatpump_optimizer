@@ -3,3 +3,4 @@ sent	head	finding	weight	settled
 23:53Z	ea9b43c2ed01	frontend.py reads lovelace.mode, gone in 2026.12.4 (resource_mode): with YAML resources a warning with a traceback at every start; the same at the base	note, not new	open
 23:53Z	ea9b43c2ed01	two harnesses that ran at the base stop at the head on the renamed async_register_services; the finder's reads 1, not 0, for 5158	blocking	open
 23:53Z	ea9b43c2ed01	quality_scale.yaml totals line says 50 done, 4 exempt; the file holds 47 and 7	note	open
+00:27Z	ea9b43c2ed01	three rows of the mutation ledger name lines the change removed (coordinator.py _tibber_start_reauth, debugger.py _record twice): mutation_table.py refuses before it drives anything	blocking	open
