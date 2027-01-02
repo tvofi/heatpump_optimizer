@@ -8,7 +8,7 @@ const THEME = { light: "--primary-color:#03a9f4;--primary-text-color:#212121;--s
   dark: "--primary-color:#03a9f4;--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--primary-background-color:#111111;--card-background-color:#1c1c1c;--divider-color:rgba(225,225,225,.12);" };
 const browser = await chromium.launch();
 async function open({ lang = "en", text = 100, theme = "light", view = "family", refuse = false }) {
-  const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce", timezoneId: "Europe/Stockholm" });
+  const ctx = await browser.newContext({ viewport: { width: Number(process.env.W) || 320, height: 568 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce", timezoneId: "Europe/Stockholm" });
   await ctx.clock.setFixedTime(T0); const page = await ctx.newPage(); page.on("pageerror", (e) => console.log("PAGE", e.message));
   await page.setContent(`<!doctype html><html style="${THEME[theme]};-webkit-text-size-adjust:${text}%;text-size-adjust:${text}%;background:var(--primary-background-color)"><head><meta name="viewport" content="width=device-width"></head><body style="margin:8px;font-family:Roboto,'Liberation Sans',Arial,sans-serif;color:var(--primary-text-color)"></body></html>`);
   await page.evaluate(() => customElements.define("ha-card", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host{display:block;background:var(--card-background-color);border-radius:12px;box-sizing:border-box}</style><slot></slot>"; } }));
@@ -29,12 +29,15 @@ async function open({ lang = "en", text = 100, theme = "light", view = "family",
   return { page, ctx, measure: (v) => page.evaluate((x) => window.measure(x), v) };
 }
 if (process.env.LOOK) { // where everything stands in one home, and what runs past its own box
-  for (const text of SIZES) for (const lang of langs) { const p = await open({ lang, text }); const r = await p.page.evaluate((v) => { const k = window.mount(v).shadowRoot.querySelector("ha-card"), box = (e) => e.getBoundingClientRect(), edge = box(k).right, top = box(k).top, house = box(k.querySelector(".fam-house")).height, b = [...k.querySelectorAll(".fam-btn")];
+  for (const text of SIZES) for (const lang of langs) { const p = await open({ lang, text, theme: process.env.DARK ? "dark" : "light" }); const r = await p.page.evaluate((v) => { const k = window.mount(v).shadowRoot.querySelector("ha-card"), box = (e) => e.getBoundingClientRect(), edge = box(k).right, top = box(k).top, house = box(k.querySelector(".fam-house")).height, b = [...k.querySelectorAll(".fam-btn")];
       const say = (e) => `<${e.tagName.toLowerCase()} ${e.getAttribute("class") || ""}> "${e.children.length ? "" : e.textContent.slice(0, 46)}" x${Math.round(box(e).left)} y${Math.round(box(e).top - top)} w${Math.round(box(e).width)} h${Math.round(box(e).height)}`;
       const all = [...k.querySelectorAll("*")].filter((e) => e.tagName !== "STYLE" && box(e).width);
-      return { rows: new Set(b.map((e) => Math.round(box(e).top))).size, last: Math.round(box(b.at(-1)).bottom - top - house), all: all.filter((e) => !e.children.length && e.tagName !== "path").map(say),
+      const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number), s = c.startsWith("color(") ? 255 : 1; return [m[0] * s, m[1] * s, m[2] * s, m[3] ?? 1]; }, part = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), lum = (c) => 0.2126 * part(c[0]) + 0.7152 * part(c[1]) + 0.0722 * part(c[2]);
+      const back = (e) => { for (; e; e = e.parentElement || e.getRootNode().host) { const c = rgb(getComputedStyle(e).backgroundColor); if (c[3] > 0.99) return c; } return [255, 255, 255]; };
+      const low = all.filter((e) => !e.children.length && e.textContent.trim() && !e.closest(".fam-house")).map((e) => { const x = lum(rgb(getComputedStyle(e).color)), y = lum(back(e)); return [(Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05), e.textContent.slice(0, 20)]; }).sort((x, y) => x[0] - y[0])[0];
+      return { low, rows: new Set(b.map((e) => Math.round(box(e).top))).size, last: Math.round(box(b.at(-1)).bottom - top - house), all: all.filter((e) => !e.children.length && e.tagName !== "path").map(say),
         past: all.filter((e) => box(e).right > edge + 0.5 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline")).map((e) => `${say(e)} text ${e.scrollWidth} in ${e.clientWidth}, past the card ${Math.round(box(e).right - edge)}`) }; }, HOMES[process.env.LOOK]);
-    console.log(`${text}% ${lang}: rows ${r.rows}, to last ${r.last}, past ${r.past.length}`); if (lang === "sv") r.past.forEach((x) => console.log("   past", x)); if (lang === "sv" && process.env.ALL) r.all.forEach((x) => console.log("   ", x)); await p.ctx.close(); }
+    console.log(`${text}% ${lang}: rows ${r.rows}, to last ${r.last}, past ${r.past.length}, lowest contrast ${r.low[0].toFixed(1)} on "${r.low[1]}"`); if (lang === "sv") r.past.forEach((x) => console.log("   past", x)); if (lang === "sv" && process.env.ALL) r.all.forEach((x) => console.log("   ", x)); await p.ctx.close(); }
   await browser.close(); process.exit(0);
 }
 for (const text of SIZES) for (const lang of langs) { const p = await open({ lang, text }); for (const name of Object.keys(HOMES)) ((got[name] ??= {})[text] ??= []).push([lang, await p.measure(HOMES[name])]); await p.ctx.close(); }

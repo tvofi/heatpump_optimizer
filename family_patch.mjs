@@ -56,10 +56,11 @@ class FamilyView {
     const floor = _coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX;
     return \`<style>\${themeFallbacks(\`
       .family { padding: 12px 16px; }
+      .family .aw-fig { white-space: normal; }
       .fam-title { font-size: var(--hpo-text-lg, 18px); font-weight: 600; padding: 0 4px 8px; overflow-wrap: anywhere; }
       .fam-house { border: 1px dashed var(--hpo-text-2, #727272); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
       .fam-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-      .fam-btn { flex: 1 1 calc(50% - 4px); min-width: min-content; box-sizing: border-box; min-height: 64px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--hpo-accent, #026aa8); border-radius: 12px; background: var(--hpo-plot, #ffffff); color: var(--hpo-text, #212121); font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+      .fam-btn { flex: 1 1 calc(50% - 4px); min-width: min-content; box-sizing: border-box; min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--hpo-accent, #026aa8); border-radius: 12px; background: var(--hpo-plot, #ffffff); color: var(--hpo-text, #212121); font: inherit; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
       .fam-btn.on { background: var(--hpo-accent, #026aa8); color: var(--hpo-plot, #ffffff); }
       .fam-btn svg { width: 24px; height: 24px; flex: 0 0 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       .fam-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 16px; }
