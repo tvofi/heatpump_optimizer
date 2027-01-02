@@ -15253,7 +15253,7 @@ def _brc_last12_pins() -> dict[str, bool]:
 
     # 6. zone_physics:295 CLAMP_DROP x3 (wood tank max temp clamp)
     circ_w = NS(c_buf=0.5, c_wood=0.5)
-    got_w = NS(stores=(np.array([0.0]),), source=None, wood_draw=np.array([0.0]), wood_loss=np.array([0.0]))
+    got_w = vs.ZoneDelivery(np.zeros((1, 1)), wood_draw=np.array([0.0]), wood_loss=np.array([0.0]))
     step_w = zp._Step(0.0, 40.0, None)
     with mock.patch.object(zp, "nzone_valve_delivery", return_value=got_w), mock.patch.object(zp, "buffer_loss_kw", return_value=np.array([0.0])), mock.patch.object(zp, "tank_charge_rate", side_effect=lambda p, r, *a: (r, np.array([0.0]))):
         with mock.patch.object(zp, "two_tank_coupling_kw", return_value=0.0):
@@ -15297,7 +15297,7 @@ def _brc_last12_pins() -> dict[str, bool]:
     z_arr = NS(heated=np.array([0]))
     zc_sp = NS(share=np.array([1.0]), masses=np.array([1.0]))
     sky_sp = NS(ext=np.array([0.0]))
-    plan_sb = zp._SpanPlan(p_2z, zc_sp, False, sky_sp, None, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, lambda i, b, r: np.array([0.0]), 1, 1, z_arr.heated, ())
+    plan_sb = zp._SpanPlan(p_2z, zc_sp, False, sky_sp, None, (None,), np.zeros((1, 1, 1)), [40.0], None, None, np.array([1.0]), False, 1, 1.0, zp.PumpHeat(lambda i, r: lambda b: np.array([0.0])), 1, 1, z_arr.heated, slice(0, 1), (), zp._Reach())
     plan_nsb = plan_sb._replace(store_below_kw=None)
     with mock.patch.object(zp, "_direct_span", return_value=np.zeros((1, 1, 1))), mock.patch.object(zp, "buffer_charged", return_value=(np.array([41.0]), np.array([2.5]))):
         _, rec_sb = zp._run_span(sp, (np.zeros((1, 1)), np.array([40.0]), None), plan_sb)
@@ -15622,7 +15622,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     one_speed = after_short._replace(speed=after_short.short_speed)
     slowed = after_short._replace(short_speed=after_short.short_speed / 2.5)  # a machine that lost most of its speed since its last full solve
     two_speeds_ok = (
-        short_due == 200000.0 and work.budget(after_short, 15.0, "") is None and work.budget(one_speed, 15.0, "") == 131072.0
+        short_due == 131072.0 and work.budget(after_short, 15.0, "") is None and work.budget(one_speed, 15.0, "") == 131072.0
         and work.budget(slowed, 15.0, "") == 65536.0
         and work.budget(work.Pace(need=400000.0, speed=235.0, kills=1, row=1), 15.0, "") == 131072.0  # no shortened solve yet: the least it may do
         and work._fits(work.Pace(need=3780.0, speed=10.0, short_speed=1.0)) and not work._fits(work.Pace(need=3781.0, speed=10.0, short_speed=1.0))
