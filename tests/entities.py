@@ -40643,7 +40643,7 @@ try:
     _CFR_EXCL = _CFR.get("excluded_jobs") or {}
     # The quote the record entry's citation has to carry, checked in both the workflow and citation (`_CFR_QUOTE`). Whatever the `record` job's report
     # step says about why its red is by design, the citation has to be quoting.
-    _CFR_QUOTE = ("REFUSED fails this job (D11-04): a rowless merge is the "
+    _CFR_QUOTE = ("REFUSED does not fail this job (card C5): a rowless merge is the "
                   "batch interval")
     _CFR_RECORD_JOB = _workflow_job(
         (_closure.ROOT / ".github/workflows/governance.yml").read_text(), "record")
