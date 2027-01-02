@@ -16090,6 +16090,12 @@ R.check("the wizard proposes the model's own figure for a measured setting, and 
 R.check("the recorder's stopwatch reads milliseconds", 1900.0 < _st_debug._elapsed_ms(_st_time.monotonic() - 2.0) < 60_000.0, "")
 _st_dear = FakeHass()
 _fl_seed_prices(_st_dear, base=0.9 * _st_price.price_bound(None))
+_st_forint = FakeHass()
+_fl_seed_prices(_st_forint, base=2.0 * _st_price.price_bound(None))
+_st_coin = [_ze_cf.price_entity_error(_st_forint, _FL_LC_DATA, {})]
+_st_forint.config.currency = "HUF"
+_st_coin.append(_ze_cf.price_entity_error(_st_forint, _FL_LC_DATA, {}))
+R.check("a series that names no currency is judged in the home's, as the plan reads it", _st_coin == ["price_entity_no_series", None], str(_st_coin))
 _st_read = [_ze_cf.price_entity_error(_st_dear, {**_FL_LC_DATA, **typed}, {}) for typed in (
     {}, {"price_vat": 1.25}, {"price_surcharge": 0.2 * _st_price.price_bound(None)}, {"price_vat": 1.0, "price_surcharge": 0.0})]
 R.check("the form reads the price series with the VAT and the surcharge the plan would read it with",

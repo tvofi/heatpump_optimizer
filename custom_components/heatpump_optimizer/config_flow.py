@@ -186,7 +186,7 @@ def price_entity_error(hass: HomeAssistant, view: Mapping[str, Any], current: Ma
     if not entity_id:
         return "price_entity_required"
     newly = newly_read(CONF_PRICE_ENTITY, view, current, _reads_price_entity)
-    return series_error(hass.states.get(entity_id), hass, view) if newly else None
+    return series_error(hass.states.get(entity_id), hass, view, figure_currency(hass, None)) if newly else None
 
 
 # The first-screen answers that identify the plant an entry describes
