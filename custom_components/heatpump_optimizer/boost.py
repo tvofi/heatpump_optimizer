@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 import math
 from functools import partial
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Protocol
@@ -49,6 +49,7 @@ from .const import (
     ECONOMY_MIN_TEMP_WIDENING,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     MODE_BOOST,
+    MODE_COMFORT,
     SPACE_PUMP_FLOOR_MARGIN_C,
 )
 from .dhw_schedule import hour_in_windows, windows_in_force
@@ -504,8 +505,16 @@ def plan_base(coord: Any) -> CurrentAction | None:
 
 def base_mode(coord: Any) -> str | None:
     """The operation mode :func:`plan_base` was adopted in; None before any. It is not the mode in force where
-    a mode was chosen and no cycle has adopted its action since, as while no price can be had."""
+    a mode was chosen and no cycle has come to its end since."""
     return _BASE_MODES.get(coord)
+
+
+async def carry_out(coord: Any, action: Callable[[], CurrentAction], actuate: Callable[[], Awaitable[Any]]) -> None:
+    """Comfort and Boost in a cycle whose reads failed, as where no price covers now: neither asks a price, so the
+    mode's ``action`` is adopted and written as in any cycle, and a timed pause in it ends on time (#5817)."""
+    if coord.mode in (MODE_COMFORT, MODE_BOOST):
+        adopt_plan(coord, action())
+        await actuate()
 
 
 def held_for(coord: Any) -> BoostState:
