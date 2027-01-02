@@ -103,15 +103,18 @@ EXPLAINS: Final[Mapping[str, tuple[str, ...]]] = {
 #: How long the cause of a ``look`` message stands before it is told: a failed price read, a sensor away for a cycle and a
 #: plan that dips under a floor for one end by themselves. What must be acted on now is told at once.
 STEADY: Final = timedelta(hours=1)
-#: The urgent notices that one reading raises, by prefix, and how long theirs stands; the others have a clock of their own.
-GLIMPSED: Final[Mapping[str, timedelta]] = {"pump_mode_cooling": timedelta(minutes=10)}
+#: The ids with a wait of their own, by prefix. One reading raises the cooling notice, where the other urgent ones have
+#: their own clock. What is no cause that lasts but one instant waits for nothing: a step safety released from a manual
+#: plan, which the plan's end would overtake, and a month that closed.
+WAITS: Final[Mapping[str, timedelta]] = {
+    "pump_mode_cooling": timedelta(minutes=10), "manual_plan": timedelta(0), "receipt": timedelta(0)}
 
 
 def stands_for(key: str) -> timedelta:
     """How long the cause of ``key`` stands before it is told."""
-    if row_of(key).urgency == "act_now":
-        return next((wait for prefix, wait in GLIMPSED.items() if key.startswith(prefix)), timedelta(0))
-    return STEADY
+    otherwise = timedelta(0) if row_of(key).urgency == "act_now" else STEADY
+    return next((wait for prefix, wait in WAITS.items() if key.startswith(prefix)), otherwise)
+
 
 #: A message told again while its cause is measured to stand, by id: how long after each telling, the last one for all
 #: that follow. The first message can be lost, to a network that starts after the same power cut or to an automation

@@ -371,26 +371,37 @@ class Outbox:
 
     def sync(
         self, standing: Mapping[str, str], now: datetime, age_s: float, answered: Container[str], urging: Iterable[str] = (),
+        measured: bool = False,
     ) -> tuple[list[list[str]], bool]:
         """What to tell now, a list of ids a message, and whether the kept state changed.
 
-        ``urging`` are the ids whose cause is measured now: those the table tells again once their wait is over.
+        ``urging`` are the ids whose cause is measured now: those the table tells again once their wait is over. An event's
+        wait ends only where the detectors have just ``measured``; a notice says itself whether its cause still stands.
         """
         self._up |= set(standing)
         ended = [oid for oid in self.told if oid not in standing and self._over(oid, age_s, answered)]
         for oid in ended:
             del self.told[oid]
         late = {k for k in urging if k in self.told and self._wait_over(k, now)}
-        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late, self._fresh(standing, age_s))
+        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late, self._fresh(standing, age_s, measured))
         for oid in (o for message in new for o in message):
             self.told[oid] = Told(standing[oid], now, self.told[oid].times + 1 if oid in late else 1)
         return new, bool(new or ended)
 
-    def _fresh(self, standing: Mapping[str, str], age_s: float) -> set[str]:
+    def _fresh(self, standing: Mapping[str, str], age_s: float, measured: bool) -> set[str]:
         """The ids up now and never told whose occurrence has not stood for its ``messages.stands_for`` in this run."""
         self._first = {k: was if (was := self._first.get(k)) and was[0] == key else (key, age_s)
                        for k, key in standing.items() if k not in self.told}
-        return {k for k, (_key, since_s) in self._first.items() if age_s - since_s < messages.stands_for(k).total_seconds()}
+        return {k for k, left_s in self._left(age_s).items()
+                if left_s > 0 or not measured and messages.row_of(k).kind == "event" and messages.stands_for(k)}
+
+    def _left(self, age_s: float) -> dict[str, float]:
+        """How much longer each id not told yet has to stand, s."""
+        return {k: messages.stands_for(k).total_seconds() - (age_s - since_s) for k, (_key, since_s) in self._first.items()}
+
+    def next_s(self, age_s: float) -> float | None:
+        """In how many seconds the next notice has stood long enough, None where none waits."""
+        return min((s for k, s in self._left(age_s).items() if s > 0 and messages.row_of(k).kind == "notice"), default=None)
 
     def _over(self, oid: str, age_s: float, answered: Container[str]) -> bool:
         """Whether an occurrence that is not up has ended: it was up in this run, or was not found again ``SETTLE_S`` into
@@ -465,6 +476,8 @@ class Notifier:
         self._seen: dict[str, dict[str, Occurrence]] = {}
         #: whether an automation can hear a message yet (:func:`once_heard`)
         self.heard = False
+        #: ends the wait of :meth:`_wake_later`
+        self._unwake: Callable[[], None] | None = None
 
     async def async_load(self) -> None:
         # A bad store only costs a repeat; one that is not a mapping is a bad store.
@@ -539,23 +552,40 @@ class Notifier:
         issues.set_issue(self._hass, ISSUE_HOUSE_COLD, self._cold.standing and bool(self._cold.readings), entry_id=self._entry_id,
                          placeholders={"name": self._title, "room": f"{room:.1f}"})
 
-    def tell(self) -> None:
-        """Fire what the table says is due now; until an automation can hear it, nothing is fired and nothing marked told."""
+    def tell(self, measured: bool = False) -> None:
+        """Fire what the table says is due now; until an automation can hear it, nothing is fired and nothing marked told.
+
+        ``measured``: a cycle has just succeeded.
+        """
         if not self.heard:
             return
-        now = dt_util.utcnow()
+        now, age_s = dt_util.utcnow(), time.monotonic() - self._born
         urging = (ISSUE_HOUSE_COLD,) if cold_watch.measured(self._cold, now) else ()
-        new, changed = self._outbox.sync(self._standing(), now, time.monotonic() - self._born, self._seen, urging)
+        new, changed = self._outbox.sync(self._standing(), now, age_s, self._seen, urging, measured)
         for message in new:
             self._hass.bus.async_fire(EVENT_MESSAGE, dict(self._message(message)))
         if changed:
             self._spawn(self._async_save())
+        self._wake_later(self._outbox.next_s(age_s))
+
+    def _wake_later(self, wait_s: float | None) -> None:
+        """Look again when the next notice is due: no listener is called while one update after another fails."""
+        self.rest()
+        if wait_s is not None:
+            self._unwake = async_call_later(self._hass, wait_s, callback(lambda _now: self.tell()))
+
+    def rest(self) -> None:
+        """Wait for nothing any more."""
+        if self._unwake is not None:
+            self._unwake()
+            self._unwake = None
 
     async def async_begin(self, entry: HeatPumpOptimizerConfigEntry) -> None:
         """Load the texts, listen to Repairs, and tell from when an automation can hear it; all of it ends with ``entry``."""
         for category in ("issues", "exceptions"):
             await async_get_translations(self._hass, self._hass.config.language, category, {DOMAIN})
         _NOTIFIERS[entry] = self
+        entry.async_on_unload(self.rest)  # the last to end: what the others do can still start a wait
         entry.async_on_unload(self._hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, self.on_registry))
         once_heard(self._hass, entry, self.start_telling)
 
@@ -639,7 +669,7 @@ async def async_setup_notifier(
         if coordinator.data is not None:
             notifier.handle(coordinator.data)
             notifier.watch_cold(coordinator.data, coordinator.effective_config, *coordinator.measured_beside_floor(dt_util.now()))
-        notifier.tell()
+        notifier.tell(coordinator.last_update_success)
 
     entry.async_on_unload(coordinator.async_add_listener(_on_update))
     await notifier.async_begin(entry)
