@@ -504,10 +504,16 @@ Off), Slab Temperature, Upper Floor (floor heating on both floors; the model's
 estimate, disabled by default since no probe reads it), and the Second Heat Source Status sensor with the Second Heat Source and Second
 Heat Source Manual Control switches (a hybrid second heat source).
 
-An entity that is off because its input is missing is turned on when you add
-the input in Options; about half a minute later Home Assistant reloads the
-integration once more for it. One you turned off yourself stays off, and none is
-turned on where you switched off *Enable newly added entities* for the integration.
+Some entities are disabled only until what they need is set up, and are turned on
+when you set it up in Options: Lower Floor Temperature, Floor Heating Return
+Temperature, Slab Temperature (Estimated), Buffer Tank Temperature, DHW
+Temperature, DHW Mixed Water, Heat-Curve Displace, Heat-Curve Effective Displace
+and Valve Target Recommendation, and, when you add a hot water tank, the sensors
+and switches named below as disabled without one. About half a minute later Home
+Assistant reloads the integration once more for them. Every other entity that is
+disabled by default stays off until you enable it. One you turned off yourself
+stays off, and none is turned on where you switched off *Enable newly added
+entities* for the integration.
 Twenty of the entities below (nineteen sensors and the wood binary sensor) are disabled by default because the ordinary install
 cannot light them. They cover optional probes and meters, the capacity tariff, PV, the
 wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor

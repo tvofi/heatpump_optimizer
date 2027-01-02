@@ -16066,8 +16066,10 @@ _sg_last = _sg_all["sensor.heat_pump_optimizer_last_optimization"].extra_state_a
 _sg_kept = ("plan_kind", "setup_topology", "day_start_hour", "comfort_temp_day", "dhw_windows_spec", "manual_plan_window_hours")
 R.check(
     "#5141: the plan sensors then read 'no plan' with the house's settings still on them for the card, the climate shows no "
-    "saving, the wood advice and the solar surplus are unavailable, and Last Optimization carries the verdict and its limit",
+    "saving, the wood advice, the wood comparison and the solar surplus are unavailable, and Last Optimization carries the "
+    "verdict and its limit",
     not any(_sg_all[f"sensor.heat_pump_optimizer_{k}"].available for k in ("wood_burn_advisor", "solar_surplus_forecast"))
+    and not _sg_all["binary_sensor.heat_pump_optimizer_wood_cheaper"].available
     and _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
     and _sg_attrs["active_now"] is True
     and _sg_all["sensor.heat_pump_optimizer_plan_dhw_heating"].extra_state_attributes["active_now"] is False
@@ -16124,6 +16126,15 @@ R.check(
     "#5141: with no plan made since the start, as after a restart in Off, the plan's sensors are unavailable too",
     not any(_sg_none[f"sensor.heat_pump_optimizer_{k}"][0] for k in
             ("dhw_heating_cost", "cost_predicted", "optimization_schedule_steps", "predictive_optimization_insight")),
+)
+_sg_advisor = _sg_all["sensor.heat_pump_optimizer_dhw_setpoint_advisor"]
+_sg_advice = []
+for _sg_rec in (None, 48.0):
+    _sg_published({**_sg_full, "plan_stale": False, "dhw_advisor": {"recommended_setpoint": _sg_rec}})
+    _sg_advice.append((_sg_advisor.available, _sg_advisor._missing()))
+R.check(
+    "#5130: the hot-water setpoint advisor waits for its first recommendation; null: with one it waits for nothing",
+    _sg_advice == [(False, "dhw_recommendation"), (True, None)], f"{_sg_advice}",
 )
 _sg_published({**_sg_full, "plan_stale": False})
 R.check(
@@ -16183,6 +16194,7 @@ R.check(
     [_sg_mv.recommend_target(c).target for c in (20.5, 23.0)] == [20.5, 23.0]
     and _sg_mv.recommend_target(20.5).reason == _sg_mv.recommend_target(23.0).reason, "",
 )
+
 
 R.section("D1-s2-71 (#5143): the savers that wait for the startup read")
 # D1-s2-71 (#5143): the sibling savers of D1-s2-52. Each seeds its store, then

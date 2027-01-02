@@ -13253,7 +13253,7 @@ const STOCK_THEMES = {
     // reading is this install's own probe or none; a foreign value is never
     // read, asked for or drawn; the past DHW channels follow the DHW plan.
     // A probe mapped on an install without hot water is the user-enabled
-    // sensor DHWEntityMixin keeps unavailable.
+    // sensor the HOT_WATER gate keeps unavailable.
     const FOREIGN = "sensor.vp_dhw_temperature";
     const temp = { device_class: "temperature", unit_of_measurement: "°C" };
     const pts = (c, key) => {

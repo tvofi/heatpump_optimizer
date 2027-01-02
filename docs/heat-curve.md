@@ -135,9 +135,9 @@ They bound both the plan and every override, including the peak guard's.
 
 Two sensors report the displace, whichever way it goes out. Both follow the MQTT topics and the entity: with none stored they are
 **unavailable and disabled by default**. Setting one up on the **Heat curve
-control** options page turns them on, unless you turned them off yourself. With
-only a state topic, the effective displace alone shows: what the controller
-reports. Both are **diagnostic**, so they sit with the other advisories there.
+control** options page turns them on, unless you turned them off yourself or
+switched off *Enable newly added entities* for the integration. With only a state
+topic, the effective displace alone shows: what the controller reports. Both are **diagnostic**, so they sit with the other advisories there.
 
 | Sensor | Unit | What it shows |
 |---|---|---|
