@@ -10,7 +10,8 @@ that scores best under the new ask. It takes about half the time of a whole solv
 
 SURE (:func:`sure`). So a quick answer says whether it can be shown. It is not sure where the rooms' plan did not move
 (nothing tells an ask that changes nothing from a search that got stuck), where two descents end at nearly the same score with
-plans that buy different amounts, and where a room stays under the floor asked for. A whole solve follows either way.
+plans that buy different amounts, and where a room stays under the floor asked for. The solver adds the ones it alone knows.
+A whole solve follows either way.
 """
 from __future__ import annotations
 

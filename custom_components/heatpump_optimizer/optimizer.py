@@ -4641,7 +4641,7 @@ class HeatPumpOptimizer:
         result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
 
         if quick:
-            result.sure = not inputs.asked or self._sure(in_hand, result, temp_min_bounds, meter)
+            result.sure = not inputs.asked or self._sure(in_hand, result, temp_min_bounds, meter, series.second_source)
 
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
@@ -4989,12 +4989,16 @@ class HeatPumpOptimizer:
         _LOGGER.debug("Valve hold schedule adopted: objective %.3f -> %.3f", result.objective_value, candidate.objective_value)
         return candidate, schedule
 
-    def _sure(self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work) -> bool:
-        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget."""
+    def _sure(
+        self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work, source: SecondSource | None,
+    ) -> bool:
+        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget,
+        nor one beside a priced second ``source``: where the search starts decides which of the two heats, and nothing in the answer
+        tells a wrong choice (0.9 K off with a tank of 750 l, 8.9 a day with 60 l)."""
         params, heating = self.model.params, np.asarray(result.power_schedule)
         short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
         coldest = np.min(room_tracks(result, params), axis=0)[1:]
-        return not (_failed(result.status) or meter.dropped) and sure(in_hand, heating, coldest, short_k, meter.searches)
+        return source is None and not (_failed(result.status) or meter.dropped) and sure(in_hand, heating, coldest, short_k, meter.searches)
 
     def _tighten_buffer_caps(
         self,

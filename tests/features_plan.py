@@ -4513,8 +4513,8 @@ def _cc_solve(cap=_CC_CAP, *, dhw=True, clamp=True, pmin=_CC_PMIN, two_zone=Fals
 
     def repair(weather_, init, result, power_caps, *a):
         *a, solve = a
-        def solved(starts):
-            got = solve(starts)
+        def solved(starts, few):
+            got = solve(starts, few)
             got.objective_value -= again_less
             seen.setdefault("again", []).append(got)
             seen.setdefault("caps", []).append(np.array(power_caps, dtype=float))

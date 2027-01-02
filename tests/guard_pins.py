@@ -20197,10 +20197,10 @@ def _r13_quick_solve_pins() -> dict:
             plan, targets = opt._with_hold_schedule(now, None, None, lambda valve_targets: calls.append(valve_targets) or SimpleNamespace(objective_value=other))
         return plan.objective_value, targets, list(calls)
 
-    def judged(status="optimal", dropped=(), moved=True):
+    def judged(status="optimal", dropped=(), moved=True, source=None):
         meter = SimpleNamespace(dropped=dropped, searches=())
         made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
-        return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter)
+        return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source)
 
     def gaps(track, floor, n):
         return om._floor_gaps(SimpleNamespace(sensor_trajectory=lambda _two: track), False, np.array(floor), n).tolist()
@@ -20246,8 +20246,8 @@ def _r13_quick_solve_pins() -> dict:
         "a held schedule is solved and ships only where it ranks lower; none is tried without one, without a store or after a broken solve": (
             held(5.0, 4.0) == (4.0, "held", ["held"]) and held(5.0, 6.0) == (5.0, None, ["held"]) and held(5.0, 4.0, None) == (5.0, None, [])
             and held(5.0, 4.0, can=False) == (5.0, None, []) and held(np.inf, 4.0) == (np.inf, None, [])),
-        "a quick answer is sure only where its solve ended well and dropped nothing": (
-            [judged(), judged("failed (x)"), judged(dropped={"starts": 1}), judged(moved=False)] == [True, False, False, False]),
+        "a quick answer is sure only where its solve ended well, dropped nothing and had no second source to choose": (
+            [judged(), judged("failed (x)"), judged(dropped={"starts": 1}), judged(moved=False), judged(source="gas")] == [True, False, False, False, False]),
         "a plan's gaps under its floor leave the state it opens at out, and read as far as both go": (
             gaps([0.0, 20.0, 18.0], [19.0, 19.0], 2) == [-1.0, 1.0] and gaps([20.0, 18.0], [19.0, 19.0], 2) == [-1.0, 1.0] and gaps([0.0, 20.0, 18.0], [19.0], 2) == [-1.0]),
     }
