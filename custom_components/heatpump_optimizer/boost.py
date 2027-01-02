@@ -28,7 +28,7 @@ from functools import partial
 from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Protocol
+from typing import Any, NamedTuple, Protocol
 from weakref import WeakKeyDictionary
 
 from .store import QuarantiningStore, load_mapping, save_held
@@ -36,7 +36,7 @@ from .store_schema import admitted
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import away as away_mode, solve_gate, work
+from . import away as away_mode, ceilings, solve_gate, work
 from . import hybrid_source
 from . import room_source
 from .drift import utc_elapsed_seconds, utc_shift
@@ -56,7 +56,7 @@ from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .zone_solver import widened_floor
 from .entity import has_hot_water
-from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
+from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_IDLE_FUSE, REASON_LEGIONELLA
 
 BOOST_STORE_VERSION = 1
 #: The switch's boost length, and the length of a boost stored without one.
@@ -143,6 +143,24 @@ CHANNEL_SPACE = "space"
 CHANNELS = (CHANNEL_DHW, CHANNEL_SPACE)
 
 
+class FuseRoom(NamedTuple):
+    """What the main fuse leaves the pump in this cycle, kW (``None``: no fuse guard), beside the pump's own lowest level.
+
+    A boost, the Comfort mode and an experiment draw what a person or the code chose, not what a plan was bounded
+    to, so each is held to this. Under the lowest level no draw fits: what was asked waits, and runs when there is room.
+    """
+
+    left_kw: float | None = None
+    lowest_kw: float = 0.0
+
+    @property
+    def full(self) -> bool:
+        return self.left_kw is not None and self.left_kw < self.lowest_kw - ceilings.LEVEL_SLACK_KW
+
+    def held(self, kw: float) -> float:
+        return kw if self.left_kw is None else min(kw, self.left_kw)
+
+
 @dataclass(frozen=True)
 class BoostOverlay:
     """The numbers the overlay prices its channels with (#1739).
@@ -157,6 +175,7 @@ class BoostOverlay:
     max_temp: float
     ecl_max: float
     ecl_min: float | None = None
+    fuse: FuseRoom = FuseRoom()
 
 
 class _BoostCoord(Protocol):
@@ -212,6 +231,8 @@ class BoostState:
     #: #3862: the user's "External heat block override" switch. Persisted, no
     #: timeout; ``external_heat.blocking`` applies it.
     ignore_extheat_block: bool = False
+    #: What the main fuse leaves, set by ``apply`` each cycle: a boost it leaves no level waits (:meth:`running`). Never persisted.
+    fuse: FuseRoom = FuseRoom()
     #: An end lay past its own length from the clock and was shortened: what
     #: is held is no longer what the store holds (#4481). Never persisted.
     held_to_length: bool = False
@@ -284,6 +305,10 @@ class BoostState:
     def active(self, channel: str, now: datetime) -> bool:
         end = self.until.get(channel)
         return end is not None and utc_elapsed_seconds(end, now) > 0
+
+    def running(self, channel: str, now: datetime) -> bool:
+        """:meth:`active`, and not waiting for room under the main fuse: what the pump is told to do."""
+        return not self.fuse.full and self.active(channel, now)
 
     def block_active(self, channel: str, now: datetime) -> bool:
         end = self.blocked.get(channel)
@@ -543,7 +568,7 @@ def space_boost_active(coord: Any, now: datetime | None = None) -> bool:
     (``space_learning_frozen``) additionally covers the plant-state
     divergence the overlay leaves behind.
     """
-    return _mode_live(coord) or held_for(coord).active(CHANNEL_SPACE, now or dt_util.now())
+    return _mode_live(coord) or held_for(coord).running(CHANNEL_SPACE, now or dt_util.now())
 
 
 def _mode_live(coord: Any) -> bool:
@@ -646,17 +671,26 @@ def overlay(
     The anti-legionella cycle is the one cause that survives: the observer in
     ``legionella.py`` reads ``dhw_reason`` to know the cycle is running and to
     credit it, and a user boost does not stop it.
+
+    A boost is held to what the main fuse leaves, and waits where that is no level: the plan's action stands,
+    which is bounded by the same fuse, and an idle channel says why.
     """
-    if CHANNEL_SPACE in held.until:
+    nameplate, max_power = max_power, held.fuse.held(max_power)
+    if held.fuse.full:
+        if CHANNEL_SPACE in held.until and not action.get("power"):
+            action["space_reason"] = REASON_IDLE_FUSE
+        if CHANNEL_DHW in held.until and not action.get("dhw_power") and action.get("dhw_reason") != REASON_LEGIONELLA:
+            action["dhw_reason"] = REASON_IDLE_FUSE
+    if CHANNEL_SPACE in held.until and not held.fuse.full:
         action["power"] = max_power
         action["setpoint"] = max_temp
         action["mode"] = "boost"
-        action["power_normalized"] = 1.0
+        action["power_normalized"] = max_power / nameplate if max_power < nameplate else 1.0
         action["heat_pump_on"] = True
         action["displace_value"] = ecl_max
         action["boost_space"] = True
         action["space_reason"] = REASON_BOOST
-    if CHANNEL_DHW in held.until:
+    if CHANNEL_DHW in held.until and not held.fuse.full:
         action["dhw_power"] = max(0.1, max_power * 0.8)
         action["dhw_heating_active"] = True
         action["heat_pump_on"] = True
@@ -668,6 +702,17 @@ def overlay(
         if action.get("mode") in (None, "off", "idle"):
             action["mode"] = "hot_water"
     _zero_blocked(action, held, ecl_min)
+
+
+def within_fuse(row: dict[str, Any], room: FuseRoom, p_max: float, ecl_min: float) -> dict[str, Any]:
+    """Comfort's or Boost's fixed ``row`` held to what the main fuse leaves, on a pump of ``p_max`` kW; off where that is no level."""
+    if room.full:
+        return {**row, "mode": "idle", "power_normalized": 0.0, "heat_pump_on": False, "dhw_power": 0.0, "dhw_heating_active": False,
+                "displace_value": ecl_min, "space_reason": REASON_IDLE_FUSE, "dhw_reason": REASON_IDLE_FUSE}
+    held = {"power_normalized": room.held(p_max * row["power_normalized"]) / p_max} if room.left_kw is not None else {}
+    if room.left_kw is not None and row.get("dhw_power"):
+        held["dhw_power"] = room.held(row["dhw_power"])
+    return {**row, **held}
 
 
 def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:
@@ -731,6 +776,7 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     now = dt_util.now()
     held = held_for(coord)
     tail = held.space_settle_until
+    held.fuse = specs.fuse
     held.expire(now)
     if not has_hot_water(coord):
         # No tank to heat: a DHW boost or block set or restored anyway is

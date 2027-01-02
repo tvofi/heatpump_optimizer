@@ -253,7 +253,7 @@ def _exempt(inp: ArbiterInputs, boosts: BoostState, now: datetime) -> str | None
         return "plan_off"
     if inp.plan is None or step_duty(inp.plan, now) != "space":
         return "duty"
-    if boosts.active(CHANNEL_SPACE, now) or boosts.active(CHANNEL_DHW, now):
+    if boosts.running(CHANNEL_SPACE, now) or boosts.running(CHANNEL_DHW, now):
         return "boost"
     if inp.disinfecting:
         return "disinfecting"

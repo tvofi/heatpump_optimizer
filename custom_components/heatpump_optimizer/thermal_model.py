@@ -2550,17 +2550,21 @@ def dew_point_for_pressure(vapor_pressure_hpa: float) -> float:
     return 243.12 * ln / (17.62 - ln)
 
 
+def vapor_pressure(room_temp_c: float, rh_percent: float) -> float:
+    """The moisture of air at ``rh_percent``, hPa."""
+    rh = min(max(rh_percent, 0.0), 100.0) / 100.0
+    return rh * saturation_vapor_pressure(room_temp_c)
+
+
 def mold_safe_room_floor(
-    room_temp_c: float,
-    indoor_rh_percent: float,
+    e: float,
     outdoor_temp_c: float,
     frsi: float,
     surface_rh_limit: float = 0.8,
 ) -> float:
     """Lowest room temperature keeping the worst surface under mold RH (#54).
 
-    The indoor vapour pressure is taken from the measured room state and
-    held constant — cooling the room does not remove moisture. The worst
+    The indoor vapour pressure ``e``, hPa, is held constant — cooling the room does not remove moisture. The worst
     surface sits at ``T_out + fRsi (T_room − T_out)``; its RH stays under
     the limit iff the surface stays above the dew point of
     ``e / limit``, which inverts to a closed-form floor on the room:
@@ -2571,8 +2575,6 @@ def mold_safe_room_floor(
     the guard exists for.
     """
     frsi = min(max(frsi, 0.3), 0.98)
-    rh = min(max(indoor_rh_percent, 0.0), 100.0) / 100.0
-    e = rh * saturation_vapor_pressure(room_temp_c)
     if e <= 1e-9:
         return -100.0  # bone-dry air: no floor at all
     t_surface_min = dew_point_for_pressure(e / max(surface_rh_limit, 0.05))

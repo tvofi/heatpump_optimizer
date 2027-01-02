@@ -1819,7 +1819,7 @@ def step_detached(
     return vars(experiment), override
 
 
-def hold_reason(signals: Any, frozen: str | None, config: Any, now: datetime) -> str | None:
+def hold_reason(signals: Any, frozen: str | None, config: Any, now: datetime, limit_kw: float | None = None) -> str | None:
     """Why a started or armed experiment stands down this cycle, or ``None``.
 
     #1523: the experiment is a heat-loss learner, so it stands down on the
@@ -1827,10 +1827,13 @@ def hold_reason(signals: Any, frozen: str | None, config: Any, now: datetime) ->
     window, an unusable or unconfigured room or outdoor reading) and on a mode
     that cannot heat. The room half is ``learner_room_unread``. R10-CEILING-PROBE:
     and in a quiet window, whose override the experiment would not honour.
-    ``config`` is ``None`` for a host that cannot show its entry.
+    ``config`` is ``None`` for a host that cannot show its entry. ``limit_kw`` is another automation's
+    limit on the pump, which an experiment's draw would pass.
     """
     if signals.space_blocked:
         return f"heat pump mode {signals.mode.label} cannot heat the house"
+    if limit_kw is not None:
+        return "another automation limits the heat pump's power"
     return frozen or learner_room_unread(config) or quiet_windows.quiet_reason(config or {}, now)
 
 

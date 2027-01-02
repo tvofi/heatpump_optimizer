@@ -224,6 +224,8 @@ class EntryConfig(Mapping[str, Any]):
     holiday_calendar_entity: str | None = _entity_slot()
     house_power_entity: str | None = _entity_slot()
     indoor_humidity_entity: str | None = _entity_slot()
+    indoor_humidity_temp_entity: str | None = _entity_slot()
+    power_limit_entity: str | None = _entity_slot()
     indoor_temp_entity: str | None = _entity_slot()
     lower_floor_temp_entity: str | None = _entity_slot()
     mixing_valve_write_entity: str | None = _entity_slot()
