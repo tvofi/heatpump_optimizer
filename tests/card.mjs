@@ -21181,6 +21181,7 @@ print(json.dumps({
             "one from the tank": house("valve_upper_direct_slab", [D, S]), "one and an unheated": house("valve_upper_direct_slab", [D, S, "none"]),
             "one of four from the tank": house("valve_upper_direct_slab", [S, D, D, D], **{c.CONF_BUFFER_TANK_VOLUME: 750.0}), "thirty-two": house("two_tank_4way", [S, D] * 16, **full)},
   "floors": house("single_tank_valve", [], **{c.CONF_TWO_ZONE_MODE: "on"}),
+  "four_way": {l: topology.describe_setup({**full, c.CONF_DHW_ENABLED: True, c.CONF_TOPOLOGY_LAYOUT: "two_tank_4way", c.CONF_MIXING_VALVE_MODE: "manual"}, l) for l in ("da", "de", "en", "fi", "nb", "sv")},
   "full": {l: topology.describe_setup({**full, c.CONF_DHW_ENABLED: True}, l) for l in ("da", "de", "en", "fi", "nb", "sv")},
 }))`], { cwd: path.join(testsDir, ".."), encoding: "utf8", maxBuffer: 1 << 28 }));
 
@@ -21264,7 +21265,7 @@ print(json.dumps({
 
   // The canvas of a 320 px phone: a title's lines, and all its words.
   const titles = [];
-  for (const [lang, topo] of Object.entries(houses.full)) {
+  for (const [lang, topo] of Object.entries(houses.four_way)) {
     vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
     const d = draw(topo, 259), unfit = (t) => width(t, 13, true) > d.boxes[0].w - 24;
     for (const m of d.html.matchAll(/<text class="setup-title"[^>]*>([\s\S]*?)<\/text>/g)) {
