@@ -1428,7 +1428,7 @@ def _r12_arbiter():
     hold_wish(held, "space", now + timedelta(hours=1))
     out.append(_r12_arb._planned_duty(coord, inp, now))
     due = SimpleNamespace(data={"dhw_legionella_due_in_hours": 1.0})
-    snap = SimpleNamespace(disinfecting=False, state=None, params=None)
+    snap = SimpleNamespace(disinfecting=False, reading_ok=lambda _key: True, state=None, params=None)
     out.append(_r12_boost._dhw_floor(due, snap, now))
     out.append(_r12_boost._dhw_floor(due, SimpleNamespace(cycle_refused=True, **vars(snap)), now))
     return out

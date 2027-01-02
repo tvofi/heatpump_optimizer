@@ -5546,7 +5546,7 @@ def _as_cold(temp, combi):
         dhw_enabled=True, dhw_min_temp=45.0, dhw_demand_windows=_as_windows("00:00-23:59"), dhw_schedule_enabled=True,
         dhw_store=_AsStore(volume_l=200.0, ua_kw_per_c=0.002, capacity_kwh_per_c=0.23, charge_max_temp=60.0,
                            rating_max_temp=60.0, effectiveness=0.8 if combi else 1.0, inlet_c=10.0))
-    snap = SimpleNamespace(disinfecting=False, params=params, state=SimpleNamespace(dhw_temperature=temp), plan=None)
+    snap = SimpleNamespace(disinfecting=False, reading_ok=lambda _key: True, params=params, state=SimpleNamespace(dhw_temperature=temp), plan=None)
     host = SimpleNamespace(_outage_dhw_until=_R11AR_T0 + timedelta(hours=1), _thermal_params=params, _current_state=snap.state)
     return (_as_sh.tank_reason(snap) is not None, _ca_boost._dhw_floor(SimpleNamespace(), snap, _R11AR_T0) is not None,
             not Coord._outage_dhw_hold(host, _R11AR_T0))
