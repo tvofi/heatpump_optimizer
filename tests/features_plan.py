@@ -1483,7 +1483,7 @@ def _ml_around(engaged, resolved):
         setattr(_dsp_om, n, fake)
     _ds_legs.serve_solved = lambda space, bounds, dhw, floor, rule, around: (around(np.array([1.0]), bounds), bounds)
     try:
-        space = _dsp_om._served_space(None, np.zeros(1), ([(0.0, 5.0)], "objective", "batch", None), np.zeros(1), 300)[0]
+        space = _dsp_om._served_space(SimpleNamespace(config=_DspCfg()), np.zeros(1), ([(0.0, 5.0)], "objective", "batch", None), np.zeros(1), 300)[0]
     finally:
         _ds_legs.serve_solved = serve
         for n, real in zip(names, kept):
