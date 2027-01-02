@@ -1,0 +1,143 @@
+== C: pairs of raw heads
+PAIR R13-SYSID-ONE-FIT x R13-SEAM-NOTICES: tests/entities.py 
+PAIR R13-SYSID-ONE-FIT x R13-MESSAGE-PATH: tests/entities.py 
+PAIR R13-SYSID-ONE-FIT x R13-COMFORT-MONEY: tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-COP-LEARNER: tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-LEARNER-LAWS: tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-SEAM-STEP-KERNEL: tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-ONE-ENGINE-END: custom_components/heatpump_optimizer/sysid.py 
+PAIR R13-SYSID-ONE-FIT x R13-NUMBER-DOOR: tests/guard_pins.py 
+PAIR R13-SYSID-ONE-FIT x R13-SEAM-LEARN-EVIDENCE: tests/entities.py tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/emitters.py custom_components/heatpump_optimizer/valve_store.py tests/entities.py tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/valve_store.py tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-SEAM-SPEED: tests/features_model.py 
+PAIR R13-SYSID-ONE-FIT x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/valve_store.py tests/features_model.py tests/golden/claimed_drift.txt 
+PAIR R13-SEAM-NOTICES x R13-MESSAGE-PATH: tests/features_surface.py tests/hastub/homeassistant/helpers/issue_registry.py 
+PAIR R13-SEAM-NOTICES x R13-DAY-RECORD: custom_components/heatpump_optimizer/__init__.py 
+PAIR R13-SEAM-NOTICES x R13-LEARNER-LAWS: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-STEP-KERNEL: tests/entities.py 
+PAIR R13-SEAM-NOTICES x R13-ONE-ENGINE-END: tests/entities.py 
+PAIR R13-SEAM-NOTICES x R13-NUMBER-DOOR: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/notifier.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-READINGS: custom_components/heatpump_optimizer/pump_arbiter.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-ENTITIES: tests/golden/claimed_drift.txt tests/golden/coord_grid_fee.json tests/golden/coord_minimal.json tests/golden/coord_pv_forecast_sensor.json tests/golden/coord_two_zone.json 
+PAIR R13-SEAM-NOTICES x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/coordinator.py tests/entities.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/pump_signals.py tests/dst_checks.py tests/features.py tests/features_cycle.py tests/features_plan.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/__init__.py custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-WRITE-DOOR: custom_components/heatpump_optimizer/pump_arbiter.py custom_components/heatpump_optimizer/repairs.py 
+PAIR R13-SEAM-NOTICES x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py tests/entities.py tests/features_model.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-SPEED: tests/entities.py 
+PAIR R13-SEAM-NOTICES x R13-SEAM-HOLD-LEDGER: custom_components/heatpump_optimizer/fault_hold.py custom_components/heatpump_optimizer/pump_arbiter.py custom_components/heatpump_optimizer/repairs.py tests/mutation_ledger/killed_by/fault_hold.py/holding.RETURN_DEL.06951d7b.json 
+PAIR R13-MESSAGE-PATH x R13-DAY-RECORD: custom_components/heatpump_optimizer/__init__.py tests/features_surface.py 
+PAIR R13-MESSAGE-PATH x R13-LEARNER-LAWS: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-STEP-KERNEL: tests/entities.py tests/features_surface.py 
+PAIR R13-MESSAGE-PATH x R13-ONE-ENGINE-END: tests/entities.py tests/features_surface.py 
+PAIR R13-MESSAGE-PATH x R13-NUMBER-DOOR: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/notifier.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-READINGS: custom_components/heatpump_optimizer/pump_arbiter.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-ENTITIES: tests/features_surface.py tests/golden/claimed_drift.txt tests/golden/coord_grid_fee.json tests/golden/coord_minimal.json tests/golden/coord_pv_forecast_sensor.json tests/golden/coord_two_zone.json 
+PAIR R13-MESSAGE-PATH x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/coordinator.py tests/entities.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/pump_signals.py tests/dst_checks.py tests/features.py tests/features_cycle.py tests/features_plan.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/__init__.py tests/features_surface.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-WRITE-DOOR: custom_components/heatpump_optimizer/pump_arbiter.py custom_components/heatpump_optimizer/repairs.py 
+PAIR R13-MESSAGE-PATH x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py tests/entities.py tests/features_model.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-SPEED: tests/entities.py tests/features_surface.py 
+PAIR R13-MESSAGE-PATH x R13-SEAM-HOLD-LEDGER: custom_components/heatpump_optimizer/fault_hold.py custom_components/heatpump_optimizer/pump_arbiter.py custom_components/heatpump_optimizer/repairs.py custom_components/heatpump_optimizer/store_schema.py tests/mutation_ledger/killed_by/fault_hold.py/holding.RETURN_DEL.06951d7b.json 
+PAIR R13-DAY-RECORD x R13-LEARNER-LAWS: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-DAY-RECORD x R13-SEAM-STEP-KERNEL: tests/features_surface.py 
+PAIR R13-DAY-RECORD x R13-ONE-ENGINE-END: tests/features_surface.py 
+PAIR R13-DAY-RECORD x R13-SEAM-READINGS: tests/debug_collect.py 
+PAIR R13-DAY-RECORD x R13-SEAM-ENTITIES: tests/features_surface.py 
+PAIR R13-DAY-RECORD x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-DAY-RECORD x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-DAY-RECORD x R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/__init__.py tests/debug_collect.py tests/features_surface.py 
+PAIR R13-DAY-RECORD x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-DAY-RECORD x R13-SEAM-SPEED: tests/features_surface.py 
+PAIR R13-DAY-RECORD x R13-SEAM-HOLD-LEDGER: README.md docs/architecture.md 
+PAIR R13-COMFORT-MONEY x R13-COP-LEARNER: tests/features_model.py 
+PAIR R13-COMFORT-MONEY x R13-LEARNER-LAWS: tests/features_model.py 
+PAIR R13-COMFORT-MONEY x R13-ONE-ENGINE-END: tests/features_model.py 
+PAIR R13-COMFORT-MONEY x R13-NUMBER-DOOR: custom_components/heatpump_optimizer/comfort_learning.py 
+PAIR R13-COMFORT-MONEY x R13-SEAM-LEARN-EVIDENCE: tests/features_model.py 
+PAIR R13-COMFORT-MONEY x R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-COMFORT-MONEY x R13-EMITTER-KNOWN: tests/features_model.py 
+STACKED R13-SEAM-SOLVE-RECORD contains R13-COMFORT-MONEY
+PAIR R13-COP-LEARNER x R13-LEARNER-LAWS: custom_components/heatpump_optimizer/thermal_learning.py tests/features_model.py 
+PAIR R13-COP-LEARNER x R13-ONE-ENGINE-END: tests/features_model.py 
+PAIR R13-COP-LEARNER x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/thermal_learning.py tests/features_model.py 
+PAIR R13-COP-LEARNER x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/thermal_learning.py tests/features_model.py 
+PAIR R13-COP-LEARNER x R13-SEAM-SOLVE-RECORD: tests/features_model.py 
+PAIR R13-COP-LEARNER x R13-SEAM-SPEED: custom_components/heatpump_optimizer/cop_law.py 
+PAIR R13-COP-LEARNER x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/thermal_model.py tests/features_model.py 
+PAIR R13-LEARNER-LAWS x R13-ONE-ENGINE-END: tests/features_model.py 
+PAIR R13-LEARNER-LAWS x R13-NUMBER-DOOR: custom_components/heatpump_optimizer/accuracy.py custom_components/heatpump_optimizer/curve_learning.py custom_components/heatpump_optimizer/draw_range.py custom_components/heatpump_optimizer/snapshots.py 
+STACKED R13-SEAM-LEARN-EVIDENCE contains R13-LEARNER-LAWS
+PAIR R13-LEARNER-LAWS x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-LEARNER-LAWS x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/accuracy.py custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/fabric_learning.py 
+PAIR R13-LEARNER-LAWS x R13-SEAM-SOLVE-RECORD: tests/features_model.py 
+PAIR R13-LEARNER-LAWS x R13-HOT-WATER-STEP: tests/features_model.py 
+STACKED R13-ONE-ENGINE-END contains R13-SEAM-STEP-KERNEL
+PAIR R13-SEAM-STEP-KERNEL x R13-NUMBER-DOOR: tests/guard_pins.py 
+PAIR R13-SEAM-STEP-KERNEL x R13-SEAM-ENTITIES: tests/features_surface.py 
+PAIR R13-SEAM-STEP-KERNEL x R13-SEAM-LEARN-EVIDENCE: tests/entities.py 
+PAIR R13-SEAM-STEP-KERNEL x R13-SEAM-FEEDS: tests/features_surface.py 
+PAIR R13-SEAM-STEP-KERNEL x R13-SEAM-LIFECYCLE: tests/features_surface.py 
+PAIR R13-SEAM-STEP-KERNEL x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/emitters.py custom_components/heatpump_optimizer/valve_store.py tests/entities.py tests/features_surface.py 
+PAIR R13-SEAM-STEP-KERNEL x R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/valve_store.py 
+STACKED R13-SEAM-SPEED contains R13-SEAM-STEP-KERNEL
+PAIR R13-SEAM-STEP-KERNEL x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/valve_store.py tests/golden/claimed_drift.txt 
+PAIR R13-ONE-ENGINE-END x R13-NUMBER-DOOR: tests/guard_pins.py 
+PAIR R13-ONE-ENGINE-END x R13-SEAM-ENTITIES: tests/features_surface.py 
+PAIR R13-ONE-ENGINE-END x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/zone_learning.py tests/entities.py tests/features_model.py 
+PAIR R13-ONE-ENGINE-END x R13-SEAM-FEEDS: tests/features_surface.py 
+PAIR R13-ONE-ENGINE-END x R13-SEAM-LIFECYCLE: tests/features_surface.py 
+PAIR R13-ONE-ENGINE-END x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/emitter_learning.py custom_components/heatpump_optimizer/emitters.py custom_components/heatpump_optimizer/valve_store.py custom_components/heatpump_optimizer/zone_learning.py tests/entities.py tests/features_model.py tests/features_surface.py 
+PAIR R13-ONE-ENGINE-END x R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/emitter_learning.py custom_components/heatpump_optimizer/valve_store.py tests/features_model.py 
+PAIR R13-ONE-ENGINE-END x R13-SEAM-SPEED: custom_components/heatpump_optimizer/thermal_model.py custom_components/heatpump_optimizer/zone_physics.py 
+PAIR R13-ONE-ENGINE-END x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/emitter_learning.py custom_components/heatpump_optimizer/thermal_model.py custom_components/heatpump_optimizer/valve_store.py tests/features_model.py tests/golden/claimed_drift.txt 
+PAIR R13-NUMBER-DOOR x R13-SEAM-READINGS: custom_components/heatpump_optimizer/defrost.py 
+PAIR R13-NUMBER-DOOR x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/accuracy.py custom_components/heatpump_optimizer/curve_learning.py custom_components/heatpump_optimizer/dhw_learning.py custom_components/heatpump_optimizer/draw_range.py custom_components/heatpump_optimizer/fabric_learning.py custom_components/heatpump_optimizer/snapshots.py custom_components/heatpump_optimizer/thermal_learning.py 
+PAIR R13-NUMBER-DOOR x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/diagnostics.py 
+PAIR R13-NUMBER-DOOR x R13-SEAM-WRITE-DOOR: custom_components/heatpump_optimizer/early_cutoff.py 
+PAIR R13-NUMBER-DOOR x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/accuracy.py custom_components/heatpump_optimizer/curve_learning.py custom_components/heatpump_optimizer/dhw_learning.py custom_components/heatpump_optimizer/draw_range.py custom_components/heatpump_optimizer/emitter_learning.py custom_components/heatpump_optimizer/fabric_learning.py custom_components/heatpump_optimizer/snapshots.py custom_components/heatpump_optimizer/thermal_learning.py tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.update_slab_from_return_temp.GUARD_OFF.2ae8bb11.json 
+PAIR R13-NUMBER-DOOR x R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/comfort_learning.py 
+PAIR R13-NUMBER-DOOR x R13-SEAM-SPEED: tests/guard_pins.py 
+PAIR R13-NUMBER-DOOR x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/comfort_learning.py 
+PAIR R13-NUMBER-DOOR x R13-SEAM-HOLD-LEDGER: custom_components/heatpump_optimizer/early_cutoff.py 
+PAIR R13-SEAM-READINGS x R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-READINGS x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py tests/features_inputs.py 
+PAIR R13-SEAM-READINGS x R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/debugger.py tests/debug_collect.py tests/mutation_ledger/killed_by/debugger.py/DebugCollector._async_history.GUARD_OFF.b2c5a82b.json tests/mutation_ledger/killed_by/debugger.py/DebugCollector.observe.GUARD_OFF.3fa0108b.json tests/mutation_ledger/killed_by/debugger.py/_async_history.GUARD_OFF.75df8042.json tests/replay.py tools/replay/home_download.py 
+PAIR R13-SEAM-READINGS x R13-SEAM-WRITE-DOOR: custom_components/heatpump_optimizer/freq_control.py custom_components/heatpump_optimizer/inputs.py custom_components/heatpump_optimizer/pump_arbiter.py 
+PAIR R13-SEAM-READINGS x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/slab_seed.py tests/features_model.py 
+PAIR R13-SEAM-READINGS x R13-SEAM-SPEED: tests/replay.py 
+PAIR R13-SEAM-READINGS x R13-SEAM-HOLD-LEDGER: custom_components/heatpump_optimizer/fault_hold.py custom_components/heatpump_optimizer/freq_control.py custom_components/heatpump_optimizer/inputs.py custom_components/heatpump_optimizer/pump_arbiter.py 
+PAIR R13-SEAM-ENTITIES x R13-SEAM-FEEDS: tests/features_surface.py 
+PAIR R13-SEAM-ENTITIES x R13-SEAM-LIFECYCLE: tests/features_surface.py 
+PAIR R13-SEAM-ENTITIES x R13-SEAM-WRITE-DOOR: tests/features_actuation.py 
+PAIR R13-SEAM-ENTITIES x R13-EMITTER-KNOWN: tests/features_surface.py tests/golden/claimed_drift.txt 
+PAIR R13-SEAM-ENTITIES x R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/sensor.py 
+PAIR R13-SEAM-ENTITIES x R13-SEAM-SPEED: tests/features_surface.py 
+PAIR R13-SEAM-ENTITIES x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/sensor.py 
+PAIR R13-SEAM-ENTITIES x R13-SEAM-HOLD-LEDGER: tests/features_actuation.py 
+PAIR R13-SEAM-LEARN-EVIDENCE x R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-LEARN-EVIDENCE x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/accuracy.py custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/fabric_learning.py docs/how-it-works.md tests/features_model.py tests/mutation_ledger/killed_by/price_model.py/_tibber_subscription.GUARD_OFF.4de95a4b.json tests/mutation_ledger/killed_by/thermal_model.py/ThermalModel.update_slab_from_return_temp.GUARD_OFF.2ae8bb11.json 
+PAIR R13-SEAM-LEARN-EVIDENCE x R13-SEAM-SOLVE-RECORD: tests/features_model.py 
+PAIR R13-SEAM-LEARN-EVIDENCE x R13-SEAM-SPEED: tests/entities.py 
+PAIR R13-SEAM-LEARN-EVIDENCE x R13-HOT-WATER-STEP: tests/features_model.py 
+PAIR R13-SOLVE-INPUTS x R13-SEAM-FEEDS: tests/features.py tests/features_cycle.py 
+PAIR R13-SOLVE-INPUTS x R13-SEAM-LIFECYCLE: tests/features_cycle.py 
+PAIR R13-SOLVE-INPUTS x R13-HOT-WATER-STEP: tests/features_cycle.py 
+PAIR R13-SEAM-FEEDS x R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-FEEDS x R13-SEAM-WRITE-DOOR: custom_components/heatpump_optimizer/circulation.py custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-FEEDS x R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-FEEDS x R13-SEAM-SPEED: tests/features_surface.py 
+PAIR R13-SEAM-FEEDS x R13-HOT-WATER-STEP: tests/features_cycle.py 
+PAIR R13-SEAM-FEEDS x R13-SEAM-HOLD-LEDGER: custom_components/heatpump_optimizer/circulation.py custom_components/heatpump_optimizer/coordinator.py 
+PAIR R13-SEAM-LIFECYCLE x R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/optimizer.py 
+PAIR R13-SEAM-LIFECYCLE x R13-SEAM-SPEED: tests/features_surface.py tests/replay.py 
+PAIR R13-SEAM-LIFECYCLE x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/optimizer.py 
+STACKED R13-SEAM-HOLD-LEDGER contains R13-SEAM-WRITE-DOOR
+PAIR R13-EMITTER-KNOWN x R13-SEAM-SOLVE-RECORD: tests/features_model.py 
+PAIR R13-EMITTER-KNOWN x R13-SEAM-SPEED: custom_components/heatpump_optimizer/emitters.py custom_components/heatpump_optimizer/valve_store.py tests/entities.py tests/features_surface.py 
+PAIR R13-EMITTER-KNOWN x R13-HOT-WATER-STEP: tests/features_model.py 
+PAIR R13-SEAM-SOLVE-RECORD x R13-SEAM-SPEED: custom_components/heatpump_optimizer/lockstep.py custom_components/heatpump_optimizer/optimizer.py custom_components/heatpump_optimizer/valve_store.py tests/features_plan.py tests/guard_pins.py tests/mutation_ledger/killed_by/valve_store.py/slab_at_rest.RETURN_DEL.cfc7185a.json 
+PAIR R13-SEAM-SPEED x R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/lockstep.py custom_components/heatpump_optimizer/optimizer.py custom_components/heatpump_optimizer/thermal_model.py custom_components/heatpump_optimizer/valve_store.py tests/features_plan.py tests/golden/claimed_drift.txt tests/guard_pins.py tests/mutation_ledger/killed_by/valve_store.py/slab_at_rest.RETURN_DEL.cfc7185a.json 
+done

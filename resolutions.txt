@@ -1,0 +1,181 @@
+R13-SEAM-NOTICES tests/entities.py:4782 KEPT-BOTH ours+11 theirs+20 | ours: # D7-s4-01 (#5406): two conductances in series, a * b / (a + b), whatever their names. / dict(fact="conductances_in_series", finding="D7-s4-01", match=_p2_match_series, / owners=["valve_store.py::through_slab", "emitters.py::in_series"], ... | theirs: # D12-s1-71: whether a disinfection cycle runs. Six readers added hot / # water to the answer themselves and six others did not. / dict(fact="disinfection_runs", finding="D12-s1-71", ...
+R13-MESSAGE-PATH tests/features_surface.py:13252 LEFT ours=1 base=1 theirs=1
+R13-MESSAGE-PATH tests/features_surface.py:13366 LEFT ours=3 base=2 theirs=2
+R13-MESSAGE-PATH tests/features_surface.py:13398 LEFT ours=1 base=1 theirs=1
+R13-MESSAGE-PATH tests/hastub/homeassistant/helpers/issue_registry.py:36 LEFT ours=4 base=3 theirs=5
+R13-MESSAGE-PATH tests/features_surface.py:13252 HAND text (ours=1 base=1 theirs=1 -> 1 lines): NOTICES 8->9 (one more way to keep), MESSAGE-PATH 8->7 (solve_shortened no longer kept by a writer): the count is 8; measure it, never add it
+R13-MESSAGE-PATH tests/features_surface.py:13360 HAND text (ours=3 base=2 theirs=2 -> 3 lines): NOTICES' three new writers and its reverted->refused rename kept; MESSAGE-PATH's removal of solve_shortened from the kept notices kept
+R13-MESSAGE-PATH tests/features_surface.py:13384 HAND text (ours=1 base=1 theirs=1 -> 1 lines): 8 +3 (NOTICES) -1 (MESSAGE-PATH) gives 10 slow notices; measure it
+R13-MESSAGE-PATH tests/hastub/homeassistant/helpers/issue_registry.py:36 HAND text (ours=4 base=3 theirs=5 -> 6 lines): the stub entry carries every field either side added: severity (NOTICES), translation_key (MESSAGE-PATH), active (both)
+R13-DAY-RECORD custom_components/heatpump_optimizer/__init__.py:459 LEFT ours=1 base=1 theirs=1
+R13-DAY-RECORD custom_components/heatpump_optimizer/__init__.py:476 LEFT ours=2 base=2 theirs=3
+R13-DAY-RECORD tests/features_surface.py:16692 KEPT-BOTH ours+641 theirs+396 | ours: # -- R13-MESSAGE-PATH (ADR-R13-011): one table of what the owner is told, and the cold ala / R.section("R13-MESSAGE-PATH: the message table, what is told once, and the cold alarm") / import asyncio as _mp_aio  # noqa: E402 ... | theirs: # --- R13-DAY-RECORD: what the pump did, quarter by quarter, for two weeks ----- / import contextlib  # noqa: E402 / import heatpump_optimizer.coordinator as _dyr_co  # noqa: E402 ...
+R13-DAY-RECORD custom_components/heatpump_optimizer/__init__.py:459 HAND text (ours=1 base=1 theirs=1 -> 1 lines): docstring names both: the day record (DAY-RECORD) and the entry's repairs (NOTICES)
+R13-DAY-RECORD custom_components/heatpump_optimizer/__init__.py:470 HAND text (ours=2 base=2 theirs=3 -> 3 lines): async_remove_entry: DAY-RECORD's loop forgets the day record too; NOTICES' issues.withdraw replaces setup_history.forget
+R13-COMFORT-MONEY tests/features_model.py:16948 KEPT-BOTH ours+165 theirs+49 | ours: # --------------------------------------------------------------------------- / # One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the / # steady house agree on, and what a second source may not cost the rooms. ... | theirs: R.section("#5184: a comfort weight from before the currency's own scale is restated once") / from heatpump_optimizer.comfort_learning import ComfortLearner as _CmLearner  # noqa: E402 / from heatpump_optimizer import comfort_learning as _cm_cl  # noqa: E402 ...
+R13-COP-LEARNER tests/features_model.py:16948 KEPT-BOTH ours+214 theirs+220 | ours: # --------------------------------------------------------------------------- / # One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the / # steady house agree on, and what a second source may not cost the rooms. ... | theirs: R.section("R13-COP-LEARNER: the efficiency is learned on the heat ask and asked at the sto / from heatpump_optimizer import accuracy as _cl_acc, draw_range as _cl_dr, plan_echo as _cl / from heatpump_optimizer import external_heat as _cl_eh  # noqa: E402 ...
+R13-LEARNER-LAWS custom_components/heatpump_optimizer/coordinator.py:285 LEFT ours=1 base=1 theirs=1
+R13-LEARNER-LAWS custom_components/heatpump_optimizer/coordinator.py:3833 KEPT-BOTH ours+1 theirs+2 | ours: await _best_effort_cycle_step(lambda: day_record.async_note_cycle(self, dt_util.now()), "D | theirs: await _best_effort_cycle_step(functools.partial(  # a sample only ``fold_coupling``, behin / self._learned.flow_bias.coupling.async_settle, functools.partial(_await_off_loop, self.has
+R13-LEARNER-LAWS custom_components/heatpump_optimizer/thermal_learning.py:30 LEFT ours=2 base=2 theirs=2
+R13-LEARNER-LAWS tests/features_model.py:16949 KEPT-BOTH ours+434 theirs+605 | ours: # --------------------------------------------------------------------------- / # One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the / # steady house agree on, and what a second source may not cost the rooms. ... | theirs: R.section("R13-LEARNER-LAWS: one running threshold, one floor, one standby decay, a day co / import asyncio as _ll_aio  # noqa: E402 / from dataclasses import replace as _ll_replace  # noqa: E402 ...
+R13-LEARNER-LAWS custom_components/heatpump_optimizer/coordinator.py:285 HAND text (ours=1 base=1 theirs=1 -> 1 lines): import line carries every name either side needs: age_seconds (joined so far) and opens_day, utc_elapsed_seconds (LEARNER-LAWS moved the latter from accuracy to drift)
+R13-LEARNER-LAWS custom_components/heatpump_optimizer/thermal_learning.py:30 HAND text (ours=2 base=2 theirs=2 -> 2 lines): COP-LEARNER's COP_REFUSED_OFF_ASK kept; utc_elapsed_seconds no longer imported from accuracy (LEARNER-LAWS moved it to drift)
+R13-SEAM-STEP-KERNEL tests/features_model.py:16949 LEFT ours=1040 base=107 theirs=0
+R13-SEAM-STEP-KERNEL tests/features_surface.py:16415 KEPT-BOTH ours+1318 theirs+115 | ours: R.section("D1-s2-71 (#5143): the savers that wait for the startup read") / # D1-s2-71 (#5143): the sibling savers of D1-s2-52. Each seeds its store, then / # restarts against a startup read held open and saves during it; the document ... | theirs: # --------------------------------------------------------------------------- / # One step kernel (R13-SEAM-STEP-KERNEL): what the step, its batch twin and the / # steady house agree on, and what a second source may not cost the rooms. ...
+R13-SEAM-STEP-KERNEL tests/features_model.py:16949 HAND drop-base (ours=1040 base=107 theirs=0 -> 933 lines): STEP-KERNEL moved its 107-line section out of features_model.py (to features_surface.py); the sections other branches appended after it are kept
+R13-ONE-ENGINE-END custom_components/heatpump_optimizer/sysid.py:452 LEFT ours=1 base=5 theirs=4
+R13-ONE-ENGINE-END tests/features_model.py:16945 KEPT-BOTH ours+932 theirs+81 | ours:  / from heatpump_optimizer import coordinator as _wx_co /  ... | theirs: R.section("R13-ONE-ENGINE-END: what is left of one engine") / from heatpump_optimizer import emitter_learning as _oz_el, emitters as _oz_em, learner_pro / from heatpump_optimizer import zone_groups as _oz_zg  # noqa: E402 ...
+R13-ONE-ENGINE-END custom_components/heatpump_optimizer/sysid.py:452 HAND ours (ours=1 base=5 theirs=4 -> 1 lines): SYSID-ONE-FIT's one sum over p.zones stands; ONE-ENGINE-END only inlined the local two_zone of the three-way branch that sum replaces
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/accuracy.py:531 LEFT ours=2 base=41 theirs=2
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/accuracy.py:680 KEPT-BOTH ours+30 theirs+25 | ours: def _stored_leads(raw: Any, parse: Callable[[Any], float]) -> dict[float, float]: / """A stored per-lead table; an entry with an unreadable lead or a figure / that is no finite number is dropped: a NaN sigma would reach the comfort ... | theirs: _Lead = TypeVar("_Lead", int, float) /  /  ...
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/comfort_learning.py:35 LEFT ours=1 base=1 theirs=1
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/comfort_learning.py:296 LEFT ours=7 base=6 theirs=3
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/coordinator.py:319 LEFT ours=1 base=2 theirs=2
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/curve_learning.py:36 LEFT ours=2 base=2 theirs=2
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/draw_range.py:45 LEFT ours=1 base=1 theirs=1
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/notifier.py:45 LEFT ours=4 base=3 theirs=3
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/snapshots.py:39 LEFT ours=2 base=2 theirs=2
+R13-NUMBER-DOOR tests/guard_pins.py:19272 KEPT-BOTH ours+173 theirs+512 | ours: def _r13_step_kernel_pins() -> dict[str, bool]: / """The one owner of a slab in series, of its rest and of a node's draw, at their edges: fi / from heatpump_optimizer import emitters as em, valve_store as vs, zone_groups as zg ... | theirs: def _nd_row(name, call, pairs) -> bool: / """Whether ``call`` gives each value of ``pairs`` what stands beside it, in value and type / wrong = [] ...
+
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/accuracy.py:531 HAND theirs (ours=2 base=41 theirs=2 -> 2 lines): TWO OWNERS: both sides extracted accuracy._stored_leads/_stored_pending from the same 41 inline lines under the same names, ours raising on a bad figure, NUMBER-DOOR's reading None through finite_float/stored_count; the number door's pair and its two call lines are kept, ours' pair dropped
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/accuracy.py:633 HAND undo of a KEPT-BOTH: ours' 30 lines (its own _stored_leads and the head of its _stored_pending) removed, the number door's pair stands alone
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/comfort_learning.py:35 HAND text (ours=1 base=1 theirs=1 -> 1 lines): import names of both sides
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/comfort_learning.py:290 HAND text (ours=7 base=6 theirs=3 -> 4 lines): COMFORT-MONEY's per_currency mark is read first, then the number door's readers replace the try block
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/coordinator.py:319 HAND text (ours=1 base=2 theirs=2 -> 1 lines): issue_registry import stays removed (no use left after NOTICES/MESSAGE-PATH), NUMBER-DOOR's coordinate added
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/curve_learning.py:36 HAND text (ours=2 base=2 theirs=2 -> 2 lines): import names of both sides: stored_count (NUMBER-DOOR), opens_day (LEARNER-LAWS)
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/snapshots.py:39 HAND text (ours=2 base=2 theirs=2 -> 2 lines): import names of both sides: stored_count (NUMBER-DOOR), opens_day (LEARNER-LAWS)
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/draw_range.py:45 HAND text (ours=1 base=1 theirs=1 -> 1 lines): import names of both sides
+R13-NUMBER-DOOR custom_components/heatpump_optimizer/notifier.py:45 HAND text (ours=4 base=3 theirs=3 -> 4 lines): the notifier's imports as NOTICES/MESSAGE-PATH left them, plus the number door's three readers; the two names neither side uses any more are gone
+R13-SEAM-READINGS custom_components/heatpump_optimizer/defrost.py:73 LEFT ours=1 base=1 theirs=1
+R13-SEAM-READINGS custom_components/heatpump_optimizer/defrost.py:398 LEFT ours=2 base=5 theirs=5
+R13-SEAM-READINGS custom_components/heatpump_optimizer/pump_arbiter.py:217 LEFT ours=1 base=1 theirs=1
+R13-SEAM-READINGS tests/debug_collect.py: LEFT kept-both does not parse ('(' was never closed (debug_collect.py, line 3866)); file untouched
+R13-SEAM-READINGS tests/debug_collect.py:3836 KEPT-BOTH ours+35 theirs+274 | ours: # R13-DAY-RECORD: two weeks of running and hot-water times tell when someone is home, so n / _DYR_MARK = {"day_record": "1111,2222,3333", "room_history": "4444,5555,6666"} /  ... | theirs: # -- R13-REPLAY-HOME: what the replay half keeps, and what it names ----------- / import logging  # noqa: E402 / import random  # noqa: E402 ...
+R13-SEAM-READINGS custom_components/heatpump_optimizer/defrost.py:73 HAND text (ours=1 base=1 theirs=1 -> 1 lines): import names of both sides: finite_float (NUMBER-DOOR), clamp (READINGS)
+R13-SEAM-READINGS custom_components/heatpump_optimizer/defrost.py:392 HAND text (ours=2 base=5 theirs=5 -> 2 lines): the number door's finite ratio and moved cell, clamped by READINGS' one clamp
+R13-SEAM-READINGS custom_components/heatpump_optimizer/pump_arbiter.py:217 HAND text (ours=1 base=1 theirs=1 -> 1 lines): import names of both sides: read_setpoints (joined so far), entry_reader (READINGS)
+R13-SEAM-READINGS tests/debug_collect.py:3836 HAND both-closed (ours=35 base=0 theirs=274 -> 311 lines): both appended a last check before the file's closing lines: both kept, the shared closing parenthesis repeated between them
+R13-SEAM-ENTITIES tests/features_surface.py:16411 KEPT-BOTH ours+1433 theirs+317 | ours: R.section("D1-s2-71 (#5143): the savers that wait for the startup read") / # D1-s2-71 (#5143): the sibling savers of D1-s2-52. Each seeds its store, then / # restarts against a startup read held open and saves during it; the document ... | theirs: R.section("R13-SEAM-ENTITIES: one gate for an entity, one verdict on the plan's age") / import asyncio as _sg_asyncio  # noqa: E402 / import importlib as _sg_importlib  # noqa: E402 ...
+
+R13-SEAM-ENTITIES tests/golden/coord_grid_fee.json:1849 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_grid_fee.json:1882 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_minimal.json:1849 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_minimal.json:1882 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_pv_forecast_sensor.json:1854 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_pv_forecast_sensor.json:1887 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_two_zone.json:1953 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_two_zone.json:1986 LEFT ours=1 base=1 theirs=2
+R13-SEAM-ENTITIES tests/golden/coord_grid_fee.json:1849 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_grid_fee.json:1876 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_minimal.json:1849 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_minimal.json:1876 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_pv_forecast_sensor.json:1854 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_pv_forecast_sensor.json:1881 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_two_zone.json:1953 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-ENTITIES tests/golden/coord_two_zone.json:1980 HAND text (ours=1 base=1 theirs=2 -> 2 lines): GOLDEN, a guess: ours empties dhw_windows, ENTITIES adds waiting_for beside it; both lines kept, the value of waiting_for with no windows is not a recorded one
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:2781 LEFT ours=1 base=1 theirs=2
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:3562 LEFT ours=3 base=4 theirs=5
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:6855 LEFT ours=1 base=1 theirs=1
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:6863 LEFT ours=2 base=6 theirs=1
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:6877 LEFT ours=3 base=18 theirs=7
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/dhw_learning.py:273 LEFT ours=2 base=3 theirs=4
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/dhw_learning.py:287 LEFT ours=3 base=5 theirs=9
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/dhw_learning.py:563 LEFT ours=3 base=6 theirs=1
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/fabric_learning.py:56 KEPT-BOTH ours+1 theirs+1 | ours: finite_floats, | theirs: finite_float,
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/thermal_learning.py:246 LEFT ours=4 base=5 theirs=8
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/zone_learning.py:116 LEFT ours=2 base=2 theirs=2
+R13-SEAM-LEARN-EVIDENCE tests/entities.py:4793 KEPT-BOTH ours+31 theirs+20 | ours: # D7-s4-01 (#5406): two conductances in series, a * b / (a + b), whatever their names. / dict(fact="conductances_in_series", finding="D7-s4-01", match=_p2_match_series, / owners=["valve_store.py::through_slab", "emitters.py::in_series"], ... | theirs: # ADR-R13-008: a stored value no sample taught is no evidence. A loader / # that compares a count with 0 itself may answer otherwise, as house / # loss and the zone ratios did. ...
+R13-SEAM-LEARN-EVIDENCE tests/entities.py:53672 LEFT ours=2 base=1 theirs=1
+
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:2781 HAND compose:t1,o1 (ours=1 base=1 theirs=2 -> 2 lines): LEARN-EVIDENCE's new watch_plant line, then watch_booster with the joined tree's _record_rescue as its last argument
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:3556 HAND compose:t1-2,o2-3 (ours=3 base=4 theirs=5 -> 4 lines): LEARN-EVIDENCE's at-rest answer on the early return, COP-LEARNER's draw_with_element_kw on the last
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:6837 HAND ours (ours=1 base=1 theirs=1 -> 1 lines): TWO OWNERS of which forecast row tells the humidity now: ours reads the row covering now (covering_forecast_row, none past the last row), LEARN-EVIDENCE the nearest row within HUMIDITY_ROW_MAX_H; the trial keeps the shared helper, the builders must choose
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:6839 HAND ours (ours=2 base=6 theirs=1 -> 2 lines): TWO OWNERS of which forecast row tells the humidity now: ours reads the row covering now (covering_forecast_row, none past the last row), LEARN-EVIDENCE the nearest row within HUMIDITY_ROW_MAX_H; the trial keeps the shared helper, the builders must choose
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/coordinator.py:6842 HAND ours (ours=3 base=18 theirs=7 -> 3 lines): TWO OWNERS of which forecast row tells the humidity now: ours reads the row covering now (covering_forecast_row, none past the last row), LEARN-EVIDENCE the nearest row within HUMIDITY_ROW_MAX_H; the trial keeps the shared helper, the builders must choose
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/dhw_learning.py:273 HAND compose:t1-2,o2 (ours=2 base=3 theirs=4 -> 3 lines): StandbyLearner.load: LEARN-EVIDENCE's docstring, the number door's guard line
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/dhw_learning.py:277 HAND text (ours=3 base=5 theirs=9 -> 7 lines): StandbyLearner.load: LEARN-EVIDENCE's rule (a record no sample taught starts from the setting; an absent count reads 1) in front of the number door's readers
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/dhw_learning.py:539 HAND theirs (ours=3 base=6 theirs=1 -> 1 lines): the snapshot restore goes through StandbyLearner.load (LEARN-EVIDENCE), which now holds the number door's readers
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/thermal_learning.py:246 HAND text (ours=4 base=5 theirs=8 -> 7 lines): the scalar loader: the number door reads value and count before either acts; LEARN-EVIDENCE's rule (an untaught count starts over and answers 0; an absent count reads 1) sits between the read and the refusal
+R13-SEAM-LEARN-EVIDENCE custom_components/heatpump_optimizer/zone_learning.py:116 HAND compose:o1,t2 (ours=2 base=2 theirs=2 -> 2 lines): ONE-ENGINE-END's opened[zone.place] reading, LEARN-EVIDENCE's loss_trust trust region
+R13-SEAM-LEARN-EVIDENCE tests/entities.py:53672 HAND compose:t1,o2 (ours=2 base=1 theirs=1 -> 2 lines): LEARN-EVIDENCE's guard text for _record_accuracy, the joined tree's new _record_rescue row
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:161 LEFT ours=3 base=2 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:295 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:570 LEFT ours=79 base=75 theirs=0
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:907 LEFT ours=2 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:2125 LEFT ours=102 base=106 theirs=0
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:2880 LEFT ours=2 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4428 LEFT ours=1 base=2 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4581 LEFT ours=100 base=99 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4788 LEFT ours=8 base=10 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6377 LEFT ours=23 base=23 theirs=3
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6431 LEFT ours=6 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6922 LEFT ours=11 base=30 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:7280 LEFT ours=3 base=3 theirs=3
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/diagnostics.py:85 LEFT ours=2 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/pump_signals.py:754 LEFT ours=5 base=6 theirs=0
+R13-SEAM-FEEDS tests/dst_checks.py:767 LEFT ours=2 base=3 theirs=2
+R13-SEAM-FEEDS tests/features.py:28171 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS tests/features.py:70043 LEFT ours=2 base=1 theirs=0
+R13-SEAM-FEEDS tests/features.py:75393 LEFT ours=3 base=3 theirs=3 BOTH DEFINE ['_r9egb1_v_off', '_r9egb1_v_on']
+R13-SEAM-FEEDS tests/features_cycle.py:488 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS tests/features_cycle.py:2469 KEPT-BOTH ours+496 theirs+455 | ours:  / R.section("R13-SOLVE-INPUTS: the plan and every what-if are bounded by one set of readings / import asyncio as _osb_aio  # noqa: E402 ... | theirs: R.section("One owner per feed: prices, weather and the event detectors (R13-SEAM-FEEDS)") / import logging as _sf_logging  # noqa: E402 / import random as _sf_random  # noqa: E402 ...
+R13-SEAM-FEEDS tests/features_inputs.py:4604 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS tests/features_plan.py:5289 LEFT ours=3 base=3 theirs=3
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:161 BESIDE ours only added 1 line(s) around the block, theirs' version of it (1 for 2 lines) is taken | ours adds: typed_number, | theirs: finite_float, LEAD_BUCKETS,
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:287 NAMES merged three ways: from .drift import age_seconds, not_ahead, opens_day, utc_elapsed_seconds, utc_s
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:553 DROPPED theirs removed the block (75 lines), the other side's edit of it (4 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:732 BESIDE ours only added 1 line(s) around the block, theirs' version of it (1 for 1 lines) is taken | ours adds: ran=None if (drew := cycle_draw.mean_kw(coord, coord._measured_power)) is None e | theirs: probe_install(ctx._config).heat_sees_dhw and not (coord._immersion.active or coo
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:1944 DROPPED theirs removed the block (106 lines), the other side's edit of it (10 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:2487 LEFT ours=2 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4035 LEFT ours=1 base=2 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4188 LEFT ours=100 base=99 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4395 LEFT ours=8 base=10 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:5984 LEFT ours=23 base=23 theirs=3
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6038 LEFT ours=6 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6529 LEFT ours=11 base=30 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6887 LEFT ours=3 base=3 theirs=3
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/diagnostics.py:85 BESIDE ours only added 1 line(s) around the block, theirs' version of it (1 for 1 lines) is taken | ours adds: typed_number, | theirs: CONF_TIBBER_ACCOUNT, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/pump_signals.py:754 DROPPED theirs removed the block (6 lines), the other side's edit of it (7 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS tests/dst_checks.py:767 LEFT ours=2 base=3 theirs=2
+R13-SEAM-FEEDS tests/features.py:28171 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS tests/features.py:70043 DROPPED theirs removed the block (1 lines), the other side's edit of it (3 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS tests/features.py:75386 LEFT ours=3 base=3 theirs=3 BOTH DEFINE ['_r9egb1_v_off', '_r9egb1_v_on']
+R13-SEAM-FEEDS tests/features_cycle.py:488 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS tests/features_inputs.py:4604 LEFT ours=2 base=2 theirs=2
+R13-SEAM-FEEDS tests/features_plan.py:5289 LEFT ours=3 base=3 theirs=3
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:2487 LEFT ours=2 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4035 LEFT ours=1 base=2 theirs=2
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4188 SHRUNK theirs replaced 99 lines by 2: """Ask the weather entity for the trajectories the plan looks ahead on (``weathe / await self._weather.async_refresh(self.hass, getattr(self, "_ctx", self)._config | the other side's edit of the old block (5 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4192 SHRUNK theirs replaced 10 lines by 2: """How long the forecast has been stale, in hours; None while it is fresh (``Wea / return self._weather.stale_hours() | the other side's edit of the old block (8 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:5759 SHRUNK theirs replaced 23 lines by 3: if self._immersion.observe(now, immersion_over(measured, params, self._commanded / _LOGGER.info( ... | the other side's edit of the old block (2 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:5763 LEFT ours=6 base=1 theirs=1
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6254 SHRUNK theirs replaced 30 lines by 1: def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = | the other side's edit of the old block (31 changed lines) is swallowed: see dropped.txt
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6567 LEFT ours=3 base=3 theirs=3
+R13-SEAM-FEEDS tests/dst_checks.py:767 UNREAD outside the package both sides rewrote the same lines (ours=2 base=3 theirs=2): the incoming side is taken unread | ours: # side) puts ``now`` before the latch: an age is then unknown, neither 0 nor / # negative, at the plan seam and the weather seam alike (D1-s2-74). | theirs: # side) puts ``now`` before the latch: how long the feed has failed is then / # unknown, neither 0 nor negative.
+R13-SEAM-FEEDS tests/features.py:28171 UNREAD outside the package both sides rewrote the same lines (ours=2 base=2 theirs=2): the incoming side is taken unread | ours: coord._prices = list(_svc_crash_coord._prices) / never = coord._solve_hubs(4)[0] | theirs: coord._price_feed.rows = list(_svc_crash_coord._price_feed.rows) / never = coord._solve_hubs(4, banded=True)[0]
+R13-SEAM-FEEDS tests/features.py:75378 UNREAD outside the package both sides rewrote the same lines (ours=3 base=3 theirs=3): the incoming side is taken unread | ours: _r9egb1_v_off = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw / _r9egb1_v._outage_recovery_until = _r9egb1_v_now + timedelta(hours=2) ... | theirs: _r9egb1_v_off = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw / _r9egb1_v._power_cut.recovery_until = _r9egb1_v_now + timedelta(hours=2) ...
+R13-SEAM-FEEDS tests/features_cycle.py:488 UNREAD outside the package both sides rewrote the same lines (ours=2 base=2 theirs=2): the incoming side is taken unread | ours: _after_stale_489 = (len(_c_489._prices), _c_489._tibber_outage_cycles, / any(notice_key(i[1]) == "price_feed_stale" for i in _h_489.issues)) | theirs: _after_stale_489 = (len(_c_489._price_feed.rows), _c_489._price_feed.outage.cycl / any(i[1] == "price_feed_stale" for i in _h_489.issues))
+R13-SEAM-FEEDS tests/features_inputs.py:4604 UNREAD outside the package both sides rewrote the same lines (ours=2 base=2 theirs=2): the incoming side is taken unread | ours: "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10,  / c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}] | theirs: "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10,  / c._price_feed.rows = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+R13-SEAM-FEEDS tests/features_plan.py:5289 UNREAD outside the package both sides rewrote the same lines (ours=3 base=3 theirs=3): the incoming side is taken unread | ours: _cl_coord._known_prices_for = _cl_saved / _cl_coord._tibber_reauth_started = True  # no reauth flow from the probe ... | theirs: _cl_coord._price_feed.known_for = _cl_saved / _cl_coord._price_feed.outage.reauth_asked = True  # no reauth flow from the prob ...
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:2487 HAND ours (ours=2 base=1 theirs=1 -> 2 lines): watch_plant (LEARN-EVIDENCE) and watch_booster handing the joined tree's _record_rescue; FEEDS' self._immersion.record is called inside _record_rescue instead
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4029 HAND ours (ours=1 base=2 theirs=2 -> 1 lines): record_secondary(reader, config): READINGS took hybrid and live_fee inside it; FEEDS' one fee-schedule owner (self._grid_fee_schedule()) is NOT what record_secondary asks -- two owners left
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:5749 HAND text (ours=6 base=1 theirs=1 -> 6 lines): TWO OWNERS of the rescue record: _record_rescue (saves the store at once, D17-s1-04) kept, its list self._immersion_events replaced by FEEDS' ImmersionWatch.record
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6547 HAND text (ours=3 base=3 theirs=3 -> 3 lines): ours' energy * dhw_share and _ctx_of(self), FEEDS' self._immersion.active
+R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6234 HAND after SHRUNK: the def line of _settle_defrost is LEARN-EVIDENCE's (told: Evidence), not FEEDS' old (unplanned: bool) that came with the removed _current_humidity
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/__init__.py:451 LEFT ours=9 base=7 theirs=1
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/coordinator.py:2004 LEFT ours=24 base=50 theirs=22
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/coordinator.py:2664 LEFT ours=4 base=11 theirs=7
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/coordinator.py:3766 BESIDE ours only added 2 line(s) around the block, theirs' version of it (1 for 1 lines) is taken | ours adds: if handover.get("last_optimization") is None: / _await_first_plan(self) | theirs: return solve_gate.mark_first_solve_pending(_republish_handover_ages(self, handov
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/coordinator.py:3776 LEFT ours=2 base=3 theirs=3
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/coordinator.py:7200 LEFT ours=2 base=1 theirs=1
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/debugger.py:679 LEFT ours=3 base=5 theirs=4
+R13-SEAM-LIFECYCLE custom_components/heatpump_optimizer/debugger.py:1153 KEPT-BOTH ours+2 theirs+1 | ours: if collector.final and collector.self_tests is None: / collector.finalize(coordinator)  # the unload cut its self-tests off (D1-s1-03) | theirs: coordinator.tasks.at_end("the debug collection", lambda: async_unload_debugger(c
+R13-SEAM-LIFECYCLE tests/debug_collect.py:1243 DROPPED ours removed the block (3 lines), the other side's edit of it (42 changed lines) is swallowed: see dropped.txt
+R13-SEAM-LIFECYCLE tests/debug_collect.py:3838 UNREAD outside the package both sides rewrote the same lines (ours=299 base=0 theirs=283): the incoming side is taken unread | ours: # R13-DAY-RECORD: two weeks of running and hot-water times tell when someone is  / _DYR_MARK = {"day_record": "1111,2222,3333", "room_history": "4444,5555,6666"} ... | theirs: # -- R13-REPLAY-HOME: what the replay half keeps, and what it names ----------- / import logging  # noqa: E402 ...
+R13-SEAM-LIFECYCLE tests/features_cycle.py:1488 UNREAD outside the package both sides rewrote the same lines (ours=5 base=5 theirs=1): the incoming side is taken unread | ours: async def load(_store): / loads.append(1) ... | theirs: c.async_simulate = simulate
+R13-SEAM-LIFECYCLE tests/features_surface.py:16695 KEPT-BOTH ours+1469 theirs+628 | ours: # -- R13-MESSAGE-PATH (ADR-R13-011): one table of what the owner is told, and th / R.section("R13-MESSAGE-PATH: the message table, what is told once, and the cold  ... | theirs: R.section("R13-SEAM-LIFECYCLE: saves, loads and awaits at the start and the end  / import gc as _sl_gc  # noqa: E402 ...
+R13-SEAM-LIFECYCLE tests/mutation_ledger/killed_by/debugger.py/DebugCollector._async_history.GUARD_OFF.b2c5a82b.json: LEFT unreadable [Errno 2] No such file or directory: 'tests/mutation_ledger/killed_by/debugger.py/DebugCollector._async_history.GUARD_OFF.b2c5a82b.json'
+R13-SEAM-LIFECYCLE tests/mutation_ledger/killed_by/debugger.py/DebugCollector.observe.GUARD_OFF.3fa0108b.json: LEFT the rules' result does not parse (invalid decimal literal (DebugCollector.observe.GUARD_OFF.3fa0108b.json, line 2)); file untouched
+R13-SEAM-LIFECYCLE tests/mutation_ledger/killed_by/debugger.py/_async_history.GUARD_OFF.75df8042.json: LEFT the rules' result does not parse (invalid decimal literal (_async_history.GUARD_OFF.75df8042.json, line 2)); file untouched
+R13-SEAM-LIFECYCLE tests/replay.py: LEFT the rules' result does not parse (unterminated string literal (detected at line 3698) (replay.py, line 3698)); file untouched
+R13-SEAM-LIFECYCLE tools/replay/home_download.py:204 UNREAD outside the package both sides rewrote the same lines (ours=153 base=0 theirs=178): the incoming side is taken unread | ours: def metered(doc: dict, start: datetime, end: datetime) -> tuple[float | None, fl / """``(kWh, money)`` the recorded meter and price give over ``[start, end)``, the ... | theirs: #: The share of the energy whose price may be missing before its cost is unknown / UNPRICED_SHARE = 0.01 ...

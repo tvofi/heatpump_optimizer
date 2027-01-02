@@ -1,0 +1,24 @@
+== B: in order, clean ones kept
+CLEAN R13-SYSID-ONE-FIT
+CONFLICT R13-SEAM-NOTICES: tests/entities.py 
+CONFLICT R13-MESSAGE-PATH: tests/entities.py 
+CLEAN R13-DAY-RECORD
+CONFLICT R13-COMFORT-MONEY: tests/features_model.py 
+CONFLICT R13-COP-LEARNER: tests/features_model.py 
+CONFLICT R13-LEARNER-LAWS: custom_components/heatpump_optimizer/coordinator.py tests/features_model.py 
+CONFLICT R13-SEAM-STEP-KERNEL: tests/features_model.py tests/features_surface.py 
+CONFLICT R13-ONE-ENGINE-END: custom_components/heatpump_optimizer/sysid.py tests/features_surface.py 
+CONFLICT R13-NUMBER-DOOR: tests/guard_pins.py 
+CONFLICT R13-SEAM-READINGS: tests/debug_collect.py 
+CONFLICT R13-SEAM-ENTITIES: tests/features_surface.py 
+CONFLICT R13-SEAM-LEARN-EVIDENCE: custom_components/heatpump_optimizer/coordinator.py tests/entities.py tests/features_model.py 
+CLEAN R13-SOLVE-INPUTS
+CONFLICT R13-SEAM-FEEDS: custom_components/heatpump_optimizer/coordinator.py tests/features.py tests/features_cycle.py 
+CONFLICT R13-SEAM-LIFECYCLE: custom_components/heatpump_optimizer/__init__.py tests/debug_collect.py tests/features_cycle.py tests/features_surface.py 
+CLEAN R13-SEAM-WRITE-DOOR
+CONFLICT R13-EMITTER-KNOWN: custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/emitters.py custom_components/heatpump_optimizer/valve_store.py tests/entities.py tests/features_model.py 
+CONFLICT R13-SEAM-SOLVE-RECORD: custom_components/heatpump_optimizer/valve_store.py tests/features_model.py 
+CONFLICT R13-SEAM-SPEED: tests/features_model.py tests/features_surface.py 
+CONFLICT R13-HOT-WATER-STEP: custom_components/heatpump_optimizer/valve_store.py tests/features_cycle.py tests/features_model.py tests/golden/claimed_drift.txt 
+CONFLICT R13-SEAM-HOLD-LEDGER: README.md docs/architecture.md 
+acc 552b3af9a33380f63e8f8e9264df13b5e8848119

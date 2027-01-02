@@ -1,0 +1,453 @@
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:553: theirs removed this block of 75 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -48,0 +49,4 @@
++#: A humidity further from now than half a three-hourly forecast's step is another weather's.
++HUMIDITY_ROW_MAX_H = 1.5
++
++
+
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:1944: theirs removed this block of 106 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -94,2 +94 @@
+-            raw = entry.get(key)
+-            if raw is None or isinstance(raw, bool):
++            if entry.get(key) is None:
+@@ -97,5 +96,2 @@
+-            try:
+-                value = float(raw)
+-            except (TypeError, ValueError, OverflowError):
+-                continue  # a non-numeric field is the parse consumer's problem
+-            if not math.isfinite(value) or not lo <= value <= hi:
++            value = finite_float(entry[key])
++            if value is None or not lo <= value <= hi:
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/pump_signals.py:754: theirs removed this block of 6 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1,4 +1,3 @@
+-def record_immersion(events: list[str], now: datetime) -> None:
+-    """Append one immersion/booster rescue timestamp, keeping the last 20 (#4434)."""
+-    events.append(now.isoformat())
+-    del events[:-20]
++def record_immersion(events: list[str], now: datetime) -> list[str]:
++    """``events`` with one immersion/booster rescue timestamp more, the last 20 of them (#4434)."""
++    return [*events, now.isoformat()][-20:]
+##### R13-SEAM-FEEDS tests/features.py:70043: theirs removed this block of 1 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1 +1,2 @@
+-    # _detect_immersion delegates to pump_signals.record_immersion (#4434).
++    "_record_rescue": "an electric rescue happened whatever learning is frozen (#4434)",
++    "async_start": "clears the watch where nothing measures a COP; no evidence enters",
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4188: theirs replaced this block of 99 lines by 2 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -88,2 +88,3 @@
+-        if self._weather_stale_since is None:
+-            self._weather_stale_since = dt_util.now()
++        now = dt_util.now()
++        # Not ahead: the clock may have been set back since the outage began.
++        self._weather_stale_since = not_ahead(self._weather_stale_since, now) or now
+
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:4192: theirs replaced this block of 10 lines by 2 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -1 +1 @@
+-        """How long the forecast has been stale, in hours; None when fresh.
++        """How long the forecast has been stale, in hours; None when fresh, or when the clock was set back since.
+@@ -7,4 +7,2 @@
+-        if self._weather_stale_since is None:
+-            return None
+-        stale_s = _utc_age_seconds(dt_util.now(), self._weather_stale_since)
+-        return max(0.0, round(stale_s / 3600.0, 1))
++        stale_s = age_seconds(self._weather_stale_since, dt_util.now())
++        return None if stale_s is None else round(stale_s / 3600.0, 1)
+
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:5759: theirs replaced this block of 23 lines by 3 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -11 +11 @@
+-                pump_signals.record_immersion(self._immersion_events, now)
++                self._record_rescue(now)
+
+##### R13-SEAM-FEEDS custom_components/heatpump_optimizer/coordinator.py:6254: theirs replaced this block of 30 lines by 1 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -2 +2 @@
+-        """Outdoor relative humidity, from the forecast entry covering now.
++        """Outdoor relative humidity, from the forecast row covering now (:func:`covering_forecast_row`).
+@@ -4,6 +4,2 @@
+-        Entry 0 used to be read positionally — the last of the positional
+-        reads the v3.8.0 audit aligned, deferred then because the defrost
+-        bucket tolerates a stale-by-hours humidity. It reuses the same
+-        timestamp comparison as the horizon alignment: the entry nearest the
+-        current time wins, and a forecast with no timestamps at all falls
+-        back to the old first-entry behaviour rather than reading nothing.
++        Of the rows that carry one. None past the last row's hour: a forecast
++        that ended says nothing of the air now.
+@@ -11,17 +7,2 @@
+-        if not self._weather_forecast:
+-            return None
+-        now = dt_util.now()
+-        best: tuple[float, Any] | None = None
+-        for entry in self._weather_forecast:
+-            raw = entry.get("humidity")
+-            if raw is None:
+-                continue
+-            ts = _comparable_ts(entry.get("datetime"), now)
+-            distance = (
+-                abs(utc_elapsed_seconds(ts, now))
+-                if ts is not None
+-                else float("inf")
+-            )
+-            if best is None or distance < best[0]:
+-                best = (distance, raw)
+-        value = finite_float(best[1]) if best is not None else None
++        row = covering_forecast_row([row for row in self._weather_forecast if row.get("humidity") is not None], dt_util.now())
++        value = None if row is None else finite_float(row["humidity"])
+@@ -30 +11 @@
+-    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
++    def _settle_defrost(self, sample: AccuracySample, window: Any, told: learning_freeze.Evidence = learning_freeze.NO_EVIDENCE) -> None:
+##### R13-SEAM-LIFECYCLE tests/debug_collect.py:1243: ours removed this block of 3 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1,3 +1,39 @@
+-    debugger._record(_state("1", T0, reported=T0))[3] is None
+-    and debugger._record(_state("1", T0, reported=_seen))[3] == _seen.isoformat()
+-    and debugger._record(_state("1", T0))[3] is None,
++
++
++class _CountedRows(list):
++    """Recorded reports that count how often one of them is looked at."""
++
++    looks = 0
++
++    def __iter__(self):
++        for row in super().__iter__():
++            self.looks += 1
++            yield row
++
++    def __getitem__(self, index):
++        self.looks += 1
++        return super().__getitem__(index)
++
++
++def _report_cost(days: int) -> tuple[int, float, bool]:
++    """A sensor written each five minutes, its recorder older than the window, each fourth
++    row reported again two minutes on: (rows, looks a row, every cell right)."""
++    every, again = timedelta(minutes=5), timedelta(minutes=2)
++    begin = T0 - timedelta(days=days)
++    written = [begin + every * n for n in range(2 * days * 288)]
++    reported = _CountedRows((at, at + again * (n % 4 == 0)) for n, at in enumerate(written))
++    states = [types.SimpleNamespace(state="1", attributes={}, last_updated=at) for at in written if at >= T0]
++    rows = debugger.Recorded({"s": states}, {"s": reported}).records("s", T0)
++    looks = reported.looks
++    want = {at.isoformat(): later.isoformat() if later > at else None for at, later in reported}
++    return len(rows), looks / len(rows), all(row[3] == want[row[0]] for row in rows)
++
++
++_report_costs = {days: _report_cost(days) for days in (1, 8)}
++R.check(
++    "each row's last report is found in a handful of looks however long the recorder's list is, "
++    "so a sensor written each few seconds does not hold up the download",
++    all(right and looks < 20 for _rows, looks, right in _report_costs.values())
++    and [rows for rows, _looks, _right in _report_costs.values()] == [288, 2304],
++    f"days: (rows, looks a row, right) {_report_costs}",
++)
+##### R13-SEAM-LIFECYCLE tests/debug_collect.py:1243: ours removed this block of 3 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1,3 +1,39 @@
+-    debugger._record(_state("1", T0, reported=T0))[3] is None
+-    and debugger._record(_state("1", T0, reported=_seen))[3] == _seen.isoformat()
+-    and debugger._record(_state("1", T0))[3] is None,
++
++
++class _CountedRows(list):
++    """Recorded reports that count how often one of them is looked at."""
++
++    looks = 0
++
++    def __iter__(self):
++        for row in super().__iter__():
++            self.looks += 1
++            yield row
++
++    def __getitem__(self, index):
++        self.looks += 1
++        return super().__getitem__(index)
++
++
++def _report_cost(days: int) -> tuple[int, float, bool]:
++    """A sensor written each five minutes, its recorder older than the window, each fourth
++    row reported again two minutes on: (rows, looks a row, every cell right)."""
++    every, again = timedelta(minutes=5), timedelta(minutes=2)
++    begin = T0 - timedelta(days=days)
++    written = [begin + every * n for n in range(2 * days * 288)]
++    reported = _CountedRows((at, at + again * (n % 4 == 0)) for n, at in enumerate(written))
++    states = [types.SimpleNamespace(state="1", attributes={}, last_updated=at) for at in written if at >= T0]
++    rows = debugger.Recorded({"s": states}, {"s": reported}).records("s", T0)
++    looks = reported.looks
++    want = {at.isoformat(): later.isoformat() if later > at else None for at, later in reported}
++    return len(rows), looks / len(rows), all(row[3] == want[row[0]] for row in rows)
++
++
++_report_costs = {days: _report_cost(days) for days in (1, 8)}
++R.check(
++    "each row's last report is found in a handful of looks however long the recorder's list is, "
++    "so a sensor written each few seconds does not hold up the download",
++    all(right and looks < 20 for _rows, looks, right in _report_costs.values())
++    and [rows for rows, _looks, _right in _report_costs.values()] == [288, 2304],
++    f"days: (rows, looks a row, right) {_report_costs}",
++)
+##### R13-SEAM-LIFECYCLE tests/debug_collect.py:1243: ours removed this block of 3 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1,3 +1,39 @@
+-    debugger._record(_state("1", T0, reported=T0))[3] is None
+-    and debugger._record(_state("1", T0, reported=_seen))[3] == _seen.isoformat()
+-    and debugger._record(_state("1", T0))[3] is None,
++
++
++class _CountedRows(list):
++    """Recorded reports that count how often one of them is looked at."""
++
++    looks = 0
++
++    def __iter__(self):
++        for row in super().__iter__():
++            self.looks += 1
++            yield row
++
++    def __getitem__(self, index):
++        self.looks += 1
++        return super().__getitem__(index)
++
++
++def _report_cost(days: int) -> tuple[int, float, bool]:
++    """A sensor written each five minutes, its recorder older than the window, each fourth
++    row reported again two minutes on: (rows, looks a row, every cell right)."""
++    every, again = timedelta(minutes=5), timedelta(minutes=2)
++    begin = T0 - timedelta(days=days)
++    written = [begin + every * n for n in range(2 * days * 288)]
++    reported = _CountedRows((at, at + again * (n % 4 == 0)) for n, at in enumerate(written))
++    states = [types.SimpleNamespace(state="1", attributes={}, last_updated=at) for at in written if at >= T0]
++    rows = debugger.Recorded({"s": states}, {"s": reported}).records("s", T0)
++    looks = reported.looks
++    want = {at.isoformat(): later.isoformat() if later > at else None for at, later in reported}
++    return len(rows), looks / len(rows), all(row[3] == want[row[0]] for row in rows)
++
++
++_report_costs = {days: _report_cost(days) for days in (1, 8)}
++R.check(
++    "each row's last report is found in a handful of looks however long the recorder's list is, "
++    "so a sensor written each few seconds does not hold up the download",
++    all(right and looks < 20 for _rows, looks, right in _report_costs.values())
++    and [rows for rows, _looks, _right in _report_costs.values()] == [288, 2304],
++    f"days: (rows, looks a row, right) {_report_costs}",
++)
+##### R13-SEAM-WRITE-DOOR custom_components/heatpump_optimizer/coordinator.py:533: ours replaced this block of 92 lines by 15 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -1,17 +0,0 @@
+-async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str | None:
+-    """Write the valve target; ``None`` when written, else why it was not.
+-
+-    A failure is swallowed into the reason, so a balky valve never breaks
+-    planning: an entity of a domain smart_write cannot command, or the write
+-    raising. The target caps what the valve delivers, so it rounds down onto
+-    the entity's step.
+-    """
+-    try:
+-        if await write_setpoint_c(hass, entity_id, target, rounding="down"):
+-            return None
+-    except Exception as err:  # noqa: BLE001 - never break planning
+-        return f"could not be commanded: {err}"
+-    return (f"is a {entity_id.split('.', 1)[0]}; smart_write can command "
+-            "number, input_number and climate entities")
+-
+-
+@@ -91,2 +73,0 @@
+-
+-
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/coordinator.py:550: ours removed this block of 75 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -48,0 +49,4 @@
++#: A humidity further from now than half a three-hourly forecast's step is another weather's.
++HUMIDITY_ROW_MAX_H = 1.5
++
++
+
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/coordinator.py:3964: ours removed this block of 1 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1 +1 @@
+-        slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, *loop)
++        slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, loop_stopped)
+
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/coordinator.py:4110: ours removed this block of 2 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -2 +2 @@
+-                                      self._pump_signals, *loop)
++                                      self._pump_signals, loop_stopped)
+
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/coordinator.py:6246: ours removed this block of 30 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -2 +2 @@
+-        """Outdoor relative humidity, from the forecast entry covering now.
++        """Outdoor relative humidity of the forecast row nearest now, ``None`` past ``HUMIDITY_ROW_MAX_H``.
+@@ -4,6 +4 @@
+-        Entry 0 used to be read positionally — the last of the positional
+-        reads the v3.8.0 audit aligned, deferred then because the defrost
+-        bucket tolerates a stale-by-hours humidity. It reuses the same
+-        timestamp comparison as the horizon alignment: the entry nearest the
+-        current time wins, and a forecast with no timestamps at all falls
+-        back to the old first-entry behaviour rather than reading nothing.
++        A forecast with no timestamps at all reads its first row that has one.
+@@ -11,2 +5,0 @@
+-        if not self._weather_forecast:
+-            return None
+@@ -14,15 +7,6 @@
+-        best: tuple[float, Any] | None = None
+-        for entry in self._weather_forecast:
+-            raw = entry.get("humidity")
+-            if raw is None:
+-                continue
+-            ts = _comparable_ts(entry.get("datetime"), now)
+-            distance = (
+-                abs(utc_elapsed_seconds(ts, now))
+-                if ts is not None
+-                else float("inf")
+-            )
+-            if best is None or distance < best[0]:
+-                best = (distance, raw)
+-        value = finite_float(best[1]) if best is not None else None
+-        return value if value is not None and 0.0 <= value <= 100.0 else None
++        rows = [(_comparable_ts(row.get("datetime"), now), row["humidity"])
++                for row in self._weather_forecast if row.get("humidity") is not None]
++        aged = [(abs(utc_elapsed_seconds(at, now)) / 3600.0, raw) for at, raw in rows if at is not None]
++        hours, raw = min(aged, key=lambda row: row[0]) if aged else (0.0, rows[0][1] if rows else None)
++        value = finite_float(raw)
++        return value if value is not None and hours <= HUMIDITY_ROW_MAX_H and 0.0 <= value <= 100.0 else None
+@@ -30 +13,0 @@
+-    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/dhw_learning.py:281: ours removed this block of 5 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -0,0 +1 @@
++            return
+@@ -3 +4 @@
+-            self.samples = max(0, int(stored.get("cooling_samples", 0)))
++            self.samples = max(0, int(stored.get("cooling_samples", 1)))
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/emitters.py:674: theirs removed this block of 6 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -0,0 +1,5 @@
++def in_series(ua: float, k_slab: float) -> float:
++    """The conductance of a circuit and the slab it heats, one behind the other, kW/K; ``valve_store.through_slab`` for arrays."""
++    return ua * k_slab / (ua + k_slab)
++
++
+@@ -4 +9 @@
+-        ua if c.slab is None else ua * c.slab.transfer / (ua + c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
++        ua if c.slab is None else in_series(ua, c.slab.transfer) for ua, c in zip(uas, house.circuits)])[0]
+##### R13-EMITTER-KNOWN custom_components/heatpump_optimizer/slab_seed.py:51: theirs replaced this block of 26 lines by 3 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -20 +20 @@
+-    """This cycle's ``(stopped, limit_k)`` for :func:`seed` and :func:`judge`."""
++    """This cycle's ``(stopped, limit_k)`` for :func:`seed`."""
+##### R13-EMITTER-KNOWN tests/entities.py:53675: theirs removed this block of 1 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1 +1 @@
+-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
++    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_rescue'): ('non_parameter', _R11_CL_WHY["ledger"]),
+##### R13-SEAM-SOLVE-RECORD custom_components/heatpump_optimizer/optimizer.py:3480: theirs replaced this block of 12 lines by 3 (a move to a new owner); the other side's edit of the old block is dropped here and owed to the new owner
+@@ -2 +2 @@
+-        savings_pct(plan.baseline_cost, savings), *tail)
++        pct_text(savings_pct(plan.baseline_cost, savings)), *tail)
+##### R13-SEAM-SPEED custom_components/heatpump_optimizer/cop_law.py:255: theirs removed this block of 2 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1 +1,2 @@
+-    s = np.asarray(supply_c, dtype=float)
++    known = np.isfinite(supply_c) & np.isfinite(outdoor_c)
++    s = np.where(known, supply_c, ys[0])
+##### R13-SEAM-SPEED custom_components/heatpump_optimizer/lockstep.py:261: ours removed this block of 41 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -3,2 +3,11 @@
+-def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+-    """What ``count`` works give one after the other, most of them run side by side.
++def side_by_side(works: Sequence[Callable[[Any], Any]]) -> list[Any]:
++    """Each work's result, one batch for what all ask. Under a budget they run one after the other, since each takes its share of
++    what the ones before it left. The first that raised raises here."""
++    if work.current().budget is None:
++        ran = run_together(works)
++    else:
++        ran = [run_together([one])[0] for one in works]
++    for outcome in ran:
++        if isinstance(outcome, Exception):
++            raise outcome
++    return ran
+@@ -6,4 +15,7 @@
+-    ``work(index, turned, shared)`` returns its result and whether it is
+-    turned; once one is, every later work runs turned. The first runs alone,
+-    as it mostly tells which way the others go; one that finished unturned
+-    behind a later turn runs again.
++
++def run_in_order(descend: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
++    """What ``count`` works give one after the other, run side by side.
++
++    ``descend(index, turned, shared)`` returns its result and whether it is
++    turned; once one is, every later work runs turned: one that finished unturned
++    behind a turn runs again. Under a budget each waits for the one before it.
+@@ -12,4 +24,5 @@
+-    for part in (range(1), range(1, count)):
+-        if part.start and part:
+-            time.sleep(PAUSE_S)
+-        ran += run_together([partial(work, i, _turned(ran)) for i in part])
++    if work.current().budget is not None:
++        for i in range(count):
++            ran += run_together([partial(descend, i, _turned(ran))])
++        return ran
++    ran = run_together([partial(descend, i, False) for i in range(count)])
+@@ -17 +30 @@
+-    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
++    for i, again in zip(overtaken, run_together([partial(descend, i, True) for i in overtaken])):
+@@ -34,8 +46,0 @@
+-
+-
+-def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+-    """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
+-    outcomes: list[Any] = []
+-    for index in range(count):
+-        outcomes += run_together([partial(work, index, _turned(outcomes))])
+-    return outcomes
+##### R13-SEAM-SPEED tests/guard_pins.py:9603: ours removed this block of 15 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -8,0 +9,50 @@
++    def _order(budget: float | None) -> tuple[list[Any], list[Any]]:
++        """What three starts give, the second of them turned, and the order in which they ran and ended."""
++        log: list[Any] = []
++
++        def start(i: int, law: bool, shared: Any) -> tuple[str, bool]:
++            log.append(("begins", i, law))
++            shared(_batch)(np.ones((1, 2)))
++            log.append(("ends", i, law))
++            return f"r{i}:{law}", law or i == 1
++        work.begin(budget)
++        return ls.run_in_order(start, 3), log
++
++    def _beside(budget: float | None, fail: int | None = None) -> tuple[Any, list[Any]]:
++        log: list[Any] = []
++
++        def one(i: int, shared: Any) -> int:
++            log.append(i)
++            shared(_batch)(np.ones((1, 2)))
++            log.append(-i)
++            if i == fail:
++                raise ValueError(str(i))
++            return i
++        work.begin(budget)
++        try:
++            return ls.side_by_side([partial(one, i) for i in (1, 2, 3)]), log
++        except ValueError as err:
++            return str(err), log
++
++    def _raising(budget: float | None) -> list[tuple[int, bool]]:
++        """Which starts run, and how, where the first turns and the second raises."""
++        begun: list[tuple[int, bool]] = []
++
++        def start(i: int, law: bool, _shared: Any) -> tuple[int, bool]:
++            begun.append((i, law))
++            if i == 1:
++                raise ValueError("b")
++            return i, True
++        work.begin(budget)
++        ls.run_in_order(start, 2)
++        return begun
++
++    _fresh = contextvars.copy_context
++    (free_res, free_log), (held_res, held_log) = (_fresh().run(_order, b) for b in (None, 1e9))
++    budget_order_ok = (
++        _fresh().run(_raising, 1e9) == [(0, False), (1, True)] and _fresh().run(_raising, None) == [(0, False), (1, False), (1, True)] and
++        free_res == held_res == [("r0:False", False), ("r1:False", True), ("r2:True", True)] and [e[0] for e in free_log[:3]] == ["begins"] * 3
++        and held_log == [(end, i, i == 2) for i in range(3) for end in ("begins", "ends")]
++        and _fresh().run(_beside, None) == ([1, 2, 3], [1, 2, 3, -1, -2, -3]) and _fresh().run(_beside, 1e9) == ([1, 2, 3], [1, -1, 2, -2, 3, -3])
++        and _fresh().run(_beside, None, 2)[0] == _fresh().run(_beside, 1e9, 2)[0] == "2")
++
+@@ -15 +64,0 @@
+-    seq_res = ls.run_sequentially(lambda i, law, _s: ((i, law), i == 0), 3)
+
+##### R13-SEAM-SPEED tests/guard_pins.py:9621: ours removed this block of 10 lines; the other side's edit of it is dropped here and owed where the block went
+@@ -1 +1 @@
+-        "lockstep: run_in_order sleeps only multi-part and reruns overtaken lane": (
++        "lockstep: run_in_order sleeps only beside others and reruns overtaken lane": (
+@@ -6 +6 @@
+-        "lockstep: evaluations_in_order, _turned, run_sequentially exact": (
++        "lockstep: evaluations_in_order, _turned exact": (
+@@ -9 +8,0 @@
+-            and seq_res == [((0, False), True), ((1, True), False), ((2, True), False)]
+@@ -10,0 +10 @@
++        "lockstep: starts run side by side without a budget and one after the other under one, to the same results": budget_order_ok,
