@@ -1,14 +1,9 @@
 # State, fix-r13-solve-record
 Base: refs/heads/handoff-wip/r13-comfort-money-wip at 6b675afc88 (main 4989674191). Code: refs/heads/handoff-wip/r13-solve-record-wip 7638c5c400, five clean commits on that base; not yet handed over.
-Done: the whole group and its seven findings; live review F1 to F7 answered in the code; every changed line's mutant pinned (0 unpinned; the decisions of a solve on its record are in tests/guard_pins.py, which takes 40 s); structure budgets recorded (two rows fall); archscore dS +0.8074 IMPROVES; mypy clean; the predictions of ci_predict clean.
-Passed on earlier trees of the same code: features 6453, features_plan 723, features_model 1227, features_surface 1479, entities 3535, optimality 116, arch_score 660, doc_claims 493.
-Running: the scoped gate on 7638c5c400 against the base.
-Measured again after the base moved: houses, goldens, outlets, peaks (the moves since 9942c8099f are pins, docs and tests).
-F5: the emitter houses carry the option's words now ('radiators'), so a slab upstairs over radiators moves too: the houses are counted again after the gate.
-The three checks and two harness reads of live review F8 are in F8.patch on this ref (patch -p0 from the root), proven against their mutants; they go in after the gate.
-Next: the gate's result; houses and CPU on a quiet box; body; prepr scoped; handoff.
-Ruled out: the second continuation (`_with_group_continuation`): R13-SEAM-OBJECTIVE alone. params_over_10 rest (3): R13-STEP-INPUT.
-Edits coordinator.py: none.
+Done: the whole group and its seven findings; live review F1 to F8 answered in the code; every changed line's mutant pinned (0 unpinned); archscore dS +0.8074 IMPROVES; mypy clean.
+The scoped gate on 7638c5c400 was red in three scripts: features_surface and harness_headers (a stand-in and two harness headers, cured) and stress: without `_Descents` a mild house's warm solve took 2 to 13 times the solver work for the same plan. So `_Descents`, its free batch, the `held` argument and the in-order runs are back as the base has them: that part of P08 is not met, and the limit that refuses it is not this seat's to raise. With them back the low-outlet houses are the base's to the last bit, no golden moves and nothing is claimed.
+Next: features_plan, stress, goldens, houses, peaks and CPU on the tree with `_Descents`; clean commits; body; prepr scoped; handoff. New head of the code twin: see the branch.
+Carry of 2 January, answered in the body: walk and efficiency column gone, `_Descents` stays (above), group continuation R13-SEAM-OBJECTIVE; the dearer first plan is one house of a kind that is better in the mean; #5222 says now what it closes; the three tests and two harness reads are in.
 Merge facts for the branches beside this one (from the second reader, checked by reading):
 - R13-STEP-KERNEL 696222f63b: valve_store.py direct_limits: the kernel's lines without `held` and without `ceiling = ceiling if held else np.inf`; tests/closures.json: both harness lines; tests/structure_budgets.json: record again. This branch's bit-equal claims were measured without the kernel.
 - R13-ONE-ENGINE-END 1bd25d5d7f: emitter_learning.py: neither make_sample nor _exchange_matrix survives; build_cycle_sample passes exchange_kw_per_k=tuple(map(tuple, zone_arrays(params.zones).conductance.tolist())); their check goes through build_cycle_sample (tests/profiles.py has a make_sample for tests).
