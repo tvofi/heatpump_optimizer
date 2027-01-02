@@ -13838,6 +13838,64 @@ R.check(
 )
 
 
+async def _sp_read_late():
+    """An unload while the stored record is being read: what is on disk after, and after the read has landed."""
+    stored, opened, go = {"written": {"dhw_setpoint": [50.0, _R11AR_T0.isoformat()]}}, [], _asyncio.Event()
+    held = _ca_pa.ArbiterState()
+
+    async def reads(_store, _what):
+        await go.wait()
+        return stored
+    with _BrSwap(_ca_pa.arbiter_record, load_mapping=reads):
+        load = _asyncio.create_task(_ca_pa.arbiter_record.load_record(held, lambda: SimpleNamespace(bounded=lambda *_a: None), None))
+        await _asyncio.sleep(0)
+        opened.append(held.loaded)
+        go.set()
+        await load
+    return opened + [held.loaded, held.written["dhw_setpoint"][0]]
+
+
+R.check("a record still being read is not one that is loaded, so an unload meanwhile saves nothing over it; null control: read, it is",
+        (_sp_rl := _sp(_sp_read_late)) == [False, True, 50.0], f"{_sp_rl!r}")
+
+
+def _sp_heats(duty=None, served=True, switch="on", frost=False, mode=_PA_AUTO, **config):
+    """Whether the pump heats the house now, after a pass that served ``duty``."""
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data={**_r11ar_config(), **config}, entry_id=f"sp_{next(_R11AR_IDS)}"))
+    c._mode, held = mode, _ca_pa.state_for(c)
+    c.hass.states.get("switch.hp").state = switch
+    held.frost_holding, held.served = frost, SimpleNamespace(duty=duty) if served else None
+    return _ca_pa.heats_house(held, c.arbiter_inputs())
+
+
+_sp_heat = {"a heating leg kept": _sp_heats("space"), "left to its thermostats": _sp_heats(None), "a frost hold": _sp_heats("dhw", frost=True)}
+_sp_cool = {"hot water": _sp_heats("dhw"), "idle": _sp_heats("idle"), "switched off": _sp_heats("space", switch="off"),
+            "nothing served yet": _sp_heats(served=False), "duty observed": _sp_heats("space", pump_duty_mode="observe"), "Off": _sp_heats("space", mode="off")}
+R.check("#5103: the space pump hears that the heat pump heats the house on a step that books hot water or nothing, where the last pass served it so; "
+        "null control: not in hot water, idle, switched off, with no pass or where Control does not hold the pump",
+        set(_sp_heat.values()) == {True} and set(_sp_cool.values()) == {False}, f"{_sp_heat} {_sp_cool}")
+
+
+async def _sp_hung_row(off):
+    """A minute pass beside a row whose call never returns: what it writes, the switch last commanded on or off."""
+    held, done = _ca_pa.ArbiterState(), []
+    held.supply = (_R11AR_T0 - timedelta(minutes=15), off)
+
+    async def step(name, *_a, **_k):
+        done.append(name)
+        return False
+    wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False, config={"heat_pump_switch_entity": "switch.hp"}), None,
+                                 lambda on: step(f"switch {on}"), None, tail=lambda **_k: step("tail"), row=lambda: step("row"))
+    async with held.lock:
+        with _BrSwap(_ca_pa, step_gate=lambda *_a: True, step_supply=lambda *_a: not off):
+            await _asyncio.wait_for(_ca_pa.supply_tick(held, wiring, _R11AR_T0), 5)
+    return done
+
+
+_sp_hung = (_sp(_sp_hung_row, True), _sp(_sp_hung_row, False))
+R.check("a row in a call that does not return keeps neither the switch-off nor the tail of the new step waiting", _sp_hung == (["switch False", "tail"], ["tail"]), f"{_sp_hung}")
+
+
 R.section("R13-SEAM-STEP-PASS: an idle step stands the space pump, and only where nothing else gives the rooms heat")
 
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _SpOptimizer  # noqa: E402

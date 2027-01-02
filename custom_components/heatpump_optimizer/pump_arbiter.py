@@ -19,8 +19,10 @@ space only     Heating, if offered  configured, or   suitable
                                     the DHW gate
 both           DHW only, then       configured       suitable
                Heating (split)
-idle           unchanged            configured       suitable
-baseline       Heating + DHW        configured       suitable
+idle           unchanged            configured, gate suitable
+                                    with no switch
+baseline       Heating + DHW, else  configured       suitable
+               Heating
 =============  ==================  ================  ===============
 
 *Configured* is the hot-water set-point from the config flow
@@ -124,10 +126,13 @@ select offers it, the hot-water set-point to the everyday one, the silent switch
 and the night registers to what they read before the first write (D16-s3-05).
 None of these is written while the power switch reads off (:func:`_row_waits`).
 
-It acts at step boundaries: a one-minute tick (only while the option is not
-off) re-derives the step, since the solve runs every 30 minutes and a plan
-step is 15. The power switch has its own one-minute tick, armed by the
-cycle's first switch write whatever the option says (:func:`supply_tick`).
+**One pass a minute, in the cycle's own order** (ADR-R13-002,
+:func:`supply_tick`): the action of a new step is cut, then the row, the power
+switch and the tail follow, since the solve runs every 30 minutes and a plan
+step is 15. The cycle's first actuation arms it whatever the option says;
+until then the row has a tick of its own (:func:`_listen`). Every row reads one
+record of what the house can do (:class:`.pump_slots.Reach`), and every reader
+of the plan the plan the pump serves (``duty_switch.served_plan``).
 
 **Observe keeps a ledger**, in observe and in control: per 15-minute step,
 the planned duty against what the pump did, read from the measured

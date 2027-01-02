@@ -222,7 +222,7 @@
           "dhw_legionella_enabled": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated to the temperature below. Whether to run this cycle follows local guidance; ask your installer.",
           "dhw_legionella_temperature": "The temperature each cycle heats the tank to. Take the value from local guidance or your installer.",
           "dhw_legionella_interval_days": "How often the disinfection heat-up runs. It is placed in the cheapest hour before each deadline.",
-          "dhw_enabled": "On: hot water is planned and the tank charged. Leave off unless the heat pump really heats a tank — the other fields only apply when this is on."
+          "dhw_enabled": "On: hot water is planned and the tank charged. Leave off unless the heat pump really heats a tank — the other fields only apply when this is on. Off: the tank is left to the heat pump, legionella protection included."
         }
       },
       "weather_sensitivity": {
@@ -1262,7 +1262,7 @@
               "lower_fan_entity": "Lower floor fan convectors: running"
             },
             "data_description": {
-              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut.",
+              "space_circulation_pump_entity": "A switch controlling the heating circulation pump. It is paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more that does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until a room is back at the day's target. The heat then stays in the tank. It always runs when it is freezing outside or when any room is near its comfort floor. With zone groups it is only paused in idle slots, and where any other tank of 100 litres or more or a wood furnace heats the rooms it keeps running. Use a relay that switches on again after a power cut.",
               "upper_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running.",
               "lower_fan_entity": "Optional. An on/off entity that shows whether the fans run. While it reads off, what these emitters gave is not used for learning. The plan still counts on the fans, since many start only when warm water reaches them. Without an entity, or while it cannot be read, the fans are taken as running."
             }

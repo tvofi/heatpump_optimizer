@@ -847,7 +847,7 @@ writes, at every 15-minute plan step:
 | Space heating only | *Heating*, when the mode entity offers it | the same, or the hot water gate (below) | the heating value |
 | Both | split: *DHW (Hot Water)* for the step's hot-water share of its 15 minutes and *Heating* for the rest, hot water first unless a switch learned to stop the compressor orders them otherwise (see below) | as in those two rows | as in those two rows |
 | Neither (idle) | left as it is | the same | the space gate |
-| Every fallback | *Heating + DHW* | the same | the hold value |
+| Every fallback | *Heating + DHW*, or *Heating* where the mode entity offers only single duties | the same | the hold value |
 
 - **For a *Flow temperature* entity** (and a *Return temperature* one,
   below) the heating value follows the planned power. At full power it is 55 °C (the `flow_heat_c` option, when set), or
@@ -1017,6 +1017,16 @@ writes, at every 15-minute plan step:
   heating-only mode the optimizer wrote does not stop the next plan from making
   hot water, and the "set-point below the disinfection temperature" notice does
   not fire on the optimizer's own hot water gate (see below).
+- **With hot water off** the tank is the pump's own: no set-point is written to
+  it, and the mode changes only when it does not heat, to *Heating + DHW* where
+  the mode entity offers that. What was written before you turned hot water off is given back.
+- **With no power switch** the pump runs through an idle step, so the DHW
+  set-point goes to its gate there too, unless the tank is below the hot
+  water temperature you need.
+- **A mode entity with single duties only** goes back to *Heating*. While its
+  tank is below the hot water temperature you need, or a disinfection cycle
+  runs, the tank and the house take turns, 90 minutes each at most (30 below
+  -10 °C outdoors) while the house is under its plan.
 - **Idle steps leave the mode alone.** The mode on the pump served the duty
   that just finished, whose thermostat the plan has just satisfied, so it is
   the least likely to start anything; *Heating + DHW* would arm both.
@@ -1386,7 +1396,7 @@ catalog below keys off.
 | Price per cubic metre | none | 0–10 000, scaled up for a small-unit currency | What you pay per billed cubic metre. **Empty keeps the cheaper-than-pump sensor unavailable — there is no silent default.** |
 | Furnace efficiency | 75 % | 10–95 | Share of the wood's energy that reaches the tank. |
 | Light the furnace this long before a cheaper window | 60 min | 0–240, 15 steps | How far ahead of today's first cheaper window the recommended lighting window opens: a batch boiler spends roughly half an hour to an hour going from kindling to a full burn with its water hot enough for the load valve to charge the tank. The window closes as the cheaper window opens, and never opens before now. |
-| Heating circulation pump switch | none | `switch` / `input_boolean` | Paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more, whose volume you have entered and which does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until any room is back at the day's highest target, so the heat stays in the tank. A tank that a fire or another outside source heats ends that pause within 3 °C of its maximum (above 67 °C by default). It always runs when it is freezing outside, or when any room is within 0.3 °C of the floor the plan currently holds (your minimum, or a lower away or holiday setback while one applies). With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut. |
+| Heating circulation pump switch | none | `switch` / `input_boolean` | Paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more, whose volume you have entered and which does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until any room is back at the day's highest target, so the heat stays in the tank. A tank that a fire or another outside source heats ends that pause within 3 °C of its maximum (above 67 °C by default). It always runs when it is freezing outside, or when any room is within 0.3 °C of the floor the plan currently holds (your minimum, or a lower away or holiday setback while one applies). With zone groups it is only paused in idle slots, and where any other tank of 100 litres or more or a wood furnace heats the rooms it keeps running. Use a relay that switches on again after a power cut. |
 | Upper floor fan convectors: running | none | on/off entity | Shown once that floor lists fan convectors. While it reads off, the heat of those emitters is not used for learning; the plan still counts on the fans, since many start only on warm water. Unread or not picked, the fans count as running. |
 | Lower floor fan convectors: running | none | on/off entity | As above, for the lower floor and a one-zone house. |
 
