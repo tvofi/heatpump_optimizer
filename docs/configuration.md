@@ -1987,14 +1987,15 @@ unchanged. Turning it off also clears the return time. `return_time` is an ISO
 datetime, or empty to clear; omit it to leave the stored time. Setting a time
 while the override is off stores it without turning away on. The Away switch
 and the Away Expected Return datetime call this service; they are not a second
-store.
+store. In `comfort` and `boost` an empty house is planned as `auto` plans it,
+until somebody is back; the chosen mode stays selected.
 
 **`set_mode`** takes `mode`: `auto` (full optimization), `comfort` (hold the
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
 comfort floor to ride out expensive hours, never below 15 °C), `boost` (maximum
 heating power) or `off`. Chosen while no electricity price can be fetched,
-`comfort` and `boost` take over from the plan once it is older than three solve
-cycles (at least 90 minutes).
+`comfort` and `boost` drop the plan at the next cycle: the heat pump runs on its
+own settings until a price comes.
 
 **`set_boost`** starts, extends or stops one boost; the dashboard card's boost
 row calls it. `channel` (required) is `dhw` for hot water or `space` for space

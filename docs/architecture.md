@@ -324,6 +324,7 @@ custom_components/heatpump_optimizer/
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
 ├── boost.py              # Timed maximum-heat overlays, hot water or space
+├── wishes.py             # What a person asked for until when: one record, a row per kind, one timer
 ├── hybrid_source.py      # The hybrid second source: its two switches, availability, freeze facts
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
@@ -389,7 +390,7 @@ These modules import `homeassistant` at module level: `__init__`,
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
-`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `wishes`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven

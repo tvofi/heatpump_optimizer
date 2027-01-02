@@ -1120,6 +1120,12 @@ toggle, and the return time from a datetime helper or the end of a calendar
 event. The polarity differs by domain — a person is `not_home` when away, a
 holiday toggle is `on` — and that is handled for you.
 
+Away lowers the house in every mode but Off: with Comfort or Boost selected, an
+empty house is planned as Auto plans it, and the selected mode is back when you
+are. When an Away ends and no new plan can be made, for want of a price or
+because planning fails, the plan for the empty house is dropped and the heat
+pump gets its own settings back.
+
 Recovery is deliberately early. Once the return is inside the plan, the plan
 holds the setback until an hour before it and your normal comfort band from then
 on, and buys the heat to get there in the cheapest hours in between. A return

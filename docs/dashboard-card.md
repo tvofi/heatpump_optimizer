@@ -104,7 +104,7 @@ enlarged view. With no boost switch the row is not drawn; `show_boost: false`
 hides it.
 
 A third panel under the two boosts, **Block**, has the same `2 h`, `4 h`, `6 h` and `8 h` pills and blocks heating, cooling and hot water together. While running, it offers **+1 h** and **Stop** like a boost. It
-calls `set_boost` with `channel: all` and `block: true`. Frost hold, fault hold and supply minimum run/pause keep acting over a block. A safety floor also holds the block off while active: a room at floor, cold weather below plan, due anti-legionella or disinfection, a cold tank in a demand window, an experiment, or a stale plan. The block then resumes for its remaining time. Cooling can only be stopped through a
+calls `set_boost` with `channel: all` and `block: true`. Frost hold, fault hold and supply minimum run/pause keep acting over a block. A safety floor also holds the block off while active: a room at floor, cold weather below plan, due anti-legionella or disinfection, a cold tank with a sensor in a demand window, an experiment, or a stale plan. The block then resumes for its remaining time. Cooling can only be stopped through a
 configured supply switch. The block switches stay two-hour switches per
 channel.
 
