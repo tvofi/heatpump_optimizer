@@ -1,5 +1,5 @@
 INCOMPLETE
-R13-SEAM-ENTITIES, live review. Newest head 59ff7fc910 against the merge base 4989674191. Most runs were made at 9c4d8447c6; since then only two README sentences, the argument of waiting() and two lines of tests changed. The fixer has not frozen a head, so this is no verdict. Nothing blocking is open in what is built.
+R13-SEAM-ENTITIES, live review. Newest head e745b7323d, from main 33fe6194ce, whose custom_components are those of 4989674191, the base of every run. Most runs were made at 9c4d8447c6, one at 59ff7fc910; since 9c4d8447c6 one README row, the argument of waiting() and four lines of tests changed. The fixer has not frozen a head, so this is no verdict. Nothing blocking is open in what is built.
 12 findings sent while it was being built: 9 blocking and 3 notes, all corrected before a freeze and each checked by a run of my own. See FOUND.tsv.
 
 ## How
@@ -37,12 +37,12 @@ R13-SEAM-ENTITIES, live review. Newest head 59ff7fc910 against the merge base 49
 - Two cannot judge the head, explained: m4_defaults (9 to 9, its registry model never runs the turning on; in the real registry 12 to 0) and m8_card (7 to 16, its states lack the limit the card now reads; the card drawn from real states is right). m9_worth calls an argument that is gone.
 
 ## Own mutants, against the branch's 17 checks
-- 22 killed, one of them by an error and not by a check; each of the six small fixes has a check of its own. Kept by other tests: three by the fixtures, one by entities.py. No effect in a running house: two.
-- Two survive the branch's own section: in_force stripping only an old plan, not "no plan yet"; a payload gate that opens on False. Against the fixtures not run to the end.
+- 22 killed, one of them by an error and not by a check; each of the six small fixes has a check of its own. Kept by other tests: three by the fixtures (the solar surplus now by a check too), one by entities.py. No effect in a running house: two.
+- Two survive the branch's own section: in_force stripping only an old plan, not "no plan yet"; a payload gate that opens on False. The two together turn six fixtures of golden.py stale.
 - Mutation ledger 0 refused; the six coordinator fixtures change as claimed and nothing else; budgets only go down.
 
 ## Notes, not sent
 - sensor.py:958, docstring of ScheduleSensor: "the state, the attributes and the entity all stay exactly as shipped", but the entity is now unavailable with an old plan.
 - At the start of each solve Input Problem's attributes change once more (Optimize Now waits); they already change on every update. Without any price Input Problem is unavailable itself, as before, and shows no reason.
-Docs: the README sentence that an entity is turned on when you add its input in Options does not hold where "Enable newly added entities" is off; the release note the plan asks for is owed: entities turned on by the update, plan sensors unavailable and the second source on "standby" with an old plan.
-Left: the fixer's freeze and the verdict; the one-zone valve house (over my time limit at both ends); whole suites at the newest head; those two mutants against golden.py.
+Docs: README.md:507, an entity is turned on when you add its input, does not hold where "Enable newly added entities" is off. The release note in the body names the new and the unavailable sensors, but not that Second Heat Source Status goes to "standby" with an old plan, where an automation may run the source on "active".
+Left: the fixer's freeze and the verdict; the one-zone valve house (over my time limit at both ends); whole suites at the newest head.
