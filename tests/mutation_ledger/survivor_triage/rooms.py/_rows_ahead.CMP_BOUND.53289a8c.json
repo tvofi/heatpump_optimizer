@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:_rows_ahead CMP_BOUND 53289a8c",
+  "old": "    first = 0 if hours and hours[0] > 0.0 else covering_index(hours, 0.0, 1.0)",
+  "reason": "Equivalent (CMP_BOUND, `first = 0 if hours and hours[0] >= 0.0 else covering_index(hours, 0.0, 1.0)`). A first row that begins exactly now is the one that holds now, and `covering_index` answers 0 for it as well.",
+  "verdict": "equivalent"
+}

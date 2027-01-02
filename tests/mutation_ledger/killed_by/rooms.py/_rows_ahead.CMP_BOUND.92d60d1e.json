@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/rooms.py:_rows_ahead CMP_BOUND 92d60d1e",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    first = max((i for i, (at, _) in enumerate(rows) if at <= 0.0), default=0)",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`first = max((i for i, (at, _) in enumerate(rows) if at < 0.0), default=0)`) took it from rc=0 failed=0 to rc=1 failed=1."
-}
