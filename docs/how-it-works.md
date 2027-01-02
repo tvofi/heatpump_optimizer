@@ -816,6 +816,19 @@ not have to match the optimizer's step length. A step Open-Meteo does not cover
 falls back to the weather entity rather than to zero, because "no data" is not
 the same as "no sun".
 
+### When the weather forecast is missing
+
+A forecast that does not arrive, arrives empty or carries too few temperatures
+does not replace the last good one. The plan goes on, marked stale, on:
+
+1. the last forecast, for as long as it still covers now;
+2. once that has ended, its last whole day repeated, moved to the temperature
+   your outdoor sensor measures, or else the one the weather entity shows now;
+3. if no forecast ever arrived, a constant weather at that temperature.
+
+After six hours without a usable forecast a repair notice names the weather
+entity. It clears itself when a forecast arrives.
+
 ---
 
 ## Prices, grid costs and tariffs

@@ -4291,6 +4291,8 @@ def _p2_registry(sources):
                      "config_flow.py::HeatPumpOptimizerConfigFlow.async_step_reauth_confirm",
                      "coordinator.py::_async_rewrite_entry"],
              dispositions={
+                 "coordinator.py::_note_tibber_account":
+                     "writes one DATA_ONLY key no form answers into data, and moves no other",
                  "config_flow.py::HeatPumpOptimizerOptionsFlow._save":
                      "an options flow's result data is the entry's options, never its data",
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":

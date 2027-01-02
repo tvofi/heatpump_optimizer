@@ -66,6 +66,7 @@ from heatpump_optimizer.inputs import (
     stale_summary,
 )
 from heatpump_optimizer import price_feed as _price_feed_mod, tibber as _tibber_mod
+from heatpump_optimizer.event_watch import ImmersionWatch, RoofSnow
 from heatpump_optimizer.price_feed import PriceFeed
 from heatpump_optimizer.weather_feed import WeatherFeed
 from heatpump_optimizer.price_model import (
@@ -9110,7 +9111,7 @@ class _CopGate:
         learners_of(self).cop_scale = 1.0
         learners_of(self).cop_samples = 0
         learners_of(self).measured_cop = _CopRecord()
-        self._immersion.active = False
+        self._immersion = ImmersionWatch()
         # #1067: the supply/return learner the reference curve consults.
         # Inert unless a test gives it a supply reading, so every check
         # written before it existed judges against the bare curve exactly
@@ -9333,10 +9334,7 @@ class _LearnPersist:
         learners_of(self).vent_cusum = _Cusum(threshold=1.2, drift=0.08, side=-1)
         learners_of(self).cop_health_cusum = _Cusum(threshold=0.8, drift=0.01, side=1)
         learners_of(self).cop_baseline = {}
-        self._immersion.events = []
-        self._roof_snow.accum_cm = 0.0
-        self._roof_snow.read_at = None
-        self._roof_snow.heavy_at = None
+        self._immersion, self._roof_snow = ImmersionWatch(), RoofSnow()
         learners_of(self).capacity_envelope = {}
         learners_of(self).solar_aperture = {
             "n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0,
@@ -34754,7 +34752,7 @@ class _Split:
         self._current_action = {"power": 2.0, "dhw_power": 1.0}
         self._config = EntryConfig.from_mapping({"heat_pump_power_entity": "sensor.pump"})
         self._measured_power = measured
-        self._immersion.active = False
+        self._immersion = ImmersionWatch()
         self._pump_signals = signals
         self._accuracy, self._thermal_params = AccuracyTracker(), ThermalParameters()  # R11-OUTSIDE-START-APPROACH; #4647: store capacity
 

@@ -91,14 +91,14 @@ Read the diagram as four regions.
 - **The Home Assistant boundary** is where side effects live.
   `inputs.InputReader` reads and normalises the sensor inputs it is asked
   for. It is not the only reader of entity state (four examples, not the full
-  list). `coordinator.py` reads the price, weather and PV production entities
-  itself, and `pump_arbiter` reads each slot before writing plus the pump's
+  list). `coordinator.py` reads the price and PV production entities itself,
+  `weather_feed.py` the weather entity, and `pump_arbiter` reads each slot before writing plus the pump's
   power switch. `away.py` reads the holiday calendar, and `services.py` refuses
   to assign a stateless entity. `coordinator.HeatPumpOptimizerCoordinator` is
   the orchestration seam that calls the core and then writes. `pump_arbiter`
   writes the pump's mode and set-points and owns the power switch.
   `store.QuarantiningStore` is the persistence boundary, `open_meteo.py` owns
-  the network client, and `issues.py` and `repairs.py` own the repair registry.
+  the irradiance client, `tibber.py` the price client, and `issues.py` and `repairs.py` own the repair registry.
 - **The pure core** — the model, the optimizer, the price and tariff
   arithmetic and the one-shot solve worker — takes plain numbers and returns
   plain numbers. No module there imports `homeassistant`.
@@ -164,6 +164,8 @@ custom_components/heatpump_optimizer/
 ├── work.py               # What one solve may spend, in counted work: the meter, the budget after a killed solve, the houses that never get one
 ├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline, and its reaping
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
+├── weather_feed.py       # The weather forecast, and what the plan stands on while it is missing
+├── event_watch.py        # The detectors of roof snow, immersion heater, power cut and a silent feed
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
 ├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h, at unload and when Home Assistant stops
@@ -178,7 +180,9 @@ custom_components/heatpump_optimizer/
 │
 │   # Prices, tariffs and money
 ├── heat_price.py         # Each plan step's price per kWh of heat: price over the planned COP
-├── price_model.py        # Learned diurnal price shape for the unpublished tail
+├── price_model.py        # Learned diurnal price shape for the unpublished tail, the one reading of a price row
+├── price_feed.py         # The published prices, and since when their source has failed
+├── tibber.py             # The one Tibber client, for setup and every cycle
 ├── price_tiles.py        # The what-if price tiles: a degree held, over 30 days
 ├── driving_grade.py      # The Driving grade's daily fold and the drivers that move it
 ├── tariff.py             # Monthly capacity (effekt) tariff and peak tracking
@@ -391,8 +395,8 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
-`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `price_feed`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `weather_feed`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
