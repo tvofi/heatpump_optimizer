@@ -83,7 +83,7 @@ from .fuse_advisor import EVERY as FUSE_ASK_EVERY, FuseQuestion, FuseWatch
 from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
-from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
+from .entry_config import EntryConfig, factory_settings, parsed_key, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -3317,7 +3317,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     @property
     def target_temperature(self) -> float:
         """The user's configured target: never a solve's away setback (D1-s3-04)."""
-        return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
+        return float(parsed_key({**self.entry.data, **self.entry.options}, "target_temperature"))
 
     async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
         """Check the target is finite and in the comfort band, then persist it in the entry options.
@@ -5556,7 +5556,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         what the system looks like. Pure over configuration — not part of
         the data dict, because it only changes when the config does.
         """
-        return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
+        return topology.held_setup(self, getattr(self, "_ctx", self)._config, self.hass.config.language)
 
     def _mixing_valve_view(self) -> MixingValveView:
         """The valve mode in force, and what a dumb valve should be set to.
