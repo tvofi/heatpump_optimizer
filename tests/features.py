@@ -32617,20 +32617,20 @@ def _st_held_solve(opt, start, start_time, held=True, tanks=None, cap=None):
         upper_floor_temperature=start[0], lower_floor_temperature=start[0],
         dhw_temperature=52.0, dhw_hours_since_legionella=20.0, **(tanks or {"buffer_tank_temperature": 40.0}))
     seen = {"measured": _st_replace(state), "gaps": [], "starts": [], "targets": [], "repair": []}
-    real_gap, real_repair = opt._start_gap_cost, opt._repair_throttled_buffer_caps
+    real_gap, real_repair = opt._settle_horizon, opt._repair_throttled_buffer_caps
 
-    def _gap(initial_state, weather, comfort_targets, *a, **k):
-        out = real_gap(initial_state, weather, comfort_targets, *a, **k)
-        seen["gaps"].append(out)
-        seen["starts"].append(_st_replace(initial_state))
+    def _gap(h, weather, comfort_targets, held_end, *a, **k):
+        # The start's side alone: a plan that ends where the thermostat does.
+        seen["gaps"].append(real_gap(h, weather, comfort_targets, held_end, held_end, a[1]))
+        seen["starts"].append(_st_replace(h.initial_state))
         seen["targets"].append(_st_omod._baseline_target(comfort_targets, 0, opt.config.target_temp))
-        return out
+        return real_gap(h, weather, comfort_targets, held_end, *a, **k)
 
     def _repair(weather, initial_state, *a, **k):
         seen["repair"].append(_st_replace(initial_state))
         return real_repair(weather, initial_state, *a, **k)
 
-    opt._start_gap_cost, opt._repair_throttled_buffer_caps = _gap, _repair
+    opt._settle_horizon, opt._repair_throttled_buffer_caps = _gap, _repair
     inputs = solve_inputs(
         initial_state=state, prices=0.9 + 0.4 * np.sin(np.arange(n) * 2.0 * np.pi / n), outdoor_temps=ot,
         wind_speeds=wi, precipitation=ra, solar_radiation=so, start_time=start_time,
@@ -33129,9 +33129,9 @@ R.check(
     repr({k: (len(v["handed"]), v["day"][1]) for k, v in _st_ref.items()}),
 )
 R.check(
-    "no solve passes the reference a start: the optional argument stays None on "
-    "every thermostat pass of both paths, so baseline_cost keeps its held start",
-    all(all(h[2] is None for h in r["handed"]) for r in _st_ref.values()),
+    "only the settlement, last of all, walks the reference from a start, the measured one: every "
+    "other thermostat pass of both paths keeps its held start, and so does baseline_cost",
+    all(r["handed"][-1][2] == r["inputs"].state and all(h[2] is None for h in r["handed"][:-1]) for r in _st_ref.values()),
     repr({k: [h[2] is None for h in v["handed"]] for k, v in _st_ref.items()}),
 )
 _st_ref_starts = [_st_reference(start=start)["day"] for start in _ST_STARTS]
@@ -33896,7 +33896,7 @@ from heatpump_optimizer.payload import (  # noqa: E402
     REASON_TERMINAL_VALUE as _R_TERMINAL,
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
-    classify_space_steps as _classify, slot_drivers as _cl_sd, EndGap as _cl_gap,
+    classify_space_steps as _classify, slot_drivers as _cl_sd,
     slab_settlement_caps as _slab_caps,
 )
 
@@ -48396,7 +48396,7 @@ _sb_meta = _sb_led.months["2026-02"]["meta"][_SB_META]
 R.check(
     "a month's first savings booking stamps the reference in force, once",
     # The literal is the persisted stamp this release writes: a bump is deliberate.
-    _sb_meta == {"sum": 7.0, "count": 1} and _SB_NOW == 7 and _sb_row["old_basis"] is False
+    _sb_meta == {"sum": 8.0, "count": 1} and _SB_NOW == 8 and _sb_row["old_basis"] is False
     and _sb_row["savings_sek"] is not None and _sb_row["savings_pct"] is not None,
     repr((_sb_meta, _sb_row)),
 )
@@ -48421,9 +48421,9 @@ R.check(
 # short of its setpoint, before R11-VALVE-REFERENCE's curve reached it. A stamp
 # 4.0 held a two-zone house whose valve feeds the slab short of its setpoint,
 # before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0 opened two floors level.
-# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0, this release's, keeps its saving.
+# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0 gave the rooms the whole pump beside the tank; 8.0, this release's, keeps its saving.
 _sb_by_stamp = {}
-for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
+for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0):
     _sb_s = _sb_copy.deepcopy(_sb_led.as_dict())
     _sb_s["months"]["2026-02"]["meta"][_SB_META] = {"sum": _sb_stamp, "count": 1}
     _sb_s_led = _SavLedger.from_dict(_sb_s)
@@ -48461,12 +48461,12 @@ R.check(
     "a month stamped 6, booked before the reference's step was exact, states no saving after the change",
     _sb_by_stamp[6.0][0]["old_basis"] is True and _sb_by_stamp[6.0][0]["savings_sek"] is None is _sb_by_stamp[6.0][0]["savings_pct"]
     and _sb_by_stamp[6.0][1] == {"sum": 6.0, "count": 1}, repr(_sb_by_stamp[6.0]))
-_sb_v7_row, _sb_v7_meta = _sb_by_stamp[7.0]
+_sb_v8_row, _sb_v8_meta = _sb_by_stamp[8.0]
 R.check(
-    "a month stamped 7, the reference in force, keeps stating its saving as it books on",
-    _sb_v7_row["old_basis"] is False and _sb_v7_row["savings_sek"] is not None
-    and _sb_v7_row["savings_pct"] is not None and _sb_v7_meta == {"sum": 7.0, "count": 1},
-    repr(_sb_by_stamp[7.0]),
+    "a month stamped 8, the reference in force, keeps stating its saving as it books on; one stamped 7 states none",
+    _sb_v8_row["old_basis"] is False and _sb_v8_row["savings_sek"] is not None and _sb_by_stamp[7.0][0]["savings_sek"] is None
+    and _sb_v8_row["savings_pct"] is not None and _sb_v8_meta == {"sum": 8.0, "count": 1},
+    repr((_sb_by_stamp[7.0], _sb_by_stamp[8.0])),
 )
 _sb_v1 = {"ledger": _sb_copy.deepcopy(_sb_led.as_dict()), "starts": {"kept": 1}}
 del _sb_v1["ledger"]["months"]["2026-02"]["meta"][_SB_META]
@@ -49225,13 +49225,15 @@ def _sb_start_gap(wood, buffer):
         wood_tank_volume=750.0, wood_tank_top_entity="sensor.w",
     ))), _C(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
     out, zero, price = _np.full(96, -5.0), _np.zeros(96), _np.full(96, 1.0)
-    return opt._start_gap_cost(
+    start, weather = (
         _S(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
            upper_floor_temperature=21.0, lower_floor_temperature=21.0,
            buffer_tank_temperature=buffer, wood_tank_temperature=wood),
-        _W(outdoor_temps=out, wind_speeds=zero, precipitation=zero, solar_radiation=zero),
-        None, price, out, opt._settlement_caps(out), None, 500.0, _cl_gap(0.0),
-    )
+        _W(outdoor_temps=out, wind_speeds=zero, precipitation=zero, solar_radiation=zero))
+    power, held_end = opt._compute_baseline_power(weather, start, 0.25)
+    return opt._settle_horizon(SimpleNamespace(
+        initial_state=start, outdoor_temps=out, money_prices=price, dt=0.25, **dict.fromkeys(
+            ("humidity", "room_heat_kw", "solar_gains", "second_source", "source_cost", "step_hours"))), weather, None, held_end, held_end, power)
 
 
 _sb_gap_hot, _sb_gap_cold, _sb_gap_buf = _sb_start_gap(55.0, 32.0), _sb_start_gap(20.0, 32.0), _sb_start_gap(55.0, 50.0)
@@ -49836,13 +49838,6 @@ R.check(
     f"{_hv_next.buffer_tank_temperature!r}",
 )
 
-# The start's settlement, at its limits (#2255, #2492). A pre-heated start
-# (24 C room, above the 21 C cap the end settlement uses) carries heat the plan
-# coasts on inside the horizon, so it is debited -- but by no more than that
-# heat could have bought: the space heat the thermostat buys, plus what of it
-# reaches the end and is credited there. With nothing to buy and nothing
-# credited (a summer house holding passive warmth) the debit is 0, not the
-# capped gap, which read the summer house's saving as a loss.
 from heatpump_optimizer.thermal_model import WeatherSeries as _HbWS
 
 _hs_cfg = _hb_house(two_zone=False, dhw=False)
@@ -49851,64 +49846,8 @@ _hs_par.dhw_enabled = False
 _hs_opt = _HbOpt(_HbModel(_hs_par), _HbCfg(
     horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0,
 ))
-_hs_ws = _HbWS(outdoor_temps=_hb_out, wind_speeds=_hb_wind, precipitation=_hb_rain,
-               solar_radiation=_hb_sol)
-_hs_px = np.asarray(_hb_prices("winter_typical", _hb_t0), dtype=float)
-_hs_caps = _hs_opt._settlement_caps(_hb_out)
-_hs_warm = _HbState(room_temperature=24.0, slab_temperature=26.0,
-                    outdoor_temperature=float(_hb_out[0]))
-_hs_held = _hb_held_state(_hs_opt.model, _hs_warm, _hs_ws, 21.0)
-_hs_capped = _hs_opt._deferred_energy_cost(
-    _hs_held, _hs_warm, _hs_px, _hb_out, caps=_hs_caps)
-_hs_free = _hs_opt._deferred_energy_cost(_hs_held, _hs_warm, _hs_px, _hb_out, caps=None)
-_hs_gap = lambda cost, end=0.0: _hs_opt._start_gap_cost(  # noqa: E731
-    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, _cl_gap(end))
-R.check(
-    "precondition: the pre-heated start carries heat above the caps",
-    _hs_free < _hs_capped - 0.5,
-    f"capped {_hs_capped:.3f} uncapped {_hs_free:.3f}",
-)
-R.check(
-    "with a thermostat that buys nothing and no end credit, the warm start is debited nothing",
-    _hs_gap(0.0) == 0.0,
-    f"{_hs_gap(0.0)!r} (capped {_hs_capped!r})",
-)
-R.check(
-    "with demand to displace, the pre-heated start is debited past the caps",
-    abs(_hs_gap(1e9) - _hs_free) < 1e-9,
-    f"{_hs_gap(1e9)!r} vs uncapped {_hs_free!r}",
-)
-R.check(
-    "between the two, the whole debit stops at the thermostat's cost",
-    abs(_hs_gap(1.0) - (-1.0)) < 1e-9,
-    f"{_hs_gap(1.0)!r} vs -1.0",
-)
-R.check(
-    "heat carried to the end and credited there is debited at the start too",
-    abs(_hs_gap(0.0, -0.75) - (-0.75)) < 1e-9 and abs(_hs_gap(1.0, -0.75) - (-1.75)) < 1e-9,
-    f"{_hs_gap(0.0, -0.75)!r} {_hs_gap(1.0, -0.75)!r}",
-)
-R.check(
-    "an end charge or a negative thermostat cost (negative prices) never widens the bound",
-    _hs_gap(-5.0) == 0.0 and _hs_gap(0.0, 3.0) == 0.0 and abs(_hs_gap(1.0, 3.0) - (-1.0)) < 1e-9,
-    f"{_hs_gap(-5.0)!r} {_hs_gap(0.0, 3.0)!r} {_hs_gap(1.0, 3.0)!r}",
-)
 _hs_cold = _HbState(room_temperature=19.0, slab_temperature=20.0,
                     outdoor_temperature=float(_hb_out[0]))
-_hs_cold_held = _hb_held_state(_hs_opt.model, _hs_cold, _hs_ws, 21.0)
-# Caps that bind on the HELD slab (the cap below it, the cold start under
-# it): the capped gap is then smaller than the uncapped one, and that
-# difference is no surplus of the plan's to debit or credit.
-_hs_tight = {**_hs_caps, "slab": 21.5}
-_hs_cold_capped = _hs_opt._deferred_energy_cost(
-    _hs_cold_held, _hs_cold, _hs_px, _hb_out, caps=_hs_tight)
-R.check(
-    "a start colder than the held house is settled at the caps, with no surplus to debit",
-    _hs_cold_held.slab_temperature > 21.5
-    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, _cl_gap(0.0))
-            - _hs_cold_capped) < 1e-9,
-    f"held slab {_hs_cold_held.slab_temperature!r} capped {_hs_cold_capped!r}",
-)
 _hs_sun = _hb_weather("summer_warm", _SavDT(2026, 7, 15, 12, 0))
 _hs_sun_held = _hb_held_state(
     _hs_opt.model, _hs_cold,
@@ -49918,63 +49857,6 @@ R.check(
     "with no demand at the held target the slab sits at the target, not below it",
     _hs_sun_held.slab_temperature == 21.0 and _hs_sun_held.room_temperature == 21.0,
     repr((_hs_sun_held.room_temperature, _hs_sun_held.slab_temperature)),
-)
-
-# On the hot-water path the reference's cost includes the tank's, and house
-# heat displaces space-heat purchases only: the bound handed to the start
-# settlement is the space reference's cost, strictly below baseline_cost.
-import unittest.mock as _hs_mock
-
-_hd_cfg = _hb_house(two_zone=False, dhw=True)
-_hd_par = _HbParams.from_config(_hd_cfg)
-_hd_par.dhw_enabled = True
-_hd_opt = _HbOpt(_HbModel(_hd_par), _HbCfg(
-    horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0,
-))
-_hd_bounds, _hd_ends, _hd_settled = [], [], []
-_hd_real = _hd_opt._start_gap_cost
-_hd_real_def = _hd_opt._deferred_energy_cost
-
-
-def _hd_record(*a, **k):
-    _hd_bounds.append((b := inspect.signature(_hd_real).bind(*a, **k).arguments)["space_baseline_cost"])
-    _hd_ends.append((b["end"].cost, list(_hd_settled)))
-    return _hd_real(*a, **k)
-
-
-def _hd_record_def(*a, **k):
-    # The tank-inclusive settlement marked one SEK off, so the two ends
-    # differ whatever the tank did and the check below can tell which went.
-    v = _hd_real_def(*a, **k) + (1.0 if k.get("include_dhw") else 0.0)
-    _hd_settled.append((bool(k.get("include_dhw")), v))
-    return v
-
-
-with _hs_mock.patch.object(_hd_opt, "_start_gap_cost", _hd_record), \
-        _hs_mock.patch.object(_hd_opt, "_deferred_energy_cost", _hd_record_def):
-    _hd_plan = _hd_opt.optimize(inputs=solve_inputs(
-        initial_state=_HbState(
-            room_temperature=21.0, slab_temperature=22.0,
-            outdoor_temperature=float(_hb_out[0]), dhw_temperature=50.0,
-            dhw_hours_since_legionella=20.0,
-        ),
-        prices=_hb_prices("winter_typical", _hb_t0), outdoor_temps=_hb_out,
-        wind_speeds=_hb_wind, precipitation=_hb_rain, solar_radiation=_hb_sol,
-        start_time=_hb_t0,
-    ))
-R.check(
-    "the hot-water path bounds the start debit by the space reference's cost, not the tank's",
-    len(_hd_bounds) == 1 and 0.0 < _hd_bounds[0] < float(_hd_plan.baseline_cost) - 0.01,
-    f"bounds {_hd_bounds} baseline_cost {_hd_plan.baseline_cost!r}",
-)
-# Its end credit is the house's alone: the start gap holds the tanks as
-# measured, so a tank the plan ends warmer must not widen the house's bound.
-_hd_end, _hd_before = _hd_ends[0] if len(_hd_ends) == 1 else (None, [])
-R.check(
-    "the hot-water path hands the start the house's end settlement, not the tank-inclusive one",
-    [v for dhw, v in _hd_before if not dhw] == [_hd_end] * 2  # the end, then the uncapped held-over gap
-    and [v for dhw, v in _hd_before if dhw] != [_hd_end],
-    f"end handed {_hd_end!r}, settled before it {_hd_before!r}",
 )
 
 # #2492 (2): a summer house that starts above its comfort and ends above its
@@ -103112,7 +102994,7 @@ R.check(
 _sv_raw = np.asarray(_rk["prices"], dtype=float)
 _sv_settle_prices = []
 _sv_opt = _rk["optimizer"]
-_sv_real_def, _sv_real_gap = _sv_opt._deferred_energy_cost, _sv_opt._start_gap_cost
+_sv_real_def = _sv_opt._deferred_energy_cost
 
 
 def _sv_spy_def(base, opt_end, prices, *a, **kw):
@@ -103120,16 +103002,11 @@ def _sv_spy_def(base, opt_end, prices, *a, **kw):
     return _sv_real_def(base, opt_end, prices, *a, **kw)
 
 
-def _sv_spy_gap(state, weather, targets, prices, *a, **kw):
-    _sv_settle_prices.append(np.array(prices, dtype=float))
-    return _sv_real_gap(state, weather, targets, prices, *a, **kw)
-
-
-_sv_opt._deferred_energy_cost, _sv_opt._start_gap_cost = _sv_spy_def, _sv_spy_gap
+_sv_opt._deferred_energy_cost = _sv_spy_def
 try:
     _sv_on = _rk_solve(1.0, _rk_sigma)
 finally:
-    del _sv_opt._deferred_energy_cost, _sv_opt._start_gap_cost
+    del _sv_opt._deferred_energy_cost
 _sv_zero = _rk_solve(0.0, _rk_sigma)
 _sv_n = len(_sv_on.power_schedule)
 _sv_draw = np.asarray(_sv_on.power_schedule, dtype=float) + np.asarray(

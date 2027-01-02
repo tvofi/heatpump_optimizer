@@ -229,7 +229,13 @@ dumps the last couple of hours: it coasts the house down because the resulting
 cold never appears in the objective. That breaches comfort at the tail of the
 plan *and* reports a saving that was really borrowed heat. So the heat each
 store is short of at the horizon's end is priced against the same reference the
-savings settlement uses — the 25th-percentile price, scaled by `price_weight`.
+savings settlement uses — the 25th-percentile price, never below 0, scaled by `price_weight`.
+
+The saving is measured against one reference house: yours, run by a plain
+thermostat that has held the target all along and keeps the hot-water tank at its
+setpoint, both on your pump's own limit. Your house starts where it was measured.
+The same thermostat is therefore walked from that start too, and what it buys
+less, or leaves colder, is not counted as the plan's saving.
 
 **Each store converts at its own marginal COP.** `ThermalModel.marginal_cop`
 is the single answer to "what does one more kWh into *this* store cost", shared

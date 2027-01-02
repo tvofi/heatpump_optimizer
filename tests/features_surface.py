@@ -782,20 +782,6 @@ _br_table("a descent is run once for one objective, start and bound arguments, e
           ((_br_partial(_br_batched, _price=2.0), _br_partial(_br_batched, _price=3.0)), (2, 2)))
 
 
-def _br_gap(capped, uncapped, baseline, end_cost=0.0, held_over=-4.0):
-    held = SimpleNamespace(model=None, target=21.0, config=SimpleNamespace(dt_hours=0.25),
-                           _deferred_energy_cost=lambda *_args, caps, **_kw: uncapped if caps is None else capped)
-    owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_start_gap_cost" in vars(cls))
-    with _BrSwap(_br_opt, _held_reference=lambda *_args: None):
-        return _br_round(owner._start_gap_cost(held, None, None, None, None, None, {}, None, baseline,
-                                               SimpleNamespace(cost=end_cost, held_over=held_over))) + 0.0
-
-
-_br_table("a start warmer than held is credited up to what it displaces and what the end gives up; a colder one is charged whole",
-          _br_gap, ((5.0, 6.0, 9.0), 5.0), ((-10.0, -9.0, 3.0), -3.0), ((-10.0, -9.0, 20.0), -6.0), ((-10.0, -9.0, -1.0), 0.0),
-          ((-10.0, -9.0, 3.0, -2.0), -5.0), ((-10.0, -9.0, 3.0, 2.0), -3.0), ((-2.0, -1.0, 9.0, 0.0, 1.0), -2.0))
-
-
 # A month filled in, and a night's answer.
 def _br_backfilled(hours, before):
     ledger = _br_ledger.MonthlyLedger()
@@ -1469,8 +1455,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((7.0,), False), ((6.0,), True), ((8.0,), True))
+_br_table("a stored month of the eighth reference states its saving, and one of any other is of an old basis",
+          _ba_old, ((8.0,), False), ((7.0,), True), ((9.0,), True))
 
 
 def _ba_memo(share):
@@ -12806,23 +12792,6 @@ _mb_got = [bool(_mb_sd.stores_heat([0.0, r], 1)[0]) for r in (0.01, 0.015)]
 R.check("a step stores heat only above 0.01 K of rise", _mb_got == [False, True], repr(_mb_got))
 _mb_got = [bool(_mb_sd.solar_steps([s], [0.0], 1)[0]) for s in (1e-6, 2e-6)]
 R.check("a surplus of 1e-6 kW or less makes no solar step", _mb_got == [False, True], repr(_mb_got))
-
-# (capped, uncapped, thermostat heat cost, end cost, held over) -> the start's side.
-_mb_held = _mb_om._held_reference
-_mb_om._held_reference = lambda *_a: None
-for _mb_row, _mb_want in (
-    ((-10.0, -6.0, 2.0, 1.0, 0.0), -2.0), ((-6.0, -10.0, 20.0, 1.0, 0.0), -10.0),
-    ((-10.0, -10.0, 20.0, 1.0, -7.0), -3.0), ((-10.0, -10.0, 0.0, -3.0, 0.0), -3.0),
-    ((-10.0, -10.0, 20.0, -3.0, -10.0), -3.0),
-):
-    _mb_cap, _mb_unc, _mb_base, _mb_end, _mb_over = _mb_row
-    _mb_self = SimpleNamespace(
-        model=None, target=21.0, config=SimpleNamespace(dt_hours=1.0),
-        _deferred_energy_cost=lambda *_a, caps=None, _u=_mb_unc, _c=_mb_cap, **_k: _u if caps is None else _c)
-    _mb_got = _mb_try(lambda: _mb_om.HeatPumpOptimizer._start_gap_cost(
-        _mb_self, None, None, None, None, None, {}, None, _mb_base, _mb_om.EndGap(_mb_end, _mb_over)))
-    R.check(f"the start gap of {_mb_row} is {_mb_want}", _mb_got == _mb_want, repr(_mb_got))
-_mb_om._held_reference = _mb_held
 
 _mb_prices = _mb_np.ones(24)
 _mb_prices[-1] = 2.0

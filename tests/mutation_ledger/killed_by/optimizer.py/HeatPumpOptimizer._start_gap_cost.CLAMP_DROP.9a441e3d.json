@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._start_gap_cost CLAMP_DROP 9a441e3d",
-  "killed_by": "tests/features_model.py",
-  "old": "        displaced = max(0.0, space_baseline_cost) + max(0.0, -end.cost)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`displaced = (0.0) + max(0.0, -end.cost)`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended. Each of the 2 sites under this anchor was killed."
-}
