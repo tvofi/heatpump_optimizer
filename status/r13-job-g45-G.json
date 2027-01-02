@@ -1,7 +1,10 @@
 {
   "job_id": "r13-job-g45-G",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T16:21:36Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/agy-review-G-r13-nzone-bare-valves"
+  ],
+  "updated_at": "2027-01-02T16:50:29Z",
+  "note": "commit ce9b2b9c03b6c807ca563fb38292bc9af6b284f5 (orphan); Verdict: Fix review: request-changes ab2f7f9fb7d0 (4 blocking findings in rooms.py and room_alloc.py); role_pack.py render fix-review rc=0 ''; features_inputs.py rc=0 'ALL 483 FEATURE CHECKS (inputs) PASSED'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; entities.py rc=-1 (600s timeout); probe_attacks.py rc=0 'I have read this and accept it for valve.b.'; probe_attacks2.py rc=0 '2o steady position at 2.0C (1d, 3d, 14d): [10, 6, 5] vs FIGURES: (10, 6, 5)'; probe_attacks3 rc=0 '1h_offset -0.1..167.9 (-10@167.9): 8.0'; run_mutants.py rc=0 (12 killed, 1 edge mutant survived); git merge-tree 5d4513b465e2 HEAD rc=1 (inherited base conflicts); git push rc=0 'ce9b2b9c -> probe/agy-review-G-r13-nzone-bare-valves'; NOT RUN: run.sh/replay.py/stress.py/golden/env_drift/card*/features_actuation/plan/model/surface/cycle/dhw/features/doc_claims/typing_ruler/class_ratchet/harness_headers/finite_boundary/guard_pins/prepr.sh/mutant_run/closure.py, entities.py (600s timeout), FIGURES[kind][2] weather dataset, R13-NZONE-BARE-VALVES finder harness, live HA runtime"
 }
