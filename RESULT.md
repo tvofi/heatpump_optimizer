@@ -4,6 +4,7 @@ INCOMPLETE
 Measured at main 33fe6194ce and at the branches in flight. PREP.md says what to do, `sentences.json`
 holds every sentence old and new, `apply.py` puts them into a checkout by their words and not by line,
 `docs1.patch` is the result for the sentences nothing in flight touches.
+137 sentences: 108 free now (106 of them in the patch), 22 to read again after a named group, 7 that a group in flight rewrites itself.
 
 ## Findings, heaviest first
 1. **configuration.md 1184 "A pump in cooling is left alone" is false in the code, too.** The compressor

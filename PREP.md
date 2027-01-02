@@ -496,6 +496,9 @@ or the code behind one of these sentences.
 - README 761: the compressor's lowest and highest frequency are not on the page that sentence names; find the two
   fields' page in configuration.md and name it. configuration.md 1980: `restore_learned_snapshot` writes the entry
   too if `coordinator.py` 1121 is its path; then it belongs in the first list and "the other six" is five.
+- configuration.md `aa873c5cce` ("Observe writes nothing") and `0758c57241` (when the derived values are
+  recalculated): `apply.py` answers GONE for both at main, so they are not in the patch. Their lines and new
+  words are in the list above.
 - dashboard-card.md 819 "has no litres" is true once the code stops publishing a volume for an external station.
 
 ## Carries of the group
