@@ -36,7 +36,7 @@ class PlanStart(NamedTuple):
     #: Each plan step's ``(start, lowest allowed, wanted)``, as the plan was asked for.
     steps: tuple[tuple[datetime, float, float], ...] = ()
 
-    def over(self, record: Any, n_steps: int) -> PlanStart:
+    def with_steps_of(self, record: Any, n_steps: int) -> PlanStart:
         """This, with the steps of the plan that was made from ``record``."""
         return self._replace(steps=steps_of(record, n_steps))
 
