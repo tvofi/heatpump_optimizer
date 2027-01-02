@@ -2116,6 +2116,11 @@ def _capped_value(value: float, caps: Mapping[str, float], cap_key: str) -> floa
 _MIN_MODULATION_BAND_KW = 0.1
 
 
+def _shares_alone(caps: Mapping[str, float]) -> dict[str, float] | None:
+    """``caps`` without its temperatures: what of a tank's heat is spent, whatever its warmth."""
+    return {key: share for key, share in caps.items() if key == heat_price.BUFFER_KEPT} or None
+
+
 def _power_fraction(power: float, params: ThermalParameters) -> float:
     """Where a planned power sits in the pump's modulation band, in [0, 1].
 
@@ -3762,46 +3767,26 @@ class HeatPumpOptimizer:
         simulation charges it. The plain curve under-credits a charge and the
         cap's COP over-credits it, so either moves plans no price paid for.
         """
-        caps = self._settlement_caps(outdoor_temps, humidity=humidity, room_heat_kw=room_heat_kw)
+        caps = self._settlement_caps(outdoor_temps, humidity=humidity, room_heat_kw=room_heat_kw, solar_gains=solar_gains)
         refill_price = _refill_price(prices) * self.config.price_weight
-        # How much of what the tank holds the next window actually gets to
-        # spend. Every building store settles at 1.0: their cap IS the comfort
-        # target, so heat credited there is heat serving the objective
-        # directly, not speculative storage waiting for a demand that may not
-        # come. Only the tank is an intermediate store, and only the tank can
-        # be charged with no comfort consequence at all.
-        buffer_survival = self._buffer_survival(outdoor_temps, solar_gains, caps.get("buffer"), room_heat_kw)
         out_mean = float(np.mean(outdoor_temps))
         hum_mean = mean_humidity(humidity)
         cop_end = self.model.compute_cop(out_mean, humidity=hum_mean)
         params = self.model.params
         cop_at = _tank_cop(self.model, "buffer", out_mean, hum_mean)
+        tanks = heat_price.tank_stores(params, caps)
         # `None`, the historical arithmetic, whenever no valve throttles (the
         # `cop_flow_carnot` gate) or the cap sits at the flow reference.
         buffer_per_cop = None if cop_at(caps["buffer"]) == cop_end else heat_price.tank_refill_per_cop(
-            cop_at, caps["buffer"], params.buffer_tank_thermal_mass * buffer_survival)
+            cop_at, caps["buffer"], sum(tank.kwh_per_k * tank.kept for tank in tanks))
 
-        rows = tuple(
-            (mass, track, caps[cap], 1.0) for mass, track, cap in stores(zone_table(params)))
-        if params.buffer_is_store:
-            # Only with a valve, and only a tank big enough to matter.
-            # Without a valve the tank cannot be charged, so adding it
-            # here would put a constant in the objective -- it would not
-            # change which plan wins, but it would move every reported
-            # number for no reason. A tiny tank (item 27) holds less than
-            # one step of heat, and crediting it has the solver planning
-            # around noise.
-            rows = rows + (
-                (
-                    params.buffer_tank_thermal_mass,
-                    "buffer",
-                    caps["buffer"],
-                    buffer_survival,
-                ),
-            )
+        # The building's stores settle whole: their cap is the comfort target, so their
+        # heat serves the objective directly.
+        rows = [(mass, track, caps[cap], 1.0) for mass, track, cap in stores(zone_table(params))] + [
+            (tank.kwh_per_k, tank.name, caps[tank.name], tank.kept) for tank in tanks]
 
         row_cost, term_spec = _terminal_row_cost(
-            refill_price, cop_end, buffer_per_cop, rows,
+            refill_price, cop_end, buffer_per_cop, tuple(rows),
             _refill_law(params, len(prices), self.config.dt_hours),
         )
         if source_price is not None:
@@ -5364,7 +5349,8 @@ class HeatPumpOptimizer:
             zone_walk=_zone_walk(self.model, ref.walk_of(shipped.heat, optimal_dhw)) if self.model.params.nzone_active else None,
             reference_end=replace(ref.baseline_end, dhw_temperature=dhw_setpoint),
             end_caps=self._settlement_caps(
-                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw),
+                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw,
+                solar_gains=h.solar_gains),
             baseline_power=ref.baseline_power + baseline_dhw,
             baseline_cost=baseline_cost,
             predicted_cost=predicted_cost,
@@ -5386,8 +5372,10 @@ class HeatPumpOptimizer:
     def _settlement_caps(
         self, outdoor_temps: np.ndarray, dhw_cap: float | None = None,
         humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None,
+        solar_gains: np.ndarray | None = None,
     ) -> dict[str, float]:
-        """Temperatures above which stored heat is worth nothing.
+        """Temperatures above which stored heat is worth nothing, and the share of a
+        buffer tank's heat the next window gets to spend (``heat_price.BUFFER_KEPT``).
 
         Heat carried past the horizon is only an asset up to the point where it
         is actually needed. A house sitting at 25 °C in July because the sun
@@ -5446,6 +5434,7 @@ class HeatPumpOptimizer:
                     float(p.buffer_max_temp), max(ceiling, float(initial))
                 )
             caps["buffer"] = ceiling
+            caps[heat_price.BUFFER_KEPT] = self._buffer_survival(outdoor_temps, solar_gains, ceiling, room_heat_kw)
         else:
             # Without a valve the tank cannot be charged at all, and below the
             # store threshold (item 27) it holds too little to matter, so its
@@ -5571,19 +5560,11 @@ class HeatPumpOptimizer:
         p = self.model.params
         caps = caps or {}
 
-        # (store, mass, reference end, plan end).
-        tanks: list[tuple[str, float, float, float]] = []
-        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
-            tanks.append(("buffer", p.buffer_tank_thermal_mass,
-                          baseline_end.buffer_tank_temperature,
-                          optimized_end.buffer_tank_temperature))
-        if include_dhw:
-            tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
-                          baseline_end.dhw_temperature, optimized_end.dhw_temperature))
-        for store, mass, ref_end, plan_end in tanks:
-            ends = _capped_value(ref_end, caps, store), _capped_value(plan_end, caps, store)
+        for tank in heat_price.tank_stores(p, caps, hot_water=include_dhw):
+            mass = tank.kwh_per_k * tank.kept
+            ends = [_capped_value(getattr(end, tank.field), caps, tank.name) for end in (baseline_end, optimized_end)]
             gap = mass * (ends[0] - ends[1])
-            cop_at = _tank_cop(self.model, store, out_mean, hum_mean)
+            cop_at = _tank_cop(self.model, tank.name, out_mean, hum_mean)
             if cop_at(max(ends)) != cop:
                 electrical += mass * heat_price.tank_span_per_cop(cop_at, ends[1], ends[0]) - gap / cop
         cost = float(_bought_back(p, electrical, stored_gap, len(prices), self.config.dt_hours) * refill_price)
@@ -5723,7 +5704,7 @@ class HeatPumpOptimizer:
         dhw_caps: dict[str, float] | None = None,
     ) -> float:
         """Stored-heat settlement for both solve paths: end less start (``dhw_caps`` bounds end tank)."""
-        caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw)
+        caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw, solar_gains=h.solar_gains)
         source_price = end_price(h.second_source, h.source_cost)
         house_end = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
@@ -5733,7 +5714,7 @@ class HeatPumpOptimizer:
             include_dhw=True, caps=dhw_caps, humidity=h.humidity, source_price=source_price)
         held_over = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
-            caps=None, humidity=h.humidity, source_price=source_price)
+            caps=_shares_alone(caps), humidity=h.humidity, source_price=source_price)
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
             caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
@@ -5765,7 +5746,7 @@ class HeatPumpOptimizer:
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, self.config.dt_hours)
         capped, uncapped = (self._deferred_energy_cost(
-            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
+            held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, _shares_alone(caps)))
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end.cost)
         start = min(capped, uncapped)
         given_up = max(0.0, min(0.0, end.held_over) - start) + max(0.0, -end.cost)
@@ -5786,20 +5767,15 @@ class HeatPumpOptimizer:
         in the next window.
 
         ``caps`` limits each store to the temperature above which the heat is of
-        no further use, so that passive overheating is not mistaken for charge.
+        no further use, so that passive overheating is not mistaken for charge,
+        and the buffer tank to the share spent before it leaks away.
         """
         p = self.model.params
         caps = caps or {}
 
         stored = stored_heat_kwh(p, state, caps)
-        if p.several_zones and p.two_tank_modelled and state.wood_tank_temperature is not None:
-            # Symmetric with the buffer: heat still in the wood tank at
-            # the horizon end is heat the next window does not buy.
-            stored += p.wood_tank_thermal_mass * _capped_value(state.wood_tank_temperature, caps, "wood")
-        if mixing_valve.buffer_modelled(p.several_zones, p.mixing_valve_mode):
-            stored += p.buffer_tank_thermal_mass * _capped_value(state.buffer_tank_temperature, caps, "buffer")
-        if include_dhw:
-            stored += p.dhw_store.capacity_kwh_per_c * _capped_value(state.dhw_temperature, caps, "dhw")
+        for tank in heat_price.tank_stores(p, caps, hot_water=include_dhw, wood=state.wood_tank_temperature is not None):
+            stored += tank.kwh_per_k * tank.kept * _capped_value(getattr(state, tank.field), caps, tank.name)
         return float(stored)
 
     def _power_to_setpoints(
