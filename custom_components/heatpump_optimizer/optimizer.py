@@ -19,7 +19,7 @@ for the compressor.
     + (starts + capacity tariff)      × price_weight
     + terminal cost                   value of heat stored at the horizon end
 
-Every term but the comfort penalties is in currency. There used to be one more
+Every term is in the prices' currency, comfort through its price level. There was one more
 — a `0.01 · Σ ΔP²` smoothness regulariser — and it was removed in v3.9.0
 because it was priced in invented units and cost real money: about 5 % of the
 two-zone winter bill, at no reduction in compressor starts. Discouraging
@@ -2676,6 +2676,7 @@ class OptimizationConfig:
     time_step_minutes: float = 15.0
     price_weight: float = 1.0
     comfort_weight: float = 5.0
+    money_level: float = 1.0  # ``currency.price_level``: what the comfort constants' and the default start price's unit is worth
 
     # --- Compressor cycling (item 10) ---------------------------------
     # Every compressor start has real costs: oil dilution and wear, the loss
@@ -2761,7 +2762,7 @@ class OptimizationConfig:
         prices no start, which plans at :data:`CLAMPED_DEFAULT_START_PRICE`.
         """
         if self.clamp_planned_levels and not self.cycling_cost > 0:
-            return CLAMPED_DEFAULT_START_PRICE
+            return CLAMPED_DEFAULT_START_PRICE * self.money_level
         return self.cycling_cost
 
     @property
@@ -3642,7 +3643,7 @@ class HeatPumpOptimizer:
         why the pull is deliberately weak. ``zone_air`` is the groups' air,
         ``[B, K, n + 1]``, and the bounds then one series per group.
         """
-        weight = self.config.comfort_weight
+        weight = self.config.comfort_weight * self.config.money_level
         params = self.model.params
         if zone_air is None:
             zone_air = np.stack([upper_temps, lower_temps], axis=1) if params.several_zones else room_temps[:, None, :]

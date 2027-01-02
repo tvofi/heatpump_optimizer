@@ -123,9 +123,8 @@ HACS before it, or a manual install; see the
 [README](../README.md#installation) for all three).
 
 The opening screens hold the only required answers in the whole flow. After
-them, the flow asks how you want to finish, and each of the four answers
-(five with an AI Task entity; two once the house has been described) still
-ends with a working entry. The whole flow, as the integration walks it,
+them, the flow asks how you want to finish, and each of the three answers
+(two once the house has been described) still ends with a working entry. The whole flow, as the integration walks it,
 is drawn under the [README's Quick start](../README.md#quick-start--the-first-30-minutes).
 
 Every route ends on the same read-only review screen, and confirming there is
@@ -170,27 +169,17 @@ optimizer trusts its own model of the room, which drifts over time.
 ## The choice: how to finish
 
 After the opening screens the flow asks **Finish setup now?**, a menu with up
-to five answers. Quick setup and both AI setup assistant entries appear only
-until the house has been described, and the AI Task entry appears only when an
-AI Task entity can generate data:
+to three answers. Quick setup appears only until the house has been described:
 
-![The finish-setup menu: Quick setup (recommended), AI setup assistant, AI setup assistant with an AI Task entity, Continue setup, Finish setup now](img/setup/03-menu.png)
+![The finish-setup menu: Quick setup (recommended), Continue setup, Finish setup now](img/setup/03-menu.png)
 
-*Every answer ends with a working entry; the AI setup assistant pre-fills Quick setup first.*
+*Every answer ends with a working entry.*
 
 | Menu entry | What it does |
 |---|---|
 | **Quick setup (recommended)** | A page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip), then one page of questions about the house. See [below](#quick-setup-recommended). |
-| **AI setup assistant** | Copy a redacted setup prompt/brief into an external AI assistant and paste its `hpo-suggest/1` JSON reply to pre-fill **Quick setup** with suggested values. Suggestions may be wrong, you review every value before saving, only the anonymized brief leaves Home Assistant to whichever assistant you paste it into, and comfort and hot-water temperatures are never proposed. |
-| **AI setup assistant with an AI Task entity** | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick it instead of pasting and its reply pre-fills **Quick setup**. Suggestions may be wrong and you review every value before saving. Home Assistant sends the prompt shown and the description you type to that entity; its provider, or your own local model, receives it and applies its own retention. The entity must honour a structured output, and each request has a 60-second limit. |
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
 | **Finish setup now** | Go straight to the review screen, then create the entry with shipped defaults; refine everything later in Options. |
-
-As cited capability guidance (estimated, not a measured floor in this repository), any assistant that emits one `hpo-suggest/1` JSON object works for copy and paste. For self-hosted or local models, aim for at least an 8k-token context window (sized for the 12 kB prompt-plus-brief cap at ~3 bytes per token) and roughly ~7B-parameter class or larger for reliable JSON schema adherence.
-
-### AI setup assistant via an entity
-
-The menu entry **AI setup assistant with an AI Task entity** (above) opens this screen; its fields are listed in [the configuration reference](configuration.md#ai-setup-assistant-via-an-entity).
 
 Two things worth knowing about this menu:
 
@@ -342,11 +331,10 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards. Open the integration
-and choose **Configure** to see the 31 options pages described in
+and choose **Configure** to see the 30 options pages described in
 [configuration.md](configuration.md#changing-settings-later) and the
 [README](../README.md#changing-settings-after-setup). **Quick setup** sits among
-the everyday pages for answering the house questions later, alongside
-**System overview & setup → AI setup assistant**.
+the everyday pages for answering the house questions later.
 
 ## Already have an entry?
 

@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/config_flow.py:_quick_setup_schema BOOLOP 81bed607",
-  "killed_by": "tests/assistant.py",
+  "killed_by": "tests/config_flow_steps.py",
   "old": "                if suggested is not None and field in suggested",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if suggested is not None or field in suggested`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Re-driven by `mutation_table.py --anchor` after tests/assistant.py was removed: BOOLOP is killed by tests/config_flow_steps.py."
 }
