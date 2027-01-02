@@ -115,7 +115,8 @@ class PowerLimit:
         self._lifted_at = -_NONE_KW
         self._asked: tuple[Any, float, float] = (None, 0.0, -_NONE_KW)  # the plan asked against, the level, when
         self._waiting_s: float | None = None  # a lift that may ask only this much later, s
-        self._judge: Callable[[], bool] = lambda: False  # armed by :meth:`follow`
+        self._judge: Callable[[], bool] = lambda: False  # both armed by :meth:`follow`
+        self._refresh: Callable[[], Coroutine[Any, Any, None]]
 
     @staticmethod
     def _memory_s(config: EntryConfig) -> float:
@@ -165,9 +166,10 @@ class PowerLimit:
         self._lifted_at, self._lows = at, self._lows[-1:]
         return True
 
-    def landed(self) -> bool:
-        """Whether the plan that just landed is broken by what the source said while it was solved."""
-        return self._judge()
+    async def landed(self) -> None:
+        """Ask for a new plan where the one that just landed is broken by what the source said while it was solved."""
+        if self._judge():
+            await self._refresh()
 
     def follow(self, hass: Any, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, facts: Callable[[], Facts],
                refresh: Callable[[], Coroutine[Any, Any, None]]) -> None:
@@ -200,7 +202,7 @@ class PowerLimit:
 
         on_unload(async_track_state_change_event(hass, [config.power_limit_entity], _changed))
         on_unload(_drop)
-        self._judge = lambda: _judged(facts()._replace(solving=False))
+        self._judge, self._refresh = lambda: _judged(facts()._replace(solving=False)), refresh
 
 
 _SOURCES: WeakKeyDictionary[Any, PowerLimit] = WeakKeyDictionary()

@@ -14378,7 +14378,7 @@ try:
 
     # The listener: one timer for a lift that may not ask yet, dropped with the entry; none without a source.
     def _cf_followed(entity, on_unload=True):
-        heard, timers, dropped, unload, tasks, said = [], [], [], [], [], [0.0]
+        heard, timers, dropped, unload, tasks, landed, said = [], [], [], [], [], [], [0.0]
         reader = SimpleNamespace(read_state_power_kw=lambda *_a, **_k: said[0])
         plan = SimpleNamespace(timestamps=[_R9F13_NOW + timedelta(minutes=15 * i) for i in range(9)], power_schedule=[0.0] * 9, dhw_power_schedule=None, outside_kw=0.0)
         entry = SimpleNamespace(async_create_background_task=lambda _h, job, name: (job.close(), tasks.append(name)), **({"async_on_unload": unload.append} if on_unload else {}))
@@ -14386,13 +14386,14 @@ try:
         source = _cf_pl.PowerLimit()
 
         async def refresh():
-            return None
+            landed.append(1)
 
         with _cf_mock.patch.object(_cf_pl, "async_track_state_change_event", lambda _h, ids, cb: heard.append((ids, cb)) or (lambda: dropped.append("source"))), \
                 _cf_mock.patch.object(_cf_pl, "async_call_later", lambda _h, s, cb: timers.append((s, cb)) or (lambda: dropped.append("timer"))):
             source.follow(None, entry, SimpleNamespace(power_limit_entity=entity, optimization_interval=120), facts, refresh)
             if not heard:
-                return len(unload), source.landed()
+                _asyncio.run(source.landed())
+                return len(unload), len(landed)
             for minutes, kw in ((0, 5.0), (5, 0.0), (6, 5.0), (7, 5.0)):
                 _sa_dt.freeze(_R9F13_NOW + timedelta(minutes=minutes))
                 said[0] = kw
@@ -14401,15 +14402,18 @@ try:
             _sa_dt.freeze(at := _R9F13_NOW + timedelta(minutes=30))
             timers[-1][1](at)
             before = list(dropped)
-            source.landed()
+            _asyncio.run(source.landed())
+            plan.outside_kw, plan.power_schedule, said[0] = None, [5.0] * 9, 0.0
+            _asyncio.run(source.landed())
+            plan.outside_kw, said[0] = 0.0, 5.0
             heard[0][1](None)
             for drop in unload:
                 drop()
-        return heard[0][0], waits, len(tasks), before, sorted(set(dropped))
+        return heard[0][0], waits, len(tasks), len(landed), before, sorted(set(dropped))
 
     _cf_heard = [_cf_followed("number.x"), _cf_followed(None), _cf_followed("number.x", on_unload=False)]
     R.check("a second lift within half an hour waits on one timer and then asks; without a source, or an entry to unload with, nothing is heard",
-            _cf_heard == [(["number.x"], [1440, 1380], 2, ["timer"], ["source", "timer"]), (0, False), (0, False)], repr(_cf_heard))
+            _cf_heard == [(["number.x"], [1440, 1380], 2, 1, ["timer"], ["source", "timer"]), (0, 0), (0, 0)], repr(_cf_heard))
 
     _cf_steps = SimpleNamespace(timestamps=[_R9F13_NOW + timedelta(minutes=m) for m in (-5, 10, 25)], prices=[1.0, 2.0, 4.0], power_schedule=[3.0, 3.1, 0.0],
                                 dhw_power_schedule=None, gives_way_at=None)
@@ -14528,7 +14532,9 @@ try:
     _cf_inp = SimpleNamespace(action={}, plan=None, params=SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0), fuse_kw=2.0, config={})
     R.check("a boost draws what the fuse leaves, in the action and in the flow set-point's level",
             _cf_act["power"] == 2.0 and _cf_act["power_normalized"] == 0.4 and _sa_pa._level_kw(_cf_inp, _R9F13_NOW, True) == 2.0
-            and boost_mod.within_fuse({"power_normalized": 0.7, "dhw_power": 4.0}, _cf_held.fuse, 5.0, 0.0) == {"power_normalized": 0.4, "dhw_power": 2.0}, repr(_cf_act))
+            and [boost_mod.within_fuse({"power_normalized": 0.7, "dhw_power": 4.0, "heat_pump_on": on}, _cf_ceil.FuseRoom(left, 1.0), 5.0, 0.0) for on, left in (
+                (True, 2.0), (False, 0.0), (True, None))] == [{"power_normalized": p, "dhw_power": d, "heat_pump_on": on} for p, d, on in ((0.4, 2.0, True), (0.7, 4.0, False), (0.7, 4.0, True))],
+            repr(_cf_act))
 
     # A person's boost passes the limit, says so, and what it costs.
     _cf_at, _cf_c = _cf_house("told", {**_CF_ONOFF, **_CF_HOT}, 0.5, 21.0, 50.0)

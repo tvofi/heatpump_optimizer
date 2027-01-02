@@ -693,12 +693,16 @@ def _wait_for_fuse(action: CurrentAction, held: BoostState) -> None:
 
 
 def within_fuse(row: dict[str, Any], room: FuseRoom, p_max: float, ecl_min: float) -> dict[str, Any]:
-    """Comfort's or Boost's fixed ``row`` held to what the main fuse leaves, on a pump of ``p_max`` kW; off where that is no level."""
+    """Comfort's or Boost's fixed ``row`` held to what the main fuse leaves, on a pump of ``p_max`` kW; off where that is no level.
+
+    Without a guard, or on a row that runs nothing as Off's, the row itself."""
+    if room.left_kw is None or not row["heat_pump_on"]:
+        return row
     if room.full:
         return {**row, "mode": "idle", "power_normalized": 0.0, "heat_pump_on": False, "dhw_power": 0.0, "dhw_heating_active": False,
                 "displace_value": ecl_min, "space_reason": REASON_IDLE_FUSE, "dhw_reason": REASON_IDLE_FUSE}
-    held = {"power_normalized": room.held(p_max * row["power_normalized"]) / p_max} if room.left_kw is not None else {}
-    if room.left_kw is not None and row.get("dhw_power"):
+    held = {"power_normalized": room.held(p_max * row["power_normalized"]) / p_max}
+    if row.get("dhw_power"):
         held["dhw_power"] = room.held(row["dhw_power"])
     return {**row, **held}
 

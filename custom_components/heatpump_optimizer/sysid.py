@@ -100,6 +100,8 @@ SIZING_NOISE_HEADROOM_C = 0.15
 #: ``draw_range.DrawRange.ceiling``. The probe fits and adopts nothing.
 KIND_FIT = "fit"
 KIND_PROBE = "ceiling_probe"
+#: A command passes what the main fuse leaves only by more than this, kW: what a meter's reading wavers by.
+FUSE_SLACK_KW = 0.1
 #: Days between probes while the store has no learned top, and once it has.
 PROBE_DAYS_UNLEARNED = 7.0
 PROBE_DAYS_LEARNED = 30.0
@@ -1800,6 +1802,14 @@ def override_action(
         "space_reason": REASON_SYSTEM_IDENTIFICATION,
         "dhw_reason": REASON_SYSTEM_IDENTIFICATION,
     }
+
+
+def within_fuse(ident: SystemIdentification, override_kw: float | None, left_kw: float | None) -> float | None:
+    """The command, or ``None`` with the experiment stood down where the main fuse leaves less than it."""
+    if override_kw is None or left_kw is None or override_kw <= left_kw + FUSE_SLACK_KW:
+        return override_kw
+    ident.stand_down("the main fuse leaves too little power")
+    return None
 
 
 def step_detached(

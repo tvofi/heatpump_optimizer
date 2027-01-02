@@ -3222,8 +3222,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 store_short_of_tap(params, state.dhw_temperature) if params.dhw_enabled else None,
             ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
-        if self._mode != MODE_OFF:
-            row = boost.within_fuse(row, boost.held_for(self).fuse, p_max, self._ecl110_displace_min)
+        row = boost.within_fuse(row, boost.held_for(self).fuse, p_max, self._ecl110_displace_min)
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
 
@@ -3909,8 +3908,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
-        if power_limit.source_for(self).landed():  # a limit written while this plan was solved
-            await self.async_request_refresh()
+        await power_limit.source_for(self).landed()
         return extras
 
     async def async_apply_held(self) -> None:
@@ -7841,10 +7839,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The slab pair must be the configured house's own (#943); the heat's interval is the meter's cycle.
             house=HousePlant.of_params(params), measured_heat_kw=self._learned.measured_heat_kw(),
         )
+        override = sysid.within_fuse(self._sysid, override, boost.held_for(self).fuse.left_kw)
         if override is None:
-            return
-        if (room := boost.held_for(self).fuse).left_kw is not None and override > room.left_kw + power_limit.SLACK_KW:
-            self._sysid.stand_down("the main fuse leaves too little power")
             return
         # The override rides the plan base (#1752), so a later cycle that
         # keeps the plan still actuates the experiment's own command.
