@@ -148,3 +148,4 @@
 1798868341 CKPT for the solve record: at its head 0ab745bec3, without this group's commits, tests/features.py fails one check: R10-SOLVER D9-s1-01 (positive control), the meter sees no scalar simulation in the scalar-valued runs. It passed at 7638c5c400. Main moved to 4a56951fdb; this branch merges with it without a conflict. snapshot 3ae88dca0a0e
 1798868346 HB waits for done-gate
 1798868618 HB waits for done-gate
+1798868828 HB alive
