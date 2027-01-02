@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._actuate_plan GUARD_OFF 3d17f526",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if power_limit.source_for(self).landed():  # a limit written while this plan was solved",
+  "reason": "GUARD_OFF (`if False:  # a limit written while this plan was solved`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

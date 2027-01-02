@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:mean_of RETURN_DEL cecb1fee",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return _MEANS.setdefault(coord, MoistureMean())",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

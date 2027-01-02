@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:MoistureMean.take_in CLAMP_DROP c47b3469",
+  "killed_by": "tests/features_plan.py",
+  "old": "            self.hours = min(MOISTURE_MEAN_HOURS, self.hours + gone)",
+  "reason": "CLAMP_DROP (`self.hours = (MOISTURE_MEAN_HOURS)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

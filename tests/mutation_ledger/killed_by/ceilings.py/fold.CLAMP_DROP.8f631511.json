@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:fold CLAMP_DROP 8f631511",
+  "killed_by": "tests/features_plan.py",
+  "old": "        life_h = r.plan_life_min / 60.0 + max(0.0, r.taken_at.timestamp() - start.timestamp()) / 3600.0",
+  "reason": "CLAMP_DROP (`life_h = r.plan_life_min / 60.0 + (0.0) / 3600.0`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

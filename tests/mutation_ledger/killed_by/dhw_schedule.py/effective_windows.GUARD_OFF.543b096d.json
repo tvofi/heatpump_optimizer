@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:effective_windows GUARD_OFF 543b096d",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if params.dhw_windows_active:",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

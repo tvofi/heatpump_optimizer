@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:has_power_unit RETURN_DEL cc3a8a7c",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return state is None or str(state_unit(state)).strip() in POWER_UNIT_TO_KW",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

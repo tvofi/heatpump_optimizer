@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:_rooms_short CMP_BOUND 98a8cccd",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return np.asarray(air[0][1:] < floors)",
+  "reason": "CMP_BOUND (`return np.asarray(air[0][1:] <= floors)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

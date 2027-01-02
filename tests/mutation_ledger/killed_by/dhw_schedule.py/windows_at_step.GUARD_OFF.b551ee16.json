@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:windows_at_step GUARD_OFF b551ee16",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if holiday_flags is not None and index < len(holiday_flags):",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}
