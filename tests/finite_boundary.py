@@ -3236,11 +3236,12 @@ def _names_in(node: ast.AST | None) -> set[str]:
 def _is_hand_read(node: ast.AST, numeric: set[str]) -> bool:
     """Whether ``node`` decides by hand if a value is a number: the census's rule.
 
-    A conversion whose failure is caught here (``try`` or ``suppress``; under a handler of
-    everything only one that is a statement's whole value, as such a handler round a
-    service call or a solve guards no read), a test of a value's type against a numeric one, or a conversion straight
-    off an entity's state or a ``raw``/``stored``/``saved`` value, which raises. What it
-    cannot see is a bare ``float(x)`` of a value under any other name.
+    Three shapes count. The first is a conversion whose failure is caught here, by ``try``
+    or ``suppress``; under a handler of everything only one that is a statement's whole
+    value, since such a handler round a service call or a solve guards no read. The second
+    is a test of a value's type against a numeric one. The third raises: a conversion
+    straight off an entity's state or a ``raw``, ``stored`` or ``saved`` value. A bare
+    ``float(x)`` of a value under any other name is not seen.
     """
     def converts(body: list[ast.stmt]) -> bool:
         # A builtin named but not called is handed on: ``map(float, raw)``, ``(int if whole else float)(raw)``.

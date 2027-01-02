@@ -20011,7 +20011,7 @@ def _r13_number_places_pins() -> dict[str, bool]:
         "delivered ratio: none (D2-s2-73)": (ratio_of, number_bad, None, 1.0, 0.5),
         "defrost, no ratio or duty: nothing is folded": (derate, number_bad, 0, 0.85, 2),
         "defrost, no outdoor reading: nothing is folded": (lambda v: derate(outdoor=v), number_bad, 0, 2, 2),
-        "defrost, no humidity: read as the dry bucket, as an absent one": (humid, number_bad, True, 85.0, False),
+        "defrost, no humidity: read as the dry bucket, as an absent one": (humid, (None, nan, inf, -inf), True, 85.0, False),
         "peak list: no peak (D7-s3-78)": (lambda v: tariff._stored_peaks([v], None), typed_bad, [], 2, [(2.0, "")]),
         "draw reservoir: no draw": (
             lambda v: dhw_draws.DrawStats.from_dict({"reservoirs": {"w": [v]}}).reservoirs["w"], typed_bad, [], 2, [2.0]),

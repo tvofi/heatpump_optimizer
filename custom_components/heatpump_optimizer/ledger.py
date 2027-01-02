@@ -522,19 +522,19 @@ def migrate_ledger_v1(stored: dict[str, Any]) -> dict[str, Any]:
     return stored
 
 
-def _amount(entry: Any) -> dict[str, float] | None:
+def _amount(raw: Any) -> dict[str, float] | None:
     """One billed line (its kWh with its SEK), or None when either is unreadable."""
-    if not isinstance(entry, Mapping):
+    if not isinstance(raw, Mapping):
         return None
-    kwh, sek = finite_float(entry.get("kwh")), finite_float(entry.get("sek"))
+    kwh, sek = finite_float(raw.get("kwh")), finite_float(raw.get("sek"))
     return None if kwh is None or sek is None else {"kwh": kwh, "sek": sek}
 
 
-def _mean(entry: Any) -> dict[str, Any] | None:
+def _mean(raw: Any) -> dict[str, Any] | None:
     """One meta mean (its sum with its count), or None when either is unreadable."""
-    if not isinstance(entry, Mapping):
+    if not isinstance(raw, Mapping):
         return None
-    total, count = finite_float(entry.get("sum")), stored_count(entry.get("count"))
+    total, count = finite_float(raw.get("sum")), stored_count(raw.get("count"))
     return {"sum": total, "count": count} if total is not None and count else None  # the first fold writes 1
 
 

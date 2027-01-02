@@ -852,9 +852,9 @@ def _stored_floor(data: dict[str, Any], cfg_min: float, rows: int) -> tuple[floa
     return (floor if keep else None), min(max(since or 0, 0), rows)
 
 
-def _two_cells(entry: Any, first: int) -> tuple[float, float] | None:
+def _two_cells(row: Any, first: int) -> tuple[float, float] | None:
     """A stored row's two cells from ``first``, or ``None`` where either is no number."""
-    pair = finite_floats(list(entry[first:first + 2])) if isinstance(entry, (list, tuple)) else None
+    pair = finite_floats(list(row[first:first + 2])) if isinstance(row, (list, tuple)) else None
     return (pair[0], pair[1]) if pair is not None and len(pair) == 2 else None
 
 

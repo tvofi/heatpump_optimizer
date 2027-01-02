@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import sys
 import re
 from numbers import Real
 from typing import Any, Final, NamedTuple, overload
@@ -1655,6 +1656,8 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
 
 def typed_number(value: Any) -> int | float | None:
     """``value`` where it is a finite int or float, else None: a seam that parses neither text nor other types."""
+    if type(value) is float or type(value) is int:  # most values, in one comparison: NaN, an infinity and an int past a double fail it
+        return value if -sys.float_info.max <= value <= sys.float_info.max else None
     return value if isinstance(value, (int, float)) and finite_float(value) is not None else None
 
 
@@ -1668,7 +1671,7 @@ def finite_floats(raw: Any) -> list[float] | None:
     """``raw`` as a list of finite floats, or None: not a list, or one element is no number."""
     if not isinstance(raw, list):
         return None
-    values = [number for v in raw if (number := finite_float(typed_number(v))) is not None]
+    values = [float(number) for v in raw if (number := typed_number(v)) is not None]
     return values if len(values) == len(raw) else None
 
 

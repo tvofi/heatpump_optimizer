@@ -3069,8 +3069,11 @@ class ThermalModel:
         caller knows the hour; every other combination is the configured
         constant, byte-for-byte the previous behaviour.
         """
-        profile, hour = self.params.internal_gains_profile, finite_float(hour_of_day)
-        if hour is None or not isinstance(profile, (list, tuple)) or len(profile) != 24:
+        profile = self.params.internal_gains_profile
+        if profile is None or hour_of_day is None:
+            return self.params.internal_gains
+        hour = finite_float(hour_of_day)
+        if hour is None or len(profile) != 24:
             return self.params.internal_gains
         return finite_float(profile[int(hour) % 24], self.params.internal_gains)
 

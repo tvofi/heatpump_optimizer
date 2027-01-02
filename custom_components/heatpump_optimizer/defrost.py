@@ -331,7 +331,7 @@ class DefrostDerate:
         never hits (NaN compares unequal to itself), so it simply recomputes.
         """
         t = float(outdoor_temp)
-        h = finite_float(humidity, HUMIDITY_CENTERS[0])
+        h = HUMIDITY_CENTERS[0] if humidity is None or not math.isfinite(humidity) else float(humidity)
         key = (t, h)
         memo = self._factor_memo
         hit = memo.get(key)
