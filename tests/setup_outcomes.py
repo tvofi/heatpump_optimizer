@@ -730,8 +730,9 @@ def wrong_prices(planned: Any, known: Any, spot: Any, fees: Any, times: list[dat
 #: How far a room may be under its stored minimum while the pump has power left, °C. Over the hand-made houses a plan goes 0.4
 #: under at most, on the way back from a morning at silent power.
 UNDER_FLOOR_K = 0.5
-#: The steps before a cold room in which the pump must have given all it may, and how much of it is all.
-LAGS_H, FLAT_OUT = 2.0, 0.95
+#: The hours before a cold room in which the pump must have given all it may, and what part of it is all: a pump that is too small
+#: still rests in the last step or two of a plan.
+LAGS_H, FLAT_OUT = 2.0, 0.8
 
 
 def cold_rooms(
@@ -1009,6 +1010,12 @@ def check_copy_filter_self_test() -> dict[str, Any]:
         "after_raw_copies": after_raw_copies,
         "after_raw_read": after_raw_read,
     }
+
+
+def _plan_of(answer: Any) -> Any:
+    """The plan in what a solve sent back."""
+    answer = getattr(answer, "result", answer)
+    return answer[0] if isinstance(answer, tuple) else answer
 
 
 def _run_coordinator_cycles(
@@ -1324,9 +1331,10 @@ def _run_coordinator_cycles(
     owner_score: dict[str, Any] | None = None
     plant_check: dict[str, Any] | None = None
     if solves and hass is not None:
-        r = solves[-1][3]
-        r = getattr(r, "result", r)
-        r = r[0] if isinstance(r, tuple) else r
+        # A cycle may end on a what-if solve (the price tiles): the plan is the solve whose powers were published.
+        drawn = list(((d or {}).get("horizon") or {}).get("space_power") or ())
+        made = [(solve, answer) for solve in solves if list((answer := _plan_of(solve[3])).power_schedule) == drawn]
+        planned, r = made[-1] if made else (solves[-1], _plan_of(solves[-1][3]))
         pw = np.asarray(r.power_schedule, dtype=float)
         dhw_raw = getattr(r, "dhw_power_schedule", None)
         dq = np.asarray(dhw_raw, dtype=float) if dhw_raw is not None and len(dhw_raw) else np.zeros_like(pw)
@@ -1340,7 +1348,7 @@ def _run_coordinator_cycles(
         max_tot = round(float(np.nanmax(tot)), 4)
         over_max = round(float(np.nanmax(tot) - p_max), 4)
         saturated = bool(np.nanmean(tot) >= 0.95 * p_max)
-        last_opt, last_inputs = solves[-1][2][0], solves[-1][2][1]
+        last_opt, last_inputs = planned[2][0], planned[2][1]
         last_caps = last_inputs.limits.power_caps_extra
         if last_caps is not None:
             caps_arr = np.asarray(last_caps, dtype=float)
@@ -1359,7 +1367,7 @@ def _run_coordinator_cycles(
         # The double has no clock outside a house; what follows reads the house's own.
         dt_util.DEFAULT_TIME_ZONE = home
         try:
-            plan_faults = _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands, price_shape, price_factor)
+            plan_faults = ([] if made else ["published plan: no solve of these cycles gave it"]) + _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands, price_shape, price_factor)
         finally:
             dt_util.DEFAULT_TIME_ZONE = ZONE
 
@@ -2273,7 +2281,7 @@ def day_arms(feature: str | None) -> tuple[str, ...]:
 
 
 #: How far a room may be under its stored minimum on a lived day while the pump has power left, °C.
-LIVED_UNDER_K = 1.0
+LIVED_UNDER_K = 0.5
 
 
 def _lived_cold(entry: Mapping[str, Any], follow: house_plant.FollowedDay, lived: Any) -> list[str]:
