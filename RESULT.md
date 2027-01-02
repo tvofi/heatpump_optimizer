@@ -60,6 +60,7 @@ Duty off, a power switch alone and every output alike; base is the unrepaired tr
    latch's written rule and what duty Control does already; with duty off the minute read now meets it more often while a
    cycle is in flight.
 2. Note: no check pins `off=` or `released=` in the new read. Without `off=`, by reading, a hold under Off keeps its notice until the
-   next cycle; the outputs still go back. Without `released=` no command changed in the let-go paths.
+   next cycle; the outputs still go back. Without `released=`, by reading, a
+   released entry could raise the notice again; its restores are refused either way.
 3. Note: the builder's result page still opens with INCOMPLETE and waits for the gate. The gate was not repeated here.
    No Home Assistant process was used, only the test doubles.
