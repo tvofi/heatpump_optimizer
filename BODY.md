@@ -15,8 +15,8 @@ Part of #4734, which groups more repeated rules than these and stays open.
 ## What changes
 
 - **One step, one steady house (#5406).** The step functions of `zone_physics.py` share one drive, one rule for the heat each emitter takes and one way to write the state back. The plan, the valve and the house experiment share `through_slab`, `slab_at_rest` and `node_draw` in `valve_store.py`, and `in_series` in `emitters.py` for single numbers. No figure of any house moves by a bit.
-- **A second source with a limit (#5254).** With a tank colder than the water coming back from the emitters, the model sent a limited source's heat into the tank and the rooms got less than with no source, down to nothing. The source now heats the rooms first, and only what is left over warms the tank. Each emitter gets at least what the tank alone would give it, and the rest goes where the one water still heats: a cold room no longer gives its heat to a warm slab. A source without a limit is as before.
-- **One-zone houses (#5114).** The floor slab was published as `(c*T)/c`, which is not `T` in the last bits, so a schedule stepped and the same schedule run whole ended differently, by at most 2.8e-13 K. They are now equal.
+- **A second source with a limit (#5254).** With a tank colder than the water coming back from the emitters, the model sent a limited source's heat into the tank and the rooms got less than with no source, down to nothing. The source now heats the rooms first, and only what is left over warms the tank. Each emitter gets at least what the tank alone would give it, and the rest goes where the one water still heats: a cold room no longer gives its heat to a warm slab, and the tank is warmed only when every emitter has what the curve asks. A source without a limit is as before.
+- **One-zone houses (#5114).** The floor slab was published as `(c*T)/c`, which is not `T` in the last bits, so a schedule stepped and the same schedule run whole ended differently, by at most 2.8e-13 K. They are now equal, with a room's own heat as well: the single step added it in another order than the batch.
 - **The limit of a pump without a valve (#5406's own note).** Whether the ceiling rule may be skipped was judged by zone. Radiators beside a floor were then judged on the slab, which they do not heat. It is judged by emitter now.
 - **Work with no reader (#5454).** A step behind a valve no longer computes limits it never used, and two more names bound and never read are gone.
 - **The joined tanks' text (#5159).** The law stays; its docstring promised more than it holds. The flux alone never takes the buffer below the wood tank. What the emitters draw in the same step may. The judge's refinement showed no fault of the step.
@@ -43,7 +43,7 @@ Root cause of #5254, process state (c): followed without the intended result. Th
 
 ## Head
 
-`696222f63be0a7b842de07785a25aa5b996f62be`
+`4f22da566f81cd1901e7de5d68f155c06f877bd8`
 
 Main at `4989674191b5`.
 
@@ -54,7 +54,7 @@ python3 tools/audit/seat/mutant_run.py --probe --diff origin/main...HEAD --mutan
 PROOF custom_components/heatpump_optimizer/valve_store.py:640 LINE_REVERT: killed by tests/guard_pins.py, which the diff changed; green on the head and on an inert edit
 ```
 
-The checks of `tests/features_surface.py` under "One step kernel", run on main's production code: five of the seven are red (the parity of #5114, the ceiling by emitter, the unused limits, each emitter with a capped source against none, the source's first kilowatts). The sixth, a capped source stepped and run whole, guards the new split. The last one pins the sentence of #5159, which was always true of the flux alone.
+The checks of `tests/features_surface.py` under "One step kernel", run on main's production code: six of the eight are red: the parity of #5114, the ceiling by emitter, the unused limits, each emitter with a capped source against none, the tank warmed last, the source's first kilowatts. A capped source stepped and run whole is green on both and guards the new split. The last one pins the sentence of #5159, which was always true of the flux alone.
 
 ## Null control
 
@@ -109,6 +109,7 @@ A whole solve can take longer by more than that, because the plan is another one
 ## Alternatives not taken
 
 - Making up only the emitters' sum to what the tank alone gives: a first version did, and a review showed a cold floor losing heat to a warm one.
+- The source's heat and the positive tank shares with no limit: that can promise more than the tank holds, so the tank's part is held to what it can back.
 - Holding the tank's share at 0 for every source: the water side says the return warms the tank, and existing checks pin that for a source that reaches the curve.
 - `slab_at_rest` for the experiment's straight-line branch: the same figure, another last bit, so it stays and says so.
 - Mixing the emitters' draw into the joined tanks' bound (#5159): a change of law for a text that was too wide.
