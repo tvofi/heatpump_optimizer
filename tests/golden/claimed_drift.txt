@@ -73,7 +73,9 @@
 # R13-ASSISTANT-REMOVAL: config_flow moves 4 leaves, float-free, all downward:
 # the two assistant pages are gone and both menus that offered them are one
 # entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
-config_flow  # the assistant pages and their two menu entries are removed
+# R13-HELP-PAGE: config_flow gains one entry and one page, float-free, upward
+# only: "help_page" in the overview menu (6 -> 7) and its form, which asks nothing.
+config_flow  # the assistant pages and their two menu entries are removed; the help page and its menu entry are added
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum

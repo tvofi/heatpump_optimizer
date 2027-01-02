@@ -15832,7 +15832,8 @@ import asyncio as _hp_asyncio
 import copy as _hp_copy
 
 from heatpump_optimizer import config_flow as _hp_flow, help_checks as _hp_checks, help_page as _hp_page, plan_start as _hp_start
-from heatpump_optimizer import services as _hp_services
+from dataclasses import replace as _hp_replace
+from heatpump_optimizer import services as _hp_services, viewer as _hp_viewer, zone_groups as _hp_zone, zone_solver as _hp_solver
 from homeassistant.util import dt as _hp_dt
 
 _hp_E, _hp_run = _hp_checks.Evidence, _hp_checks.judge_page
@@ -15999,6 +16000,10 @@ _HP_CASES = [
     ("sensors", "A", {"D__input_health": "ok", "D__rooms__dropped": {"sensor.a": "unavailable"}}, [("look_here", "room_dead")]),
     ("rooms", "A", {"D__rooms": {"average": 20.0, "per_room": {"b": {"temperature": 20.0, "target": None}}, "dropped": {"a": "unavailable"}}}, [("shown", "average_only"), ("shown", "room_bare"), ("look_here", "room_dead")]),
     ("rooms", "A", {"D__upper_floor_temperature": 16.0, "D__reading_ok__upper_floor_temperature": True, "C__zone_groups": True}, [("shown", "zone_now"), ("cannot_tell", "groups_floor")]),
+    ("rooms", "C", {"D__rooms__per_room": {"a": {"temperature": 16.0, "target": 21.0}}, "C__zone_groups": True, "C__room_floors": {"a": 16.5},
+                    "C__groups": [{"n": 1, "sensor": "b", "c": 16.0, "lo": 16.0}, {"n": 2, "sensor": "c", "c": 15.9, "lo": 16.0}, {"n": 3, "sensor": "d", "c": None, "lo": 16.0}]},
+     [("cannot_tell", "no_sensor"), ("look_here", "room_below"), ("shown", "group_now"), ("look_here", "group_below"), ("cannot_tell", "group_silent")]),
+    ("sensors", "C", {"D__input_health": "ok", "C__groups": [{"n": 1, "sensor": "b", "c": None, "lo": 16.0}]}, [("cannot_tell", "group_silent")]),
     ("obeyed", "A", {"V__pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "no-rise"}]}}, "C__paths": {"pump_control": "commanded"}}, [("shown", "missed_nostart")]),
     ("obeyed", "A", {"V__pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "unmeasured"}]}}, "C__paths": {"pump_control": "commanded"}, "C__power_sensor": True}, [("cannot_tell", "unmeasured_wait")]),
     ("obeyed", "A", {"V__pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "delivered"}, {"verdict": "unmeasured"}]}}, "C__paths": {"pump_control": "commanded"}}, [("shown", "delivered_part")]),
@@ -16067,7 +16072,7 @@ _HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code
 _HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
              for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
 _HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
-              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "not_loaded", "run_pump_commands"}
+              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "old", "not_loaded", "run_pump_commands"}
               | {f"word_{w}" for w in _hp_page.WORDS})
 _HP_GAPS = {lang: sorted(_HP_WANTED - set(t)) for lang, t in _HP_TEXTS.items() if _HP_WANTED - set(t)}
 _HP_EXTRA = sorted(set(_HP_TEXTS["source"]) - _HP_WANTED)
@@ -16147,7 +16152,7 @@ R.check("an MQTT topic has no state to read; an entity answers only with a value
         [_hp_page._has_state(_hp_live.hass, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
         and _hp_page._has_state(_hp_dead.hass, "sensor.in") is False, "")
 R.check("only an administrator is one; no user reads as a member",
-        [_hp_page.is_admin(u) for u in (None, SimpleNamespace(is_admin=False), SimpleNamespace(is_admin=True))] == [False, False, True], "")
+        [_hp_viewer.is_admin(u) for u in (None, SimpleNamespace(is_admin=False), SimpleNamespace(is_admin=True))] == [False, False, True], "")
 _hp_admin = _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_dead), "d", "en", True))
 _hp_member = _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_dead), "d", "en", False))
 R.check("the answer lists every row with a result and text; only the administrator gets where, and an unknown symptom reads as A",
@@ -16240,6 +16245,49 @@ R.check("B5 with zone groups one lowest temperature is not judged against every 
 _hpr_water = lambda celsius, mode="auto", need=45.0: _hpr_codes("hot_water", "D", D={"dhw_enabled": True, "mode": mode, "dhw_temperature": celsius, "predictive_info": {"dhw_required_temperature_now": need}, "dhw_mixed": {"shower_minutes": 16.7}}, C={"tank_read": True})
 R.check("A14 B4 a lukewarm tank promises no minutes of shower, and a mode with no plan states no need",
         _hpr_water(30.0, need=None) == ["now_plain"] and _hpr_water(48.0) == ["now"] and _hpr_water(44.0, "comfort") == ["now"] and _hpr_water(44.0) == ["below"], "")
+
+R.check("B5 each zone group is judged against its own lowest: the house sensor by the group it stands for, a listed room by its group, a group's own thermometer by itself",
+        _hpr("rooms sensors".split(), D={"input_health": "ok", "upper_floor_temperature": 16.0, "reading_ok": {"upper_floor_temperature": True},
+                               "rooms": {"average": 19.0, "per_room": {"sensor.bath": {"temperature": 20.0, "target": None}, "sensor.hall": {"temperature": 20.0, "target": None}}}},
+             H={"indoor_temp_entity": {"ok": True, "quiet": False, "entity": "sensor.in"}},
+             C={"zone_groups": True, "room_floor": 19.0, "house_group_floor": 12.0, "room_floors": {"sensor.bath": 22.0, "sensor.hall": 19.0},
+                "groups": [{"n": 2, "sensor": "sensor.attic", "c": 15.0, "lo": 17.0}, {"n": 3, "sensor": "sensor.barn", "c": None, "lo": 5.0}, {"n": 4, "sensor": "sensor.shed", "c": 9.0, "lo": 5.0}]})
+        == {"rooms": [("shown", "zone_now"), ("look_here", "room_below"), ("shown", "room_bare"), ("look_here", "group_below"), ("cannot_tell", "group_silent"), ("shown", "group_now")],
+            "sensors": [("cannot_tell", "group_silent"), ("fine", "seen")]}
+        and _hpr_codes("rooms", D={"upper_floor_temperature": 11.0, "reading_ok": {"upper_floor_temperature": True}}, C={"zone_groups": True, "house_group_floor": 12.0}) == ["below"], "")
+_hpr_old_d = {"mode": "auto", "current_action": {"space_reason": "x", "dhw_reason": "y"}, "dhw_enabled": True, "dhw_temperature": 50.0, "input_health": "ok",
+              "upper_floor_temperature": 21.0, "reading_ok": {"upper_floor_temperature": True}, "plan_age_minutes": 5.0, "system_identification": {"phase": "idle"},
+              "power_headroom": {"available": True, "limit_source": "fuse", "baseline_source": "measured", "limit_kw": 13.8, "headroom_kw": 11.8}, "predictive_info": {"power_cap_breach_c": 0.9}}
+_hpr_old = {failed: _hpr(_HP_ROWIDS, D=_hpr_old_d, V={"fault_hold": {"holding": True}}, H={"indoor_temp_entity": {"ok": True, "quiet": False, "entity": "s"}},
+                         C={"update_failed": failed, "tank_read": True, "plan_start": {"house": True, "tank": True}, "notice_above_k": 0.5}) for failed in (True, False)}
+R.check("while updates fail no row shows an old value: one sentence says so once per row, and what is known now (a fault hold) stays",
+        all(_hpr_old[True][row] == [("cannot_tell", "old")] for row in ("sensors", "why_heat", "why_water", "your_choice", "rooms", "hot_water", "plan_cold", "plan_dhw"))
+        and _hpr_old[True]["holds"] == [("look_here", "fault"), ("cannot_tell", "old")]
+        and not any(code == "old" for parts in _hpr_old[False].values() for _r, code in parts)
+        and _hpr(("hot_water",), C={"update_failed": True})["hot_water"] == [("not_in_this_house", "no_tank")]
+        and _hpr(("sensors",), D={"input_health": "ok", "input_problems": [{"entity_id": "s", "input": "indoor_temp_entity", "problem": "unavailable", "age_minutes": None}]}, C={"update_failed": True})["sensors"]
+        == [("look_here", "problem_now"), ("cannot_tell", "old")], f"{_hpr_old[True]}")
+R.check("the answer's language is one of the six shipped, else the home's own, and nothing else is ever loaded",
+        [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "sv", "sv", "sv", "sv"]
+        and sorted(_hp_page.LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")
+R.check("C4 the page calls the pump's windows by the names their fields have, in every language",
+        all((f := _fl_json.loads((_HP_PKG / f"translations/{lang}.json").read_text(encoding="utf-8"))["services"]["set_thermal_parameters"]["fields"])
+            and t["word_quiet_off"] == f["quiet_off_windows"]["name"] and t["word_quiet_silent"] == f["quiet_silent_windows"]["name"]
+            and all(f[k]["name"] in t["holds_quiet_not_now"] for k in ("quiet_off_windows", "quiet_silent_windows"))
+            for lang, t in _HP_TEXTS.items() if lang != "source"), "")
+_hpr_z = _hp_house()
+_hpr_zinp = _hpr_z.arbiter_inputs()
+_hpr_bath = _hp_zone.ZoneGroupSpec("bath", "Bath", ("sensor.bath",), comfort_min_c=22.0, sensor_entity="sensor.attic")
+_hpr_cellar = _hp_zone.ZoneGroupSpec("cellar", "Cellar", comfort_min_c=12.0)
+_hpr_zsrc = _hp_page.source_of(_hpr_z)._replace(inputs=_hp_replace(
+    _hpr_zinp, params=_hp_replace(_hpr_zinp.params, zone_groups=(_hpr_cellar, _hpr_bath)),
+    opt_config=_hp_replace(_hpr_zinp.opt_config, zones=_hp_solver.zone_comforts((_hpr_cellar, _hpr_bath)))))
+_hpr_znow = _hp_dt.now()
+_hpr_zd = round(_hpr_zinp.opt_config.min_temp - _hpr_zinp.opt_config.get_temp_bounds(_hpr_znow.hour + _hpr_znow.minute / 60, _hpr_znow)[0], 2)  # the night's allowed drop, by day 0
+_hpr_zc = _hp_page.gather(_hpr_zsrc).tree["C"]
+R.check("a real house with two groups: each group's own lowest in force reaches the page, and its thermometer is read",
+        (_hpr_zc["house_group_floor"], _hpr_zc["room_floors"], _hpr_zc["groups"]) == (12.0 - _hpr_zd, {"sensor.bath": 22.0 - _hpr_zd}, [{"n": 2, "sensor": "sensor.attic", "c": None, "lo": 22.0 - _hpr_zd}])
+        and _hp_page.gather(_hp_page.source_of(_hpr_z)).tree["C"]["groups"] == [], f"{_hpr_zc['house_group_floor']} {_hpr_zc['room_floors']} {_hpr_zc['groups']}")
 
 from heatpump_optimizer import services as _ar_services  # noqa: E402
 

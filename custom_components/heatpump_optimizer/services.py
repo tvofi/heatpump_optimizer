@@ -38,7 +38,7 @@ from . import help_page
 from . import mixing_valve
 from . import quiet_windows, room_source
 from . import setup_slots
-from . import topology, valve_store
+from . import topology, valve_store, viewer
 from .currency import MAX_MONEY_SCALE
 from .help_checks import SYMPTOMS
 from .drift import utc_shift
@@ -1474,12 +1474,11 @@ async def handle_troubleshoot(hass: HomeAssistant, call: ServiceCall) -> dict[st
     """The help page for one symptom. Reads only, so every signed-in member may call it;
     the entity ids and the pump's fault text go to an administrator alone.
     """
-    user_id = getattr(call.context, "user_id", None)
-    user = await hass.auth.async_get_user(user_id) if user_id else None
-    language = call.data.get("language") or hass.config.language
+    admin = await viewer.asked_by_admin(hass, call)
+    language = help_page.language_of(call.data.get("language"), hass.config.language)
     return {"help": {
         entry_id: await help_page.troubleshoot(
-            help_page.source_of(coord), call.data.get("symptom", "a"), language, help_page.is_admin(user)
+            help_page.source_of(coord), call.data.get("symptom", "a"), language, admin
         )
         for entry_id, coord in _manual_targets(hass, call.data.get("entry_id"))
     }}

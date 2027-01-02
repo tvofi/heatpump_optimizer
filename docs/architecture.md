@@ -354,7 +354,8 @@ custom_components/heatpump_optimizer/
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
 ├── help_checks.py        # The help page's rows: pure over one evidence tree, never Fine without a reading
-├── help_page.py          # Gathers that evidence, words it, decides what a member sees
+├── help_page.py          # Gathers that evidence and words it, in the options menu and as an action
+├── viewer.py             # Who sees what on a page the whole home reads
 ├── plan_start.py         # Which sensors were read when a plan was made
 ├── store_probes.py       # Which probe each of the two stores reads, records and falls back on
 ├── services.py           # The domain's 17 services: schemas, handlers and registration

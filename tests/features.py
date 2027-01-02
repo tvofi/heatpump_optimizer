@@ -28605,7 +28605,7 @@ _HPO_SERVICE_MAP = {
     "apply_manual_plan": "handle_apply_manual_plan",
     "clear_manual_plan": "handle_clear_manual_plan",
     "restore_learned_snapshot": "handle_restore_snapshot",
-    "diagnose_interval": "handle_diagnose_interval",
+    "diagnose_interval": "handle_diagnose_interval", "troubleshoot": "handle_troubleshoot",
     "debug_collect": "handle_debug_collect",
     "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
 }

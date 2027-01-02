@@ -29,9 +29,11 @@ from .coordinator import plan_stale_limit_minutes
 from .drift import stored_age_seconds
 from .entry_config import EntryConfig
 from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
+from .inputs import entry_reader, read_room
 from .plan_step import PLAN_STEP_MINUTES
 from .schema_lib import vol
 from .thermal_model import dhw_start_below_c
+from .zone_solver import zone_configs
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -41,6 +43,10 @@ if TYPE_CHECKING:
     from .pump_arbiter import ArbiterInputs, ArbiterState
 
 _WORDS = "help_check"
+#: The languages the texts are shipped in.
+LANGUAGES = ("da", "de", "en", "fi", "nb", "sv")
+#: These say the same whatever the row.
+_ANY_ROW = ("unproved", "check_failed", "old")
 #: Program codes that stand in a sentence, each with a ``word_`` text.
 WORDS = frozenset((
     "armed auto block boost boost_dhw boost_space circulation comfort comfort_mode compressor_speed dhw-instead "
@@ -172,6 +178,34 @@ def _lowest_point(
             "low_lower": lower[0], "low_lower_floor": lower[1]}
 
 
+def _group_facts(src: PageSource, cfg: EntryConfig, now: datetime) -> dict[str, Any]:
+    """Each zone group's own lowest in force now: by listed room, for the house sensor, and by group thermometer.
+
+    The house sensor stands for a first group without one of its own
+    (``inputs.read_groups``). A group the solver's figures do not name is left out.
+    """
+    out: dict[str, Any] = {"house_group_floor": None, "room_floors": {}, "groups": []}
+    groups, config, hour = src.inputs.params.zone_groups, src.inputs.opt_config, now.hour + now.minute / 60
+    if not groups:
+        return out
+    floors = {
+        zone.group_id: round(float(own.in_force_at(now).get_temp_bounds(hour, now)[0]), 2)
+        for zone, own in zip(config.zones, zone_configs(config))
+    }
+    reader, listed = entry_reader(src.hass, cfg), {r.entity_id for r in src.readings}
+    for n, group in enumerate(groups, 1):
+        if (low := floors.get(group.group_id)) is None:
+            continue
+        out["room_floors"].update(dict.fromkeys(group.rooms, low))
+        sensor = group.sensor_entity or (cfg.indoor_temp_entity if n == 1 else None)
+        if sensor and sensor == cfg.indoor_temp_entity:
+            out["house_group_floor"] = low
+        elif sensor and sensor not in listed:
+            celsius = rooms.usable_c(read_room(reader, sensor))
+            out["groups"].append({"n": n, "sensor": sensor, "c": celsius, "lo": low})
+    return out
+
+
 def _fault_text(hass: HomeAssistant, entities: tuple[str, ...]) -> str | None:
     states = [hass.states.get(entity) for entity in entities]
     said = [s.state for s in states if s is not None and s.state not in (*_UNREAD, "")]
@@ -233,6 +267,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
         "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
+        **_group_facts(src, stored, now),
         **_lowest_point(inputs.opt_config, src.data, result, start.steps if start else (), now),
     }
 
@@ -261,14 +296,6 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
     if data.get("comfort_temp_day") is not None:
         data["comfort_temp_day"] = facts["room_wanted"]
     return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": {}}, symptom)
-
-
-def is_admin(user: Any) -> bool:
-    """Who sees what is decided here: every signed-in member reads; only an administrator gets ``where``.
-
-    No user reads as a member.
-    """
-    return bool(user is not None and user.is_admin)
 
 
 class _Words:
@@ -302,13 +329,17 @@ class _Words:
         values = {name: "-" if v is None else self.word(name, v) for name, v in part.values.items()}
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
-        # these two say the same whatever the row
-        text = self(part.code if part.code in ("unproved", "check_failed") else f"{row_id}_{part.code}")
+        text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
         try:
             text = text.format_map(values)
         except (KeyError, ValueError, IndexError):
             pass  # a translation that names a value this part lacks still shows its words
         return f"{text} ({part.where})" if admin and part.where else text
+
+
+def language_of(asked: Any, own: str) -> str:
+    """The language an answer is given in: a shipped one that was asked for, else Home Assistant's ``own``."""
+    return asked if asked in LANGUAGES else own
 
 
 async def _words(hass: Any, language: str) -> _Words:

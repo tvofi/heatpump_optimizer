@@ -161,6 +161,14 @@ def _silent(ev: Evidence, readings: Mapping[str, Any]) -> list[Part]:
     ]
 
 
+def _beside(ev: Evidence, readings: Mapping[str, Any]) -> tuple[int, list[Part]]:
+    """The room and zone group thermometers that read, beside the configured sensors, and the groups' that do not."""
+    groups = ev("C.groups") or []
+    live = {*((ev("D.rooms") or {}).get("per_room") or {}), *(g["sensor"] for g in groups if g["c"] is not None)}
+    dead = [part(CANNOT, "group_silent", where=g["sensor"], n=g["n"]) for g in groups if g["c"] is None]
+    return len(live - {r.get("entity") for r in readings.values()}), dead
+
+
 def sensor_row(ev: Evidence) -> list[Part]:
     if ev("D.input_health") in (None, "unknown"):
         return one(CANNOT, "unread")
@@ -168,9 +176,10 @@ def sensor_row(ev: Evidence) -> list[Part]:
     if not readings and ev("C.health_read") is False:  # after a reload, before the first read
         return one(CANNOT, "unread")
     bad, ok = _problems(ev) + _dead_rooms(ev), [role for role, r in readings.items() if r["ok"]]
-    out = bad + _silent(ev, readings)
+    more, dead = _beside(ev, readings)
+    out = bad + _silent(ev, readings) + dead
     if ok and not bad:
-        out.append(part(FINE, "seen", tuple(f"!H.{role}.ok" for role in ok), n=len(ok)))
+        out.append(part(FINE, "seen", tuple(f"!H.{role}.ok" for role in ok), n=len(ok) + more))
     return out or one(NOT, "none")
 
 
@@ -286,7 +295,10 @@ def holds(ev: Evidence) -> list[Part]:
         out.append(part(LOOK, "fault"))
     if (ev("V.early_cutoff") or {}).get("cut_this_cycle"):
         out.append(part(LOOK, "warm_enough"))
-    out += _quiet_hours(ev) + _power_limit(ev)
+    out += _quiet_hours(ev)
+    if ev("C.update_failed"):  # the power figures come with the update
+        return [*out, part(CANNOT, "old")]
+    out += _power_limit(ev)
     if ev("D.peak_tariff_enabled") and ev("D.billed_peak_kw"):
         out.append(part(SHOWN, "peak", kw=ev("D.billed_peak_kw")))
     return out or one(NOT, "none_set")
@@ -319,8 +331,9 @@ def your_choice(ev: Evidence) -> list[Part]:
 
 
 def _room_zone(ev: Evidence, key: str, zone: str) -> Part:
-    celsius, lowest = ev(f"D.{key}"), None if ev("C.zone_groups") else ev("C.room_floor")
-    if ev(f"D.reading_ok.{key}") and ev("C.zone_groups"):
+    grouped = ev("C.zone_groups")
+    celsius, lowest = ev(f"D.{key}"), ev("C.house_group_floor" if grouped else "C.room_floor")
+    if ev(f"D.reading_ok.{key}") and grouped and not (lowest is not None and celsius < lowest):
         return part(SHOWN, "zone_now", zone=zone, c=celsius)
     if ev(f"D.reading_ok.{key}"):
         low = lowest is not None and celsius < lowest
@@ -329,6 +342,8 @@ def _room_zone(ev: Evidence, key: str, zone: str) -> Part:
             zone=zone, c=celsius, lo=lowest, wanted=ev("D.comfort_temp_day"),
         )
     average = (ev("D.rooms") or {}).get("average")
+    if grouped:
+        lowest = None  # the rooms of several groups have no one lowest
     if average is not None:
         low = lowest is not None and average < lowest
         if ev("H.indoor_temp_entity"):
@@ -343,13 +358,28 @@ def rooms(ev: Evidence) -> list[Part]:
     out = [_room_zone(ev, "upper_floor_temperature", "upper" if two else "house")]
     if two and ev("D.reading_ok.lower_floor_temperature"):
         out.append(_room_zone(ev, "lower_floor_temperature", "lower"))
-    if ev("C.zone_groups"):  # a group may have a lowest of its own, which no sensor is matched to here
+    floors, groups = ev("C.room_floors") or {}, ev("C.groups") or []
+    if ev("C.zone_groups") and not (floors or groups or ev("C.house_group_floor") is not None):
         out.append(part(CANNOT, "groups_floor"))
     per_room = (ev("D.rooms") or {}).get("per_room") or {}
-    for entity, room in per_room.items():
-        code = "room" if room["target"] is not None else "room_bare"
-        out.append(part(SHOWN, code, n=_room_number(ev, entity), c=room["temperature"], wanted=room["target"]))
-    return out + _dead_rooms(ev)
+    out += [_one_room(ev, entity, room, floors.get(entity)) for entity, room in per_room.items()]
+    return out + _dead_rooms(ev) + [_one_group(group) for group in groups]
+
+
+def _one_room(ev: Evidence, entity: str, room: Mapping[str, Any], lowest: float | None) -> Part:
+    n, celsius, wanted = _room_number(ev, entity), room["temperature"], room["target"]
+    if lowest is not None and celsius < lowest:
+        return part(LOOK, "room_below", where=entity, n=n, c=celsius, lo=lowest)
+    return part(SHOWN, "room" if wanted is not None else "room_bare", n=n, c=celsius, wanted=wanted)
+
+
+def _one_group(group: Mapping[str, Any]) -> Part:
+    """A zone group's own thermometer, where no other row line shows it, against the group's own lowest."""
+    n, celsius, lowest = group["n"], group["c"], group["lo"]
+    if celsius is None:
+        return part(CANNOT, "group_silent", where=group["sensor"], n=n)
+    low = celsius < lowest
+    return part(LOOK if low else SHOWN, "group_below" if low else "group_now", where=group["sensor"], n=n, c=celsius, lo=lowest)
 
 
 def _tank_now(ev: Evidence) -> list[Part]:
@@ -470,6 +500,21 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
 )
 
 
+#: Rows that read what is known now, or say themselves that the update failed.
+_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds")
+
+
+def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:
+    """The row while updates fail: the payload is from before, so no value of it is shown.
+
+    What the home does not have stays said, and a sensor with a problem stays named.
+    """
+    if row_id in _KNOWN_NOW or all(p.result == NOT for p in parts):
+        return parts
+    kept = [p for p in parts if p.result == LOOK] if row_id == "sensors" else []
+    return [*kept, part(CANNOT, "old")]
+
+
 def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
     """``{row id: (result, parts)}``. A Fine part without its proof is Cannot tell.
 
@@ -482,6 +527,8 @@ def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
             parts = judge(ev)
         except Exception as err:  # noqa: BLE001 - one row's fault must not lose the page
             parts = one(CANNOT, "check_failed", error=type(err).__name__)
+        if old:
+            parts = _after_failure(row_id, parts)
         parts = [
             p._replace(result=CANNOT, code="unproved")
             if p.result == FINE and (old or not all(map(ev.proved, p.proof)))

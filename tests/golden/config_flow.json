@@ -1091,6 +1091,10 @@
         "Set-up check"
       ],
       [
+        "help_page",
+        "Why is it not as expected?"
+      ],
+      [
         "quick_setup",
         "Quick setup"
       ],
@@ -3300,6 +3304,7 @@
         "selector": "SelectSelector"
       }
     },
+    "help_page": {},
     "hot_water": {
       "after_save": {
         "config": {
@@ -6433,6 +6438,7 @@
       "selector": "SelectSelector"
     }
   },
+  "help_page": {},
   "hot_water": {
     "after_save": {
       "config": {
