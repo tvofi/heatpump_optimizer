@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:_Words.word GUARD_OFF d805d76d",
+  "killed_by": "tests/help_checks.py",
+  "old": "        if name in _CODED and str(value) in WORDS:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

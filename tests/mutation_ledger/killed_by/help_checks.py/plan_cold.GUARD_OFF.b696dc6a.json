@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:plan_cold GUARD_OFF b696dc6a",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if ev(\"C.one_store\") and ev.symptom == \"A\":",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

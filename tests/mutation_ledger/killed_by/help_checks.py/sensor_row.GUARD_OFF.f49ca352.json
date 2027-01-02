@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:sensor_row GUARD_OFF f49ca352",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if not readings and ev(\"C.health_read\") is False:  # after a reload, before the first read",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # after a reload, before the first read`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

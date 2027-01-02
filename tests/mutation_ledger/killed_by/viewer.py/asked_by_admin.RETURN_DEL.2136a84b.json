@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/viewer.py:asked_by_admin RETURN_DEL 2136a84b",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return is_admin(await hass.auth.async_get_user(user_id) if user_id else None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
