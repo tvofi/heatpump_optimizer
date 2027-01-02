@@ -15492,7 +15492,7 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
     from types import SimpleNamespace as NS
     from unittest import mock
     import numpy as np
-    from heatpump_optimizer import thermal_model as tm, valve_store as vs
+    from heatpump_optimizer import optimizer as om, thermal_model as tm, valve_store as vs
     out: dict[str, bool] = {}
 
     # valve_store:596, 597 (series_lift return & drawn>bounded / drawn>0)
@@ -15504,6 +15504,26 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
         and np.all(np.isfinite(st_z))
         and abs(float(st_u[0]) + float(src_u[0]) - 4.0) < 1e-6
     )
+
+    # An eased source (the search's, #5254): the tank takes its heat before the circuit, and the source is otherwise itself.
+    capped = vs.SecondSource(capacity_kw=np.array([2.0, 0.0]), design_spread_k=5.0)
+    valved = tm.ThermalParameters.from_config({"mixing_valve_mode": "manual", "buffer_tank_volume": 150.0, "two_zone_mode": "on"})
+    eased = vs.eased_source(capped, valved, tm.ThermalState())
+    splits = [vs.series_lift([(2.0, 24.0)], 35.0, 26.0, None, step, 15.0) for step in (capped.at(0), eased.at(0) if eased else None) if step]
+    cold, kept = tm.ThermalState(buffer_tank_temperature=18.0), []
+    for step in (capped.at(0), eased.at(0) if eased else None):
+        kept.append(tm.ThermalModel(valved).simulate_step(cold, 0.0, -5.0, dt_hours=0.25, source=step).buffer_tank_temperature)
+    out["valve_store eased_source: a limited source behind a valve, and the tank first"] = bool(
+        eased and eased.eased and eased.capacity_kw is capped.capacity_kw and eased.at(1) is None
+        and vs.eased_source(None, valved, tm.ThermalState()) is None
+        and vs.eased_source(vs.SecondSource(capacity_kw=np.array([np.inf]), design_spread_k=5.0), valved, tm.ThermalState()) is None
+        and vs.eased_source(capped, tm.ThermalParameters(), tm.ThermalState()) is None
+        and [float(st[0]) for st, _ in splits] == [0.0, -2.0] and kept[1] > kept[0])
+    flat = [np.zeros(2), np.ones(2)], [(0.0, 3.0)] * 2, (lambda x: float(np.sum(x)), lambda rows: np.sum(rows, axis=1))
+    still, moves = ([c is not flat[0] for c in [om._with_continuation(
+        NS(model=NS(params=NS(several_zones=True)), _source_limited=limited, _breach_width_k=0.0, _source_eased=False), flat[2], flat[1], flat[0], 5, width=0.0)]]
+        for limited in (False, True))
+    out["optimizer _with_continuation: a width of zero moves starts for a limited source alone"] = (still, moves) == ([False], [True])
 
     # valve_store:833, 835, 837 (nzone_flow_set emitter_evidence & FLOOR_FLOW_MAX_C clamp)
     zl = np.array([[0.2]])
