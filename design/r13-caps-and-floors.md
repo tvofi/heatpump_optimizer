@@ -35,13 +35,13 @@ Reported: `power_limit_gives_way_at` beside `floor_breach_causes` on the plan se
 |---|---|---|---|---|---|---|
 | one zone, 0.5 kW always | obey / hold / this design | 10.0 / 18.1 / 18.7 | 207 / 7.7 / 2.2 | -21 / 39 / 44 | 14.8 / 1.3 / 0 | 13 / 5.8 / 1.1 |
 | two floors, the same | obey / hold / this design | 2.8 / 18.1 / 19.7 | 501 / 4.3 / 0 | -21 / 41 / 44 | 14.8 / 0.6 / 0 | 20 / 10.7 / 2.1 |
-| buffer tank, the same | hold / this design | 18.2 / 18.7 | 6.5 / 2.1 | 38 / 44 | 1.7 / 0 | 5.5 / 1.0 |
+| buffer tank, smart valve, the same | hold / this design | 18.2 / 18.7 | 6.5 / 2.1 | 38 / 44 | 1.7 / 0 | 5.5 / 1.0 |
 | combi store, the same (no limit: 0.3 h) | hold / this design | 18.3 / 18.7 | 7.8 / 1.4 | 39 / 48 | 3.4 / 0.5 | 5.5 / 0.9 |
 | modulating, lowest level 1 kW, the same | obey / hold / this design | 13.2 / 14.6 / 14.8 | 133 / 118 / 108 | -21 / 44 / 43 | 14.8 / 0 / 0 | 9.3 / 7.5 / 4.1 |
 | one zone, 0 kW 17 to 20 | obey / this design | 20.2 / 20.1 | 0 / 0 | 31 / 44 | 4.5 / 0 | 4.6 / 0.1 |
 | modulating, 0 kW 17 to 20 | obey / this design | 19.6 / 19.7 | 0 / 0 | 38 / 44 | 2.1 / 0 | 5.2 / 0 |
 
-(-21 is a harness tank without a frost stop. The rows were run before the code moved to `ceilings.py`; `arms.py relief` and `limits` print the same before and after the move.) In the last two, this design gives the cost, rooms and water of the same house with no limit. The modulating house gets cold because 1 kW does not heat it: a limit of 1 kW does the same.
+(-21 is a harness tank without a frost stop. The rows were run before the code moved to `ceilings.py`; `arms.py relief` and `limits` print the same before and after the move.) In the last two, this design gives the cost, rooms and water of the same house with no limit. With a manual valve the buffer house gives the same row for this design. The modulating house gets cold because 1 kW does not heat it; with two floors it falls to 9 °C, with a combi store to 15.6 °C, both without more cold tap water than with no limit. Such a limit is obeyed as the fuse is, and the notice names it. With 0 kW from 17 to 20 the modulating combi house is exactly as without a limit, and the two-floor one within 0.2 SEK and 0.2 K.
 One hour ahead of the floor in place of two: 18.6 in place of 19.1, 1.5 K h in place of 0 in the first house (`cf_loop.py --lead 2` and `--lead 4`).
 
 How long the plan takes the limit to stand, modulating pump, cost in SEK for the same two days:
@@ -84,7 +84,7 @@ The 24 h mean is never under the need. 12 h is (0.6), and so are the smaller of 
 ## Houses (D12)
 
 Covered above: zones (1, 2, 3 groups, one of them unheated), on/off and modulating, lowest level 0, buffer, combi and two-tank stores, valve smart, manual and none, hot water on and off, away, fuse, mold guard. Away with the guard at 70 %: null arm. No limit entity: nothing runs. Price area: a ceiling reads no price.
-Not run: closed loop for zone groups (the plant has none), for a modulating pump on a combi store and for a manual valve; time on a slow machine (`relieved` adds one or two trajectories to the many a solve runs, only under such a limit); the notice and the options page.
+Not run: closed loop for zone groups (the plant has none); time on a slow machine (`relieved` adds one or two trajectories to the many a solve runs, only under such a limit); the notice and the options page.
 
 ## Evidence plan, by file
 
@@ -102,4 +102,4 @@ Mutants: `< lowest - 1e-9`; the two hours; `2 *` the interval; the `emitter_shar
 
 **Weak points.** The plan shown for later than an hour assumes the limit is gone; under a standing limit it is redrawn each time. If solving fails for over an hour, the plan in force runs past its limit. An on/off pump on a slow floor still dips 0.3 K under for some hours under a limit that always stands, and starts more often than with hold (14 against 5 in two days).
 
-**For the owner.** (1) How long does a limit count that nobody renews? Recommended: 6 hours for a helper or an automation that writes on change, 30 minutes for a polled sensor. At home: a forgotten limit does not hold the house back into the next day; one meant to stand must be written again at least every 6 hours. (2) When the limit is under what the pump can run at, may it still run at its lowest level just before rooms or hot water get too cold? Recommended: yes, with a notice. At home: never a cold tap, but the limit is passed for some hours. (3) A thermometer beside the humidity sensor: a field of its own. Recommended: yes, optional and empty after the update, so no floor moves by itself.
+**For the owner.** (1) How long does a limit count that nobody renews? Recommended: 6 hours for a helper or an automation that writes on change, 30 minutes for a polled sensor. At home: a forgotten limit does not hold the house back into the next day; one meant to stand must be written again at least every 6 hours. (2) When the limit is under what the pump can run at, may it still run at its lowest level just before rooms or hot water get too cold? Recommended: yes, with a notice. At home: hot water as without a limit, but the limit is passed for some hours. A pump whose lowest level is too small for the day still leaves the rooms cold, and the notice says so. (3) A thermometer beside the humidity sensor: a field of its own. Recommended: yes, optional and empty after the update, so no floor moves by itself.
