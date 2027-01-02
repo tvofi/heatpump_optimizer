@@ -1,3 +1,24 @@
-INCOMPLETE
+Design review: revise 1597c59d6340c1b3d0609e72dbee5e6aa82e6364
 
-Design review of R13-NZONE-VALVE-HOUSES at 1597c59d6340c1b3d0609e72dbee5e6aa82e6364: running.
+Class: harness (1, 2, 3), architecture-unsound (4, 5). R13-NZONE-VALVE-HOUSES may not be built yet. The shut gate is right.
+Line numbers are design.md's. My runs use the note's harness and its nine weathers; numbers are the rise over today, minus is cheaper.
+
+**The one worse weather: bounded by the note, now mostly found.** Line 54 blames a house 15 % lighter than its options. With the mass known the rise only falls from +4.8 to +2.9. The cause is that the spike takes any gain over 0.002 %. The room law at 74b85c5292a3 asks for 1 % twice, the second time with the heat left over at its worth to the next day (`MARGIN`, `worth` in room_alloc.py). With that judge the weather reads +0.04. Equal rooms then keep two small rises over the floor: +0.66 (floor 0.63) and +1.07 (floor 0.61), weathers 5 and 7.
+
+**Worth building now: no.** It changes nothing for a home, if test 8 holds. But it gives a home nothing either: the plan stays, the card says `throttled_valve`, a second learner runs each cycle, and the first write belongs to R13-NZONE-ACTUATION, not started. In four of the five houses no room would be let in (2).
+
+## Points
+1. Line 34, the proof runs another law than the one built. The room law now has the judge above and plans ceilings once in six hours, not every 30 minutes. Judge alone, means: small emitter open -8.7 (note's law -18.0), sunny -4.2, equal -13.3, room at 17 -13.2, small emitter at wanted -0.7. Ceilings chosen once a block and held, the pump replanned each half hour (my model of it): sunny -0.2 (1.5), and worse in 4 of 9 weathers, up to +5.6. Cure: port judge and cadence from the newest room law, rerun the 45, replace lines 5, 38 to 44 and 54, and strike "the equal rooms' bad weather first" (107). Carry: R13-NZONE-VALVE-HOUSES
+2. Line 46, "only the first room gives the learner days" comes from the harness: `separable` in valve_houses.py starts with `out = [True]`, so room 1 is never tested. By main's own limit (`always_calling`, over 95 %) no room of four houses qualifies in any weather, and the sunny room in 7 of 9. So the weather that holds the gate is in a house E3 keeps out. The strengths stay right without those days (weathers 0 and 1: 0.97 to 1.06; sunny room 1.14), but with none a room cannot enter. Cure: test room 1 like the rest, name per row whom E3 lets in, and let those rows decide the gate; the others prove the readings only. Carry: R13-NZONE-VALVE-HOUSES
+3. The row that decides, the sunny house with room 1 alone: note's law -5.8 (1.6), with the judge -4.3 (1.5), no weather worse; once a block -0.6 (1.4), worse in weathers 0, 2 and 5 (+5.0, +1.6, +6.0). Cure: this row in the table, at the cadence the product will have. Carry: R13-NZONE-VALVE-HOUSES
+4. Lines 12 and 26, the outlet. The hotfix is on main (334dc63ab) in another form: `ValveCurveShift.least_gap_k`, the smallest gap ever seen. It gives no corrected outlet and does not say whether the valve was ever open. "Groups take that one" therefore fails: with the outlet 2 K low, main's form teaches every room 10 to 31 % too strong in 10 runs of 10, the note's 0 to 3 % (sunny up to 20 %) in the 9 where it found the offset. Cure: say that this group extends main's function so that one owner returns offset, corrected outlet and "seen open", stored together over a restart; main's single and two-floor houses stay bit for bit, or their change is claimed. Carry: R13-NZONE-VALVE-HOUSES
+5. Line 28, after the first write the copy is the house's one learner. When the judge then refuses ceilings, or evidence is lost, today's plan runs on the new readings. In the sunny house, weather 0, that plan costs +13.1; over nine weathers final.py has it 3.3 cheaper on average but dearer in 2. Line 67 promises "the same" as today. Cure: say which readings that plan uses, put the row in the table, and add a test for the first write and for evidence lost. Carry: R13-NZONE-VALVE-HOUSES
+
+## Notes for the fixer
+- Lines 5, 99 and 111: the room law at 74b85c5292a3 already starts from the last run's heat and ceilings together; say both. Carry: R13-NZONE-VALVE-HOUSES
+- Rule 2: `zone_conductances` already scales groups by `zone_open_parts`. Name which opening a replay uses, so none counts twice. Carry: R13-NZONE-VALVE-HOUSES
+- On/off thermostats need their own line in the table of houses: out until their rows clear. Otherwise that table covers the combinations. Carry: R13-NZONE-VALVE-HOUSES
+- `refusal` holds three reasons at 74b85c5292a3; E3 and E7 are not in room_alloc.py yet, so the gate also waits for R13-NZONE-ACTUATION. Carry: R13-NZONE-VALVE-HOUSES
+
+decision: orchestrator: put this group after R13-NZONE-ACTUATION, or keep the early shadow. I recommend the first.
+Measured: cause split; 45 rows under the judge and once a block; rooms that qualify; main's outlet form (weathers 0 and 1); room 1 alone. The judge is my port to the spike. An earlier review of this head (probe/pre-t-par-e-nzone-valve-houses) also says revise; 2 and the restart in 4 agree with it.
