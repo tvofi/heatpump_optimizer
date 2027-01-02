@@ -32794,7 +32794,7 @@ async def _st_failures():
         answer = await _st_ask(coord, {"min_temp": 18.5}, steady=True)
         out["streak"] = _st_cmod.solve_gate.gate_for(coord).worker_fallbacks - before
         out["unavailable_answer"] = (seams.counts(), _ST_KEY in answer, answer.get("error"))
-    _st_cmod._clear_worker_fallback(coord.hass, entry_id)
+    _st_cmod.issues.clear_issue(coord.hass, "solve_worker_fallback", entry_id)
     # The pair times out: the answer stands without the figure, nothing kept.
     coord = await _st_coord(extra={"main_fuse_amperes": 20, "main_fuse_phases": 3})
     record = _solve_record_now(coord)
@@ -46809,7 +46809,7 @@ R.section("#1755 — the worker-fallback streak and cause are per entry, not per
 # The #783 cap counted consecutive in-process fallbacks in
 # one hass.data slot and latched the repair-issue cause in the
 # module global _WORKER_FALLBACK_CAUSE -- BOTH one per hass. A successful
-# process solve in entry B ran _clear_worker_fallback, which reset entry A's
+# process solve in entry B ended the line, which reset entry A's
 # streak and deleted A's issue. With two entries on one hass and a failure
 # specific to A's job, A's cap never engaged: A held the GIL every interval,
 # unbounded, and its issue flapped. Keying both by entry id makes A cap on its
@@ -46861,7 +46861,7 @@ R.check(
 R.check(
     "and A's log line stays held through B's successes rather than flapping (#1755)",
     _g1755_issue,
-    "B's _clear_worker_fallback ended A's line; each entry's is its own",
+    "B's recovery ended A's line; each entry's is its own",
 )
 R.check("#4469: neither entry's streak is held in hass.data", not {"A", "B"} & {
     k for held in getattr(_g1755_hass, "data", {}).values() if isinstance(held, dict) for k in held})
@@ -46883,13 +46883,13 @@ from heatpump_optimizer import coordinator as _g1755leak  # noqa: E402
 def _g1755_leak():
     coord, cm = _solve_coord(), _g1755leak
     hass, eid = coord.hass, coord.entry.entry_id
-    cm._note_worker_fallback(hass, cm.ProcessWorkerUnavailable("A boom"), eid)
+    cm.issues.note_worker_fallback(hass, cm.ProcessWorkerUnavailable("A boom"), eid)
     seen = [log_rows(hass, "solve_worker_fallback")]
     coord._release_registrations()
     seen.append(log_rows(hass, "solve_worker_fallback"))
-    cm._note_worker_fallback(hass, cm.ProcessWorkerUnavailable("B boom"), "B")
+    cm.issues.note_worker_fallback(hass, cm.ProcessWorkerUnavailable("B boom"), "B")
     seen.append(log_rows(hass, "solve_worker_fallback"))
-    cm._clear_worker_fallback(hass, "B")
+    cm.issues.clear_issue(hass, "solve_worker_fallback", "B")
     return eid, [*seen, log_rows(hass, "solve_worker_fallback")]
 
 
@@ -46912,7 +46912,7 @@ def _g1755_raises():
     try:
         for cause in ("boom", "boom", "other"):
             for eid in ("A", "B"):
-                cm._note_worker_fallback(hass, cm.ProcessWorkerUnavailable(f"{eid} {cause}"), eid)
+                cm.issues.note_worker_fallback(hass, cm.ProcessWorkerUnavailable(f"{eid} {cause}"), eid)
     finally:
         logger.removeHandler(sink)
     return lines
@@ -102379,9 +102379,9 @@ def _sg_fallback_probe(stopping):
     async def _dead(*_a):
         raise _sg_cm.ProcessWorkerUnavailable("killed by the stop")
 
-    real = (_sg_cm._await_process, _sg_cm._note_worker_fallback)
+    real = (_sg_cm._await_process, _sg_cm.issues.note_worker_fallback)
     _sg_cm._await_process = _dead
-    _sg_cm._note_worker_fallback = lambda *a: notes.append(a)
+    _sg_cm.issues.note_worker_fallback = lambda *a: notes.append(a)
     if stopping:
         hass.data[solve_gate.WORKER_STOPPING] = True
     try:
@@ -102389,7 +102389,7 @@ def _sg_fallback_probe(stopping):
     except _sg_cm.ProcessWorkerUnavailable:
         out = "raised"
     finally:
-        _sg_cm._await_process, _sg_cm._note_worker_fallback = real
+        _sg_cm._await_process, _sg_cm.issues.note_worker_fallback = real
     return out, len(notes), hass.executor_jobs
 
 

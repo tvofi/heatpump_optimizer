@@ -502,6 +502,11 @@ def sync_combi_store_issue(
 SHORTENED_NOTICE_AFTER = 48
 
 
+def note_worker_fallback(hass: Any, err: BaseException, entry_id: str | None) -> None:
+    """Say in the log that the plan came from the slow route, and why (#511): once per cause while it lasts."""
+    set_issue(hass, "solve_worker_fallback", True, placeholders={"cause": f"{type(err).__name__}: {err}"}, entry_id=entry_id)
+
+
 def note_shortened(hass: Any, entry_id: str, in_a_row: int) -> None:
     """The notice that this computer is too slow for a full plan: raised once, cleared by the first plan that is not
     shortened. Not kept over a restart, which counts anew: nothing in it asks for an answer."""

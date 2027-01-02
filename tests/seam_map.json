@@ -132,7 +132,6 @@
   "_model_corrections": "learning",
   "_mold_floor_series": "core",
   "_narrative_view": "views",
-  "_note_blocked_channels": "core",
   "_observe_frequency": "core",
   "_on_defrost_event": "core",
   "_on_power_event": "grid",

@@ -81,7 +81,7 @@ from .payload import (
     ThermalView,
 )
 from .fuse_advisor import EVERY as FUSE_ASK_EVERY, FuseQuestion, FuseWatch
-from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
+from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads, note_blocked_channels
 from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
@@ -1570,16 +1570,6 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     return data
 
 
-def _note_worker_fallback(hass: HomeAssistant, err: BaseException, entry_id: Any = None) -> None:
-    """Say in the log that the plan came from the slow route, and why (#511): once per cause while it lasts."""
-    issues.set_issue(hass, "solve_worker_fallback", True, placeholders={"cause": f"{type(err).__name__}: {err}"}, entry_id=entry_id)
-
-
-def _clear_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> None:
-    """This entry's process route carried a solve again."""
-    issues.clear_issue(hass, "solve_worker_fallback", entry_id)
-
-
 async def _await_optimize(
     hass: HomeAssistant, optimizer: Any, inputs: SolveInputs
 ) -> Any:
@@ -1611,7 +1601,7 @@ async def _await_optimize(
     except ProcessWorkerUnavailable as err:
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
-        _note_worker_fallback(hass, err, entry_id)
+        issues.note_worker_fallback(hass, err, entry_id)
         n = gate.worker_fallbacks = gate.worker_fallbacks + 1
         if n > WORKER_FALLBACK_CAP:
             _raise_update_failed(
@@ -1622,7 +1612,7 @@ async def _await_optimize(
             optimize_in_process, optimizer, inputs
         )
     gate.worker_fallbacks = 0
-    _clear_worker_fallback(hass, entry_id)
+    issues.clear_issue(hass, "solve_worker_fallback", entry_id)
     log_held(hass, f"process_worker_timeout:{entry_id}", False)
     return result
 
@@ -4064,7 +4054,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ), SolveEffects(
             announce=lambda: self.async_update_listeners(),
             prepare=lambda: self._resolve_away(),
-            planning=lambda limits: self._note_blocked_channels(limits),
+            planning=lambda limits: self._legionella.check_mode_block(note_blocked_channels(limits, self._pump_signals.mode.label)),
             run_solver=lambda optimizer, inputs: _await_optimize(self.hass, optimizer, inputs),
             fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action()),
             note_release=lambda result, pinned: _record_manual_release(result, pinned),
@@ -4082,18 +4072,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_run_optimization(self) -> str | None:
         """Solve once through the pipeline; ``None`` or a short reason the service handler reports (#294)."""
         return await self._pipeline.run_solve()
-
-    def _note_blocked_channels(self, limits: SolveLimits) -> None:
-        """Say which channel the pump's mode takes out of this horizon.
-
-        A suppressed channel's comfort floor is deliberately left UNMET rather than
-        quietly relaxed: the plan then shows the shortfall and labels the slots
-        ``pump_mode``, so the user can see that the mode costs them comfort.
-        """
-        if limits.space_blocked or limits.dhw_blocked:
-            blocked = " and ".join(name for name, on in (("space heating", limits.space_blocked), ("hot water", limits.dhw_blocked)) if on)
-            _LOGGER.info("Heat pump reports mode %s: planning without %s for this horizon", self._pump_signals.mode.label, blocked)
-        self._legionella.check_mode_block(limits.dhw_blocked)
 
     def _solve_landed(self, result: OptimizationResult, solve_now: datetime) -> None:
         """A committed plan's bookkeeping: the repair, the filed promises (T5 #16)."""

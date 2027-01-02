@@ -51203,7 +51203,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 1,
         ("coordinator.py", "_weather_fetch_failed"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
-        ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
+        ("coordinator.py", "_detect_outage"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "_judged"): 1,

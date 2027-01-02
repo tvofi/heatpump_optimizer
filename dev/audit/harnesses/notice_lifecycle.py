@@ -95,7 +95,7 @@ def raise_changing(coord):
             mock.patch.object(issues.plan_breach, "notice", lambda found, kind: f"k_{kind}"):
         issues.note_plan_breaches(coord.hass, coord.entry, breach)
     issues.set_issue(coord.hass, "pump_write_ignored", True, entry_id=coord.entry.entry_id)
-    cm._note_worker_fallback(coord.hass, RuntimeError("gone"), coord.entry.entry_id)
+    cm.issues.note_worker_fallback(coord.hass, RuntimeError("gone"), coord.entry.entry_id)
 
 
 async def unload_deletes(perturb):
