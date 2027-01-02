@@ -11,30 +11,43 @@ input_rank.INPUTS, in order: key, gain (most | some | little), basis (measured |
    missing(config): what this home could use and has not added    --> last page of setup, overview, entity, card
 ```
 
-Today four answers disagree for one house: money a month for three sensors (`rank_sensor_gaps`, invented efficiencies 3.2 and 2.6; never the indoor sensor), degrees for six (`rank_sensor_advisor`), a list for pumps without a meter (`feedback_gaps`), and "recommended" typed on two fields. The overview's list is always empty.
+Today four answers disagree for one house: money a month for three sensors (`rank_sensor_gaps`, invented efficiencies 3.2 and 2.6; never the indoor sensor), degrees for six (`rank_sensor_advisor`), a list for pumps without a meter (`feedback_gaps`), and "recommended" typed in three field texts. The overview's list is always empty.
 
 ## The order, measured
 
 `worth.py` runs the plan against a house that differs from what the plan believes (heat loss 20 %, efficiency 10 %, hot water 30 %, outdoor 2 K from the forecast), with every sensor and with each taken away. Cost: electricity plus comfort at the plan's own comfort price, less heat left in the house, so money and comfort stand in one order.
 
-@TABLE@
+Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.txt` has each):
+
+| | runs | extra a month | what the home notices |
+|---|---|---|---|
+| indoor | 9 | 329 to 3,870,532 | 0.6 to 7 K colder than with every sensor, or up to 1.7 K warmer |
+| power meter, a pump that learns nothing without it | 9 | 252 to 26,523 | up to 0.8 K colder or warmer |
+| hot water tank | 8 | 66 to 13,732 | tank down to 33 to 35 °C instead of 43, or kept at 50 |
+| buffer as a store | 3 | 179 to 5,005 | up to 0.4 K |
+| outdoor | 10 | -18 to 2,759 | up to 0.3 K |
+| lower floor | 3 | 289 to 3,200 | up to 0.3 K |
+| floor return | 5 | -83 to 2,331 | up to 0.2 K |
+| power meter, a pump that learns anyway | 2 | 336 to 524 | nothing |
+
+**How firm the order is.** Indoor is first in every run but one: where a tighter house and a less efficient pump cancel out, hot water is. Power meter and hot water tank are equal on average (8,600 and 8,200 over the seven runs with both; the meter ahead in five). The four from buffer to floor return are close and change places between homes. So the sentences, not the places, carry the difference within a group: *most* is the first three, *some* the next four. The size is mostly the steep price on a room under its floor; it ranks, it is not a bill.
 
 ## Shape
 
-- **First setup, sensors page.** "Nothing on this page is required", then the ranked sensors with what is lost without each. The power meter joins the page: it is second in the order and today is asked only in Options.
-- **What is mandatory.** One rule: a setting with no value to start from. That is the weather forecast and the chosen price source's own field. Only those keep Home Assistant's star. Eleven rows (eight comfort, three tuning) and the setup pages' fields carry a star today though they already hold a value; they become optional with that value, as the other 282 rows are. A field that starts empty begins its text with "Optional." on every page: 42 of 72 do not today (`dhw_temp_entity`, `heat_pump_online_entity` and 40 in Options).
+- **First setup, sensors page.** It says "Nothing on this page is required", then the ranked sensors with what is lost without each. The power meter joins the page: it is second in the order and today is asked only in Options.
+- **What is mandatory.** One rule: a setting with no value to start from. That is the weather forecast and the chosen price source's own field. Only those keep Home Assistant's star. Eleven rows (eight comfort, three tuning) and the setup pages' fields carry a star today though they already hold a value; they become optional with that value, as every other row that has one. A field that starts empty begins its text with "Optional." on every page: 42 of 72 do not today, three of them in the first setup (`dhw_temp_entity`, `lower_floor_temp_entity`, `heat_pump_online_entity`).
 - **Last page, overview, card, entity** print `missing`. The card keeps one list and its existing assign button; every ranked key is a slot that button can open.
 - **No amount of money a month.** The cost is nearly all comfort and depends on how wrong the plan's belief is, which a home without the sensor cannot know. So `gain` is a word. This is what closes #5207, #5466 and #5488: the sums they are about are gone, not repaired.
 - **Entity** `sensor_gap_advisor` keeps its id; its state becomes the number of sensors worth adding.
 - **Prefill.** `device_prefill.resolve` records which platform proved each role, `_table_sources` goes (#5101). `modbus_prefill.snapshot` converts a state to its role's unit with `inputs`' own converters (#5183). `prefill_offer.offered` stops at the first device and runs off the event loop (#5506).
 
 **Deleted:** `rank_sensor_gaps` and its five helpers, `rank_sensor_advisor` with every `_advisor_*`, `feedback_gaps`, `_configured`, `_GapTerms`, `_gap_probe_terms`, `_gap_energy_rate`, `_numeric_samples`, `_with_sensor_advisor`, the `sensor_advisor` attribute and its two types, `_sensor_gap_lines`, `_table_sources`; in the card `feedbackGaps`, `feedbackRowHtml`, its dismissal, the degrees page and 17 texts in six languages.
-**Price, measured:** package Python 151 lines in, 716 out. Architecture score +0.2280 (`params_over_10` 6 to 5); the plan's +0.3219 is not reached: one parameter-heavy function goes, and at this base that step is worth 0.2224. `duplication_copies` stays 0. `const_modules_over_50` reads 5 over 4 at the base too: the predecessor owes it. Ranking takes 0.7 ms against 3.1 ms, and is no longer run each cycle in the coordinator.
+**Price, measured:** package 150 lines in, 715 out. Architecture score +0.2280 (`params_over_10` 6 to 5); the plan's +0.3219 is not reached: one parameter-heavy function goes, and at this base that step is worth 0.2224. `duplication_copies` stays 0. `const_modules_over_50` reads 5 over 4 at the base too: the predecessor owes it. Ranking takes 0.7 ms against 3.1 ms; no job off the loop each cycle any more.
 
 ## Homes (D12) and null control
 
 - Gates, all run on the prototype: no hot water, two zones, buffer as a store, peak tariff, a list of room sensors (replaces the indoor one), a combi tank whose buffer probe already reads, a pump that learns without a meter and one that does not. Adding any one sensor removes its own row and moves no other.
-- **Null control:** no plan input changes. `tests/golden.py` must show no drift but the missing `sensor_advisor` key; the plan of an existing home is the same to the bit.
+- **Null control:** no plan input changes. All 57 fixtures of `tests/env_drift.py --all`, prototype against base: every plan is unchanged. Seven move, each only in the leaves this design is about (the new field on the sensors page, `sensor_gaps`, the entity, `sensor_advisor`); the fixer claims those seven.
 - **Updating from v12.0.0:** nothing stored changes, no migration. The entity's unit goes from money to none, so Home Assistant offers once to fix its long-term statistics, and an automation that reads `sek_per_month`, `empty` or `feedback_gaps` stops working: both in the release note. A dashboard tab left open shows the count as money until it is reloaded. A restart needs nothing: the list is read from the settings alone.
 
 ## Alternatives refused
@@ -46,8 +59,8 @@ Today four answers disagree for one house: money a month for three sensors (`ran
 
 ## Failing first, by file
 
-1. `tests/config_flow_steps.py`: on the first setup's sensors page the ranked sensors stand in `INPUTS` order; a field is starred exactly when it has no value to start from; the power meter is on the page; `offered` runs in an executor job.
-2. `tests/entities.py`: for one house the overview, the entity and the card's payload name the same first sensor; price 0, one sample or no series change nothing (#5207, #5466, #5488). The blocks on the two old rankings go (50 lines name them).
+1. `tests/config_flow_steps.py` (1 of 1448 checks fails on the prototype: the page's count of fields): on the first setup's sensors page the ranked sensors stand in `INPUTS` order; a field is starred exactly when it has no value to start from; the power meter is on the page; `offered` runs in an executor job.
+2. `tests/golden.py` drops `_with_sensor_advisor` from its capture. `tests/entities.py`: for one house the overview, the entity and the card's payload name the same first sensor; price 0, one sample or no series change nothing (#5207, #5466, #5488). The blocks on the two old rankings go (50 lines name them).
 3. New `tests/input_rank.py`, or `features_surface.py`: each gate both ways; every `loses` has all six languages; every ranked key is a slot; every empty-by-default text starts "Optional." or "Required.".
 4. `tests/features.py`: mixed platforms (#5101), W, K and °F (#5183). `tests/card.mjs`: one list, in the payload's order, nothing for an empty one.
 5. Mutants: swap two rows; drop each gate; `is not None` in the meter gates; drop the `scale` guard in `_in_role_unit`; take the executor away.
@@ -58,4 +71,12 @@ Today four answers disagree for one house: money a month for three sensors (`ran
 
 ## Open
 
-@OPEN@
+- **Not run:** the card; `tests/entities.py` and `features_surface.py` on the prototype (they stop at the first deleted name); `worth.py` for zone groups, wood, solar, a fan convector floor, price areas, a slow machine, and the radiator, mild and one-zone store homes with the opposite error. House meter with a peak tariff is placed by reasoning and says `estimated`.
+- The errors we gave the plan (20 %, 10 %, 30 %, 2 K) are assumed. Halving them changes the sums, and may change the places inside *some*.
+- Wood tank probes, zone groups' own sensors, online, fault and defrost signals are not ranked: nothing measured says where they belong. They keep their own texts.
+
+## For the owner, each with my recommendation
+
+1. **No kronor beside a missing sensor?** Yes, leave them out. A person reads what is lost in a sentence instead of a sum that rests on our guess.
+2. **The power meter on the first setup's sensors page?** Yes. One more optional field for everyone, and pumps that learn nothing without it get it asked at once.
+3. **The star only where a field is empty and must be filled?** Yes. In practice two stars in the whole first setup: the weather forecast and the price source's own field.

@@ -167,7 +167,7 @@ index bd631c0d18..76b4d7cc28 100644
          source[match.role] = name_match.SOURCE
 diff --git a/custom_components/heatpump_optimizer/input_rank.py b/custom_components/heatpump_optimizer/input_rank.py
 new file mode 100644
-index 0000000000..7d50c26068
+index 0000000000..be075645d8
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/input_rank.py
 @@ -0,0 +1,85 @@
@@ -233,13 +233,13 @@ index 0000000000..7d50c26068
 +    Input(CONF_DHW_TEMP_ENTITY, MOST, MEASURED, "The plan guesses how hot the tank is, and the hot water can run out.",
 +          lambda h: dhw_enabled_from_config({**h.config, CONF_DHW_TEMP_ENTITY: None})
 +          and not (h.params.one_store and h.config.get(CONF_BUFFER_TANK_TEMP_ENTITY))),
++    Input(CONF_BUFFER_TANK_TEMP_ENTITY, SOME, MEASURED, "The heat held in the buffer tank is guessed.",
++          lambda h: h.params.buffer_is_store),
++    Input(CONF_OUTDOOR_TEMP_ENTITY, SOME, MEASURED, "The plan uses the forecast, which can be degrees off at your house."),
 +    Input(CONF_LOWER_FLOOR_TEMP_ENTITY, SOME, MEASURED, "The lower floor is planned at the main room's temperature.",
 +          lambda h: h.params.two_zone_enabled),
 +    Input(CONF_FLOOR_RETURN_TEMP_ENTITY, SOME, MEASURED, "The heat held in the floor is guessed.",
 +          lambda h: any(one.kind in (EMITTER_FLOOR,) for zone in zone_entries(h.params) for one in zone)),
-+    Input(CONF_OUTDOOR_TEMP_ENTITY, SOME, MEASURED, "The plan uses the forecast, which can be degrees off at your house."),
-+    Input(CONF_BUFFER_TANK_TEMP_ENTITY, SOME, MEASURED, "The heat held in the buffer tank is guessed.",
-+          lambda h: h.params.buffer_is_store),
 +    Input(CONF_HOUSE_POWER_ENTITY, SOME, ESTIMATED, "The plan cannot keep the house under its power peak.",
 +          lambda h: EntryConfig.from_mapping(h.config).peak_tariff_enabled),
 +    Input(CONF_POWER_ENTITY, LITTLE, MEASURED, "The pump's efficiency is not learned, and no saving can be measured.",
@@ -1224,6 +1224,27 @@ index d999438abf..cb14140b32 100644
 -        "basis": "history" if samples else "config",
 -        "candidates": rows,
 -    }
+diff --git a/tests/golden.py b/tests/golden.py
+index 6b70888aeb..5b8e206cc9 100644
+--- a/tests/golden.py
++++ b/tests/golden.py
+@@ -990,7 +990,6 @@ def _capture_coordinator(config: dict) -> dict:
+     from harness import FakeEntry, FakeHass, FakeState
+     from heatpump_optimizer.coordinator import (
+         HeatPumpOptimizerCoordinator,
+-        _with_sensor_advisor,
+     )
+ 
+     hass = FakeHass()
+@@ -1047,7 +1046,7 @@ def _capture_coordinator(config: dict) -> dict:
+     # They read what a cycle publishes: the built dict (``data`` below, as
+     # recorded) plus the sensor advisor's ranking, which the cycle adds off
+     # the loop (D9-s2-01) and the plan sensors publish.
+-    coord.data = asyncio.run(_with_sensor_advisor(coord, dict(data)))
++    coord.data = dict(data)
+ 
+     # ``last_optimization``/``next_optimization`` are wall-clock and would make
+     # every diff noise; the rest of the dictionary is a pure function of state.
 diff --git a/tests/seam_map.json b/tests/seam_map.json
 index f4027897f3..ab1c9a9e46 100644
 --- a/tests/seam_map.json
