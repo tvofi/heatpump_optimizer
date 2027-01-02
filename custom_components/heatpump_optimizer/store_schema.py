@@ -693,7 +693,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"snapshots/#/before_reset/stores/{name}": name for name in (
             "thermal_learning", "dhw_profile", "dhw_draws", "price_model", "accuracy", "duty_switch", "room_source")},
         "snapshots/#/taken_at": _AT, "snapshots/#/healthy": _FLAG, "snapshots/#/accuracy": _ABSENT,
-        "snapshots/#/alarmed_at_capture": _FLAG,
+        "snapshots/#/alarmed_at_capture": _FLAG, "snapshots/#/judged_c": _R, "judged_c": _R,
         "snapshots/#/unhealthy_input": Domain("text", null=True),
         "snapshots/#/accuracy/samples": Domain("int", 0, HISTORY_LENGTH),
         "snapshots/#/accuracy/temperature_mae": _Z0,
@@ -708,7 +708,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "thermal_learning", "dhw_profile", "dhw_draws", "duty_switch", "room_source")},
         "snapshots/#/learners/price_model": "price_model/model",
         **{f"snapshots/#/learners/{k}": f"accuracy/{k}" for k in ("accuracy", "comfort", "defrost")},
-        "bias_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
+        "bias_days": _COUNT, "silent_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
         "drift_inputs_healthy": _FLAG, "alarmed": _FLAG,
     },
     # The debug collector's ring (#1939). A snapshot is the payload as JSON

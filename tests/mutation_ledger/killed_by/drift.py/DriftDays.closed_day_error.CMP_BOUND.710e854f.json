@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/drift.py:DriftDays.closed_day_error CMP_BOUND 2e8454a8",
+  "anchor": "custom_components/heatpump_optimizer/drift.py:DriftDays.closed_day_error CMP_BOUND 710e854f",
   "killed_by": "tests/features_model.py",
-  "old": "                     if count >= DRIFT_MIN_PROMISES), None)",
+  "old": "                       if count >= DRIFT_MIN_PROMISES), None)",
   "reason": "CMP_BOUND (`if count > DRIFT_MIN_PROMISES), None)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
 }

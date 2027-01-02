@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.rollback_target RETURN_DEL 528832a0",
+  "killed_by": "tests/features_model.py",
+  "old": "        return self.best_restore(judged=True)",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}
