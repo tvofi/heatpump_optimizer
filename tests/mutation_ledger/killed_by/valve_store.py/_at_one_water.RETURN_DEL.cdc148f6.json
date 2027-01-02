@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_at_one_water RETURN_DEL cdc148f6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return got._replace(stores=np.where(behind, given * (1.0 - part), got.stores), source=np.where(behind, given * part, lifted))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
