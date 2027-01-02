@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_room_over CLAMP_DROP 04cc72b9",
+  "killed_by": "tests/manual_plan.py",
+  "old": "    h = replace(h, outdoor_temps=h.outdoor_temps - _RUN_UP_LOSS * np.maximum(np.min(floors, axis=0) - h.outdoor_temps, 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`h = replace(h, outdoor_temps=h.outdoor_temps - _RUN_UP_LOSS * (np.min(floors, axis=0) - h.outdoor_temps))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:release_for CMP_BOUND 7903bd7f",
+  "killed_by": "tests/manual_plan.py",
+  "old": "                range(before.size), True, lo=least, key=lambda count: bool(np.all(over(run_up(count))[first:end] >= 0.0))))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`range(before.size), True, lo=least, key=lambda count: bool(np.all(over(run_up(count))[first:end] > 0.0))))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
