@@ -1340,6 +1340,38 @@ def test_release_is_the_run_up(R: Results) -> None:
             bool(np.all(np.array(ordered.dhw_temp_trajectory[1:]) >= np.array(ordered._dhw_requirement) - 0.5)))
 
 
+def test_release_leaves_room_for_a_faster_house(R: Results) -> None:
+    R.section("A run-up is long enough for a house that cools 15 % faster than the model")
+    from dataclasses import replace
+    from heatpump_optimizer.thermal_model import WeatherSeries
+
+    bundle = _build_optimizer("winter_typical", "winter_cold", dhw=False)
+    opt, state, _, outdoor, wind, rain, solar = bundle
+    params = opt.model.params
+    plant = ThermalModel(replace(params, house_heat_loss_scale=params.house_heat_loss_scale * 1.15))
+
+    def lowest(ordered):
+        """The coldest room, K over the floor, of the faster house with the pump at full power in the steps freed."""
+        heat = np.where(np.isin(np.arange(N), ordered.manual_released_space), params.max_electrical_power, 0.0)
+        walk = plant.simulate_trajectory_batch(state, heat[None], WeatherSeries(
+            outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain, solar_radiation=solar), dt_hours=0.25)
+        return float(np.min(walk["zone_air"])) - opt.config.min_temp
+
+    low = lowest(_solve(bundle, space_pins=np.zeros(N)))
+    R.check("the faster house keeps its floor through the coast and the run-up", low >= 0.0, f"{low:+.3f} K")
+    with mock.patch.object(optimizer, "_RUN_UP_LOSS", 0.0), mock.patch.object(optimizer, "_HELD_AT_FLOOR_K", 0.0):
+        bare = lowest(_solve(bundle, space_pins=np.zeros(N)))
+    R.check("NULL CONTROL: a run-up with nothing to spare leaves it under", bare < 0.0, f"{bare:+.3f} K")
+
+    with mock.patch.object(optimizer, "_RUN_ON_H", 24.0):
+        given = solve_inputs(
+            initial_state=state, prices=bundle[2], outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain,
+            solar_radiation=solar, start_time=START, space_pins=np.zeros(N))
+        first = [opt.optimize(inputs=replace(given, compressor_running=runs)).manual_released_space[0] for runs in (True, False)]
+    R.check("a pump that runs now runs on into a run-up within reach, one that stands does not start for it",
+            first[0] == 0 and first[1] >= 8, str(first))
+
+
 def test_only_the_pin_module_reads_a_pin(R: Results) -> None:
     R.section("What a pin value means is asked of manual_plan, never compared")
     import ast
@@ -2653,6 +2685,7 @@ def _run() -> int:
     test_naive_expiry(R)
     test_release_rule(R)
     test_release_is_the_run_up(R)
+    test_release_leaves_room_for_a_faster_house(R)
     test_only_the_pin_module_reads_a_pin(R)
     test_give_up_is_per_channel(R)
     test_release_always_resolves(R)
