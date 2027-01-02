@@ -9398,7 +9398,41 @@ def _emitter_known_pins() -> dict[str, bool]:
                              tank_c=closing.buffer_tank_temperature if probe else None)
         return got.room_temperature - closing.room_temperature
 
-    def probed(p: tm.ThermalParameters, entity: str | None = "sensor.tank", admitted: bool = True) -> float | None:
+    def floors_off(real: dict[str, Any], kinds: tuple[str, str], read: str) -> float:
+        """The most, K, either floor of a quarter's replay ends from a house whose emitters are ``real``: its tank probed or its heat metered."""
+        p = house(*kinds)
+        opening = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=22.0,
+                                  upper_slab_temperature=22.0, buffer_tank_temperature=38.0, outdoor_temperature=-5.0)
+        own = tm.ThermalModel(replace(p, **real))
+        closing = own.simulate_step(opening, 1.0, -5.0, dt_hours=0.25)
+        got = tl.replay_step(tm.ThermalModel(p), opening, 1.0, -5.0, (0.0, 0.0), 0.25, 0.0, None, own._step_emitter_kwh / 0.25 if read == "meter" else None,
+                             tank_c=closing.buffer_tank_temperature if read == "probe" else None)
+        return max(abs(got.upper_floor_temperature - closing.upper_floor_temperature), abs(got.lower_floor_temperature - closing.lower_floor_temperature))
+
+    mixed = (("radiators", "floor"), ("floor", "radiators"))
+    as_rated = [floors_off({"emitters_rated": True}, kinds, read) for kinds in mixed for read in ("probe", "meter")]
+    as_first = [floors_off({"emitter_output": (("upper", 1.0), ("lower", 1.0))}, kinds, "probe") for kinds in mixed]
+
+    def blind(residual: float, value: float, p: tm.ThermalParameters = rads, tank: float | None = None, metered: float | None = None) -> bool:
+        kept = tl._probed_tank_c
+        tl._probed_tank_c = lambda *_a: tank
+        try:
+            return tl._unproven_surplus(NS(_ports=NS(params=lambda: p), flow_bias=NS(house_heat_kw=metered)), NS(), value, residual)
+        finally:
+            tl._probed_tank_c = kept
+
+    def defrost_seen(window: bool, signal: bool) -> bool:
+        """Whether a cycle's defrost, remembered by the window or standing in the pump's signals, reaches the valve's shift."""
+        ports, told, kept = NS(defrost_window=lambda: NS(peek=lambda _now: NS(any_defrost=window)), signals=lambda: NS(defrosting=signal)), [], vs.observe_valve_shift
+        vs.observe_valve_shift = lambda *_a, **kw: told.append(kw["defrosted"]) or 0.0
+        try:
+            tl.ThermalLearning.observe_valve_shift(NS(_ports=ports, valve_shift=None), None, None, cold, 0.0)
+        finally:
+            vs.observe_valve_shift = kept
+        return told[0]
+
+    def probed(p: tm.ThermalParameters, entity: str | None = "sensor.tank", admitted: bool = True, litres: float = 500.0) -> float | None:
+        p = replace(p, buffer_tank_volume=litres)
         ports = NS(params=lambda: p, config=lambda: NS(buffer_tank_temp_entity=entity), commanded_split=lambda: (1.0, 0.0),
                    state=lambda: NS(buffer_tank_temperature=41.0))
         return tl._probed_tank_c(NS(_ports=ports, _store_admitted=lambda *_a: admitted), NS(start=None))
@@ -9483,10 +9517,18 @@ def _emitter_known_pins() -> dict[str, bool]:
         "thermal_learning.replay_step: the tank's probe gives the house what its own emitters took, stronger or weaker; a metered house heat goes first": (
             max(abs(replayed(k)) for k in (0.5, 1.0, 2.0)) < 0.002 and abs(replayed(2.0, probe=False)) > 0.02
             and replayed(2.0, metered=0.0) < replayed(2.0) - 0.02),
-        "thermal_learning._probed_tank_c: one tank, its own fresh probe, and emitters at a figure nobody measured": (
+        "thermal_learning.replay_step: a house's heat, read off its tank or metered, is shared between unlike floors on the pump's figure": (
+            max(as_rated) < 0.002 and min(as_first) > 0.01),
+        "thermal_learning._unproven_surplus: more warmth than the replay, at or under the configured loss, beside a strength and a delivery nobody measured": (
+            [blind(*a) for a in ((0.1, 1.0), (0.1, 0.8), (0.1, 1.01), (0.0, 1.0), (-0.1, 1.0), (0.1, 1.0, rated), (0.1, 1.0, rads, 41.0), (0.1, 1.0, rads, None, 2.0))]
+            == [True, True, *[False] * 6]),
+        "thermal_learning.observe_valve_shift: a defrost the window remembers or one that stands now": (
+            [defrost_seen(*a) for a in ((False, False), (True, False), (False, True))] == [False, True, True]),
+        "thermal_learning._probed_tank_c: one tank of 100 l or more, its own fresh probe, and emitters at a figure nobody measured": (
             [probed(rads), probed(rads, None), probed(rads, admitted=False), probed(rated), probed(two_tanks), probed(replace(rads, one_store=True)),
-             probed(replace(rads, second_source=True)), probed(house("radiators", "floor", topology_layout_override="valve_upper_direct_slab"))]
-            == [41.0, *[None] * 7] and two_tanks.two_tank_modelled),
+             probed(replace(rads, second_source=True)), probed(house("radiators", "floor", topology_layout_override="valve_upper_direct_slab")),
+             probed(rads, litres=99.0), probed(rads, litres=100.0)]
+            == [41.0, *[None] * 8, 41.0] and two_tanks.two_tank_modelled),
         "topology: the return probe is drawn at the floor whose loop it sits in": (
             [topo._place_home(p, two_tank=True, return_zone="upper_zone") for p in ("floor_loop", "upper_zone", "pump")] == ["upper_zone", "upper_zone", "pump"]
             and [topo._return_zone(p) for p in (pair, upper_loop, groups_up)] == [{}, {"return_zone": "upper_zone"}, {}]),

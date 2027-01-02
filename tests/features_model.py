@@ -14138,6 +14138,9 @@ R.check("quarter rule holds loss-ratio learning above 25% of zone loss behind a 
         and _zk_zl.emitter_under_quarter(_p3_p, _p3_sz, _p3_st, 0.40)
         and _zk_zl.emitter_under_quarter(_oe_replace(_p3_p, mixing_valve_mode="none"), _p3_sz, _p3_st, 5.0))
 
+R.check("the quarter is of the loss as learned: 0.40 kW is under a quarter of 0.08 kW/K over 26 K, and not where the house loses half of that",
+        [_zk_zl.emitter_under_quarter(_oe_replace(_p3_p, house_heat_loss_scale=k), _p3_sz, _p3_st, 0.40) for k in (1.0, 0.5)] == [True, False])
+
 _p3_ng = _oe_replace(_zk_valve, emitter_output=(("g0", 1.2), ("g1", 0.8)))
 _p3_one_closed = _zk_zl.replay_params(_p3_ng, (1.0, 0.0))
 _p3_all_closed = _zk_zl.replay_params(_p3_ng, (0.0, 0.0))
@@ -18208,6 +18211,34 @@ def _ek_replay_sent(**entry):
 _ek_sent = {name: _ek_replay_sent(**entry) for name, entry in (("probed", {}), ("no probe", {"buffer_tank_temp_entity": None}), ("no valve", {"mixing_valve_mode": "none"}))}
 R.check("a loss learner's replay is sent the tank's probe where the emitters are unmeasured; null: without the probe or the valve it is sent nothing new",
         _ek_sent == {"probed": [(None, None, 41.5)], "no probe": [()], "no valve": [()]}, f"{_ek_sent}")
+
+
+def _ek_taught(warmer, held=1.0, zones="one", metered=None, valve="manual", tank=500.0, **entry):
+    """The house's loss scale and the lower floor's ratio, both ``held`` before, after one dark half hour that ended ``warmer`` K than its replay."""
+    c = _zl_coord(mixing_valve_mode=valve, lower_floor_emitter="radiators", heat_pump_max_power=5.0, buffer_tank_volume=tank, **({"two_zone_mode": "off"} if zones == "one" else {}), **entry)
+    learned, at = learners_of(c), datetime(2026, 1, 12, 2, 0, tzinfo=UTC)
+    learned._store_admitted = lambda *_a: True
+    learned._apply_house_scale(held)
+    set_lower_split(c, held, 0)
+    learned.flow_bias.house_heat_kw = metered
+    opened = replace(_zl_state(20.0, -5.0), room_temperature=21.0, upper_floor_temperature=21.0, slab_temperature=27.0)
+    c._current_state = replace(opened, room_temperature=21.0 + warmer, upper_floor_temperature=21.0 + warmer, lower_floor_temperature=20.0 + warmer)
+    interval = LEARNERS_CODE.FabricInterval(opened, at, at + timedelta(minutes=30), 0.5, 0.0, replayed=opened)
+    asyncio.run(learn_lower(c, interval))
+    asyncio.run(learned._async_learn_house(interval))
+    ways = [("less" if now < held - 1e-9 else "more" if now > held + 1e-9 else "held") for now in (learned.house_heat_loss_scale, lower_split(c).ratio)]
+    return ways[0] if zones == "one" else tuple(ways)
+
+
+_EK_PROBE = {"buffer_tank_temp_entity": "sensor.tank"}
+_ek_blind = {"warmer": _ek_taught(0.4), "warmer, under it already": _ek_taught(0.4, 0.8), "colder": _ek_taught(-0.4), "colder, under it": _ek_taught(-0.4, 0.8), "warmer, over it": _ek_taught(0.4, 1.5),
+             "two floors, warmer": _ek_taught(0.4, zones="two"), "two floors, colder": _ek_taught(-0.4, zones="two"), "35 l, warmer": _ek_taught(0.4, tank=35.0, **_EK_PROBE)}
+R.check("with neither a tank probe nor a measured strength a house warmer than its replay lowers neither the loss nor the floors' ratio under the configured figure; colder ones teach, and a loss above it comes down",
+        _ek_blind == {"warmer": "held", "warmer, under it already": "held", "colder": "more", "colder, under it": "more", "warmer, over it": "less",
+                      "two floors, warmer": ("held", "held"), "two floors, colder": ("more", "more"), "35 l, warmer": "held"}, f"{_ek_blind}")
+_ek_seen = {"probed": _ek_taught(0.4, **_EK_PROBE), "two floors, probed": _ek_taught(0.4, zones="two", **_EK_PROBE), "house metered": _ek_taught(0.4, metered=2.0), "no valve": _ek_taught(0.4, valve="none")}
+R.check("null: a probed tank, a metered house heat or a house without a valve lowers it as before",
+        _ek_seen == {"probed": "less", "two floors, probed": ("less", "less"), "house metered": "less", "no valve": "less"}, f"{_ek_seen}")
 R.section("R13-EMITTER-KNOWN: whose loop the return sensor sits in")
 _EK_BOTH = ("upper_slab_temperature", "slab_temperature")
 _ek_loops = {(up, low, answer): _oe_em.read_fields(_oe_replace(_ek_house(up, low), floor_return_loop=answer))

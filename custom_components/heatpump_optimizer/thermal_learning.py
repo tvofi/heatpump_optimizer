@@ -31,7 +31,7 @@ from .accuracy import (
     MeasuredCop,
 )
 from .const import (
-    CONF_LOWER_FLOOR_TEMP_ENTITY,
+    BUFFER_STORE_MIN_VOLUME, CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_BUFFER_COOLING_RATE, CONF_BUFFER_TANK_VOLUME,
     CAPACITY_FORGET, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_COP_ENTITY, CONF_COP_SCALE, CONF_DHW_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
@@ -69,7 +69,7 @@ from .thermal_model import (
     channel_heating_steps, immersion_over, is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
     ThermalModel, ThermalParameters, ThermalState,
 )
-from .valve_store import charging_outlet_c
+from .valve_store import charging_outlet_c, zone_bypasses_valve
 from .zone_learning import LOWER
 
 _LOGGER = logging.getLogger(__name__)
@@ -347,30 +347,28 @@ def replay_step(
     delivery on a valved step (``ThermalModel.simulate_step``); ``source`` the
     hybrid source's ``SourceStep``, ``room_heat_kw`` room-source ``(upper, lower)`` kW.
     ``tank_c`` is what the tank's probe read at the close: what the tank lost beyond the
-    replay's went into the house, so the delivery is measured however strong the emitters are."""
+    replay's went into the house, so the delivery is measured however strong the emitters are.
+
+    Beside emitters nobody has measured, ``model`` being a replay's own copy, the heat the house
+    got, metered or read off the tank or else believed, is shared out on the pump's figure:
+    each floor gets the part it was configured with, not what a guessed strength would draw."""
     wind_speed, precipitation = weather
-    if tank_c is not None and house_heat_kw is None:
-        believed = replay_step(model, state, power, outdoor, weather, dt_h, hour_of_day, measured_heat_kw, None, source, room_heat_kw)
-        house_heat_kw = (model._step_emitter_kwh - model.params.buffer_tank_thermal_mass * (tank_c - believed.buffer_tank_temperature)) / dt_h
-    return model.simulate_step(
-        state,
-        power,
-        outdoor,
-        wind_speed=wind_speed,
-        precipitation=precipitation,
-        solar_radiation=state.solar_radiation,
-        dt_hours=dt_h,
-        # #53: the replay must predict with the learned per-hour profile,
-        # or its residuals never re-centre and the gains learner becomes
-        # an open-loop integrator converging to α/ridge times the true
-        # correction. None-profile (flag off, nothing learned) makes this
-        # byte-inert.
-        hour_of_day=hour_of_day,
-        measured_heat_kw=measured_heat_kw,
-        house_heat_kw=house_heat_kw,
-        source=source,
-        room_heat_kw=room_heat_kw,
-    )
+    # #53: the replay must predict with the learned per-hour profile,
+    # or its residuals never re-centre and the gains learner becomes
+    # an open-loop integrator converging to α/ridge times the true
+    # correction. None-profile (flag off, nothing learned) makes this
+    # byte-inert.
+    step = functools.partial(
+        model.simulate_step, state, power, outdoor, wind_speed=wind_speed, precipitation=precipitation,
+        solar_radiation=state.solar_radiation, dt_hours=dt_h, hour_of_day=hour_of_day,
+        measured_heat_kw=measured_heat_kw, source=source, room_heat_kw=room_heat_kw)
+    if starts_apart(model.params) and not zone_bypasses_valve(model.params):
+        if house_heat_kw is None:
+            tank_end_c = step().buffer_tank_temperature
+            lost_kwh = 0.0 if tank_c is None else model.params.buffer_tank_thermal_mass * (tank_end_c - tank_c)
+            house_heat_kw = (model._step_emitter_kwh + lost_kwh) / dt_h
+        model.params = replace(model.params, emitters_rated=True)
+    return step(house_heat_kw=house_heat_kw)
 
 
 class FabricInterval(NamedTuple):
@@ -392,13 +390,22 @@ class FabricInterval(NamedTuple):
 
 
 def _probed_tank_c(learner: ThermalLearning, interval: FabricInterval) -> float | None:
-    """The tank's probe at the interval's close, where the emitters start at a figure nobody has measured and that one tank feeds them all."""
+    """The tank's probe at the interval's close, where the emitters start at a figure nobody has measured and that one tank feeds them all and is large enough to tell."""
     ports, params = learner._ports, learner._ports.params()
-    if (not starts_apart(params) or params.two_tank_modelled or params.one_store or params.second_source or params.slab_fed_direct
+    if (not starts_apart(params) or params.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME or params.two_tank_modelled or params.one_store or params.second_source or params.slab_fed_direct
             or not ports.config().buffer_tank_temp_entity
             or not learner._store_admitted(ports.commanded_split(), interval.start, CONF_BUFFER_TANK_TEMP_ENTITY)):
         return None
     return ports.state().buffer_tank_temperature
+
+
+def _unproven_surplus(learner: ThermalLearning, interval: FabricInterval, value: float, residual: float) -> bool:
+    """Whether ``residual`` is more warmth than a loss correction at or under the configured figure (``value``) may be lowered for.
+
+    Emitters stronger than believed warm a room as a smaller loss does. What tells the two apart is a
+    measured strength, or the house's heat measured for the interval; with neither the loss stays."""
+    return (residual > 0.0 and value <= 1.0 and starts_apart(learner._ports.params())
+            and learner.flow_bias.house_heat_kw is None and _probed_tank_c(learner, interval) is None)
 
 
 def _emitter_pump_state(
@@ -1005,6 +1012,8 @@ class ThermalLearning:
             return clean
         if loss_residual_rejected(residual, "house heat loss"):
             return clean
+        if _unproven_surplus(self, interval, self.house_heat_loss_scale, residual):
+            return log_skip(clean, "house heat loss", "%s", "warmer than the emitters' unmeasured strength explains")
 
         # T4b (#36 #53): sunny intervals inform solar aperture; dark ones (#2223) feed internal gains.
         self._fold_aperture(previous_state, residual, dt_h, heat_kw)
@@ -1593,6 +1602,8 @@ class ThermalLearning:
         open_ = zone_learning.quarter_zones(open_, ctx_params, interval.state)
         for zone_id, split, residual, target in zone_learning.fold_splits(
                 open_, self.splits, self.house_heat_loss_scale, interval.state, observed, predicted, interval.dt_h):
+            if _unproven_surplus(self, interval, self.splits.get(zone_id, zone_learning.Split()).ratio, residual):
+                continue
             self._apply_split(zone_id, split)
             _LOGGER.debug("Learned %s loss split: residual %.3f°C over %.2fh suggests ratio %.3f, model now %.3f (%d samples)",
                           zone_id, residual, interval.dt_h, target, split.ratio, split.samples)

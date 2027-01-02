@@ -502,8 +502,16 @@ A heat loss learned beside the heat pump's figure may have grown to make up for 
 Such a value stays, and its count starts over once, so the next dark hours can
 correct it quickly.
 
-Until the emitters are measured, the heat-loss learning does not rely on either
-figure: with a sensor in the tank, what the tank loses tells it what the house got.
+Until the emitters are measured, a room warmer than expected can mean two things:
+the house loses less heat than you configured, or its emitters are stronger than
+the plan believes. What tells them apart is how much heat the house got. The
+learning reads that from a sensor in a tank of 100 litres or more, or from a heat
+meter on the house circuit, and then follows the house both ways. Without either
+it does not go below the heat loss you configured, nor below the configured share
+of a floor, so no room is planned too cold. The price is that a house better
+insulated than configured is planned as configured until its emitters are
+measured. In a house with two floors, each floor is taken to get the share of the
+heat you configured for it.
 
 **Storing hot is not free.** A heat pump loses efficiency the hotter it must
 push water, and that penalty is the whole economics of a thermal store: it
