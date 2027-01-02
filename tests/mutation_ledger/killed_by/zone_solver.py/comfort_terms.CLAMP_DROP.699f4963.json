@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms CLAMP_DROP 699f4963",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                np.minimum(b, 0.0, out=b)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(b)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_PreparedPlant.step_mats GUARD_OFF 3d5ec960",
-  "old": "        if hit is not None:",
-  "reason": "Equivalent (GUARD_OFF, `if False:`). A kept answer: the matrices follow from the losses' bytes and the step, which are the key, and nothing writes into them, so working them out again gives the same floats. Costs time, changes no result. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
-  "verdict": "equivalent"
-}

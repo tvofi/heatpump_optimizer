@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:_may_stand CMP_BOUND 8ae87ab7",
-  "killed_by": "tests/features_actuation.py",
-  "old": "            and all(temp >= floor + SPACE_PUMP_FLOOR_MARGIN_C for temp, floor in house.rails))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and all(temp > floor + SPACE_PUMP_FLOOR_MARGIN_C for temp, floor in house.rails))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

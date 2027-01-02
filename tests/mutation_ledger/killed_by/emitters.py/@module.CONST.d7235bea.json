@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:<module> CONST d7235bea",
-  "killed_by": "tests/guard_pins.py",
-  "old": "FAN_DESIGN_DELTA_T_K = 24.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`FAN_DESIGN_DELTA_T_K = 48.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_dhw_weights CLAMP_DROP 51e798f7",
-  "killed_by": "tests/features_surface.py",
-  "old": "    space_kwh = max(0.0, ledger.line(month, \"space\")[\"kwh\"])",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: CLAMP_DROP (`space_kwh = (0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

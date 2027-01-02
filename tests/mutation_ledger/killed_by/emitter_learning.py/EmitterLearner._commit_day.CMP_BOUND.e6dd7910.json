@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._commit_day CMP_BOUND e6dd7910",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            if t_start is None or t_end is None or not s.separable[k] or w.unit_kwh[k] <= 0.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if t_start is None or t_end is None or not s.separable[k] or w.unit_kwh[k] < 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

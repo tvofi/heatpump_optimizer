@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence BOOLOP 1dd1faa6",
-  "killed_by": "tests/features_inputs.py",
-  "old": "            if ceiling is not None and ceiling > 0:",
-  "reason": "BOOLOP (`if ceiling is not None or ceiling > 0:`) fails tests/features_inputs.py (EXC:TypeError:'>' not supported between instances of 'NoneType' and 'int')."
-}

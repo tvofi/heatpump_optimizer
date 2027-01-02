@@ -1,8 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows CMP_BOUND f0de9b91",
-  "due": "2027-01-31",
-  "old": "    if np.maximum.reduce(pump_kw) > limits.sure * (ceiling - np.maximum.reduce(node, axis=None)):",
-  "owner": "debt:D3-s3",
-  "reason": "Not equivalent, and no right check can be red here. The two differ only where the pump's heat stands exactly on the bound, the hottest node is one no water heats, and a zone has radiators beside its floor heating over very light air (0.5 kWh/K; none at 1 kWh/K, 12 kW nameplate, 1 h step). There the shipped line is the wrong one: `direct_limits` takes the zone's slab mass for the radiators' share too, so the bound passes heat the law refuses (14.4 kW of 89.6 kW at 0.1 kWh/K) and the fault refuses it. Everywhere else the law refuses 0 at the bound. The cure is in `direct_limits`: its `sure` by circuit, not by zone; then this row becomes equivalent. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
-  "verdict": "gap"
-}

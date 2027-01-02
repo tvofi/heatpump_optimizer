@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._fold_cop BOOLOP 12487a4d",
-  "killed_by": "tests/features.py",
-  "old": "        if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not observed or (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=26."
-}

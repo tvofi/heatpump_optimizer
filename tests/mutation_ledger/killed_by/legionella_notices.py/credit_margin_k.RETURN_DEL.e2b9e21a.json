@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella_notices.py:credit_margin_k RETURN_DEL e2b9e21a",
-  "killed_by": "tests/features_dhw.py",
-  "old": "    return CREDIT_HOLD_MARGIN_K if EntryConfig.from_mapping(config).dhw_free_disinfection_enabled else CREDIT_INSTANT_MARGIN_K",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_nzone_vectors CMP_BOUND 9a59c94c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        temps[k] if k < len(temps) and k < len(read) and read[k] else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`temps[k] if k <= len(temps) and k < len(read) and read[k] else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

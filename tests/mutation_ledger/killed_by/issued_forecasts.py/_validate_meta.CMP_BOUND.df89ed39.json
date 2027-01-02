@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issued_forecasts.py:_validate_meta CMP_BOUND df89ed39",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if not _is_real_int(step_minutes) or not 1 <= step_minutes <= 60:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not _is_real_int(step_minutes) or not 1 < step_minutes <= 60:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8. Each of the 2 sites under this anchor was killed."
-}

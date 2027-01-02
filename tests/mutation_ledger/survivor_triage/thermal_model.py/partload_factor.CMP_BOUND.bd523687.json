@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:partload_factor CMP_BOUND bd523687",
-  "old": "    x = (0.0 if x < 0.0 else (1.0 if x > 1.0 else x)) if type(x) in (int, float) else (min(max(float(x), 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0))",
-  "reason": "Equivalent (CMP_BOUND on `0.0 if x < 0.0 else (1.0 if x > 1.0 else x)`). At `x == 0.0` both branches evaluate to `0.0`, and at `x == 1.0` both evaluate to `1.0`, so strict and non-strict comparisons are bit-identical.",
-  "verdict": "equivalent"
-}

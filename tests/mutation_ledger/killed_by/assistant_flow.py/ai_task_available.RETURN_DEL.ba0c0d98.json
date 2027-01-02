@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:ai_task_available RETURN_DEL ba0c0d98",
-  "killed_by": "tests/assistant.py",
-  "old": "    return bool(ai_task_entity_ids(hass))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=4."
-}

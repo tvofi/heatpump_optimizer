@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_scatter_values GUARD_OFF bfc75cfc",
-  "old": "    if src.shape[1] == rows:",
-  "reason": "Equivalent (GUARD_OFF). Fast path when src.shape[1] equals rows, where of equals np.arange(rows); np.take(transposed, of, axis=0, out=dest) writes the identical array as np.copyto(dest, transposed).",
-  "verdict": "equivalent"
-}

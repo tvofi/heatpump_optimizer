@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_step_units BOOLOP e833690f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    assert s.tank_c is not None and s.outlet_c is not None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`assert s.tank_c is not None or s.outlet_c is not None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_map_samples CLAMP_DROP 1af7470f",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        pts = np.unique(np.concatenate(([a], np.clip(ts, a, b), [b])))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`pts = np.unique(np.concatenate(([a], (ts), [b])))`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

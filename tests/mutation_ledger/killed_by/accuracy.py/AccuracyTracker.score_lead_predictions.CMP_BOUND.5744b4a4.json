@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions CMP_BOUND 5744b4a4",
-  "killed_by": "tests/features_model.py",
-  "old": "            if age_h <= window:",
-  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`if age_h < window:`) fails the new R12-SURV-b3-accuracy check `score_lead_predictions scores age_h == window, skips non-finite predicted, and leaves pending intact on non-finite actual`."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP c3677ae5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.size > 1 and (den := float(e4c @ e4c)) > 0.0 else 0.0",
-  "reason": "CLAMP_DROP (dropping np.clip(..., 0.0, 0.99)) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED sysid_c3677ae5_CLAMP_DROP): alternating residuals (rho_raw ~ -0.95) with sub-threshold naive F inflate (1-rho)/(1+rho) and trigger a false non-zero drift half-width."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND e9d28106",
-  "old": "        if end <= start:",
-  "reason": "Equivalent (CMP_BOUND, `end <= start` -> `< start`): when `end == start`, every sample satisfies `min(start, t) <= start <= max(start, t - resolution)`, so `overlap <= timedelta(0)` and `seconds <= 0.0` on every iteration, leaving `total_weight == 0.0`, where line 151 returns None.",
-  "verdict": "equivalent"
-}

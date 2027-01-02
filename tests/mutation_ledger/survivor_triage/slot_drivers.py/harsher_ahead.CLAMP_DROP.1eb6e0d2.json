@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP 1eb6e0d2",
-  "old": "        need = factor[later] * np.maximum(targets[i] - out[later], 0.0)",
-  "reason": "Equivalent (CLAMP_DROP): the clamp changes need.max() only when every later need is negative, where it turns a negative maximum into 0.0. `now` is at least 0.0 and the threshold 0.1 * max(now, mean) is at least 0.0, so `need.max() - now > threshold` is False for a maximum at or below 0.0 either way.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_operators CLAMP_DROP e0f48667",
-  "killed_by": "tests/features_surface.py",
-  "old": "    phi = np.maximum((mode * np.exp(-decay)[:, None, :]) @ back * (root / root[:, None]), 0.0)",
-  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): CLAMP_DROP killed by tests/features_surface.py."
-}

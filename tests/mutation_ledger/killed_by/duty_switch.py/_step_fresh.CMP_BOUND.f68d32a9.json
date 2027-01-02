@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_step_fresh CMP_BOUND f68d32a9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            and 0.0 <= utc_elapsed_seconds(step, run_step) <= PLAN_STEP_MINUTES * 60.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and 0.0 < utc_elapsed_seconds(step, run_step) <= PLAN_STEP_MINUTES * 60.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

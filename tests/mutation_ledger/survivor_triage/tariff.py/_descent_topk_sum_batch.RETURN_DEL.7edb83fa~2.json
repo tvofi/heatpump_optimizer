@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_descent_topk_sum_batch RETURN_DEL 7edb83fa#2",
-  "old": "        return out",
-  "reason": "Equivalent (RETURN_DEL on `return out` inside `if m == 1:`): falling through to line 1127 when `m == 1` overwrites `out[pos]` with `peak + scale * log(1.0) == px[:, 0]` bit-identically.",
-  "verdict": "equivalent"
-}

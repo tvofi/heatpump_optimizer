@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_carry_slabs CMP_BOUND 919c52bd",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if dt_h > 0.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if dt_h >= 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

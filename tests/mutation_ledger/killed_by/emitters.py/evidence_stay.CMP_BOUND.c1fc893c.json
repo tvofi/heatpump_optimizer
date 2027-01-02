@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:evidence_stay CMP_BOUND c1fc893c",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        (\"several_kinds\", any(len(zone) > 1 for zone in zone_entries(p))),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`(\"several_kinds\", any(len(zone) >= 1 for zone in zone_entries(p))),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

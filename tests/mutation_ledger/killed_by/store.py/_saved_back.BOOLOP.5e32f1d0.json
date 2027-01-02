@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:_saved_back BOOLOP 5e32f1d0",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "    told = {\"/\".join(map(str, p)) for p, _k, d, _v in stored_fields(store_name(key) or \"\", payload) if d and d.ahead_told}",
-  "reason": "BOOLOP (`told = {\"/\".join(map(str, p)) for p, _k, d, _v in stored_fields(store_name(key) or \"\", payload) if d or d.ahead_told}`) fails tests/finite_boundary.py's check 'the instant sweep drove every loader and checked instants (not vacuous)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}

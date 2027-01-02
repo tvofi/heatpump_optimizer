@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat GUARD_OFF 0f2b21e6",
-  "old": "            if budget <= 0.0:",
-  "reason": "Equivalent (GUARD_OFF): this `break` is an early-exit optimization. Whether `budget == 0.0` or `budget < 0.0`, every remaining iteration computes `step_kwh > 0.0 > budget`, clamps `step_kw = max(0.0, budget / dt_hours) = 0.0`, writes `0.0` into an `out` entry already initialized to `0.0`, and leaves `budget <= 0.0` with no side effects.",
-  "verdict": "equivalent"
-}

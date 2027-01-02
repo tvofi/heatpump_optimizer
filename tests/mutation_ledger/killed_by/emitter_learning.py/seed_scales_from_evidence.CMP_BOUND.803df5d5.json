@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:seed_scales_from_evidence CMP_BOUND 803df5d5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not math.isfinite(pos) or pos <= 0.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not math.isfinite(pos) or pos < 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

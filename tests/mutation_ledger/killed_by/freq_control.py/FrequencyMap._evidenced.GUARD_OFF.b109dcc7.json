@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced GUARD_OFF b109dcc7",
-  "killed_by": "tests/features_plan.py",
-  "old": "            if int(entry[1]) < FREQ_MIN_SAMPLES:",
-  "reason": "GUARD_OFF (`if False:`) fails tests/features_plan.py (FAIL:1:freq map: requires FREQ_MIN_SAMPLES, rejects zero span in _evidenced/summary, and matches exact target)."
-}

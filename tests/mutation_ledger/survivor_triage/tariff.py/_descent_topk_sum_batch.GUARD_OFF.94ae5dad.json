@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_descent_topk_sum_batch GUARD_OFF 94ae5dad",
-  "old": "    if m == 1:",
-  "reason": "Equivalent (GUARD_OFF `if m == 1:`): when `m == 1`, `peak = px[:, 0]`, `(px - peak) == 0.0`, `exp(0.0) == 1.0`, `log(1.0) == 0.0`, so line 1127 computes `peak + scale * 0.0 == px[:, 0]` bit-identically.",
-  "verdict": "equivalent"
-}

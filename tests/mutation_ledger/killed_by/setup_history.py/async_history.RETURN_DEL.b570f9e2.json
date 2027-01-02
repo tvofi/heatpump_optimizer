@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_history.py:async_history RETURN_DEL b570f9e2",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return history, instance.schema_version",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
-}

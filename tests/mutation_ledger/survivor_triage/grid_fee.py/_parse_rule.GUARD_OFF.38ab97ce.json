@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF 38ab97ce",
-  "old": "        if not token:",
-  "reason": "Equivalent / dead defensive guard (GUARD_OFF, `if not token:` -> `if False:`): the loop iterates `for token in body.split():` with no separator argument, so Python never yields empty or whitespace-only tokens and `token.strip()` is always non-empty.",
-  "verdict": "equivalent"
-}

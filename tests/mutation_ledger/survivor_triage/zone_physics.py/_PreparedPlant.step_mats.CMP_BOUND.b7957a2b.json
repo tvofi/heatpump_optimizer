@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_PreparedPlant.step_mats CMP_BOUND b7957a2b",
-  "old": "        if len(self.ops_cache) >= 32:",
-  "reason": "Equivalent (CMP_BOUND). The store of step matrices empties at 33 entries instead of 32; an entry is a pure function of its key, so a miss works out what a hit returns. 9600 steps over 800 pairs of wind and step length, store filled and emptied many times: bit for bit the same on Haswell and SkylakeX. That the store is emptied at all is pinned by guard_pins (GUARD_OFF).",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND e477a434",
-  "killed_by": "tests/features_dhw.py",
-  "old": "                    if runnable > plan[j] + room_kw + 1e-9:",
-  "reason": "Killed by R12-SURVIVORS-B1 2-step check in tests/features_dhw.py (isolated section probe with MUT_PKG __file__ guard and comment-only null control surviving): `if runnable >= plan[j] + room_kw + 1e-9:` exited rc=1."
-}

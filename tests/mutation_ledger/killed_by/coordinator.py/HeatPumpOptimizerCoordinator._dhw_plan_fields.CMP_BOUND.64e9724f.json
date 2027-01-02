@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_plan_fields CMP_BOUND 64e9724f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                day_types.append(1 if day.weekday() >= 5 else 0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`day_types.append(1 if day.weekday() > 5 else 0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._step_store CLAMP_DROP b2625cb5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if el < WINDOW_MIN_H or drawn <= max(s.tank_capacity_kwh_per_k, WINDOW_MIN_KWH):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`if el < WINDOW_MIN_H or drawn <= (s.tank_capacity_kwh_per_k):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

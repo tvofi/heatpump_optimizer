@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Equivalent (GUARD_OFF, `if False:`). TYPE_CHECKING is False whenever zone_physics.py runs, so the import under it is skipped either way, and `from __future__ import annotations` keeps the names it binds out of evaluation. Measured: the zone-group section of tests/features_surface.py is green under the mutant.",
-  "verdict": "equivalent"
-}

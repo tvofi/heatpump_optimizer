@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions CMP_BOUND 8ed60d75",
-  "killed_by": "tests/features_model.py",
-  "old": "            if age_h < 0.0:",
-  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`if age_h <= 0.0:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

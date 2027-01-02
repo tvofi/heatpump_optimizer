@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:shifted_flow_set CLAMP_DROP c17522c1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return min(cap, flow + shift)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (cap)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_band CLAMP_DROP 3b28d57a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            \"max_temp\": max(config.max_temp, low + BAND_GAP_C) if high is None else high}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`\"max_temp\": (config.max_temp) if high is None else high}`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

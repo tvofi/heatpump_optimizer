@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_tank_port GUARD_OFF 911805cd",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if b.layout == TOPOLOGY_TWO_TANK_4WAY and any(dst == \"mixing_valve\" for src, dst in b.edges if src == tank):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

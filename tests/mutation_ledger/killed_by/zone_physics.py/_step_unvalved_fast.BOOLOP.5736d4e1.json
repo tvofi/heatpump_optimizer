@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_step_unvalved_fast BOOLOP 5736d4e1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not plant.nzone_active and plant.k == 1:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not plant.nzone_active or plant.k == 1:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:open_loop_plan_value CMP_BOUND 78b040fc",
-  "old": "    if now_s < starts[0]:",
-  "reason": "Equivalent (CMP_BOUND, `if now_s < starts[0]:` to `<=`). Carried from coordinator.py:_open_loop_plan_value CMP_BOUND 78b040fc at 4b559714ef6ed1d2aa1876036241ed89a947bfb3: the arms differ only at now_s == starts[0]. The mutant returns float(trajectory[0]) (starts[0] - now_s = 0 <= step_s); the original falls through to plan_step.covering_index(starts, now_s, step_s), which returns 0 and the same float(trajectory[0]). Measured: tests/features_dhw.py and tests/guard_pins.py survived the mutant.",
-  "verdict": "equivalent"
-}

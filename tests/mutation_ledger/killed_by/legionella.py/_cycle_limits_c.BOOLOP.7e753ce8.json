@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:_cycle_limits_c BOOLOP 7e753ce8",
-  "killed_by": "tests/boost_duration.py",
-  "old": "        None if switch.controlling and switch.memo is True else params.pump_max_outlet_c,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`None if switch.controlling or switch.memo is True else params.pump_max_outlet_c,`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
-}

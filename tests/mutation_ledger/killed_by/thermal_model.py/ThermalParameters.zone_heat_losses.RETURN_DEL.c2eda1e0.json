@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.zone_heat_losses RETURN_DEL c2eda1e0",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return tuple(base * ratio for base, ratio in zip(self.zone_loss_bases, self.zone_ratios))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

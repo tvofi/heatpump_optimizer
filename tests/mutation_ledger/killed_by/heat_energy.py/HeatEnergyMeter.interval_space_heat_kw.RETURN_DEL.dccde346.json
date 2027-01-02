@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.interval_space_heat_kw RETURN_DEL dccde346",
-  "killed_by": "tests/features_model.py",
-  "old": "        return space_heat_kw(heat_kw, self.attribution(plan_split), integrated=False)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

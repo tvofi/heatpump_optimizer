@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/lockstep.py:batch_scores CMP_BOUND 04edfdac",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if len(missing) > 1 and batch_score is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(missing) >= 1 and batch_score is not None:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

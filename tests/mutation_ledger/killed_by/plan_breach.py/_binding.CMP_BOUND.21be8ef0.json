@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_breach.py:_binding CMP_BOUND 21be8ef0",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if not gaps.size or float(np.max(gaps)) <= 0.0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not gaps.size or float(np.max(gaps)) < 0.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

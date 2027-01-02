@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_max_power_suggestions GUARD_OFF 8f73621d",
-  "killed_by": "tests/setup_check.py",
-  "old": "    if power_v is not None and power_v.state == QUESTION and power_v.value is not None and heater_ok:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=3."
-}

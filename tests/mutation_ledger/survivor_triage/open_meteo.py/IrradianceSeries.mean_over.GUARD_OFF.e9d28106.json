@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF e9d28106",
-  "old": "        if end <= start:",
-  "reason": "Equivalent (GUARD_OFF, `if end <= start:` -> `if False:`): for every `end <= start`, every sample satisfies `min(end, t) <= end <= start <= max(start, t - resolution)`, so `overlap <= timedelta(0)` and `seconds <= 0.0` on every iteration, leaving `total_weight == 0.0`, where line 151 returns None.",
-  "verdict": "equivalent"
-}

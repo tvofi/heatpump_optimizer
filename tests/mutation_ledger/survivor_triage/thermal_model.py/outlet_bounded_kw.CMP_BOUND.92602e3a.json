@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:outlet_bounded_kw CMP_BOUND 92602e3a",
-  "old": "    if ceiling is None or not heat_kw > 0.0:",
-  "reason": "Equivalent (CMP_BOUND, `heat_kw > 0.0` -> `>= 0.0`): the arms differ only at heat_kw == 0.0, where the mutant returns `min(0.0, max(ceiling - temp, 0.0) * capacity / max(dt_hours, 1e-6))`; the second operand is never negative (and NaN loses to 0.0 in Python's min, which returns the first argument unless the second compares smaller), so min returns the same 0.0 the early return does. The same comparison, moved here from `ThermalModel.simulate_dhw_step`, was triaged equivalent there.",
-  "verdict": "equivalent"
-}

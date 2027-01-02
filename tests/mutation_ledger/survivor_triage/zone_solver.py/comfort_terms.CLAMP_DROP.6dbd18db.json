@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms CLAMP_DROP 6dbd18db",
-  "old": "    chunk = max(1, 12288 // max(n, 1))",
-  "reason": "Equivalent (CLAMP_DROP). Pure batching chunk size guard: inside the chunked loop n is positive (and zero-row arrays produce empty output either way), so max(n, 1) equals n.",
-  "verdict": "equivalent"
-}

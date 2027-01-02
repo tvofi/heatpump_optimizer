@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:async_publish_solved GUARD_OFF 25dc37bc",
-  "killed_by": "tests/features_plan.py",
-  "old": "    if not extras:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Run with only that script's section R12 hotfix: a finished plan is published before anything else solves."
-}

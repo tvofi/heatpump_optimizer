@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._offer RETURN_DEL 6d0a72a1",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        return self._device_prefill_form(vol.Schema(_prefill_fields(suggested, suggested, self._data)), notes, {})",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

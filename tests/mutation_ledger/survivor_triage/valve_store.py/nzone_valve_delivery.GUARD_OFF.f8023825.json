@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery GUARD_OFF f8023825",
-  "old": "    if T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank",
-  "reason": "Equivalent (GUARD_OFF). With no excess every circuit's draw is 0, the backed part of a draw of 0 is 1 (`delivered < drawn` is false), and 0 * 1 is the 0 the early return gives. The guard saves the sums. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
-  "verdict": "equivalent"
-}

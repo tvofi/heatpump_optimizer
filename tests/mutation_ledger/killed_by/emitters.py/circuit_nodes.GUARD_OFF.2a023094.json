@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:circuit_nodes GUARD_OFF 2a023094",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if all((floors[0] is not None, state.upper_slab_temperature is None)):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

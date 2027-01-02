@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:_whole CMP_BOUND e96c28b9",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if type(value) is not int or not 1 <= value <= highest:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if type(value) is not int or not 1 < value <= highest:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5. Each of the 2 sites under this anchor was killed."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_room_source_preset_fill GUARD_OFF 253241ef",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        if not preset or kind == stored.get(k_key, ROOM_SOURCE_KIND_NONE):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

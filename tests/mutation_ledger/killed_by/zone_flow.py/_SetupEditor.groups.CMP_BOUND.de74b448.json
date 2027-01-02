@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_flow.py:_SetupEditor.groups CMP_BOUND de74b448",
-  "killed_by": "tests/features_surface.py",
-  "old": "            if len(chosen) > rooms.ROOMS_MAX:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(chosen) >= rooms.ROOMS_MAX:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

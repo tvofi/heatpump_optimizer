@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_covered_step_mean CLAMP_DROP 8a4398f7",
-  "killed_by": "tests/features_inputs.py",
-  "old": "            cur_hi = max(cur_hi, hi)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cur_hi = (cur_hi)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
-}

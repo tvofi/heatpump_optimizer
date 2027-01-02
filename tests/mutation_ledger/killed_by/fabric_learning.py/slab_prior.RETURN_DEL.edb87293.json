@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:slab_prior RETURN_DEL edb87293",
-  "killed_by": "tests/features_model.py",
-  "old": "    return replace(prior, lower_floor_temperature=interval.state.lower_floor_temperature)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

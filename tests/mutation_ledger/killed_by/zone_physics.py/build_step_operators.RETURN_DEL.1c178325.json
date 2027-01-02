@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:build_step_operators RETURN_DEL 1c178325",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return _operators(zones, u_eff.tobytes(), dt_hours)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

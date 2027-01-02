@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/settings_index.py:learned_note CMP_BOUND 2065bb12",
-  "killed_by": "tests/features_model.py",
-  "old": "        if (num := finite_float(v)) is not None and (cnt := finite_float(n)) is not None and cnt >= need",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if (num := finite_float(v)) is not None and (cnt := finite_float(n)) is not None and cnt > need`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

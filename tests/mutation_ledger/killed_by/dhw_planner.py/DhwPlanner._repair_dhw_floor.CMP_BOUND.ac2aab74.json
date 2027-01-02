@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND ac2aab74",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            usable = headroom > 1e-6",
-  "reason": "CMP_BOUND (`usable = headroom >= 1e-6`) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED dhw_planner_ac2aab74_CMP_BOUND): exact headroom == 1e-6 is refused under > and placed under >=."
-}

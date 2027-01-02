@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:speak BOOLOP 6474bfcc",
-  "killed_by": "tests/setup_check.py",
-  "old": "    kept = {key for key in raised if key in states and states[key].state == UNCHECKED}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kept = {key for key in raised if key in states or states[key].state == UNCHECKED}`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=3."
-}

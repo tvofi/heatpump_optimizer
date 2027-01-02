@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CMP_BOUND e547f6b8",
-  "killed_by": "tests/features_model.py",
-  "old": "    if e <= 1e-9:",
-  "reason": "CMP_BOUND (`if e < 1e-9:`) fails tests/features_model.py (FAIL:1:thermal model: mold-safe floor handles bone-dry air (including e==1e-9) and clamps surface RH and fRsi)."
-}
