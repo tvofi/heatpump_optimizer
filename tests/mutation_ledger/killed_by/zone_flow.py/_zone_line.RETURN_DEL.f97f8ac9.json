@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_flow.py:_zone_line RETURN_DEL f97f8ac9",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    return f\"- **{answer.label}**: {', '.join(parts)}\"",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

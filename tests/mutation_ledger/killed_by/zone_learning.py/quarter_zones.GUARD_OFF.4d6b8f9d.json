@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:quarter_zones GUARD_OFF 4d6b8f9d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not params.emitter_output:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

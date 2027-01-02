@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_PreparedPlant.step_mats CLAMP_DROP d36c83c3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        phi = np.maximum((mode * np.exp(-decay)) @ back * self.ratio_ratio, 0.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`phi = ((mode * np.exp(-decay)) @ back * self.ratio_ratio)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

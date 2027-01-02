@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:close_span BOOLOP 0b805b58",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        got.refusal or (unaligned if got.elec_kw is None else blended if e is not None and e.unseen else None),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`got.refusal or (unaligned if got.elec_kw is None else blended if e is not None or e.unseen else None),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
-}

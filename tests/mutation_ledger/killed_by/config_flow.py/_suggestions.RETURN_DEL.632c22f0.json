@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_suggestions RETURN_DEL 632c22f0",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return {key: value for key, value in inferred.items() if _prefill_fits(key, value)}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

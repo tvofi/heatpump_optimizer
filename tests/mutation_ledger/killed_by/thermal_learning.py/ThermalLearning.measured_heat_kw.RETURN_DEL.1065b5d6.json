@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.measured_heat_kw RETURN_DEL 1065b5d6",
-  "killed_by": "tests/features_model.py",
-  "old": "        return self._meter.interval_space_heat_kw(self.flow_bias.heat_output_kw, self._ports.commanded_split(), self._ports.params().dhw_store.capacity_kwh_per_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
-}

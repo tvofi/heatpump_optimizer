@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP a586f6d3",
-  "old": "                    first = min(max(reach_step, 0), n_steps - 1)",
-  "reason": "Equivalent on both clamps: line 586 sets `reach_step = int(hot[0]) if hot.size else n_steps` from `np.where(...)`, so `reach_step >= 0` always; line 601 guards `if reach_step >= n_steps:`, so in the `else:` branch `0 <= reach_step <= n_steps - 1` always.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/published_plan.py:plain_types GUARD_OFF 7ebcf191",
-  "old": "    if t is float or t is int or t is str or t is bool or value is None:",
-  "reason": "Equivalent (GUARD_OFF on `if t is float or t is int or t is str or t is bool or value is None:`): all five plain types fail every subsequent `isinstance` check (`dict`, `list`/`tuple`, `np.ndarray`, `np.generic`) and fall through to `return value` on line 51 identically.",
-  "verdict": "equivalent"
-}

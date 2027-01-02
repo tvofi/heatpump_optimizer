@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_update_thermal_params GUARD_OFF ddc1019b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if \"ecl110_displace_min\" in params: self._ecl110_displace_min = params[\"ecl110_displace_min\"]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False: self._ecl110_displace_min = params[\"ecl110_displace_min\"]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

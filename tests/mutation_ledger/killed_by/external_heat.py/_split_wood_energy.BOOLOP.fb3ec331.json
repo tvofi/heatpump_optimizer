@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:_split_wood_energy BOOLOP fb3ec331",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if e is None and wood_coupled(obs.plant):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if e is None or wood_coupled(obs.plant):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
-}

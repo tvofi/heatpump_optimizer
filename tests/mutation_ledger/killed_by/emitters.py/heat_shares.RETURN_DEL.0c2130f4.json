@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:heat_shares RETURN_DEL 0c2130f4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

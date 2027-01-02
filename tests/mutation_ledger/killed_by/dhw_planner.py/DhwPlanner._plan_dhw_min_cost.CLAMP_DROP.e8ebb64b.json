@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP e8ebb64b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        most = p_dhw_max if ctx.top_kw is None else np.minimum(ctx.top_kw, p_dhw_max)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`most = p_dhw_max if ctx.top_kw is None else (ctx.top_kw)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

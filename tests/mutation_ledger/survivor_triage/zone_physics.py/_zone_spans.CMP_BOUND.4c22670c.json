@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_zone_spans CMP_BOUND 4c22670c",
-  "old": "        new = apart < last",
-  "reason": "Equivalent (CMP_BOUND). Internal span-slicing boundary in _zone_spans; shifting row-parting inclusion between < and <= computes identical values per row.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:<module> CONST 5157d913",
-  "killed_by": "tests/features_plan.py",
-  "old": "FREQ_MIN_SAMPLES = 5",
-  "reason": "CONST (`FREQ_MIN_SAMPLES = 10`) fails existing check in tests/features_plan.py (FAIL:2:between two evidenced mids the frequency is their linear crossing (#4405); null control: at a mid, and below the lowest, that mid, and above the highest the entity's maximum)."
-}

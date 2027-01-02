@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift CMP_BOUND d28dab9c",
-  "killed_by": "tests/features_model.py",
-  "old": "        f_hi = np.where(above, np.where(neg := dT0 < 0.0, np.minimum(1.0, (t_cur - lift_c) / np.where(neg, -dT0, 1.0)), 1.0), 0.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`f_hi = np.where(above, np.where(neg := dT0 <= 0.0, np.minimum(1.0, (t_cur - lift_c) / np.where(neg, -dT0, 1.0)), 1.0), 0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

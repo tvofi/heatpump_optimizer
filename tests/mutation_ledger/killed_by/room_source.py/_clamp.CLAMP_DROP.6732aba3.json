@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_clamp CLAMP_DROP 6732aba3",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return min(bounds[1], max(bounds[0], value))",
-  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`return (bounds[1])`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=4. Each of the 2 sites under this anchor was killed."
-}

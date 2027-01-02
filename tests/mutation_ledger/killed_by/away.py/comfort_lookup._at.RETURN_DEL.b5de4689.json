@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:comfort_lookup._at RETURN_DEL b5de4689",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return opt.get_comfort_temp(local.hour + local.minute / 60.0, when=local)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

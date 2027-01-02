@@ -1,8 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_parse_matrices CMP_BOUND 0e41d618",
-  "due": "2027-01-31",
-  "old": "    if not ((prior >= START_MIN).all() and (prior <= START_MAX).all()):",
-  "owner": "debt:D3-s3",
-  "reason": "Real, no check yet: a zone told to take no heat starts exactly at START_MIN, and a strict bound refuses its record at the reload. The checks load bounds halved and doubled, never the bound. Found by --pin-killed on a5fa9adf; the code was frozen by its review.",
-  "verdict": "gap"
-}

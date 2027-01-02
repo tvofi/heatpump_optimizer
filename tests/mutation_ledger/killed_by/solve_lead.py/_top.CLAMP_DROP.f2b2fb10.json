@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:_top CLAMP_DROP f2b2fb10",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    mean = np.minimum(held[leg], full_kw) * held[_OVER] + full_kw * (1.0 - held[_OVER])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`mean = (held[leg]) * held[_OVER] + full_kw * (1.0 - held[_OVER])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

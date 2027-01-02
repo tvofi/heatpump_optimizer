@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:format_figure CMP_BOUND 3f195d81",
-  "killed_by": "tests/setup_check.py",
-  "old": "    digits = 2 if step < 0.1 else 1 if step < 1.0 else 0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`digits = 2 if step <= 0.1 else 1 if step < 1.0 else 0`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

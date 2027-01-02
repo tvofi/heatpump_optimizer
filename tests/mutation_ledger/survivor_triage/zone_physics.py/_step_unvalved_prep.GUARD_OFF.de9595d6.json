@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_step_unvalved_prep GUARD_OFF de9595d6",
-  "old": "    if step.wind == 0.0 and step.rain == 0.0:",
-  "reason": "Equivalent (GUARD_OFF). A shortcut for speed: in still, dry weather the other branch asks zone_loss for the wind and rain 0.0 the prepared plant's u0 was made from, under parameters _prepared_plant has compared, and gets the same bytes. 12000 random steps, half of them still and dry: bit for bit the same on Haswell and SkylakeX.",
-  "verdict": "equivalent"
-}

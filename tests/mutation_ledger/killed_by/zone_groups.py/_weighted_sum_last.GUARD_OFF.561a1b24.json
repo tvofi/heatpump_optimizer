@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_weighted_sum_last GUARD_OFF 561a1b24",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if values.shape[-1] > 1:",
-  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): GUARD_OFF killed by tests/features_surface.py."
-}

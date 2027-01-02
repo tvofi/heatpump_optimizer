@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step CMP_BOUND e46c5e3e",
-  "killed_by": "tests/features_model.py",
-  "old": "    if base_u <= 1e-6 or capacity <= 1e-6:",
-  "reason": "CMP_BOUND (`if base_u <= 1e-6 or capacity < 1e-6:`) fails tests/features_model.py (FAIL:1:thermal model: learner_newton_step refuses capacity at the 1e-6 floor)."
-}

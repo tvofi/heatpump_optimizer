@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_moved_start RETURN_DEL 5a60beed",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return a0 + kept * a_mat, b0 + kept * b_vec, start",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

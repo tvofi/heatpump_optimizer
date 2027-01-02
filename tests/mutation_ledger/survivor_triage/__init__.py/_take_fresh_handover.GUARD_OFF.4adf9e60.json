@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/__init__.py:_take_fresh_handover GUARD_OFF 4adf9e60",
-  "old": "    if payload is None or stamped_at is None:",
-  "reason": "Equivalent (GUARD_OFF): if payload is None, _take_fresh_handover returns None regardless (either via except on stamped_at, age check, or `return payload`); if stamped_at is None, dt_util.as_utc(None) raises AttributeError reading value.tzinfo, caught by the except block which returns None. dt_util.now() is a read-only clock call.",
-  "verdict": "equivalent"
-}

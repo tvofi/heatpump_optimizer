@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence CMP_BOUND ccaf12c0",
-  "killed_by": "tests/features_inputs.py",
-  "old": "                if rate > ceiling * cfg.capacity_margin:",
-  "reason": "CMP_BOUND (`if rate >= ceiling * cfg.capacity_margin:`) fails tests/features_inputs.py (FAIL:1:external heat: running pump ignores None/zero ceiling and a rise exactly at ceiling * capacity_margin)."
-}

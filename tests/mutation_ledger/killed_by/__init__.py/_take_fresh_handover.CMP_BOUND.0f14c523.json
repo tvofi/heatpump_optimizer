@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/__init__.py:_take_fresh_handover CMP_BOUND 0f14c523",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    if age_min > interval_minutes:",
-  "reason": "CMP_BOUND (`if age_min >= interval_minutes:`) took tests/features_cycle.py from rc=0 to rc=1: the exact update-interval-age handover check failed."
-}

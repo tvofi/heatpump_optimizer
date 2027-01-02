@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:ZoneSpec.has_slab BOOLOP 521b0ed4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return self.slab_mass_kwh_per_k > 0.0 and self.slab_transfer_kw_per_k > 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return self.slab_mass_kwh_per_k > 0.0 or self.slab_transfer_kw_per_k > 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

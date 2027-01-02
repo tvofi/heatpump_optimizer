@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:flow_setpoint CMP_BOUND 16bd7418",
-  "old": "    return target_temp + (q_hold if q_hold > 0.0 else 0.0) / (emitter_ua if emitter_ua > 1e-6 else 1e-6)",
-  "reason": "Equivalent (CMP_BOUND on `q_hold if q_hold > 0.0 else 0.0` / `emitter_ua if emitter_ua > 1e-6 else 1e-6`). At the equality boundary both branches evaluate to the exact same threshold value, so `>` and `>=` are bit-identical.",
-  "verdict": "equivalent"
-}

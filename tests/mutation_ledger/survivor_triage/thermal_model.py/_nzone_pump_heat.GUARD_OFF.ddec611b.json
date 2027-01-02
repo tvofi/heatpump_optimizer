@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat GUARD_OFF ddec611b",
-  "old": "    if not throttled:  # no tank to read: the whole horizon's heat is known before the walk",
-  "reason": "Equivalent (GUARD_OFF). Without a valve `_batch_cop(..., False)` reads no tank, so the step-by-step closure below multiplies the same COP into the same power; an idle step is 0 kW either way. The guard saves the COP calls, no result. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
-  "verdict": "equivalent"
-}

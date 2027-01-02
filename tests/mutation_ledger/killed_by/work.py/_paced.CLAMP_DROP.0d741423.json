@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/work.py:_paced CLAMP_DROP 0d741423",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return max(LEAST_UNITS, 2.0 ** math.floor(math.log2(max(1.0, pace.speed * DEADLINE_S * _PACED_SHARE))))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (LEAST_UNITS)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

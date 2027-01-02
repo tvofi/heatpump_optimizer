@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:advice_stands RETURN_DEL 27a10247",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    return utc_elapsed_seconds(due, now) > 0 and (advice.get(\"month\") == month or failed_in == month)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=4."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:after_user_step RETURN_DEL badbb08a",
-  "killed_by": "tests/features_surface.py",
-  "old": "        return await flow.async_step_user_sensors()",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
-}

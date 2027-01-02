@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fd_gradient.py:_linux_loaded_libraries GUARD_OFF 5f04532b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                if path.startswith(\"/\") and \".so\" in path and _matches_target(path):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

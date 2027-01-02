@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._step_pump_heat GUARD_OFF 9c9b49cf",
-  "old": "        if step.electrical_power == 0.0:",
-  "reason": "Equivalent (GUARD_OFF). Without the early return the heat is a finite COP times a power of 0.0, which is 0.0: `partload_factor` clamps its load to [0, 1] and `compute_cop` is bounded. The guard saves the COP call. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
-  "verdict": "equivalent"
-}

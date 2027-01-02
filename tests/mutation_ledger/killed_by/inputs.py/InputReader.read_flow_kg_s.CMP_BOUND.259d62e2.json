@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader.read_flow_kg_s CMP_BOUND 259d62e2",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if not 0.0 <= reading.value <= INPUT_FLOW_MAX_KG_S:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 < reading.value <= INPUT_FLOW_MAX_KG_S:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=6. Each of the 2 sites under this anchor was killed."
-}

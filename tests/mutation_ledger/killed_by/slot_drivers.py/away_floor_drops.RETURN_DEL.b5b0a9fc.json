@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slot_drivers.py:away_floor_drops RETURN_DEL b5b0a9fc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return None if rows[0] is None else np.array(rows)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

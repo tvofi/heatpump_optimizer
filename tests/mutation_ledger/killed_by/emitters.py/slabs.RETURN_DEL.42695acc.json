@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:slabs RETURN_DEL 42695acc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return tuple(slab for slab in floor_slabs(p) if slab is not None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=18."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:tank_recovery_hours CMP_BOUND 22a796bf",
-  "old": "    if not heat > 0.0:",
-  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): the arms differ only at a missing heat of exactly 0, where the mutant goes on to the heating part's share of 0, the power for 0 kWh and 0 / the plan's run power, and returns the same 0.0. Measured by running the function beside the mutant over 240 pairs (three volumes, four pump powers, with and without the part-load derate, separate and combi store, five tank temperatures around the floor), 48 of them tied: 0 differ; a control that adds an hour at a tie differs on all 48.",
-  "verdict": "equivalent"
-}

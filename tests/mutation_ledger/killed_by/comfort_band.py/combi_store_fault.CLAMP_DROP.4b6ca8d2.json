@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:combi_store_fault CLAMP_DROP 4b6ca8d2",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    short = [max(0.0, combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`short = [(0.0) if p.one_store else 0.0 for p in (before, after)]`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

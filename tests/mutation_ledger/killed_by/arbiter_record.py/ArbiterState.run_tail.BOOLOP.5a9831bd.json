@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.run_tail BOOLOP 5a9831bd",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        self.step_pending = tail is not None and await tail(**kwargs)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.step_pending = tail is not None or await tail(**kwargs)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
-}

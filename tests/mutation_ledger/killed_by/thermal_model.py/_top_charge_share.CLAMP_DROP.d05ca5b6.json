@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_top_charge_share CLAMP_DROP d05ca5b6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return max(1.0 - p.dhw_charge_below, 1e-6)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (1.0 - p.dhw_charge_below)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner CMP_BOUND b14a0b54",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            law = _old_law(specs, p.nzone_active, esum / ewt if ewt > 0.0 else 0.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`law = _old_law(specs, p.nzone_active, esum / ewt if ewt >= 0.0 else 0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

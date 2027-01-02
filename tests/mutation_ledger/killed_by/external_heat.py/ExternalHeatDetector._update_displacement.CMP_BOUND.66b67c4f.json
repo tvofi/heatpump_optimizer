@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement CMP_BOUND 66b67c4f",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if state.wood_energy_kwh is not None and state.wood_energy_kwh <= 0.0:",
-  "reason": "CMP_BOUND (`if state.wood_energy_kwh is not None and state.wood_energy_kwh < 0.0:`) fails tests/features_inputs.py (FAIL:1:external heat: displacement is 0 when wood energy is 0 or denom < WOOD_TANK_MIN_MARGIN, and 1 at the margin)."
-}

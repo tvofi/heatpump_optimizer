@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/grid_fee.py:min_component CMP_BOUND f5134440",
-  "killed_by": "tests/features_plan.py",
-  "old": "            if rule.rate < lowest:",
-  "reason": "CMP_BOUND (`rule.rate <= lowest`) already killed by the existing #4725 tie check in tests/features_plan.py (verified in isolated copy: returned source 'rules' instead of 'fixed', rc=1)."
-}

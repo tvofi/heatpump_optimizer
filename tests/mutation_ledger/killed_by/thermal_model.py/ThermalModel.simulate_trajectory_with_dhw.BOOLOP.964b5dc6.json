@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_with_dhw BOOLOP 964b5dc6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        _has_upper_slab = self.params.two_floors and floor_slabs(self.params)[0] is not None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`_has_upper_slab = self.params.two_floors or floor_slabs(self.params)[0] is not None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

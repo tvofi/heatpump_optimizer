@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:learned_spec BOOLOP d1eb8ea3",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    coeff = st.coeff_kw_per_k if spec.coeff_learned and st.coeff_kw_per_k is not None else spec.surface_coeff",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: BOOLOP (`coeff = st.coeff_kw_per_k if spec.coeff_learned or st.coeff_kw_per_k is not None else spec.surface_coeff`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

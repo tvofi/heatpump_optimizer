@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader.read_bool GUARD_OFF 2997b054",
-  "old": "        if reading.text is None:",
-  "reason": "Equivalent (GUARD_OFF, `if reading.text is None:` -> `if False:`): `_begin` sets a non-None `reading.problem` (`not_configured`, `missing_entity`, or `unavailable`) whenever `state is None` (the only path leaving `reading.text is None`). With the guard off, `parse_bool(None, strict=...)` parses `'none'` to `None`, `_set_problem(reading, 'not_boolean')` leaves `reading.problem` unchanged because `'not_boolean'` is not in `OUTRANKS_STALE` (`{'implausible'}`), and the same `reading` is returned.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/comfort_floor.py:<module> CONST e714464d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "BAND_GAP_C = 0.5",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`BAND_GAP_C = 1.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
-}

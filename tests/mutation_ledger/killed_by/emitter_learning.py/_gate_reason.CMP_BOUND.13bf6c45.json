@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_gate_reason CMP_BOUND 13bf6c45",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not s.reading_valid or s.tank_c is None or s.outlet_c is None or not 0.0 <= dt_h <= MAX_GAP_H:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not s.reading_valid or s.tank_c is None or s.outlet_c is None or not 0.0 < dt_h <= MAX_GAP_H:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

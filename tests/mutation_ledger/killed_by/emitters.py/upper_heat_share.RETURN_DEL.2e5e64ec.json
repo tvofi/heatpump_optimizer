@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:upper_heat_share RETURN_DEL 2e5e64ec",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return round(ratio, 2) if stored in (0.0, 1.0, round(_radiators_part(ratio, answers), 2)) else stored",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

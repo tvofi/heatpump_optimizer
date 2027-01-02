@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_settlement_tracks CMP_BOUND e458dc14",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if buffer_temps is not None and len(buffer_temps) > n_steps:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if buffer_temps is not None and len(buffer_temps) >= n_steps:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

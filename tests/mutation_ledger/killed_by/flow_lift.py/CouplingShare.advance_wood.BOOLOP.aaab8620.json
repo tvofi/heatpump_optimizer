@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:CouplingShare.advance_wood BOOLOP aaab8620",
-  "killed_by": "tests/features_model.py",
-  "old": "        prev, self._anchor = self._anchor, (ts, float(wood_c)) if wood_c is not None and np.isfinite(wood_c) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`prev, self._anchor = self._anchor, (ts, float(wood_c)) if wood_c is not None or np.isfinite(wood_c) else None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

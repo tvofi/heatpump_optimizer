@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CMP_BOUND 33a90a4d",
-  "old": "            if active < lb:",
-  "reason": "Equivalent on every reachable state (`active < lb` -> `<=`): differs only at active == lb (under `not regulating and lb <= 0.0`). When updated_at_h is live, active == shift_k >= VALVE_SHIFT_MIN_K, so assigning shift_k = max(VALVE_SHIFT_MIN_K, lb) writes the same value; when updated_at_h is None or expired, updated_at_h is untouched so current() remains 0.0 either way.",
-  "verdict": "equivalent"
-}

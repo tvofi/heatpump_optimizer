@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_hold_hour GUARD_OFF fc304c10",
-  "killed_by": "tests/features_model.py",
-  "old": "        if fits(before, least):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=5."
-}

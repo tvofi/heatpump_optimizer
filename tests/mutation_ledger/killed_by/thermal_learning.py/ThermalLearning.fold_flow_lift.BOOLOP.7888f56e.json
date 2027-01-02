@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.fold_flow_lift BOOLOP 7888f56e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if mixing_valve.is_throttling(params.mixing_valve_mode) or not params.several_zones:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

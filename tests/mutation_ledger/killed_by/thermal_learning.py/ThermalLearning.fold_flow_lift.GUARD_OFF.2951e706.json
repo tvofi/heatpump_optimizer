@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.fold_flow_lift GUARD_OFF 2951e706",
-  "killed_by": "tests/features_model.py",
-  "old": "        if heat_energy.dhw_share(a) > COP_CURVE_SHARE:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
-}

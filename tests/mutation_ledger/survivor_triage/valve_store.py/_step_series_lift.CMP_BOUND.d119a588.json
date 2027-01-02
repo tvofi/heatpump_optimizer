@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift CMP_BOUND d119a588",
-  "old": "        if bool(np.any(f_lo > 0.0)):",
-  "reason": "Equivalent fast-path guard (`f_lo > 0.0` -> `>= 0.0`): entering the branch when f_lo == 0.0 everywhere sets f_hi = 1.0 and computes 1.0 * st0 + 0.0 * st_lo = st0 and 1.0 * src0 + 0.0 * src_lo = src0 with finite t_bar.",
-  "verdict": "equivalent"
-}

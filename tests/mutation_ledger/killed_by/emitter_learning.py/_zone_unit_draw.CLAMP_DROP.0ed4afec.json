@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_zone_unit_draw CLAMP_DROP 0ed4afec",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        excess = max(0.0, water_c - node_c)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`excess = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

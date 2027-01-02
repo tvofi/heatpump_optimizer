@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict CMP_BOUND 375f2391",
-  "killed_by": "tests/env_drift.py",
-  "old": "        if self.displacement > 0.0 or self.free_heat_kw > 0.0:",
-  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`if self.displacement >= 0.0 or self.free_heat_kw > 0.0:`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=12. Each of the 2 sites under this anchor was killed."
-}

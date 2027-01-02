@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_groups CMP_BOUND a79f6182",
-  "old": "            series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))",
-  "reason": "Equivalent (CMP_BOUND). This arm runs only where `house_emitters` answers, so for a house without stored groups, and there a zone is a slab only with `floor_slabs`' transfer, which is floored at 1e-6: `zones.k_slab > 0.0` and `>= 0.0` pick the same zones. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
-  "verdict": "equivalent"
-}

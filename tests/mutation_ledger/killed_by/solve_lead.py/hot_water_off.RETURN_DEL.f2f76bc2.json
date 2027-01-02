@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:hot_water_off RETURN_DEL f2f76bc2",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return with_placement_ban(None if off_steps is None else with_placement_ban(None, off_steps, n_steps), idle, n_steps)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

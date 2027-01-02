@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/log_latch.py:_configured BOOLOP 7475a6e7",
-  "old": "        elif isinstance(value, str) and value:",
-  "reason": "Survival measured by `python3 tests/mutation_table.py --pin-killed --base b1ba6677b1` with tests/features_actuation.py, tests/features_surface.py and tests/features_inputs.py as drivers. The mutant also collects numbers and True. A latch key subject is a string, so none of them can equal one.",
-  "verdict": "equivalent"
-}

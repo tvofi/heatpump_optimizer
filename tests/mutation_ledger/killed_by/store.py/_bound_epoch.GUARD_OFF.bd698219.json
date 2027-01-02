@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:_bound_epoch GUARD_OFF bd698219",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "    if not isinstance(value, (int, float)) or isinstance(value, bool):",
-  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's run stops: TypeError: '<=' not supported between instances of 'NoneType' and 'float', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}

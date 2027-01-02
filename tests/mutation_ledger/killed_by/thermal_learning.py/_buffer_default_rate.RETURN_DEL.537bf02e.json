@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:_buffer_default_rate RETURN_DEL 537bf02e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return float(ThermalParameters.from_config(config).buffer_cooling_rate or default_buffer_cooling_rate(params.buffer_tank_volume))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

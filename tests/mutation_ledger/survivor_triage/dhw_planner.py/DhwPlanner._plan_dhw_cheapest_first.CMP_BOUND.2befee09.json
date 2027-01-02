@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 2befee09",
-  "old": "                if 0.0 < plan[j] < min_run_power:",
-  "reason": "Equivalent on both variants: `plan` starts `>= 0.0` and line 2151 requires `take > 1e-6` (bounded by `(full - now) * dt`), so `dhw_added_power_kw` adds strictly positive power and `plan[j] == 0.0` is unreachable on finite positive `cop`/`dt`; at `plan[j] == min_run_power`, line 2157 assigns `min_run_power` unchanged.",
-  "verdict": "equivalent"
-}

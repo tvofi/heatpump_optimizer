@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_anchor.py:SwapLog.take GUARD_OFF 1afaf1a9",
-  "killed_by": "tests/features.py",
-  "old": "            if self.tailed == swap:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}

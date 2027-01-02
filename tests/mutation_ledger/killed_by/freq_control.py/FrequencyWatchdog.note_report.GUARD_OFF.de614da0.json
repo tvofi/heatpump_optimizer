@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report GUARD_OFF de614da0",
-  "killed_by": "tests/features_plan.py",
-  "old": "        if self.tripped or self.commanded is None:",
-  "reason": "GUARD_OFF (`if False:`) fails tests/features_plan.py (EXC:TypeError:unsupported operand type(s) for -: 'float' and 'NoneType')."
-}

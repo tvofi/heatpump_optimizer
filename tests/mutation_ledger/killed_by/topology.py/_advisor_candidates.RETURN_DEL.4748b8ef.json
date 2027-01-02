@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/topology.py:_advisor_candidates RETURN_DEL 4748b8ef",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return [key for key in raw if admitted.get(key, True)]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

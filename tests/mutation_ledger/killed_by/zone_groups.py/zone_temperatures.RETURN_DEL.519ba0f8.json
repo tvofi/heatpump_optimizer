@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:zone_temperatures RETURN_DEL 519ba0f8",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return np.array((state.upper_floor_temperature, state.lower_floor_temperature), dtype=np.float64), np.array((s0, float(state.slab_temperature)), dtype=np.float64)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
-}

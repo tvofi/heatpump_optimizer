@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/schema_lib.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Equivalent: `if TYPE_CHECKING:` -> `if False:` takes the same else branch at run time, because typing.TYPE_CHECKING is False there. Measured at 4660c43e16 with Python 3.14: the module's names, `vol` (voluptuous) and `__all__` are identical, where the control `if True:` fails on the import of probatio. mypy --strict against homeassistant 2026.12.4 tells the two apart (0 errors against 1), which is the typing job's lane and not a mutation driver.",
-  "verdict": "equivalent"
-}

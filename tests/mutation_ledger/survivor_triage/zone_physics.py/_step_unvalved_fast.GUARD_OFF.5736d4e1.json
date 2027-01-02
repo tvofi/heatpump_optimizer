@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_step_unvalved_fast GUARD_OFF 5736d4e1",
-  "old": "    if not plant.nzone_active and plant.k == 1:",
-  "reason": "Equivalent (GUARD_OFF). A shortcut for speed: a house of one zone goes through the general step instead, which solves the same law with the same terms added in another order. 6000 random steps on Haswell and SkylakeX: the same fields, no temperature further apart than 2.2e-14 K, no refused heat than 7.2e-14 kW.",
-  "verdict": "equivalent"
-}

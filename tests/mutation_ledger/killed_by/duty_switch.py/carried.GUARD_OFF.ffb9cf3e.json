@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:carried GUARD_OFF ffb9cf3e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if runs := list(getattr(plan, \"heat_pump_on_schedule\", None) or ()):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

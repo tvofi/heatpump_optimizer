@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:FeedbackRun.placed CMP_BOUND ceac3f83",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        self.low = max(floor, level - gap_k) <= last < out and short_kw <= RAISE_KW and now - since < RAISE_AFTER",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self.low = max(floor, level - gap_k) < last < out and short_kw <= RAISE_KW and now - since < RAISE_AFTER`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Each of the 4 sites under this anchor was killed."
-}

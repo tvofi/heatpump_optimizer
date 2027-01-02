@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:_stiffness RETURN_DEL b907a1c9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return worst, tuple(air)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

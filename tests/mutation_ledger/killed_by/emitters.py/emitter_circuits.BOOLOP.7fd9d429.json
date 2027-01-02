@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:emitter_circuits BOOLOP 7fd9d429",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        Circuit(zone, one.kind, ua / total if reweighted and total else share, ua, bend, slab, moving)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`Circuit(zone, one.kind, ua / total if reweighted or total else share, ua, bend, slab, moving)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

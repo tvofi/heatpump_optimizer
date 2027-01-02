@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_unplanned_heat_c CLAMP_DROP 468698af",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return space if lowest is None else min(space, max(lowest, held.fitted_c or lowest))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return space if lowest is None else (space)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
