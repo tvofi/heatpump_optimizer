@@ -1,3 +1,4 @@
 1798863497 INIT r12-review-r13-stress-guard-final
 1798863521 HB alive
 1798863774 CKPT combi rows confirmed, runs going snapshot 1009b9db775c
+1798863780 HB waits for done-seam
