@@ -1,0 +1,10 @@
+same: HOUSE indoor_only: house folds 199 scale 0.380175; lower folds 0; cop folds 0 scale 1.000000; buffer 0 0.39588
+same: HOUSE no_mode: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE mode_steady: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE mode_flaps: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE mode_combined: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE no_power: house folds 199 scale 0.380175; lower folds 0; cop folds 0 scale 1.000000; buffer 0 0.39588
+same: HOUSE no_hot_water: house folds 199 scale 0.998129; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE two_zone: house folds 199 scale 1.000501; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE two_zone_lower_dead: house folds 199 scale 0.794790; lower folds 0; cop folds 49 scale 1.000000; buffer 0 0.39588
+same: HOUSE heat_meter: house folds 199 scale 0.997799; lower folds 0; cop folds 199 scale 1.003909; buffer 0 0.39588

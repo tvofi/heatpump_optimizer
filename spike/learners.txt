@@ -1,0 +1,30 @@
+BASE d850748c0667960b93ee2ed90d989977d239283d
+near 0.0 move None: scale by day 3/7/14/21: 0.968 0.978 0.973 0.966; folds 1007; true room 20.89; verdict first day None, at the end None, jump None; frozen None
+near 2.5 move None: scale by day 3/7/14/21: 1.012 1.045 1.072 1.094; folds 621; true room 19.40; verdict first day None, at the end None, jump None; frozen None
+near 4.0 move None: scale by day 3/7/14/21: 1.023 1.104 1.159 1.2; folds 633; true room 19.39; verdict first day None, at the end None, jump None; frozen None
+near 6.0 move None: scale by day 3/7/14/21: 1.073 1.185 1.265 1.332; folds 636; true room 19.39; verdict first day None, at the end None, jump None; frozen None
+near 10.0 move None: scale by day 3/7/14/21: 1.144 1.325 1.45 1.542; folds 627; true room 19.39; verdict first day None, at the end None, jump None; frozen None
+near 6.0 move 10: scale by day 3/7/14/21: 1.073 1.185 1.111 1.069; folds 820; true room 20.89; verdict first day None, at the end None, jump None; frozen None
+PROTOTYPE
+near 0.0 move None: scale by day 3/7/14/21: 0.968 0.978 0.973 0.966; folds 1007; true room 20.89; verdict first day None, at the end False, jump 0.0; frozen None
+near 2.5 move None: scale by day 3/7/14/21: 1.012 1.045 1.072 1.094; folds 621; true room 19.40; verdict first day None, at the end False, jump 0.0269; frozen None
+near 4.0 move None: scale by day 3/7/14/21: 1.023 1.104 1.159 1.2; folds 633; true room 19.39; verdict first day None, at the end False, jump 0.0412; frozen None
+near 6.0 move None: scale by day 3/7/14/21: 1.073 1.185 1.265 1.332; folds 636; true room 19.39; verdict first day None, at the end False, jump 0.0624; frozen None
+near 10.0 move None: scale by day 3/7/14/21: 1.144 1.325 1.45 1.542; folds 627; true room 19.39; verdict first day None, at the end False, jump 0.1012; frozen None
+near 6.0 move 10: scale by day 3/7/14/21: 1.073 1.185 1.111 1.069; folds 820; true room 20.89; verdict first day None, at the end False, jump 0.0; frozen None
+two zones, near 10.0: upper verdict day None, jump 0.0569; house scale 0.759, folds 353; indoor asks: ventilation; lower alone asks: ventilation
+restart at interval 100, (kept running, restarted) by day: [(False, None), (False, None), (False, False), (True, True), (True, True), (True, True), (True, True), (True, True), (True, True)]
+two zones, near 0.0: upper verdict day None, jump 0.0087; house scale 1.003, folds 671; indoor asks: None; lower alone asks: None
+restart at interval 100, (kept running, restarted) by day: [(False, None), (False, None), (False, False), (True, True), (True, True), (True, True), (True, True), (True, True), (True, True)]
+PROTOTYPE, stronger
+near 15.0 move None: scale by day 3/7/14/21: 1.0 1.0 1.0 1.0; folds 0; true room 19.39; verdict first day 3, at the end True, jump 0.1516; frozen swings_with_heating:indoor_temp_entity
+near 20.0 move None: scale by day 3/7/14/21: 1.0 1.0 1.0 1.0; folds 0; true room 19.39; verdict first day 3, at the end True, jump 0.202; frozen swings_with_heating:indoor_temp_entity
+near 15.0 move 10: scale by day 3/7/14/21: 1.0 1.0 1.004 0.986; folds 459; true room 20.89; verdict first day 3, at the end False, jump 0.0; frozen None
+two zones, near 15.0: upper verdict day None, jump 0.0805; house scale 1.572, folds 379; indoor asks: ventilation; lower alone asks: ventilation
+restart at interval 100, (kept running, restarted) by day: [(False, None), (False, None), (False, False), (True, True), (True, True), (True, True), (True, True), (True, True), (True, True)]
+two zones, near 0.0: upper verdict day None, jump 0.0087; house scale 1.003, folds 671; indoor asks: None; lower alone asks: None
+restart at interval 100, (kept running, restarted) by day: [(False, None), (False, None), (False, False), (True, True), (True, True), (True, True), (True, True), (True, True), (True, True)]
+BASE, stronger
+near 15.0 move None: scale by day 3/7/14/21: 1.308 1.526 1.687 1.785; folds 638; true room 19.39; verdict first day None, at the end None, jump None; frozen None
+near 20.0 move None: scale by day 3/7/14/21: 1.329 1.659 1.874 1.995; folds 630; true room 19.39; verdict first day None, at the end None, jump None; frozen None
+near 15.0 move 10: scale by day 3/7/14/21: 1.308 1.526 1.316 1.145; folds 787; true room 20.89; verdict first day None, at the end None, jump None; frozen None

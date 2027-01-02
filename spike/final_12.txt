@@ -1,0 +1,57 @@
+cycle 12 min, 0 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad .15 0.5 K sensor          40 | 0.175 0.204 0.536 | 2.0 2.0 |   | 0
+bad .15 1 K sensor            40 | 0.178 0.221 0.556 | 2.0 2.0 |   | 0
+bad .15 blocks tank           20 | 0.111 0.142 0.3 | 2.1 12.6 |   | 0
+bad .15 cold                  40 | 0.175 0.238 0.53 | 2.0 2.7 |   | 0
+bad .15 cycle                  0 | - - - | - - |   | 40
+bad .15 mild                  40 | 0.176 0.252 0.504 | 2.1 2.2 |   | 0
+bad .15 modulate              40 | 0.164 0.212 0.526 | 2.0 2.0 |   | 0
+bad .15 modulate tank          0 | - - - | - - |   | 40
+bad .15 onoff                 40 | 0.175 0.23 0.51 | 6.4 6.8 |   | 0
+bad .15 onoff tank            17 | 0.103 0.124 0.472 | 2.2 5.5 |   | 0
+bad .25 cycle                  0 | - - - | - - |   | 40
+bad 0.05                      16 | 0.118 0.135 0.23 | 2.0 2.7 |   | 0
+bad 0.1                       38 | 0.15 0.172 0.375 | 5.2 6.2 |   | 0
+bad 0.15                      40 | 0.172 0.212 0.455 | 2.0 2.0 |   | 0
+bad 0.2                       40 | 0.203 0.32 0.698 | 2.0 2.1 |   | 0
+bad 0.3                       40 | 0.27 0.349 0.9 | 2.0 2.0 |   | 0
+fan                            0 | 0.14 0.152 0.172 | - - | 0 7 | 0
+fan bad .2                    39 | 0.218 0.256 0.483 | 2.1 2.2 |   | 0
+fan light                      0 | 0.15 0.161 0.174 | - - | 0 20 | 0
+floor                          0 | 0.004 0.007 0.011 | - - | 0 0 | 0
+floor bad .2                   0 | 0.012 0.014 0.027 | - - |   | 0
+leaky light                    0 | 0.087 0.101 0.115 | - - | 0 11 | 0
+light 1 K sensor               0 | 0.089 0.106 0.127 | - - | 2 19 | 0
+light airing                   0 | 0.09 0.105 0.118 | - - | 0 13 | 0
+light airing with the heat     0 | 0.078 0.083 0.092 | - - | 0 0 | 0
+light blocks                   0 | 0.091 0.101 0.116 | - - | 0 10 | 0
+light boost daily              0 | 0.09 0.103 0.113 | - - | 0 10 | 0
+light cold                     0 | 0.089 0.097 0.115 | - - | 0 8 | 0
+light cycle                    0 | - - - | - - | 0 0 | 40
+light mild                     0 | 0.091 0.103 0.115 | - - | 0 15 | 0
+light modulate                 0 | 0.1 0.107 0.114 | - - | 0 7 | 25
+light onoff                    0 | 0.09 0.102 0.115 | - - | 0 10 | 0
+light stove                    0 | 0.09 0.103 0.116 | - - | 0 13 | 0
+light stove with the heat      0 | 0.074 0.089 0.109 | - - | 0 1 | 0
+light sun                      0 | 0.094 0.102 0.113 | - - | 0 13 | 0
+light sun with the heat        0 | 0.069 0.073 0.082 | - - | 0 0 | 0
+moved                         40 | 0.176 0.203 0.592 | 2.0 2.0 |   | 0 | days to clear p50 0.8 max 2.1
+true 0.5 K sensor              0 | 0.079 0.09 0.114 | - - | 0 3 | 0
+true 1 K sensor                0 | 0.078 0.1 0.128 | - - | 1 12 | 0
+true airing                    0 | 0.082 0.098 0.113 | - - | 0 4 | 0
+true airing with the heat      0 | 0.064 0.072 0.086 | - - | 0 0 | 0
+true blocks                    0 | 0.084 0.097 0.11 | - - | 0 4 | 0
+true blocks tank               0 | 0.048 0.059 0.076 | - - | 0 0 | 0
+true boost daily               0 | 0.077 0.092 0.114 | - - | 0 2 | 0
+true cold                      0 | 0.073 0.086 0.103 | - - | 0 0 | 0
+true cycle                     0 | - - - | - - | 0 0 | 40
+true mild                      0 | 0.075 0.089 0.109 | - - | 0 1 | 0
+true modulate                  0 | 0.087 0.098 0.111 | - - | 0 2 | 24
+true modulate tank             0 | - - - | - - | 0 0 | 40
+true onoff                     0 | 0.086 0.094 0.11 | - - | 0 3 | 0
+true onoff tank                0 | 0.043 0.064 0.084 | - - | 0 0 | 0
+true stove                     0 | 0.081 0.095 0.113 | - - | 0 4 | 0
+true stove with the heat       0 | 0.061 0.073 0.116 | - - | 0 1 | 0
+true sun                       0 | 0.077 0.093 0.113 | - - | 0 2 | 0
+true sun with the heat         0 | 0.058 0.064 0.083 | - - | 0 0 | 0
