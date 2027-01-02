@@ -1,0 +1,86 @@
+house                  layout pump  weather    plant           J today thermost             valves, heard at once              valves, every 30 min
+(J minus today's; for the valves also Kh under minus today's, lowest room under its wish K, moves a day and share shut % of the busiest)
+equal rooms            direct heat  as spike   as modelled      124.80    +0.00    +0.00  +0.00  -0.35   0.0    0    +0.00  +0.00  -0.35   0.0    0
+equal rooms            direct heat  cold       as modelled     3529.83    +0.00    +0.00  +0.00  -5.13   0.0    0    +0.00  +0.00  -5.13   0.0    0
+equal rooms            direct heat  spring     as modelled       57.61    +0.00    +0.00  +0.00  -0.34   0.0    0    +0.00  +0.00  -0.34   0.0    0
+equal rooms            direct heat  flat price as modelled       89.93    +0.00    +0.00  +0.00  -0.35   0.0    0    +0.00  +0.00  -0.35   0.0    0
+equal rooms            direct water as spike   as modelled      124.94    +0.00    +0.00  +0.00  -0.35   0.0    0    +0.00  +0.00  -0.35   0.0    0
+equal rooms            direct water cold       as modelled     3534.98    +0.00    +0.00  +0.00  -5.13   0.0    0    +0.00  +0.00  -5.13   0.0    0
+equal rooms            direct water spring     as modelled       57.76    +0.00    +0.00  +0.00  -0.32   0.0    0    +0.00  +0.00  -0.32   0.0    0
+equal rooms            direct water flat price as modelled       89.92    +0.00    +0.00  +0.00  -0.35   0.0    0    +0.00  +0.00  -0.35   0.0    0
+sun in one room        direct heat  as spike   as modelled      136.98   -21.00   -12.54  -1.50  -0.41   3.0   24   -14.89  -2.01  -0.41   3.0   33
+sun in one room        direct heat  cold       as modelled     2774.70    +0.00    +0.00  +0.00  -4.85   0.0    0    +0.00  +0.00  -4.85   0.0    0
+sun in one room        direct heat  spring     as modelled      108.46   -53.70   -29.12  -2.60  -0.47   4.0   45   -25.04  -2.45  -0.50   4.0   42
+sun in one room        direct heat  flat price as modelled       99.60   -13.45   -10.80  -1.80  -0.35   3.0   25   -10.48  -1.70  -0.35   3.0   26
+sun in one room        direct water as spike   as modelled      137.02   -20.57   -16.04  -1.96  -0.44   2.0   24   -14.82  -1.98  -0.41   3.0   33
+sun in one room        direct water cold       as modelled     2785.94    +0.00    +0.00  +0.00  -4.86   0.0    0    +0.00  +0.00  -4.86   0.0    0
+sun in one room        direct water spring     as modelled      108.51   -53.67   -27.49  -2.50  -0.47   4.0   43   -30.05  -2.83  -0.46   4.0   44
+sun in one room        direct water flat price as modelled       99.60   -13.47   -10.63  -1.77  -0.35   4.0   29    -8.33  -1.26  -0.35   3.0   23
+one room wanted at 17  direct heat  as spike   as modelled      246.43  -130.36  -126.40 -14.69  -0.44   7.5   58  -121.55 -13.54  -0.66   5.5   57
+one room wanted at 17  direct heat  cold       as modelled     3078.58   -38.24    +0.00  +0.00  -5.37   0.0    0    +0.00  +0.00  -5.37   0.0    0
+one room wanted at 17  direct heat  spring     as modelled      180.60  -124.16  -117.07 -11.72  -0.33   7.0   61  -122.27 -12.73  -0.31   6.0   73
+one room wanted at 17  direct heat  flat price as modelled      209.59  -122.87  -119.23 -13.50  -0.44   5.0   48  -114.89 -12.29  -0.66   3.5   45
+one room wanted at 17  direct water as spike   as modelled      246.48  -129.75  -120.71 -12.97  -0.44   5.0   44  -121.46 -13.82  -0.66   4.0   71
+one room wanted at 17  direct water cold       as modelled     3084.46   -32.57    +0.00  +0.00  -5.37   0.0    0    +0.00  +0.00  -5.37   0.0    0
+one room wanted at 17  direct water spring     as modelled      180.62  -124.15  -117.02 -11.71  -0.35   6.0   61  -116.36 -11.57  -0.34   6.0   61
+one room wanted at 17  direct water flat price as modelled      209.63  -122.50  -118.86 -13.42  -0.44   5.0   48  -117.34 -13.71  -0.66   3.5   70
+one small emitter      direct heat  as spike   as modelled      626.77  -303.55  -140.91  -3.87  -3.62   3.0   41  -139.22  -3.81  -3.62   3.0   41
+one small emitter      direct heat  cold       as modelled     4584.46    +0.00    +0.00  +0.00  -9.35   0.0    0    +0.00  +0.00  -9.35   0.0    0
+one small emitter      direct heat  spring     as modelled      236.21  -147.07  -119.69 -10.10  -1.10   4.0   46  -124.23 -10.72  -0.89   2.5   50
+one small emitter      direct heat  flat price as modelled      577.56  -306.26  -138.02  -3.91  -3.62   3.0   41  -136.77  -3.85  -3.62   3.0   41
+one small emitter      direct water as spike   as modelled      627.58  -269.78  -140.58  -3.92  -3.62   3.0   41  -139.15  -3.87  -3.62   3.0   41
+one small emitter      direct water cold       as modelled     4589.33    +0.00    +0.00  +0.00  -9.35   0.0    0    +0.00  +0.00  -9.35   0.0    0
+one small emitter      direct water spring     as modelled      236.48  -145.79  -120.29 -10.17  -1.09   4.0   46  -124.78 -10.77  -0.89   2.5   50
+one small emitter      direct water flat price as modelled      578.42  -272.09  -137.70  -3.96  -3.62   3.0   41  -136.71  -3.91  -3.62   3.0   41
+one leaky room         direct heat  as spike   as modelled      949.77  -115.76    +0.00  +0.00  -4.94   0.0    0    +0.00  +0.00  -4.94   0.0    0
+one leaky room         direct heat  cold       as modelled     9698.00    +0.00    +0.00  +0.00 -11.49   0.0    0    +0.00  +0.00 -11.49   0.0    0
+one leaky room         direct heat  spring     as modelled      167.90   -67.08   -17.94  -3.35  -1.50   2.0   20   -16.54  -3.16  -1.51   1.5   20
+one leaky room         direct heat  flat price as modelled      902.51  -117.80    +0.00  +0.00  -4.94   0.0    0    +0.00  +0.00  -4.94   0.0    0
+one leaky room         direct water as spike   as modelled      954.02   -91.18    +0.00  +0.00  -4.95   0.0    0    +0.00  +0.00  -4.95   0.0    0
+one leaky room         direct water cold       as modelled     9704.03    +0.00    +0.00  +0.00 -11.49   0.0    0    +0.00  +0.00 -11.49   0.0    0
+one leaky room         direct water spring     as modelled      168.05   -66.78   -15.03  -2.89  -1.52   2.0   18   -18.83  -3.41  -1.49   1.5   22
+one leaky room         direct water flat price as modelled      906.82   -92.72    +0.00  +0.00  -4.95   0.0    0    +0.00  +0.00  -4.95   0.0    0
+two slabs, sun         direct heat  as spike   as modelled      134.54    -4.72    -3.44  -0.84  -0.52   2.5   39    -1.93  -0.99  -0.49   2.5   32
+two slabs, sun         direct heat  cold       as modelled      582.11    -3.38    +0.00  +0.00  -3.12   0.0    0    +0.00  +0.00  -3.12   0.0    0
+two slabs, sun         direct heat  spring     as modelled       90.37   -19.67    -7.31  -0.68  -0.55   2.0   36    -7.09  -0.67  -0.55   2.0   35
+two slabs, sun         direct heat  flat price as modelled      105.46    -9.66    -3.91  -0.69  -0.44   3.5   36    -2.72  -0.43  -0.52   3.0   31
+two slabs, sun         direct water as spike   as modelled      134.72    -3.37    -3.54  -0.83  -0.52   2.5   35    -1.78  -0.96  -0.50   2.5   32
+two slabs, sun         direct water cold       as modelled      582.55    +1.09    +0.00  +0.00  -3.12   0.0    0    +0.00  +0.00  -3.12   0.0    0
+two slabs, sun         direct water spring     as modelled       90.41   -19.52    -7.82  -0.67  -0.56   2.0   36    -7.57  -0.65  -0.56   2.0   35
+two slabs, sun         direct water flat price as modelled      105.44    -9.70    +2.20  +0.21  -0.66   2.0   26    -2.20  -0.43  -0.47   2.0   29
+sun, evening fire      direct heat  as spike   as modelled      141.58   -31.67   -22.86  -3.08  -0.44   5.0   38   -20.52  -2.57  -0.41   3.5   34
+sun, evening fire      direct heat  cold       as modelled     1317.95    +0.00    +0.00  +0.00  -3.40   0.0    0    +0.00  +0.00  -3.40   0.0    0
+sun, evening fire      direct heat  spring     as modelled      107.61   -56.72   -21.77  -1.60  -0.53   4.5   38   -31.65  -2.41  -0.50   4.5   49
+sun, evening fire      direct heat  flat price as modelled      103.83   -25.58   -19.90  -2.87  -0.35   5.0   35   -17.78  -2.59  -0.35   3.5   34
+sun, evening fire      direct water as spike   as modelled      141.61   -32.15   -22.29  -2.92  -0.43   4.5   37   -20.49  -2.55  -0.42   3.5   34
+sun, evening fire      direct water cold       as modelled     1329.14    +0.00    +0.00  +0.00  -3.42   0.0    0    +0.00  +0.00  -3.42   0.0    0
+sun, evening fire      direct water spring     as modelled      107.69   -56.64   -20.11  -1.45  -0.53   4.5   37   -31.77  -2.45  -0.50   4.5   49
+sun, evening fire      direct water flat price as modelled      103.87   -25.46   -19.83  -2.81  -0.35   5.0   35   -17.37  -2.50  -0.40   3.5   35
+equal rooms            valve  heat  as spike   as modelled      124.08    +0.00    +0.00  +0.00  -0.21   0.0    0    +0.00  +0.00  -0.21   0.0    0
+equal rooms            valve  heat  cold       as modelled     3230.27    +0.00    +0.00  +0.00  -4.91   0.0    0    +0.00  +0.00  -4.91   0.0    0
+equal rooms            valve  heat  spring     as modelled       51.46    -0.00    -0.02  +0.05  -0.18   0.0    0    -0.02  +0.05  -0.18   0.0    0
+equal rooms            valve  heat  flat price as modelled       88.27    +0.00    +0.00  -0.01  -0.21   0.0    0    +0.00  -0.01  -0.21   0.0    0
+sun in one room        valve  heat  as spike   as modelled      134.51   -20.79   -12.91  -1.38  -0.36   6.0   29   -14.80  -1.23  -0.37   3.0   29
+sun in one room        valve  heat  cold       as modelled     2546.96    +0.00    +0.00  +0.00  -4.65   0.0    0    +0.00  +0.00  -4.65   0.0    0
+sun in one room        valve  heat  spring     as modelled      103.03   -55.81   -29.84  -2.01  -0.55   3.0   45   -22.07  -1.56  -0.63   2.0   43
+sun in one room        valve  heat  flat price as modelled       97.94   -13.81   -11.48  -1.76  -0.22   4.0   27   -10.75  -1.48  -0.26   3.0   31
+one room wanted at 17  valve  heat  as spike   as modelled      241.49  -126.87  -123.01 -14.02  -0.29   7.0   73  -123.21 -13.90  -0.26   7.0   67
+one room wanted at 17  valve  heat  cold       as modelled     2813.45   -63.99    +0.00  +0.00  -5.16   0.0    0    +0.00  +0.00  -5.16   0.0    0
+one room wanted at 17  valve  heat  spring     as modelled      176.76  -127.31  -123.46 -12.52  -0.23   8.0   73  -114.11 -10.15  -0.41   6.5   52
+one room wanted at 17  valve  heat  flat price as modelled      204.70  -119.10  -118.87 -14.11  -0.22   5.0   71  -118.65 -14.02  -0.26   4.5   71
+one small emitter      valve  heat  as spike   as modelled      648.65   -81.31   -44.78  -0.87  -3.28   2.0    9   -45.43  -0.89  -3.27   2.0    9
+one small emitter      valve  heat  cold       as modelled     4470.94    +0.00    +0.00  +0.00  -9.25   0.0    0    +0.00  +0.00  -9.25   0.0    0
+one small emitter      valve  heat  spring     as modelled      285.54   -47.82   -75.05  +0.36  -1.86   2.0   12   -53.21  +0.33  -1.87   2.0   12
+one small emitter      valve  heat  flat price as modelled      596.39   -77.61   -40.33  -0.78  -3.28   2.0    9   -40.80  -0.80  -3.27   2.0    9
+one leaky room         valve  heat  as spike   as modelled      926.79   -82.35    +0.00  +0.00  -4.89   0.0    0    +0.00  +0.00  -4.89   0.0    0
+one leaky room         valve  heat  cold       as modelled     8988.80    +0.00    +0.00  +0.00 -11.20   0.0    0    +0.00  +0.00 -11.20   0.0    0
+one leaky room         valve  heat  spring     as modelled      164.08   -40.58    -4.26  -1.13  -1.41   1.0    8    -4.42  -1.13  -1.41   1.0    8
+one leaky room         valve  heat  flat price as modelled      879.35   -83.17    +0.00  +0.00  -4.89   0.0    0    +0.00  +0.00  -4.89   0.0    0
+two slabs, sun         valve  heat  as spike   as modelled      142.95    -1.06    -1.33  +0.03  -1.05   0.0    0    -1.33  +0.03  -1.05   0.0    0
+two slabs, sun         valve  heat  cold       as modelled      601.55    -2.46    +0.00  +0.00  -3.16   0.0    0    +0.00  +0.00  -3.16   0.0    0
+two slabs, sun         valve  heat  spring     as modelled      116.31   -21.11   -11.89  +0.14  -0.67   2.0   50   -12.05  +0.07  -0.67   1.5   54
+two slabs, sun         valve  heat  flat price as modelled      108.44    -0.54    -0.29  +0.10  -0.90   0.0    0    -0.29  +0.10  -0.90   0.0    0
+sun, evening fire      valve  heat  as spike   as modelled      105.94   -18.06   -13.30  -1.62  -0.35   4.0   22   -13.42  -1.63  -0.37   2.0   25
+sun, evening fire      valve  heat  cold       as modelled     1222.16    +0.00    +0.00  +0.00  -3.18   0.0    0    +0.00  +0.00  -3.18   0.0    0
+sun, evening fire      valve  heat  spring     as modelled       85.77   -47.66   -16.32  -1.41  -0.56   3.0   29   -15.87  -1.41  -0.56   3.0   28
+sun, evening fire      valve  heat  flat price as modelled       88.00   -13.71   -10.91  -1.97  -0.22   4.0   28   -10.12  -1.68  -0.24   3.0   27

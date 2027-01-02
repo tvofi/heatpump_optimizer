@@ -1,5 +1,5 @@
 """What goes wrong, on the minute plant of bare.py: a crash, a dead thermometer, a stuck valve, too little flow, heat with no open room.
-Not production code; it never merges. Run: [PROCS=2] python3 fail.py <belief|hold|freeze|news|flow|stuck|free> [words that pick rows]"""
+Not production code; it never merges. Run: [PROCS=2] python3 fail.py <belief|hold|freeze|news|flow|stuck|free>; out/unknown.out: belief with UNKNOWN=1; out/freeze-25.out: before the plan knew of the least opening [words that pick rows]"""
 import os, sys
 import numpy as np
 import spike as sp
