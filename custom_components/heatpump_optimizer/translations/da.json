@@ -2824,6 +2824,10 @@
       "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: prisentiteten udgiver ingen serie for i dag/i morgen. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
+    "price_token_refused": {
+      "title": "Tibber accepterer ikke længere det gemte token",
+      "description": "Indtil du logger ind igen, laves der ingen ny plan, og du får ingen besked, hvis huset bliver koldt. Åbn \"Enheder og tjenester\" i indstillingerne, og følg anmodningen om at logge ind. Meddelelsen forsvinder, så snart priserne kommer."
+    },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet er faldet",
       "description": "Varmepumpen har leveret cirka {shortfall_percent} % mindre varme pr. kWh, end den plejede under de samme forhold, hvilket koster cirka {cost_month} {currency} pr. måned til de seneste priser. De sædvanlige mistænkte er et tilstoppet filter, for lidt kølemiddel eller et problem med afrimning — værd at se på, før sæsonen bliver koldere. Denne meddelelse forsvinder af sig selv, hvis effektiviteten genvindes."
@@ -3206,6 +3210,10 @@
     "cold_unwatched_windows": {
       "title": "Du får ingen besked, hvis huset bliver koldt",
       "description": "Slukketidsrummene for {name} giver på mindst én dag under {hours} timer i træk uden et slukketidsrum. På kortere tid ligner en stoppet varmepumpe et slukketidsrum, så det opdages ikke, hvis huset køles ned. Forkort tidsrummene, eller brug færre. Denne meddelelse forsvinder, når du gør det; ignorer den, hvis du ikke vil have sådan en besked."
+    },
+    "cold_unread": {
+      "title": "Ingen indetemperatur kan læses",
+      "description": "Intet indetermometer i {name} har givet en brugbar værdi i over en time. Indtil et gør det, får du ingen besked, hvis huset bliver koldt. Tjek sensoren: batteriet, radioforbindelsen, og at den stadig findes. Meddelelsen forsvinder, når en værdi kommer."
     }
   },
   "device": {

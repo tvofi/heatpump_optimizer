@@ -70,6 +70,7 @@ MESSAGES: Final[Mapping[str, Row]] = {
     "floor_return_silent": _notice("look", "sensors"),
     "input_stale": _event("sensors"),
     "cold_unwatched": _notice("look", "sensors"),
+    "cold_unread": _notice("look", "sensors"),
     "space_setpoint_unreadable": _notice("look", "sensors"),
     "lower_floor_modelled": _log(
         "sensors", "The downstairs temperature is calculated, not measured: no lower floor temperature sensor is chosen "
@@ -107,9 +108,9 @@ EXPLAINS: Final[Mapping[str, tuple[str, ...]]] = {
 STEADY: Final = timedelta(hours=1)
 #: The ids with a wait of their own, by prefix. One reading raises the cooling notice, where the other urgent ones have
 #: their own clock. What is no cause that lasts but one instant waits for nothing: a step safety released from a manual
-#: plan, which the plan's end would overtake, and a month that closed.
+#: plan, which the plan's end would overtake, and a month that closed. A silent thermometer has had its hour.
 WAITS: Final[Mapping[str, timedelta]] = {
-    "pump_mode_cooling": timedelta(minutes=10), "manual_plan": timedelta(0), "receipt": timedelta(0)}
+    "pump_mode_cooling": timedelta(minutes=10), "manual_plan": timedelta(0), "receipt": timedelta(0), "cold_unread": timedelta(0)}
 
 
 def stands_for(key: str) -> timedelta:
@@ -129,6 +130,16 @@ def again_after(key: str, times: int) -> timedelta | None:
     """How long after its ``times``-th telling ``key`` is told again; None for a message told once."""
     waits = AGAIN.get(key)
     return None if waits is None else waits[min(times, len(waits)) - 1]
+
+
+#: How often an urgent message is urgent. What is said again after that is a reminder, and can wait for the morning.
+URGED: Final = 2
+
+
+def urgency_of(key: str, times: int) -> Urgency:
+    """The urgency of ``key`` at its ``times``-th telling."""
+    urgency = row_of(key).urgency
+    return "look" if urgency == "act_now" and times > URGED else urgency
 
 
 def due(

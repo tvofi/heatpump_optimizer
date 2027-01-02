@@ -2824,6 +2824,10 @@
       "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: prisentiteten publiserer ingen serie for i dag/i morgen. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
+    "price_token_refused": {
+      "title": "Tibber godtar ikke lenger det lagrede tokenet",
+      "description": "Til du logger inn igjen, lages ingen ny plan, og du får ingen melding hvis huset blir kaldt. Åpne \"Enheter og tjenester\" i innstillingene og følg forespørselen om å logge inn. Varselet forsvinner så snart prisene kommer."
+    },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet har falt",
       "description": "Varmepumpen har levert omtrent {shortfall_percent} % mindre varme per kWh enn den pleide under de samme forholdene, noe som koster omtrent {cost_month} {currency} per måned til nylige priser. De vanlige mistenkte er et tett filter, lite kjølemiddel eller et avrimingsproblem — verdt en titt før sesongen blir kaldere. Dette varselet fjernes av seg selv hvis effektiviteten kommer seg."
@@ -3206,6 +3210,10 @@
     "cold_unwatched_windows": {
       "title": "Du får ingen melding hvis huset blir kaldt",
       "description": "Av-tidsrommene for {name} gir minst én dag under {hours} timer på rad uten et av-tidsrom. På kortere tid ser en stoppet varmepumpe ut som et av-tidsrom, så det merkes ikke om huset kjøles ned. Forkort tidsrommene eller bruk færre. Dette varselet fjernes når du gjør det; ignorer det hvis du ikke vil ha en slik melding."
+    },
+    "cold_unread": {
+      "title": "Ingen innetemperatur kan leses",
+      "description": "Ingen innetermometer i {name} har gitt en brukbar verdi på over en time. Til en gjør det, får du ingen melding hvis huset blir kaldt. Kontroller sensoren: batteriet, radioforbindelsen og at den fortsatt finnes. Varselet forsvinner når en verdi kommer."
     }
   },
   "device": {

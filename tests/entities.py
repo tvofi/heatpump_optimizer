@@ -20369,7 +20369,7 @@ R.check(
 )
 
 with _hs_mock.patch.object(_msg_notifier.messages, "STEADY", timedelta(0)):  # told, as after an hour
-    _msg_notifier._NOTIFIERS[_svc_entry].tell()
+    _msg_notifier._NOTIFIERS[_svc_entry.entry_id].tell()
 _msg_reply = _svc_call(const.SERVICE_GET_MESSAGES, {"since": datetime(2026, 1, 1, tzinfo=UTC)})
 R.check("get_messages answers with what the entry told and still stands: here, a house no thermometer reads",
         [m["id"] for m in _msg_reply["messages"]] == ["cold_unwatched"], f"{_msg_reply}")

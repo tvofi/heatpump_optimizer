@@ -304,12 +304,16 @@ def _clear_when_planned(hass: Any, gate: SolveGate) -> None:
 
 
 def up_now(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
-    """``entry_id``'s notices that are up and not ignored: issue id -> its text's key and placeholders, as the registry has them."""
+    """``entry_id``'s notices that are up and not ignored: issue id -> its text's key and placeholders, as the registry has them.
+
+    Those of no entry too, but for the one of a store of another entry's, which has that entry's id within its own.
+    """
     suffix = notice_id("", entry_id)
     return {
         issue_id.removesuffix(suffix): (found.translation_key or issue_id, found.translation_placeholders or {})
         for (domain, issue_id), found in ir.async_get(hass).issues.items()
-        if domain == DOMAIN and issue_id.endswith(suffix) and found.active and found.dismissed_version is None
+        if domain == DOMAIN and found.active and found.dismissed_version is None and (
+            issue_id.endswith(suffix) or issue_id in _OF_NO_ENTRY or issue_id.startswith("store_version_") and entry_id in issue_id)
     }
 
 
@@ -451,8 +455,8 @@ def note_price_outage(
 ) -> bool:
     """Log one failed price fetch, raise its repair, and say whether planning goes on.
 
-    ``covering``: the last published prices still covering now (falsy when none
-    do, or for a refused token). While they do, planning goes on and the failure
+    ``covering``: the last published prices still covering now (empty when none
+    do, False for a refused token, whose repair says that Home Assistant asks for no more updates). While they do, planning goes on and the failure
     is a warning plus the ``price_feed_stale`` repair; otherwise the update fails
     and it is an error. ``cycles`` counts this one: only an outage's first cycle
     logs above DEBUG (D10-09). ``stale`` is the repair's translation key and
@@ -467,8 +471,8 @@ def note_price_outage(
     else:
         # Unbridged failures raise UpdateFailed / ConfigEntryAuthFailed right after (#4468).
         _LOGGER.debug("%s", reason, exc_info=exc_info)
-    if bridged:  # once raised it stays through the failed update; recovery clears it
-        key, placeholders = stale or ("price_feed_stale", {"error": reason})
+    if bridged or covering is False:  # once raised it stays through the failed update; recovery clears it
+        key, placeholders = ("price_token_refused", {}) if not bridged else stale or ("price_feed_stale", {"error": reason})
         set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key, entry_id=entry_id)
     return bridged
 

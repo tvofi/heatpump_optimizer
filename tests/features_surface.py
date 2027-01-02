@@ -13292,6 +13292,7 @@ _SF_LIVES = {
     "floor_return_silent": "cycle",
     "no_plan_after_start": "ISSUE_UNPLANNED", "pump_mode_cooling": "ISSUE_COOLING", "pump_mode_cooling_kept": "ISSUE_RETURN",
     "pump_mode_unreadable": '"pump_mode_unreadable"', "pump_write_ignored": "ISSUE_IGNORED",
+    "cold_unread": "ISSUE_COLD_UNREAD",
 }
 _sf_pkg = "".join(f.read_text("utf-8") for f in _sf_Path(_sf_svc.__file__).parent.glob("*.py"))
 _sf_stem = {key: max((s for s in _SF_LIVES if key == s or key.startswith(f"{s}_")), key=len, default=None) for key in _SF_EN["issues"]}
@@ -13299,7 +13300,7 @@ _sf_keeps = {how for how in _SF_LIVES.values() if how not in ("cycle", "stored",
 R.check(
     "reload census: every notice says how it outlives a reload, none is listed in vain, and each whose evidence takes "
     "longer than a cycle has a writer that keeps it",
-    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 7
+    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 8
     and all(_sf_re.search(rf"\bkeep\([\w.]+, {how}, ", _sf_pkg) for how in _sf_keeps),
     f"{[k for k, v in _sf_stem.items() if v is None]} {set(_SF_LIVES) - set(_sf_stem.values())} "
     f"{[h for h in _sf_keeps if not _sf_re.search(rf'{chr(92)}bkeep{chr(92)}([{chr(92)}w.]+, {h}, ', _sf_pkg)]}",
@@ -13359,6 +13360,9 @@ def _sf_kept_by():
             coord._check_pump_mode_expired()
         return step
 
+    def unread(hass):
+        watch = _sf_notifier.Notifier(hass, "k", lambda coro: coro.close())
+        return lambda good: watch._watch_reading(None, bool(good))
 
     def unplanned(hass):
         gate = _SfNS(entry_id="k", unplanned=None)
@@ -13410,7 +13414,7 @@ def _sf_kept_by():
         return lambda good: _sf_hold(pump, {"space_setpoint": 21.0, **({"dhw_setpoint": 50.0} if good else {})})
 
     return {"dhw_disinfection_write_failed": failed, "dhw_disinfection_write_failed, the cycle off": lambda hass: failed(hass, False),
-            "dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode,
+            "dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "cold_unread": unread,
             "no_plan_after_start": unplanned, "dhw_disinfection_reverted": refused, "pump_mode_cooling": cooling,
             "pump_mode_cooling_kept": returned, "pump_write_ignored": ignored}
 
@@ -13433,7 +13437,7 @@ _sf_slows = {key: tuple(_sf_slow(key.split(",")[0], writer, up) for up in (True,
 R.check(
     "a notice whose evidence takes longer than a cycle stands over a reload until a reading says the cause is gone; "
     "null control: where none stood, none is raised",
-    len(_sf_slows) == 9 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
+    len(_sf_slows) == 10 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
 )
 R.check("and one no writer keeps goes with the first whole cycle",
         _sf_slow("price_feed_stale", lambda hass: lambda good: None, True) == (False, False, False))
@@ -17118,7 +17122,7 @@ async def _mp_lives():
 
         h = await home("mp_late").start(_MpState.starting)
         h.say("price_feed_stale")
-        early = [await h.cycle(room=15.0) for _ in range(12)], sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told), await h.timer()
+        early = [await h.cycle(room=15.0) for _ in range(12)], sorted(_mp_no._NOTIFIERS[h.entry_id]._outbox.told), await h.timer()
         h.hass.at_started.pop()(h.hass)
         out["late"] = early, await h.timer(), h.told()
         out["reload"] = [(await h.start(keep=True)).told(), await h.cycle(0.1, room=15.0)]
@@ -17157,7 +17161,7 @@ async def _mp_lives():
         h.say("pump_fault_hold")
         await h.cycle()
         await h.start()
-        out["mended"] = [await h.cycle(2.9), sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told), await h.cycle(0.2), sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told)]
+        out["mended"] = [await h.cycle(2.9), sorted(_mp_no._NOTIFIERS[h.entry_id]._outbox.told), await h.cycle(0.2), sorted(_mp_no._NOTIFIERS[h.entry_id]._outbox.told)]
         h.say("pump_fault_hold")
         out["again"] = await h.cycle()
 
@@ -17287,6 +17291,30 @@ async def _mp_steady():
         out["clock"].append(len(h.hass.timers))
         h = await home("mp_outage").start()
         out["outage"] = [sum([await h.failed(0.5, 15.0) for _ in range(n)], []) for n in (9, 1, 2, 24)]
+        h = await home("mp_dead").start()  # its only thermometer is dead: an hour later it is said, and a reload keeps it
+        unread = [await h.cycle(0.5, room=None), await h.cycle(0.5, room=None), h.up(), await h.cycle(0.5, room=None), h.up()]
+        _mp_is.release(h.hass, h.entry_id)
+        _mp_is.clear_unraised(h.hass, h.entry_id)
+        out["unread"] = [*unread, await h.cycle(0.5, room=21.0), h.up()]
+        h = await home("mp_unread_off").start()
+        for _ in range(4):
+            await h.cycle(0.5, room=None, mode="off")
+        out["unread_off"] = h.up()
+        h = await home("mp_ids").start()
+        _mp_is.create_issue(h.hass, "heatpump_optimizer", "store_version_heatpump_optimizer_mp_ids_notifier", translation_key="store_version")
+        _mp_is.create_issue(h.hass, "heatpump_optimizer", "store_version_heatpump_optimizer_other_notifier", translation_key="store_version")
+        _mp_is.create_issue(h.hass, "heatpump_optimizer", "scenario_external_offer", translation_key="scenario_external_offer")
+        out["ids"] = h.up()
+        h = await home("mp_night_plan").start()  # released in the night, and the plan has ended by the morning
+        await h.cycle(0.25, manual_plan={"released_space": [{"step": 1, "reason": "safety"}], "expires_at": "2027-01-11T13:00:00+00:00"})
+        before = [await h.ask(until=_MP_T0 + _MP_H)]
+        await h.cycle(8.0)
+        out["ended"] = [*before, await h.ask(until=_MP_T0 + _MP_H)]
+        h = await home("mp_urgency").start()
+        for _ in range(60):
+            await h.cycle(0.5, room=15.0)
+        out["urgency"] = [d["urgency"] for e, d in h.hass.bus.fired if e == _mp_no.EVENT_MESSAGE]
+        out["urgency"].append(await h.ask(since=_MP_T0, reader="a"))
         h = await home("mp_manual").start()
         out["manual"] = [await h.cycle(0.25, manual_plan={"released_space": [{"step": 1, "reason": "safety"}], "expires_at": "2026-01-01T13:00:00+00:00"})]
         out["manual"].append(await h.cycle(0.25))
@@ -17308,7 +17336,7 @@ async def _mp_edges():
         h = await home("mp_count").start()
         for _ in range(10):
             await h.cycle(room=15.0)
-        kept = _mp_no._NOTIFIERS[h.entry]._outbox.told
+        kept = _mp_no._NOTIFIERS[h.entry_id]._outbox.told
         counts = [kept["house_cold"].times]
         await h.cycle(1.0, room=15.0)
         out["count"] = [*counts, kept["house_cold"].times]
@@ -17397,6 +17425,19 @@ for _mp_broken in (False, True):
     _mp_aio.run(_mp_no_prices(_mp_broken))
 R.check("every cycle that has read the rooms hands them to the watch, before a price that is missing ends it; a fault of the watch ends none",
         _mp_no_price == ["read", "watched", "no price", "read", "no price"] * 2, f"{_mp_no_price}")
+R.check("a thermometer that gives no reading for an hour is said, as the house is not watched then; a reading ends it, and mode off asks for none "
+        "(second reader, B1)", _mp_wait["unread"] == [[], ["cold_unread"], ["cold_unread"], [], ["cold_unread"], [], []] and _mp_wait["unread_off"] == [],
+        f"{_mp_wait['unread']} {_mp_wait['unread_off']}")
+R.check("a notice of a store of this entry's, and one of no entry's, is told as any other; null control: another entry's store (second reader, N1)",
+        _mp_wait["ids"] == ["scenario_external_offer", "store_version_heatpump_optimizer_mp_ids_notifier"], f"{_mp_wait['ids']}")
+R.check("a step released from a manual plan is not told once that plan has ended", _mp_wait["ended"] == [["manual_plan:space"], []], f"{_mp_wait['ended']}")
+R.check("a cold house is told twice through quiet hours; what follows is a reminder that waits for the morning (second reader, N2)",
+        _mp_wait["urgency"] == ["act_now", "act_now", "look", "look", ["house_cold"]], f"{_mp_wait['urgency']}")
+_mp_refused = FakeHass()
+_mp_refused.issues = []
+_mp_bridged = [_mp_is.note_price_outage(_mp_refused, "refused", 1, False, covering, None, "k") for covering in ([], False)]
+R.check("a refused token is said, as Home Assistant asks for no update more; null control: no price for now (second reader, B2)",
+        _mp_bridged == [False, False] and [text for text, _filled in _mp_is.up_now(_mp_refused, "k").values()] == ["price_token_refused"], f"{_mp_is.up_now(_mp_refused, 'k')}")
 R.check("one clock runs while something waits, and none after an unload", _mp_wait["clock"] == [1, 0, 1, 0], f"{_mp_wait['clock']}")
 R.check("one owed to a reader has stood already", _mp_wait["owed"] == ["price_feed_stale"], f"{_mp_wait['owed']}")
 _mp_edge = _mp_aio.run(_mp_edges())
@@ -17446,12 +17487,12 @@ R.check("the plan's cold is not told beside the measured one; it is once that ha
 R.check(
     "a silent sensor neither ends the alarm nor repeats it, over a restart too, where Repairs shows it from the set-up on; "
     "read again, it is the same one; mode off ends it",
-    _mp["silent"] == (["house_cold"] * _mp["silent"][0].count("house_cold"), ["house_cold"]) and len(_mp["silent"][0]) <= 1
-    and _mp["silent_restart"] == (["house_cold"], [], ["house_cold"]) and _mp["silent_back"] == (["house_cold"], [])
+    sorted(_mp["silent"][0]) in (["cold_unread"], ["cold_unread", "house_cold"]) and _mp["silent"][1] == ["cold_unread", "house_cold"]
+    and _mp["silent_restart"] == (["house_cold"], [], ["cold_unread", "house_cold"]) and _mp["silent_back"] == (["house_cold"], [])
     and _mp["off"] == ([], []),
     f"{_mp['silent']} {_mp['silent_restart']} {_mp['silent_back']} {_mp['off']}",
 )
-R.check("a cycle whose reading did not come raises none", _mp["unread"] == ([], []), f"{_mp['unread']}")
+R.check("a cycle whose reading did not come raises none, only the word that nothing is read", _mp["unread"] == (["cold_unread"], ["cold_unread"]), f"{_mp['unread']}")
 R.check(
     "before Home Assistant has started nothing is fired and nothing marked told; 60 s after it, both are; a reload repeats nothing",
     _mp["late"] == (([[]] * 12, [], []), [60.0], ["house_cold", "price_feed_stale"]) and _mp["reload"] == [[], []],

@@ -2824,6 +2824,10 @@
       "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
+    "price_token_refused": {
+      "title": "Tibber ei enää hyväksy tallennettua tunnusta",
+      "description": "Ennen kuin kirjaudut uudelleen, uutta suunnitelmaa ei tehdä etkä saa viestiä, jos talo kylmenee. Avaa asetuksista \"Laitteet ja palvelut\" ja noudata kirjautumispyyntöä. Ilmoitus poistuu heti, kun hinnat saadaan."
+    },
     "cop_degradation": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",
       "description": "Lämpöpumppu on tuottanut noin {shortfall_percent} % vähemmän lämpöä kWh:a kohti kuin ennen samoissa olosuhteissa, mikä maksaa noin {cost_month} {currency} kuukaudessa viimeaikaisilla hinnoilla. Tavallisia syitä ovat tukkeutunut suodatin, alhainen kylmäaine tai sulatusongelma — kannattaa tarkistaa, ennen kuin kausi kylmenee. Tämä ilmoitus poistuu itsestään, jos hyötysuhde palautuu."
@@ -3206,6 +3210,10 @@
     "cold_unwatched_windows": {
       "title": "Et saa viestiä, jos talo kylmenee",
       "description": "Kohteen {name} poiskytkentäjaksot jättävät jonakin päivänä alle {hours} tuntia yhtäjaksoisesti ilman poiskytkentää. Lyhyemmässä ajassa pysähtynyt lämpöpumppu näyttää poiskytkentäjaksolta, joten talon jäähtyminen jää huomaamatta. Lyhennä jaksoja tai käytä niitä vähemmän. Tämä ilmoitus poistuu, kun teet niin; jos et halua tällaista viestiä, ohita ilmoitus."
+    },
+    "cold_unread": {
+      "title": "Sisälämpötilaa ei saada luettua",
+      "description": "Yksikään kohteen {name} sisälämpömittari ei ole antanut käyttökelpoista lukemaa yli tuntiin. Siihen asti et saa viestiä, jos talo kylmenee. Tarkista anturi: paristo, radioyhteys ja että se on yhä olemassa. Ilmoitus poistuu, kun lukema saadaan."
     }
   },
   "device": {

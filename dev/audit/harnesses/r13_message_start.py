@@ -132,7 +132,7 @@ async def run(given, root):
         entry = hass.config_entries.async_get_entry(entry_id)
         from custom_components.heatpump_optimizer import notifier
 
-        kept = notifier._NOTIFIERS.get(entry)
+        kept = notifier._NOTIFIERS.get(entry_id)
         print(f"{what:38s} on the phone: " + ", ".join(f"{k} {sum(text in m for m in phone)}" for k, text in SAID.items())
               + f" | marked told: {sorted(kept._outbox.told) if kept else '-'}", flush=True)
         phone.clear()

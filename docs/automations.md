@@ -160,7 +160,7 @@ The integration tells an automation what you may want to know, in two ways:
 |---|---|
 | `entry_id` | the config entry it is about |
 | `id` | the notice or event it is about; where a message holds several, the first one's |
-| `urgency` | `act_now`: heat or hot water is failing now and the optimizer cannot end it. `look`: all else |
+| `urgency` | `act_now`: heat or hot water is failing now and the optimizer cannot end it. `look`: all else, and a cold house from the third message on |
 | `group` | `house`, `hot_water`, `pump`, `prices`, `plan`, `sensors`, `settings`, `money` or `manual` |
 | `title` | the config entry's name |
 | `message` | the text, a line for each thing it is about |
@@ -171,8 +171,9 @@ told when it has lasted an hour, so a sensor that is away for a moment sends
 nothing, and what is new at the same moment comes as one message per group. Each
 thing is told once, and again only after it has ended and come back. One message is
 repeated: a house that is measured to be too cold is told again after an hour
-and then every 12 hours while it lasts, three messages in its first day. To end
-that, ignore the notice in Repairs. A notice you ignored is never sent.
+and then every 12 hours while it lasts, three messages in its first day. From the
+third on it is a reminder, which quiet hours hold back. To end that, ignore the
+notice in Repairs. A notice you ignored is never sent.
 
 Nothing is sent before Home Assistant has started, because no automation would
 hear it: the first messages come a minute later. What already stood when this
@@ -183,9 +184,9 @@ until `until` (now, if left out), still applies and did not need you at once.
 Limit it with `groups` and `entry_id`. An automation that keeps quiet hours asks
 it in the morning, so what was held back is sent then, and nothing that has
 ended. Name a `reader`, such as the automation, and it is given each message
-once, with what it missed in the same hours of earlier days. After a restart some checks need time to find again what stood before it,
-up to three hours: a message the reader asks for before that is sent as a new
-one when it is found.
+once, with what it missed in the same hours of earlier days. After a restart some
+checks need time to find again what stood before it, up to three hours: a message
+the reader asks for before that is sent as a new one when it is found.
 
 ```yaml
 automation:

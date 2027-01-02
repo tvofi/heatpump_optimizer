@@ -34,7 +34,6 @@ import time
 from collections.abc import Callable, Container, Coroutine, Iterable, Mapping
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict
-from weakref import WeakKeyDictionary
 
 from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
@@ -44,7 +43,7 @@ from homeassistant.helpers.translation import async_get_cached_translations, asy
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, MODE_OFF
-from .drift import stored_instant
+from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
 from . import cold_watch, issues, messages, plan_rows, quiet_windows, rooms
 from .payload import InputProblem, Payload
@@ -268,6 +267,7 @@ ISSUE_HOUSE_COLD = "house_cold"
 ISSUE_COLD_UNWATCHED = "cold_unwatched"
 #: The same notice's text where Off windows are the reason.
 ISSUE_COLD_UNWATCHED_WINDOWS = "cold_unwatched_windows"
+ISSUE_COLD_UNREAD = "cold_unread"
 
 
 def _two_floors(config: EntryConfig) -> bool:
@@ -304,8 +304,10 @@ EVENT_MESSAGE = f"{DOMAIN}_message"
 #: After Home Assistant has started, s: older versions arm the automations only on the event that says so.
 ARMED_S = 60.0
 #: How long a run may take to find again what stood before it, s: past the longest cycle (120 min) and a check's own
-#: clock (a fault latches after 10 min, a silent floor return after 60). Until then "not up" is no proof that it ended.
+#: clock (a fault latches after 10 min, a silent floor return or room after 60). Until then "not up" is no proof that it ended.
 SETTLE_S = 3 * 3600.0
+#: How long no room is read before that is said, s: over a battery's change and a restart of its radio.
+UNREAD_S = 3600.0
 #: The page each of the table's buttons opens.
 _PAGES: dict[str, str] = {"repairs": "/config/repairs", "integration": f"/config/integrations/integration/{DOMAIN}"}
 
@@ -425,9 +427,10 @@ class Outbox:
         """
         def asked(at: datetime) -> bool:
             missed = max(0, math.ceil((since - at) / timedelta(days=1)))
-            return at + timedelta(days=missed) < until and (missed == 0 if answered is None else at >= answered)
+            waited = utc_elapsed_seconds(until, at) > missed * 86400.0
+            return waited and (missed == 0 if answered is None else utc_elapsed_seconds(at, answered) >= 0.0)
         return [oid for oid, told in self.told.items() if told.at is not None and asked(told.at)
-                and (row := messages.row_of(oid)).urgency != "act_now" and (groups is None or row.group in groups)]
+                and messages.urgency_of(oid, told.times) != "act_now" and (groups is None or messages.row_of(oid).group in groups)]
 
     def owe(self, oid: str) -> None:
         """Count ``oid`` as not told: it was asked for before this run found it again, and is told once it is."""
@@ -442,15 +445,15 @@ def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told
     return {oid: Told(key) for oid, key in (dict.fromkeys((*known, ISSUE_COLD_UNWATCHED), "up") | dict(sent)).items()}
 
 
-#: The running notifier of each entry, for the action that asks it (:func:`waiting`).
-_NOTIFIERS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, Notifier] = WeakKeyDictionary()
+#: The running notifier of each entry, by its id until its unload, for the action that asks it (:func:`waiting`).
+_NOTIFIERS: dict[str, Notifier] = {}
 
 
 def waiting(
     entry: HeatPumpOptimizerConfigEntry, since: datetime, until: datetime, groups: Container[str] | None, reader: str | None,
 ) -> list[Message]:
     """What ``entry`` told from ``since`` to ``until``, still stands and was not urgent, a message each; ``reader`` gets it once."""
-    notifier = _NOTIFIERS.get(entry)
+    notifier = _NOTIFIERS.get(entry.entry_id)
     return [] if notifier is None else notifier.messages_held(since, until, groups, reader)
 
 
@@ -479,6 +482,7 @@ class Notifier:
         self._baseline = True
         self._outbox, self._born = Outbox(), time.monotonic()
         self._cold = cold_watch.Cold()
+        self._read_s = self._born  #: when a room was last read, on the run's clock
         #: up to when each reader of :meth:`messages_held` has been answered
         self._read: dict[str, datetime] = {}
         #: what each detector that has answered in this run sees now
@@ -522,6 +526,7 @@ class Notifier:
         adopt = self._baseline and "insight" in data
         changed = adopt
         self._baseline = self._baseline and not adopt
+        self._end_manual(data)
         for prefix, detect in _DETECTORS:
             seen = detect(data)
             if seen is None:
@@ -546,14 +551,31 @@ class Notifier:
         if changed:
             self._spawn(self._async_save())
 
+    def _end_manual(self, data: Payload) -> None:
+        """A manual plan is published while there is one: without it, what it released is no message any more. Its event stays sent."""
+        if "manual_plan" not in data:
+            self._seen["manual_plan"] = {}
+
     def watch_cold(self, mode: str, config: EntryConfig, room_c: float | None, floor_c: float) -> None:
         """One cycle of the cold alarm: a reading of this cycle beside the floor in force, which mode off holds none of."""
+        self._watch_reading(config, mode == MODE_OFF or room_c is not None)
         was, self._cold = self._cold, cold_watch.step(
             self._cold, dt_util.utcnow(), room_c, None if mode == MODE_OFF else floor_c,
             not quiet_windows.off_now(config, dt_util.now()))
         if cold_watch.worth_keeping(was, self._cold):
             self._spawn(self._async_save())
         self._show_cold()
+
+    def _watch_reading(self, config: EntryConfig, read: bool) -> None:
+        """Say when a house whose thermometers can tell the cold has had none that ``read`` for ``UNREAD_S``."""
+        now_s = time.monotonic()
+        if read:
+            self._read_s = now_s
+        if read or now_s - self._read_s >= UNREAD_S:
+            issues.set_issue(self._hass, ISSUE_COLD_UNREAD, not read and cold_gap(config) is None, entry_id=self._entry_id,
+                             placeholders={"name": self._title})
+        else:
+            issues.keep(self._hass, ISSUE_COLD_UNREAD, self._entry_id)
 
     def _show_cold(self) -> None:
         """Raise or clear the alarm's notice, with the last reading."""
@@ -589,12 +611,17 @@ class Notifier:
             self._unwake()
             self._unwake = None
 
+    def end(self) -> None:
+        """The entry is unloaded."""
+        self.rest()
+        _NOTIFIERS.pop(self._entry_id, None)
+
     async def async_begin(self, entry: HeatPumpOptimizerConfigEntry) -> None:
         """Load the texts, listen to Repairs, and tell from when an automation can hear it; all of it ends with ``entry``."""
         for category in ("issues", "exceptions"):
             await async_get_translations(self._hass, self._hass.config.language, category, {DOMAIN})
-        _NOTIFIERS[entry] = self
-        entry.async_on_unload(self.rest)  # the last to end: what the others do can still start a wait
+        _NOTIFIERS[entry.entry_id] = self
+        entry.async_on_unload(self.end)  # the last to end: what the others do can still start a wait
         entry.async_on_unload(self._hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, self.on_registry))
         once_heard(self._hass, entry, self.start_telling)
 
@@ -639,7 +666,7 @@ class Notifier:
                  for oid in ids]
         page = row.button or "repairs"
         return {
-            "entry_id": self._entry_id, "id": ids[0], "urgency": row.urgency, "group": row.group, "title": self._title,
+            "entry_id": self._entry_id, "id": ids[0], "urgency": messages.urgency_of(ids[0], self._outbox.told[ids[0]].times), "group": row.group, "title": self._title,
             "message": "\n".join(lines), "url": _PAGES[page],
             "button": self._text("exceptions", f"message_button_{page}", "message", {})}
 

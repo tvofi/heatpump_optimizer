@@ -15,7 +15,7 @@ import math
 from datetime import datetime, timedelta
 from typing import Any, Final, NamedTuple
 
-from .drift import stored_instant
+from .drift import age_seconds, stored_instant
 
 BELOW_K: Final = 2.0
 CLEAR_K: Final = 0.5
@@ -61,7 +61,7 @@ def _floors(
     gained = was.gained if was.floors and was.floors[-1][1] == floor_c else None
     if room_c is None:
         return floors, gained
-    if gained is None or gained[0] > now or room_c >= gained[1] + RISING_K:
+    if gained is None or age_seconds(gained[0], now) is None or room_c >= gained[1] + RISING_K:
         gained = (now, room_c)
     excused = room_c < floor_c - CLEAR_K and now - gained[0] < STALLED
     return floors if excused else floors[-1:], gained
@@ -82,7 +82,7 @@ def step(was: Cold, now: datetime, room_c: float | None, floor_c: float | None, 
         return Cold(floors, readings, None, room_c < floor - CLEAR_K, gained)
     if room_c >= floor - BELOW_K or not heat_allowed:
         return Cold(floors, readings, gained=gained)
-    since = was.since if measured(was, now) and was.since is not None and was.since <= now else now
+    since = was.since if measured(was, now) and age_seconds(was.since, now) is not None else now
     rising = room_c >= min(c for _, c in readings) + RISING_K
     return Cold(floors, readings, since, now - since > HOLD and not rising, gained)
 

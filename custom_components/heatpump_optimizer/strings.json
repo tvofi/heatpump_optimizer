@@ -2824,6 +2824,10 @@
       "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the price entity publishes no today/tomorrow series. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
+    "price_token_refused": {
+      "title": "Tibber no longer accepts the saved token",
+      "description": "Until you sign in again, no new plan is made, and you get no message if the house gets cold. Open \"Devices & services\" in the settings and follow the request to sign in. This notice clears as soon as prices arrive."
+    },
     "cop_degradation": {
       "title": "Heat pump efficiency has dropped",
       "description": "The heat pump has been delivering about {shortfall_percent} % less heat per kWh than it used to under the same conditions, which is costing roughly {cost_month} {currency} per month at recent prices. The usual suspects are a clogged filter, low refrigerant, or a defrost problem — worth a look before the season gets colder. This notice clears itself if efficiency recovers."
@@ -3206,6 +3210,10 @@
     "cold_unwatched_windows": {
       "title": "You get no message if the house gets cold",
       "description": "The Off windows of {name} leave less than {hours} hours in a row without one on some day. In shorter stretches a stopped heat pump looks like an Off window, so a house that cools down goes unnoticed. Shorten the windows or use fewer of them. This notice clears when you do; if you want no such message, ignore it."
+    },
+    "cold_unread": {
+      "title": "No indoor temperature is being read",
+      "description": "No indoor thermometer of {name} has given a usable reading for over an hour. Until one does, you get no message if the house gets cold. Check the sensor: its battery, its radio link, and that it still exists. This notice clears when a reading comes."
     }
   },
   "device": {

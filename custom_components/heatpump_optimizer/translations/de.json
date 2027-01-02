@@ -2824,6 +2824,10 @@
       "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
+    "price_token_refused": {
+      "title": "Tibber nimmt das gespeicherte Token nicht mehr an",
+      "description": "Bis du dich neu anmeldest, wird kein neuer Plan erstellt, und du bekommst keine Nachricht, wenn das Haus kalt wird. Öffne „Geräte & Dienste“ in den Einstellungen und folge der Aufforderung zur Anmeldung. Der Hinweis verschwindet, sobald Preise kommen."
+    },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",
       "description": "Die Wärmepumpe liefert unter gleichen Bedingungen etwa {shortfall_percent} % weniger Wärme pro kWh als früher, was bei aktuellen Preisen rund {cost_month} {currency} pro Monat kostet. Die üblichen Verdächtigen sind ein verstopfter Filter, zu wenig Kältemittel oder ein Abtauproblem – ein Blick lohnt sich, bevor die Saison kälter wird. Dieser Hinweis verschwindet von selbst, wenn sich die Effizienz erholt."
@@ -3206,6 +3210,10 @@
     "cold_unwatched_windows": {
       "title": "Du bekommst keine Meldung, wenn das Haus auskühlt",
       "description": "Die Auszeiten von {name} lassen an mindestens einem Tag weniger als {hours} Stunden am Stück ohne Auszeit. In kürzerer Zeit sieht eine stehende Wärmepumpe wie eine Auszeit aus, und ein auskühlendes Haus bleibt unbemerkt. Verkürze die Auszeiten oder nutze weniger. Dann verschwindet dieser Hinweis; möchtest du keine solche Meldung, ignoriere ihn."
+    },
+    "cold_unread": {
+      "title": "Es wird keine Innentemperatur gelesen",
+      "description": "Kein Innenthermometer von {name} hat in der letzten Stunde einen brauchbaren Wert geliefert. Bis eines es tut, bekommst du keine Nachricht, wenn das Haus kalt wird. Prüfe den Sensor: Batterie, Funkverbindung und ob es ihn noch gibt. Der Hinweis verschwindet, sobald ein Wert kommt."
     }
   },
   "device": {
