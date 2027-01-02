@@ -1,0 +1,11 @@
+# command: PYTHONPATH=tests:tests/hastub python3 -u tests/mutation_table.py --scope changed --base af587d87d7 --max 0
+# head: 5d8efe31357225fcde9fd5c35ca04e0afd5b821b
+# started: 2027-01-02T15:42:54Z
+  0 unpinned site(s) of 13550 candidate sites, 0 at the ratchet base af587d87d7a325a82ed59e7513e053f143ff5c0d; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 5 production file(s) whose code this diff adds or modifies
+  1 drawn site(s) hold a survivor_triage mark: tests/entities.py, which would call them killed for the mark's sake, is not one of their drivers
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+# rc: 0
+# finished: 2027-01-02T15:43:06Z

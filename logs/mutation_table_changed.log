@@ -1,0 +1,36 @@
+# command: PYTHONPATH=tests:tests/hastub python3 -u tests/mutation_table.py --scope changed --base 4659d1b464 --max 0
+# head: a6e5129298752547e9a1b3650a4873bf462994e5
+# started: 2027-01-02T15:42:19Z
+    ADDED UNPINNED custom_components/heatpump_optimizer/arbiter_record.py:260 BOOLOP: return self.supply_told.asked is not None and not self.supply_told.under
+    ADDED UNPINNED custom_components/heatpump_optimizer/arbiter_record.py:260 RETURN_DEL: return self.supply_told.asked is not None and not self.supply_told.under
+    ADDED UNPINNED custom_components/heatpump_optimizer/circulation.py:130 RETURN_DEL: return Sent.HELD
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:319 CMP_BOUND: if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_
+    ADDED UNPINNED custom_components/heatpump_optimizer/early_cutoff.py:319 GUARD_OFF: if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_
+    ADDED UNPINNED custom_components/heatpump_optimizer/mixing_valve.py:230 RETURN_DEL: return Sent.HELD
+    ADDED UNPINNED custom_components/heatpump_optimizer/off_restore.py:694 RETURN_DEL: return None if on is None else float(on)
+    ADDED UNPINNED custom_components/heatpump_optimizer/off_restore.py:710 GUARD_OFF: if sent is not Sent.OWED or switch_reads(hass, entity_id) is on:
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_door.py:56 BOOLOP: return reads is not None and abs(reads - sent) <= tolerance
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_door.py:56 CMP_BOUND: return reads is not None and abs(reads - sent) <= tolerance
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_door.py:56 RETURN_DEL: return reads is not None and abs(reads - sent) <= tolerance
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_door.py:75 BOOLOP: if arrived() and not already:
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_door.py:75 GUARD_OFF: if arrived() and not already:
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_record.py:98 GUARD_OFF: if self.asked is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/write_record.py:155 GUARD_OFF: if self.asked is not None and after is not None and after != before and 
+MUTATION TABLE REFUSED -- 15 unpinned site(s) against 0 at the ratchet base origin/main, 15 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base 4659d1b464` records every one a driver kills.
+    custom_components/heatpump_optimizer/arbiter_record.py:260 BOOLOP: return self.supply_told.asked is not None and not self.supply_told.under
+    custom_components/heatpump_optimizer/arbiter_record.py:260 RETURN_DEL: return self.supply_told.asked is not None and not self.supply_told.under
+    custom_components/heatpump_optimizer/circulation.py:130 RETURN_DEL: return Sent.HELD
+    custom_components/heatpump_optimizer/early_cutoff.py:319 CMP_BOUND: if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_
+    custom_components/heatpump_optimizer/early_cutoff.py:319 GUARD_OFF: if held.cut_this_cycle and held.cut_at is not None and run < dt_util.as_
+    custom_components/heatpump_optimizer/mixing_valve.py:230 RETURN_DEL: return Sent.HELD
+    custom_components/heatpump_optimizer/off_restore.py:694 RETURN_DEL: return None if on is None else float(on)
+    custom_components/heatpump_optimizer/off_restore.py:710 GUARD_OFF: if sent is not Sent.OWED or switch_reads(hass, entity_id) is on:
+    custom_components/heatpump_optimizer/write_door.py:56 BOOLOP: return reads is not None and abs(reads - sent) <= tolerance
+    custom_components/heatpump_optimizer/write_door.py:56 CMP_BOUND: return reads is not None and abs(reads - sent) <= tolerance
+    custom_components/heatpump_optimizer/write_door.py:56 RETURN_DEL: return reads is not None and abs(reads - sent) <= tolerance
+    custom_components/heatpump_optimizer/write_door.py:75 BOOLOP: if arrived() and not already:
+    custom_components/heatpump_optimizer/write_door.py:75 GUARD_OFF: if arrived() and not already:
+    custom_components/heatpump_optimizer/write_record.py:98 GUARD_OFF: if self.asked is not None:
+    custom_components/heatpump_optimizer/write_record.py:155 GUARD_OFF: if self.asked is not None and after is not None and after != before and 
+# rc: 1
+# finished: 2027-01-02T15:42:30Z

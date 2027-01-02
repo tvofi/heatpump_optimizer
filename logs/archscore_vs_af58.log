@@ -1,0 +1,4 @@
+# command: python3 tools/audit/archscore/score.py --diff af587d87d7
+# head: 5d8efe31357225fcde9fd5c35ca04e0afd5b821b
+Architecture score: dS +0.0000 NULL
+# rc: 0

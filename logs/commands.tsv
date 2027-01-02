@@ -1,0 +1,14 @@
+script	head	rc	command	log
+manual_plan	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub python3 tests/manual_plan.py	logs/manual_plan.log
+guard_pins	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub python3 tests/guard_pins.py	logs/guard_pins.log
+structure	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub GOLDEN_MODE=drift GOLDEN_REF=origin/main python3 -u tests/structure.py	logs/structure.log
+doc_claims	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub python3 tests/doc_claims.py	logs/doc_claims.log
+features_actuation	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub GOLDEN_MODE=drift GOLDEN_REF=origin/main python3 -u tests/features_actuation.py	logs/features_actuation.log
+features_surface	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub GOLDEN_MODE=drift GOLDEN_REF=origin/main OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -u tests/features_surface.py	logs/features_surface.log
+entities	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub GOLDEN_MODE=drift GOLDEN_REF=origin/main OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -u tests/entities.py	logs/entities.log
+features	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub GOLDEN_MODE=drift GOLDEN_REF=origin/main OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -u tests/features.py	logs/features.log
+features_plan	a6e5129298752547e9a1b3650a4873bf462994e5	0	PYTHONPATH=tests:tests/hastub GOLDEN_MODE=drift GOLDEN_REF=origin/main OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -u tests/features_plan.py	logs/features_plan.log
+archscore_vs_wd	a6e5129298752547e9a1b3650a4873bf462994e5	0	python3 tools/audit/archscore/score.py --diff 4659d1b464	logs/archscore_vs_wd.log
+mutation_table_changed	a6e5129298752547e9a1b3650a4873bf462994e5	1	PYTHONPATH=tests:tests/hastub python3 -u tests/mutation_table.py --scope changed --base 4659d1b464 --max 0	logs/mutation_table_changed.log
+archscore_vs_af58	5d8efe31357225fcde9fd5c35ca04e0afd5b821b	0	python3 tools/audit/archscore/score.py --diff af587d87d7	logs/archscore_vs_af58.log
+mutation_table_vs_af58	5d8efe31357225fcde9fd5c35ca04e0afd5b821b	0	PYTHONPATH=tests:tests/hastub python3 -u tests/mutation_table.py --scope changed --base af587d87d7 --max 0	logs/mutation_table_vs_af58.log
