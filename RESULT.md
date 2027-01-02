@@ -2,7 +2,7 @@ INCOMPLETE
 
 # c-notices: second reader from the home's side, group R13-SEAM-NOTICES
 
-Pushed 2027-01-02T01:37Z, stopped early. Read by lines at 123b499378 unless said; probed at 54921e2a649e against the merge base 33fe6194ce. The first reviewer's N1 to N12 are not repeated; the repair of N10 to N12 was read, not run.
+Written 2027-01-02T01:44Z. Read by lines at 123b499378 unless said; probed at 52fecf952d, the newest head at 01:41Z, and at 54921e2a649e, against the merge base 33fe6194ce. The first reviewer's N1 to N12 are not repeated; the repair of N10 to N12 was read, not run.
 
 ## Findings, by weight
 
@@ -10,17 +10,20 @@ H1, blocking unless recorded as owed. D1-s2-74 and the roster's two carries on t
 - Who: a home whose clock is set back and whose solves then keep failing. Rare: while solves work, the next one stamps the plan anew.
 - Line: coordinator.py `_plan_is_stale`, `return age is not None and limit is not None and age > limit`. `_plan_age_minutes` now answers None for a stamp ahead of the clock, and None means "not stale" here.
 - What happens: the arbiter, the hand-back, the plan_stale event and the binary sensor go on with the old plan for the whole step, as before the change. Only the shown age went from 0.0 to unknown.
-- Proven by p_clock.py beside this file (stub Home Assistant, frozen clock, asked every 30 minutes). Called stale after, in real minutes: set back 0 h (null control) 120, 1 h 180, 3 h 300, 12 h 840. The same four figures at the merge base and at the probed head.
+- Proven by p_clock.py beside this file (stub Home Assistant, frozen clock, asked every 30 minutes). Called stale after, in real minutes: set back 0 h (null control) 120, 1 h 180, 3 h 300, 12 h 840. The same four figures at the merge base and at both probed heads.
 - The test does not see it: `_sf_ages` in tests/features_surface.py reads `_plan_age_minutes`, never `_plan_is_stale`.
 - Should: count from now once the stamp is ahead, as this branch does for the weather, so the limit runs out after the limit and not after the limit plus the step; and a test on `_plan_is_stale` with the clock set back.
-- The line is unchanged at e9c0e5c6346c, the newest head at this push. The note with this is not in the builder's inbox: this file is the only place that says it.
+- The line is unchanged at 52fecf952d. The note with this is not in the builder's inbox: this file is the only place that says it.
 
-H2, open carry, unbuilt. The windows the roster names as one-sided in elapsed time still are: snapshots.py `due`, supply_hold.py `return_heating`, `floor_return_silence` (moved to issues.py by this branch, its rule unchanged), power_guard.py `throttled`, whatif.py `limited_answer`, pump_arbiter.py `hold`. No word on them found in the builder's STATE.md or messages.
-- The one a home can feel, by lines, no probe: `throttled` is true while the clock is behind the last meter event, so `_on_power_event` returns before `GuardState.update`, the only call in coordinator.py that changes the guard. A suppression standing when the clock is set back then stands for the whole step, also when the tank or a room falls under its floor, where `update` promises release at once. This branch touches neither place.
+H2, open carry, unbuilt; one of six proven. The windows the roster names as one-sided in elapsed time still are: snapshots.py `due`, supply_hold.py `return_heating`, `floor_return_silence` (moved to issues.py by this branch, its rule unchanged), power_guard.py `throttled`, whatif.py `limited_answer`, pump_arbiter.py `hold`. No word on them found in the builder's STATE.md or messages.
+- The one a home can feel is the peak guard. `throttled` is true while the clock is behind the last meter event, so `_on_power_event` returns before `GuardState.update`, the only call in coordinator.py that changes the guard. Who: a home with the peak guard and a house meter whose clock is set back while the guard holds the pump back.
+- Proven by p_home.py beside this file: the guard holds, then the tank is under its floor and the house draws 1 kW, one meter event a minute. Let go after, in real minutes: clock not set back (null control) 1, set back 1 h 61, 3 h 181. The same at the merge base and both heads. `update` promises release at once under a floor.
 
-H3, note, by lines. notifier.py `_manual` (D17-s3-74) answers None for an absent key, and the key is absent whenever no override is in force, so an announced release is no longer forgotten when its override ends. It is known by the override's end time: a second override with the same typed end time, whose first payload already has released steps, is not announced; before the change it was. The default end, 20 hours from now, does not repeat. Not checked: the end time the card sends.
+H3, small fault this branch brings in. notifier.py `_manual` (D17-s3-74) answers None for an absent key, and the key is absent whenever no override is in force, so an announced release is no longer forgotten when its override ends. It is known by the override's end time alone.
+- Who: a person who sets an override with a typed end time, takes it back, and sets another with the same end, whose first payload already has released steps. That release is not announced. The default end, 20 hours from now, does not repeat.
+- Proven by p_home.py: the merge base announces 2 of 2 releases, both heads 1 of 2; with another end time (null control) 2 of 2 at all three.
 
-H4, suspicion. `_dhw_view` empties hold hours, windows and next window for a house without hot water (D12-s1-71) but still publishes `dhw_in_demand_window`. Not read: what `_dhw_effective_windows` gives in such a house.
+H4, note. `_dhw_view` empties hold hours, windows and next window for a house without hot water (D12-s1-71) but still publishes `dhw_in_demand_window`: with hot water off it is true from 6 to 8 and from 17 to 21 o'clock, as with hot water on, beside empty windows (p_home.py, both heads). Three sensors carry it as an attribute: DHWTemperatureSensor, DHWScheduleSensor, PredictiveInsightSensor.
 
 H5, note, by lines. After going back to an earlier version the persistent notices stay up: their ids now carry the entry, and the earlier `clear_issue` deletes only the bare id.
 
@@ -36,4 +39,4 @@ H6, suspicion, not followed. A write in flight at an unload that raises its noti
 - D17-s1-04: a booster edge during the start cannot save defaults over what was learned. The save waits for the read before it builds its payload, and the load is started before the booster is watched.
 - D7-s4-74: setpoint_check imports neither homeassistant nor issues and names no hass.
 
-Left: for none of the ten findings was it tried whether its test fails without the fix; the walk of eight homes (restart, missing sensor, own change, first day after v12.0.0) was not run; unread are the two-zone and n-zone houses, days of 23 and 25 hours, the roster's four findings without a text, the translations, and the commits after 123b499378 but for the load order and the plan's age; H2's peak guard, H3, H4 and H6 need a probe.
+Left: for none of the ten findings was it tried whether its test fails without the fix; the walk of eight homes (restart, missing sensor, own change, first day after v12.0.0) was not run; unread are the two-zone and n-zone houses, days of 23 and 25 hours, the roster's four findings without a text, the translations, and the commits after 123b499378 but for the load order and the plan's age; H6 needs a probe.
