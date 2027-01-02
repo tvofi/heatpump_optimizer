@@ -322,7 +322,8 @@ class _StandIn:
 
     def __init__(self) -> None:
         from harness import FakeEntry, FakeHass
-        self.hass, self.entry = FakeHass(), FakeEntry()
+        from heatpump_optimizer.price_feed import PriceFeed
+        self.hass, self.entry, self._price_feed = FakeHass(), FakeEntry(), PriceFeed()
 
 
 def _built_bundle(*argv: str) -> dict:

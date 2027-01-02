@@ -9,7 +9,9 @@ entity's service), so no name inside a tree is used and the trees may differ.
 
 Matrix: one floor, two floors and named zones, heated by a floor or by
 radiators; each valve mode; a 500 l buffer tank, none, and one combi store; hot
-water on and off. Every house with an outdoor thermometer and without.
+water on and off. Every house with an outdoor thermometer and without. By
+default the sixteen houses in which every two of those values meet; --all is the
+full product, 96 houses and some hours.
 
 RESULT moved_thermometer: houses with a thermometer that differ while both feeds answer. 0 wanted.
 RESULT moved_forecast_only: houses without one that differ while both feeds answer: the first cycle of a start stood on the
@@ -20,7 +22,7 @@ RESULT moved_silent: houses without a thermometer that differ while the weather 
 RESULT colder_silent: of those, houses planned less heat in the after tree at -15 degC. 0 wanted.
 
 Command:
-  python3 dev/audit/harnesses/r13_seam_feeds_null.py --before <tree at the base> [--after <tree>] [--only <text in the name>]
+  python3 dev/audit/harnesses/r13_seam_feeds_null.py --before <tree at the base> [--after <tree>] [--only <text in the name>] [--all]
 """
 from __future__ import annotations
 
@@ -56,8 +58,8 @@ def repo_root(start):
     raise RuntimeError(f"no repository root above {start}")
 
 
-def houses():
-    """Each house's name and configuration."""
+def houses(every=False):
+    """Each house's name and configuration: the whole matrix, or sixteen that hold every pair of its values."""
     floors = [
         ("1 floor slab", {"two_zone_mode": "off", "lower_floor_emitter": "floor"}),
         ("1 floor radiators", {"two_zone_mode": "off", "lower_floor_emitter": "radiators"}),
@@ -68,8 +70,11 @@ def houses():
     ]
     tanks = (("500 l", {"buffer_tank_volume": 500.0}), ("no tank", {"buffer_tank_volume": 0.0}),
              ("combi store", {"buffer_tank_volume": 500.0, "combi_store": "layered"}))
-    for (name, config), valve, (tank, store), dhw in itertools.product(
-            floors, ("none", "manual", "smart_read", "smart_write"), tanks, (True, False)):
+    valves = ("none", "manual", "smart_read", "smart_write")
+    for f, v, t, d in itertools.product(range(4), range(4), range(3), range(2)):
+        if not every and (t, d) != ((f + v) % 3, (f // 2 + v // 2) % 2):
+            continue
+        (name, config), valve, (tank, store), dhw = floors[f], valves[v], tanks[t], not d
         yield (f"{name}, valve {valve}, {tank}, hot water {'on' if dhw else 'off'}",
                {**config, **store, "mixing_valve_mode": valve, "dhw_enabled": dhw})
 
@@ -147,9 +152,9 @@ def lived(config, thermometer, answers):
         dt_util.freeze(None)
 
 
-def taken(tree, only, parts=2):
+def taken(tree, only, every, parts=2):
     """Every arm's result in ``tree``, by house and arm."""
-    runs = [subprocess.Popen([sys.executable, str(HERE), "--part", f"{k}/{parts}", "--only", only], cwd=tree, stdout=subprocess.PIPE, text=True)
+    runs = [subprocess.Popen([sys.executable, str(HERE), "--part", f"{k}/{parts}", "--only", only, *["--all"] * every], cwd=tree, stdout=subprocess.PIPE, text=True)
             for k in range(parts)]
     rows = {}
     with ThreadPoolExecutor(parts) as pool:  # read side by side: a full pipe would hold its part still
@@ -176,8 +181,9 @@ def main():
     ask.add_argument("--after", default=str(repo_root(HERE)))
     ask.add_argument("--part")
     ask.add_argument("--only", default="")
+    ask.add_argument("--all", action="store_true")
     args = ask.parse_args()
-    chosen = [house for house in houses() if args.only in house[0]]
+    chosen = [house for house in houses(args.all) if args.only in house[0]]
     if args.part:
         import logging
         logging.disable(logging.CRITICAL)
@@ -188,7 +194,7 @@ def main():
                 print(json.dumps([name, arm, lived(config, thermometer, answers)]), flush=True)
         return
     with ThreadPoolExecutor(2) as pool:
-        before, after = pool.map(lambda tree: taken(tree, args.only), (args.before, args.after))
+        before, after = pool.map(lambda tree: taken(tree, args.only, args.all), (args.before, args.after))
     moved = {key for key in after if before[key] != after[key]}
     for name, _config in chosen:
         print(f"{name:72s} " + "; ".join(
