@@ -266,7 +266,7 @@ PLANTS.update({
                "if cite is not None and cite_check:", "if False:  # Z2")),
     "Z3": ('    g["size"] = size\n', ""),
     "Z4": ("    if old == size:\n        return\n", ""),
-    "Z5": ("        if p not in old_files and in_tree and not in_tree(p, cite):\n",
+    "Z5": ("        if p not in old_files and p not in new and in_tree and not in_tree(p, cite):\n",
            "        if False:  # Z5\n"),
     "Z6": ('        g["files"] = files\n', ""),
     "Z7": ('        g["hot_files"] = hot\n', ""),
