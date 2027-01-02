@@ -4201,9 +4201,12 @@ def sweep_combinations() -> list[dict]:
                  state={**_stores[name]["state"], **more.get("state", {})},
                  **({"hybrid_cost": 1.2} if "hybrid" in label else {}), label=f"winter/{label}")
         )
-    # A day with heating for the other kinds of house with a store or zone groups.
-    # Above they stand in summer, where a quick solve is over after two
-    # evaluations; quick_population reads it on these.
+    # A day with heating for five more kinds of house. Above they stand in summer,
+    # where a quick solve is over after two evaluations. Eight kinds still have no
+    # heating day solved whole, and a solver that takes more evaluations on one
+    # passes there: the three with little water, zone groups with each other store,
+    # and two zones with one tank for both. Their winter days cost 150 to 2600
+    # reference solves each; R13-SEAM-SPEED owes them for its limit per kind.
     for label in ("summer/2z/space/valve-direct-slab", "summer/2z/space/wood-two-tank", "summer/zone-groups/dhw",
                   "summer/wood-coil/dhw", "summer/one-store/dhw"):
         summer = next(c for c in combinations if c["label"] == label)
