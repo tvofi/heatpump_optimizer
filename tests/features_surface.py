@@ -15812,10 +15812,10 @@ async def _ar_update() -> None:
     R.check("nothing the package or a blueprint ships names a removed action", len(shipped) > 30 and not called,
             str(sorted(called)))
     said = {p.name: p.read_text(encoding="utf-8") for p in (root / "README.md", *sorted((root / "docs").glob("*.md")))}
-    note = _ar_re.search(r"`export_tuning_brief` and `suggest_settings` no longer exist\. Remove\s+them from any automation",
+    note = _ar_re.search(r"There is no `export_tuning_brief` or `suggest_settings` action: take either one out of\s+any automation",
                          said["configuration.md"])
     elsewhere = sorted(n for n, text in said.items() if n != "configuration.md" and any(g in text for g in _AR_GONE))
-    R.check("the documents name the two removed actions once, to say they are gone",
+    R.check("the documents name the two removed actions once, to say there is no such action",
             note is not None and not elsewhere
             and [said["configuration.md"].count(g) for g in _AR_GONE] == [1, 1],
             f"note={bool(note)} elsewhere={elsewhere}")
