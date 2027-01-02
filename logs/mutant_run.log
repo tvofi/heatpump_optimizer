@@ -1,0 +1,9 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 1.3s))
+SURVIVED NULL
+KILLED dhw_disabled_not_gated
+KILLED dhw_blocked_ignored
+KILLED dhw_away_still_alarms
+KILLED dhw_mode_off_not_gated
+KILLED dhw_store_always_written
+KILLED dhw_cold_limit_not_shown
+KILLED dhw_unread_not_watched

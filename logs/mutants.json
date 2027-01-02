@@ -1,0 +1,44 @@
+[
+  {
+    "name": "dhw_disabled_not_gated",
+    "file": "custom_components/heatpump_optimizer/pump_schedule.py",
+    "old": "    if not params.dhw_enabled or dhw_blocked:",
+    "new": "    if False:"
+  },
+  {
+    "name": "dhw_blocked_ignored",
+    "file": "custom_components/heatpump_optimizer/pump_schedule.py",
+    "old": "    if not params.dhw_enabled or dhw_blocked:",
+    "new": "    if not params.dhw_enabled:"
+  },
+  {
+    "name": "dhw_away_still_alarms",
+    "file": "custom_components/heatpump_optimizer/pump_schedule.py",
+    "old": "        return tank_c, min(base, away_state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP), False",
+    "new": "        return tank_c, min(base, away_state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP), True"
+  },
+  {
+    "name": "dhw_mode_off_not_gated",
+    "file": "custom_components/heatpump_optimizer/tank_memory.py",
+    "old": "    if mode == MODE_OFF or not entity_id:",
+    "new": "    if not entity_id:"
+  },
+  {
+    "name": "dhw_store_always_written",
+    "file": "custom_components/heatpump_optimizer/notifier.py",
+    "old": "        if self._cold_dhw.floors or self._cold_dhw.readings or self._cold_dhw.standing:",
+    "new": "        if True:"
+  },
+  {
+    "name": "dhw_cold_limit_not_shown",
+    "file": "custom_components/heatpump_optimizer/notifier.py",
+    "old": "            if cold.floors:",
+    "new": "            if False:"
+  },
+  {
+    "name": "dhw_unread_not_watched",
+    "file": "custom_components/heatpump_optimizer/notifier.py",
+    "old": "        self._watch_dhw_reading(config, tank is None or tank_c is not None)",
+    "new": "        self._watch_dhw_reading(config, True)"
+  }
+]
