@@ -44,3 +44,4 @@
 1798889983 HB waits for done-g1
 1798889988 HB alive
 1798890365 CKPT write door f7e3aeeec1 merged, history tidied, last full pass running snapshot 2e7d52d3bec1
+1798890378 HB waits for done-tail
