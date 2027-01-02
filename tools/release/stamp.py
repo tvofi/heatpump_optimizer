@@ -459,13 +459,9 @@ def trial_notes(text: str, version: str, stable: str) -> str:
     trial's own section, which opens the file (`notes_section`)."""
     back = f"""### Going back
 
-This is a trial version. {stable} is the last regular version. To go back to it:
+This is a trial version. {stable} is the last regular version. To go back to it, restore the backup you made before you installed this version.
 
-1. Turn off the *Pre-release* switch of this integration. Home Assistant does not go back by itself.
-2. Run the action `update.install` on the integration's update entity with `version: {stable}`.
-3. Restart Home Assistant.
-
-Make a backup before you install a trial version. An older version may not be able to read what a newer one has learned and saved; that part then starts again, unless you restore the backup."""
+Turning off the *Pre-release* switch installs nothing by itself. Restoring also undoes every other change made in Home Assistant since the backup. Make a backup before you install a trial version."""
     head, mark, rest = text.partition(f"## v{version}\n")
     body, more, older = rest.partition("\n## v")
     return f"{head}{mark}{body.rstrip()}\n\n{back}\n{more}{older}"
@@ -1193,7 +1189,8 @@ def _stamp_run_rows(check) -> None:
               git("rev-parse", "HEAD").strip() == base and git("status", "--porcelain") == " M RELEASE_NOTES.md\n")
         body = notes_section(shown(f"{at}:RELEASE_NOTES.md"), at[1:]) or ""
         check("stamp rows: trial: the published notes say what is new and how to go back to the last regular version",
-              body.startswith("- work (#7).") and "### Going back" in body and "`version: v1.2.3`" in body)
+              body.startswith("- work (#7).") and "### Going back" in body and "v1.2.3 is the last regular version" in body
+              and "restore the backup" in body and "update.install" not in body)
         check("stamp rows: trial: `git describe` from main still reads the last regular version",
               git("describe", "--tags", "--abbrev=0", "--match", "v*").strip() == "v1.2.3")
 
@@ -1714,7 +1711,7 @@ def _self_test(lines: set) -> int:
     check("trial: the way back closes the trial's own section and leaves the older ones alone",
           (_tn := trial_notes("## v1.1.0-beta.1\n\nNew.\n\n## v1.0.0\n\nold\n", "1.1.0-beta.1", "v1.0.0"))
           .startswith("## v1.1.0-beta.1\n\nNew.\n\n### Going back\n")
-          and _tn.endswith("restore the backup.\n\n## v1.0.0\n\nold\n"))
+          and _tn.endswith("install a trial version.\n\n## v1.0.0\n\nold\n"))
 
     def _tag_step(tag: str) -> bool:
         with tempfile.TemporaryDirectory() as d:

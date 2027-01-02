@@ -352,10 +352,10 @@ number ends in `-beta.` and a figure. You are offered one only if you ask for it
 3. Enable its **Pre-release** entity, which is disabled at first, and turn the
    switch on. The trial version is then offered like any other update.
 
-To go back, turn the switch off, run the action `update.install` on the update
-entity with the last regular version, for example `version: v12.0.0`, and restart
-Home Assistant. The regular version may not be able to read what the trial version
-has learned. That part then starts again, unless you restore the backup.
+To go back, restore the backup from step 1. Turning the switch off installs
+nothing by itself, and the Marketplace documentation says to restore a backup
+rather than install an earlier version after an update. Restoring also undoes
+every other change made in Home Assistant since the backup.
 
 ### Manual
 
