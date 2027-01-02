@@ -2611,6 +2611,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         rooms_whole_since=lambda two_zone: rooms.whole_since(coord, two_zone),
         advance_rooms=lambda two_zone, previous_time: _advance_interval(coord, two_zone, previous_time),
         room_sources=lambda: room_source.states_for(coord), room_report=lambda: room_record.report_of(coord),
+        ask_copied=lambda: draw_range.copied(coord._optimization_result, coord._commanded_split()),
         replay=lambda label, step: async_call_held(coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
             lambda: _await_off_loop(coord.hass, thermal_learning.replay_step, *step())),
         interval_closed=lambda interval, opening, at: _observe_hybrid_interval(coord, interval, opening, at),
@@ -6933,7 +6934,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         value = finite_float(best[1]) if best is not None else None
         return value if value is not None and 0.0 <= value <= 100.0 else None
 
-    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
+    def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False, copied: bool = False) -> None:
         """Teach the derate from the interval that has just been settled.
 
         With a legible flag the derate learns from **measured duty**, in every
@@ -6967,8 +6968,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # refuses (``_cop_fold_blocked``, #1067); the duty path above
         # reads the flag, not the meter, and stays open.
         # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
-        # what it decides, so drawn over asked is no delivery ratio there.
-        ignored = self._learned.measured_cop.scale_response == draw_range.ASK_IGNORED
+        # what it decides, so drawn over asked is no delivery ratio there. Nor is it for an ask copied from the draw.
+        ignored = copied or self._learned.measured_cop.scale_response == draw_range.ASK_IGNORED
         if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
                 sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)
@@ -7001,7 +7002,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._learned.fold_flow_lift(pending["split"], opened)  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=opened,
                                                  evidence=self._learned.space_evidence(pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
-            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
+            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params, opened), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config), pending.get("copied", False)))
 
         # T5 #16: settle every matured lead-time promise against the same
         # measured temperature the one-step sample below uses. The window
@@ -7069,14 +7070,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # other reason — "defrosting" alone is exempted, because
             # that interval is the derate's own evidence (#944).
             if power_frozen in (None, "defrosting"):
-                self._settle_defrost(sample, defrost_window, unplanned)
+                self._settle_defrost(sample, defrost_window, unplanned, pending.get("copied", False))
 
         self._pending_prediction = {
             "when": now,
             # The meter sees the whole heat pump, so the prediction it is compared against is the whole
             # plan (space alone read every charge as a defrost loss), a run's learned approach included.
             "power": draw_range.expect(self._accuracy.draw, self._commanded_split(), ctx._thermal_params, now.timestamp(), interval_h),
-            "split": self._commanded_split(),
+            "split": self._commanded_split(), "copied": draw_range.copied(self._optimization_result, self._commanded_split()),
             "flow_command": pump_arbiter.flow_command(self),
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),

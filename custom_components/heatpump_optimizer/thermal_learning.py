@@ -26,7 +26,7 @@ from . import (
 from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
-    COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
+    COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_EVIDENCE, COP_REFUSED_NO_HEAT,
     COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
     MeasuredCop, utc_elapsed_seconds,
 )
@@ -233,6 +233,8 @@ class LearningPorts:
     memory: Callable[[], dict[str, Any]]
     load_memory: Callable[[Mapping[str, Any]], None]
     planned_value: Callable[[str], float | None] | None = None
+    #: Whether the interval's ask was copied from the pump's own draw (``draw_range.copied``).
+    ask_copied: Callable[[], bool] = lambda: False
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -1076,6 +1078,9 @@ class ThermalLearning:
             return COP_REFUSED_DISTORTED
         if self._meter.counter:
             return COP_REFUSED_SPAN_OPEN
+
+        if not observed and self._ports.ask_copied():  # drawn over asked is then 1 by construction, and no efficiency
+            return COP_REFUSED_NO_EVIDENCE
 
         # v4.0.5: without a heat reading this ratio trains the scale only while the pump
         # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate

@@ -1138,6 +1138,7 @@ def fold(
     window, where it would read as a pump that ignores its ask. A
     ``span.charged`` interval (a dwell that saw hot water) moves only the
     approach's run clock: a charge before a space run leaves the run an entry.
+    So does a ``span.copied`` one, whose ask the draw set.
     """
     sweep = draw.map.commit_runs(keep=not (frozen or distorted))
     if span is not None and span.charged:
@@ -1145,9 +1146,10 @@ def fold(
         return
     experiment_s = span.start_s if span is not None and span.experiment else None
     blocked = frozen or distorted or defrost
-    running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
+    copied_ask = span is not None and span.copied
+    running = not copied_ask and is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
     kind = None if span is None else note_approach(
-        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
+        draw, drawn_kw, split, params, span, sample=not sweep and not copied_ask and (running or not blocked))
     reading = None if kind else drawn_kw
     if span is not None and span.plan_idle:
         idle = reading is not None and is_plan_idle_reading(
@@ -1208,6 +1210,8 @@ class Span(NamedTuple):
     #: false): an interval the plan asked nothing of is an idle reading
     #: (``is_plan_idle_reading``), not only one held at the gate.
     plan_idle: bool = False
+    #: The ask was copied from the pump's own draw (:func:`copied`).
+    copied: bool = False
 
 
 def inside_approach(draw: DrawRange | None) -> float | None:
@@ -1389,6 +1393,13 @@ def level_of(plan: Any) -> float | None:
     """The level ``plan`` was solved on, kW (``solve_record.run_level``), off the band stamped on it; ``None``: the house's own solve."""
     level: float | None = (getattr(plan, "solve_band", None) or {}).get("run_level_kw")
     return level
+
+
+def copied(plan: Any, split: tuple[float, float]) -> bool:
+    """Whether the heating asked in ``split`` is the level ``plan`` took from the running pump (:func:`level_of`).
+
+    Such an ask is the draw's own copy: that the two agree is no evidence that the pump follows what it is asked."""
+    return level_of(plan) is not None and planned_draw_runs(split[0], modulation_floor=0.0)
 
 
 def solve_band(

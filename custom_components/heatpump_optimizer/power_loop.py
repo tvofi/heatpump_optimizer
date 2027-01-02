@@ -240,8 +240,8 @@ def _note_level(rec: FeedbackRun, p: LoopPass, stuck: bool) -> None:
     age = p.meter_age or timedelta(0)
     over, moved = stuck and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw, abs(p.draw_kw - rec.near_kw) > HELD_SHARE * rec.near_kw
     if rec.near_at is None or moved or not (over or rec.level_kw):
-        rec.near_kw, rec.near_at, rec.level_kw = p.draw_kw, p.now, None
-    if over and age >= -METER_EVERY and p.now - max(age, timedelta(0)) - rec.near_at >= HELD_AFTER:
+        rec.near_kw, rec.near_at, rec.level_kw = p.draw_kw, p.now if over else None, None
+    if over and rec.near_at is not None and age >= -METER_EVERY and p.now - max(age, timedelta(0)) - rec.near_at >= HELD_AFTER:
         rec.level_kw = p.draw_kw
 
 
