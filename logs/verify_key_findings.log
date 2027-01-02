@@ -1,0 +1,274 @@
+=== 1. README.md:68-72, 86-92, 964-970 ===
+    68	A live peak guard and a main-fuse headroom advisor act inside the metering window
+    69	the plan never saw, and a contract comparison settles the month three ways so you
+    70	can see what your tariff choice is worth. Optional scenario savings sets your
+    71	cost beside an alternative price scenario — a flat price, a scaled or offset
+    72	copy of your prices, or a price sensor you pick.
+    86	pump — are scheduled instead of left running.
+    87	
+    88	**Hot water that fits your household.** Hot water is guaranteed inside demand
+    89	time frames rather than kept permanently hot, which is where most of the saving
+    90	comes from. The frames can differ by weekday — early on workdays, later on weekends — typed as `weekdays 06:00-08:30, weekend 08:00-09:30` or set one day at a time on the options page. The card's chart follows the resolved per-day schedule across midnight. Draw statistics are learned per window, with
+    91	a heavy-day (90th
+    92	percentile) target so the second shower is not the one that runs cold. A setpoint advisor proposes the cheapest setpoint that still covers those days, and a mixed-water sensor translates the tank into litres and shower minutes. Anti-legionella can be elastic and takes free disinfection when a burn or cheap hour delivers it anyway.
+   964	
+   965	**Hot water is cold, or heats too often.** Check the demand time frames first —
+   966	hot water is only guaranteed inside them, and outside them the tank is meant to
+   967	cool down.
+   968	
+   969	- Cold when you need it? Widen the frame, or start it earlier.
+   970	- Cold at the very start of a frame? Raise `dhw_min_temperature`.
+=== 2. en.json / sv.json carry: pump_duty_mode L1784 ===
+  1784	          "pump_duty_mode": "Off (the default) never writes the pump's set-points, and writes its operating mode only to return a cooling mode to heating while No cooling circuit is on. Observe writes no more than Off and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps (except when space heating alone is blocked and a hot-water tank is enabled, which writes the hot-water mode, or while Frost hold keeps the pump on, which writes heating); on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, or to the tank temperature plus the pump's start hysteresis if that is lower, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
+  1784	          "pump_duty_mode": "Av (standard) skriver aldrig pumpens börvärden, och skriver dess driftläge bara för att ställa tillbaka ett kylläge till värme medan Ingen kylkrets är på. Observera skriver inte mer än Av och för en 24-timmarslogg, i diagnostiken, över vilken uppgift varje planerat steg bad om och vad pumpen gjorde (från effektentiteten, driftläget och tanktemperaturen). Med något av de tre styrs strömbrytaren för värmepumpen, om du har ställt in en, ändå av planen. Styrning skriver driftläget ovan (bara varmvatten på steg med bara varmvatten, bara värme på steg med bara rumsvärme, oförändrat på vilande steg (förutom när enbart rumsvärme är blockerat och varmvattentank är aktiverad, då skrivs varmvattenläget, eller medan Frostskydd håller pumpen på, då skrivs värme); på ett steg som planerar båda bara varmvatten under stegets varmvattendel och sedan värme, där en andel under 5 minuter går till den andra uppgiften; de kortaste perioderna nedan förlänger eller slår ihop perioder, och pumpen lämnar varken en varmvattenperiod, eller en värmeperiod mellan två varmvattenperioder, tidigare eller går in i en som planen håller kortare; Värme + varmvatten medan en boost eller en legionellacykel kräver båda, och närhelst planen inte styr), varmvattnets börvärdesentitet (varmvattnets börvärde från varmvattensidan, eller legionellatemperaturen under en cykel) och rumsvärmens börvärdesentitet (för ett framledningsbörvärde ett mål som följer den planerade effekten — värmeframledningen (55 °C, eller Högsta framledning vid värme) vid full effekt, mot 5 °C (eller Minsta höjning över inkommande vatten) över den första färska avläsningen av värmepumpens retur, ackumulatortanken, golvreturen eller ventilens utlopp (35 °C när ingen är inställd) vid moduleringsgolvet — på steg som värmer huset, 25 °C på steg som inte gör det (20 °C för ett Returtemperatur-börvärde, eller entitetens eget minimum om det är högre), och 35 °C eller värmekurvan, det som är högst, när planen inte styr; för ett inomhusbörvärde den planerade rumstemperaturen). Där driftläget saknar ett läge för bara en uppgift, som i GCHV Modbus-paketet, sänks i stället den andra uppgiftens börvärde: varmvattnets till 30 °C, eller till tanktemperaturen plus pumpens starthysteres om det är lägre, ett framledningsbörvärde till samma 25 °C (20 °C för Returtemperatur), ett inomhusbörvärde till 5 °C, aldrig under entitetens eget minimum. En sträcka med bara varmvatten begränsas till 90 minuter (30 under -10 °C ute), om inte rummet redan har sin planerade temperatur. Där Begränsad effekt (nattläge) är en brytare och tysta tidsfönster är schemalagda håller Styrning också den brytaren på inom ett tyst fönster och av utanför ett. Medan Optimeraren aktiv är på skrivs varje ändring av entiteterna som optimeraren inte gjorde tillbaka direkt; stäng av Optimeraren aktiv för att ändra pumpen för hand. Ett värde som pumpen inte behåller ger en varning och skickas igen var 5:e minut.",
+=== 3. en.json / sv.json carry #4450: max_temperature L85, L983 ===
+    85	          "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
+   983	              "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
+    85	          "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
+   983	              "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
+=== 4. curve_learning.py:40-50, fabric_learning.py:270-285, device_prefill.py:125-136 ===
+    40	_LOGGER = logging.getLogger(__name__)
+    41	
+    42	#: The bias can only cool an over-hot curve, never heat. Kelvin.
+    43	BIAS_MIN = -4.0
+    44	BIAS_MAX = 0.0
+    45	#: Fastest allowed creep toward cooler, K per week.
+    46	MAX_DOWN_PER_WEEK = 0.5
+    47	#: A day counts as comfortable when every zone kept this margin above
+    48	#: its floor throughout, °C.
+    49	COMFORT_MARGIN_C = 0.3
+    50	#: Comfortable days needed per downward step.
+   270	        else BUFFER_COOLING_ALPHA_UP
+   271	    )
+   272	    return observed, (1.0 - alpha) * rate + alpha * observed
+   273	
+   274	
+   275	def _internal_gains_ceiling(params: ThermalParameters) -> float:
+   276	    """Upper clip bound on learned internal gains from the configured baseline."""
+   277	    return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)
+   278	
+   279	
+   280	def fold_internal_gains(
+   281	    profile: list[float] | None,
+   282	    params: ThermalParameters,
+   283	    previous_time: datetime | None,
+   284	    residual: float,
+   285	    dt_h: float,
+   125	_TUYA_HEAT_PUMP: dict[tuple[str, str], tuple[str, float]] = {
+   126	    ("sensor", "T4"): (CONF_OUTDOOR_TEMP_ENTITY, 1.0),
+   127	    ("sensor", "temp_current_f"): (CONF_DHW_TEMP_ENTITY, 1.0),
+   128	    ("sensor", "temp_current"): (CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, 1.0),
+   129	    ("sensor", "Tin"): (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, 1.0),
+   130	    ("switch", "night_mode"): (CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, 1.0),
+   131	    ("number", "DHWSET"): ("r404", 1.0),
+   132	    # R11-OWNER-FAULT-TEXT (owner ruling 2026-11-22): the model's Fault Alarm
+   133	    # and its dp 20 "Fault Description" (``OK`` or a comma list of codes).
+   134	    ("binary_sensor", "fault"): (CONF_HEAT_PUMP_FAULT_ENTITY, 1.0),
+   135	    ("sensor", "fault_description"): (CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, 1.0),
+   136	}
+=== 5. config_flow.py:1500-1508, 1820-1826, 1838-1846, 3060-3074 ===
+  1500	    _P("setup_overview", "Your system, as configured", _OVERVIEW),
+  1501	    # #1258: the one-page house questions, a deliberate re-answer of the
+  1502	    # whole questionnaire rather than a setting to revisit.
+  1503	    _P("setup_check", "Set-up check", _OVERVIEW),
+  1504	    _P("quick_setup", "Quick setup", _OVERVIEW),
+  1505	    _P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),
+  1506	    _P("all_settings", "All settings as text", _OVERVIEW),
+  1507	    _P("comfort", "Comfort and temperatures", _COMFORT),
+  1508	    _P("away", "Away and holiday mode", _COMFORT),
+  1820	    _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood"),
+  1821	    _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
+  1822	    _F("building", CONF_HYBRID_SOURCE_COST, _OPTIONAL_NUMBER, _money(10, 0.01, "/kWh"), when=hy.configured, group="hybrid"),
+  1823	    _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
+  1824	    _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
+  1825	    _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, 0.0, _number(0, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
+  1826	    _F("building", CONF_HYBRID_SOURCE_HOLD_TEMP, 0.0, _number(0, 90, 1, '°C'), when=hy.configured, group="hybrid"),
+  1838	    _F("thermal_model", CONF_HEAT_PUMP_COP_NOMINAL, _SUGGESTED, _number(1.5, 6.0, 0.1)),
+  1839	    _F("thermal_model", CONF_HEAT_PUMP_MAX_POWER, _SUGGESTED, _number(1, 20, 0.5, 'kW')),
+  1840	    _F("thermal_model", CONF_HEAT_PUMP_MIN_POWER, _SUGGESTED, _number(0, 10, 0.5, 'kW')),
+  1841	    _F("thermal_model", CONF_HEAT_PUMP_MAX_OUTLET_TEMP, _SUGGESTED, _number(40, 85, 1, '°C')),
+  1842	    _F("thermal_model", CONF_COMPRESSOR_MODULATION, _Suggested(COMPRESSOR_MODULATION_AUTO), _select(list(COMPRESSOR_MODULATIONS), 'compressor_modulation')),
+  1843	    _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
+  1844	    _F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP, ""), _multiline_text()),
+  1845	    _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
+  1846	    _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
+  3060	        The device page runs first, whatever the ``CONF_PREFILL_OFFER`` switch
+  3061	        says, so a sensor of a tank or a second floor proposes its answer
+  3062	        (``quick_setup.proposed_answers``). A probe picked on this page can
+  3063	        speak for an answer given as "no": the page returns once with that
+  3064	        answer switched on; one already proposed is the user's to switch off.
+  3065	        """
+  3066	        if user_input is None and not self._quick_path:
+  3067	            self._quick_path = True
+  3068	            return await self.async_step_device_prefill()
+  3069	        given = user_input or {}
+  3070	        proposed = quick_setup.proposed_answers({**self._data, **given})
+  3071	        fresh = {field for field in proposed.keys() - self._proposed if not given.get(field)}
+  3072	        if user_input is not None and not fresh:
+  3073	            return await self._keep_answers(user_input)
+  3074	        self._proposed |= proposed.keys()
+=== 6. disinfection.py:85-92, 180-196, 208-220 ===
+    85	
+    86	#: ON writes per boost. One retry absorbs a transient fault; a third write to
+    87	#: a device that refused twice is the flip storm.
+    88	ON_ATTEMPTS_PER_BOOST: int = 2
+    89	
+    90	
+    91	def _entity_ids(stored: Any, current: list[str]) -> list[str]:
+    92	    """A stored list of entity ids without its non-text entries; ``current`` when it is no list."""
+   180	            # did not start is not claimed, so it is never switched off here.
+   181	            self.memo = True
+   182	            return True
+   183	        if self.on_attempts >= ON_ATTEMPTS_PER_BOOST:
+   184	            return False
+   185	        return await self._guard(lambda: self._claim_on(entity_id))
+   186	
+   187	    async def _claim_on(self, entity_id: str) -> bool:
+   188	        """The ON, its record saved first. It stands where the write fails: a call that raised or read back late may have
+   189	        arrived, and a switch that stayed off ends its record by reading so (:meth:`release`)."""
+   190	        self.on_attempts += 1
+   191	        if self._flag_now(entity_id) is None:
+   192	            return False  # no state: nothing is sent to it (:meth:`_write`), so nothing is claimed
+   193	        if entity_id not in self.owned:
+   194	            # The intent is on disk before the write, so a crash between the
+   195	            # write and a later save cannot leave the switch on unrecorded.
+   196	            self.owned.append(entity_id)
+   208	
+   209	    @property
+   210	    def unhonoured(self) -> bool:
+   211	        """Whether this boost's ON does not hold after a revert or the bound's last write."""
+   212	        return self.memo is not True and (self.reverted or self.on_attempts >= ON_ATTEMPTS_PER_BOOST)
+   213	
+   214	    async def release(self, now: datetime, *, keep: str | None = None) -> None:
+   215	        """Resolve every owned switch except ``keep`` against its reading.
+   216	
+   217	        A record this drops is persisted by the caller, which saves on any
+   218	        change to the record (``LegionellaGuard._drive_switch``).
+   219	        """
+   220	        for owned in list(self.owned):
+=== 7. const.py:384-392 (wood enum) & sv.json:3688,3692 ===
+   384	# the boiler is past its warm-up and charging the tank as the window opens.
+   385	CONF_WOOD_LIGHTING_LEAD_MINUTES: Final = "wood_lighting_lead_minutes"
+   386	DEFAULT_WOOD_LIGHTING_LEAD_MINUTES: Final = 60.0
+   387	WOOD_TYPES: Final = ("birch", "pine", "mixed")
+   388	WOOD_PACKINGS: Final = ("packed", "loose")
+   389	
+   390	# The forecast fed to the optimizer is deliberately short-lived, mirroring
+   391	# the DHW suppression's hard cap: whatever the detector's own decay says,
+   392	# free heat is never promised further ahead than this. A fire is human
+  3688	          "description": "Tänk om-värde för vedslag (björk, tall, blandat)."
+  3692	          "description": "Tänk om-värde för packning (staplad eller löst)."
+=== 8. sv.json typos: lovtkalendern, Tvad, Optimerare aktiv, nattläge-schema, natt råd, prisfeedens ===
+65:          "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (lämna 1.0 vid samma valuta)."
+177:          "solar_orientation_factor": "Solorientering (1.0=full söder)",
+461:      "silent_mode_fraction_uncapped": "Ett behållet schema för tyst läge behöver en effekt i tyst läge under 1.0: vid 1.0 begränsar schemat ingenting. Sänk den, eller töm schemat.",
+481:      "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
+1073:              "dhw_windows_by_day": "På: varje veckodagsfält nedan ersätter både lov-fönstren och de vanliga fönstren för sin dag. Av: lov-fönstren gäller dagar lovtkalendern är på, de vanliga fönstren alla andra dagar. Ordningen, på en rad: veckodagsfält, sedan lov-fönster, sedan de vanliga fönstren."
+1088:              "dhw_windows_mon": "Tider då varmvatten måste finnas på måndagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan.",
+1089:              "dhw_windows_tue": "Tider då varmvatten måste finnas på tisdagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan.",
+1090:              "dhw_windows_wed": "Tider då varmvatten måste finnas på onsdagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan.",
+1091:              "dhw_windows_thu": "Tider då varmvatten måste finnas på torsdagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan.",
+1092:              "dhw_windows_fri": "Tider då varmvatten måste finnas på fredagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan.",
+1093:              "dhw_windows_sat": "Tider då varmvatten måste finnas på lördagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan.",
+1094:              "dhw_windows_sun": "Tider då varmvatten måste finnas på söndagar, t.ex. 06:00-08:30. Lämna tomt för att ärva: lov-fönstren en dag lovtkalendern är på, annars de vanliga fönstren ovan."
+1226:              "wood_packing": "Tvad (travad) eller stjälpt. Stjälpt räknas som 0,60 av tvad.",
+1902:          "silent_mode_windows": "Pumpens eget nattläge-schema",
+1961:          "scenario_currency_factor": "Omräkningsfaktor från scenarioentitetens valuta till {currency} (lämna 1.0 vid samma valuta).",
+2056:              "solar_orientation_factor": "Solorientering (1.0=full söder)",
+2078:          "silent_mode_windows": "Pumpens eget nattläge-schema",
+2196:      "silent_mode_fraction_uncapped": "Ett behållet schema för tyst läge behöver en effekt i tyst läge under 1.0: vid 1.0 begränsar schemat ingenting. Sänk den, eller töm schemat.",
+2248:      "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från prisflödets valuta — ange en valutaomräkningsfaktor skild från 1.0.",
+2405:        "packed": "Tvad (travad)",
+2841:      "description": "Optimeraren skrev ett värde till värmepumpen och skrev det igen, men pumpen visar fortfarande något annat: {entity} visar {observed}, optimeraren satte {value}. Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. Om ingen ändrade det, kontrollera att pumpens entitet tar emot värdet (dess intervall, molnanslutningen, den lokala nyckeln, skrivbehörigheten)."
+2869:      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Golvet är din minimitemperatur, eller högre där mögelvakten, ett rum under sin måltemperatur eller marginalen för prognosfel har höjt det. Ett tyst fönster eller pumpens eget nattläge-schema håller tillbaka värmepumpen. Korta fönstret, eller höj effekten som behålls i tyst läge. Meddelandet försvinner när planen återhämtar sig."
+2893:      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Ett tyst fönster eller pumpens eget nattläge-schema håller tillbaka värmepumpen. Korta fönstret, eller höj effekten som behålls i tyst läge. Meddelandet försvinner när planen återhämtar sig."
+3271:        "name": "Vedeldning, natt råd"
+3696:          "description": "Tänk om-värde för vedpriset i prisfeedens valuta per debiterad kubikmeter."
+=== 9. README.md:792 set_thermal_parameters count ===
+  File "<stdin>", line 5
+    print(f"set_thermal_parameters fields total={len(f)}, excluding entry_id={len([x for x in f if x != \"entry_id\"])}")
+                                                                                                         ^
+SyntaxError: unexpected character after line continuation character
+=== 10. process_plant.py:208-219 ===
+   208	    """The combi store's exchanger type; tank_in_tank from combi_store, else the stored type or default."""
+   209	    if config.get(CONF_COMBI_STORE) == COMBI_STORE_TANK_IN_TANK:
+   210	        return COMBI_STORE_TANK_IN_TANK
+   211	    value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
+   212	    return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
+   213	
+   214	
+   215	def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
+   216	    """The hot water tank, and the diverter a separate one is charged through."""
+   217	    separate = not p.one_store
+   218	    answered = separate and config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
+   219	    has_vvc = bool(config.get(CONF_VVC_PUMP_ENTITY))
+=== 11. __init__.py:462-474 (remove entry) ===
+   462	    """Drop a leftover reload handover, the off-restore and day records and the set-up check's repairs, when the entry is deleted.
+   463	
+   464	    What the optimizer still holds is given back first (its restore failed, waits out
+   465	    the unload's grace, or the entry was not loaded): a removal is final.
+   466	    """
+   467	    _plan_handovers(hass).pop(entry.entry_id, None)
+   468	    _handover_stamps(hass).pop(entry.entry_id, None)
+   469	    for writer in ("pump_arbiter", "number_restore", "heat_curve", "circulation"):
+   470	        await _async_lazy(hass, writer)  # its import registers how its holds are given back, where no setup has
+   471	    restore_mod = await _async_lazy(hass, "off_restore")
+   472	    await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
+   473	    await restore_mod.async_forget(hass, entry.entry_id)
+   474	    await (await _async_lazy(hass, "day_record")).async_forget(hass, entry)
+=== 12. boost.py:854-872 (_restore_block) ===
+   854	        held.block_length[channel] = length
+   855	    held._expire_one(held.blocked, channel, end, now, length, settle=False)
+   856	
+   857	
+   858	def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
+   859	    """A stored boost's (``block_<channel>``: block's) length; absent or outside its declaration, two hours."""
+   860	    hours = (payload or {}).get("hours")
+   861	    if isinstance(hours, (int, float)) and admitted("boost", {channel: {"hours": hours}}):
+   862	        return timedelta(hours=hours)
+   863	    return _BOOST_WINDOW
+   864	
+   865	
+   866	def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> None:
+   867	    """The persisted settling tail, while it runs, and the live overlay's start."""
+   868	    tail = raw.get("space_settle")
+   869	    tail = tail if isinstance(tail, Mapping) else {}
+   870	    until = _parse_until(tail.get("until"))
+   871	    if until is not None and dt_util.as_utc(until) > dt_util.as_utc(now):
+   872	        held.space_settle_until = until
+=== 13. topology.py two zones only (all langs) ===
+156:    "pass-through, with a standing loss modelled for two zones only.":
+158:        "genomströmning, med stilleståndsförlust modellerad endast för två zoner.",
+272:        "Haus: zwei Zonen",
+320:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+321:        "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf, mit Standverlust nur für zwei Zonen modelliert.",
+335:        "ein drosselndes Ventil, zwei Zonen und ein Fühler am Holzspeicher (oben oder unten)",
+337:        "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Estrich)",
+420:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+495:    "House: two zones": "Hus: to soner",
+519:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+520:        "Alt pumpen produserer når varmeavgiverne; tanken er en gjennomstrømning, med stillstandstap modellert bare for to soner.",
+532:        "en strupende ventil, to soner og en føler i vedkjeltanken (topp eller bunn)",
+534:        "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet plate)",
+595:    "House: two zones": "Hus: to zoner",
+619:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+620:        "Alt, hvad pumpen producerer, når varmeafgiverne; tanken er en gennemstrømning, med stilstandstab kun modelleret for to zoner.",
+632:        "en drosslende ventil, to zoner og en føler i brændekedeltanken (top eller bund)",
+634:        "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret plade)",
+801:            "pass-through, with a standing loss modelled for two zones only.",
+=== 14. en/sv:2000,2001,2097,2189,2193 ===
+  2000	              "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat.",
+  2001	              "internal_gains_learning_enabled": "People, cooking and appliances heat the house on a daily rhythm the flat constant cannot see. This learns a per-hour profile from dark-hour prediction errors, bounded between 0 and 3 times the configured value with no pull back toward it.",
+  2097	          "dhw_setpoint": "Read from the pump's DHW normal setpoint register (0194H), times 0.1, or from the chosen device's matching entity (such as Tuya).",
+  2193	      "freq_control_needs_modulating": "The compressor is declared on/off, or its planned levels are limited to what an on/off compressor can run, so it has no frequency to control. Keep the frequency mode on observe, or set Compressor runs below min power, under House and heating system, to modulating.",
+  2000	              "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma.",
+  2001	              "internal_gains_learning_enabled": "Människor, matlagning och apparater värmer huset i en dygnsrytm som den platta konstanten inte ser. Detta lär en timprofil ur mörkertimmarnas prognosfel, begränsad mellan 0 och 3 gånger det konfigurerade värdet utan återdragning mot det.",
+  2097	          "dhw_setpoint": "Läses från pumpens register för normalt varmvattenbörvärde (0194H) gånger 0,1, eller från den valda enhetens motsvarande entitet (t.ex. Tuya).",
+  2189	      "freq_control_needs_modulating": "Kompressorn är angiven som på/av, eller så är dess planerade nivåer begränsade till vad en på/av-kompressor kan köra, så det finns ingen frekvens att styra. Behåll frekvensläget observera, eller ange kompressorn som modulerande bland husets och värmesystemets inställningar.",
+=== 15. en/sv:1249, 2682, 2686 ===
+  1249	              "hybrid_source_cost_entity": "A sensor or number holding the cost per kWh of heat; while it is fresh it wins over the number above.",
+  2682	      "description": "The anti-legionella cycle tried to set {entity_id}, and Home Assistant refused the call, so the pump's own disinfection program may not be running when the plan expects it to. The write is retried on every update, and this notice clears itself as soon as one goes through. Check that the entity exists and is available, or set the disinfection switch mode back to observe."
+  2686	      "description": "The optimizer turned on {entity_id} for an anti-legionella cycle, and the heat pump switched it back off or did not accept it, twice in this cycle. Many pumps only accept their disinfection program while their operating mode makes hot water. Check the pump's operating mode during the cycle; the optimizer will try again at the next cycle."
+  1249	              "hybrid_source_cost_entity": "En sensor eller ett tal med kostnaden per kWh värme; så länge den är färsk gäller den före talet ovan.",
+  2682	      "description": "Legionellacykeln försökte ställa {entity_id}, men Home Assistant avvisade anropet, så pumpens eget desinfektionsprogram kanske inte körs när planen räknar med det. Skrivningen görs om vid varje uppdatering, och meddelandet försvinner av sig självt så snart en går igenom. Kontrollera att entiteten finns och är tillgänglig, eller ställ tillbaka desinfektionsbrytarens läge på observera."
+  2686	      "description": "Optimeraren slog på {entity_id} för en anti-legionella-cykel, och värmepumpen slog av den igen eller godtog den inte, två gånger i denna cykel. Många pumpar godtar bara sitt desinfektionsprogram medan driftläget producerar varmvatten. Kontrollera pumpens driftläge under cykeln; optimeraren försöker igen i nästa cykel."

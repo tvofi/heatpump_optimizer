@@ -1,0 +1,147 @@
+=== CHECK GitHub-style anchors (preserving em-dash/middot double hyphen) ===
+gh_broken_links=0
+=== CHECK docs/index.html local href/src ===
+index_html_missing_refs=73
+   (337, 'readme.html')
+   (351, 'README.md#heat-pump-cost-optimizer-for-home-assistant')
+   (352, 'README.md#heat-pump-cost-optimizer-for-home-assistant')
+   (353, 'DISCLAIMER.md#disclaimer')
+   (353, 'disclaimer.html')
+   (362, 'README.md#what-it-does')
+   (363, 'README.md#your-first-week')
+   (364, 'README.md#what-it-does')
+   (365, 'README.md#what-it-does')
+   (402, 'docs/how-it-works.md#the-planning-cycle')
+   (408, 'docs/how-it-works.md#the-planning-cycle')
+   (409, 'README.md#what-it-does')
+   (411, 'README.md#what-it-does')
+   (418, 'docs/how-it-works.md#the-planning-cycle')
+   (419, 'README.md#known-limitations')
+   (423, 'docs/how-it-works.md#the-planning-cycle')
+   (424, 'README.md#what-it-does')
+   (425, 'how-it-works.html')
+   (434, 'README.md#dashboard-card')
+   (436, 'README.md#dashboard-card')
+   (438, 'dashboard-card.html')
+   (443, 'README.md#heat-pump-cost-optimizer-for-home-assistant')
+   (454, 'dark')
+   (457, 'docs/dashboard-card.md#why-a-step-is-idle')
+   (461, 'dark')
+   (464, 'docs/dashboard-card.md#the-advisor-page')
+   (468, 'docs/dashboard-card.md#the-two-kinds-of-dashed-line')
+   (472, 'docs/configuration.md#hot-water')
+   (480, 'README.md#what-it-does')
+   (483, 'README.md#what-it-does')
+   (486, 'README.md#what-it-does')
+   (489, 'README.md#what-it-does')
+   (492, 'README.md#what-it-does')
+   (495, 'README.md#what-it-does')
+   (498, 'README.md#what-it-does')
+   (501, 'README.md#what-it-does')
+   (504, 'README.md#what-it-does')
+   (513, 'README.md#requirements')
+   (514, 'README.md#requirements')
+   (515, 'README.md#requirements')
+   (517, 'README.md#supported-heat-pumps-and-controls')
+   (542, 'README.md#home-assistant-marketplace-202611-and-later')
+   (549, 'README.md#hacs-before-202611')
+   (552, 'README.md#requirements')
+   (557, 'docs/setup.md#screen-1--price-source-and-weather')
+   (558, 'docs/setup.md#the-choice-how-to-finish')
+   (559, 'docs/setup.md#quick-setup-recommended')
+   (560, 'docs/setup.md#finish-setup-now')
+   (562, 'setup.html')
+   (564, 'README.md#your-first-week')
+   (575, 'README.md#known-limitations')
+   (576, 'README.md#known-limitations')
+   (577, 'README.md#known-limitations')
+   (578, 'README.md#known-limitations')
+   (579, 'README.md#known-limitations')
+   (580, 'README.md#known-limitations')
+   (582, 'DISCLAIMER.md#disclaimer')
+   (587, 'README.md#written-with-ai-and-what-that-costs')
+   (596, 'readme.html')
+   (597, 'README.md#documentation')
+   (599, 'how-it-works.html')
+   (600, 'configuration.html')
+   (601, 'setup.html')
+   (602, 'dashboard-card.html')
+   (603, 'automations.html')
+   (604, 'architecture.html')
+   (605, 'heat-curve.html')
+   (606, 'disclaimer.html')
+   (614, 'disclaimer.html')
+   (614, 'readme.html')
+   (616, 'README.md#acknowledgement')
+   (617, 'DISCLAIMER.md#disclaimer')
+   (618, 'DISCLAIMER.md#disclaimer')
+=== CHECK service names mentioned in docs/blueprints vs services.yaml ===
+services.yaml keys: ['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan']
+unknown_service_refs=1
+   ('README.md', 323, 'zip')
+=== CHECK JSON key breach/causes in sv.json ===
+2858-    },
+2859:    "plan_below_comfort_floor": {
+2860-      "title": "Planen låter huset falla under komfortgolvet",
+--
+2862-    },
+2863:    "plan_below_comfort_floor_idle_fuse": {
+2864-      "title": "Planen låter huset falla under komfortgolvet",
+--
+2866-    },
+2867:    "plan_below_comfort_floor_idle_silent_mode": {
+2868-      "title": "Planen låter huset falla under komfortgolvet",
+--
+2870-    },
+2871:    "plan_below_comfort_floor_idle_capacity": {
+2872-      "title": "Planen låter huset falla under komfortgolvet",
+--
+2874-    },
+2875:    "plan_below_comfort_floor_quiet_off": {
+2876-      "title": "Planen låter huset falla under komfortgolvet",
+--
+2882-    },
+2883:    "plan_below_hot_water_floor": {
+2884-      "title": "Planen låter varmvattnet falla under sitt minimum",
+--
+2886-    },
+2887:    "plan_below_hot_water_floor_idle_fuse": {
+2888-      "title": "Planen låter varmvattnet falla under sitt minimum",
+--
+2890-    },
+2891:    "plan_below_hot_water_floor_idle_silent_mode": {
+2892-      "title": "Planen låter varmvattnet falla under sitt minimum",
+--
+2894-    },
+2895:    "plan_below_hot_water_floor_idle_capacity": {
+2896-      "title": "Planen låter varmvattnet falla under sitt minimum",
+--
+2898-    },
+2899:    "plan_below_hot_water_floor_quiet_off": {
+2900-      "title": "Planen låter varmvattnet falla under sitt minimum",
+--
+=== CHECK idle-instead / not-startable in Python ===
+custom_components/heatpump_optimizer/pump_arbiter.py:1737:    # The ledger books a lapsed lease as the baseline it serves, but a dropped run (``_effective``) as planned: ``not-startable``.
+custom_components/heatpump_optimizer/duty_ledger.py:7:* ``delivered``, ``space-instead``, ``dhw-instead`` or ``idle-instead``;
+custom_components/heatpump_optimizer/duty_ledger.py:11:* ``not-startable``: a hot-water step left idle on a tank at or above the
+custom_components/heatpump_optimizer/duty_ledger.py:47:VERDICTS = ("delivered", "no-rise", "space-instead", "dhw-instead", "idle-instead", "not-startable",
+custom_components/heatpump_optimizer/duty_ledger.py:214:        return "not-startable"
+Binary file custom_components/heatpump_optimizer/__pycache__/duty_ledger.cpython-313.pyc matches
+custom_components/heatpump_optimizer/strings.json:1788:          "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge already under way at the current step is kept; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
+custom_components/heatpump_optimizer/strings.json:3083:          "idle-instead": "Idle instead",
+custom_components/heatpump_optimizer/strings.json:3084:          "not-startable": "Tank too warm to start",
+custom_components/heatpump_optimizer/translations/de.json:1788:          "dhw_hysteresis_entity": "Optional. Ein Sensor oder eine Zahl mit der eigenen Starthysterese der Pumpe für Warmwasser als Temperaturdifferenz in K (°C gilt unverändert, °F wird umgerechnet; 0 bis 20 K): Die Pumpe startet eine Ladung erst, wenn der Speicher unter dem Warmwasser-Sollwert minus diesem Wert liegt. Der Plan setzt dann keine Ladung auf einen wärmeren Speicher (eine Ladung, die im aktuellen Schritt bereits läuft, bleibt; eine Desinfektionsladung wird an der Desinfektionstemperatur gemessen), und das Funktionsprotokoll markiert einen Warmwasser-Leerlaufschritt auf so einem Speicher als not-startable statt idle-instead. Ein Warmwasser-Minimum über dieser Starttemperatur kann die Pumpe nicht halten und löst eine Warnung aus. Bleibt sie leer, unlesbar oder 0, gilt jede geplante Ladung als startend.",
+custom_components/heatpump_optimizer/translations/de.json:3083:          "idle-instead": "Stattdessen Leerlauf",
+custom_components/heatpump_optimizer/translations/de.json:3084:          "not-startable": "Speicher zu warm zum Start",
+custom_components/heatpump_optimizer/translations/fi.json:3083:          "idle-instead": "Joutotila sen sijaan",
+custom_components/heatpump_optimizer/translations/fi.json:3084:          "not-startable": "Varaaja liian lämmin käynnistykseen",
+custom_components/heatpump_optimizer/translations/en.json:1788:          "dhw_hysteresis_entity": "Optional. A sensor or number holding the pump's own hot water start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): the pump starts a charge only once the tank is below the hot water target minus this. The plan then places no charge on a tank warmer than that (a charge already under way at the current step is kept; a disinfection charge is judged against the disinfection temperature), and the duty ledger marks an idle hot water step on such a tank not-startable instead of idle-instead. A hot water minimum above that start temperature cannot be held by the pump and raises a warning. Left empty, unreadable or 0, every planned charge is taken to start.",
+custom_components/heatpump_optimizer/translations/en.json:3083:          "idle-instead": "Idle instead",
+custom_components/heatpump_optimizer/translations/en.json:3084:          "not-startable": "Tank too warm to start",
+custom_components/heatpump_optimizer/translations/da.json:3083:          "idle-instead": "Hvile i stedet",
+custom_components/heatpump_optimizer/translations/da.json:3084:          "not-startable": "Tanken er for varm til start",
+custom_components/heatpump_optimizer/translations/sv.json:1788:          "dhw_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för varmvatten som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): pumpen startar en laddning först när tanken ligger under varmvattenbörvärdet minus detta. Planen lägger då ingen laddning på en varmare tank (en laddning som redan pågår i det aktuella steget behålls; en desinfektionsladdning bedöms mot desinfektionstemperaturen), och pumploggen märker ett vilande varmvattensteg på en sådan tank not-startable i stället för idle-instead. Ett varmvattenminimum över den starttemperaturen kan pumpen inte hålla och ger en varning. Lämnas fältet tomt, oläsbart eller 0 antas varje planerad laddning starta.",
+custom_components/heatpump_optimizer/translations/sv.json:3083:          "idle-instead": "Vila i stället",
+custom_components/heatpump_optimizer/translations/sv.json:3084:          "not-startable": "Tanken för varm för start",
+custom_components/heatpump_optimizer/translations/nb.json:3083:          "idle-instead": "Hvile i stedet",
+custom_components/heatpump_optimizer/translations/nb.json:3084:          "not-startable": "Tanken er for varm til å starte",

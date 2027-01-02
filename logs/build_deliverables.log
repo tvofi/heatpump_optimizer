@@ -1,0 +1,5 @@
+command: python3 build_deliverables.py
+rc=0
+total=2120
+by_verdict={'excluded': 134, 'false': 27, 'mismatch': 232, 'stale': 8, 'true': 1670, 'unverified': 49}
+by_group={'R12-TEXT-product-strings': 1264, 'R13-TEXT-DOCS': 856}

@@ -1,0 +1,78 @@
+=== README.md:792 ===
+   790	
+   791	16 services are registered under the `heatpump_optimizer` domain. Field-level
+   792	detail for each — including all 31 fields of `set_thermal_parameters` — is in
+   793	[docs/configuration.md](./docs/configuration.md). Worked automation examples — an
+   794	EV charger following the Cost Power Headroom sensor, mode switching on price — are in
+   795	[docs/automations.md](./docs/automations.md).
+services.yaml set_thermal_parameters total=32 excl_entry_id=31
+=== process_plant.py:215-242 ===
+   215	def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
+   216	    """The hot water tank, and the diverter a separate one is charged through."""
+   217	    separate = not p.one_store
+   218	    answered = separate and config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
+   219	    has_vvc = bool(config.get(CONF_VVC_PUMP_ENTITY))
+   220	    recirc = ("recirc_in",) if has_vvc else ()
+   221	    if separate:
+   222	        b.part("diverter", "diverter", ("ab", "a", "b"))
+   223	    b.part(
+   224	        "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out", *recirc),
+   225	        variant="separate" if separate else _combi_type(config),
+   226	        # apply_topology's stored answer; unanswered, the typical coil, and says so.
+   227	        exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
+   228	        typical=separate and not answered,
+   229	        wood_coil=p.dhw_coil_active,
+   230	        volume_l=p.dhw_tank_volume,
+   231	    )
+   232	    if has_vvc:
+   233	        b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
+   234	
+   235	
+   236	def _drawn_zones(b: _Builder) -> list[str]:
+   237	    return list(dict.fromkeys(dst for _, dst in b.edges if is_zone_place(dst)))
+   238	
+   239	
+   240	def _room_host(b: _Builder, zone: str) -> str:
+   241	    """The zone a room's own heat source is drawn in: the one every source
+   242	    names, by its group or as the lower floor, which is the second zone; else the first."""
+=== topology.py standing-loss lines ===
+156:    "pass-through, with a standing loss modelled for two zones only.":
+158:        "genomströmning, med stilleståndsförlust modellerad endast för två zoner.",
+272:        "Haus: zwei Zonen",
+320:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+321:        "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf, mit Standverlust nur für zwei Zonen modelliert.",
+335:        "ein drosselndes Ventil, zwei Zonen und ein Fühler am Holzspeicher (oben oder unten)",
+337:        "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Estrich)",
+420:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+495:    "House: two zones": "Hus: to soner",
+519:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+520:        "Alt pumpen produserer når varmeavgiverne; tanken er en gjennomstrømning, med stillstandstap modellert bare for to soner.",
+532:        "en strupende ventil, to soner og en føler i vedkjeltanken (topp eller bunn)",
+534:        "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet plate)",
+595:    "House: two zones": "Hus: to zoner",
+619:    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+620:        "Alt, hvad pumpen producerer, når varmeafgiverne; tanken er en gennemstrømning, med stilstandstab kun modelleret for to zoner.",
+632:        "en drosslende ventil, to zoner og en føler i brændekedeltanken (top eller bund)",
+634:        "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret plade)",
+801:            "pass-through, with a standing loss modelled for two zones only.",
+=== docs/configuration.md:2174-2179 ===
+  2174	does. `status` reports how many cycles it holds and how large it is, and that
+  2175	report is the service response. The collection also stops itself after seven
+  2176	days. However it ends, five self-tests then run once in the background, read
+  2177	only and within 15 minutes together: the stored documents against their
+  2178	declared domains, the accuracy monitor re-derived from its store, one what-if
+  2179	solve with no change, the inputs' missing and unchanged readings, and the price
+=== debugger.py:950-962 ===
+   950	            return store_report(stores)
+   951	
+   952	        tests = await run_self_tests([
+   953	            ("stores", read_stores),
+   954	            ("accuracy", lambda: accuracy_report(
+   955	                stores.get(accuracy_key, (None, None))[1], coordinator.accuracy)),
+   956	            ("solver", lambda: _solver_smoke(coordinator, rows)),
+   957	            ("sensors", lambda: sensor_sanity(rows, coordinator.data)),
+   958	            ("setup", partial(setup_history.async_report, self._hass, self._entry_id)),
+   959	            ("feeds", lambda: feed_health(rows, streak)),
+   960	        ], SELF_TEST_BUDGET.total_seconds())
+   961	        # Unless the collection restarted meanwhile:
+   962	        if self.final and self.started_at == started_at:
