@@ -83395,7 +83395,7 @@ import json as _frs_json  # noqa: E402
 from pathlib import Path as _frs_Path  # noqa: E402
 
 from harness import FakeEntry as _frs_Entry  # noqa: E402
-from heatpump_optimizer import notifier as _frs_mod  # noqa: E402
+from heatpump_optimizer import issues as _frs_mod  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_FLOOR_RETURN_TEMP_ENTITY as _FRS_KEY,
 )

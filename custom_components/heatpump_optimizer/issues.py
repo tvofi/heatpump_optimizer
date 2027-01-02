@@ -1,6 +1,6 @@
 """The repair-notice writer: the one place a notice is raised or cleared.
 
-It imports only ``const``, ``plan_breach`` and ``solve_gate``, all pure. So a module that raises a notice -- the
+It imports only ``const``, ``drift``, ``plan_breach`` and ``solve_gate``, all pure. So a module that raises a notice -- the
 store boundary, the legionella guard, the notifier, the pump-duty arbiter --
 does not inherit the set-point consistency check's own imports (the quiet
 windows and, through them, the solver).
@@ -13,19 +13,25 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.util import dt as dt_util
 
 from . import plan_breach
 from .const import (
     COMBI_STORE_UNASKED,
+    CONF_FLOOR_RETURN_TEMP_ENTITY,
     DOMAIN,
     ISSUE_COMBI_STORE_LAYERED,
     MODE_AUTO,
     MODE_ECONOMY,
 )
+from .drift import utc_elapsed_seconds
 from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from .coordinator import HeatPumpOptimizerConfigEntry
+    from .payload import InputProblem, Payload
     from .setpoint_check import Finding
 
 # Manifest ``documentation`` — the URL every repair notice links to (#558 F2).
@@ -178,6 +184,62 @@ def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any
         set_issue(
             hass, issue, key is not None, translation_key=key, entry_id=entry.entry_id,
             placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
+        )
+
+
+ISSUE_FLOOR_RETURN_SILENT = "floor_return_silent"
+#: How long a configured floor-return sensor may give nothing before the
+#: repair: past a restart's or a brief outage's gap, short of a day of slab
+#: estimate the owner never heard about.
+FLOOR_RETURN_SILENT_MINUTES = 60.0
+
+
+def floor_return_silence(
+    problems: list[InputProblem], since: datetime | None, now: datetime
+) -> tuple[datetime | None, dict[str, str] | None]:
+    """When the silence began, and the repair's placeholders once it has lasted.
+
+    ``problems`` lists only configured inputs that gave no usable value, so
+    an unconfigured slot and a live sensor both read as no silence, and any
+    usable reading restarts the period.
+    """
+    problem = next(
+        (p for p in problems if p.get("input") == CONF_FLOOR_RETURN_TEMP_ENTITY),
+        None,
+    )
+    if problem is None:
+        return None, None
+    since = since or now
+    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
+        return since, None
+    return since, {
+        "entity_id": str(problem.get("entity_id") or ""),
+        "minutes": f"{FLOOR_RETURN_SILENT_MINUTES:.0f}",
+    }
+
+
+class FloorReturnWatch:
+    """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
+
+    def __init__(self, hass: Any, entry_id: str | None = None) -> None:
+        self._hass = hass
+        self._entry_id = entry_id
+        self._since: datetime | None = None
+
+    def handle(self, data: Payload, now: datetime | None = None) -> None:
+        """One payload, read at ``now`` (the wall clock unless a test passes one)."""
+        problems = data.get("input_problems")
+        if problems is None:
+            return
+        self._since, found = floor_return_silence(
+            problems, self._since, now or dt_util.utcnow()
+        )
+        if found is None and self._since is not None:
+            keep(self._hass, ISSUE_FLOOR_RETURN_SILENT, self._entry_id)  # silent, for how long this load cannot say
+            return
+        set_issue(
+            self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
+            placeholders=found, entry_id=self._entry_id,
         )
 
 

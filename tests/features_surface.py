@@ -10946,8 +10946,8 @@ R.check(
     f"en={_rss_en} sv={_rss_sv}",
 )
 
-R.section("notifier.floor_return_silence: the silent-minutes boundary (R12-SEAM-kernel-time)")
-from heatpump_optimizer import notifier as _kt_not_mod  # noqa: E402
+R.section("issues.floor_return_silence: the silent-minutes boundary (R12-SEAM-kernel-time)")
+from heatpump_optimizer import issues as _kt_not_mod  # noqa: E402
 _kt_n_t0 = datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc)
 _kt_n_probs = [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}]
 _, _kt_n_at = _kt_not_mod.floor_return_silence(
@@ -10957,7 +10957,7 @@ _, _kt_n_in = _kt_not_mod.floor_return_silence(
     _kt_n_probs, _kt_n_t0, _kt_n_t0 + timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES, seconds=-1),
 )
 R.check(
-    "R12-SEAM-kernel-time notifier floor_return_silence boundary",
+    "R12-SEAM-kernel-time issues floor_return_silence boundary",
     _kt_n_at is not None and _kt_n_in is None,
     f"at={_kt_n_at!r} in={_kt_n_in!r}",
 )
@@ -13255,7 +13255,7 @@ def _sf_kept_by():
         return step
 
     def floor(hass):
-        watch = _sf_notifier.FloorReturnWatch(hass, "k")
+        watch = _sf_issues.FloorReturnWatch(hass, "k")
         silent = [{"input": "floor_return_temp_entity", "entity_id": "sensor.f", "problem": "unavailable"}]
         return lambda good: watch.handle({"input_problems": [] if good else silent})
 

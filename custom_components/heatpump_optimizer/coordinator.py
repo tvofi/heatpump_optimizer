@@ -316,7 +316,6 @@ from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import FreezeRecord, learner_progress_view
 from . import pump_schedule
-from .notifier import FloorReturnWatch
 from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
 from .wood_fuel import (
     WOOD_SOURCE,
@@ -2982,7 +2981,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # modelled lower zone, a contradictory band): raised once per
         # offending value, cleared unconditionally (issues.ConfigNotices).
         self._config_notices = issues.ConfigNotices(entry.entry_id)
-        self._floor_return = FloorReturnWatch(hass, entry.entry_id)
+        self._floor_return = issues.FloorReturnWatch(hass, entry.entry_id)
         self._fuse = FuseWatch()
         self._ledger = MonthlyLedger()
         self._ledger_store: LedgerStore[dict[str, Any]] = LedgerStore(
