@@ -3,7 +3,8 @@
 Command (root of a tree with prototype.patch): PYTHONPATH=tests:tests/hastub python3 spike/handback.py --hours 48 --seeds 2
 Arms: always (the pump plans all of it, the option ignored: today), none (no memory), finish (the pump ends the charge it
 began), rise (the source is trusted again once the tank rises 3 K with no hot water from the pump), latch (the prototype,
-hybrid_source.fall_after: the same rise, but from a turning point above the minimum after a charge of the pump).
+hybrid_source.fall_after: the same rise, but from a turning point above the minimum after a charge of the pump),
+latch@N (that rule with a rise of N K), window (that rule, the minimum asked only inside the use windows).
 Sources: ok (50 to 60 C), out (stops at hour 4), back (out from hour 4 to 28), low (42 to 55 C: starts under the 45 C minimum),
 weak (3 kW, 48 to 56 C).
 Metrics: the pump's hot-water kWh, SEK and starts; K h of tank under the minimum inside the use windows; lowest tank; source kWh.
@@ -58,6 +59,11 @@ def house(windows, out_c):
 
 def record_after(arm, rec, tank, short, pump):
     """The arms the design refuses, and the prototype's own; None: the source is trusted."""
+    if "@" in arm:  # latch@6: the prototype's rule with another rise, K
+        hs.SEEN_RISE_K = float(arm.split("@")[1])
+        return hs.fall_after(rec, tank, short, pump)
+    if arm == "window":
+        return hs.fall_after(rec, tank, short, pump)
     if arm == "latch":
         return hs.fall_after(rec, tank, short, pump)
     if arm == "none":
@@ -67,20 +73,20 @@ def record_after(arm, rec, tank, short, pump):
     return None if arm == "finish" or rec is None or tank - rec >= 3.0 else min(rec, tank)
 
 
-def life(arm, source, seed, hours, windows, out_c, every):
+def life(arm, source, seed, hours, windows, out_c, every, note=1):
     p, cfg, st = house(windows, out_c)
     price, outdoor = series(seed, out_c, hours * 4 + 96)
     on_c, off_c, gaps, source_kw = SOURCES[source]
     plant, c = ThermalModel(p), p.dhw_store.capacity_kwh_per_c
     use = draws(seed, hours // 24 + 2, p.dhw_draw_power * 24.0)
-    firing, pump, lowest, held, age, plan = False, False, None, None, 0, None
+    firing, pump, lowest, held, age, plan, charged, now_held = False, False, None, None, 0, None, False, False
     log, solves, cpu = [], 0, 0.0
     for k in range(hours * 4):
         tank = round(st.dhw_temperature * 2) / 2
-        if arm == "always":
-            now_held = False
-        else:
-            lowest = record_after(arm, lowest, tank, store_short_of_tap(p, tank), pump)
+        charged = charged or pump
+        in_use = (not windows) or 6.0 <= (k / 4) % 24 < 9.0 or 17.0 <= (k / 4) % 24 < 23.0
+        if arm != "always" and k % note == 0:
+            lowest, charged = record_after(arm, lowest, tank, store_short_of_tap(p, tank) and (in_use or arm != "window"), charged), False
             now_held = lowest is None
         if plan is None or now_held != held or age >= every:
             q = replace(p, **hs.HELD_TANK) if now_held else p
@@ -119,12 +125,12 @@ def life(arm, source, seed, hours, windows, out_c, every):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--arms", default="always,none,finish,rise,latch"); a.add_argument("--sources", default="ok,weak,out,back,low")
     a.add_argument("--hours", type=int, default=48); a.add_argument("--seeds", type=int, default=1); a.add_argument("--windows", default="day,set")
-    a.add_argument("--out", type=float, default=8.0); a.add_argument("--every", type=int, default=2)
+    a.add_argument("--out", type=float, default=8.0); a.add_argument("--every", type=int, default=2); a.add_argument("--note", type=int, default=1, help="steps between two readings of the record")
     a = a.parse_args()
     for win in a.windows.split(","):
         for src in a.sources.split(","):
             for arm in a.arms.split(","):
-                rows = [life(arm, src, s, a.hours, win == "set", a.out, a.every) for s in range(a.seeds)]
+                rows = [life(arm, src, s, a.hours, win == "set", a.out, a.every, a.note) for s in range(a.seeds)]
                 print(f"{win:4s} {src:5s} {arm:7s} " + " ".join(f"{k}={np.mean([r[k] for r in rows]) if k != 'low' else min(r[k] for r in rows):.2f}" for k in rows[0]), flush=True)
 
 

@@ -2,7 +2,7 @@
 
 Base: `ec1084575a6c` (head of `handoff-wip/r13-hot-water-step-wip`). Group entry: `plan/r13`, ADR-R13-005. R13-SEAM-STEP-PASS has no branch yet: section 7
 says what to re-read. `spike/` holds the prototype, its probes and every measurement; it never merges.
-Findings: #5164 (D17-s1-01), #5170 (D8-s1-03). Both reproduce on the base. Numbers marked `(..)` are still running.
+Findings: #5164 (D17-s1-01), #5170 (D8-s1-03). Both reproduce on the base. `(..)`: still running.
 
 ## 1. Who owns which fact
 
@@ -23,9 +23,9 @@ One seam, hot water. The arbiter and the solve are readers.
    hot-water tank of its own whose sensor reads; the tank is at or above the hot-water minimum; it is not handed back. Else No with one code: `not_asked`, `no_hot_water`,
    today's availability codes, `shared_tank`, `tank_unread`, `tank_short`, `handed_back`.
 2. **Hand-back.** A tank below the minimum is the pump's from the next solve on, with today's whole plan. The source is trusted again when the tank, charged by the pump since, has
-   cooled, turned above the minimum and risen 3 K with no hot water from the pump. Kept in memory: after a restart the source is trusted until the tank falls short once.
+   cooled, turned above the minimum and risen 3 K with no hot water from the pump since the reading before. In memory only: after a restart the source is trusted until the tank falls short once.
 3. **One application.** `_solve_hubs` in `coordinator.py` adds `HELD_TANK` to the solve's parameters on Yes: no use, no learned target or margin, no standing loss. The planner, the
-   tank curve, the what-if and the comparison without the optimizer (zero hot water on both sides) follow from that one line. A due disinfection cycle is still planned.
+   tank curve, the what-if and the comparison without the optimizer (no hot water on either side) follow from that one line. A due disinfection cycle is still planned.
 4. **The arbiter** gets the answer as `ArbiterInputs.source_heats_tank` and reads it in the two places where it decides beside the plan. `_idle_row`: an idle step holds the tank's
    set-point at its gate; today it writes the full set-point, and a pump without a supply switch then starts on its own thermostat. `_sweep_tank_cold`: a flow sweep does not stop for that tank.
 5. **Shown** while the option is on: `makes_hot_water` and `hot_water_reason` on the source's sensor, and one log line a change. `_dhw_setpoint_sweep` gives no advice on Yes.
@@ -33,7 +33,7 @@ One seam, hot water. The arbiter and the solve are readers.
 
 ```mermaid
 sequenceDiagram
-  coordinator->>hybrid_source: note_tank (availability, tank, pump charging)
+  coordinator->>hybrid_source: note_tank (season switch, tank, pump charging)
   Note over hybrid_source: Yes, or No with a reason
   coordinator->>hybrid_source: tank_fields, into the solve's parameters
   pump_arbiter->>coordinator: arbiter_inputs, with the same answer
@@ -43,12 +43,12 @@ Rules added, each with its general reason. **The need is the minimum at every ho
 cheap hours. **Proof above the minimum**: a source whose thermostat starts below the minimum cannot hold it, so a rise from there proves nothing. **3 K**: over a probe's settling after
 a draw, under a thermostat's band. Ablations: section 4, second table.
 
-Invariants: with the option off, or any No, solve, rows and payload are today's bits (the two new keys aside); no setting, service or store key changes; nothing is planned or written from the season switch alone.
+Invariants: with the option off, or any No, solve, rows and payload are today's bits (the two new keys aside); no setting, service or store key changes; the season switch alone plans and writes nothing.
 
 ## 3. What goes
 
-The second reading of the season switch in `_solve_record` (`forecast` takes `Observed.reading`); the no-use literal in `away.py`, which becomes the shared constant; parameter `current_state`
-of `wood_fuel_from_parts`; the option's text that the source heats the water whenever it is available.
+`_reading_reason`, a second copy of `_reason` in `hybrid_source.py`; the second reading of the season switch in `_solve_record` (`forecast` takes `Observed.reading`); the no-use literal in `away.py`,
+which becomes the shared constant; parameter `current_state` of `wood_fuel_from_parts`; the option's text that the source heats the water whenever it is available.
 
 ## 4. Measured on the prototype
 
@@ -57,31 +57,34 @@ of `wood_fuel_from_parts`; the option's text that the source heats the water whe
 | #5164, pump's hot water a day at tank 45, 50, 54 C, kWh | 5.21, 4.64, 4.10 | 0, 0, 0 |
 | same, tank 41 C (the finding's main arm) and 35 C | 5.58, 6.16 | 5.58, 6.16 |
 | same, option off; source unavailable | 5.58; 5.52 | 5.58; 5.52 |
-| #5170, wood houses that read "none" with both probes at 24 C, of 16 (..) | | |
+| #5170, wood houses that read "none" with both probes at 24 C (..) | | |
 
 The finding's main arm holds the tank at 41 C, under its 45 C minimum, so it stays the pump's by the brief; the arms above the minimum are the ones that move.
 
-Driven tank, per day, mean of 48 h (`spike/handback.py`): a source of 12 kW (weak: 3 kW), its thermostat from 50 to 60 C (weak 48 to 56, low 42 to 55); out: it stops at hour 4; back: it returns at hour 28.
+Driven tank (`spike/handback.py`), 48 h, figures per day. Thermostat 50 to 60 C, 12 kW; weak: 48 to 56, 3 kW; low: 42 to 55; out: stops at hour 4; back: returns at hour 28.
 
-| source | pump kWh: today, design | K h under 45 C in the windows: today, design | the same: no memory, finish the charge, any rise |
+| source | pump kWh: today, design | K h under 45 C in the use windows: today, design | the same with: no memory; finish the charge; any rise |
 |---|---|---|---|
-| ok | 0.64, (..) | 0.00, (..) | 0.00, 0.00, 0.00 |
-| weak | 2.42, (..) | 0.60, (..) | 0.13, 0.13, 0.13 |
-| out | 4.50, (..) | 3.86, (..) | 6.90, 4.78, 4.27 |
-| back | 2.86, (..) | 0.41, (..) | 2.71, 1.24, 0.82 |
-| low | 3.15, (..) | 0.78, (..) | 1.00, 1.36, 2.11 |
+| ok | 0.64, 0 | 0, 0 | 0; 0; 0 |
+| weak | 2.42, 0.30 | 0.60, 0.13 | 0.13; 0.13; 0.13 |
+| out | 4.50, 4.39 | 3.86, 4.27 | 6.90; 4.78; 4.27 |
+| back | 2.86, 2.60 | 0.41, 0.82 | 2.71; 1.24; 0.82 |
+| low | 3.15, 3.00 | 0.78, 1.18 | 1.00; 1.36; 2.11 |
 
-Idle step, tank 52 C held by the source, six pairs of mode and supply switch (`spike/idle.py`): today the full 55 C in four, the three without a supply switch among them; now the 30 C gate in all six. With the option off or the source unavailable: same rows.
-
-Kinds of house (`spike/kinds.py`) (..)
+- What is left over today is one fall to the minimum, 0.8 to 0.9 K h once: over four days low is 0.72 against 0.50 a day, back 0.41 against 0.21. Readings half an hour apart give the same.
+- **A due cycle** (`spike/due.py`), tank 50 C: held, the plan is the cycle alone, 1.14 kWh in the first two steps, tank 60 C; not due, 0 kWh. The comparison drops its hot water, 34.71 to 26.51 SEK.
+- **Idle step** (`spike/idle.py`), tank 52 C held, three modes with and without a supply switch: today the full 55 C in four of six, all three without the switch; now the 30 C gate in six. Option off or source unavailable: same rows.
+- **The real coordinator through a fall and a return** (`spike/track.py`) (..)
+- **Kinds of house** (`spike/kinds.py`) (..)
 
 ## 5. Refused
 
 - **`dhw_enabled` off for the solve** (the finding's perturbation): it also drops the minimum, the disinfection cycle and the tank's curve.
 - **Blocking hot water like a mode that cannot make it** (`dhw_blocked`): it zeroes the due cycle as well and reports a tank nobody can heat.
 - **The two-hour suppression of `external_heat_active`**: it moves the charge, it does not take it away, and the comparison keeps its cost.
-- **Believing the season switch**: a boiler that is out leaves the tank cold. **No memory, or only finishing the charge**: the table's last column.
+- **Believing the season switch**: a boiler that is out leaves the tank cold. **No memory, finishing the charge, any rise**: the table's last column.
 - **Lowering only the minimum**: draws and standing loss stay in the plan, so it still charges in cheap hours, and the comparison still claims a saving.
+- **Leaving the hot water in the comparison**, as the ruling of 4 November does for the wood coil: there the saving pays for the wood; the source's fuel for hot water is booked nowhere, so its whole cost would read as money saved.
 - **Filling `state.wood_tank_temperature` on every wood house**: the solve would count that heat twice, once as free heat and once as a store.
 - **Storing the hand-back record**: it saves one fall to the minimum a restart and costs a store key and a migration.
 
@@ -92,7 +95,7 @@ Kinds of house (`spike/kinds.py`) (..)
 | kind of house | behaviour |
 |---|---|
 | option off, no second source, no hot water, two tanks or no valve (not offered) | same bits |
-| one or two zones, own tank, tank read, source available | the source's while the tank is at its minimum |
+| one or two zones, own tank, tank read, source available, with or without a room sensor | the source's while the tank is at its minimum |
 | no tank sensor, or a stale one; season switch off, unavailable, unknown | the pump's, same bits |
 | no season switch mapped | always available; the tank decides |
 | combi tank | the option takes no duty: one store holds room heat and hot water |
@@ -112,12 +115,12 @@ Kinds of house (`spike/kinds.py`) (..)
 1. `tests/features_model.py`: a cooling rate of exactly 0 loses nothing (today clipped to 0.05); null: 0.05 and above, same bits. Then the constant shared with `away.py`.
 2. `tests/features_model.py`: the answer's table, one row a code; the hand-back as a track of readings for the sources ok, out, back and low. Pure, no solve.
 3. `tests/features_dhw.py`: a solve with the tank at 50 C has no hot water and a comparison without any; at 44 C today's plan; a due cycle is planned in both. Then `note_tank` and the line in `_solve_hubs`.
-4. `tests/pump_duty.py`: the idle row without a supply switch, and the sweep. Then the two readers.
+4. `tests/features_actuation.py`: the idle row without a supply switch, and the sweep. Then the two readers.
 5. The payload keys, the option's text with its six translations, `docs/configuration.md`, `tests/golden/config_flow.json`.
 
 No plan golden moves: none has the option on. Mutation targets: each clause of the answer, the two clauses of the hand-back, both arbiter reads. Structure and score (..)
 
-Order: after R13-HOT-WATER-STEP and R13-SEAM-STEP-PASS, and last in `dhw_planner.py` (not touched), `topology.py` (not touched), `optimizer.py` (not touched), `sensor.py`; before R13-NZONE-ACTUATION in `coordinator.py` and `pump_arbiter.py`.
+Order: after R13-HOT-WATER-STEP and R13-SEAM-STEP-PASS, last in `sensor.py`, before R13-NZONE-ACTUATION in `coordinator.py` and `pump_arbiter.py`. `dhw_planner.py`, `optimizer.py` and `topology.py` stay untouched.
 Needed from the groups beside it:
 - R13-SEAM-STEP-PASS: the answer is a live reading, so it stays on the pass's inputs, not in the record of what the house can do.
 - R13-SEAM-READINGS and R13-STEP-INPUT: `note_tank` takes the cycle's own tank and season-switch readings, after the pump's signals are read and before the solve; the prototype calls it at the head of `_solve_record`.
