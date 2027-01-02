@@ -13306,8 +13306,15 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
                         return
                 await orig_call(domain, service, data, **kw)
                 if auto_flip and data.get("entity_id") == sw and service in ("turn_on", "turn_off"):
-                    hass.states.set(sw, FakeState("on" if service == "turn_on" else "off",
-                                                  last_updated=_ca_dt.now()))
+                    old_st = hass.states.get(sw)
+                    new_st = FakeState("on" if service == "turn_on" else "off", last_updated=_ca_dt.now())
+                    new_st.context = Context()
+                    hass.states.set(sw, new_st)
+                    for ids, action in list(getattr(hass, "state_listeners", [])):
+                        if sw in ids:
+                            res = action(SimpleNamespace(data={"entity_id": sw, "old_state": old_st, "new_state": new_st}))
+                            if _asyncio.iscoroutine(res):
+                                await res
             hass.services.async_call = _hook
             orig_create = hass.async_create_task
             def _create_task(coro, name=None, eager_start=True):
@@ -13417,6 +13424,13 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=50))
                 await _ss_set(hass5, sw, "on", ctx=Context(user_id=None), at=_ca_dt.now())
                 drop_timer = _hl_or.consumer_state(entry5, _ss_ps.SUPPLY).get("timer", {})
+                # Also verify _last_off returns None between came_on and async_disarm finishing
+                _ss_ps._state(entry5).sent_off = _R11AR_T0
+                _ss_ps._state(entry5).returned = True
+                await _hl_or.async_arm(hass5, entry5, cfg5, _ss_ps.SUPPLY)
+                await _hl_or.landed(entry5, _ss_ps.SUPPLY, 0.0, last_off=_R11AR_T0)
+                _ss_ps._state(entry5).sent_off = None
+                returned_guard_ok = _ss_ps._last_off(entry5) is None
             finally:
                 await _rb_unload(_rb_integ, hass5, entry5)
             # 60-day expiry and entity/N change
@@ -13429,8 +13443,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             out["S7_proof_and_owed"] = (
                 owed_after_return is True and bool(proof.get("held_past")) and not proof.get("not_back")
                 and not btn_owed and btn_came is None
-                and other_twice and not_back and repeat_failed and not drop_timer.get("other_min") and not drop_timer.get("came") and exp_ok,
-                str((owed_after_return, proof, btn_owed, btn_came, other_twice, not_back, repeat_failed, drop_timer, exp_ok)),
+                and other_twice and not_back and repeat_failed and not drop_timer.get("other_min") and not drop_timer.get("came")
+                and returned_guard_ok and exp_ok,
+                str((owed_after_return, proof, btn_owed, btn_came, other_twice, not_back, repeat_failed, drop_timer, returned_guard_ok, exp_ok)),
             )
         finally:
             await _rb_unload(_rb_integ, hass, entry)
@@ -13497,7 +13512,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
         finally:
             await _rb_unload(_rb_integ, hass, entry)
 
-        # S5: lent not ended, 10 s timeout on hanging mode call, refused off lends once over 3 h and next renewal lends
+        # S5: lent not ended, 10 s timeout on hanging mode call and held lock, refused off lends once over 3 h and next renewal lends
         s5_ctl = {"refuse_off": False, "hang_mode": False}
         async def _s5_hook(_hass, domain, service, data):
             if domain == "select" and service == "select_option" and s5_ctl["hang_mode"]:
@@ -13517,7 +13532,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_dhw_setpoint")
             await _hl_or.landed(entry, "pump_arbiter_dhw_setpoint", 55.0)
             hass.states.set("number.dhw_set", FakeState("55", unit="°C", attributes={"min": 30, "max": 65, "step": 1}))
-            # Refuse off for 3 hours (12 tries): lend happens ONCE
+            # Refuse off for 3 hours (12 tries): lend happens ONCE, BEFORE switch.turn_off
             calls.clear()
             s5_ctl["refuse_off"] = True
             for i in range(12):
@@ -13526,6 +13541,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             space_writes_refused = sum(1 for c in calls if c[3].get("entity_id") == "number.water_set")
             mode_writes_refused = sum(1 for c in calls if c[3].get("entity_id") == "select.pump_mode")
             dhw_writes_refused = sum(1 for c in calls if c[3].get("entity_id") == "number.dhw_set")
+            lend_idxs = [i for i, c in enumerate(calls) if c[3].get("entity_id") in ("select.pump_mode", "number.water_set", "number.dhw_set")]
+            off_idxs = [i for i, c in enumerate(calls) if c[3].get("entity_id") == sw and c[2] == "turn_off"]
+            lend_before_off = bool(lend_idxs and off_idxs and max(lend_idxs) < min(off_idxs))
             held_or = await _hl_or._armed_record(hass, entry)
             kept_after_lend = (
                 "pump_arbiter_space" in held_or.armed and held_or.armed["pump_arbiter_space"].before == 45.0
@@ -13561,18 +13579,35 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
                 _ss_ps.LEND_TIMEOUT_S = orig_timeout
             off_after_hang = any(c[3].get("entity_id") == sw and c[2] == "turn_off" for c in calls)
             lend_after_hang = _hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("lend", {})
+            # Held arbiter lock also times out and off STILL goes with lend recorded false
+            s5_ctl["hang_mode"] = False
+            hass.states.set(sw, FakeState("on", last_updated=_ca_dt.now()))
+            hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
+            calls.clear()
+            _ss_ps.LEND_TIMEOUT_S = 0.05
+            async with _ca_pa.state_for(coord).lock:
+                try:
+                    await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+                finally:
+                    _ss_ps.LEND_TIMEOUT_S = orig_timeout
+            off_after_lock = any(c[3].get("entity_id") == sw and c[2] == "turn_off" for c in calls)
+            lend_after_lock = _hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("lend", {})
+            lock_ok = off_after_lock and lend_after_lock.get("pump_arbiter_mode") is False and not any(
+                c[3].get("entity_id") == "select.pump_mode" for c in calls)
             out["S5_lend_timeout_bare_retry"] = (
                 space_writes_refused == 1 and mode_writes_refused == 1 and dhw_writes_refused == 1
-                and kept_after_lend and not lend_after_bare
+                and lend_before_off and kept_after_lend and not lend_after_bare
                 and renewal_lent_mode and renewal_lent_space
-                and off_after_hang and lend_after_hang.get("pump_arbiter_mode") is False,
-                str((space_writes_refused, mode_writes_refused, dhw_writes_refused, kept_after_lend,
-                     lend_after_bare, renewal_lent_mode, renewal_lent_space, off_after_hang, lend_after_hang)),
+                and off_after_hang and lend_after_hang.get("pump_arbiter_mode") is False
+                and lock_ok,
+                str((space_writes_refused, mode_writes_refused, dhw_writes_refused, lend_before_off, kept_after_lend,
+                     lend_after_bare, renewal_lent_mode, renewal_lent_space, off_after_hang, lend_after_hang, lock_ok, lend_after_lock)),
             )
         finally:
             await _rb_unload(_rb_integ, hass, entry)
 
-        # S8: DST fall-back and spring-forward nights use UTC elapsed seconds
+        # S8: DST fall-back and spring-forward nights use UTC elapsed seconds; backward clock rejected
         sthlm = ZoneInfo("Europe/Stockholm")
         autumn_off = datetime(2026, 10, 25, 1, 30, tzinfo=sthlm)  # 00:30Z -> 02:30+01 is 120 real min, 60 wall min
         spring_off = datetime(2026, 3, 29, 1, 30, tzinfo=sthlm)   # 00:30Z -> 03:30+02 is 60 real min, 120 wall min
@@ -13586,7 +13621,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             aut_15 = _ss_ps.off_again(entry, cfg, datetime(2026, 10, 25, 1, 45, tzinfo=sthlm))
             aut_75 = _ss_ps.off_again(entry, cfg, datetime(2026, 10, 25, 1, 45, tzinfo=sthlm, fold=1))
             aut_14 = _ss_ps.off_again(entry, cfg, datetime(2026, 10, 25, 1, 44, tzinfo=sthlm))
-            # Spring: 01:30+01 = 00:30Z; 03:00+02 = 01:00Z = 30 real min (90 wall min!) -> must NOT say not_back
+            # Spring: 01:30+01 = 00:30Z; 03:00+02 = 01:00Z = 30 real min (wall 90) -> must NOT say not_back
             _ca_dt.freeze(spring_off)
             await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
             hass.states.set(sw, FakeState("on", last_updated=spring_off))
@@ -13596,9 +13631,10 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             spr_30_again = _ss_ps.off_again(entry, cfg, _ca_dt.now())
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
             spr_not_back = bool(_hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("timer", {}).get("not_back"))
+            neg_age_none = _ss_ps._age_s(_R11AR_T0, _R11AR_T0 + timedelta(minutes=5)) is None
             out["S8_dst_utc"] = (
-                aut_14 is False and aut_15 is True and aut_75 is True and spr_30_again is False and spr_not_back is False,
-                str((aut_14, aut_15, aut_75, spr_30_again, spr_not_back)),
+                aut_14 is False and aut_15 is True and aut_75 is True and spr_30_again is False and spr_not_back is False and neg_age_none,
+                str((aut_14, aut_15, aut_75, spr_30_again, spr_not_back, neg_age_none)),
             )
         finally:
             await _rb_unload(_rb_integ, hass, entry)
