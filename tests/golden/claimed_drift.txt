@@ -76,8 +76,8 @@
 # R13-ASSISTANT-REMOVAL: config_flow moves 4 leaves, float-free, all downward:
 # the two assistant pages are gone and both menus that offered them are one
 # entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
-capacity_tariff  # predicted_savings up (60.260 -> 61.043), deferred_energy_cost up (31.275 -> 33.007), baseline_cost as before; the plan stops in a better optimum
-horizon_48h  # predicted_savings as before to 2e-5, deferred_energy_cost down by 4e-5, temperatures within 1e-5 K; baseline_cost as before
+capacity_tariff  # predicted_savings up (60.260 -> 61.043), deferred_energy_cost up (31.275 -> 33.007), baseline_cost as before; the plan stops in another optimum: on the joined chain predicted_cost down (33.944 -> 31.843), score up 0.26, 0.27 K h further under the floor
+horizon_48h  # predicted_savings as before to 2e-5, deferred_energy_cost within 6e-5 either way by machine, temperatures within 1e-5 K; baseline_cost as before
 config_flow  # the assistant pages and their two menu entries are removed
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
