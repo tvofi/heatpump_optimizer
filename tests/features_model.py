@@ -11646,7 +11646,7 @@ def _la_watched(read, away=False, hour=12, **data):
     c._solar_radiation, c._away_state = read, _sf_replace(c._away_state, active=away)
     _la_dt.freeze(_LA_T0.replace(hour=hour))
     try:
-        with _la_mock.patch.object(_la_acc.AccuracyTracker, "settle_room", lambda self, *args: seen.append(args[-2:])):
+        with _la_mock.patch.object(_la_acc.AccuracyTracker, "settle_room", lambda self, *args, **_passed: seen.append(args[-2:])):
             c._record_accuracy()
     finally:
         _la_dt.freeze(None)
