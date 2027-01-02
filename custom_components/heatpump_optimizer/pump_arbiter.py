@@ -363,8 +363,8 @@ class ArbiterInputs:
     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
     outdoor_c: float | None = None
     house_measured: bool = True  # ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in
-    tank_measured: bool = True  # likewise ``state.dhw_temperature``, not the model's first guess
-    lower_measured: bool = False  # likewise ``state.lower_floor_temperature``, in a house of two floors
+    #: Whether the entity of a config key reads now: ``state`` holds the model's guess for one that does not.
+    reading_ok: Callable[[str], bool] = lambda _key: True
     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
 

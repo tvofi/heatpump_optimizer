@@ -450,19 +450,8 @@ def _humidity_with_data(series: np.ndarray) -> np.ndarray | None:
     return series if series.size and bool(np.any(np.isfinite(series))) else None
 
 
-def _comparable_ts(raw: Any, reference: datetime) -> datetime | None:
-    """Parse an entry timestamp so it can be ordered against the step grid.
-
-    A naive timestamp against an aware grid is taken as UTC, matching
-    ``_get_current_price``; an aware one against a naive grid is read as the
-    configured zone's wall clock (UTC unless the zone is set).
-
-    Module level, not a coordinator method: it reads nothing off ``self``
-    and never did, and the class it sat in is the one the decomposition
-    programme is trying to empty.
-    """
-    return comparable_ts(raw, reference, local_fn=dt_util.as_local)
-
+#: An entry's time as the step grid reads it: a naive one is UTC, an aware one on a naive grid the configured zone's wall clock.
+_comparable_ts = functools.partial(comparable_ts, local_fn=dt_util.as_local)
 
 #: R10 N-log-flood (#2226): the transition latch lives in ``log_latch.py``, a
 #: leaf module, so the pump arbiter and the input reader can route a persisting
@@ -2558,7 +2547,7 @@ def _plan_let_go(coord: Any) -> bool:
 
     The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
-    return coord.plan_mode != MODE_OFF and bool(coord._plan_is_stale()) and (coord.plan_mode in SOLVING_MODES or boost.held_for(coord).void)
+    return bool(coord._plan_is_stale()) and ((mode := coord.plan_mode) in SOLVING_MODES or (mode != MODE_OFF and boost.held_for(coord).void))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -3262,7 +3251,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY), lower_measured=ctx._thermal_params.two_floors and self._reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY))
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, reading_ok=self._reading_ok)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""

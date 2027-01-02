@@ -59580,7 +59580,7 @@ finally:
 
 R.check(
     "a boost store that refuses either direction costs the boost, not the setup",
-    _g8_bp_err is None and len(_g8_bp_saved) == 1
+    _g8_bp_err is False and len(_g8_bp_saved) == 1
     and _g8_br_err is None and _g8_br_held == {},
     f"persist escaped {_g8_bp_err!r} after attempting {len(_g8_bp_saved)} "
     f"save(s); restore escaped {_g8_br_err!r} leaving {_g8_br_held!r} -- "

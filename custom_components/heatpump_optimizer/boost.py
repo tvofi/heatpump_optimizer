@@ -44,6 +44,8 @@ from . import wishes
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
     BOOST_MAX_HOURS,
+    CONF_DHW_TEMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY,
     BOOST_SPACE_SETTLE_TAIL_HOURS,
     BOOST_SPACE_SETTLE_TAIL_MAX_HOURS,
     DOMAIN,
@@ -296,7 +298,7 @@ class BoostState:
 
     def wish(self, channel: str, *, block: bool = False) -> wishes.Wish | None:
         """The boost (or block) held on ``channel``, ended or not."""
-        return self.book.get(wishes.BLOCK if block else wishes.BOOST, channel)
+        return self.book.held.get((wishes.BLOCK if block else wishes.BOOST, channel))
 
     def active(self, channel: str, now: datetime) -> bool:
         """A boost in force: standing, and held back by nothing."""
@@ -1157,7 +1159,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
         return RELEASE_DISINFECTION
     if not getattr(snap, "cycle_refused", False) and _due_inside_horizon(coord):
         return RELEASE_LEGIONELLA
-    temp = getattr(snap.state, "dhw_temperature", None) if getattr(snap, "tank_measured", True) else None
+    temp = getattr(snap.state, "dhw_temperature", None) if snap.reading_ok(CONF_DHW_TEMP_ENTITY) else None
     floor = getattr(snap.params, "dhw_min_temp", None)
     if (
         temp is not None
@@ -1186,7 +1188,8 @@ def zones_read(snap: Any, listed: Sequence[rooms.RoomReading], floors: Sequence[
     the lower one. With zone groups it is each heated group by its own rooms' mean, and the first by the house's
     where its rooms read nothing. A mean, so one room kept cold on purpose speaks for no group."""
     if not getattr(snap.params, "nzone_active", False):
-        lower = getattr(snap.state, "lower_floor_temperature", None) if getattr(snap, "lower_measured", False) else None
+        two = getattr(snap.params, "two_floors", False) and snap.reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY)
+        lower = snap.state.lower_floor_temperature if two else None
         return [(float(air), floors[0]) for air in (snap.room_c(), lower) if air is not None]
     read = []
     for i, (group, floor) in enumerate(zip(snap.params.zone_groups, floors)):

@@ -126,7 +126,7 @@ class Wishes:
 
     def mode_asked(self) -> str | None:
         """The mode a standing wish puts in force. It stands until a cycle takes it out: the action in hand was made under it."""
-        return next((mode for w in self.held.values() if (mode := w.row.mode) is not None), None)
+        return next((mode for w in self.held.values() if (mode := w.row.mode) is not None), None) if self.held else None
 
     def waits_for(self, wish: Wish, now: datetime, standing: Mapping[str, tuple[str, ...]]) -> str | None:
         """What holds ``wish`` back, the first word of its row that holds; None while it acts.
@@ -183,7 +183,9 @@ _BOOKS: WeakKeyDictionary[Any, Wishes] = WeakKeyDictionary()
 
 def book_of(coord: Any) -> Wishes:
     """The one book of ``coord``'s entry, whoever asks first."""
-    return _BOOKS.setdefault(coord, Wishes())
+    if (book := _BOOKS.get(coord)) is None:
+        book = _BOOKS[coord] = Wishes()
+    return book
 
 
 class EndTimer:

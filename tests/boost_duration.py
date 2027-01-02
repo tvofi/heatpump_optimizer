@@ -762,8 +762,8 @@ def _wish_rows() -> None:
     # -- a block's floors ------------------------------------------------------------------------------
     def _w_zones(groups=None, room=20.0, lower=None, listed=()):
         """(air, its own floor) of each zone read: groups as (share, rooms)."""
-        params = SimpleNamespace(nzone_active=groups is not None, zone_groups=[SimpleNamespace(emitter_share=s, rooms=e) for s, e in groups or ()])
-        snap = SimpleNamespace(params=params, state=SimpleNamespace(lower_floor_temperature=18.0), lower_measured=lower is not None, room_c=lambda: room)
+        params = SimpleNamespace(nzone_active=groups is not None, two_floors=groups is None, zone_groups=[SimpleNamespace(emitter_share=s, rooms=e) for s, e in groups or ()])
+        snap = SimpleNamespace(params=params, state=SimpleNamespace(lower_floor_temperature=18.0), reading_ok=lambda _key: lower is not None, room_c=lambda: room)
         return boost_mod.zones_read(snap, [rooms_mod.RoomReading(e, v) for e, v in listed], [19.0, 17.0, 16.0])
 
     _w_two = [(0.6, ("a", "b")), (0.4, ("c",)), (0.0, ("d",))]
@@ -781,7 +781,7 @@ def _wish_rows() -> None:
     _w_tank = [boost_mod._dhw_floor(SimpleNamespace(data={}), SimpleNamespace(
         disinfecting=False, cycle_refused=False, plan=None, hass=None, config={}, state=SimpleNamespace(dhw_temperature=30.0),
         params=SimpleNamespace(dhw_min_temp=45.0, dhw_demand_windows=[(6.0, 22.0)], dhw_store=SimpleNamespace(store_temp_for_tap=float)), **read), NOW)
-        for read in ({"tank_measured": True}, {"tank_measured": False})]
+        for read in ({"reading_ok": lambda key: key == "dhw_temp_entity"}, {"reading_ok": lambda key: key != "dhw_temp_entity"})]
     R.check("#5110: a cold tank lifts a hot-water block only where a thermometer reads it", _w_tank == [boost_mod.RELEASE_TANK, None], f"{_w_tank}")
 
     # -- days of 23 and 25 hours ------------------------------------------------------------------------
