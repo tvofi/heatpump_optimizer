@@ -1088,7 +1088,7 @@ _br_table("a group calls by the part of its thermostats that do; a silent or fau
 
 def _bd_observed(params, temps):
     watch, state = _br_zl.GroupWatch(), _br_replace(_bd_air)
-    watch.observe(state, params, temps, [_bd_reading("climate.c", True)])
+    watch.observe(state, params, [(t, t is not None) for t in temps], [_bd_reading("climate.c", True)])
     return state.zone_temperatures, watch.read, watch.calls
 
 

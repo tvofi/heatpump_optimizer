@@ -7348,4 +7348,130 @@ R.check(
      _pw_read(_in_const.CONF_POWER_ENTITY, "60", "kW")[:2]] == [(100.0, None), (60.0, None)],
 )
 
+
+# A zone made on the zone pages names rooms and never a ``sensor_entity``. Its rooms' thermometers
+# are then what the plan starts it from: read by nobody, it started at the indoor reading.
+R.section("a zone made on the zone pages is planned from its own rooms")
+from heatpump_optimizer import config_flow as _zt_cf, inputs as _zt_in, zone_learning as _zt_zl  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _ZtCoord  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _ZtRoom  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _ZtState  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _ZtGroup  # noqa: E402
+
+_ZT_NOW = datetime(2027, 1, 12, 12, 0, tzinfo=UTC)
+_ZT_ROOMS = ("sensor.hall", "climate.bath", "sensor.attic", "sensor.store")
+
+
+async def _zt_form():
+    """The entry data the setup flow's own zone steps leave: a hall, a bath, and an attic of two rooms."""
+    flow = _zt_cf.HeatPumpOptimizerConfigFlow()
+    flow.hass, flow._data = FakeHass(), {
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "dhw_enabled": False, "dhw_tank_volume": 0.0}
+
+    async def after(user_input=None):
+        return {"type": "left"}
+
+    flow.async_step_dhw = after
+    listed = {"room_temperature_entities": list(_ZT_ROOMS)}
+    for label, rooms in (("Hall", _ZT_ROOMS[:1]), ("Bath", _ZT_ROOMS[1:2]), ("Attic", _ZT_ROOMS[2:])):
+        await flow.async_step_zone_groups({**listed, "zone_pick": "add"})
+        await flow.async_step_zone_group({
+            "zone_label": label, "zone_rooms": list(rooms), "zone_emitter": "direct", "zone_area_m2": 30.0, "zone_loss_factor": 1.0})
+    left = await flow.async_step_zone_groups({**listed, "zone_pick": "done"})
+    return left, flow._data
+
+
+_zt_left, _zt_data = asyncio.run(_zt_form())
+
+
+def _zt_seen(entity, value, now):
+    """``value`` as ``entity``'s state now: a thermostat's room temperature, or a sensor's reading."""
+    if isinstance(value, FakeState):
+        return value
+    if entity.startswith("climate."):
+        return FakeState("heat", attributes={"current_temperature": value, "temperature": 21.0}, last_updated=now)
+    return FakeState(str(value), unit="°C", last_updated=now)
+
+
+async def _zt_cycles(reads, cycles, solve=False):
+    """What the plan holds each zone at after each cycle, 30 min apart, and where the solved plan starts it."""
+    hass, held, starts = FakeHass(), [], []
+    coord = _ZtCoord(hass, FakeEntry(data=_zt_data))
+
+    async def nothing():
+        return None
+
+    coord._fetch_tibber_prices = coord._fetch_weather_forecast = coord._fetch_solar_forecast = nothing
+    coord._prices = [{"total": 0.6 + 0.05 * (h % 12), "level": "NORMAL", "starts_at": (_ZT_NOW + timedelta(hours=h)).isoformat()} for h in range(-1, 50)]
+    coord._weather_forecast = [{"datetime": (_ZT_NOW + timedelta(hours=h)).isoformat(), "temperature": -3.0, "wind_speed": 3.0,
+                                "precipitation": 0.0, "humidity": 85.0} for h in range(-1, 50)]
+    for i in range(cycles):
+        now = _ZT_NOW + timedelta(minutes=30 * i)
+        _ep_dt.freeze(now)
+        for entity, value in {"sensor.indoor": 21.0, "sensor.outdoor": -3.0, **reads}.items():
+            hass.states.set(entity, _zt_seen(entity, value, now))
+        await (coord._async_update_data() if solve else coord._update_current_state())
+        held.append(coord._ctx._current_state.zone_temperatures)
+        if solve:
+            starts.append(tuple(round(coord._optimization_result.zone_temps[g["group_id"]][0], 6) for g in _zt_data["zone_groups"]))
+    return held, starts, _zt_zl.watch_of(learners_of(coord), coord._ctx._thermal_params)
+
+
+_ZT_COLD = {"sensor.hall": 20.0, "climate.bath": 18.0, "sensor.attic": 19.0, "sensor.store": 17.0}
+_ZT_AWAY = FakeState("unavailable")
+_ZT_OLD = FakeState("17.0", unit="°C", last_updated=_ZT_NOW - timedelta(hours=40))
+_ZT_CASES = {
+    "all": {}, "one away": {"sensor.attic": _ZT_AWAY}, "one stale": {"sensor.store": _ZT_OLD}, "one implausible": {"sensor.store": 85.0},
+    "both away": {"sensor.attic": _ZT_AWAY, "sensor.store": _ZT_AWAY}, "no indoor": {"sensor.indoor": _ZT_AWAY}}
+try:
+    _zt_held, _zt_starts, _zt_watch = asyncio.run(_zt_cycles(_ZT_COLD, 2, solve=True))
+    _zt_read = {name: asyncio.run(_zt_cycles({**_ZT_COLD, **more}, 1))[0][0] for name, more in _ZT_CASES.items()}
+finally:
+    _ep_dt.freeze(None)
+R.check("the zone pages store each zone's rooms and no sensor of its own",
+        _zt_left["type"] == "left" and [(list(g["rooms"]), g.get("sensor_entity")) for g in _zt_data["zone_groups"]]
+        == [(["sensor.hall"], None), (["climate.bath"], None), (["sensor.attic", "sensor.store"], None)], str(_zt_data.get("zone_groups")))
+R.check("the first plan and the one after it start the bath at its thermostat's 18 degC, the attic at its rooms' mean and the hall at the indoor reading",
+        _zt_starts == [(21.0, 18.0, 18.0)] * 2, str(_zt_starts))
+R.check("what the cycle's replays carry does not displace a reading", _zt_held == [(21.0, 18.0, 18.0)] * 2, str(_zt_held))
+_zt_why = _zt_zl.held_back(_BrTP.from_config(_zt_data), (1.0,) * 3, _zt_watch.read, None)
+R.check("no learner takes a zone by its rooms: the splits still wait for a sensor, and the level is fitted on the indoor thermometer alone",
+        _zt_watch.read == (True, False, False) and _zt_why == {"bath": "no_sensor:bath", "attic": "no_sensor:attic"}, f"{_zt_watch.read} {_zt_why}")
+R.check("with one of two rooms away, stale or implausible the zone is the other one; with both away it starts at the indoor reading, as before",
+        [_zt_read[k][2] for k in ("all", "one away", "one stale", "one implausible", "both away")] == [18.0, 17.0, 19.0, 19.0, 21.0], str(_zt_read))
+R.check("the hall is the indoor thermometer's while that reads, and its own room's while it does not",
+        [_zt_read[k] for k in ("all", "no indoor")] == [(21.0, 18.0, 18.0), (20.0, 18.0, 18.0)], str(_zt_read))
+
+_ZT_GROUPS = (_ZtGroup("a", "A", rooms=("r.a",)), _ZtGroup("b", "B", rooms=("r.b", "r.c", "r.d")), _ZtGroup("c", "C"),
+              _ZtGroup("d", "D", rooms=("r.b",), sensor_entity="sensor.d"), _ZtGroup("e", "E", rooms=("r.b",), sensor_entity="sensor.gone"))
+
+
+def _zt_groups(indoor, *rooms, groups=_ZT_GROUPS):
+    reader = _InReader(FakeHass({"sensor.d": FakeState("18", unit="°C", last_updated=_ZT_NOW)}), {}, now=lambda: _ZT_NOW)
+    return _zt_in.read_groups(reader, groups, indoor, *rooms)
+
+
+def _zt_list(*dead):
+    return tuple(_ZtRoom(name, c, problem="stale" if name in dead else None) for name, c in (("r.a", 19.0), ("r.b", 20.0), ("r.c", 22.0), ("r.d", 24.0)))
+
+
+_zt_rest = [(None, False), (18.0, True), (None, False)]
+R.check("a zone with its own sensor is that sensor's, read or not, and only such a sensor and the indoor thermometer teach",
+        _zt_groups(21.0, _zt_list()) == [(21.0, True), (22.0, False), *_zt_rest] and _zt_groups(None, _zt_list())[0] == (19.0, False),
+        str(_zt_groups(21.0, _zt_list())))
+_zt_quorum = [_zt_groups(21.0, _zt_list(*dead))[1][0] for dead in (("r.d",), ("r.b", "r.d"), ("r.b", "r.c", "r.d"))]
+R.check("a zone is its rooms' mean by the room list's quorum: two of three are a zone, one of three is none", _zt_quorum == [21.0, None, None], str(_zt_quorum))
+R.check("null: without a room list only the sensors and the indoor thermometer read",
+        _zt_groups(21.0) == _zt_groups(21.0, ()) == [(21.0, True), (None, False), *_zt_rest] and _zt_groups(None, ())[0] == (None, False))
+
+_zt_params = dataclasses.replace(_BrTP.from_config({}), zone_groups=_ZT_GROUPS[:3])
+_zt_gw, _zt_state = _zt_zl.GroupWatch(), _ZtState(zone_temperatures=(18.5, 18.5, 18.5))
+_zt_gw.observe(_zt_state, _zt_params, _zt_groups(21.0, _zt_list(), groups=_ZT_GROUPS[:3]), ())
+_zt_base = dataclasses.replace(_zt_state, zone_temperatures=(21.1, 20.7, 18.4))
+R.check("the plan keeps the reading where the learners' baseline holds the model's figure, and an unread zone is the model's",
+        _zt_state.zone_temperatures == (21.0, 22.0, 18.5) and (_zt_gw.seen, _zt_gw.read) == ((21.0, 22.0, None), (True, False, False))
+        and [_zt_zl.carry(_zt_params, _zt_base, {}, seen)["zone_temperatures"] for seen in (_zt_gw.seen, ())] == [(21.0, 22.0, 18.4), (21.1, 20.7, 18.4)]
+        and _zt_zl.carry(_zt_params, dataclasses.replace(_zt_base, zone_temperatures=None), {}, _zt_gw.seen)["zone_temperatures"] is None, str(_zt_gw.seen))
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
