@@ -109,3 +109,4 @@
 1798900108 HB waits for done-s4
 1798900405 CKPT tank: real tank holds in 19 forked loops; climb with the real solver next; features_plan 724 and features_actuation 846 pass snapshot 5c4745f3e322
 1798900451 HB waits for done-s5b
+1798900572 CKPT climb judged with the real solver: no loss to the base; landing figure and joined state next snapshot 4eff0ed28b76
