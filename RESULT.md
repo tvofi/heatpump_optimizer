@@ -11,7 +11,7 @@ Repair tried for both, `harness/repair.patch` (3 files, 9 lines): a count of cal
 
 ## Asked
 - Finding 1 by a person: all rows as base, three kinds of switch. Finding 2: closed, both lines have a check; 12 own mutants of the delta, all killed (`fmut.py`).
-- Hang, late, dropped, reload in the middle: valve and both circulation pumps send as often as base or less (`d4.py`). The table of outages and changes by hand: 111 rows, none moved. Two writers in one cycle: point 2 only. A crash was run for valve, thermostat and pump, not for the power switch; its record is not stored.
+- Power switch: a call shown late, one dropped without an error and a reload in the middle end as base (`d1.py`). Valve and both circulation pumps: calls that hang, take 3 minutes, or raise and arrive are sent as often as base or less (`d4.py`). The table of outages and changes by hand: 111 rows, none moved. Two writers in one cycle: point 2 only. A crash was run for valve, thermostat and pump, not for the power switch; its record is not stored.
 - Null: 60 houses of my own draw, boosts and hand changes in them, 4957 calls: same calls, order, values and minutes; only number text differs (45 for 45.0).
 - Coverage marker: the machine's, as far as it can be shown. The check is green here whole at the head and 8 of 8 alone at 3e772162f00f. It reddens where `python` is not on the path or HEAD moves during the run; which of them the builder met is not in his logs.
 - Typing error: the hold ledger's own. `off_restore._shows` is its function since a7838d0513 and is not in this tree; `typing_ruler.py` passes here.
