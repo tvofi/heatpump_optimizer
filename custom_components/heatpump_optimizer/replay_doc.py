@@ -872,10 +872,10 @@ def _lacking(eid: str, held: list[list[Any]], kept: list[list[Any]], live: Mappi
 
 
 def unread(raw: Json, sealed: Json, live: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """What ``sealed`` lacks of the states it was made from, by entity: those with a state or
-    a select's option that ``raw``, the masked document, held and the rules for text refused
-    (``states``, ``options``); the mapped ones the recorder gave no row for (``unrecorded``);
-    and the ``attributes`` the replay reads that no row states, or a price series cut short.
+    """What ``sealed`` lacks of the states it was made from, by entity. ``states`` and
+    ``options``: ``raw``, the masked document, held a state or a select's option that the
+    rules for text refused. ``unrecorded``: mapped, and the recorder gave no row.
+    ``attributes``: what the replay reads and no row states, or a price series cut short.
     ``live`` holds the attributes each entity has now, under its masked id."""
     rows = [(eid, before, after) for eid, held in raw["states"].items()
             for before, after in zip(held, sealed["states"][eid])]
@@ -890,8 +890,8 @@ def unread(raw: Json, sealed: Json, live: Mapping[str, Mapping[str, Any]]) -> di
 
 def with_declared(entity_id: str, rows: Iterable[list[Any]], live: Mapping[str, Any] | None) -> list[list[Any]]:
     """``state_rows``' rows of ``entity_id`` with what it declares of itself (``DECLARED``) as
-    ``live`` states it, on each row that carries attributes and lacks it: the recorder never
-    stores it, and a mode word can be read only beside its options, a set-point be written
+    ``live`` states it, on each row that carries attributes and lacks it. The recorder never
+    stores it: a mode word can be read only beside its options, and a set-point be written
     only on its own step and inside its own range (D15-s3-03)."""
     said = {key: list(value) if isinstance(value, tuple) else value
             for key in DECLARED.get(entity_id.split(".", 1)[0], ())
