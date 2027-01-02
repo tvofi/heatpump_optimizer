@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g17",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-HELP-PAGE-b5",
+  "pr": null,
+  "head": "9c94995739ceb918e219b2812da50e4a81429110",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g17.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-help-page-b5"
+  ],
+  "created_at": "2027-01-02T12:44:52Z"
+}
