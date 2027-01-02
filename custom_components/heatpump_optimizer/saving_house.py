@@ -39,6 +39,9 @@ _QUICKEST = 5.0
 #: Colder than any zone it could feed: the thermostat's house has no wood.
 _NO_WOOD_C = 0.0
 
+_CAP = True
+_RATE = False
+_OWN: Any = lambda *a: True
 Gap = Mapping[str, Any]
 
 #: Per room, the five running sums of ``_told``.
@@ -88,7 +91,7 @@ def _quicker(pace: Pace) -> np.ndarray:
 
 def _told(pace: Pace, change: np.ndarray, surprise: np.ndarray, hours: float) -> Pace:
     """``pace`` after one more interval; one where a window opened teaches nothing."""
-    if surprise.min() < -_OPENED_K:
+    if surprise.min() < -_OPENED_K * (2 * hours if _RATE else 1):
         return pace
     fresh = np.array([np.ones_like(change), change, surprise, change * change, change * surprise])
     kept: Pace = (np.asarray(pace, dtype=float) * math.exp(-hours / _PACE_H) + fresh).tolist()
@@ -107,7 +110,7 @@ def _unshared(
     change, surprise, apart = modelled - was, shut - modelled, other - modelled
     if pace is None or len(pace[0]) != change.size:
         pace = [[0.0] * change.size] * 5
-    kept = np.where((surprise < -_OPENED_K) & (apart < 0.0), np.maximum(surprise, apart), 0.0)
+    kept = np.where((surprise < -_OPENED_K * (2 * hours if _RATE else 1)) & (apart < 0.0) & _OWN(was, modelled, surprise, apart), np.maximum(surprise, apart) if _CAP else surprise, 0.0)
     kept -= _quicker(pace) * (other - other_was - change)
     left = iter((apart - kept).tolist())
     parted = {name: [next(left) for _ in k] if isinstance(k := moved[name], list) else next(left) for name in rooms}
