@@ -24,9 +24,10 @@ Closes #5505
 - **One floor, with its source** (#5135, #5122). Until runs at the floor have taught it, the floor may sit at up to twice the configured minimum. A measured top in that range may be the floor, so it is booked only once 48 full-power runs, asked for clearly more, drew no more. Once a floor is learned, asks under it no longer say that the pump ignores the plan.
 - **One standby decay** (#5134). Both tanks use `fabric_learning.StandbyDecay`. A sensor that reports in steps is timed from fall to fall, against the mean air of those hours, and three falls make one observation.
 - **One release of a deferred draw** (#5121). A hot-water draw held back during a charge is taught when it is released, also if the household has left by then.
-- **A seed on the first sample** (#5137). The sun's learner starts at its first sample, not at zero.
+- **The sun's learner starts at its first sample** (#5137), with plain averages until they hold 50. It compares the entered solar gain with the whole surplus, so a step of its own scale teaches nothing. A constant surplus counts by how far it stands out of the noise. A scale learned before the update stands until 30 new samples have come.
 - **A day counted once** (#5491). `drift.opens_day` is the rule for the heat curve, the drift alarm, the hot-water day count and the daily driving score.
-- **Drift by promises made ahead** (#5473, #5474). Each closed day is judged alone, by the rooms promised 12 hours ahead. The alarm blames the learned heat loss, so a promise counts only if that loss could show since it was made: dark, the room 6 C over outdoors, and no stove, open window, boost, fault or early cut. A day with fewer than six such promises is judged by those made one hour ahead, and so is every day where the integration writes nothing to the pump or its draw ignores the ask.
+- **Drift by promises made ahead** (#5473, #5474). Each closed day is judged alone, by the rooms promised 12 hours ahead. The alarm blames the learned heat loss, so a promise counts only if that loss could show since it was made: dark, the room 6 C over outdoors, and no stove, open window, boost, fault or early cut. On a day with fewer than six such promises, those made one hour ahead can show the model to be wrong, never that it is right. They alone judge where the integration writes nothing to the pump or its draw ignores the ask. Two weeks without a judged day clear the alarm.
+- **The automatic rollback goes by the same evidence** (#5474). It takes only a snapshot that the alarm had judged in band. A snapshot from the released version has no such reading, so in the first weeks there is a notice alone. What the user may restore is as before.
 - **The joined tanks' model step leaves the event loop** (#5505).
 
 Elapsed time is read from `drift`, its owner; the copy of the name in `accuracy` is gone.
@@ -41,13 +42,13 @@ Measured against main at `4989674191b5`.
 
 `python3 tools/audit/seat/mutant_run.py --probe --diff $(git merge-base origin/main HEAD)...HEAD --mutant 'custom_components/heatpump_optimizer/curve_learning.py:89 LINE_REVERT' --cmd 'python3 tests/features_model.py'` puts main's day comparison back into the heat curve:
 
-`PROOF custom_components/heatpump_optimizer/curve_learning.py:89 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+@PROOF@
 
 `python3 tests/replay.py --kernel-checks coupling` is the new arm of the event-loop check. With main's production code it fails: 2 `simulate_step` calls on the loop, from `flow_lift.py:coupling_sample`. Here it passes with 0.
 
 ## Null control
 
-`dev/audit/harnesses/r13_learner_laws_null.py` runs four days of half-hour cycles in 64 kinds of house: one or two zones; no tank, a buffer, two joined tanks or two separate ones; the four valve modes; hot water on or off. Every sensor moves each interval, so none of the changed rules has anything to say. Of 9612 learned values, 0 differ from main's. The new drift record is left out of the comparison.
+`dev/audit/harnesses/r13_learner_laws_null.py` runs four days of half-hour cycles in 64 kinds of house: one or two zones; no tank, a buffer, two joined tanks or two separate ones; the four valve modes; hot water on or off. Every sensor moves each interval, so none of the changed rules has anything to say. Of 9228 learned values, 0 differ from main's. Left out are the new drift record and the sun's moments, which are kept in other units; the sun's scale is the same.
 
 With main's code the finders' harnesses give the "main" column below.
 
@@ -68,7 +69,7 @@ The finders' harnesses, read from `refs/heads/dispatch/judge-r13` (`reports-judg
 | D2-s4-04 | `draw_censored.py` | cells of 24 with the top set too low | 6 | 0 |
 | D2-s4-04 | the same | a true 3 kW top is still learned | 0.598 | 0.598 |
 | D2-s4-73 | `m5_cross_covariate.py` | error of the sun's scale after 30 samples, clean | -42.62 % | 0.00 % |
-| D2-s4-73 | the same | with white noise, a 0.1 C sensor, a drifting one | -48.05, -45.87, -45.34 % | -9.91, -2.76, -4.96 % |
+| D2-s4-73 | the same | with white noise, a 0.1 C sensor, a drifting one | -48.05, -45.87, -45.34 % | -9.78, 3.32, -4.48 % |
 | D14-s1-75 | `detect_r13_full2_items.py --perturb` | day counts that run too fast | 3 | 0 |
 | D14-s1-72 | `detect_p10_coupling_loop.py` | model steps on the loop | 1 | 0 |
 
@@ -76,7 +77,7 @@ The finders' harnesses, read from `refs/heads/dispatch/judge-r13` (`reports-judg
 
 `python3 dev/audit/harnesses/r13_learner_laws.py --buffer`: with 0.5 and 1 C steps the buffer learns its rate within 20 % in all 16 cells (intervals of 10 to 60 minutes; a room of 20 C, and outdoor air of 5 C that swings by 5). With each interval read alone 9 are outside (`--perturb`).
 
-A live review ran beside this work and found six faults in earlier versions, all repaired. Its probes are on `refs/heads/probe/pre-t-review-r13-learner-laws`; readings now:
+A live review ran beside this work and found nine faults in earlier versions, all repaired. Its probes are on `refs/heads/probe/pre-t-review-r13-learner-laws`; readings now:
 
 | probe | main | the earlier version | here |
 |---|---|---|---|
@@ -87,6 +88,10 @@ A live review ran beside this work and found six faults in earlier versions, all
 | `p5_cycling.py 2 2 60 10`: heat booked of a cycling pump | 99 % | 54 % | 99 % |
 | `p5_cycling.py 1 0.45 30 9 4 steady` | 100 % | 0 % | 100 % |
 | `p6_top.py`: top of a 1.5 to 5 kW pump after a mild week | 1.5 kW | 1.5 kW after 48 h | 5 kW |
+
+`p11_watch.py 2 3 60 10` (twice the loss, March, 59 N) raises the alarm on its ninth day; the earlier version raised none in ten. `p11_watch.py 1 3 30 10` (a right model) raises none. `p10_known_top.py STORE run -5 3` (a 2 kW pump with its top stored by main) stays 0.0 degree hours under the minimum, as on main; the earlier version 9.3 in six days.
+
+The ninth was in the sun's learner: with only the first sample seeded, the scale was right at the 30th sample and ran to its lower stop by the 35th. The check "D2-s4-73" in `tests/features_model.py` now follows houses with 0.6, 0.8, 1 and 1.4 times the entered sun and 1 kW of surplus either way to the 200th sample: the scale is the true one throughout. With a room read in 0.1 C steps the error of 12 houses is under 0.3 at the 30th sample and under 0.2 at the 100th.
 
 `p3_drift.py` calls `settle_room` without the state it now needs, so a copy that hands over its outdoor temperature and sun was used. In the same closed loop a January with the plant's loss at 1.5 and at 0.6 times the model's raises the alarm on day 5 (12-hour error 0.7 to 0.8 and -1.2 to -1.4 C; one hour ahead 0.17 and -0.16). April with half or 1.5 times the sun, January, and January with guests (0.5 kW more, -0.4 C) raise none in nine days.
 
@@ -125,10 +130,10 @@ All eleven reached a released version. Process state (c) for each: the learners 
 
 1. **#5399 is met in part**, as above. What is left needs the minimum itself to be learned. `Carry: R13-SEAM-LEARN-EVIDENCE`
 2. A pump whose true top is at or under twice its entered minimum, or near its learned floor, is planned with the entered top until 48 full-power runs have shown it. On main 12 intervals at the ceiling were enough. A top stored before the update is kept. `Carry: R13-SEAM-LEARN-EVIDENCE`
-3. The long promises need about 15 dark hours a day, so the alarm sees a wrong loss best from November to January. In the other cold months it judges the hour-ahead ones, and in summer no day at all. `Carry: R13-SEAM-LEARN-EVIDENCE`
+3. The long promises need about 15 dark hours a day, so the alarm sees a wrong loss best from November to February. Outside those months only a gross error shows, as on main. `Carry: R13-SEAM-LEARN-EVIDENCE`
 4. Where the integration does not run the pump, a wrong loss still shows little. `Carry: R13-SEAM-LEARN-EVIDENCE`
 5. A stepped reading that falls in every interval never stands still, so it is read interval by interval as on main: up to 31 % low for a buffer that cools by about one step an interval. `Carry: R13-SEAM-LEARN-EVIDENCE`
-6. The sun's learner is still up to 10 % off after 30 samples with a noisy room sensor. `Carry: R13-SEAM-LEARN-EVIDENCE`
+6. The sun's learner is still up to 10 % off after 30 samples with a noisy room sensor, and in a few houses without any surplus its first reading is a little further off than on main. `Carry: R13-SEAM-LEARN-EVIDENCE`
 
 ## Forward-carry
 
@@ -140,7 +145,7 @@ The live review found the rule of #5134 in a place outside this change: `room_so
 
 ## Unpinned sites
 
-None: `python3 tests/mutation_table.py --scope changed --base origin/main --max 0` counts 0. 110 anchors are pinned to `tests/features_model.py`. Each was measured with this group's section of the script run alone, as the pin says, and not with the whole script. One is marked equivalent: a tie in `StandbyDecay.fold` moves the last bit only (`dev/audit/harnesses/r11_fabric_alpha_tie.py`).
+None: `python3 tests/mutation_table.py --scope changed --base origin/main --max 0` counts 0. 135 anchors are pinned to `tests/features_model.py`. Each was measured with this group's section of the script run alone, as the pin says, and not with the whole script. One is marked equivalent: a tie in `StandbyDecay.fold` moves the last bit only (`dev/audit/harnesses/r11_fabric_alpha_tie.py`).
 
 ## Contribution licence
 
