@@ -1,0 +1,4 @@
+sha: 1fdd7cf40fcd2c33dc327f713441eddccde91fc1
+cmd: python3 tools/audit/seat/loop_ledger.py --propose-cause 9e4fa3f13f HEAD --files custom_components/heatpump_optimizer/power_switch.py,custom_components/heatpump_optimizer/off_restore.py
+{"cause": null, "candidates": [], "lines": 0, "why": "REFUSED: a shallow clone, or no repository; git fetch --unshallow origin first", "refused": true}
+exit: 2

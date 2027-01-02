@@ -1,0 +1,5 @@
+sha: 9e4fa3f13fad23d14dd8c097cd3dd1652a8795bb
+cmd: PYTHONPATH=custom_components:tests:tests/hastub python3 repro_safe_stop.py base
+=== repro_safe_stop (base) ===
+[BASE] power_switch=False CONF_HEAT_PUMP_SWITCH_RETURN_MINUTES=False home_assistant_stops=False _still_off=False TIMED=False Hold.last_off=False
+exit: 0

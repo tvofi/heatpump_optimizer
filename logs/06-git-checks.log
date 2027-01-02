@@ -1,0 +1,28 @@
+sha: 1fdd7cf40fcd2c33dc327f713441eddccde91fc1
+cmd: git diff --stat 9e4fa3f13f...HEAD -- VERSION manifest.json RELEASE_NOTES.md && git merge-tree --write-tree origin/main HEAD
+=== VERSION/MANIFEST/NOTES ===
+(empty above means untouched)
+=== MERGE-TREE VS ORIGIN/MAIN ===
+CONFLICT (content): Merge conflict in README.md
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/off_restore.py
+CONFLICT (content): Merge conflict in dev/audit/rounds/round4/D6/claims.json
+CONFLICT (content): Merge conflict in dev/audit/rounds/round4/D6/claims.md
+CONFLICT (content): Merge conflict in docs/architecture.md
+CONFLICT (content): Merge conflict in docs/configuration.md
+CONFLICT (content): Merge conflict in tests/closures.json
+CONFLICT (content): Merge conflict in tests/features_actuation.py
+CONFLICT (content): Merge conflict in tests/structure_budgets.json
+CONFLICT (content): Merge conflict in tools/audit/product_reads.py
+=== MERGE-TREE BASE (9e4fa3f13f) VS ORIGIN/MAIN ===
+CONFLICT (content): Merge conflict in README.md
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/off_restore.py
+CONFLICT (content): Merge conflict in dev/audit/rounds/round4/D6/claims.json
+CONFLICT (content): Merge conflict in dev/audit/rounds/round4/D6/claims.md
+CONFLICT (content): Merge conflict in docs/architecture.md
+CONFLICT (content): Merge conflict in tests/closures.json
+CONFLICT (content): Merge conflict in tests/features_actuation.py
+CONFLICT (content): Merge conflict in tests/structure_budgets.json
+CONFLICT (content): Merge conflict in tools/audit/product_reads.py
+=== CHECK LOOP_LEDGER ===
+python3: can't open file '<head-wt>/tools/audit/loop_ledger.py': [Errno 2] No such file or directory
+exit: 0

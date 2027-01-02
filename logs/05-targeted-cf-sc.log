@@ -1,0 +1,17 @@
+sha: 1fdd7cf40fcd2c33dc327f713441eddccde91fc1
+cmd: standalone _ss_cf_pins + translations + _ss_stop_rule_checks
+cf_pins_ok: True; when_input_boolean: True when_climate: True
+translations_ok: 6/6 languages match strings.json
+
+=== R13-SAFE-STOP stop rule checks ===
+  ok   no devices -> empty
+  ok   switch no timer
+  ok   switch unseen
+  ok   switch fits
+  ok   circ blocks fits
+  ok   stop_did_not_return
+  ok   stop_wrong_time
+  ok   stop_came_despite_repeat
+
+ALL 8 R13-SAFE-STOP stop rule checks PASSED
+exit: 0

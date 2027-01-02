@@ -1,0 +1,8 @@
+sha: 1fdd7cf40fcd2c33dc327f713441eddccde91fc1
+cmd: targeted mutation check on off_restore._still_off & setup_warning_relay_on (inline harness)
+[HEAD] entity=switch.hp state='on' warned=False
+[MUT_DROP_DOMAIN] entity=switch.hp state='on' warned=False
+[MUT_ALWAYS_TRUE] entity=switch.hp state='on' warned=True
+[HEAD] entity=number.x state='5' warned=True
+[MUT_DROP_DOMAIN] entity=number.x state='5' warned=False
+exit: 0

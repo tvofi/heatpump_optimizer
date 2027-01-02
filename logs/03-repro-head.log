@@ -1,0 +1,146 @@
+sha: 1fdd7cf40fcd2c33dc327f713441eddccde91fc1
+cmd: PYTHONPATH=custom_components:tests:tests/hastub python3 repro_safe_stop.py head
+Error toggling heat pump switch switch.hp: timeout after relay flipped
+Traceback (most recent call last):
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 339, in _order
+    if sent := await send(hass, entity_id, on):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 79, in send
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/write_door.py", line 73, in call
+    await hass.services.async_call(domain, service, data, blocking=True)
+  File "<ev>/repro_safe_stop.py", line 53, in async_call
+    return await self.hook(domain, service, data, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ev>/repro_safe_stop.py", line 255, in _hook_f2
+    raise RuntimeError("timeout after relay flipped")
+RuntimeError: timeout after relay flipped
+Error toggling heat pump switch switch.hp: timeout after relay flipped
+Traceback (most recent call last):
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 339, in _order
+    if sent := await send(hass, entity_id, on):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 79, in send
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/write_door.py", line 73, in call
+    await hass.services.async_call(domain, service, data, blocking=True)
+  File "<ev>/repro_safe_stop.py", line 53, in async_call
+    return await self.hook(domain, service, data, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ev>/repro_safe_stop.py", line 255, in _hook_f2
+    raise RuntimeError("timeout after relay flipped")
+RuntimeError: timeout after relay flipped
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+Error toggling heat pump switch switch.hp: reply dropped
+Traceback (most recent call last):
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 339, in _order
+    if sent := await send(hass, entity_id, on):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 79, in send
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/write_door.py", line 73, in call
+    await hass.services.async_call(domain, service, data, blocking=True)
+  File "<ev>/repro_safe_stop.py", line 53, in async_call
+    return await self.hook(domain, service, data, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ev>/repro_safe_stop.py", line 439, in _hook_raise_on
+    raise RuntimeError("reply dropped")
+RuntimeError: reply dropped
+Error toggling heat pump switch switch.hp: relay busy
+Traceback (most recent call last):
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 339, in _order
+    if sent := await send(hass, entity_id, on):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 79, in send
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/write_door.py", line 73, in call
+    await hass.services.async_call(domain, service, data, blocking=True)
+  File "<ev>/repro_safe_stop.py", line 53, in async_call
+    return await self.hook(domain, service, data, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ev>/repro_safe_stop.py", line 463, in _hook_5b
+    raise RuntimeError("relay busy")
+RuntimeError: relay busy
+The last run ended without switching the heat pump's power switch back on; the first plan decides on it now
+Error toggling heat pump switch switch.hp: relay busy
+Traceback (most recent call last):
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 339, in _order
+    if sent := await send(hass, entity_id, on):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 79, in send
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/write_door.py", line 73, in call
+    await hass.services.async_call(domain, service, data, blocking=True)
+  File "<ev>/repro_safe_stop.py", line 53, in async_call
+    return await self.hook(domain, service, data, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ev>/repro_safe_stop.py", line 500, in _hook_9c
+    raise RuntimeError("relay busy")
+RuntimeError: relay busy
+Heat pump switch switch.hp is missing or unavailable: not switched until it is back
+Error toggling heat pump switch switch.hp: relay rejected off
+Traceback (most recent call last):
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 339, in _order
+    if sent := await send(hass, entity_id, on):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/power_switch.py", line 79, in send
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<head-wt>/custom_components/heatpump_optimizer/write_door.py", line 73, in call
+    await hass.services.async_call(domain, service, data, blocking=True)
+  File "<ev>/repro_safe_stop.py", line 53, in async_call
+    return await self.hook(domain, service, data, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ev>/repro_safe_stop.py", line 530, in _hook_10a
+    raise RuntimeError("relay rejected off")
+RuntimeError: relay rejected off
+=== repro_safe_stop (head) ===
+[F1a] own turn_on at 120m -> came=True came_min=120 came_back=True
+[F1b] two own 40m turn_ons -> other_min=40 other_twice=True
+[F1c] proven relay, two 120m pauses w/ repeats + own turn_on -> other_min=30 other_twice=True
+[F2a] bare_retry late-off -> repeats=1, return at N -> repeat_failed=True came=None
+[F2b] bare_retry late-off, no return at N+6 -> held_past=True not_back=None
+[F3] unproven no-timer relay at 126m+127m -> not_back=True held_past=True
+[F4a] day 61 held_past: before=False after_full_repeat=False stored_held_at=2027-01-02T12:00:00+00:00
+[F4b] day 61 not_back: before=False after_N+6=False stored_fail_at=2027-01-02T12:00:00+00:00
+[F4c] pushes 300 days apart -> other_twice=True other_min=40
+[F5] restart at 50m, relay ignores repeats & returns at 60m -> repeat_failed=None other_min=15
+[F6] entity=switch.hp: cf_shown=True limit=2:00:00
+[F6] entity=input_boolean.hp: cf_shown=True limit=None
+[F6] entity=climate.hp: cf_shown=True limit=None
+[F7] _still_off(switch.hp, 'on')=False
+[F7] _still_off(switch.hp, 'off')=True
+[F7] _still_off(switch.hp, 'unavailable')=True
+[F7] _still_off(input_boolean.hp, 'on')=False
+[F7] _still_off(climate.hp, 'heat')=False
+[F7] _still_off(climate.hp, 'off')=True
+[F7] _still_off(number.x, '5')=True
+[F8] supply key lend_ok=True -> home_assistant_stops_pump_arbiter_supply_ab1a4ede, lend_ok=False -> home_assistant_stops_pump_arbiter_supply_3aef3fea, changed=True
+[F9a] repeat_failed=True with fresh came_at -> came_back=True
+[F9b] async_restore(TIMED, at_stop=True) w/ heat_curve in left -> left_after=0 called=[('number', 'set_value', {'entity_id': 'number.old_hc', 'value': 0})] sent=1
+[F1d] raised turn_on at 120m then state->on -> came=True came_min=120
+[F5b] needs_lend before restart=True, renewal lent mode after restart=False, stored_lend={}
+[F9c] bare_retry after unavailable on=True, lent on next pause=False
+[F9d] not_back=True with circulation_space -> state=unchecked why=stop_circulation_blocks
+[F10a] refused off -> sent=2 stored_lend={'pump_arbiter_mode': True, 'pump_arbiter_dhw_setpoint': True, 'pump_arbiter_space': True}
+[F10b] relay on at restart -> armed=True, non-person off -> mark_elapsed=True not_back=True
+[F10c] input_boolean w/ return_minutes=120 -> verdict=unchecked why=stop_no_timer
+[F10d] STOP w/ input_boolean + return_minutes=120 -> calls=[]
+exit: 0
