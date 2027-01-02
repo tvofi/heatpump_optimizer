@@ -1332,7 +1332,8 @@ def _number_state_arm() -> None:
         entities: list = []
         coord.data = healthy
         asyncio.run(module.async_setup_entry(coord.hass, coord.entry, entities.extend))
-        seeded = _seeded(healthy, entities)
+        # The seeds are a plan's numbers, so the payload says one was made.
+        seeded = _seeded({**healthy, "optimization_status": "optimal"}, entities)
         coord.data = seeded
         before = {id(e): _published(e) for e in entities}
         for ent in entities:
