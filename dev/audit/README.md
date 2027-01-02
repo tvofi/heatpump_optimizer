@@ -59,7 +59,10 @@ present tracking issue (`RECORD_ISSUE` in `tools/policy/budget_raise_gate.py`).
 Before closure, move round N's own documentation (its state folder, finished
 rosters, closed carries and spent design plans) to `dev/archive/` once every
 still-owed item has an owner in round N+1; `tools/audit/seat/closeout.py`
-checks closeout readiness and archives refs. Run `tools/audit/seat/closeout.py
+checks closeout readiness and archives refs. The orchestrator has
+`fix-review.md` step 19 replayed blind over its keyed set (named under "What to
+reuse"); readers finding under 7 of its 25 sentences withdraw it. Run
+`tools/audit/seat/closeout.py
 --apply` (leaving at most four branches on `origin`), verify
 `tools/audit/seat/loop_ledger.py --require-recorded` and round N's objective
 record under `dev/audit/yardstick/`, then stamp the round's major version with
@@ -173,6 +176,10 @@ without reading the finding, so it has to carry everything:
 
 Measured in this repository; verify a line before leaning on it, the tree
 moves.
+
+**The keyed set for the blind replay of `fix-review.md` step 19** is the 21
+merges its key file lists on `probe/pre-t-judge-r13-doc-map` (or its
+`archive/` tag).
 
 **Builders and fixtures**
 
