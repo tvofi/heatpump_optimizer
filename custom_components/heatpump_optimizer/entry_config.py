@@ -373,6 +373,7 @@ class EntryConfig(Mapping[str, Any]):
     heat_pump_cop_partload_derate: float = _key(const.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE, finite_float)
     heat_pump_max_power: float = _key(const.DEFAULT_HEAT_PUMP_MAX_POWER, finite_float)
     heat_pump_max_outlet_temp: float | None = _key(None, finite_float)
+    heat_pump_switch_return_minutes: float | None = _key(None, finite_float)
     heat_pump_min_power: float = _key(const.DEFAULT_HEAT_PUMP_MIN_POWER, finite_float)
     heated_area_m2: float = _key(const.DEFAULT_HEATED_AREA, finite_float)
     house_heat_loss_coefficient: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, finite_float)
