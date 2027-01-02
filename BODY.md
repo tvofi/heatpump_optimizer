@@ -61,7 +61,7 @@ checks red, "a worker that dies mid-reply is a transport fault, not a timeout" (
 machine; the change touches no file of the process worker), and was not re-run. Passed in that run on the same
 production code: validate, edge, backtest, boost_drift_replay, optimality, plan_view, frontend, card.mjs,
 setup_qa_render, arch_score, arch_score_head.
-At 073a541268 also passed: closure selftest, structure, ha_contract, setup_check, open_meteo, solar_alignment, wood_advisor, layout, manual_plan, deployment_shape, debug_collect, class_ratchet, block_duty, boost_duration, finite_boundary, features_surface, config_flow_steps. features_plan hit its 2000 s limit without a verdict; entities and doc_claims had not finished and features_actuation, features_cycle, features_dhw, features_inputs, features_model, guard_pins and cycle_lane had not run when this was written.
+At 073a541268 also passed: closure selftest, structure, ha_contract, setup_check, open_meteo, solar_alignment, wood_advisor, layout, manual_plan, deployment_shape, debug_collect, class_ratchet, block_duty, boost_duration, finite_boundary, features_surface, config_flow_steps. features_plan and entities each hit a 2000 s limit on the loaded machine without a verdict; doc_claims had not finished and features_actuation, features_cycle, features_dhw, features_inputs, features_model, guard_pins and cycle_lane were not run.
 
 - `tests/card_browser.mjs` (CI's browser job, outside the gate): one check red, "R12 process view browser: every
   rendered SVG shape and text lies within viewBox" (`nb`, "Varmtvannssirkulasjon"). `main` at 33fe6194ce has the same
