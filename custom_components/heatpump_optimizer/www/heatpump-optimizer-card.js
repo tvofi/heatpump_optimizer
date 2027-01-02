@@ -8353,6 +8353,16 @@ function textWidth(str, size) {
 /** Above this power, kW, a step counts as running: the program's MIN_RUNNING_DRAW_KW (tests/features_surface.py compares them). */
 const RUNNING_KW = 0.1;
 
+/** Above this draw, kW, a circuit carries part of a running step: the program's CHANNEL_ACTIVE_KW (compared likewise). */
+const CHANNEL_ACTIVE_KW = 0.05;
+
+/** The mean of the numbers in `list`, which is not empty. */
+const meanOf = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+
+/** Whether plan step `row`, both circuits' draws on it, heats the circuit of `field`. */
+const channelHeats = (row, field) => Number(row[field]) > CHANNEL_ACTIVE_KW
+  && (Number(row.space_power) || 0) + (Number(row.dhw_power) || 0) > RUNNING_KW;
+
 /** Editing model for hand-arranged run slots.
  *
  * The plan is published per timestep, but nobody thinks in timesteps: a user
@@ -8374,13 +8384,13 @@ const SlotModel = {
   touches: (run, lo, hi) => run.end > lo && run.start < hi,
 
   /** Collapse per-step power into contiguous runs of "on". */
-  runsFrom(forecast, field, threshold = RUNNING_KW, stepMs = PLAN_STEP_MS) {
+  runsFrom(forecast, field, stepMs = PLAN_STEP_MS) {
     const runs = [];
     let run = null;
     for (const point of forecast || []) {
       const t = Date.parse(point.t);
       if (!Number.isFinite(t)) continue;
-      const on = Number(point[field]) > threshold;
+      const on = channelHeats(point, field);
       if (on && !run) run = { start: t, end: t + stepMs };
       else if (on && run) run.end = t + stepMs;
       else if (!on && run) {
@@ -8488,12 +8498,12 @@ const SlotModel = {
    * the magnitude. For an estimate, what the plan already does while running
    * is a far better guide than a nameplate rating.
    */
-  typicalPower(forecast, field, threshold = RUNNING_KW) {
+  typicalPower(forecast, field) {
     const on = (forecast || [])
+      .filter((p) => channelHeats(p, field))
       .map((p) => Number(p[field]))
-      .filter((v) => finiteAbove(v, threshold));
-    if (!on.length) return 0;
-    return on.reduce((a, b) => a + b, 0) / on.length;
+      .filter(finiteNum);
+    return on.length ? meanOf(on) : 0;
   },
 
   /** A channel as `price` takes it: `powerKw` while a run covers the step. */
@@ -11584,6 +11594,13 @@ class PlanSource {
     return this.forecast(this.resolveEntity(channel)) || [];
   }
 
+  /** `forecastOf(channel)` with the other circuit's draw beside its own, which `channelHeats` reads. */
+  stepsOf(channel) {
+    const other = channel === "space" ? "dhw" : "space", field = `${other}_power`;
+    const draws = new Map(this.forecastOf(other).map((p) => [Date.parse(p.t), p[field]]));
+    return this.forecastOf(channel).map((p) => ({ ...p, [field]: draws.get(Date.parse(p.t)) }));
+  }
+
   attr(name, fallback) {
     // `Number(null)` is 0, and 0 is finite -- so without this guard an
     // attribute the coordinator published as None would read as a real
@@ -13698,7 +13715,7 @@ function sharedSpanBands(
   const spans = [];
   for (const p of dhwPts) {
     const sv = spaceAt.get(p.t);
-    if (p.v > RUNNING_KW && sv !== undefined && sv > RUNNING_KW) {
+    if (p.v > CHANNEL_ACTIVE_KW && sv !== undefined && sv > CHANNEL_ACTIVE_KW) {
       const last = spans[spans.length - 1];
       if (last && p.t <= last.end + step / 2) last.end = p.t + step;
       else spans.push({ start: p.t, end: p.t + step });
@@ -13917,8 +13934,8 @@ function sharedTooltipHtml(rows) {
     !spaceRow ||
     !dhwRow ||
     spaceRow.t !== dhwRow.t ||
-    !(spaceRow.value > RUNNING_KW) ||
-    !(dhwRow.value > RUNNING_KW)
+    !(spaceRow.value > CHANNEL_ACTIVE_KW) ||
+    !(dhwRow.value > CHANNEL_ACTIVE_KW)
   ) {
     return "";
   }
@@ -13948,12 +13965,12 @@ function idleWhyHtml(rows, ctx) {
   let t = null;
   for (const ch of ["space", "dhw"]) {
     const row = (rows || []).find((r) => r.field === `${ch}_power`);
-    if (!row || row.value > RUNNING_KW) continue;
+    if (!row) continue;
     if (row.reason && !IDLE_FAMILY.has(row.reason)) continue;
     const fc = ctx[ch] || [];
     const ts = fc.map((p) => Date.parse(p.t));
     const i = ts.indexOf(Number(row.t));
-    if (i < 0) continue;
+    if (i < 0 || channelHeats(fc[i], row.field)) continue;
     if (t === null) t = ts[i];
     idle.push({ ch, fc, ts, i, reason: row.reason });
   }
@@ -13999,7 +14016,7 @@ function idleWhyHtml(rows, ctx) {
 
   const { ts: sts, i: si } = idle[0];
   for (const { ch, fc, ts, i } of idle) {
-    const running = (k) => Number(fc[k][`${ch}_power`]) > RUNNING_KW;
+    const running = (k) => channelHeats(fc[k], `${ch}_power`);
     // The run it coasts on: the last stretch of running steps before it.
     let end = i - 1;
     while (end >= 0 && !running(end)) end--;
@@ -17021,7 +17038,7 @@ class ManualPlan {
       this.runs = {};
       for (const spec of this.laneSpecs()) {
         this.runs[spec.channel] = SlotModel.runsFrom(
-          this.host.plan.forecastOf(spec.channel), spec.field, RUNNING_KW, PLAN_STEP_MS
+          this.host.plan.stepsOf(spec.channel), spec.field, PLAN_STEP_MS
         );
       }
       this.dirty = false;
@@ -17155,12 +17172,10 @@ class ManualPlan {
     const edited = [];
     const runs = this.draft();
     for (const spec of this.laneSpecs()) {
-      const forecast = this.host.plan.forecastOf(spec.channel);
+      const forecast = this.host.plan.stepsOf(spec.channel);
       if (!forecast.length) continue;
       const power = SlotModel.typicalPower(forecast, spec.field);
-      const base = SlotModel.runsFrom(
-        forecast, spec.field, RUNNING_KW, PLAN_STEP_MS
-      );
+      const base = SlotModel.runsFrom(forecast, spec.field, PLAN_STEP_MS);
       planned.push(SlotModel.lane(base, forecast, power, PLAN_STEP_MS));
       edited.push(SlotModel.lane(
         runs[spec.channel] || [], forecast, power, PLAN_STEP_MS
@@ -19497,7 +19512,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
       if (!own) return { x: NaN, low: false };
       if (own.port) return { ...spot(own.port), low: own.lane === PROCESS_LANE.south };
       const at = portEnds(touching(ref)).map((r) => spot(r).x);
-      return { x: at.reduce((a, b) => a + b, 0) / at.length, low: false };
+      return { x: meanOf(at), low: false };
     }
     const [id, port] = ref.split(".");
     const row = processPlace(parts.get(id), plant);
@@ -23833,8 +23848,8 @@ class HeatpumpOptimizerCard extends PlanCard {
     if (tt) {
       const plan = this.plan;
       tt.innerHTML = tooltipHtml(rows, idleWhyHtml(rows, {
-        space: plan.forecastOf("space"),
-        dhw: plan.forecastOf("dhw"),
+        space: plan.stepsOf("space"),
+        dhw: plan.stepsOf("dhw"),
         dhwMin: plan.attr("dhw_min_temperature", null),
         priceUnit: plan.priceUnit(),
       }));

@@ -2116,7 +2116,7 @@ check("an unmeasured dialog is left alone rather than sized from zero",
       price: 1,
     });
   }
-  const runs = S.runsFrom(fc, "dhw_power", 0.05, STEP);
+  const runs = S.runsFrom(fc, "dhw_power", STEP);
   check("consecutive running steps collapse into one slot",
     runs.length === 2 && runs[0].start === H(2) && runs[0].end === H(3),
     JSON.stringify(runs));
@@ -4784,6 +4784,13 @@ check("the hand-scheduled reason has a label",
   check("and the note names the setpoint in the reader's own number format", /21,5 °C/.test(su.setup.note || ""), su.setup.note);
   delete su._hass.locale;
   fn("setLanguage")("en");
+  su.setup.pickerKey = "mixing_valve_target_entity";
+  su._render();
+  su.shadowRoot.querySelector(".sp-setpoint").value = "21.5";
+  vm.runInContext('setLanguage("sv")', ctx);
+  await Promise.all((su.shadowRoot.querySelector(".sp-save")._listeners.click || []).map((f) => f({ stopPropagation() {} })));
+  vm.runInContext('setLanguage("en")', ctx);
+  check("the note on a saved manual set point writes it in the reader's numbers", /21,5/.test(su.setup.note || ""), su.setup.note);
 
   // A failed call must say so rather than looking like it worked.
   su.setup.pickerKey = "lower_floor_temp_entity";
@@ -18699,6 +18706,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       check("process card: it draws once, not again for a value it does not show or a plan published unchanged, and once for one that moved",
         first === 1 && idle === 1 && unread === 1 && draws === 2 && card.shadowRoot.querySelector(".pv-svg") !== node && bodyOf(card).includes(">46 °C<"),
         JSON.stringify({ first, idle, unread, draws }));
+      card.hass = { states: warm, language: "en", locale: { language: "en", number_format: "decimal_comma", time_format: "language" } };
+      check("process card: a change of the profile's number format draws again", draws === 3, String(draws));
     } finally {
       ctx.__pvDraw = drawing;
       vm.runInContext("processViewHtml = __pvDraw", ctx);
@@ -21078,6 +21087,50 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
   const spans = (runs) => runs.map((r) => (r.end - r.start) / 900000).join();
   const running = [spans(Card.slots.runsFrom(rows, "space_power")), spans(faint.manual.draft().space), String(Card.slots.typicalPower(rows, "space_power")), String(faint.manual.costDelta().planned)].join(" ");
   check("a step at 0.1 kW is not running: in the runs, the editor's slots, the typical power and the cost", running === "2 2 2 1", running);
+
+  // Two circuits share a step: the pump runs above 0.1 kW of both, and a circuit carries part of that step above 0.05 kW.
+  const draws = [[0.07, 1], [0, 0], [0.07, 0], [0, 0], [0.05, 1], [0, 0], [0.07, 0.05], [0, 0], [2, 0], [0, 0]];
+  const both = structuredClone(slotStates);
+  const times = plan.space_plan.forecast.slice(0, draws.length).map((p) => p.t);
+  both[DEFAULT_SPACE].attributes.forecast = times.map((t, i) => ({ t, price: 1, space_power: draws[i][0] }));
+  both[DEFAULT_DHW].attributes.forecast = times.map((t, i) => ({ t, price: 1, dhw_power: draws[i][1] }));
+  const two = build(both, { what_if: true });
+  const first = Date.parse(times[0]);
+  const draft = ["space", "dhw"].map((channel) => two.manual.draft()[channel].map((r) => (r.start - first) / 900000).join()).join(" ");
+  check("a circuit runs where the pump does and its own draw is above 0.05 kW: in the editor's slots", draft === "0,6,8 0,4", draft);
+  // Three quarters of space at their mean of 2.14 kW over three, and two of hot water at 1 kW, at a price of 1.
+  const planned = two.manual.costDelta().planned;
+  check("and in the cost, at the typical power of those steps", Math.abs(planned - (0.07 + 0.07 + 2 + 2 * 1) / 4) < 1e-9, String(planned));
+  const why = (i) => {
+    const rect = { width: 900, height: 420, left: 0, top: 0 };
+    two._onPointerMove({ clientX: (two._plot.scaleX(Date.parse(times[i])) / fn("VIEW_W")) * rect.width, currentTarget: { getBoundingClientRect: () => rect } });
+    return /tt-why/.test(two.shadowRoot.querySelector(".tooltip").innerHTML);
+  };
+  const explained = `${why(0)} ${why(2)}`;
+  check("and in the tooltip: a circuit with its share of a running step is not explained as idle, one with no pump running is", explained === "false true", explained);
+  const shared = (space, dhw) => fn("sharedTooltipHtml")([{ field: "space_power", value: space, t: first }, { field: "dhw_power", value: dhw, t: first }]);
+  check("and two circuits of 0.07 kW share a running step, where one of 0.05 kW shares none", /tt-shared/.test(shared(0.07, 0.07)) && !/tt-shared/.test(shared(0.07, 0.05)));
+  check("the shared step's kW is written by the rule of its rows", /\b12 kW/.test(shared(6.05, 6)), shared(6.05, 6));
+
+  const drawing = (pairs) => {
+    const states = structuredClone(both);
+    states[DEFAULT_SPACE].attributes.forecast = times.map((t, i) => ({ t, price: 1, space_power: (pairs[i] || [0, 0])[0] }));
+    states[DEFAULT_DHW].attributes.forecast = times.map((t, i) => ({ t, price: 1, dhw_power: (pairs[i] || [0, 0])[1] }));
+    return build(states, { what_if: true });
+  };
+  const hatched = (pairs) => drawing(pairs).shadowRoot.innerHTML.includes('patternTransform="rotate(45)"');
+  check("the chart hatches a step two circuits of 0.07 kW share, and none where one draws 0.05 kW",
+    hatched([[0.07, 0.07], [0.07, 0.07]]) && !hatched([[0.07, 0.05], [0.07, 0.05]]));
+  const beside = drawing([[1, 0.07], [0, 0], [1, 1]]);
+  const box = { width: 900, height: 420, left: 0, top: 0 };
+  beside._onPointerMove({ clientX: (beside._plot.scaleX(first) / fn("VIEW_W")) * box.width, currentTarget: { getBoundingClientRect: () => box } });
+  const over = beside.shadowRoot.querySelector(".tooltip").innerHTML;
+  check("hovering hot water's 0.07 kW beside 1 kW of space does not explain it as idle", !!over && !/tt-why/.test(over), over);
+  const share = [[1, 0.07], [0, 0], [1, 0.07]].map(([space_power, dhw_power], i) => ({ t: times[i], price: 1, space_power, dhw_power }));
+  const idle = fn("idleWhyHtml")([{ field: "dhw_power", value: 0, t: Date.parse(times[1]) }], { dhw: share });
+  const clock = (i) => fn("fmtClock")(Date.parse(times[i]));
+  const ran = [fn("L")("why.coast_dhw", { from: clock(0), to: clock(1) }), fn("L")("why.next_dhw", { time: clock(2), price: fn("fmtPrice")(1), unit: "" })];
+  check("the last and next run of an idle circuit include a step where its share is 0.07 kW", ran.every((line) => idle.includes(fn("esc")(line))), idle);
 
   const days = ["mo", "tu-fr", "sa, su", "mo,", "monday", ""].map((w) => String(cardOwner("dayList")(w))).join("|");
   check("dayList: two-letter days, singly, in a list or as a span, and null for any other word", days === "mo|tu-fr|sa,su|null|null|null", days);
