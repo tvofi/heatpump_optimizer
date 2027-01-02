@@ -2664,11 +2664,12 @@ def _at_started():
         state = CoreState.running
 
     called = []
-    async_at_started(_Hass(), callback(called.append))()
+    heard = callback(lambda hass: called.append(hass))
+    async_at_started(_Hass(), heard)()
     assert len(called) == 1
     hass = _Hass()
     hass.state = CoreState.starting
-    cancel = async_at_started(hass, callback(called.append))
+    cancel = async_at_started(hass, heard)
     assert len(called) == 1 and len(hass.at_started) == 1
     cancel()
     cancel()

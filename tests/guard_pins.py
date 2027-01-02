@@ -16308,7 +16308,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
     # coordinator.py:1650 worker_stopping re-raises ProcessWorkerUnavailable without a note of it
     noted = []
     async def _chk_c1650():
-        with mock.patch.object(coord_mod, "_await_process", lambda *_a: (_ for _ in ()).throw(coord_mod.ProcessWorkerUnavailable("gone"))),              mock.patch.object(solve_gate, "worker_stopping", lambda _h: True),              mock.patch.object(coord_mod, "_note_worker_fallback", lambda *_a: noted.append(1)):
+        with mock.patch.object(coord_mod, "_await_process", lambda *_a: (_ for _ in ()).throw(coord_mod.ProcessWorkerUnavailable("gone"))),              mock.patch.object(solve_gate, "worker_stopping", lambda _h: True),              mock.patch.object(coord_mod.issues, "note_worker_fallback", lambda *_a: noted.append(1)):
             try:
                 await coord_mod._await_optimize(None, None, None)
             except coord_mod.ProcessWorkerUnavailable:
