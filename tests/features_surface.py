@@ -1893,9 +1893,9 @@ def _bl_steady(mode):
 
 
 _br_table("a house of groups held at a temperature loses what it is given, behind a valve and without one", _bl_steady, (("manual",), (0.0, 20.0, True)), (("none",), (0.0, 20.0, True)))
-_br_table("a house's plant weighs its groups where it has several, else its floors or its room",
+_br_table("a house's plant weighs its zones: its groups, one or several, else its floors or its room",
           lambda params: round(_bl_sy.HousePlant.of_params(params).capacity, 6), ((_bd_groups,), 5.0), ((_br_two,), round(_br_two.upper_floor_thermal_mass + 4.0, 6)),
-          ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), 7.0))
+          ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), _br_slab.thermal_mass_kwh_per_k))
 _br_table("a house of several groups has no fit of its own, and says so", lambda kind: _bl_sy.SystemIdentification.seed_from_plant(SimpleNamespace(), kind, _bd_groups),
           ((_bl_sy.KIND_FIT,), _bl_sy.ArmCause("zone_groups")), (("other",), None))
 

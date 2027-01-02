@@ -17081,6 +17081,25 @@ for _wx_name in ("one zone of radiators", "floor heating on both"):
     R.check(f"#5475: a windy, rainy night fits the house's own calm-air loss, as a calm one does ({_wx_name})",
             len(_wx_errs) == 2 and max(_wx_errs) < 0.02, f"{_wx_calm.reason!r} {_wx_blown.reason!r} {_wx_errs}")
 
+# The sizing plant takes the house's own wind and rain sensitivity, on one zone too.
+_wx_rad = _sh_plants["one zone of radiators"]
+for _wx_sens, _wx_sky in ((0.0, (8.0, 0.0)), (0.1, (10.0, 2.0))):
+    _wx_p = _oe_replace(_wx_rad, heat_loss_coefficient=0.15, room_thermal_mass=10.0, wind_sensitivity=_wx_sens)
+    _wx_r = _wx_night(_wx_p, _wx_sky)
+    R.check(f"a house whose wind sensitivity is {_wx_sens} is sized on it: its windy night finishes and fits its own loss",
+            _wx_r.completed and abs(_wx_r.heat_loss_kw_per_c / _wx_p.house_heat_loss_base - 1.0) < 0.02,
+            f"{_wx_r.reason!r} {_wx_r.heat_loss_kw_per_c}")
+
+# One zone group of radiators has no slab: the experiment reads its slabs where the dynamics do, from the zones.
+_wx_one = _tr_tm.ThermalParameters.from_config({"lower_floor_emitter": "radiators", "zone_groups": [
+    {"group_id": "house", "label": "House", "emitter_kind": "direct", "area_share": 140.0, "from_house": True}]})
+_wx_one_night = _wx_night(_wx_one, (0.0, 0.0))
+R.check("one zone group of radiators is handed no slab, and its night finishes and fits",
+        _oe_sys.declared_slab(_wx_one) == (0.0, 0.0) and _wx_one_night.completed
+        and abs(_wx_one_night.heat_loss_kw_per_c / _wx_one.house_heat_loss_base - 1.0) < 0.02,
+        f"{_oe_sys.declared_slab(_wx_one)} {_wx_one_night.reason!r}")
+
+
 def _wx_coordinator_house():
     """The plant the coordinator hands the experiment's step."""
     seen = {}

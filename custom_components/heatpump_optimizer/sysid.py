@@ -219,9 +219,9 @@ def _sizing_model(
 
 
 def declared_slab(p: ThermalParameters) -> tuple[float, float]:
-    """The house's slabs as one: their mass, kWh/K, and what they pass on, kW/K; 0 and 0 without one."""
-    held = slabs(p)
-    return float(sum(slab.mass for slab in held)), float(sum(slab.transfer for slab in held))
+    """The zones' slabs as one: their mass, kWh/K, and what they pass on, kW/K; 0 and 0 without one."""
+    return (float(sum(zone.slab_mass_kwh_per_k for zone in p.zones)),
+            float(sum(zone.slab_transfer_kw_per_k for zone in p.zones)))
 
 
 def _zone_heat_loss(plant: ThermalParameters) -> float:
@@ -1977,7 +1977,7 @@ class SystemIdentification:
         best: float | None = None
         ua, capacity, gains = cast("tuple[float, float, float]", (house.ua, house.capacity, house.gains))
         plant = (
-            _sizing_model(ua, capacity, gains, house.slab_mass, house.slab_transfer)
+            _sizing_model(ua, capacity, gains, house.slab_mass, house.slab_transfer, house.pump)
             if self._two_zone_plant is None
             else ThermalModel(self._two_zone_plant)
         )
