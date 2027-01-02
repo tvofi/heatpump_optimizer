@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_observe_heat_energy CMP_BOUND d0fc4d32",
+  "killed_by": "tests/features_model.py",
+  "old": "        ran=None if (drew := cycle_draw.mean_kw(coord, coord._measured_power)) is None else drew > draw_range.RUNNING_FLOOR_KW,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`ran=None if (drew := cycle_draw.mean_kw(coord, coord._measured_power)) is None else drew >= draw_range.RUNNING_FLOOR_KW,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

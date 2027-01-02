@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:Stood._falsifies CMP_BOUND c89900d2",
+  "killed_by": "tests/features_model.py",
+  "old": "        return utc_elapsed_seconds(run, began) <= FLAP_BLIND_H * 3600.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return utc_elapsed_seconds(run, began) < FLAP_BLIND_H * 3600.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

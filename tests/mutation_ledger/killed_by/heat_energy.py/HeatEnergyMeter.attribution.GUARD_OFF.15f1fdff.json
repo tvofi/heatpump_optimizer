@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.attribution GUARD_OFF 15f1fdff",
+  "killed_by": "tests/features_model.py",
+  "old": "        if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c, self.ran):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

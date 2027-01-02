@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:at_rest CMP_BOUND 0478aae5",
+  "killed_by": "tests/features_model.py",
+  "old": "    return draw is not None and drawn_kw <= draw.above_idle_kw() and drawn_kw < meter_on_kw(draw, params)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return draw is not None and drawn_kw < draw.above_idle_kw() and drawn_kw < meter_on_kw(draw, params)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

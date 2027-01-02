@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.superseded GUARD_OFF c7de305c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if began is not None and (val := finite_float(began)) is not None and val != self.configured:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

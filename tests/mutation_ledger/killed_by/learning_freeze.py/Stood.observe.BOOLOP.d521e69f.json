@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:Stood.observe BOOLOP d521e69f",
+  "killed_by": "tests/features_model.py",
+  "old": "        self._passed = {why: spans for why, spans in back.items() if spans and why not in stands}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self._passed = {why: spans for why, spans in back.items() if spans or why not in stands}`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

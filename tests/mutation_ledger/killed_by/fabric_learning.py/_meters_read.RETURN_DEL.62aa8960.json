@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:_meters_read RETURN_DEL 62aa8960",
+  "killed_by": "tests/features_model.py",
+  "old": "        return {HEAT: (CONF_HEAT_ENERGY_ENTITY, over), PUMP_COP: (over,) if cap.cop_sensor else (CONF_HEAT_ENERGY_ENTITY, over)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

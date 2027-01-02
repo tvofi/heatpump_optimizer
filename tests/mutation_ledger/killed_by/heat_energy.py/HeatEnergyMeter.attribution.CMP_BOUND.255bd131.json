@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.attribution CMP_BOUND 255bd131",
+  "killed_by": "tests/features_model.py",
+  "old": "        sees = at is not None and self._saw_at is not None and _hours(at, self._saw_at) <= MISSED_MAX_H",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`sees = at is not None and self._saw_at is not None and _hours(at, self._saw_at) < MISSED_MAX_H`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:swapped BOOLOP 0346814c",
+  "killed_by": "tests/features_model.py",
+  "old": "        if shared or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or \"\"))]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if shared or (isinstance(was, Mapping) or sensor_changed(was.get(group), entity or \"\"))]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

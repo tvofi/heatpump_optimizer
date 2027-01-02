@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:async_adopt_heat_loss_refit CLAMP_DROP 7f82e017",
+  "killed_by": "tests/features_model.py",
+  "old": "                              \"house_heat_loss_samples\": max(1, held[\"house_heat_loss_samples\"])}}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`\"house_heat_loss_samples\": (1)}}`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

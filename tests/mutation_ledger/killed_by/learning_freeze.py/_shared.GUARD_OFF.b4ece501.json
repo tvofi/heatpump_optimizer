@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:_shared GUARD_OFF b4ece501",
+  "killed_by": "tests/features_model.py",
+  "old": "    if facts.defrosting and sample in _STANDING_KINDS or facts.defrosted and sample in _INSTANT_KINDS:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

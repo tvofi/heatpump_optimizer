@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:<module> CONST a36ded1a",
+  "killed_by": "tests/features_model.py",
+  "old": "STOOD_SHARE = 0.05",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`STOOD_SHARE = 0.1`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

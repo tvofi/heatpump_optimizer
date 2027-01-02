@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter._prune_dwell BOOLOP 87680a75",
+  "killed_by": "tests/features_model.py",
+  "old": "            if asked is not None and (keep is None or _after(keep, asked)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if asked is not None or (keep is None or _after(keep, asked)):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

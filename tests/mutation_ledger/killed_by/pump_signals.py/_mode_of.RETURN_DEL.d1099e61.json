@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:_mode_of RETURN_DEL d1099e61",
+  "killed_by": "tests/features_model.py",
+  "old": "    return pump_mode.capability(raw, strict=valid is not pump_mode.is_known) if valid(raw) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

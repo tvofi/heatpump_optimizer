@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power BOOLOP 44eb9227",
+  "killed_by": "tests/features_model.py",
+  "old": "            return 0.0 if commanded_total <= 0.0 and draw_range.at_rest(self._accuracy.draw, mean_kw, _ctx_of(self)._thermal_params) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return 0.0 if commanded_total <= 0.0 or draw_range.at_rest(self._accuracy.draw, mean_kw, _ctx_of(self)._thermal_params) else None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

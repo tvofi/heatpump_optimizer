@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter._late_from BOOLOP 9c9abbf7",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return stepped if stepped is not None and _hours(at, stepped) <= self._longest_h else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return stepped if stepped is not None or _hours(at, stepped) <= self._longest_h else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

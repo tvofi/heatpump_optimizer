@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:ModeDwell.observe BOOLOP d36b5f99",
+  "killed_by": "tests/features_model.py",
+  "old": "        self.segments[:-1] = [seg._replace(unread=True) if previous is not None and _after(seg.start, previous) else seg for seg in self.segments[:-1]]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`self.segments[:-1] = [seg._replace(unread=True) if previous is not None or _after(seg.start, previous) else seg for seg in self.segments[:-1]]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

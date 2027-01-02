@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:Stood._falsifies CLAMP_DROP 65850b1a",
+  "killed_by": "tests/features_model.py",
+  "old": "        stood = sum(max(0.0, utc_elapsed_seconds(ended, max(began, opened, key=utc_instant))) for began, ended in spans)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`stood = sum((0.0) for began, ended in spans)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

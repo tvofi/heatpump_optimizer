@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:swapped_learners BOOLOP c73ab881",
+  "killed_by": "tests/features_model.py",
+  "old": "    replaced = {key for key in changed if was[key] and now[key]}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`replaced = {key for key in changed if was[key] or now[key]}`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

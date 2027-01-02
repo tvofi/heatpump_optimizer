@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:sensors_unsound RETURN_DEL 9352fd12",
+  "killed_by": "tests/features_model.py",
+  "old": "    return next((f\"{facts.unusable[k]}:{k}\" for k in keys if k in facts.unusable), None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

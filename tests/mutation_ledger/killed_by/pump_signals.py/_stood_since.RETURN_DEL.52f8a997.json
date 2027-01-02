@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:_stood_since RETURN_DEL 52f8a997",
+  "killed_by": "tests/features_model.py",
+  "old": "    return getattr(state, \"last_changed\", None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
