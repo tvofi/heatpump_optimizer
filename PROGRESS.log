@@ -41,3 +41,4 @@
 1798883498 INIT r13-plan-one-date
 1798883501 HB alive
 1798884040 CKPT blocking point 1 published snapshot 28665f9330d7
+1798884054 HB waits for done-gate
