@@ -102,12 +102,14 @@ def relieved(
         tank = optimizer.model.simulate_trajectory_with_dhw(state, off, off, weather, step_hours=step_hours, dt_hours=dt).dhw
         windows, _learned = effective_windows(params)
         short = short | (tank[1:] < window_floors(params, windows, step_hours, step_weekdays, dt, holiday_flags)[2])
-    last = max(0, (int(np.argmax(short)) if short.any() else len(off)) - runs.steps_at_least(GIVES_WAY_AHEAD, dt))
-    assert limits.power_caps_extra is not None and limits.power_caps_reasons is not None
-    assert relief.caps is not None and relief.reasons is not None
-    return replace(limits, power_caps_extra=np.concatenate([limits.power_caps_extra[:last], relief.caps[last:]]),
-                   power_caps_reasons=np.concatenate([limits.power_caps_reasons[:last], relief.reasons[last:]]),
-                   gives_way_step=last if last < len(off) else None)
+    if not short.any():
+        return limits
+    last = max(0, int(np.argmax(short)) - runs.steps_at_least(GIVES_WAY_AHEAD, dt))
+    held, lifted = np.asarray(limits.power_caps_extra), np.asarray(relief.caps)
+    gives = np.flatnonzero((lifted[last:] > held[last:]) & (lifted[last:] >= lowest_kw(params) - LEVEL_SLACK_KW))  # not under a full fuse
+    return replace(
+        limits, gives_way_step=last + int(gives[0]) if gives.size else None, power_caps_extra=np.concatenate([held[:last], lifted[last:]]),
+        power_caps_reasons=np.concatenate([np.asarray(limits.power_caps_reasons)[:last], np.asarray(relief.reasons)[last:]]))
 
 
 def _rooms_short(params: ThermalParameters, rows: Mapping[str, np.ndarray], floors: np.ndarray) -> np.ndarray:

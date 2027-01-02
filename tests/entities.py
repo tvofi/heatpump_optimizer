@@ -32735,8 +32735,8 @@ _ACTION_PRODUCERS = {
     "coordinator.py": {"_fixed_mode_action"},
     # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
     "sysid.py": {"override_action"},
-    # The boost and block overlay on the action copy.
-    "boost.py": {"overlay", "_zero_blocked"},
+    # The boost and block overlay on the action copy, and a fixed mode's row held to the main fuse.
+    "boost.py": {"overlay", "_zero_blocked", "within_fuse"},
     # A comfort or boost row under the manual pins.
     "manual_plan.py": {"apply_fixed_pin"},
 }
