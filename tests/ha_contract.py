@@ -345,6 +345,11 @@ INVENTORY: dict[str, Entry] = {
         "Upstream's database read, its significance rule and its minimal and "
         "compressed shapes are not modelled (#2271)"
     ),
+    "homeassistant.components.recorder.history.state_changes_during_period": U(
+        "the rows inside (start, end) that changed the state, with the "
+        "last_reported get_significant_states leaves out, in the one form "
+        "setup_history asks; any other form is refused, not modelled"
+    ),
     "homeassistant.components.recorder.statistics.BaseStatisticsRow": H(
         "TypedDict base with start: float"
     ),
@@ -925,6 +930,7 @@ DROPPED: dict[str, tuple] = {
         "filters", "significant_changes_only", "minimal_response", "no_attributes",
         "compressed_state_format",
     ),
+    "homeassistant.components.recorder.history.state_changes_during_period": ("no_attributes",),
     "homeassistant.components.mqtt.async_subscribe": ("a", "k"),
     "homeassistant.config_entries.ConfigFlow": ("raise_on_progress", "reload_on_update"),
     "homeassistant.helpers.aiohttp_client.async_get_clientsession": ("hass", "verify_ssl"),
@@ -2487,6 +2493,34 @@ def _history_window():
     bare = history.get_significant_states(
         hass, t[1] + timedelta(minutes=1), t[3], ["sensor.x"], include_start_time_state=False)
     assert [s.state for s in bare["sensor.x"]] == ["2"]
+
+
+@contract(
+    "homeassistant.components.recorder.history.state_changes_during_period",
+    "the window's state changes carry when each was last reported, which "
+    "get_significant_states does not say, and no row that changed attributes alone",
+    cite="components/recorder/history/__init__.py -- _state_changed_during_period_stmt "
+    "selects last_reported_ts and filters last_changed_ts == last_updated_ts",
+    expect="stub",
+)
+def _history_changes():
+    from datetime import datetime, timedelta, timezone
+
+    from homeassistant.components.recorder import history
+
+    hass = type("H", (), {})()
+    hass.data = {}
+    t = [datetime(2026, 1, 1, h, tzinfo=timezone.utc) for h in range(5)]
+    later = timedelta(minutes=30)
+    states = [type("S", (), {"state": value, "last_updated": at, "last_reported": at + later})()
+              for value, at in zip("0112", t)]
+    history.record(hass, "sensor.x", states)
+    got = history.state_changes_during_period(
+        hass, t[0], t[4], "sensor.x", no_attributes=True, include_start_time_state=False)
+    assert [(s.state, s.last_reported - s.last_updated) for s in got["sensor.x"]] == [("1", later), ("2", later)]
+    seen = history.get_significant_states(hass, t[0], t[4], ["sensor.x"])
+    assert all(s.last_reported == s.last_updated for s in seen["sensor.x"])
+    assert raises(lambda: history.state_changes_during_period(hass, t[0], t[4], "sensor.x"))
 
 
 @contract(

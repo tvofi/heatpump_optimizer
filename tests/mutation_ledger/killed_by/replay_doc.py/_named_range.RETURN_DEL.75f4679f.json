@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_named_range RETURN_DEL 75f4679f",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return \"-\".join(spelled[end].capitalize() for end in ends if end is not None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+}

@@ -50,9 +50,11 @@ import json
 import math
 import statistics
 import time
+from bisect import bisect_right
 from collections.abc import Callable, Coroutine, Iterator, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
@@ -81,8 +83,10 @@ from .store_schema import DOMAINS, admitted, off_domain
 DEBUG_STORE_VERSION = 1
 BUNDLE_SCHEMA = "hpo-debug/3"
 #: Each section's own shape version, so a reader can refuse one it does not
-#: know while reading the rest: version 2 rows carry the freeze and the verdict.
-SECTION_VERSIONS = {"cycle_rows": 2, "payload_snapshots": 1, "stores": 1, "replay": 1,
+#: know while reading the rest. Version 2 rows carry the freeze and the verdict,
+#: version 3 the cycle they belong to. A version 2 replay half says when a sensor last
+#: reported and what a select offers, and keeps the settings written in a grammar.
+SECTION_VERSIONS = {"cycle_rows": 3, "payload_snapshots": 1, "stores": 1, "replay": 2,
                     "trace": 1, "lifecycle": 1, "diagnostics": 1,
                     "issued_forecasts": issued_forecasts.SECTION_VERSION}
 COLLECT_SPAN = timedelta(days=7)
@@ -170,6 +174,8 @@ def cycle_row(
     gate = solve_gate.peek(coordinator)
     row = {
         "t": now.isoformat(),
+        # When this cycle read its inputs: it publishes again for each pump pass (D15-s3-08).
+        "cycle": _aware(data.get("input_ages_at")),
         "mode": data.get("mode"),
         "action_mode": action.get("mode"),
         "action_kw": action.get("power"),
@@ -251,9 +257,10 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
     found: dict[str, tuple[Any, Any]] = {}
     for key in keys:
         try:
-            doc = json.loads((folder / key).read_text(encoding="utf-8"))
-        except (OSError, ValueError, RecursionError):
+            text = (folder / key).read_text(encoding="utf-8")
+        except (OSError, ValueError):
             continue
+        doc = _parsed(text)
         if isinstance(doc, dict):
             found[key] = (doc.get("version"), doc.get("data"))
     return found
@@ -461,8 +468,9 @@ def _longest_flat(values: list[Any]) -> int:
 
 
 def sensor_sanity(rows: list[dict[str, Any]], data: Any) -> dict[str, Any]:
-    """Per input: readings missing and its longest unchanged run; and the live health view."""
-    out: dict[str, Any] = {}
+    """Per input, by planning cycle (``cycles_of``): readings missing and its longest unchanged
+    run; and the live health view."""
+    rows, out = cycles_of(rows), {}
     for field in _INPUTS:
         present = [row[field] for row in rows if field in row]
         out[field] = {"missing": len(rows) - len(present), "range": spread(present),
@@ -470,6 +478,13 @@ def sensor_sanity(rows: list[dict[str, Any]], data: Any) -> dict[str, Any]:
     view = data if isinstance(data, dict) else {}
     out["now"] = {key: view.get(key) for key in _HEALTH}
     return out
+
+
+def cycles_of(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The first row of each planning cycle: one naming the cycle of the row before it is
+    that cycle published again. A row naming none (an older release's) is a cycle."""
+    return [row for before, row in zip([{}, *rows], rows)
+            if row.get("cycle") is None or row["cycle"] != before.get("cycle")]
 
 
 def feed_health(
@@ -481,8 +496,10 @@ def feed_health(
     A failed fetch publishes no payload, so it adds no row: the silence of the
     feed is in the stamps, where every counter here reads clean, and the
     coordinator's own streak resets the moment the feed recovers. Both halves
-    are needed, and neither is derivable from the other.
+    are needed, and neither is derivable from the other. Counted per planning
+    cycle (``cycles_of``), however often each published.
     """
+    rows = cycles_of(rows)
     stale = [row["weather_stale_h"] for row in rows if "weather_stale_h" in row]
     failures = [row.get("solve_failures", 0) for row in rows]
     stamps = [seen for row in rows if (seen := stored_instant(row.get("t"))) is not None]
@@ -526,7 +543,7 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
     ``week_solve_ms`` spreads the rows where a solve ran: the not-run publish
     after a restart (``unsolved_payload``) carries ``solve_time_ms`` 0,
     an inert value and never a duration (D15-s3-01), so a row whose recorded
-    time is not positive is left out.
+    time is not positive is left out. A cycle that published twice solved once.
     """
     began = time.monotonic()
     result = await coordinator.async_simulate({}, limited=False)
@@ -535,7 +552,8 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
         "error": result.get("error"),
         "cost_delta": result.get("cost_delta"),
         "week_solve_ms": spread(
-            [ms for row in rows if (ms := row.get("payload_solve_time_ms") or 0) > 0]),
+            [row["payload_solve_time_ms"] for row in cycles_of(
+                [row for row in rows if (row.get("payload_solve_time_ms") or 0) > 0])]),
     }
 
 
@@ -629,7 +647,7 @@ def replay_entities(entry: dict[str, Any], registry: list[dict[str, Any]]) -> di
     config = {**data, **options}
     tibber = config.get("price_source") != replay_doc.PRICE_SOURCE_ENTITY
     return {
-        "entry": {**entry, "data": data, "options": options}, "config": config,
+        "entry": {**entry, "data": data, "options": options}, "stored": entry, "config": config,
         "inputs": replay_doc.mapped_entities(data) | replay_doc.mapped_entities(options),
         "published": sorted(r["entity_id"] for r in registry if r["platform"] == DOMAIN
                             and r["config_entry_id"] == entry["entry_id"]),
@@ -637,29 +655,49 @@ def replay_entities(entry: dict[str, Any], registry: list[dict[str, Any]]) -> di
     }
 
 
-def _since(states: list[Any], start: datetime) -> list[Any]:
-    """The state in force at ``start``, then every one after it."""
-    before = [s for s in states if s.last_updated < start]
-    return before[-1:] + [s for s in states if s.last_updated >= start]
+@dataclasses.dataclass(frozen=True)
+class Recorded:
+    """What the recorder holds of the mapped entities, and what it does not keep."""
 
+    history: dict[str, list[Any]]
+    #: Entity -> ``(written, last reported)`` of each change (``setup_history.async_reported``).
+    reported: Mapping[str, list[tuple[datetime, datetime]]] = dataclasses.field(default_factory=dict)
+    #: Entity -> its state now: the last report of the row in force, and a select's options.
+    live: Mapping[str, Any] = dataclasses.field(default_factory=dict)
 
-def _record(state: Any) -> tuple[str, Any, dict[str, Any], str | None]:
-    # A recorder older than its ``last_reported_ts`` column (2024.3) has none.
-    reported = getattr(state, "last_reported", None)
-    return (state.last_updated.isoformat(), state.state, dict(state.attributes),
-            reported.isoformat() if reported and reported > state.last_updated else None)
+    def records(self, entity_id: str, start: datetime) -> list[tuple[str, Any, dict[str, Any], str | None]]:
+        """``replay_doc.state_rows``' records: the state in force at ``start``, then every one after it."""
+        states = self.history[entity_id]
+        before = [s for s in states if s.last_updated < start]
+        kept = before[-1:] + [s for s in states if s.last_updated >= start]
+        return [(s.last_updated.isoformat(), s.state, dict(s.attributes),
+                 at.isoformat() if (at := self._reported(entity_id, s, s is states[-1])) else None) for s in kept]
+
+    def _reported(self, entity_id: str, state: Any, newest: bool) -> datetime | None:
+        """When ``state`` was last reported, where that is after it was written. The recorder
+        stamps the state opening a span at the span's start, so its row is the last one written by then."""
+        reported = self.reported.get(entity_id, [])
+        by_then = bisect_right(reported, state.last_updated, key=itemgetter(0))  # oldest first, as the recorder gives them
+        live = self.live.get(entity_id)
+        seen = [getattr(state, "last_reported", None), *(at for _, at in reported[by_then - 1:by_then])]
+        if newest and live is not None and live.state == state.state and live.last_updated <= state.last_updated:
+            seen.append(live.last_reported)
+        latest = max(filter(None, seen), default=state.last_updated, key=utc_instant)
+        return latest if latest > state.last_updated else None
 
 
 def replay_document(
-    wants: dict[str, Any], registry: list[dict[str, Any]], history: dict[str, list[Any]],
+    wants: dict[str, Any], registry: list[dict[str, Any]], recorded: Recorded,
     window: tuple[datetime, datetime], time_zone: str, schema: int | None,
     conf: frozenset[str],
 ) -> dict[str, Any]:
-    """The sealed ``hpo-replay/1`` document over ``window``; ``replay_doc.Refused``
-    when it may not leave the install."""
+    """The sealed ``hpo-replay/1`` document over ``window``, and under ``withheld`` the
+    name of each setting, state and option list it does not carry whole; ``replay_doc.Refused`` when it may
+    not leave the install."""
     start, end = window
-    states = {eid: replay_doc.state_rows(_record(s) for s in _since(rows, start))
-              for eid, rows in history.items()}
+    offered = {eid: state.attributes.get("options") for eid, state in recorded.live.items()}
+    states = {eid: replay_doc.with_options(
+        replay_doc.state_rows(recorded.records(eid, start)), offered.get(eid)) for eid in recorded.history}
     inputs, price = set(wants["inputs"]), None
     if wants["candidates"] is not None:
         price = replay_doc.choose_price_entity(
@@ -673,7 +711,34 @@ def replay_document(
         states={eid: states.get(eid, []) for eid in sorted(inputs | set(wants["published"]))},
         conf=conf,
     )
-    return replay_doc.seal(raw, conf)
+    sealed = replay_doc.seal(raw, conf)
+    return {**sealed, "withheld": {
+        "settings": replay_doc.withheld(wants["stored"], sealed, conf), **replay_doc.unread(raw, sealed)}}
+
+
+async def _async_history(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, start: datetime, end: datetime
+) -> tuple[Callable[[datetime], dict[str, Any]] | None, str | None]:
+    """The replay half's builder over the recorder's history, or why there is none."""
+    if "recorder" not in hass.config.components:
+        return None, "no recorder is set up"
+    registry = registry_rows(er.async_get(hass))
+    wants = replay_entities({
+        "entry_id": entry.entry_id, "version": entry.version,
+        "minor_version": entry.minor_version,
+        "data": dict(entry.data), "options": dict(entry.options)}, registry)
+    entity_ids = sorted(wants["inputs"] | set(wants["published"])
+                        | set(wants["candidates"] or ()))
+    try:
+        history, schema = await setup_history.async_history(hass, start, end, entity_ids)
+        reported = await setup_history.async_reported(hass, start, end, entity_ids)
+    except Exception as err:  # noqa: BLE001 - diagnostics never breaks
+        return None, _unread(err)
+    live = {eid: state for eid in entity_ids if (state := hass.states.get(eid)) is not None}
+    build = partial(replay_document, wants, registry, Recorded(history, reported, live),
+                    time_zone=hass.config.time_zone, schema=schema,
+                    conf=replay_doc.conf_keys(vars(const)))
+    return (lambda since: build((since, end))), None
 
 
 _OVER_CAP = "over the inline cap at every window tried"
@@ -790,6 +855,8 @@ class DebugCollector:
         self._closed = False
         self.self_tests: dict[str, Any] | None = None
         self.self_tests_at: datetime | None = None
+        #: The unload cut its self-tests off: they are owed once a solve has published (D1-s1-03).
+        self._owed = False
         #: The trace's closed blocks as stored, the open one, and what it reads.
         self.trace: list[dict[str, Any]] = []
         self._block: dict[str, Any] | None = None
@@ -813,6 +880,7 @@ class DebugCollector:
         tests = raw.get("self_tests")
         self.self_tests = _parsed(tests) if isinstance(tests, str) else None
         self.self_tests_at = stored_instant(raw.get("self_tests_at")) if self.self_tests else None
+        self._owed = self.final and self.self_tests is None
 
     def as_dict(self) -> dict[str, Any]:
         start = {"started_at": self.started_at.isoformat()} if self.started_at else {}
@@ -891,8 +959,11 @@ class DebugCollector:
         )  # a lost save costs at most an hour of rows
 
     def observe(self, coordinator: Any) -> None:
-        """One listener call: time a solve's edges, record a newly published payload."""
+        """One listener call: time a solve's edges, record a newly published payload. A finished
+        collection records nothing; the self-tests it still owes need a plan, so a solve's publish."""
         if not self._recording:
+            if self._owed and coordinator.data and coordinator.data.get("solve_time_ms"):
+                self.finalize(coordinator)
             return
         running = coordinator.optimization_running
         if running and self._solve_started is None:
@@ -929,7 +1000,7 @@ class DebugCollector:
 
     def finalize(self, coordinator: Any) -> None:
         """Stop collecting now; the self-tests then run in the background and save."""
-        self.final = True
+        self.final, self._owed = True, False
         self._spawn(self._async_finish(coordinator, self.started_at))
 
     async def _async_finish(self, coordinator: Any, started_at: datetime | None) -> None:
@@ -1003,7 +1074,8 @@ class DebugCollector:
                 "final": self.final,
                 "days": COLLECT_SPAN.days,
                 **collection_window(self.rows, now),
-                "cycles": len(self.rows),
+                "cycles": len(cycles_of(self.rows)),
+                "rows": len(self.rows),
                 "replay_verdict": None,
                 "replay": None,
                 "store_versions": {key: version for key, (version, _d) in stores.items()},
@@ -1029,7 +1101,7 @@ class DebugCollector:
         if entry is None:
             return bundle
         start, end = replay_window(self.started_at, now)
-        build, bundle["manifest"]["replay"] = await self._async_history(entry, start, end)
+        build, bundle["manifest"]["replay"] = await _async_history(self._hass, entry, start, end)
         for attempt in (build, None):
             try:
                 return await self._hass.async_add_executor_job(
@@ -1039,28 +1111,6 @@ class DebugCollector:
             except Exception as err:  # noqa: BLE001 - diagnostics never breaks
                 bundle["manifest"]["replay"] = _unread(err)
         return bundle
-
-    async def _async_history(
-        self, entry: HeatPumpOptimizerConfigEntry, start: datetime, end: datetime
-    ) -> tuple[Callable[[datetime], dict[str, Any]] | None, str | None]:
-        """The replay half's builder over the recorder's history, or why there is none."""
-        if "recorder" not in self._hass.config.components:
-            return None, "no recorder is set up"
-        registry = registry_rows(er.async_get(self._hass))
-        wants = replay_entities({
-            "entry_id": entry.entry_id, "version": entry.version,
-            "minor_version": entry.minor_version,
-            "data": dict(entry.data), "options": dict(entry.options)}, registry)
-        entity_ids = sorted(wants["inputs"] | set(wants["published"])
-                            | set(wants["candidates"] or ()))
-        try:
-            history, schema = await setup_history.async_history(self._hass, start, end, entity_ids)
-        except Exception as err:  # noqa: BLE001 - diagnostics never breaks
-            return None, _unread(err)
-        build = partial(replay_document, wants, registry, history,
-                        time_zone=self._hass.config.time_zone, schema=schema,
-                        conf=replay_doc.conf_keys(vars(const)))
-        return (lambda since: build((since, end))), None
 
 
 def collector_for(coordinator: Any) -> DebugCollector | None:
@@ -1089,14 +1139,10 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
     collector.begin(entry, coordinator.integration_version)
     attach(coordinator, collector)
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
-
-    @callback
-    def _minute(now: datetime) -> None:
-        # The arbiter's newest pass record: none off a flow set-point install, and
-        # before its first pass under Control.
-        collector.sample(now, arbiter_cells(pump_arbiter.state_for(coordinator).last_pass))
-
-    entry.async_on_unload(async_track_time_interval(hass, _minute, TRACE_EVERY))
+    # Each minute with the arbiter's newest pass record: none off a flow set-point install,
+    # and before its first pass under Control.
+    entry.async_on_unload(async_track_time_interval(hass, callback(lambda now: collector.sample(
+        now, arbiter_cells(pump_arbiter.state_for(coordinator).last_pass))), TRACE_EVERY))
 
 
 async def async_unload_debugger(coordinator: Any) -> None:
