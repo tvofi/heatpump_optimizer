@@ -1263,7 +1263,7 @@ slow symmetric average instead, with a per-interval rate limit and a residual
 cutoff so a single anomaly cannot move the model far. Once about 110 intervals
 have taught it, one interval may pull the estimate by at most three
 tenths of its value per hour: an evening with a window ajar then moves it about
-5 %. A real change of 30 % in the house's heat loss takes up to five days to follow.
+5 %. A real change of 30 % in the house's heat loss takes one to two weeks to follow.
 
 **What it replays.** The heat an interval put into the house comes from the
 best evidence the install has. With a heat meter — a heat energy meter or a

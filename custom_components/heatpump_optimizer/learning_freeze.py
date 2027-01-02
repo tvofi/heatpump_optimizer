@@ -93,13 +93,14 @@ _ROOM_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT}) | _
 _SPACE_KINDS = frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO})
 #: Kinds the open-window detector refuses: every one with room air in it.
 _ROOM_AIR_KINDS = _ROOM_KINDS | {Sample.CEILING}
-#: Kinds that read the pump's water or the room at one instant: a defrost spoils them until the water has recovered.
-#: Every kind but these and the metered heat replays the interval, whose derate carries the defrost's loss, or reads
+#: Kinds that read the pump's water or the draw at one instant: a defrost spoils them until the water has recovered.
+#: Every kind but these and the standing ones replays the interval, whose derate carries the defrost's loss, or reads
 #: a room or an idle tank.
-_INSTANT_KINDS = frozenset({Sample.STORE, Sample.PUMP_READING, Sample.CEILING, Sample.COMFORT})
+_INSTANT_KINDS = frozenset({Sample.STORE, Sample.PUMP_READING, Sample.CEILING})
 #: Kinds a defrost refuses only while it stands. What an ended one cost is in the metered heat, and below 0 degC
-#: nothing else brings it into the COP; an experiment runs for hours, and would never end in frost.
-_STANDING_KINDS = _INSTANT_KINDS | {Sample.METERED_SPACE_HEAT, Sample.EXPERIMENT}
+#: nothing else brings it into the COP; an experiment runs for hours, and would never end in frost. A cold room
+#: must reach the curve learner at once, and a person's set point change is heard.
+_STANDING_KINDS = _INSTANT_KINDS | {Sample.METERED_SPACE_HEAT, Sample.EXPERIMENT, Sample.COMFORT}
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
 #: Kinds a standing space pump falsifies: each replays or scores heat the plan

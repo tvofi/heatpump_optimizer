@@ -17795,10 +17795,30 @@ R.check("an interval nobody saw teaches no learner of space heat and ends no exp
         and _le_kinds(_la_lf.Facts(), _la_lf.Evidence(unplanned_charge=True)) == {*_LE_SPACE, _la_lf.Sample.EXPERIMENT})
 R.check("a COP sample on metered heat holds what a defrost cost, one on the draw alone reads the pump at the instant",
         [_la_lf.cop_sample(metered) for metered in (True, False)] == [_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.PUMP_READING])
-_LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.PUMP_READING, _la_lf.Sample.CEILING, _la_lf.Sample.COMFORT}
-R.check("a defrost that stands refuses what reads the pump at the instant, metered heat with it; one just ended refuses the water, the draw and the "
-        "room, and leaves metered heat, which holds what it cost, and an experiment, which would never end in frost",
-        _le_kinds(_la_lf.Facts(defrosting=True)) == _LE_INSTANT | {_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.EXPERIMENT} and _le_kinds(_la_lf.Facts(defrosted=True)) == _LE_INSTANT)
+_LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.PUMP_READING, _la_lf.Sample.CEILING}
+R.check("a defrost that stands refuses what reads the pump at the instant, metered heat and the comfort with it; one just ended refuses the water and "
+        "the draw, and leaves the comfort, metered heat, which holds what it cost, and an experiment, which would never end in frost",
+        _le_kinds(_la_lf.Facts(defrosting=True)) == _LE_INSTANT | {_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.EXPERIMENT, _la_lf.Sample.COMFORT}
+        and _le_kinds(_la_lf.Facts(defrosted=True)) == _LE_INSTANT)
+
+
+def _le_miss(**facts):
+    """(the curve bias a room 0.3 K under its floor leaves of -2 K, setpoint overrides the comfort learner records)."""
+    c = _la_coord(entry_id="le_miss", comfort_learning_enabled=True, **_LA_ON)
+    learners_of(c).curve_learner.bias = -2.0
+    st = c._ctx._current_state
+    floor = float(c._ctx._opt_config.get_temp_bounds(_LA_T0.hour, when=_LA_T0)[0])
+    st.room_temperature = st.upper_floor_temperature = st.lower_floor_temperature = floor - 0.3
+    c._current_action = {"setpoint": 21.0}
+    with _la_facts(**facts):
+        learners_of(c).track_comfort(_LA_T0)
+        c.record_setpoint_override(23.0)
+    return learners_of(c).curve_learner.bias, c._comfort_learner.overrides
+
+
+_le_missed = [_le_miss(**facts) for facts in ({}, {"defrosted": True}, {"defrosting": True})]
+R.check("a room under its floor soon after a defrost ends the learned lowering of the curve, and a person's own set point change is heard; "
+        "null control, one that stands leaves both", _le_missed == [(0.0, 1), (0.0, 1), (-2.0, 0)], f"{_le_missed}")
 
 
 def _le_supply(**facts):
@@ -17940,6 +17960,20 @@ _le_words = {(key, old, new): _le_heard("sensor.status", old, new, **{key: "sens
 _le_worded = [_le_heard(*case)[0] for case in (("binary_sensor.o", "idle", "on"), ("binary_sensor.d", "heating", "off"))]
 R.check("a status sensor's activity words mark nothing, as the cycle's own read takes them; null control, in an entity that can only be a flag they do",
         set(map(str, _le_words.values())) == {"([], (None, None))"} and _le_worded == [["pump_offline"], ["defrosting"]], f"{_le_words} {_le_worded}")
+def _le_windowed(entity, old, new):
+    c = _la_coord(entry_id="le_window", **_LE_SLOTS)
+    state = lambda raw: FakeState(raw)
+    for entities, action in list(c.hass.state_listeners):
+        if entity in entities:
+            action(_la_ns(data={"entity_id": entity, "old_state": state(old), "new_state": state(new)}))
+    _la_ps.detach_plant(c.entry)
+    return c._defrost_window._state
+
+
+_le_fed = [_le_windowed(*case) for case in (("binary_sensor.o", "on", "off"), ("binary_sensor.d", "off", "on"))]
+R.check("only the defrost flag's own change reaches the defrost duty window: an online drop-out is no defrost; null control, the flag's change does",
+        _le_fed == [None, True], f"{_le_fed}")
+
 _le_off = _le_heard("input_boolean.s", "on", "off", external_heat_detection_enabled=False)
 _le_none = _la_coord(entry_id="le_none")
 R.check("a stove flag marks nothing while the detection is off; an install with none of the five slots carries no listener",
