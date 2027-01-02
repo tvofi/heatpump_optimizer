@@ -1,0 +1,18 @@
+  5 unpinned site(s) of 13383 candidate sites, 0 at the ratchet base 94c26a12f483601548fd569f0e57822ca9e401bb; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 12 production file(s) whose code this diff adds or modifies
+pin drivers: 1 of 1 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 5 new unpinned site(s) against 94c26a12f483601548fd569f0e57822ca9e401bb to drive
+  5 mutant(s) over 12 file(s); drivers in play: tests/features_surface.py
+  null control: custom_components/heatpump_optimizer/coordinator.py:369 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/coordinator.py:369 NULL_COMMENT survived every driver
+  baseline tests/features_surface.py: rc=0 failed=0 117s
+  null control custom_components/heatpump_optimizer/coordinator.py:369 NULL_COMMENT survived tests/features_surface.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  pinned   custom_components/heatpump_optimizer/coordinator.py:5581 RETURN_DEL -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/input_rank.py:101 BOOLOP -- killed by tests/features_surface.py
+  pinned   custom_components/heatpump_optimizer/input_rank.py:250 RETURN_DEL -- killed by tests/features_surface.py
+  UNPINNED custom_components/heatpump_optimizer/topology.py:1476 GUARD_OFF -- lives
+  pinned   custom_components/heatpump_optimizer/topology.py:1478 GUARD_OFF -- killed by tests/features_surface.py
+
+PIN KILLED: 4 pinned, 1 left unpinned (1 survived, 0 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- a survivor needs a killing check or a survivor_triage verdict, which no tool writes

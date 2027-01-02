@@ -1,0 +1,7 @@
+  0 unpinned site(s) of 13383 candidate sites, 0 at the ratchet base 94c26a12f483601548fd569f0e57822ca9e401bb; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 12 production file(s) whose code this diff adds or modifies
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  1 drawn site(s) hold a survivor_triage mark: tests/entities.py, which would call them killed for the mark's sake, is not one of their drivers
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
