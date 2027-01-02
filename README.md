@@ -662,7 +662,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 
 | Binary sensor | On when | Notes |
 |---|---|---|
-| Input Problem | An optimizer input is stale or missing | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes; `waiting_for` names each unavailable entity of the integration and what it waits for |
+| Input Problem | An optimizer input is stale or missing | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes; `waiting_for` names each entity here that Home Assistant shows without a value and what it waits for |
 | Open Window Detected | The house is losing heat as if a window were open | Diagnostic; learning from room air pauses while it is on |
 | External Heat Source | Something other than the heat pump is heating the tanks | Evidence in attributes |
 | Away Mode | The away setback is active | Return time and recovery state in attributes |
