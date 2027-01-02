@@ -3731,7 +3731,7 @@ def run_self_test() -> int:
     real_c24 = check_combi_24h_lane
     real_c42 = check_combi_cap_4942
     real_c39 = check_combi_step_size_4939_4941
-    real_cool = check_cooling_all
+    real_cool, real_day = check_cooling_all, run_day
     try:
         with tempfile.TemporaryDirectory() as td:
             rm_path = Path(td) / "reach.json"
@@ -3791,6 +3791,8 @@ def run_self_test() -> int:
             M.house_config = lambda row, sp, **kw: dict(min_cfg)
             globals()["run_house"] = _spy_run_house
             globals()["run_curated_house"] = _spy_run_cur
+            globals()["run_day"] = lambda entry, arm, night: {
+                **clean_out, "id": entry["id"], "arm": arm, "feature": "CONF_X", "hours": 24.0, "missed_h": 0.0, "score": {"finite": True, "total": 1.0}}
 
             rc_sel_map = main(["--select", "--reach-map", str(rm_path), "--diff", "HEAD", "--workers", "1"])
             arm(
@@ -3840,6 +3842,7 @@ def run_self_test() -> int:
         globals()["check_combi_cap_4942"] = real_c42
         globals()["check_combi_step_size_4939_4941"] = real_c39
         globals()["check_cooling_all"] = real_cool
+        globals()["run_day"] = real_day
 
     # 17. The judge of the devices refuses each device that is told something else than the plan has, and one left as it was told.
     table, by_id = curated_data["devices"], {h["id"]: h for h in cur_houses}
