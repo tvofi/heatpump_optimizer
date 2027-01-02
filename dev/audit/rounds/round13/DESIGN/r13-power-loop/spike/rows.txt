@@ -1,0 +1,214 @@
+# main: the predecessor's law and solve. now: with the held level. over/under: kWh drawn over and under the booked plan.
+# Final rule
+d-light
+  main       over   1.5 under   5.7 kWh  17.8 starts  7 d_cost +0.00 of 19.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.2
+  now        over   1.5 under   5.7 kWh  17.8 starts  7 d_cost +0.00 of 19.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+d-radiators_dhw
+  main       over  11.0 under   1.1 kWh  26.8 starts  3 d_cost +0.00 of 33.3 bill +0.00 under_h 0.0 above 0.00 dhw 46.10177129927007 s/solve 2.4
+  now        over   9.0 under   0.8 kWh  30.0 starts  3 d_cost +2.22 of 33.3 bill +3.23 under_h 0.0 above 0.00 dhw 46.10177129927007 s/solve 2.5
+d-two_zone
+  main       over   5.5 under  17.5 kWh  26.0 starts 26 d_cost +0.00 of 33.1 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.7
+  now        over   5.5 under  17.5 kWh  26.0 starts 26 d_cost +0.00 of 33.1 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.7
+e-hyst
+  main       over   4.2 under   1.7 kWh  20.4 starts  1 d_cost +0.00 of 20.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   0.2 under   1.7 kWh  19.4 starts  1 d_cost +0.05 of 20.5 bill -0.92 under_h 0.0 above 0.00 dhw None s/solve 1.2
+e-return
+  main       over  12.2 under   0.6 kWh  20.3 starts  1 d_cost +0.00 of 20.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   7.6 under   0.6 kWh  18.2 starts  2 d_cost +0.05 of 20.2 bill -1.98 under_h 0.0 above 0.00 dhw None s/solve 1.1
+e-shoulder
+  main       over   1.1 under   0.0 kWh   1.3 starts  1 d_cost +0.00 of 1.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.4
+  now        over   1.1 under   0.0 kWh   1.3 starts  1 d_cost +0.00 of 1.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.4
+e-step01
+  main       over   0.2 under   1.8 kWh  19.0 starts  1 d_cost +0.00 of 19.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   0.2 under   1.8 kWh  19.0 starts  1 d_cost +0.00 of 19.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+e-step05
+  main       over   5.2 under   0.8 kWh  20.1 starts  1 d_cost +0.00 of 19.9 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   0.8 under   1.4 kWh  19.1 starts  1 d_cost +0.05 of 19.9 bill -0.92 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-buffer-0
+  main       over  17.2 under   1.0 kWh  39.6 starts  4 d_cost +0.00 of 39.7 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   4.3 under   3.0 kWh  39.7 starts  4 d_cost -0.06 of 39.7 bill +0.09 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-buffer-15
+  main       over  18.1 under   0.9 kWh  41.3 starts  2 d_cost +0.00 of 41.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   3.9 under   2.0 kWh  37.9 starts  4 d_cost -0.16 of 41.2 bill -3.22 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-floor-0
+  main       over   8.6 under   2.4 kWh  38.4 starts  3 d_cost +0.00 of 38.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.2
+  now        over   1.6 under   3.6 kWh  38.3 starts  3 d_cost -0.09 of 38.2 bill -0.11 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-floor-15
+  main       over   9.3 under   2.8 kWh  38.5 starts  2 d_cost +0.00 of 38.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.2
+  now        over   3.4 under   2.3 kWh  37.7 starts  3 d_cost +0.02 of 38.2 bill -0.70 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-heavy-0
+  main       over   9.7 under   5.3 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   1.2 under   5.7 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+f-heavy-15
+  main       over  10.0 under   2.9 kWh  41.3 starts  2 d_cost +0.00 of 40.6 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.0
+  now        over   1.8 under   6.1 kWh  40.3 starts  3 d_cost -0.45 of 40.6 bill -1.29 under_h 0.0 above 0.00 dhw None s/solve 1.1
+f-radiators-0
+  main       over   8.9 under   0.5 kWh  39.3 starts  4 d_cost +0.00 of 42.7 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.1
+  now        over   3.3 under   0.4 kWh  37.6 starts  3 d_cost -1.62 of 42.7 bill -1.49 under_h 0.0 above 0.00 dhw None s/solve 2.2
+f-radiators-15
+  main       over  11.4 under   1.7 kWh  40.8 starts  7 d_cost +0.00 of 44.1 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.1
+  now        over   2.8 under   1.4 kWh  40.5 starts  6 d_cost +0.08 of 44.1 bill -0.37 under_h 0.0 above 0.00 dhw None s/solve 2.2
+g-buffer_valve-0
+  main       over   3.8 under   0.6 kWh  17.3 starts  5 d_cost +0.00 of 17.3 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.2
+  now        over   2.5 under   0.7 kWh  17.5 starts  5 d_cost +0.15 of 17.3 bill +0.25 under_h 0.0 above 0.00 dhw None s/solve 5.3
+g-buffer_valve-10
+  main       over   3.3 under   0.8 kWh  17.9 starts  5 d_cost +0.00 of 17.9 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.1
+  now        over   3.3 under   0.8 kWh  17.9 starts  5 d_cost +0.00 of 17.9 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.2
+g-buffer_valve-15
+  main       over   3.7 under   0.6 kWh  17.3 starts  4 d_cost +0.00 of 17.3 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 4.9
+  now        over   1.9 under   0.4 kWh  17.7 starts  2 d_cost +0.06 of 17.3 bill +0.41 under_h 0.0 above 0.00 dhw None s/solve 5.1
+g-buffer_valve-20
+  main       over   3.2 under   0.5 kWh  17.8 starts  4 d_cost +0.00 of 17.8 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.2
+  now        over   3.1 under   0.5 kWh  17.5 starts  4 d_cost -0.01 of 17.8 bill -0.23 under_h 0.0 above 0.00 dhw None s/solve 5.3
+g-buffer_valve-5
+  main       over   2.9 under   0.6 kWh  17.4 starts  6 d_cost +0.00 of 17.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.1
+  now        over   2.3 under   0.5 kWh  17.7 starts  5 d_cost +0.12 of 17.4 bill +0.24 under_h 0.0 above 0.00 dhw None s/solve 5.2
+m-buffer_valve-0
+  main       over   4.0 under   0.6 kWh  20.4 starts  6 d_cost +0.00 of 21.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.6
+  now        over   3.5 under   0.7 kWh  20.7 starts  7 d_cost +0.09 of 21.5 bill +0.38 under_h 0.0 above 0.00 dhw None s/solve 5.8
+m-buffer_valve-5
+  main       over   3.0 under   0.6 kWh  20.4 starts  7 d_cost +0.00 of 21.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.6
+  now        over   2.6 under   0.5 kWh  20.7 starts  6 d_cost +0.06 of 21.5 bill +0.35 under_h 0.0 above 0.00 dhw None s/solve 5.6
+m-floor_dhw-10
+  main       over  15.5 under   6.8 kWh  32.2 starts  6 d_cost +0.00 of 41.8 bill +0.00 under_h 0.0 above 0.00 dhw 49.649313474452555 s/solve 1.8
+  now        over  15.5 under   6.8 kWh  32.2 starts  6 d_cost +0.00 of 41.8 bill +0.00 under_h 0.0 above 0.00 dhw 49.649313474452555 s/solve 1.6
+m-radiators-15
+  main       over   5.8 under   1.4 kWh  24.5 starts  6 d_cost +0.00 of 28.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.2
+  now        over   2.3 under   1.2 kWh  23.8 starts  5 d_cost -0.09 of 28.2 bill -0.72 under_h 0.0 above 0.00 dhw None s/solve 2.4
+m-radiators_dhw-0
+  main       over  23.0 under   2.8 kWh  40.7 starts  4 d_cost +0.00 of 53.7 bill +0.00 under_h 0.0 above 0.00 dhw 47.39452 s/solve 2.3
+  now        over  16.0 under   2.1 kWh  39.4 starts  4 d_cost -1.10 of 53.7 bill -1.34 under_h 0.0 above 0.00 dhw 46.794639999999994 s/solve 3.4
+m-radiators_dhw-10
+  main       over  21.0 under   1.6 kWh  40.8 starts  5 d_cost +0.00 of 54.4 bill +0.00 under_h 0.0 above 0.00 dhw 46.071777299270074 s/solve 2.4
+  now        over  16.0 under   1.1 kWh  41.8 starts  4 d_cost +1.79 of 54.4 bill +0.70 under_h 0.0 above 0.00 dhw 46.10177129927007 s/solve 3.6
+m-radiators_dhw-15
+  main       over  22.2 under   2.9 kWh  41.2 starts  8 d_cost +0.00 of 54.1 bill +0.00 under_h 0.0 above 0.00 dhw 45.53188529927007 s/solve 2.6
+  now        over  16.1 under   2.2 kWh  38.4 starts  6 d_cost -3.20 of 54.1 bill -2.80 under_h 0.0 above 0.00 dhw 45.59488 s/solve 2.5
+m-radiators_dhw-20
+  main       over  20.7 under   2.5 kWh  42.5 starts  5 d_cost +0.00 of 55.5 bill +0.00 under_h 0.0 above 0.00 dhw 46.13176529927007 s/solve 2.6
+  now        over  15.0 under   3.1 kWh  37.9 starts  8 d_cost -1.71 of 55.5 bill -4.73 under_h 0.0 above 0.00 dhw 46.974604 s/solve 2.4
+m-radiators_dhw-25
+  main       over  19.9 under   3.2 kWh  40.8 starts  6 d_cost +0.00 of 53.6 bill +0.00 under_h 0.0 above 0.00 dhw 46.724653999999994 s/solve 2.6
+  now        over  15.3 under   3.2 kWh  37.5 starts  6 d_cost -0.29 of 53.6 bill -3.36 under_h 0.0 above 0.00 dhw 46.924614 s/solve 2.5
+m-radiators_dhw-5
+  main       over  19.8 under   2.9 kWh  39.7 starts  5 d_cost +0.00 of 52.9 bill +0.00 under_h 0.0 above 0.00 dhw 47.39452 s/solve 2.7
+  now        over  16.1 under   3.3 kWh  37.9 starts  9 d_cost -0.23 of 52.9 bill -1.45 under_h 0.0 above 0.00 dhw 47.39452 s/solve 2.5
+
+# Before the rules on time, on the predecessor's rule 'told from the fifth minute' (nowstamp: the held level stamped on the plan too)
+d-buffer_valve
+  main       over   3.3 under   0.8 kWh  17.9 starts  5 d_cost +0.00 of 17.9 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.2
+  now        over   2.0 under   0.5 kWh  18.1 starts  3 d_cost +0.27 of 17.9 bill +0.15 under_h 0.0 above 0.00 dhw None s/solve 5.4
+d-floor_dhw
+  main       over   7.4 under   6.5 kWh  23.9 starts  6 d_cost +0.00 of 28.2 bill +0.00 under_h 0.0 above 0.00 dhw 49.96274712408759 s/solve 1.5
+  now        over   7.4 under   6.5 kWh  23.9 starts  6 d_cost +0.00 of 28.2 bill +0.00 under_h 0.0 above 0.00 dhw 49.96274712408759 s/solve 1.6
+d-light
+  main       over   1.5 under   5.7 kWh  17.8 starts  7 d_cost +0.00 of 19.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   0.7 under   5.7 kWh  17.9 starts  7 d_cost -0.01 of 19.4 bill +0.13 under_h 0.0 above 0.00 dhw None s/solve 1.1
+d-on_off
+  main       over   0.0 under  10.2 kWh  16.8 starts 36 d_cost +0.00 of 17.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.6
+  now        over   0.0 under  10.2 kWh  16.8 starts 36 d_cost +0.00 of 17.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.6
+d-radiators_dhw
+  main       over  11.0 under   1.1 kWh  26.8 starts  3 d_cost +0.00 of 33.3 bill +0.00 under_h 0.0 above 0.00 dhw 46.10177129927007 s/solve 2.3
+  now        over   8.9 under   1.3 kWh  26.4 starts  4 d_cost -0.26 of 33.3 bill -0.25 under_h 0.0 above 0.00 dhw 46.10177129927007 s/solve 2.5
+d-two_zone
+  main       over   5.5 under  17.5 kWh  26.0 starts 26 d_cost +0.00 of 33.1 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.7
+  now        over   3.6 under  17.1 kWh  26.9 starts 21 d_cost -0.01 of 33.1 bill +0.95 under_h 0.0 above 0.00 dhw None s/solve 2.8
+e-hyst
+  main       over   4.2 under   1.7 kWh  20.4 starts  1 d_cost +0.00 of 20.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.2
+  now        over   0.2 under   1.7 kWh  19.4 starts  1 d_cost +0.05 of 20.5 bill -0.92 under_h 0.0 above 0.00 dhw None s/solve 1.1
+e-return
+  main       over  12.2 under   0.6 kWh  20.3 starts  1 d_cost +0.00 of 20.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   2.7 under   0.6 kWh  19.3 starts  2 d_cost +0.01 of 20.2 bill -0.90 under_h 0.0 above 0.00 dhw None s/solve 1.1
+e-shoulder
+  main       over   1.1 under   0.0 kWh   1.3 starts  1 d_cost +0.00 of 1.5 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.4
+  now        over   0.9 under   0.0 kWh   2.1 starts  2 d_cost -0.29 of 1.5 bill +0.33 under_h 0.0 above 0.00 dhw None s/solve 1.5
+e-stamp
+  main       over   9.7 under   5.3 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  nowstamp   over   1.2 under   5.7 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+e-step01
+  main       over   0.2 under   1.8 kWh  19.0 starts  1 d_cost +0.00 of 19.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   0.2 under   1.8 kWh  19.0 starts  1 d_cost +0.00 of 19.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.2
+e-step05
+  main       over   5.2 under   0.8 kWh  20.1 starts  1 d_cost +0.00 of 19.9 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   0.8 under   1.4 kWh  19.1 starts  1 d_cost +0.05 of 19.9 bill -0.92 under_h 0.0 above 0.00 dhw None s/solve 1.2
+e-typical
+  main       over   0.1 under  14.8 kWh  22.4 starts 14 d_cost +0.00 of 16.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 0.1
+  now        over   0.1 under  14.8 kWh  22.4 starts 14 d_cost +0.00 of 16.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 0.1
+f-buffer-0
+  main       over  17.2 under   1.0 kWh  39.6 starts  4 d_cost +0.00 of 39.7 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.9
+  now        over   4.9 under   3.6 kWh  41.2 starts  4 d_cost -0.17 of 39.7 bill +1.58 under_h 0.0 above 0.00 dhw None s/solve 1.7
+f-buffer-15
+  main       over  18.1 under   0.9 kWh  41.3 starts  2 d_cost +0.00 of 41.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.4
+  now        over   4.3 under   2.2 kWh  38.2 starts  4 d_cost -0.17 of 41.2 bill -2.93 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-floor-0
+  main       over   8.6 under   2.4 kWh  38.4 starts  3 d_cost +0.00 of 38.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.9
+  now        over   1.6 under   3.6 kWh  38.3 starts  3 d_cost -0.09 of 38.2 bill -0.11 under_h 0.0 above 0.00 dhw None s/solve 1.7
+f-floor-15
+  main       over   9.3 under   2.8 kWh  38.5 starts  2 d_cost +0.00 of 38.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.5
+  now        over   0.8 under   2.7 kWh  36.9 starts  4 d_cost +0.03 of 38.2 bill -1.46 under_h 0.0 above 0.00 dhw None s/solve 1.2
+f-heavy-0
+  main       over   9.7 under   5.3 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.9
+  now        over   1.2 under   5.7 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.7
+f-heavy-15
+  main       over  10.0 under   2.9 kWh  41.3 starts  2 d_cost +0.00 of 40.6 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.1
+  now        over   1.8 under   6.2 kWh  40.3 starts  3 d_cost -0.45 of 40.6 bill -1.29 under_h 0.0 above 0.00 dhw None s/solve 1.1
+f-radiators-0
+  main       over   8.9 under   0.5 kWh  39.3 starts  4 d_cost +0.00 of 42.7 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 3.0
+  now        over   2.6 under   2.2 kWh  37.5 starts  8 d_cost -0.87 of 42.7 bill -1.76 under_h 0.0 above 0.00 dhw None s/solve 2.7
+f-radiators-15
+  main       over  11.4 under   1.7 kWh  40.8 starts  7 d_cost +0.00 of 44.1 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 2.4
+  now        over   3.9 under   2.2 kWh  37.3 starts 12 d_cost -1.49 of 44.1 bill -3.21 under_h 0.0 above 0.00 dhw None s/solve 2.0
+g-buffer_valve-0
+  main       over   3.8 under   0.6 kWh  17.3 starts  5 d_cost +0.00 of 17.3 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.2
+  now        over   1.4 under   0.5 kWh  19.3 starts  3 d_cost +1.19 of 17.3 bill +1.95 under_h 0.0 above 0.00 dhw None s/solve 5.2
+g-buffer_valve-15
+  main       over   3.7 under   0.6 kWh  17.3 starts  4 d_cost +0.00 of 17.3 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.0
+  now        over   2.4 under   1.0 kWh  17.4 starts  5 d_cost +0.11 of 17.3 bill +0.06 under_h 0.0 above 0.00 dhw None s/solve 5.1
+g-buffer_valve-20
+  main       over   3.2 under   0.5 kWh  17.8 starts  4 d_cost +0.00 of 17.8 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.3
+  now        over   1.3 under   0.3 kWh  18.0 starts  4 d_cost +0.33 of 17.8 bill +0.18 under_h 0.0 above 0.00 dhw None s/solve 5.4
+g-buffer_valve-5
+  main       over   2.9 under   0.6 kWh  17.4 starts  6 d_cost +0.00 of 17.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.2
+  now        over   1.9 under   0.4 kWh  18.6 starts  3 d_cost +0.49 of 17.4 bill +1.15 under_h 0.0 above 0.00 dhw None s/solve 5.2
+
+# Time counted whether asked for less or not
+g-buffer_valve-0
+  main       over   3.8 under   0.6 kWh  17.3 starts  5 d_cost +0.00 of 17.3 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.1
+  now        over   2.5 under   0.7 kWh  17.5 starts  5 d_cost +0.15 of 17.3 bill +0.25 under_h 0.0 above 0.00 dhw None s/solve 5.2
+g-buffer_valve-10
+  main       over   3.3 under   0.8 kWh  17.9 starts  5 d_cost +0.00 of 17.9 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.0
+  now        over   2.1 under   0.7 kWh  17.1 starts  4 d_cost -0.23 of 17.9 bill -0.76 under_h 0.0 above 0.00 dhw None s/solve 5.1
+g-buffer_valve-20
+  main       over   3.2 under   0.5 kWh  17.8 starts  4 d_cost +0.00 of 17.8 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 5.0
+  now        over   2.5 under   0.5 kWh  18.0 starts  4 d_cost +0.26 of 17.8 bill +0.20 under_h 0.0 above 0.00 dhw None s/solve 5.1
+g-buffer_valve-5
+  main       over   2.9 under   0.6 kWh  17.4 starts  6 d_cost +0.00 of 17.4 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 4.9
+  now        over   1.8 under   0.4 kWh  18.0 starts  4 d_cost +0.40 of 17.4 bill +0.51 under_h 0.0 above 0.00 dhw None s/solve 5.1
+
+# now: cleared when the overdraw ends. clamp: whole runs at the configured minimum
+c-heavy
+  main       over   9.7 under   5.3 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.9
+  now        over   4.3 under   6.5 kWh  41.0 starts  2 d_cost +0.00 of 40.2 bill +0.00 under_h 0.0 above 0.00 dhw None s/solve 1.8
+  clamp      over   9.0 under   5.8 kWh  40.0 starts  2 d_cost +0.06 of 40.2 bill -0.97 under_h 0.0 above 0.00 dhw None s/solve 2.4
+
+# Round 2. rule: the level only where no limit of the horizon lies under it. now: round 1's shape.
+# capnight-floor: 2.5 kW from 22 to 06; cap40-radiators, cap40-two_zone: 4.0 kW all day; the others: no limit.
+capnight-floor (floor/winter_moderate, 24 h)
+  main  over   0.2 under   0.1 kWh  17.5 starts  1 d_cost +0.00 of 18.3 bill +0.00 under_h 0.0 coldest 18.88 mean 19.72 solves on a level 0 of 48, longest 0.0 h  s/solve 0.5
+  now   over   0.2 under   0.3 kWh  16.1 starts  2 d_cost +0.16 of 18.3 bill -1.38 under_h 0.0 coldest 18.67 mean 19.52 solves on a level 1 of 48, longest 0.5 h [2.5] s/solve 0.5
+  rule  over   0.2 under   0.1 kWh  17.5 starts  1 d_cost +0.00 of 18.3 bill +0.00 under_h 0.0 coldest 18.88 mean 19.72 solves on a level 0 of 48, longest 0.0 h [] s/solve 0.7
+cap40-radiators (radiators/winter_moderate, 24 h)
+  main  over   5.1 under   0.1 kWh  20.1 starts  1 d_cost +0.00 of 21.8 bill +0.00 under_h 0.0 coldest 18.05 mean 19.69 solves on a level 0 of 48, longest 0.0 h  s/solve 3.2
+  rule  over   2.5 under   0.4 kWh  18.5 starts  3 d_cost -0.81 of 21.8 bill -1.55 under_h 0.0 coldest 17.91 mean 19.54 solves on a level 7 of 48, longest 2.0 h [3.0, 3.1, 3.3] s/solve 3.9
+source-0 (source/winter_moderate, 24 h)
+  main  over  10.6 under   8.1 kWh  31.1 starts 20 d_cost +0.00 of 50.9 bill +0.00 under_h 0.0 coldest 21.20 mean 22.38 solves on a level 0 of 48, longest 0.0 h  s/solve 32.9
+  now   over  10.6 under   8.1 kWh  31.1 starts 20 d_cost +0.00 of 50.9 bill +0.00 under_h 0.0 coldest 21.20 mean 22.38 solves on a level 0 of 48, longest 0.0 h [] s/solve 57.3
+wood-0 (wood_4way/winter_moderate, 24 h)
+  main  over   5.8 under   2.1 kWh  19.7 starts  7 d_cost +0.00 of 21.6 bill +0.00 under_h 0.0 coldest 18.17 mean 19.71 solves on a level 0 of 48, longest 0.0 h  s/solve 27.3
+  now   over   5.8 under   2.1 kWh  19.7 starts  7 d_cost +0.00 of 21.6 bill +0.00 under_h 0.0 coldest 18.17 mean 19.71 solves on a level 1 of 48, longest 0.5 h [6.0] s/solve 29.3
+combi-0 (combi/winter_moderate, 18 h)
+  main  over   7.8 under   0.0 kWh   9.2 starts  2 d_cost +0.00 of 14.7 bill +0.00 under_h 0.0 coldest 19.09 mean 19.85 tank 49.9 solves on a level 0 of 36, longest 0.0 h  s/solve 26.3
+  now   over   7.8 under   0.0 kWh   9.2 starts  2 d_cost +0.00 of 14.7 bill +0.00 under_h 0.0 coldest 19.09 mean 19.85 tank 49.9 solves on a level 0 of 36, longest 0.0 h [] s/solve 31.6
+cap40-two_zone (two_zone/winter_moderate, 24 h)
+  main  over   6.4 under   8.9 kWh  27.6 starts 20 d_cost +0.00 of 33.9 bill +0.00 under_h 0.0 coldest 17.02 mean 18.75 solves on a level 0 of 48, longest 0.0 h  s/solve 7.5
+  rule  over   6.4 under   8.9 kWh  27.6 starts 20 d_cost +0.00 of 33.9 bill +0.00 under_h 0.0 coldest 17.02 mean 18.75 solves on a level 0 of 48, longest 0.0 h [] s/solve 9.7
