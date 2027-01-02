@@ -45906,10 +45906,10 @@ _ghc_pub(_gfo, 2.0)
 _gfo_warn = _ghc_logged(lambda: _asyncio.run(_ghc_restore.async_forget(_gfo.hass, "ghcp_forget_neutral")))
 R.check(
     "remove with a baseline still armed names the entity and the value to set by hand, writes "
-    "nothing and deletes the record; a neutral entry still armed is named once, with no value (C4, ADR-004)",
+    "nothing and deletes the record; a neutral entry still armed alike, with its 0 (C4, ADR-004)",
     len(_gfa_warn) == 1 and _GHCP_ENT in _gfa_warn[0] and "22" in _gfa_warn[0]
     and len(_gfa.hass.services.calls) == _gfa_n and _ghcp_record(_gfa) is None
-    and len(_gfo_warn) == 1 and "heat_curve" in _gfo_warn[0] and _ghcp_record(_gfo) is None,
+    and len(_gfo_warn) == 1 and "to 0.0 by hand" in _gfo_warn[0] and _ghcp_record(_gfo) is None,
     "armed=%r neutral=%r" % (_gfa_warn, _gfo_warn),
 )
 _gst = _ghcp_coord(entry_id="ghcp_state")
@@ -45951,7 +45951,7 @@ from homeassistant.components import mqtt as _d12_mqtt  # noqa: E402
 def _d12_coord(**extra):
     """A coordinator straight from a config dict, as an entry builds one."""
     cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
-    return Coord(_d12_hass(), _d12_entry(data=cfg))
+    return Coord(_d12_hass(), _d12_entry(data=cfg, entry_id=f"d12_{sorted(extra.values())}"))  # a house of its own
 
 
 def _d12_publish_topics(coord):

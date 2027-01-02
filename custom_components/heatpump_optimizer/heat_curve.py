@@ -600,8 +600,8 @@ async def write_persistent(
         state_for(entry).send_failed = reading is None or reading.value is None
         return False
     armed = await off_restore.async_armed_entry(hass, entry, CONSUMER)
-    if armed is not None and armed.entity_id != entity_id:
-        armed = None  # the arm restores the recorded entity first (rule R)
+    if armed is not None and (armed.entity_id != entity_id or armed.fixed):
+        armed = None  # the arm gives the recorded entity back first, and lets the offset kind's 0 go
     state = await off_restore.async_consumer_state(hass, entry, CONSUMER)
     if state.get("entity_id") != entity_id:  # another entity: only the day's count carries over
         kept: dict[str, Any] = {key: state[key] for key in ("day", "count") if key in state}
