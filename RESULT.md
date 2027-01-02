@@ -26,7 +26,7 @@ Throwaway: to be read, never built on. Ended at 01:50Z on 2 January 2027 by orde
 - **Set-up.** First install to the last option page, on the sum above: 59 pages in English and Swedish, no text missing, ends in a stored entry. Not walked: zone groups, the set-up check's apply, signing in again, reconfigure.
 - **Card.** tests/card.mjs on the first sum, before the newer heads and the card house: 2513 ok, exit 0.
 - **The same thing said in two ways.** 505 new or changed texts compared in English: only the counts of point 5 and the quiet-hours texts of point 4. The comparison finds similar wording, not the same meaning in other words.
-- **Card claims.** 50 states, each claimed in two or more wordings. In 28 of them separate changes meet in one line: 20 with the comfort slider, 6 set-up states with the assistant removal, 2 advisor states with the entities. Golden claims: 8 names, 7 in two wordings. The trial's two files have one line a name with all the reasons, not yet checked against the pictures or the goldens.
+- **Card claims.** 50 states, each claimed in two or more wordings. In 28 of them separate changes meet in one line: 20 with the comfort slider, 6 set-up states with the assistant removal, 2 advisor states with the entities. Golden claims: 8 names, 7 in two wordings. The trial's two files have one line a name with all the reasons. Measured for the card, tests/card_drift.mjs against main 33fe6194ce6: 50 states moved and claimed, 1 identical, exit 0. The golden list is unchecked.
 
 ## For the plan
 
@@ -36,4 +36,4 @@ The place stands, but the join has no owner: v12.1 is a release cut, and points 
 
 Every attribute the package reads on itself is defined in it: seconds, where the suite that found point 1 is one of the longest. Removing an entry with a settings fault raised leaves none of its notices (point 7), before the two lines are taken out.
 
-Left: the five newer heads; features_surface.py, entities.py, golden.py, doc_claims.py and card_drift.mjs on the sum; four coordinator goldens joined by hand and unchecked; the card pictures drawn again; the count of entities off by default (README says twenty-one, uncounted); the notes to the builders, none sent (message path 1, 4, 5; settings table 2, 7; nzone publish 3; blueprints 4; help page 6; card house 8).
+Left: the five newer heads; features_surface.py, entities.py, golden.py and doc_claims.py on the sum; four coordinator goldens joined by hand and unchecked; the card pictures drawn again; the count of entities off by default (README says twenty-one, uncounted); the notes to the builders, none sent (message path 1, 4, 5; settings table 2, 7; nzone publish 3; blueprints 4; help page 6; card house 8).
