@@ -156,6 +156,7 @@ def solve_inputs(
     room_heat_kw=None,
     second_source=None,
     source_cost=None,
+    work_budget=None,
 ):
     """``HeatPumpOptimizer.optimize``'s record from its pre-#1736 argument
     names, every one by keyword: a test states the inputs it varies and
@@ -181,6 +182,7 @@ def solve_inputs(
             source_cost=source_cost,
         ),
         limits=SolveLimits(
+            work_budget=work_budget,
             space_pins=space_pins,
             dhw_pins=dhw_pins,
             power_caps_extra=power_caps_extra,

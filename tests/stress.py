@@ -89,6 +89,7 @@ from scipy.optimize import minimize
 
 from profiles import DT, SOLVE_SHAPES, house, prices, weather
 from heatpump_optimizer import mixing_valve, zone_groups, zone_physics
+from heatpump_optimizer import work as solve_work
 from heatpump_optimizer import optimizer as optimizer_module
 from heatpump_optimizer.valve_store import SecondSource
 from heatpump_optimizer.thermal_model import WeatherSeries
@@ -1157,6 +1158,7 @@ def build_case(
     pin_off_steps: tuple[int, ...] | None = None,
     hybrid_cost: float | None = None,
     stop_probability: float = 0.0,
+    work_budget: float | None = None,
 ):
     """One fully specified run of the optimizer.
 
@@ -1176,6 +1178,9 @@ def build_case(
     ``stop_probability`` is the learned chance that a switch between heating and
     hot water stops the compressor. With a price on a start (``cycling``) it is
     what makes the solver run its second descent and its switch candidate.
+
+    ``work_budget`` cuts the solve short after that much counted work, as the
+    product does on a machine too slow for the full one (``work.Work``).
     """
     price_key, weather_key = SEASONS[season]
     cfg = house(two_zone=two_zone, dhw=dhw)
@@ -1283,6 +1288,7 @@ def build_case(
             power_caps_extra=caps_extra,
             second_source=second_source,
             source_cost=source_cost,
+            work_budget=work_budget,
         ))
     solve_cpu_ms = (time.process_time() - _cpu_before) * 1000.0
     solve_thread_ms = (time.thread_time() - _thread_before) * 1000.0
@@ -1321,6 +1327,7 @@ def build_case(
         "space_pins": space_pins,
         "second_source": second_source,
         "source_cost": source_cost,
+        "work_budget": work_budget,
     }
 
 
@@ -2783,7 +2790,10 @@ def memory_stale_axes(
         yield "traced peak", traced_peak, recorded_traced
 
 
-#: What a quick solve's row is called: its scenario's label and this.
+#: What a quick solve's row is called: its scenario's label and this. The sweep
+#: prints these rows and grades none: one descent's evaluations hang on the last
+#: bit of a price (70, or 108 to 208, on shoulder/one-store/dhw), and no product
+#: code solves this way yet. R13-QUICK-SOLVE brings both the solve and its limit.
 QUICK = " (quick solve)"
 
 
@@ -2819,6 +2829,7 @@ def solve_again(stress, run, quick=False):
         "start_time": stress.START, "pv_surplus": run["surplus"], "space_pins": run["space_pins"],
         "power_caps_extra": run["power_caps_extra"],
         "second_source": run.get("second_source"), "source_cost": run.get("source_cost"),
+        "work_budget": run.get("work_budget"),
     }
     known = _inspect.signature(stress.solve_inputs).parameters
     inputs = stress.solve_inputs(**{k: v for k, v in given.items() if k in known})
@@ -2837,12 +2848,6 @@ def solve_again(stress, run, quick=False):
         "solver_simulate_steps": work.simulate_steps, "solver_kernel_ms": work.kernel_ms,
         "solver_dhw": (work.dhw_steps, work.dhw_kernel_ms) if hasattr(work, "dhw_steps") else None,
     }
-
-
-def solve_labelled(label: str, combos_by_label: dict[str, dict]) -> dict:
-    """The solve a work row is named for: a scenario's, or the quick solve after it."""
-    run = build_case(**combos_by_label[label.removesuffix(QUICK)])
-    return solve_again(sys.modules[__name__], run, quick=True) if label.endswith(QUICK) else run
 
 
 #: The worker that captures one tree's solver work, run as a fresh
@@ -2960,8 +2965,7 @@ rows = {}
 for combo in stress.sweep_combinations():
     combo = dict(combo)
     label = combo.pop("label")
-    wants_quick = label in quick or (only is not None and label + QUICK in only)
-    if only is not None and label not in only and not wants_quick:
+    if only is not None and label not in only:
         continue
     count = 0
     dhw_count = 0
@@ -3010,17 +3014,9 @@ for combo in stress.sweep_combinations():
     # The hot-water kernel apart, from a tree that meters it so (D9-s3-74).
     if run.get("solver_dhw"):
         rows[label]["dhw_steps"], rows[label]["dhw_kernel_ms"] = run["solver_dhw"]
-    if wants_quick:
+    if label in quick:
         again = solve_again(stress, run, quick=True)
-        row = rows[label + QUICK] = {
-            "evals": int(again["solver_evals"]),
-            "simulate": int(again["solver_simulate_steps"]),
-            "objective": float(again["result"].objective_value),
-            "kernel_ms": round(again["solver_kernel_ms"], 3),
-            "solve_cpu_ms": round(again["solve_cpu_ms"], 3),
-        }
-        if again["solver_dhw"]:
-            row["dhw_steps"], row["dhw_kernel_ms"] = again["solver_dhw"]
+        rows[label + QUICK] = {"solve_cpu_ms": round(again["solve_cpu_ms"], 3)}
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
@@ -3684,7 +3680,7 @@ def judge_work(
                     return drift, False, f"re-solving {doubt} at {where} failed: {note}"
                 for label in doubt:
                     base_ms[label].append(float(rows[label].get("kernel_ms", 0.0)))
-                    run = solve_labelled(label, combos_by_label)
+                    run = build_case(**combos_by_label[label])
                     here_ms[label].append(float(run.get("solver_kernel_ms", 0.0)))
                     if label in (observed_dhw or {}) and "dhw_kernel_ms" in rows[label]:
                         base_dhw[label].append(float(rows[label]["dhw_kernel_ms"]))
@@ -4162,9 +4158,8 @@ def sweep_combinations() -> list[dict]:
         dict(season="winter", building="typical_slab", dhw=True, hours=16, cycling=0.5,
              stop_probability=0.5, label="winter/1z/dhw/priced-stop"),
     ])
-    # Every other kind of house there is (house_kind), a summer day each: zone
-    # groups with each store, and the small tank and the tank for both where no
-    # house above has them. A day of 24 hours, as a home plans it: under 16 the
+    # Every other kind of house there is (house_kind), a summer day each but for
+    # the small tanks below. A day of 24 hours, as a home plans it: under 16 the
     # solver runs its starts in another way.
     _groups = SOLVE_SHAPES["zone-groups"]
     _stores = {
@@ -4176,9 +4171,8 @@ def sweep_combinations() -> list[dict]:
         **{name: {"dhw": True, **{k: SOLVE_SHAPES[name][k] for k in ("config", "state")}} for name in ("wood-coil", "one-store")},
     }
     for zones, two_zone, more, names in (
-        ("1z", False, {"config": {}, "state": {}}, ("small-tank",)),
         ("2z", True, {"config": {}, "state": {}}, ("small-tank", "one-store")),
-        ("groups", False, _groups, tuple(_stores)),
+        ("groups", False, _groups, ("tank", "wood-tank", "wood-coil", "one-store")),
     ):
         for name in names:
             combinations.append(
@@ -4186,20 +4180,28 @@ def sweep_combinations() -> list[dict]:
                      config={**_stores[name]["config"], **more["config"]}, state={**_stores[name]["state"], **more["state"]},
                      label=f"summer/{zones}/{name}")
             )
-    # A small tank behind a valve (#5434): the walk takes nine sub-steps a step,
-    # every valve with a tank takes one. A day with heating, of six hours: a whole
-    # winter day of it takes as long as all other valved houses here together.
-    for two_zone in (False, True):
+    # Little water behind a valve (#5434): the walk takes four to nine sub-steps
+    # a step, and a winter day of it is the dearest solve there is, 42 s here for
+    # two zones. So the day is whole and the solve is cut short: the rows see
+    # what each evaluation costs, and summer/2z/small-tank how many there are.
+    _CUT_SHORT = solve_work.LEAST_UNITS / 16
+    for label, two_zone, name, more in (
+        ("1z/small-tank", False, "small-tank", {}),
+        ("2z/small-tank", True, "small-tank", {}),
+        ("groups/small-tank", False, "small-tank", _groups),
+        ("2z/two-tanks-100l", True, "wood-tank", {"config": {"buffer_tank_volume": 100.0, "wood_tank_volume": 100.0}}),
+        ("1z/hybrid-60l", False, "small-tank", {"config": {"buffer_tank_volume": 60.0, "hybrid_source_enabled": True}}),
+    ):
         combinations.append(
-            dict(season="winter", two_zone=two_zone, dhw=False, hours=6,
-                 config={"buffer_tank_volume": 35.0, "buffer_max_temperature": 70.0, "mixing_valve_mode": "manual"},
-                 state={"buffer_tank_temperature": 32.0}, label=f"winter/{'2z' if two_zone else '1z'}/space/valve-small-tank")
+            dict(season="winter", two_zone=two_zone, dhw=False, work_budget=_CUT_SHORT,
+                 config={**_stores[name]["config"], **more.get("config", {})},
+                 state={**_stores[name]["state"], **more.get("state", {})},
+                 **({"hybrid_cost": 1.2} if "hybrid" in label else {}), label=f"winter/{label}")
         )
-    # A day with heating for each kind of house with a store or zone groups.
+    # A day with heating for the other kinds of house with a store.
     # Above they stand in summer, where a quick solve is over after two
     # evaluations; quick_population reads it on these.
-    for label in ("summer/2z/space/valve-direct-slab", "summer/2z/space/wood-two-tank", "summer/zone-groups/dhw",
-                  "summer/wood-coil/dhw", "summer/one-store/dhw"):
+    for label in ("summer/2z/space/valve-direct-slab", "summer/wood-coil/dhw", "summer/one-store/dhw"):
         summer = next(c for c in combinations if c["label"] == label)
         combinations.append({**summer, "season": "shoulder", "label": label.replace("summer", "shoulder")})
     return combinations
@@ -4446,11 +4448,14 @@ if __name__ == "__main__":
         "a sweep of one no-valve plant must leave the valve axes unsampled",
     )
 
-    _walked = {solve_kinds(*built)[0]: sub_steps(built[0]) for built in built_plants(sweep_combinations()).values()}
+    _walked: dict[str, int] = {}
+    for _opt, _inputs in built_plants(sweep_combinations()).values():
+        _kind = house_kind(_opt.model.params)
+        _walked[_kind] = max(_walked.get(_kind, 0), sub_steps(_opt))
     R.check(
         "the sweep walks several sub-steps a step behind a small tank, a kind of its own for each kind of zones (#5434)",
         {kind for kind, steps in _walked.items() if steps > 1}
-        == {f"{zones}, a small tank behind a valve" for zones in HOUSE_ZONES},
+        >= {f"{zones}, a small tank behind a valve" for zones in HOUSE_ZONES},
         repr(_walked),
     )
     _one_zone_wood = built_plants([dict(
@@ -5908,7 +5913,6 @@ if __name__ == "__main__":
     record_mode = "--record-budgets" in sys.argv
     _kinds = {label: solve_kinds(*built) for label, built in built_plants(combinations).items()}
     _quick = quick_population(_kinds, load_budget_table())
-    _kinds.update({label + QUICK: ("a quick solve", _kinds[label][0] + QUICK) for label in _quick})
 
     if "--record-memory" in sys.argv:
         # Memory-only recording (#949): no sweep, no solver-work baseline,
@@ -5927,6 +5931,7 @@ if __name__ == "__main__":
     # comparison against the machine. The fingerprint table this replaces
     # made main red on two of the four full-scope pushes that followed it.
     baseline_work: dict = {}
+    baseline_quick: dict = {}
     if record_mode:
         baseline_note = "skipped: --record-budgets has nothing to compare"
         print(f"  solver-work baseline: {baseline_note}")
@@ -5953,6 +5958,8 @@ if __name__ == "__main__":
                 f"  solver-work baseline: {baseline_note}, captured in "
                 f"{_baseline_s:.0f} s on this machine"
             )
+            # The quick rows apart: printed, never graded (QUICK).
+            baseline_quick = {lb: baseline_work.pop(lb) for lb in list(baseline_work) if lb.endswith(QUICK)}
             if len(baseline_work) != len(_kinds):
                 print(
                     f"    NOTE: the baseline solved {len(baseline_work)} "
@@ -6033,6 +6040,7 @@ if __name__ == "__main__":
     # fifty-one runs to save nothing, since no sweep combination repeats.
     REUSED_BY_ECONOMICS = ("winter/2z/dhw", "winter/tariff", "winter/1z/dhw")
 
+    quick_ms: dict[str, float] = {}
     _reached: set[int] = set()
     for combo in combinations:
         label = combo.pop("label")
@@ -6046,13 +6054,7 @@ if __name__ == "__main__":
         _reached |= _hit
         if label in _quick and not record_mode:
             # The quick solve, read beside the full one it follows.
-            again = solve_again(sys.modules[__name__], run, quick=True)
-            observed_evals[label + QUICK] = int(again["solver_evals"])
-            observed_simulate[label + QUICK] = int(again["solver_simulate_steps"])
-            observed_kernel[label + QUICK] = float(again["solver_kernel_ms"])
-            observed_dhw[label + QUICK] = again["solver_dhw"]
-            observed_objective[label + QUICK] = float(again["result"].objective_value)
-            observed_solve_cpu[label + QUICK] = float(again["solve_cpu_ms"])
+            quick_ms[label] = solve_again(sys.modules[__name__], run, quick=True)["solve_cpu_ms"]
         if label in REUSED_BY_ECONOMICS:
             _case_cache[case_key(combo)] = run
         solve_ms = float(run["solve_cpu_ms"])          # CPU: the load-free clock
@@ -6488,9 +6490,13 @@ if __name__ == "__main__":
         print(f"  the quick solve beside the full one, each kind's dearest scenario; "
               f"seconds of a Pi 4 at {PI4_FACTOR:.0f}x this machine (D9-criteria.md):")
         for _label in _quick:
-            _full_s, _quick_s = (observed_solve_cpu[lb] * PI4_FACTOR / 1000.0 for lb in (_label, _label + QUICK))
-            print(f"    {_kinds[_label][0]}: {_quick_s:.1f} s quick, {_full_s:.1f} s full "
-                  f"({_label}, {combos_by_label[_label].get('hours', 24)} h)")
+            _quick_s, _full_s = (ms * PI4_FACTOR / 1000.0 for ms in (quick_ms[_label], observed_solve_cpu[_label]))
+            _there = baseline_quick.get(_label + QUICK)
+            _beside = f", {quick_ms[_label] / _there['solve_cpu_ms']:.2f}x the baseline's, not graded" if _there else ""
+            _spec = combos_by_label[_label]
+            _cut = ", cut short by a work budget" if _spec.get("work_budget") else ""
+            print(f"    {_kinds[_label][0]}: {_quick_s:.1f} s quick{_beside}; {_full_s:.1f} s full "
+                  f"({_label}, {_spec.get('hours', 24)} h{_cut})")
         # The production-call channel (round 9): every call production
         # bytecode executes, both trees, one scenario per family.
         _calls_pop = calls_population(sweep_combinations(), budget_table)

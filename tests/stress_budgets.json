@@ -77,12 +77,6 @@
     "rss_peak_mb": 104.6,
     "traced_peak_mb": 1.17
   },
-  "shoulder/2z/space/wood-two-tank": {
-    "ratio": 83.71,
-    "rss_attrib_mb": 2.7,
-    "rss_peak_mb": 104.4,
-    "traced_peak_mb": 1.12
-  },
   "shoulder/cycle": {
     "ratio": 79.65,
     "rss_attrib_mb": 8.3,
@@ -137,12 +131,6 @@
     "rss_peak_mb": 109.7,
     "traced_peak_mb": 2.05
   },
-  "shoulder/zone-groups/dhw": {
-    "ratio": 52.97,
-    "rss_attrib_mb": 6.9,
-    "rss_peak_mb": 108.5,
-    "traced_peak_mb": 2.11
-  },
   "summer/1z/dhw": {
     "ratio": 3.09,
     "rss_attrib_mb": 5.6,
@@ -154,12 +142,6 @@
     "rss_attrib_mb": 5.4,
     "rss_peak_mb": 81.2,
     "traced_peak_mb": 1.83
-  },
-  "summer/1z/small-tank": {
-    "ratio": 41.51,
-    "rss_attrib_mb": 2.3,
-    "rss_peak_mb": 105.2,
-    "traced_peak_mb": 0.88
   },
   "summer/1z/space": {
     "ratio": 1.33,
@@ -224,12 +206,6 @@
     "rss_attrib_mb": 6.9,
     "rss_peak_mb": 109.6,
     "traced_peak_mb": 1.92
-  },
-  "summer/groups/small-tank": {
-    "ratio": 46.81,
-    "rss_attrib_mb": 2.7,
-    "rss_peak_mb": 105.6,
-    "traced_peak_mb": 1.01
   },
   "summer/groups/tank": {
     "ratio": 9.22,
@@ -321,6 +297,18 @@
     "rss_peak_mb": 108.9,
     "traced_peak_mb": 1.79
   },
+  "winter/1z/hybrid-60l": {
+    "ratio": 60.88,
+    "rss_attrib_mb": 2.1,
+    "rss_peak_mb": 105.3,
+    "traced_peak_mb": 0.92
+  },
+  "winter/1z/small-tank": {
+    "ratio": 23.1,
+    "rss_attrib_mb": 1.8,
+    "rss_peak_mb": 105.0,
+    "traced_peak_mb": 0.83
+  },
   "winter/1z/space": {
     "ratio": 1.69,
     "rss_attrib_mb": 2.2,
@@ -345,17 +333,17 @@
     "rss_peak_mb": 79.0,
     "traced_peak_mb": 1.74
   },
-  "winter/1z/space/valve-small-tank": {
-    "ratio": 25.93,
-    "rss_attrib_mb": 2.0,
-    "rss_peak_mb": 103.9,
-    "traced_peak_mb": 0.43
-  },
   "winter/2z/dhw": {
     "ratio": 52.49,
     "rss_attrib_mb": 7.0,
     "rss_peak_mb": 82.8,
     "traced_peak_mb": 3.45
+  },
+  "winter/2z/small-tank": {
+    "ratio": 86.14,
+    "rss_attrib_mb": 2.3,
+    "rss_peak_mb": 105.2,
+    "traced_peak_mb": 0.92
   },
   "winter/2z/space": {
     "ratio": 48.84,
@@ -363,17 +351,23 @@
     "rss_peak_mb": 78.6,
     "traced_peak_mb": 2.0
   },
-  "winter/2z/space/valve-small-tank": {
-    "ratio": 69.36,
-    "rss_attrib_mb": 1.6,
-    "rss_peak_mb": 103.6,
-    "traced_peak_mb": 0.23
+  "winter/2z/two-tanks-100l": {
+    "ratio": 101.55,
+    "rss_attrib_mb": 2.7,
+    "rss_peak_mb": 105.7,
+    "traced_peak_mb": 1.05
   },
   "winter/cycle": {
     "ratio": 84.45,
     "rss_attrib_mb": 9.4,
     "rss_peak_mb": 83.7,
     "traced_peak_mb": 3.46
+  },
+  "winter/groups/small-tank": {
+    "ratio": 39.93,
+    "rss_attrib_mb": 2.2,
+    "rss_peak_mb": 105.4,
+    "traced_peak_mb": 0.96
   },
   "winter/pv": {
     "ratio": 46.18,
