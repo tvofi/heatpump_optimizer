@@ -1,11 +1,11 @@
-# Found in the design of R13-ALL-WELL (read at f42d3fac787c), newest list 01:12Z
+# Found in the design of R13-ALL-WELL (read at f42d3fac787c, then at 27e9a17063cd), last list
 
 ## Read this first
 
 13. **Two common healthy houses read "Something needs a look." for good.** (a) Hot water, disinfection on (the default), no tank sensor, the probe a comment in `sensor.py` says most installs never configure: each disinfection cycle ends in `judge(probe=False)` and the notice `dhw_legionella_unverified`, persistent, cleared only by a cycle observed at temperature, which needs the sensor, or by turning disinfection off. (b) A hot-water set-point of its own, such as 50 C in place of the stock 55 C, with disinfection at 60 C: `dhw_legionella_above_setpoint` stands as long as the pair does, though `legionella_notices.ceiling` itself calls it "a valid configuration with a consequence". `SAYS` names neither, so both read `look`, above `room_not_measured`, `away`, `learning` and `well`. Run on production `running_cycle.judge`, `legionella_notices.ceiling` and the designed `line`; the stock pair raises nothing. The 120 healthy cases cannot show it, because the only notice they are given is the one of the cold gap (`kinds.py` 61): "none asks anything of the owner" is put in there, not found. The healthy year of `replay.py` is the same (lines 123-130: the cold alarm is the only notice it can have), so "0 wrong days of 26,280" says that the cold alarm is quiet, and nothing of the other notices. Change: no word for either, as for `cold_unwatched`: they ask about the settings. `kinds.py` takes, for each kind, the notices production leaves standing in a healthy house, and gets the kinds "no tank sensor" and "set-point 50". And `says` answers `look` for a key nobody named (40 of 92 today), so the planned test "every key has a word" cannot fail: let the table name them all, or the test ask the table.
 
 
-Each point: who meets it, where, what happens, the smallest change. "Proven" names how. Still reading: the sibling designs, solar at night, houses without a meter.
+Each point: who meets it, where, what happens, the smallest change. "Proven" names how.
 
 ## 1. Ignore cannot end a red line (a kind of house gets worse). Proven on your `line` and the production code
 `line`: `if not ignored or word in ("too_cold", "act_now", "no_plan")`. Two `act_now` notices can stand for months in a house where nothing is wrong:
