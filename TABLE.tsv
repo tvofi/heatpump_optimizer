@@ -1,0 +1,349 @@
+finding_id	file:line	verdict	old_text	new_text	proof_line
+#4382:D5-k2-1	dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k2-2	dev/audit/harnesses/thermal_parity.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k2-21	tools/audit/archscore/planted/redteam/12b_combined_without_06.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k2-22	tools/audit/archscore/score.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k2-24	tools/audit/round4/D11/governance_cost.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k2-25	tools/audit/archscore/metrics/common.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k3-45	tools/audit/machinery_ratchet.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k3-48	tools/audit/prepare_baseline.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4382:D5-k3-97	tools/audit/worktree_gc.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-89	tools/ci/prelude.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-90	tools/ci/selftest_scope.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-91	tools/ci/selftest_scope_mutants.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-92	tools/ci/selftest_step.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-93	tools/ci/sweep.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-98	tools/ci/alert_list.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-99	tools/ci/codescan_wait.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-100	tools/ci/gate.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4383:D5-k3-101	tools/ci/ruleset_cutover.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-38	tools/policy/agreement.mjs	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-39	tools/policy/policy_lint.mjs	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-40	tools/policy/friction_issues.mjs	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-41	tools/policy/budget_raise_gate.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-42	tools/policy/policy_lint_envmatrix.mjs	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-43	tools/policy/fragments_sync.mjs:131	corrected	// copy is deliberate: it is the direction the tree actually drifted (all five // copies agreed with each other and disagreed with the file calling itself	// copy is deliberate: it is the direction the tree actually drifted (every // copy agreed with each other and disagreed with the file calling itself	COPIES matches 4 web-*.js files under .claude/workflows/
+#4385:D5-k1-44	tools/policy/brief_lint.mjs	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-45	.claude/hooks/pre-edit.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4385:D5-k1-46	.claude/hooks/session-start.sh:10	corrected	#                           is SILENT (HANDOVER trap 11), which is what makes it | #   being BEHIND main       The fifth and sixth lines, and the trap the other	#                           is SILENT (HANDOVER.md: "A shallow clone turns #                           'commits ahead' into fiction"), which is what makes it | #   being BEHIND main       The fourth and fifth lines, and the trap the other	session-start.sh outputs behind main on line 4 and origin/main at on line 5; HANDOVER.md traps are unnumbered
+#4385:D5-k1-47	.claude/hooks/stop-selfcheck.sh:93	corrected	# this file's final `exit 2` with `exit 0` leaves 13 of 13 passing and the	# this file's final `exit 2` with `exit 0` leaves every helper case passing and the	stop-selfcheck.sh --self-test prints 42 passed, 0 failed (20 helper, 22 END TO END/WIRED)
+#4386:D5-k2-31	tools/pr/ci_predict.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4386:D5-k2-32	tools/pr/prepr.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4386:D5-k2-33	tools/release/stamp.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4386:D5-k2-34	tools/pr/gh_comment.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4386:D5-k3-126	tools/merge/ledger_merge.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k2-23	tools/audit/seat/bus.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k2-26	tools/audit/seat/cloud-setup.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k2-27	tools/audit/seat/merge_train.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k2-29	tools/audit/seat/open_driver.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k2-30	tools/audit/seat/open_pr.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-55	tools/audit/seat/plan_table.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-60	tools/audit/seat/pr_cap.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-61	tools/audit/seat/probe_bridge.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-63	tools/audit/seat/prune_refs.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-66	tools/audit/seat/r10_deeplink_mutants.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-69	tools/audit/seat/r10_roster_sync_mutants.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-73	tools/audit/seat/record_row.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-77	tools/audit/seat/replay_draws.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-83	tools/audit/seat/roster_lib.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-85	tools/audit/seat/roster_sync.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-86	tools/audit/seat/selftest_wiring.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-87	tools/audit/seat/sweep_render.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-88	tools/audit/seat/verify_eight.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-94	tools/audit/seat/row_position.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-95	tools/audit/seat/sweep_driver.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4390:D5-k3-96	tools/audit/seat/update_pr.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4391:D5-k3-51	tools/audit/seat/plan_audit.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-52	tools/audit/seat/plan_page.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-53	tools/audit/seat/plan_phases.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-54	tools/audit/seat/plan_public.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-56	tools/audit/seat/plant_recall.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-57	tools/audit/seat/policy_reread_check.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-58	tools/audit/seat/postmerge.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-59	tools/audit/seat/pr_args.sh	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-62	tools/audit/seat/proof_watch.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-64	tools/audit/seat/pulse.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-65	tools/audit/seat/queue_pre_flight.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-67	tools/audit/seat/r10_ledger_mutants.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-68	tools/audit/seat/r10_roster_ops_mutants.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-70	tools/audit/seat/r10_stamp_round_mutants.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-71	tools/audit/seat/r9_rc_bus_fetchhead.sh:2	corrected	# r9_rc_bus_fetchhead.sh -- the two bus.sh defects, measured on whatever bus.sh # you name, so the red and the green are both reproducible without a worktree # per round. (R9-RC-BUS-FETCHHEAD, 2026-10-09: #2071's round-4 reviewer's first # 	# r9_rc_bus_fetchhead.sh -- reproduces the two bus.sh FETCH_HEAD defects # (bad parent on push-verdict, failed confirm post) without a worktree per round. | # Historical fixture (dispatch no longer checks dev/programme/delivery/<pr>.md): # 	47-word header sentence shortened under 40 words
+#4391:D5-k3-72	tools/audit/seat/record_beat.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-74	tools/audit/seat/ref_privacy.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-75	tools/audit/seat/remerge_main.sh	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-76	tools/audit/seat/remerge_main_selftest.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4391:D5-k3-78	tools/audit/seat/resume_doc.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-79	tools/audit/seat/review_carry.py:15	corrected	and this prints CARRY. That needs all of these: each merge is git's own automatic merge of its parents outside main's driver files; each claim file is the pure union of both sides or main's claim-driver output on them; each bot or delivery-	and this prints CARRY. Every condition below must hold: - Each merge is git's automatic merge of its parents outside main's driver files. - Each claim file is the pure union of both sides, or main's claim-driver output. - Each bot or delive	119-word sentence split into bulleted sentences under 40 words
+#4392:D5-k3-80	tools/audit/seat/review_packet.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-81	tools/audit/seat/review_strength.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-82	tools/audit/seat/roster_edit.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-84	tools/audit/seat/roster_queue.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-102	tools/audit/seat/round_metrics.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-103	tools/audit/seat/run_twins.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-104	tools/audit/seat/scorecard.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-105	tools/audit/seat/seat_gen.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-106	tools/audit/seat/seat_venv.sh	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-107	tools/audit/seat/selftest_absorb.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-108	tools/audit/seat/session_yield.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-109	tools/audit/seat/shell_hazard.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-110	tools/audit/seat/state_docs.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-111	tools/audit/seat/survivor_list.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-113	tools/audit/seat/tick_loop.sh	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-114	tools/audit/seat/tmp_paths.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-115	tools/audit/seat/token_ledger.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-116	tools/audit/seat/train.sh	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4392:D5-k3-117	tools/audit/seat/unread.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4396:D5-k1-48	tools/plan/size_durations.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4396:D5-k1-49	tools/plan/replan.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4396:D5-k1-50	tools/plan/group_costs.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4396:D5-k3-124	tools/coverage/coverage_tree.sh	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4396:D5-k3-125	tools/coverage/partition.py:47	corrected	--roster PATH  wave roster to check for the residual group; required, since the default path holds no roster	--roster PATH  wave roster to check for the residual group; pass explicitly (the default path holds no roster)	ap.add_argument('--roster', default=str(DEFAULT_ROSTER)) does not set required=True
+#4396:D5-k3-127	tools/devices/gen_device_fixtures.py	already true at the base			checked against base 463533c559bf; prior fix already applied
+#4397:D5-k1-51	.claude/workflows/web-fix-wave.js	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k2-45	dev/audit/harnesses/features_freeze.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-39	tools/audit/carry_audit.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-40	tools/audit/check_scopes.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-41	tools/audit/enumerate.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-42	tools/audit/fold_ledger.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-43	tools/audit/judge_batch.py:17	corrected	Per finding it reads the harness at `evidence.harness_path` and takes, from the harness header as `tests/harness_headers.py` delimits it (`header_lines`), any of these lines, each on one line, with any comment prefix:	Per finding it reads the harness at `evidence.harness_path` (`header_lines` from `tests/harness_headers.py`). It takes any of these lines, each on one line, with any comment prefix:	41-word sentence split into two sentences under 40 words
+#4397:D5-k3-44	tools/audit/leak_detectors.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-46	tools/audit/merge_fastpath.py:9	corrected	(The ELIGIBLE ask-step this module once also served was retired: 0 of 45 measured merge decisions would ever have been ELIGIBLE -- R9-F10.9d, every main move lands through wave merges touching refusal classes by design.)	(The ELIGIBLE ask-step was retired: 0 of 45 measured merges qualified.)	45-word parenthetical shortened under 40 words without issue history
+#4397:D5-k3-47	tools/audit/merge_throughput.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-49	tools/audit/prose_counts_census.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-50	tools/audit/regret_oracle.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-119	tools/audit/text_ledger.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-120	tools/ci/ghapi.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-121	tools/ci/nightly_gate.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-122	tools/ci/shards.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-129	tools/site/day_chart.mjs	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-131	tools/merge/d6_register.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-132	tools/replay/cut_day.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-133	tools/replay/debug_ingest.py	not reached			multi-line table/list block or already <=40w prose at base; not modified
+#4397:D5-k3-134	tools/replay/debug_replay.py	not reached			a point for the lead
+#4397:D5-k3-135	tools/replay/export.py:9	corrected	name), SELECTs only. Which database: ``--db-url``, else ``--db``, else the ``db_url`` configuration.yaml's ``recorder:`` names (inline or by ``!include``, a ``!secret`` resolved through secrets.yaml), else ``<config>/home-assistant_v2.db``.	name), SELECTs only. Source precedence: ``--db-url``, ``--db``, configuration.yaml's ``recorder: db_url``, else ``<config>/home-assistant_v2.db``. SQLite opens with ``mode=ro``. MySQL/MariaDB uses ``MySQLdb`` or ``pymysql`` in a read-only s	74-word header sentence split into short sentences under 40 words
+#4397:D5-k3-136	tools/site/build_docs.mjs	not reached			multi-line table/list block or already <=40w prose at base; not modified
+R11:D5-s5-02	tools/pr/gh_comment.py:117	already true at the base			docstring already cites tools/pr/prepr.sh
+R11:D5-s5-06	tools/audit/seat/orchestrator_tick.py:219	not reached			HEARTBEAT_SECONDS=480 comment unchanged; merge_train heartbeat rate not altered
+R11:D5-s5-09		not reached			no R11 finding JSON under dev/audit/rounds/round11/D5/
+R11:D5-s5-12		not reached			no R11 finding JSON under dev/audit/rounds/round11/D5/
+R11:D5-s5-15		not reached			no R11 finding JSON under dev/audit/rounds/round11/D5/
+R11:D5-s6-03	tools/audit/seat/row_position.py:4	already true at the base			docstring already gives python3 tools/audit/seat/row_position.py
+R11:D5-s6-04	tools/audit/seat/plan_audit.py:4	already true at the base			usage line no longer includes --target 22.7
+R11:D5-s6-07	tools/audit/seat/plan_table.py:218	already true at the base			line 218 already cites roster_lib.depth_of
+R11:D5-s6-08		not reached			R11 404-sentence bulk item; passage list not on main
+R11:D5-s10-01	.claude/hooks/pre-edit.sh:14	already true at the base			header and refusal text already name dev/governance/rules/
+R11:D5-s10-08		not reached			no R11 finding JSON under dev/audit/rounds/round11/D5/
+#5769:D6-s5-21	tools/audit/seat/INSTRUMENTS.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5769:D5-s5-25	tools/audit/seat/agy_cloud_admin_merge.py	not reached			file absent at base 463533c559bf
+#5769:D5-s5-26	tools/audit/seat/agy_cloud_dispatch.py:95	already true at the base			ROLES = ('fixer', 'reviewer', 'designer', 'design-reviewer') matches line 10
+#5769:D5-s5-27	tools/audit/seat/agy_sync_from_claude.py:10	corrected	python3 -I tools/audit/seat/agy_sync_from_claude.py --if-changed   # fast-path: skip if origin/main SHA + outputs match	python3 -I tools/audit/seat/agy_sync_from_claude.py --if-changed   # fast-path: skip if source-content digest + outputs match	sync() checks prev.get('sources_sha256') == cur_digest
+#5769:D5-s5-28	tools/audit/seat/beat_jobs.py:31	corrected	row writes it. Outside `digest/` the one write is the pulse row's: pulse.py's output into `S/beatd/pulse.txt`, the file `beatd.py status` reads.	row writes it. Outside `digest/`, writes go to `S/beatd/pulse.txt`, `S/beatd/scorecard.txt`, `S/beatd/toolchain.txt`, and `S/postmerge.drain.log`.	writes postmerge.drain.log, scorecard.txt, toolchain.txt outside digest/
+#5769:D5-s5-08	tools/audit/seat/beat_jobs_selftest.py:5	corrected	instruments replaced by a recording fake runner: no network, no subprocess, no git. Each planted case first asserts that its expected line is absent from an	instruments replaced by a recording fake runner: no network, no git (the loop-cwd cases spawn and poll child processes). Each planted case first asserts that its expected line is absent from an	line 942 spawns subprocess.Popen and line 945 runs subprocess.run(['pgrep', ...])
+#5769:D5-s5-09	tools/audit/seat/beatd.py:662	corrected	# macOS: no bash-4 construct, no empty-array expansion under set -u). Each case # has a null control, and MUTANTS below plants one predicate change per case in | """The beat's job env for a git child, as Beat.env builds it (no PATH: the fix	# macOS: no bash-4 construct, no empty-array expansion under set -u). Cases # check null controls where applicable, and MUTANTS below plants one predicate change per case in | """The beat's job env for a git child, as Beat.env builds it (PA	_shim_env updates PATH=os.environ.get('PATH', '')
+#5769:D5-s5-10	tools/audit/seat/body_push.sh:8	corrected	# force-push nor a `-vN` branch. A fetch that fails for any reason but a missing # ref leaves a parentless commit the push then refuses as a non-fast-forward, # never a rewrite. `handoff_push.sh` reads BODY.md from the ref's tip. | # refusa	# force-push nor a `-vN` branch. A failed fetch exits 1 before committing; only # an empty `ls-remote` makes a parentless commit (which push refuses if non-FF). | # refusal path must keep the body on handoff-wip/t-body and exit 1 (4 for CAR	line 267 exits 1 on failed fetch; line 51 sets want=4 for CARRY-LANDED
+#5769:D5-s5-29	tools/audit/seat/bottleneck_check.py:420	corrected	"""Each mutant applied to its function's source (`judge`'s, or `state_of`'s) must make the self-test fail."""	"""Each mutant applied to its function's source (`judge`, `state_of`, `worse`, or `remembered`) must make the self-test fail."""	run_mutants loops over judge, state_of, worse, remembered
+#5769:D5-s5-30	tools/audit/seat/churn_guard.py:211	corrected	"""(level lines, event lines, new memory). `act(pr, c)` returns the line's action tails."""	"""(level lines, event lines, new memory). `act(pr, c, why)` returns the line's action tails."""	line 232 calls act(pr, c, cause(c, fired))
+#5769:D5-s5-31	tools/audit/seat/ci_pause.py:72	corrected	# sha -> (rc, line): R11-CIRED-INHERITED, through train.run like every other read here	# sha -> (rc, line): R11-CIRED-INHERITED, through train.run (_roster uses roster_lib)	_roster reads via roster_lib rather than train.run
+#5769:D5-s5-32	tools/audit/seat/ci_predict_replay.sh:11	corrected	#   pr sha closures:<ci>/<predicted> mutation:<ci>/<predicted>	#   pr sha closures:<ci>/<predicted> mutation:<ci>/<predicted> fast-unclassified:<n>	line 46 printf ends with fast-unclassified:%s
+#5769:D5-s5-33	tools/audit/seat/ci_probe.py:107	corrected	"""`gh api`, the seat token: (rc, stdout or stderr). JSON fields go as -F / --input."""	"""`gh api`, the seat token: (rc, stdout or stderr). JSON fields go via --input -."""	gh_api uses ['--input', '-'] only, never -F
+#5769:D5-s5-04	tools/audit/seat/closeout.py:8	corrected	[--apply] [--json] | """Counts at one moment. A count that cannot be read is None, never 0.""" | """Returns {"kept": [(path, why)], "removed": [...], "problems": [...]}."""	[--apply] | """Counts at one moment. open_issues/open_prs are None if unreadable; git reads count 0.""" | """Returns {"kept": [(path, why)], "removed": [...], "gc": ..., "problems": [...]}."""	no --json arg in parser; step_local returns gc key; git reads count 0 via len()
+#5769:D5-s5-11	tools/audit/seat/cloud_dispatch.py:858	corrected	"""What a later-round design reviewer is given: the round (the verdict ref's commit count plus one), the last verdict's commit and first line, and the range	"""What a later-round design reviewer is given: the round (verdicts minus seat-refused commits, plus one), the last verdict's commit and first line, and the range	design_rounds filters out commits ending with SEAT_REFUSED
+#5769:D5-s5-05	tools/audit/seat/cloud_relay.sh:578	corrected	#            <pr> at <head> in bus.sh's record ($HPO_BUS_STATE/dispatched), or a detached #            worktree of this checkout at <head> (fix-review.md's review worktree). A verdict at | # A body-only move is made with the body pushed for	#            <pr> at <head> in bus.sh's record ($HPO_BUS_STATE/dispatched). A verdict at | # A body-only move with no `Code:` trailer is flagged owed (not recorded) while newer than the head. | # Carry 17 (P566): body_push.sh appends each r	review_freeze reads dispatched record only; body_only_owed flags no-Code bodies; body_push uses -p $kt
+#5769:D5-s5-34	tools/audit/seat/content_guard.py:432	corrected	"""A file's name is judged at the commit that adds it, whatever the file holds: each case's content is on main or is empty."""	"""A file's name is judged at the commit that adds it, whatever the file holds."""	name_test writes a new blob
+#5769:D5-s5-03	tools/audit/seat/corpus_mirror.py:5	corrected	[--repo OWNER/NAME] [--checkout DIR] | MAX_DOWNLOAD = 256 * 2**20  # an asset or artifact above this is not_reached: size | #: What the remote answers for good. Any other state is no answer -- an HTTP error, a transport failure, a #: failur	[--repo OWNER/NAME] | MAX_DOWNLOAD = 256 * 2**20  # a release asset above this is not_reached: size | #: What the remote answers for good (`answered()` also accepts `refused:` states). #: Any other state is a not_reached line of its pass; t	no --checkout in parser; MAX_DOWNLOAD is for release assets; answered() accepts refused:; scan() returns 1 on fetch failure
+#5769:D5-s5-35	tools/audit/seat/delivery_row.sh:10	corrected	# the directory is made when a branch predates the lift. `bus.sh dispatch` # refuses a head without its row, so the writer and that check key on this	# the directory is made when a branch predates the lift. Writers key on this	bus.sh dispatch no longer reads delivery rows
+#5769:D5-s5-36	tools/audit/seat/failure_logs.sh:42	corrected	# Job logs are read by merge_train.job_log (`job-log`), the one reader.	# Job logs are read by merge_train.job_log (`job-log`).	other tools also read Actions job logs
+#5769:D5-s5-12	tools/audit/seat/finder_overlap.py:58	corrected	"""The dimensions scopes.json declares owner-only: the one declaration, read by every caller.""" | # End-to-end CLI test for seat --all -> join -> estimate --out-json -> seat --prior-estimate	"""The dimensions scopes.json declares owner-only.""" | # End-to-end CLI test for seat --all -> join -> estimate --out-json	self-test end-to-end runs seat --all -> join -> estimate --out-json without --prior-estimate
+#5769:D5-s5-37	tools/audit/seat/gh_read.py:14	corrected	`app_push.sh`'s read-back rule, stated once in `INSTRUMENTS.md`: 4 reads,	`app_push.sh`'s read-back rule: 4 reads,	INSTRUMENTS.md does not state the 4-read rule
+#5769:D5-s5-38	tools/audit/seat/handoff_push.sh:216	corrected	# intended closes: the body's own "Fixes/Closes #N" lines (the reviewer verifies them), unless ISSUES is given	# intended closes: the body's own "Fixes/Closes/Resolves #N" lines (the reviewer verifies them), unless ISSUES is given	line 217 regex is (fixes|closes|resolves) #[0-9]+
+#5769:D5-s5-39	tools/audit/seat/handover_prompt.py:17	corrected	(a resume.stage that is neither not-started nor done),	(a resume.stage not in `not-started` or `CLOSED_STAGES`),	in_flight filters stage not in roster_lib.CLOSED_STAGES and stage != NOT_STARTED
+#5769:D5-s5-40	tools/audit/seat/hooks/git_identity.py:10	corrected	one `GIT-IDENTITY set` line saying so. Silent when they already match, and	a `GIT-IDENTITY set` line for each differing key. Silent when they already match, and	prints one GIT-IDENTITY set line per differing key
+#5769:D5-s5-13	tools/audit/seat/hooks_setup.py:17	corrected	liveness          SessionStart, PostCompact   hooks/liveness.py | # the same copy with a stub beatd.py: each status line shape it reads	liveness          SessionStart, PostCompact, UserPromptSubmit   hooks/liveness.py | # the same copy with a stub beatd.py: status line shapes it reads (except UNREADABLE)	HOOKS wires liveness to SessionStart, PostCompact, UserPromptSubmit; stub omits UNREADABLE
+#5769:D6-s5-22	instruments/app_approve.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5769:D6-s5-23	instruments/batch_build.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5769:D6-s5-24	instruments/cancel_superseded.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5769:D6-s5-25	instruments/churn_guard.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-26	instruments/ci_priority.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-27	instruments/ci_rerun.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-28	instruments/ci_supersede.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-29	instruments/cloud-setup.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-30	instruments/cloud_dispatch.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-31	instruments/cloud_relay.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-32	instruments/corpus_mirror.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-33	instruments/depgraph.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-34	instruments/enumerate.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-35	instruments/failure_logs.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-36	instruments/finder_overlap.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-37	instruments/gh_read.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-38	instruments/gh_read_run.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-39	instruments/handoff_push.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-40	instruments/head_ready.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-41	instruments/heartbeat.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-42	instruments/loop_ledger.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-43	instruments/merge_train.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-44	instruments/open_driver.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-45	instruments/open_pr.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-46	instruments/orchestrator_tick.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-47	instruments/origin_scan.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-48	instruments/owed_unactioned.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-49	instruments/plan_audit.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-50	instruments/plan_public.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-51	instruments/plan_table.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-52	instruments/postmerge.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-53	instruments/pr_args.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-54	instruments/pr_cap.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5770:D6-s5-55	instruments/prepare_baseline.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-56	instruments/prepr.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-57	instruments/probe_bridge.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-58	instruments/prune_refs.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-59	instruments/pulse.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-60	instruments/push.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-61	instruments/queue_pre_flight.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-62	instruments/record_row.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-63	instruments/regret_oracle.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-64	instruments/role_pack.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-65	instruments/roster_edit.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-66	instruments/round_metrics.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-67	instruments/scorecard.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-68	instruments/selftest_absorb.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-69	instruments/selftest_wiring.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-70	instruments/shims_seat-gh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-71	instruments/sweep_template.md.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-72	instruments/tick_loop.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-73	instruments/train.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-74	instruments/verdict_audit.py.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-75	instruments/worktree_gc.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D6-s5-76	instruments/wt_sync.sh.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5771:D5-s5-14	ledger.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5771:D5-s5-15	tools/audit/seat/loop_ledger.py:813	corrected	"""Every owing group recorded: two escapes, one hotfix, two countermeasures, a child and a grandchild.""" | # history: a two-commit repository, so the week split is driven, not assumed	"""Every owing group recorded: two escapes, one hotfix, three countermeasures, a child and a grandchild.""" | # history: a three-commit repository, so the week split is driven, not assumed	_fixture holds 3 rca entries; history loop commits 3 times
+#5771:D5-s5-01	tools/audit/seat/merge_train.py:702	corrected	run is completed: `gate` is ci.yml's last job, so such a run is a re-run | caller reads it as `merge_train.py job-log <job id> <owner/repo>`. Every Actions job-log read in the tree goes through here (`git grep -nE 'actions/jobs/[^ ]*/logs' 	run is completed: such a run is a re-run | caller reads it as `merge_train.py job-log <job id> <owner/repo>`.""" | """True when every `name` entry that passed or failed carries a	rollup_red_after_pass requires stamps on every failed entry; job_log docstring dropped sole-reader claim
+#5771:D5-s5-02	tools/audit/seat/orchestrator_tick.py:805	corrected	"""One `ls-remote` over the handoff families: {ref: sha}; None when it fails.""" | and `n/a` for a group with no predecessor.""" | refs. Each ORPHAN line is printed whole: it carries the topic, tip, age and the repair word (`opener`, `updat	"""One `ls-remote` per handoff family (three): {ref: sha}; None when any fails.""" | and `(no predecessor)` for a group with no predecessor.""" | refs. Each ORPHAN line is printed (held topics rewrite the repair word to `held by ruling`).""	_heads runs 3 ls-remote calls; _dispatch_age returns '(no predecessor)'; orphans rewrites held repair word
+#5771:D5-s5-41	tools/audit/seat/owed_watch.py:404	corrected	every timestamp 60 min before now. `arm` plants exactly one owed step; "none" plants none."""	base timestamp `t` 60 min before now (with later event offsets). `arm` plants exactly one owed step; "none" plants none."""	_world sets base t=now-3600 with later event offsets
+#5771:D5-s6-08	tools/audit/seat/plan_audit.py:33	corrected	kill rate, and change coupling over the last `--window` first-parent PR	kill rate, and change coupling over the last 200 first-parent PR	snapshot parser defines no --window flag
+#5771:D5-s6-09	tools/audit/seat/plan_page.py:286	corrected	Solo single-group `plan.json` batches with no explicit name stay unbatched	Solo single-group `plan.json` batches with no name or PR stay unbatched	resolve_batches keeps unnamed single-group batches with a PR
+#5771:D5-s6-10	tools/audit/seat/probe_bridge.py:78	corrected	"""Script seconds from a tests/run.sh log: its `ok` lines, else its	"""Script seconds from a tests/run.sh log: merges `ok` lines over its	log_seconds merges ok lines over wall-clock table
+#5771:D5-s6-11	tools/audit/seat/prune_refs.py:1228	corrected	# advanced past the planned sha after its tag is on the remote. | # rule 2 via the roster: a handoff ref that is a DONE group's branch is # deleted even with no same-named pull request	# advanced past the planned sha before apply_plan_push pushes its tag. |	fix/n3 advanced before apply_plan_push pushes its tag
+#5772:D5-s6-12	tools/audit/seat/r10_deeplink_mutants.py:249	corrected	# plant in this file, and the reason the rows are anchored.	# plant in this file (a few other controls are also expected green), and the reason the rows are anchored.	other control plants are also expected green
+#5772:D5-s6-13	tools/audit/seat/r9_rc_bus_fetchhead.sh:2	corrected	# r9_rc_bus_fetchhead.sh -- the two bus.sh defects, measured on whatever bus.sh # you name, so the red and the green are both reproducible without a worktree # per round. (R9-RC-BUS-FETCHHEAD, 2026-10-09: #2071's round-4 reviewer's first # 	# r9_rc_bus_fetchhead.sh -- reproduces the two bus.sh FETCH_HEAD defects # (bad parent on push-verdict, failed confirm post) without a worktree per round. | # Historical fixture (dispatch no longer checks dev/programme/delivery/<pr>.md): # 	bus.sh/body_push.sh/handoff_push.sh no longer rely on dispatch row gate or FETCH_HEAD
+#5772:D5-s6-14	tools/audit/seat/record_row.py:1127	corrected	# shape `open_pr.sh`, `handoff_push.sh` and `self_row` all write -- | # carries the API's title untouched, and a title that closes nothing	# shape `open_pr.sh` and `self_row` write -- | # carries the API's title (with `|` replaced by `/`), and a title that closes nothing	handoff_push.sh has no row writer; pipe replaced by slash in title
+#5772:D5-s6-41	record_row.py	not reached			runtime string literal in code, not a comment or docstring
+#5772:D5-s6-42	ref_privacy.py	not reached			runtime string literal in code, not a comment or docstring
+#5772:D5-s6-16	tools/audit/seat/review_strength.py:596	corrected	# Perturbation: re-shape PR 2's block out of the grammar -> one fewer bookkeeping block. | """PRs 16-18: the literal, regex, ref-scope and merge-walk seams the mutation sweep found unpinned."""	# Perturbation: re-shape PR 2's block out of the grammar -> one more bookkeeping block. | """PRs 16-23, 119, 219: the literal, regex, ref-scope and merge-walk seams the mutation sweep found unpinned."""	bookkeeping count rises 1->2; _self_test_seams covers PRs 16-23, 119, 219
+#5772:D5-s6-17	roster_edit.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5772:D5-s6-18	tools/audit/seat/roster_queue.py:1251	already true at the base			self-test checks 'batch fell back to the single-op path'
+#5772:D5-s6-19	tools/audit/seat/roster_sync.py:34	corrected	`carries-open`, `rca-done`, and any wording a later roster introduces -- is left alone and | # (`size_hours[...]` raises KeyError) with no gate to see it. Driven first	`carries-open`, and any wording a later roster introduces -- is left alone and | # (`replan` raises PlanError) with no gate to see it. Driven first	rca-done is in DERIVABLE_STAGES; replan raises PlanError
+#5772:D5-s6-20	tools/audit/seat/round_metrics.py:12	corrected	only D and, for windows and gate checks, the checkout's git.	only D and, for windows, gate checks, and coverage reports, the checkout's git.	report reads coverage reports through git too
+#5772:D5-s6-21	tools/audit/seat/session_yield.py:482	corrected	"""Extract count-only yield JSON for one cloud session (and its subagents), omitting all text."""	"""Extract count-only yield JSON for one cloud session (or all when empty), omitting all text."""	cloud_counts iterates all sessions when session_id is empty
+#5772:D5-s6-22	tools/audit/seat/state_docs.py:389	corrected	costs one `ls-remote` and no generation at all. A moved tip refreshes	costs up to two `ls-remote` calls (main and roster ref) and no generation at all. A moved tip refreshes	beat_pass checks both main and roster ref tips
+#5772:D6-s5-77	tools/audit/seat/sweep_template.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5772:D5-s6-23	tools/audit/seat/tick_loop.sh:102	corrected	# the relay with its output in <out>.relay.log, then writes "<rc> <started-utc>" to	# the relay with its output in <out>.relay.log, then writes "<rc> <started-utc> <end-epoch>" to	RELAY_HOLDER writes '%d %s %d\n' (3 fields)
+#5772:D5-s6-24	tools/audit/seat/train.sh:89	corrected	# The flags a started train gets: everything given but --verdict-comment.	# Flags forwarded to a started train: everything except --verdict-comment, --priority, --front, --only.	add holds back --verdict-comment, --priority, --front, --only
+#5772:D5-s6-25	tools/audit/seat/wt_sync.sh:11	corrected	# <state> defaults to wt-sync in the repository's git directory. <state>/status, for loop_effect.py:	# <state> defaults to wt-sync in the repository's git directory. <state>/status:	no loop_effect.py exists in the tree
+#5773:D5-s6-27	tools/ci/alert_list.py:177	corrected	pinned sort/direction, an alert read carrying a ref, and a SARIF read without Accept."""	pinned sort/direction or an alert read carrying a ref; returns 404 for a SARIF read without Accept."""	return (200, {}, sarifs[aid]) if ok else (404, {}, None)
+#5773:D5-s6-28	tools/ci/ghapi.py:8	corrected	injected `get`/`post` of exactly these signatures; this is the only module there that imports urllib (contract item 2), stdlib only.	injected `get`/`post` of these signatures. Stdlib only; `ha_typing_bump.py` also imports urllib.	tools/ci/ha_typing_bump.py:31-32 imports urllib.error and urllib.request
+#5773:D5-s6-29	tools/ci/ha_typing_bump.py:223	corrected	"""Inspect one PyPI release JSON -> status, wheel/sdist flags, yanked, digests, newest upload."""	"""Inspect one PyPI release JSON -> status, wheel/py314 flags, yanked, digests, newest upload."""	fetch_pypi_release returns has_wheel and has_py314, no sdist key
+#5773:D5-s6-30	tools/ci/nightly_gate.py:172	corrected	name, and each module's scan. The five lanes share most of their modules	name, and each module's scan. The six lanes share most of their modules	LANES holds 6 entries on lines 50-51
+#5773:D5-s6-31	tools/ci/prelude.py:374	corrected	"""Whether a non-code run waits on `run` at its head: an earlier run, or a code run of any id."""	"""Whether a non-code run waits on `run` at its head: an earlier run, a run with an unparseable title, or a code run of any id."""	return run['id'] != run_id and (run['id'] < run_id or t is None or t[0] == 'code')
+#5773:D5-s6-32	tools/ci/ruleset_cutover.py:813	corrected	# THE RULESET-OFF WINDOW (tvofi 2026-10-23, under the R10 mandate): --disable turns # enforcement off for P2b's merge, --enable PUTs [gate] after it, --verify reads main's gate.	# THE RULESET-OFF WINDOW (tvofi 2026-10-23, under the R10 mandate): --disable removes # required_status_checks while keeping enforcement active, --enable PUTs [gate] after it, --verify reads main's gate.	window_off removes required_status_checks; enforcement remains active
+#5773:D5-s6-33	tools/ci/selftest_scope.py:34	corrected		git     git queries whose output can change what the step sees;	LIST_KINDS = ('files', 'probes', 'dirs', 'git')
+#5773:D5-s6-34	tools/ci/sweep_selftest.py:101	corrected	its own completion runs. Returns the first sweep's (posts, sleeps, out), then the second's posts."""	its own completion runs. Returns the first sweep's (posts, sleeps, out), then both sweeps' accumulated posts."""	own_completion returns first, w.posts (w.posts is never cleared between sweeps)
+#5773:D5-s6-35	tools/devices/gen_device_fixtures.py:177	corrected	#: The three localtuya-shaped devices stand on the unique-id rule the	#: The four localtuya-shaped devices stand on the unique-id rule the	CORPUS holds 4 localtuya entries (lines 238, 275, 313, 346)
+#5773:D5-s1-48	tools/plan/group_costs.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s1-49	tools/plan/replan.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s1-50	tools/plan/size_durations.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-12	agreement.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-24	agreement_py.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-09	brief_lint.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-11	budget_raise_gate.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-10	check-wave-script.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-20	counts.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-50	dependabot_contract.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-15	field_coverage.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-51	figure_census.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-25	figure_lint.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-29	fragments_sync.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-16	friction_issues.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D6-s3-04	platform_antigravity.md	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-07	policy_lint.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-30	policy_lint_envmatrix.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-31	policy_lint_mutants.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s10-17	sweep.mjs	not reached			passage list not in issue body or main (finder report branch not named)
+#5773:D5-s2-07	tools/pr/app_comment.sh:277	corrected	run() { # name args... ; the last arg defaults to the case's own verdict file	run() { # name args...	run() shifts args and passes $@ with no default verdict path
+#5774:D5-s2-08	tools/pr/app_push.sh:704	corrected	# The stub gh: only the open-pull-request query, answered from a fixture.	# The stub gh: open-pull-request query and auth token, answered from fixtures.	stub gh handles both pulls?head=... and 'auth token'
+#5774:D5-s2-69	tools/pr/cancel_superseded.py:753	corrected	# sweep, pinned arm by arm (each names the mutant it kills).	# sweep, pinned arm by arm.	sweep checks beneath line 753 do not name mutants
+#5774:D5-s2-09	tools/pr/ci_predict.py:979	corrected	touching none of them runs nothing, so the standing cost is the 2.3 s the four drivers take, paid only by a diff that can move an anchor.	touching none of them runs nothing, so the six drivers run only for a diff that can move an anchor.	governance.yml runs 6 tools/audit/seat/r10_*_mutants.py --self-test drivers
+#5774:D5-s2-10	tools/pr/codeql_scope.py:12	corrected	stderr. `.github/workflows/codeql.yml`'s `scope` job runs it once per leg, and the leg's init and analyze steps run unless the word is `skip`, so a leg that | * a leg skips only when EVERY changed file has a suffix on that leg's INERT list 	stderr. `ci.yml`'s prelude runs it once per leg and passes `legs` to `.github/workflows/codeql.yml`, whose init and analyze steps run unless the word is `skip`, so a leg that | * a leg skips when no changed file is under ANALYZED_PREFIXES, 	codeql.yml has workflow_call input legs (no scope job); decide() skips outside ANALYZED_PREFIXES
+#5774:D5-s2-11	tools/pr/lang_subsets.py:9	corrected	`SUBSET <file>:<line> missing=<codes>` and a count line. Exit 0 always (advisory).	`SUBSET <file>:<line> missing=<codes>` and a count line. Exit 0 on findings (advisory); non-zero on bad args or fewer than two catalogues.	lines 23 and 40 call sys.exit('REFUSE: ...')
+#5774:D5-s2-12	tools/pr/outside.py:822	corrected	# The four existing writers under the owner's account, each body produced # by the writer itself, never copied here.	# The existing owner writers: owner_body and _agent_approval_body are called # directly; _post_carry's carry line is appended inline below.	line 836 appends _post_carry's carry line inline instead of calling _post_carry
+#5774:D5-s2-13	tools/pr/preflight.sh:191	corrected	#    dev/governance/roles/fix-review.md, its `Before step 1:` line, which gives	#    dev/governance/roles/fix-review.md, which gives	dev/governance/roles/fix-review.md has no 'Before step 1:' heading
+#5774:D5-s2-14	tools/pr/prepr.sh:5576	corrected	# catch that in either direction: `pr-contract` runs the same script as # `preflight.sh ... || true`, so the check binds nowhere. Found by the first | # runs after 7b because it reads the remote head ref 7b derives -- fetched # now (`reds_h	# catch that in either direction when pr-contract runs the same script. Found by the first | # needs the path list pr-body derived: without one the body check it feeds was not	pr-contract.yml:443 runs preflight.sh without '|| true'; step 7c prints EARLY_REDS_LINE read at 1a2
+#5774:D5-s1-51	tools/release/stamp.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5774:D5-s6-37	tools/replay/export.py:9	corrected	name), SELECTs only. Which database: ``--db-url``, else ``--db``, else the ``db_url`` configuration.yaml's ``recorder:`` names (inline or by ``!include``, a ``!secret`` resolved through secrets.yaml), else ``<config>/home-assistant_v2.db``.	name), SELECTs only. Source precedence: ``--db-url``, ``--db``, configuration.yaml's ``recorder: db_url``, else ``<config>/home-assistant_v2.db``. SQLite opens with ``mode=ro``. MySQL/MariaDB uses ``MySQLdb`` or ``pymysql`` in a read-only s	MYSQL_LABEL='MySQL/MariaDB database', SQLITE_URL_LABEL='SQLite database'
+#5774:D5-s6-38	tools/site/build_docs.mjs:18	corrected	// on a third-party image or raw-HTML resource (badges render as their words), two documents with one page name, or an	// on a raw-HTML third-party resource (external Markdown images render as their alt text), two documents with one page name, or an	line 117 renders external Markdown images as <span class='badge'> without pushing an error
+#5781:D6-s5-20	tools/audit/archscore/ABOUT.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5781:D5-s10-26	counters.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-27	card.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-14	common.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-34	family_splits.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-35	hub_solve_writes.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-23	layering.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-36	public_surface.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-37	untyped_payload_keys.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-38	cases.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-39	controls.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-40	G3_move_cluster_with_state.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-41	N1b_reformat_signature.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-42	N1c_reformat_explode_call.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-43	_lib.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-28	04_dup_noop_interleave.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-45	10_writers_setattr_init.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-46	11_params_kwargs_bag.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-47	13_hub_handle_accessor.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-48	59_private_rename_public.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s10-49	vector.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s6-01	tools/audit/carry_audit.py:984	corrected	architect note, resume, findings and files; each O-brief; the ledger; | # CARRY 0 / P310: `landed` -- each body item's GROUP carry holds the item id or its source.	architect note, resume, findings, files and rca; each O-brief; the ledger; | # CARRY 0 / P310: `landed` -- each body item's GROUP brief or carry holds the item id (carry holds the source).	owner_corpus iterates key 'rca'; landed() checks brief or carry for item id
+#5781:D5-s1-39	tools/audit/classes/n_record_before_send.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-40	tools/audit/classes/n_registry_leak.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-41	tools/audit/classes/n_stale_step_actuation.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-42	tools/audit/classes/n_step_grid.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-43	tools/audit/classes/n_uncleared_issue.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-44	tools/audit/classes/n_unreleased_hold.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-45	tools/audit/classes/p11_write_record.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5781:D5-s1-46	tools/audit/classes/p1_nonfinite_input.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5782:D5-s1-47	tools/audit/classes/p7_dst_compare.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5782:D5-s6-02	tools/audit/enumerate.py:728	corrected	"""A row or axis gate as a callable on an install, by its declared kind (k1-k3, k5)."""	"""A row or axis gate as a callable on an install, by its declared kind (k1-k3, k5, k6)."""	si_gate handles kind == 'k6' at line 757
+#5782:D5-s6-03	tools/audit/fold_ledger.py:1154	corrected	# day 6: a second instance, two non-round rows (one by SHA, one with none) and a rule added with them.	# day 6: a second instance, three non-round rows, and a rule added with them.	day-6 non_round_instances list has 3 entries
+#5782:D5-s6-04	tools/audit/machinery_ratchet.py:327	corrected	"""The target file at `rev`, None when it is absent, refused when it is malformed or its anchor is not an ancestor of `rev`: an unreadable target is never no target."""	"""The target file at `rev`, None when absent, refused when malformed: an unreadable target is never no target."""	scheduled_target checks --is-ancestor, load_target does not
+#5782:D5-s6-05	tools/audit/merge_throughput.py:411	corrected	"""The train-log reader's arms (proposal 2): a planted log with two batches, | # The rule is the module's last line. Each arm below failed at the # reviewed head: a crash, or a numeric zero where a reader had nothing. | The grammar is `revi	"""The train-log reader's arms (proposal 2): a planted log with three batches, | # Each arm below failed at the reviewed head: a crash, or a numeric zero where a reader had nothing. | The grammar is `review_strength`'s -- its PREFIX_RE/VERD	log has 3 BATCH lines; last line is sys.exit(main(sys.argv[1:])); ref patterns are literals
+#5782:D5-s6-06	tools/audit/prepare_baseline.sh:354	corrected	# gate can see; BASELINE.md below says so, and a finder restoring its tree # around a mutant restores these with it.	# gate can see, and a finder restoring its tree around a mutant restores these with it.	BASELINE.md heredoc (lines 394-418) never mentions tracked deletions
+#5782:D5-s6-07	tools/audit/product_reads.py:13	corrected	the plan the coordinator held at `pump_arbiter.apply` entry, by plain indexing (STATE_TOKENS);	the plan the coordinator held at `pump_arbiter.apply` entry, by plain indexing;	git grep STATE_TOKENS finds only the docstring line
+#5782:D5-s6-26	tools/audit/worktree_gc.sh:579	corrected	# pull request on fix/<topic>; every removal arm keeps a worktree a process # stands in; plain repo copies in a seat of a merged topic go; the seats root | # Every removal arm asks it: a worktree a process stands in, reads through # `git -C	# pull request on fix/<topic>; worktree removal arms keep a worktree a process # stands in (orphan-seat scratch rm -rf does not call cwd_free); plain repo copies in a seat of a merged topic go; the seats root | # Worktree removal arms ask i	dispose_seat_dir runs rm -rf without cwd_free; class A also checks topic_pr_state merged|closed
+#5785:D5-s1-16	.claude/hooks/pre-bash.sh	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D5-s1-17	.claude/hooks/pre-edit.sh	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D5-s1-18	.claude/hooks/session-start.sh	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D5-s1-19	.claude/hooks/stop-selfcheck.sh	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D6-s5-05	.claude/skills/steward/SKILL.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s10-13	audit-find.js	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D5-s10-32	audit-plan.js	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D5-s10-05	web-fix-wave.js	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D5-s10-18	web-fix-wave.js	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D6-s5-06	.claude/workflows/web-fragments.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s10-33	web-stamp.js	not reached			passage list not in issue body or main (finder report branch not named)
+#5785:D6-s5-07	.github/PULL_REQUEST_TEMPLATE.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-s5-08	CLAUDE.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s1-01	dev/audit/rounds/round13/D5/s1/reader_paths.py	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s1-02	setup.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s1-08	setup_history.py	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s1-09	README.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D5-s2-01	README.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-gh-01		not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-s1-01	README.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-s1-03	RELEASE_NOTES.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-s1-04	ROADMAP.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-gh-05	SECURITY.md	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-s2-05	notifications.yaml	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5785:D6-s2-07	notify_wood_cheaper_window.yaml	not reached			markdown, policy, generated, or YAML file outside comment/docstring-only scope
+#5787:D5-s6-40	tools/audit/seat/resume_doc.py:192	cut	# PR rows, pipe-safe. | # traps verbatim.	|	cut redundant '# PR rows, pipe-safe.' and '# traps verbatim.' and prune_refs.py:1611
+#5789:D5-s6-39	dev/audit/rounds/round13/D5/s6/mechanical.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5791:D5-s1-52	dev/audit/rounds/round13/D5/s1/mech.py	not reached			passage list not in issue body or main (finder report branch not named)
+#5515:D6-s7-15		not reached			a point for the lead
