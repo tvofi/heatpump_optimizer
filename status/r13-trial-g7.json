@@ -1,7 +1,10 @@
 {
   "job_id": "r13-trial-g7",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T10:41:17Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-plan-one-date-d"
+  ],
+  "updated_at": "2027-01-02T11:46:29Z",
+  "note": "commit 1893be665c991db67d69b8741257fc14fcbdeccb atop 74f122bce7; 4 files (+154/-7): replan.py, plan_page.py, plan_audit.py, r10_plan_page_mutants.py; REPLAN_MUTATION_CHILD=1 replan.py --self-test rc=0 'self-test: 0 failed'; plan_page.py --self-test rc=0 'plan_page self-test: 183 checks, 0 failed'; plan_audit.py --self-test rc=0 'plan_audit self-test: 124 checks, 0 failed'; sweep_gantt.py --self-test rc=0 'sweep_gantt self-test: 28 checks, 0 failed'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; selftest_wiring.py --check rc=0 'selftest_wiring: 0 index gap(s)'; tmp_paths.py --check rc=0 'tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 4a56951fdb79'; git merge-tree rc=0 'fdfc2de408864ed771c607804ab36c23bd49ee70'; r10_plan_page_mutants.py (17 mutants) rc=0 'RESULT survived=0'; replan closing-* (32 mutants) rc=0 'RESULT survived=0'; 14/14 hand-planted faults rc=1; full 123-mutant replan.py rc=-1 (600s timeout, 0 bytes); entities.py rc=-1 (600s timeout, 0 FAIL in partial); doc_claims.py rc=-1 (600s timeout); NOT RUN: full 123-mutant replan.py, full entities.py, full doc_claims.py, prepr.sh, GATE_SCOPE=auto, archscore, ref_privacy.py, live CLI, probe/agy-g7 push"
 }
