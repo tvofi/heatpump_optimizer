@@ -16882,7 +16882,7 @@ from homeassistant.util import dt as _mp_clock  # noqa: E402
 from heatpump_optimizer import cold_watch as _mp_cw, issues as _mp_is, messages as _mp_me, notifier as _mp_no  # noqa: E402
 from heatpump_optimizer import pump_schedule as _mp_ps, quiet_windows as _mp_qw, rooms as _mp_rooms, services as _mp_svc  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _MpConfig  # noqa: E402
-from heatpump_optimizer import log_latch as _log_latch  # noqa: E402
+from heatpump_optimizer import log_latch as _log_latch, solve_pipeline as _mp_pipe  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _MpCoordinator  # noqa: E402
 from homeassistant.helpers.update_coordinator import UpdateFailed as _MpFailed  # noqa: E402
 
@@ -17610,6 +17610,47 @@ _mp_logged.config_entries.entries[:] = [FakeEntry(entry_id="mp_adopt")]
 _mp_is.adopt(_mp_logged)
 R.check("what an earlier version left in Repairs for a log row goes at the set-up; a notice that still is one stays, with its entry",
         [i[1] for i in _mp_logged.issues] == ["cop_degradation_mp_adopt"], f"{_mp_logged.issues}")
+_mp_logged.issues = [("heatpump_optimizer", "price_feed_stale", {"translation_key": "price_feed_stale", "severity": "warning"})]
+_mp_is.adopt(_mp_logged)
+R.check("one the next cycle raises for itself is not handed to an entry", [i[1] for i in _mp_logged.issues] == ["price_feed_stale"], f"{_mp_logged.issues}")
+_mp_wood = {(had, wood): [key for key, _filled in _mp_no._receipt_told({
+    "month": "m", "total_sek": 1.0, "currency": "SEK", "saving_sek": 1.0, "saving_pct": None, "saving_includes_wood": had,
+    "saving_wood_cost": wood, "saving_below_meter_floor": False})][1:] for had in (True, False) for wood in (None, "not_counted")}
+R.check("the receipt says that firewood has no price only where the saving is less it, and there is some", _mp_wood == {
+    (True, None): [], (True, "not_counted"): ["message_receipt_wood_not_counted"], (False, None): [], (False, "not_counted"): []}, f"{_mp_wood}")
+_mp_box = _mp_no.Outbox({"price_x": _mp_no.Told("up", _MP_T0)})
+_mp_box._first = {"price_y": ("up", 0.0), "comfort": ("at_risk", 0.0)}
+R.check("the next look is when a notice has stood its hour: not for one that has, held by a better word, nor for an event, which a cycle tells",
+        [_mp_box.next_s(0.0), _mp_box.next_s(1800.0), _mp_box.next_s(3600.0)] == [3600.0, 1800.0, None]
+        and _mp_no.Outbox().next_s(0.0) is None, f"{_mp_box.next_s(3600.0)}")
+_mp_box._first = {"comfort": ("at_risk", 0.0)}
+R.check("an event alone sets no clock", _mp_box.next_s(0.0) is None, f"{_mp_box.next_s(0.0)}")
+R.check("what was told in the instant a reader was answered for is still to come: the answer's span does not hold its end",
+        [_mp_box.held_back(_MP_T0, _MP_T0 + _MP_H, None, _MP_T0 + late) for late in (_MpTd(0), _mp_second_)] == [["price_x"], []])
+R.check("a stored count under one is a first telling", [_mp_no.Told.load({"key": "up", "at": None, "times": n}).times for n in (0, 1, 3)] == [1, 1, 3])
+
+
+async def _mp_quiet_coordinator():
+    with _mp_world(_mp_me.STEADY) as home:
+        h = await home("mp_none").start()
+        await h.cycle(0.5, input_problems=[{"input": "x", "entity_id": "sensor.x", "problem": "stale", "age_minutes": 99.0}])
+        h.pass_by(1.0)
+        h.coord.data, before = None, len(h.hass.bus.fired)
+        for cb in list(h.coord.listeners):
+            cb()
+        nothing = h.told(before)
+        h = await home("mp_lapse").start()
+        for room in (21.0, 21.0, 21.0, None):
+            await h.cycle(0.5, room=room)
+        return nothing, h.up()
+
+
+_mp_quiet = _mp_aio.run(_mp_quiet_coordinator())
+R.check("a coordinator without a payload tells nothing new; a thermometer's hour counts from its last reading", _mp_quiet == ([], []), f"{_mp_quiet}")
+R.check("the stretch that ends in Monday's first quarter is Monday's", _mp_qw.longest_open_h("00:15-23:45") == 0.5, f"{_mp_qw.longest_open_h('00:15-23:45')}")
+_mp_limits = [_mp_pipe.note_blocked_channels(_mp_types.SimpleNamespace(space_blocked=space, dhw_blocked=dhw), "cooling")
+              for space, dhw in ((False, False), (True, False), (False, True))]
+R.check("the solve's blocked channels: whether hot water is one", _mp_limits == [False, False, True], f"{_mp_limits}")
 _mp_sums = {saving: _mp_no._receipt_told({"month": "m", "total_sek": 1.0, "currency": "SEK", "saving_sek": saving, "saving_pct": None,
                                           "saving_includes_wood": False, "saving_below_meter_floor": False})[0][0] for saving in (0.0, 0.4, -0.4)}
 R.check("a month that came out even, or a little better, was no dearer",
