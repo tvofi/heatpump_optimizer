@@ -51,6 +51,8 @@ class PlanEcho:
     scale: float = 0.0
     ratio: float = 0.0
     rows: int = 0
+    #: The running variance of that share about its mean.
+    spread: float = 0.0
     last: float = 0.0
     #: The mean scale and the mean share where the walk began, None until ``ECHO_ROWS`` rows are in.
     began: float | None = None
@@ -72,7 +74,7 @@ class PlanEcho:
         One that meets it after less than half of that says little: the scale
         goes back to the configured one, and ``ECHO_ROWS`` intervals there tell
         whether the share went with it. That is done once, and again only when a
-        whole walk has been judged since."""
+        whole walk has been judged since, or a finding was void."""
         if install.reads_cop:
             return False
         if drawn_kw >= ECHO_FULL * max_kw:
@@ -82,20 +84,24 @@ class PlanEcho:
             self.restore_due = self.restore_due or self.echo is None
             self.echo = self.ratio
         if self.echo is not None:
-            if abs(self.ratio - self.echo) <= ECHO_BAND:
+            if abs(self.ratio - self.echo) <= self._band(ECHO_BAND):
                 return True
             self._restart()
+            self.reseeded = False
         return self.rows >= ECHO_ROWS and self._judge()
 
     def _judge(self) -> bool:
         """Begin a walk, or judge the one under way: True where it reads an echo, or starts again."""
         began = self.scale if self.began is None else self.began
-        walked, moved = self.scale - began, self.ratio - self.share
+        walked = self.scale - began
+        moved = 0.0 if self.began is None else self.ratio - self.share
         if self.rows == ECHO_ROWS and self.began is not None:
             return self._answered(walked)
-        if self.began is None or min(abs(moved), abs(moved - walked)) > ECHO_LOST:
+        if min(abs(moved), abs(moved - walked)) > self._band(ECHO_LOST):
+            self._restart()
+            return False
+        if self.began is None:
             self.began, self.share = self.scale, self.ratio
-            walked = moved = 0.0
         clamped = not _LOW + ECHO_EDGE < self.scale < _HIGH - ECHO_EDGE
         if clamped and not self.reseeded and abs(walked) < ECHO_WALK / 2.0:
             self.reseeded = self.restore_due = True
@@ -125,8 +131,13 @@ class PlanEcho:
         self.rows += 1
         step = 1.0 / min(self.rows, ECHO_ROWS)
         self.scale += step * (scale - self.scale)
+        self.spread = (1.0 - step) * (self.spread + step * (ratio - self.ratio) ** 2)
         self.ratio += step * (ratio - self.ratio)
         self.last = in_force
+
+    def _band(self, floor: float) -> float:
+        """``floor``, or as far as the mean share strays by its own scatter: three times its standard error."""
+        return max(floor, 3.0 * math.sqrt(self.spread / (2 * ECHO_ROWS)))
 
     def _restart(self) -> None:
         """Fresh means, no walk, no finding."""
@@ -143,10 +154,11 @@ class PlanEcho:
         raw = raw.get("echo") if isinstance(raw, dict) else None
         raw = raw if isinstance(raw, dict) else {}
         watch = cls(restore_due=raw.get("restore_due") is True, reseeded=raw.get("reseeded") is True)
-        kept = [finite_float(raw.get(k)) for k in ("scale", "ratio", "last", "share", "rows")]
+        kept = [finite_float(raw.get(k)) for k in ("scale", "ratio", "last", "share", "spread", "rows")]
         figures = [v for v in kept if v is not None]
         if len(figures) == len(kept):
-            watch.scale, watch.ratio, watch.last, watch.share = figures[:-1]
+            watch.scale, watch.ratio, watch.last, watch.share, spread = figures[:-1]
+            watch.spread = max(spread, 0.0)
             watch.rows = int(max(figures[-1], 0.0))
             watch.began, watch.echo = finite_float(raw.get("began")), finite_float(raw.get("echo"))
         return watch
