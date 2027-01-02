@@ -4,12 +4,15 @@ A sensor could be unavailable without saying why, stay switched off after its in
 - **The reason can be read.** Home Assistant shows no attribute of an unavailable entity. So the Input Problem sensor, which is always available, lists in `waiting_for` each unavailable entity and what it waits for.
 - **An input added later turns its sensors on.** At the next set-up the integration enables the entries it had left off for want of that input. An entry a person turned off stays off, and nothing is turned on where *Enable newly added entities* is off. Home Assistant reloads the integration once more, 30 s later, as it does after any entity is enabled.
 - **A plan that is too old states nothing.** This holds once the plan is past its limit (three runs, at least 90 minutes), which also happens in Off, Comfort and Boost, and after a restart until the first plan. Its money, schedules, narrative, forecast insight, predicted room temperature, solar surplus and wood advice are then unavailable. The month's peak power, the power headroom, the second heat source and the thermostat drop what came from the plan and keep the rest. The two *Plan* sensors read `no plan`.
+- **A step that no longer runs is not stated.** In Auto and Economy the pump is given back to its own control once the plan is too old. Optimal Setpoint, Recommended Power and Heat Pump Action are then unavailable, and the thermostat shows no heating action. Comfort, Boost and Off show their live step as before.
 - **The card reads the verdict.** `Last Optimization` carries `plan_stale` and `plan_stale_limit_minutes`, and the card no longer works the limit out from another sensor's time stamp. Where the plan went, it says why, also where a tank thermometer or the solar curve is left to draw.
 - **Smaller repairs.** Observed COP's modelled figure uses the outdoor temperature every other sensor shows. A hot-water plan with no period reads `no schedule`. No heating step is called cheap on a flat price. The heat curve's read-back shows on the thermostat as on its own sensor. The mixing valve's advice has one reason, and a row on the card if its sensor was turned off.
 
-**For the release notes:** new sensors can appear after the update, where an input was added in Options earlier. In Off, Comfort and Boost the plan's sensors become unavailable after 90 minutes or more, and after a restart they are unavailable until the first plan. Their history has gaps there, and an automation that reads one must expect it.
+**For the release notes:** new sensors can appear after the update, where an input was added in Options earlier. In Off, Comfort and Boost the plan's sensors become unavailable after 90 minutes or more, and after a restart they are unavailable until the first plan. Their history has gaps there, and an automation that reads one must expect it. *Second Heat Source Status* reads `standby`, no longer `active`, once the plan is too old: an automation that runs the source on `active` stops it then.
 
 **One departure from ADR-R13-011.** It has every plan sensor unavailable in Off. The two *Plan* sensors that back the card stay available and read `no plan`. Home Assistant drops an unavailable entity's attributes, and the card takes the setup page, the schedule editor and the manual plan from these two.
+
+**Half of #5401 is built.** The valve's advice has one reason. The warm-start branches stay: the judge ruled that half does not hold as titled.
 
 Closes #5125
 Closes #5126
@@ -23,7 +26,7 @@ Closes #5401
 
 ## Head
 
-e745b7323d28d1654268227d57e6256147fc204b
+93e0b45e0f0df41e0b78bce9fc550e5d98f69b25
 
 ## Mutation proof
 
@@ -41,6 +44,7 @@ The checks are the section *R13-SEAM-ENTITIES* of `tests/features_surface.py`. E
 | `active_now` is false beside a running pump | #5141, plan sensors |
 | entities are turned on where new entities are kept off | #5128 null |
 | entities a person turned off are turned on | #5128 null |
+| a step that no longer runs is stated after the pump was given back | #5141, given back |
 | a flat price is called cheap | #5127 |
 
 ## Null control
