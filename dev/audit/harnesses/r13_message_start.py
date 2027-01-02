@@ -10,7 +10,7 @@ set-up. Needs an interpreter with ``homeassistant``, which fetches the integrati
 start ``normal``; ``reload``: then reloaded, and set up anew while Home Assistant runs; ``stopped``: stopped while it
 starts; ``night``: started in quiet hours that end a minute later, beside a second entry's messages; ``missed``: started
 after them (its wait of 15 min is 5 s here), with what they held back not found again yet. ``--early`` is the null control: messages are told from the set-up on, before any automation listens. The wait
-of 60 s after the start (``notifier.ARMED_S``) is 3 s here. ``--nightly`` runs the nightly lane's own check A18 as well.
+of 60 s after the start (``notifier.ARMED_S``) is 3 s here, and a look notice's hour (``messages.STEADY``) is none. ``--nightly`` runs the nightly lane's own check A18 as well.
 """
 from __future__ import annotations
 
@@ -111,9 +111,9 @@ async def run(given, root):
     async def entry_setup(self, hass, **more):
         if self.domain != DOMAIN:
             return await real(self, hass, **more)
-        from custom_components.heatpump_optimizer import issues, notifier
+        from custom_components.heatpump_optimizer import issues, messages, notifier
 
-        notifier.ARMED_S = 3.0
+        notifier.ARMED_S, messages.STEADY = 3.0, dt.timedelta(0)
         if given.early:
             notifier.once_heard = lambda _hass, _entry, tell: tell()
         for name, value, unit, extra in (("indoor_temperature", 15.0, "°C", {}), ("outdoor_temperature", -5.0, "°C", {}),

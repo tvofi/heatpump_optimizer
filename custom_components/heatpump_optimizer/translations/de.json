@@ -2789,39 +2789,39 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert (technisches Detail: {error}). Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_no_token": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Es ist kein Tibber-Token konfiguriert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_http_status": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Tibber-API antwortete mit HTTP-Status {status}. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_no_prices": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber hat keine verwendbaren Preise geliefert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_no_homes": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Das Tibber-Konto enthält kein Zuhause. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_several_homes": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Zuhause {homes} im Tibber-Konto haben einen Vertrag, das erste Zuhause jedoch nicht, daher wurde keines ausgewählt. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_network": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber war über das Netzwerk nicht erreichbar. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität ist leer. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "cop_degradation": {

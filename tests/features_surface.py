@@ -16851,7 +16851,7 @@ class _MpHome:
         self.config = {"indoor_temp_entity": "sensor.indoor", **config}
         self.issues, self.ticks = [], 0.0
 
-    async def start(self, state=_MpState.running, keep=False, told=True):
+    async def start(self, state=_MpState.running, keep=False):
         """Set the entry up. A notice that is not persistent is gone from Repairs until its check raises it."""
         self.hass, self.entry = FakeHass(), FakeEntry(entry_id=self.entry_id)
         self.entry.title = "Home"
@@ -16861,8 +16861,6 @@ class _MpHome:
         self.entry.async_create_background_task = lambda hass, coro, name, eager_start=True: self.saves.append(coro)
         await _mp_no.async_setup_notifier(self.hass, self.entry, self.coord)
         await self.settle()
-        if told and state is _MpState.running:
-            await self.timer()
         return self
 
     async def settle(self):
@@ -16885,10 +16883,10 @@ class _MpHome:
     def told(self, since=0):
         return [d["id"] for e, d in self.hass.bus.fired[since:] if e == _mp_no.EVENT_MESSAGE]
 
-    def say(self, issue_id, up=True, **more):
-        """A check raises or clears a notice, and the registry tells its listeners."""
+    def say(self, issue_id, up=True, heard=False, **more):
+        """A check raises or clears a notice; ``heard``: the registry tells its listeners between two cycles."""
         _mp_is.set_issue(self.hass, issue_id, up, entry_id=self.entry_id, **more)
-        for cb in self.hass.bus.listeners_for("repairs_issue_registry_updated"):
+        for cb in () if not heard else self.hass.bus.listeners_for("repairs_issue_registry_updated"):
             cb(_MpEvent("repairs_issue_registry_updated", {"domain": "heatpump_optimizer", "issue_id": issue_id, "action": "create"}))
 
     async def ask(self, since=None, until=None, groups=None, reader=None):
@@ -16930,15 +16928,16 @@ def _mp_texts(hass, language, category, integration=None):
 
 
 @_mp_ctx.contextmanager
-def _mp_world():
-    """The shipped texts, and a run's own clock that follows the home's."""
+def _mp_world(steady=_MpTd(0)):
+    """The shipped texts, and a run's own clock that follows the home's; ``steady`` for ``messages.STEADY``."""
     homes = []
 
     def made(*a, **k):
         homes.append(_MpHome(*a, **k))
         return homes[-1]
     clock = _mp_types.SimpleNamespace(monotonic=lambda: homes[-1].ticks if homes else 0.0)
-    with _mp_mock.patch.object(_mp_no, "async_get_cached_translations", _mp_texts), _mp_mock.patch.object(_mp_no, "time", clock):
+    with _mp_mock.patch.object(_mp_no, "async_get_cached_translations", _mp_texts), _mp_mock.patch.object(_mp_no, "time", clock), \
+            _mp_mock.patch.object(_mp_me, "STEADY", steady):
         _mp_clock.freeze(_MP_T0)
         try:
             yield made
@@ -16974,7 +16973,7 @@ async def _mp_lives():
         h.say("price_feed_stale")
         early = [await h.cycle(room=15.0) for _ in range(12)], sorted(_mp_no._NOTIFIERS[h.entry]._outbox.told), await h.timer()
         h.hass.at_started.pop()(h.hass)
-        out["late"] = early, await h.timer(), h.told(), await h.timer(), h.told()
+        out["late"] = early, await h.timer(), h.told()
         out["reload"] = [(await h.start(keep=True)).told(), await h.cycle(0.1, room=15.0)]
         h = await home("mp_stopped").start(_MpState.starting)
         h.say("price_feed_stale")
@@ -16982,14 +16981,6 @@ async def _mp_lives():
         for undo in h.entry._on_unload:
             undo()
         out["unloaded"] = len(h.coord.listeners), h.hass.bus.listeners, getattr(h.hass, "at_started", []), getattr(h.hass, "timers", [])
-
-        h = await home("mp_burst").start()
-        h.say("price_feed_stale"), h.say("price_x"), h.say("pump_fault_hold")
-        out["burst"] = h.told(), await h.timer(), h.told()
-        h.say("grid_fee_sign")
-        for undo in h.entry._on_unload:
-            undo()
-        out["burst_unloaded"] = h.hass.timers
 
         h = await home("mp_night").start()
         since, h.now = h.now, h.now + _MP_H
@@ -17029,8 +17020,7 @@ async def _mp_lives():
         _mp_storage._VERSIONS["heatpump_optimizer_mp_old_notifier"] = 1
         h.issues = [("heatpump_optimizer", i, {"translation_key": None, "active": False}) for i in ("accuracy_drift", "pump_fault_hold_mp_old")]
         await h.start(keep=True)
-        h.say("accuracy_drift")
-        await h.timer()
+        h.say("accuracy_drift", heard=True)
         out["updated"] = h.told(), await h.cycle(room=None, plan_stale=True, **receipt)
         h.say("pump_fault_hold"), h.say("price_feed_stale")
         out["updated"] = *out["updated"], await h.cycle(room=None), h.up()
@@ -17083,6 +17073,33 @@ async def _mp_nights():
     return out
 
 
+async def _mp_steady():
+    """The shipped wait: what flickers, what stands, what is urgent, and what is owed."""
+    out, stale = {}, [{"input": "x", "entity_id": "sensor.x", "problem": "stale", "age_minutes": 99.0}]
+    with _mp_world(_mp_me.STEADY) as home:
+        h = await home("mp_flap").start()
+        seen = []
+        for _ in range(6):  # every other cycle's read fails
+            h.say("price_feed_stale")
+            seen += await h.cycle(0.5)
+            h.say("price_feed_stale", False)
+            seen += await h.cycle(0.5)
+        out["flap"] = seen
+        h.say("pump_fault_hold", heard=True)
+        burst = h.told()
+        h.say("price_feed_stale"), h.say("price_x")
+        out["stands"] = [burst, *[await h.cycle(0.5, input_problems=stale) for _ in range(4)]]
+        h = await home("mp_owed").start()
+        h.say("price_feed_stale")
+        for _ in range(3):
+            await h.cycle(0.5)
+        await h.start()
+        await h.ask(reader="a")
+        h.say("price_feed_stale")
+        out["owed"] = await h.cycle(0.1)
+    return out
+
+
 async def _mp_edges():
     """What the lives above leave open: an end inside the run, an event that comes back, the stored count, the boundaries."""
     out = {}
@@ -17109,8 +17126,8 @@ async def _mp_edges():
         out["half"] = [await h.cycle(room=15.0) for _ in range(3)]
         asked = []
         with _mp_mock.patch.object(_mp_no, "async_get_translations", _mp_mock.AsyncMock(side_effect=lambda *a: asked.append(a[1:]))):
-            h = await home("mp_loads", "sv", two_zone_mode="on").start(told=False)
-        out["loads"] = asked, [delay for delay, _action in h.hass.timers], log_rows(h.hass, "lower_floor_modelled"), h.up()
+            h = await home("mp_loads", "sv", two_zone_mode="on").start()
+        out["loads"] = asked, [delay for delay, _action in getattr(h.hass, "timers", [])], log_rows(h.hass, "lower_floor_modelled"), h.up()
         h = await home("mp_lower", two_zone_mode="on", lower_floor_temp_entity="sensor.l").start()
         out["lower"] = log_rows(h.hass, "lower_floor_modelled")
     box = _mp_no.Outbox({"price_x": _mp_no.Told("up", _MP_T0)})
@@ -17135,14 +17152,19 @@ R.check("a stale sensor that reads unavailable after the restart is the same tro
 R.check("each reader gets a message once, over a restart too; who names no reader gets it every time and takes nothing",
         _mp_night["reader"] == [[], ["price_feed_stale"], [], ["price_feed_stale"], ["price_feed_stale"], ["price_feed_stale"]]
         and _mp_night["plain"] == [[], []], f"{_mp_night['reader']} {_mp_night['plain']}")
+_mp_wait = _mp_aio.run(_mp_steady())
+R.check("a read that fails every other cycle is no message (live review of b5d3054f28, M3)", _mp_wait["flap"] == [], f"{_mp_wait['flap']}")
+R.check("what only asks for a look is told once it has stood an hour, what is new then one message a group; the urgent at once",
+        _mp_wait["stands"] == [["pump_fault_hold"], [], [], ["price_feed_stale", "input_stale:x"], []], f"{_mp_wait['stands']}")
+R.check("one owed to a reader has stood already", _mp_wait["owed"] == ["price_feed_stale"], f"{_mp_wait['owed']}")
 _mp_edge = _mp_aio.run(_mp_edges())
 R.check("a notice and an event that end inside the run are told again when they come back",
         _mp_edge["back"] == [["input_stale:x", "price_feed_stale"][::-1], [], ["input_stale:x"], ["price_feed_stale"]], f"{_mp_edge['back']}")
 R.check("the store counts the tellings, which set the next wait; a cold spell's clock goes on over a restart",
         _mp_edge["count"] == [1, 2] and _mp_edge["half"] == [[], [], ["house_cold"]], f"{_mp_edge['count']} {_mp_edge['half']}")
-R.check("the set-up loads the two kinds of text in the owner's language and arms one timer where Home Assistant runs",
+R.check("the set-up loads the two kinds of text in the owner's language and arms no timer where Home Assistant runs",
         _mp_edge["loads"][0] == [("sv", "issues", {"heatpump_optimizer"}), ("sv", "exceptions", {"heatpump_optimizer"})]
-        and _mp_edge["loads"][1] == [10.0], f"{_mp_edge['loads']}")
+        and _mp_edge["loads"][1] == [], f"{_mp_edge['loads']}")
 R.check("a lower floor without a thermometer is one line in the log, no repair; with one, none",
         _mp_edge["loads"][2:] == (["lower_floor_modelled:mp_loads"], []) and _mp_edge["lower"] == [], f"{_mp_edge['loads'][2:]} {_mp_edge['lower']}")
 R.check("the action's span takes its first instant and not its last; what is not found again ends at 3 h, not before",
@@ -17184,14 +17206,12 @@ R.check(
 )
 R.check("a cycle whose reading did not come raises none", _mp["unread"] == ([], []), f"{_mp['unread']}")
 R.check(
-    "before Home Assistant has started nothing is fired and nothing marked told; 60 s and the gathering after it, both are; a reload repeats nothing",
-    _mp["late"] == (([[]] * 12, [], []), [60.0], [], [10.0], ["house_cold", "price_feed_stale"]) and _mp["reload"] == [[], []],
+    "before Home Assistant has started nothing is fired and nothing marked told; 60 s after it, both are; a reload repeats nothing",
+    _mp["late"] == (([[]] * 12, [], []), [60.0], ["house_cold", "price_feed_stale"]) and _mp["reload"] == [[], []],
     f"{_mp['late']} {_mp['reload']}",
 )
 R.check("an unload drops the listeners, the wait for the start and the timer",
-        _mp["unloaded"] == (0, [], [], []) and _mp["burst_unloaded"] == [], f"{_mp['unloaded']} {_mp['burst_unloaded']}")
-R.check("notices raised one after another are told 10 s after the first, one message a group, the act-now by itself",
-        _mp["burst"] == ([], [10.0], ["pump_fault_hold", "price_feed_stale"]), f"{_mp['burst']}")
+        _mp["unloaded"] == (0, [], [], []) , f"{_mp['unloaded']}")
 R.check(
     "the morning's answer has what quiet hours held back and still stands, by group, and neither the urgent nor the ended",
     _mp["morning"] == (["price_feed_stale", "plan_stale"], ["plan_stale"], [], [], []) and _mp["ignored"] == ([], ["plan_stale"]),

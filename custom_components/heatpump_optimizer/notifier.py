@@ -302,8 +302,6 @@ def note_unmeasured(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, co
 EVENT_MESSAGE = f"{DOMAIN}_message"
 #: After Home Assistant has started, s: older versions arm the automations only on the event that says so.
 ARMED_S = 60.0
-#: A cycle raises its notices one after another; this long after the first, s, they are told together, a message a group.
-GATHER_S = 10.0
 #: How long a run may take to find again what stood before it, s: past the longest cycle (120 min) and a check's own
 #: clock (a fault latches after 10 min, a silent floor return after 60). Until then "not up" is no proof that it ended.
 SETTLE_S = 3 * 3600.0
@@ -368,6 +366,8 @@ class Outbox:
     def __init__(self, told: Mapping[str, Told] | None = None) -> None:
         self.told: dict[str, Told] = dict(told or {})
         self._up: set[str] = set()
+        #: each occurrence up now that was not told before: its key, and the run's age when it was first seen, s
+        self._first: dict[str, tuple[str, float]] = {}
 
     def sync(
         self, standing: Mapping[str, str], now: datetime, age_s: float, answered: Container[str], urging: Iterable[str] = (),
@@ -381,7 +381,10 @@ class Outbox:
         for oid in ended:
             del self.told[oid]
         late = {k for k in urging if k in self.told and self._wait_over(k, now)}
-        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late)
+        self._first = {k: was if (was := self._first.get(k)) and was[0] == key else (key, age_s)
+                       for k, key in standing.items() if k not in self.told}
+        fresh = {k for k, (_key, since_s) in self._first.items() if age_s - since_s < messages.STEADY.total_seconds()}
+        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late, fresh)
         for oid in (o for message in new for o in message):
             self.told[oid] = Told(standing[oid], now, self.told[oid].times + 1 if oid in late else 1)
         return new, bool(new or ended)
@@ -459,7 +462,6 @@ class Notifier:
         self._seen: dict[str, dict[str, Occurrence]] = {}
         #: whether an automation can hear a message yet (:func:`once_heard`)
         self.heard = False
-        self._gathering: Callable[[], None] | None = None
 
     async def async_load(self) -> None:
         # A bad store only costs a repeat; one that is not a mapping is a bad store.
@@ -551,35 +553,19 @@ class Notifier:
         for category in ("issues", "exceptions"):
             await async_get_translations(self._hass, self._hass.config.language, category, {DOMAIN})
         _NOTIFIERS[entry] = self
-        entry.async_on_unload(self.drop_timer)
         entry.async_on_unload(self._hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, self.on_registry))
         once_heard(self._hass, entry, self.start_telling)
 
     def start_telling(self) -> None:
         """An automation can hear a message from now on."""
         self.heard = True
-        self.tell_soon()
+        self.tell()
 
     @callback
     def on_registry(self, event: Event[Any]) -> None:
         """A notice of ours went up or down, between two cycles too."""
         if event.data["domain"] == DOMAIN:
-            self.tell_soon()
-
-    def tell_soon(self) -> None:
-        """Tell ``GATHER_S`` after the first of a burst of notices."""
-        if self._gathering is None and self.heard:
-            self._gathering = async_call_later(self._hass, GATHER_S, self._gathered)
-
-    @callback
-    def _gathered(self, _now: datetime) -> None:
-        self._gathering = None
-        self.tell()
-
-    def drop_timer(self) -> None:
-        """Drop the timer a burst armed."""
-        if self._gathering is not None:
-            self._gathering()
+            self.tell()
 
     def messages_held(self, since: datetime, until: datetime, groups: Container[str] | None, reader: str | None) -> list[Message]:
         """What quiet hours held back, a message each, in today's words.
