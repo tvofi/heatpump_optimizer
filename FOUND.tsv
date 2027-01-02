@@ -2,8 +2,11 @@ sent	head	finding	weight	settled
 23:36Z	35770129920e	charger_power_kw has no default: an automation made from the old EV file stops loading after the import the text asks for	blocking	d872383d291d: ev.py E0, both cores: loads, turn_off called (what is left: finding 6)
 23:36Z	35770129920e	EV stop trigger is already true at a start where the house meter comes later than the optimizer: a charger that is on is not stopped below the limit, the old file stopped it	blocking	d872383d291d: ev.py E1, E1b, E1c, both cores: turn_off called
 23:36Z	35770129920e	EV without a house meter: a charger that is on is never switched off, against the description; the old file stopped it	blocking	d872383d291d: ev.py E2, both cores: turn_off called
-23:36Z	35770129920e	economy on price, defaults: on a day with one price level for 19.25 hours or more the house enters Economy and never returns (the docs example too)	blocking	d872383d291d: ranks.py + econ.py, 10 day shapes: auto returns every day; docs.py before the change only
+23:36Z	35770129920e	economy on price, defaults: on a day with one price level for 19.25 hours or more the house enters Economy and never returns (the docs example too)	blocking	d872383d291d: ranks.py + econ.py, 10 day shapes, and docs.py at ad04bd364d43: auto returns every day
 00:20Z	d872383d291d	six of the sixteen new checks need jinja2, which the pull-request lane lacks: six faults put back into the blueprints pass there	blocking	open
 00:20Z	d872383d291d	charger power not set counts as 11 kW: an old automation on a 16 A or 20 A fuse charges 0 to 41 % of what it did until the power is set; the release line must say it	note	open
 00:20Z	d872383d291d	one manual plan is announced again when the mode goes Off and back to Auto (the old file too)	note, not new	open
 00:20Z	d872383d291d	two edges are lost at a start: Economy stays 24 h after a restart over the price's fall; the EV is not started where the room is open from the first reading (the old files too)	note, not new	open
+00:27Z	ad04bd364d43	seven rows of the mutation ledger name lines the change removed from sensor.py: mutation_table.py refuses before it drives anything	blocking	open
+00:29Z	ad04bd364d43	README.md:833-834 still describes the old EV and economy files	note, docs	open
+00:34Z	ad04bd364d43	the defaults 75 % / 40 % keep the house in Economy 07:00-22:00 on a winter day (107 h in the project's seven price days, a euro home had 7 h), and the input allows no return level above 49 %	blocking	open
