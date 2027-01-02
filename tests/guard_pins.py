@@ -19893,6 +19893,8 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
     direct = ThermalModel(ThermalParameters.from_config({"mixing_valve_mode": "none", **floors}))
     lifted = ThermalModel(replace(ThermalParameters.from_config({"mixing_valve_mode": "manual", "zone_emitters": {"house": [{"kind": "floor"}]}}), two_zone_enabled=False))
     air_c = [getattr(direct.simulate_step(still, 1.0, -5.0, wind_speed=wind, dt_hours=0.25), "room_temperature", math.nan) for wind in (0.0, 8.0)]
+    whole = ThermalModel(replace(direct.params, two_zone_enabled=False))
+    shared = [whole.simulate_step(still, 1.0, -5.0, dt_hours=0.25, room_heat_kw=own).room_temperature for own in ((0.3, 0.4), (0.7,), (0.0,))]
     settled = vs._settled_groups(behind, still, (-6.0, 3.0, 0.0, 120.0), vs._valve_draw_circuits(behind, still, -6.0, 3.0, 0.0), 36.0)
     asked = []
     with mock.patch.object(vs, "nzone_valve_delivery", side_effect=vs.nzone_valve_delivery) as again:
@@ -19927,6 +19929,7 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
             sole.source.tolist() == [[0.1, 0.1]] and sole.stores.tolist() == [[0.6, 2.0 - 0.1]]),
         "valve_store._curve_circuits: a slab that passes nothing is no part of the curve's series": [one[2] for one in curve] == [0.25, 0.5],
         "zone_physics._unvalved_drive: wind alone, with no rain, cools a house": air_c[1] < air_c[0] - 1e-3,
+        "zone_physics._held_list: two floors' own heat in a house of one zone is their sum": np.isclose(shared[0], shared[1]) and shared[0] > shared[2] + 1e-3,
         "valve_store._nzone_steady: a house held at a tank level has a state": settled[0] is not None,
         "valve_store.nzone_valve_delivery: the delivery without the source is worked out only where a capped source leaves the circuits behind": (
             asked == [(0, True), (0, True), (0, True), (1, True)]),
