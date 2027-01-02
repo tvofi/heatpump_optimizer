@@ -1,0 +1,39 @@
+$ PYTHONPATH=tests/hastub:tests:custom_components python3 tests/nzone_actuation_checks.py
+rc=0
+
+=== R13-NZONE-ACTUATION CHECKS ===
+
+-- Part 1: Core actuation, limits, and red-without-it mutant checks
+  ok   C1 accepts single-room climate slot and rejects monitor/valve/multi-room/no-slot
+  ok   Validator refuses duplicate climate, own climate, pump/valve/dhw entity, and >1 climate
+  ok   C3 lower bound uses max home target + 0.5*BAND_K even at night; external heat pins to upper
+  ok   Climate step defaults to 0.5 K, never finer than 0.5 K, and rounds up
+  ok   C4 emits first drop in block
+  ok   C4 refuses second drop in same 6 h block
+  ok   C4 allows drop in next 6 h block
+  ok   C4/C9 emits rise and blocks drop until rise is reported
+  ok   C3 refuses any command below lower bound (15.0 clamped to 21.5)
+  ok   POC item 1 R1/R2 classifies rounding, hidden limit, owed, outage-turn, and kept-turn-back
+  ok   POC item 7 leaves person's thermostat at 12.0 C unclipped until boundary >= 2 h
+  ok   POC item 5 unrecoverable closure pushes remaining room to max with reason=minimum_flow
+  ok   POC item 4 defers C9 lift inside 10 s scene window and lifts after 10 s
+  ok   Mutant check: disabling C9 stops lift (pin goes red without C9)
+  ok   C9 skipped when buffer_is_store=True
+  ok   E5/E6/E8/wrong_model refuse even with start_override=True; E7 uses 7/10 entry & 0/10 exit; override warns
+  ok   C14 shift respects room_left and returns 0 under power_loop_active or inactive control
+  ok   Point 2 carry: FlowCurveBias subtracts shift_c and rejects > FLOW_SUPPLY_MAX_C before subtraction
+  ok   Mutant check: unreduced supply leaks into FlowCurveBias
+  ok   Point 2 carry: flow_anchor.note stores unshifted space_inlet
+  ok   C14 pump_arbiter: shift adds once over reduced inlet, stays unshifted for boost, 0 under power_loop, clean sweep_band_k
+  ok   pump_arbiter._hold_sweep recomputes floor when shift_c changes mid-sweep
+  ok   C12 fault hold blocks STALE restore of room thermostats
+  ok   POC item 2 STALE restores all 20 runtime room_thermostat keys
+  ok   POC item 2 COOLING restores all 20 runtime room_thermostat keys
+  ok   POC item 2 REMOVE restores all 20 (even with deleted groups) concurrently within 0.5 s
+  ok   C14 Note 2: async_publish_current_action leaves default/boost unshifted and shifts plan step once
+  ok   Point 2 carry: reduced_water_c checks physical_max_c before subtracting shift_c
+  ok   Mutant check: loosening C3 lower bound lets 15.0 through (pin goes red without C3)
+  ok   Mutant check: without 0.5 K climate floor, 0.1 K step produces 20.1 instead of 20.5
+  ok   Mutant check: E7 0/10 vs 7/10 distinction flips entry and stay
+
+ALL 31 R13-NZONE-ACTUATION CHECKS PASSED

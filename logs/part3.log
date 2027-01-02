@@ -1,0 +1,65 @@
+$ PYTHONPATH=tests/hastub:tests:custom_components python3 tests/nzone_actuation_checks.py
+rc=0
+
+=== R13-NZONE-ACTUATION CHECKS ===
+
+-- Part 1: Core actuation, limits, and red-without-it mutant checks
+  ok   C1 accepts single-room climate slot and rejects monitor/valve/multi-room/no-slot
+  ok   Validator refuses duplicate climate, own climate, pump/valve/dhw entity, and >1 climate
+  ok   C3 lower bound uses max home target + 0.5*BAND_K even at night; external heat pins to upper
+  ok   Climate step defaults to 0.5 K, never finer than 0.5 K, and rounds up
+  ok   C4 emits first drop in block
+  ok   C4 refuses second drop in same 6 h block
+  ok   C4 allows drop in next 6 h block
+  ok   C4/C9 emits rise and blocks drop until rise is reported
+  ok   C3 refuses any command below lower bound (15.0 clamped to 21.5)
+  ok   POC item 1 R1/R2 classifies rounding, hidden limit, owed, outage-turn, and kept-turn-back
+  ok   POC item 7 leaves person's thermostat at 12.0 C unclipped until boundary >= 2 h
+  ok   POC item 5 unrecoverable closure pushes remaining room to max with reason=minimum_flow
+  ok   POC item 4 defers C9 lift inside 10 s scene window and lifts after 10 s
+  ok   Mutant check: disabling C9 stops lift (pin goes red without C9)
+  ok   C9 skipped when buffer_is_store=True
+  ok   E5/E6/E8/wrong_model refuse even with start_override=True; E7 uses 7/10 entry & 0/10 exit; override warns
+  ok   C14 shift respects room_left and returns 0 under power_loop_active or inactive control
+  ok   Point 2 carry: FlowCurveBias subtracts shift_c and rejects > FLOW_SUPPLY_MAX_C before subtraction
+  ok   Mutant check: unreduced supply leaks into FlowCurveBias
+  ok   Point 2 carry: flow_anchor.note stores unshifted space_inlet
+  ok   C14 pump_arbiter: shift adds once over reduced inlet, stays unshifted for boost, 0 under power_loop, clean sweep_band_k
+  ok   pump_arbiter._hold_sweep recomputes floor when shift_c changes mid-sweep
+  ok   C12 fault hold blocks STALE restore of room thermostats
+  ok   POC item 2 STALE restores all 20 runtime room_thermostat keys
+  ok   POC item 2 COOLING restores all 20 runtime room_thermostat keys
+  ok   POC item 2 REMOVE restores all 20 (even with deleted groups) concurrently within 0.5 s
+  ok   C14 Note 2: async_publish_current_action leaves default/boost unshifted and shifts plan step once
+  ok   Point 2 carry: reduced_water_c checks physical_max_c before subtracting shift_c
+  ok   POC item 9 largest_shortfall, highest_target_c, and published target read wanted_c
+  ok   room_history marks controlled rows, persists 'ours', and excludes them from E3 separability after reload
+  ok   Mutant check: loosening C3 lower bound lets 15.0 through (pin goes red without C3)
+  ok   Mutant check: without 0.5 K climate floor, 0.1 K step produces 20.1 instead of 20.5
+  ok   Mutant check: E7 0/10 vs 7/10 distinction flips entry and stay
+
+-- Part 2: Zero-zone bit-identical null control
+  ok   null control (no_groups): no commands, no shift, no wanted, no diagnostics, no controlled entities
+  ok   null control (no_slot): no commands, no shift, no wanted, no diagnostics, no controlled entities
+  ok   null control (monitor): no commands, no shift, no wanted, no diagnostics, no controlled entities
+  ok   null control (valve): no commands, no shift, no wanted, no diagnostics, no controlled entities
+  ok   null control (multi_room_climate): no commands, no shift, no wanted, no diagnostics, no controlled entities
+  ok   null control: published room omits 'command' and room_history store omits 'ours'
+  ok   null control: zero service calls and zero armed holds
+  ok   null control (E8 throttled_valve): stays uncontrolled
+  ok   null control: pump_arbiter flow target bit-identical at default
+
+-- Part 3: Restart / clock / short-forecast / silent-sensor guards
+  ok   Restart guard: hydrated Standing catches manual turn made while stopped
+  ok   Restart guard: crash after save-ahead keeps found_c and leaves written_device_c=None
+  ok   Restart guard: frozen sensor stays stale even when restart resets HA last_changed
+  ok   Clock guard: backward jump re-anchors wish without extending original 3 h hold
+  ok   Clock guard: future-dated shadow day refused
+  ok   Clock guard: DST 23 h and 25 h boundaries preserve >= 2 h hold in UTC elapsed seconds
+  ok   Short-forecast guard: refuses new drop when shortened_plan=True
+  ok   Silent-sensor guard: plans silent room at last_reported_c, counts 0 in C9, lifts peer room
+  ok   Unified freshness: dead separate sensor pauses room; fresh separate sensor rescues thermostat without temp
+  ok   Preempt guard: surfaces 'preempted' after repeated preemptions and clears on completion
+  ok   Invariant: refused off_restore.async_arm writes nothing
+
+ALL 53 R13-NZONE-ACTUATION CHECKS PASSED
