@@ -146,8 +146,8 @@ class InputReading:
     max_age_minutes: float | None = None
     #: ``None`` when the read succeeded, otherwise why it did not.
     problem: str | None = None
-    #: No Input Problem when it fails: a value pushed on change, past its limit
-    #: (:data:`QUIET_WHEN_PUSHED_KEYS`), or a slot nothing stands on (:data:`~.slot_use.SLOT_IN_USE`).
+    #: Stale for control, but no Input Problem: a value pushed on change, past
+    #: its limit (:data:`QUIET_WHEN_PUSHED_KEYS`).
     quiet: bool = False
     #: The state's ``unit_of_measurement`` as ``read`` found it, ``None``
     #: without one: ``value`` is already in model units, so this names the
@@ -192,14 +192,25 @@ class InputHealth:
     readings: dict[str, InputReading] = field(default_factory=dict)
     #: The instant the readings' ages are measured from.
     read_at: datetime | None = None
+    #: The house the readings are of; None: every slot counts.
+    config: Mapping[str, Any] | None = None
 
     def record(self, reading: InputReading) -> InputReading:
         self.readings[reading.key] = reading
         return reading
 
+    def _failing(self) -> list[InputReading]:
+        """The readings that failed and are the house's to put right, by key: not one that is ``quiet``,
+        nor one of a slot nothing stands on (:func:`~.slot_use.slot_in_use`)."""
+        return [
+            reading for key, reading in sorted(self.readings.items())
+            if reading.entity_id and not reading.ok and not reading.quiet
+            and (self.config is None or slot_in_use(self.config, key))
+        ]
+
     @property
     def stale_keys(self) -> list[str]:
-        return sorted(k for k, r in self.readings.items() if r.stale and not r.quiet)
+        return [reading.key for reading in self._failing() if reading.stale]
 
     def live(self, key: str) -> float | None:
         """The value ``key`` read this cycle, or ``None`` unless that read is ok."""
@@ -209,11 +220,7 @@ class InputHealth:
     @property
     def missing_keys(self) -> list[str]:
         """Configured entities that produced no usable value at all."""
-        return sorted(
-            k
-            for k, r in self.readings.items()
-            if r.entity_id and not r.ok and not r.stale and not r.quiet
-        )
+        return [reading.key for reading in self._failing() if not reading.stale]
 
     def ages(self) -> dict[str, float]:
         return {
@@ -225,13 +232,10 @@ class InputHealth:
     def details(self) -> list[InputProblem]:
         """Per-input evidence, so a user can see *why* something is flagged."""
         out: list[InputProblem] = []
-        for key in sorted(self.readings):
-            reading = self.readings[key]
-            if not reading.entity_id or reading.ok or reading.quiet:
-                continue
+        for reading in self._failing():
             out.append(
                 {
-                    "input": key,
+                    "input": reading.key,
                     "entity_id": reading.entity_id,
                     "problem": reading.problem,
                     "age_minutes": (
@@ -1258,7 +1262,7 @@ class InputReader:
         self.enabled = bool(enabled)
         self.scale = float(scale)
         self._now: Callable[[], datetime] | None = now
-        self.health = InputHealth(read_at=self._utcnow())
+        self.health = InputHealth(read_at=self._utcnow(), config=config)
 
     def _utcnow(self) -> datetime:
         # The caller's clock (ADR-002 part 2): the coordinator hands in Home
@@ -1316,8 +1320,7 @@ class InputReader:
         else:
             limit = max_age_for(key, self.scale)
         reading = InputReading(
-            key=key, entity_id=entity_id, max_age_minutes=limit,
-            quiet=bool(entity_id) and not slot_in_use(self.config, key),
+            key=key, entity_id=entity_id, max_age_minutes=limit
         )
 
         state = self.hass.states.get(entity_id) if entity_id else None
@@ -1359,9 +1362,9 @@ class InputReader:
             # last known value can still degrade gracefully, but mark it so the
             # default path treats it as absent.
             reading.problem = "stale"
-            reading.quiet = reading.quiet or (reading.key in QUIET_WHEN_PUSHED_KEYS and not source_polls(
+            reading.quiet = reading.key in QUIET_WHEN_PUSHED_KEYS and not source_polls(
                 self.hass, reading.entity_id or "", state
-            ))
+            )
             _LOGGER.debug(
                 "Input %s (%s) is %.0f min old, over its %.0f min limit; "
                 "treating as missing",
