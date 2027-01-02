@@ -41,7 +41,7 @@ if sys.argv[1] == "--wish":
         if "error" in y: print("ERROR", k, y["error"][-300:]); continue
         f = lambda v: "/".join(f"{t:.2f}" for t in v)
         s = y["asked"]
-        print(f"{k:28s} 19-22h {f(x['evening'])} -> {f(y['evening'])} | top {f(y.get('top', []))} | cost {y['cost'] - x['cost']:+.1f} on {x['cost']:.0f} | saving {x['saved']:.0f} -> {y['saved']:.0f} | tank low {y['tank'] - x['tank']:+.2f} | valve {y['valve']} | asked {s.get('asked_temperature')} stop {s.get('asked_stopped_at')} there {str(s.get('asked_reached_at'))[11:16]} late {s.get('asked_late')}")
+        print(f"{k:28s} 19-22h {f(x['evening'])} -> {f(y['evening'])} | peak meanwhile {f(x['peak'])} -> {f(y['peak'])} | hours over its warmest {f(x['over'])} -> {f(y['over'])} | cost {y['cost'] - x['cost']:+.1f} on {x['cost']:.0f} | saving {x['saved']:.0f} -> {y['saved']:.0f} | tank low {y['tank'] - x['tank']:+.2f} | valve {y['valve']} | asked {s.get('asked_temperature')} stop {s.get('asked_stopped_room')} {s.get('asked_stopped_at')} by {s.get('asked_stopped_by')} {s.get('asked_stopped_max')} over {s.get('asked_over')} there {str(s.get('asked_reached_at'))[11:16]} late {s.get('asked_late')}")
     raise SystemExit
 
 import asyncio
@@ -110,7 +110,7 @@ def run(extra, arm):
         if arm == "room" and "zone_groups" in extra:
             from heatpump_optimizer.zone_groups import zone_place
             place = zone_place("z0")
-        asyncio.run(thermostat.turn(coord, 21.0 + by, place, until=TEN))
+        asyncio.run(thermostat.turn(coord, 21.0 + by, place, until=TEN.isoformat()))
 
     hold = d.build
     def build(*a, **k):
@@ -131,6 +131,8 @@ def run(extra, arm):
     air = [np.asarray(t, float) for t in (r.zone_temps.values() if r.zone_temps else [t for t in (r.upper_temp_trajectory, r.lower_temp_trajectory) if t] or [r.room_temp_trajectory])]
     when = [t.timestamp() for t in r.timestamps]
     at = [i for i, t in enumerate(when) if TEN.timestamp() - 3 * 3600 <= t < TEN.timestamp()]
+    lasts = [i for i, t in enumerate(when) if t < TEN.timestamp()]
+    tops = [25.0, 25.0, 26.0][:len(air)]
     climate = next(v for v in view if v["platform"] == "climate")
     plan = b"".join(np.asarray(getattr(r, n), float).tobytes() for n in ("power_schedule", "room_temp_trajectory", "dhw_power_schedule", "dhw_temp_trajectory") if getattr(r, n, None))
     for v in view:  # the solver's own clock
@@ -138,7 +140,8 @@ def run(extra, arm):
     return {"plan": hashlib.sha256(plan).hexdigest(), "action": plain(data.get("current_action")), "view": plain(view),
             "evening": [float(t[at].mean()) for t in air], "cost": r.predicted_cost, "saved": r.predicted_savings,
             "tank": float(min(r.dhw_temp_trajectory)) if r.dhw_temp_trajectory else 0.0,
-            "top": [float(t.max()) for t in air], "valve": (data.get("current_action") or {}).get("valve_target"), "asked": plain({k: v for k, v in climate["attrs"].items() if k.startswith("asked")}),
+            "top": [float(t.max()) for t in air], "over": [float((t[:len(when)] > m + 0.05).sum() / 4) for t, m in zip(air, tops)],
+            "peak": [float(t[lasts].max()) for t in air], "valve": (data.get("current_action") or {}).get("valve_target"), "asked": plain({k: v for k, v in climate["attrs"].items() if k.startswith("asked")}),
             "notices": sorted(map(str, getattr(coord.hass, "issues", {}) or {}))}
 
 

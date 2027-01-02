@@ -129,29 +129,18 @@ index ccff084974..f6d1692645 100644
      """End the debug collection now, so Download diagnostics carries it final (#1939).
  
 diff --git a/custom_components/heatpump_optimizer/climate.py b/custom_components/heatpump_optimizer/climate.py
-index 956865e4d7..895eb7cbc1 100644
+index 956865e4d7..d7fcd1ea85 100644
 --- a/custom_components/heatpump_optimizer/climate.py
 +++ b/custom_components/heatpump_optimizer/climate.py
-@@ -10,6 +10,7 @@ over the heat pump. Users can use this to:
- from __future__ import annotations
- 
- import logging
-+from datetime import datetime
- from functools import partial
- from typing import Any
- 
-@@ -20,8 +21,9 @@ from homeassistant.components.climate import (
-     HVACMode,
- )
+@@ -22,6 +22,7 @@ from homeassistant.components.climate import (
  from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
--from homeassistant.core import HomeAssistant
-+from homeassistant.core import HomeAssistant, callback
+ from homeassistant.core import HomeAssistant
  from homeassistant.helpers.entity_platform import AddEntitiesCallback
 +from homeassistant.util import dt as dt_util
  
  from .const import (
      MODE_AUTO,
-@@ -35,6 +37,7 @@ from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, comman
+@@ -35,6 +36,7 @@ from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, comman
  from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
  from .entity import PayloadFlagMixin
  from .entry_config import EntryConfig
@@ -159,16 +148,7 @@ index 956865e4d7..895eb7cbc1 100644
  
  _LOGGER = logging.getLogger(__name__)
  
-@@ -137,6 +140,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
-         config = EntryConfig.from_mapping(coordinator.effective_config)
-         self._attr_min_temp = config.min_temperature
-         self._attr_max_temp = config.max_temperature
-+        self._shown: float | None = None
-+        self._moved: datetime | None = None
- 
-     # Unavailable while the indoor thermometer has not read.
-     # ``native_current_temperature`` used to return ``ThermalState.room_temperature``
-@@ -162,15 +167,25 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+@@ -162,15 +164,14 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
  
      @property
      def native_target_temperature(self) -> float | None:
@@ -183,21 +163,10 @@ index 956865e4d7..895eb7cbc1 100644
 -        target: float | None = self.coordinator.target_temperature
 -        return target
 +        return thermostat.shown_c(self.coordinator.comfort_now(), dt_util.now(), self.coordinator.plan_mode)
-+
-+    async def async_added_to_hass(self) -> None:
-+        """Note each move the target makes by itself: a thermostat that mirrors this one answers it (``thermostat.ECHO``)."""
-+        await super().async_added_to_hass()
-+        self._note_move()
-+        self.async_on_remove(self.coordinator.async_add_listener(self._note_move))
-+
-+    @callback
-+    def _note_move(self) -> None:
-+        if (shown := self.native_target_temperature) != self._shown:
-+            self._shown, self._moved = shown, dt_util.utcnow()
  
      @property
      def hvac_mode(self) -> HVACMode:
-@@ -240,6 +255,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+@@ -240,6 +241,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
              "solar_radiation_wm2": data.get("solar_radiation"),
              "dhw_setpoint": dhw_setpoint(data),
              **zone_setpoint_attributes(action),
@@ -205,22 +174,17 @@ index 956865e4d7..895eb7cbc1 100644
          }
          for key, absent in _PUBLISHED_AS_IS.items():
              attrs[key] = data.get(key, absent)
-@@ -280,11 +296,17 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+@@ -280,11 +282,11 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
      async def async_set_temperature(self, **kwargs: Any) -> None:
          temp = kwargs.get(ATTR_TEMPERATURE)
          if temp is not None:
-+            if thermostat.is_echo(float(temp), self._shown, self._moved, dt_util.utcnow()):
-+                _LOGGER.info("%.0f °C is what another thermostat made of this one's %.1f °C: not a new target", temp, self._shown)
-+                self.async_write_ha_state()
-+                return
-+            thermostat.refuse_outside(float(temp), self.coordinator.comfort_now())
-             _LOGGER.info("Target temperature set to %.1f°C", temp)
+-            _LOGGER.info("Target temperature set to %.1f°C", temp)
 -            # Persisting the option reloads the entry, which re-optimizes and
 -            # re-applies the plan. The comfort band runs first, and the
 -            # thermostat override is recorded and saved before the write (#4457).
 -            await self.coordinator.async_set_target_temperature(float(temp), override=True)
++            thermostat.refuse_outside(float(temp), self.coordinator.comfort_now())
 +            if await thermostat.turn(self.coordinator, float(temp), dial=True) is not None:
-+                self._shown, self._moved = self.native_target_temperature, None  # this move is a person's
 +                publish_then_refresh(self)
 +            else:  # what the app drew goes back to what is shown
 +                self.async_write_ha_state()
@@ -228,15 +192,19 @@ index 956865e4d7..895eb7cbc1 100644
      async def async_set_preset_mode(self, preset_mode: str) -> None:
          mode_map = {
 diff --git a/custom_components/heatpump_optimizer/comfort_floor.py b/custom_components/heatpump_optimizer/comfort_floor.py
-index 1f6de3aef6..889104dc6a 100644
+index 1f6de3aef6..8b062c7460 100644
 --- a/custom_components/heatpump_optimizer/comfort_floor.py
 +++ b/custom_components/heatpump_optimizer/comfort_floor.py
-@@ -8,17 +8,43 @@ steps that the room lift's share of that floor holds, and #5066 what raised it.
+@@ -7,18 +7,78 @@ steps that the room lift's share of that floor holds, and #5066 what raised it.
+ """
  from __future__ import annotations
  
- from collections.abc import Sequence
+-from collections.abc import Sequence
+-from typing import NamedTuple
++import math
++from collections.abc import Callable, Sequence
 +from datetime import datetime
- from typing import NamedTuple
++from typing import TYPE_CHECKING, Any, NamedTuple
  
  import numpy as np
  
@@ -246,6 +214,9 @@ index 1f6de3aef6..889104dc6a 100644
      REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR,
  )
  
++if TYPE_CHECKING:
++    from .optimizer import OptimizationConfig
++
  #: How far under its ceiling a floor is held, °C, so that a band never closes.
  BAND_GAP_C = 0.5
 +#: Whose wish it is when it names no zone group.
@@ -260,7 +231,7 @@ index 1f6de3aef6..889104dc6a 100644
 +    until: datetime | None
 +    turned: float = 0.0
 +
-+    def beside(self, own: tuple[float, float], house: tuple[float, float]) -> float:
++    def moved_as(self, own: tuple[float, float], house: tuple[float, float]) -> float:
 +        """What a wish for the house asks of a group; each of the two is (the step's scheduled figure, the day's).
 +        The group moves as far as the house does in that step: upwards to no more than its own day, moved alike."""
 +        there, by_day = (mine + self.value - its for mine, its in zip(own, house))
@@ -273,10 +244,40 @@ index 1f6de3aef6..889104dc6a 100644
 +    def floor(self, low: float, gap: float) -> float:
 +        """The floor of a step: just under what was asked, else ``low``, the lowest temperature a person set."""
 +        return low if self.turned < 0.0 else max(low, self.value - gap)
++
++
++class LoopTops(NamedTuple):
++    """How warm the one water loop makes each room by the end of a wish, °C, where its heat stops as the first room is at its own warmest (``zone_solver.with_loop``)."""
++
++    top_c: tuple[float, ...]
++    first: int = 0  # whose warmest it is
++
++    def of(self, rows: Sequence[int] | None) -> float:
++        """Of one room, or of a figure that stands for all: the one the heat reaches least."""
++        return min((self.top_c[k] for k in (range(len(self.top_c)) if rows is None else rows)), default=math.inf)
++
++
++def wanted(own: OptimizationConfig, when: datetime | None, says: Callable[[Any], tuple[float, float]]) -> Asked | None:
++    """What was asked of the room ``own`` at ``when``, inside its band: its own wish, else the house's moved to it (``Asked.moved_as``)."""
++    wish = next((w for name in own.asked_as if (w := own.asked.get(name)) is not None), None)
++    if wish is None or (wish.until is not None and (when is None or when.timestamp() >= wish.until.timestamp())):
++        return None
++    value = wish.value
++    if own.house is not None and own.asked_as[0] not in own.asked:
++        value = wish.moved_as(says(own), says(own.house.in_force_at(when)))
++    return wish._replace(value=min(max(value, own.min_temp), own.max_temp))
++
++
++def asked_of_step(own: OptimizationConfig, when: datetime | None, says: Callable[[Any], tuple[float, float]]) -> Asked | None:
++    """What a plan aims at of it: no more than the valve lets through, and than keeps every other room under its own warmest."""
++    wish = wanted(own, when, says)
++    if wish is None or wish.turned < 0.0:
++        return wish
++    return wish._replace(value=min(wish.value, own.asked_top_c, math.inf if own.asked_loop is None else own.asked_loop.of(own.asked_row)))
  
  
  def raised_floor(
-@@ -59,6 +85,7 @@ class FloorRaise(NamedTuple):
+@@ -59,6 +119,7 @@ class FloorRaise(NamedTuple):
      configured: np.ndarray  # °C, the band's own floor before any raise
      raised_by: np.ndarray  # ``payload.RAISED_BY_*``
      room_lifts: np.ndarray | None  # °C of the floor the room lift alone raised (#3616); None without a lift
@@ -284,7 +285,7 @@ index 1f6de3aef6..889104dc6a 100644
  
      def at(self, row: int, step: int) -> tuple[float, str]:
          """The configured floor and its raise at ``step``, of group ``row`` where each has its own."""
-@@ -83,21 +110,23 @@ def raised_by(
+@@ -83,21 +144,23 @@ def raised_by(
  
  def solve_floor(
      low: np.ndarray, high: np.ndarray, margins: np.ndarray | None, unlifted: np.ndarray | None,
@@ -326,7 +327,7 @@ index 05e5bcb04a..034a6f75ab 100644
  
  # The buffer tank key is defined after the staleness table above, so its age
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 34c414bd99..92172788bf 100644
+index 34c414bd99..157bb57f4b 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -38,7 +38,7 @@ from homeassistant.components import mqtt
@@ -346,7 +347,15 @@ index 34c414bd99..92172788bf 100644
      CONF_BUFFER_TANK_TEMP_ENTITY,
      HOUSE_LOSS_MAX_SAMPLE_HOURS,
      FACTORY_RESET_SCOPES,
-@@ -264,7 +263,7 @@ from .price_model import (
+@@ -208,6 +207,7 @@ from .fabric_learning import (
+ )
+ from . import circulation, issued_forecasts, zone_learning
+ from .zone_learning import LOWER
++from .zone_solver import with_loop
+ from . import cop_law, cycle_draw
+ from . import driving_grade
+ from . import battery as battery_view
+@@ -264,7 +264,7 @@ from .price_model import (
      fetch_error,
      pull_prices,
  )
@@ -355,7 +364,7 @@ index 34c414bd99..92172788bf 100644
  from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
  from .plan_slots import paid_prices, solar_share
  from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
-@@ -2606,7 +2605,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
+@@ -2606,7 +2606,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
      """What the learners ask of ``coord``, each looked up when they ask: a fold publishes what the next one reads."""
      return thermal_learning.LearningPorts(
          params=lambda: _ctx_of(coord)._thermal_params, config=lambda: _ctx_of(coord)._config,
@@ -364,7 +373,7 @@ index 34c414bd99..92172788bf 100644
          state=lambda: _ctx_of(coord)._current_state, model=lambda: coord._thermal_model,
          publish=lambda **fields: _publish_params(coord, **fields),
          frozen=lambda *keys, **asked: coord._learning_frozen(*keys, **asked), freezes=lambda: coord._learner_freezes,
-@@ -3193,7 +3192,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3193,7 +3193,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          # Literal dicts: tests/entities.py reads the action sensor's produced modes.
          row: dict[str, Any] = {
              MODE_COMFORT: {"mode": "comfort", "power_normalized": 0.7, "heat_pump_on": True,
@@ -373,7 +382,7 @@ index 34c414bd99..92172788bf 100644
                             "displace_value": min(4.0, self._ecl110_displace_max),
                             "space_reason": REASON_COMFORT_MODE, "dhw_reason": REASON_COMFORT_MODE},
              MODE_BOOST: {"mode": "boost", "power_normalized": 1.0, "heat_pump_on": True,
-@@ -3313,30 +3312,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3313,30 +3313,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """The user's configured target: never a solve's away setback (D1-s3-04)."""
          return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
  
@@ -413,16 +422,10 @@ index 34c414bd99..92172788bf 100644
 +        if (asked, top) != (ctx._opt_config.asked, ctx._opt_config.asked_top_c):
 +            CoordinatorContext.publish_config(ctx, self, asked=asked, asked_top_c=top)
 +
-+    async def async_turned(self, requested: float, shown: float) -> None:
-+        """A person turned the thermostat: the comfort learner hears it, and it is saved."""
-+        await self._accuracy_store.async_wait_for_read()
-+        self.record_setpoint_override(requested, shown)
-+        await self._async_save_accuracy()
-+
      @property
      def price_rows(self) -> int:
          return len(self._prices or ())
-@@ -3919,6 +3912,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3919,6 +3907,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          await self._update_current_state()
          await boost.session_restored(self)
          boost.begin_cycle(self, dt_util.now())  # before the prices: a wish ends on time in their outage
@@ -430,7 +433,7 @@ index 34c414bd99..92172788bf 100644
          await self._resolve_away()
          # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
          recovered = await self._fetch_tibber_prices()
-@@ -3947,6 +3941,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3947,6 +3936,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """
          handover, self._reload_handover = self._reload_handover, None
          await boost.session_restored(self)
@@ -438,15 +441,32 @@ index 34c414bd99..92172788bf 100644
          if handover is not None and boost.held_for(self).takes_over(handover, away_mode.published_under(self._away_state, away_mode.wish_of(self), handover)):
              _LOGGER.debug(
                  "First refresh republishes the pre-reload plan; the real "
-@@ -4002,6 +3997,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3969,7 +3959,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             _fail_update_held(err)
+ 
+     def _solve_hubs(
+-        self, n_steps: int, *, band: draw_range.SolveBand | None = None
++        self, horizon: ForecastArrays, *, band: draw_range.SolveBand | None = None
+     ) -> tuple[OptimizationConfig, ThermalParameters, ThermalState]:
+         """Private copies of the three hubs with this moment's solve values.
+ 
+@@ -4002,7 +3992,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              copy.deepcopy(ctx._opt_config),
              **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
              price_risk_lambda=ctx._config.price_risk_lambda,
+-            baseline_load_kw=self._baseline_house_load(n_steps),
 +            asked_gap_c=ctx._opt_config.asked_gap_c + self._window_relax_c(),
-             baseline_load_kw=self._baseline_house_load(n_steps),
++            baseline_load_kw=self._baseline_house_load(len(horizon.prices)),
              cycling_cost=self._effective_cycling_cost(),
              **duty_switch.planner_fields(self, ctx._config),
-@@ -4035,11 +4031,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # The optimizer prices surplus consumption at this; an
+@@ -4030,16 +4021,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             peak_guard_active=self._peak_guard.suppressing
+             or self._outage_dhw_hold(now, params.dhw_min_temp),
+         )
+-        return config, params, state
++        return with_loop(config, params, state, horizon.outdoor_temps, now), params, state
+ 
      def _floor_widening(self) -> tuple[float, ...]:
          """Economy's wider band, then #26's (gated) open-window relax: while
          a window is detected open, holding the comfort floor heats the street."""
@@ -462,18 +482,27 @@ index 34c414bd99..92172788bf 100644
  
      def _solve_record(self, solve_now: datetime, horizon: Any) -> solve_record.SolveRecord:
          """Everything one scheduled solve plans with, built on the loop.
-@@ -4133,7 +4128,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4053,7 +4043,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         n = len(horizon.prices)
+         signals = self._pump_signals
+         band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
+-        config, params, state = self._solve_hubs(n, band=band)
++        config, params, state = self._solve_hubs(horizon, band=band)
+         pins = self._manual_pins(solve_now, n)
+         rooms.hold(self, rooms.resolve(  # #3616: a short room's lift
+             rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self.plan_mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=pins[0] is not None, two_zone=params.two_floors),
+@@ -4133,7 +4123,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          self._adopt_system_identification()
          # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
          solve_gate.gate_for(self).asked = price_tiles.asked_under(self.plan_mode, self._prices, record.config)
 -        solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
-+        thermostat.note_plan(self, record.config, self._optimization_result)
-+        solve_gate.gate_for(self).extras = (*([(functools.partial(self._price_asked, record), "Price of a wish skipped: %s")] if thermostat.owes_price(self, dt_util.now().date()) else ()),
++        thermostat.note_plan(self, record, self._optimization_result)
++        solve_gate.gate_for(self).extras = (*([(functools.partial(thermostat.price_asked, self, self._simulate_against, record), "Price of a wish skipped: %s")] if thermostat.owes_price(self, dt_util.now().date()) else ()),
 +                                            (functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                              (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
          await _best_effort_cycle_step(
              self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
-@@ -5163,7 +5160,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5163,7 +5155,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      def _overlay_boost(self) -> None:
          no_duty = (self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)
          boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
@@ -482,26 +511,14 @@ index 34c414bd99..92172788bf 100644
  
      async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
          """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
-@@ -7532,6 +7529,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-             await _publish_uncycled(self, {**self.data, "insight": self._insight_view()})
-         return report
- 
-+    async def _price_asked(self, record: solve_record.SolveRecord) -> None:
-+        """What the wishes in force cost over the plan: its difference to the plan without them."""
-+        answer = await self._simulate_against({"asked": {}}, base=record)
-+        thermostat.note_price(self, record.config.asked, dt_util.now().date(), answer.get("cost_delta"))
-+
-     async def _maybe_refresh_price_tile(self, record: solve_record.SolveRecord) -> None:
-         """#39 (gated): refresh at most one tile after a scheduled solve (``price_tiles.due``)."""
-         if not getattr(self, "_ctx", self)._config.price_tiles_enabled:
-@@ -7746,12 +7748,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7746,24 +7738,26 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """Publish the comfort weight in a new configuration when the learner moves."""
          ctx = _ctx_of(self)
          CoordinatorContext.publish_config(ctx, self, comfort_weight=self._comfort_learner.weight_in_force(ctx._config.comfort_learning_enabled))
 -    def record_setpoint_override(self, requested: float) -> None:
 -        """Note that the user overrode the plan's setpoint.
-+    def record_setpoint_override(self, requested: float, shown: float) -> None:
-+        """Note that a person turned the thermostat from ``shown`` to ``requested``.
++    async def record_setpoint_override(self, requested: float, shown: float) -> None:
++        """Note that a person turned the thermostat from ``shown`` to ``requested``, and save it.
  
 -        Every override is the user saying the plan went too far in one
 -        direction, the only evidence anyone ever produces about what
@@ -510,9 +527,10 @@ index 34c414bd99..92172788bf 100644
 +        they turned from: a room the plan kept there says nothing of ``comfort_weight``,
 +        only that another temperature is wanted, and the wish gives it. One a freeze refuses is logged.
          """
++        await self._accuracy_store.async_wait_for_read()
          ctx = getattr(self, "_ctx", self)
          if not ctx._config.comfort_learning_enabled:
-@@ -7759,10 +7761,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             return
          if frozen := self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT):
              _LOGGER.debug("Setpoint override not learned from: %s", frozen)
              return
@@ -524,9 +542,11 @@ index 34c414bd99..92172788bf 100644
 -            indoor_temp=ctx._current_state.room_temperature, when=dt_util.now()))
 +            asked, planned_setpoint=room, prices=self._prices, spot=self._current_spot_price(), indoor_temp=room, when=dt_util.now()))
          self._apply_comfort_weight()
++        await self._async_save_accuracy()
      def _record_quiet_comfort_period(self) -> None:
          """Feed the learner the "nobody complained" half of the signal."""
-@@ -7776,7 +7778,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx = getattr(self, "_ctx", self)
+@@ -7776,7 +7770,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                   evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE) is not None:
              return
          result = self._optimization_result
@@ -535,7 +555,7 @@ index 34c414bd99..92172788bf 100644
              return
  
          self._comfort_learner.observe_quiet_period(
-@@ -7903,7 +7905,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7903,7 +7897,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              # like every other figure in it.
              slab_max=slab_settlement_caps(
                  params,
@@ -544,7 +564,16 @@ index 34c414bd99..92172788bf 100644
                  ctx._current_state.outdoor_temperature,
              ),
          )
-@@ -7994,8 +7996,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7948,7 +7942,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             horizon = self._forecast_arrays(now)
+             if not horizon.has_min_prices():
+                 raise whatif.Refused("no_prices")
+-            config, params, state = self._solve_hubs(len(horizon.prices))
++            config, params, state = self._solve_hubs(horizon)
+             start = plan_step_start(now)
+             return whatif.Ask(
+                 config, params, state, horizon, start, _capture_whatif(self, horizon, params, start), result, solve_gate.Turn(), result)
+@@ -7994,8 +7988,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              def _scratch(
                  asked: Mapping[str, Any], held_start: bool = False, lasting: bool = False,
              ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
@@ -557,7 +586,7 @@ index 34c414bd99..92172788bf 100644
  
              async def _month_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
                  return await ask.part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
-@@ -8020,8 +8024,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -8020,8 +8016,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                  # sides, at this instant on these arrays; anything else by the pair.
                  days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
                  # The plan whose purchase price is the far end of a schedule's range: without what ends today.
@@ -582,10 +611,10 @@ index 4ee8c8a542..259d112c7a 100644
  #: The input watchdog's published keys (the coordinator's input health view).
  INPUT_KEYS = (
 diff --git a/custom_components/heatpump_optimizer/mixing_valve.py b/custom_components/heatpump_optimizer/mixing_valve.py
-index afb02d1ede..f88dc2d9db 100644
+index afb02d1ede..a04e6b2635 100644
 --- a/custom_components/heatpump_optimizer/mixing_valve.py
 +++ b/custom_components/heatpump_optimizer/mixing_valve.py
-@@ -20,6 +20,7 @@ produced a plan byte-identical to one that could not store at all.
+@@ -20,10 +20,13 @@ produced a plan byte-identical to one that could not store at all.
  """
  from __future__ import annotations
  
@@ -593,7 +622,13 @@ index afb02d1ede..f88dc2d9db 100644
  from collections.abc import Awaitable, Callable
  from dataclasses import dataclass
  from typing import TYPE_CHECKING, Any
-@@ -255,6 +256,13 @@ class ValveTarget:
+ 
++import numpy as np
++
+ if TYPE_CHECKING:
+     from .inputs import SetpointGrid
+ 
+@@ -255,6 +258,23 @@ class ValveTarget:
          self.commanded_c = None
  
  
@@ -604,11 +639,21 @@ index afb02d1ede..f88dc2d9db 100644
 +    return float(params.mixing_valve_target) if held and params.mixing_valve_target else math.inf
 +
 +
++def asked_targets(params: Any, targets: np.ndarray, raised: np.ndarray) -> np.ndarray | None:
++    """The room a valve this integration writes holds at each step: the one set, or a warmer target where a wish
++    ``raised`` the floor, which the set one would hold back; None where there is none."""
++    if params.mixing_valve_mode != MODE_SMART_WRITE or not params.valve_write_configured:
++        return None
++    fixed = float(params.mixing_valve_target or params.comfort_ceiling)
++    held: np.ndarray = np.atleast_2d(np.where(raised, np.maximum(targets, fixed), fixed)).max(axis=0)
++    return held if bool((held > fixed).any()) else None
++
++
  def can_schedule_store(params: Any) -> bool:
      """Whether a hold schedule can be written to a real buffer store (#4586)."""
      return bool(
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
-index 6352d4c83c..8a4f3a0ca0 100644
+index 6352d4c83c..e857d25ee8 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
 @@ -76,7 +76,7 @@ from .fd_gradient import (
@@ -616,11 +661,20 @@ index 6352d4c83c..8a4f3a0ca0 100644
  )
  from .manual_plan import _pin_is_free
 -from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
-+from .comfort_floor import BAND_GAP_C, HOUSE, Asked, FloorRaise, mark_room_floor, solve_floor, stacked_raises
++from .comfort_floor import BAND_GAP_C, HOUSE, Asked, FloorRaise, LoopTops, asked_of_step, mark_room_floor, solve_floor, stacked_raises
  from .payload import (
      CurrentAction,
      IDLE_REASONS,
-@@ -2687,6 +2687,12 @@ class OptimizationConfig:
+@@ -105,7 +105,7 @@ from .zone_physics import WalkTrail, end_state, first_row
+ from .zone_solver import (
+     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
+     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
+-    zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
++    warmer_target, zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
+ )
+ from .thermal_model import (
+     charge_below_kw,
+@@ -2687,6 +2687,14 @@ class OptimizationConfig:
      zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
      zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
      zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
@@ -629,11 +683,13 @@ index 6352d4c83c..8a4f3a0ca0 100644
 +    asked_as: tuple[str, ...] = (HOUSE,)
 +    house: OptimizationConfig | None = None  # of a zone group: the house's own, whose wish moves the group
 +    asked_top_c: float = math.inf  # where a valve nobody writes stops a wish
++    asked_loop: LoopTops | None = None  # where the house's one loop does, and whose row this is (None: every one's)
++    asked_row: tuple[int, ...] | None = None
 +    asked_gap_c: float = BAND_GAP_C  # how far under a warmer wish its floor lies: an open window widens it, economy does not
  
      horizon_hours: float = 24.0
      time_step_minutes: float = 15.0
-@@ -2844,10 +2850,31 @@ class OptimizationConfig:
+@@ -2844,10 +2852,22 @@ class OptimizationConfig:
              return self
          return replace(self, **self.away_band, away_until=None)
  
@@ -643,20 +699,11 @@ index 6352d4c83c..8a4f3a0ca0 100644
 -        """Get comfort temperature for a given hour of day."""
 +    def asked_at(self, hour: float, when: datetime) -> Asked | None:
 +        """What a person asked of this room for a step, inside its band; None: nothing, or it has ended."""
-+        return self._asked(when, lambda own: (own.scheduled_temp(hour, when), own._comfort_pair(when)[0]))
-+
-+    def _asked(self, when: datetime | None, says: Callable[[OptimizationConfig], tuple[float, float]]) -> Asked | None:
-+        wish = next((w for name in self.asked_as if (w := self.asked.get(name)) is not None), None)
-+        if wish is None or (wish.until is not None and (when is None or when.timestamp() >= wish.until.timestamp())):
-+            return None
-+        value = wish.value
-+        if self.house is not None and self.asked_as[0] not in self.asked:
-+            value = wish.beside(says(self), says(self.house.in_force_at(when)))
-+        return wish._replace(value=min(max(value, self.min_temp), self.max_temp, self.asked_top_c))
++        return asked_of_step(self, when, lambda own: (own.scheduled_temp(hour, when), own._comfort_pair(when)[0]))
 +
 +    def lasting_target(self) -> float:
 +        """The target heat is stored for beyond a plan: with what was asked for good, else the configured one."""
-+        asked = self._asked(None, lambda own: (own.target_temp, own.target_temp))
++        asked = asked_of_step(self, None, lambda own: (own.target_temp, own.target_temp))
 +        return self.target_temp if asked is None else asked.over(self.target_temp)
 +
 +    def get_comfort_temp(self, hour: float, when: datetime | None = None) -> float:
@@ -669,7 +716,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
          day, night, start, end = self._comfort_pair(when)
          if start <= hour < end:
              return day
-@@ -2856,14 +2883,31 @@ class OptimizationConfig:
+@@ -2856,14 +2876,22 @@ class OptimizationConfig:
      def get_temp_bounds(
          self, hour: float, when: datetime | None = None
      ) -> tuple[float, float]:
@@ -691,19 +738,10 @@ index 6352d4c83c..8a4f3a0ca0 100644
 -        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
 +        floor = floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback)
 +        return floor, self.max_temp
-+
-+    def next_switch(self, now: datetime, *, to_day: bool) -> datetime:
-+        """When the schedule next goes to the day, or to the night, in local time."""
-+        for ahead in range(8):
-+            noon = (now + timedelta(days=ahead)).replace(hour=12, minute=0, second=0, microsecond=0)
-+            at = noon.replace(hour=0) + timedelta(hours=self._comfort_pair(noon)[2 if to_day else 3])
-+            if at > now:
-+                return at
-+        raise AssertionError("a day has a switch")
  
      def holiday_setback(self, hour: float, when: datetime | None) -> float | None:
          """The saved holiday target for ``hour``'s period on a holiday date, else None."""
-@@ -3433,7 +3477,8 @@ def _comfort_bounds(
+@@ -3433,7 +3461,8 @@ def _comfort_bounds(
      margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
      unlifted = None if room_lifts is None else _padded_nonneg(  # the margins less the lift, clipped at 0
          (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps)
@@ -713,16 +751,16 @@ index 6352d4c83c..8a4f3a0ca0 100644
      return comfort_targets, temp_min_bounds, temp_max_bounds, floor_raise
  
  
-@@ -4406,7 +4451,7 @@ class HeatPumpOptimizer:
+@@ -4406,7 +4435,7 @@ class HeatPumpOptimizer:
  
          # Per-step valve target schedule, set by the hold-candidate pass below
          # and read by every solve and re-simulation through the closure.
 -        valve_targets: np.ndarray | None = None
-+        valve_targets = asked_targets = self._asked_valve_targets(np.minimum(comfort_targets, temp_min_bounds + self.config.asked_gap_c), temp_min_bounds > floor_raise.unasked)
++        valve_targets = asked_targets = mixing_valve.asked_targets(self.model.params, np.minimum(comfort_targets, temp_min_bounds + self.config.asked_gap_c), temp_min_bounds > floor_raise.unasked)
  
          # Solve, then check the solved trajectory against the hard safety lines,
          # release any forced-off pin that would breach one, and solve again.
-@@ -4488,7 +4533,7 @@ class HeatPumpOptimizer:
+@@ -4488,7 +4517,7 @@ class HeatPumpOptimizer:
              # released. Bounded so a physically infeasible plan cannot spin.
              for _ in range(_SAFETY_REPAIR_ROUNDS):
                  rel_s, rel_d = self._safety_release_steps(
@@ -731,7 +769,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
                  )
                  if not rel_s and not rel_d:
                      break
-@@ -4505,7 +4550,7 @@ class HeatPumpOptimizer:
+@@ -4505,7 +4534,7 @@ class HeatPumpOptimizer:
                  # leaves the house or the tank below its limit: the user asked
                  # for timing, not for the heating to be unsafe.
                  rel_s, rel_d = self._safety_release_steps(
@@ -740,7 +778,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
                  )
                  if rel_s or rel_d:
                      # Only the breaching channel is abandoned: the other's pins were never unsafe,
-@@ -4553,7 +4598,7 @@ class HeatPumpOptimizer:
+@@ -4553,7 +4582,7 @@ class HeatPumpOptimizer:
              and np.isfinite(result.objective_value)
          ):
              schedule = self._derive_hold_schedule(
@@ -749,7 +787,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
              )
              if schedule is not None:
                  valve_targets = schedule
-@@ -4563,7 +4608,7 @@ class HeatPumpOptimizer:
+@@ -4563,7 +4592,7 @@ class HeatPumpOptimizer:
                                    result.objective_value, candidate.objective_value)
                      result = candidate
                  else:
@@ -758,7 +796,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
  
          if repair_caps is not None:
              result = self._repair_throttled_buffer_caps(
-@@ -4584,7 +4629,7 @@ class HeatPumpOptimizer:
+@@ -4584,7 +4613,7 @@ class HeatPumpOptimizer:
  
          room_gaps = self._publish_breach_reports(
              result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
@@ -767,7 +805,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
          )
          tank_gaps = None if result._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
              result._dhw_requirement, result.dhw_temp_trajectory)
-@@ -4663,8 +4708,8 @@ class HeatPumpOptimizer:
+@@ -4663,8 +4692,8 @@ class HeatPumpOptimizer:
          """The comfort target the stored heat and the reference are held to: the
          house's, or with zone groups each group's own."""
          if not self.model.params.nzone_active:
@@ -778,22 +816,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
  
      def _build_comfort_bounds(
          self,
-@@ -4837,11 +4882,22 @@ class HeatPumpOptimizer:
-         """
-         return None if pins is None else _padded(pins, n_steps)
- 
-+    def _asked_valve_targets(self, targets: np.ndarray, raised: np.ndarray) -> np.ndarray | None:
-+        """The room a valve this integration writes holds at each step: the one set, or a warmer target where a wish
-+        ``raised`` the floor, which the set one would hold back; None where there is none."""
-+        params = self.model.params
-+        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or not params.valve_write_configured:
-+            return None
-+        fixed = float(params.mixing_valve_target or params.comfort_ceiling)
-+        held = np.atleast_2d(np.where(raised, np.maximum(targets, fixed), fixed)).max(axis=0)
-+        return held if bool((held > fixed).any()) else None
-+
-     def _derive_hold_schedule(
-         self,
+@@ -4842,6 +4871,7 @@ class HeatPumpOptimizer:
          power: np.ndarray,
          prices: np.ndarray,
          temp_min_bounds: np.ndarray,
@@ -801,7 +824,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
      ) -> np.ndarray | None:
          """A candidate valve-target schedule: hold between charging and peak.
  
-@@ -4896,7 +4952,7 @@ class HeatPumpOptimizer:
+@@ -4896,7 +4926,7 @@ class HeatPumpOptimizer:
  
          params = self.model.params
          default_target = params.mixing_valve_target or params.comfort_ceiling
@@ -810,7 +833,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
          floors = np.asarray(temp_min_bounds, dtype=float)
          if floors.ndim > 1:
              floors = floors.max(axis=0)
-@@ -5380,7 +5436,7 @@ class HeatPumpOptimizer:
+@@ -5380,7 +5410,7 @@ class HeatPumpOptimizer:
  
      def _settlement_caps(
          self, outdoor_temps: np.ndarray, dhw_cap: float | None = None,
@@ -819,7 +842,7 @@ index 6352d4c83c..8a4f3a0ca0 100644
      ) -> dict[str, float]:
          """Temperatures above which stored heat is worth nothing.
  
-@@ -5397,7 +5453,7 @@ class HeatPumpOptimizer:
+@@ -5397,7 +5427,7 @@ class HeatPumpOptimizer:
              tuple(float(np.mean(column)) for column in np.asarray(room_heat_kw, dtype=float).T)
              if room_heat_kw is not None and len(room_heat_kw) else None
          )
@@ -828,23 +851,13 @@ index 6352d4c83c..8a4f3a0ca0 100644
          slab_cap = max((caps[z.slab] for z in zone_table(p) if z.slab is not None), default=max(caps.values()))
          # The buffer tank needs its own ceiling, and it is much higher than the
          # slab's.
-@@ -5606,6 +5662,8 @@ class HeatPumpOptimizer:
- 
-         A horizon under a day prices no day: the energy is nan.
-         """
-+        if self.config.asked:  # nothing but the schedule: a wish is no part of a month
-+            return HeatPumpOptimizer(self.model, replace(self.config, asked={})).reference_day(inputs)
-         series, dt = inputs.forecast, self.config.dt_hours
-         n_steps = min(len(series.prices), len(series.outdoor_temps), self.config.n_steps)
-         day = min(n_steps, int(round(24.0 / dt)))
-@@ -5729,6 +5787,10 @@ class HeatPumpOptimizer:
+@@ -5729,6 +5759,9 @@ class HeatPumpOptimizer:
          held_over = self._deferred_energy_cost(
              baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
              caps=None, humidity=h.humidity, source_price=source_price)
 +        if self.config.asked:  # the thermostat starts where it was asked to stand, and so does what its heat is worth
-+            first = np.maximum(self.target, _baseline_target(reference_targets, 0, self.target))
 +            caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw,
-+                                         target=tuple(first.tolist()) if first.ndim else float(first))
++                                         target=warmer_target(self.target, _baseline_target(reference_targets, 0, self.target)))
          return end - self._start_gap_cost(
              h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
              caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
@@ -882,7 +895,7 @@ index af7e9034c0..7e8630267e 100644
  
  def monthly_figure(overrides: Mapping[str, float], answer: Mapping[str, Any]) -> float | None:
 diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
-index 6f50a85923..cededec35f 100644
+index 6f50a85923..e67876dd01 100644
 --- a/custom_components/heatpump_optimizer/services.py
 +++ b/custom_components/heatpump_optimizer/services.py
 @@ -37,7 +37,7 @@ from . import debugger
@@ -924,18 +937,18 @@ index 6f50a85923..cededec35f 100644
  
  
 +async def handle_set_room_temperature(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
-+    """Ask for a room's temperature, until an end or until it is changed. An end alone moves that of the wish in
-+    force; ``active: false`` goes back to the schedule."""
++    """Ask for a room's temperature, until an end; none named is the rest of the day or the night (``thermostat.end_of``).
++    An end alone moves that of the wish in force; ``active: false`` goes back to the schedule."""
 +    value, back, answers = call.data.get("temperature"), "active" in call.data, {}
 +    if value is None and not back and "until" not in call.data:
 +        raise ServiceValidationError("Name a temperature, an end, or active: false", translation_domain=DOMAIN, translation_key="room_temperature_empty")
 +    for entry in _loaded_entries(hass, call.data.get("entry_id")):
-+        coord, now = entry.runtime_data, dt_util.now()
++        coord = entry.runtime_data
 +        config = coord.comfort_now()
-+        zone, until = thermostat.place_of(config, call.data.get("zone")), None if back else thermostat.end_of(config, now, call.data.get("until"))
++        zone = thermostat.place_of(config, call.data.get("zone"))
 +        if value is not None:
 +            thermostat.refuse_outside(value, thermostat.of_zone(config, zone))
-+        gone = await thermostat.turn(coord, value, zone, until=until)
++        gone = await thermostat.turn(coord, value, zone, until=call.data.get("until"), back=back)
 +        if gone is not None:
 +            coord.async_update_listeners()
 +            entry.async_create_background_task(hass, coord.async_request_refresh(), name="heatpump_optimizer_action_refresh")
@@ -952,14 +965,14 @@ index 6f50a85923..cededec35f 100644
  
 +async def _turned(hass: HomeAssistant, targets: Iterable[Any], updates: dict[str, Any]) -> dict[str, Any] | None:
 +    """The day's comfort states the schedule, and ends what was asked instead of it. A target alone is a turn of the
-+    thermostat: it stays until it is changed (#5168), and with nothing else in the call this is its answer."""
++    thermostat (#5168), and with nothing else in the call this is its answer."""
 +    if CONF_COMFORT_TEMP_DAY not in updates and CONF_TARGET_TEMP not in updates:
 +        return None
 +    value = None if CONF_COMFORT_TEMP_DAY in updates else updates.pop(CONF_TARGET_TEMP)
 +    for entry in targets:
 +        if value is not None:
 +            thermostat.refuse_outside(value, entry.runtime_data.comfort_now())
-+        if await thermostat.turn(entry.runtime_data, value, dial=value is not None) is not None and not updates:
++        if await thermostat.turn(entry.runtime_data, value, dial=True, back=value is None) is not None and not updates:
 +            entry.async_create_background_task(hass, entry.runtime_data.async_request_refresh(), name="heatpump_optimizer_action_refresh")
 +    return {"updated": {CONF_TARGET_TEMP: value}} if value is not None and not updates else None
 +
@@ -967,16 +980,16 @@ index 6f50a85923..cededec35f 100644
  async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
      """Persist a schedule the user built in the what-if simulator.
  
-@@ -1168,6 +1213,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
+@@ -1240,6 +1285,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
+     for entry in targets:
+         _refuse_quiet(updates, {**entry.data, **entry.options})
  
-     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
- 
-+    if (turned := await _turned(hass, targets, updates)) is not None:
++    if (turned := await _turned(hass, targets, updates)) is not None:  # after every check: a refused call ends no wish
 +        return turned
 +
-     if not updates:
-         return {"updated": {}, "reason": "nothing to apply"}
- 
+     updated: dict[str, Any] = {}
+     for entry in targets:
+         own = _hot_water_kept(
 @@ -1503,6 +1551,13 @@ def async_register_services(hass: HomeAssistant) -> None:
          partial(handle_set_away, hass),
          schema=SERVICE_SCHEMA_SET_AWAY,
@@ -1049,10 +1062,10 @@ index 49f35dac09..53071615de 100644
          # The heat-source veto's owner override, written only while on.
 diff --git a/custom_components/heatpump_optimizer/thermostat.py b/custom_components/heatpump_optimizer/thermostat.py
 new file mode 100644
-index 0000000000..8650cdf996
+index 0000000000..7b7017ff43
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/thermostat.py
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,379 @@
 +"""A turn of the thermostat: what a person asked of a room, until when, and what the house answers.
 +
 +A turn is a wish (``wishes.ROOM``), the house's or a zone group's, kept in the store of the others.
@@ -1062,7 +1075,8 @@ index 0000000000..8650cdf996
 +"""
 +from __future__ import annotations
 +
-+from collections.abc import Mapping
++import logging
++from collections.abc import Awaitable, Callable, Mapping
 +from dataclasses import dataclass, field, replace
 +from datetime import date, datetime, timedelta
 +from typing import TYPE_CHECKING, Any, Final
@@ -1074,7 +1088,7 @@ index 0000000000..8650cdf996
 +from homeassistant.util import dt as dt_util
 +
 +from . import boost, comfort_band, wishes
-+from .comfort_floor import BAND_GAP_C, Asked
++from .comfort_floor import BAND_GAP_C, Asked, wanted
 +from .comfort_learning import MIN_OVERRIDE_DELTA
 +from .const import CONF_MAX_TEMP, CONF_MIN_TEMP, CONF_TARGET_TEMP, DOMAIN, MODE_BOOST, MODE_COMFORT, SOLVING_MODES, finite_float
 +from .drift import utc_shift
@@ -1085,19 +1099,19 @@ index 0000000000..8650cdf996
 +
 +if TYPE_CHECKING:
 +    from .optimizer import OptimizationConfig
++    from .solve_record import SolveRecord
 +
 +#: A call within this of what the thermostat shows asks for nothing new: half a degree Fahrenheit, or the same turn twice.
 +SAME_C: Final = MIN_OVERRIDE_DELTA
-+#: A thermostat that mirrors this one repeats each change rounded to its own step: half a degree of a whole one, at most this late.
-+ECHO_C: Final = 0.5
-+ECHO: Final = timedelta(minutes=1)
 +#: How far one press of the two buttons goes, and the least it lasts.
 +STEP_C: Final = 1.0
 +LEAST: Final = timedelta(hours=2)
 +#: The day that makes a habit: the third one pressed the same way, each within a week of the one before.
 +HABIT, NEAR_DAYS = 3, 7
-+#: What a call can name for an end: whether it is the schedule's next day, or its next night.
++#: What a call can name for an end: whether it is the schedule's next day, or its next night; and no end at all.
 +NEXT: Final = {"tonight": False, "tomorrow_morning": True}
++ALWAYS: Final = "always"
++_LOGGER = logging.getLogger(__name__)
 +_OUTSIDE = ("min_above_target", "max_below_target")
 +
 +
@@ -1110,6 +1124,7 @@ index 0000000000..8650cdf996
 +    cost: float | None = None
 +    #: What ``cost`` is the price of, and the day it is that day's: a wish without an end costs another sum tomorrow.
 +    priced: tuple[Mapping[str, Asked], date] | None = None
++    stops: dict[str, dict[str, Any]] = field(default_factory=dict)
 +    again: set[str] = field(default_factory=set)  # the rooms whose last turn was the press of a habit
 +
 +
@@ -1145,31 +1160,42 @@ index 0000000000..8650cdf996
 +    return scheduled if asked is None else asked.over(scheduled)
 +
 +
++def _own(book: wishes.Wishes, zone: str) -> wishes.Wish | None:
++    """``zone``'s own wish. Refused where it only follows the house's: an end or a way back would be the whole house's."""
++    wish = book.get(wishes.ROOM, zone)
++    if wish is None and zone != HOUSE and book.get(wishes.ROOM, HOUSE) is not None:
++        raise ServiceValidationError("This room follows what was asked of the house: ask it for its own temperature, or change the house's",
++                                     translation_domain=DOMAIN, translation_key="room_temperature_of_house")
++    return wish
++
++
 +def _taken_back(held: boost.BoostState, zone: str, now: datetime) -> list[wishes.Wish]:
 +    """``zone``'s wish, or for the house every room's."""
++    _own(held.book, zone)
 +    gone = [w.target for w in held.book.held.values() if w.kind == wishes.ROOM and zone in (HOUSE, w.target)]
 +    return [w for target in gone if (w := held.finish(wishes.ROOM, target, now)) is not None]
 +
 +
 +def settle(
 +    held: boost.BoostState, config: OptimizationConfig, mode: str, value: float | None, zone: str, now: datetime,
-+    until: datetime | None = None, *, dial: bool = False,
++    until: datetime | None = None, *, dial: bool = False, back: bool = False,
 +) -> list[wishes.Wish] | None:
 +    """One turn onto the book: what it took the place of, None where it asks for what is there already.
 +
-+    No ``value`` with an ``until`` moves the end of the wish in force; with neither, back to the schedule. ``dial``: a
-+    call that can give no end (the climate entity's). Near what is shown it changes nothing, so a repeat keeps
++    No ``value`` moves the end of the wish in force; ``back`` goes to the schedule. ``dial``: a call that can give no
++    end (the climate entity's). Near what is shown it changes nothing, so a repeat keeps
 +    a running wish and its end; at the schedule's own figure it is the way back."""
 +    book, scheduled, shown = held.book, _aim(config, now, mode, zone)[0], shown_c(config, now, mode, zone)
-+    there = book.get(wishes.ROOM, zone) or book.get(wishes.ROOM, HOUSE)
-+    if value is None and until is not None:
-+        return None if there is None else book.put(replace(there, until=until))
 +    if dial and value is not None:
 +        if abs(value - shown) < SAME_C:
 +            return None
-+        value = None if abs(value - scheduled) < SAME_C else value
-+    if value is None:
++        back = abs(value - scheduled) < SAME_C
++    if back:
 +        return _taken_back(held, zone, now) or None
++    if value is None:
++        if (own := _own(book, zone)) is None:
++            raise ServiceValidationError("Nothing is asked whose end could move", translation_domain=DOMAIN, translation_key="room_temperature_no_wish")
++        return book.put(replace(own, until=until))
 +    return book.put(wishes.Wish(wishes.ROOM, zone, None, until, value, value - scheduled))
 +
 +
@@ -1196,29 +1222,35 @@ index 0000000000..8650cdf996
 +    return False
 +
 +
-+def is_echo(value: float, shown: float | None, moved: datetime | None, now: datetime) -> bool:
-+    """Whether a call is a whole-degree mirror's answer to the half degree this thermostat has just gone to by itself."""
-+    return (moved is not None and shown is not None and now - moved < ECHO and value.is_integer()
-+            and not float(shown).is_integer() and abs(value - shown) <= ECHO_C)
++def next_switch(config: OptimizationConfig, now: datetime, *, to_day: bool) -> datetime:
++    """When the schedule next goes to the day, or to the night, in local time."""
++    for ahead in range(8):
++        noon = (now + timedelta(days=ahead)).replace(hour=12, minute=0, second=0, microsecond=0)
++        at = noon.replace(hour=0) + timedelta(hours=config._comfort_pair(noon)[2 if to_day else 3])
++        if at > now:
++            return at
++    raise AssertionError("a day has a switch")
 +
 +
 +def rest_of(config: OptimizationConfig, now: datetime) -> datetime:
 +    """The end of the day or the night ``now`` is in, two hours at least, on a step of the plan: no end tells the minute of a press."""
 +    least = utc_shift(now, LEAST)
 +    late = timedelta(minutes=least.minute % PLAN_STEP_MINUTES, seconds=least.second, microseconds=least.microsecond)
-+    return max(min(config.next_switch(now, to_day=True), config.next_switch(now, to_day=False)),
++    return max(min(next_switch(config, now, to_day=True), next_switch(config, now, to_day=False)),
 +               utc_shift(least, timedelta(minutes=PLAN_STEP_MINUTES) - late if late else late))
 +
 +
 +def next_end(config: OptimizationConfig, now: datetime, name: str) -> datetime:
 +    """``tonight``: when the night begins, or ends where it already runs. ``tomorrow_morning``: when the day begins."""
-+    day, night = config.next_switch(now, to_day=True), config.next_switch(now, to_day=False)
++    day, night = next_switch(config, now, to_day=True), next_switch(config, now, to_day=False)
 +    return day if NEXT[name] or day < night else night
 +
 +
 +def end_of(config: OptimizationConfig, now: datetime, until: str | None) -> datetime | None:
-+    """The end a call names: the schedule's next night or next morning, or a date and time; None stays until it is changed."""
-+    if until is None:
++    """The end a call names: the schedule's next night or next morning, a date and time, or ``ALWAYS``, which has none."""
++    if until is None:  # whoever turned it, the thermostat, a button or an automation: as long as a button's
++        return rest_of(config, now)
++    if until == ALWAYS:
 +        return None
 +    if until in NEXT:
 +        return next_end(config, now, until)
@@ -1250,10 +1282,11 @@ index 0000000000..8650cdf996
 +                                     translation_placeholders=comfort_band.numbers(found))
 +
 +
-+def note_plan(coord: Any, config: OptimizationConfig, result: Any) -> None:
-+    """When each asked room gets there in the plan just made, for the answer."""
-+    held, asked = answer_of(coord), config.asked
++def note_plan(coord: Any, record: SolveRecord, result: Any) -> None:
++    """When each asked room gets there in the plan just made, and which room stops it, for the answer."""
++    held, config, asked = answer_of(coord), record.config, record.config.asked
 +    held.asked, held.reached = asked, {zone: _reached_at(config, result, zone) for zone in asked}
++    held.stops = {zone: _stop(record, result, zone) for zone in asked}
 +    if held.priced is not None and held.priced[0] != asked:
 +        held.cost = held.priced = None
 +
@@ -1280,12 +1313,56 @@ index 0000000000..8650cdf996
 +    return at
 +
 +
++def _stop(record: SolveRecord, result: Any, zone: str) -> dict[str, Any]:
++    """Which room of ``zone`` falls shortest of its wish because the loop may warm no other past its own warmest, with the
++    figure the plan gives it and that other room; and the room the plan has over its own warmest all the same."""
++    config, loop, until = record.config, record.config.asked_loop, record.config.asked[zone].until
++    lasts = slice(None) if until is None else slice(0, max(1, sum(at.timestamp() < until.timestamp() for at in result.timestamps)))
++    rows = [(own, name, float(np.max(np.asarray(track, dtype=float)[lasts])), here) for own, name, track, here in _named(record, result, zone)]
++    at = result.timestamps[0]
++    short = [(missed, name, peak) for k, (own, name, peak, here) in enumerate(rows)
++             if here and loop is not None and k != loop.first and (missed := _missed(own, at, peak, loop.of(own.asked_row))) > 0.0]
++    over = max(((peak - own.max_temp, name, peak) for own, name, peak, _ in rows), default=(0.0, "", 0.0))
++    out: dict[str, Any] = {}
++    if short:
++        assert loop is not None
++        _, out["asked_stopped_room"], out["asked_stopped_at"] = max(short)
++        out["asked_stopped_by"], out["asked_stopped_max"] = rows[loop.first][1], rows[loop.first][0].max_temp
++    if over[0] > 0.05:
++        out["asked_over"], out["asked_over_at"] = over[1:]
++    return out
++
++
++def _missed(own: OptimizationConfig, at: datetime, peak: float, top: float) -> float:
++    """How far under its wish a room stays that the plan brings as far as the loop's bound ``top`` lets it, K; else 0."""
++    hour = at.hour + at.minute / 60.0
++    wish = wanted(own, at, lambda who: (who.scheduled_temp(hour, at), who._comfort_pair(at)[0]))
++    if wish is None or wish.turned < 0.0 or top >= wish.value or peak < top - BAND_GAP_C - 0.05:
++        return 0.0
++    return max(0.0, wish.value - BAND_GAP_C - peak)
++
++
++def _named(record: SolveRecord, result: Any, zone: str) -> list[tuple[OptimizationConfig, str, Any, bool]]:
++    """Every row's comfort, name and planned air, and whether ``zone`` is it or holds it."""
++    config, groups = record.config, record.params.zone_groups
++    if result.zone_temps:
++        return [(own, g.label or g.group_id, track, z.heated and zone in (HOUSE, zone_place(z.group_id)))
++                for z, g, own, track in zip(config.zones, groups, zone_configs(config), result.zone_temps.values())]
++    return [(config, name, track, True) for name, track in (("upper", result.upper_temp_trajectory), ("lower", result.lower_temp_trajectory)) if track]
++
++
 +def _rooms_of(config: OptimizationConfig, result: Any, zone: str) -> list[tuple[OptimizationConfig, Any]]:
 +    """``zone``'s planned air, each track with the comfort it is held to; of every heated room for the house."""
 +    if result.zone_temps:
 +        return [(own, track) for z, own, track in zip(config.zones, zone_configs(config), result.zone_temps.values())
 +                if z.heated and zone in (HOUSE, zone_place(z.group_id))]
 +    return [(config, t) for t in (result.upper_temp_trajectory, result.lower_temp_trajectory) if t] or [(config, result.room_temp_trajectory)]
++
++
++async def price_asked(coord: Any, simulate: Callable[..., Awaitable[Mapping[str, Any]]], record: SolveRecord) -> None:
++    """What the wishes in force cost over the plan: its difference to the plan without them."""
++    answer = await simulate({"asked": {}}, base=record)
++    note_price(coord, record.config.asked, dt_util.now().date(), answer.get("cost_delta"))
 +
 +
 +def owes_price(coord: Any, today: date) -> bool:
@@ -1332,7 +1409,7 @@ index 0000000000..8650cdf996
 +        "asked_temperature": wish.value, "asked_of": name,
 +        "asked_until": None if wish.until is None else wish.until.isoformat(),
 +        "asked_waits_for": waits, "asked_calculating": planned and not made,
-+        "asked_stopped_at": config.asked_top_c if name == HOUSE and config.asked_top_c < asked[name].value else None,
++        **({"asked_stopped_at": config.asked_top_c, "asked_stopped_by": "valve"} if config.asked_top_c < asked[name].value else answer.stops.get(name, {}) if made else {}),
 +        **(_planned(answer, name, wish) if made else {}),
 +        "scheduled_temperature": scheduled,
 +        "asked_ends": {end: next_end(config, now, end).isoformat() for end in NEXT},
@@ -1341,22 +1418,23 @@ index 0000000000..8650cdf996
 +
 +
 +async def turn(
-+    coord: Any, value: float | None, zone: str = HOUSE, *, until: datetime | None = None, dial: bool = False, again: bool = False,
++    coord: Any, value: float | None, zone: str = HOUSE, *, until: str | None = None, dial: bool = False, again: bool = False, back: bool = False,
 +) -> list[wishes.Wish] | None:
-+    """One turn of ``coord``'s thermostat (:func:`settle`), on the book, on the disk and before the next plan.
++    """One turn of ``coord``'s thermostat (:func:`settle`), on the book, on the disk and before the next plan. ``until``: :func:`end_of`.
 +    What it took the place of; None: it changed nothing."""
 +    await boost.session_restored(coord)
 +    now, config, mode = dt_util.now(), coord.comfort_now(), coord.plan_mode
 +    shown = shown_c(config, now, mode, zone)
-+    gone = settle(boost.held_for(coord), config, mode, value, zone, now, until, dial=dial)
++    gone = settle(boost.held_for(coord), config, mode, value, zone, now, None if back else end_of(config, now, until), dial=dial, back=back)
 +    if gone is None:
 +        return None
++    _LOGGER.info("Asked of %s: %s °C until %s", zone, value, until)
 +    (answer_of(coord).again.add if again else answer_of(coord).again.discard)(zone)
 +    coord.publish_asked()
 +    boost.arm_end(coord, now)
 +    await boost.persist(coord)
 +    if value is not None and not config.asked and zone == HOUSE:  # a room on its way to a wish says nothing of the plan
-+        await coord.async_turned(float(value), shown)
++        await coord.record_setpoint_override(float(value), shown)
 +    return gone
 +
 +
@@ -1366,9 +1444,9 @@ index 0000000000..8650cdf996
 +    config, now = coord.comfort_now(), dt_util.now()
 +    again = note_press(boost.held_for(coord).feel_days, zone, warmer, now)
 +    asked = pressed_c(config, now, coord.plan_mode, zone, coord.arbiter_inputs().state, warmer)
-+    return await turn(coord, asked, zone, until=rest_of(config, now), again=again) is not None
++    return await turn(coord, asked, zone, again=again) is not None
 diff --git a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
-index 8da9c422aa..9eaebbcf5b 100644
+index 8da9c422aa..b88be4b423 100644
 --- a/custom_components/heatpump_optimizer/whatif.py
 +++ b/custom_components/heatpump_optimizer/whatif.py
 @@ -89,6 +89,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
@@ -1379,6 +1457,17 @@ index 8da9c422aa..9eaebbcf5b 100644
      ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
  )
  OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
+@@ -258,8 +259,9 @@ def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, An
+ 
+     Each side is an unsolved optimizer and its inputs, built at one instant
+     from one set of arrays. Model work, shipped off the loop (P10, D9-s1-04).
++    Nothing but the schedule: a wish is no part of a month.
+     """
+-    return tuple(o.reference_day(i) for o, i in (live, sim))
++    return tuple((type(o)(o.model, replace(o.config, asked={})) if o.config.asked else o).reference_day(i) for o, i in (live, sim))
+ 
+ 
+ def schedule_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[float, float] | None:
 diff --git a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
 index 14c7947c94..b657b475f8 100644
 --- a/custom_components/heatpump_optimizer/wishes.py
@@ -1427,35 +1516,353 @@ index 14c7947c94..b657b475f8 100644
  
      @property
      def row(self) -> Kind:
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 83b765e155..708d15bacc 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -519,6 +519,36 @@ const STRINGS = {
+     "away.toggle": "Away",
+     "away.return": "Return",
+     "away.status_presence": "Away (presence)",
++    "room.house": "Room",
++    "room.all": "All rooms",
++    "room.cold": "Too cold",
++    "room.warm": "Too warm",
++    "room.cold_in": "Too cold: {room}",
++    "room.warm_in": "Too warm: {room}",
++    "room.until": "{temp}° until {time}",
++    "room.stays": "{temp}° until you change it",
++    "room.ends": "How long",
++    "room.end": "Until {time}",
++    "room.always": "Always",
++    "room.back_all": "Follow the schedule",
++    "room.back": "Follow the schedule ({temp}°)",
++    "room.calculating": "Calculating when it gets there…",
++    "room.there": "There at about {time}.",
++    "room.late": "There only at about {time}, after it ends.",
++    "room.not_there": "Not quite there before it ends.",
++    "room.valve": "No warmer than {temp}°: the mixing valve is set there.",
++    "room.stopped": "{room} gets no warmer than {temp}°: {first} would pass its warmest, {max}°.",
++    "room.over": "{room} gets up to {temp}°, over its warmest.",
++    "room.upper": "Upstairs",
++    "room.lower": "Downstairs",
++    "room.not_in_plan": "Not quite there within a day.",
++    "room.more": "About {cost} {currency} more than without it.",
++    "room.less": "Saves about {cost} {currency}.",
++    "room.waits_off": "Waits: the optimizer is off",
++    "room.waits_away": "Waits until you are home",
++    "room.waits_boost": "Waits for the heating boost to end",
++    "room.waits_block": "Waits for the block to end",
++    "room.again": "Third day you ask for this. Choose Always to keep it.",
+     "boost.dhw": "Hot water boost",
+     "boost.space": "Heating boost",
+     "boost.pill": "{hours} h",
+@@ -2767,6 +2797,36 @@ const STRINGS = {
+     "away.toggle": "Abwesend",
+     "away.return": "Zurück",
+     "away.status_presence": "Abwesend (Anwesenheit)",
++    "room.house": "Raum",
++    "room.all": "Alle Räume",
++    "room.cold": "Zu kalt",
++    "room.warm": "Zu warm",
++    "room.cold_in": "Zu kalt: {room}",
++    "room.warm_in": "Zu warm: {room}",
++    "room.until": "{temp}° bis {time}",
++    "room.stays": "{temp}°, bis du es änderst",
++    "room.ends": "Wie lange",
++    "room.end": "Bis {time}",
++    "room.always": "Immer",
++    "room.back_all": "Dem Zeitplan folgen",
++    "room.back": "Dem Zeitplan folgen ({temp}°)",
++    "room.calculating": "Berechnet, wann es warm wird…",
++    "room.there": "Erreicht gegen {time}.",
++    "room.late": "Erst gegen {time} erreicht, nach dem Ende.",
++    "room.not_there": "Bis zum Ende nicht ganz erreicht.",
++    "room.valve": "Nicht wärmer als {temp}°: dort steht das Mischventil.",
++    "room.stopped": "{room} wird nicht wärmer als {temp}°: {first} käme über sein Höchstes, {max}°.",
++    "room.over": "{room} wird bis zu {temp}° warm, über dem Höchsten.",
++    "room.upper": "Oben",
++    "room.lower": "Unten",
++    "room.not_in_plan": "Innerhalb eines Tages nicht ganz erreicht.",
++    "room.more": "Etwa {cost} {currency} mehr als ohne.",
++    "room.less": "Spart etwa {cost} {currency}.",
++    "room.waits_off": "Wartet: der Optimierer ist aus",
++    "room.waits_away": "Wartet, bis ihr zu Hause seid",
++    "room.waits_boost": "Wartet auf das Ende des Schnellheizens",
++    "room.waits_block": "Wartet auf das Ende der Sperre",
++    "room.again": "Zum dritten Tag gewünscht. Mit Immer bleibt es so.",
+     "boost.dhw": "Warmwasser-Boost",
+     "boost.space": "Heiz-Boost",
+     "boost.pill": "{hours} h",
+@@ -14586,6 +14646,123 @@ class BoostStrip {
+   }
+ }
+ 
++// ---- RoomStrip ------------------------------------------------------------
++// Too cold and too warm, above the boost row: one pair for the house, or one per heated zone group. After a
++// press, or a turn of the thermostat anywhere, the row says what was asked, until when, when the room is there
++// and the cost, and asks how long it shall last. All of it is the attributes of the pair's own button
++// (`thermostat.view`); the card keeps nothing but the text of a refused call.
++class RoomStrip {
++  constructor(host) {
++    this.host = host;
++    this.errors = {};
++  }
++
++  get plan() { return this.host.plan; }
++
++  /** `{ cold, warm, zone, label }` per pair: the button ids, and the group's id and name where the house has groups. */
++  rows() {
++    const plan = this.plan;
++    const house = planTwin(plan, "button", "_too_cold");
++    if (house) return [{ cold: house.entity_id, warm: house.entity_id.replace(/_too_cold$/, "_too_warm"), st: house, zone: null, label: L("room.house") }];
++    const states = (this.host.hass && this.host.hass.states) || {};
++    // Of this card's own heat pump alone: `planTwin` finds the switch beside its plan, whose id holds the rest.
++    const own = planTwin(plan, "switch", "_optimizer_active");
++    const base = own && own.entity_id.slice("switch.".length).replace(/_optimizer_active$/, "");
++    const rooms = Object.keys(states).filter((id) => base && id.startsWith(`button.${base}_too_cold_zone_`)).map((id) => ({
++      cold: id, warm: id.replace("_too_cold_", "_too_warm_"), st: states[id], zone: id.split("_too_cold_zone_")[1],
++      label: String(attrsOf(states[id]).friendly_name || "").replace(/^.*:\s*/, "") || id.split("_zone_")[1] }));
++    // What was asked of the whole house is one row above them, and a room that only follows it says nothing of its own.
++    const all = rooms.find((r) => attrsOf(r.st).asked_of === "house");
++    return all ? [{ st: all.st, zone: null, label: L("room.all") }, ...rooms.map((r) => ({ ...r, follows: attrsOf(r.st).asked_of === "house" }))] : rooms;
++  }
++
++  signature() {
++    return this.rows().map((r) => `${r.cold}:${JSON.stringify(attrsOf(r.st))}`).join(",") + JSON.stringify(this.errors);
++  }
++
++  html(prefix = "") {
++    const rows = this.rows();
++    if (!rows.length) return "";
++    return `${boostStyleBlock(isDarkMode(this.host.hass))}<div class="boost-strip room-strip">${rows.map((r) => this._row(r, prefix)).join("")}</div>`;
++  }
++
++  _row(r, prefix) {
++    const a = attrsOf(r.st);
++    const id = `${prefix}hpo-room-${r.zone || "house"}`;
++    const button = (way, text, label) =>
++      `<button type="button" class="boost-act" data-room-press="${esc(r[way])}" aria-label="${esc(label)}">${esc(text)}</button>`;
++    let out = !r.cold ? "" : button("cold", L("room.cold"), r.zone ? L("room.cold_in", { room: r.label }) : L("room.cold"))
++      + button("warm", L("room.warm"), r.zone ? L("room.warm_in", { room: r.label }) : L("room.warm"));
++    const asked = r.follows ? NaN : Number(a.asked_temperature);
++    const lines = [];
++    if (Number.isFinite(asked)) {
++      const end = a.asked_until ? fmtExpiry(new Date(a.asked_until)) : "";
++      const of = `data-room-zone="${esc(r.zone || "")}"`;
++      // The schedule's next night and next morning, each by its time, the one in force marked; then no end.
++      const ends = [...Object.entries(a.asked_ends || {}).sort((x, y) => x[1].localeCompare(y[1])), ["always", null]];
++      out += `<span class="boost-left">${esc(L(end ? "room.until" : "room.stays", { temp: fmtTemp(asked), time: end }))}</span>`
++        + `<div class="boost-pills" role="group" aria-label="${esc(L("room.ends"))}">${ends.map(([w, at]) => {
++          const on = (a.asked_until || null) === at;
++          return `<button type="button" class="boost-pill${on ? " busy" : ""}" aria-pressed="${on}" ${of} data-room-end="${w}">${
++            esc(at ? L("room.end", { time: fmtExpiry(new Date(at)) }) : L("room.always"))}</button>`;
++        }).join("")}</div>`
++        + `<button type="button" class="boost-act" ${of} data-room-back="1">${esc(r.cold ? L("room.back", { temp: fmtTemp(Number(a.scheduled_temperature)) }) : L("room.back_all"))}</button>`;
++      lines.push(this._answer(a, end));
++      if (a.asked_again) lines.push(L("room.again"));
++    }
++    if (this.errors[r.zone || ""]) lines.push(this.errors[r.zone || ""]);
++    return `<div class="boost-row" data-room-row="${esc(r.zone || "house")}"><span class="boost-label" id="${id}">${esc(r.label)}</span>${out}${
++      lines.filter(Boolean).map((t) => `<div class="boost-line">${esc(t)}</div>`).join("")}</div>`;
++  }
++
++  /** When the room is there and what it costs, or what it waits for. */
++  _answer(a, end) {
++    if (a.asked_waits_for) return L(`room.waits_${a.asked_waits_for}`);
++    if (a.asked_calculating) return L("room.calculating");
++    if (a.asked_reached_at === undefined) return "";  // no plan is made in this mode
++    const there = a.asked_reached_at ? L(a.asked_late ? "room.late" : "room.there", { time: fmtExpiry(new Date(a.asked_reached_at)) }) : L(end ? "room.not_there" : "room.not_in_plan");
++    const name = (room) => (room === "upper" || room === "lower" ? L(`room.${room}`) : room);
++    const stop = a.asked_stopped_by === "valve" ? L("room.valve", { temp: fmtTemp(Number(a.asked_stopped_at)) })
++      : a.asked_stopped_by ? L("room.stopped", { room: name(a.asked_stopped_room), temp: fmtTemp(Number(a.asked_stopped_at)), first: name(a.asked_stopped_by), max: fmtTemp(Number(a.asked_stopped_max)) }) : "";
++    const over = a.asked_over ? L("room.over", { room: name(a.asked_over), temp: fmtTemp(Number(a.asked_over_at)) }) : "";
++    const gets = [there, stop, over].filter(Boolean).join(" ");
++    const cost = Number(a.asked_cost);
++    // Under a hundredth of the plan's cost it is the solver's own spread; two figures, in any currency.
++    if (isUnset(a.asked_cost) || Math.abs(cost) <= 0.01 * Math.abs(planTotal(this.plan, "total_cost") || 0)) return gets;
++    return `${gets} ${L(cost > 0 ? "room.more" : "room.less", { cost: fmtNum(Number(Math.abs(cost).toPrecision(2)), Math.abs(cost) < 9.95 ? 1 : 0), currency: this.plan.currency() })}`;
++  }
++
++  /** Wire the row's buttons inside `root`. A tap never opens the dialog. */
++  bind(root) {
++    listen(root, ".room-strip", "click", stop);
++    onButton(root, "[data-room-press]", (b) => this._send("", () => this.host.hass.callService("button", "press", { entity_id: b.getAttribute("data-room-press") })));
++    const ask = (b, data) => {
++      const zone = b.getAttribute("data-room-zone");
++      return this._send(zone, async () => {
++        const entry_id = await configEntryId(this.host);
++        if (!entry_id) throw new Error(L("boost.no_entry"));
++        return callOwn(this.host.hass, "set_room_temperature", { ...data, ...(zone && { zone }), entry_id });
++      });
++    };
++    onButton(root, "[data-room-end]", (b) => {
++      const end = b.getAttribute("data-room-end");
++      return ask(b, { until: end });  // the end alone: the figure is the wish's
++    });
++    onButton(root, "[data-room-back]", (b) => ask(b, { active: false }));
++  }
++
++  async _send(zone, call) {
++    if (!canCall(this.host.hass)) return;
++    delete this.errors[zone];
++    try {
++      await call();
++    } catch (err) {
++      this.errors[zone] = serviceFailureText(this.host.hass, err);
++      this.host.renderForced();
++    }
++  }
++}
++
+ /** The header's status pill: `{ key, tone, text, title }`, or null.
+  *
+  * Precedence is the order an owner asks in: a plan they pinned by hand, no
+@@ -22482,6 +22659,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+     this.histSource = new HistorySource(this);
+     // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
+     this.boostStrip = new BoostStrip(this);
++    this.roomStrip = new RoomStrip(this);
+     // Whether the score breakdown panel is open (#2). Instance state, not
+     // DOM state, so it survives the shadow-root rebuild every refresh does.
+     this._scoreOpen = false;
+@@ -22752,6 +22930,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+       JSON.stringify(this.plan.attrRaw("wood_fuel", null)),
+       this.plan.awaySignature(),
+       this.boostStrip.signature(),
++      this.roomStrip.signature(),
+       // A dark-mode toggle redraws the whatif result colours (D4-s1-01)
+       // without any plan data changing.
+       isDarkMode(this._hass),
+@@ -22883,7 +23062,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+       headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
+     // The boost row sits between the tiles and the chart, and on the dialog's
+     // plan page after the away strip; "" with no boost switch.
+-    const boost = this.boostStrip.html(Date.now());
++    const boost = this.roomStrip.html() + this.boostStrip.html(Date.now());
+ 
+     // The dialog is a sibling of ha-card, not a child, so a click inside it
+     // never bubbles into the card's own open-on-click handler. Rendered
+@@ -22905,7 +23084,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+               : page === "health"
+               ? healthPageHtml(this)
+               : anyData
+-                ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
++                ? `${stats}${this.plan.awayStripHtml()}${this.roomStrip.html("dlg-")}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
+                 : this.plan.noPlanHtml();
+       dialog = this.dialog.html({
+         title: this._title(),
+@@ -22983,6 +23162,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+     const card = this.shadowRoot.querySelector("ha-card");
+     if (card && expandable) card.addEventListener("click", this._onCardClick);
+     if (card) this.boostStrip.bind(card);
++    if (card) this.roomStrip.bind(card);
+ 
+     this.dialog.sync(this.shadowRoot, {
+       // The page inside is the host's: the setup page's own wiring, and its
+@@ -22990,6 +23170,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+       attachBody: (dlg) => {
+         this.plan.bindAwayStrip(dlg);
+         this.boostStrip.bind(dlg);
++        this.roomStrip.bind(dlg);
+         this.layoutEditor.attach(dlg);
+         this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
+         this.setup.applyNote(dlg);
 diff --git a/custom_components/heatpump_optimizer/zone_solver.py b/custom_components/heatpump_optimizer/zone_solver.py
-index 1c162d0f88..1a74ccf91e 100644
+index 1c162d0f88..0933f17054 100644
 --- a/custom_components/heatpump_optimizer/zone_solver.py
 +++ b/custom_components/heatpump_optimizer/zone_solver.py
-@@ -27,10 +27,10 @@ from typing import TYPE_CHECKING, Any
+@@ -21,16 +21,17 @@ from __future__ import annotations
+ import math
+ from collections.abc import Iterable, Mapping, Sequence
+ from dataclasses import dataclass, replace
+-from datetime import timedelta
++from datetime import datetime, timedelta
+ from typing import TYPE_CHECKING, Any
+ 
  import numpy as np
  
  from .batchmath import rounded_hinge, row_sums
 -from .comfort_floor import BAND_GAP_C, FloorRaise
-+from .comfort_floor import BAND_GAP_C, HOUSE, FloorRaise
++from .comfort_floor import BAND_GAP_C, HOUSE, FloorRaise, LoopTops
  from .const import ECONOMY_ABSOLUTE_FLOOR
++from .drift import utc_elapsed_seconds
  from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
 -from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 +from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_place, zone_temperatures
  
  if TYPE_CHECKING:
      from .optimizer import OptimizationConfig, _Horizon
-@@ -232,7 +232,9 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
+@@ -232,13 +233,56 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
      held to, a mode and an override included; ``()`` on a house without groups.
      Where the plan reaches a return, each also has its own set-back fields for
      the steps before it (``away_band``)."""
 -    own = tuple(replace(config, **_zone_fields(config, entry)) for entry in _entries(config))
 +    # Its own wish, else the house's. The neighbours would pay for a zone without an emitter: it reads none.
-+    own = tuple(replace(config, **_zone_fields(config, entry), house=config, asked_as=(zone_place(zone.group_id), HOUSE) if zone.heated else ())
-+                for zone, entry in zip(config.zones, _entries(config)))
++    own = tuple(replace(config, **_zone_fields(config, entry), house=config, asked_row=(k,), asked_as=(zone_place(zone.group_id), HOUSE) if zone.heated else ())
++                for k, (zone, entry) in enumerate(zip(config.zones, _entries(config))))
      if (gone := _until_return(config)) is config:
          return own
      return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, entry)})
-@@ -607,4 +609,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
+                  for after, entry in zip(own, _entries(gone)))
+ 
+ 
++def with_loop(
++    config: OptimizationConfig, p: ThermalParameters, state: ThermalState, outdoor: Sequence[float], now: datetime,
++) -> OptimizationConfig:
++    """``config`` with where the one loop ends a warmer wish (``comfort_floor.LoopTops``): what even heat from now to the
++    first end asked for makes of each room, and no more of it than brings the first one to its own warmest. Each room's
++    temperature is linear in that heat. Itself where nothing is asked, or one room is all there is."""
++    groups, rows = p.zone_groups or legacy_zone_groups(p), zone_table(p)
++    if len(rows) < 2 or not config.asked:
++        return config
++    lasts = min([config.horizon_hours, *(utc_elapsed_seconds(w.until, now) / 3600.0 for w in config.asked.values() if w.until is not None)])
++    mass, flow, steady, push = _even_heat(rows, zone_arrays(groups).emitter_share, p, float(np.mean(outdoor)))
++    n, per_step = len(rows), mass / config.dt_hours
++    step = np.linalg.inv(np.diag(per_step) + flow)
++    unheated, per_kw = np.concatenate(zone_state(p, state)), np.zeros(2 * n)
++    for _ in range(max(1, math.ceil(lasts / config.dt_hours))):
++        unheated, per_kw = step @ (per_step * unheated + steady), step @ (per_step * per_kw + push)
++    warmest = np.array([own.max_temp for own in zone_configs(config)] or [config.max_temp] * n)
++    heat = (warmest - unheated[:n]) / np.maximum(per_kw[:n], 1e-9)
++    return replace(config, asked_loop=LoopTops(tuple((unheated + max(heat.min(), 0.0) * per_kw)[:n].tolist()), int(heat.argmin())))
++
++
++def _even_heat(
++    rows: Sequence[Zone], share: np.ndarray, p: ThermalParameters, out_mean: float,
++) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
++    """Every air, then every slab: mass, kWh/K, exchange, kW/K, what the weather and the gains give, and where 1 kW of the
++    loop goes, kW. A row without a slab has one that nothing feeds."""
++    n = len(rows)
++    mass = np.array([row.air_mass for row in rows] + [row.slab_mass if row.slab else 1.0 for row in rows])
++    flow, steady, push = np.zeros((2 * n, 2 * n)), np.zeros(2 * n), np.zeros(2 * n)
++    for k, row in enumerate(rows):
++        lost = row.ua * p.house_heat_loss_scale
++        steady[k], push[k + n if row.slab else k] = lost * out_mean + p.internal_gains * row.gain_share, share[k]
++        slab_kw = row.slab_transfer if row.slab else 0.0
++        flow[k, k] = lost + slab_kw + sum(kw for _, kw in row.neighbours)
++        flow[k, k + n] = flow[k + n, k] = -slab_kw
++        flow[k + n, k + n] = slab_kw
++        for j, kw in row.neighbours:
++            flow[k, j] = -kw
++    return mass, flow, steady, push
++
++
+ def zone_mold_floors(config: OptimizationConfig, floors: np.ndarray | None) -> list[np.ndarray | None]:
+     """The mold guard's ``floors`` per group, cut at the group's own target before away."""
+     caps = [entry.get("mold_cap_c") for entry in _entries(config)]
+@@ -408,6 +452,10 @@ def comfort_terms(
+     return weight * quadratic + weight * linear * breach_price, pull * weight * near
+ 
+ 
++def warmer_target(one: Target, other: Target) -> Target:
++    return tuple(map(max, one, other)) if isinstance(one, tuple) and isinstance(other, tuple) else max(one, other)  # type: ignore[type-var]
++
++
+ def stores(zones: Sequence[Zone]) -> list[tuple[float, str, str]]:
+     return [(z.air_mass, z.air, z.air_cap) for z in zones] + [
+         (z.slab_mass, z.slab, z.slab) for z in zones if z.slab is not None]
+@@ -607,4 +655,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
          h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
          temp_max_bounds=bound(h.temp_max_bounds), away_floor_drops=bound_if(h.away_floor_drops),
          floor_raise=None if h.floor_raise is None else FloorRaise(
@@ -1463,22 +1870,20 @@ index 1c162d0f88..1a74ccf91e 100644
 +            bound(h.floor_raise.configured), bound(h.floor_raise.raised_by), bound_if(h.floor_raise.room_lifts),
 +            bound(h.floor_raise.unasked)))
 diff --git a/tests/seam_map.json b/tests/seam_map.json
-index 060fa41dd0..f82c166b8b 100644
+index 060fa41dd0..a158018282 100644
 --- a/tests/seam_map.json
 +++ b/tests/seam_map.json
-@@ -2,6 +2,11 @@
+@@ -2,6 +2,9 @@
   "_comment": "Each coordinator method's seam for tests/structure.py (#1539), and each coordinator.py helper handed the coordinator, as coordinator.<name> (#1686). Seeded by `python3 tests/structure.py --seed-seam-map`; a unit missing here fails the ratchet.",
   "seams": {
    "__init__": "core",
-+  "_price_asked": "core",
 +  "_window_relax_c": "core",
-+  "async_turned": "core",
 +  "comfort_now": "core",
 +  "publish_asked": "core",
    "_accumulate_energy": "core",
    "_actuate_plan": "core",
    "_adopt_away_override": "core",
-@@ -210,7 +215,6 @@
+@@ -210,7 +213,6 @@
    "async_set_away": "core",
    "async_set_hybrid_source": "core",
    "async_set_mode": "core",

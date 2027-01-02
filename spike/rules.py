@@ -19,7 +19,17 @@ _,c=turned(21.,at(14,22,30)); print('F1 21 for good at night: 23h',fig(c,at(14,2
 s,c=turned(20.5,at(14,12)); print('F9 down to 20.5 by day: 14h shown',th.shown_c(c,at(14,14),'auto'),fig(c,at(14,14)),'| 03h shown',th.shown_c(c,at(15,3),'auto'),fig(c,at(15,3)),'comfort mode',th.shown_c(c,at(15,3),'comfort'))
 r=th.settle(s,c,'auto',20.5,'house',at(15,3),None,dial=True); c2=replace(c,asked=th.asked_of(s.book,c)); print('   then 20.5 dialled at 03h:',[x.value for x in r or ()],'shown',th.shown_c(c2,at(15,3),'auto'))
 print('F10 tonight at 12:00',th.next_end(C,at(14,12),'tonight'),'| at 22:30',th.next_end(C,at(14,22,30),'tonight'),'| tomorrow at 22:30',th.next_end(C,at(14,22,30),'tomorrow_morning'),'| at 02:00',th.next_end(C,at(14,2),'tomorrow_morning'))
-m=at(14,22); print('F2 echo 20 at 19.5',th.is_echo(20.,19.5,m,m+timedelta(seconds=5)),'| 21.5 at 21',th.is_echo(21.5,21.,m,m),'| 20 at 21',th.is_echo(20.,21.,m,m),'| late',th.is_echo(20.,19.5,m,m+timedelta(seconds=61)))
+for name,t0,figs in (('button 21.5 at 12:00, then 22 twenty seconds later',at(14,12),((21.5,None),(22.,'dial'))),('20, then 19, at night forty seconds after a start',at(14,23),((20.,'dial'),(19.,'dial'))),('a mirror of whole degrees at 22:00',at(14,22),((20.,'dial'),))):
+    s=boost.BoostState(); c=C; out=[]
+    for v,how in figs:
+        r=th.settle(s,c,'auto',v,'house',t0,th.end_of(c,t0,None),dial=how=='dial'); c=replace(C,asked=th.asked_of(s.book,C)); w_=s.book.get('room','house')
+        out.append((v,'kept' if r is not None else 'dropped',th.shown_c(c,t0,'auto'),w_ and f'{w_.until:%a %H:%M}'))
+    print('turns:',name,out)
+for v in ('always',None,'tonight'): print('end of a call that says',v,th.end_of(C,at(14,12),v))
+s=boost.BoostState(); th.settle(s,C,'auto',22.5,'house',at(14,12),at(14,22)); r=th.settle(s,C,'auto',None,'house',at(14,12),None); print('until alone, always:',s.book.get('room','house').until,'value',s.book.get('room','house').value)
+for what,kw in (('until alone',{}),('active: false',{'back':True})):
+    try: print(what,'in a room that follows the house',th.settle(s,C,'auto',None,'zone_living',at(14,12),at(14,23),**kw))
+    except Exception as e: print(what,'in a room that follows the house: refused',e.translation_key,'| the house still until',s.book.get('room','house').until)
 _,c=turned(23.,at(14,12)); c=replace(c,asked_top_c=21.); print('F13 23 asked, hand valve at 21: 15h',fig(c,at(14,15)),'| 03h',fig(c,at(15,3)))
 for mode,wr,t in (('manual',False,21.),('smart_read',False,21.),('smart_write',True,21.),('smart_write',False,21.),('manual',False,0.),('none',False,21.)):
     print('   valve',mode,wr,t,'->',mv.wish_top_c(NS(mixing_valve_mode=mode,valve_write_configured=wr,mixing_valve_target=t)))
