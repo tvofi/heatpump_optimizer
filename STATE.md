@@ -1,7 +1,7 @@
 # R13-SEAM-READINGS, state
 
-Code: refs/heads/handoff-wip/r13-seam-readings (two commits on the merge of the base and main, coordinator.py last); working twin refs/heads/handoff-wip/r13-seam-readings-wip. Base: r13-replay-home-wip 08c11494b81c (rewritten since 397aae14c6e3) and main 33fe6194ce6a.
-Measured again after that move: the null control over 73 houses, the D1-s2 energy harness, the scoped scripts, pins, closures, archscore. The other finders' harnesses ran at the same product code but cycle_draw.py, on the old base.
+Code: refs/heads/handoff-wip/r13-seam-readings (two commits on the merge of the base and main, coordinator.py last); working twin refs/heads/handoff-wip/r13-seam-readings-wip. Base: r13-replay-home-wip 73c7ba641ebf and main 33fe6194ce6a.
+The base moved twice late. After the first move (08c11494b81c) the whole scope was run again, with the null control over 73 houses, the mutation proof, the valve target's harness, pins, closures and archscore. The second move touches the replay files, debugger.py and replay_doc.py alone and this group's own diff is the same: entities, debug_collect, features, doc_claims, structure, typing_ruler, guard_pins, env_drift, class_ratchet, pins and the pre-PR check were run again. tests/replay.py was last run in full on the first base with this group's code before the last notes, red at its CPU budgets as main is on that machine. The finders' harnesses other than the valve target's and the meter's closing read ran at the same code but the later notes' changes.
 
 Done
 - All 14 findings in code with a check each (tests/features_inputs.py, last sections); finders' harnesses at both ends.
@@ -11,7 +11,8 @@ Done
 - Live review, notes 1 to 12, and the second reader's two notes: all settled; those on behaviour have a check in the tree, note 8 (files) and 11 (wording) none.
 
 Next
-- nothing of this group; the base branch has to merge first. A second reader found faults in that base's own change (probe/pre-t-par-c-replay-home); they are repaired there, and this branch takes them by a merge.
+- nothing of this group; the base branch has to merge first. The faults a second reader found in the base are repaired in it at 73c7ba641ebf.
+- not built, asked for late (note 16): one owner of a zone's thermometer for the learners and the early cut-off. It switches learning on and wants its own measurement; places and reason are in BODY.md, Forward-carry.
 
 Ruled out
 - an age limit for what one machine shows (pump, flow, COP, frequency): a live one that runs steadily looks the same as a dead one.

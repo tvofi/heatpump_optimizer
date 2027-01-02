@@ -8,7 +8,7 @@ Fourteen faults in how optional sensors are read, and the rules that let them in
 
 **What the plan makes of it.** A zone without a thermometer of its own is read by its rooms, so a room at its target asks for no lift (#5279); the plan starts from those that read, and the learners take the zone only while all of them do. The slab gets one verdict per cycle, on that cycle's mode (#5315). A cycle whose closing read fails keeps the mean of what was metered, if that is half of it or more; a meter that fell silent, with no change to say when, counts as metered up to its last change (#5091). Both room sources go through one reader and are tested alike (#5364). One `clamp` in `const.py` gives the low end for a number that is none (#5404); it replaces the hand-written ones in the files this change touches, the others stay.
 
-Beyond the findings: a lost hot water sensor leaves no reading behind, and the humidity past the forecast's end is none.
+Beyond the findings: a house of zones whose thermometers read a cycle late after a start put every zone at the built-in 21 °C and left the later ones there; no zone has a temperature now until something reads. A lost hot water sensor leaves no reading behind, and the humidity past the forecast's end is none.
 
 Not chosen: answering "not configured" for a slot not in use, because five of them still feed a value that is shown; an age limit for every meter, tried first and refused in review: a frequency sensor and a pump meter that lived were called dead after three hours of a steady run; and two verdicts on the slab kept in step, because the second has no other job.
 
@@ -31,7 +31,7 @@ The class issues: #3748 loses two more ways in here (the valve target, and the h
 
 ## Head
 
-37b07e8a7bac790a54387e4044dd3b0d7f86c0bc
+b53e86ae5ad57612961dc87b9ffd633e2525202d
 
 ## Mutation proof
 
@@ -63,21 +63,21 @@ Nine of the fixes taken out by hand, all at once (the slot table answers yes to 
   FAIL what the plan starts on keeps the living room's reading where the learners' baseline holds the model's; an unread zone is the model's
   FAIL the rating given for a stored source bounds the heat planned from it, and without one its own release does (D17-s1-72)
   FAIL one clamp: inside, past either end, and not a number, which is the low end wherever it is asked (D7-s3-79)
-25 of 459 FEATURE CHECKS (inputs) FAILED
+25 of 460 FEATURE CHECKS (inputs) FAILED
 ```
 
 The slab's verdict put back before this cycle's mode is read:
 
 ```
   FAIL the floor return seeds the slab by this cycle's mode: in the first heating cycle after hot water, and not in the first hot-water one (D2-s1-73)
-1 of 459 FEATURE CHECKS (inputs) FAILED
+1 of 460 FEATURE CHECKS (inputs) FAILED
 ```
 
 Room source B fed from A's sensors, by hand (`_SLOT_CONF["a"]` for every slot), which no check noticed before:
 
 ```
   FAIL room source A reads A's surface, power and flag and B reads B's, by kind (D7-s3-10)
-1 of 459 FEATURE CHECKS (inputs) FAILED
+1 of 460 FEATURE CHECKS (inputs) FAILED
 ```
 
 Every site of the new code is pinned under `tests/mutation_ledger/killed_by/`.
@@ -113,7 +113,7 @@ What changes for a user: fewer false sensor problems, and a dead house meter is 
 
 ## Red checks
 
-None on GitHub yet. On the machine these runs were made on, `tests/replay.py` ends red at its CPU budgets; main does too: on `synthetic-dhw-only.json` it reads 3.09 to 3.17 and 0.244 to 0.250 there, this head 3.11 to 3.14 and 0.238 to 0.248, against budgets of 2.708 and 0.184. Every other check of that script passes.
+None on GitHub yet. On the machine these runs were made on, `tests/replay.py` ends red at its CPU budgets; main does too: on `synthetic-dhw-only.json` it reads 3.09 to 3.17 and 0.244 to 0.250 there, this head 3.11 to 3.15 and 0.238 to 0.248, against budgets of 2.708 and 0.184. Every other check of that script passes.
 
 ## Forward-carry
 
@@ -122,6 +122,10 @@ None on GitHub yet. On the machine these runs were made on, `tests/replay.py` en
 - The heating-curve controller's last MQTT message has no age (row 10, `custom_components/heatpump_optimizer/heat_curve.py`); the command is sent again with each solve. Carry: R13-SEAM-FEEDS
 - A fan's off flag keeps its last word (row 11, `custom_components/heatpump_optimizer/inputs.py`). Kept so: it is pushed when it changes and rests for months, and `unavailable` says it is gone. Carry: dismissed: pushed on change
 - `read_groups` in `custom_components/heatpump_optimizer/inputs.py` now answers each zone's temperature and whether a learner may take it; the branch that publishes zones gives it an age at the same place, so the two are to be joined there. Carry: R13-NZONE-PUBLISH
+- A zone read by its rooms still does not learn its own heat loss ratio: `held_back`, `split_zones`, `_group_row` and `saved_splits` in `custom_components/heatpump_optimizer/zone_learning.py`, and `_thermometer` in `custom_components/heatpump_optimizer/early_cutoff.py`, ask for the zone's `sensor_entity` alone, as on main. One owner of "this zone's thermometer" would answer all five. It switches that learning on in every home with zones, and changes what a stored ratio was fitted on, so it needs a measurement of its own and is not in here. Carry: R13-NZONE-PUBLISH
+- The main room sensor stands for the first zone in the list even when it hangs in another. Which zone it belongs to is the plan's anchor and not changed here; `docs/configuration.md` now says to put that zone first. Carry: R13-NZONE-PUBLISH
+- A finished hot-water charge in a combined mode, without a duty report, still reads as running while the step in force plans hot water (`with_dhw_under_way` in `custom_components/heatpump_optimizer/pump_signals.py`; by reading, not run). No sensor says the charge ended, so ending it is a rule about the tank and no matter of reading a sensor. Carry: R13-HOT-WATER-STEP
+- A combi store with only a buffer probe never shows an unplanned charge: `_observe_heat_energy` in `custom_components/heatpump_optimizer/coordinator.py` hands on the hot water probe alone (by reading, not run). The buffer probe sits in a store that space heating moves too, so it needs its own rule for the rise. Carry: R13-CLOSEOUT-CLEANUP
 - Some 70 hand-written clamps are left in files other open branches hold; `clamp` in `custom_components/heatpump_optimizer/const.py` is theirs to use. Carry: R13-ONE-FACT-ONE-OWNER
 
 - Two branches after this one meet it in two places. The humidity now comes from the forecast row that covers the hour, and whether the grid fee is live is worked out in `custom_components/heatpump_optimizer/inputs.py` (`record_secondary`). The weather feed's object should take over both, so each keeps one owner. Carry: R13-SEAM-FEEDS
