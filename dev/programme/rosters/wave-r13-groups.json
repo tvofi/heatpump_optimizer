@@ -4269,7 +4269,7 @@
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
     "commit": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
     "last_step": null,
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: writes and releases are not asserted, no nightly shards, no feature-off arm over the set, carries 1 and 2.",
+    "next_step": "built 1ade50c94c74; first review queued",
     "pr": 4967,
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
    },
@@ -6166,7 +6166,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes 12be81e8de5e; repair running as fix-r13-measures-honest-d",
+    "next_step": "repaired a984a235195c; delta review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6793,7 +6793,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built 6eecee9d5dbf; final review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6857,7 +6857,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "frozen at 7da4cef51c13, in final review",
+    "next_step": "repaired e33cc307cab8; fresh review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7108,7 +7108,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes 4e684befd1fe; repair running as fix-r13-solve-record-d",
+    "next_step": "repaired 393ba9020ca8; delta review queued, then into the chain",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-SEAM-SPEED): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7345,7 +7345,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design sent back on commit 2 alone; design-r13-seam-objective-2",
+    "next_step": "design round 2 8c7c8e091283; design review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-HOT-WATER-STEP, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7465,7 +7465,7 @@
     "branch": "handoff-wip/r13-hotfix-freq-split",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "repaired 98087544f159 on main 463533c559bf; review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7531,7 +7531,7 @@
     "branch": "handoff-wip/r13-write-door",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired, frozen at 96c6c4320ebd; delta review running",
+    "next_step": "delta review: two points, one cause, repair tried by the reviewer; being taken over",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7630,7 +7630,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 9e4fa3f13fad; delta review running",
+    "next_step": "approved 9e4fa3f13fad; merges after the write door",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7717,7 +7717,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "build started on hold ledger + freq split, handoff-wip/r13-step-pass",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8300,7 +8300,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design round 2 running: rows of the timed wish (design-r13-thermostat-2)",
+    "next_step": "design round 2 5c97037d8dc6; design review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-NZONE-FULL-MODEL, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8427,7 +8427,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes 3facc7a1c2a6, two points; repair running as fix-r13-cop-learner-d",
+    "next_step": "repaired e48c4505efe2; delta review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-KERNEL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8510,7 +8510,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 03f78fe6c094; delta review running",
+    "next_step": "code approved in substance; one false sentence and the join with main left",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11944,7 +11944,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "third review: one blocking point; re-cut running as design-r13-nzone-bare-valves-4 with limits +5 C and +2 C",
+    "next_step": "design approved 3285ed1a4c65, limits ruled by the owner (row B, 7 days ahead); build starts on the room law head",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-SEAM-HOLD-LEDGER, R13-SAFE-STOP, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-NZONE-PUBLISH, R13-PAUSE, R13-NZONE-ACTUATION, R13-NZONE-FORM): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11972,7 +11972,8 @@
    "carry": [
     "Night findings of 2 January for this group (R13-NZONE-BARE-VALVES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Rule B5 counts from the last change of a room's value, but inputs.state_age reads last_reported, so a thermometer frozen for 26 h that still reports is one minute old there. Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md.\n- Rule C6 needs a tolerance for a valve position: 50 % reads back as 51 on a device with 99 steps and would stand as a person's move until the next day or night boundary (13.8 C after 16 h at -25 C, door shut). Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md.\n- The valve test should also show that the relay's timer starts again at each repeated order, or the valve moves every time the timer runs out (not measured). Source: probe/pre-t-review-design-r13-nzone-bare-valves@8020af479a RESULT.md.",
     "Owner, 2 January 2027: \"No, instead you may implement with the clear warning, and that no more than 50% of the radiators may be closed until it is proven. Other valves may go down to 25%.\" and \"Cold rooms: yes, 50% in very cold weather\". It replaces the 75 % and the proof-first rule of the note at fe6d9c1fa2f0; the fixer builds from design/r13-nzone-bare-valves-3 once it is approved.",
-    "Owner, 2 January 2027, on the limits for bare valves: \"Change to 15: ok fair enough, I thought it applied generally. Stricter limits in extreme cold weather is ok.\" So 50 % of the radiators and 25 % opening are the general limits; in extreme cold the design sets stricter ones where its failure table needs them."
+    "Owner, 2 January 2027, on the limits for bare valves: \"Change to 15: ok fair enough, I thought it applied generally. Stricter limits in extreme cold weather is ok.\" So 50 % of the radiators and 25 % opening are the general limits; in extreme cold the design sets stricter ones where its failure table needs them.",
+    "Ruled by the owner on 2 January: row \"7 days ahead\" of table 2 in refs/heads/probe/pre-t-review-design-r13-nzone-bare-valves-4 RESULT.md, on the approved design 3285ed1a4c65599915e46b0265ed339fcda7f661 (refs/heads/design/r13-nzone-bare-valves-3). An unproven open-or-shut valve is lowered only from +5 C outdoors, an unproven position valve or floor actuator stands under 75 % only from +2 C, each by the reading and by the coldest hour of the next 7 days of the forecast; a shorter or stale forecast, or none, counts as cold. This replaces the design's 24 hours and its sentence at design.md:147. A valve proven to open by itself is free of both. The two limits and the seven days stand in one named place. The code asks for hourly rows only today: take daily rows where the weather entity gives them, one reader for both. With it: items rbv-ahead, rbv-words-frost, rbv-words-numbers, rbv-words-forecast, rbv-turn-test of that review; the words take the figures of the chosen row (under 5 C in 14 days: 2.1 % shut, 4.5 % at 25 %; 6.8 and 11.2 % with a forecast 3 K too warm), and a test ties words to limits. Null control: homes without bare valves the same to the last bit."
    ],
    "architect_note": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.",
    "brief": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it."
