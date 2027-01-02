@@ -555,7 +555,7 @@ def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool, rec: Any = None)
     """The space level a heating step's flow set-point maps (:func:`_flow_target`), kW.
 
     The experiment's commanded power (:func:`_experiment_kw`); under a boost
-    with a ceiling to write (``boosted``), the band's top, which is what
+    (``boosted``), the band's top, which is what
     ``boost.overlay`` serves (R10-HOTFIX-BOOST-FLOW-CEILING); else the plan
     step's.
     """
@@ -730,8 +730,8 @@ def _boost_ceiling_c(inp: ArbiterInputs) -> float | None:
 
     The entity's own maximum (tvofi, 2026-11-13: "set at the maximum value"), capped by a heating ceiling (``flow_heat_c``)
     set to anything but its default: a stored default cannot be told from no setting, and an untouched options page must
-    change nothing. The high limit caps the boost where it is written (:func:`_map_inputs`). ``None``, and the boost follows
-    the planned level, where the maximum does not read, sits at or below the gate or above :data:`~.const.FLOW_HEAT_C_MAX`.
+    change nothing. The high limit caps the boost where it is written (:func:`_map_inputs`). ``None``, and the boost writes
+    the target of the band's top, where the maximum does not read, sits at or below the gate or above :data:`~.const.FLOW_HEAT_C_MAX`.
     """
     entity = _entities(inp.config)["space_setpoint"]
     high = setpoint_range_c(inp.hass, entity)[1] if entity else None

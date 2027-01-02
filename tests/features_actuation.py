@@ -11490,6 +11490,21 @@ R.check(
     _tw_in_off == ((True, "off", False, 0.0, []), (True, False, True, "boost"), [(False, True), (True, False)], []), f"{_tw_in_off}")
 
 
+async def _tw_hot(high):
+    """The level a pass maps for a boost of the rooms, and for the plan's own step, kW, where the flow's entity goes to ``high``."""
+    r = _TwRig()
+    r.pump["number.flow"] = ("35", {"min": 20, "max": high, "step": 1})
+    await r.start()
+    await r.go(30)
+    inp = r.c.arbiter_inputs()
+    return [round(_ca_pa._map_inputs(inp, r.now, boosted)[0], 2) for boosted in (True, False)], _ca_pa._band_kw(inp)[1]
+
+
+_tw_top = {high: _tw_run(_tw_hot, high) for high in (55, 75)}
+R.check("#5102: a boost maps the pump's whole power where the entity's maximum is above what may be written, as below it; null: the plan's step is its own",
+        all(got[0][0] == got[1] > got[0][1] for got in _tw_top.values()), f"{_tw_top}")
+
+
 # -- one end for two, over a restart, and a mode that is not the one chosen --------------------------
 async def _tw_equal(first):
     """A boost of hot water and an Away with one end, pressed in either order: minutes past it in which either still stands."""
