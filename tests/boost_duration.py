@@ -1126,6 +1126,37 @@ def _wish_edges() -> None:
     R.check("a press is laid on the plan in hand at once, and on one let go; where a plan is owed, or none is there, a cycle is asked for",
             applied == {"a plan in hand": ["actuated", "shown"], "none yet": ["cycle"], "owed": ["cycle"], "let go": ["actuated", "shown"], "unloading": ["cycle"]}, f"{applied}")
 
+    COORD, by_mode, sent, space = coord_mod.HeatPumpOptimizerCoordinator, {}, coord_mod.circulation.command, coord_mod._space_pump_to_drive
+    for mode in ("auto", "comfort", "off"):
+        c, did = _WCoord(), []
+        c.mode, c.plan_mode, c.last_update_success, c._plan_is_stale = "auto", mode, True, lambda: False  # Auto is chosen; a wish or an empty house runs ``mode``
+
+        def noted(what, did=did):
+            async def note(*_a, **_k):
+                did.append(what)
+            return note
+        c.async_run_optimization, c.async_refresh = noted("solve"), noted("refresh")
+        _run(solve_gate.async_optimize_now(c))
+        c._manual_override, c._sysid = SimpleNamespace(state_at=lambda _at, mode: mode), SimpleNamespace(active=False)
+        c._thermal_params = SimpleNamespace(dhw_enabled=False, dhw_windows_active=False)
+        c._config = SimpleNamespace(vvc_pump_entity="switch.vvc", vvc_lead_minutes=0, holiday_calendar_entity=None, space_circulation_pump_entity=None)
+        coord_mod.circulation.command, coord_mod._space_pump_to_drive = noted("loop"), lambda _c: None
+        try:
+            _run(COORD._async_drive_pumps(c))
+        finally:
+            coord_mod.circulation.command, coord_mod._space_pump_to_drive = sent, space
+        for what, call in (("promises", lambda c=c: COORD._file_lead_predictions(c, None, NOW)), ("next", lambda c=c: COORD._predicted_next_room_temp(c))):
+            try:
+                did.append((what, call()))
+            except AttributeError:  # past the mode's gate, at what this stand-in has not got
+                did.append((what, "reads the plan"))
+        by_mode[mode] = COORD._manual_plan_state(c), did
+    read, none = "reads the plan", None
+    R.check("with Auto chosen and another mode running, every reader asks what runs: the plan asked for now, the promises filed, the next room, the loop pump, the manual plan",
+            by_mode == {"auto": ("auto", ["refresh", "loop", ("promises", read), ("next", read)]),
+                        "comfort": ("comfort", ["solve", "refresh", "loop", ("promises", none), ("next", none)]),
+                        "off": ("off", ["solve", "refresh", ("promises", none), ("next", none)])}, f"{by_mode}")
+
 
 def main() -> int:
     for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
