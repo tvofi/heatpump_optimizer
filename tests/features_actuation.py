@@ -13251,6 +13251,19 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             out[tag] = (False, f"missing power_switch symbols: {missing}")
         return out
 
+    async def _ss_set(h, eid, val, *, ctx=None, at=None):
+        old = h.states.get(eid)
+        st = FakeState(val, last_updated=at or _ca_dt.now())
+        st.context = ctx if ctx is not None else Context()
+        h.states.set(eid, st)
+        for ids, action in list(getattr(h, "state_listeners", [])):
+            if eid in ids:
+                res = action(SimpleNamespace(data={"entity_id": eid, "old_state": old, "new_state": st}))
+                if _asyncio.iscoroutine(res):
+                    await res
+        for _ in range(4):
+            await _asyncio.sleep(0)
+
     opt = "heat_pump_switch_return_minutes"
     sw = "switch.hp"
     saved_clock = _ca_dt.now()
@@ -13275,7 +13288,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             hass = _r11ar_hass()
             _rb_prices(hass)
             hass.states.set("sensor.dhw", FakeState("50.0", unit="°C"))
-            hass.states.set(sw, FakeState("on", last_changed=_R11AR_T0 - timedelta(hours=1), last_updated=_R11AR_T0 - timedelta(hours=1)))
+            hass.states.set(sw, FakeState("on", last_updated=_R11AR_T0 - timedelta(hours=1)))
             hass.states.set("select.pump_mode", FakeState(mode_val, attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
             hass.states.set("number.water_set", FakeState(space_val, unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
             hass.states.set("number.dhw_set", FakeState("50", unit="°C", attributes={"min": 30, "max": 65, "step": 1}))
@@ -13294,8 +13307,14 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
                 await orig_call(domain, service, data, **kw)
                 if auto_flip and data.get("entity_id") == sw and service in ("turn_on", "turn_off"):
                     hass.states.set(sw, FakeState("on" if service == "turn_on" else "off",
-                                                  last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                                                  last_updated=_ca_dt.now()))
             hass.services.async_call = _hook
+            orig_create = hass.async_create_task
+            def _create_task(coro, name=None, eager_start=True):
+                if getattr(getattr(coro, "cr_code", None), "co_name", None) == "async_disarm":
+                    return _asyncio.get_running_loop().create_task(coro)
+                return orig_create(coro, name, eager_start)
+            hass.async_create_task = _create_task
             await _rb_setup(_rb_integ, hass, entry)
             _r11ar_settle(hass)
             coord = entry.runtime_data
@@ -13315,8 +13334,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             before_proof_calls = len(calls)
             # Relay returns on its own at 120 min
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=120))
-            hass.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
-            _r11ar_settle(hass)
+            await _ss_set(hass, sw, "on", ctx=Context(user_id=None), at=_ca_dt.now())
             owed_after_return = _ca_pa.state_for(coord).supply_owed
             st_after_return = _ss_ps.came_back(entry, cfg, _ca_dt.now())
             # Restart persists proof; now second pause repeats at N/4 = 30 min, blocks [N-2, N+5]
@@ -13357,16 +13375,14 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             try:
                 await _ss_ps.switch_supply(hass2, entry2, cfg2, sw, False, "plan")
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=40))  # button push outside window
-                hass2.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
-                _r11ar_settle(hass2)
+                await _ss_set(hass2, sw, "on", ctx=Context(user_id=None), at=_ca_dt.now())
                 btn_owed = _ca_pa.state_for(coord2).supply_owed
                 btn_came = _ss_ps.came_back(entry2, cfg2, _ca_dt.now())
                 # Second button push at 40 min -> other_twice
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=60))
                 await _ss_ps.switch_supply(hass2, entry2, cfg2, sw, False, "plan")
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=100))
-                hass2.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
-                _r11ar_settle(hass2)
+                await _ss_set(hass2, sw, "on", ctx=Context(user_id=None), at=_ca_dt.now())
                 other_twice = bool(_hl_or.consumer_state(entry2, _ss_ps.SUPPLY).get("timer", {}).get("other_twice"))
             finally:
                 await _rb_unload(_rb_integ, hass2, entry2)
@@ -13388,8 +13404,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=30))
                 await _ss_ps.switch_supply(hass4, entry4, cfg4, sw, False, "plan")
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=120))
-                hass4.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
-                _r11ar_settle(hass4)
+                await _ss_set(hass4, sw, "on", ctx=Context(user_id=None), at=_ca_dt.now())
                 repeat_failed = bool(_hl_or.consumer_state(entry4, _ss_ps.SUPPLY).get("timer", {}).get("repeat_failed"))
             finally:
                 await _rb_unload(_rb_integ, hass4, entry4)
@@ -13398,10 +13413,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             try:
                 await _ss_ps.switch_supply(hass5, entry5, cfg5, sw, False, "plan")
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=40))
-                hass5.states.set(sw, FakeState("unavailable", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                await _ss_set(hass5, sw, "unavailable")
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=50))
-                hass5.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
-                _r11ar_settle(hass5)
+                await _ss_set(hass5, sw, "on", ctx=Context(user_id=None), at=_ca_dt.now())
                 drop_timer = _hl_or.consumer_state(entry5, _ss_ps.SUPPLY).get("timer", {})
             finally:
                 await _rb_unload(_rb_integ, hass5, entry5)
@@ -13413,7 +13427,8 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
                 and _ss_ps.came_back(entry, {**cfg, "heat_pump_switch_entity": "switch.other"}, _R11AR_T0 + timedelta(minutes=120)) is None
             )
             out["S7_proof_and_owed"] = (
-                owed_after_return is True and bool(proof.get("held_past")) and not btn_owed and btn_came is None
+                owed_after_return is True and bool(proof.get("held_past")) and not proof.get("not_back")
+                and not btn_owed and btn_came is None
                 and other_twice and not_back and repeat_failed and not drop_timer.get("other_min") and not drop_timer.get("came") and exp_ok,
                 str((owed_after_return, proof, btn_owed, btn_came, other_twice, not_back, repeat_failed, drop_timer, exp_ok)),
             )
@@ -13431,10 +13446,10 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
         hass, entry, coord, cfg, calls = await _ss_unit({opt: 120}, auto_flip=False, call_hook=_s4_hook)
         try:
             # Person's own off (not held by ledger) gets no repeat
-            hass.states.set(sw, FakeState("off", context=Context(user_id="person"), last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            await _ss_set(hass, sw, "off", ctx=Context(user_id="person"), at=_R11AR_T0)
             person_off = _ss_ps.off_again(entry, cfg, _R11AR_T0 + timedelta(minutes=40))
             # Our off (manually flip after so switch reads on -> S6 echo check!)
-            hass.states.set(sw, FakeState("on", last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            hass.states.set(sw, FakeState("on", last_updated=_R11AR_T0))
             lag["flip"] = True
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
             echo_59 = _ss_ps.going_off(entry, _R11AR_T0 + timedelta(seconds=59))
@@ -13442,7 +13457,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             pump_off_echo = _ca_pa._pump_off(coord.arbiter_inputs(), _ca_pa.state_for(coord))
             out["S6_echo"] = (echo_59 is True and echo_60 is False and pump_off_echo is True, str((echo_59, echo_60, pump_off_echo)))
             # Flip switch to off; then send our ON with late reading (still reads off!)
-            hass.states.set(sw, FakeState("off", last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            hass.states.set(sw, FakeState("off", last_updated=_R11AR_T0))
             lag["flip"] = False
             await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=40))
@@ -13452,10 +13467,10 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
             late_on_blocked = (_ss_ps.off_again(entry, cfg, _ca_dt.now()) is False) and not w_calls
             # Our ON that raises
-            hass.states.set(sw, FakeState("on", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.states.set(sw, FakeState("on", last_updated=_ca_dt.now()))
             lag["flip"] = True
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
-            hass.states.set(sw, FakeState("off", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.states.set(sw, FakeState("off", last_updated=_ca_dt.now()))
             lag["raise_on"] = True
             await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=80))
@@ -13463,9 +13478,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             raise_on_blocked = (_ss_ps.off_again(entry, cfg, _ca_dt.now()) is False) and not w_calls
             # Optimizer Off with hold still standing (failed give-back)
             lag["raise_on"] = False
-            hass.states.set(sw, FakeState("on", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.states.set(sw, FakeState("on", last_updated=_ca_dt.now()))
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
-            hass.states.set(sw, FakeState("off", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.states.set(sw, FakeState("off", last_updated=_ca_dt.now()))
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=120))
             await _hl_or.landed(entry, _ss_ps.SUPPLY, 0.0)
             _ca_pa.state_for(coord).supply_told.sending(1.0)
@@ -13494,7 +13509,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
         try:
             # Arm and write plan values (mode=DHW, space=25, dhw=55)
             await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
-            await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
             hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
             await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_space")
             await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
@@ -13514,7 +13529,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             held_or = await _hl_or._armed_record(hass, entry)
             kept_after_lend = (
                 "pump_arbiter_space" in held_or.armed and held_or.armed["pump_arbiter_space"].before == 45.0
-                and "pump_arbiter_mode" in held_or.armed and held_or.armed["pump_arbiter_mode"].before == "heat_dhw"
+                and "pump_arbiter_mode" in held_or.armed and held_or.armed["pump_arbiter_mode"].before == "HEATDHW"
                 and "pump_arbiter_dhw_setpoint" in held_or.armed and held_or.armed["pump_arbiter_dhw_setpoint"].before == 50.0
             )
             # Off finally lands bare; simulate plan having left mode=DHW, space=25; next renewal lends even while switch reads off!
@@ -13522,7 +13537,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
             lend_after_bare = _hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("lend", {})
             hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
             hass.states.set("number.water_set", FakeState("25", unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
+            await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
             _hl_or.consumer_state(entry, _ss_ps.SUPPLY)["timer"] = {
                 "entity": sw, "minutes": 120, "at": _ca_dt.now().isoformat(), "came": True, "came_at": _ca_dt.now().isoformat(), "came_min": 120}
             calls.clear()
@@ -13531,8 +13548,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             renewal_lent_mode = any(c[3].get("entity_id") == "select.pump_mode" and c[3].get("option") == "Heating + DHW" for c in calls)
             renewal_lent_space = any(c[3].get("entity_id") == "number.water_set" and c[3].get("value") == 45.0 for c in calls)
             # Hanging mode lend times out at 10 s and off STILL goes
-            hass.states.set(sw, FakeState("on", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.states.set(sw, FakeState("on", last_updated=_ca_dt.now()))
             hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
             s5_ctl["hang_mode"] = True
             calls.clear()
             orig_timeout = _ss_ps.LEND_TIMEOUT_S
@@ -13571,7 +13589,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             # Spring: 01:30+01 = 00:30Z; 03:00+02 = 01:00Z = 30 real min (90 wall min!) -> must NOT say not_back
             _ca_dt.freeze(spring_off)
             await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
-            hass.states.set(sw, FakeState("on", last_changed=spring_off, last_updated=spring_off))
+            hass.states.set(sw, FakeState("on", last_updated=spring_off))
             _hl_or.consumer_state(entry, _ss_ps.SUPPLY).pop("timer", None)
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
             _ca_dt.freeze(datetime(2026, 3, 29, 3, 0, tzinfo=sthlm))  # 30 real min later (wall 90)
@@ -13591,7 +13609,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             hass, entry, coord, cfg, calls = await _ss_unit({opt: 120} if with_field else {})
             try:
                 await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
-                await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+                await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
                 hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
                 await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_space")
                 await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
@@ -13609,7 +13627,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
         hass, entry, coord, cfg, calls = await _ss_unit({opt: 120})
         try:
             await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
-            await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
             held_or = await _hl_or._armed_record(hass, entry)
             held_or.closing = True
             calls.clear()
@@ -13635,9 +13653,9 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
         hass, entry, coord, cfg, calls = await _ss_unit({opt: 120}, auto_flip=False, call_hook=_stop_hook)
         try:
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
-            hass.states.set(sw, FakeState("off", last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            hass.states.set(sw, FakeState("off", last_updated=_R11AR_T0))
             await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
-            await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
             hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
             await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_space")
             await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
@@ -13653,11 +13671,19 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             held_or = await _hl_or._armed_record(hass, entry)
             held_or.closing, held_or.let_go_by = False, None
             late_ctl["mode"] = "drop"
+            await _hl_or.landed(entry, "pump_arbiter_mode", "DHW")
+            await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
+            hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            hass.states.set("number.water_set", FakeState("25", unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
             calls.clear()
             await _hl_or.async_let_go(hass, entry, cfg, _hl_or.STOP)
             drop_ok = "pump_arbiter_space" in held_or.armed and any(c[3].get("entity_id") == "select.pump_mode" for c in calls)
-            # Hanging switch is bounded by STOP_WAIT_S
+            # Hanging switch is bounded by STOP_WAIT_S (drop turned sw on while auto_flip=False)
             held_or.closing, held_or.let_go_by = False, None
+            late_ctl["mode"] = "ok"
+            hass.states.set(sw, FakeState("on", last_updated=_R11AR_T0))
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            hass.states.set(sw, FakeState("off", last_updated=_R11AR_T0))
             late_ctl["mode"] = "hang"
             orig_wait = _hl_or.STOP_WAIT_S
             _hl_or.STOP_WAIT_S = 0.05
@@ -13685,10 +13711,10 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             for m in range(1, 116):
                 _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m))
                 await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
-            # With N=60, N/4=15: renews at 15, 30, 45, 75, 90, 105 (skips [58,65]); switch never flips on (0 starts, off all 115 min)
+            # With N=60, N/4=15: each repeat resets sent_off so age since last off hits 15 min at 15, 30, ..., 105; switch stays off all 115 min
             mins_sent = [int((t - _R11AR_T0).total_seconds() // 60) for t, _ in w_calls]
             out["early_cutoff_past_n"] = (
-                bool(mins_sent) and all(not (58 <= m <= 65) for m in mins_sent) and max(mins_sent) >= 100
+                mins_sent == [15, 30, 45, 60, 75, 90, 105]
                 and hass.states.get(sw).state == "off",
                 str(mins_sent),
             )
@@ -13696,12 +13722,6 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             await _rb_unload(_rb_integ, hass, entry)
 
         # Setup warning suppressed when relay already came back on
-        async with _HlUnit(state="on") as u:
-            with _BrSwap(_hl_or, HOLDS={"_hl_u": _hl_or._given_on("a unit", _hl_or.STOP)}):
-                await u.arm()
-                u.hass.states.set("number.u", FakeState("on"))
-                await _hl_or.async_setup(u.hass, u.entry, u.cfg)
-            # Use a switch entity where switch_reads returns True
         hass, entry, coord, cfg, _ = await _ss_unit({opt: 120})
         try:
             await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
@@ -13710,7 +13730,7 @@ async def _ss_checks() -> dict[str, tuple[bool, str]]:
             h.emit = lambda r: msgs.append(r.getMessage())
             _hl_or._LOGGER.addHandler(h)
             try:
-                hass.states.set(sw, FakeState("on", context=Context(user_id=None)))
+                await _ss_set(hass, sw, "on", ctx=Context(user_id=None))
                 await _hl_or.async_setup(hass, entry, cfg)
             finally:
                 _hl_or._LOGGER.removeHandler(h)

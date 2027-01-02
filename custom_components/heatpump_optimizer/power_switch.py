@@ -55,6 +55,7 @@ class _SwitchState:
     ordered_on: bool = False
     bare_retry: bool = False
     needs_lend: bool = False
+    returned: bool = False
 
 
 _STATE: WeakKeyDictionary[Any, _SwitchState] = WeakKeyDictionary()
@@ -159,8 +160,11 @@ def _last_off(entry: HeatPumpOptimizerConfigEntry | None) -> datetime | None:
     if entry is None:
         return None
     st = _STATE.get(entry)
-    if st is not None and st.sent_off is not None:
-        return st.sent_off
+    if st is not None:
+        if st.sent_off is not None:
+            return st.sent_off
+        if st.returned:
+            return None
     hold = off_restore.held_for(entry, SUPPLY)
     return None if hold is None else hold.last_off
 
@@ -205,7 +209,7 @@ def came_on(config: Any, entry: HeatPumpOptimizerConfigEntry, dropout: bool = Fa
     """The held switch came on without an order or a person: prove the timer, or note a wrong return (S7)."""
     st = _state(entry)
     sent = st.sent_off if st.sent_off is not None else _last_off(entry)
-    st.sent_off = None
+    st.sent_off, st.returned = None, True
     pause_start, repeats = st.pause_start, st.repeats
     st.pause_start, st.repeats = None, 0
     time, now = limit(config), dt_util.now()
@@ -348,7 +352,7 @@ def _note_sending(st: _SwitchState, on: bool) -> None:
     st.ordered_on = on
     if on:
         st.sent_off, st.pause_start, st.repeats = None, None, 0
-        st.bare_retry = st.needs_lend = False
+        st.bare_retry = st.needs_lend = st.returned = False
 
 
 async def _note_landed(
@@ -362,7 +366,7 @@ async def _note_landed(
         duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     if not on and has_limit:
         now = dt_util.now()
-        st.sent_off, st.bare_retry = now, False
+        st.sent_off, st.bare_retry, st.returned = now, False, False
         st.repeats = st.repeats + 1 if repeat else 0
         st.pause_start = st.pause_start or now if repeat else now
         if bare_retry:
