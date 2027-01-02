@@ -13432,7 +13432,7 @@ R.check(
 R.section("R13-SEAM-SOLVE-RECORD: one objective row, one record of a plan")
 # #5348: every pair of emitters, one plan through both forms of the objective. Null: the pairs without a slab upstairs.
 _sr_gap, _sr_slab = {}, {}
-for _sr_up, _sr_low in ((u, w) for u in ("radiator", "floor") for w in ("radiator", "floor")):
+for _sr_up, _sr_low in ((u, w) for u in ("radiators", "floor") for w in ("radiators", "floor")):
     _sr_opt = _DspOpt(_DspTM(_DspTP.from_config(_un_house(two_zone=True, dhw=False, upper_floor_emitter=_sr_up, lower_floor_emitter=_sr_low))),
                       _DspCfg(horizon_hours=4, time_step_minutes=15))
     _sr_seen, _sr_real = [], _sr_opt._solve_objectives
@@ -13449,7 +13449,7 @@ R.check("a plan costs the same alone and as a row of a batch, whatever heats eit
         set(_sr_gap.values()) == {0.0}, repr(_sr_gap))
 R.check("heat left in an upper slab beside a lower one lowers the objective; without one upstairs its track is not read",
         _sr_slab["floor", "floor"][1] < _sr_slab["floor", "floor"][0] - 1.0
-        and all(_sr_slab["radiator", low][0] == _sr_slab["radiator", low][1] for low in ("radiator", "floor")), repr(_sr_slab))
+        and all(_sr_slab["radiators", low][0] == _sr_slab["radiators", low][1] for low in ("radiators", "floor")), repr(_sr_slab))
 
 
 # #5259: peaks billed on several days, one day above three of a tie. A descent has a slope at the tie, whatever stands above it; plans are

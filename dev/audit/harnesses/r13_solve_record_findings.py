@@ -132,8 +132,8 @@ def fd_down(om, tariff):
 def upper_slab_gap(om, tm):
     """Pair of emitters -> the scalar objective less the batch's row, on one plan."""
     gaps = {}
-    for upper in ("radiator", "floor"):
-        for lower in ("radiator", "floor"):
+    for upper in ("radiators", "floor"):
+        for lower in ("radiators", "floor"):
             opt = house(tm, om, two_zone_mode="on", upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10,
                         lower_floor_heat_loss=0.09, upper_floor_emitter=upper, lower_floor_emitter=lower)
             real, seen = opt._solve_objectives, []

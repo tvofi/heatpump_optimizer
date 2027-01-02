@@ -62,7 +62,7 @@ def cases(steps):
     for dhw in (False, True):
         yield f"three groups, {'dhw' if dhw else 'no dhw'}", built(False, 0.0, "none", dhw, groups=3), money, {}
     plain = [(f"{2 if z else 1} zone {'dhw' if d else 'no dhw'}", z, d) for z in (False, True) for d in (False, True)]
-    for upper, lower, dhw in itertools.product(("radiator", "floor"), ("radiator", "floor"), (False, True)):
+    for upper, lower, dhw in itertools.product(("radiators", "floor"), ("radiators", "floor"), (False, True)):
         for valve in ("none", "manual"):
             yield (f"emitters {upper}/{lower}, {valve}, {'dhw' if dhw else 'no dhw'}",
                    built(True, 500.0 if valve != "none" else 0.0, valve, dhw, upper_floor_emitter=upper, lower_floor_emitter=lower), money, {})
