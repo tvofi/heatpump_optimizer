@@ -15921,7 +15921,7 @@ _sg_run = _sg_entities(_sg_w)
 for _sg_e in _sg_run.values():
     _sg_asyncio.run(_sg_e.async_added_to_hass())
 _sg_told = _sg_run["binary_sensor.heat_pump_optimizer_input_problem"]
-_sg_codes = _sg_told.extra_state_attributes.get("waiting_for")
+_sg_codes = _sg_told.extra_state_attributes.get("waiting_for") or {}
 for _sg_f in [f for e in _sg_run.values() for f in e.on_remove]:
     _sg_f()
 R.check(
@@ -16038,7 +16038,6 @@ R.check(
     "#5141: the plan sensors then read 'no plan' with the house's settings still on them for the card, the climate shows no "
     "saving, the wood advice is unavailable, and Last Optimization carries the verdict and its limit",
     not _sg_all["sensor.heat_pump_optimizer_wood_burn_advisor"].available
-    and _sg_all["sensor.heat_pump_optimizer_indoor_temperature_predicted"]._missing() != "first_plan"
     and _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
     and _sg_attrs["active_now"] is bool(_sg_full["space_plan"]["active_now"])
     and _sg_attrs["total_cost"] is None and "why_now" not in _sg_attrs and "floor_breach_c" not in _sg_attrs
@@ -16046,6 +16045,32 @@ R.check(
     and [_sg_climate[k] for k in ("predicted_savings", "savings_percentage", "dhw_heating_cost", "pre_heat_urgency")] == [None] * 4
     and _sg_last == {"plan_stale": True, "plan_stale_limit_minutes": 90.0},
     f"{_sg_space.native_value!r} {_sg_last} missing={[k for k in _sg_kept if _sg_attrs.get(k) is None]}",
+)
+_sg_room = _sg_all["sensor.heat_pump_optimizer_indoor_temperature_predicted"]
+_sg_solved._mode, _sg_mode = "off", _sg_solved._mode
+_sg_room_off = _sg_room._missing()
+_sg_solved._mode = _sg_mode
+R.check(
+    "#5141: the predicted room says in Off that the plan is not what runs the house, however old it is; null: with a "
+    "plan that runs it but is too old it waits for a new one",
+    (_sg_room_off, _sg_room._missing()) == ("plan_not_in_control", "new_plan"), f"{_sg_room_off} {_sg_room._missing()}",
+)
+_sg_source = {"enabled": True, "cheaper": True, "planned_source_kwh": 4.0}
+_sg_sources = [_sg_entity.in_force({"optimization_status": "optimal", "plan_stale": stale,
+                                    "hybrid_source": {**_sg_source, "status": status}})["hybrid_source"]
+               for stale, status in ((True, "active"), (True, "refused"), (False, "active"))]
+R.check(
+    "#5141: a second heat source is not active on a plan that is too old; null: another status stays, and a plan in "
+    "force keeps all of it",
+    _sg_sources == [{"enabled": True, "status": "standby"}, {"enabled": True, "status": "refused"},
+                    {**_sg_source, "status": "active"}],
+    f"{_sg_sources}",
+)
+_sg_none = _sg_published({**_sg_bare, "plan_stale": False})
+R.check(
+    "#5141: with no plan made since the start, as after a restart in Off, the plan's sensors are unavailable too",
+    not any(_sg_none[f"sensor.heat_pump_optimizer_{k}"][0] for k in
+            ("dhw_heating_cost", "cost_predicted", "optimization_schedule_steps", "predictive_optimization_insight")),
 )
 _sg_published({**_sg_full, "plan_stale": False})
 R.check(
