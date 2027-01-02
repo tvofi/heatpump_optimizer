@@ -2368,7 +2368,7 @@ jobs:
                 SINCE=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || echo "$SINCE")
               fi ;;
           esac
-          if [ -z "$SINCE" ]; then SINCE=$(git rev-list --max-parents=0 HEAD | tail -1); fi
+          if [ -z "$SINCE" ]; then SINCE=$(set -o pipefail; git rev-list --max-parents=0 HEAD | tail -1); fi
           echo "since=$SINCE" >> "$GITHUB_OUTPUT"
           echo "report=$REPORT" >> "$GITHUB_OUTPUT"
           echo "weekly=$WEEKLY" >> "$GITHUB_OUTPUT"
