@@ -41,3 +41,5 @@ tests/env_drift.py	0	ok    winter_single_no_dhw is byte-identical to 4a56951fdb7
 tests/features.py	1	1 of 6456 FEATURE CHECKS FAILED	7617	hpo-burst
 tests/boost_drift_replay.py	0	ALL 46 BOOST DRIFT CHECKS PASSED	1032	hpo-burst
 tests/optimality.py	0	ALL 116 OPTIMALITY CHECKS PASSED	1056	hpo-burst
+tests/features_plan.py	0	ALL 709 FEATURE CHECKS (PLAN SEAM) PASSED	5932	hpo-burst
+tests/stress.py	0	ALL 139 STRESS CHECKS PASSED	1853	hpo-burst
