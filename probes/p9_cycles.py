@@ -1,8 +1,11 @@
 """Half-hour cycles of the real coordinator for many kinds of house, a restart in the middle: all it publishes, keeps and learns.
 
     python3 p9_cycles.py <tree> <out.jsonl> [part of a name]      then   python3 p9_cycles.py compare <base.jsonl> <head.jsonl>
+    ... --save stores.json    at the end every learner gets a learned value and the tree writes its own stores
+    ... --open stores.json    the first start finds those stores: an update, where another tree wrote them
 
-The rooms cool, the pump draws every other half hour, the tank (where one is read) cools. Group: r13-one-engine-end."""
+The rooms cool, the switch follows the plan's commands and the meter the switch, the tank (where one is read) cools, a reading goes missing now and then.
+Group: r13-one-engine-end."""
 import asyncio
 import importlib
 import json
@@ -47,19 +50,22 @@ if sys.argv[1] == "compare":
 from lib import use  # noqa: E402
 
 tree, out = sys.argv[1:3]
-pick = sys.argv[3] if len(sys.argv) > 3 else ""
+options = {name: sys.argv[sys.argv.index(name) + 1] for name in ("--save", "--open") if name in sys.argv}
+pick = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else ""
 label = use(tree)
 logging.disable(logging.CRITICAL)
-from harness import EndedTask, FakeEntry, FakeHass, FakeState  # noqa: E402
+from harness import EndedTask, FakeEntry, FakeHass, FakeState, learners_of  # noqa: E402
 from homeassistant.helpers import storage  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 import heatpump_optimizer as integration  # noqa: E402
 from heatpump_optimizer import coordinator as cm, zone_answers as za  # noqa: E402
-from heatpump_optimizer.thermal_learning import learners_of  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
 
-START = datetime(2026, 1, 15, 20, 0, tzinfo=timezone.utc)
+START = datetime(2026, 1, 15, 20, 0, tzinfo=timezone.utc) + timedelta(hours=4) * ("--open" in options)
+FOUND, KEPT = json.load(open(options["--open"])) if "--open" in options else {}, {}
+SHELVES = [n for n in vars(storage) if n.startswith("_") and n.isupper() and isinstance(vars(storage)[n], dict)]
 CYCLES, RESTART = 7, 4
+LOST = {("sensor.low", 2), ("sensor.b", 3), ("sensor.b", 4), ("sensor.tank", 5)}  # a reading that is missing at a cycle
 ROOMS = ["sensor.a", "sensor.b", "sensor.c"]
 A = za.ZoneAnswer
 TWO = {"two_zone_mode": "on", "upper_floor_heat_loss": 0.10, "lower_floor_heat_loss": 0.12}
@@ -89,6 +95,7 @@ HOUSES = {
     "1z editor floor+radiators": ({}, MIX), "1z editor floor+radiators+none": ({}, THREE), "1z editor radiators x3, own nights": ({}, OWN),
     "2f editor floor+radiators": ({**TWO, **LOW}, MIX), "2f editor floor+radiators+none": ({**TWO, **LOW}, THREE), "2f editor floors x2": ({**TWO, **LOW}, BOTH),
     "1z stated slab+direct": ({"zone_groups": stated("slab", "direct")}, None), "2f stated x3 one unheated": ({**TWO, "zone_groups": stated("direct", "slab", "none")}, None),
+    "1z editor floor+radiators, no indoor sensor": ({"indoor_temp_entity": None}, MIX), "2f editor floor+radiators, no indoor sensor": ({**TWO, **LOW, "indoor_temp_entity": None}, MIX),
     "1z stated, one unread": ({"zone_groups": [{k: v for k, v in g.items() if i < 1 or k not in ("sensor_entity", "rooms")} for i, g in enumerate(stated("slab", "direct"))]}, None),
 }
 TANKS = {
@@ -155,7 +162,9 @@ def shown(entities):
 
 
 def house(name, cfg):
-    storage._DISK.clear()
+    for shelf in SHELVES:
+        vars(storage)[shelf].clear()
+        vars(storage)[shelf].update(FOUND.get(name, {}).get(shelf, {}))
     hass = Hass()
     entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.room", "outdoor_temp_entity": "sensor.out",
                             "room_temperature_entities": ROOMS, "heat_pump_max_electrical_power": 3.0, "heat_pump_cop_nominal": 4.0, "heat_pump_power_entity": "sensor.power",
@@ -172,15 +181,17 @@ def house(name, cfg):
         coord._fetch_tibber_prices = coord._fetch_weather_forecast = coord._fetch_solar_forecast = nothing
         return coord, entities_of(hass, entry)
 
-    coord = entities = None
+    coord, entities, on, turned = None, None, True, START - timedelta(hours=10)
     for i in range(CYCLES):
         now = START + timedelta(minutes=30 * i)
         dt_util.freeze(now)
-        for entity, state, unit in (("sensor.room", 21.0 - 0.12 * i, "°C"), ("sensor.out", -3.0, "°C"), ("sensor.low", 20.4 - 0.1 * i, "°C"), ("sensor.a", 21.2 - 0.1 * i, "°C"),
-                                    ("sensor.b", 20.3 - 0.2 * i, "°C"), ("sensor.c", 12.0 + 0.05 * i, "°C"), ("sensor.tank", 31.0 - 1.1 * i, "°C"), ("sensor.power", 1.4 * (i % 2), "kW"),
-                                    ("sensor.dhw", 50.0 - 0.5 * i, "°C"), ("number.valve", 21.0, "°C"), ("switch.hp", "on", None)):
+        for entity, state, unit in (("sensor.room", 20.4 - 0.05 * i, "°C"), ("sensor.out", -3.0, "°C"), ("sensor.low", 20.1 - 0.05 * i, "°C"), ("sensor.a", 20.6 - 0.05 * i, "°C"),
+                                    ("sensor.b", 20.0 - 0.1 * i, "°C"), ("sensor.c", 12.0 + 0.05 * i, "°C"), ("sensor.tank", 31.0 - 1.1 * i, "°C"), ("sensor.power", 1.4 * (on and i > 0), "kW"),
+                                    ("sensor.dhw", 50.0 - 0.5 * i, "°C"), ("number.valve", 21.0, "°C")):
+            state = "unavailable" if (entity, i) in LOST else state
             hass.states.set(entity, FakeState(str(round(state, 3)) if isinstance(state, float) else state, last_updated=now, last_reported=now,
                                               attributes={"unit_of_measurement": unit} if unit else {}))
+        hass.states.set("switch.hp", FakeState("on" if on else "off", last_updated=turned, last_reported=now))
         if i in (0, RESTART):
             coord, entities = made()
         hour = now.replace(minute=0)
@@ -190,9 +201,20 @@ def house(name, cfg):
         data = asyncio.run(coord._async_update_data())
         coord.data = data
         coord.last_update_success = True
+        for call in hass.services.calls[before:]:
+            if call[0] == "switch" and call[1] in ("turn_on", "turn_off") and (call[1] == "turn_on") is not on:
+                on, turned = not on, now
         yield {"name": name, "cycle": i, "all": {
             "data": plain(data), "state": plain(coord._ctx._current_state), "calls": plain([(c[0], c[1], c[2]) for c in hass.services.calls[before:]]), "entities": shown(entities),
             "learners": json.loads(json.dumps(plain(learners_of(coord).payload()))), "disk": {k: json.loads(v) for k, v in storage._DISK.items()}}}
+    if "--save" in options:
+        held = learners_of(coord)
+        held._apply_house_scale(1.25)
+        held.house_heat_loss_samples = 300
+        for k, zone in enumerate(list(held.splits)):
+            held._apply_split(zone, held.splits[zone]._replace(ratio=(0.7, 1.35, 1.1)[k % 3], samples=200))
+        asyncio.run(held.async_save())
+        KEPT[name] = {shelf: dict(vars(storage)[shelf]) for shelf in SHELVES}
 
 
 worker = Worker()
@@ -208,18 +230,23 @@ with open(out, "w") as handle:
             if pick not in at:
                 continue
             cfg = {**tank, **extra, **({"dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw"} if wet else {"dhw_enabled": False, "dhw_tank_volume": 0.0})}
-            last = None
+            last, seen = None, []
             try:
                 if answers is not None:
-                    cfg["zone_groups"] = za.build_groups(answers, cfg, ThermalParameters.from_config(cfg))
+                    told = {"indoor_temp_entity": "sensor.room", "room_temperature_entities": ROOMS, "heat_pump_max_electrical_power": 3.0, "heat_pump_cop_nominal": 4.0, **cfg}
+                    cfg["zone_groups"] = za.build_groups(answers, told, ThermalParameters.from_config(told))
                 for row in house(at, cfg):
                     last = row
+                    seen.append((row["all"]["data"], row["all"]["state"]))
                     handle.write(json.dumps(row) + "\n")
                 handle.flush()
-                act = last["all"]["data"].get("current_action") or {}
-                print(label, at, "| status", last["all"]["data"].get("optimization_status"), "| power", act.get("power"), "| stores", len(last["all"]["disk"]), "|",
-                      {k: v for k, v in last["all"]["learners"].items() if "samples" in k and v}, "| calls", len(last["all"]["calls"]), flush=True)
+                print(label, at, "| status", last["all"]["data"].get("optimization_status"), "| stores", len(last["all"]["disk"]), "| first kW by cycle, tank",
+                      [(round(float((d.get("current_action") or {}).get("power") or 0.0), 2), round(float(s.get("buffer_tank_temperature") or 0.0), 1)) for d, s in seen], "|",
+                      {k: v for k, v in last["all"]["learners"].items() if "samples" in k and v}, "| frozen", last["all"]["data"].get("learner_freeze_reason"),
+                      "| scale", last["all"]["learners"].get("house_heat_loss_scale"), last["all"]["learners"].get("zone_loss_ratios") or last["all"]["learners"].get("lower_floor_loss_ratio"), flush=True)
             except Exception as err:  # noqa: BLE001 - a house that raises is a result
                 import traceback
                 print(label, at, "RAISED", type(err).__name__, err, traceback.format_exc().splitlines()[-3:], flush=True)
+if "--save" in options:
+    json.dump(KEPT, open(options["--save"], "w"))
 print("END", label)
