@@ -2233,7 +2233,8 @@
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4738. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: All 7 members are closed, but the class has no entry in bugclasses.json and no check on main keeps it out, so nothing can be planted. Carried and open: D9-s3-05, a lower retained-memory floor in tests/cycle_lane.py, which needs a reading with less noise than the leak. Left: register the class, or fold it into I1 or N-structure-blind, and decide on a check. The members were not re-measured here. Owner to cut: R13-GOV-INSTRUMENTS.",
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4733. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: 20 of 21 members closed, #4677 open (S, its own row). Not whole although closed, by this group's carries: the archscore halves of #4672 (D7-k1-9, D7-k1-11), #4683 (D7-k1-27) and #4685 (D7-k1-31), and D7-s1-06, a nested literal counted twice. The halves in tests/structure.py are built. These are carry text, not re-measured here. Owner to cut: R13-ARCHSCORE-COUNTERS.",
     "Night findings of 2 January for this group (R12-CLASS-CLOSE-GOV). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The delivery-status check with required rows exits 0 when git cannot be read. Source: the lead's wake notes of 2 January, probe/pre-t-par-b-text-tests-1@acb97e8ba80 RESULT.md.\n- A self-test that loses its verdict stays green, seven steps read only the exit status, and a tool with no self-test passes the refusal rule. Source: probe/pre-t-par-c-checks-say-red@10b048e8122 RESULT.md.\n- Issue 5497 is not built (nothing runs the scoped gate or ratchets on the merged tree before a recarry is pushed), roll-ups 4731 and 4737 must stay open, and these carries leave no trace in the diff: matrix settings built by the coordinator's own function, a plan lived on a colder day, zone-group rows of the setup matrix, the cycle-lane house, the cycle memory floor passing a doubled leak, unjudged test leads, named swap checks, and the no-version-edit control in prepr.sh. Source: probe/pre-t-par-c-checks-say-red@10b048e8122 RESULT.md.\n- The orchestrator tick never reports a stopped train, on main. Source: probe/pre-t-par-b-class-close-gov@069faba65ed RESULT.md.\n- 17 of that group's 65 open carries (48 to 63 and 75) have only a title and no text on origin, 19 (94 to 112) name owners that are in no roster (R13-GOV-INSTRUMENTS, R13-ARCHSCORE-COUNTERS), and its issue lists and dispatch cap are wrong. Source: probe/pre-t-par-b-class-close-gov@069faba65ed RESULT.md.",
-    "From R12-TEXT-dev-docs, pages that differ from their tool: (1) `tools/audit/archscore/ABOUT.md`, 21 units the script still counts in the per-counter history; (2) `standing-merge.md` Track S and `orchestrator.md` name code-owned policy as `batch_build.py` does, `merge_fastpath.py` `file_class` does not; (3) `D6.md` says it runs before D5's comment pass, no tool orders them; (4) `fixer.md`'s `docs/decisions/0011` and the globs `tools/audit/briefs/**` and `tools/audit/README.md` in two rules: `policy_lint.mjs` keys on the old spellings, so page and linter change together."
+    "From R12-TEXT-dev-docs, pages that differ from their tool: (1) `tools/audit/archscore/ABOUT.md`, 21 units the script still counts in the per-counter history; (2) `standing-merge.md` Track S and `orchestrator.md` name code-owned policy as `batch_build.py` does, `merge_fastpath.py` `file_class` does not; (3) `D6.md` says it runs before D5's comment pass, no tool orders them; (4) `fixer.md`'s `docs/decisions/0011` and the globs `tools/audit/briefs/**` and `tools/audit/README.md` in two rules: `policy_lint.mjs` keys on the old spellings, so page and linter change together.",
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): r12-missed-proposals.md:P885: Accepted: grade register on merged tree"
    ],
    "wave": 12,
    "resume": {
@@ -4640,16 +4641,18 @@
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-solver-dhw-legs row 1) tests/stress.py whole-sweep ratio read 70.89x to 72.77x against budget 68.54x on the cloud at #4853 27de281a; work-count-w1b found the same work, 54/54; re-measure at your merge base and bring it back under the budget without a raise. [Read at main 3080188d92: the budget is still 68.54 (tests/stress.py:299); not measured again here]",
     "Lost between rounds, from R10-CI-LAYOUT of round 10: whether the census of checked fields should also run when only product code changes was never decided. At main 3080188d92 tools/policy/field_coverage.mjs:598 copies all of custom_components/heatpump_optimizer, while .github/workflows/governance.yml:264 starts it only for the www folder there. Ask: measure the census step's time over several runs and the product pull requests per week, decide on the product of the two, and record it. Control: dev/audit/harnesses/r10_field_coverage_paths.sh. Re-measure at your merge base.",
     "Lost between rounds, from R11-INTAKE-R10-RESIDUE of round 10: three of the four parts of decision card P9 (owner ruling 2026-11-13: yes, design first) were not built and no record says they were dropped. The features test script was split. The structure budgets, the closures table and the instruments index are still edited inside pull requests at main 3080188d92 (CLAUDE.md rule 2; tools/audit/seat/INSTRUMENTS.md is a hand-kept index); part 3 of the approved design (archive/design/R11-PRE-SHARED-FILES, section 7) never landed, and R11-PRE-SHARED-FILES closed after #3708 and #3837. In the way: R11-SELFTEST-SCOPE-P3 carry 1 quotes a ruling of 2026-11-18 that the nightly bot writes delivery rows only. Ask: the planner puts the two rulings side by side and either plans the rest or records it as dropped. Re-measure at your merge base.",
-    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6. Owner to cut: R13-GOV-INSTRUMENTS."
+    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6. Owner to cut: R13-GOV-INSTRUMENTS.",
+    "From the build of R13-OWNER-CI-TIME, read at main 4a56951fdb79. Parts of the design (probe/pre-t-design-r13-ci-time-2, approved with notes in probe/pre-t-review-r13-ci-time-2) not on main: 1b, a job goes red when git could not fetch old contents (tools/ci/oldread.py does not exist; _show in tools/policy/budget_raise_gate.py still returns None on any git error); 1d, the self-test job in shards; the coverage half of part 2, built and held, never reviewed (probe/pre-t-build-r13-ci-time-2, next/coverage-patches: patch 1 no longer applies at tests/closure.py:4216); 3 and 3b, cutting the two long scripts, dropped by probe/pre-t-fix-r13-ci-time-4 with its measurement. The cloud and stand-in half of the owner's order has no part built. Without part 3 the replayed 31 per cent on pull requests is not reached (design table: 16 per cent after part 2). Issue #5480 is open and no merged part addresses cancelled mutation-pins runs. Ask: build each or record it as dropped, and measure the merged parts on live runs.",
+    "From probe/pre-t-build-r13-ci-time-2: on a push to main that reuses the base, the coverage job step \"Stage this commit's per-script coverage\" (.github/workflows/tests.yml:1144, cp -R into an existing coverage-base) copies the new data into a subfolder and saves the old data as this commit's. Reproduced locally by the builder, not on a real cache entry; the step is unchanged at main 4a56951fdb79. Ask: repair it with a check that is red today."
    ],
    "resume": {
     "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "#5043, #5053, #5074 merged; blocks.py dropped, not ruled. Owed: design parts 1b and 1d, the held coverage split (review it), live timing of the merged parts, issue 5480; tell the owner the 30 per cent goal is not reached.",
     "note": "seeded at the round 13 switch; prepared at r13/tandem/spec13/ci-time.md",
-    "pr": null
+    "pr": 5074
    }
   },
   {
@@ -4696,7 +4699,7 @@
     "branch": "",
     "commit": "0875fa9d26dcabd0adacbb5033cac146ce5ca599",
     "last_step": "",
-    "next_step": "",
+    "next_step": "step 1 merged (5040), step 1b is 5797; the trial 53a9d71a08f4 and step 4 are not built now (design review of 2 January: no pull request waited as long as the box needs); trigger: a full set of the eight under 76 min, or a day without runners",
     "note": "seeded at the round 13 switch; prepared at design/r13-gate-three-v3; probe/pre-t-build-r13-gate-1a",
     "pr": null
    }
@@ -4735,13 +4738,15 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "F2 and the record format; merges just before one-door.",
-   "carry": [],
+   "carry": [
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): r12-missed-proposals.md:P889: Deferred to gate groups"
+   ],
    "resume": {
     "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "not built now: 467 merged pull requests, no wait as long as the box needs (193 min); branch kept; trigger: a full set of the eight under 76 min, or a day when tests waited longer than that",
     "note": "seeded at the round 13 switch; prepared at design/r13-gate-three-v3",
     "pr": null
    }
@@ -4900,9 +4905,9 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "Done-from-main merged (#5052). Not built: derived critical path in gate_priority.py (issue 5439), issue 5378, three carries.",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-derived-done",
-    "pr": null
+    "pr": 5052
    }
   },
   {
@@ -5019,13 +5024,13 @@
     "Lost between rounds, from R10-BRIEFS-FOLD of round 10: the architecture dimension's brief leaves out limits of its counters. At main 3080188d92 dev/governance/dimensions/D7.md:30 says a gain explained by a blind spot is void, but neither names the blind spots of the layering counters (a private name reached through a built suffix, `vars()` or a rebound alias; C19 met by one bare read; `a3_private_cross_module_fix` met by a rename) nor points to tools/audit/archscore/ABOUT.md, where they are measured; at line 33 it gives one of the three limits of `shape_copies` and not that it is blind to spelling and has weight 0. Ask: one line that cites ABOUT.md; the brief is policy, so the owner reviews it. Re-measure at your merge base."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "Scope on main (#5037). Owed: one policy pull request for its two carries (COMMON.md, D7.md).",
     "note": "seeded at the round 13 switch; prepared at r13/switchover/patches/0002-*.patch",
-    "pr": null
+    "pr": 5037
    }
   },
   {
@@ -5116,7 +5121,7 @@
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
-    "next_step": "",
+    "next_step": "Part two at handoff-wip/r13-loops-end-p2 9252fb3197: builder result, then review, then open (issues 5358, 5422).",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-loops-end",
     "pr": 5038
    }
@@ -5203,13 +5208,13 @@
    "brief": "Home Assistant dependencies, two pull requests.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "#5041, #5042, #5048 merged. Owed: the trial run at the next stable release before HA_TYPING_AUTOMERGE; read the red beta arm; the review notes.",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-ha-deps-pr1, -pr2",
-    "pr": null
+    "pr": 5048
    }
   },
   {
@@ -6399,7 +6404,8 @@
     "Moved from R12-OWNER-SETUP-TESTS (built, on main at 3aa34f9a3c): From the combi root cause (refs/heads/probe/rca-r12-combi-plan-faults c9110dfb3e): in general, an axis level that changes no solver input must be printed as not covered. Read at 3080188d92 (v12.0.0): the rest of that text is built. tests/setup_outcomes.py records config_exercised_only and prints nothing of it; its comment at 213 says it does. Owner to cut: R13-SEAM-setup-tests.",
     "Swap case E passes with the raise check reading main's tip table: add the step where main re-records the row down after S1 lands (control: the unchanged ratchet refuses S2's growth there), and correct the case's name. From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).",
     "No check covers a service call whose targets are all unavailable: with the empty-list skip off, the pin still passes. From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).",
-    "The service double returns None where Home Assistant raises HomeAssistantError: return_response=True with no available target (coordinator.py calls weather.get_forecasts that way). From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4)."
+    "The service double returns None where Home Assistant raises HomeAssistantError: return_response=True with no available target (coordinator.py calls weather.get_forecasts that way). From the fix review of fc0f6f26418091b4876c8c7273fa6a7b887d2cc1 (probe/pre-t-review-r13-p3-survivor-tests, notes 1 to 4).",
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4639. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6. Owner to cut: R13-GOV-INSTRUMENTS."
    ],
    "architect_note": "A check that did nothing, or lost its verdict, is not green. Order: delete six dead tools; pipefail and a named decision for every required job; one runner that refuses a self-test without its tally; a refusal test names its reason; exit status driven by one table. Second part: on a pull request, only the refusal sites its diff touches are neutered (about 950 old ones are not backfilled). The old untested refusals and exits (D11-s4-05, D11-s5-01, D11-s5-02) become a counted list that may only fall; the three findings close when the list refuses a rise.",
    "brief": "A check that did nothing, or lost its verdict, is not green. Order: delete six dead tools; pipefail and a named decision for every required job; one runner that refuses a self-test without its tally; a refusal test names its reason; exit status driven by one table. Second part: on a pull request, only the refusal sites its diff touches are neutered (about 950 old ones are not backfilled). The old untested refusals and exits (D11-s4-05, D11-s5-01, D11-s5-02) become a counted list that may only fall; the three findings close when the list refuses a rise."
@@ -7038,7 +7044,8 @@
     "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged.",
     "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel.",
     "Night findings of 2 January for this group (R13-SEAM-SPEED). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- Of the winter days solved whole, zone groups with 35 l (286 s) and two zones with 35 l (141 s) take over 60 s, and eight kinds have no winter day solved whole; the slow-house list lacks the two-zone-group two-tank house (362 s). Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md, probe/pre-t-review2-r13-stress-guard@4684983e629 RESULT.md.\n- The ruled re-record of one speed ratio is not carried out. Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md, probe/pre-t-review-r13-seam-speed@e9e2de6ed9d RESULT.md.\n- A slow computer waits hours for its full plan on the first day after the update, and no test measures seconds. Source: probe/pre-t-par-c-seam-speed@e059ba30f20 RESULT.md.\n- The chain of kernel, record, engine and speed has two rules for how starts run and records the structure budgets again at every link. Source: probe/pre-t-review2-r13-chain@ec6b0a8d7cc RESULT.md.",
-    "From R13-STRESS-GUARD: eight kinds of house have no winter day solved whole in tests/stress.py, so the list of kinds over 60 s on a Pi 4 cannot name their time. `shoulder/tariff+cycle`, `shoulder/tariff+pv` and `shoulder/pv+cycle` could pay for part of it; dropping a row needs the owner's approval."
+    "From R13-STRESS-GUARD: eight kinds of house have no winter day solved whole in tests/stress.py, so the list of kinds over 60 s on a Pi 4 cannot name their time. `shoulder/tariff+cycle`, `shoulder/tariff+pv` and `shoulder/pv+cycle` could pay for part of it; dropping a row needs the owner's approval.",
+    "Routed from R13-OWNER-CI-TIME (not a test-time matter): Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): (position 44 of that group, from R12-SEAM-solver-dhw-legs row 1) tests/stress.py whole-sweep ratio read 70.89x to 72.77x against budget 68.54x on the cloud at #4853 27de281a; work-count-w1b found the same work, 54/54; re-measure at your merge base and bring it back under the budget without a raise. [Read at main 3080188d92: the budget is still 68.54 (tests/stress.py:299); not measured again here]"
    ],
    "architect_note": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; reflective_writes back to 13, its value at the baseline; golden plans equal, or claimed with their direction; duplication_copies and params_over_10 do not rise.",
