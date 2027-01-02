@@ -269,7 +269,7 @@
         "data_description": {
           "indoor_temp_entity": "Valgfritt. Den faktiske romtemperaturen. Uten den stoler optimalisereren på sin egen modell, som driver over tid.",
           "outdoor_temp_entity": "Valgfritt. Et lokalt utetermometer er mer nøyaktig enn prognosen for inneværende time.",
-          "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen når Home Assistant stopper, eller integrasjonen lastes ut eller fjernes.",
+          "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen ved et normalt stopp, eller når integrasjonen lastes ut eller fjernes. Etter et krasj eller strømbrudd forblir den av med mindre bryteren har en egen timer.",
           "solar_radiation_entity": "Valgfritt. Solskinn i W/m² målt ved huset ditt. Den forteller optimalisereren hvor mye solvarme huset får akkurat nå, som brukes til nåværende tilstand og til læring. Forventet sol senere på dagen kommer fra Kilde for solinnstråling, ikke fra denne sensoren.",
           "solar_forecast_source": "Hvor solinnstrålingen hentes fra. \"Værentitet\" bruker værintegrasjonen din, som ofte ikke publiserer innstråling i det hele tatt. \"Open-Meteo\" henter en gratis prognose for stedet nedenfor; ingen konto trengs.",
           "solar_location": "Koordinat som brukes til innstrålingsprognosen fra Open-Meteo. Standard er hjemmestedet ditt i Home Assistant. Brukes bare når kilden er Open-Meteo.",
@@ -328,7 +328,7 @@
               "heat_pump_fault_entity": "Valgfritt. På mens pumpen melder en feil. Optimalisereren pauser læringen så lenge den er på. Uten en Feiltekst-entitet lagres hver feils start og slutt for Last ned diagnostikk, med kode for en numerisk måling i hex. Med Feilholding på (standard) setter en feil som varer i 10 minutter også styringen på pause til den er borte.",
               "heat_pump_mode_entity": "Valgfritt. Pumpens egen modusvelger - kjøling, oppvarming, varmtvann eller en kombinasjon av to. Bare lesing, med mindre Styring av pumpedrift er satt til Styr eller Ingen kjølekrets er på. En pumpe i en modus med bare kjøling eller bare varmtvann kan ikke varme huset, og en i en modus med bare oppvarming kan ikke lage varmtvann, så uten dette kan planen love varme pumpen for øyeblikket ikke kan levere. Hvis feltet står tomt, antar optimalisereren at pumpen kan alt.",
               "heat_pump_online_entity": "Valgfritt, og sterkt anbefalt for en skytilkoblet pumpe. På mens pumpen faktisk er nåbar. En skyintegrasjon kan fortsette å publisere de sist kjente verdiene mens selve pumpen har falt av nettverket, noe som får alle andre sensorer til å se helt ferske ut; dette er det eneste signalet som sier noe annet. Ved en lokal (LAN) tilkobling blir sensorene utilgjengelige av seg selv, og dette tilfører lite.",
-              "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen når Home Assistant stopper, eller integrasjonen lastes ut eller fjernes.",
+              "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen ved et normalt stopp, eller når integrasjonen lastes ut eller fjernes. Etter et krasj eller strømbrudd forblir den av med mindre bryteren har en egen timer.",
               "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig."
             }
           }
@@ -938,13 +938,15 @@
               "dhw_temp_entity": "Temperatursensor for varmtvannsberederen",
               "floor_return_temp_entity": "Returtemperatursensor for gulv- eller radiatorkrets",
               "heat_pump_switch_entity": "Av/på-bryter for varmepumpen",
+              "heat_pump_switch_return_minutes": "Bryterens automatisk-på-timer (minutter)",
               "lower_floor_temp_entity": "Temperatursensor for nedre etasje"
             },
             "data_description": {
               "buffer_tank_temp_entity": "Valgfritt. Når den er satt, lærer integrasjonen hvor raskt buffertanken mister varme, i stedet for å stole på det konfigurerte anslaget. Med vedkjel og uten totankmodellen er denne føleren også varmepumpesiden av vedblandingen: uten den gir et bål ingen kreditt i planen, med mindre bufferen er en kombitank med en varmtvannsføler som gir en verdi.",
               "dhw_temp_entity": "Valgfritt, men anbefalt. Den faktiske tanktemperaturen. Lar også en manuell varmtvannsboost nullstille antilegionella-timeren.",
               "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. Med en gulvkrets ignoreres en måling mer enn 12 K over rommet og gir et reparasjonsvarsel; en krets satt til radiatorer under Oppvarming i nedre etasje har ingen slik grense når de termiske verdiene er utledet fra bygningstypen, unntatt med radiatorer i begge etasjer i et hus med to soner. Hvis nedre etasje ikke har gulvvarme, vises målingen, men den endrer ikke planen. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
-              "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen når Home Assistant stopper, eller integrasjonen lastes ut eller fjernes.",
+              "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer. Hvis optimalisereren har slått den av, slås den på igjen ved et normalt stopp, eller når integrasjonen lastes ut eller fjernes. Etter et krasj eller strømbrudd forblir den av med mindre bryteren har en egen timer.",
+              "heat_pump_switch_return_minutes": "Valgfritt (30–240 min; foreslått 120; la stå tomt hvis bryteren ikke har timer). Tiden etter hvilken reléet eller enhetsskriptet slår på varmepumpens bryter igjen uten Home Assistant. Når den er satt, gjentar optimalisereren av-ordren hvert kvartal av tiden etter at den er verifisert, og gir tilbake modus og settpunkter før hver avstenging og ved et normalt stopp.",
               "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig."
             }
           },
@@ -2532,6 +2534,19 @@
         "plant_room_air": "luften rundt tanken kan være varm eller like kald som ute",
         "set_point": "et settpunkt, ikke en målt temperatur",
         "still_learning": "varmetapet læres fortsatt",
+        "stop_came_despite_repeat": "bryteren slo seg på av seg selv selv om av-ordren ble sendt på nytt",
+        "stop_came_on": "slo seg på av seg selv, og en gjentatt av-ordre holdt den av forbi den tiden",
+        "stop_circulation_blocks": "ikke vurdert: sirkulasjonspumpen for varme står av i en pause, så en bryter som slår seg på varmer ingen rom",
+        "stop_circulation_not_covered": "ikke dekket: av i en pause, så en pumpe som slår seg på varmer ingen rom",
+        "stop_did_not_return": "bryteren slo seg ikke på av seg selv innen 5 min etter den angitte tiden",
+        "stop_disinfection_stays_on": "etter et krasj i en kjøring forblir den på",
+        "stop_keeps_last_value": "beholder sin siste verdi, så det kan bli mindre varme",
+        "stop_lent_before_off": "tilbake før hver avstenging; etter et krasj i en varmtvannskjøring blir pumpen på varmtvann",
+        "stop_no_timer": "ikke dekket: etter et krasj blir en avstenging stående til Home Assistant er tilbake",
+        "stop_not_covered_dhw": "ikke dekket: etter et krasj i en varmtvannskjøring blir pumpen på varmtvann",
+        "stop_not_seen_yet": "ikke sett ennå: det krever to pauser som er lengre enn det",
+        "stop_orderly_leaves": "ikke dekket: et normalt stopp lar den stå slik planen satte den",
+        "stop_wrong_time": "bryteren slo seg på av seg selv på et annet tidspunkt enn det angitte to ganger likt",
         "too_few_hours": "for få timer registrert",
         "too_few_hours_since_change": "for få timer siden en innstilling eller termostaten sist ble endret",
         "too_few_runs": "for få varmtvannsstarter registrert",
@@ -2542,6 +2557,7 @@
     "setup_check_rule": {
       "options": {
         "building": "Varmetap, lært mot besvart",
+        "home_assistant_stops": "Hvis Home Assistant stopper",
         "hot_water_answer": "Reaksjon når varmtvann starter",
         "loop_level": "Gulvsløyfens temperatur",
         "order": "Varmere og kaldere side",
@@ -2994,6 +3010,10 @@
           "combi_store_invalid": "Velg en av de tre tanktypene."
         }
       }
+    },
+    "setup_check_home_assistant_stops": {
+      "description": "{sensors}: den målte tiden ({value}) stemmer ikke med det du angav, eller bryteren slo seg på til tross for en gjentatt av-ordre. Kontroller reléets timer eller enhetsskript og feltet Bryterens automatisk-på-timer. Ingenting er endret. Siden Oppsettskontroll i alternativene viser alle funn.",
+      "title": "Bryterens automatisk-på-timer oppførte seg ikke som angitt"
     }
   },
   "device": {

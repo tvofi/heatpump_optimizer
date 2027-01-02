@@ -83,6 +83,26 @@ class Evidence:
     on_kw: float = 0.2                               # thermal_model.on_threshold_kw: above it the pump runs
     max_kw: float = 0.0
     hot_water_min_c: float | None = None
+    stop_devices: tuple[StopDevice, ...] = ()
+
+
+@dataclass(frozen=True)
+class StopDevice:
+    """One commanded device's stop-safety facts for :func:`home_assistant_stops`."""
+
+    key: str
+    entity_id: str
+    kind: str  # "switch", "lent", "circulation", "last", "disinfection"
+    minutes: float | None = None
+    came_min: float | None = None
+    came_date: str = ""
+    held_past: bool = False
+    not_back: bool = False
+    other_twice: bool = False
+    other_min: float | None = None
+    repeat_failed: bool = False
+    lend_ok: bool | None = None
+    heats_rooms: bool = True
 
 
 @dataclass(frozen=True)
@@ -95,6 +115,7 @@ class Verdict:
     why: str = ""
     value: float | None = None
     key: str = ""
+    note: str = ""
 
 
 def _latest(values: np.ndarray, mask: np.ndarray) -> np.ndarray:
@@ -322,6 +343,45 @@ def building(e: Evidence) -> Iterator[Verdict]:
             yield Verdict(*name, UNCHECKED, "near_the_end", value=e.loss_scale)
 
 
+def _stop_switch_verdict(d: StopDevice, *, circ_controlled: bool) -> Verdict:
+    roles = (d.key,)
+    if circ_controlled:
+        return Verdict("home_assistant_stops", roles, UNCHECKED, "stop_circulation_blocks")
+    if d.minutes is None:
+        return Verdict("home_assistant_stops", roles, UNCHECKED, "stop_no_timer")
+    if d.not_back:
+        return Verdict("home_assistant_stops", roles, QUESTION, "stop_did_not_return", value=d.minutes)
+    if d.other_twice:
+        return Verdict("home_assistant_stops", roles, QUESTION, "stop_wrong_time", value=d.other_min)
+    if d.repeat_failed:
+        return Verdict("home_assistant_stops", roles, QUESTION, "stop_came_despite_repeat", value=d.minutes)
+    if d.came_min is not None and d.held_past:
+        return Verdict("home_assistant_stops", roles, FITS, "stop_came_on", value=d.came_min, note=d.came_date)
+    return Verdict("home_assistant_stops", roles, UNCHECKED, "stop_not_seen_yet")
+
+
+def home_assistant_stops(e: Evidence) -> Iterator[Verdict]:
+    """One line per device this configuration commands: what stands when Home Assistant stops."""
+    circ_controlled = any(d.kind == "circulation" for d in e.stop_devices)
+    for d in e.stop_devices:
+        roles = (d.key,)
+        if d.kind == "switch":
+            yield _stop_switch_verdict(d, circ_controlled=circ_controlled)
+        elif d.kind == "lent":
+            if d.minutes is None:
+                yield Verdict("home_assistant_stops", roles, UNCHECKED, "stop_orderly_leaves")
+            elif d.lend_ok is True and d.heats_rooms:
+                yield Verdict("home_assistant_stops", roles, UNCHECKED, "stop_lent_before_off")
+            else:
+                yield Verdict("home_assistant_stops", roles, UNCHECKED, "stop_not_covered_dhw")
+        elif d.kind == "circulation":
+            yield Verdict("home_assistant_stops", roles, UNCHECKED, "stop_circulation_not_covered")
+        elif d.kind == "disinfection":
+            yield Verdict("home_assistant_stops", roles, UNCHECKED, "stop_disinfection_stays_on")
+        else:
+            yield Verdict("home_assistant_stops", roles, UNCHECKED, "stop_keeps_last_value")
+
+
 _DUTY = ("power", "duty", "mode")
 #: Each rule with the entries it reads beside the sensors it names; a test holds the list complete.
 RULES: Mapping[Callable[[Evidence], Iterator[Verdict]], tuple[tuple[str, ...], Callable[[Evidence], tuple[Any, ...]]]] = {
@@ -334,6 +394,7 @@ RULES: Mapping[Callable[[Evidence], Iterator[Verdict]], tuple[tuple[str, ...], C
     tank_level: ((), lambda e: (e.hot_water_min_c, e.schedule)),
     building: ((), lambda e: (e.loss_answered, e.answers)),
     power: (("power", "space_heater", "tank_heater"), lambda e: (e.heater_unseen, e.heater_metered, e.on_kw, e.max_kw)),
+    home_assistant_stops: ((), lambda e: (e.stop_devices,)),
 }
 
 
@@ -368,8 +429,9 @@ _ANSWERS: Mapping[str, tuple[str, ...]] = {
     "tank_level": (const.CONF_DHW_MIN_TEMP,),
     "outlet_limit": (const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP,),
     "power": (const.CONF_HEAT_PUMP_MAX_POWER,),
+    "home_assistant_stops": (const.CONF_HEAT_PUMP_SWITCH_ENTITY, const.CONF_HEAT_PUMP_SWITCH_RETURN_MINUTES),
 }
-_UNITS: Mapping[str, str] = {"building": "×", "power": " kW"}
+_UNITS: Mapping[str, str] = {"building": "×", "power": " kW", "home_assistant_stops": " min"}
 
 
 def settings_asked(verdicts: Collection[Verdict]) -> tuple[str, ...]:
@@ -384,7 +446,7 @@ def measured(verdict: Verdict) -> str:
     """The figure a verdict was judged on, with its unit."""
     if verdict.value is None:
         return "-"
-    digits = 2 if verdict.rule == "building" else 1
+    digits = 0 if verdict.rule == "home_assistant_stops" else 2 if verdict.rule == "building" else 1
     return f"{round(verdict.value, digits) + 0.0:.{digits}f}{_UNITS.get(verdict.rule, ' °C')}"
 
 
@@ -399,7 +461,7 @@ def lines(evidence: Evidence, verdicts: Collection[Verdict], state: str, rules: 
     for v in verdicts:
         if v.state == state:
             named = sensors_note(evidence, v)
-            notes = [note for note in (measured(v) if v.value is not None else "", reasons.get(v.why, v.why)) if note]
+            notes = [note for note in (measured(v) if v.value is not None else "", v.note, reasons.get(v.why, v.why)) if note]
             out.append(f"- {rules.get(v.rule, v.rule)}{f' ({named})' if named else ''}{': ' if notes else ''}{'; '.join(notes)}")
     return out
 

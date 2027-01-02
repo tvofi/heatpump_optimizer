@@ -532,7 +532,7 @@ def _reasons() -> set[str]:
     """Every reason in the rules' source: the string after ``UNCHECKED``, the two chosen by an expression, and the table's."""
     import re
     source = (COMPONENT / "setup_check.py").read_text(encoding="utf-8")
-    said = set(re.findall(r'UNCHECKED, "(\w+)"', source)) | {"no_set_point", "cooling_not_known", "ask_heater", "heater_on_meter", "may_be_one_water", "too_few_hours_since_change"}
+    said = set(re.findall(r'(?:UNCHECKED|QUESTION|FITS), "(\w+)"', source)) | {"no_set_point", "cooling_not_known", "ask_heater", "heater_on_meter", "may_be_one_water", "too_few_hours_since_change"}
     said |= set(re.findall(r'return "(\w+)"$', source, re.M)) | {"too_few_runs", "no_tank_sensor"}
     return said | set(sc.NOT_JUDGED.values())
 

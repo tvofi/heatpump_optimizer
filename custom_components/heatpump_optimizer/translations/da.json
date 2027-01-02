@@ -269,7 +269,7 @@
         "data_description": {
           "indoor_temp_entity": "Valgfrit. Den faktiske rumtemperatur. Uden den stoler optimeringen på sin egen model, som driver over tid.",
           "outdoor_temp_entity": "Valgfrit. Et lokalt udendørs termometer er mere præcist end prognosen for den aktuelle time.",
-          "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer. Hvis optimeringen har slukket den, tændes den igen, når Home Assistant stopper, eller integrationen deaktiveres eller fjernes.",
+          "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer. Hvis optimeringen har slukket den, tændes den igen ved et normalt stop, eller når integrationen deaktiveres eller fjernes. Efter et nedbrud eller strømafbrydelse forbliver den slukket, medmindre kontakten har sin egen timer.",
           "solar_radiation_entity": "Valgfrit. Solskin i W/m² målt ved dit hus. Den fortæller optimeringen, hvor meget solvarme huset får lige nu, hvilket bruges til den aktuelle tilstand og til indlæring. Forventet sol senere på dagen kommer fra Kilde til solindstråling, ikke fra denne sensor.",
           "solar_forecast_source": "Hvor solindstrålingen hentes fra. \"Vejrentitet\" bruger din vejrintegration, som ofte slet ikke udgiver indstråling. \"Open-Meteo\" henter en gratis prognose for placeringen nedenfor; der kræves ingen konto.",
           "solar_location": "Koordinat, der bruges til Open-Meteo-prognosen for indstråling. Er som standard din hjemmeplacering i Home Assistant. Bruges kun, når kilden er Open-Meteo.",
@@ -328,7 +328,7 @@
               "heat_pump_fault_entity": "Valgfrit. Til, mens pumpen rapporterer en fejl. Optimeringen sætter sin indlæring på pause, mens den er til. Uden en fejltekst-entitet gemmes hver fejls start og slut til Download diagnostik, med en numerisk målings kode i hex. Med Fejlpause slået til (standard) suspenderer en fejl, der har været til i 10 minutter, også styringen, indtil den er væk.",
               "heat_pump_mode_entity": "Valgfrit. Pumpens egen tilstandsvælger - køling, opvarmning, varmt vand eller en kombination af to. Kun læsning, medmindre Pumpens driftsstyring er sat til Styr, eller Ingen kølekreds er slået til. En pumpe i en tilstand med kun køling eller kun varmt vand kan ikke opvarme huset, og en i en tilstand med kun opvarmning kan ikke lave varmt vand, så uden denne kan planen love varme, som pumpen ikke kan levere lige nu. Hvis feltet er tomt, antager optimeringen, at pumpen kan det hele.",
               "heat_pump_online_entity": "Valgfrit og stærkt anbefalet til en pumpe, der er forbundet via skyen. Til, mens pumpen faktisk kan nås. En sky-integration kan blive ved med at genudgive sine sidst kendte målinger, mens selve pumpen er faldet af netværket, hvilket får alle andre sensorer til at se helt friske ud; det er det eneste signal, der siger noget andet. På en lokal (LAN) forbindelse bliver sensorerne utilgængelige af sig selv, og dette tilføjer lidt.",
-              "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer. Hvis optimeringen har slukket den, tændes den igen, når Home Assistant stopper, eller integrationen deaktiveres eller fjernes.",
+              "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer. Hvis optimeringen har slukket den, tændes den igen ved et normalt stop, eller når integrationen deaktiveres eller fjernes. Efter et nedbrud eller strømafbrydelse forbliver den slukket, medmindre kontakten har sin egen timer.",
               "lower_floor_temp_entity": "Valgfrit, kun til to zoner. Et rigtigt termometer i den nederste zone. Uden et planlægges og vises den nederste etage ved det, hovedrummets sensor viser, så en nederste etage, der er varmere eller koldere end øverste etage, er usynlig."
             }
           }
@@ -938,13 +938,15 @@
               "dhw_temp_entity": "Sensor for temperatur i varmtvandsbeholderen",
               "floor_return_temp_entity": "Sensor for returtemperatur i gulv- eller radiatorkredsen",
               "heat_pump_switch_entity": "Til/fra-kontakt til varmepumpen",
+              "heat_pump_switch_return_minutes": "Kontaktens auto-tænd-timer (minutter)",
               "lower_floor_temp_entity": "Sensor for temperatur på nederste etage"
             },
             "data_description": {
               "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn. Med brændekedel og uden totankmodellen er denne føler også varmepumpesiden af brændeblandingen: uden den giver et bål ingen kredit i planen, medmindre bufferen er en kombitank, hvis varmtvandsføler giver en værdi.",
               "dhw_temp_entity": "Valgfrit, men anbefalet. Den virkelige beholdertemperatur. Gør også, at et manuelt boost af varmt vand kan nulstille anti-legionella-timeren.",
               "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen (på en nederste etage opvarmet af radiatorer, i radiatorkredsen): vandet, der kommer tilbage fra den kreds, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme den kreds holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end den kreds, og planen ville tro, at den allerede er fuld, og ikke planlægge nogen opvarmning. Med en gulvslynge ignoreres en måling på mere end 12 K over rummet og giver en reparationsmeddelelse; en kreds sat til radiatorer under Opvarmning på nederste etage har ingen sådan grænse, når de termiske værdier er udledt ud fra bygningstypen, undtagen med radiatorer på begge etager i et hus med to zoner. Hvis nederste etage ikke har gulvvarme, vises målingen, men den ændrer ikke planen. Lad feltet stå tomt, hvis der ikke er nogen sensor i den kreds.",
-              "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer. Hvis optimeringen har slukket den, tændes den igen, når Home Assistant stopper, eller integrationen deaktiveres eller fjernes.",
+              "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer. Hvis optimeringen har slukket den, tændes den igen ved et normalt stop, eller når integrationen deaktiveres eller fjernes. Efter et nedbrud eller strømafbrydelse forbliver den slukket, medmindre kontakten har sin egen timer.",
+              "heat_pump_switch_return_minutes": "Valgfrit (30–240 min.; foreslået 120; lad feltet være tomt, hvis kontakten ikke har en timer). Den tid, hvorefter relæet eller enhedsscriptet tænder varmepumpens kontakt igen uden Home Assistant. Når den er sat, gentager optimeringen sluk-ordren hvert kvartal af tiden, når den er verificeret, og giver tilstand og sætpunkter tilbage før hver slukning og ved et normalt stop.",
               "lower_floor_temp_entity": "Valgfrit, kun til to zoner. Et rigtigt termometer i den nederste zone. Uden et planlægges og vises den nederste etage ved det, hovedrummets sensor viser, så en nederste etage, der er varmere eller koldere end øverste etage, er usynlig."
             }
           },
@@ -2532,6 +2534,19 @@
         "plant_room_air": "luften omkring tanken kan være varm eller lige så kold som ude",
         "set_point": "et sætpunkt, ikke en målt temperatur",
         "still_learning": "varmetabet læres stadig",
+        "stop_came_despite_repeat": "kontakten tændte af sig selv, selvom sluk-ordren blev sendt igen",
+        "stop_came_on": "tændte af sig selv, og en gentaget slukning holdt den slukket forbi den tid",
+        "stop_circulation_blocks": "ikke vurderet: varmekredsens cirkulationspumpe er slukket i en pause, så en kontakt der tænder varmer intet rum",
+        "stop_circulation_not_covered": "ikke dækket: slukket i en pause, så en pumpe der tænder varmer intet rum",
+        "stop_did_not_return": "kontakten tændte ikke af sig selv inden for 5 min. efter den angivne tid",
+        "stop_disinfection_stays_on": "efter et nedbrud under en kørsel forbliver den tændt",
+        "stop_keeps_last_value": "beholder sin seneste værdi, så der kan være mindre varme",
+        "stop_lent_before_off": "tilbage før hver slukning; efter et nedbrud under varmtvandsdrift bliver pumpen på varmt vand",
+        "stop_no_timer": "ikke dækket: efter et nedbrud forbliver en slukning, til Home Assistant er tilbage",
+        "stop_not_covered_dhw": "ikke dækket: efter et nedbrud under varmtvandsdrift bliver pumpen på varmt vand",
+        "stop_not_seen_yet": "ikke set endnu: det kræver to pauser, der er længere end det",
+        "stop_orderly_leaves": "ikke dækket: et normalt stop efterlader den, som planen havde den",
+        "stop_wrong_time": "kontakten tændte af sig selv på et andet tidspunkt end det angivne to gange ens",
         "too_few_hours": "for få timer registreret",
         "too_few_hours_since_change": "for få timer siden en indstilling eller termostaten sidst blev ændret",
         "too_few_runs": "for få varmtvandsstarter registreret",
@@ -2542,6 +2557,7 @@
     "setup_check_rule": {
       "options": {
         "building": "Varmetab, lært i forhold til besvaret",
+        "home_assistant_stops": "Hvis Home Assistant stopper",
         "hot_water_answer": "Reaktion, når varmt vand starter",
         "loop_level": "Gulvkredsens temperatur",
         "order": "Varmere og koldere side",
@@ -2994,6 +3010,10 @@
           "combi_store_invalid": "Vælg en af de tre tanktyper."
         }
       }
+    },
+    "setup_check_home_assistant_stops": {
+      "description": "{sensors}: den målte tid ({value}) passer ikke til det, du angav, eller kontakten tændte på trods af en gentaget sluk-ordre. Kontroller relæets timer eller enhedsscript og feltet Kontaktens auto-tænd-timer. Intet er ændret. Siden Opsætningskontrol i indstillingerne viser alle resultater.",
+      "title": "Kontaktens auto-tænd-timer opførte sig ikke som angivet"
     }
   },
   "device": {

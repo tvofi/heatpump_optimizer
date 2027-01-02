@@ -12419,7 +12419,7 @@ async def emptied_fields_store_what_their_row_declares():
             row.default is config_flow._SUGGESTED or isinstance(row.default, config_flow._Suggested))
     texts_ = [r for r in config_flow._OPTION_FIELDS if _is_text_row(r) and r.step != "modbus_prefill"]
     numbers = [r for r in config_flow._OPTION_FIELDS if number_only_suggested(r)]
-    seeds = [{}, {const.CONF_WOOD_FURNACE_ENABLED: True}, _HYBRID_ON,
+    seeds = [{}, {const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}, {const.CONF_WOOD_FURNACE_ENABLED: True}, _HYBRID_ON,
              {**_room_kind("a", "masonry"), **_room_kind("b", "masonry")},
              {**_room_kind("a", "air-to-air"), **_room_kind("b", "air-to-air")}]
     stuck, moved, unseen = {"text": [], "number": [], "thermal": []}, [], []

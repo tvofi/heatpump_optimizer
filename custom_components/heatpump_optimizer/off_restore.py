@@ -271,6 +271,15 @@ def _restorer(key: str, config: Any) -> Restorer | None:
     return None if factory is None else factory(EntryConfig.from_mapping(config))
 
 
+def commanded(config: Any) -> dict[str, Restorer]:
+    """Every row of :data:`HOLDS` this config commands by the ledger's own test."""
+    out: dict[str, Restorer] = {}
+    for key in HOLDS:
+        if (restorer := _restorer(key, config)) is not None and restorer.ours and restorer.entity_id:
+            out[key] = restorer
+    return out
+
+
 @dataclass
 class _Held:
     """Per config entry: the persisted armed set, and the restores counted."""

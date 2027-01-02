@@ -17,12 +17,12 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from . import const, dhw_schedule, heat_energy, issues, presets, process_plant, pump_mode
+from . import const, dhw_schedule, heat_energy, issues, off_restore, power_switch, presets, process_plant, pump_mode
 from .const import TEMPERATURE_UNIT_TO_C, finite_float
 from .entry_config import EntryConfig
-from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, temperature_c
+from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, switch_reads, temperature_c
 from .mixing_valve import is_throttling
-from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors_note as sensors, speak
+from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, StopDevice, measured, review, sensors_note as sensors, speak
 from .thermal_model import ThermalParameters, on_threshold_kw, probe_install
 
 if TYPE_CHECKING:
@@ -191,6 +191,7 @@ def _loss(config: Mapping[str, Any], params: ThermalParameters) -> tuple[bool, s
 def _evidence(
     config: Mapping[str, Any], params: ThermalParameters, rows: Mapping[str, Sequence[Any]], when: Sequence[datetime], own: Mapping[str, str],
     *, options: Any = None, live: Mapping[str, Any] = MappingProxyType({}), since: datetime | None = None,
+    stop_devices: tuple[StopDevice, ...] = (),
 ) -> Evidence:
     """The arrays of ``rows``, each sensor's state at each instant of ``when`` (local time), and what the user entered.
 
@@ -198,7 +199,7 @@ def _evidence(
     tank was held to the schedule and minimum entered then only from that moment. A sensor with no row reads nothing.
     """
     points = len(when)
-    entity = _mapped(config)
+    entity = {**_mapped(config), **{d.key: d.entity_id for d in stop_devices}}
     at = {role: rows.get(entity_id) or [None] * points for role, entity_id in entity.items()}
     hot_water, cooling = _duties(config, at, options)
     heater, unseen = _heaters(params, at)
@@ -225,7 +226,42 @@ def _evidence(
         set_point=_set_points(at.get("set_point", ())),
         max_outlet_c=params.pump_max_outlet_c,
         hot_water_min_c=params.dhw_min_temp if params.dhw_enabled else None,
+        stop_devices=stop_devices,
     )
+
+
+def _stop_devices(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> tuple[StopDevice, ...]:
+    """One :class:`StopDevice` per device this configuration commands by the ledger's own test, plus disinfection."""
+    limit = power_switch.limit(config)
+    minutes = None if limit is None else float(limit.total_seconds() / 60.0)
+    status = power_switch.proof_status(entry, config, dt_util.now())
+    switch_off = bool(config.heat_pump_switch_entity) and switch_reads(hass, config.heat_pump_switch_entity) is False
+    heats_rooms = True
+    if config.heat_pump_mode_entity:
+        mode_hold = off_restore.held_for(entry, "pump_arbiter_mode")
+        mode_key = mode_hold.before if mode_hold is not None else pump_mode.resolve(getattr(hass.states.get(config.heat_pump_mode_entity), "state", None))
+        heats_rooms = mode_key in pump_mode.MODES and pump_mode.MODES[mode_key].space_heat
+    lend = status["lend"]
+    out: list[StopDevice] = []
+    for key, restorer in off_restore.commanded(config).items():
+        if key == power_switch.SUPPLY:
+            out.append(StopDevice(
+                key, restorer.entity_id, "switch", minutes=minutes, came_min=status["came_min"], came_date=status["came_date"],
+                held_past=status["held_past"], not_back=status["not_back"], other_twice=status["other_twice"],
+                other_min=status["other_min"], repeat_failed=status["repeat_failed"]))
+        elif off_restore.TIMED in off_restore.HOLDS[key].exits:
+            hold = off_restore.held_for(entry, key)
+            plan_overwrote = switch_off and hold is not None and hold.written != hold.before
+            out.append(StopDevice(
+                key, restorer.entity_id, "lent", minutes=minutes,
+                lend_ok=bool(lend.get(key)) and not plan_overwrote, heats_rooms=heats_rooms))
+        elif key == "circulation_space":
+            out.append(StopDevice(key, restorer.entity_id, "circulation"))
+        else:
+            out.append(StopDevice(key, restorer.entity_id, "last"))
+    if config.dhw_disinfection_switch_entity and config.dhw_disinfection_mode == const.FREQ_MODE_CONTROL:
+        out.append(StopDevice("disinfection", config.dhw_disinfection_switch_entity, "disinfection"))
+    return tuple(out)
 
 
 def live_figures(
@@ -286,10 +322,11 @@ async def async_check_inputs(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     coord = getattr(entry, "runtime_data", None)
     live = getattr(coord, "data", None) or {}
     earned = bool(heat_energy.meter_of(coord).earned) if coord is not None and probe_install(config).heat_counter else False
+    stop_devices = _stop_devices(hass, entry, config)
     evidence = await hass.async_add_executor_job(partial(
         _evidence, config, params, rows, when, own,
         options=None if mode is None else mode.attributes.get("options"),
-        live=live, since=entry.modified_at))
+        live=live, since=entry.modified_at, stop_devices=stop_devices))
     return evidence, live_figures(config, params, live, heat_basis_earned=earned)
 
 
