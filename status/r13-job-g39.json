@@ -1,7 +1,10 @@
 {
   "job_id": "r13-job-g39",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T14:54:25Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-calendar-and-small-2"
+  ],
+  "updated_at": "2027-01-02T16:12:05Z",
+  "note": "commit 794380e8d2b67e633ec5a7384fabecdf4b2bf480 atop 163c491bc4 (4 files, +64/-6: calendar.py, entity.py, README.md, features_surface.py); red probe rc=0 'off_after: (True, None, True, 9)'; green probe rc=0 'off_after: (False, new_plan, False, 0)'; mutated calendar.py proof rc=0 'only_notrun_not_stale: ok=False ... rc=1'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; py_compile rc=0 ''; tmp_paths --check rc=0 'tmp_paths: 0 refused'; ref_privacy --check rc=0 '0 refused'; targeted doc_claims rc=0 'ALL 14 targeted doc_claims PASSED'; targeted features_surface[15760:16276] rc=0 'ALL 32 slice checks PASSED'; mutation_table --base 163c491bc4 --max 0 rc=1 (pre-existing quiet_windows.py stale entries); whole features_surface/doc_claims/archscore rc=-1 (600s timeout); git push rc=0 '794380e8d2 -> handoff-wip/r13-calendar-and-small-2'; NOT RUN: whole features_surface/features_plan/entities/guard_pins/doc_claims/archscore, re-runs after final amend, probe/agy-g39 push, claims.py, run.sh/replay.py/stress.py/card_browser.mjs/prepr.sh"
 }
