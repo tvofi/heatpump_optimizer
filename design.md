@@ -1,6 +1,6 @@
 # design/r13-one-record: one record for each job (R13-ONE-RECORD)
 
-Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at a9031503326c: `spike/jobs.py`, 283 lines, tried on a scratch origin (`spike/trials.txt`).
+Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 24ca12648e6e: `spike/jobs.py`, 283 lines, tried on a scratch origin (`spike/trials.txt`).
 
 ## In short
 
@@ -36,7 +36,7 @@ sequenceDiagram
 
 1. **The queue.** `<id>.md` holds a header (Kind, Model, Subject, Head, Rank, Silent), a blank line and the brief; `<id>.say` the lead's numbered messages. A lead write that meets another is made again on the new tip: two at once kept 60 of 60 messages, in order.
 2. **The claim.** `take <model>` creates `job/<id>` for the open job with the lowest Rank, so the critical path goes first. Origin refuses a branch that exists: one seat wins. A push whose answer is lost is read back, so a seat does not lose a job it holds. The commit carries `Seat:` as R13-GATE-writer-reviewer's `seat_name.sh` (4a46bc9b7c29) gives it. Claim and id take the place of the nonce, which stands in a public prompt today.
-3. **Sign of life and messages are one call.** `say` pushes the result files and prints what this seat has not read. A commit of unfinished work can hang on it, as now. `wait <file>` does the same every few minutes until the file is there. Code goes to `handoff/*` as now.
+3. **Sign of life and messages are one call.** `say` pushes the result files and prints what this seat has not read. A commit of unfinished work can hang on it, as now. `wait <file>` does the same every few minutes until the file is there.
 4. **The result.** `done` checks the first line while the seat is still there to mend it: the grammar, and that it names the head that was asked. For a fix review it also runs the other checks of `push_verdict`, such as carries and survivors. A job that cannot be done ends with `Stopped: <why>`, so nobody waits for the silence.
 5. **A fix verdict.** `bus.sh confirm <id> [<pr>]` reads the record, runs the same checks again, signs onto `verdict/<pr>`, posts and closes. With the number given there, a review can be asked before its pull request exists, and `rekey` goes. The comment keeps its first line, its `Seat:` and its `bus:` line. It gains `Asked: <utc>` from the queue, so `stale_merge` in `merge_train.py` compares two comments. While CI runs the job stays RETURNED; the rule of six red hours moves here from the relay. Cut off after the post and run again, `confirm` posts nothing and closes.
 6. **The board** is worked out from origin at each read: OPEN, RETURNED, SILENT (30 min) and STRAY, a claim that crossed a close: that seat's next sign of life tells it to stop. A line's key is the job and its commit. An origin that does not answer is exit 2, never an empty board. It replaces the script outside the tree that gave every line without a number the same key. The pass that calls the relay today then calls `confirm` for each returned fix review and `close` for each returned design review, so no verdict waits for somebody to notice it. With 100 live jobs the board takes 4 s.
@@ -56,7 +56,7 @@ sequenceDiagram
 
 **Goes.** In `bus.sh`: `dispatch_binding`, `dispatched_to`, `review_status`, `rekey`, `dispatch_handoff`, `watch`, `push_design_verdict`, about 480 lines with tests. In `cloud_relay.sh`: the verdict path, about 950, and the no-return arm, about 215. Pages, and the kinds of `ledger.py` and `orchestrator_tick.py` about a verdict under way, about 320. The files `dispatched`, `rekeyed` and `cloud-relayed`.
 
-**Its readers, by `git grep` on the base.** `dispatched`: `orchestrator_tick.py`, `merge_train.py`, `cloud_dispatch.py`. `review/<pr>`: `pulse.py`, `review_strength.py`, `agy_cloud_dispatch.py`. `probe/rev-*`: these two, `review_packet.py`, `cloud_dispatch.py`, `ledger.py`, `orchestrator_tick.py`, `batch_build.py`, `owed_watch.py`, `ref_privacy.py`. Each moves in the part that removes what it reads.
+**Its readers, by `git grep` on the base.** `dispatched`: `orchestrator_tick.py`, `merge_train.py`, `cloud_dispatch.py`. `review/<pr>`: `pulse.py`, `review_strength.py`, `agy_cloud_dispatch.py`. `probe/rev-*`: these two, `review_packet.py`, `cloud_dispatch.py`, `ledger.py`, `orchestrator_tick.py`, `batch_build.py`, `owed_watch.py`, `ref_privacy.py`. `dispatch/*`, for whether and when a seat was asked: `cloud_dispatch.py`, `orchestrator_tick.py`, `owed_watch.py`, `beat_jobs.py`, `ledger.py`, `review_packet.py`, `topic_grammar.py`. Each moves in the part that removes what it reads.
 
 **Stays.** `handoff/*`, `handoff-body/*` and `design/*` are code, texts and notes, not records. `verdict/<pr>` is signed, and 16 code files read it. `roster_queue.py` holds edits of the plan, not jobs, and has one writer already.
 
@@ -104,12 +104,13 @@ A database refuses the second row: 4 of 19, 21 %, just over the limit of 20 %. T
 | `bus.sh --self-test`: `confirm <id>` with an empty state folder posts once; cut off after the post and run again, it only closes | the order of post and close |
 | a merge verdict whose CI still runs is not posted and stays RETURNED | the hold |
 | `merge_train.py --self-test`: a later block at the same head stands, by `Asked:` alone | the comparison of the times |
+| `ledger.py --self-test`: a design whose review stands in the queue is not called owed | the lookup |
 | `prune_refs.py --self-test`: `jobs` and every `job/*` in it are kept; today both are tagged and deleted once 6 h old | the guard |
 | `roster_lib.py --self-test`: a group with a live `job/<id>` reads `in-progress`, without one `not-started` | the lookup |
 
 ## Order
 
-1. **The record, and design reviews through it.** (a) `jobs.py`, self-test, page, its `INERT` line in `tests/closure.py`, its step in `governance.yml`, the guard in `prune_refs.py`; (b) design reviews by `add` and `close`, `push_design_verdict` goes. Waits for nobody. Three neighbours edit `closure.py` and `governance.yml` too: one line each, a merge and not an edge. Its line in `orchestrator.md` follows R13-POLICY-standin.
+1. **The record, and design reviews through it.** (a) `jobs.py`, self-test, page, its `INERT` line in `tests/closure.py`, its step in `governance.yml`, the guard in `prune_refs.py`; (b) design reviews by `add` and `close`, `push_design_verdict` goes, and `design_reviews_owed` in `ledger.py` asks the queue where it asks `dispatch/design-reviewer-*` now. Waits for nobody. Three neighbours edit `closure.py` and `governance.yml` too: one line each, a merge and not an edge. Its line in `orchestrator.md` follows R13-POLICY-standin.
 2. **Fix verdicts.** (a) `confirm <id>` and `Asked:`; (b) the relay's verdict path, `review/<pr>` and the registry go with their readers. After R13-GATE-writer-reviewer, R13-DOCS-CHANGE-FIRST, R13-CHECKS-SAY-RED and the trial baseline, which edit the same files, and after R13-RECORDS-ONE-READER.
 3. **Prompts, claims, roster.** (a) `publish_seat` in `cloud_dispatch.py` adds to the queue, and every seat starts with the same short text, `take <model>`; (b) `in-progress` is derived; (c) the no-return arm and the five files go; (d) Antigravity's queue joins. After R13-POLICY-standin and R12-OWNER-BUG-CAUSE.
 

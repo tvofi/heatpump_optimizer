@@ -183,7 +183,8 @@ def t_deliver():
     print("close before confirm:", refused(jobs.close, jid, tip(jid), "x"), "| still owed:", any(jid in x for x in jobs.board()))
     c = jobs.commit(jobs.tree({"VERDICT.md": jobs.files(tip(jid))["RESULT.md"]}), "signed verdict")
     assert jobs.push(("refs/heads/verdict/7", None, c))
-    print("close after confirm:", refused(jobs.close, jid, tip(jid), "posted") or "closed", "| left:", jobs.board())
+    print("signed, not posted:", refused(jobs.close, jid, tip(jid), "x"))
+    print("close after confirm:", refused(jobs.close, jid, tip(jid), "posted: 4711") or "closed", "| left:", jobs.board())
     jid, _ = jobs.take("opus")
     jobs.say(jid, "done", folder(d, "s", RESULT="Stopped: the base does not build\n"), True)
     print("a job that stopped:", [x.split(" ", 3)[0::3] for x in jobs.board()])
@@ -191,6 +192,14 @@ def t_deliver():
     g = jobs.commit(jobs.tree({"design.md": jobs.blob("one")}), "d1"); assert jobs.push(("refs/heads/design/r13-z", None, g))
     jobs.add("review-z", brief(d, "z", Kind="design-review", Subject="r13-z", Head=g, Model="opus"))
     jid, _ = jobs.take("opus")
+    jobs.say(jid, "a draft", folder(d, "z", RESULT=f"Design review: approve {g}\n"))
+    print("a draft verdict saved by say: owed", jobs.board(), end=" | ")
+    for line in (f"Design review: approve {g} with two notes", f"Design review: revise {g}"):
+        assert "outside the grammar" in refused(jobs.say, jid, "done", folder(d, "z", RESULT=line + "\n"), True)
+    print("outside the grammar of bus.sh: 2 of 2 refused at done")
+    jobs.add("draft", brief(d, "y", Kind="design-review", Subject="r13-z", Head=g, Model="opus")); jid2, _ = jobs.take("opus")
+    jobs.say(jid2, "a draft", folder(d, "y", RESULT=f"Design review: approve {g}\n")); jobs.close(jid2, tip(jid2), "silent")
+    print("a draft closed as silent: verdict branches", list(jobs.refs("refs/heads/design-verdict/*")))
     jobs.say(jid, "done", folder(d, "z", RESULT=f"Design review: approve {g}\n"), True)
     assert jobs.push(("refs/heads/design/r13-z", g, jobs.commit(jobs.tree({"design.md": jobs.blob("two")}), "d2", g)))
     print("close on a moved design:", refused(jobs.close, jid, tip(jid), "x"))
@@ -198,9 +207,9 @@ def t_deliver():
     jobs.add("review-topic", brief(d, "t", Kind="review", Subject="some-topic", Head=main, Model="opus"))
     jid, _ = jobs.take("opus"); work = jobs.commit(jobs.tree({"half.py": jobs.blob("half done")}), "unfinished work")
     jobs.say(jid, "half way", None, False, work); jobs.say(jid, "done", folder(d, "t", RESULT=f"Fix review: merge {main}\n"), True)
-    print("asked before its pull request:", refused(jobs.close, jid, tip(jid), "posted", "8"), end=" | ")
+    print("asked before its pull request:", refused(jobs.close, jid, tip(jid), "posted: 4712", "8"), end=" | ")
     assert jobs.push(("refs/heads/verdict/8", None, jobs.commit(jobs.tree({"VERDICT.md": jobs.files(tip(jid))["RESULT.md"]}), "signed verdict")))
-    print("once signed on verdict/8:", refused(jobs.close, jid, tip(jid), "posted", "8") or "closed")
+    print("once signed on verdict/8:", refused(jobs.close, jid, tip(jid), "posted: 4712", "8") or "closed")
     at = jobs.refs("refs/*"); print("unfinished work kept by the archive:", jobs.git("merge-base", "--is-ancestor", work, at[jobs.DONE + jid], ok=True)[0]==0, "| by a branch:", any(jobs.git("merge-base", "--is-ancestor", work, s, ok=True)[0]==0 for r, s in at.items() if r.startswith("refs/heads/")))
     assert jobs.push((jobs.JOB + "late", None, jobs.commit(jobs.tree({}), "take late")))      # a claim that crossed a close
     print("a claim that crossed a close:", jobs.board(), "| the seat:", refused(jobs.say, "late", "here"), end=" | ")
@@ -219,6 +228,9 @@ def t_deliver():
     except jobs.Unread as e:
         print("an origin that takes no push:", e)
     jobs.git = real
+    os.environ["CLAUDE_CODE_SESSION_ID"] = "writer"; jobs.add("own", brief(d, "n", Kind="review", Subject="9", Head=main, Model="opus", Not=jobs.seat()))
+    first = jobs.take("opus")[1]; os.environ["CLAUDE_CODE_SESSION_ID"] = "another"
+    print("the seat that wrote the head asks for work:", first, "| another seat:", jobs.take("opus")[0])
     print("the log:", jobs.git("log", "-1", "--grep=void", "--format=%s", jobs.refs(jobs.Q)[jobs.Q]))
 
 

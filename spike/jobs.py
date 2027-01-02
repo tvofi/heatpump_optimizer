@@ -10,7 +10,7 @@ Closing a job is one push, all of it or nothing: its files leave the queue, its 
 refs/jobs/done/<id>, which no clone fetches unasked, and a design review's verdict lands on design-verdict/<group>.
 
 lead:  add <id> <file> | tell <id> <text> | close <id> <tip|-> <how> [<pr>] | board | show <id>
-brief: Kind, Model, Subject (group or pull request), Head (the commit a review judges), Rank (1 goes first), Silent (minutes)
+brief: Kind, Model, Subject (group or pull request), Head (the commit a review judges), Rank (1 goes first), Silent (minutes), Not (seats that may not take it)
 seat:  take <model> | say <id> <text> [<folder> [<commit>]] | done <id> <folder>
 Exit codes: 0 done or nothing owed, 1 refused or something owed, 2 unread: an unread origin is never an empty board.
 """
@@ -24,7 +24,8 @@ import time
 
 Q, JOB, DONE = "refs/heads/jobs", "refs/heads/job/", "refs/jobs/done/"
 ID = re.compile(r"[a-z0-9][a-z0-9.-]*")
-RESULT = re.compile(r"(Fix review: merge|Fix review: blocked|Design review: approve|Design review: revise|Done:) ([0-9a-f]{40})\b.*|Stopped: .+")
+RESULT = re.compile(r"(Fix review: merge|Design review: approve|Done:) ([0-9a-f]{40})|(Fix review: blocked) ([0-9a-f]{40}) [a-z-]+: .+|"
+                    r"(Design review: revise) ([0-9a-f]{40}) [a-z-]+|Stopped: .+")       # the reviews letter for letter as bus.sh has them
 
 
 class Unread(Exception):
@@ -139,17 +140,27 @@ def first_line(names, name="RESULT.md"):
     return read(names[name]).split("\n")[0] if name in names else ""
 
 
+def parse(first):
+    """(kind, commit) of a result's first line, None outside the grammar."""
+    m = RESULT.fullmatch(first)
+    return m and (m[1] or m[3] or m[5] or "Stopped:", m[2] or m[4] or m[6] or "")
+
+
+def result(tip):
+    """The first line of a finished record, "" while its seat holds it: only `done` marks its commit."""
+    return first_line(files(tip)) if re.search("^Result: done$", git("log", "-1", "--format=%B", tip), re.M) else ""
+
+
 def verdict(first, brief, at):
     """What a result's first line must name: the head that was asked about, and for a design its tip now."""
-    m = RESULT.fullmatch(first)
+    m = parse(first)
     if not m:
         raise Refused(f"the result's first line is outside the grammar: {first!r}")
-    if m[1] and "review" in m[1]:
-        if m[2]!=header(brief, "Head"):
-            raise Refused(f"the result names {m[2][:12]}, the job asked about {header(brief, 'Head')[:12]}")
-        if m[1].startswith("Design") and at.get("refs/heads/design/" + header(brief, "Subject"))!=m[2]:
+    if "review" in m[0]:
+        if m[1]!=header(brief, "Head"):
+            raise Refused(f"the result names {m[1][:12]}, the job asked about {header(brief, 'Head')[:12]}")
+        if m[0].startswith("Design") and at.get("refs/heads/design/" + header(brief, "Subject"))!=m[1]:
             raise Refused("the design moved under the review")
-    return m
 
 
 def close(jid, tip, how, pr=None):
@@ -164,9 +175,9 @@ def close(jid, tip, how, pr=None):
             if not now:
                 raise Refused(f"{jid} is not in the queue")
             return names, f"close {jid} {now} stray: {how}", [(JOB + jid, now, None), (f"{DONE}{jid}-stray-{now[:8]}", None, now)]
-        rec, moves, first = files(now), [], ""
+        rec, moves, first, brief = files(now), [], "", read(names[jid + ".md"])
         if now:
-            first, brief = first_line(rec), read(names[jid + ".md"])
+            first = result(now)
             moves = [(JOB + jid, now, None), (DONE + jid, None, now)]
             subject = pr or header(brief, "Subject")
             if how.startswith("void: "):
@@ -176,10 +187,13 @@ def close(jid, tip, how, pr=None):
                 dv = "refs/heads/design-verdict/" + subject
                 have(at.get(dv))
                 moves.append((dv, at.get(dv), commit(tree({"verdict.md": rec["RESULT.md"]}), f"design verdict: {first}", at.get(dv))))
-            elif first.startswith("Fix review: ") and files(at.get("refs/heads/verdict/" + subject)).get("VERDICT.md")!=rec["RESULT.md"]:
-                raise Refused(f"verdict/{subject} does not hold this verdict: confirm it first")
+            elif first.startswith("Fix review: "):
+                if files(at.get("refs/heads/verdict/" + subject)).get("VERDICT.md")!=rec["RESULT.md"]:
+                    raise Refused(f"verdict/{subject} does not hold this verdict: confirm it first")
+                if not re.fullmatch(r"posted: \d+", how):
+                    raise Refused("signed is not posted: close it with the id of its comment on the pull request")
         left = {n: b for n, b in names.items() if n not in (jid + ".md", jid + ".say")}
-        return left, f"close {jid} {now or '-'} {how}: {first or 'no result'}", moves
+        return left, f"close {jid} {now or '-'} [{header(brief, 'Kind')} {header(brief, 'Subject')}] {how}: {first or 'no result'}", moves
     lead(edit, JOB + jid, "refs/heads/design/*", "refs/heads/design-verdict/*", "refs/heads/verdict/*")
 
 
@@ -197,9 +211,9 @@ def board(now=None):
         if not tip:
             out.append(f"OPEN {jid} -")
             continue
-        first = first_line(files(tip))
+        first = result(tip)
         age = int(now - int(git("log", "-1", "--format=%ct", tip))) // 60
-        if RESULT.fullmatch(first):
+        if first:
             out.append(f"RETURNED {jid} {tip[:12]} {first}")
         elif age > int(header(read(names[n]), "Silent", "30")):
             out.append(f"SILENT {jid} {tip[:12]} {age} min")
@@ -223,7 +237,7 @@ def take(model):
     """The first open job of this model that nobody holds, by its rank: creating its branch is the claim."""
     at = refs(Q, JOB + "*")
     briefs = {n[:-3]: read(b) for n, b in files(at.get(Q)).items() if n.endswith(".md") and JOB + n[:-3] not in at}
-    for jid in sorted((j for j, b in briefs.items() if header(b, "Model")==model), key=lambda j: (int(header(briefs[j], "Rank", "50")), j)):
+    for jid in sorted((j for j, b in briefs.items() if header(b, "Model")==model and seat() not in header(b, "Not").split()), key=lambda j: (int(header(briefs[j], "Rank", "50")), j)):
         c = commit(tree({}), f"take {jid}\n\nSeat: {seat()}\nFrom: {at[Q]} {os.getpid()} {time.time_ns()}")
         if push((JOB + jid, None, c)):
             return jid, briefs[jid]
@@ -248,7 +262,7 @@ def say(jid, text, folder=None, result=False, work=None):
         verdict(first_line(new), read(names[jid + ".md"]), at)
     read_to = int((re.findall(r"^Read: (\d+)$", git("log", "-1", "--first-parent", "--format=%B", at[ref]), re.M) or ["0"])[0])
     said = read(names[jid + ".say"]).splitlines() if jid + ".say" in names else []
-    c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}", at[ref], work)
+    c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}" + "\nResult: done" * result, at[ref], work)
     if not push((ref, at[ref], c)):
         raise Refused(f"{jid}'s record moved under this seat: another writer, or it was closed")
     return said[read_to:]
