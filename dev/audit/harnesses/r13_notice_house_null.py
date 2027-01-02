@@ -36,7 +36,7 @@ for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 HERE = Path(__file__).resolve()
 STEPS = 12
 #: What a house without hot water no longer states: a window, a hold, a disinfection cycle.
-COLD = ("dhw_windows", "dhw_hold_hours", "dhw_next_window_in_hours", "dhw_legionella_cycle_active", "dhw_legionella_due_in_hours")
+COLD = ("dhw_windows", "dhw_hold_hours", "dhw_in_demand_window", "dhw_next_window_in_hours", "dhw_legionella_cycle_active", "dhw_legionella_due_in_hours")
 
 ZONES = {"one floor": {}, "two floors": {"upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0,
                                          "upper_floor_heat_loss": 0.08, "lower_floor_heat_loss": 0.07}}

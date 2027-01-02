@@ -137,7 +137,7 @@ def _bb_unheld(passes, reads="off"):
                  _differs=lambda _slot, seen, value: seen != value, _slot_entity=lambda *_args: "select.m", _not_held=lambda *_args: told.append(1)):
         for _pass in range(passes):
             held.written["mode"] = ("auto", _R9F13_NOW - timedelta(minutes=1))
-            _bb_arb.hold(owner, _R9F13_NOW)
+            _bb_arb.hold(_bb_arb.state_for(owner), owner.arbiter_inputs(), _R9F13_NOW)
     return len(told), "mode" in held.written
 
 
@@ -5428,6 +5428,7 @@ R.check(
 def _as_notice(failures):
     from homeassistant.helpers import issue_registry as ir
     _hass, coord = _ca_coord("Heating")
+    coord._pump_signals = _ml_replace(coord._pump_signals, mode_source=_ml_ps.MODE_SOURCE_LIVE)
     coord._pump_mode_expired_notice, tries, real = True, [], ir.async_delete_issue
 
     def delete(*_a):
@@ -5927,7 +5928,7 @@ def _as_first_pass(after_s):
     coord.device("number.water_set", "25")
     held = _pa.state_for(coord)
     held.written["space_setpoint"] = (38.0, _PA_T0 - timedelta(minutes=1))
-    _pa.hold(coord, _PA_T0 + timedelta(seconds=after_s))
+    _pa.hold(_pa.state_for(coord), coord.arbiter_inputs(), _PA_T0 + timedelta(seconds=after_s))
     return "space_setpoint" in held.written, held.dropped.get("space_setpoint"), held.misses.get("space_setpoint")
 
 
@@ -5947,7 +5948,7 @@ def _as_grace(age_s):
     coord.device("number.water_set", "25")
     held = _pa.state_for(coord)
     held.written["space_setpoint"] = (38.0, _PA_T0)
-    _pa.hold(coord, _PA_T0 + timedelta(seconds=age_s))
+    _pa.hold(_pa.state_for(coord), coord.arbiter_inputs(), _PA_T0 + timedelta(seconds=age_s))
     return "space_setpoint" in held.written, held.misses.get("space_setpoint")
 
 

@@ -1768,7 +1768,7 @@ _echo_at = datetime(2026, 10, 25, 2, 59, tzinfo=STHLM)
 _echo_now = datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1)
 _echo_held = _arbiter.state_for(_arb_coord)
 _echo_held.written["dhw_setpoint"] = (60.0, _echo_at)
-_arbiter.hold(_arb_coord, _echo_now)
+_arbiter.hold(_arbiter.state_for(_arb_coord), _arb_coord.arbiter_inputs(), _echo_now)
 R.check(
     "a pump write read back a true 60 s later across the fold is past its 20 s echo grace",
     _echo_held.misses.get("dhw_setpoint") == 1,
@@ -1777,7 +1777,7 @@ R.check(
 _echo_held.written.clear()
 _echo_held.misses.clear()
 _echo_held.written["dhw_setpoint"] = (60.0, _PLAIN_LAST)
-_arbiter.hold(_arb_coord, _PLAIN_NOW)
+_arbiter.hold(_arbiter.state_for(_arb_coord), _arb_coord.arbiter_inputs(), _PLAIN_NOW)
 R.check(
     "NULL CONTROL: a plain-hour write read back an hour later is past its grace",
     _echo_held.misses.get("dhw_setpoint") == 1,

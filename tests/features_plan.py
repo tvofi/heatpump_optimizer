@@ -5456,7 +5456,7 @@ try:
     _cl_pump._differs = lambda slot, observed, value: True
     _cl_pump._clamp_cut = lambda *args: False
     try:
-        _cl_pump.hold(_cl_pc, _cl_t0 + timedelta(hours=1))
+        _cl_pump.hold(_cl_pump.state_for(_cl_pc), _cl_pc.arbiter_inputs(), _cl_t0 + timedelta(hours=1))
     finally:
         _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut = _cl_saved_pump
 finally:
