@@ -1,5 +1,5 @@
 INCOMPLETE
-Live design review of R13-INPUT-RANKING, read at design/r13-input-ranking-wip ed0f5cd52cdc5063785cc04ff9836d2546c12cf8. It is not frozen, so there is no verdict. At this head it would be: revise, class-open, for points 1 to 4 and 9.
+Live design review of R13-INPUT-RANKING, read at design/r13-input-ranking-wip a647879b82a925c6f21fe2829c21f45f717e14b7. It is not frozen, so there is no verdict. At this head it would be: revise, class-open, for points 1 to 4 and 9.
 Prototype applied to b98e37619a and run; "read" marks what was only read. The smallest change for each point is in FOUND.md, same numbers. Line numbers are those of design.md.
 
 ## Findings, heaviest first
@@ -16,9 +16,10 @@ Prototype applied to b98e37619a and run; "read" marks what was only read. The sm
 11. The texts (38). 88 of 120 rows that start empty have no text beginning with "Optional"; the note says 42 of 72. Run.
 12. The typed "recommended" (14, 44, 76). Counted as a fault, deleted nowhere. Read.
 13. R13-ALL-WELL moves helpers this group deletes (70). Read.
+14. Homes with floor heating (33, 75). The list asks for a floor return sensor as "some"; the design's own runs give -28 to -23 a month with half the error. Should: `little`. Read.
 
 ## Followed and found right
-- The patch applies cleanly; 14 files, 152 lines in, 718 out.
+- The patch applies cleanly to b98e37619a and to the settings table at 9f84a6059e; 14 files, 152 lines in, 718 out.
 - The gates for hot water, two floors, a store, peak tariff, a list of room sensors and empty or missing values hold both ways. Run.
 - #5183: °F, K, W and MW are converted once; frequency and scaled registers are left alone. Run.
 - #5506: the offer stops at the first device and runs off the event loop. Read.
@@ -29,4 +30,4 @@ Prototype applied to b98e37619a and run; "read" marks what was only read. The sm
 ## Unread
 The card's own code after CARD-HOUSE-ZONES; the five other languages; the statistics notice after the entity loses its unit.
 
-Left: the radiator and combi tank gates, the patch on the settings table's newer head, and a last reading of the design once it is frozen.
+Left: the layered combi tank gate, the meter runs for pumps that learn without one, and a last reading of the design once it is frozen.
