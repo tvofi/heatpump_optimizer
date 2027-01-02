@@ -9954,6 +9954,14 @@ def _hot_water_step_pins() -> dict[str, bool]:
     out["a plan's charges: a row per space schedule at a derate, one row without, nothing in an idle step or for an empty plan"] = (
         both.shape == (2, 4) and alone.shape == (4,) and np.array_equal(both[0], alone) and both[1, 0] < both[0, 0]
         and np.flatnonzero(alone).tolist() == [0, 2] and not np.any(tm.dhw_charges_kw(model, (40.0, np.zeros(4)), np.zeros(4), weather, None, 0.25)))
+    near = tm.ThermalState(dhw_temperature=54.9, buffer_tank_temperature=30.0)
+    hour = [model.simulate_trajectory_with_dhw(
+        near, np.zeros(1), np.array([kw]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=1.0, dhw_draw_rates=np.zeros(1)) for kw in (4.0, 0.0)]
+    room_kw = 0.1 * store.capacity_kwh_per_c
+    below_kwh = (hour[0].buffer[1] - hour[1].buffer[1]) * p.buffer_tank_volume * tm.WATER_SPECIFIC_HEAT
+    out["the limit is the step's own: an hour's charge beside it is a quarter of a quarter hour's power"] = (
+        abs(below_kwh - tm.charge_below_kw(p, room_kw)) < 0.02 * below_kwh and below_kwh > 0.0
+        and abs(float(tm.dhw_charges_kw(model, (54.9, np.zeros(1)), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), None, 1.0)[0]) - room_kw) < 1e-9)
     carnot = ThermalModel(replace(p, cop_flow_carnot=True))
     flows, ref = np.array([10.0, carnot.params.cop_flow_reference_temp, 60.0]), carnot.params.cop_flow_reference_temp
     lift = carnot.flow_lift_factor(-5.0, flows)
@@ -9984,8 +9992,24 @@ def _hot_water_row_pins() -> dict[str, bool]:
         got = dl._settled(held, t0 + timedelta(minutes=minutes, seconds=seconds), tank)
         return (None if got is None else got["verdict"], len(held.closing), len(held.log))
 
-    wait = judged([45.0, 47.0, 47.0])
+    def saved(opened, now, row):
+        """How often a pass that found the step ``opened``, stands in ``now`` and logged ``row`` saves, and how often it tells the sensor."""
+        from heatpump_optimizer import pump_arbiter as pa
+        done = []
+
+        async def persist(*_a):
+            done.append("saved")
+
+        with mock.patch.object(pa.arbiter_record, "persist_record", persist), mock.patch.object(pa, "store_of", lambda *_a: None), \
+                mock.patch.object(pa, "async_dispatcher_send", lambda *_a: done.append("told")):
+            asyncio.run(pa._save_closed_row(SimpleNamespace(step=now), None, SimpleNamespace(entry_id="x"), opened, row))
+        return done
+
+    wait, first, second = judged([45.0, 47.0, 47.0]), {"start": t0}, {"start": t0 + timedelta(minutes=15)}
     return {
+        "a pass that closes a step saves, though its row still waits; one that logs a row tells the sensor too, and any other does neither": (
+            saved(first, second, None) == ["saved"] and saved(first, first, flat) == ["saved", "told"]
+            and saved(first, first, None) == [] and saved(None, first, None) == []),
         "a row waits two steps from its start where the plan's tank rises enough, and not where it does not or is not known": (
             wait.until == t0 + timedelta(minutes=30) and judged([45.0, 45.5, 46.0]).until is not None
             and judged([45.0, 45.4, 46.0]) == dl.Closing({k: v for k, v in flat.items() if k != "writes"} | {"verdict": "delivered"})
