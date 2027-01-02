@@ -740,7 +740,7 @@ For an example of a heat pump read over Modbus through ESPHome, see the experime
 AI-assisted [esphome-heating-monitor](https://github.com/tvofi/esphome-heating-monitor)
 (a Rotenso Windmi; not an official or supported part of this project).
 
-Switching the frequency mode to **control** is a deliberate, separate step. The optimizer then writes the recommendation via `number.set_value` — at most one write per five minutes, clamped to the entity's own limits. A watchdog watches the result: if reported frequency diverges from commanded for three active ticks, it stands the controller back down to observe, sets the entity back to the value it read before the first write and raises a repair issue. Idle
+Switching the frequency mode to **control** is a deliberate, separate step. The optimizer then writes the recommendation via `number.set_value` — at most one write per five minutes, clamped to the entity's own limits. While the pump heats water in a step planned for the rooms, or the reverse, the advisor shows no frequency, and control writes the last one planned for what the pump is doing: only within half an hour of the step that planned it, and never above the power limit of the step now running. A watchdog watches the result: if reported frequency diverges from commanded for three active ticks, it stands the controller back down to observe, sets the entity back to the value it read before the first write and raises a repair issue. Idle
 periods, defrost pauses and a pump fault that holds the optimizer are not divergence. The stand-down survives restarts,
 and you re-arm it by switching the mode back explicitly. When the plan asks for
 more than the map has evidence for, control runs at the entity's own maximum and

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.due CMP_BOUND 6c5fd55f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if not 0.0 <= utc_elapsed_seconds(start, booked) <= FREQ_KEPT_STEPS * PLAN_STEP_MINUTES * 60.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 < utc_elapsed_seconds(start, booked) <= FREQ_KEPT_STEPS * PLAN_STEP_MINUTES * 60.0:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

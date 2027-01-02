@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from collections.abc import Awaitable, Mapping
+from datetime import datetime
 from typing import Any, Callable
 
 import numpy as np
@@ -41,9 +42,11 @@ from .const import (
     FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
     finite_float,
 )
+from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .inputs import InputReader
 from .payload import FreqMapBucket
+from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .thermal_model import declared_modulation, planned_draw_runs
 from .write_record import Sent
 
@@ -68,6 +71,9 @@ FREQ_DIVERGENCE_HZ = 5.0
 FREQ_WATCHDOG_TICKS = 3
 #: At most one write per this many seconds (1 per 5 minutes).
 FREQ_WRITE_MIN_INTERVAL_S = 300.0
+#: Plan steps past the one that booked it in which a duty's frequency may still be sent: two, half an hour. A pump that
+#: goes back and forth between two steps of one duty keeps both frequencies; a run of its own long after gets none.
+FREQ_KEPT_STEPS = 2
 #: Re-writing the same value is noise on the wire.
 FREQ_WRITE_EPSILON_HZ = 1.0
 
@@ -370,15 +376,27 @@ class FrequencyWatchdog:
     strikes: int = 0
     tripped: bool = False
     grace: bool = False
-    #: The frequency last due for each duty, Hz.
-    last_due: dict[str, float] = field(default_factory=dict)
+    #: The frequency last due for each duty, Hz, and the start of the plan step that booked it.
+    last_due: dict[str, tuple[float, datetime]] = field(default_factory=dict)
 
-    def due(self, duty: str, step: str, hz: float | None) -> float | None:
-        """The frequency for a pump in ``duty``: the ``hz`` of the step, whose duty is ``step``, or the
-        last one due for ``duty`` while the two differ, so a pump that changed duty keeps none of the other's (#5209)."""
+    def due(
+        self, duty: str, step: str, kw: float, limit_kw: float, recommend: Callable[[float], float | None], now: datetime,
+    ) -> float | None:
+        """The frequency for a pump in ``duty``, in a plan step of ``step`` that books ``kw`` and allows ``limit_kw``.
+
+        The step's own where the two agree. Where they differ, none of the step's (#5209): the one last due for
+        ``duty``, for :data:`FREQ_KEPT_STEPS`, then the one that stands; and never above the limit's.
+        """
+        start, hz = plan_step_start(now), recommend(kw)
         if hz is not None:
-            self.last_due[step] = hz
-        return hz if step == duty else self.last_due.get(duty)
+            self.last_due[step] = hz, start
+        if step == duty:
+            return hz
+        last, booked = self.last_due.get(duty, (None, start))
+        if not 0.0 <= utc_elapsed_seconds(start, booked) <= FREQ_KEPT_STEPS * PLAN_STEP_MINUTES * 60.0:
+            last = None
+        kept, limit = self.commanded if last is None else last, recommend(limit_kw)
+        return None if kept is None or limit is None else min(kept, limit)
 
     def note_command(self, hz: float) -> None:
         self.commanded = float(hz)
@@ -402,8 +420,9 @@ class FrequencyWatchdog:
         return sent
 
     def stand_easy(self) -> None:
-        """A restore wrote the entity's baseline: no command stands; a trip does."""
+        """A restore wrote the entity's baseline: no command stands, and none is due; a trip does."""
         self.commanded, self.strikes, self.grace = None, 0, False
+        self.last_due.clear()
 
     def note_report(self, reported: float | None, active: bool = True) -> bool:
         """Fold one reported frequency; True when this tick trips it.

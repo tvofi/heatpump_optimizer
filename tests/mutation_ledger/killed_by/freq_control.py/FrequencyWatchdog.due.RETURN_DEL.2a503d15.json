@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.due RETURN_DEL 2a503d15",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        return hz if step == duty else self.last_due.get(duty)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -218,7 +218,7 @@ from .log_latch import holds, log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
 from .write_record import Sent, delivers_to
-from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
+from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
 from .thermal_model import (
@@ -327,11 +327,8 @@ class PumpCommand:
 class ArbiterInputs:
     """One pass's read-only inputs from the coordinator (#1739).
 
-    The coordinator builds a snapshot per arbitration pass through its
-    published ``arbiter_inputs``; the arbiter names no private member.
-    ``plan`` rides along ungated beside ``plan_stale`` because the share
-    split and the baseline read it without the staleness gate, exactly as
-    the privates did.
+    The coordinator builds a snapshot per pass through its published ``arbiter_inputs``. ``plan`` rides along ungated
+    beside ``plan_stale``: the share split and the baseline read it without the staleness gate.
     """
 
     hass: Any
@@ -1841,8 +1838,9 @@ def barred(coord: Any, split: tuple[float, float], signals: Any) -> bool:
     return (step or pump) != (pump or step)
 
 
-async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> tuple[float, str, str]:
-    """For the frequency write, ``split``'s draw, the pump's duty and the draw's own, which differ while :func:`barred`.
+async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> tuple[float, float, str, str]:
+    """For the frequency write, ``split``'s draw, the running step's limit, the pump's duty and the draw's own, which differ
+    while :func:`barred`. The limit is the plan's (``dhw_room_kw``), and no less than the draw.
 
     A pump that is in, or is to serve, the other duty gets this minute's pass first (off, the lead of its switch-on), so
     the frequency follows a mode taken at once in the same minute; a failing call is not repeated."""
@@ -1851,8 +1849,10 @@ async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> tuple
         await _lead_mode(coord, True)
         await apply(coord)
     step, pump, _serves = _duties(coord, split, signals)
-    kw = _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
-    return kw, pump or step, step or pump
+    inp, now = coord.arbiter_inputs(), dt_util.now()
+    kw = _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), inp, split, now)
+    room = planned_value(inp.plan, now, "dhw_room_kw")
+    return kw, max(kw, inp.params.max_electrical_power if room is None else room), pump or step, step or pump
 
 
 def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
