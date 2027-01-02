@@ -1491,10 +1491,11 @@ async def _write(
     if value is None or entity is None or not _value_due(held, slot, recorded, value) or not delivers_to(inp.hass.states.get(entity)):
         return True
     async with off_restore.writing(inp.hass, coord.entry, HOLD_KEYS[slot]):  # one unit
-        if await _held_back(inp, coord.entry, held, slot, entity, value, now):
+        if await _held_back(inp, coord.entry, held, slot, entity, now):
             return slot not in held.retry
         if not await _send_slot(inp.hass, coord.entry, slot, entity, value):
             return False
+        off_restore.landed(coord.entry, HOLD_KEYS[slot], as_held(value))
         _loop_landed(held, slot, value)
         held.written[slot] = (value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command, reason)
@@ -1583,7 +1584,7 @@ async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: 
 
 
 async def _held_back(
-    inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, slot: str, entity: str, value: Any, now: datetime,
+    inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, slot: str, entity: str, now: datetime,
 ) -> bool:
     """A write that differs but is not sent this pass: its retry is not due, the
     mode slot is read-only (D12-s2-02), or its hold was refused."""
@@ -1592,9 +1593,9 @@ async def _held_back(
     if slot == "mode" and entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS:
         return True
     if slot == "space_setpoint":
-        return not await _arm_space(inp, entry, held, entity, value, now)
+        return not await _arm_space(inp, entry, held, entity, now)
     return not await off_restore.async_arm(
-        inp.hass, entry, inp.config, HOLD_KEYS[slot], as_held(value), before=_everyday_c(inp) if slot == "dhw_setpoint" else None)
+        inp.hass, entry, inp.config, HOLD_KEYS[slot], before=_everyday_c(inp) if slot == "dhw_setpoint" else None)
 
 
 def _everyday_c(inp: ArbiterInputs) -> float:
@@ -1603,7 +1604,7 @@ def _everyday_c(inp: ArbiterInputs) -> float:
     return dhw_step_target_c(inp.params, False, _grid(inp, "dhw_setpoint"))
 
 
-async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, entity: str, value: Any, now: datetime) -> bool:
+async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, entity: str, now: datetime) -> bool:
     """Arm the off restore before a space write; False holds the write.
 
     The first arm captures the entity's reading as the baseline off restores (:mod:`off_restore`), but
@@ -1626,7 +1627,7 @@ async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, he
         _LOGGER.info("Pump duty: %s reads %s, the optimizer's own last write; turning the "
                      "optimizer off restores %s instead", entity, reading, baseline)
     held.space_before, held.space_waking = reading if settled else None, not settled
-    return await off_restore.async_arm(inp.hass, entry, inp.config, CONSUMER, value, before=baseline)
+    return await off_restore.async_arm(inp.hass, entry, inp.config, CONSUMER, before=baseline)
 
 
 async def _command(coord: Any, inp: ArbiterInputs, command: PumpCommand, now: datetime) -> None:
@@ -1892,9 +1893,10 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
         return Sent.OWED
     try:
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY, 0.0)):
+            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
                 return Sent.HELD
             if sent := await _send_supply(hass, entity_id, on):
+                off_restore.landed(entry, SUPPLY, float(on))
                 if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
                     await off_restore.async_disarm(hass, entry, SUPPLY)
                 log_held(entry, key, False)

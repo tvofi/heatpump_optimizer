@@ -116,7 +116,7 @@ async def command_valve(
     if not delivers_to(state := hass.states.get(entity_id)):
         return Sent.OWED
     sent = await off_restore.in_flight(hass, entry, VALVE_RESTORE, valve.command(
-        target_c, lambda: arm_step(off_restore.async_arm(hass, entry, config, VALVE_RESTORE, target_c)),
+        target_c, lambda: arm_step(off_restore.async_arm(hass, entry, config, VALVE_RESTORE)),
         lambda value_c: _valve_write_problem(hass, entity_id, value_c), setpoint_grid(hass, entity_id),
         state, read_setpoint(hass, entity_id), dt_util.utcnow().timestamp()))
     log_held(entry, "valve_not_held", valve.standing.misses >= 2,
@@ -124,6 +124,7 @@ async def command_valve(
     if sent is not Sent.HELD:
         log_held(entry, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem)
     if sent:
+        off_restore.landed(entry, VALVE_RESTORE, valve.commanded_c)
         off_restore.watch_person(hass, entry, entity_id, lambda: valve.standing, _shown_target)
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
@@ -139,12 +140,13 @@ async def command_frequency(
         return Sent.OWED
     try:
         sent = await off_restore.in_flight(hass, entry, FREQUENCY_RESTORE, watchdog.command(
-            hz, lambda: arm_step(off_restore.async_arm(hass, entry, config, FREQUENCY_RESTORE, hz)),
+            hz, lambda: arm_step(off_restore.async_arm(hass, entry, config, FREQUENCY_RESTORE)),
             lambda value: write_setpoint(hass, entity_id, value)))
     except Exception as err:  # noqa: BLE001 - never break the cycle
         log_held(entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
         return write_door.owed(hass, entity_id)
     if sent:
         log_held(entry, "freq_write", False)
+        off_restore.landed(entry, FREQUENCY_RESTORE, hz)
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", hz, entity_id)
     return sent

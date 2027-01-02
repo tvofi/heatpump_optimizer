@@ -11,7 +11,7 @@ persisted record.
 
 **A writer** registers a factory at import (:func:`register_consumer`), which
 answers a :class:`Restorer` for a config, and calls :func:`async_arm` before
-each write. The first arm makes the hold: the restorer's ``neutral`` (the
+each write and :func:`landed` after it. The first arm makes the hold: the restorer's ``neutral`` (the
 power switch: on; the heat curve's offset: 0) or else the reading. It is
 saved before the write goes out, so a restart never takes a value the
 optimizer wrote for the one before it. :func:`async_rebaseline` is the one
@@ -172,7 +172,7 @@ class Hold:
     ``before``: the value it goes back to, in its writer's unit, None where nothing was
     readable: nothing is written back then, and the entry only keeps a later reading from
     being taken for one. ``fixed``: ``before`` is the writer's ``neutral``, no reading.
-    ``written``: the value last sent, kept in memory and saved with the next change of the
+    ``written``: the last value that landed, kept in memory and saved with the next change of the
     record. ``owed_since``: the first failed try to give it back.
     """
 
@@ -425,7 +425,7 @@ async def guarded(
         return await may_write(hass, entry) and await write()
 
 
-async def _landed(held: _Held, key: str) -> None:
+async def _quiet(held: _Held, key: str) -> None:
     """Wait until no write is in flight on ``key``."""
     while marks := held.writing.get(key):
         await next(iter(marks)).wait()
@@ -433,7 +433,7 @@ async def _landed(held: _Held, key: str) -> None:
 
 async def async_landed(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> None:
     """Wait until no write by consumer ``key`` is in flight; it still arms and writes afterwards."""
-    await _landed(await _armed_record(hass, entry), key)
+    await _quiet(await _armed_record(hass, entry), key)
 
 
 async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
@@ -447,7 +447,7 @@ async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) 
     late = asyncio.get_running_loop().call_later(entry_tasks.END_WAIT_S, _warn_waiting, held)
     try:
         while held.writing:
-            await _landed(held, next(iter(held.writing)))
+            await _quiet(held, next(iter(held.writing)))
     finally:
         late.cancel()
 
@@ -461,10 +461,9 @@ def _warn_waiting(held: _Held) -> None:
 
 
 async def async_arm(
-    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, key: str, value: Any = None,
-    *, before: Any = None,
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, key: str, *, before: Any = None,
 ) -> bool:
-    """Before ``key``'s entity is sent ``value``: hold it; False refuses the write.
+    """Before a write to ``key``'s entity: hold it; False refuses the write.
 
     The first arm captures the value before and saves it with its entity:
     the restorer's ``neutral``, else ``before`` where the writer knows the reading
@@ -492,10 +491,15 @@ async def async_arm(
         if baseline is None and not restorer.write_unread:
             return False
         held.armed[key] = hold = Hold(restorer.entity_id, baseline, restorer.neutral is not None)
-        hold.written = value
         await _save(held)
-    hold.written, hold.owed_since = value, None
+    hold.owed_since = None
     return True
+
+
+def landed(entry: HeatPumpOptimizerConfigEntry, key: str, value: Any) -> None:
+    """``value`` arrived at ``key``'s entity: what its hold last wrote. A command that did not arrive is never told here."""
+    if (held := _RECORDS.get(entry)) is not None and (hold := held.armed.get(key)) is not None:
+        hold.written = value
 
 
 def _leave(held: _Held, key: str, hold: Hold, restorer: Restorer) -> bool:
@@ -623,7 +627,7 @@ async def _restore_one(
     held.busy.add(mark)  # a write not yet armed is refused from here on
     try:
         if past is None:  # an entity its slot has left has no write in flight
-            await _landed(held, key)
+            await _quiet(held, key)
         hold = past or held.armed.get(key)
         if hold is None:
             return False
@@ -788,6 +792,11 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         restorer = _restorer(key, config)
         if restorer is not None and not restorer.would_arm(hold):
             _leave(held, key, hold, restorer)
+    for key, hold in list(held.left):  # its slot names it again
+        restorer = _restorer(key, config)
+        if restorer is not None and restorer.would_arm(hold) and key not in held.armed:
+            held.left.remove((key, hold))
+            held.armed[key] = hold
     back = _not_ours(held, config)
     for key in held.armed.keys() - back:
         held.armed[key].owed_since = None  # commanded again

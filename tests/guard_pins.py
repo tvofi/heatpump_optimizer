@@ -744,7 +744,7 @@ def _service_dispatch_pins() -> dict[str, bool]:
         inp = pump_arbiter.ArbiterInputs(
             hass=coord.hass, config=config, mode="auto", plan=None,
             plan_stale=False, entry_released=False, state=None, thermal=None,
-            params=None, action=None, measured_power_kw=None, disinfecting=False,
+            params=ThermalParameters(), action=None, measured_power_kw=None, disinfecting=False,
         )
         asyncio.run(pump_arbiter._write(coord, inp, slot, value, now))
         calls = [(d, s, dict(data or {})) for d, s, data in coord.hass.services.calls]

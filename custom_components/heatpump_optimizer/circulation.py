@@ -123,7 +123,7 @@ async def command(
     if told.written == on and not again:
         return Sent.HELD
     async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
-        if not (off_restore.take_stop(entry, pump) if _for_stop else await off_restore.async_arm(hass, entry, config, pump, float(on))):
+        if not (off_restore.take_stop(entry, pump) if _for_stop else await off_restore.async_arm(hass, entry, config, pump)):
             told.unsent()
             return Sent.HELD
         sent = await send_command(hass, *_service(entity_id, on), owner=entry, key=f"pump_command:{entity_id}",
@@ -131,6 +131,7 @@ async def command(
     if sent:
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
         told.note(float(on), now)
+        off_restore.landed(entry, pump, float(on))
         commanded(entry)[entity_id] = told
         off_restore.watch_person(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), lambda state: getattr(state, "state", None))
     else:

@@ -67698,7 +67698,7 @@ async def _r11ar_release_bare_scn(state):
     """Give the mode back on an entry with no coordinator: (restores, armed keys, warnings)."""
     hass, entry = _r11ar_hass(), _r11ar_Entry(data={}, entry_id=f"r11ar_bare_{next(_R11AR_IDS)}")
     config, key = _r11ar_config(), _r11ar_pa.HOLD_KEYS["mode"]
-    await _r11ar_or.async_arm(hass, entry, config, key, "HEAT")
+    await _r11ar_or.async_arm(hass, entry, config, key)
     hass.states.get("select.pump_mode").state = state
     handler, logger = _R11arLogs(), _r11ar_log.getLogger("heatpump_optimizer")
     logger.addHandler(handler)

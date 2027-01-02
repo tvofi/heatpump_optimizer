@@ -149,17 +149,17 @@ _br_table("a write the pump does not hold is sent again at once, and warned abou
 def _bb_kept_own(armed):
     asked = []
 
-    async def arm(_hass, _entry, _config, key, value, *, before=None):
-        asked.append((key, value, before))
+    async def arm(_hass, _entry, _config, key, *, before=None):
+        asked.append((key, before))
         return armed
 
     with _BrSwap(_bb_arb.off_restore, async_arm=arm):
         return _br_at_noon(lambda: _bb_arb._held_back(
-            _bb_ns(hass=None, config={}), None, _bb_arb.state_for(_bb_owner()), "silent", "switch.s", True, _R9F13_NOW)), asked
+            _bb_ns(hass=None, config={}), None, _bb_arb.state_for(_bb_owner()), "silent", "switch.s", _R9F13_NOW)), asked
 
 
-_br_table("a switch is written once its hold is made, which is told what is sent; until then it waits",
-          _bb_kept_own, ((True,), (False, [("pump_arbiter_silent", 1.0, None)])), ((False,), (True, [("pump_arbiter_silent", 1.0, None)])))
+_br_table("a switch is written once its hold is made; until then it waits",
+          _bb_kept_own, ((True,), (False, [("pump_arbiter_silent", None)])), ((False,), (True, [("pump_arbiter_silent", None)])))
 
 
 # One step's writers.
@@ -3106,7 +3106,7 @@ R.check(
 R.section("R11-OUTSIDE-RESTART-BASELINE-WRITE: a reload keeps the plan's mode until the first plan (#3529, ruling B)")
 # #3529: after a reload the mode select read Heating + DHW for the 11-12 minutes
 # before the first solve. The writer was the unload's hand-back of the row
-# (off_restore -> pump_arbiter._release_row), not a start-up write. The owner's
+# (off_restore, through the exit table), not a start-up write. The owner's
 # ruling "B" (tvofi, 2026-12-12) defers that hand-back by off_restore's unload
 # grace: a setup inside it into a plan mode under duty control keeps the row
 # armed; removal, disable, the window's end and any other setup hand it back.
@@ -3407,7 +3407,7 @@ for (_rb_sel, _rb_dhw, _rb_de, _rb_kind), (_rb_ok, _rb_c, _rb_ctl) in _rb_cells.
         _rb_ok, f"{_rb_c!r} / control {_rb_ctl!r}",
     )
 # The setup's hand-back reads the arbiter's persisted record first: after an unload-stop into observe the night
-# registers go back to what they read before the first write (D16-s3-01's night_before, pump_arbiter._load).
+# registers go back to what they read before the first write (D16-s3-01, each register a hold of its own).
 _rb_nt, _rb_nt_null = (_rb_run("dddddddd", kind=k, night=True, duty_after="observe") for k in ("unload-stop", "reload"))
 R.check(
     "ruling B: started under duty observe after a stop inside the window, the setup hands the night registers "
@@ -3444,7 +3444,7 @@ async def _rb_registry(ours, end):
     _rb_or.register_consumer(key, lambda cfg: _rb_or.Restorer("number.g", write, neutral=5.0, ours=cfg.get("ours", True)))
     try:
         hass, entry = FakeHass({"number.g": FakeState("9")}), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")
-        await _rb_or.async_arm(hass, entry, {}, key, 9.0)
+        await _rb_or.async_arm(hass, entry, {}, key)
         await _rb_or.async_unload(hass, entry, {}, final=False)
         deferred = list(sent)
         if end == "expire":
@@ -7500,7 +7500,7 @@ async def _rf_keeps(slot, readings, held=None):
         _rf_storage._DISK[_rf_key(entry)] = _rf_json.dumps({"armed": {key: {"entity_id": entity, "value": held}}})
     for reading in readings:
         hass.states.set(entity, FakeState(reading, attributes={"options": ["Heating", "DHW (Hot Water)"]}))
-        await _rf_or.async_arm(hass, entry, cfg, key, 1.0)
+        await _rf_or.async_arm(hass, entry, cfg, key)
     return (await _rf_or.async_armed_entry(hass, entry, key)).before
 
 
@@ -7530,7 +7530,7 @@ async def _rf_busy(busy):
     c = _r11ar_coord(hass, entry)
     if busy:
         (await _rf_or._armed_record(hass, entry)).busy.add(_rf_pa.HOLD_KEYS["silent"])
-    back = await _rf_pa._held_back(c.arbiter_inputs(), entry, _rf_pa.state_for(c), "silent", _RF_SW, True, _R11AR_T0)
+    back = await _rf_pa._held_back(c.arbiter_inputs(), entry, _rf_pa.state_for(c), "silent", _RF_SW, _R11AR_T0)
     return back, _rf_or.diagnostics(entry)["armed"]
 
 
@@ -12091,6 +12091,53 @@ R.check("a hold of each kind stored by v12.0.0 before the update is given back a
         "with no start in between; the record then names an entity for each",
         {k: v[0] for k, v in _hl_up.items()} == {k: 10 if k[0] == "switch" else 11 for k in _hl_up}
         and all(v[1:] in (([], True), ([],)) for v in _hl_up.values()), f"{_hl_up}")
+
+
+# The last value sent did not arrive: what the pump holds is the one before it.
+async def _hl_lost():
+    hass, entry = _hl_plant()
+    c = await _hl_start(hass, entry)
+    real, refused = hass.services.async_call, []
+
+    async def call(domain, service, data=None, **kw):
+        if service == "select_option" and not refused:
+            refused.append(data["option"])
+            raise RuntimeError("the cloud did not answer")
+        return await real(domain, service, data, **kw)
+    hass.services.async_call = call
+    await _hl_pass(c, "bbbbbbbb", 20)
+    before = hass.states.get("select.pump_mode").state
+    with _BrSwap(_hl_or, _names=_hl_or._names):
+        await _hl_off(hass, entry)
+    return refused, before, hass.states.get("select.pump_mode").state
+
+
+_hl_ls = _hl_run(_hl_lost())
+R.check("a mode whose last write did not arrive is given back from the one the pump still holds, though the lost one was the value to give back",
+        isinstance(_hl_ls, tuple) and _hl_ls[1:] == ("Heating", _RB_HD) and len(_hl_ls[0]) == 1, f"{_hl_ls}")
+
+
+# An entity out of its slot while it did not answer, and in it again before it did.
+async def _hl_back_again():
+    hass, entry = _hl_plant()
+    base = _hl_read(hass)["number.valve"]
+    await _hl_start(hass, entry)
+    valve, slot = hass.states.get("number.valve"), entry.data["mixing_valve_write_entity"]
+    was, valve.state = valve.state, "unavailable"
+    await _hl_gone(hass, entry, False)
+    entry.data.pop("mixing_valve_write_entity")
+    await _rb_setup(_rb_integ, hass, entry)
+    left = [key for key, _hold in _hl_or._RECORDS[entry].left]
+    await _hl_gone(hass, entry, False)
+    entry.data["mixing_valve_write_entity"], valve.state = slot, was
+    await _hl_start(hass, entry, minute=20)
+    held = _hl_or._RECORDS[entry]
+    return left, held.left, held.armed["mixing_valve_target"].before == base, _hl_read(hass)["number.valve"] == base
+
+
+_hl_ba = _hl_run(_hl_back_again())
+R.check("an entity put back in its slot before it answered is held again with the value it read before the first write, and the plan's write stands",
+        _hl_ba == (["mixing_valve_target"], [], True, False), f"{_hl_ba}")
 
 
 # A device that never answers again.

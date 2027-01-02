@@ -337,7 +337,7 @@ async def _fan_out(
         return Sent.HELD
     topics = bool(config.ecl110_displace_set_topic or config.ecl110_command_topic)
     async with off_restore.writing(hass, entry, MQTT_CONSUMER):  # armed and sent before any restore of it
-        if not await (off_restore.async_arm(hass, entry, config, MQTT_CONSUMER, displace_int) if topics else off_restore.may_write(hass, entry)):
+        if not await (off_restore.async_arm(hass, entry, config, MQTT_CONSUMER) if topics else off_restore.may_write(hass, entry)):
             return Sent.HELD
         landed = await publish_ecl110_topics(
             hass,
@@ -460,7 +460,7 @@ async def write_displace(
                 "Heat-curve entity %s: %d writes in 24 h reached the guard, refused", entity_id, cap):
         return False
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
-        if not (await off_restore.async_arm(hass, entry, config, CONSUMER, target) and still()):
+        if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()):
             held.send_failed = True
             held.unsent()
             return False
@@ -469,6 +469,7 @@ async def write_displace(
             return False
     held.written, held.written_at = target, now
     held.writes.append(now)
+    off_restore.landed(entry, CONSUMER, target)
     return True
 
 
@@ -663,7 +664,7 @@ async def _write_persistent_target(
                          entity_id, budget)
         return False
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
-        if not await off_restore.async_arm(hass, entry, config, CONSUMER, target) \
+        if not await off_restore.async_arm(hass, entry, config, CONSUMER) \
                 or not _reads(hass, entity_id):
             state_for(entry).send_failed = True
             return False  # refused, or gone while the arm saved: nothing recorded, no dwell or day's write spent
@@ -673,6 +674,7 @@ async def _write_persistent_target(
         if not await _saved_ahead(hass, entry, state, prior, still):
             return False
         if sent := await _send(hass, entry, entity_id, target):
+            off_restore.landed(entry, CONSUMER, target)
             return True
         if sent is Sent.HELD:  # never called: no dwell or day's write spent (D16-s1-77)
             await _take_back(hass, entry, state, prior)
