@@ -1,5 +1,11 @@
 # The false and the true words, by finding
 
+## D5-s2-66
+
+- `docs/dashboard-card.md` (line 270; a code group that gives plan and card one running rule changes this again)
+  - now: A channel counts as heating only when combined space and hot-water draw exceeds 0.1 kW and that channel's own share exceeds 0.05 kW.
+  - true: A channel counts as heating when its own planned draw is over 0.05 kW.
+
 ## D6-gh-01
 
 - `README.md` (the HACS steps below keep the category)
@@ -129,11 +135,80 @@
   - now: If the integration or Home Assistant stops, the heat pump stays wherever it was last told to be, except that a normal stop turns a power switch the optimizer turned off back on.
   - true: If Home Assistant stops, the heat pump stays wherever it was last told to be, except that a normal stop turns a power switch the optimizer turned off back on. Unloading, disabling or deleting the integration also puts back the set-points, the operating mode and the heat curve it had changed.
 
+## D6-s2-07
+
+- `docs/dashboard-card.md` (line 92)
+  - now: (the pressed pill reads *Starting…* until the switch turns on)
+  - true: (*Starting…* stands after the pills until the switch turns on)
+- `docs/dashboard-card.md` (read the sentences around it at the merge)
+  - now: The score has no value until enough history exists, the savings sensors go blank between optimizer runs.
+  - true: The score has no value until enough history exists, and the savings sensors keep the last run's value between optimizer runs.
+- `docs/dashboard-card.md` (picture text)
+  - now: then says space heating and hot water are off and gives the likely reasons: the price rank, the night run the house is coasting on, the next heating run, when the tank was last heated and the next hot-water run
+  - true: then says space heating and hot water are off and gives two likely reasons: this hour is dearer than the hours the plan uses, and the house is above its floor and coasting
+- `docs/dashboard-card.md` (picture text)
+  - now: with the slot lanes and the schedule editor under it
+  - true: with the slot lanes under it
+- `docs/dashboard-card.md` (button text)
+  - now: **Undo** throws the draft away,
+  - true: **Undo my changes** throws the draft away,
+- `docs/dashboard-card.md` (lane label)
+  - now: Press Enter to add a slot
+  - true: Press Enter to add or edit a slot
+- `docs/dashboard-card.md` (schedule figure)
+  - now: A hot water, quiet-hours or wood change sent together with a comfort change adds nothing to this figure: it prices the heating energy alone.
+  - true: A hot water or quiet-hours change sent together with a comfort change adds nothing to this figure: it prices the heating energy alone. A wood change adds what the wood costs.
+- `docs/dashboard-card.md` (heading)
+  - now: is offered under **More advice, once turned on** instead.
+  - true: is offered under **More advice** instead.
+- `docs/dashboard-card.md` (line 690)
+  - now: - **Clicking a row acts.** The row opens the Setup page's assign picker for that exact slot, pre-opened — the one editing lane the card already owns.
+  - true: - **Clicking a row acts, for an administrator.** The row opens the Setup page's assign picker for that exact slot, pre-opened — the one editing lane the card already owns. For any other user it opens nothing.
+- `docs/dashboard-card.md` (line 709)
+  - now: the card computes no figure of its own.*
+  - true: the card works out two figures itself: the lower floor's per cent, from two attributes, and the plan's age limit, three optimizer intervals.*
+- `docs/dashboard-card.md` (line 749)
+  - now: - **Debug collection.** Off until a bug report asks for one:
+  - true: - **Debug collection** (administrators only). Off until a bug report asks for one:
+- `docs/dashboard-card.md` (line 754)
+  - now: **Assign** on the power meter opens the Setup page's picker.
+  - true: For an administrator, **Assign** on the power meter opens the Setup page's picker.
+- `docs/dashboard-card.md` (line 796)
+  - now: — to pick the entity that feeds it.
+  - true: — to pick the entity that feeds it. Only an administrator can; for any other user the rows are there to read.
+- `docs/dashboard-card.md` (line 927)
+  - now: the card says so and names the sensor it is waiting for.
+  - true: the card says so, and names the sensor when that sensor is missing or has no state.
+- `docs/dashboard-card.md` (line 984; recorded against Home Assistant 2026.12.4, the version of the change is not established)
+  - now: lovelace: mode: yaml resources:
+  - true: lovelace: resource_mode: yaml # on an older Home Assistant: mode: yaml resources:
+- `docs/dashboard-card.md` (line 1088)
+  - now: only the Simulate, Save and Apply buttons reach Home Assistant.
+  - true: only the Simulate, Save, Apply and Back to automatic buttons reach Home Assistant.
+- `docs/dashboard-card.md` (line 1167)
+  - now: Series whose sensor has no data are rendered as disabled (greyed-out) legend chips.
+  - true: Most series whose sensor has no data are rendered as disabled (greyed-out) legend chips; the silent and off windows and the three heat prices then get no chip.
+
 ## D6-s2-09
 
 - `README.md` (index.html quotes it twice (D6-s9-04))
   - now: Hot water is guaranteed inside demand time frames rather than kept permanently hot, which is where most of the saving comes from.
   - true: Hot water is planned to be ready inside your demand time frames rather than kept permanently hot, so the tank can be heated in the cheapest hours.
+- `README.md` (line 948)
+  - now: hot water is only guaranteed inside them
+  - true: hot water is only planned to be ready inside them
+- `docs/img/model/make_model_figures.py` (line 278; draw the picture again in the same commit, after R13-HOT-WATER-STEP)
+  - now: — guaranteed inside a frame
+  - true: — aimed for inside a frame
+- `docs/img/readme/make_readme_figures.py` (line 149; draw how-it-works* again in the same commit)
+  - now: subject to comfort floor, tank limits,
+  - true: comfort floor at a high price, tank limits,
+
+## D6-s2-10
+
+- `docs/img/card/make_card_figures.mjs` (line 295; draw chart-anatomy.svg again in the same commit)
+  - now: a relative curve behind the price
+  - true: a relative curve over the price
 
 ## D6-s6-01
 
@@ -167,6 +242,33 @@
 - `docs/how-it-works.md` (line 1586; snapshots.observe_bias, BIAS_TRIP_DAYS = 5)
   - now: All three detectors — open window, compressor health, snapshot bias — share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing.
   - true: Two detectors, open window and compressor health, share one CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the accumulated total, release with hysteresis, so a noisy but centred signal accumulates nothing. The drift alarm counts days instead: five in a row out of band trip it, one day back in band clears it.
+
+## D6-s8-02
+
+- `docs/architecture.md` (setpoint_check.py:17)
+  - now: The rest take numbers in and give numbers back.
+  - true: The rest take numbers in and give numbers back, but for `setpoint_check`, which raises a notice through `issues` and so loads Home Assistant with it.
+- `docs/architecture.md` (coordinator.py:4481, config_flow.py:437, open_meteo.py:340; R13-SEAM-FEEDS moves the client)
+  - now: Each is reached through a Home Assistant entity or service, never imported.
+  - true: Tibber and Open-Meteo are asked directly over HTTP through Home Assistant's shared client session; the others are reached through a Home Assistant entity or service. None is imported.
+- `docs/architecture.md` (snapshots.py imports no store)
+  - now: `dhw_learning`, `thermal_learning` and `snapshots` reach persistence through `store.py`.
+  - true: `dhw_learning` and `thermal_learning` reach persistence through `store.py`, and the coordinator keeps the store of `snapshots`.
+- `docs/architecture.md` (line 395)
+  - now: No module outside that set imports it on load;
+  - true: No module outside that set imports it on load, but for `setpoint_check`, through `issues`;
+- `docs/architecture.md` (line 398)
+  - now: Every other module is deliberately free of it,
+  - true: Every other module but that one is deliberately free of it,
+- `docs/architecture.md` (test map)
+  - now: - `tests/doc_claims.py` scans every count of a tree-measurable set across the reader docs, so a stale number here is a red check wherever it is written.
+  - true: - `tests/doc_claims.py` reads the counts written in digits, in the shapes its `_PROSE_COUNT_SHAPES` names, across the reader docs, so a stale one is a red check wherever it is written. It does not read a count in words, nor one of sensors, switches or actions.
+- `docs/architecture.md` (line 502)
+  - now: and names only nodes it declares.
+  - true: and declares every node it names only once; an undeclared node named twice passes.
+- `docs/architecture.md` (line 505)
+  - now: a decomposition elsewhere — the optimizer, for example — reads NULL.
+  - true: a decomposition elsewhere — the optimizer, for example — moves only the two package-wide counters, so it can read NULL or worse.
 
 ## D6-s9-02
 
@@ -233,4 +335,37 @@
 - `DISCLAIMER.md` (the page quotes it)
   - now: Every saving, and every planned cost, is the output of a model computed against forecast prices and weather; cost totals use the measured draw where a power meter is set.
   - true: Every saving, and every planned cost, is the output of a model: plans use forecast weather and prices, the savings of a past month the prices that were published. Cost totals use the measured draw where a power meter is set.
+- `docs/setup.md` (line 9)
+  - now: , which follows the same order the UI does
+  - true: (delete)
+- `docs/setup.md` (line 197; _MENU_NODES; R13-SETTINGS-TABLE may move it)
+  - now: is the second page of the first group
+  - true: is the third page of the first group
+- `docs/setup.md` (line 263)
+  - now: Submitting the page moves straight to a screen that reads your heat pump's own entities:
+  - true: Before these questions, Quick setup opens a screen that reads your heat pump's own entities:
+- `docs/setup.md` (line 279)
+  - now: the wizard continues to the menu.*
+  - true: Quick setup goes on to the house questions.*
+- `docs/setup.md` (line 284)
+  - now: is listed under the form, as `role → friendly name (entity id)`
+  - true: is listed in the text above the form, as `role -> friendly name (entity id)`
+- `docs/setup.md` (line 312)
+  - now: and the flow continues to the menu.
+  - true: and Quick setup goes on to the house questions (on the full path, to the menu).
+- `docs/setup.md` (line 3)
+  - now: Every screen Home Assistant shows when you add the Heat Pump Cost Optimizer, in the order you meet it, with a picture of each.
+  - true: The screens Home Assistant shows when you add the Heat Pump Cost Optimizer, in the order you meet them, with pictures of the main ones.
+- `docs/setup.md` (line 39)
+  - now: so hourly forecasts are the one input it will not proceed without.
+  - true: so it asks for hourly forecasts at set-up, as it does for a price source.
+- `docs/setup.md` (picture text, line 321)
+  - now: seven sliders for target, minimum, maximum, day and night comfort, and the day's hours
+  - true: eight sliders for target, minimum, maximum, day and night comfort, the allowed drop below the minimum at night, and the day's hours
+- `docs/setup.md` (line 326)
+  - now: either the Quick setup questionnaire, or raw thermal values if you hold a real
+  - true: either with *Describe my building*, a page of questions, or with raw thermal values if you hold a real
+- `docs/setup.md` (line 356)
+  - now: everything the wizard asked and more
+  - true: everything the wizard asked but its first screen, which **Reconfigure** holds, and more
 
