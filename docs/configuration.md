@@ -1176,7 +1176,8 @@ writes, at every 15-minute plan step:
   and each entity by itself: one that does not answer holds back no other, and is tried again
   while the optimizer stays off, or every five minutes while the integration is disabled. After seven
   days a repair notice names the entity and the value to set by hand. An entity you replace or
-  clear in the options is set back as the new options take effect. When the plan goes stale and the optimizer stops actuating, the power
+  clear in the options is set back as the new options take effect, and one you only renamed keeps the value it is to
+  go back to. When the plan goes stale and the optimizer stops actuating, the power
   switch, the frequency, the valve target and the space circulation pump are
   handed back the same way.
 - **A write the pump does not hold is retried.** If the value written back
