@@ -3,6 +3,7 @@ usage: hand.py <output> <case> [hours]   (cwd = tree)
 outputs: thermostat valve curve dhw space circ.  The event is at minute 50, and names no user.
 cases: none | lost (the first write never arrives) | cut_old, cut_default (away from 50 to 53, back with the value before, or its default)
   | reboot_old, reboot_default (the same without ever reading unavailable) | drift (falls back a minute after each write)
+  | blip_hand (away from 50 to 51, back with our value, by hand at 55)
   | drift_moves (the same while the target moves 0.1 K each step)
   | hand_soon, hand_soon_before (by hand a minute after the write) | clamp (the device keeps another value than it was sent, and states no limit) | hand | hand_before (set by hand to the value it had before)"""
 import asyncio, os, sys, logging, tempfile, collections
@@ -170,6 +171,12 @@ async def main():
         ev = {"hand": HAND, "hand_before": BEFORE, "reboot_old": BEFORE, "reboot_default": DEFAULT}.get(CASE)
         if m == 50 and ev is not None:
             put(ev)
+        if CASE == "blip_hand" and m in (50, 51, 55):
+            if m == 50:
+                blip = shows()
+                put(None, lost=True)
+            else:
+                put(blip if m == 51 else HAND)
         if m == 50 and CASE.startswith("cut_"):
             put(None, lost=True)
         if m == 53 and CASE.startswith("cut_"):

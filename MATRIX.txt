@@ -278,3 +278,57 @@ circ hand_soon calls 2 after the event 1 [(15, 'on')] ends at on
 circ hand_soon_before calls 2 after the event 1 [(15, 'on')] ends at on
 slow device, falls back after 1 min: circ drift calls 2 after the event 1 [(15, 'on')] ends at off
 slow device, falls back after 2 min: circ drift calls 2 after the event 1 [(15, 'on')] ends at off
+
+THE FIXER'S RULE at ef20ecc172 (RULE unset)
+== head ef20ecc172
+thermostat none calls 1 after the event 0 [] ends at 22
+thermostat lost calls 2 after the event 1 [(15, 22)] ends at 22
+thermostat cut_old calls 2 after the event 1 [(60, 22)] ends at 22
+thermostat cut_default calls 2 after the event 1 [(60, 22)] ends at 22
+thermostat reboot_old calls 1 after the event 0 [] ends at 21.0
+thermostat reboot_default calls 1 after the event 0 [] ends at 18.0
+thermostat drift calls 3 after the event 2 [(15, 22), (375, 22)] ends at 21.0
+thermostat clamp calls 1 after the event 0 [] ends at 21.5
+thermostat hand calls 1 after the event 0 [] ends at 26.0
+thermostat hand_before calls 1 after the event 0 [] ends at 21.0
+thermostat hand_soon calls 1 after the event 0 [] ends at 26.0
+thermostat hand_soon_before calls 2 after the event 1 [(15, 22)] ends at 22
+thermostat blip_hand calls 2 after the event 1 [(60, 22)] ends at 22
+valve none calls 1 after the event 0 [] ends at 22.0
+valve lost calls 2 after the event 1 [(15, 22)] ends at 22.0
+valve cut_old calls 2 after the event 1 [(60, 22)] ends at 22.0
+valve cut_default calls 2 after the event 1 [(60, 22)] ends at 22.0
+valve reboot_old calls 2 after the event 1 [(60, 22)] ends at 22.0
+valve reboot_default calls 1 after the event 0 [] ends at 18.0
+valve drift calls 3 after the event 2 [(15, 22), (375, 22)] ends at 21.0
+valve clamp calls 1 after the event 0 [] ends at 21.5
+valve hand calls 1 after the event 0 [] ends at 26.0
+valve hand_before calls 2 after the event 1 [(60, 22)] ends at 22.0
+valve hand_soon calls 1 after the event 0 [] ends at 26.0
+valve hand_soon_before calls 2 after the event 1 [(15, 22)] ends at 22.0
+valve blip_hand calls 2 after the event 1 [(60, 22)] ends at 22.0
+circ none calls 1 after the event 0 [] ends at on
+circ lost calls 2 after the event 1 [(15, 'on')] ends at on
+circ cut_old calls 2 after the event 1 [(60, 'on')] ends at on
+circ cut_default calls 2 after the event 1 [(60, 'on')] ends at on
+circ reboot_old calls 1 after the event 0 [] ends at off
+circ reboot_default calls 1 after the event 0 [] ends at off
+circ drift calls 3 after the event 2 [(15, 'on'), (375, 'on')] ends at off
+circ clamp calls 1 after the event 0 [] ends at on
+circ hand calls 1 after the event 0 [] ends at off
+circ hand_before calls 1 after the event 0 [] ends at off
+circ hand_soon calls 2 after the event 1 [(15, 'on')] ends at on
+circ hand_soon_before calls 2 after the event 1 [(15, 'on')] ends at on
+circ blip_hand calls 2 after the event 1 [(60, 'on')] ends at on
+valve drift_moves calls 3 after the event 2 [(15, 22), (375, 22)] ends at 21.0
+curve none calls 1 after the event 0 [] ends at 2.0
+curve lost calls 2 after the event 1 [(30, 2)] ends at 2.0
+curve cut_old calls 2 after the event 1 [(60, 2)] ends at 2.0
+curve hand calls 2 after the event 1 [(60, 2)] ends at 2.0
+curve hand_before calls 2 after the event 1 [(60, 2)] ends at 2.0
+curve drift calls 3 after the event 2 [(30, 2), (390, 2)] ends at 1.0
+curve clamp calls 1 after the event 0 [] ends at 1.5
+dhw none calls 1 after the event 0 [] ends at 50.0
+dhw lost calls 2 after the event 1 [(1, 50)] ends at 50.0
+dhw cut_old calls 2 after the event 1 [(53, 50)] ends at 50.0
+dhw hand calls 2 after the event 1 [(50, 50)] ends at 50.0
