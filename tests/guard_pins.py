@@ -9058,11 +9058,12 @@ def _solve_lead_pins() -> dict[str, bool]:
         power_schedule: list
         dhw_power_schedule: list
         duty_floor_kw: float | None = None
+        ceilings_kw: object = None
 
     def lands(space, dhw, kept, caps=None, floor=None):
         """The two legs, kW, of a plan that lands under ``kept``, on a 5 kW pump; None where it is the plan itself."""
-        asked = Plan(space, dhw, floor)
-        got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept, power_caps_extra=caps),
+        asked = Plan(space, dhw, floor, caps)
+        got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept),
                                 SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, min_electrical_power=1.0))))
         return None if got is asked else [np.round(got.power_schedule, 6).tolist(), np.round(got.dhw_power_schedule, 6).tolist()]
 
@@ -15285,7 +15286,7 @@ def _r12_pr4951_r9_duty_pins() -> dict[str, bool]:
         mode="optimize",
         entry_released=False,
     )
-    held_b = SimpleNamespace(active=lambda ch, _now: ch == boost.CHANNEL_DHW)
+    held_b = SimpleNamespace(running=lambda ch, _now: ch == boost.CHANNEL_DHW)
     r_eff = ds._Record(hass, None)
     r_eff.run_step, r_eff.run_open = t0, True
     eff_same = pa._effective(r_eff, held_b, inp, t0 + timedelta(minutes=1)) is inp

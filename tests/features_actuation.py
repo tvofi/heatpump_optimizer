@@ -8827,7 +8827,7 @@ R.check(
     f"{_al_latch} {_al_lr.run_open}",
 )
 _al_bc, _al_br = _al_dhw(tank=45.0)
-_al_bh = SimpleNamespace(active=lambda channel, _now: _al_bh.on and channel == _ca_boost.CHANNEL_DHW, on=False)
+_al_bh = SimpleNamespace(running=lambda channel, _now: _al_bh.on and channel == _ca_boost.CHANNEL_DHW, on=False)
 _al_ends = []
 for _al_bh.on in (False, True, False):
     _al_ends.append(_ca_pa._effective(_al_br, _al_bh, _al_bc.arbiter_inputs(), _FB_T0 + timedelta(minutes=16)).plan.dhw_power_schedule[1])

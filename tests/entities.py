@@ -8154,7 +8154,6 @@ _breach_config = {
     const.CONF_MOLD_GUARD_ENABLED: True,
     const.CONF_THERMAL_BRIDGE_FRSI: 0.75,
     const.CONF_INDOOR_HUMIDITY_ENTITY: "sensor.humidity",
-    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: "sensor.humidity_temperature",
 }
 
 

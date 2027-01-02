@@ -39036,6 +39036,7 @@ _PKG_DIR = _Path("custom_components/heatpump_optimizer")
 
 
 class _SysIdHost:
+    _optimization_result = None
     _run_system_identification = Coord._run_system_identification
     # #1523: the experiment consults the production freeze predicate, which
     # reads these four besides the pump signals; all clear here. Its ask is a
@@ -90839,7 +90840,7 @@ def _sh_both(cold):
 
 
 _sh_boost_mod = importlib.import_module(_sa_pa.__package__ + ".boost")
-_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
+_sh_boost = lambda ch: SimpleNamespace(running=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
 for _ms_name, _ms_got, _ms_want in (
     ("economy is a plan mode: an OFF three minutes into a run is held", _sh_at(12, False, 9, "on", mode="economy"), (None, True)),
     ("a fixed mode (comfort) passes an OFF three minutes into a run", _sh_at(12, False, 9, "on", mode="comfort"), (False, False)),
