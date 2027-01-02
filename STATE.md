@@ -13,3 +13,9 @@ Next
 Ruled out
 - Pricing the COP in the told half-width: refuses unmetered installs; the plan divides by the same COP.
 - Merging step-kernel-wip again: it has not moved since branching (10023b669a).
+
+## Update (head 0042f862fe772b8d4b7620a2df2eb1b77896e7da on handoff-wip/r13-sysid-one-fit)
+- coordinator.py's one-line change is committed (`fix: hand the experiment the wind and rain now`), a commit of its own.
+- step-kernel-wip merged twice (696222f63b, 4f22da566f). Measurements run again after the first merge: structure, no-copies, archscore, comment ratchet. After the second: structure (re-recorded), comment ratchet. The gate is running on this head.
+- Live review F1 (sizing on default sensitivity), F3 (one-group radiators given a slab), F2 (told weather now priced) answered, with failing checks first.
+- Left: gate, pins (mutation_table), archscore on this head, BODY/RESULT, Fix done.
