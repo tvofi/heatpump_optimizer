@@ -6162,7 +6162,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The house as thermometers read it this cycle, None where none did, beside the floor in force there."""
         ctx = _ctx_of(self)
         return pump_schedule.measured_beside_floor(
-            ctx._thermal_params, ctx._current_state.room_temperature if self._reading_ok(CONF_INDOOR_TEMP_ENTITY) else None,
+            ctx._thermal_params, ctx._current_state.room_temperature if plan_start.reading_ok(self._input_health, CONF_INDOOR_TEMP_ENTITY) else None,
             self.comfort_floors_c(now), rooms.readings_of(self))
 
     async def _async_peak_guard_transition(self) -> None:

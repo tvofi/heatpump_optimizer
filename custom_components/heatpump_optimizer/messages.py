@@ -82,6 +82,7 @@ MESSAGES: Final[Mapping[str, Row]] = {
     "emitter_kind_unknown": _notice("look", "settings"),
     "combi_store_layered": _notice("look", "settings"),
     "scenario_external_offer": _notice("look", "settings"),
+    "setting_": _notice("look", "settings"),
 }
 
 #: A notice no row names, left by another version: its group is one no switch of the blueprint sends.
