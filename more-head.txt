@@ -1,0 +1,61 @@
+      one zone, radiators same unbroken broke 0 optimal lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25
+      one zone, radiators same count serving the plan broke 0 optimal lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25
+      one zone, radiators same serving the plan 1 of 1 broke 1 failed (planted) lost 0 sure False kWh 53.4/39.4 hw 7.2/7.2 score 78.53/64.25
+      one zone, radiators same count hot-water program broke 0 optimal lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25
+WRONG one zone, radiators same hot-water program 1 of 4 broke 1 optimal lost 0 sure True kWh 39.8/39.4 hw 7.2/7.2 score 64.20/64.25
+WRONG one zone, radiators same hot-water program 2 of 4 broke 1 optimal lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25
+WRONG one zone, radiators same hot-water program 3 of 4 broke 1 optimal lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25
+WRONG one zone, radiators same hot-water program 4 of 4 broke 1 optimal lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25
+WRONG one zone, radiators same hot-water program all broke 2 optimal lost 0 sure True kWh 39.3/39.4 hw 7.6/7.2 score 64.70/64.25
+      one zone, radiators much cooler unbroken broke 0 optimal lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91
+      one zone, radiators much cooler count serving the plan broke 0 optimal lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91
+      one zone, radiators much cooler serving the plan 1 of 1 broke 1 failed (planted) lost 0 sure False kWh 53.4/32.0 hw 7.2/7.2 score 98.31/65.91
+      one zone, radiators much cooler count hot-water program broke 0 optimal lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91
+      one zone, radiators much cooler hot-water program 1 of 4 broke 1 optimal lost 0 sure False kWh 31.8/32.0 hw 7.2/7.2 score 65.90/65.91
+      one zone, radiators much cooler hot-water program 2 of 4 broke 1 optimal lost 0 sure False kWh 31.5/32.0 hw 7.2/7.2 score 65.87/65.91
+      one zone, radiators much cooler hot-water program 3 of 4 broke 1 optimal lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91
+      one zone, radiators much cooler hot-water program 4 of 4 broke 1 optimal lost 0 sure False kWh 31.7/32.0 hw 7.2/7.2 score 65.86/65.91
+WRONG one zone, radiators much cooler hot-water program all broke 2 optimal lost 0 sure True kWh 31.1/32.0 hw 7.6/7.2 score 66.32/65.91
+      two zones, radiators, pump on  same unbroken broke 0 optimal lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21
+      two zones, radiators, pump on  same count serving the plan broke 0 optimal lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21
+WRONG two zones, radiators, pump on  same serving the plan 1 of 1 broke 1 optimal lost 0 sure True kWh 66.1/65.8 hw 7.1/7.2 score 86.20/86.21
+      two zones, radiators, pump on  same count hot-water program broke 0 optimal lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21
+WRONG two zones, radiators, pump on  same hot-water program 1 of 2 broke 1 optimal lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21
+WRONG two zones, radiators, pump on  same hot-water program 2 of 2 broke 1 optimal lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21
+WRONG two zones, radiators, pump on  same hot-water program all broke 1 optimal lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21
+      two zones, radiators, pump on  much cooler unbroken broke 0 optimal lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+      two zones, radiators, pump on  much cooler count serving the plan broke 0 optimal lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+WRONG two zones, radiators, pump on  much cooler serving the plan 1 of 2 broke 1 optimal lost 0 sure True kWh 57.1/57.5 hw 7.1/7.2 score 86.45/86.67
+WRONG two zones, radiators, pump on  much cooler serving the plan 2 of 2 broke 1 optimal lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+      two zones, radiators, pump on  much cooler serving the plan all broke 2 failed (planted) lost 0 sure False kWh 54.9/57.5 hw 7.2/7.2 score 234.92/86.67
+      two zones, radiators, pump on  much cooler count hot-water program broke 0 optimal lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+WRONG two zones, radiators, pump on  much cooler hot-water program 1 of 4 broke 1 optimal lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+WRONG two zones, radiators, pump on  much cooler hot-water program 2 of 4 broke 1 optimal lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+      two zones, radiators, pump on  much cooler hot-water program 3 of 4 broke 1 optimal lost 0 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+      two zones, radiators, pump on  much cooler hot-water program 4 of 4 broke 1 optimal lost 0 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+      two zones, radiators, pump on  much cooler hot-water program all broke 2 optimal lost 0 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67
+      one zone, tank 250 l, stops same unbroken broke 0 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91
+      one zone, tank 250 l, stops same count serving the plan broke 0 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91
+WRONG one zone, tank 250 l, stops same serving the plan 1 of 3 broke 1 optimal lost 0 sure True kWh 35.4/35.0 hw 7.3/7.3 score 80.39/79.91
+WRONG one zone, tank 250 l, stops same serving the plan 2 of 3 broke 1 optimal lost 0 sure True kWh 34.8/35.0 hw 7.3/7.3 score 79.96/79.91
+WRONG one zone, tank 250 l, stops same serving the plan 3 of 3 broke 1 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91
+      one zone, tank 250 l, stops same serving the plan all broke 2 failed (planted) lost 0 sure False kWh 53.9/35.0 hw 7.3/7.3 score 100.56/79.91
+      one zone, tank 250 l, stops same count hot-water program broke 0 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91
+WRONG one zone, tank 250 l, stops same hot-water program 1 of 6 broke 1 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91
+WRONG one zone, tank 250 l, stops same hot-water program 2 of 6 broke 1 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91
+WRONG one zone, tank 250 l, stops same hot-water program 3 of 6 broke 1 optimal lost 0 sure True kWh 34.8/35.0 hw 7.3/7.3 score 79.96/79.91
+WRONG one zone, tank 250 l, stops same hot-water program 4 of 6 broke 1 optimal lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.93/79.91
+WRONG one zone, tank 250 l, stops same hot-water program all broke 3 optimal lost 0 sure True kWh 34.8/35.0 hw 7.3/7.3 score 79.96/79.91
+      one zone, tank 250 l, stops much cooler unbroken broke 0 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84
+      one zone, tank 250 l, stops much cooler count serving the plan broke 0 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84
+      one zone, tank 250 l, stops much cooler serving the plan 1 of 3 broke 1 optimal lost 0 sure False kWh 24.9/24.8 hw 7.1/7.3 score 76.65/75.84
+      one zone, tank 250 l, stops much cooler serving the plan 2 of 3 broke 1 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.86/75.84
+      one zone, tank 250 l, stops much cooler serving the plan 3 of 3 broke 1 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84
+      one zone, tank 250 l, stops much cooler serving the plan all broke 2 failed (planted) lost 0 sure False kWh 53.9/24.8 hw 7.3/7.3 score 100.15/75.84
+      one zone, tank 250 l, stops much cooler count hot-water program broke 0 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84
+      one zone, tank 250 l, stops much cooler hot-water program 1 of 6 broke 1 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84
+      one zone, tank 250 l, stops much cooler hot-water program 2 of 6 broke 1 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84
+      one zone, tank 250 l, stops much cooler hot-water program 3 of 6 broke 1 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.86/75.84
+      one zone, tank 250 l, stops much cooler hot-water program 4 of 6 broke 1 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.79/75.84
+      one zone, tank 250 l, stops much cooler hot-water program all broke 3 optimal lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.86/75.84
+rc=0

@@ -1,0 +1,406 @@
+       one zone, radiators                        same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        count polish             n 2 broke 0 optimal              lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        polish all               n 2 broke 2 optimal              lost 2 sure False kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/39.4 hw 7.2/7.2 score 78.53/64.25 cold 18.85/16.61
+       one zone, radiators                        same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        same        re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 39.4/39.4 hw 7.2/7.2 score 64.25/64.25 cold 16.61/16.61
+       one zone, radiators                        warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 39.4/40.0 hw 7.2/7.2 score 67.87/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 39.4/40.0 hw 7.2/7.2 score 67.87/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/40.0 hw 7.2/7.2 score 83.50/67.75 cold 18.85/16.61
+       one zone, radiators                        warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        warmer      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 40.0/40.0 hw 7.2/7.2 score 67.75/67.75 cold 16.61/16.61
+       one zone, radiators                        cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      count polish             n 2 broke 0 optimal              lost 0 sure True kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 38.6/38.4 hw 7.2/7.2 score 67.16/64.67 cold 16.85/16.62
+       one zone, radiators                        cooler      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 38.6/38.4 hw 7.2/7.2 score 67.16/64.67 cold 16.85/16.62
+       one zone, radiators                        cooler      count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/38.4 hw 7.2/7.2 score 78.20/64.67 cold 18.85/16.62
+       one zone, radiators                        cooler      count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        cooler      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 38.4/38.4 hw 7.2/7.2 score 64.67/64.67 cold 16.62/16.62
+       one zone, radiators                        much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler count polish             n 2 broke 0 optimal              lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler polish all               n 2 broke 2 optimal              lost 2 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/32.0 hw 7.2/7.2 score 98.31/65.91 cold 18.85/15.96
+       one zone, radiators                        much cooler count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       one zone, radiators                        much cooler re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 32.0/32.0 hw 7.2/7.2 score 65.91/65.91 cold 15.96/15.96
+       two zones                                  same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        count polish             n 2 broke 0 optimal              lost 0 sure True kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        polish all               n 2 broke 2 optimal              lost 2 sure False kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/68.5 hw 7.2/7.2 score 1354.35/87.88 cold 15.55/16.56
+       two zones                                  same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  same        re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 87.88/87.88 cold 16.56/16.56
+       two zones                                  warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/68.5 hw 7.2/7.2 score 1360.69/94.03 cold 15.55/16.56
+       two zones                                  warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  warmer      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 94.03/94.03 cold 16.56/16.56
+       two zones                                  cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/68.5 hw 7.2/7.2 score 1350.28/86.01 cold 15.55/16.56
+       two zones                                  cooler      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  cooler      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 68.5/68.5 hw 7.2/7.2 score 86.01/86.01 cold 16.56/16.56
+       two zones                                  much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler count polish             n 2 broke 0 optimal              lost 0 sure True kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 57.8/57.7 hw 7.2/7.2 score 84.76/83.69 cold 15.60/15.60
+       two zones                                  much cooler polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler polish all               n 2 broke 2 optimal              lost 2 sure False kWh 57.8/57.7 hw 7.2/7.2 score 84.76/83.69 cold 15.60/15.60
+       two zones                                  much cooler count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/57.7 hw 7.2/7.2 score 170.05/83.69 cold 15.55/15.60
+       two zones                                  much cooler count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones                                  much cooler re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 57.7/57.7 hw 7.2/7.2 score 83.69/83.69 cold 15.60/15.60
+       two zones, radiators, pump on or off only  same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        count polish             n 3 broke 0 optimal              lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        polish 1 of 3            n 3 broke 1 optimal              lost 1 sure False kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        polish 2 of 3            n 3 broke 1 optimal              lost 1 sure False kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        polish 3 of 3            n 3 broke 1 optimal              lost 1 sure False kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        polish all               n 3 broke 3 optimal              lost 3 sure False kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        no usable start 1 of 1   n 2 broke 1 optimal              lost 1 sure False kWh 66.1/65.8 hw 7.1/7.2 score 86.20/86.21 cold 16.63/16.61
+       two zones, radiators, pump on or off only  same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  same        count re-plan build      n 0 broke 0 optimal              lost 0 sure True kWh 65.8/65.8 hw 7.2/7.2 score 86.21/86.21 cold 16.61/16.61
+       two zones, radiators, pump on or off only  warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      count polish             n 6 broke 0 optimal              lost 0 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      polish 1 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 66.3/66.7 hw 7.1/7.1 score 88.76/88.82 cold 16.61/16.71
+       two zones, radiators, pump on or off only  warmer      polish 2 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      polish 3 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      polish 4 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      polish all               n 6 broke 6 optimal              lost 6 sure False kWh 66.1/66.7 hw 7.1/7.1 score 88.86/88.82 cold 16.61/16.71
+       two zones, radiators, pump on or off only  warmer      count no usable start    n 2 broke 0 optimal              lost 0 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      no usable start 1 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 66.1/66.7 hw 7.1/7.1 score 88.86/88.82 cold 16.61/16.71
+       two zones, radiators, pump on or off only  warmer      no usable start 2 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 66.1/66.7 hw 7.2/7.1 score 88.85/88.82 cold 16.61/16.71
+       two zones, radiators, pump on or off only  warmer      no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 54.9/66.7 hw 7.2/7.1 score 1575.81/88.82 cold 15.44/16.71
+       two zones, radiators, pump on or off only  warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 66.7/66.7 hw 7.1/7.1 score 88.82/88.82 cold 16.71/16.71
+       two zones, radiators, pump on or off only  warmer      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 66.1/66.7 hw 7.2/7.1 score 88.85/88.82 cold 16.61/16.71
+       two zones, radiators, pump on or off only  cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      count polish             n 6 broke 0 optimal              lost 0 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      polish 1 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      polish 2 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      polish 3 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.71/86.67 cold 16.64/16.61
+       two zones, radiators, pump on or off only  cooler      polish 4 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      polish all               n 6 broke 6 optimal              lost 6 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.71/86.67 cold 16.64/16.61
+       two zones, radiators, pump on or off only  cooler      count no usable start    n 2 broke 0 optimal              lost 0 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      no usable start 1 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 66.9/64.7 hw 7.1/7.1 score 87.44/86.67 cold 16.90/16.61
+       two zones, radiators, pump on or off only  cooler      no usable start 2 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 65.0/64.7 hw 7.2/7.1 score 86.78/86.67 cold 16.67/16.61
+       two zones, radiators, pump on or off only  cooler      no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 54.9/64.7 hw 7.2/7.1 score 1572.69/86.67 cold 15.44/16.61
+       two zones, radiators, pump on or off only  cooler      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 64.7/64.7 hw 7.1/7.1 score 86.67/86.67 cold 16.61/16.61
+       two zones, radiators, pump on or off only  cooler      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 65.0/64.7 hw 7.2/7.1 score 86.78/86.67 cold 16.67/16.61
+       two zones, radiators, pump on or off only  much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler count polish             n 6 broke 0 optimal              lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler polish 1 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler polish 2 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler polish 3 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler polish 4 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler polish all               n 6 broke 6 optimal              lost 6 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler count no usable start    n 2 broke 0 optimal              lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler no usable start 1 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 57.1/57.5 hw 7.1/7.2 score 86.45/86.67 cold 15.58/15.63
+       two zones, radiators, pump on or off only  much cooler no usable start 2 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 54.9/57.5 hw 7.2/7.2 score 234.92/86.67 cold 15.44/15.63
+       two zones, radiators, pump on or off only  much cooler count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       two zones, radiators, pump on or off only  much cooler re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 57.5/57.5 hw 7.2/7.2 score 86.67/86.67 cold 15.63/15.63
+       one zone, radiators, tank 200 l            same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        count polish             n 2 broke 0 optimal              lost 0 sure True kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        polish all               n 2 broke 2 optimal              lost 2 sure False kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/38.1 hw 7.2/7.2 score 84.06/71.36 cold 18.95/16.56
+       one zone, radiators, tank 200 l            same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            same        re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 38.1/38.1 hw 7.2/7.2 score 71.36/71.36 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/38.1 hw 7.2/7.2 score 89.14/76.18 cold 18.95/16.56
+       one zone, radiators, tank 200 l            warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            warmer      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 38.1/38.1 hw 7.2/7.2 score 76.18/76.18 cold 16.56/16.56
+       one zone, radiators, tank 200 l            cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.35/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.35/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/37.7 hw 7.2/7.2 score 83.73/70.34 cold 18.95/16.58
+       one zone, radiators, tank 200 l            cooler      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            cooler      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 37.7/37.7 hw 7.2/7.2 score 70.34/70.34 cold 16.58/16.58
+       one zone, radiators, tank 200 l            much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler count polish             n 2 broke 0 optimal              lost 0 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler polish all               n 2 broke 2 optimal              lost 2 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 53.4/29.5 hw 7.2/7.2 score 104.03/72.25 cold 18.95/15.61
+       one zone, radiators, tank 200 l            much cooler count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, radiators, tank 200 l            much cooler re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 29.5/29.5 hw 7.2/7.2 score 72.25/72.25 cold 15.61/15.61
+       one zone, tank 250 l, stops                same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        count polish             n 9 broke 0 optimal              lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        polish 1 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        polish 2 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        polish 3 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        polish 4 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        polish all               n 9 broke 9 optimal              lost 9 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        count no usable start    n 3 broke 0 optimal              lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        no usable start 1 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 35.4/35.0 hw 7.3/7.3 score 80.39/79.91 cold 17.17/17.14
+       one zone, tank 250 l, stops                same        no usable start 2 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 34.8/35.0 hw 7.3/7.3 score 79.96/79.91 cold 17.12/17.14
+       one zone, tank 250 l, stops                same        no usable start 3 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/35.0 hw 7.3/7.3 score 100.56/79.91 cold 18.78/17.14
+       one zone, tank 250 l, stops                same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        count duty pass build    n 1 broke 0 optimal              lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        duty pass build 1 of 1   n 1 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 35.0/35.0 hw 7.3/7.3 score 79.91/79.91 cold 17.14/17.14
+       one zone, tank 250 l, stops                same        re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 34.8/35.0 hw 7.3/7.3 score 79.96/79.91 cold 17.12/17.14
+       one zone, tank 250 l, stops                warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      count polish             n 9 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      polish 1 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      polish 2 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      polish 3 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      polish 4 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      polish all               n 9 broke 9 optimal              lost 9 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      count no usable start    n 3 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      no usable start 1 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 35.4/35.0 hw 7.3/7.3 score 88.56/88.08 cold 17.17/17.14
+       one zone, tank 250 l, stops                warmer      no usable start 2 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 34.8/35.0 hw 7.3/7.3 score 88.13/88.08 cold 17.12/17.14
+       one zone, tank 250 l, stops                warmer      no usable start 3 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/35.0 hw 7.3/7.3 score 109.13/88.08 cold 18.78/17.14
+       one zone, tank 250 l, stops                warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      count duty pass build    n 1 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      duty pass build 1 of 1   n 1 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 88.08/88.08 cold 17.14/17.14
+       one zone, tank 250 l, stops                warmer      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 34.8/35.0 hw 7.3/7.3 score 88.13/88.08 cold 17.12/17.14
+       one zone, tank 250 l, stops                cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      count polish             n 9 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      polish 1 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      polish 2 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      polish 3 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      polish 4 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      polish all               n 9 broke 9 optimal              lost 9 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      count no usable start    n 3 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      no usable start 1 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 35.3/35.0 hw 7.3/7.3 score 75.15/74.63 cold 17.16/17.13
+       one zone, tank 250 l, stops                cooler      no usable start 2 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 34.8/35.0 hw 7.3/7.3 score 74.70/74.63 cold 17.12/17.13
+       one zone, tank 250 l, stops                cooler      no usable start 3 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/35.0 hw 7.3/7.3 score 94.37/74.63 cold 18.78/17.13
+       one zone, tank 250 l, stops                cooler      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      count duty pass build    n 1 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      duty pass build 1 of 1   n 1 broke 1 optimal              lost 1 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 35.0/35.0 hw 7.3/7.3 score 74.63/74.63 cold 17.13/17.13
+       one zone, tank 250 l, stops                cooler      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 34.8/35.0 hw 7.3/7.3 score 74.70/74.63 cold 17.12/17.13
+       one zone, tank 250 l, stops                much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler count polish             n 9 broke 0 optimal              lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler polish 1 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler polish 2 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler polish 3 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler polish 4 of 9            n 9 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler polish all               n 9 broke 9 optimal              lost 9 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler count no usable start    n 3 broke 0 optimal              lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler no usable start 1 of 3   n 2 broke 1 optimal              lost 1 sure False kWh 24.9/24.8 hw 7.1/7.3 score 76.65/75.84 cold 16.11/16.10
+       one zone, tank 250 l, stops                much cooler no usable start 2 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.86/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler no usable start 3 of 3   n 3 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/24.8 hw 7.3/7.3 score 100.15/75.84 cold 18.78/16.10
+       one zone, tank 250 l, stops                much cooler count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler count duty pass build    n 1 broke 0 optimal              lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler duty pass build 1 of 1   n 1 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.84/75.84 cold 16.10/16.10
+       one zone, tank 250 l, stops                much cooler re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 24.8/24.8 hw 7.3/7.3 score 75.86/75.84 cold 16.10/16.10
+       two zones, a start costs                   same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        count polish             n 6 broke 0 optimal              lost 0 sure True kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        polish 1 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        polish 2 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        polish 3 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        polish 4 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        polish all               n 6 broke 6 optimal              lost 6 sure False kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        count no usable start    n 2 broke 0 optimal              lost 0 sure True kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        no usable start 1 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        no usable start 2 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 69.1/69.0 hw 7.3/7.1 score 93.27/92.55 cold 16.85/16.80
+       two zones, a start costs                   same        no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/69.0 hw 7.3/7.1 score 1206.53/92.55 cold 15.62/16.80
+       two zones, a start costs                   same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        count re-plan build      n 1 broke 0 optimal              lost 0 sure True kWh 69.0/69.0 hw 7.1/7.1 score 92.55/92.55 cold 16.80/16.80
+       two zones, a start costs                   same        re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 69.1/69.0 hw 7.3/7.1 score 93.27/92.55 cold 16.85/16.80
+       two zones, a start costs                   warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      count polish             n 6 broke 0 optimal              lost 0 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      polish 1 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      polish 2 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      polish 3 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      polish 4 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      polish all               n 6 broke 6 optimal              lost 6 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      count no usable start    n 2 broke 0 optimal              lost 0 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      no usable start 1 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      no usable start 2 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.3/7.1 score 99.39/98.73 cold 16.81/16.80
+       two zones, a start costs                   warmer      no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/69.0 hw 7.3/7.1 score 1212.87/98.73 cold 15.62/16.80
+       two zones, a start costs                   warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 69.0/69.0 hw 7.1/7.1 score 98.73/98.73 cold 16.80/16.80
+       two zones, a start costs                   warmer      re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 69.0/69.0 hw 7.3/7.1 score 99.39/98.73 cold 16.81/16.80
+       two zones, a start costs                   cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      count polish             n 3 broke 0 optimal              lost 0 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      polish 1 of 3            n 3 broke 1 optimal              lost 1 sure False kWh 70.1/69.1 hw 7.3/7.3 score 91.60/91.09 cold 16.93/16.85
+       two zones, a start costs                   cooler      polish 2 of 3            n 3 broke 1 optimal              lost 1 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      polish 3 of 3            n 3 broke 1 optimal              lost 1 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      polish all               n 6 broke 6 optimal              lost 6 sure False kWh 69.0/69.1 hw 7.1/7.3 score 90.59/91.09 cold 16.80/16.85
+       two zones, a start costs                   cooler      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      no usable start 1 of 1   n 2 broke 1 optimal              lost 1 sure False kWh 69.0/69.1 hw 7.1/7.3 score 90.59/91.09 cold 16.80/16.85
+       two zones, a start costs                   cooler      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   cooler      count re-plan build      n 0 broke 0 optimal              lost 0 sure False kWh 69.1/69.1 hw 7.3/7.3 score 91.09/91.09 cold 16.85/16.85
+       two zones, a start costs                   much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler count polish             n 6 broke 0 optimal              lost 0 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler polish 1 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler polish 2 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler polish 3 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler polish 4 of 6            n 6 broke 1 optimal              lost 1 sure False kWh 58.6/58.7 hw 7.1/7.1 score 88.95/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler polish all               n 6 broke 6 optimal              lost 6 sure False kWh 58.6/58.7 hw 7.1/7.1 score 88.95/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler count no usable start    n 2 broke 0 optimal              lost 0 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler no usable start 1 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 58.2/58.7 hw 7.1/7.1 score 88.66/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler no usable start 2 of 2   n 2 broke 1 optimal              lost 1 sure False kWh 59.9/58.7 hw 7.3/7.1 score 89.67/88.88 cold 16.00/15.82
+       two zones, a start costs                   much cooler no usable start all      n 2 broke 2 failed (no usable st lost 2 sure False kWh 53.9/58.7 hw 7.3/7.1 score 158.23/88.88 cold 15.62/15.82
+       two zones, a start costs                   much cooler count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler count re-plan build      n 1 broke 0 optimal              lost 0 sure False kWh 58.7/58.7 hw 7.1/7.1 score 88.88/88.88 cold 15.82/15.82
+       two zones, a start costs                   much cooler re-plan build 1 of 1     n 1 broke 1 optimal              lost 1 sure False kWh 59.9/58.7 hw 7.3/7.1 score 89.67/88.88 cold 16.00/15.82
+       two zones, no hot water, heavy floor       same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        count polish             n 2 broke 0 optimal              lost 0 sure True kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        polish all               n 2 broke 2 optimal              lost 2 sure False kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 103.14/82.83 cold 18.45/16.58
+       two zones, no hot water, heavy floor       same        count moved start        n 2 broke 0 optimal              lost 0 sure True kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        moved start 1 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 103.14/82.83 cold 18.45/16.58
+       two zones, no hot water, heavy floor       same        moved start 2 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 103.14/82.83 cold 18.45/16.58
+       two zones, no hot water, heavy floor       same        moved start all          n 2 broke 2 failed (planted)     lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 103.14/82.83 cold 18.45/16.58
+       two zones, no hot water, heavy floor       same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       same        count re-plan build      n 0 broke 0 optimal              lost 0 sure True kWh 70.6/70.6 hw 0.0/0.0 score 82.83/82.83 cold 16.58/16.58
+       two zones, no hot water, heavy floor       warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 109.59/91.18 cold 18.45/16.57
+       two zones, no hot water, heavy floor       warmer      count moved start        n 2 broke 0 optimal              lost 0 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      moved start 1 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 109.59/91.18 cold 18.45/16.57
+       two zones, no hot water, heavy floor       warmer      moved start 2 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 109.59/91.18 cold 18.45/16.57
+       two zones, no hot water, heavy floor       warmer      moved start all          n 2 broke 2 failed (planted)     lost 1 sure False kWh 91.0/70.6 hw 0.0/0.0 score 109.59/91.18 cold 18.45/16.57
+       two zones, no hot water, heavy floor       warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       warmer      count re-plan build      n 0 broke 0 optimal              lost 0 sure False kWh 70.6/70.6 hw 0.0/0.0 score 91.18/91.18 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/69.5 hw 0.0/0.0 score 105.94/78.39 cold 18.45/16.57
+       two zones, no hot water, heavy floor       cooler      count moved start        n 2 broke 0 optimal              lost 0 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      moved start 1 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/69.5 hw 0.0/0.0 score 105.94/78.39 cold 18.45/16.57
+       two zones, no hot water, heavy floor       cooler      moved start 2 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/69.5 hw 0.0/0.0 score 105.94/78.39 cold 18.45/16.57
+       two zones, no hot water, heavy floor       cooler      moved start all          n 2 broke 2 failed (planted)     lost 1 sure False kWh 91.0/69.5 hw 0.0/0.0 score 105.94/78.39 cold 18.45/16.57
+       two zones, no hot water, heavy floor       cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       cooler      count re-plan build      n 0 broke 0 optimal              lost 0 sure False kWh 69.5/69.5 hw 0.0/0.0 score 78.39/78.39 cold 16.57/16.57
+       two zones, no hot water, heavy floor       much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler count polish             n 2 broke 0 optimal              lost 0 sure True kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler polish all               n 2 broke 2 optimal              lost 2 sure False kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/57.0 hw 0.0/0.0 score 131.91/72.92 cold 18.45/15.59
+       two zones, no hot water, heavy floor       much cooler count moved start        n 2 broke 0 optimal              lost 0 sure True kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler moved start 1 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/57.0 hw 0.0/0.0 score 131.91/72.92 cold 18.45/15.59
+       two zones, no hot water, heavy floor       much cooler moved start 2 of 2       n 2 broke 1 failed (planted)     lost 1 sure False kWh 91.0/57.0 hw 0.0/0.0 score 131.91/72.92 cold 18.45/15.59
+       two zones, no hot water, heavy floor       much cooler moved start all          n 2 broke 2 failed (planted)     lost 1 sure False kWh 91.0/57.0 hw 0.0/0.0 score 131.91/72.92 cold 18.45/15.59
+       two zones, no hot water, heavy floor       much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       two zones, no hot water, heavy floor       much cooler count re-plan build      n 0 broke 0 optimal              lost 0 sure True kWh 57.0/57.0 hw 0.0/0.0 score 72.92/72.92 cold 15.59/15.59
+       one zone, tank 120 l, valve set by the pla same        unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        count polish             n 2 broke 0 optimal              lost 0 sure True kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        polish all               n 2 broke 2 optimal              lost 2 sure False kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/34.8 hw 0.0/0.0 score 100.47/63.75 cold 20.55/17.05
+       one zone, tank 120 l, valve set by the pla same        count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla same        count re-plan build      n 0 broke 0 optimal              lost 0 sure True kWh 34.8/34.8 hw 0.0/0.0 score 63.75/63.75 cold 17.05/17.05
+       one zone, tank 120 l, valve set by the pla warmer      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/34.8 hw 0.0/0.0 score 101.84/71.90 cold 20.55/17.04
+       one zone, tank 120 l, valve set by the pla warmer      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla warmer      count re-plan build      n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 71.90/71.90 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      unbroken                 n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      count polish             n 2 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      polish all               n 2 broke 2 optimal              lost 2 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      count no usable start    n 1 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/34.8 hw 0.0/0.0 score 106.85/58.51 cold 20.55/17.04
+       one zone, tank 120 l, valve set by the pla cooler      count moved start        n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      count duty pass build    n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla cooler      count re-plan build      n 0 broke 0 optimal              lost 0 sure False kWh 34.8/34.8 hw 0.0/0.0 score 58.51/58.51 cold 17.04/17.04
+       one zone, tank 120 l, valve set by the pla much cooler unbroken                 n 0 broke 0 optimal              lost 0 sure True kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler count polish             n 2 broke 0 optimal              lost 0 sure True kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler polish 1 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler polish 2 of 2            n 2 broke 1 optimal              lost 1 sure False kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler polish all               n 2 broke 2 optimal              lost 2 sure False kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler count no usable start    n 1 broke 0 optimal              lost 0 sure True kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler no usable start 1 of 1   n 1 broke 1 failed (no usable st lost 1 sure False kWh 91.0/25.3 hw 0.0/0.0 score 137.42/59.33 cold 20.55/16.05
+       one zone, tank 120 l, valve set by the pla much cooler count moved start        n 0 broke 0 optimal              lost 0 sure True kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler count duty pass build    n 0 broke 0 optimal              lost 0 sure True kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+       one zone, tank 120 l, valve set by the pla much cooler count re-plan build      n 0 broke 0 optimal              lost 0 sure True kWh 25.3/25.3 hw 0.0/0.0 score 59.33/59.33 cold 16.05/16.05
+RESULT hurt=212 called_sure=0
+rc=0

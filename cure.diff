@@ -1,0 +1,44 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index b1612f70c1..b317c9df4b 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -555,6 +555,7 @@ def _avoid_priced_switches(
+                 return candidate_space, plan.schedule, candidate_status
+     except Exception as err:  # noqa: BLE001 - a candidate is optional: the incumbent stands
+         _LOGGER.debug("Duty-switch candidate pass skipped: %s", err)
++        work.current().lost += 1
+     opt._space_avail = kept_avail
+     return incumbent
+ 
+@@ -1534,6 +1535,7 @@ def _lbfgsb_restart(
+         )
+     except Exception:  # pragma: no cover - solver blow-up
+         _LOGGER.debug("L-BFGS-B restart failed; the start's own point kept", exc_info=True)
++        work.current().lost += 1
+         return best
+     score = float(objective(polished.x, *args))
+     prior = float(objective(best.x, *args))
+@@ -4100,6 +4102,7 @@ class HeatPumpOptimizer:
+             self._space_avail, self._dhw_requirement = kept_avail, kept_requirement
+         except Exception as err:  # pragma: no cover - defensive
+             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
++            work.current().lost += 1
+ 
+         return space_power, dhw_power, status
+ 
+@@ -4871,6 +4874,7 @@ class HeatPumpOptimizer:
+             # The coordinator reports the first pass's ``failed (...)`` status
+             # once; a failed candidate pass keeps that status (#2337).
+             _LOGGER.debug("Space heating optimization (with DHW) failed: %s", e)
++            work.current().lost += 1
+             self._space_avail = scope[3]
+             return guess, f"failed ({e})", float(objective(guess, dhw_plan))
+ 
+@@ -5378,6 +5382,7 @@ class HeatPumpOptimizer:
+             # ``_note_solve_failure``; the per-solve ERROR here was the
+             # duplicate (R10-N-log-flood, #2337).
+             _LOGGER.debug("Optimization failed: %s", e)
++            work.current().lost += 1
+             optimal_power = initial_power
+             status = f"failed ({e})"
+ 
