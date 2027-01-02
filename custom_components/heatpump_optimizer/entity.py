@@ -333,6 +333,14 @@ _PRE_NATIVE = {
 }
 
 
+def _first_shut(entity: HeatPumpOptimizerEntity) -> str | None:
+    """The first shut gate's code; ``None`` while every gate is open. A plain loop: each entity asks it twice a cycle."""
+    for gate in entity._gates:
+        if (code := gate.missing(entity)) is not None:
+            return code
+    return None
+
+
 def _with_reason(entity: HeatPumpOptimizerEntity, attributes: dict[str, Any] | None) -> dict[str, Any] | None:
     """The entity's attributes, and what it waits for while one of its gates is shut."""
     missing = entity._missing()
@@ -438,9 +446,7 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         running.append(self)
         self.async_on_remove(lambda: running.remove(self))
 
-    def _missing(self) -> str | None:
-        """The first shut gate's code; ``None`` while every gate is open."""
-        return next((code for gate in self._gates if (code := gate.missing(self)) is not None), None)
+    _missing = _first_shut
 
     @property
     def available(self) -> bool:
@@ -579,11 +585,12 @@ def has_hot_water(coordinator: Any) -> bool:
     return bool((getattr(coordinator, "data", None) or {}).get("dhw_enabled"))
 
 
-def input_configured(coordinator: Any, slot: str) -> bool:
-    """Whether the user configured this input slot. Read from the config,
-    because the registry asks before the first refresh builds a payload."""
-    config = getattr(coordinator, "effective_config", None) or {}
-    return bool(config.get(slot))
+def first_configured(config: Mapping[str, Any], slots: tuple[str, ...]) -> str | None:
+    """The first of these input slots the user configured, or ``None``. A plain loop: the entities ask many times a cycle."""
+    for slot in slots:
+        if config.get(slot):
+            return slot
+    return None
 
 
 #: Any stored heat-curve topic or entity (R10-GENERIC-HEAT-CURVE); the state topic only reads.
@@ -609,7 +616,7 @@ def published_effective_displace(data: Mapping[str, Any], config: Mapping[str, A
     Modelled from the command, or reported over the state topic: a controller that
     only reports has one to show too, unlike the command beside it.
     """
-    known = any(config.get(slot) for slot in ECL110_TOPIC_SLOTS)
+    known = first_configured(config, ECL110_TOPIC_SLOTS) is not None
     value: float | None = data.get("ecl110_effective_displace") if known else None
     return value
 
@@ -622,8 +629,9 @@ def dhw_setpoint(data: Mapping[str, Any]) -> float | None:
 
 def input_gate(*slots: str) -> Gate:
     """Open where any of the optional inputs ``slots`` is configured; its code is the first slot."""
+    # Read from the config, because the registry asks before the first refresh builds a payload.
     return Gate(
-        lambda entity: None if any(input_configured(entity.coordinator, s) for s in slots) else slots[0],
+        lambda entity: slots[0] if first_configured(getattr(entity.coordinator, "effective_config", {}), slots) is None else None,
         configured=True, reads=slots,
     )
 
