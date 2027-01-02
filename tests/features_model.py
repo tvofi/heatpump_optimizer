@@ -11640,11 +11640,11 @@ R.check("the outdoor-sensor lead: another outdoor entity empties the heat-loss s
         "or the same entity saved again, and one unavailable, empty nothing", _sf_moved == [(1.0, 0), (1.3, 60), (1.3, 60)], f"{_sf_moved}")
 
 # D6-s1-88. The longest gap that is still one cycle, at the configured interval.
-def _la_watched(read, away=False, **data):
-    """(dark, away) as the real settlement hands them to the drift watch at noon, the cycle's sun being ``read``."""
-    c, seen = _la_coord(entry_id="la_watch", **data), []
+def _la_watched(read, away=False, hour=12, **data):
+    """(dark, away) as the real settlement hands them to the drift watch at ``hour``, the cycle's sun being ``read``."""
+    c, seen = _la_coord(entry_id="la_watch", solar_location={"latitude": 59.0, "longitude": 18.0}, **data), []
     c._solar_radiation, c._away_state = read, _sf_replace(c._away_state, active=away)
-    _la_dt.freeze(_LA_T0.replace(hour=12))
+    _la_dt.freeze(_LA_T0.replace(hour=hour))
     try:
         with _la_mock.patch.object(_la_acc.AccuracyTracker, "settle_room", lambda self, *args: seen.append(args[-2:])):
             c._record_accuracy()
@@ -11655,10 +11655,10 @@ def _la_watched(read, away=False, **data):
 
 _la_sun = {_la_c.CONF_SOLAR_RADIATION_ENTITY: "sensor.sun"}
 _la_watch = {"no source": _la_watched(0.0), "measured dark": _la_watched(0.0, **_la_sun), "measured sun": _la_watched(51.0, **_la_sun),
-             "a lost reading": _la_watched(None, **_la_sun), "away": _la_watched(0.0, True)}
+             "a lost reading": _la_watched(None, **_la_sun), "no source, at night": _la_watched(0.0, hour=22), "away": _la_watched(0.0, True)}
 R.check("D15-s2-05: noon is dark to the drift watch where a source measures it so, never for want of one; and the watch is told of away",
         _la_watch == {"no source": [(False, False)], "measured dark": [(True, False)], "measured sun": [(False, False)],
-                      "a lost reading": [(False, False)], "away": [(False, True)]}, f"{_la_watch}")
+                      "a lost reading": [(False, False)], "no source, at night": [(True, False)], "away": [(False, True)]}, f"{_la_watch}")
 
 
 _sf_long = [_sf_fl.longest_sample_hours(m) for m in (10, 30, 72, 90, 120)]
@@ -16877,8 +16877,7 @@ _ll_seed_var = 1e-6 * 30.0 / 29.0
 while (_ll_left := _ll_seed_var + (1.0 / 30.0) * (0.0 - _ll_seed_var)) != 1e-6:
     _ll_seed_var = float(_ll_np.nextafter(_ll_seed_var, 1.0 if _ll_left < 1e-6 else 0.0))
 _ll_wild += [dict(_ll_line, k=29.0, var=v, scale=0.9) for v in (_ll_seed_var, 2e-6)]
-for _ll_m in _ll_wild:
-    _ll_fab.fold_aperture(_ll_m, 2.0, _ll_m["my"])
+_ll_wild = [_ll_fab.fold_aperture(m, 2.0, m["my"]) for m in _ll_wild]
 R.check("D2-s4-73: a wild slope stops at the scale's bounds, and a sun that did not vary teaches none",
         [m["scale"] for m in _ll_wild[:3]] == [2.0, 0.3, 0.9] and _ll_wild[3]["scale"] != 0.9, f"{[m['scale'] for m in _ll_wild]}")
 _ll_apl = _ll_learners(_ll_t2(solar_aperture_learning_enabled=True))
@@ -17073,14 +17072,16 @@ R.check("D15-s2-05: a closed interval scores its promise and the drift day; froz
         "and after a stove, a boost, sun, a room under 6 C over outdoors or leaving home the watch starts anew",
         _ll_closed == {"plain": (1, 1, False), "frozen": (0, 0, False), "no room": (0, 0, False),
                        "stove": (0, 0, True), "boosted": (1, 0, True), "sun": (1, 0, True), "mild": (1, 0, True), "left home": (1, 0, True)}, f"{_ll_closed}")
-from heatpump_optimizer.open_meteo import is_dark as _ll_is_dark
-_ll_home = _LlNs(config=_LlNs(latitude=59.0, longitude=18.0))
-_ll_sky = {name: _ll_is_dark(_ll_home, _ll_dt(2026, month, 15, hour, tzinfo=_ll_tz.utc), sun) for name, month, hour, sun in (
+_ll_is_dark = _ll_fab.is_dark
+_ll_home = (59.0, 18.0)
+_ll_sky = {name: _ll_is_dark(sun, _ll_home, _ll_dt(2026, month, 15, hour, tzinfo=_ll_tz.utc)) for name, month, hour, sun in (
     ("no source, winter noon", 1, 11, None), ("no source, winter evening", 1, 17, None), ("no source, summer evening", 6, 17, None),
     ("measured, a dull noon", 1, 11, 50.0), ("measured, a clear noon", 1, 11, 51.0))}
 R.check("D15-s2-05: an hour is dark by the measured sun, and with none measured by the sun being down at home, never because no "
-        "sun is read", _ll_sky == {"no source, winter noon": False, "no source, winter evening": True, "no source, summer evening": False,
+        "sun is read", not _ll_is_dark(None, None, _LL_D0.replace(hour=23)) and _ll_sky == {"no source, winter noon": False, "no source, winter evening": True, "no source, summer evening": False,
                                    "measured, a dull noon": True, "measured, a clear noon": False}, f"{_ll_sky}")
+with _ll_mock.patch.object(_ll_fab, "sun_sine", lambda home, now: _ll_fab.SUNRISE_SINE):
+    R.check("D15-s2-05: the instant the sun rises is day", not _ll_is_dark(None, _ll_home, _LL_D0))
 _ll_back = _ll_drift.DriftDays()
 _ll_back.follow(_LL_D0, False, True, False)
 _ll_back.follow(_LL_D0 - _ll_td(hours=1), True, True, False)

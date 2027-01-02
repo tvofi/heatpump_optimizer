@@ -1329,7 +1329,7 @@ class ThermalLearning:
         # The gain as entered and the surplus over it: ``x`` holds the scale in force, and a
         # sample measured against it would move with every step of the scale.
         gain = x / ctx_params.solar_aperture_scale
-        fold_aperture(self.solar_aperture, gain, y + x - gain)
+        self.solar_aperture.update(fold_aperture(self.solar_aperture, gain, y + x - gain))
 
     def _fold_gains(
         self,

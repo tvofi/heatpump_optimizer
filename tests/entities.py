@@ -53890,7 +53890,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'store_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator.__init__'): ('non_parameter', "registers the plant listener with the meter's ModeDwell.hear; folds nothing"),
+    ('heat_energy.py', 'hear_duty'): ('non_parameter', "hands one word of the pump's duty to the meter's ModeDwell.hear; folds nothing"),
     ('heat_energy.py', 'HeatEnergyMeter._late_from'): ('non_parameter', "reads the heat counter's last step; learns no parameter"),
     ('heat_energy.py', 'HeatEnergyMeter._prune_dwell'): ('non_parameter', "drops duty history no reader asks for; learns no parameter"),
     ('heat_energy.py', 'ModeDwell.hear'): ('non_parameter', "keeps one word of the pump's duty; the span and the interval judge it"),
