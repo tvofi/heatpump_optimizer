@@ -1410,6 +1410,8 @@ re.compile(H + r"grammar-(\d+)-x")
   probes.push(['two pull requests: an awaiting entry lands before its reader, and every step reads what it must', !twoPr(AW).length])
   probes.push(['null: the same sequence with an entry naming no awaited reader is red at main2 push, and only there', JSON.stringify(twoPr('identical:synthetic')) === '["main2 push"]'])
   probes.push(['null: the reader PR without the entry on its base is UNREGISTERED', JSON.stringify(verdict(discH(T2, {}, HIST))) === JSON.stringify([`UNREGISTERED ${JSON.stringify(K)} in ${SOLE}, ${P}`])])
+  const typo = (() => { try { execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--only', 'discovry'], { stdio: 'pipe' }); return 0 } catch (e) { return e.status } })()
+  probes.push(['a mistyped --only arm is refused, where it ran neither arm and printed ok', typo === 2])
   let bad = 0
   for (const [name, ok] of probes) { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) bad++ }
   console.log(`SELF-TEST ${probes.length - bad} of ${probes.length} probes held`)
@@ -1422,7 +1424,8 @@ async function main() {
   if (pj >= 0) argv.splice(pj, 2)
   if (argv[0] === '--self-test') return selfTest()
   const only = argv[0] === '--only' ? argv[1] : null
-  if (argv.length && !only) { console.error('usage: agreement.mjs [--only pairs|discovery | --self-test]'); process.exit(2) }
+  // field_coverage.mjs's own check: a mistyped arm ran neither and printed AGREEMENT ok (#5424)
+  if (argv.length && !['pairs', 'discovery'].includes(only)) { console.error('usage: agreement.mjs [--only pairs|discovery | --self-test]'); process.exit(2) }
   const t0 = Date.now()
   const report = { divergent: [], unregistered: [], dead: [], refused: [], note: [] }
   if (!only || only === 'pairs') await pairsArm(report)

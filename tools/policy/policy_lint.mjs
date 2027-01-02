@@ -3947,8 +3947,9 @@ function printFindings(findings) {
 // substring that must appear at least once.
 const REQUIRED_ROT = {
   citations: {
-    count: 5,
+    count: 6,
     must: [
+      'metric literal',                  // a budget figure quoted; the line names a metric the budget file holds (#5386)
       'not in the tree',                 // a path that does not resolve
       'runs past',                       // path:line beyond the file's length
       'no tracked tool prints it',       // a quoted output line (I5)

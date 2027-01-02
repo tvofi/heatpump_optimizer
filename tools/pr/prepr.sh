@@ -2376,12 +2376,36 @@ if [ "${1:-}" = "--self-test" ]; then
   st() { if [ "$1" = "$2" ]; then st_pass=$((st_pass+1)); printf '  ok   %s\n' "$3";
          else st_fail=$((st_fail+1)); printf '  FAIL %s (got %s, wanted %s)\n' "$3" "$1" "$2"; fi; }
 
-  for f in missing-section no-figures empty-section wrong-head dead-carry bad-friction backtick-bad-event bare-na folded-entry bullet-after-entry attribution; do
-    if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --pr-body "$D/$f.md" --head "$ZERO" >/dev/null 2>&1; else node tools/policy/policy_lint.mjs --pr-body "$D/$f.md" --head "$ZERO" >/dev/null 2>&1; fi
-    st $? 1 "a body with $f is refused"
-  done
-  if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --pr-body "$D/unnamed-red.md" --head "$ZERO" --red 'fast (3.14)' >/dev/null 2>&1; else node tools/policy/policy_lint.mjs --pr-body "$D/unnamed-red.md" --head "$ZERO" --red 'fast (3.14)' >/dev/null 2>&1; fi
-  st $? 1 "a body that does not name its red check is refused"
+  # A refusal row names the fixture, what the refusal must say, and the call. An
+  # absent fixture is a FAIL of its own, and an exit 1 for another reason is one
+  # too: an unreadable file exits 1 as well, so a status alone held for none of
+  # these rows once its fixture was deleted (#5362), and NOT WIRED answered for
+  # four hook verdicts that no longer existed (#5361).
+  refused() { # <fixture> <text the refusal says> <label> <command...>
+    local o rc
+    if [ ! -f "$1" ]; then st absent 1 "$3"; return; fi
+    o=$("${@:4}" 2>&1 < /dev/null); rc=$?
+    case $o in *"$2"*) ;; *) rc="$rc without '$2'" ;; esac
+    st "$rc" 1 "$3"
+  }
+  while IFS='|' read -r f say; do
+    refused "$D/$f.md" "$say" "a body with $f is refused, by name" node tools/policy/policy_lint.mjs --pr-body "$D/$f.md" --head "$ZERO"
+  done <<'ROWS'
+missing-section|no `## Friction` section
+no-figures|no `## Figures` section
+empty-section|`## Mutation proof` is empty
+wrong-head|`## Head` does not name 0000000
+dead-carry|D99-never-existed.md`, which is not in the tree
+bad-friction|line does not parse: "the contracts were confusing
+backtick-bad-event|line does not parse: "`budgets`: `annoying`
+bare-na|`## Mutation proof` is a bare "n/a"
+folded-entry|line does not parse: "index: Cost:
+bullet-after-entry|line does not parse: "- a second bullet
+attribution|carries a tool's attribution (session-link, generated-footer)
+ROWS
+  refused "$D/unnamed-red.md" 'check `fast (3.14)` is red and `## Red checks` does not name it' \
+    "a body that does not name its red check is refused, by name" \
+    node tools/policy/policy_lint.mjs --pr-body "$D/unnamed-red.md" --head "$ZERO" --red 'fast (3.14)'
   # TWO null controls, not one. `good-none.md` answers every section with the
   # accepted WORD; `good.md` answers `## Friction` with a well-formed line. A
   # single fixture covering only `none` left the friction parser's accept path
@@ -2400,10 +2424,19 @@ if [ "${1:-}" = "--self-test" ]; then
   # `empty` and `broken` matter most: a settings file with no hooks, and one
   # that does not parse, both read exactly like a working one to anybody who
   # only looks at whether the file is there.
-  for f in missing empty unreadable broken self-test-fails bad-matcher bad-type bash-under-edit-matcher; do
-    if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --hooks "$D/../hooks/$f.json" >/dev/null 2>&1; else node tools/policy/policy_lint.mjs --hooks "$D/../hooks/$f.json" >/dev/null 2>&1; fi
-    st $? 1 "a settings file whose hook is $f is refused"
-  done
+  while IFS='|' read -r f say; do
+    refused "$D/../hooks/$f.json" "$say" "a settings file whose hook is $f is refused, by name" \
+      node tools/policy/policy_lint.mjs --hooks "$D/../hooks/$f.json"
+  done <<'ROWS'
+missing|  MISSING           PreToolUse    .claude/hooks/never-written.sh
+empty|wires no hooks at all
+unreadable|  UNREADABLE        Stop          echo hello
+broken|broken.json does not parse
+self-test-fails|  SELF-TEST FAILED  Stop          .claude/hooks/always-fails.sh
+bad-matcher|  MATCHER BLIND     PreToolUse    .claude/hooks/pre-edit.sh
+bad-type|  BAD TYPE          Stop
+bash-under-edit-matcher|  MATCHER BLIND     PreToolUse    .claude/hooks/pre-bash.sh
+ROWS
   if test -f .claude/workflows/policy_lint.mjs; then hk=$(node .claude/workflows/policy_lint.mjs --hooks 2>&1); else hk=$(node tools/policy/policy_lint.mjs --hooks 2>&1); fi
   r=$?; st "$r" 0 "this repository's own wired hooks pass (null control)"
   [ "$r" -eq 0 ] || printf '%s\n' "$hk" | grep -v '^  ok' | sed 's/^/       | /' | tail -12
