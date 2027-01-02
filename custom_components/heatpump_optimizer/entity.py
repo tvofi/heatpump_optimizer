@@ -31,7 +31,7 @@ from .const import (
     ENTITY_FAMILY_OVERRIDES,
 )
 from . import heat_curve
-from .payload import REASON_BLOCK, Payload
+from .payload import REASON_BLOCK, REASON_PUMP_MODE, Payload
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
@@ -91,7 +91,7 @@ def action_heating(action: Mapping[str, Any] | None) -> bool:
     leaves ``heat_pump_on`` as planned, because the supply command reads it
     (``boost._zero_blocked``), so a channel must still draw.
     """
-    if _under_block(action):
+    if _under_block(action, REASON_PUMP_MODE):  # the overlay leaves the switch there too, and names the mode itself
         return any(action_heating_channels(action))
     return _switched_on(action or {})
 
@@ -101,10 +101,10 @@ def _switched_on(action: Mapping[str, Any]) -> bool:
     return float(action.get("power_normalized") or 0.0) > 0.1 or bool(action.get("heat_pump_on"))
 
 
-def _under_block(action: Mapping[str, Any] | None) -> bool:
-    """Whether the block overlay holds a channel of this action at zero."""
+def _under_block(action: Mapping[str, Any] | None, *also: str) -> bool:
+    """Whether a block, or one of the reasons ``also``, holds a channel of this action at zero."""
     action = action or {}
-    return REASON_BLOCK in (action.get("space_reason"), action.get("dhw_reason"))
+    return not {REASON_BLOCK, *also}.isdisjoint((action.get("space_reason"), action.get("dhw_reason")))
 
 
 def action_mode(action: Mapping[str, Any] | None) -> Any:

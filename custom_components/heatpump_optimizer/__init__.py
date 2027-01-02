@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
@@ -318,7 +319,12 @@ async def async_setup_entry(
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
     await coordinator_module.async_begin(coordinator)
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryAuthFailed:
+        await (await _async_lazy(hass, "off_restore")).async_refused(
+            hass, entry, coordinator_module.plan_stale_limit_minutes(coordinator.effective_config))
+        raise
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):
     # every platform reads it from here, the options listener compares a
@@ -435,7 +441,7 @@ async def async_unload_entry(
         # on the entry: Home Assistant deletes ``runtime_data`` right after
         # this returns.
         if coordinator.data is not None:
-            _plan_handovers(hass)[entry.entry_id] = coordinator.data
+            _plan_handovers(hass)[entry.entry_id] = (await _async_lazy(hass, "boost")).held_for(coordinator).handed_on(coordinator.data)
             _handover_stamps(hass)[entry.entry_id] = dt_util.now()
         await (await _async_lazy(hass, "debugger")).async_unload_debugger(coordinator)
         # The off rule's unload half (tvofi, 2026-11-07): what the optimizer
