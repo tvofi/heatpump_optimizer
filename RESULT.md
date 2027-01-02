@@ -1,6 +1,6 @@
 Fix review: merge 0b422d248b0ecd974b181d3047b406cca68de8d3
 R13-ASSISTANT-REMOVAL, live review. Branch handoff-wip/r13-assistant-removal-wip, merge base 4989674191b5ee3234660bd0163b33c0d2ca9c96. Nine findings sent (FOUND.tsv), all nine settled by own runs. The verdict is for 0b422d248b and not for 073a541268, where tests/harness_headers.py is red (finding 9).
-Docs: none owed. The release line stands in BODY.md; two words of it are wrong, see Notes.
+Docs: none owed. The release line stands in BODY.md.
 
 From 073a541268 to the verdict's head, delta read whole
 - 56c7f9fb1b takes the two removed service schemas out of dev/audit/rounds/round4/D6/claims.py, where the harness stopped. 0b422d248b commits the two files the harness then writes, claims.json and claims.md: services 18 to 16, with an optional entry_id 14 to 12, option pages 31 to 30, links 119 to 118, every row still true.
@@ -23,7 +23,7 @@ No whole gate run exists at any head, so CI must show these green before the mer
 - Taken from the fixer's report, not run by me: the two rows re-pinned to tests/features_surface.py (services.py _entry_id_schema, settings_index.py _fields), and the group's update test at the base (four of five checks red).
 
 Notes
-- BODY.md, release line: "Quick setup now reads" and "the new Set-up check page". Both came with v12.0.0 (its RELEASE_NOTES.md lines 3 and 25; async_step_quick_setup there already runs the device page first). Without "now" and "new" the line is right.
+- BODY.md, release line: it called two things new that came with v12.0.0; corrected at 635aa39332, read there.
 - BODY.md, Red checks, names a second red of harness_headers.py, sysid_estimator_frontier.py over its CPU-time bound. My run at 56c7f9fb1b has that check green.
 - tests/features_surface.py:15810-15821 reads README.md, docs/*.md and blueprints/**/*.yaml; its list in tests/closures.json holds none of them, so the closure check will say UNDER-SCOPED until the automatic repair.
 - dev/audit/harnesses/r12_simplify_p14_ab.py:57 still imports the removed module.
