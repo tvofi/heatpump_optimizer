@@ -31439,7 +31439,14 @@ finally:
     for _ho_name, _ho_fn in _ho_saved.items():
         setattr(Coord, _ho_name, _ho_fn)
 _ho_new = _ho_entry.runtime_data
-_HO_AGES = {"plan_age_minutes", "plan_stale", "next_optimization"}  # judged anew at the handover
+
+
+def _ho_handed_on(data, payload):
+    """Whether ``data`` is ``payload``, value by value the same object, but for the ages judged anew."""
+    ages = {"plan_age_minutes", "plan_stale", "next_optimization"}
+    return data.keys() == payload.keys() | ages and all(data[k] is v for k, v in payload.items() if k not in ages)
+
+
 R.check(
     "setup always pops the handover — it never outlives one reload",
     _ho_entry.entry_id not in _integ._plan_handovers(_ho_hass)
@@ -31448,8 +31455,7 @@ R.check(
 R.check(
     "the base-class first refresh publishes the handed-over plan itself, "
     "fetch-free (#924)",
-    _ho_new.data.keys() == _ho_payload.keys() | _HO_AGES
-    and all(_ho_new.data[k] is v for k, v in _ho_payload.items() if k not in _HO_AGES),
+    _ho_handed_on(_ho_new.data, _ho_payload),
     f"not the value handed over: {[k for k, v in _ho_payload.items() if _ho_new.data.get(k) is not v]}",
 )
 R.check(
@@ -86758,7 +86764,7 @@ async def _al_reload(switch):
     new = _al_coord(hass, skip_first_solve=True, reload_handover=published)
     first = await new._async_update_data()
     await new._resolve_away()
-    return (first is published, first.get("away_override_active"), _al_bands(new),
+    return (_ho_handed_on(first, published), first.get("away_override_active"), _al_bands(new),
             new._opt_config.comfort_temp_day)
 
 
@@ -94603,7 +94609,7 @@ finally:
 R.check(
     "R10-HOTFIX-AWAY-PRESENCE the republished reload handover says the next solve "
     "is due now, not the pre-reload cycle's time",
-    _ap_first is _ap_published and _ap_first["next_optimization"] <= dt_util.now()
+    _ho_handed_on(_ap_first, _ap_published) and _ap_first["next_optimization"] <= dt_util.now()
     and _ap_first["next_optimization"] >= _ap_t0,
     f"{_ap_first.get('next_optimization')} vs {_ap_t0}",
 )
