@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g37",
+  "role": "designer",
+  "model": "pro",
+  "topic": "R13-ALL-WELL-design",
+  "pr": null,
+  "head": "d8961387fe21eb771b3eef8d38a3e3a6d626c7f5",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g37.md",
+  "return_refs": [
+    "refs/heads/design/r13-all-well"
+  ],
+  "created_at": "2027-01-02T14:46:05Z"
+}
