@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:store_heat_kw BOOLOP 41b028e8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return 0.0 if ran_hot_water(a) and a.space <= 0.0 else space_heat_kw(heat_kw, a, integrated=False)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return 0.0 if ran_hot_water(a) or a.space <= 0.0 else space_heat_kw(heat_kw, a, integrated=False)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

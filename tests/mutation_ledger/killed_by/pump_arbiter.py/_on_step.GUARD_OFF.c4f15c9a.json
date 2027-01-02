@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_on_step GUARD_OFF c4f15c9a",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if out is None or rec.loop_c is None or now - rec.start < FEEDBACK_START_RUN:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

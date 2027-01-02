@@ -145,6 +145,7 @@ custom_components/heatpump_optimizer/
 ├── runs.py               # What a compressor start is in a plan, which runs of
 │                         #   a relaxed plan ship, and the shortest run and pause
 ├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
+├── solve_lead.py         # The steps that are over when a slow solve's plan lands, and what each leg is held to there
 ├── solve_record.py       # What one solve plans with, and the settings turned into its fields
 ├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it is due again
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals

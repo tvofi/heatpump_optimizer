@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:nzone_nameplate_uas CMP_BOUND c28e1879",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return [nameplate_ua(p) * (group.emitter_share / total) if total > 0.0 else 0.0 for group in p.zone_groups]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return [nameplate_ua(p) * (group.emitter_share / total) if total >= 0.0 else 0.0 for group in p.zone_groups]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_moved_start CMP_BOUND 490d1460",
+  "due": "2027-01-31",
+  "old": "        first = min(1.0, max(0.0, measured) / expected) ** 2 if expected > 0.0 else 1.0",
+  "owner": "debt:D3-s3",
+  "reason": "Real, no check yet: at an expected draw of exactly 0 the mutant divides by zero. Records of the release before round the precision to six decimals, so a record without samples lands beside 0 and not on it. Found by --pin-killed on a5fa9adf; the code was frozen by its review.",
+  "verdict": "gap"
+}

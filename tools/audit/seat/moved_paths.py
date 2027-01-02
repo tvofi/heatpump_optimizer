@@ -44,11 +44,11 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def moved_paths(layout: dict, tracked: set[str]) -> dict[str, str]:
-    """`tests/layout.py`'s `landed` -- the definition its guard refuses on --
+    """`tests/layout.py`'s `landed_moves` -- the definition its guard refuses on --
     plus the lifted prefixes, whose generated copies a reader dispositions."""
     sys.path.insert(0, str(ROOT / "tests"))
-    from layout import landed  # noqa: E402  one definition of a landed move (R9-RO-10)
-    moved = {e["old"]: e["new"] or "(retired)" for e in landed(
+    from layout import landed_moves  # noqa: E402  one definition of a landed move (R9-RO-10)
+    moved = {e["old"]: e["new"] or "(retired)" for e in landed_moves(
         sorted(tracked), layout.get("retired", []), layout.get("ref_namespaces", ()))}
     for e in layout.get("lifted", []):
         moved[e["old"]] = e["new"]

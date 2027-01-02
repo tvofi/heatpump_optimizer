@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner CLAMP_DROP 28d73fa9",
+  "killed_by": "tests/features_model.py",
+  "old": "            a_mat, b_vec, prior = _moved_start(a_mat, b_vec, prior if seed_flag else None, max(0, cnt) + max(z_counts), specs, law)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`a_mat, b_vec, prior = _moved_start(a_mat, b_vec, prior if seed_flag else None, (0) + max(z_counts), specs, law)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

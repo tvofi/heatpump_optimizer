@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:solve_bounded CLAMP_DROP 770707f7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            x[i] = float(np.clip((float(b_vec[i]) - off) / diag, lo[i], hi[i]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`x[i] = float(((float(b_vec[i]) - off) / diag))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

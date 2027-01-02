@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:landed CLAMP_DROP 46fe26e7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                beside = float(min(series[k], room))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`beside = float((series[k]))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

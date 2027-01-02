@@ -322,8 +322,8 @@ def exempt(old: str, new: str | None, line: str) -> bool:
 GUARD_EXEMPT = ("dev/governance/config/", "dev/audit/rca/", ".claude/rules/", ".cursor/rules/", ".agents/skills/")
 
 
-def landed(files: list[str], retired: list[dict],
-           ref_namespaces: tuple[str, ...] | list[str] = ()) -> list[dict]:
+def landed_moves(files: list[str], retired: list[dict],
+                 ref_namespaces: tuple[str, ...] | list[str] = ()) -> list[dict]:
     """The landed entries, and every directory their moves emptied: the map
     retires a directory's files one by one, and a citation of the directory
     (a `git diff -- <dir>`, a glob) then reads nothing, silently.
@@ -423,7 +423,7 @@ def guard(root: Path, manifest: dict, base: str, rev: str | None = None) -> list
     skip = (MANIFEST, *manifest["historical"], *GUARD_EXEMPT)
     files = tracked(root) if rev is None else listing(root, rev)
     then = listing(root, base)
-    now, before = landed(files, retired, refs), landed(then, retired, refs)
+    now, before = landed_moves(files, retired, refs), landed_moves(then, retired, refs)
     fresh = [r for r in now if r not in before]
     planned = [r for r in retired if r not in now]
     diff = git(root, "diff", *(["--cached", base] if rev is None else [base, rev]),
@@ -482,7 +482,7 @@ def stale(root: Path, manifest: dict) -> list[str]:
     """Every live line in the index citing a landed path: what the guard
     keeps from growing, listed whole (historical and exempt text skipped)."""
     files = tracked(root)
-    now = landed(files, manifest["retired"], manifest.get("ref_namespaces", ()))
+    now = landed_moves(files, manifest["retired"], manifest.get("ref_namespaces", ()))
     skip = (MANIFEST, *manifest["historical"], *GUARD_EXEMPT)
     text = blobs(root, [f":{p}" for p in files if not p.startswith(skip)])
     return [f"{k[1:]}: {o} | {line.strip()[:120]}" for k, t in text.items() if t for o, line in stale_lines(t, now)]

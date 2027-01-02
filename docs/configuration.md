@@ -826,7 +826,7 @@ the compressor's frequency.
 | Pump duty control | Off | Off / Observe / Control | Whether the optimizer tells the pump which duty to serve on each plan step. See [Pump duty control](#pump-duty-control) below. |
 | Shortest heating leg between hot-water legs (`mode_leg_heat_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, the pump stays in heating at least this long between two hot-water legs; a shorter heating stretch is served as hot water. 0 turns it off. See [Pump duty control](#pump-duty-control) below. |
 | Shortest hot-water leg (`mode_leg_dhw_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, a hot-water leg is at least this long; one of 5 minutes or more is lengthened, and a shorter share is served as heating. 0 turns it off. |
-| Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. |
+| Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. With it, a flow or return set-point in steps over 0.3 K does not follow the water up when the pump draws more than planned. Without such a sensor, a number helper (`input_number`) holding the value serves. Enter the pump's real value. If you do not know it, leave the field empty: nothing then changes. One that is too low can keep a stopped pump off for hours, unless the lift setting covers it; one that is too high makes some pumps start more often and use more energy. |
 | Hot water start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own hot water start hysteresis, a temperature difference; the plan places no charge on a tank at or above the hot water target less this. |
 | Defrosting | from setup | a binary sensor | On while the pump reverses to melt frost off the outdoor coil. |
 | Pump online | from setup | a binary sensor | On while the pump is actually reachable. |
@@ -971,15 +971,31 @@ writes, at every 15-minute plan step:
   sensor offset plus 1 K per kW the measured draw is under the planned level
   (floored at 10 % above the pump's minimum power, and summed with hot water
   on a split two-leg step), rounded up on the entity's step.
-  It goes no lower than 0.3 K below the controlled temperature (plus offset),
-  no higher than the ceiling or controller limit, and never to the gate.
+  It goes no lower than 0.3 K below the controlled temperature (plus offset), no
+  higher than the ceiling or controller limit, and never to the gate. On a step
+  coarser than 0.3 K that rounding asks a pump over its level for no less and
+  follows the water up. Name the pump's own *Heating start hysteresis
+  (optional)* to stop that: while the draw is over the level the loop then keeps
+  its last value as the water rises, up to that hysteresis less 0.5 K past it.
+  With none named, or one no larger than the step or 1 K, the value is rounded
+  up as described. Keeping a value needs a power meter that reports at least
+  every 2 minutes and does not lag: while its reports come further apart the
+  value is rounded up, and with a lag the pump may start more often. In the first 3 minutes of a run it
+  is rounded up too. A draw at the level or under it gets a higher value after
+  8 minutes, or at once when it is over 0.3 kW under, so that a pump is not
+  written to each minute. A pump may still draw more than its level on such a
+  step, but its set-point does not climb with the water. After a stop on a value
+  kept this way the loop keeps none for 24 hours, since the pump stops nearer
+  its set-point than it starts.
   A stopped pump asks for the inlet-plus-lift start value for the first 5
   minutes of a run (the controller's start programme), then falls back to the
   open-loop value. A gap longer than 3 minutes starts the run over while
   keeping the offset, which moves by at most 0.3 K per 5 minutes (within
-  ±1.5 K) when the draw does not follow the target or the pump stops. Hot water, both duties, a boost, a defrost, the
+  ±1.5 K) when the draw does not follow the target or the pump stops; a target
+  the set-point entity never got, as while it is unavailable, moves nothing. Hot water, both duties, a boost, a defrost, the
   system-identification experiment and full power write the value above
-  unchanged and start the loop over. Where the controller cuts a written
+  unchanged and start the loop over. Heating that runs on a step the plan
+  books no heating power for keeps the last value a planned level gave. Where the controller cuts a written
   value to its own limits, that cut is taken as the run's limit and no
   repair is raised. Preconditions on the controller:
   - its heating hysteresis is at most the lift (on a Luxtronik, for
@@ -1050,10 +1066,16 @@ writes, at every 15-minute plan step:
   both sides is served as hot water. An idle step keeps the mode before it, so
   a leg counts the idle steps after it. When a re-plan changes the step being
   served, the pump leaves neither a hot-water leg nor a heating leg entered
-  from hot water before its shortest length, and enters no duty the plan keeps
-  for less than that duty's shortest leg. A boost, a block, a disinfection
-  cycle and a mode the plan does not command are never held. The plan prices
-  the heating minutes this moves to hot water as heat the house does not get.
+  from hot water before its shortest length, and enters no duty the plan gives
+  less than that duty's shortest leg. A leg the plan made long enough starts
+  however late the plan came, and its shortest length then carries it into the
+  next step. A limit or an order that leaves the step no hot water ends the leg
+  at once: the main fuse, a power limit, an off window, a hand-set plan, or hot
+  water blocked or switched off. Heating that is kept on while the plan asks
+  for hot water alone is asked for at its lowest level, not at the heating
+  ceiling. A boost, a block, a disinfection cycle and a mode the plan does not
+  command are never held. The plan prices the heating minutes this moves to hot
+  water as heat the house does not get.
   Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The
@@ -1206,7 +1228,8 @@ writes, at every 15-minute plan step:
   cannot be held by such a pump: the plan shows the tank under it and a repair
   notice says so. *Heating start hysteresis* (K): on a flow or return set-point
   the lift over the measured water at the lowest planned level is never below
-  it. Both are temperature differences (K or °C as they stand, °F scaled, 0 to
+  it, and a set-point in steps over 0.3 K does not follow the water up when the
+  pump draws more than planned. Both are temperature differences (K or °C as they stand, °F scaled, 0 to
   20 K); left empty, nothing changes.
 - **Its own mode is not a pump limit.** A mode the optimizer wrote does not
   stop the next plan from heating the house or making hot water, even when the
@@ -1452,7 +1475,7 @@ turning the preset on.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Upper floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | For a floor with more than one kind of emitter, or with fan convectors. With none picked, the floor's one answer applies. Floor heating is in both this list and that answer, or in neither. With one kind picked, the per-zone emitter learner adapts the floor's strength from the store balance and daily zone use; a floor with several kinds stays at its nameplate. |
+| Upper floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | For a floor with more than one kind of emitter, or with fan convectors. With none picked, the floor's one answer applies. Floor heating is in both this list and that answer, or in neither. With one kind picked, the per-zone emitter learner starts at the nameplate figure the plan uses and adapts the floor's strength from the store balance and daily zone use, each sample by the evidence it carries; a floor with several kinds stays at its nameplate. |
 | Lower floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | The same for the lower floor, and for a one-zone house. |
 | Upper floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | The sum of the radiators' rated output. Their heat grows faster than the water's temperature (the power 1.3), which the plan counts on once the house's own tank has shown how strong the emitters are. Empty: worked out from the heat loss. |
 | Lower floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | As above, for the lower floor. |

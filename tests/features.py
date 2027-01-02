@@ -37519,6 +37519,11 @@ R.check(
     max(_mb_dhw.dhw_power_schedule) == 0.0,
 )
 R.check(
+    "#5079: the plan tells the control that no step has room for hot water in such a mode, and that every step has without it",
+    set(_mb_dhw.dhw_room_kw) == {0.0} and len(_mb_dhw.dhw_room_kw) == _mb_n and min(_mb_base.dhw_room_kw) > 0.0,
+    f"blocked {sorted(set(_mb_dhw.dhw_room_kw))}, not blocked {sorted(set(_mb_base.dhw_room_kw))}",
+)
+R.check(
     "and space heating is not reduced — the freed capacity stays available",
     max(_mb_dhw.power_schedule) > 0.0
     and sum(_mb_dhw.power_schedule) >= sum(_mb_base.power_schedule) - 1e-6,
@@ -83129,11 +83134,15 @@ _NC_AT_MAIN = (
 ).split()
 _nc_head = _nc_cells()
 _nc_moved = [i for i, (a, b) in enumerate(zip(_nc_head, _NC_AT_MAIN)) if a != b]
+# The one exception (#5079): a flow unit that heats (``space``, ``both``) on a step planned at 0 kW went to the ceiling.
+# 84 cells a tree and inlet, 21 a planned power of which the last is the held command's; the flow unit is the second half.
+_nc_unplanned = {i for i in range(1344, 2688) if (i % 84) // 21 == 0 and i % 21 < 20 and (i % 21) % 5 in (1, 2)}
 R.check(
-    "null control: with default options every set-point an indoor or flow unit writes, "
-    "and every held FlowCommand, is main's, cell for cell",
-    len(_nc_head) == len(_NC_AT_MAIN) == 2688 and not _nc_moved,
-    f"{len(_nc_head)} cells, moved at {_nc_moved[:8]}",
+    "null control: with default options every set-point an indoor or flow unit writes, and every held FlowCommand, "
+    "is main's, cell for cell; but heating on a step planned at 0 kW, never higher than main's",
+    len(_nc_head) == len(_NC_AT_MAIN) == 2688 and bool(_nc_moved) and set(_nc_moved) <= _nc_unplanned
+    and all(float(_nc_head[i]) < float(_NC_AT_MAIN[i]) for i in _nc_moved),
+    f"{len(_nc_head)} cells, moved at {[i for i in _nc_moved if i not in _nc_unplanned][:8]}, of the exception {len(_nc_moved)}",
 )
 
 # --- #1956 the card recommends a feedback sensor on an unmetered install ---
@@ -93080,12 +93089,13 @@ _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_s
 R.check(
     "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish, "
     "store and hot-water-run calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
-    "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
+    "read, beside the running class and charge flag a solve starts from and a what-if reads back and the charge the "
+    "control's inputs carry; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
-    and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "record_for",
+    and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "carried", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "carried", "detach",
                      "drop_run", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
                      "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}

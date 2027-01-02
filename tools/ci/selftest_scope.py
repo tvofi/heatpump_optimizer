@@ -1108,7 +1108,7 @@ def retired_paths(root: Path) -> list[str]:
     finally:
         sys.path.pop(0)
     manifest = layout.load(root)
-    return [r["old"] for r in layout.landed(layout.tracked(root), manifest["retired"],
+    return [r["old"] for r in layout.landed_moves(layout.tracked(root), manifest["retired"],
                                             manifest.get("ref_namespaces", ()))]
 
 

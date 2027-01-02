@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:<module> CONST fc2d372c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "SLOW_SOLVE_S = 60.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SLOW_SOLVE_S = 120.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:ArbiterState.coarse_gap_k CMP_BOUND 52571486",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if hyst_k is None or self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if hyst_k is None or self.low_stop is not None and timedelta(0) < now - self.low_stop < LOW_STOP_FOR:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
