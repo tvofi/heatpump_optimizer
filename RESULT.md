@@ -49,8 +49,9 @@ Compressor starts in ordinary houses, 3 days, "without" being 4364db068bbd and "
 
 One row has more starts (by 1), three have fewer (by 3 or 4), nine are the same.
 
+Mode commands. In the random sequences, which re-plan far more than a home does, the cure raises the mode changes from 7100 to 7801 (10 %), for 6 % more minutes of hot water. The ordinary houses do not show it: over the seven rows whose pump takes a mode, 353 commands without and 352 with (cold: 60 / 68, 72 / 62, slab 58 / 58 and 48 / 48, frequency 55 / 56; mild: 31 / 31, 29 / 29).
+
 ## Not answered
 
-- The number of mode changes. In the random sequences, which re-plan far more than a home does, it rises from 7100 to 7801 (10 %), for 6 % more minutes of hot water. In the ordinary houses the compressor starts do not follow, but the changes of mode should be counted there before this merges.
 - The tank with the final form: the 12 variations of draw and cold were not run with it.
 - The mixing-valve house with a frequency pump and no hot water, and the mild weather of the frequency-pump and slab flow houses: no run with the cure ended.
