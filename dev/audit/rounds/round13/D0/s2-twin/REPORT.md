@@ -78,3 +78,30 @@
 - **Leads:**
   - `D0-s3`: test `D0-s2-71..74` mechanisms on `summer_typical`, `summer_negative`, `shoulder`, and `flat` (including `C1..C9`).
   - `unknown`: investigate why three `winter_narrow/shoulder/two-zone/no-dhw/{valve-storage,manual-valve-buffer,wood}/24h` solves exited L-BFGS-B at `nit=1, nfev=5` (losing `0.047–0.065` SEK-eq at the end of the horizon vs `bb_cap_0.35`, mind `#1293`).
+
+## Resume 2 Final Addendum (M4/M5/M6 1200/1200, C10 115/115, mask48 17/17, DE 45/45, f1/f4 MPC)
+
+- **Model:** `gemini` | **Baseline SHA:** `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`
+- **Artifacts (`resume2/`):** `g48_results.jsonl` (400/400), `f24_results.jsonl` (100/100), `f48_results.jsonl` (100/100), `de_results.jsonl` (45/45), `c10_results.jsonl` (115/115 raw rows), `mask48_results.jsonl` (17/17), `f1_mpc_rem.jsonl` (6/6), `f4_mpc.jsonl` (7/7), `f4_48h.jsonl` (6/6); companion harness `f4_dhw_cont_mpc.py`.
+
+### Coverage Totals
+- **`D0.M4` (`1200/1200`, `C12: examined`):** `g48_results.jsonl` (`400/400`, `--quick-48h` pruned seeds, `0` errors, `all_off_beats_prod=0`, `gaps>0.05=17`, `max=1.574154` / `0.6183%` at `winter_extreme/winter_cold/two-zone/dhw/wood/48h`; 48h invariants: `manual-valve-buffer!=plain` `80/80`, `flow-setpoint-behind-valve` leaves min `54/80`). `de_results.jsonl` (`45/45`, `0` errors: non-flat `30`, `>0.1=7`, max `0.683508` / `0.425%` at `winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h`; flat `15`, `>0.1=2`, max `0.140544` / `0.1095%`; DE beat dense on 1 cell: `winter_extreme/winter_cold/two-zone/dhw/wood/24h` by `0.216146`, `feas=True`).
+- **`D0.M5` (`1200/1200`, `C13: examined`):** `f24_results.jsonl` (`100/100`, `0` errors, `gaps>0.05=11`, max `0.179253` / `0.2604%` at `flat/winter_cold/single-zone/no-dhw/plain/24h`) and `f48_results.jsonl` (`100/100`, `0` errors, `gaps>0.05=5`, max `0.092246` / `0.0431%` at `flat/winter_cold/two-zone/dhw/wood/48h`). Note: earlier interim addendum noted `f48` unrun; with `f48` measured, `13/17` `48h` winter gaps `>0.05` exceed the `f48` max (`0.092246`).
+- **`D0.M6` (`1200/1200`, `C10: examined`, `C14: examined`; `C1..C9, C11: not_reached (D0-s3)`):**
+  - **48h one-replan masking (`mask48_results.jsonl`, `17/17`):** `step0_differs=4`, `masked_after_replan=8`, `unmasked=9`. All `4` `step0_differs` are `two-zone/dhw` (`winter_extreme/wood` `open=1.57415, s0=+0.25041`, `winter_typical/wood` `open=0.53781, s0=+0.43452`, `winter_narrow/valve-storage` `open=0.83907, s0=-0.07949`, `winter_narrow/manual-valve-buffer` `open=0.78943, s0=+0.3236`). Five additional cells (`two-zone/dhw/plain` plus four `flow-setpoint-behind-valve` DHW cells) had `|step0_diff|<=0.00127` yet diverged by step 1/replan (`masked_after_replan=false`).
+  - **`C10` matrix (`c10_results.jsonl`, `115/115`, `0` errors):** `has_valve_targets=37/115` (`0` on flat controls), `0` nonzero `Jr` diffs when `has_valve_targets=False`. Peak shift: **`+17.1796` SEK-eq (`+8.578%`)** at `winter_typical/winter_cold/two-zone/no-dhw/valve-storage/24h` (`d=1, cad=120m, err=1.25, vt_steps=56, below_kh=1.26049`); **`+7.9503` (`+5.783%`)** at `two-zone/dhw/flow-setpoint-behind-valve` (`err=1.25`); **`+7.5171` (`+4.454%`)** at `two-zone/no-dhw/flow-setpoint-behind-valve` (`err=1.25`); **`+1.2079` (`+0.741%`)** at `d=2` `valve-storage` (`err=1.0`).
+
+### Finding MPC / 48h Follow-Ups (IDs `D0-s2-71..74` Unchanged)
+- **`D0-s2-71` remaining MPC (`f1_mpc_rem.jsonl`, `6/6` -> `10/10` non-flat + `4/4` flat complete):**
+  - `winter_typical/winter_cold`: 30m `gap_jr=+3.3128` (`+3.402%`, bill `41.08->39.92`, `vt 7->14/48`), 120m `+0.4002` (`+0.408%`, bill `38.82->38.36`).
+  - `winter_narrow/shoulder`: 30m **`-0.8758`** (`-2.536%`, bill `3.84->6.30`, `vt 2->14/48`), 120m `+0.4123` (`+1.187%`, bill `5.08->5.97`).
+  - `winter_typical/shoulder`: 30m **`-0.2007`** (`-0.934%`, bill `3.25->3.36`), 120m `+0.4652` (`+2.182%`, bill `3.25->3.10`).
+  - Takeaway: all `6/6` `winter_cold` runs are strongly positive (`+0.40` to `+7.05`), while naive price-only holds regressed on low-bill `shoulder` at 30m cadence — any fix should evaluate the hold candidate alongside the original no-hold plan.
+- **`D0-s2-74` 48h open-loop (`f4_48h.jsonl`, `6/6`):** `winter_extreme/wood` **`3.414169` (`1.3410%`, `s0=+0.66401`, `dhw_same=False`, `feas=True`, `res=0.0`)**, `winter_narrow/manual-valve-buffer` **`2.561241` (`0.8916%`, `s0=+0.32717`, `dhw_same=True`, `feas=True`)**, `winter_narrow/valve-storage` **`2.208581` (`0.7727%`, `s0=+0.08201`, `dhw_same=True`, `feas=True`)**, `winter_typical/wood` **`1.109490` (`0.6282%`, `s0=+1.30606`, `dhw_same=True`, `feas=True`)**, `winter_extreme/plain` `0.432486` (`feas=False`), `flat/wood` **`1.848714` (`0.8641%`, `s0=+0.53477`, `dhw_same=True`, `feas=True`, `res=0.0`)**.
+- **`D0-s2-74` closed-loop 24h 120m MPC (`f4_mpc.jsonl`, `7/7`):** `winter_narrow/wood` `+1.5960` (`+1.168%`, bill `76.22->75.86`), `winter_moderate/wood` `+0.2881` (`+0.280%`, bill `58.55->59.27`), `winter_typical/valve-storage` `+0.7923` (`+0.831%`, bill `53.32->50.46`), `winter_typical/plain` `+0.8174` (`+1.203%`, bill `52.92->52.12`); flat nulls `wood` `+1.4994` (`+1.351%`, bill `75.83->72.14`), `valve-storage` `+0.1911` (`+0.155%`), `plain` `+1.0799` (`+1.182%`). Confirms a real structural `P2` sibling omission across both winter and flat prices.
+
+### Remaining Obstacles / Out-of-Scope
+- `C1..C9, C11`: belong to `D0-s3` (`summer_negative`, `shoulder`, `summer_typical`, `flat` coord cells).
+- `g48` used `--quick-48h` pruned challenger seeds (full unpruned 48h seed sweep omitted for runtime budget).
+- `m4_deep_audit.py --probe valve_hold` (stopped after 1 row, `gap=0.0031`) and `--probe commit_runs` (2 inline cells only) were not widened.
+- `m6_mpc_masking.py --mode closed-loop` (30 extra prod-vs-challenger 48-replan two-zone DHW runs) was not run separately; `C10` and `D0-s2-71/74` MPC are covered by `c10-matrix` (`115/115`), `f1_hold_schedule_coupling.py` (`14/14`), and `f4_dhw_cont_mpc.py` (`7/7`).

@@ -339,7 +339,6 @@ def main() -> None:
     ap.add_argument("--maxiter", type=int, default=400)
     ap.add_argument("--maxfun", type=int, default=25000)
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--skip-from", default="", help="jsonl of already-measured cells to skip (resume)")
     args = ap.parse_args()
 
     si, sk = (int(x) for x in args.shard.split("/"))
@@ -372,15 +371,6 @@ def main() -> None:
 
     # Shard deterministically
     tasks = [t for idx, t in enumerate(tasks) if idx % sk == si]
-    if args.skip_from:
-        seen = set()
-        for pth in args.skip_from.split(","):
-            for ln in Path(pth).read_text(encoding="utf-8").splitlines():
-                try:
-                    seen.add(json.loads(ln)["cell_id"])
-                except Exception:
-                    pass
-        tasks = [t for t in tasks if t[1] not in seen]
     if args.limit > 0:
         tasks = tasks[: args.limit]
 
