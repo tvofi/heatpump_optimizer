@@ -194,7 +194,7 @@ gantt
 | R13-INTAKE-R12-RESIDUE | IN | 1 | absorbed | #3313, #3369, #3656, #3758, #3800, #3961, #4387, #4388, #4389, #4423, #4451, #4527, #4531, #4544, #4545, #4560, #4623, #4625, #4633, #4639, #4658, #4677, #4730, #4731, #4733, #4734, #4735, #4737, #4738, #4739, #4753, #4759, #4770 | opus/opus | - | Holding group: carries round 12's finished groups left open. |  |
 | R13-ARCHITECT-PLAN | IN | 1 | carries-open | - | opus/opus | - | P3: triage the verified findings together with every INPUT group and the residue, group them by owning seam, plan review, then the owner. |  |
 | R13-OWNER-CI-TIME | C | 1 | in-progress | #5480 | opus/opus | - | Owner group, never on hold: shorten the test time. |  |
-| R13-GATE-one-door | C | 1 | in-progress | - | opus/opus | - | F1 and F7: one way into main. |  |
+| R13-GATE-one-door | C | 1 | carries-open | - | opus/opus | - | F1 and F7: one way into main. |  |
 | R13-GATE-test-box | C | 1 | in-progress | - | opus/opus | - | F2 and the record format; merges just before one-door. |  |
 | R13-GATE-writer-reviewer | C | 2 | in-review | #5338 | opus/opus | - | F3: a reviewer is not a writer of the branch. |  |
 | R13-GATE-no-admin | C | 3 | not-started | #5337, #5462 | opus/opus | - | F4 and F5; needs the owner's own steps. |  |
@@ -202,7 +202,7 @@ gantt
 | R13-POLICY-standin | C | 1 | in-progress | #3656, #4625, #4735, #4978, #4979, #4980, #5385, #5390, #5392, #5393, #5417, #5461, #5494, #5495, #5496, #5796 | opus/opus | - | Policy texts of the gate groups; owner approves before merge. |  |
 | R13-POLICY-full-universe | C | 1 | carries-open | - | opus/opus | - | Every finder covers the whole dimension every round (owner, 2026-12-31). |  |
 | R13-PLAN-one-date | C | 2 | in-progress | - | opus/opus | - | F8: one mechanical closing date; before the fix phase's first date. |  |
-| R13-LOOPS-end | C | 1 | in-progress | #5358, #5422 | opus/opus | - | F9: a loop ends when its work ends. |  |
+| R13-LOOPS-end | C | 1 | carries-open | #5358, #5422 | opus/opus | - | F9: a loop ends when its work ends. |  |
 | R13-LEAD-exam | C | 4 | not-started | - | opus/opus | - | F10. |  |
 | R13-HA-DEPS | C | 1 | in-progress | - | opus/opus | - | Home Assistant dependencies, two pull requests. |  |
 | R13-HELP-PAGE | A | 2 | in-progress | - | opus/opus | - | The approved page without AI, 28 rows, in its own four steps. |  |

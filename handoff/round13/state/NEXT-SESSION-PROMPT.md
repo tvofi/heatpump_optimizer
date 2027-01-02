@@ -21,14 +21,14 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-BUG-CAUSE (stage in-progress, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-ARCHITECT-PLAN (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-OWNER-CI-TIME (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-GATE-one-door (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-GATE-one-door (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-GATE-test-box (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-GATE-writer-reviewer (stage in-review): no branch pushed yet, so nothing to fetch
 - R13-ROSTER-derived-done (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-POLICY-standin (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-POLICY-full-universe (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-PLAN-one-date (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-LOOPS-end (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-LOOPS-end (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-HA-DEPS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HELP-PAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-ASSISTANT-REMOVAL (stage in-progress): no branch pushed yet, so nothing to fetch
