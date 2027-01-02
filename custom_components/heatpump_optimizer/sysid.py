@@ -480,26 +480,9 @@ class SysIdConfig:
     settle_hours: float = 1.0
     step_hours: float = 2.0
     relax_hours: float = 2.0
-    #: Prior for the intercept, from the configuration: the comfort-bounded
-    #: excursion (max_excursion_c) keeps the ΔT column nearly constant, so
-    #: the intercept is weakly identified from data alone and pure least
-    #: squares either rejects noisy nights wholesale or adopts a
-    #: selection-biased UA. The fit ridges the intercept toward
-    #: gains_prior_kw / thermal_mass_prior instead of toward nothing.
+    #: The prior the fit ridges the intercept toward: the comfort-bounded
+    #: excursion keeps ΔT nearly constant, so data alone identifies it weakly.
     gains_prior_kw: float = 0.3
-    thermal_mass_prior: float = 10.0
-    #: Prior width for the room sensor's own drift, °C/h. The drift column
-    #: is identifiable from a clean window and hopeless from a short noisy
-    #: one, so it gets the same treatment as the intercept: one
-    #: pseudo-observation at ZERO, weighed against the data's own residual
-    #: scatter. A clean night reports the drift it can see; a 0.10 °C-noise
-    #: night at the 30-minute cadence has seven rows and no business
-    #: inventing one, and shrinks back to the undrifted fit. 0.02 °C/h is
-    #: 0.10 °C over the 5 h window (1 h settle + 2 h step + 2 h relax) --
-    #: measured against the alternatives (0.05, 0.1, 0.2) it holds the
-    #: completion rate the release already had while more than halving the
-    #: adopted UA error at every noise level.
-    sensor_drift_prior_c_per_h: float = 0.02
     #: Do not repeat on a house that has already converged.
     min_days_between_runs: float = 30.0
     converged_samples: int = 200
@@ -647,9 +630,7 @@ WEATHER_PRIOR_REL_SD = 0.5
 #: interval (chi-square), the threshold the interval's cost must stay under.
 _PROFILE_CHI2_95 = 3.8414588
 
-#: The 95 % two-sided normal quantile, the linear-model half-width scale
-#: (the one-state regression's profile interval coincides with the
-#: linearized one).
+#: The 95 % two-sided normal quantile, the linear-model half-width scale.
 _Z_975 = 1.959963984540054
 
 
@@ -1836,9 +1817,8 @@ class SystemIdentification:
         #: Slab pair (C_s, k_s) and initial-guess room pair (UA, C_r) from
         #: the plant declared at arm time, recorded ONLY when the #991
         #: identifiability gate passed on it. ``_finish`` routes the
-        #: experiment to the two-state slab fit exactly when the pair is
-        #: present, so the gate's refusals stay in front of the fit and a
-        #: harness that declares no plant keeps the one-state regression.
+        #: experiment to the slab fit only when the pair is present, so
+        #: the gate's refusals stay in front of the fit.
         self._slab_pair: tuple[float, float] | None = None
         self._slab_prior: tuple[float, float] | None = None
         #: The declared plant when it is two-zone (#1524): the sizer and the
@@ -2259,8 +2239,7 @@ class SystemIdentification:
         """Fit the two-state plant ``(UA, C_r, G)`` with the declared slab pair ``(C_s, k_s)`` trusted.
 
         Appends the ridge pseudo-observation ``(G - gains_prior_kw) / SLAB_INTERCEPT_PRIOR_SD_KW``
-        (UA bias p5/p95 -6.7/+4.2 % vs -91/+112 % unridged at sigma=0.01 C). Omits the one-state
-        EIV correction, drift column, and settle cross-check; publishes UA's interval terms
+        (UA bias p5/p95 -6.7/+4.2 % vs -91/+112 % unridged at sigma=0.01 C) and publishes UA's interval terms
         (profile, prior, told quantities, reading noise, sensor drift) for the +/-10 % adoption
         gate, total capacity ``C_r + C_s``, and re-derived ``slab_mode_tau_hours``.
         A house of radiators alone has no slab: the pair is 0, the rollout is one state, and

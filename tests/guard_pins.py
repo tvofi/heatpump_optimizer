@@ -2738,7 +2738,7 @@ def _sidA1_run(seed, sigma_c=0.02, cadence_min=30, gains=_sidA1_G):
     rng = np.random.default_rng(seed)
     sid = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig(
         settle_hours=1.0, step_hours=2.0, relax_hours=2.0, max_excursion_c=0.8,
-        gains_prior_kw=_sidA1_G, thermal_mass_prior=_sidA1_C))
+        gains_prior_kw=_sidA1_G))
     if not sid.arm(now=_sidA1_NOW, plant=None):
         return None
     cad = timedelta(minutes=cadence_min)

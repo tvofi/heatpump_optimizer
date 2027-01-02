@@ -301,8 +301,7 @@ list below is what no install gets, and the limits of each path:
   — the mean of the three highest hourly consumption peaks, priced per kW
   (typically 30–90 SEK/kW). Other markets' tariff structures are not
   modelled.
-- **The step-response experiment trusts the configured slab constants and checks uncertainty.** The arm check refuses a house with more than one configured zone group (`zone_groups` in `seed_from_plant()`), or a slab-to-room coupling of zero. A slow Nordic slab still arms. The fit runs a two-state slab model over the five-hour window using the configured slab mass and coupling as fixed inputs, never trying to separate them from the window. It refuses the fitted heat-loss coefficient when its 95 % confidence half-width on `log UA` exceeds ±10 % (`log(1.10)`). There is no ~0.02 °C residual-noise gate; the
-  one-state fast-mode check applies only to the cadence-gap fallback.
+- **The step-response experiment trusts the configured slab constants and checks uncertainty.** The arm check refuses a house with more than one configured zone group (`zone_groups` in `seed_from_plant()`), or a slab-to-room coupling of zero. A slow Nordic slab still arms. The fit runs a two-state slab model over the five-hour window using the configured slab mass and coupling as fixed inputs, never trying to separate them from the window. It refuses the fitted heat-loss coefficient when its 95 % confidence half-width on `log UA` exceeds ±10 % (`log(1.10)`). There is no ~0.02 °C residual-noise gate. The fit steps the house in the wind and rain now reported, and allows for the house's sensitivity to them being unmeasured: with about 3 m/s of wind or more, or heavy rain, at the default sensitivity the armed experiment waits for a calmer night.
 
 Where the integration is heading, by what it will do, is in
 [ROADMAP.md](./ROADMAP.md).
