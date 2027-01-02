@@ -13377,7 +13377,7 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
             f0 == 0 and f1 == 1 and np.allclose(tr[0], [10.0, 11.0, 0.0]) and len(wt.states) == 2
         ),
         "fd_gradient.run_once unwraps partial args into memo key": len(run_calls) == 2,
-        "ledger.REFERENCE_BASIS == 7": ledger.REFERENCE_BASIS == 7,
+        "ledger.REFERENCE_BASIS == 8": ledger.REFERENCE_BASIS == 8,
         "price_tiles.specs shifts targets and adds zone_shift_c only with zones": (
             ts_z[k0]["zone_shift_c"] == -1.0 and ts_z[k1]["target_temp"] == 22.0
             and "zone_shift_c" not in ts_plain[k0]

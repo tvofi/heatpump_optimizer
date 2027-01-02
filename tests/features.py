@@ -48388,7 +48388,7 @@ _sb_meta = _sb_led.months["2026-02"]["meta"][_SB_META]
 R.check(
     "a month's first savings booking stamps the reference in force, once",
     # The literal is the persisted stamp this release writes: a bump is deliberate.
-    _sb_meta == {"sum": 7.0, "count": 1} and _SB_NOW == 7 and _sb_row["old_basis"] is False
+    _sb_meta == {"sum": 8.0, "count": 1} and _SB_NOW == 8 and _sb_row["old_basis"] is False
     and _sb_row["savings_sek"] is not None and _sb_row["savings_pct"] is not None,
     repr((_sb_meta, _sb_row)),
 )
@@ -48413,9 +48413,9 @@ R.check(
 # short of its setpoint, before R11-VALVE-REFERENCE's curve reached it. A stamp
 # 4.0 held a two-zone house whose valve feeds the slab short of its setpoint,
 # before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0 opened two floors level.
-# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0, this release's, keeps its saving.
+# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0 ran emitters at the rating; 8.0, this release's, keeps its saving.
 _sb_by_stamp = {}
-for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
+for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0):
     _sb_s = _sb_copy.deepcopy(_sb_led.as_dict())
     _sb_s["months"]["2026-02"]["meta"][_SB_META] = {"sum": _sb_stamp, "count": 1}
     _sb_s_led = _SavLedger.from_dict(_sb_s)
@@ -48445,20 +48445,18 @@ R.check(
     and _sb_v4_row["actual_sek"] is not None and _sb_v4_meta == {"sum": 4.0, "count": 1},
     repr(_sb_by_stamp[4.0]),
 )
+for _sb_old_stamp, _sb_why in ((5.0, "the two-floor reference opened settled"), (6.0, "the reference's step was exact"),
+                               (7.0, "emitters nobody has measured started at the weaker figure")):
+    R.check(
+        f"a month stamped {_sb_old_stamp:.0f}, booked before {_sb_why}, states no saving after the change",
+        _sb_by_stamp[_sb_old_stamp][0]["old_basis"] is True and _sb_by_stamp[_sb_old_stamp][0]["savings_sek"] is None is _sb_by_stamp[_sb_old_stamp][0]["savings_pct"]
+        and _sb_by_stamp[_sb_old_stamp][1] == {"sum": _sb_old_stamp, "count": 1}, repr(_sb_by_stamp[_sb_old_stamp]))
+_sb_v8_row, _sb_v8_meta = _sb_by_stamp[8.0]
 R.check(
-    "a month stamped 5, booked before the two-floor reference opened settled, states no saving after the change",
-    _sb_by_stamp[5.0][0]["old_basis"] is True and _sb_by_stamp[5.0][0]["savings_sek"] is None is _sb_by_stamp[5.0][0]["savings_pct"]
-    and _sb_by_stamp[5.0][1] == {"sum": 5.0, "count": 1}, repr(_sb_by_stamp[5.0]))
-R.check(
-    "a month stamped 6, booked before the reference's step was exact, states no saving after the change",
-    _sb_by_stamp[6.0][0]["old_basis"] is True and _sb_by_stamp[6.0][0]["savings_sek"] is None is _sb_by_stamp[6.0][0]["savings_pct"]
-    and _sb_by_stamp[6.0][1] == {"sum": 6.0, "count": 1}, repr(_sb_by_stamp[6.0]))
-_sb_v7_row, _sb_v7_meta = _sb_by_stamp[7.0]
-R.check(
-    "a month stamped 7, the reference in force, keeps stating its saving as it books on",
-    _sb_v7_row["old_basis"] is False and _sb_v7_row["savings_sek"] is not None
-    and _sb_v7_row["savings_pct"] is not None and _sb_v7_meta == {"sum": 7.0, "count": 1},
-    repr(_sb_by_stamp[7.0]),
+    "a month stamped 8, the reference in force, keeps stating its saving as it books on",
+    _sb_v8_row["old_basis"] is False and _sb_v8_row["savings_sek"] is not None
+    and _sb_v8_row["savings_pct"] is not None and _sb_v8_meta == {"sum": 8.0, "count": 1},
+    repr(_sb_by_stamp[8.0]),
 )
 _sb_v1 = {"ledger": _sb_copy.deepcopy(_sb_led.as_dict()), "starts": {"kept": 1}}
 del _sb_v1["ledger"]["months"]["2026-02"]["meta"][_SB_META]
