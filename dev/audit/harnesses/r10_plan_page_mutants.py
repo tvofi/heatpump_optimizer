@@ -192,7 +192,19 @@ MUTANTS = [
      "f'{_when(r[\"started\"])}</text>' if False else \"\")"),
     ("phases-forecast-past-axis", PHASES, "            if a > t_end:\n", "            if False:\n"),
     ("phases-now-on-axis", PHASES, "    if t0 <= now <= t_end:\n", "    if True:\n"),
-    ("phases-discovered", PAGE, "pf = a.phases or plan_phases.discover(a.repo)", "pf = a.phases"),
+    ("phases-discovered", PAGE, "pf = a.phases or plan_phases.discover(", "pf = a.phases or (lambda *_, **__: None)("),
+    # R13-PLAN-one-date: one closing date at every place, its parts, and none beside an unread input.
+    ("closing-second-tile", PAGE, 'if cap.get("closure_without_pauses") and not told:', 'if cap.get("closure_without_pauses"):'),
+    ("closing-second-note", PAGE, 'if cap.get("closure_without_pauses") and not plan.get("closing") else',
+     'if cap.get("closure_without_pauses") else'),
+    ("closing-block-drawn", PAGE, '"closing_block": closing_block(plan),', '"closing_block": "",'),
+    ("closing-approved-tile", PAGE, "    if ap:\n", "    if False:\n"),
+    ("closing-parts", PAGE, 'for x in c["parts"]]', "for x in []]"),
+    ("closing-unread-why", PAGE, "could not be read ({why})", "could not be read"),
+    ("closing-unread-stamp", PAGE, 'if x["kind"] != replan.ROUND_CLOSE]', "if True]"),
+    ("closing-unread-line", PAGE, "    if cl:\n        cl_txt", "    cl = cl or end\n    if cl:\n        cl_txt"),
+    ("closing-names-capped", PAGE, "if len(xs) > CLOSING_NAMES_MAX:", "if False:"),
+    ("closing-list-after", PAGE, "{f['after_merged']} of them merged", "{len(f['after'])} batches merged"),
 ]
 
 

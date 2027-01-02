@@ -53,7 +53,7 @@
   the page by its checkout-relative path, never a host path. Its mutants are
   the `phases-*` entries of `dev/audit/harnesses/r10_plan_page_mutants.py`.
 - Layout and token capacity (tvofi 2026-12-07): a compact header first (the
-  closure as a stat tile, beside the closure without pauses and the critical
+  closure as a stat tile, beside the approved plan's and the critical
   path's length and slack), then the capacity strip, then the swimlanes; the
   counts, phases, issues chart, flow and every table follow. Self-contained:
   system font stacks, no external font or CDN. Tables have sticky headers,
@@ -68,6 +68,19 @@
   and sample count with its scale. Without `capacity` none of these render.
   Null control for the layout: `dev/audit/harnesses/r11_plan_page_inventory.py`
   before against after misses only the removed external font link.
+- One closing date (R13-PLAN-one-date): the tile, the closing block, the
+  capacity note, the issue chart, the next round's tab and the slots note all
+  give `summary.closure`, which `replan.py` alone computes, and no second date.
+  The block under the header lists its parts in hours with their sources (the
+  work listed, design notes owed, the weekly allowance, the accounts used up,
+  the late groups still to come) and what is left either side of the closing
+  stamp. The approved plan's date stands beside the live one, so that a slip
+  shows. An input `replan.py` could not read is named there, and then the page
+  draws no closing date, no closing stamp and no time for the work after it.
+  The fixed terms are `tools/plan/durations.json`'s `closing`, one entry a
+  round: a round without one has no closing date until its plan is approved and
+  its entry is written. Its mutants are the `closing-*` entries of
+  `dev/audit/harnesses/r10_plan_page_mutants.py` and of `replan.py --self-test`.
 - Swimlanes on a phone and across pauses (tvofi 2026-12-07): the chart is
   never drawn narrower than its own width (so no lane is under 24 px) nor
   under `LANE_MIN_PX_PER_HOUR` px per hour; a narrower screen scrolls the

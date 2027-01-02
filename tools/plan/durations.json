@@ -48,6 +48,34 @@
    "n": 29
   }
  },
+ "closing": {
+  "13": {
+   "design_notes": {
+    "hours": 4.0,
+    "source": "the approved plan's median hours for a note and its review (assumed)",
+    "weight": 0.5
+   },
+   "late_groups": {
+    "expected": 37.5,
+    "from_h": 48,
+    "source": "the approved plan's 15 to 60 late groups, middle taken, arriving on days 2 to 9 (assumed)",
+    "to_h": 216,
+    "weight_each": 1.2
+   },
+   "pace": {
+    "from": "2026-12-22T00:00:00Z",
+    "round": 12,
+    "to": "2026-12-31T00:00:00Z"
+   },
+   "size_weights": {
+    "L": 2.5,
+    "M": 1.6,
+    "S": 1.0,
+    "XL": 4.0
+   }
+  }
+ },
+ "closing_note": "The closing date's fixed terms by round, read by replan.closing_inputs; the approved plan of the round is their source. Sizes weigh S 1, M 1.6, L 2.5, XL 4 (assumed there). Everything else the date rests on is read from the record at each run.",
  "closure_lead_minutes": 120,
  "first_round_by_class_hours": {
   "L": {

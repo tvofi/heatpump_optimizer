@@ -137,6 +137,8 @@ def rebaseline(base, plan, accepted):
     """Fold each holding accept into a copy of the baseline; return (baseline, one line per fold)."""
     base, folds = json.loads(json.dumps(base)), []
     c = plan["summary"]["closure"]
+    if c and not base["summary"]["closure"]:  # seeded while the plan had no closing date
+        base["summary"]["closure"] = c
     if accept_holds(accepted.get("CLOSURE"), c) and base.get("accepted_closure") != c:
         old = base["summary"]["closure"]
         base = {"summary": dict(plan["summary"]), "groups": {n: {"finish": g.get("finish")} for n, g in plan["groups"].items()},
@@ -179,7 +181,9 @@ def slips(plan, base, roster, open_prs, handoffs, fired, now):
             if h > GROUP_H:
                 out.append((0 if n in cp else 2, f"LATE:{n}", f"{'CP ' if n in cp else ''}finish {iso(ts(g['finish']))}, {h:+.1f} h vs baseline {iso(ts(bf))}"))
     c, bc = plan["summary"]["closure"], base["summary"]["closure"]
-    h = (ts(c) - ts(bc)).total_seconds() / 3600
+    h = hours(bc, c) if c and bc else 0.0
+    if not c:
+        out.append((0, "CLOSURE", "no closing date: an input could not be read (plan.json closing.unread)"))
     if h > CLOSURE_H:
         out.append((0, "CLOSURE", f"closure {iso(ts(c))}, {h:+.1f} h vs baseline {iso(ts(bc))}"))
     return [(k, d) for _, k, d in sorted(out)]
@@ -289,6 +293,12 @@ def self_test():
     assert "CLOSURE" not in dict(slips(plan, nb, roster, [], [], [], now))
     nb2, ch2 = rebaseline(base, plan, {"LATE:G-LATER": "2026-11-03T20:00:00Z"})
     assert ch2 and "LATE:G-LATER" not in dict(slips(plan, nb2, roster, [], [], [], now))
+    # no closing date (replan could not read an input): said, never a crash, and the next date seeds the baseline
+    dark = {**plan, "summary": {"closure": None}}
+    assert dict(slips(dark, base, roster, [], [], [], now))["CLOSURE"].startswith("no closing date"), "dark"
+    nb3, ch3 = rebaseline({**base, "summary": {"closure": None}}, plan, {})
+    assert nb3["summary"]["closure"] == plan["summary"]["closure"] and not ch3, (nb3, ch3)
+    assert "CLOSURE" not in dict(slips(plan, nb3, roster, [], [], [], now))
     # an accept lapses after the slip it accepted (R10-TICK-RESIDUE-P3): run() end to end, twice
     assert closure_lines(gantt_run_lines(plan, base, ["2026-11-01T17:40Z CLOSURE accept value=2026-11-04T00:00:00Z one day"],
                                          "2026-11-06T20:00:00Z"))[-1].startswith("GANTT-SLIP CLOSURE closure 2026-11-06T20:00Z, +68.0 h vs baseline 2026-11-04T00:00Z")

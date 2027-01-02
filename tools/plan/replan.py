@@ -107,6 +107,17 @@ Token capacity (tvofi 2026-12-06/07)
     against each window's budget. Without a capacity file none of this runs and
     the plan is byte-identical to one drawn without the option.
 
+The one closing date (`closing_inputs`, `closing_plan`)
+    `summary.closure` is the round's only closing date; the page, the board and
+    the beat's texts read it. The command line draws it with the terms a work
+    list leaves out: the design notes still owed, what a week's allowance has
+    been buying, the accounts that are used up, and the late groups still to
+    come. Each is read from the record at every run (the roster, the approved
+    PLAN.json, the merges, the capacity file) and is listed in `closing.parts`
+    with its hours and its source. An input that cannot be read is named in
+    `closing.unread`, and then there is no date: `summary.closure` is null.
+    `closing.approved` is the approved plan's date, so that a slip shows.
+
 plan.json shape
     The main keys, not all of them: `build_plan` writes more, and `--capacity` and a
     next round add their own. It holds `schema`. `generated` holds {roster_ref, roster_blob, start, version,
@@ -589,7 +600,8 @@ def group_hours(group: dict, durations: dict, is_live: bool, where: str,
         the size's carry_baseline (a carry absorbed after sizing is work the
         size did not price). A working fixer's figure is then multiplied by
         live_remaining_fraction. A durations file without the measured fields
-        falls back to sizes_hours alone. An unmeasured size is refused: a hand-written
+        falls back to sizes_hours alone. `design_note_hours`, which only
+        `closing_plan` sets, is added where the roster says a note is owed. An unmeasured size is refused: a hand-written
         duration would be a fabricated measurement, and a KeyError from
         inside the schedule names neither the group nor the roster.
     A group carrying an owner-stated price (`roster_lib.owner_price`) plans
@@ -637,6 +649,9 @@ def group_hours(group: dict, durations: dict, is_live: bool, where: str,
         why += left_out
     else:
         hours, why = float(sizes[size]), f"{size}: sizes_hours"
+    if group.get("design") == "owed" and durations.get("design_note_hours"):
+        hours += float(durations["design_note_hours"])
+        why += f" + {durations['design_note_hours']:g} h design note"
     if is_live and stage in REVIEW_STAGES and size in first:
         # The build is done: what is left is the review rounds still to run, at
         # least one, never more than a fresh fixer's remaining share.
@@ -2496,6 +2511,276 @@ def allocation(origin, pauses, doc, work, groups, costs, closure) -> list:
     return rows
 
 
+# -------------------------------------------------------------- closing date
+#
+# One closing date, `summary.closure`, for the page, the board and the texts
+# (R13-PLAN-one-date). The work list alone closes too early: it prices no
+# design note, no work still to come and no limit on what a week's allowance
+# buys. `closing_inputs` reads those terms from the record at every replan and
+# `closing_plan` draws the plan with them, so every date in it moves together.
+# An input that cannot be read leaves NO date: `summary.closure` is None and
+# `closing.unread` names it. With every term at zero the plan is the work
+# list's own, to the minute.
+
+#: The age, in hours, past which a capacity file no longer says what is left.
+CAPACITY_MAX_AGE_H = 24
+WEEK_MIN = 7 * 24 * 60
+ALLOWANCE_SPENT = "the week's allowance is spent"
+
+
+def read_approved(repo: str, round_n: int) -> dict:
+    """The approved plan's closing dates and start, and the groups it counted
+    (an absorbed group is in its host), from the plan's own branch or main."""
+    path = f"dev/audit/rounds/round{round_n}/PLAN/PLAN.json"
+    refs = (f"origin/plan/r{round_n}", "origin/main")
+    for ref in refs:
+        r = _git(repo, "show", f"{ref}:{path}")
+        if r.returncode == 0:
+            doc = json.loads(r.stdout)
+            c = doc["closing"]
+            return {"p50": c["p50"], "p80": c["p80"], "start": iso(_utc(c["start"]), 0),
+                    "groups": sorted({g["group"] for g in doc["groups"]}
+                                     | {a for g in doc["groups"] for a in g.get("absorbs") or []}),
+                    "source": f"PLAN.json at {ref}"}
+    raise PlanError(f"no PLAN.json of round {round_n} at {' or '.join(refs)}")
+
+
+def merged_weight(repo: str, roster: dict, weights: dict, a: dt.datetime, z: dt.datetime) -> tuple:
+    """(weight, merges) of `roster`'s groups merged in [a, z). A merge commit
+    is one piece of work however many groups it closed: it counts once, at its
+    largest group's size."""
+    by_sha: dict = {}
+    for g in groups_of(roster).values():
+        sha = (g.get("resume") or {}).get("commit")
+        if sha and not roster_lib.is_open(g) and g.get("size") in weights:
+            by_sha[sha] = max(by_sha.get(sha, 0.0), float(weights[g["size"]]))
+    if not by_sha:
+        return 0.0, 0
+    log = _git(repo, "log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *by_sha)
+    if log.returncode:
+        raise PlanError(f"the merges' dates could not be read: {log.stderr.strip()[:120]}")
+    hit: dict = {}
+    for sha, t in (ln.split() for ln in log.stdout.splitlines()):
+        at = dt.datetime.fromtimestamp(int(t), dt.timezone.utc).replace(tzinfo=None)
+        if a <= at < z:
+            hit[sha] = max(w for s, w in by_sha.items() if sha.startswith(s))
+    return sum(hit.values()), len(hit)
+
+
+def read_late(fixed: dict, plan: dict, names: set, start: dt.datetime) -> dict:
+    """The late groups still to come: the number the plan expects less those
+    already on the roster and not in the plan, none once the window is past."""
+    f, t0 = fixed["late_groups"], _utc(plan["start"])
+    came = len(names - set(plan["groups"]))
+    a, z = (max(start, t0 + dt.timedelta(hours=f[k])) for k in ("from_h", "to_h"))
+    left = max(0.0, float(f["expected"]) - came) if z > a else 0.0
+    return {"expected": f["expected"], "arrived": came, "left": left,
+            "weight": left * float(f["weight_each"]), "from": iso(a, 0), "to": iso(z, 0),
+            "source": f["source"]}
+
+
+def read_pace(repo: str, round_n: int, roster: dict, fixed: dict, plan: dict,
+              start: dt.datetime) -> dict:
+    """What a week's allowance has been buying, in weight: the round the plan
+    was priced on, and hour by hour this round's own merges in its place, from
+    the plan's first day until they fill the trailing week."""
+    p, w = fixed["pace"], fixed["size_weights"]
+    a, z = _utc(p["from"]), _utc(p["to"])
+    was = roster_lib.show_roster(repo, "origin/main",
+                                 f"{roster_lib.ROSTERS_DIR}/wave-r{p['round']}-groups.json")
+    got, n = merged_weight(repo, was, w, a, z)
+    week = got * WEEK_MIN / _mins(a, z)
+    source = f"{n} merges of round {p['round']}, {p['from'][:10]} to {p['to'][:10]}"
+    t0 = max(_utc(plan["start"]), start - dt.timedelta(minutes=WEEK_MIN))
+    own = _mins(t0, start)
+    if own > 0:
+        got, n = merged_weight(repo, roster, w, t0, start)
+        week = got + week * (WEEK_MIN - own) / WEEK_MIN
+        source += f", then {n} of round {round_n} in the last {own // 60} h"
+    if week <= 0:
+        raise PlanError("no merge in the measured week, so the allowance has no known worth")
+    return {"week_weight": round(week, 2), "week_groups": round(week / float(w["M"]), 1),
+            "source": source}
+
+
+def read_accounts(cap: dict | None, start: dt.datetime) -> dict:
+    """Each account's share of its week still unused, and its next reset."""
+    if cap is None:
+        raise PlanError("no capacity file was given")
+    at = cap["doc"].get("measured_at")
+    if not at or _mins(_utc(at), start) > CAPACITY_MAX_AGE_H * 60:
+        raise PlanError(f"the capacity file is from {at or 'an unknown time'}")
+    rows = []
+    for a in cap["doc"].get("accounts") or []:
+        used, reset = a.get("weekly_used_pct"), a.get("resets_at")
+        if isinstance(used, bool) or not isinstance(used, (int, float)) or not 0 <= used <= 100 or not reset:
+            raise PlanError(f"account {a.get('id')} has no measured use or no reset time")
+        reset = _utc(reset)
+        while reset <= start:  # a fresh week began there, as `_budget` reads it
+            used, reset = 0, reset + dt.timedelta(minutes=WEEK_MIN)
+        rows.append({"left": 1 - used / 100.0, "resets_at": iso(reset, 0)})
+    if not rows:
+        raise PlanError("the capacity file names no account")
+    return {"rows": rows, "source": f"the capacity file, measured {at}"}
+
+
+def read_notes(fixed: dict, groups: dict) -> dict:
+    """The design notes the roster says are still owed."""
+    f = fixed["design_notes"]
+    owed = sorted(n for n, g in groups.items() if g.get("design") == "owed" and roster_lib.is_open(g))
+    return {"groups": owed, "hours": float(f["hours"]), "weight": float(f["weight"]),
+            "source": f["source"]}
+
+
+def closing_inputs(repo: str, round_n: int, roster: dict, durations: dict, cap: dict | None,
+                   start: dt.datetime) -> dict:
+    """The closing date's terms, each with its source, read now. What is fixed
+    (the weights, the late groups the plan expects, the window its pace was
+    measured in) is `durations.json`'s `closing`, by round. A term that cannot
+    be read is None and is named in `unread` with the reason."""
+    fixed = (durations.get("closing") or {}).get(str(round_n))
+    roster = roster_lib.round_roster(roster, round_n)
+    G, out = groups_of(roster), {"unread": []}
+
+    def read(name: str, fn, *needs) -> None:
+        out[name] = None
+        if any(not n for n in needs):
+            return  # the input it rests on is the one named
+        try:
+            out[name] = fn()
+        except (PlanError, roster_lib.RosterNotFound) as exc:
+            out["unread"].append({"input": name, "why": str(exc)})
+        except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+            out["unread"].append({"input": name, "why": f"not readable ({type(exc).__name__}: {exc})"})
+    if not fixed:
+        out["unread"].append({"input": "terms",
+                              "why": f"durations.json holds no closing terms for round {round_n}"})
+    read("approved", lambda: read_approved(repo, round_n))
+    plan = out["approved"]
+    read("notes", lambda: read_notes(fixed, G), fixed)
+    read("pace", lambda: read_pace(repo, round_n, roster, fixed, plan, start), fixed, plan)
+    read("accounts", lambda: read_accounts(cap, start))
+    read("late", lambda: read_late(fixed, plan, set(G), start), fixed, plan)
+    out["weights"] = fixed["size_weights"] if fixed else {}
+    return out
+
+
+def closing_left(roster: dict, legacy: dict) -> dict:
+    """What the roster holds open, either side of the round's closing stamp. An
+    owner step worded "after the closeout" is the stamp itself when it bears
+    its name: it is the last step, never one of the batches after it."""
+    G = groups_of(roster)
+    open_ = {n for n, g in G.items() if roster_lib.is_open(g) and not roster_lib.discharged(g, legacy)}
+    stamp_ = {n for n in G if roster_lib.CLOSE_STAMP_MARK in n}
+    after = roster_lib.post_closure_groups(G, open_) - stamp_
+    todo = sorted(open_ - after - stamp_)
+
+    def owed(names) -> int:
+        return sum(len(roster_lib.pending_carries(G[n], legacy)) for n in names)
+    merged = [n for n in todo if G[n]["resume"].get("stage") == HELD_STAGE]
+    return {"to_do": [n for n in todo if n not in merged], "merged": merged, "merged_carries": owed(merged),
+            "stamp": [[n, G[n]["resume"].get("stage")] for n in sorted(stamp_)],
+            "after": sorted(after), "after_carries": owed(after),
+            "after_merged": sum(G[n]["resume"].get("stage") == HELD_STAGE for n in after),
+            "closed_carries": len(roster_lib.stranded(roster, legacy))}
+
+
+def allowance_pauses(origin: dt.datetime, pauses: list, load: list, week_weight: float,
+                     accounts: list, late: dict | None = None) -> list:
+    """`pauses` and those a limited allowance adds, sorted and apart.
+
+    `load` is `[(seat minute, seat minutes, weight)]`, each weight spent evenly
+    over its minutes. A week of all accounts buys `week_weight`, an equal share
+    each; an account refills at its reset and what it had left expires. Once
+    none has anything left no seat runs until the next reset. `late` work falls
+    due evenly over its window and is paid with the rest."""
+    end = max((s + n for s, n, _ in load), default=0)
+    if week_weight <= 0 or not end:
+        return list(pauses)
+    step = [0.0] * (end + 1)
+    for s, n, w in load:
+        step[s] += w / n
+        step[s + n] -= w / n
+    share, minute = week_weight / len(accounts), dt.timedelta(minutes=1)
+    acc = [[_utc(a["resets_at"]), a["left"] * share] for a in accounts]
+    la, lz = (_utc(late["from"]), _utc(late["to"])) if late and late["weight"] else (origin, origin)
+    rate = late["weight"] / _mins(la, lz) if lz > la else 0.0
+    todo = [p for p in pauses if p[1] > origin]
+    out, t, now, due = [p for p in pauses if p[1] <= origin], origin, 0.0, 0.0
+
+    def come(a: dt.datetime, b: dt.datetime) -> float:
+        return rate * max(0, _mins(max(a, la), min(b, lz))) if b > la and a < lz else 0.0
+
+    def stop(a: dt.datetime, b: dt.datetime, why: str) -> None:
+        if out and out[-1][1] >= a:
+            why = why if why in out[-1][2] else f"{out[-1][2]}; {why}"
+            out[-1] = (out[-1][0], max(b, out[-1][1]), why)
+        else:
+            out.append((a, b, why))
+    for m in range(end):
+        while True:
+            for a in acc:
+                while a[0] <= t:
+                    a[0], a[1] = a[0] + dt.timedelta(minutes=WEEK_MIN), share
+            for a in sorted(acc):
+                pay = min(a[1], due)
+                a[1], due = a[1] - pay, due - pay
+            if todo and todo[0][0] <= t:
+                a, b, why = todo.pop(0)
+            elif due > 1e-9:
+                a, b, why = t, min(x[0] for x in acc), ALLOWANCE_SPENT
+            else:
+                break
+            stop(a, b, why)
+            due += come(t, max(t, b))
+            t = max(t, b)
+        now += step[m]
+        due += now + come(t, t + minute)
+        t += minute
+    return out + todo
+
+
+def closing_plan(draw, durations: dict, pauses: list, terms: dict, start: dt.datetime) -> dict:
+    """The plan with the closing terms in it, and its `closing` record.
+    `draw(durations, pauses)` is the schedule. The terms go in one at a time, in
+    a fixed order; a term's part is the hours the closing date moved by it."""
+    base = draw(durations, pauses)
+    rec = {"at": None, "parts": [], "unread": terms["unread"], "approved": None}
+    if terms["approved"]:
+        rec["approved"] = {k: v for k, v in terms["approved"].items() if k != "groups"}
+    if terms["unread"]:
+        base["summary"]["closure"] = None
+        if base.get("next_round"):
+            base["next_round"] = {**{k: v for k, v in base["next_round"].items() if k != "plan"},
+                                  "starts_at": None, "unavailable": "this round has no closing date"}
+        return {**base, "closing": rec}
+    notes, pace, late = terms["notes"], terms["pace"], terms["late"]
+    left, weights = terms["accounts"]["rows"], terms["weights"]
+    noted = {**durations, "design_note_hours": notes["hours"]}
+    live = float(durations.get("live_remaining_fraction", 0.7))
+    load = [(_mins(start, _utc(g["start"])), g["duration_minutes"],
+             float(weights.get(g.get("size"), weights["M"])) * (live if g.get("live") else 1.0)
+             + (notes["weight"] if n in notes["groups"] else 0.0))
+            for n, g in draw(noted, [])["groups"].items()
+            if not g.get("done") and not g.get("post_closure") and g.get("start") and g["duration_minutes"]]
+
+    def limited(accounts: list, due: dict | None = None) -> dict:
+        return draw(noted, allowance_pauses(start, pauses, load, pace["week_weight"], accounts, due))
+    plan, at = base, base["summary"]["closure"]
+    for term, value, source, drawn in (
+            ("design notes", f"{len(notes['groups'])} owed", notes["source"], draw(noted, pauses)),
+            ("the weekly allowance", f"about {pace['week_groups']:g} middle-sized groups a week",
+             pace["source"], limited([{**a, "left": 1.0} for a in left])),
+            ("accounts used up", f"{sum(a['left'] < 0.05 for a in left)} of {len(left)} until the next reset",
+             terms["accounts"]["source"], limited(left)),
+            ("late groups", f"{late['left']:g} of {late['expected']:g} still to come", late["source"],
+             limited(left, late))):
+        was, plan, at = at, drawn, drawn["summary"]["closure"]
+        rec["parts"].append({"term": term, "value": value, "source": source,
+                             "hours": round(_mins(_utc(was), _utc(at)) / 60.0, 2)})
+    return {**plan, "closing": {**rec, "at": at, "work_list_at": base["summary"]["closure"]}}
+
+
 # ---------------------------------------------------------------------- check
 
 def check_plan(plan: dict) -> list:
@@ -2768,7 +3053,13 @@ def check_plan(plan: dict) -> list:
                   or [max((mins(g["finish"]) for g in in_round.values()), default=0)])
     if s.get("closure_conditions") != list(CLOSURE_CONDITIONS):
         bad.append("summary: closure_conditions is not the owner's closure conditions")
-    if mins(s["closure"]) != closure:
+    c = plan.get("closing")
+    if c and (s["closure"] != c["at"] or bool(c["unread"]) == bool(c["at"])):
+        bad.append("summary: closure is not the closing record's one date, or there is a date "
+                   "beside an input that could not be read")
+    if s["closure"] is None and not (c and c["unread"]):
+        bad.append("summary: no closure, and no input named that could not be read")
+    if s["closure"] is not None and mins(s["closure"]) != closure:
         bad.append("summary: closure is not the later of the round-close stamp and the "
                    "last post-closure group finish")
     if "model" in plan["generated"]:
@@ -4110,6 +4401,178 @@ def selftest() -> int:
     except PlanError:
         expect("capacity: an unreadable capacity file is refused", True)
 
+    # The one closing date (R13-PLAN-one-date). A week buys 7 of weight, all of
+    # it on one account; 10 of weight runs 1000 minutes a unit from minute 0.
+    spent = [{"left": 0.0, "resets_at": iso(start, 300)}]
+    full = [{"left": 1.0, "resets_at": iso(start, 300)}]
+    load = [(0, 600, 6.0)]
+    expect("closing: with the allowance spent no seat runs until the reset, and work an "
+           "allowance covers runs unpaused (null control)",
+           [(a, b) for a, b, _ in allowance_pauses(start, [], load, 7.0, spent)]
+           == [(start + dt.timedelta(minutes=1), start + dt.timedelta(minutes=300))]
+           and allowance_pauses(start, [], load, 7.0, full) == [],
+           str(allowance_pauses(start, [], load, 7.0, spent)))
+    filed = [(start + dt.timedelta(minutes=100), start + dt.timedelta(minutes=400), "filed")]
+    both = allowance_pauses(start, filed, load, 7.0, spent)
+    expect("closing: a pause the capacity file names is kept and joined with the allowance's, "
+           "never overlapped", len(both) == 1 and both[0][1] == filed[0][1] and "filed" in both[0][2],
+           str(both))
+    expect("closing (null): no measured limit or no work leaves the filed pauses as they are",
+           allowance_pauses(start, filed, load, 0.0, spent) == filed
+           and allowance_pauses(start, filed, [], 7.0, spent) == filed)
+    owing = {"weight": 6.0, "from": iso(start, 0), "to": iso(start, 600)}
+    expect("closing: late work is paid from the same allowance",
+           allowance_pauses(start, [], [(0, 2000, 6.0)], 7.0,
+                            [{"left": 1.0, "resets_at": iso(start, 9000)}]) == []
+           and len(allowance_pauses(start, [], [(0, 2000, 6.0)], 7.0,
+                                    [{"left": 1.0, "resets_at": iso(start, 9000)}], owing)) == 1)
+
+    def terms_of(hours=0.0, week=0.0, accounts=full, late=0.0, unread=()):
+        return {"approved": {"p50": "2026-02-01", "p80": "2026-02-03", "start": iso(start, 0),
+                             "groups": [], "source": "fixture"},
+                "notes": {"groups": ["A"], "hours": hours, "weight": 0.0, "source": "fixture"},
+                "pace": {"week_weight": week, "week_groups": week / 1.6, "source": "fixture"},
+                "accounts": {"rows": accounts, "source": "fixture"},
+                "late": {"expected": late, "left": late, "weight": late, "from": iso(start, 0),
+                         "to": iso(start, 600), "source": "fixture"},
+                "weights": {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0}, "unread": list(unread)}
+    owed = {"groups": [dict(g, design="owed") if g["group"] == "A" else g for g in croster["groups"]]}
+
+    def cdraw(d, pauses):
+        c = cap_of(pauses)
+        seat_ = build_plan(owed, d, caps, start, "v1.0.0", round_n=FIXTURE_ROUND,
+                           capacity=capacity_run(c, start))
+        return apply_capacity(seat_, c, build_plan(owed, d, caps, start, "v1.0.0", round_n=FIXTURE_ROUND))
+    plain = cdraw(durations, [])
+    zero = closing_plan(cdraw, durations, [], terms_of(), start)
+    expect("closing null control: with every term at zero the plan is the work list's, "
+           "every instant to the minute, and each part is 0 h",
+           {k: v for k, v in zero.items() if k != "closing"} == plain
+           and zero["closing"]["at"] == plain["summary"]["closure"]
+           and [x["hours"] for x in zero["closing"]["parts"]] == [0.0] * 4 and check_plan(zero) == [],
+           str(zero["closing"]))
+    week_ = 4.0
+    moved = closing_plan(cdraw, durations, [], terms_of(5.0, week_, spent, 3.0), start)
+    c_ = moved["closing"]
+    gap_h = round(_mins(_utc(plain["summary"]["closure"]), _utc(moved["summary"]["closure"])) / 60.0, 2)
+    expect("closing: summary.closure is the one date, each term moved it, and the parts add up "
+           "to the whole move from the work list's date",
+           c_["at"] == moved["summary"]["closure"] == moved["stamps"][-1]["at"]
+           and c_["work_list_at"] == plain["summary"]["closure"]
+           and [x["term"] for x in c_["parts"]] == ["design notes", "the weekly allowance",
+                                                    "accounts used up", "late groups"]
+           and all(x["hours"] > 0 and x["source"] for x in c_["parts"])
+           and abs(sum(x["hours"] for x in c_["parts"]) - gap_h) < 0.05
+           and c_["approved"]["p50"] == "2026-02-01" and check_plan(moved) == [], str(c_))
+    blind = closing_plan(cdraw, durations, [], terms_of(
+        5.0, week_, spent, 3.0, [{"input": "pace", "why": "fixture"}]), start)
+    expect("closing: an input that cannot be read leaves no date, names the input and keeps "
+           "the approved date",
+           blind["summary"]["closure"] is None and blind["closing"]["at"] is None
+           and blind["closing"]["unread"] == [{"input": "pace", "why": "fixture"}]
+           and blind["closing"]["approved"]["p80"] == "2026-02-03" and check_plan(blind) == [],
+           str(blind["closing"]))
+    for what, edit in (("a closure other than the closing record's date",
+                        lambda p: p["closing"].update(at=iso(start, 1))),
+                       ("a date beside an input that could not be read",
+                        lambda p: p["closing"].update(unread=[{"input": "pace", "why": "x"}])),
+                       ("no closure and no input named", lambda p: (
+                           p["summary"].update(closure=None), p.pop("closing")))):
+        bent = json.loads(json.dumps(moved))
+        edit(bent)
+        expect(f"closing: --check refuses {what}", any("summary: " in b for b in check_plan(bent)))
+    expect("closing: a design note is hours on a group that owes one, and on no other",
+           moved["groups"]["A"]["work_minutes"] - plain["groups"]["A"]["work_minutes"] == 300
+           and "design note" in moved["groups"]["A"]["duration_basis"]
+           and moved["groups"]["B"]["duration_minutes"] == plain["groups"]["B"]["duration_minutes"])
+
+    def lg(n, stage, carry=(), **kw):
+        return {"group": n, "carry": list(carry), "resume": {"stage": stage, **kw.pop("resume", {})}, **kw}
+    told = closing_left({"groups": [
+        lg("R2-A", "in-progress", ["x"]), lg("R2-B", "carries-open", ["x", "y [dismissed: z]"]),
+        lg("R2-C", "done", ["left"]), lg("R2-D", "carries-open", resume={"commit": "a" * 40}),
+        lg("R2-STAMP-ROUND-MAJOR", "not-started", kind="owner-step",
+           resume={"next_step": "after the round 2 closeout"}),
+        lg("R2-E", "carries-open", ["p", "q"], after=["R2-STAMP-ROUND-MAJOR"]),
+        lg("R2-F", "not-started", after=["R2-E"])]}, {})
+    expect("closing list: the stamp is the last step and no batch after itself; follow-ups are "
+           "counted for the batches named; what was put after the stamp is counted apart",
+           told == {"to_do": ["R2-A"], "merged": ["R2-B"], "merged_carries": 1,
+                    "stamp": [["R2-STAMP-ROUND-MAJOR", "not-started"]], "after": ["R2-E", "R2-F"],
+                    "after_carries": 2, "after_merged": 1, "closed_carries": 1}, str(told))
+
+    # The inputs, read from a repository of their own.
+    with tempfile.TemporaryDirectory() as td:
+        def git_(*a, at=None):
+            env_ = {**os.environ, "GIT_AUTHOR_DATE": at or "2026-01-01T00:00:00Z",
+                    "GIT_COMMITTER_DATE": at or "2026-01-01T00:00:00Z"}
+            return subprocess.run(["git", "-C", td, "-c", "user.name=f", "-c", "user.email=f@example.invalid", *a],
+                                  check=True, capture_output=True, text=True, env=env_).stdout.strip()
+        git_("init", "-q")
+        shas = []
+        for at in ("2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z", "2026-01-20T00:00:00Z"):
+            git_("commit", "-q", "--allow-empty", "-m", at, at=at)
+            shas.append(git_("rev-parse", "HEAD"))
+
+        def gone(n, size, sha):
+            return {"group": n, "size": size, "resume": {"stage": "done", "commit": sha}}
+        was = {"groups": [gone("R1-A", "S", shas[0][:12]), gone("R1-B", "L", shas[0][:12]),
+                          gone("R1-C", "M", shas[1]), gone("R1-LATE", "XL", shas[2])]}
+        kept = Path(td) / roster_lib.ROSTERS_DIR / "wave-r1-groups.json"
+        kept.parent.mkdir(parents=True)
+        kept.write_text(json.dumps(was), encoding="utf-8")
+        planned = Path(td) / "dev/audit/rounds/round2/PLAN/PLAN.json"
+        planned.parent.mkdir(parents=True)
+        planned.write_text(json.dumps({
+            "closing": {"p50": "2026-02-01", "p80": "2026-02-03", "start": "2026-01-19T00:00:00Z"},
+            "groups": [{"group": "R2-X", "absorbs": ["R2-Y"]}]}), encoding="utf-8")
+        git_("add", "-A")
+        git_("commit", "-q", "-m", "records")
+        git_("update-ref", "refs/remotes/origin/main", "HEAD")
+        mine = {"groups": [{"group": "R2-X", "size": "M", "design": "owed", "resume": {"stage": "not-started"}},
+                           {"group": "R2-Y", "size": "S", "design": "owed", "resume": {"stage": "absorbed"}},
+                           gone("R2-NEW", "XL", shas[2]),
+                           {"group": "R3-Z", "size": "M", "design": "owed", "resume": {"stage": "not-started"}}]}
+        fixed = {"closing": {"2": {
+            "size_weights": {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0},
+            "design_notes": {"hours": 4.0, "weight": 0.5, "source": "f"},
+            "late_groups": {"expected": 10, "weight_each": 1.2, "from_h": 48, "to_h": 96, "source": "f"},
+            "pace": {"round": 1, "from": "2026-01-01T00:00:00Z", "to": "2026-01-08T00:00:00Z"}}}}
+        kept_cap = {"doc": {"measured_at": "2026-01-18T00:00:00Z", "accounts": [
+            {"id": "A", "weekly_used_pct": 75, "resets_at": "2026-01-22T00:00:00Z"},
+            {"id": "B", "weekly_used_pct": 90, "resets_at": "2026-01-17T00:00:00Z"}]}, "pauses": []}
+        d18, d20 = dt.datetime(2026, 1, 18), dt.datetime(2026, 1, 20, 12)
+        got = closing_inputs(td, 2, mine, fixed, kept_cap, d18)
+        expect("closing inputs: a merge commit counts once at its largest group, in the window; the "
+               "late groups are those expected less those come; an account past its reset is fresh",
+               got["unread"] == [] and got["pace"]["week_weight"] == 4.1
+               and got["late"]["left"] == 9.0 and got["late"]["from"] == "2026-01-21T00:00:00Z"
+               and got["notes"]["groups"] == ["R2-X"]
+               and got["accounts"]["rows"] == [{"left": 0.25, "resets_at": "2026-01-22T00:00:00Z"},
+                                               {"left": 1.0, "resets_at": "2026-01-24T00:00:00Z"}]
+               and got["approved"]["groups"] == ["R2-X", "R2-Y"], str(got))
+        own = closing_inputs(td, 2, mine, fixed, {**kept_cap, "doc": {**kept_cap["doc"],
+                             "measured_at": "2026-01-20T12:00:00Z"}}, d20)
+        expect("closing inputs: once the plan runs, its own merges replace the earlier pace hour by hour",
+               own["pace"]["week_weight"] == round(4.0 + 4.1 * (168 - 36) / 168, 2), str(own["pace"]))
+        past = closing_inputs(td, 2, mine, fixed, kept_cap, dt.datetime(2026, 1, 24))
+        expect("closing inputs: past the window no late group is still to come, and a capacity "
+               "file over a day old is not read",
+               past["late"]["left"] == 0.0 and past["accounts"] is None
+               and [x["input"] for x in past["unread"]] == ["accounts"], str(past["unread"]))
+        unknown = [closing_inputs(td, 2, mine, fixed, {**kept_cap, "doc": {
+            **kept_cap["doc"], "accounts": [{"id": "A", "resets_at": "2026-01-22T00:00:00Z"}]}}, d18),
+            closing_inputs(td, 2, mine, fixed, None, d18), closing_inputs(td, 2, mine, {}, kept_cap, d18),
+            closing_inputs(td, 3, mine, {"closing": {"3": fixed["closing"]["2"]}}, kept_cap, d18)]
+        expect("closing inputs: an account with no measured use, no capacity file, a round with no "
+               "terms and a round with no approved plan are each named, once",
+               [[x["input"] for x in u["unread"]] for u in unknown]
+               == [["accounts"], ["accounts"], ["terms"], ["approved"]], str([u["unread"] for u in unknown]))
+        bare = {"closing": {"2": {**fixed["closing"]["2"], "pace": {
+            "round": 1, "from": "2025-01-01T00:00:00Z", "to": "2025-01-08T00:00:00Z"}}}}
+        expect("closing inputs: a measured week without a merge is no pace, and is named",
+               [x["input"] for x in closing_inputs(td, 2, mine, bare, kept_cap, d18)["unread"]] == ["pace"])
+
     # Carbon / PR-MM batching, speculative stacking, merge cadence & batch-stamp rules.
     bcaps = dict(DEFAULT_CAPS, slots=20, seats=20)
     expect("default stamp policy counts production batches at cadence 4",
@@ -4567,6 +5030,48 @@ def selftest() -> int:
             ("held-subtraction",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
              _m("open_ = open_ ", "- set(held)"), "open_ = open_"),
+            ('closing-one-merge',
+             _m('def merged_wei', 'ght(repo: str,'),
+             _m('max(by_sha.get(sha, 0.0), ', 'float(weights[g["size"]]))'), 'by_sha.get(sha, 0.0) + float(weights[g["size"]])'),
+            ('closing-merge-window',
+             _m('def merged_wei', 'ght(repo: str,'),
+             _m('if a <=', ' at < z:'), 'if True:'),
+            ('closing-late-arrived',
+             _m('def read_late', '(fixed: dict,'),
+             _m('came = len(names - ', 'set(plan["groups"]))'), 'came = 0'),
+            ('closing-late-window',
+             _m('def read_late', '(fixed: dict,'),
+             _m('if z > a', ' else 0.0'), 'if True else 0.0'),
+            ('closing-own-pace',
+             _m('def read_pac', 'e(repo: str,'),
+             _m('if ow', 'n > 0:'), 'if False:'),
+            ('closing-no-pace',
+             _m('def read_pac', 'e(repo: str,'),
+             _m('if wee', 'k <= 0:'), 'if False:'),
+            ('closing-cap-age',
+             _m('def read_acco', 'unts(cap: dict'),
+             _m('> CAPACITY_M', 'AX_AGE_H * 60'), '> 10 ** 9'),
+            ('closing-fresh-week',
+             _m('def read_acco', 'unts(cap: dict'),
+             _m('while rese', 't <= start:'), 'while False:'),
+            ('closing-notes-owed',
+             _m('def read_note', 's(fixed: dict,'),
+             _m('g.get("design") == "owed"', ' and roster_lib.is_open(g)'), 'roster_lib.is_open(g)'),
+            ('closing-unread-date',
+             _m('def closing', '_plan(draw,'),
+             _m('if terms[', '"unread"]:'), 'if False:'),
+            ('closing-pauses-apart',
+             _m('def allowance', '_pauses(origin'),
+             _m('if out and ou', 't[-1][1] >= a:'), 'if False:'),
+            ('closing-late-paid',
+             _m('def allowance', '_pauses(origin'),
+             _m('due += now + com', 'e(t, t + minute)'), 'due += now'),
+            ('closing-stamp-last',
+             _m('def closing_lef', 't(roster: dict,'),
+             _m('post_closure_groups', '(G, open_) - stamp_'), 'post_closure_groups(G, open_)'),
+            ('closing-check-one',
+             _m('def check_pl', 'an(plan: dict'),
+             _m('s["closure"] ', '!= c["at"] or'), ''),
             ("gate-cancellation",
              _m("def gate_minutes(durations: ", "dict) -> float:"),
              _m("return fast + clo + ana * ", "(1.0 + p_cancel)"), "return fast + clo + ana"),
@@ -4896,30 +5401,29 @@ def main(argv=None) -> int:
     jb_arg = None
     if getattr(args, "batches_file", None):
         jb_arg = json.loads(Path(args.batches_file).read_text(encoding="utf-8"))
-    plan = build_round_plan(roster, durations, caps, start, version, ref, blob,
-                            roster_path=src, round_n=round_n, since_tag=since_tag,
-                            evidence=evidence, legacy=legacy,
-                            joined_batches=jb_arg,
-                            remerge_minutes=getattr(args, "remerge_minutes", 0),
-                            merge_cadence_minutes=getattr(args, "merge_cadence_minutes", 0))
     cap_path = args.capacity or os.environ.get(CAPACITY_ENV)
-    if cap_path:
+    cap = load_capacity(cap_path) if cap_path else None
+    costs_path = args.group_costs or os.environ.get(GROUP_COSTS_ENV)
+    costs = load_group_costs(costs_path) if cap and costs_path else None
+
+    def draw(durations_: dict, pauses: list) -> dict:
+        def build(capacity: dict | None = None) -> dict:
+            return build_round_plan(roster, durations_, caps, start, version, ref, blob,
+                                    roster_path=src, round_n=round_n, since_tag=since_tag,
+                                    evidence=evidence, legacy=legacy, capacity=capacity,
+                                    joined_batches=jb_arg,
+                                    remerge_minutes=getattr(args, "remerge_minutes", 0),
+                                    merge_cadence_minutes=getattr(args, "merge_cadence_minutes", 0))
+        if cap is None:
+            return build()
         # The same roster with no capacity is the page's "without pauses";
         # the capacity plan is drawn in seat time, checked, then moved.
-        cap = load_capacity(cap_path)
-        unpaused = plan
-        plan = build_round_plan(roster, durations, caps, start, version, ref, blob,
-                                roster_path=src, round_n=round_n, since_tag=since_tag,
-                                evidence=evidence, legacy=legacy,
-                                capacity=capacity_run(cap, start),
-                                joined_batches=jb_arg,
-                                remerge_minutes=getattr(args, "remerge_minutes", 0),
-                                merge_cadence_minutes=getattr(args, "merge_cadence_minutes", 0))
-        costs_path = args.group_costs or os.environ.get(GROUP_COSTS_ENV)
-        bad = check_plan(plan)
-        if not bad:
-            plan = apply_capacity(plan, cap, unpaused,
-                                  load_group_costs(costs_path) if costs_path else None)
+        here_ = {**cap, "pauses": pauses}
+        seat = build(capacity_run(here_, start))
+        return seat if check_plan(seat) else apply_capacity(seat, here_, build(), costs)
+    plan = closing_plan(draw, durations, cap["pauses"] if cap else [],
+                        closing_inputs(args.repo, round_n, roster, durations, cap, start), start)
+    plan["closing"]["left"] = closing_left(roster_lib.round_roster(roster, round_n), legacy)
     bad = check_plan(plan)
     if bad:
         print("the model produced a violating plan; refusing to write it", file=sys.stderr)
@@ -4940,7 +5444,7 @@ def print_waves(plan: dict) -> None:
     s = plan["summary"]
     g = plan["generated"]
     ic = g.get("inherited_coordinator") or {}
-    print(f"summary: closure {s['closure']} | wall {s['wall_hours']} h | "
+    print(f"summary: closure {s['closure'] or 'not known'} | wall {s['wall_hours']} h | "
           f"CI {s['ci_minutes']} min | batches {s['batches']} | stamps {s['stamps']} "
           f"| roster {g.get('roster_blob', '')[:12] or 'unpinned'} "
           f"| inherited coordinator {len(ic.get('groups') or [])}/{ic.get('cap')} "
@@ -4951,6 +5455,13 @@ def print_waves(plan: dict) -> None:
         print(f"capacity: closure {s['closure']} with pauses, "
               f"{c.get('closure_without_pauses')} without | paused {c['paused_hours']} h | "
               f"deferred {len(c['deferred'])} | cut {len(c['cut'])}")
+    z = plan.get("closing") or {}
+    for x in z.get("unread") or []:
+        print(f"no closing date: {x['input']}: {x['why']}")
+    for x in z.get("parts") or []:
+        print(f"closing date: {x['hours']:+g} h {x['term']} ({x['value']}; {x['source']})")
+    if z.get("approved"):
+        print(f"approved plan: {z['approved']['p50']} at even odds, {z['approved']['p80']} at four in five")
     for n, a in (plan.get("absorbed") or {}).items():
         print(f"absorbed: {n} -> {a['into'] or '?'}" + (f"  {a['advisory']}" if a["advisory"] else ""))
     if s.get("post_closure"):
