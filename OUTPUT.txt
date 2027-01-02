@@ -1,0 +1,164 @@
+
+# away
+   the program's own floor now: 16.0 configured: 20.0
+## Away on, set back to 16, lowest 20, room 17.5 [symptom a, member]
+   en your_choice look_here         Away is on: the house is kept cooler. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   en rooms       look_here         house: 17.5 °C, below the lowest allowed at this hour, 19.5 °C.
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 16.0 °C, and the lowest allowed at that hour is 20.0 °C.
+   sv your_choice look_here         Bortaläget är på: huset hålls svalare. Ingen egen plan gäller. Ingen extravärme och ingen spärr gäller. Inget test av huset körs eller väntar.
+   sv rooms       look_here         house: 17.5 °C, under lägsta tillåtna vid den här timmen, 19.5 °C.
+   sv plan_cold   shown             Ingen gräns håller tillbaka pumpen i den här planen. Närmast din gräns är den 16.0 °C, och lägsta tillåtna vid den timmen är 20.0 °C.
+
+# economy
+   economy lowers the floor by 1.5 K; the plan's lowest room 19.12
+## economy, lowest 20, night 0.5 under it, room 19.2 [symptom a, member]
+   en rooms       look_here         house: 19.2 °C, below the lowest allowed at this hour, 19.5 °C.
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 19.12 °C, and the lowest allowed at that hour is 19.5 °C.
+
+# holiday
+## a holiday with 17 by day and 16 at night saved, lowest 20, room 17.5 [symptom a, member]
+   en rooms       look_here         house: 17.5 °C, below the lowest allowed at this hour, 19.5 °C.
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 17.0 °C, and the lowest allowed at that hour is 20.0 °C.
+
+# comfort
+   commands sent, counted at each cycle: [1, 2, 3, 4, 5, 6, 7, 8, 9] plan age 135.0 min
+## mode comfort for 135 min [symptom f, member]
+   en run_pump    look_here         Not now: the plan is too old to follow.
+   en plan        not_in_this_house No plan is made in mode comfort.
+   en why_heat    shown             comfort_mode
+   en why_water   shown             comfort_mode. Next hot water hours in 3.75 h.
+   sv run_pump    look_here         Inte just nu: planen är för gammal att följa.
+   sv plan        not_in_this_house Ingen plan görs i läget comfort.
+   sv why_heat    shown             comfort_mode
+   sv why_water   shown             comfort_mode. Nästa varmvattentid om 3.75 h.
+   commands sent, counted at each cycle: [1, 2, 3, 4, 5, 6, 7, 8, 9] plan age 135.0 min
+## mode boost for 135 min [symptom f, member]
+   en run_pump    look_here         Not now: the plan is too old to follow.
+   en plan        not_in_this_house No plan is made in mode boost.
+   en why_heat    shown             boost
+   en why_water   shown             boost. Next hot water hours in 3.75 h.
+   sv run_pump    look_here         Inte just nu: planen är för gammal att följa.
+   sv plan        not_in_this_house Ingen plan görs i läget boost.
+   sv why_heat    shown             boost
+   sv why_water   shown             boost. Nästa varmvattentid om 3.75 h.
+
+# rooms
+## three room thermometers, no house sensor set up [symptom c, member]
+   en sensors     fine              No problem seen in 1.
+   en rooms       shown             20.0 °C, the average of the rooms; the house sensor does not answer. Room 1: 21.0 °C, wanted - °C. Room 2: 20.0 °C, wanted - °C. Room 3: 19.0 °C, wanted 21.5 °C.
+   sv sensors     fine              Inga problem sedda hos 1.
+   sv rooms       shown             20.0 °C, rummens medelvärde; husets givare svarar inte. Rum 1: 21.0 °C, önskat - °C. Rum 2: 20.0 °C, önskat - °C. Rum 3: 19.0 °C, önskat 21.5 °C.
+   the payload's dropped rooms: {'sensor.r1': 'unavailable'}
+## the first of three room thermometers is dead [symptom c, administrator]
+   en sensors     fine              No problem seen in 2.
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day. Room 1: 20.0 °C, wanted - °C. Room 2: 19.0 °C, wanted 21.5 °C.
+
+# asked
+## heating blocked and hot water boosted by the person [symptom f, member]
+   en why_heat    shown             block
+   en why_water   shown             boost. Next hot water hours in 5.75 h.
+   en your_choice look_here         Away is off. No plan of your own is in force. You asked for: boost_dhw, space_reason. No test of the house runs or waits.
+   sv why_heat    shown             block
+   sv why_water   shown             boost. Nästa varmvattentid om 5.75 h.
+   sv your_choice look_here         Bortaläget är av. Ingen egen plan gäller. Du har bett om: boost_dhw, space_reason. Inget test av huset körs eller väntar.
+## an own plan [symptom j, member]
+   en your_choice look_here         Away is off. Your own plan is in force until 2026-01-15T06:15:00+00:00. No extra heat and no block is in force. No test of the house runs or waits.
+
+# quiet
+## quiet Off hours 22-06, now [symptom a, member]
+   en holds       look_here         Not kept on for frost. Quiet hours now (inside a quiet off window).
+   en plan_cold   fine              Yes, at every step, though a limit is in force.
+   en plan_dhw    look_here         No: up to 7.09 °C below it, because of quiet_off.
+   sv holds       look_here         Hålls inte på för frostens skull. Tysta timmar just nu (inside a quiet off window).
+   sv plan_cold   fine              Ja, i varje steg, trots att en gräns gäller.
+   sv plan_dhw    look_here         Nej: upp till 7.09 °C under den, på grund av quiet_off.
+## quiet Off hours 10-12, later in the plan [symptom a, member]
+   en holds       shown             Not kept on for frost. Quiet hours are set, not now.
+   en plan_cold   fine              Yes, at every step, though a limit is in force.
+   en plan_dhw    shown             No limit holds the pump back in this plan. The tank's lowest point is 42.88 °C; outside your hot water hours it may fall to 20.0 °C.
+   sv holds       shown             Hålls inte på för frostens skull. Tysta timmar är inställda, inte just nu.
+   sv plan_cold   fine              Ja, i varje steg, trots att en gräns gäller.
+   sv plan_dhw    shown             Ingen gräns håller tillbaka pumpen i den här planen. Tankens lägsta punkt är 42.88 °C; utanför dina varmvattentider får den falla till 20.0 °C.
+
+# obeyed
+   ledger: {'incomplete': 8, 'idle-instead': 8}
+## no hot water; the pump stands still in every heating step [symptom f, member]
+   en obeyed      shown             Not in 8 of 16 steps. Last: idle-instead. The pump starts heating water by itself only below - °C.
+   sv obeyed      shown             Inte i 8 av 16 steg. Senast: idle-instead. Pumpen börjar värma vatten själv först under - °C.
+## a power sensor is set up; first quarter after pump control was switched on [symptom a, member]
+   en obeyed      cannot_tell       The pump reports nothing that shows it. A power or status sensor would.
+## the pump does not hold the set-point [symptom a, member]
+   en obeyed      look_here         No: it did not hold space_setpoint, twice in a row. Look for a setting in the pump, or another app, that stands above the program.
+   sv obeyed      look_here         Nej: den höll inte space_setpoint, två gånger i rad. Leta efter en inställning i pumpen, eller en annan app, som går före programmet.
+## no power sensor: 2 steps seen by the tank, 94 not seen (ledger written by this probe) [symptom a, member]
+   en obeyed      fine              Yes, in 2 of the last 96 steps.
+
+# sensors
+## the indoor sensor has not answered since the start [symptom a, member]
+   en sensors     look_here         Indoor temperature sensor: unavailable, last value - min ago.
+   sv sensors     look_here         Inomhusgivare: unavailable, senaste värde för - min sedan.
+## fault alarm on, fault text 'E4 flow switch' set up [symptom a, administrator]
+   en pump        look_here         Connected. It reports a fault.
+## both pump sensors dead [symptom a, member]
+   en pump        cannot_tell       The online sensor does not answer. The fault sensor does not answer.
+   sv pump        cannot_tell       Givaren online svarar inte. Givaren fault svarar inte.
+
+# plans_only
+## a house that only plans, nothing watched [symptom a, member]
+   en run_pump    look_here         No: the pump follows its own controls, and the plan saves nothing until a way to command the pump is chosen. Only watched: . Commanded beside the pump: .
+   sv run_pump    look_here         Nej: pumpen följer sina egna reglage, och planen sparar inget förrän ett sätt att styra pumpen har valts. Bara avlästa: . Styrda vid sidan av pumpen: .
+
+# options
+## the pump's mode is Heating only (what the options page asks) [symptom a, member]
+   en why_water   shown             Blocked by the heat pump's mode. Next hot water hours in 6.0 h.
+   en pump        fine              Its mode allows it.
+   en plan_dhw    look_here         No: up to 23.79 °C below it, because of pump_mode.
+## the pump's mode is Heating only [symptom d, member]
+   en why_water   shown             Blocked by the heat pump's mode. Next hot water hours in 6.0 h.
+   en pump        look_here         Its own mode has hot water off.
+   en plan_dhw    look_here         No: up to 23.79 °C below it, because of pump_mode.
+
+# morning
+   the plan at 07:00, when the day's lowest 20 starts: 18.87
+## 0 min after the plan of 03:00 [symptom a, member]
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 18.87 °C, and the lowest allowed at that hour is 20.0 °C.
+## 45 min after the plan of 03:00 [symptom a, member]
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 18.57 °C, and the lowest allowed at that hour is 20.0 °C.
+
+# names
+   en plan_cold_combi_cooler quotes the label of min_temperature: yes ['Coldest acceptable temperature']
+   en plan_cold_combi_cooler quotes the label of night_min_offset: yes ['Allowed drop below the minimum at night']
+   en With a combi tank the rooms are planned a little cooler than before version 12. To change that, raise "Coldest acceptable temperature" or lower "Allowed drop below the minimum at night".
+   en your_choice_away: Away is on: the house is kept cooler. | switch Away | binary sensor Away Mode
+   en run_pump_off: The mode is Off | sensor state Off
+   en your_choice_none_asked: No extra heat and no block is in force. | switches Boost Space Heating, DHW Boost | second source Second Heat Source
+   sv plan_cold_combi_cooler quotes the label of min_temperature: NO  ['Kallaste acceptabla temperatur']
+   sv plan_cold_combi_cooler quotes the label of night_min_offset: NO  ['Tillåtet fall under miniminivån på natten']
+   sv Med en kombitank planeras rummen lite svalare än före version 12. Ändra det genom att höja "Kallaste godtagbara temperatur" eller sänka "Tillåten sänkning under minimum på natten".
+   sv your_choice_away: Bortaläget är på: huset hålls svalare. | switch Borta | binary sensor Bortaläge
+   sv run_pump_off: Läget är Av | sensor state Av
+   sv your_choice_none_asked: Ingen extravärme och ingen spärr gäller. | switches Forcera rumsvärme, Varmvattenboost | second source Extra värmekälla
+   nb plan_cold_combi_cooler quotes the label of min_temperature: yes ['Kaldeste akseptable temperatur']
+   nb plan_cold_combi_cooler quotes the label of night_min_offset: yes ['Tillatt fall under minimum om natten']
+   nb Med en kombitank planlegges rommene litt kjøligere enn før versjon 12. Endre det ved å heve "Kaldeste akseptable temperatur" eller senke "Tillatt fall under minimum om natten".
+   nb your_choice_away: Borte-modus er på: huset holdes kjøligere. | switch Borte | binary sensor Borte-modus
+   nb run_pump_off: Modusen er Av | sensor state Av
+   nb your_choice_none_asked: Ingen ekstra varme og ingen sperre gjelder. | switches Boost for romoppvarming, Varmtvann: boost | second source Ekstra varmekilde
+   da plan_cold_combi_cooler quotes the label of min_temperature: yes ['Koldeste acceptable temperatur']
+   da plan_cold_combi_cooler quotes the label of night_min_offset: yes ['Tilladt fald under minimum om natten']
+   da Med en kombitank planlægges rummene lidt køligere end før version 12. Ændr det ved at hæve "Koldeste acceptable temperatur" eller sænke "Tilladt fald under minimum om natten".
+   da your_choice_away: Ude-tilstand er slået til: huset holdes køligere. | switch Fravær | binary sensor Fraværstilstand
+   da run_pump_off: Tilstanden er Slukket | sensor state Fra
+   da your_choice_none_asked: Ingen ekstra varme og ingen spærring gælder. | switches Boost af rumopvarmning, Varmt vand: boost | second source Ekstra varmekilde
+   de plan_cold_combi_cooler quotes the label of min_temperature: NO  ['Niedrigste akzeptable Temperatur']
+   de plan_cold_combi_cooler quotes the label of night_min_offset: NO  ['Zulässige nächtliche Absenkung unter das Minimum']
+   de Mit einem Kombispeicher werden die Räume etwas kühler geplant als vor Version 12. Erhöhen Sie dazu „Kälteste annehmbare Temperatur“ oder senken Sie „Erlaubte Absenkung unter das Minimum nachts“.
+   de your_choice_away: Abwesend ist an: Das Haus wird kühler gehalten. | switch Abwesenheit | binary sensor Abwesenheitsmodus
+   de run_pump_off: Der Modus ist Aus | sensor state Aus
+   de your_choice_none_asked: Weder Extrawärme noch Sperre ist aktiv. | switches Raumheizungs-Boost, Warmwasser-Boost | second source Zweite Wärmequelle
+   fi plan_cold_combi_cooler quotes the label of min_temperature: NO  ['Alin hyväksyttävä lämpötila']
+   fi plan_cold_combi_cooler quotes the label of night_min_offset: NO  ['Sallittu yöaikainen alitus vähimmäislämpötilasta']
+   fi Yhdistelmävaraajalla huoneet suunnitellaan hieman viileämmiksi kuin ennen versiota 12. Muuta se nostamalla "Kylmin hyväksyttävä lämpötila" tai laskemalla "Sallittu alitus yöllä".
+   fi your_choice_away: Poissa-tila on päällä: taloa pidetään viileämpänä. | switch Poissa | binary sensor Poissaolotila
+   fi run_pump_off: Tila on Pois | sensor state Pois
+   fi your_choice_none_asked: Lisälämpöä tai estoa ei ole voimassa. | switches Tilalämmityksen tehostus, Käyttövesi: tehostus | second source Toinen lämmönlähde
