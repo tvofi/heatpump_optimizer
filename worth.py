@@ -38,7 +38,8 @@ HOUSES = {  # kwargs of house(), overrides, weather
     "store_one": (dict(), dict(STORE), "winter_mild"),
 }
 TRUTHS = {  # heat loss, efficiency, draw, outdoor minus forecast (K), lower floor loss
-    "lossy": (1.2, 0.9, 1.3, -2.0, 1.25), "tight": (0.8, 1.1, 0.7, 2.0, 0.8),
+    "lossy": (1.2, 0.9, 1.3, -2.0, 1.25), "half": (1.1, 0.95, 1.15, -1.0, 1.125),
+    "tight": (0.8, 1.1, 0.7, 2.0, 0.8),
     "mixed": (1.2, 1.1, 0.7, 2.0, 0.8), "crossed": (0.8, 0.9, 1.3, -2.0, 1.25),
 }
 

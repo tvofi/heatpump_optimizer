@@ -46,7 +46,7 @@ Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.
 
 ## Homes (D12) and null control
 
-- Gates, all run on the prototype: no hot water, two zones, buffer as a store, peak tariff, a list of room sensors (replaces the indoor one), a combi tank whose buffer probe already reads, a pump that learns without a meter and one that does not. Adding any one sensor removes its own row and moves no other.
+- Gates, all run on the prototype: no hot water, two zones, buffer as a store, peak tariff, a list of room sensors (replaces the indoor one), a layered combi tank (#3225), a pump that learns without a meter and one that does not. Adding a sensor removes its own row and moves no other, with one exception: in a layered combi tank the buffer's probe is also the hot water's, so adding it removes both.
 - **Null control:** no plan input changes. All 57 fixtures of `tests/env_drift.py --all`, prototype against base: every plan is unchanged. Seven move, each only in the leaves this design is about (the new field on the sensors page, `sensor_gaps`, the entity, `sensor_advisor`); the fixer claims those seven.
 - **Updating from v12.0.0:** nothing stored changes, no migration. The entity's unit goes from money to none, so Home Assistant offers once to fix its long-term statistics, and an automation that reads `sek_per_month`, `empty` or `feedback_gaps` stops working: both in the release note. A dashboard tab left open shows the count as money until it is reloaded. A restart needs nothing: the list is read from the settings alone.
 
