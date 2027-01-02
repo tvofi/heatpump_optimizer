@@ -7132,7 +7132,7 @@ R.check(
 R.section("R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall")
 
 from datetime import timezone as _bp_tz  # noqa: E402
-from heatpump_optimizer import dhw_planner as _bp_dp  # noqa: E402
+from heatpump_optimizer import dhw_charges as _bp_dc, dhw_planner as _bp_dp  # noqa: E402
 import logging as _bp_logging  # noqa: E402
 
 # The price is the cost LP's slack: each step more than SHORTFALL_K under the requirement pays its gap, K,
@@ -7142,13 +7142,13 @@ _bp_req = np.array([50.0, 50.0, 50.0, 50.0, 0.05])
 R.check(
     "the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K",
     _bp_dp.shortfall_price(_bp_p) == 1400.0
-    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p) == 4900.0
-    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([0.0, 51.0, 50.0, 49.96, 50.0, 0.0]), _bp_p) == 0.0
+    and _bp_dc.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p) == 4900.0
+    and _bp_dc.hot_water_breach_cost(_bp_req, np.array([0.0, 51.0, 50.0, 49.96, 50.0, 0.0]), _bp_p) == 0.0
     # A trajectory as long as the requirement has no initial entry to drop; a longer one is read on the overlap.
-    and _bp_dp.hot_water_gaps([45.0, 40.0], [40.0, 45.0]).tolist() == [5.0, -5.0]
-    and _bp_dp.hot_water_gaps([45.0, 40.0], [50.0, 44.0, 40.0, 30.0]).tolist() == [1.0, 0.0],
+    and _bp_dc.hot_water_gaps([45.0, 40.0], [40.0, 45.0]).tolist() == [5.0, -5.0]
+    and _bp_dc.hot_water_gaps([45.0, 40.0], [50.0, 44.0, 40.0, 30.0]).tolist() == [1.0, 0.0],
     f"{_bp_dp.shortfall_price(_bp_p)} "
-    f"{_bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p)}",
+    f"{_bp_dc.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p)}",
 )
 
 # Two builds may place one disinfection at two times. A plan pays for the cycle it misses and not for the way up to it, so
@@ -7156,7 +7156,7 @@ R.check(
 _bp_due = np.array([45.0, 45.0, 55.0, 60.0]).view(_bp_dp.Requirement)
 _bp_due.owed = np.array([45.0, 45.0, 45.0, 60.0])
 _bp_late, _bp_never = np.array([45.0, 45.0, 45.0, 45.0, 60.0]), np.array([45.0, 45.0, 45.0, 45.0, 50.0])
-_bp_owes = [_bp_dp.hot_water_breach_cost(need, tank, _bp_p) for need, tank in (
+_bp_owes = [_bp_dc.hot_water_breach_cost(need, tank, _bp_p) for need, tank in (
     (_bp_due, _bp_late), (_bp_due, _bp_never), (np.asarray(_bp_due), _bp_late))]
 R.check("a plan pays for the disinfection cycle it misses, not for the way up to it", _bp_owes == [0.0, 14000.0, 14000.0], repr(_bp_owes))
 _bp_cy = _DspOpt(_DspTM(_DspTP(dhw_enabled=True, max_electrical_power=6.0)), _DspCfg())
@@ -7212,19 +7212,19 @@ R.check(
 # P09: hot_water_gaps owns the SHORTFALL_K dead band; dead_band=0.0 keeps raw gaps for _dhw_shortfall / combi callers.
 _bp_db_req = np.array([50.0, 0.05, 50.0, 45.0])
 _bp_db_tk = np.array([99.0, 49.96, 0.0, 49.94, 50.0])
-_bp_db_band = _bp_dp.hot_water_gaps(_bp_db_req, _bp_db_tk)
-_bp_db_raw = _bp_dp.hot_water_gaps(_bp_db_req, _bp_db_tk, dead_band=0.0)
+_bp_db_band = _bp_dc.hot_water_gaps(_bp_db_req, _bp_db_tk)
+_bp_db_raw = _bp_dc.hot_water_gaps(_bp_db_req, _bp_db_tk, dead_band=0.0)
 R.check(
     "hot_water_gaps applies SHORTFALL_K by default, keeps negative gaps, and dead_band=0.0 preserves raw gaps",
     _bp_db_band[0] == 0.0 and _bp_db_band[1] == 0.0 and abs(_bp_db_band[2] - 0.06) < 1e-9 and _bp_db_band[3] == -5.0
     and abs(_bp_db_raw[0] - 0.04) < 1e-9 and _bp_db_raw[1] == 0.05
-    and _bp_dp.hot_water_breach_cost([], [], np.array([])) == 0.0,
+    and _bp_dc.hot_water_breach_cost([], [], np.array([])) == 0.0,
     repr((_bp_db_band.tolist(), _bp_db_raw.tolist())),
 )
 
 # Both writers of dhw_floor_breach_c (_publish_breach_reports and plan_breach.publish_causes) share SHORTFALL_K.
 def _bp_cause_info(requirement, trajectory):
-    gaps = _bp_dp.hot_water_gaps(requirement, trajectory)
+    gaps = _bp_dc.hot_water_gaps(requirement, trajectory)
     res = SimpleNamespace(predictive_info={}, power_schedule=[1.0] * len(requirement), dhw_power_schedule=[0.0] * len(requirement))
     _dsp_om.plan_breach.publish_causes(res, None, gaps, _dsp_om.plan_breach.Limits(np.ones(len(requirement)), None, None, 3.0, None))
     return res.predictive_info
@@ -7291,7 +7291,7 @@ def _bp_derate_booked():
         except SystemExit:
             pass
     o, res = kept_opt["opt"], kept_opt["res"]
-    walk_cost = _bp_dp.hot_water_breach_cost(res._dhw_requirement, res.dhw_temp_trajectory, res.prices) * o.config.price_weight
+    walk_cost = _bp_dc.hot_water_breach_cost(res._dhw_requirement, res.dhw_temp_trajectory, res.prices) * o.config.price_weight
     ranked = [(p._ranked_dhw_breach_cost, p.dhw_breach_cost) for pair in seen_res for p in pair]
     return res.dhw_breach_cost, walk_cost, seen_arms[1].dhw_breach_cost, ranked
 
@@ -11172,7 +11172,7 @@ R.check("on a combi store heating keeps what hot water leaves the pump, and a ca
 _cbs_tk = np.array([99.0, 49.0, 49.98, 51.0])
 
 
-from heatpump_optimizer.dhw_planner import owed_gaps as _cbs_owed  # noqa: E402
+from heatpump_optimizer.dhw_charges import owed_gaps as _cbs_owed  # noqa: E402
 
 
 def _cbs_short(temps):
@@ -11232,7 +11232,6 @@ def _cbs_cycle_need(combi):
 
 
 _cbs_need = {combi: _cbs_cycle_need(combi) for combi in (True, False)}
-# Under R12 two-tank layered combi, store.limited is False (same as separate tank), so hold_steps is 0 while the cycle itself is owed.
 R.check("a due cycle on a two-tank combi store asks for no post-peak hold steps, same as a separate tank, while placing the cycle",
         _cbs_need[True] == (True, 0, 0) and _cbs_need[False] == (True, 0, 0), repr(_cbs_need))
 
@@ -11256,7 +11255,7 @@ def _cbs_full_breach(res, opt):
         draw_rates=opt.model.dhw_draw_rates((np.arange(n) * 0.25) % 24.0),
         dt_hours=0.25,
     )
-    return float(_bp_dp.hot_water_breach_cost(res._dhw_requirement, full, res.prices))
+    return float(_bp_dc.hot_water_breach_cost(res._dhw_requirement, full, res.prices))
 
 
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
@@ -11351,8 +11350,9 @@ def _cbs_worked(house, plain=False):
 _cbs_half = np.arange(48) / 4 % 12
 _cbs_dips = (250.0, 0.2, 0.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.5)
 _cbs_slow = _cbs_worked(_cbs_dips)
-R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps",
-        _cbs_slow[1]["solves"] == 1 and 0 < _cbs_slow[1]["builds"] < 12 and 0 < _cbs_slow[1]["steps"] < 10_000, repr(_cbs_slow[1]))
+# 2 500 of the steps are the last pass trying whole charges elsewhere (``dhw_charges.settle``); the other stages take 8 500, as before it.
+R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 12 000 tank steps",
+        _cbs_slow[1]["solves"] == 1 and 0 < _cbs_slow[1]["builds"] < 12 and 0 < _cbs_slow[1]["steps"] < 12_000, repr(_cbs_slow[1]))
 R.check("and that house's hot water stays served",
         _cbs_slow[0].dhw_breach_cost <= _cbs_full_breach(_cbs_slow[0], _cbs_slow[3]) + 1e-6,
         repr((_cbs_slow[0].dhw_breach_cost, _cbs_full_breach(_cbs_slow[0], _cbs_slow[3]), _cbs_slow[0].objective_value)))

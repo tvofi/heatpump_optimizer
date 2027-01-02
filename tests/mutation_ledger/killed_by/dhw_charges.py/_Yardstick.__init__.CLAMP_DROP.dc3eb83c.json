@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_Yardstick.__init__ CLAMP_DROP dc3eb83c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        self.need = np.minimum(np.asarray(limits[0], dtype=float), self.ceiling)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.need = (np.asarray(limits[0], dtype=float))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -63,8 +63,8 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, tank_shared
-from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
+from .dhw_charges import ChargeRuns, hot_water_breach_cost, hot_water_gaps, padded as _padded, planned_tank, room_kw, tank_shared
+from .dhw_planner import DhwPlanner
 from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
@@ -1225,7 +1225,7 @@ def _reference_cop(
     """The COP the reference's step prices its draw at, as the step does:
     behind a valve the tank is the flow temperature."""
     valved = mixing_valve.is_throttling(model.params.mixing_valve_mode)
-    return model.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if valved else None, humidity)
+    return float(model.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature if valved else None, humidity))
 
 
 def _thermostat_demand(

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:<module> CONST cc4590ef",
+  "killed_by": "tests/guard_pins.py",
+  "old": "_SAVING = 1e-4",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_SAVING = 0.0002e-4`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_changes BOOLOP f3a2cd15",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    idle = [k for k in np.argsort(prices, kind=\"stable\").tolist() if free[k] and not plan[k] > 0.0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`idle = [k for k in np.argsort(prices, kind=\"stable\").tolist() if free[k] or not plan[k] > 0.0]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

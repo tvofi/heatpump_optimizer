@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_settled CMP_BOUND 0fb843eb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        read = tank is not None and late <= CLOSE_GRACE.total_seconds()",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`read = tank is not None and late < CLOSE_GRACE.total_seconds()`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

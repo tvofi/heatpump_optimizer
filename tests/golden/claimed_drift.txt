@@ -937,4 +937,22 @@
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
+# R13-HOT-WATER-STEP (#5327, #5330, #5333): hot-water steps and the cost of them move; prices, weather and houses without hot water do not.
+away_setback  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
+building_preset  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
+capacity_tariff  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
+cop_scale_learned  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 7.3484 -> 6.9209, never dearer
+dhw_schedule_off  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 8.3506 -> 7.9831, never dearer
+external_heat_active  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 7.9215 -> 7.4940, never dearer
+extreme_prices  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 17.6584 -> 16.2784, never dearer
+horizon_48h  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 19.2692 -> 18.6467, never dearer
+legionella_due  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 8.8801 -> 8.4526, never dearer
+legionella_off  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.2102 -> 8.7827, never dearer
+mild_windy_rain  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 6.8519 -> 6.2294, never dearer
+negative_prices  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 0.9014 -> 0.7289, never dearer
+peak_masked  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
+start_above_band  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
+summer_dhw_only  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 0.7997 -> 0.5567, never dearer
+wide_band  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
+winter_single_dhw  # R13-HOT-WATER-STEP: the last pass over the hot-water plan drops or moves a charge at the dearest hour: hot water 9.1805 -> 8.7530, never dearer
 cool_rainy_summer  # R13-SEAM-SOLVE-RECORD: no first descent under a lifted supply ceiling; the same minimum by another path: cost 2.122852 -> 2.122849 (cheaper by 3.4e-6), objective equal to 1e-12, 0 K h under the floor at both ends

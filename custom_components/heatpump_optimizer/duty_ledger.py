@@ -7,7 +7,8 @@ water. Each step closes on one of :data:`VERDICTS`:
 * ``delivered``, ``space-instead``, ``dhw-instead`` or ``idle-instead``;
 * ``no-rise``: a measured run on a hot-water step, read as hot water or of
   unread kind, whose tank was read at both ends and rose less than
-  :data:`TANK_RISE_C`;
+  :data:`TANK_RISE_C`. The plan's own tank has to rise that much in the step,
+  and the real one to be flat still one step later (:func:`_judged`);
 * ``not-startable``: a hot-water step left idle on a tank at or above the
   pump's own start temperature, the step's target less ``dhw_hysteresis_entity``;
 * ``incomplete``: the passes did not cover the step (:data:`CLOSE_GRACE`);
@@ -20,6 +21,9 @@ water. Each step closes on one of :data:`VERDICTS`:
 hot water; a big draw can hide a tank rise. A row is closed when its step
 ends, so the step in which a long fault began keeps its own verdict.
 
+A closed row waits in ``held.closing`` until its verdict stands, and then joins
+``held.log``, the oldest first and one a pass, so a reader sees each.
+
 A closed row is plain JSON, kept on the arbiter's record across a restart
 (``arbiter_record``); :func:`restored_row` admits a stored one. Pure: a pass
 in, a row out.
@@ -29,10 +33,10 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable
 from datetime import datetime, timedelta, tzinfo
-from typing import Any
+from typing import Any, NamedTuple
 
 from .drift import stored_instant, utc_elapsed_seconds, utc_shift
-from .plan_step import PLAN_STEP_MINUTES, plan_step_start
+from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start
 
 #: A tank rise over one step that reads as hot water, K.
 TANK_RISE_C = 0.5
@@ -60,6 +64,13 @@ _KEPT = frozenset(("delivered", "frost-hold", "baseline"))
 
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class Closing(NamedTuple):
+    """A closed row that has not joined the log: until ``until`` its ``no-rise`` may still be a tank warmed late."""
+
+    row: dict[str, Any]
+    until: datetime | None = None
 
 
 def note_write(held: Any, at: datetime, slot: str, entity_id: str, value: Any, reason: str) -> None:
@@ -90,7 +101,7 @@ def dhw_evidence(served: str | None, climate: bool | None, mode_dhw: bool, reads
 def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool | None,
             dhw_mode: bool | None, dhw_echo: bool, start_below: Any, faulted: bool,
             frost: bool = False) -> dict[str, Any] | None:
-    """Fold this pass into the current step's row; the row it closed, or ``None``.
+    """Fold this pass into the current step's row; the closed row that joined the log in this pass, or ``None``.
 
     ``planned`` is re-frozen whenever a new plan is adopted inside the step.
     The cycle's re-solve can move a slot onto the current step, and the
@@ -106,11 +117,10 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
     held.last_duty = duty
     start = plan_step_start(now)
     tank = getattr(inp.state, "dhw_temperature", None)
-    row, closed = held.step, None
+    row = held.step
     if row is None or row["start"] != start:
         if row is not None:
-            closed = close(row, now, tank, held.writes)
-            held.log.append(closed)
+            held.closing.append(_judged(row, close(row, now, tank, held.writes)))
         held.step = row = {"start": start, "planned": duty, "plan": inp.plan, "tank": tank,
                            "measured": False, "ran": False, "dhw_mode": False, "dhw_read": False, "dhw_echo": False,
                            "faulted": False, "frost": False,
@@ -129,6 +139,48 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
     row["dhw_echo"] = row["dhw_echo"] or dhw_echo
     row["faulted"] = row["faulted"] or faulted
     row["frost"] = row["frost"] or frost
+    return _settled(held, now, tank)
+
+
+def _planned_rise(row: dict[str, Any]) -> float | None:
+    """How much the plan's own tank warms in the row's step, K; ``None`` with no plan curve over it."""
+    curve, at = getattr(row["plan"], "dhw_temp_trajectory", None), plan_step_index(row["plan"], row["start"])
+    return None if at is None or curve is None or at + 1 >= len(curve) else float(curve[at + 1]) - float(curve[at])
+
+
+def _judged(row: dict[str, Any], closed: dict[str, Any]) -> Closing:
+    """``closed`` with the verdict its plan allows. A tank the plan itself keeps flat is no sign against the pump, and
+    where it was to rise, a slow sensor or a charge begun late shows the heat in the next step: the row waits for that."""
+    rise = _planned_rise(row) if closed["verdict"] == "no-rise" else None
+    if rise is None:
+        return Closing(closed)
+    if rise < TANK_RISE_C:
+        return Closing(_as_run(closed))
+    return Closing(closed, utc_shift(row["start"], timedelta(minutes=2 * PLAN_STEP_MINUTES)))
+
+
+def _as_run(closed: dict[str, Any]) -> dict[str, Any]:
+    """A ``no-rise`` row whose flat tank says nothing: what the pump was read doing decides."""
+    if closed["actual"] is None:
+        return {**closed, "verdict": "unmeasured"}
+    return {**{k: v for k, v in closed.items() if k != "writes"}, "verdict": "delivered"}
+
+
+def _settled(held: Any, now: datetime, tank: Any) -> dict[str, Any] | None:
+    """The oldest closed row, moved to the log once its verdict stands on a pass that reads ``tank``; ``None`` until then."""
+    if not held.closing:
+        return None
+    closing: Closing = held.closing[0]
+    closed, until = closing
+    if until is not None:
+        late = utc_elapsed_seconds(now, until)
+        read = tank is not None and late <= CLOSE_GRACE.total_seconds()
+        if late > CLOSE_GRACE.total_seconds() or (read and float(tank) - float(closed["tank_open"]) >= TANK_RISE_C):
+            closed = _as_run(closed)
+        elif late < 0.0 or not read:
+            return None
+    held.closing.pop(0)
+    held.log.append(closed)
     return closed
 
 

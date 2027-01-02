@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_settled CMP_BOUND 885b8ed3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if late > CLOSE_GRACE.total_seconds() or (read and float(tank) - float(closed[\"tank_open\"]) >= TANK_RISE_C):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if late >= CLOSE_GRACE.total_seconds() or (read and float(tank) - float(closed[\"tank_open\"]) >= TANK_RISE_C):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

@@ -9023,7 +9023,7 @@ finally:
     for _bl_mod, _bl_name, _bl_fn in _bl_real:
         setattr(_bl_mod, _bl_name, _bl_fn)
 _bl_sites = {"_plan_dhw_min_cost", "_cycle_run_up", "_repair_dhw_floor", "_plan_dhw_cheapest_first",
-             "<genexpr>", "_clamp_dhw_to_capacity", "extend_dhw_temps", "_rise", "_to_ceiling"}
+             "<genexpr>", "_clamp_dhw_to_capacity", "dhw_charge_kw", "_rise", "_to_ceiling"}
 _bl_off = {site: sorted(v) for site, v in _bl_seen.items() if v != {2.0}}
 R.check(
     "every planner conversion, run-up, top-up, clamp, walk and committed charge is priced at both legs' level",
@@ -16209,6 +16209,7 @@ else:
     _cl_allowed_sp = {
         ("thermal_model.py", "dhw_draw_power"),
         ("thermal_model.py", "dhw_tank_setpoint"),
+        ("thermal_model.py", "dhw_step_target_c"),
         ("thermal_model.py", "apply_dhw_coil"),
         ("dhw_planner.py", "_dhw_planner_draws"),
         ("dhw_learning.py", "setpoint_sweep"),
@@ -16349,7 +16350,7 @@ for _clr_off, _clr_dt, _clr_dhwt in ((5.0, 1.0, 50.0), (0.0, 0.25, 54.5)):
     _clr_b1_m = _cl_tm.ThermalModel(_clr_b1_p)
     _clr_b1_s = _cl_tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, dhw_temperature=_clr_dhwt, buffer_tank_temperature=35.0)
     _clr_b1_w = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(1), dhw_alone=True)
-    _clr_b1_raw = _cl_tm.dhw_charge_kw(_clr_b1_m, _clr_dhwt, 4.0, 0.0, None, 4.0)
+    _clr_b1_raw = float(_cl_tm.dhw_heat_kw(_clr_b1_p, _clr_b1_m.marginal_cop(0.0, "dhw", _clr_dhwt), _clr_dhwt, 4.0, 4.0))
     _clr_b1_bnd = _cl_tm.outlet_bounded_kw(_clr_b1_p, _clr_b1_p.dhw_store, _clr_b1_raw, _clr_dhwt, _clr_dt)
     _clr_b1_on = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.array([4.0]), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
     _clr_b1_off = _clr_b1_m.simulate_trajectory_with_dhw(_clr_b1_s, np.zeros(1), np.zeros(1), _clr_b1_w, dt_hours=_clr_dt, dhw_draw_rates=np.zeros(1))
@@ -16736,7 +16737,7 @@ def _gwy_far_missed(hour, start_c, mean_c, sun, config, prices):
         prices=np.array(prices), outdoor_temps=mean_c + 4.0 * np.sin(clock / 12 * np.pi), wind_speeds=np.zeros(48),
         precipitation=np.zeros(48), solar_radiation=np.maximum(0.0, sun * np.sin((clock - 6) / 12 * np.pi)),
         start_time=datetime(2026, 1, 15, hour)))
-    return float(np.sum(np.maximum(_gwy_dp.owed_gaps(res._dhw_requirement, res.dhw_temp_trajectory), 0.0)))
+    return float(np.sum(np.maximum(_r12_dc.owed_gaps(res._dhw_requirement, res.dhw_temp_trajectory), 0.0)))
 
 
 def _gwy_walked(solve):
@@ -16884,10 +16885,11 @@ _gwy_steps = [0]
 _gwy_orig_step = _gwy_cap_m.simulate_dhw_step
 _gwy_cap_m.simulate_dhw_step = lambda *a, **k: (_gwy_steps.__setitem__(0, _gwy_steps[0] + 1), _gwy_orig_step(*a, **k))[1]
 _gwy_half = np.arange(48) / 4 % 12
-HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_minutes=15)).optimize(inputs=solve_inputs(
-    initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=50.0, buffer_tank_temperature=50.0),
-    prices=np.where((_gwy_half > 2) & (_gwy_half < 5), 0.4, 1.4), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
-    precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
+with mock.patch.object(_r12_dc, "settle", lambda _rule, plan, _free: plan):  # the last pass walks by rounds, not by gaps
+    HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_minutes=15)).optimize(inputs=solve_inputs(
+        initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=50.0, buffer_tank_temperature=50.0),
+        prices=np.where((_gwy_half > 2) & (_gwy_half < 5), 0.4, 1.4), outdoor_temps=np.zeros(48), wind_speeds=np.zeros(48),
+        precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
 R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
 

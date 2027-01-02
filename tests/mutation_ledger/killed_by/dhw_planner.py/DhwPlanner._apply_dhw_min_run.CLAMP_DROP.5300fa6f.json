@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 5300fa6f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                end = min(pos + _DHW_MIN_RUN_CHUNK, size)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`end = (pos + _DHW_MIN_RUN_CHUNK)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

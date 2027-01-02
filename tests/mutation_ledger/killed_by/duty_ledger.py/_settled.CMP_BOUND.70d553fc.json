@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_settled CMP_BOUND 70d553fc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        elif late < 0.0 or not read:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif late <= 0.0 or not read:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

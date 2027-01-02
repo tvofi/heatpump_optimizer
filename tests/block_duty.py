@@ -1779,6 +1779,56 @@ def hysteresis_checks() -> None:
           and ledger([(0, 45.3, True, 1.4), (12, 45.3, True, 1.4), (35, 45.3, False, 0.0)])[-1]["verdict"]
           == "incomplete")
 
+    # The plan's own tank decides whether a flat one says anything. A charge as large as the draw holds it level, and the
+    # heat of another may reach the sensor a step late: in both the pump did make hot water.
+    def planned_ledger(tanks, curve, until=45, held=None):
+        """Three steps from 21:30, hot water planned in the first two, a pass a minute reading ``tanks(minute)``."""
+        held = held or arb.ArbiterState()
+        plan = SimpleNamespace(timestamps=[t0 + timedelta(minutes=15 * k) for k in range(len(curve) - 1)], dhw_temp_trajectory=curve)
+        shown = []
+        for minute in range(until + 1):
+            inp = SimpleNamespace(state=SimpleNamespace(dhw_temperature=tanks(minute)), plan=plan)
+            row = duty_ledger.observe(held, inp, "dhw" if minute < 30 else None, t0 + timedelta(minutes=minute), ran=minute < 30,
+                                      dhw_mode=minute < 30, dhw_echo=False, start_below=None, faulted=False)
+            shown += [] if row is None else [(minute, row["verdict"])]
+        return held, shown
+
+    def rows(held):
+        return [(r["start"][11:16], r["verdict"]) for r in held.log]
+
+    rising = [45.0, 47.0, 49.0, 49.0]
+    check("a step the plan keeps flat is delivered when the pump ran it, at its own close: the tank was not to rise",
+          lambda: planned_ledger(lambda m: 45.0, [45.0, 45.3, 45.3, 45.0])[1][:2] == [(15, "delivered"), (30, "delivered")]
+          and "writes" not in planned_ledger(lambda m: 45.0, [45.0, 45.3, 45.3, 45.0])[0].log[0])
+    check("null control: a plan that carries no tank curve closes a flat step no-rise at once, as before",
+          lambda: planned_ledger(lambda m: 45.0, [45.0])[1][0] == (15, "no-rise"))
+    check("heat that reaches the sensor in the next step: the row waits for it and is delivered",
+          lambda: planned_ledger(lambda m: 45.0 if m < 18 else 47.0, rising)[1][0] == (18, "delivered"))
+    check("heat that never arrives: each step is named no-rise once its next step has ended, oldest first",
+          lambda: planned_ledger(lambda m: 45.0, rising, 46)[1][:2] == [(30, "no-rise"), (45, "no-rise")])
+    check("a rise of exactly TANK_RISE_C planned is one the tank owes",
+          lambda: planned_ledger(lambda m: 45.0, [45.0, 45.0 + duty_ledger.TANK_RISE_C, 47.0, 47.0])[1][0] == (30, "no-rise"))
+    check("rows that settle together join the log one a pass, in order, so a reader of its last row sees each",
+          lambda: planned_ledger(lambda m: 45.0, [45.0, 47.0, 47.0, 47.0], 46)[1][:3]
+          == [(30, "no-rise"), (31, "delivered"), (45, "baseline")])
+    check("no tank reading at the end of the wait: nothing was seen, so what the pump ran decides",
+          lambda: planned_ledger(lambda m: 45.0 if m < 20 else None, rising)[1][0] == (33, "delivered"))
+
+    def restarted():
+        """The stored rows of a ledger saved while its first row waits."""
+        held, _ = planned_ledger(lambda m: 45.0, rising, 20)
+        kept = []
+
+        class Store:
+            async def async_save(self, data):
+                kept.append(data)
+
+        asyncio.run(arb.arbiter_record.persist_record(held, Store(), SimpleNamespace))
+        return len(held.log), [r["verdict"] for r in kept[0]["log"]]
+
+    check("a record saved while a row waits holds the row: a restart then loses none",
+          lambda: restarted() == (0, ["no-rise"]))
+
     def unmetered(passes):
         held = arb.ArbiterState()
         for minute, tank in passes:
