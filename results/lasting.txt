@@ -1,0 +1,15 @@
+G warmest lived +1.51 {'page': 1.44, 'reference': 0.04, 'second': 1.5} kWh +0.1 of 10.8
+G cheapest lived -1.06 {'page': 1.36, 'reference': 0.01, 'second': -1.43} kWh +0.0 of 10.8
+A warmest lived +3.10 {'page': 3.45, 'reference': 0.3, 'second': 3.53} kWh +0.4 of 28.0
+A cheapest lived -3.45 {'page': -3.41, 'reference': -0.08, 'second': -3.67} kWh -0.1 of 28.0
+H warmest lived +4.02 {'page': 6.37, 'reference': 0.85, 'second': 4.6} kWh +0.7 of 62.4
+H cheapest lived -3.35 {'page': -4.45, 'reference': -0.77, 'second': -3.59} kWh -0.6 of 62.4
+C warmest lived -0.29 {'page': 2.77, 'reference': 0.56, 'second': 3.54} kWh +0.3 of 24.6
+C cheapest lived -4.29 {'page': -3.93, 'reference': -0.5, 'second': -1.26} kWh -0.3 of 24.6
+B warmest lived +2.38 {'page': 17.12, 'reference': 1.02, 'second': 3.51} kWh +0.9 of 72.3
+B cheapest lived -6.07 {'page': -20.78, 'reference': -0.57, 'second': -8.62} kWh -0.5 of 72.3
+D warmest lived +7.28 {'page': 19.09, 'reference': 1.25, 'second': 8.3} kWh +1.0 of 79.9
+D cheapest lived -9.72 {'page': -17.02, 'reference': -1.25, 'second': -11.09} kWh -1.0 of 79.9
+page error, % of the day: median 4.5 worst 75.4 wrong way 1
+reference error, % of the day: median 6.5 worst 45.7 wrong way 1
+second error, % of the day: median 1.2 worst 11.5 wrong way 0

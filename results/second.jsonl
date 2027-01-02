@@ -1,0 +1,50 @@
+{"house": "G 2z heat only, spring", "ask": "lowest +1", "day": 3.21, "first": 1.38, "second": 1.56, "lived": 1.43, "repeat": -0.03}
+{"house": "G 2z heat only, spring", "ask": "lowest -1", "day": 3.21, "first": -0.26, "second": -0.76, "lived": -0.73, "repeat": 0.0}
+{"house": "G 2z heat only, spring", "ask": "night +1", "day": 3.21, "first": 0.07, "second": 0.04, "lived": -0.01, "repeat": 0.01}
+{"house": "G 2z heat only, spring", "ask": "night -1", "day": 3.21, "first": 0.71, "second": 0.05, "lived": 0.12, "repeat": -0.0}
+{"house": "G 2z heat only, spring", "ask": "strict x3", "day": 3.21, "first": 1.24, "second": 1.46, "lived": 1.44, "repeat": 0.0}
+{"house": "G 2z heat only, spring", "ask": "strict /3", "day": 3.21, "first": -0.23, "second": -0.76, "lived": -0.74, "repeat": -0.0}
+{"house": "G 2z heat only, spring", "ask": "start cost 1", "day": 3.21, "first": 0.01, "second": -0.69, "lived": -0.72, "repeat": -0.0}
+{"house": "A 1z heat only, mild", "ask": "lowest +1", "day": 22.03, "first": 2.56, "second": 2.7, "lived": 3.98, "repeat": -0.04}
+{"house": "A 1z heat only, mild", "ask": "lowest -1", "day": 22.03, "first": -3.26, "second": -3.14, "lived": -2.66, "repeat": 0.0}
+{"house": "A 1z heat only, mild", "ask": "night +1", "day": 22.03, "first": 0.51, "second": 1.1, "lived": 0.47, "repeat": -0.0}
+{"house": "A 1z heat only, mild", "ask": "night -1", "day": 22.03, "first": -1.33, "second": -1.15, "lived": -0.73, "repeat": -0.0}
+{"house": "A 1z heat only, mild", "ask": "strict x3", "day": 22.03, "first": 1.72, "second": 2.03, "lived": 2.05, "repeat": -0.03}
+{"house": "A 1z heat only, mild", "ask": "strict /3", "day": 22.03, "first": -1.28, "second": -1.32, "lived": -1.09, "repeat": 0.0}
+{"house": "A 1z heat only, mild", "ask": "start cost 1", "day": 22.03, "first": -0.18, "second": 0.09, "lived": -0.12, "repeat": 0.0}
+{"house": "B 1z+water slab, cold", "ask": "lowest +1", "day": 94.11, "first": 16.83, "second": 5.95, "lived": 13.15, "repeat": 0.4}
+{"house": "B 1z+water slab, cold", "ask": "lowest -1", "day": 94.11, "first": -20.61, "second": -9.97, "lived": -3.52, "repeat": 0.56}
+{"house": "B 1z+water slab, cold", "ask": "night +1", "day": 94.11, "first": -0.76, "second": 3.92, "lived": 4.29, "repeat": 0.64}
+{"house": "B 1z+water slab, cold", "ask": "night -1", "day": 94.11, "first": -0.46, "second": 3.1, "lived": 5.85, "repeat": 0.57}
+{"house": "B 1z+water slab, cold", "ask": "strict x3", "day": 94.11, "first": 1.76, "second": -7.0, "lived": -5.81, "repeat": 0.56}
+{"house": "B 1z+water slab, cold", "ask": "strict /3", "day": 94.11, "first": -1.76, "second": 2.28, "lived": 3.5, "repeat": 0.53}
+{"house": "B 1z+water slab, cold", "ask": "start cost 1", "day": 94.11, "first": 0.79, "second": -0.78, "lived": 1.39, "repeat": 0.0}
+{"house": "B 1z+water slab, cold", "ask": "water need +5", "day": 94.11, "first": 4.7, "second": 3.29, "lived": 5.13, "repeat": -0.47}
+{"house": "B 1z+water slab, cold", "ask": "water top +5", "day": 94.11, "first": 3.26, "second": -1.36, "lived": 1.05, "repeat": 0.47}
+{"house": "H 1z+water, flat price", "ask": "lowest +1", "day": 73.43, "first": 8.67, "second": 6.12, "lived": 4.44, "repeat": 0.84}
+{"house": "H 1z+water, flat price", "ask": "lowest -1", "day": 73.43, "first": -6.29, "second": -8.6, "lived": -8.28, "repeat": -0.22}
+{"house": "H 1z+water, flat price", "ask": "night +1", "day": 73.43, "first": -0.95, "second": -2.9, "lived": -6.18, "repeat": 0.0}
+{"house": "H 1z+water, flat price", "ask": "night -1", "day": 73.43, "first": 0.58, "second": 4.11, "lived": -0.01, "repeat": -2.08}
+{"house": "H 1z+water, flat price", "ask": "strict x3", "day": 73.43, "first": 6.43, "second": 5.71, "lived": 4.61, "repeat": 0.15}
+{"house": "H 1z+water, flat price", "ask": "strict /3", "day": 73.43, "first": -1.02, "second": -3.87, "lived": -2.25, "repeat": 0.66}
+{"house": "H 1z+water, flat price", "ask": "start cost 1", "day": 73.43, "first": 0.29, "second": 2.17, "lived": -1.65, "repeat": -0.14}
+{"house": "H 1z+water, flat price", "ask": "water need +5", "day": 73.43, "first": 1.1, "second": 0.53, "lived": -0.21, "repeat": 0.0}
+{"house": "H 1z+water, flat price", "ask": "water top +5", "day": 73.43, "first": 1.79, "second": 2.52, "lived": 1.1, "repeat": 0.45}
+{"house": "C 1z+water light, cold dear", "ask": "lowest +1", "day": 52.72, "first": 3.47, "second": 17.25, "lived": 13.32, "repeat": -0.17}
+{"house": "C 1z+water light, cold dear", "ask": "lowest -1", "day": 52.72, "first": -3.79, "second": -3.11, "lived": -9.49, "repeat": -0.74}
+{"house": "C 1z+water light, cold dear", "ask": "night +1", "day": 52.72, "first": 0.11, "second": -0.21, "lived": -4.68, "repeat": -0.11}
+{"house": "C 1z+water light, cold dear", "ask": "night -1", "day": 52.72, "first": 0.57, "second": 7.84, "lived": 4.47, "repeat": -0.12}
+{"house": "C 1z+water light, cold dear", "ask": "strict x3", "day": 52.72, "first": 2.26, "second": 6.98, "lived": 4.39, "repeat": -0.09}
+{"house": "C 1z+water light, cold dear", "ask": "strict /3", "day": 52.72, "first": -1.74, "second": -1.93, "lived": -6.2, "repeat": -0.4}
+{"house": "C 1z+water light, cold dear", "ask": "start cost 1", "day": 52.72, "first": 2.46, "second": 3.55, "lived": -0.83, "repeat": -0.04}
+{"house": "C 1z+water light, cold dear", "ask": "water need +5", "day": 52.72, "first": 9.78, "second": 12.93, "lived": 5.95, "repeat": -0.13}
+{"house": "C 1z+water light, cold dear", "ask": "water top +5", "day": 52.72, "first": -2.0, "second": -0.03, "lived": -5.0, "repeat": -0.03}
+{"house": "D 2z+water, cold", "ask": "lowest +1", "day": 110.78, "first": 20.71, "second": 9.73, "lived": 8.37, "repeat": -0.84}
+{"house": "D 2z+water, cold", "ask": "lowest -1", "day": 110.78, "first": -17.05, "second": -17.22, "lived": -17.04, "repeat": -0.67}
+{"house": "D 2z+water, cold", "ask": "night +1", "day": 110.78, "first": 0.6, "second": -0.48, "lived": -1.14, "repeat": -0.88}
+{"house": "D 2z+water, cold", "ask": "night -1", "day": 110.78, "first": 1.4, "second": 2.6, "lived": 1.53, "repeat": -0.7}
+{"house": "D 2z+water, cold", "ask": "strict x3", "day": 110.78, "first": 4.11, "second": 2.56, "lived": 1.56, "repeat": -0.88}
+{"house": "D 2z+water, cold", "ask": "strict /3", "day": 110.78, "first": -1.16, "second": -2.15, "lived": -1.58, "repeat": -0.99}
+{"house": "D 2z+water, cold", "ask": "start cost 1", "day": 110.78, "first": 2.67, "second": 0.09, "lived": 2.66, "repeat": -2.07}
+{"house": "D 2z+water, cold", "ask": "water need +5", "day": 110.78, "first": 4.45, "second": 3.4, "lived": 3.4, "repeat": -0.83}
+{"house": "D 2z+water, cold", "ask": "water top +5", "day": 110.78, "first": 4.27, "second": 1.59, "lived": 2.26, "repeat": -0.87}
