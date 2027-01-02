@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_carry_slabs CLAMP_DROP d76f0291",
+  "killed_by": "tests/features_model.py",
+  "old": "                    if lr._draw_kw is not None else min(sp.configured_loss_kw_per_k * s.house_loss_scale * max(0.0, rooms[k] - s.outdoor_c), float(lr.scales[k]) * draws[k][1]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`if lr._draw_kw is not None else (sp.configured_loss_kw_per_k * s.house_loss_scale * max(0.0, rooms[k] - s.outdoor_c)))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
