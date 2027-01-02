@@ -19,8 +19,8 @@ RESULT capped_less_heat: kWh, the most any house's emitters gave less over the c
 RESULT seen_nudge: houses that move when the slab transfer and the losses are one part in 1e12 larger;
 0 would mean the comparison sees nothing.
 
-RESULT time_<house>_<source>: with --time alone: processor time of one simulate_step, after over before, each the least of
-12 walks in each of 5 processes that take turns; on a busy machine it says nothing. thread_factor, with it: the most processor time any process took over its one thread's.
+RESULT time_<house>_<source>_<step|batch>: with --time alone: processor time of one simulate_step, and of 12 schedules of
+48 steps run as a batch, after over before, each the least of 12 walks in each of 5 processes that take turns; on a busy machine it says nothing. thread_factor, with it: the most processor time any process took over its one thread's.
 
 Command:
   python3 dev/audit/harnesses/r13_step_kernel_equal.py --before <tree at the base> [--after <tree>] [--time]
@@ -169,10 +169,11 @@ TIMED = ("1 floor one none 500 l e0", "1 floor one smart_read 500 l e0", "2 floo
 def clock(rows):
     """One line of JSON: the least microseconds a step took, by house and source."""
     import time
+    import numpy as np
     sys.path[:0] = [str(Path.cwd() / part) for part in ("tests/hastub", "tests", "custom_components")]
     from heatpump_optimizer import valve_store as vs
-    from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
-    least = {}
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalState, WeatherSeries
+    power, least = np.random.default_rng(1).uniform(0, 4, (12, 48)), {}
     for name, evidence, config in rows:
         if name not in TIMED:
             continue
@@ -180,13 +181,19 @@ def clock(rows):
         for label, source in (("alone", None), ("capped", vs.SourceStep(1.0, None, 5.0))):
             if source is not None and "none" in name:
                 continue
-            took = []
+            series = None if source is None else vs.SecondSource(capacity_kw=np.full(48, source.capacity_kw), design_spread_k=5.0)
+            weather = WeatherSeries(outdoor_temps=np.full(48, -3.0), second_source=series)
+            took, batches = [], []
             for _ in range(12):
                 state, begun = ThermalState(), time.process_time()
                 for i in range(400):
                     state = model.simulate_step(state, 1.0 + i % 3, -3.0, 2.0, 0.0, 50.0, 0.25, source=source)
                 took.append((time.process_time() - begun) / 400 * 1e6)
-            least[f"{name}_{label}"] = min(took)
+                begun = time.process_time()
+                for _ in range(4):
+                    model.simulate_trajectory_batch(ThermalState(), power, weather, dt_hours=0.25)
+                batches.append((time.process_time() - begun) / 4 * 1e6)
+            least.update({f"{name}_{label}_step": min(took), f"{name}_{label}_batch": min(batches)})
     print(json.dumps([least, time.process_time() / time.thread_time()]), flush=True)
 
 
@@ -199,7 +206,7 @@ def timed(before, after):
             threads = max(threads, factor)
             for key, took in walks.items():
                 least[tree][key] = min(took, least[tree].get(key, took))
-    assert least[before].keys() == least[after].keys() and len(least[after]) == 8
+    assert least[before].keys() == least[after].keys() and len(least[after]) == 16
     for key, took in least[after].items():
         print(f"RESULT time_{key.replace(' ', '_')}={took / least[before][key]:.3f} ratio ({least[before][key]:.1f} -> {took:.1f} us)")
     print(f"RESULT thread_factor={threads:.3f}")

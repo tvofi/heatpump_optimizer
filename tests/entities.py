@@ -4917,7 +4917,7 @@ _P2_CENSUSES = {
         "#4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty"),
     # D2-s1-01 (#5114): a step and its batch twin are one law, to the last bit.
     "one_zone_step_parity": (
-        "tests/features_model.py",
+        "tests/features_surface.py",
         "a one-zone house stepped ends on the floats of the same schedule run whole"),
 }
 

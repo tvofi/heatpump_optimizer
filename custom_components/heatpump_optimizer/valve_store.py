@@ -239,8 +239,10 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, hous
     law refuses (``optimizer._with_continuation``)."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
-    ua, circuits = valve_ua(p), zone_circuits(p)  # by circuit: radiators beside a floor heat the air, not the slab
-    sure = min(ua, float((circuits.masses / np.maximum(cast(np.ndarray, circuits.share) * dt_hours, 1e-6)).min()))
+    ua, own = valve_ua(p), house_emitters(p)  # by circuit: radiators beside a floor heat the air, not the slab
+    fed = zip(own.masses, [c.share for c in own.circuits]) if not p.nzone_active else zip(
+        (zones := zone_arrays(p.zones)).c_node.tolist(), zones.emitter_share.tolist())
+    sure = min(ua, *[mass / max(share * dt_hours, 1e-6) for mass, share in fed])
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
@@ -560,7 +562,7 @@ def _lift_substeps(dt_hours: float, c_buf: float, capacity_kw: Any) -> int:
 
 def _prep_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, source: SourceStep, design_dt_k: float,
-) -> tuple[Any, list[tuple[Any, Any, Any, Any, Any]], bool]:
+) -> tuple[Any, list[tuple[Any, Any, Any, Any, Any]], bool, list[bool]]:
     """Precompute circuit lift geometry invariant across substeps."""
     lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
     spread = source.design_spread_k / design_dt_k
@@ -570,7 +572,7 @@ def _prep_lift(
          np.where(pos, q / safe_sp, 0.0))
         for q, z in circuits
     ]
-    return lift_c, prep, bool(np.any(np.isfinite(source.capacity_kw)))
+    return lift_c, prep, math.isfinite(source.capacity_kw), [bool(np.all(pos)) for _, _, pos, _, _ in prep]
 
 
 def _step_series_lift(
@@ -615,7 +617,7 @@ def _step_series_lift(
 def series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
     bound: Callable[[Any], Any] | None, source: SourceStep, design_dt_k: float,
-    *, _prep: tuple[Any, list[tuple[Any, Any, Any, Any, Any]], bool] | None = None,
+    *, _prep: tuple[Any, list[tuple[Any, Any, Any, Any, Any]], bool, list[bool]] | None = None,
 ) -> tuple[list[Any], list[Any]]:
     """Each emitter circuit's heat split between the store and the source:
     ``(store kW per circuit, source kW per circuit)``, floats or batch arrays
@@ -625,17 +627,13 @@ def series_lift(
     source's heat. A source whose capacity is less serves the circuits first, and only
     what it has beyond them warms the tank (#5254).
     """
-    lift_c, prep, capped = _prep if _prep is not None else _prep_lift(circuits, flow_c, source, design_dt_k)
+    lift_c, prep, capped, lifts = _prep if _prep is not None else _prep_lift(circuits, flow_c, source, design_dt_k)
     t_cl = np.minimum(tank_c, lift_c)
-    stores = [np.where(pos, (t_cl - ret) / safe_sp, 1.0) * q for q, ret, pos, safe_sp, _ in prep]
+    stores = [(t_cl - ret) / safe_sp * q if every else np.where(pos, (t_cl - ret) / safe_sp, 1.0) * q for (q, ret, pos, safe_sp, _), every in zip(prep, lifts)]
     sources = [q - st for (q, *_), st in zip(prep, stores)]
     if capped:
         total_kw = circuit_total(sources)
-        clip = np.where(
-            total_kw > source.capacity_kw,
-            source.capacity_kw / np.where(total_kw > 0.0, total_kw, 1.0),
-            1.0,
-        )
+        clip = source.capacity_kw / np.maximum(total_kw, max(source.capacity_kw, 1e-9))  # a source of 0 kW is off
         sources = [src * clip for src in sources]
         stores = [np.maximum(st, np.minimum(0.0, q - src)) for (q, *_), st, src in zip(prep, stores, sources)]
     return (_cap_store(stores, bound) if bound is not None else stores), sources
@@ -650,18 +648,22 @@ def _at_one_water(
     tank's, and at least what the tank alone gives (#5254). Each keeps its ``unaided_kw``; what is beyond that goes to those the
     common water still heats, on the straight line between their node and the curve."""
     lifted = cast(np.ndarray, got.source)
+    if len(asked) == 1:  # one circuit has all of it
+        return got._replace(stores=np.where(behind, np.maximum(got.stores, unaided_kw - lifted), got.stores))
     source = sum_circuits(lifted)
     heat = np.maximum(sum_circuits(got.stores) + source, sum_circuits(unaided_kw))
-    excess = flow_c - node
-    line = asked / np.where(excess > 0.0, excess, 1.0)  # kW/K; 0 where the curve's own water heats nothing
+    line = asked / np.where((excess := flow_c - node) > 0.0, excess, 1.0)  # kW/K; 0 where the curve's own water heats nothing
     given, drawing = unaided_kw, np.ones_like(unaided_kw, dtype=bool)
     for _ in range(len(asked)):  # each round leaves out those the water heats less than the tank alone did
         open_kw_k = sum_circuits(held := np.where(drawing, line, 0.0))
         water_c = (heat - sum_circuits(np.where(drawing, 0.0, unaided_kw) - held * node)) / np.where(open_kw_k > 0.0, open_kw_k, 1.0)
-        drawing &= (at_water := line * (water_c - node)) > unaided_kw
-        given = np.where(drawing, at_water, unaided_kw)
-    part = source / np.where(heat > 0.0, heat, 1.0)
-    return got._replace(stores=np.where(behind, given * (1.0 - part), got.stores), source=np.where(behind, given * part, lifted))
+        still = drawing & ((at_water := line * (water_c - node)) > unaided_kw)
+        given = np.where(still, at_water, unaided_kw)
+        if not (still ^ drawing).any():
+            break
+        drawing = still
+    brought = given * (source / np.where(heat > 0.0, heat, 1.0))
+    return got._replace(stores=np.where(behind, given - brought, got.stores), source=np.where(behind, brought, lifted))
 
 
 def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
@@ -1180,12 +1182,12 @@ def nzone_valve_delivery(
             list(zip(asked, node)), flow_set, T_buf, floor_temp, charge, loss, circuits.c_buf, dt_hours,
             source, p.emitter_design_delta_t_floored,
         )
-        got = ZoneDelivery(np.stack(stores), np.stack(sources))
+        got = ZoneDelivery(np.array(stores), np.array(sources))
         behind = circuit_total(stores) + circuit_total(sources) < circuit_total(asked) * (1.0 - 1e-9)
-        if not math.isfinite(source.capacity_kw) or not np.any(behind):  # the curve is the most any source or tank gives
+        if not math.isfinite(source.capacity_kw) or not behind.any():  # the curve is the most any source or tank gives
             return got
         unaided = nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores
-        return _at_one_water(got, np.stack(asked), node, flow_set, unaided, behind)
+        return _at_one_water(got, np.array(asked), node, flow_set, unaided, behind)
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
