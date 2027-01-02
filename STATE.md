@@ -1,2 +1,3 @@
-# State, 01:10Z
-Trial tree: 13 branches merged on c30f79a4c50, order and heads in RESULT.md. Next: the seven heads that moved meanwhile (assistant removal 56c7f9fb1bb, calendar and small e177f008878, blueprints 19f5c554da2, entities 7318f3cec6b, honest saving 13a949ad933, message path dbbcc4af959, settings table 62509fb9bc8) and the card house's first code 76c4a1b8331; drift claims; the same sentence in two ways; the suites on the sum.
+# State
+
+Ended. The joined tree with every resolution and the same text as RESULT.md (POC.md there): `handoff-wip/r13-trial-surface`. RESOLUTIONS.patch here is of the first thirteen merges only; its first RESULT.md said that no check catches the setup drawing published twice, which was wrong.
