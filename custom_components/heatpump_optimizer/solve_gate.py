@@ -518,7 +518,8 @@ def give_way() -> None:
 
 async def until_asked[T](gate: SolveGate, solve: Awaitable[T]) -> T | None:
     """``solve``'s result, or None where another ask ended it (``give_way``). Its own fault and the caller's own cancel are raised."""
-    job = gate.yielding = asyncio.ensure_future(solve)
+    job = asyncio.ensure_future(solve)
+    gate.yielding = job
     try:
         return await job
     except asyncio.CancelledError:

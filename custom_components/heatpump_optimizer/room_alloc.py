@@ -60,7 +60,6 @@ MARGIN = 0.01
 SETPOINT_STEP_K = 0.5
 #: How far a ceiling, and a node's start, is moved to see what it changes, kelvin.
 _CEILING_PROBE_K, _NODE_PROBE_K = 1e-3, 0.05
-_DESCENT = {"maxiter": 60, "ftol": 1e-6}
 #: The pause after a run that failed, hours: doubled by each one more in a row, and at most the second.
 _PAUSE_H, _LONGEST_PAUSE_H = 1, 24
 
@@ -110,13 +109,15 @@ def _least_cost_ceilings(day: Day, heat: np.ndarray, start: np.ndarray) -> np.nd
         probes[(row, *place)] = _CEILING_PROBE_K
     at = tuple(np.array(places).T)
 
-    def slope(free: np.ndarray) -> tuple[float, np.ndarray]:
+    def slope(free: np.ndarray[tuple[int], np.dtype[np.float64]]) -> tuple[float, np.ndarray[tuple[int], np.dtype[np.float64]]]:
         setpoints = found.copy()
         setpoints[at] = free
         costs = day.scores(heat, setpoints + probes)
         return float(costs[0]), (costs[1:] - costs[0]) / _CEILING_PROBE_K
 
-    best = minimize(slope, start[at], jac=True, method="L-BFGS-B", bounds=list(zip(low[at], high[at])), options=_DESCENT).x
+    x0: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(start[at], dtype=float)
+    bounds: list[tuple[float, float]] = [(float(lo), float(hi)) for lo, hi in zip(low[at], high[at])]
+    best = minimize(slope, x0, jac=True, method="L-BFGS-B", bounds=bounds, options={"maxiter": 60, "ftol": 1e-6}).x
     out = found.copy()
     out[at] = np.minimum(np.ceil(best / SETPOINT_STEP_K - 1e-9) * SETPOINT_STEP_K, high[at])
     return out
@@ -243,7 +244,7 @@ class Day:
             raise RuntimeError(f"the room plan's pump solve {status}")
         return heat, objective
 
-    def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray:
+    def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
         """The objective of ``heat`` under each of ``setpoints``, ``[B, blocks, K]``."""
         rows = np.broadcast_to(heat, (len(setpoints), len(heat)))
         return np.asarray(self.opt._solve_objectives(self.under(setpoints))[2](rows, self.hot_water, self.opt._space_avail))

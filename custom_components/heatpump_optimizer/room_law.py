@@ -61,14 +61,14 @@ class RoomLaw(NamedTuple):
     whose ceilings may be lifted for it.
     """
 
-    ceilings: np.ndarray
+    ceilings: np.ndarray[tuple[int, ...], np.dtype[np.float64]]
     uas: np.ndarray
     flow: np.ndarray
     ours: np.ndarray
 
-    def at(self, step: int, rows: np.ndarray) -> np.ndarray:
+    def at(self, step: int, rows: np.ndarray[tuple[int], np.dtype[np.intp]]) -> np.ndarray[tuple[int, ...], np.dtype[np.float64]]:
         """The setpoints at ``step`` for the schedules ``rows``, ``[K, b]``."""
-        return self.ceilings[step][:, None] if self.ceilings.ndim == 2 else self.ceilings[rows, step].T
+        return self.ceilings[step, :, None] if self.ceilings.ndim == 2 else self.ceilings[rows, [step]].T
 
     @property
     def apart(self) -> np.ndarray | None:
@@ -76,7 +76,7 @@ class RoomLaw(NamedTuple):
         return None if self.ceilings.ndim == 2 else self.ceilings.reshape(len(self.ceilings), -1)
 
 
-def _opened(setpoints: np.ndarray, air: np.ndarray) -> np.ndarray:
+def _opened(setpoints: np.ndarray[tuple[int, ...], np.dtype[np.float64]], air: np.ndarray[tuple[int, ...], np.dtype[np.float64]]) -> np.ndarray[tuple[int, ...], np.dtype[np.float64]]:
     return np.minimum(np.maximum((setpoints - air) / BAND_K + 0.5, 0.0), 1.0)
 
 
