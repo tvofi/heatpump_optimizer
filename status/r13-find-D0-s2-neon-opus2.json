@@ -1,6 +1,23 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "49be656a02",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D0-s2-neon"
+  ],
+  "note": "D0.M4-M6 1200/1200 (all 400 48h winter cells + 100 24h flat + 100 48h flat controls, 0 errors); merged with remote 954c6fea07",
+  "checks": [
+    {
+      "cmd": "inline aggregation & validation of results/*.jsonl (600 rows)",
+      "rc": 0,
+      "last_line": "Updated REPORT.json successfully"
+    },
+    {
+      "cmd": "rg host path check",
+      "rc": 0,
+      "last_line": "CLEAN"
+    }
+  ],
+  "not_run": [],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T23:32:20Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-02T10:09:23Z"
 }
