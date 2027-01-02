@@ -56,6 +56,7 @@ import golden as _r11ar_golden  # noqa: E402
 from heatpump_optimizer.const import MODE_AUTO as _R11AR_AUTO, MODE_OFF as _R11AR_OFF  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _R11arCoord  # noqa: E402
 from heatpump_optimizer.inputs import InputReader as _r11ar_Reader  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _r11ar_arb  # noqa: E402
 import heatpump_optimizer.optimizer as _hsr_om  # noqa: E402
 from heatpump_optimizer.thermal_model import (  # noqa: E402
     MIN_RUNNING_DRAW_KW as _HSR_RUNS_AT,
@@ -892,6 +893,7 @@ async def _r11ar_cycle(c, minute, post=False):
     action publishes), frequency, valve, circulation pump; ``post`` adds the disinfection follower."""
     _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
     c._last_optimization = _R11AR_T0 + timedelta(minutes=minute)  # a fresh plan
+    _r11ar_arb.stamp_step(_r11ar_arb.state_for(c), _r11ar_dt.now())  # the action handed in is this step's, as the cycle's own cut stamps it
     await c._apply_action()
     await c.async_publish_current_action(reason="scheduled_update")  # the step tail's publish (it left _apply_action)
     await c._command_frequency()

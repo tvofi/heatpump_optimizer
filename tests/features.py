@@ -65857,8 +65857,8 @@ R.check(
     "an experiment's zero step and a missing plan never write hot water only",
     all(
         ("select", "select_option", "DHW (Hot Water)") not in c.writes()
-        and ("number", "set_value", 48.0) in c.writes()
-        for c in (_pa_sysid, _pa_noplan)
+        and ("number", "set_value", tank) in c.writes()  # no switch here: the idle step gates the tank (#5186)
+        for c, tank in ((_pa_sysid, 40.0), (_pa_noplan, 48.0))
     ),
     f"{_pa_sysid.writes()} / {_pa_noplan.writes()}",
 )
@@ -66041,7 +66041,7 @@ R.check(
     "R10-HOTFIX-BOOST-FLOW-CEILING: on an idle plan and a band-top plan a boost writes the entity's "
     "maximum, 60; null control: with no boost a band-top step writes the heating flow, 55, and an idle "
     "one the gate, 25",
-    _pa_bl_idle == {None: [25], "channel": [60], "mode": [60]}
+    _pa_bl_idle == {None: [40, 25], "channel": [60], "mode": [60]}  # 40: the tank's gate, with no switch (#5186)
     and _pa_bl_top == {None: [55], "channel": [60], "mode": [60]},
     f"{_pa_bl_idle=} {_pa_bl_top=}",
 )
@@ -68355,7 +68355,7 @@ R.check(
 )
 _pa_mbs = _PaCoord(_PA_MODBUS, duties="s")
 _pa_mbs._thermal_params = _r9f12_tp(
-    dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0
+    dhw_enabled=True, dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0
 )
 _pa_settled(_pa_mbs, 1)
 _p8_sp.evaluate(_pa_mbs, lambda pump: _pa.dhw_gated(_pa_mbs, pump))
@@ -68403,7 +68403,7 @@ _pa_settled(_pa_idle_d, 89)
 _pa_run(_pa_idle_d, 91)
 R.check(
     "below the plan's room temperature the hot-water-only lease keeps counting across idle steps",
-    _pa_idle_d.writes() == [("select", "select_option", "Heating + DHW"), ("number", "set_value", 35.0)],
+    _pa_idle_d.writes() == [("select", "select_option", "Heating + DHW"), ("number", "set_value", 48.0), ("number", "set_value", 35.0)],
     f"{_pa_idle_d.writes()}",
 )
 
@@ -68828,7 +68828,7 @@ _pa_wire = Coord(_pa_wire_hass, _StoreFakeEntry(data={
     "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
     "heat_pump_mode_entity": "select.pump_mode", "dhw_setpoint_entity": "number.dhw_set",
     "space_setpoint_entity": "number.water_set", "space_setpoint_unit": "flow",
-    "pump_duty_mode": "control",
+    "pump_duty_mode": "control", "dhw_enabled": True,
 }, entry_id="pa_wire"))
 _pa_wire_t0 = dt_util.now().replace(second=0, microsecond=0) - timedelta(minutes=1)
 _pa_wire._optimization_result = _PaNS(
