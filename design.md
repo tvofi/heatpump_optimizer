@@ -48,3 +48,61 @@ Rules the code keeps:
 **Save**: the press opens a note with the privacy sentence, the day's text in a box to copy, and "Download". The box is there because Home Assistant's app on iOS ignores such a download.
 
 **Removed**: `fetchChunk`, `absorb`, `prune`, `overlays`, `HISTORY_FIELDS`, `pastOfPlan`, `stepValue`, `historyPath`, `isoOf`, `HISTORY_CHUNK_MS`, and the entity list but for the indoor reading.
+
+## 3. Measured on the prototype
+
+| what | measured |
+|---|---|
+| two days' totals against the ledger's running ones: ten kinds of house, intervals of 10, 30 and 120 min | largest difference 0.0001 kWh and 0.0001 in cost |
+| clock changes | 100 rows for 25 hours, 92 for 23, each instant once and in order |
+| three hours missing | twelve empty rows, "21 of 24 hours", no run drawn across |
+| a day before the record, a day to come | no row, every total empty, no zero |
+| yesterday's replay on the Savings tab against the day, same 24 hours | 29.057 and 29.0574: one figure. The replay counts from its promise's start, the day from midnight, so on a real page the spans differ and each says its own |
+| one answer | 46 KB as rows, 2.4 KB packed as Home Assistant sends it; 1.8 ms of processor time on the test server |
+| the card file | 270 lines shorter with one language, about 190 with six |
+
+## 4. Kinds of house
+
+| house | what the page shows |
+|---|---|
+| power meter / none | measured energy / the energy asked for, and the totals say so |
+| running state known / not | the minutes run / what was asked |
+| no hot water; no tank sensor | no hot-water row or total; power without a tank curve |
+| two floors; one lower sensor missing | both curves; that curve is absent |
+| zone groups, room list | a curve a zone from `custom_components/heatpump_optimizer/room_history.py`; the house curve is the list's mean |
+| buffer tank | no curve, as on the plan; its temperature is in the saved text |
+| wood stove, second heat source | the pump's own energy only, as the record has it; the warmth shows in the temperatures |
+| mixing valve read, written or none | no difference: the record holds no valve fact |
+| Off, Away | the mode says so; a run is drawn only if the compressor ran |
+| no source of irradiance | no sun curve. The settled sample holds 0 there, so the record takes the published reading, which is empty |
+| intervals from 10 to 120 min | one reading an interval |
+| two pumps | the card asks with its own entry; when it cannot tell which, it shows no day |
+| recorder off | a past where there was none |
+
+**Null control.** Nothing pressed: the folded card and every other page have the same markup, the Plan page differs by the bar alone, and nothing is asked. No solver input moves, so no golden does.
+
+## 5. Privacy, and what a home sees on updating
+
+The answer goes to signed-in users, who can read the same sensors' history in Home Assistant today. It goes into no attribute, diagnostics, debug bundle, assistant brief or log line, so the record's rule holds.
+The saved text is made only on a press and after the sentence: "The file tells when the heat pump ran and when hot water was used, so it can show when someone was at home. Read it before you share it."
+The record ships two releases earlier, so a home that follows the releases opens the page on a full two weeks. One that skips them reads "Nothing has been recorded yet" and sees the past grow; until two days have passed, panning back shows less than today.
+
+## 6. Refused, and why
+
+- **Keep the recorder beside the record.** One quarter would have two figures: the recorder's commanded draw, whole on one circuit and without a reason, and the record's settled energy, split, priced and explained. It also keeps 450 lines.
+- **Columns in the answer** (8 KB): the card would need the row builder a second time. **A sensor attribute**: stored and sent every cycle for a page opened now and then. **An address to download from**: a second door to the same facts.
+- **The reader on the coordinator**: `coord_footprint` has no room, and nothing there needs it.
+- **Saying that a run was not asked for.** A quarter keeps the action that held it longest, so a run that starts five minutes before a quarter ends would be accused.
+- **Guessing why of the past.** "Likely because" weighs the hours the plan saw; the record has only what was decided. An exact code is shown, else nothing.
+- **Counting starts from `on`.** The start counter owns that number, and seconds a quarter cannot give it.
+
+## 7. Evidence plan, by file
+
+Failing first. `tests/features_surface.py` (the record's own tests are there): the day against the ledger in each kind of house; 92, 96 and 100 quarters; a hole; the open quarter left out; `readings` at 10 to 120 min; no zero for nothing known; zone curves; the plan's row memo untouched.
+`tests/entities.py`: `get_day` open to every user, two entries, an unknown entry refused as elsewhere, the service counts. `tests/card_rig.mjs`: one `dayApi` in place of `historyApi`, `historyFixture`, `realisticHistory`. `tests/card.mjs`: the 69 checks of the pan on the new source; the bar, its arrows and focus; empty, refused and two-pump answers; the saved text equal to the answer; no plan today; six languages.
+`tests/card_browser.mjs`: the bar at 320 px, arrows of 44 px. `tests/card_drift.mjs`: its history states on `dayApi`; claim the large Plan page in `tests/golden/card_claimed_drift.txt`.
+Mutants to kill: `ring.last` in or out, `q - 1` in `readings`, `<` at `through`, `known_h` from rows instead of energy, `first` against the day's start.
+
+**Commits.** (1) failing tests; (2) the `sun` column (one row in `day_record.py`, one name in `custom_components/heatpump_optimizer/store_schema.py`, old files load) and `look_back.py`; (3) `get_day`; (4) `HistorySource` on the record, the recorder path out; (5) bar, totals, saving, six languages; (6) zone curves; (7) `docs/dashboard-card.md`, `docs/configuration.md`, `docs/architecture.md`, `README.md`, release note, figures.
+**Hot files.** The plan names the card and `services.py`. Also needed, please order this group there: `strings.json` with its translations, `services.yaml`, `icons.json`, `const.py`, `day_record.py`, `store_schema.py`, `coordinator.py` (one method, one argument), `plan_rows.py`, `tests/features_surface.py`.
+**Carries.** R13-WHAT-IF-PAGE: `DayBar.window()` is the one place that sets the Plan page's window. R13-FIRST-HOUR and R13-FAMILY-VIEW: the bar is one string, left out of a simple view by not drawing it. R13-NZONE-*: a zone's curve follows its `group_id`.
