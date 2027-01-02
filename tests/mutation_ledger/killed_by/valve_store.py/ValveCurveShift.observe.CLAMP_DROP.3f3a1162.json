@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CLAMP_DROP 3f3a1162",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        gap = max(0.0, tank - outlet)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`gap = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
