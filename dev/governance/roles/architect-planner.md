@@ -15,11 +15,10 @@ and tripwires at the round's fork SHA (`tools/audit/archscore/`);
 history; the owner's dimension briefs; the cards and roster groups open at P3's
 start (`check_scopes.py --round <N> --open-cards`).
 
-**Method:** ATAM scenarios, fitness functions, a Mikado prerequisite graph, ADRs, a C4 component view.
-
 1. **Draw the component view** at the fork SHA from the code, not last round's
    view: the owning seams (one owner per concern) and the calls between them.
-   A seam or a fact with two owners is a finding.
+   A seam or a fact with two owners is a finding; for a fact (`CLAUDE.md`, one
+   source of truth) a group plans the copy away, naming the owner kept.
 2. **Write the quality scenarios**, two or three per quality the owner's briefs
    name, marking the sensitivity and tradeoff points touched.
 3. **Triage every verified finding** as keep, merge (same root at one seam),

@@ -13,7 +13,8 @@ merges. Time box: 1 h of seat time for L, 2 h for XL.
 2. **Name the owning seam**: the module that owns the change and the modules
    that call it, by `fixer.md` step 17's rules and `tests/seam_map.json`. A change
    that needs two owners is a design finding: report and stop, never split the
-   concern.
+   concern. Name the owner of every new fact and how each reader gets it
+   (`CLAUDE.md`, one source of truth).
 3. **Write the shape**: the interfaces that change (signatures, payload keys,
    entity attributes), the data flow before and after, and the invariants the
    change keeps, with a sequence diagram where the flow spans modules.
@@ -29,8 +30,8 @@ merges. Time box: 1 h of seat time for L, 2 h for XL.
    class checks over its seam (`bugclasses.json`) run on that call. A
    feature's sites are the D12 setups it touches (`enumerate.py d12-cells`:
    buffer, extra heat, mixing valve, DHW/diverter, each optional sensor present
-   and absent), a matrix row each with its behaviour, and the null
-   control: unconfigured keys behave exactly as before (tvofi 2026-12-04).
+   and absent), a matrix row each with its behaviour, and
+   `fixer.md` step 17's null control.
 6. **Plan the evidence, by file**: `fixer.md` steps 2–4's failing test,
    finder's harness, null control, moving goldens with their claim file, and
    the mutation proof's target lines.

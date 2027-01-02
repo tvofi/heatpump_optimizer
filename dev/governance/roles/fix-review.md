@@ -9,7 +9,7 @@ Before handoff, prep vs merge base only (steps 2, 12 govern after). Publish via
 case-insensitively. Line 1: `Fix review: merge <head40>` or `Fix review: blocked
 <head40> <class>: <reason>`, then `bus-nonce: <nonce>`, then `Seat: <hash>` from `python3 -I tools/ci/seats.py me`
 (no id: no line, and say so; a helper another session started: `Seat: <hash> helper`; restated at a new head: `Carried from <sha40>` instead). You never merge main into the head.
-**Block only on code, tests and harness, and a false sentence in user text (step 19)** (C5): paperwork (a stale body, a carry route, a figure, a root-cause answer) is a `Note: <class>: <text>` line under `merge`; one on `custom_components/` blocks. `bus.sh post` refuses `merge` at a red.
+**Block only on code, tests and harness, a false sentence in user text (step 19) and a second copy (step 15)** (C5): paperwork (a stale body, a carry route, a figure, a root-cause answer) is a `Note: <class>: <text>` line under `merge`; one on `custom_components/` blocks. `bus.sh post` refuses `merge` at a red.
 Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: between rounds, never mid-review, by ~150 k tokens.
 
 1. Re-run the mutation proof: delete the production line(s) the PR names,
@@ -24,7 +24,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
 4. Compare the claim files with the drift: run `env_drift.py --all`
    (`card_drift.mjs` for a card) against the merge base; every
    moved fixture is claimed and every claim moved.
-5. Check `VERSION`, the manifest version and the notes heading are untouched.
+5. Check `CLAUDE.md` rule 4 is kept.
 6. Attack other configurations the harness accepts: topologies, price profiles,
    zero-evidence install, `fixer.md` 17's D12 matrix vs `D12.md` (reached row
    absent/untested: `blocked <sha> class-open: axis d12 unenumerated (e.g. <row>)`).
@@ -53,7 +53,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     exception is `blocked <sha> carry-missing: own-group`.
 11. **A red check owes an answer** (`defect-root-cause.md`'s owed-reds set). Read
     `get_check_runs` / `check-runs` API, never one-run-per-check. An unanswered owed red is a
-    `Note:` (never a block, C5): root-cause-detectable (cheaper detector existed; name it),
+    `Note:`: root-cause-detectable (cheaper detector existed; name it),
     `root-cause-unrecorded` (check is cheapest), or `root-cause-unanswered`. Route old
     `blocked <sha> root-cause-detectable: <check>`. Naming `UNDER-SCOPED` / `INHERITED CLAIMS`
     answers them (`ci-autofix.md`). Check the trigger was answered, not the answer.
@@ -84,9 +84,8 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     that code; the verdict names path and risk. Other deltas never widen it.
     A head whose own diff moved under you is `blocked <sha> head-moved: measured <sha>, head is <other>`.
 
-13. **Confirm a conflict before you block** (`DIRTY`: `claim-files.md`):
-    `git merge-tree --write-tree origin/main <head>`; a non-zero exit names
-    conflicting paths. Block only on one, never on a head behind main that
+13. **Confirm a conflict before you block**, by `claim-files.md`'s
+    command. Block only on one, never on a head behind main that
     merges cleanly. A conflict off the two claim files is yours.
 
     **Read a claim conflict by its `MERGE-CLAIM` marker** (`orchestrator.md` 6); name a
@@ -105,6 +104,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     hunt one it missed: one that truly improves the code is `metric-gamed` too.
 15. **Judge `fixer.md` step 17 on added lines**: a breach, or a departure
     from the architect or approved design note, is `blocked <sha> architecture-unsound: <how>`.
+    So is a new second copy (`CLAUDE.md`), code or policy text: `<how>` names both places.
 16. **A new refusal on an actuator write names its release.** Where the diff
     adds a path skipping a write the plan demands (a hold, a latch, a refusal
     returning before the service call), the body names what ends it on a valid

@@ -141,8 +141,8 @@ opener, never a fresh implementer.
 
 When both sides carry real content, **union rather than take a side**, and prove
 it: reconstruct both parents and read the merged result back for each side's
-clauses. Run `git merge-tree --write-tree origin/main HEAD`
-before believing any conflict is real (`DIRTY`: `claim-files.md`). A claim
+clauses. Run `claim-files.md`'s command
+before believing any conflict is real. A claim
 file's verdict is the `MERGE-CLAIM` marker, `resolved` or `refused` and the path, in that
 command's stderr (once per conflicting claim file, if installed), never paths or
 wording: `resolved` settles that file, a non-zero exit beside it is another
@@ -163,11 +163,15 @@ conflict after the handoff is merged, never re-cut (`fixer.md` step 6).
 restoring it leaves a production file broken in its worktree. Check
 `git status --porcelain` when you stop one, and restore or report.
 
-## 8. Fix it; if you cannot, verify it independently; only then file it
+## 8. Before you file an issue
 
-`CLAUDE.md`'s fallback chain binds you (**if the two disagree, `CLAUDE.md` is the rule**).
+`CLAUDE.md`'s fallback chain binds you.
 
 ## 9. The record, and the one living handover
+
+**State each fact once** (`CLAUDE.md`, one source of truth): a brief, a record
+or a status links the owner of a date, a count or a state, or a tool renders it
+from there; one you find typed a second time, you delete.
 
 `delivery-status-tracking.mdc`, at **each merge**: `postmerge.py`'s #3394 line and roster `resume`,
 no per-PR row; resolve verdict paperwork notes at merge. For any group
@@ -255,9 +259,8 @@ than bypassing it, add new helpers only with a stated reason and `--self-test`,
 render sweeps with `sweep_render.py`, update briefs/seats when an instrument
 merges, and seed stateful ledgers (`cloud_relay.sh`, tick ledger) before running.
 
-Two things are the owner's, and both are `CLAUDE.md`'s: a **structural budget
-raise**, confirmed before the push; and **policy**, this file included, approved
-before merging — so open the pull request and surface it.
+Two things are the owner's, as `CLAUDE.md` states them: a **structural budget
+raise**, and **policy**, this file included.
 
 ## 14. What you may not do
 

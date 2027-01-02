@@ -21,8 +21,9 @@ tie-break).
 Given that: a sentence stays only if it carries a **measurement**, **the rule or
 control behind one** (`fixer.md` step 8), a **decision and why**, a **constraint
 on someone downstream**, or a **refusal and what refused it** — **and is the
-only place in the artifact that carries it**. Everything else is cut, not
-shortened: restating the ask, narrating the route, summarising your own diff,
+only place in the artifact that carries it**. A fact another
+file owns is a pointer (`CLAUDE.md`). Everything else is cut, not shortened:
+restating the ask, narrating the route, summarising your own diff,
 preamble, and any adjective whose deletion changes no fact. A **measurement**
 names its instrument — a metric, a cap, `--budgets` — never the figure it
 prints. Where the corpus is not in the tree and its window still open, the
@@ -43,8 +44,7 @@ no second copy. Decisions and the measurement behind them, corrections to the
 record, traps, owed work. It is updated **in the record pull request that
 follows its merges**, riding the per-merge record obligation in
 `delivery-status-tracking.md`, whose cost is that pull request, and its
-`updated-for:` names the newest merge the text reflects. It links to the
-Delivery-status table rather than restating it.
+`updated-for:` names the newest merge the text reflects.
 
 **Volatile state goes on #3394** — which seats are running, which branches are
 unpushed, what a resumer does next. Free to post at any moment, and it survives

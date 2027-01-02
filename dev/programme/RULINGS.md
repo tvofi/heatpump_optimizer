@@ -573,10 +573,9 @@ the lead's session; no second copy.
   "There is already some functionality like this in the card that might need to
   be aligned with this, so we dont create two sources of truth"
 - 2026-12-31 (one source of truth, on four proposals, given here in the
-  orchestrator's wording: a rule in `dev/governance/roles/fixer.md` step 17; a
-  wider step 8 in `dev/governance/dimensions/D7.md` and step 1 in
-  `dev/governance/roles/architect-planner.md`; a test that compares the card
-  with the Python code; no new score metric; all three changes still to be merged):
+  orchestrator's wording; the three text changes are policy now, `CLAUDE.md`
+  first; still to be merged: a test that compares the card with the Python code;
+  no new score metric):
   "Agree all 4"
 - 2026-12-31 (the board; adds to the entries on owed work under Priority): "The
   rule is, you should always act on all new board lines, record their

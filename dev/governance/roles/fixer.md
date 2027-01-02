@@ -99,8 +99,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
    the PR (`docs/decisions/0011-app-authored-identity.md`).
 
    **The handoff freezes the branch.** Until then, merge `origin/main` (never
-   rebase) only when `git merge-tree --write-tree origin/main HEAD` reports a
-   conflict or the head is `DIRTY`. A delta re-applied to
+   rebase) only when `claim-files.md`'s command reports a conflict or the head is `DIRTY`. A delta re-applied to
    a branch cut from an older base is diffed line by line against its
    sibling's head, or a stale copy reverts it (#2368). After it, the head is
    the reviewer's measuring surface and **only the orchestrator, the merge-main
@@ -231,8 +230,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
     - the existing mechanism, never a parallel one: entity descriptions,
       repairs, diagnostics, translations, the store's versioned migration;
     - the smallest public surface, testable without HA;
-    - one place decides each fact, rule, default, ranking or text; the rest read
-      it, or a named check compares them on every run;
+    - one source of truth (`CLAUDE.md`): before adding a fact, find its owner
+      and extend that; remove the second copy your change meets, or name it in
+      the body with what keeps it;
     - `tests/structure.py` and `tools/audit/archscore/score.py --diff` not
       regressed, or the raise path below where only it lands the better
       architecture; a production diff also takes sound score gains in code it
@@ -269,8 +269,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
 simplification, removed duplication, deleted dead code or spent prose,
 never a step-17 shape. Re-record where the tree genuinely improved. **Raise only
 where the raise is the only option that truly improves the code** (`--record --allow-regression="<reason>"`, that
-reason in the **commit** message: `main`'s history keeps a commit message and
-never a pull-request body — decision 0010, true under either merge method).
+reason in the **commit** message: decision 0010).
 
 **Ask which class the budget you fear is even measured on.** Some rows come from
 the single class named by `COORDINATOR_CLASS_NAME`, the rest from every parsed

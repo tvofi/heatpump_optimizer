@@ -3,8 +3,7 @@
 A process, tooling or instrument proposal passes this gate before building
 (decision 0015); a required countermeasure (root cause, red-check carry,
 finding fix) keeps its route. **Once per round**: one opus seat, medium effort,
-triages them; ACCEPTs are built before the round closes. Instrument
-ones go to phase 12b (`dev/audit/README.md`). Check rulings against code.
+triages them (phase 12b, `dev/audit/README.md`). Check rulings against code.
 
 **By instrument**: one ruling per instrument named; its third change in a round
 is ruled retire, simplify, redesign (`designer.md`) or leave, never a patch;
@@ -15,10 +14,10 @@ L8's friction families are an input; under the kill criterion
 time; tokens (model x effort x runs); API calls; standing CPU (Pi-class, CI
 runners); complexity (lines, new files, checks, hot files, review rounds);
 maintenance; induced work. A countermeasure takes `root-cause.md` section 5's
-rungs in order. Even or marginal: REJECT; unmeasured: DEFER, never ACCEPT.
+rungs in order; a list or a check beside a copy that can go (`CLAUDE.md`, one
+source of truth): REJECT. Even or marginal: REJECT; unmeasured: DEFER, never ACCEPT.
 Blocking no production merge: LOG, bar the exemption in `ratchet-budgets.md`.
-An exemption ACCEPT (over 20% on a `ratchet-budgets.md` measure) says so; its
-PR records it.
+An exemption ACCEPT (over 20% on a `ratchet-budgets.md` measure) says so.
 
 **Machinery.** A planned machinery group, or a non-production CI lane or seat,
 stays only on a measured gain of at least 10% on them. Repair of such code

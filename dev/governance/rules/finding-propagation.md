@@ -49,11 +49,11 @@ role contract under `dev/governance/roles/`, `CLAUDE.md`.
 
 ## Where it goes
 
-- **Constrains one stage** → that stage's brief. **A stage's brief lives in two
-  places, and both must receive it**: a live group's `brief` string in its
-  roster, the round's under `dev/programme/rosters/` or a web-fix-wave
-  `groupsFile` under `.claude/workflows/`, which the next session reads; and
-  any out-of-tree brief file a running session hands its seats.
+- **Constrains one stage** → that stage's brief, which has one owner
+  (`CLAUDE.md`): a live group's `brief` string in its roster, the round's under
+  `dev/programme/rosters/` or a web-fix-wave `groupsFile` under
+  `.claude/workflows/`. An out-of-tree brief a running session hands its seats
+  points there; its seat is told of the change, not handed a second text.
 - **Constrains every seat** → the **role contract** it belongs to under
   `dev/governance/roles/` (`fixer.md`, `fix-review.md`, `judge.md`), **once**:
   every seat of that role reads it. Copied into each brief it goes stale
@@ -76,7 +76,7 @@ role contract under `dev/governance/roles/`, `CLAUDE.md`.
   carry file under the branch above. This rule's other destinations are stages
   not yet started, so a running stage's seam has none (#1345's fifth seam).
 
-**While two copies disagree, the newer one is right and the other is the bug.**
+**Where two copies disagree, the newer one is right and the other is deleted.**
 Say which is which in the carry.
 
 ## Enforcement

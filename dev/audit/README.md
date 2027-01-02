@@ -83,10 +83,9 @@ copied here):
   freeze, the over-20% improvement exemption and machinery vs production slots
   (`DEFAULT_CAPS` in `tools/plan/replan.py`, `PRODUCTION_SLOTS` in
   `tools/audit/seat/pr_cap.py`, checked by `pr_cap.py dispatch-gate --machinery`).
-- **Architecture score and non-regression baseline**: the round target in
-  `architect-planner.md` is a floor, not a cap; a seat aims at sounder code and
-  is never credited for dS alone (`tools/audit/archscore/score.py`, `fixer.md`
-  step 17, `fix-review.md` step 14). Baseline flow and review instruments are
+- **Architecture score and non-regression baseline**: `architect-planner.md`
+  (the round target), `tools/audit/archscore/score.py`, `fixer.md`
+  step 17, `fix-review.md` step 14. Baseline flow and review instruments are
   `tools/audit/seat/flow_metrics.py` and `tools/audit/seat/review_strength.py`.
 - **Pointers only** (read the home directly):
   - generality matrix and no-worse rule: `dev/governance/dimensions/D12.md`,
@@ -169,6 +168,9 @@ without reading the finding, so it has to carry everything:
   Perturb in memory (`mock.patch.object`, an attribute swap); an on-disk edit
   goes in a worktree of its own, never a tree another run imports from — the
   gate lease serialises gate runs, not an import (round 8 judge note 3).
+  It imports every default, limit and list from the tree or runs its
+  enumerator, never types one in, bar what `CLAUDE.md`, one source of truth,
+  says is no copy.
   A RESULT computed from constants — `2·n+1` from the bounds shape,
   without hooking `simulate_step` — is voided by the judge.
 

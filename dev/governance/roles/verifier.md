@@ -22,9 +22,9 @@ finding:
    golden check but fails `env_drift.py --all` is not a suite gap — CI runs
    `--all`); is the aggregate a grid artefact (drop cells, re-aggregate); is
    the null control missing or failing;
-   is the path reachable in real Home Assistant or only through the test stub
-   (`FakeHass` serialises the executor and closes coroutines; real HA does
-   not); do effect and reach, read from `COMMON.md` step 7, give this severity.
+   is the path reachable in real Home Assistant or only through the test stub;
+   for a second copy, drive both places yourself, and refute what `CLAUDE.md`
+   says is not one; do effect and reach, read from `COMMON.md` step 7, give this severity.
 4. **For any test-gap claim**, name the single-line production mutation that
    the suite fails to notice and the *file* it lives in. If the only killing
    mutation is in a test file, the test measures itself and the gap stands.

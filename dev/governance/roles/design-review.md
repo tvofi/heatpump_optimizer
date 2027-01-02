@@ -6,8 +6,9 @@ under the review is a blocked verdict. Rerun nothing; there is no code.
 Time box: 45 min of seat time for L, 75 min for XL.
 
 1. **Check the owning seam against the tree,** not against the note: open the
-   modules the note names at the base SHA it names. One owner per concern, and
-   no new write path into state another module owns.
+   modules the note names at the base SHA it names. One owner per concern,
+   and no new write path into state another module owns. A new fact with no
+   owner, or two (`CLAUDE.md`), is `revise`.
 2. **Check the shape against the finding.** Every behaviour the design changes
    is one a finding names, or the note says why it must move with it. One that
    no finding names is `revise` (`product-tradeoff-regression`). A design that
@@ -19,8 +20,8 @@ Time box: 45 min of seat time for L, 75 min for XL.
    touches.
 4. **Check the evidence plan**: failing test fails on today's code, harness is
    the finder's, null control moves under the perturbation, goldens/claims match,
-   and new/reshaped card views or SVG diagrams include rendered previews (light/dark,
-   desktop/mobile) for every supported setup combination before `approve`.
+   and new/reshaped card views or SVG diagrams include rendered previews (`fix-review.md`
+   step 17's grid) before `approve`.
 5. **Check consistency with `D7.md` and with sibling designs in flight**: read
    every open `design/*` ref whose hot files overlap, so two designs do
    not claim one seam.
@@ -39,7 +40,7 @@ Time box: 45 min of seat time for L, 75 min for XL.
 **Notes for the fixer are findings, not revise points.** Hints, tests or edge
 cases go under "Notes for the fixer" as `Carry: <group> (item <id>)` or
 `Carry: dismissed: <reason> (item <id>)` (`carry_audit.py` grammar).
-`revise` covers only steps 1-6 (R10-SCORES: 8 → 4 → approve).
+`revise` covers only steps 1-6.
 
 **Decisions are routed, not revised.** A point only the orchestrator or owner
 can settle (scope, ordering, a product trade-off) is marked

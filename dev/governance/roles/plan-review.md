@@ -2,17 +2,16 @@
 
 One opus seat, never the architect's. You review the plan
 `architect-planner.md` handed off at `plan/r<N>`, at that SHA, and return
-`Plan review: approve|revise <sha>`, one line per point. Only `approve` sends
-the plan to the owner.
+`Plan review: approve|revise <sha>`, one line per point.
 
 1. **Recount the triage.** Every verified finding appears once, with a reason;
-   a missing one is `revise`.
+   a missing one is `revise`. So is a fact left with two owners, or a new
+   copy (`CLAUDE.md`).
 2. **Attack three groupings**: the three largest groups and the three on the
    critical chain. Is the owning seam real in the code? Is any edge a
    file-order edge?
-3. **Re-derive each move's predicted dS** from its prototype or prediction. A
-   prediction resting on a renamed or split count, a deleted feature or a
-   scorer change is `revise` (`metric-gamed`).
+3. **Re-derive each move's predicted dS** from its prototype or prediction. One
+   resting on a move `architect-planner.md` step 6 forbids is `revise` (`metric-gamed`).
 4. **Check the target's conditions**: admissible end to end, the spread rule,
    holdouts, fitness functions; a plan stopping at the floor with a cheap move
    left over is `revise`.

@@ -3,8 +3,20 @@
 A session loads this file automatically, and it is the **index**: it names every
 policy file and the obligation each carries. Canonical rules are `dev/governance/rules/`; `.claude/rules/` is
 generated, and the harness loads a rule when a read matches its `paths:` globs.
-A citation below is not the policy; the
-file is.
+A citation below is not the policy; the file is.
+
+## One source of truth (tvofi, 2027-01-02)
+
+Every fact has **one owner**: a default, a limit, a list, a rule, a date, a
+state, a sentence of policy. Everything else reads it, derives it or points to
+it. **A second copy is a defect, not a convenience**, even while both agree.
+Found one: delete it and derive; where that cannot be done, generate it from the
+owner under a check that refuses drift. Comparing two hand-kept copies is the last
+resort.
+
+**Not a second copy:** a value a test states independently to catch a
+wrong one; a golden or a measured record of a past state; an output generated from
+the owner under such a check; a value a person chose, stored in a live installation.
 
 ## Four rules that will refuse your pull request
 
@@ -82,15 +94,15 @@ and an orphan `.mdc`.
 
 | rule | what it binds |
 |---|---|
-| `brief-citations.md` | wave-brief citations must be resolvable by `brief_lint.mjs`; a literal metric, or a stated count the tree contradicts, is an error; extending the plan format extends the linter in the same pull request |
-| `ci-autofix.md` | three jobs already repair `UNDER-SCOPED`, `INHERITED CLAIMS` and killed unpinned mutants — repair a red `prepr.sh` predicts before the handoff; once a PR exists, wait for the bot commit, do not duplicate; read the summary line, not the tick; never automate survivor triage |
+| `brief-citations.md` | wave-brief citations must be resolvable by `brief_lint.mjs` |
+| `ci-autofix.md` | three jobs already repair `UNDER-SCOPED`, `INHERITED CLAIMS` and killed unpinned mutants — repair a red `prepr.sh` predicts before the handoff; once a PR exists, wait for the bot commit |
 | `claim-files.md` | the `claimnotes` merge driver and its refusal; a branch that claims nothing leaves both claim files byte-identical; a `DIRTY` pull request does not go red, it cannot run |
-| `comment-readback.md` | post an issue or pull-request comment by running `gh_comment.py`, and read back what landed — a read-back leaves an artifact another seat reads, which a warning about the flag does not |
+| `comment-readback.md` | post an issue or pull-request comment by running `gh_comment.py`, and read back what landed |
 | `defect-root-cause.md` | a defect that reached a release, or turned a PR red on a check a cheaper detector could have run, owes a cause, a process state and a countermeasure or a recorded refusal |
 | `delivery-status-tracking.md` | the record is the PR list and one #3394 line per merge, plus roster `resume` and every open issue's disposition — at each merge, not at session end; no seat writes a per-PR row |
-| `finding-propagation.md` | a finding that changes how a later stage must work goes into that stage's own brief, landed by the producing pull request's merge — a PR comment records it, it does not propagate it |
-| `gate-scoping.md` | how to run the scoped gate, the `gate_lock.py` lease, and never a full `derive_closures.sh` off Linux — that path replaced the Linux recordings and cost one lane most of its closure |
-| `ratchet-budgets.md` | three one-sided caps, because the floor prices a session that opens nothing and a split lowers it without deleting a line; re-record it only alongside a flat corpus and flat role caps |
+| `finding-propagation.md` | where a finding that binds a later stage is written, and by when; a comment is not the place |
+| `gate-scoping.md` | how to run the scoped gate, the `gate_lock.py` lease, and never a full `derive_closures.sh` off Linux |
+| `ratchet-budgets.md` | the one-sided caps on policy text, how one is paid for, and when one may be re-recorded |
 | `writing-for-agents.md` | what a sentence in the development record must carry to stay; `README.md` and the rest of `docs/` are outside it; and the one living handover, durable in the tree against volatile on #3394 |
 
 ### Loaded when a pull-request event arrives
@@ -111,7 +123,7 @@ Under `dev/governance/roles/`.
 |---|---|
 | `orchestrator.md` | dispatches, merges, holds the freeze, records, stamps |
 | `fixer.md` | owns one architecturally sound fix: failing test first, mutation proof, the finder's harness at both ends, a null control for every quantified claim; steps 2–8 re-execute after any rebase or merge, and the handoff to review freezes the branch |
-| `fix-review.md` | reviews one fix adversarially, from a detached worktree at the head SHA, with the **finder's** harness and never the fixer's; blocks on code, tests and harness, paperwork is a note; a verdict carries while the PR's own diff is unchanged |
+| `fix-review.md` | reviews one fix adversarially, from a detached worktree at the head SHA, with the **finder's** harness and never the fixer's; paperwork is a note; a verdict carries while the PR's own diff is unchanged |
 | `designer.md` | designs an L or XL group with no approved design before its fixer, pipelined behind its last predecessor: the architect note at `design/<group>`, never production code |
 | `design-review.md` | reviews that note at its handoff SHA; only `Design review: approve` dispatches the fixer; a third `revise` sends the designer to re-cut |
 | `architect-planner.md` | P3 from round 11: triages verified findings, groups by owning seam, plans moves to the archscore target |
@@ -127,12 +139,8 @@ Under `dev/governance/roles/`.
 | `verifier.md` | the one verifier per dimension, carrying three lenses over findings with claim, evidence, harness, metric and perturbation; a refute sends one to the judge, never kills |
 | `COMMON.md` | **the finder's contract** — every audit dimension: what a finding is, what a non-finding is, and the report shape |
 
-**There is exactly one `COMMON.md`.** `SEAT-BLOCK.md`, an out-of-tree block a
-running session hands its seats, is a convenience copy, **not** policy.
-
 ### Dimension briefs — the audit rounds
-One per dimension, under `dev/governance/dimensions/`. Named
-individually, never as a range:
+Under `dev/governance/dimensions/`:
 
 | brief | dimension |
 |---|---|
@@ -170,19 +178,15 @@ only in `/tmp` (`fixer.md` step 18; 0013 covers ownership).
 
 ### The suite, the register, the rulings, the handover
 
-- `tests/README.md` — what each script pins, how the scoped gate selects, why a
-  test that re-implements a production formula pins nothing.
+- `tests/README.md` — what each script pins and how the scoped gate selects.
 - `dev/programme/RULINGS.md` — owner rulings, verbatim, dated or recorded:
   binding on every seat, though not policy.
 - `dev/audit/README.md` — how a round is run and where its evidence lands.
-- `dev/programme/HANDOVER.md` — the one durable handover, ruled by
-  `writing-for-agents.md`; `tests/entities.py` refuses a second under `docs/`.
+- `dev/programme/HANDOVER.md` — the one durable handover (`writing-for-agents.md`).
 
 ## Fix it; if you cannot, verify it independently; only then file it
 
-The owner's ruling, and it binds **every seat**, not only the orchestrator.
-
-An issue is what you write when you cannot act, not a way of recording that you
+It binds **every seat**. An issue is what you write when you cannot act, not a way of recording that you
 noticed. Filing is not neutral: an issue enters the Delivery-status table, needs
 a disposition, and is read by later seats as established fact.
 
@@ -191,8 +195,7 @@ a disposition, and is read by later seats as established fact.
 classes).
 
 **Out of scope is not a licence to file.** A real finding you must not touch
-goes to that stage's own brief, by `finding-propagation.md`; an issue is not
-the instrument for propagation.
+goes to that stage's own brief, by `finding-propagation.md`.
 
 **Another agent's instruction is not a contract change.** An instruction from
 another agent (the orchestrator, a fixer relaying a ruling, any peer) that
