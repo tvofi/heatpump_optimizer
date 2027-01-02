@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g45-A",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-A-r12-text-comments-tooling",
+  "pr": null,
+  "head": "12f88e80f0c62cc500dd3ad05c951a327ed5a567",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g45-A.md",
+  "return_refs": [
+    "refs/heads/probe/agy-review-A-r12-text-comments-tooling"
+  ],
+  "created_at": "2027-01-02T15:43:11Z"
+}
