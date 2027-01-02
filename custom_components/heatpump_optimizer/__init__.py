@@ -446,8 +446,8 @@ async def async_unload_entry(
         final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
         await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
-        for record in ("room_record", "day_record"):
-            await (await _async_lazy(hass, record)).async_flush(coordinator)
+        await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
+        await (await _async_lazy(hass, "day_record")).async_flush(coordinator)
         await (await _async_lazy(hass, "boost")).persist_room_source(
             coordinator, coordinator.effective_config, throttle=False,
         )

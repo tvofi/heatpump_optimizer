@@ -2761,7 +2761,7 @@ def _osb_coord(extra={}):
     coord = _osb_cm.HeatPumpOptimizerCoordinator(hass, _OsbEntry(data={
         **_OSB_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}))
     coord._prices = [{"starts_at": (_OSB_T0 + _osb_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)} for h in range(24)]
-    coord._ctx.publish(coord, _osb_cm.replace(_osb_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    coord._ctx = _osb_cm._ctx_of(coord).publish(room_temperature=21.0, outdoor_temperature=-5.0)
     return coord
 
 

@@ -15398,12 +15398,12 @@ _card_ids |= {
 def _card_reads_off(ids, opt_in):
     """The entities of ``ids`` off by default in every house, but for those the card offers a row to turn on.
 
-    One whose default follows the house (a property: hot water, a probe, a valve) is on where the card can show it.
+    One its class leaves on and a gate shuts (hot water, a probe, a valve) is on where the card can show it.
     """
     return sorted(
         eid for eid in ids
         if eid in _ord_by_id and not _ord_default_on(_ord_by_id[eid])
-        and not isinstance(inspect.getattr_static(type(_ord_by_id[eid]), "entity_registry_enabled_default", None), property)
+        and not getattr(_ord_by_id[eid], "_attr_entity_registry_enabled_default", True)
         and f'"{eid.removeprefix("sensor.heat_pump_optimizer")}"' not in opt_in
     )
 
