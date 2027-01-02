@@ -119,8 +119,11 @@ def opens_day(day: str, last_day: str) -> bool:
 #: ``LEAD_BUCKETS``. A house moves slowly, so a badly wrong heat loss is a small
 #: error an hour on (D15-s2-05); a day on, the forecast's error joins it
 #: (``dev/audit/harnesses/r13_learner_laws.py --drift``). The long one is read
-#: where the plan decides the heat, and on a day with enough of them.
+#: where the plan decides the heat. There the short one can prove the model wrong,
+#: and never right: it is small whatever the loss.
 DRIFT_LEADS_H = (12.0, 1.0)
+#: A day's mean error beyond this is out of band, °C.
+BIAS_BAND_C = 0.5
 #: ... and judges a day on at least this many of them settling in it: half of
 #: what the longest planning interval, two hours, files.
 DRIFT_MIN_PROMISES = 6
@@ -166,10 +169,14 @@ class DriftDays:
 
     def closed_day_error(self, today: date) -> float | None:
         """The mean error of the day before ``today``, °C, by the longest lead of which
-        ``DRIFT_MIN_PROMISES`` settled, or ``None`` with no such lead: that day says nothing."""
+        ``DRIFT_MIN_PROMISES`` settled; ``None`` where that day says nothing: no such lead, or
+        a small error of the short one where the long one is the judge."""
         by_lead = self.days.get((today - timedelta(days=1)).isoformat(), {})
-        return next((total / count for lead in DRIFT_LEADS_H for total, count in [by_lead.get(lead, (0.0, 0))]
-                     if count >= DRIFT_MIN_PROMISES), None)
+        judged = next(((lead, total / count) for lead in DRIFT_LEADS_H for total, count in [by_lead.get(lead, (0.0, 0))]
+                       if count >= DRIFT_MIN_PROMISES), None)
+        if judged is None or (judged[0] != self.leads_h[0] and abs(judged[1]) <= BIAS_BAND_C):
+            return None
+        return judged[1]
 
     def as_dict(self) -> dict[str, list[list[float]]]:
         return {day: [[lead, round(total, 3), count] for lead, (total, count) in by_lead.items()] for day, by_lead in self.days.items()}

@@ -17348,10 +17348,47 @@ _ll_back.follow(_LL_D0, False, True)
 _ll_back.follow(_LL_D0 - _ll_td(hours=1), True, True)
 R.check("D15-s2-05: a clock set back does not hold the watch blind past it", _ll_back.clean_since == _LL_D0 - _ll_td(hours=1))
 _ll_few = _ll_drift.DriftDays({"2026-02-01": {12.0: (4.0, 5)}, "2026-02-02": {12.0: (4.8, 6), 1.0: (0.6, 24)},
-                               "2026-02-03": {12.0: (4.0, 5), 1.0: (0.6, 24)}})
-_ll_days_read = [_ll_few.closed_day_error(_ll_dt(2026, 2, d).date()) for d in (2, 3, 4)]
-R.check("D15-s2-04: five settled promises say nothing of a day and six do; the long ones decide where there are enough, else the short",
-        _ll_days_read[0] is None and abs(_ll_days_read[1] - 0.8) < 1e-9 and abs(_ll_days_read[2] - 0.025) < 1e-9, f"{_ll_days_read}")
+                               "2026-02-03": {12.0: (4.0, 5), 1.0: (12.0, 24)}, "2026-02-04": {12.0: (4.0, 5), 1.0: (-15.0, 24)}})
+_ll_days_read = [_ll_few.closed_day_error(_ll_dt(2026, 2, d).date()) for d in (2, 3, 4, 5)]
+_ll_few.follow(_LL_D0, True, False)
+_ll_days_read.append(_ll_few.closed_day_error(_ll_dt(2026, 2, 4).date()))
+R.check("D15-s2-04: five settled promises say nothing of a day and six do; where the long ones judge, 24 short ones 0.5 C off say "
+        "nothing and 0.625 C off count; where the short ones judge, 0.5 C off is in band",
+        _ll_days_read[0] is None and abs(_ll_days_read[1] - 0.8) < 1e-9 and _ll_days_read[2] is None
+        and _ll_days_read[3:] == [-0.625, 0.5], f"{_ll_days_read}")
+
+
+def _ll_lapse(silent, stored_at=None):
+    """Whether the alarm stands after six days out of band and ``silent`` without a judged one, and whether it moved on the last."""
+    ring, moved = _ll_snap.SnapshotRing(), None
+    for d in range(6 + silent):
+        moved = ring.observe_bias(_LL_D0 + _ll_td(days=d), 0.9 if d < 6 else None, True)
+        if d == stored_at:
+            ring = _ll_snap.SnapshotRing.from_dict(ring.as_dict())
+    return ring.alarmed, moved, ring._bias_days
+
+
+def _ll_rollback(before, judged, stored=False):
+    """(what the alarm may restore, what the user may) after a week's snapshot taken over daily errors of ``before``."""
+    ring = _ll_snap.SnapshotRing()
+    for d in range(3):
+        ring.observe_bias(_LL_D0 + _ll_td(days=d), before if judged else None, True)
+    ring.take(_LL_D0 + _ll_td(days=2, hours=1), {"week": 1}, {"temperature_bias": 0.08}, True)
+    if stored:
+        ring = _ll_snap.SnapshotRing.from_dict(ring.as_dict())
+    ring.observe_bias(_LL_D0 + _ll_td(days=3), 0.0, True)
+    for d in range(4, 9):
+        ring.observe_bias(_LL_D0 + _ll_td(days=d), 0.72, True)
+    return ring.auto_rollback_justified and ring.rollback_target() is not None, ring.best_restore() is not None
+
+
+_ll_rolled = (_ll_rollback(0.1, True), _ll_rollback(0.1, True, stored=True), _ll_rollback(0.5, True), _ll_rollback(0.72, True), _ll_rollback(None, False))
+R.check("D15-s2-05: the alarm restores by itself only a state the half-day promises had judged in band; one as wrong as today's, or "
+        "never judged, is left to the user", _ll_rolled == ((True, True), (True, True), (True, True), (False, True), (False, True)), f"{_ll_rolled}")
+_ll_lapsed = (_ll_lapse(13), _ll_lapse(14), _ll_lapse(14, stored_at=12))
+R.check("D15-s2-04: an alarm stands through 13 days that judge nothing and lapses on the 14th, over a restart too",
+        _ll_lapsed == ((True, False, 6), (False, True, 0), (False, True, 0))
+        and _ll_snap.SnapshotRing.from_dict({"bias_days": "x", "silent_days": -3}).as_dict()["bias_days"] == 0, f"{_ll_lapsed}")
 R.check("D15-s2-04: the day's record reads back; a row without its cells, of another lead or of no count is dropped",
         _ll_drift.DriftDays.from_dict(_ll_few.as_dict()).days == _ll_few.days
         and _ll_drift.DriftDays.from_dict({"2026-02-01": [[1.0, 1.5, 6], [3.0, 1.0, 6]], "x": [[1.0, 1.0, 6]], "2026-02-02": [[1.0, 1.0]],

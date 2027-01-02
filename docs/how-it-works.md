@@ -1604,11 +1604,14 @@ against that:
   Only promises over dark hours with the room at least 6 °C above outdoors
   count, as for the heat loss learner, and none that a stove, an open window,
   a boost or a fault fell within. On a day with too few of them, the promises
-  one hour ahead are used instead, and always so where the integration does not
-  run the pump or the pump's draw does not follow what is asked. In summer no
-  day is judged.
+  one hour ahead can still show the model to be wrong, but not that it is right.
+  They are the only ones used where the integration does not run the pump or the
+  pump's draw does not follow what is asked. Two weeks on end without a judged
+  day clear the alarm.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
-  accuracy. Automatic rollback happens only when the inputs were healthy
+  accuracy. Automatic rollback takes only a snapshot from before the drift that
+  the alarm itself had judged to be in band, so in the first weeks there is a
+  notice alone. It happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners
   are innocent and rolling them back would discard good state. The
   `heatpump_optimizer.restore_learned_snapshot` service is the manual override
