@@ -20,12 +20,12 @@ What a user sees: the first hours of an off order stay off. A hot-water slot arr
 
 Of 618 single plans over every kind of house the harness builds, 208 have no order or none that frees a step: 0 of them differ between the trees in power, tank, objective or reasons.
 
-A replanned day in which the house loses 15 % more than the model thinks, 20 cases over 17 kinds of house at both ends:
+A replanned day in which the house loses 15 % more than the model thinks, 20 cases over 16 kinds of house at both ends:
 
 - No tank is lower; where the base let one run 0.42 K under what it owes, it is now 0.02 K.
-- Compressor starts 53 to 49.
+- Compressor starts 50 to 49.
 - Arranged by hand, the lowest room rises: -0.35 to -0.15 K with one zone, -0.33 to -0.10 K with two.
-- Under a 20 h off order single-zone houses run up to 0.13 K lower and 0.63 K h further under the floor than on the base. That is the price of the hours now kept off, not of a late release: the base, ordered off for only the hours this branch keeps off, reads the same (0.165 K and 0.649 K h at both, without hot water; 0.162 and 0.601 against 0.150 and 0.531 with it; 0.177 and 0.711 against 0.181 and 0.794 with a buffer tank; 0.067 and 0.168 against 0.078 and 0.243 on a mild day).
+- Under a 20 h off order single-zone houses run up to 0.13 K lower and 0.63 K h further under the floor than on the base. That is the price of the hours now kept off, not of a late release: the base, ordered off for only the hours this branch keeps off, reads the same (0.165 K and 0.649 K h at both, without hot water; 0.162 and 0.601 against 0.150 and 0.531 with it; 0.177 and 0.711 against 0.181 and 0.794 with a buffer tank; 0.166 and 0.623 against 0.180 and 0.676 with a layered combi store; 0.067 and 0.168 against 0.078 and 0.243 on a mild day).
 
 Single plans: the sum under the floor falls from 304 to 299 K h. The most any house gains is 0.49 K h, two zones under a half-kilowatt cap the house cannot be held by on either tree (3.5 K under).
 

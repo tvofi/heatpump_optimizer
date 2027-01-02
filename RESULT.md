@@ -7,11 +7,11 @@ Group R13-SEAM-PINS: #5166 (D17-s3-01) and #5457 (D7-s4-04), both met. No carrie
 It may open as a pull request once R13-SEAM-SOLVE-RECORD has merged or has its reds repaired: four inherited reds (below) stand on that branch, none on this change.
 
 ## The open point: the run-up line
-The release as it stood was late in a house that loses 15 % more heat than the model says. The run-up is now planned with that loss and 0.15 K over the floor, and a running pump runs on into a run-up at most an hour ahead. Measured at both ends on 20 replanned days over 17 kinds of house, 17 of them with the tank beside the room:
+The release as it stood was late in a house that loses 15 % more heat than the model says. The run-up is now planned with that loss and 0.15 K over the floor, and a running pump runs on into a run-up at most an hour ahead. Measured at both ends on 20 replanned days over 16 kinds of house, 19 of them with the tank beside the room:
 
 - Worst case against the base: 3.24 K h and 0.60 K colder with the old line, 0.63 K h and 0.13 K now.
-- Strictly, single-zone houses still run colder than on the base by 0.1 to 0.13 K under a 20 h off order. The release is not the cause: the base, ordered off only for the 1 to 5.5 hours this branch keeps off, reads the same within 0.02 K and 0.09 K h (four kinds measured). Taking that away means not keeping the order, which is #5166 itself. **This is a judgement for the reviewer.**
-- No tank is colder; five cases had one 0.42 K under, now 0.02. Starts 53 to 49. Hand-arranged days are warmer by 0.2 K.
+- Strictly, single-zone houses still run colder than on the base by 0.04 to 0.13 K (0.17 to 0.63 K h) under a 20 h off order, and floor heating on both storeys by 0.01 K (0.10 K h). The release is not the cause: the base, ordered off only for the 1 to 5.5 hours this branch keeps off, reads the same within 0.02 K and 0.09 K h (five single-zone kinds measured). Taking that away means not keeping the order, which is #5166 itself. **This is a judgement for the reviewer.**
+- No tank is colder; seven cases had one 0.42 K under, now 0.02. Starts 50 to 49. Hand-arranged days are warmer by 0.2 K.
 
 ## Group checks
 - Structure budgets: none raised; class_excess_loc 13701 to 13551, functions_cc_over_15 23 to 22, module_excess_loc 16340 to 16290.
