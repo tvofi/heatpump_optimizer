@@ -45,7 +45,7 @@ Ready positions (`positions.py`), `more` in SEK a day, whole solve, quick within
 | cheapest | -3.4 | -20.8 | -3.9 | -17.0 | -10.8 | -5.2 | +1.4 | -4.5 | -5.3 |
 | coldest room | 20.0 19.0 18.1 | 19.3 18.9 17.8 | 20.0 19.0 18.0 | 19.5 18.5 17.5 | 19.9 18.9 17.6 | 20.0 18.8 17.9 | 19.7 19.1 18.4 | 20.0 19.0 18.0 | 19.5 18.5 17.5 |
 
-Once the house has got used to it (`poslived.py`, nine days, last four): A +3.1 and -3.5, G +1.5 and -1.1, H +4.0 and -3.4, C warmest -0.3.
+Once the house has got used to it (`poslived.py`, nine days, last four): A +3.1 and -3.5, G +1.5 and -1.1, H +4.0 and -3.4, C -0.3 and -4.3 (the warmest position reads +2.8 there, too dear). The other houses: not run.
 
 **The saving of R13-HONEST-SAVING is not shown at the positions**, against the architect's note: its thermostat follows the tried night and lowest. In A the cheapest would read "saves 13.89 more than now" where the plan costs 3.41 less; in B 41.53 against 20.78. The month's saving keeps its page.
 
@@ -53,6 +53,7 @@ Once the house has got used to it (`poslived.py`, nine days, last four): A +3.1 
 - House G, a mild day of 3 SEK: the cheapest position reads 1.4 dearer and is in truth 1.1 cheaper. The heat it takes from the house is charged at the day's refill price (0.80), while the plan buys at 0.40 in a few nearly free hours. Counted at what the plan pays (`price.py`) G comes right, but the 50 asks get no better (mean error 6.0 against 5.4 %), so the one existing price stays. Carry: R13-SEAM-OBJECTIVE, which owns `_refill_price`.
 - The first day is not the lasting cost: with settings that move little, B reads the wrong sign in 4 of 9 asks (all under 2 % of the day, so "about the same"). The page says "today's plan", nothing else.
 - A quick answer can stand still where the whole one moves (A "night warmer", D "strictness x3"): hence "first estimate" and the whole solve. Carry: R13-QUICK-SOLVE.
+- In the scripts and results "night +1" is +1.5 K and "night -1" is -0.5 K: the shipped night is 19.5, not 20.
 - Not run: the card's drawing (limit 250 ms, processor slowed six times), a real Pi 4, zone groups with own temperatures, cooling.
 
 ## Alternatives refused
