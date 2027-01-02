@@ -21,6 +21,18 @@ from .modbus_prefill import night_mode_write_ids, package_prefix
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 
+#: Slot -> its hold's key in :data:`off_restore.HOLDS`: one hold per slot.
+HOLD_KEYS = {
+    "mode": "pump_arbiter_mode",
+    "dhw_setpoint": "pump_arbiter_dhw_setpoint",
+    "space_setpoint": "pump_arbiter_space",
+    "silent": "pump_arbiter_silent",
+    "night_start_hour": "pump_arbiter_night_start_hour",
+    "night_start_minute": "pump_arbiter_night_start_minute",
+    "night_end_hour": "pump_arbiter_night_end_hour",
+    "night_end_minute": "pump_arbiter_night_end_minute",
+}
+
 #: A set-point reading this far from the value, K, still reads as the value.
 SETPOINT_TOLERANCE = 0.3
 
@@ -50,7 +62,11 @@ def slot_entity(config: Any, slot: str) -> Any:
 
 def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
     """``slot``'s reading, or ``None`` when there is none: an unavailable select is not a mode."""
-    entity = slot_entity(config, slot)
+    return slot_reading(hass, slot, slot_entity(config, slot))
+
+
+def slot_reading(hass: HomeAssistant, slot: str, entity: Any) -> Any:
+    """:func:`observed` of ``entity``, whatever the config names now."""
     raw: Any = getattr(hass.states.get(entity) if entity else None, "state", None)
     if slot in NIGHT_KEYS:
         try:
@@ -88,15 +104,40 @@ def service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | N
     return None
 
 
-async def send(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, state: Any, value: Any) -> bool:
-    """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
-    made = service(slot, state, value)
+def as_held(value: Any) -> Any:
+    """A slot's value as its hold keeps it: the silent switch's flag as a number."""
+    return float(value) if isinstance(value, bool) else value
+
+
+def own_value(slot: str, hass: HomeAssistant, entity: str) -> Any:
+    """What a slot goes back to, read before its first write: a select that offers Heating + DHW to that, the pump's own
+    two thermostats in charge; an unread silent switch to off; any other to its reading."""
+    read = as_held(slot_reading(hass, slot, entity))
+    if slot != "mode":
+        return 0.0 if read is None and slot == "silent" else read
+    both = pump_mode.option_for(hass.states.get(entity), pump_mode.MODE_HEAT_DHW)
+    return pump_mode.MODE_HEAT_DHW if both else pump_mode.resolve(read)
+
+
+def cools(hass: HomeAssistant, entity: str) -> bool:
+    """Whether a person turned the pump to cooling, and the mode is theirs."""
+    return bool(pump_mode.capability(getattr(hass.states.get(entity), "state", None)).cooling)
+
+
+async def put(slot: str, hass: HomeAssistant, entity: str, value: Any) -> Any:
+    """The slot's one service call, a night register in its own unit and a set-point in degC; it may raise."""
+    made = service(slot, hass.states.get(entity), value)
+    if made is not None and made[1].get("option", "") is None:
+        raise RuntimeError(f"the select offers no {value}")
+    if made is None:
+        return await (write_setpoint if slot in NIGHT_KEYS else write_setpoint_c)(hass, entity, value)
+    return await write_door.call(hass, entity.split(".", 1)[0], made[0], {"entity_id": entity, **made[1]})
+
+
+async def send(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, value: Any) -> bool:
+    """:func:`put`; True once it landed. A failure is logged once and retried on the next tick."""
     try:
-        if made is None:  # a night register in its own unit, a set-point in degC
-            sent = await (write_setpoint if slot in NIGHT_KEYS else write_setpoint_c)(hass, entity, value)
-        else:
-            sent = await write_door.call(hass, entity.split(".", 1)[0], made[0], {"entity_id": entity, **made[1]})
-        if not sent:
+        if not await put(slot, hass, entity, value):
             raise RuntimeError("it is away, or takes no value on its step in its range")
     except Exception as err:  # noqa: BLE001 - retried on the next tick
         log_held(entry, f"arbiter_write:{slot}", True, "Pump duty: writing %s to %s failed: %s", value, entity, err)

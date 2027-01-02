@@ -489,7 +489,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(duty_switch._persist(duty_switch.record_for(coord)))
     from heatpump_optimizer import off_restore
     _off = run(off_restore._armed_record(coord.hass, coord.entry))
-    _off.armed.update({"heat_curve": None, "stand_in": 21.5})
+    _off.armed.update({"heat_curve": off_restore.Hold("number.curve", 0.0, True), "stand_in": off_restore.Hold("number.stand_in", 21.5)})
     run(off_restore._save(_off))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
@@ -1638,7 +1638,6 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
         "space_setpoint": (21.0, t0), "silent": (True, t0),
         **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
-    arbiter.state_for(coord).night_before["silent"] = False  # stored beside the switch's first write
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
@@ -1647,10 +1646,12 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(duty._persist(duty.record_for(coord)))
     off = importlib.import_module("heatpump_optimizer.off_restore")
     held = run(off._armed_record(coord.hass, coord.entry))
-    # As async_arm writes them: None for a fixed neutral, else the entity beside
-    # its baseline (D15-s1-04); a bare number is an earlier release's entry.
-    held.armed.update({"heat_curve": None, "stand_in": {"entity_id": "number.stand_in", "value": 21.5},
-                       "earlier": 20.5})
+    # As async_arm writes them, each leaf of a hold, and one on an entity its slot has left.
+    held.armed.update({"heat_curve": off.Hold("number.curve", 0.0, True, 2.0, t0), "stand_in": off.Hold("number.stand_in", 21.5),
+                       "pump_arbiter_mode": off.Hold("select.mode", "HEATDHW", written="heat")})
+    slots = importlib.import_module("heatpump_optimizer.pump_slots").HOLD_KEYS  # a written slot is a held one
+    held.armed.update({slots[s]: off.Hold(f"number.{s}", 1.0, written=1.0) for s in ("dhw_setpoint", "silent", *record.NIGHT_KEYS)})
+    held.left.extend([("stand_in", off.Hold("number.old", 20.5, False, 19.0, t0)), ("pump_arbiter_mode", off.Hold("select.old", "HEATDHW", False, "DHW", t0))])
     run(off._save(held))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))

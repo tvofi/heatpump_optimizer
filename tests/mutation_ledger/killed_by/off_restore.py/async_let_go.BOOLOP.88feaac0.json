@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:async_let_go BOOLOP 88feaac0",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    first_stop = reason == STOP and not held.closing",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`first_stop = reason == STOP or not held.closing`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

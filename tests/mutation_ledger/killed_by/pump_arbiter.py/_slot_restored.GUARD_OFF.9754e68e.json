@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_slot_restored GUARD_OFF 9754e68e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if coord is None or held is None or _slot_entity((inp := coord.arbiter_inputs()).config, slot) != entity:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

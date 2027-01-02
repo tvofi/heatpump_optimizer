@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_slot_restored GUARD_OFF 4b7e41b3",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if slot == \"mode\" and (recorded := held.written.get(slot)) is not None and recorded[0] != value:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

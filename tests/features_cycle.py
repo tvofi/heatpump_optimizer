@@ -878,11 +878,11 @@ R.check(
     "the same tick writes neither the supply nor the frequency, and the supply stays off",
     all(r[0]["switch.hp"] == "off" and r[1][:2] == [0, 0] for r in _fh_hung_null), f"{_fh_hung_null!r}",
 )
-_fh_hung_off = [_asyncio.run(_fh_hung_scn("displace", stale=False, off=True, ticks=n))[0]["switch.hp"] for n in (0, 2)]
+_fh_hung_off = [_asyncio.run(_fh_hung_scn("displace", stale=False, off=True, ticks=n))[0] for n in (0, 2)]
 R.check(
-    "... an Off waiting behind a displace command that never returns leaves the supply off; the minute tick passes the "
-    "waiting key and returns the supply to on",
-    _fh_hung_off == ["off", "on"], f"{_fh_hung_off!r}",
+    "... an Off behind a displace command that never returns gives back at once what has no call in flight: the supply on, the "
+    "frequency 70 and the valve 22; the minute ticks after it change none of them",
+    [(r["switch.hp"], r["number.freq"], r["number.valve"]) for r in _fh_hung_off] == [("on", "70", "22")] * 2, f"{_fh_hung_off!r}",
 )
 
 

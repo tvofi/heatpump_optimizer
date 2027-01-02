@@ -13080,6 +13080,8 @@ _SF_UNATTRIBUTED = {
     "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
     "coordinator.py::_clear_worker_fallback": "deleted once no entry holds; _WORKER_FALLBACK_CAUSES keeps its holders",
     "setup_history.py::async_repairs": "entry_id is embedded in the issue id; intentionally omits a holder so reload keeps ignored ids",
+    "off_restore.py::_owe": "entry_id is embedded in the issue id; no holder, so a reload keeps what a person is asked to set",
+    "off_restore.py::_not_owed": "entry_id is embedded in the issue id; cleared as the entity is given back or commanded again",
     "setup_history.py::forget": "entry_id is embedded in the issue id; cleared on entry removal",
     "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
     "repairs.py::_apply_connect": "the domain's one scenario offer, answered",
@@ -15887,8 +15889,7 @@ def _ss_learn_rooms(rec):
 
 def _ss_learn_duty(c):
     held = _ss_arbiter.state_for(c)
-    held.night_before["silent"] = False
-    held.dropped["silent"] = 1
+    held.dropped["silent"] = True
 
 
 async def _ss_seed_tanks(memory):
@@ -15948,7 +15949,7 @@ async def _ss_all():
                        lambda c: setattr(_ss_boost.held_for(c), "ignore_extheat_block", True),
                        _ss_boost_save, "_boost", lambda d: d.get("ignore_extheat_block")),
         await _ss_case("pump_duty", _ss_coord, _ss_arbiter._load, _ss_learn_duty,
-                       _ss_arbiter._persist, "pump_duty", lambda d: d.get("night_before")),
+                       _ss_arbiter._persist, "pump_duty", lambda d: d.get("dropped")),
         await _ss_case("legionella", _ss_coord, _ss_nothing,
                        lambda c: setattr(c._legionella, "last_cycle", _ss_dt.now() - _ss_td(days=3)),
                        lambda c: c._legionella.async_save(), "legionella", lambda d: d.get("last_cycle"),
