@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hold_migration.py:older RETURN_DEL 6cb1df25",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return [str(key) for key, entry in armed.items() if entry is None or finite_float(entry) is not None] if isinstance(armed, Mapping) else []",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
