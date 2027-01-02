@@ -11517,13 +11517,12 @@ def _wd_loop():
     before = rec.sent_c, rec.prev_c, held.written["space_setpoint"][0], _ca_pa._value_due(held, "space_setpoint", held.written["space_setpoint"], 36.1)
     _ca_pa._loop_landed(held, "space_setpoint", 36.1, held.written["space_setpoint"])
     after = rec.sent_c, rec.prev_c, held.dropped.get("space_setpoint"), rec.due
-    _fb_ask(held, 36.0, 40.0)
-    return before, after, rec.due, _ca_pa._value_due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
+    return before, after, _ca_pa._value_due(held, "dhw_setpoint", (36.0, _WD_T0), 36.0)
 
 
 _wd_lp = _wd_loop()
 R.check("a feedback target is due however small its move, and the run books it as sent only once it landed (D16-s2-75)",
-        _wd_lp == ((None, None, 36.0, True), (36.1, 36.0, 36.0, None), None, False), f"{_wd_lp!r}")
+        _wd_lp == ((None, None, 36.0, True), (36.1, 36.0, 36.0, None), False), f"{_wd_lp!r}")
 
 
 async def _wd_numbers():
@@ -13297,6 +13296,18 @@ R.check("#5064: a run that the plan in force stops, or turns to hot water, befor
 
 from heatpump_optimizer import draw_range as _pl_dr, power_loop as _pl, solve_record as _pl_sr  # noqa: E402
 from heatpump_optimizer.inputs import SetpointGrid as _PlGrid  # noqa: E402
+
+
+def _pl_due(written):
+    """What a running pass wants to write where ``written`` stands on the entity."""
+    state = _pl.LoopState()
+    out = _pl.step(state, _pl.LoopPass(_FB_T0, 40.0, None, 36.0, 2.0, 0.6, 2.0, _pl.LoopLimits(25.01, 26.0, None, (55.0,)), _PlGrid("°C", 0.1, 20.0, 60.0),
+                                       True, None, None, written))
+    return out, state.run.due
+
+
+R.check("the loop asks for a write where its target is another than what stands there, by however little, and for none where it is the same (D16-s2-75)",
+        [_pl_due(at) for at in (None, 36.1, 36.0)] == [(36.0, 36.0), (36.0, 36.0), (36.0, None)], f"{[_pl_due(at) for at in (None, 36.1, 36.0)]}")
 
 
 def _pl_run(rows, *, step=1.0, water=36.0, age=None):
