@@ -16562,7 +16562,7 @@ async def _sl_hybrid(replay, beats):
         with (_sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed), _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 2.0),
               _sl_mock.patch.object(_sl_co, "END_WAIT_S", 0.4, create=True)):
             await _sl_stop(hass)
-        beats.append(_ss_disk(coord.entry.entry_id, "energy")["last_tick"] == _ss_dt.now().isoformat())
+        beats.append(_ss_disk(coord.entry.entry_id, "energy").get("last_tick") == _ss_dt.now().isoformat())
         unpriced = sum(row.get("hybrid_unpriced_hours", 0.0) for row in _sl_find(coord._ledger.as_dict(), "hybrid_unpriced_hours"))
         return round(coord._energy_totals["total_energy_kwh"] - before, 3), unpriced, len(asked)
     finally:
@@ -16879,7 +16879,7 @@ async def _sl_reloaded(shown):
         entry.runtime_data.data = {**payload, plan._plan_key: {"slots": [], "total_cost": 1.0} if slots else None}
         attributes = plan.extra_state_attributes
         shown.append(("slot_count" in attributes and attributes["total_cost"] == 1.0,
-                      [attributes.get(k) == data[k] for k in _sl_gate.FIRST_SOLVE_PENDING_KEYS]))
+                      [{data[k]: "given", "absent": "absent"}.get(attributes.get(k, "absent")) for k in _sl_gate.FIRST_SOLVE_PENDING_KEYS]))
     entry.runtime_data.data = data
     return ("first_solve_pending_since" in data, round(data.get("first_solve_pending_bound_s", 0.0) / 60.0) >= 30,
             "first_solve_pending_since" in entry.runtime_data._build_data_dict())
@@ -16890,7 +16890,7 @@ _sl_got = _asyncio.run(_sl_reloaded(_sl_shown))
 R.check("the plan a reload republishes says it waits for the first solve, and for how long at most; the payload after a solve does not",
         _sl_got == (True, True, False), f"{_sl_got}")
 R.check("the plan sensor gives the marker beside that plan as beside none; null control, neither key once the payload has none",
-        _sl_shown == [(True, [True, True]), (False, [True, True]), (True, [False, False])], f"{_sl_shown}")
+        _sl_shown == [(True, ["given"] * 2), (False, ["given"] * 2), (True, ["absent"] * 2)], f"{_sl_shown}")
 
 
 async def _sl_late_close():
