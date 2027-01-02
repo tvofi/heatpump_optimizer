@@ -1,0 +1,1506 @@
+Throwaway: how each conflict of the trial was solved. '-' is the merge with its markers, '+' what was kept.
+Not shown: the ends of tests/features_surface.py (both branches' sections kept, one after the other), the claim files, pictures, string files (merged key by key).
+
+##### trial: merge assistant-removal (073a541268b)
+
+##### trial: merge card-drawings (8946bc1f8b4)
+nothing by hand
+
+##### trial: merge card-helpers (4fca91e5d50)
+nothing by hand
+
+##### trial: merge calendar-and-small (5d799bbcb22)
+
+diff --git a/docs/architecture.md b/docs/architecture.md
+remerge CONFLICT (content): Merge conflict in docs/architecture.md
+index 331d216476..f5f26fdd39 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -386,15 +386,9 @@ custom_components/heatpump_optimizer/
+ ## The Home Assistant boundary
+ 
+ These modules import `homeassistant` at module level: `__init__`,
+-<<<<<<< 0d766b4c66 (trial: merge card-helpers (4fca91e5d50))
+-`config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
+-platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
+-and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
+-=======
+ `config_flow`, `coordinator`, `open_meteo`, `frontend`, the seven entity
+ platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`, `calendar`,
+-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
+->>>>>>> 5d799bbcb2 (Docs name the plan calendar: the module map, the boundary list and the disabled-by-default list)
++and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
+ `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
+ `store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
+ its clock from its caller, and falls back to the standard library's UTC now.
+##### trial: merge blueprints (c31a33f6cc7)
+nothing by hand
+
+##### trial: merge nzone-publish (a74a6be3df0)
+
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/sensor.py
+index 6e02e3745d..4e7fac2446 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -1592,14 +1592,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
+             # would show slots as pinned beyond the point `channel_pins` frees
+             # them -- which is the failure this number exists to prevent.
+             "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
+-            # The configured topology for the card's setup page (item 33),
+-            # emitted by the coordinator so the config flow's overview and
+-            # the card can never disagree about what the system looks like.
+-            # Configuration-derived, so the page needs no solve to draw.
+-            "setup_topology": self.coordinator.describe_setup(),
+-            # The #1269 sensor ranking: config plus the live power series,
+-            # never a solve. Absent when nothing can be ranked.
+-            **_sensor_advisor_attribute(self.coordinator),
++            **self._house_attributes(),
+             **_quiet_windows_attributes(self.coordinator, data),  # #1910
+             **_zone_attributes(self._plan_key, data),
+             # The currency every cost figure on this device is priced in,
+@@ -1631,17 +1624,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
+         if not plan:
+             data = self._data()
+             return {
+-<<<<<<< b472fa6a69 (trial: merge blueprints (c31a33f6cc7))
+-                "plan_kind": self._plan_kind,
+-                "manual_override": (self._data()).get("manual_plan"),
+-                # Published here too: it is a fixed property of the integration,
+-                # not something derived from a plan, and the card needs it to
+-                # bound editing before the first plan has arrived.
+-                "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
+-                **self._house_attributes(),
+-=======
+                 **self._common_attributes(data),
+->>>>>>> a74a6be3df (test: the EG-B3 table spells the zone rows' merge as it is written (#5761))
+                 # Likewise the configured hot-water windows, in the spec
+                 # grammar, so the schedule editor can be used before a solve
+                 # -- once there is hot water to schedule (above).
+@@ -1716,24 +1699,6 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
+                 if dhw_configured
+                 else {}
+             ),
+-<<<<<<< b472fa6a69 (trial: merge blueprints (c31a33f6cc7))
+-            **_quiet_windows_attributes(self.coordinator, data),  # #1910
+-            # The active manual override (or None). The card reads this to show
+-            # which slots are pinned and which pins safety had to release.
+-            "manual_override": data.get("manual_plan"),
+-            # How far ahead a hand-arranged plan may be pinned, published rather
+-            # than duplicated in the card so the chart's edit ceiling and the
+-            # service's expiry default cannot drift apart. If they did, the card
+-            # would show slots as pinned beyond the point `channel_pins` frees
+-            # them -- which is the failure this number exists to prevent.
+-            "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
+-            **self._house_attributes(),
+-            # The currency the plan's costs are in (see the no-plan branch).
+-            "currency": self.coordinator.currency,
+-            "wood_fuel": data.get("wood_fuel"),
+-            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
+-=======
+->>>>>>> a74a6be3df (test: the EG-B3 table spells the zone rows' merge as it is written (#5761))
+         }
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index e4dcb63388..b675f086c6 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -8630,17 +8630,12 @@ function setupSvgHtml(topo, ctx) {
+   // position for one box leaves every other box where it was, and a place
+   // that no longer has a box is simply ignored rather than erroring. The
+   // editor's own working positions win over the stored ones while it is
+-<<<<<<< b472fa6a69 (trial: merge blueprints (c31a33f6cc7))
+   // open, which is what makes a drag visible. They are written against the
+   // authored 200-wide columns, so a wider column stretches them with it.
+   const stretch = pitch / (SETUP_COL_W + 44);
+-=======
+-  // open, which is what makes a drag visible.
+-  const stored = storedPositions(topo);
+   // How far down a box may stand: the constant, or the laid-out drawing's own
+   // height where a house of many zones draws further than that.
+   const maxY = Math.max(SETUP_MAX_Y, H);
+->>>>>>> a74a6be3df (test: the EG-B3 table spells the zone rows' merge as it is written (#5761))
+   const placed = editing
+     ? { ...stored, ...(ctx.edit.positions || {}) }
+     : stored;
+
+##### trial: merge seam-entities (9c4d8447c64)
+
+diff --git a/README.md b/README.md
+remerge CONFLICT (content): Merge conflict in README.md
+index a137699dea..9d0f5a7863 100644
+--- a/README.md
++++ b/README.md
+@@ -499,15 +499,11 @@ Separability (a room thermometer list), Pump Duty Step (Pump duty control not
+ Off), Slab Temperature, Upper Floor (floor heating on both floors; the model's
+ estimate, disabled by default since no probe reads it), and the Second Heat Source Status sensor with the Second Heat Source and Second
+ Heat Source Manual Control switches (a hybrid second heat source).
+-<<<<<<< d4fe1f43ae (trial: merge nzone-publish (a74a6be3df0))
+-Twenty-one of the entities below (nineteen sensors, the wood binary sensor and the plan calendar) are disabled by default because the ordinary install
+-=======
+ 
+ An entity that is off because its input is missing is turned on when you add
+ the input in Options; about half a minute later Home Assistant reloads the
+ integration once more for it. One you turned off yourself stays off.
+-Twenty of the entities below (nineteen sensors and the wood binary sensor) are disabled by default because the ordinary install
+->>>>>>> 9c4d8447c6 (wip: what the tank is asked for with no plan)
++Twenty-one of the entities below (nineteen sensors, the wood binary sensor and the plan calendar) are disabled by default because the ordinary install
+ cannot light them. They cover optional probes and meters, the capacity tariff, PV, the
+ wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor
+ Temperature). They can be enabled from the entity registry,
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index de257124da..1d6f05d85c 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -14157,16 +14157,6 @@ function planAge(plan, now) {
+   const last = plan.statEntity("_last_optimization");
+   const at = last ? Date.parse(last.state) : NaN;
+   if (!Number.isFinite(at)) return null;
+-<<<<<<< d4fe1f43ae (trial: merge nzone-publish (a74a6be3df0))
+-  const next = plan.statEntity("_next_optimization");
+-  const est = next ? (Date.parse(next.state) - Date.parse(next.last_changed)) / 60000 : NaN;
+-  const interval = finiteAbove(est, 0) && est <= 24 * 60
+-    ? est : DEFAULT_SOLVE_INTERVAL_MIN;
+-  return {
+-    minutes: Math.max(0, (now - at) / 60000),
+-    limit: Math.max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MIN),
+-  };
+-=======
+   const minutes = Math.max(0, (now - at) / 60000);
+   const limit = readNumber(attrsOf(last).plan_stale_limit_minutes);
+   return { minutes, limit, stale: attrsOf(last).plan_stale === true || minutes > (limit ?? Infinity) };
+@@ -14176,7 +14166,6 @@ function planAge(plan, now) {
+ function planTooOldText(plan) {
+   const age = planAge(plan, Date.now());
+   return age && age.stale ? L("status.stale_title", { minutes: Math.round(age.limit) }) : "";
+->>>>>>> 9c4d8447c6 (wip: what the tank is asked for with no plan)
+ }
+ 
+ // The binary sensors the header and the health page read off the plan's device.
+
+##### trial: merge help-page (c226d3c9c0c)
+
+diff --git a/docs/architecture.md b/docs/architecture.md
+remerge CONFLICT (content): Merge conflict in docs/architecture.md
+index 0770b26ec0..59e7a7af55 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -375,11 +375,7 @@ custom_components/heatpump_optimizer/
+ ├── www/                  # The dashboard card, one self-contained file
+ ├── brand/                # Icon and logo
+ ├── icon.png              # Integration icon
+-<<<<<<< ee198b07ac (trial: merge seam-entities (9c4d8447c64))
+-├── services.yaml         # The 16 service definitions
+-=======
+ ├── services.yaml         # The 17 service definitions
+->>>>>>> c226d3c9c0 (merge: the assistant removal's newer head)
+ ├── strings.json          # UI strings
+ ├── translations/
+ │   ├── da.json           # Danish
+
+##### trial: merge honest-saving (c1bae4d0940)
+
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index c478bc4d61..cbff52aa1b 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -441,33 +441,7 @@ const STRINGS = {
+     "advisor.feedback_frequency": "compressor frequency",
+     "advisor.feedback_flow": "water mass flow",
+     "advisor.act_dismiss": "Dismiss",
+-<<<<<<< 396fd88fb1 (trial: merge help-page (c226d3c9c0c))
+-=======
+-    "setup.assistant_title": "AI setup assistant",
+-    "setup.assistant_disclaimer": "Suggestions may be wrong. You review every change on the settings page before anything is saved. When copying and pasting, only the anonymized setup brief leaves Home Assistant to whichever assistant you paste it into; comfort and hot-water temperatures are never proposed.",
+-    "setup.assistant_btn_export": "Show what is sent",
+-    "setup.assistant_answer_ph": "Paste the assistant's hpo-suggest/1 JSON reply here...",
+-    "setup.assistant_btn_validate": "Validate",
+-    "setup.assistant_btn_apply": "Apply",
+-    "setup.assistant_stage_hint": "Apply stages the proposal for 5 minutes and opens the integration settings — press Configure to review and save. Single-use; a proposal not opened within 5 minutes or opened elsewhere must be applied again.",
+-    "setup.assistant_col_setting": "Setting",
+-    "setup.assistant_col_current": "Current",
+-    "setup.assistant_col_proposed": "Proposed",
+-    "setup.assistant_col_reason": "Reason",
+-    "setup.assistant_refused_head": "Refused",
+-    "setup.assistant_unchanged_head": "Already at suggested value",
+-    "setup.assistant_empty": "No changes to apply.",
+-    "setup.assistant_applied": "Proposal staged for 5 minutes. Opening settings — press Configure to review and save.",
+-    "setup.assistant_ai_task_label": "Or ask an AI Task entity",
+-    "setup.assistant_btn_ask": "Ask",
+-    "setup.assistant_ai_task_disclaimer": "Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
+-    "setup.assistant_err": "Could not run assistant action: {err}",
+-    "setup.assistant_busy": "Working…",
+-    "setup.assistant_busy_ask": "Asking {entity} — this can take up to a minute…",
+-    "setup.assistant_result": "Suggestions: {n} — review them below, then press Apply.",
+-    "setup.assistant_result_refused": "Suggestions: {n}, refused: {m} — review them below, then press Apply.",
+-    "setup.assistant_none_usable": "No usable suggestion: all {m} were refused (listed below).",
+-    "setup.assistant_no_items": "The answer proposed no settings.",
++
+     "savings.parts_title": "Where the saving of {month} comes from",
+     "savings.part_hours": "Cheaper hours",
+     "savings.part_energy": "Less electricity",
+@@ -478,7 +452,6 @@ const STRINGS = {
+     "savings.part_taken": "Heat taken from the house",
+     "savings.part_wood": "Wood",
+     "savings.part_hybrid": "Second heat source",
+->>>>>>> c1bae4d094 (fix(coordinator): a settlement closes the metering window that ended before it (#5492))
+     "savings.col_month": "Month",
+     "savings.col_baseline": "Baseline",
+     "savings.col_actual": "Actual",
+@@ -1636,33 +1609,7 @@ const STRINGS = {
+     "advisor.feedback_frequency": "kompressorfrekvens",
+     "advisor.feedback_flow": "vattenmassflöde",
+     "advisor.act_dismiss": "Avfärda",
+-<<<<<<< 396fd88fb1 (trial: merge help-page (c226d3c9c0c))
+-=======
+-    "setup.assistant_title": "AI-installationsassistent",
+-    "setup.assistant_disclaimer": "Förslag kan vara felaktiga. Du granskar varje ändring på inställningssidan innan något sparas. Vid kopiera och klistra in lämnar endast det anonymiserade konfigurationstextunderlaget Home Assistant till den assistent du klistrar in det i; komfort- och varmvattentemperaturer föreslås aldrig.",
+-    "setup.assistant_btn_export": "Visa vad som skickas",
+-    "setup.assistant_answer_ph": "Klistra in assistentens hpo-suggest/1 JSON-svar här...",
+-    "setup.assistant_btn_validate": "Validera",
+-    "setup.assistant_btn_apply": "Använd",
+-    "setup.assistant_stage_hint": "Använd förbereder förslaget i 5 minuter och öppnar Integrationsinställningar — tryck på Konfigurera för att granska och spara. Engångsbruk; ett förslag som inte öppnas inom 5 minuter eller öppnas någon annanstans måste användas igen.",
+-    "setup.assistant_col_setting": "Inställning",
+-    "setup.assistant_col_current": "Nuvarande",
+-    "setup.assistant_col_proposed": "Föreslaget",
+-    "setup.assistant_col_reason": "Motivering",
+-    "setup.assistant_refused_head": "Avvisade",
+-    "setup.assistant_unchanged_head": "Redan som föreslaget",
+-    "setup.assistant_empty": "Inga ändringar att tillämpa.",
+-    "setup.assistant_applied": "Förslag förberett i 5 minuter. Öppnar inställningar — tryck på Konfigurera för att granska och spara.",
+-    "setup.assistant_ai_task_label": "Eller fråga en AI Task-entitet",
+-    "setup.assistant_btn_ask": "Fråga",
+-    "setup.assistant_ai_task_disclaimer": "Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.",
+-    "setup.assistant_err": "Kunde inte köra assistentåtgärden: {err}",
+-    "setup.assistant_busy": "Arbetar…",
+-    "setup.assistant_busy_ask": "Frågar {entity} — det kan ta upp till en minut…",
+-    "setup.assistant_result": "Förslag: {n} — granska dem nedan och tryck sedan på Använd.",
+-    "setup.assistant_result_refused": "Förslag: {n}, avvisade: {m} — granska dem nedan och tryck sedan på Använd.",
+-    "setup.assistant_none_usable": "Inget användbart förslag: alla {m} avvisades (listade nedan).",
+-    "setup.assistant_no_items": "Svaret föreslog inga inställningar.",
++
+     "savings.parts_title": "Varifrån sparandet {month} kommer",
+     "savings.part_hours": "Billigare timmar",
+     "savings.part_energy": "Mindre el",
+@@ -1673,7 +1620,6 @@ const STRINGS = {
+     "savings.part_taken": "Värme tagen ur huset",
+     "savings.part_wood": "Ved",
+     "savings.part_hybrid": "Extra värmekälla",
+->>>>>>> c1bae4d094 (fix(coordinator): a settlement closes the metering window that ended before it (#5492))
+     "savings.col_month": "Månad",
+     "savings.col_baseline": "Referens",
+     "savings.col_actual": "Faktisk",
+@@ -2770,33 +2716,7 @@ const STRINGS = {
+     "advisor.feedback_frequency": "Verdichterfrequenz",
+     "advisor.feedback_flow": "Wassermassenstrom",
+     "advisor.act_dismiss": "Verwerfen",
+-<<<<<<< 396fd88fb1 (trial: merge help-page (c226d3c9c0c))
+-=======
+-    "setup.assistant_title": "KI-Einrichtungsassistent",
+-    "setup.assistant_disclaimer": "Vorschläge können fehlerhaft sein. Sie prüfen jeden Wert auf der Einstellungsseite vor dem Speichern selbst. Beim Kopieren und Einfügen verlässt nur die anonymisierte Konfigurationszusammenfassung Home Assistant zu dem von Ihnen gewählten Assistenten; Komfort- und Warmwassertemperaturen werden niemals vorgeschlagen.",
+-    "setup.assistant_btn_export": "Anzeigen, was gesendet wird",
+-    "setup.assistant_answer_ph": "JSON-Antwort des Assistenten (hpo-suggest/1) hier einfügen...",
+-    "setup.assistant_btn_validate": "Prüfen",
+-    "setup.assistant_btn_apply": "Anwenden",
+-    "setup.assistant_stage_hint": "Anwenden merkt den Vorschlag 5 Minuten vor und öffnet die Integrationseinstellungen — tippen Sie dort auf Konfigurieren, um zu prüfen und zu speichern. Einmalig nutzbar; ein nicht innerhalb von 5 Minuten oder woanders geöffneter Vorschlag muss erneut angewendet werden.",
+-    "setup.assistant_col_setting": "Einstellung",
+-    "setup.assistant_col_current": "Aktuell",
+-    "setup.assistant_col_proposed": "Vorgeschlagen",
+-    "setup.assistant_col_reason": "Begründung",
+-    "setup.assistant_refused_head": "Abgelehnt",
+-    "setup.assistant_unchanged_head": "Bereits wie vorgeschlagen",
+-    "setup.assistant_empty": "Keine Änderungen anzuwenden.",
+-    "setup.assistant_applied": "Vorschlag 5 Minuten vorgemerkt. Einstellungen werden geöffnet — tippen Sie auf Konfigurieren.",
+-    "setup.assistant_ai_task_label": "Oder eine AI-Task-Entität fragen",
+-    "setup.assistant_btn_ask": "Fragen",
+-    "setup.assistant_ai_task_disclaimer": "Home Assistant sendet den hier gezeigten Text an die von Ihnen gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet eigene Aufbewahrungsfristen an.",
+-    "setup.assistant_err": "Assistentenaktion fehlgeschlagen: {err}",
+-    "setup.assistant_busy": "Wird ausgeführt…",
+-    "setup.assistant_busy_ask": "{entity} wird gefragt — das kann bis zu einer Minute dauern…",
+-    "setup.assistant_result": "Vorschläge: {n} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
+-    "setup.assistant_result_refused": "Vorschläge: {n}, abgelehnt: {m} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
+-    "setup.assistant_none_usable": "Kein verwendbarer Vorschlag: alle {m} wurden abgelehnt (unten aufgeführt).",
+-    "setup.assistant_no_items": "Die Antwort schlug keine Einstellungen vor.",
++
+     "savings.parts_title": "Woher die Einsparung {month} kommt",
+     "savings.part_hours": "Günstigere Stunden",
+     "savings.part_energy": "Weniger Strom",
+@@ -2807,7 +2727,6 @@ const STRINGS = {
+     "savings.part_taken": "Wärme dem Haus entnommen",
+     "savings.part_wood": "Brennholz",
+     "savings.part_hybrid": "Zweiter Wärmeerzeuger",
+->>>>>>> c1bae4d094 (fix(coordinator): a settlement closes the metering window that ended before it (#5492))
+     "savings.col_month": "Monat",
+     "savings.col_baseline": "Referenz",
+     "savings.col_actual": "Tatsächlich",
+@@ -3739,33 +3658,7 @@ const STRINGS = {
+     "advisor.feedback_frequency": "kompressorin taajuus",
+     "advisor.feedback_flow": "veden massavirta",
+     "advisor.act_dismiss": "Hylkää",
+-<<<<<<< 396fd88fb1 (trial: merge help-page (c226d3c9c0c))
+-=======
+-    "setup.assistant_title": "Tekoälyavusteinen määritys",
+-    "setup.assistant_disclaimer": "Ehdotukset voivat olla virheellisiä. Tarkistat jokaisen muutoksen asetussivulla ennen tallennusta. Kopioitaessa ja liitettäessä vain anonymisoitu tiivistelmä poistuu Home Assistantista valitsemaasi avustajaan; mukavuus- tai käyttövesilämpötiloja ei ehdoteta koskaan.",
+-    "setup.assistant_btn_export": "Näytä mitä lähetetään",
+-    "setup.assistant_answer_ph": "Liitä avustajan hpo-suggest/1 JSON-vastaus tähän...",
+-    "setup.assistant_btn_validate": "Tarkista",
+-    "setup.assistant_btn_apply": "Käytä",
+-    "setup.assistant_stage_hint": "Käytä valmistelee ehdotuksen 5 minuutiksi ja avaa integraation asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi. Kertakäyttöinen; yli 5 minuutissa vanhentunut tai muualla avattu ehdotus on käytettävä uudelleen.",
+-    "setup.assistant_col_setting": "Asetus",
+-    "setup.assistant_col_current": "Nykyinen",
+-    "setup.assistant_col_proposed": "Ehdotus",
+-    "setup.assistant_col_reason": "Perustelu",
+-    "setup.assistant_refused_head": "Hylätty",
+-    "setup.assistant_unchanged_head": "Jo ehdotetussa arvossa",
+-    "setup.assistant_empty": "Ei sovellettavia muutoksia.",
+-    "setup.assistant_applied": "Ehdotus valmisteltu 5 minuutiksi. Avataan asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi.",
+-    "setup.assistant_ai_task_label": "Tai kysy AI Task -entiteetiltä",
+-    "setup.assistant_btn_ask": "Kysy",
+-    "setup.assistant_ai_task_disclaimer": "Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja noudattaa omaa säilytysaikaansa.",
+-    "setup.assistant_err": "Avustajan toiminto epäonnistui: {err}",
+-    "setup.assistant_busy": "Käsitellään…",
+-    "setup.assistant_busy_ask": "Kysytään {entity} — tämä voi kestää minuutin…",
+-    "setup.assistant_result": "Ehdotuksia: {n} — tarkista ne alta ja paina sitten Käytä.",
+-    "setup.assistant_result_refused": "Ehdotuksia: {n}, hylätty: {m} — tarkista ne alta ja paina sitten Käytä.",
+-    "setup.assistant_none_usable": "Ei käyttökelpoista ehdotusta: kaikki {m} hylättiin (lueteltu alla).",
+-    "setup.assistant_no_items": "Vastaus ei ehdottanut asetuksia.",
++
+     "savings.parts_title": "Mistä säästö {month} tulee",
+     "savings.part_hours": "Halvemmat tunnit",
+     "savings.part_energy": "Vähemmän sähköä",
+@@ -3776,7 +3669,6 @@ const STRINGS = {
+     "savings.part_taken": "Talosta otettu lämpö",
+     "savings.part_wood": "Polttopuu",
+     "savings.part_hybrid": "Toinen lämmönlähde",
+->>>>>>> c1bae4d094 (fix(coordinator): a settlement closes the metering window that ended before it (#5492))
+     "savings.col_month": "Kuukausi",
+     "savings.col_baseline": "Vertailukohta",
+     "savings.col_actual": "Toteutunut",
+@@ -4706,33 +4598,7 @@ const STRINGS = {
+     "advisor.feedback_frequency": "kompressorfrekvens",
+     "advisor.feedback_flow": "vannmassestrøm",
+     "advisor.act_dismiss": "Avvis",
+-<<<<<<< 396fd88fb1 (trial: merge help-page (c226d3c9c0c))
+-=======
+-    "setup.assistant_title": "AI-oppsettsassistent",
+-    "setup.assistant_disclaimer": "Forslag kan være feil. Du gjennomgår hver endring på innstillingssiden før noe lagres. Ved kopiering og liming forlater bare det anonymiserte oppsettsgrunnlaget Home Assistant til assistenten du limer det inn i; komfort- og varmtvannstemperaturer foreslås aldri.",
+-    "setup.assistant_btn_export": "Vis hva som sendes",
+-    "setup.assistant_answer_ph": "Lim inn assistentens hpo-suggest/1 JSON-svar her...",
+-    "setup.assistant_btn_validate": "Valider",
+-    "setup.assistant_btn_apply": "Bruk",
+-    "setup.assistant_stage_hint": "Bruk klargjør forslaget i 5 minutter og åpner Integrasjonsinnstillinger — trykk Konfigurer for å gjennomgå og lagre. Engangsbruk; et forslag som ikke åpnes innen 5 minutter eller åpnes et annet sted må brukes på nytt.",
+-    "setup.assistant_col_setting": "Innstilling",
+-    "setup.assistant_col_current": "Nåværende",
+-    "setup.assistant_col_proposed": "Foreslått",
+-    "setup.assistant_col_reason": "Begrunnelse",
+-    "setup.assistant_refused_head": "Avvist",
+-    "setup.assistant_unchanged_head": "Allerede som foreslått",
+-    "setup.assistant_empty": "Ingen endringer å bruke.",
+-    "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åpner innstillinger — trykk Konfigurer for å gjennomgå og lagre.",
+-    "setup.assistant_ai_task_label": "Eller spør en AI Task-entitet",
+-    "setup.assistant_btn_ask": "Spør",
+-    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid.",
+-    "setup.assistant_err": "Kunne ikke kjøre assistenthandlingen: {err}",
+-    "setup.assistant_busy": "Arbeider…",
+-    "setup.assistant_busy_ask": "Spør {entity} — dette kan ta opptil ett minutt…",
+-    "setup.assistant_result": "Forslag: {n} — se gjennom dem nedenfor, og trykk deretter Bruk.",
+-    "setup.assistant_result_refused": "Forslag: {n}, avvist: {m} — se gjennom dem nedenfor, og trykk deretter Bruk.",
+-    "setup.assistant_none_usable": "Ingen brukbare forslag: alle {m} ble avvist (oppført nedenfor).",
+-    "setup.assistant_no_items": "Svaret foreslo ingen innstillinger.",
++
+     "savings.parts_title": "Hvor besparelsen {month} kommer fra",
+     "savings.part_hours": "Billigere timer",
+     "savings.part_energy": "Mindre strøm",
+@@ -4743,7 +4609,6 @@ const STRINGS = {
+     "savings.part_taken": "Varme tatt fra huset",
+     "savings.part_wood": "Ved",
+     "savings.part_hybrid": "Ekstra varmekilde",
+->>>>>>> c1bae4d094 (fix(coordinator): a settlement closes the metering window that ended before it (#5492))
+     "savings.col_month": "Måned",
+     "savings.col_baseline": "Referanse",
+     "savings.col_actual": "Faktisk",
+@@ -5673,33 +5538,7 @@ const STRINGS = {
+     "advisor.feedback_frequency": "kompressorfrekvens",
+     "advisor.feedback_flow": "vandmassestrøm",
+     "advisor.act_dismiss": "Afvis",
+-<<<<<<< 396fd88fb1 (trial: merge help-page (c226d3c9c0c))
+-=======
+-    "setup.assistant_title": "AI-opsætningsassistent",
+-    "setup.assistant_disclaimer": "Forslag kan være forkerte. Du gennemgår hver ændring på indstillingssiden, før noget gemmes. Ved kopiering og indsættelse forlader kun det anonymiserede opsætningsgrundlag Home Assistant til den assistent, du indsætter det i; komfort- og varmtvandstemperaturer foreslås aldrig.",
+-    "setup.assistant_btn_export": "Vis hvad der sendes",
+-    "setup.assistant_answer_ph": "Indsæt assistentens hpo-suggest/1 JSON-svar her...",
+-    "setup.assistant_btn_validate": "Validér",
+-    "setup.assistant_btn_apply": "Anvend",
+-    "setup.assistant_stage_hint": "Anvend klargør forslaget i 5 minutter og åbner Integrationsindstillinger — tryk på Konfigurér for at gennemgå og gemme. Engangsbrug; et forslag der ikke åbnes inden 5 minutter eller åbnes et andet sted skal anvendes igen.",
+-    "setup.assistant_col_setting": "Indstilling",
+-    "setup.assistant_col_current": "Nuværende",
+-    "setup.assistant_col_proposed": "Foreslået",
+-    "setup.assistant_col_reason": "Begrundelse",
+-    "setup.assistant_refused_head": "Afvist",
+-    "setup.assistant_unchanged_head": "Allerede som foreslået",
+-    "setup.assistant_empty": "Ingen ændringer at anvende.",
+-    "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åbner indstillinger — tryk på Konfigurér for at gennemgå og gemme.",
+-    "setup.assistant_ai_task_label": "Eller spørg en AI Task-entitet",
+-    "setup.assistant_btn_ask": "Spørg",
+-    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten vist her til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaringstid.",
+-    "setup.assistant_err": "Kunne ikke køre assistenthandlingen: {err}",
+-    "setup.assistant_busy": "Arbejder…",
+-    "setup.assistant_busy_ask": "Spørger {entity} — det kan tage op til et minut…",
+-    "setup.assistant_result": "Forslag: {n} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
+-    "setup.assistant_result_refused": "Forslag: {n}, afvist: {m} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
+-    "setup.assistant_none_usable": "Intet brugbart forslag: alle {m} blev afvist (vist nedenfor).",
+-    "setup.assistant_no_items": "Svaret foreslog ingen indstillinger.",
++
+     "savings.parts_title": "Hvor besparelsen {month} kommer fra",
+     "savings.part_hours": "Billigere timer",
+     "savings.part_energy": "Mindre strøm",
+@@ -5710,7 +5549,6 @@ const STRINGS = {
+     "savings.part_taken": "Varme taget fra huset",
+     "savings.part_wood": "Brænde",
+     "savings.part_hybrid": "Ekstra varmekilde",
+->>>>>>> c1bae4d094 (fix(coordinator): a settlement closes the metering window that ended before it (#5492))
+     "savings.col_month": "Måned",
+     "savings.col_baseline": "Baseline",
+     "savings.col_actual": "Faktisk",
+
+##### trial: merge notices (01a849b88d6)
+
+diff --git a/tests/golden/coord_grid_fee.json b/tests/golden/coord_grid_fee.json
+remerge CONFLICT (content): Merge conflict in tests/golden/coord_grid_fee.json
+index 69d5766187..24aaa57334 100644
+--- a/tests/golden/coord_grid_fee.json
++++ b/tests/golden/coord_grid_fee.json
+@@ -1849,12 +1849,8 @@
+     "dhw_preheat_hours": null,
+     "dhw_schedule": [],
+     "dhw_schedule_enabled": true,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": "no schedule"
+   },
+@@ -1880,12 +1876,8 @@
+     "dhw_next_window_in_hours": null,
+     "dhw_required_temperature": 45.0,
+     "dhw_setpoint": 55.0,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": 55.0
+   },
+diff --git a/tests/golden/coord_minimal.json b/tests/golden/coord_minimal.json
+remerge CONFLICT (content): Merge conflict in tests/golden/coord_minimal.json
+index 8cf2d7ff28..1be39b6293 100644
+--- a/tests/golden/coord_minimal.json
++++ b/tests/golden/coord_minimal.json
+@@ -1849,12 +1849,8 @@
+     "dhw_preheat_hours": null,
+     "dhw_schedule": [],
+     "dhw_schedule_enabled": true,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": "no schedule"
+   },
+@@ -1880,12 +1876,8 @@
+     "dhw_next_window_in_hours": null,
+     "dhw_required_temperature": 45.0,
+     "dhw_setpoint": 55.0,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": 55.0
+   },
+diff --git a/tests/golden/coord_pv_forecast_sensor.json b/tests/golden/coord_pv_forecast_sensor.json
+remerge CONFLICT (content): Merge conflict in tests/golden/coord_pv_forecast_sensor.json
+index c5aae2aeb5..ed73f4c1f3 100644
+--- a/tests/golden/coord_pv_forecast_sensor.json
++++ b/tests/golden/coord_pv_forecast_sensor.json
+@@ -1854,12 +1854,8 @@
+     "dhw_preheat_hours": null,
+     "dhw_schedule": [],
+     "dhw_schedule_enabled": true,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": "no schedule"
+   },
+@@ -1885,12 +1881,8 @@
+     "dhw_next_window_in_hours": null,
+     "dhw_required_temperature": 45.0,
+     "dhw_setpoint": 55.0,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": 55.0
+   },
+diff --git a/tests/golden/coord_two_zone.json b/tests/golden/coord_two_zone.json
+remerge CONFLICT (content): Merge conflict in tests/golden/coord_two_zone.json
+index 62d28d8684..ec37041672 100644
+--- a/tests/golden/coord_two_zone.json
++++ b/tests/golden/coord_two_zone.json
+@@ -1953,12 +1953,8 @@
+     "dhw_preheat_hours": null,
+     "dhw_schedule": [],
+     "dhw_schedule_enabled": true,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": "no schedule"
+   },
+@@ -1984,12 +1980,8 @@
+     "dhw_next_window_in_hours": null,
+     "dhw_required_temperature": 45.0,
+     "dhw_setpoint": 55.0,
+-<<<<<<< 2a6fc6f90c (trial: merge honest-saving (c1bae4d0940))
+-    "dhw_windows": "06:00-08:30, 17:00-22:00",
++    "dhw_windows": "",
+     "waiting_for": "hot_water"
+-=======
+-    "dhw_windows": ""
+->>>>>>> 01a849b88d (wip: stale pins leave)
+    },
+    "native_value": 55.0
+   },
+
+##### trial: merge message-path (d50c0923bb3)
+
+diff --git a/README.md b/README.md
+remerge CONFLICT (content): Merge conflict in README.md
+index e8db4d6338..1ee43864d0 100644
+--- a/README.md
++++ b/README.md
+@@ -775,11 +775,7 @@ that deliver them.
+ 
+ ## Services
+ 
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-17 services are registered under the `heatpump_optimizer` domain. Field-level
+-=======
+-19 services are registered under the `heatpump_optimizer` domain. Field-level
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
++18 services are registered under the `heatpump_optimizer` domain. Field-level
+ detail for each — including all 31 fields of `set_thermal_parameters` — is in
+ [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
+ EV charger following the Cost Power Headroom sensor, mode switching on price — are in
+@@ -804,12 +800,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
+ | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
+ | `assign_entity` | Assign or clear one optional sensor slot | Optional |
+ | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-| `export_tuning_brief` | Return the redacted tuning brief and prompt for an AI assistant without writing options or stores | Always |
+ | `get_messages` | Return the messages sent since a given time that still apply and did not need you at once; the *Notifications* blueprint asks for them when quiet hours end | Always |
+-| `suggest_settings` | Validate an `hpo-suggest/1` JSON reply against the active catalog and plant-shape guard, optionally staging it for one Configure review | Always |
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ 
+ **Eight of them need an administrator**: `set_thermal_parameters`,
+ `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
+diff --git a/blueprints/automation/notifications.yaml b/blueprints/automation/notifications.yaml
+remerge CONFLICT (content): Merge conflict in blueprints/automation/notifications.yaml
+index 26a8c2d93f..1b4c83b93c 100644
+--- a/blueprints/automation/notifications.yaml
++++ b/blueprints/automation/notifications.yaml
+@@ -1,18 +1,6 @@
+ blueprint:
+   name: Heat Pump Optimizer - notifications
+   description: >-
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-    Send the optimizer's documented events to one notify target: the monthly
+-    receipt, comfort at risk, an input gone stale, a stale plan and a manual
+-    plan whose slots safety released. Each event has its own switch. Quiet
+-    hours hold back everything except the comfort alert, which always gets
+-    through. A monthly receipt that fires during quiet hours is held and sent
+-    when they end (a restart or reload in between drops it); any other event
+-    that fires then is dropped. Import this again if you already use it.
+-    Every event carries the config entry id as entry_id, so with more
+-    than one entry add the blueprint once per entry and filter on it in your
+-    own automation.
+-=======
+     Sends the optimizer's messages to your phone, trouble first: a house that
+     is too cold, a heat pump fault, a sensor that stopped reporting, the
+     monthly receipt and more. During quiet hours only what needs you now is
+@@ -20,7 +8,6 @@ blueprint:
+     in the meantime. One automation serves every config entry. Do not keep a
+     second automation made from this blueprint beside it: each message would
+     come twice.
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+   domain: automation
+   author: tvofi
+   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml
+@@ -100,12 +87,7 @@ blueprint:
+     quiet_start:
+       name: Quiet hours start
+       description: >-
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-        From this time only the comfort alert is sent at once; the monthly
+-        receipt waits for the end. Set the same time as
+-=======
+         From this time only what needs you now is sent. Set the same time as
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+         the end to turn quiet hours off.
+       default: "22:00:00"
+       selector:
+@@ -116,14 +98,9 @@ blueprint:
+       default: "07:00:00"
+       selector:
+         time: {}
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-mode: parallel
+-max_exceeded: silent
+-=======
+ # Parallel: the wait after a start must not hold back what needs the owner now.
+ mode: parallel
+ max: 20
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ variables:
+   phone_action: !input phone_action
+   notify_comfort: !input notify_comfort
+@@ -167,109 +144,6 @@ trigger:
+ action:
+   # Set here first: a variable set for the first time inside a block ends with it.
+   - variables:
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-      data: "{{ trigger.event.data }}"
+-  - choose:
+-      - alias: Monthly receipt
+-        conditions:
+-          - "{{ trigger.event.event_type == 'heatpump_optimizer_monthly_receipt' }}"
+-          - "{{ notify_receipt }}"
+-        sequence:
+-          - if:
+-              - "{{ quiet }}"
+-            then:
+-              - wait_for_trigger:
+-                  - platform: time
+-                    at: !input quiet_end
+-          - action: notify.send_message
+-            target:
+-              entity_id: !input notify_entity
+-            data:
+-              title: Heat pump optimizer, {{ data.month }}
+-              message: >-
+-                Heating and hot water cost {{ data.total_sek | round(0) }}
+-                {{ data.currency }}{% if data.saving_sek is not none %},
+-                {{ data.saving_sek | round(0) }} {{ data.currency }}
+-                {% if data.saving_pct is not none
+-                %}({{ data.saving_pct | round(0) }} %) {% endif
+-                %}less than a plain thermostat would have{% endif %}.
+-                {%- if data.saving_sek is not none and data.saving_wood_cost == 'estimated' %}
+-                The saving subtracts an estimated firewood cost.
+-                {%- elif data.saving_includes_wood and data.saving_wood_cost == 'not_counted' %}
+-                The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.
+-                {%- endif %}
+-                {%- if data.saving_below_meter_floor %}
+-                No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.
+-                {%- endif %}
+-      - alias: Comfort at risk
+-        conditions:
+-          - "{{ trigger.event.event_type == 'heatpump_optimizer_comfort_at_risk' }}"
+-          - "{{ notify_comfort }}"
+-        sequence:
+-          - action: notify.send_message
+-            target:
+-              entity_id: !input notify_entity
+-            data:
+-              title: Heat pump optimizer, comfort at risk
+-              message: >-
+-                The plan expects {{ data.predicted_min_c }} °C at
+-                {{ as_timestamp(data.at) | timestamp_custom('%H:%M') }},
+-                below your {{ data.floor_c }} °C minimum{% if
+-                data.cause == 'idle_fuse' %}: the fuse limit caps heating{%
+-                elif data.cause == 'idle_other_channel' %}: the other channel
+-                has the capacity{% elif data.cause == 'idle_solar' %}: the
+-                plan is waiting for solar{% elif data.cause == 'idle_dearer'
+-                %}: the hour is more expensive than the hours used{% elif
+-                data.cause == 'idle_coasting' %}: the house is above the floor
+-                and coasting{% elif data.peak_guard_suppressing %}: the peak
+-                guard is holding heating back{% endif %}.
+-      - alias: Input gone stale
+-        conditions:
+-          - "{{ trigger.event.event_type == 'heatpump_optimizer_input_stale' }}"
+-          - "{{ notify_input_stale }}"
+-          - "{{ not quiet }}"
+-        sequence:
+-          - action: notify.send_message
+-            target:
+-              entity_id: !input notify_entity
+-            data:
+-              title: Heat pump optimizer, input stale
+-              message: >-
+-                {% set age = data.age_minutes %}
+-                {%- if age is none %}The {{ data.input }} input reports a time
+-                ahead of the clock (limit {{ data.max_age_minutes | round(0) }}
+-                min).{% else %}The {{ data.input }} input has not updated for
+-                {{ age | round(0, default='?') }} min (limit
+-                {{ data.max_age_minutes | round(0) }} min).{% endif %}
+-      - alias: Plan gone stale
+-        conditions:
+-          - "{{ trigger.event.event_type == 'heatpump_optimizer_plan_stale' }}"
+-          - "{{ notify_plan_stale }}"
+-          - "{{ not quiet }}"
+-        sequence:
+-          - action: notify.send_message
+-            target:
+-              entity_id: !input notify_entity
+-            data:
+-              title: Heat pump optimizer, plan stale
+-              message: >-
+-                The plan is {{ data.age_minutes | round(0) }} min old, past
+-                three solve cycles.
+-      - alias: Manual plan released
+-        conditions:
+-          - "{{ trigger.event.event_type == 'heatpump_optimizer_manual_plan_released' }}"
+-          - "{{ notify_manual_release }}"
+-          - "{{ not quiet }}"
+-        sequence:
+-          - action: notify.send_message
+-            target:
+-              entity_id: !input notify_entity
+-            data:
+-              title: Heat pump optimizer, manual plan released
+-              message: >-
+-                Safety released {{ data.steps | length }} {{ data.channel }}
+-                step(s) of your manual plan ({{ data.reason }}).
+-=======
+       messages: []
+   - if: "{{ trigger.id == 'message' }}"
+     then:
+@@ -323,4 +197,3 @@ action:
+                     - action: URI
+                       title: "{{ mine[0].button }}"
+                       uri: "{{ mine[0].url }}"
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/const.py
+index 8d374654ec..e5683afa5f 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -775,14 +775,9 @@ SERVICE_DEBUG_COLLECT: Final = "debug_collect"
+ SERVICE_RESET_HEAT_LOSS: Final = "reset_heat_loss_learners"
+ #: R10-FACTORY-RESET — one entry's settings, learners or both to their defaults.
+ SERVICE_FACTORY_RESET: Final = "factory_reset"
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-#: R11-AI-SETUP-ASSISTANT — export tuning brief and validate pasted assistant suggestions.
+-SERVICE_EXPORT_TUNING_BRIEF: Final = "export_tuning_brief"
+-SERVICE_SUGGEST_SETTINGS: Final = "suggest_settings"
++
+ #: What a notification automation held back in quiet hours and still stands.
+ SERVICE_GET_MESSAGES: Final = "get_messages"
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ MANUAL_PLAN_STORE_VERSION: Final = 1
+ # A full solve is seconds of CPU. Dragging a slider must not trigger one per
+ # pixel, so simulation requests are rate-limited to this interval.
+diff --git a/custom_components/heatpump_optimizer/icons.json b/custom_components/heatpump_optimizer/icons.json
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/icons.json
+index 1cd8f7e302..aee0214719 100644
+--- a/custom_components/heatpump_optimizer/icons.json
++++ b/custom_components/heatpump_optimizer/icons.json
+@@ -412,15 +412,10 @@
+     },
+     "simulate_plan": {
+       "service": "mdi:chart-timeline-variant"
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-    },
+-    "suggest_settings": {
+-      "service": "mdi:auto-fix"
++
+     },
+     "get_messages": {
+       "service": "mdi:message-text-clock-outline"
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+     }
+   }
+ }
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/services.py
+index 9361954f1d..44c99dfcc1 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -1,8 +1,4 @@
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-"""The domain's seventeen services: schemas, handlers and registration.
+-=======
+-"""The domain's nineteen services: schemas, handlers and registration.
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
++"""The domain's eighteen services: schemas, handlers and registration.
+ 
+ Moved verbatim from ``__init__.py`` (#222, the decomposition program's
+ opener; the block used to be ``_async_register_services`` and the module
+@@ -371,19 +367,6 @@ SERVICE_SCHEMA_DEBUG_COLLECT = vol.Schema(
+     }
+ )
+ 
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-SERVICE_SCHEMA_EXPORT_TUNING_BRIEF = _entry_id_schema()
+-
+-SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
+-    {
+-        vol.Optional("entry_id"): cv.string,
+-        vol.Optional("answer"): cv.string,
+-        vol.Optional("ai_task_entity"): cv.entity_id,
+-        vol.Optional("stage", default=False): cv.boolean,
+-    }
+-)
+-
+ SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
+     {
+         vol.Required("since"): cv.datetime,
+@@ -394,7 +377,6 @@ SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
+     }
+ )
+ 
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ # #1910 (SW-1): one canonicalisation and one cross-spec rule for the quiet
+ # windows, shared by every service that accepts them, so a what-if, a saved
+ # schedule and a parameter write cannot disagree about what a quiet row may
+@@ -1524,43 +1506,6 @@ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[s
+     }}
+ 
+ 
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-def _assistant_target_entry(hass: HomeAssistant, target_entry: str | None) -> HeatPumpOptimizerConfigEntry:
+-    """Resolve one loaded config entry for assistant actions."""
+-    entries = _loaded_entries(hass, target_entry)
+-    if len(entries) > 1:
+-        raise ServiceValidationError(
+-            "Multiple Heat Pump Optimizer config entries are loaded; specify entry_id.",
+-            translation_domain=DOMAIN,
+-            translation_key="assistant_entry_id_required",
+-        )
+-    return entries[0]
+-
+-
+-def _entry_brief(
+-    hass: HomeAssistant,
+-    entry: HeatPumpOptimizerConfigEntry,
+-    ctx: Any,
+-    translations: Mapping[str, Any],
+-) -> tuple[Any, dict[str, Any], str]:
+-    """Build catalog, brief, and prompt or raise the translated HomeAssistantError."""
+-    try:
+-        return assistant_flow.build_entry_brief(hass, entry, ctx, translations)
+-    except ValueError as err:
+-        raise HomeAssistantError(
+-            "Could not build the tuning brief for this configuration; verify stored values and try again.",
+-            translation_domain=DOMAIN,
+-            translation_key="assistant_brief_failed",
+-        ) from err
+-
+-
+-async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+-    """Build the redacted tuning brief and prompt without writing state."""
+-    entry = _assistant_target_entry(hass, dict(call.data).get("entry_id"))
+-    translations = await settings_index.load_translations(hass, "options")
+-    _cat, brief, prompt = _entry_brief(hass, entry, assistant_runtime(), translations)
+-    return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}
+ 
+ 
+ async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+@@ -1569,80 +1514,6 @@ async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[st
+     since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
+     return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
+                          for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
+-
+-
+-async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+-    """Validate and optionally stage an assistant reply without writing options."""
+-    data = dict(call.data)
+-    answer: str = data.get("answer") or ""
+-    entity = data.get("ai_task_entity")
+-    if bool(answer) == bool(entity):
+-        raise ServiceValidationError(
+-            "Fill either the reply field or the AI Task entity, not both.",
+-            translation_domain=DOMAIN,
+-            translation_key="assistant_one_source",
+-        )
+-    entry = _assistant_target_entry(hass, data.get("entry_id"))
+-    ctx = assistant_runtime()
+-    translations = await settings_index.load_translations(hass, "options")
+-    catalog, brief, prompt = _entry_brief(hass, entry, ctx, translations)
+-    if entity:
+-        try:
+-            answer = await assistant_flow.async_answer_from_ai_task(hass, entity, prompt, tuple(catalog.items))
+-        except assistant_flow.AssistantTransportError as err:
+-            if err.kind == "unavailable":
+-                raise ServiceValidationError(
+-                    "No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.",
+-                    translation_domain=DOMAIN,
+-                    translation_key="assistant_ai_task_unavailable",
+-                ) from err
+-            raise HomeAssistantError(
+-                "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant.",
+-                translation_domain=DOMAIN,
+-                translation_key="assistant_ai_task_failed",
+-            ) from err
+-
+-    stored = ctx.in_force(entry)
+-    parsed = assistant.parse_tuning_answer(
+-        answer, catalog, stored, assistant_flow.shape_tuple
+-    )
+-    if parsed.error == "too-many-items":
+-        raise ServiceValidationError(
+-            "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
+-            translation_domain=DOMAIN,
+-            translation_key="assistant_too_many",
+-        )
+-    if parsed.error:
+-        raise ServiceValidationError(
+-            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.",
+-            translation_domain=DOMAIN,
+-            translation_key="assistant_bad_format",
+-        )
+-
+-    staged_slot = None
+-    if data.get("stage") and parsed.accepted:
+-        staged_slot = assistant_flow.stage_proposal(
+-            entry, parsed.accepted, parsed.refused
+-        )
+-
+-    return {
+-        "entry_id": entry.entry_id,
+-        "brief": brief,
+-        "accepted": [
+-            {"key": i.key, "value": i.value, "current": assistant_flow.shown_current(i.key, stored), "reason": i.reason, "page": i.page}
+-            for i in parsed.accepted
+-        ],
+-        "refused": [
+-            {"key": r.key, "value": r.value, "reason_class": r.reason_class, "detail": r.detail}
+-            for r in parsed.refused
+-        ],
+-        "unchanged": list(parsed.unchanged),
+-        "staged": staged_slot is not None,
+-        "staged_at": staged_slot.staged_at.isoformat() if staged_slot is not None else None,
+-    }
+-
+-
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ def async_register_services(hass: HomeAssistant) -> None:
+     """The service handlers, registered by ``async_setup``.
+ 
+@@ -1781,18 +1652,8 @@ def async_register_services(hass: HomeAssistant) -> None:
+         schema=SERVICE_SCHEMA_DEBUG_COLLECT,
+         supports_response=SupportsResponse.OPTIONAL,
+     )
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-    async_register_admin_service(
+-        hass, DOMAIN, SERVICE_EXPORT_TUNING_BRIEF, partial(handle_export_tuning_brief, hass),
+-        schema=SERVICE_SCHEMA_EXPORT_TUNING_BRIEF, supports_response=SupportsResponse.ONLY,
+-    )
+-    async_register_admin_service(
+-        hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
+-        schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
+-    )
++
+     hass.services.async_register(
+         DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
+         schema=SERVICE_SCHEMA_GET_MESSAGES, supports_response=SupportsResponse.ONLY,
+     )
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+diff --git a/custom_components/heatpump_optimizer/services.yaml b/custom_components/heatpump_optimizer/services.yaml
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/services.yaml
+index c414eeff12..96d9c302cf 100644
+--- a/custom_components/heatpump_optimizer/services.yaml
++++ b/custom_components/heatpump_optimizer/services.yaml
+@@ -672,30 +672,7 @@ debug_collect:
+     entry_id:
+       selector:
+         text: null
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-export_tuning_brief:
+-  fields:
+-    entry_id:
+-      selector:
+-        text: null
+-suggest_settings:
+-  fields:
+-    entry_id:
+-      selector:
+-        text: null
+-    answer:
+-      selector:
+-        text:
+-          multiline: true
+-    ai_task_entity:
+-      selector:
+-        entity:
+-          domain: ai_task
+-    stage:
+-      default: false
+-      selector:
+-        boolean: null
++
+ get_messages:
+   fields:
+     since:
+@@ -725,4 +702,3 @@ get_messages:
+     reader:
+       selector:
+         text: null
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+diff --git a/docs/architecture.md b/docs/architecture.md
+remerge CONFLICT (content): Merge conflict in docs/architecture.md
+index ecdad540a3..f289c7e22c 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -113,11 +113,7 @@ Read the diagram as four regions.
+ 
+ ```text
+ custom_components/heatpump_optimizer/
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-├── __init__.py           # Setup and unload, the 17 services, entry migrations
+-=======
+-├── __init__.py           # Setup and unload, the 19 services, entry migrations
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
++├── __init__.py           # Setup and unload, the 18 services, entry migrations
+ ├── const.py              # Every config key, default and tuning constant
+ ├── entry_config.py       # The entry's configuration, parsed once: one default
+ │                         #   and one coercion per key
+@@ -360,15 +356,11 @@ custom_components/heatpump_optimizer/
+ ├── datetime.py           # The away-override return instant, as one datetime entity
+ ├── calendar.py           # The published plan's slots as calendar events, off by default
+ ├── frontend.py           # Serves and registers the Lovelace card
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+ ├── help_checks.py        # The help page's rows: pure over one evidence tree, never Fine without a reading
+ ├── help_page.py          # Gathers that evidence, words it, decides what a member sees
+ ├── plan_start.py         # Which sensors were read when a plan was made
+ ├── store_probes.py       # Which probe each of the two stores reads, records and falls back on
+-├── services.py           # The domain's 17 services: schemas, handlers and registration
+-=======
+-├── services.py           # The domain's 19 services: schemas, handlers and registration
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
++├── services.py           # The domain's 18 services: schemas, handlers and registration
+ ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
+ │                         #   for one entry, kept across a reload and carried by
+ │                         #   Download diagnostics
+@@ -385,11 +377,7 @@ custom_components/heatpump_optimizer/
+ ├── www/                  # The dashboard card, one self-contained file
+ ├── brand/                # Icon and logo
+ ├── icon.png              # Integration icon
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-├── services.yaml         # The 17 service definitions
+-=======
+-├── services.yaml         # The 19 service definitions
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
++├── services.yaml         # The 18 service definitions
+ ├── strings.json          # UI strings
+ ├── translations/
+ │   ├── da.json           # Danish
+diff --git a/docs/automations.md b/docs/automations.md
+remerge CONFLICT (content): Merge conflict in docs/automations.md
+index 230d4fb492..e76df6cc7a 100644
+--- a/docs/automations.md
++++ b/docs/automations.md
+@@ -272,9 +272,5 @@ Blueprints → Import Blueprint:
+ - [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above; set the charger's power.
+ - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above, with optional fixed prices instead of the day's level.
+ - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through and that hold the monthly receipt until they end. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).
+-=======
+ - [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the message event to a notify target, one switch for each kind of message. During quiet hours only what needs you now is sent; the rest comes as one message when they end, or a quarter of an hour after a start if Home Assistant was off then. A measured cold house gets through quiet hours; a cold the plan only expects waits for the morning. Name your phone's own notify action to get a button that opens the right page. Import it again to get a new version: your automation keeps its choices. Do not add a second automation beside it, or each message comes twice.
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ - [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — one phone notification on a day the plan expects firewood to be cheaper than the heat pump. It names the cheaper windows (`cheaper_windows` on the Wood Cheaper Than Heat Pump sensor) and when to light the furnace (`lighting_start` to `lighting_end`, opened by the lead time on **Heating system and heat storage**). An optional follow-up fires when a replan adds a new non-overlapping window that is not yet open; a moved or split window sends nothing. No follow-up is sent after a configurable cutoff, 21:00 by default. Silent on a day with none.
+diff --git a/docs/configuration.md b/docs/configuration.md
+remerge CONFLICT (content): Merge conflict in docs/configuration.md
+index 99622c619d..c0abe0849b 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -1938,29 +1938,15 @@ its typical value and sends only the answers you change, with **Save plumbing**.
+ 
+ ## Services
+ 
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-17 services are registered under the `heatpump_optimizer` domain. The thirteen
++18 services are registered under the `heatpump_optimizer` domain. The fourteen
+ that act on a specific config entry also accept an `entry_id`: optional on
+-twelve, where omitting it applies the call to every loaded entry, and required
+-on `factory_reset`. Of those thirteen,
++thirteen, where omitting it applies the call to every loaded entry, and required
++on `factory_reset`. Of those fourteen,
+ `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
+ `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
+ `debug_collect`'s start turns the collection option on, which reloads the
+-entry — and the other seven
+-act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
+-=======
+-19 services are registered under the `heatpump_optimizer` domain. The fifteen
+-that act on a specific config entry also accept an `entry_id`: optional on
+-fourteen, where omitting it applies the call to every loaded entry (or requires
+-`entry_id` on `export_tuning_brief` and `suggest_settings` when multiple entries
+-are loaded), and required on `factory_reset`. Of those fifteen,
+-`assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
+-`factory_reset` and `set_thermal_parameters` write configuration back into the entry —
+-`debug_collect`'s start turns the collection option on, which reloads the
+-entry — `export_tuning_brief` and `suggest_settings` are read-only AI setup
+-assistant actions (staging at most an in-memory proposal), `get_messages`
+-only answers, and the other six act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
++entry — `get_messages`
++only answers, and the other seven act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
+ `simulate_plan` always act on every loaded entry.
+ 
+ Eight services need an administrator: `set_thermal_parameters`,
+@@ -1969,7 +1955,7 @@ Eight services need an administrator: `set_thermal_parameters`,
+ `reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
+ logged-in user who is not an administrator fails with *Unauthorized* and
+ changes nothing; a call with no user — an automation, a script — runs as
+-before. The other nine are open to every user.
++before. The other ten are open to every user.
+ 
+ There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
+ any automation or script that calls it.
+@@ -2224,15 +2210,8 @@ rows come on top: about 1.1 to 1.8 kB for each plan, which at 48 plans a day is
+ 8 to 13 MB more written on the seventh day. So leave the option off when no bug report
+ needs it.
+ 
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-**`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
+-
+-**`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON answer against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts exactly one of `answer` and `ai_task_entity` (an AI Task entity asked with the same prompt `export_tuning_brief` returns, 60-second limit, the reply then validated as a pasted `answer` would be), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
+-
+ **`get_messages`** (returns response) answers with `messages`: what the `heatpump_optimizer_message` event has told from `since` until `until` (now, if left out), as far as it still applies and did not need you at once. Each has the event's own data ([docs/automations.md](automations.md)). `groups` and `entry_id` limit it. A named `reader` is given each message once; without one nothing is changed.
+ 
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ ---
+ 
+ ## Where else to look
+diff --git a/tests/entities.py b/tests/entities.py
+remerge CONFLICT (content): Merge conflict in tests/entities.py
+index d3e73adb00..7bc3e55531 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -15861,26 +15861,6 @@ class _SavBpLoader(yaml.SafeLoader):
+ 
+ _SavBpLoader.add_constructor("!input", lambda loader, node: loader.construct_scalar(node))
+ _sav_bp_root = pathlib.Path(__file__).resolve().parents[1]
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-_sav_bp = yaml.load(
+-    (_sav_bp_root / "blueprints/automation/notifications.yaml").read_text(),
+-    Loader=_SavBpLoader,
+-)
+-_sav_bp_msg = next(
+-    send["data"]["message"]
+-    for step in _sav_bp["action"] if "choose" in step
+-    for option in step["choose"] if option.get("alias") == "Monthly receipt"
+-    for send in option["sequence"] if "data" in send
+-)
+-_sav_bp_note = re.search(
+-    r'"savings\.wood_note": "([^"]+)"',
+-    (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
+-).group(1)
+-_sav_bp_est = re.search(
+-    r'"savings\.wood_estimated": "([^"]+)"',
+-    (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
+-).group(1)
+-=======
+ 
+ # The message tells the receipt's saving with the card's own notes on what it does not count, in every language: one
+ # text on two surfaces. Each is told by the month row's own label (#4460), never by saving_sek being there.
+@@ -15925,7 +15905,6 @@ def _bp_told(event):
+     return [key.removeprefix("message_receipt_") for key, _filled in _sav_notifier._receipt_told(event)]
+ 
+ 
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ R.check(
+     "the receipt's message says firewood's cost is not counted when saving_wood_cost is not_counted, that an estimate is "
+     "subtracted when estimated and a saving is stated, and neither otherwise (#4460); the meter floor's note only for its month",
+@@ -20408,12 +20387,8 @@ _svc_covered = {
+     const.SERVICE_DEBUG_COLLECT,
+     const.SERVICE_RESET_HEAT_LOSS,
+     const.SERVICE_FACTORY_RESET,
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-    const.SERVICE_EXPORT_TUNING_BRIEF,
+-    const.SERVICE_SUGGEST_SETTINGS,
++
+     const.SERVICE_GET_MESSAGES,
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ }
+ R.check(
+     "every registered service was invoked above",
+diff --git a/tests/features.py b/tests/features.py
+remerge CONFLICT (content): Merge conflict in tests/features.py
+index 51e5b51810..1047b68d3e 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -28608,11 +28608,8 @@ _HPO_SERVICE_MAP = {
+     "diagnose_interval": "handle_diagnose_interval",
+     "debug_collect": "handle_debug_collect",
+     "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-=======
+-    "export_tuning_brief": "handle_export_tuning_brief", "suggest_settings": "handle_suggest_settings",
++
+     "get_messages": "handle_get_messages",
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ }
+ _hpo_hass = FakeHass()
+ _asyncio.run(_ha_setup_component(_integ, _hpo_hass))
+@@ -42580,12 +42577,8 @@ _GER_REQUIRED = {
+     "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"},
+     "debug_collect": {"action": "status"},
+     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+     "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"},
+-=======
+-    "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"}, "suggest_settings": {"answer": "{}"},
+     "get_messages": {"since": "2027-01-01T22:00:00+00:00"},
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ }
+ _ger_actions = sorted(_et_idle.services.async_services()[_DOMAIN])
+ _ger_bad, _ger_unreached = [], []
+diff --git a/tests/hastub/homeassistant/helpers/issue_registry.py b/tests/hastub/homeassistant/helpers/issue_registry.py
+remerge CONFLICT (content): Merge conflict in tests/hastub/homeassistant/helpers/issue_registry.py
+index 22d00eec71..62be9d1894 100644
+--- a/tests/hastub/homeassistant/helpers/issue_registry.py
++++ b/tests/hastub/homeassistant/helpers/issue_registry.py
+@@ -33,18 +33,11 @@ class IssueRegistry:
+ 
+ 
+ def _entry(domain, issue_id, kwargs, ignored) -> SimpleNamespace:
+-<<<<<<< 8a8ed343e7 (trial: merge notices (01a849b88d6))
+-    """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given."""
+-    return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None, "active": True,
+-                              "severity": None,
+-                              "translation_placeholders": None, "dismissed_version": "stub" if ignored else None, **kwargs})
+-=======
+     """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given;
+     up (``active``)."""
+-    return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None,
++    return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None, "severity": None,
+                               "translation_placeholders": None, "translation_key": None, "active": True,
+                               "dismissed_version": "stub" if ignored else None, **kwargs})
+->>>>>>> d50c0923bb (wip: a held message is given to each reader once, and owed while a restart has not judged it)
+ 
+ 
+ def async_get(hass) -> IssueRegistry:
+
+##### trial: merge settings-table (ce2fe5ee84b)
+
+diff --git a/README.md b/README.md
+remerge CONFLICT (content): Merge conflict in README.md
+index e5ecb55e26..ac2e21af5e 100644
+--- a/README.md
++++ b/README.md
+@@ -1036,17 +1036,10 @@ Each clears itself once the cause is gone. The *Notifications* blueprint
+ - **A price entity reports a unit the optimizer cannot read** — the number is used as published. Choose a sensor that prices per kWh, MWh or Wh in a currency or its hundredth.
+ - **A configured grid fee looks 100× too large** — almost always öre or cents entered where whole currency was meant. Correct it on **Transfer fees and contract**.
+ - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
+-<<<<<<< b4c653de03 (trial: merge message-path (d50c0923bb3))
+-- **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.
+-=======
+ - **The transfer fee has no sensor to read** — the fee is set to come from a sensor and none is chosen, so the plan leaves it out. Choose the sensor or another kind of fee on **Transfer fees and contract**.
+ - **The VAT multiplier cuts the electricity price** — the multiplier is under 0.5, so the plan reckons with less than half the price. 25 % VAT is entered as 1.25. Correct it on **Sensors and entities**.
+-- **The downstairs temperature is modelled, not measured** — two-zone planning without a lower-floor thermometer. Assign the *Lower floor temperature sensor* to remove it.
+ - **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.
+-- **The pump return and the floor loop return are the same sensor** — one sensor is set as both, on a plant with a buffer tank or a mixing valve between the heat pump and the floor. Clear the floor loop return, or pick a sensor in the floor loop itself; a pump that feeds the floor loops directly is right to use one sensor.
+ - **The buffer tank's sensor is also chosen for the heating loop** — one sensor stands for two waters. It is used for the tank only, and the floor's temperature is worked out instead. Choose the loop's own sensor, or empty that field.
+-- **The floor return sensor reads far warmer than any floor loop** — the floor return field reads more than 12 K above the room, almost always the heat pump's own return or a buffer-tank sensor. The reading is ignored and the slab is estimated as with no sensor; pick a sensor in the floor loop itself, after any buffer tank or mixing valve, or leave the field empty. A loop that heats radiators has no such limit when **Lower floor heating** is set to radiators and the thermal values are derived from the building type, except with radiators on both floors of a two-zone house: leave the field empty there.
+->>>>>>> ce2fe5ee84 (wip text for a call that turns two zones on)
+ - **Valve target above comfort** — the mixing-valve target is read as the room temperature the circuit holds, not a water temperature, and it is above the top of your comfort band. Nothing is changed (it can be deliberate, for example slab charging); if it is a flow temperature, set the room temperature or 0 on **Mixing valve**.
+ - **The heat pump's hot water set-point is below the configured temperature** — the pump's own set-point stops it reaching the disinfection or minimum temperature. The notice's fix writes that temperature to the pump's entity, on the entity's step and within its maximum, and says which value it writes.
+ - **The heat pump's hot water set-point cannot reach the configured temperature** — the set-point entity's own maximum is below the disinfection or minimum temperature, so no write can reach it. Raise the maximum on the pump or its integration, or lower the configured temperature.
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/services.py
+index 2d9489d0c0..1e25d31329 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -42,55 +42,6 @@ from .currency import MAX_MONEY_SCALE
+ from .help_checks import SYMPTOMS
+ from .drift import utc_shift
+ from .const import (
+-<<<<<<< b4c653de03 (trial: merge message-path (d50c0923bb3))
+-    DOMAIN,
+-    CONF_COMFORT_TEMP_DAY,
+-    CONF_DAY_END_HOUR,
+-    CONF_DAY_START_HOUR,
+-    CONF_DHW_ENABLED,
+-    CONF_DHW_MIN_TEMP,
+-    CONF_DHW_SETPOINT,
+-    CONF_DHW_TANK_VOLUME,
+-    CONF_TARGET_TEMP,
+-    CONF_DHW_WINDOWS,
+-    CONF_MIXING_VALVE_TARGET,
+-    CONF_MIXING_VALVE_TARGET_ENTITY,
+-    CONF_QUIET_OFF_WINDOWS,
+-    CONF_QUIET_SILENT_WINDOWS,
+-    CONF_SILENT_MODE_FRACTION,
+-    CONF_WOOD_FURNACE_ENABLED,
+-    DEFAULT_DHW_TANK_VOLUME,
+-    MANUAL_PLAN_WINDOW_HOURS,
+-    CONF_MAX_TEMP,
+-    CONF_MIN_TEMP,
+-    DHW_MIN_TEMP_SETPOINT_MARGIN,
+-    FACTORY_RESET_SCOPES,
+-    HEAT_LOSS_LEARNERS,
+-    CONF_TOPOLOGY_LAYOUT,
+-    CONF_TOPOLOGY_POSITIONS,
+-    SERVICE_APPLY_SCHEDULE,
+-    SERVICE_APPLY_TOPOLOGY,
+-    SERVICE_ASSIGN_ENTITY,
+-    SERVICE_APPLY_MANUAL_PLAN,
+-    SERVICE_CLEAR_MANUAL_PLAN,
+-    SERVICE_DEBUG_COLLECT,
+-    SERVICE_DIAGNOSE_INTERVAL,
+-    SERVICE_TROUBLESHOOT,
+-    SERVICE_FACTORY_RESET,
+-    SERVICE_RESET_HEAT_LOSS,
+-    SERVICE_RESTORE_SNAPSHOT,
+-    SERVICE_RUN_OPTIMIZATION,
+-    SERVICE_SET_AWAY,
+-    SERVICE_SET_BOOST,
+-    SERVICE_SET_MODE,
+-    SERVICE_GET_MESSAGES,
+-    SERVICE_SET_THERMAL_PARAMS,
+-    SERVICE_SIMULATE_PLAN,
+-    WOOD_PACKINGS,
+-    WOOD_TYPES,
+-    OPERATION_MODES,
+-    POSITIVE_PARAM_FLOOR,
+-=======
+     CONF_WOOD_PRICE_SEK_M3, DOMAIN, CONF_COMFORT_TEMP_DAY, CONF_DAY_END_HOUR, CONF_DAY_START_HOUR,
+     CONF_DHW_ENABLED, CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT, CONF_DHW_TANK_VOLUME, CONF_TARGET_TEMP,
+     CONF_DHW_WINDOWS, CONF_MIXING_VALVE_TARGET, CONF_MIXING_VALVE_TARGET_ENTITY, CONF_QUIET_OFF_WINDOWS,
+@@ -98,10 +49,11 @@ from .const import (
+     MANUAL_PLAN_WINDOW_HOURS, CONF_MAX_TEMP, CONF_MIN_TEMP, FACTORY_RESET_SCOPES, HEAT_LOSS_LEARNERS,
+     CONF_TOPOLOGY_LAYOUT, CONF_TOPOLOGY_POSITIONS, SERVICE_APPLY_SCHEDULE, SERVICE_APPLY_TOPOLOGY,
+     SERVICE_ASSIGN_ENTITY, SERVICE_APPLY_MANUAL_PLAN, SERVICE_CLEAR_MANUAL_PLAN, SERVICE_DEBUG_COLLECT,
+-    SERVICE_DIAGNOSE_INTERVAL, SERVICE_FACTORY_RESET, SERVICE_RESET_HEAT_LOSS, SERVICE_RESTORE_SNAPSHOT,
+-    SERVICE_RUN_OPTIMIZATION, SERVICE_SET_AWAY, SERVICE_SET_BOOST, SERVICE_SET_MODE, SERVICE_SET_THERMAL_PARAMS,
++    SERVICE_DIAGNOSE_INTERVAL, SERVICE_TROUBLESHOOT,
++    SERVICE_FACTORY_RESET, SERVICE_RESET_HEAT_LOSS, SERVICE_RESTORE_SNAPSHOT,
++    SERVICE_RUN_OPTIMIZATION, SERVICE_SET_AWAY, SERVICE_SET_BOOST, SERVICE_SET_MODE, SERVICE_GET_MESSAGES,
++    SERVICE_SET_THERMAL_PARAMS,
+     SERVICE_SIMULATE_PLAN, WOOD_PACKINGS, WOOD_TYPES, OPERATION_MODES, POSITIVE_PARAM_FLOOR,
+->>>>>>> ce2fe5ee84 (wip text for a call that turns two zones on)
+     topology_layout_valid,
+ )
+ from .config_flow import identity_update
+diff --git a/docs/architecture.md b/docs/architecture.md
+remerge CONFLICT (content): Merge conflict in docs/architecture.md
+index b369951c03..2a4617c108 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -121,15 +121,11 @@ custom_components/heatpump_optimizer/
+ │                         #   non-finite numeric leaves
+ ├── store_schema.py       # What each store may hold: the declared domain of
+ │                         #   every stored field
+-<<<<<<< b4c653de03 (trial: merge message-path (d50c0923bb3))
+ ├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
+-=======
+-├── config_flow.py        # Setup flow plus 30 option pages in a three-level menu
+ ├── setting_ranges.py     # Every setting as data: page, default, field, range and unit, what
+ │                         #   shows it, and which mode reads an assigned entity
+ ├── setting_rules.py      # Which settings contradict each other or switch one another off: one
+ │                         #   judge for the forms, the wizard, the card's actions and every start
+->>>>>>> ce2fe5ee84 (wip text for a call that turns two zones on)
+ ├── settings_index.py     # Every option field across the pages: find a setting, and all
+ │                         #   settings as redacted text
+ ├── schema_lib.py         # The schema library the form and service modules share, typed as
+@@ -529,13 +525,8 @@ Each bullet names the module that owns one rule, and what the rule is.
+ - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
+ - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
+ - **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
+-<<<<<<< b4c653de03 (trial: merge message-path (d50c0923bb3))
+ - **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to the published `zones` rows by id; `rooms.zones_published` writes them, and `zone_forecast` is the plan's own series by the same id. The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares or shows another one.
+-- **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
+-=======
+-- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to any published rows by id (no zone rows are published yet, so the card reads the setup layout alone). The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
+ - **One options page template.** `setting_ranges.py` holds every setting as a row of data, and `config_flow.py` renders the options pages that edit stored fields from it. The actions, the comfort learner and the store's limits take a setting's range from the same row. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
+->>>>>>> ce2fe5ee84 (wip text for a call that turns two zones on)
+ 
+ ## Where to start reading
+ 
+diff --git a/tests/entities.py b/tests/entities.py
+remerge CONFLICT (content): Merge conflict in tests/entities.py
+index e64310ef99..802203aad2 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -11921,11 +11921,7 @@ for name, data in files.items():
+ 
+ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
+     """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
+-<<<<<<< b4c653de03 (trial: merge message-path (d50c0923bb3))
+-    from heatpump_optimizer import messages, plan_breach, pump_mode, setup_check, supply_hold
+-=======
+-    from heatpump_optimizer import plan_breach, pump_mode, setting_rules, setup_check, supply_hold
+->>>>>>> ce2fe5ee84 (wip text for a call that turns two zones on)
++    from heatpump_optimizer import messages, plan_breach, pump_mode, setting_rules, setup_check, supply_hold
+ 
+     consts: dict[tuple[str, str], str] = {}
+     trees: dict[str, ast.Module] = {}
+##### trial: merge ha-rules (ea9b43c2ed0)
+
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/services.py
+index 461198a961..569e71263f 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -1280,18 +1280,16 @@ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[s
+ 
+ 
+ 
+-<<<<<<< fc6ee33960 (trial: merge settings-table (ce2fe5ee84b))
+ async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+     """What quiet hours held back and still stands, of each entry (``notifier.waiting``)."""
+     data, now = call.data, dt_util.utcnow()
+     since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
+     return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
+                          for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
+-def async_register_services(hass: HomeAssistant) -> None:
+-=======
++
++
+ @callback
+ def async_setup_services(hass: HomeAssistant) -> None:
+->>>>>>> ea9b43c2ed (test: give state doubles last_reported, and measure the three unmet rules in the round-4 harnesses (#5456 #5152 #5153 #5154))
+     """The service handlers, registered by ``async_setup``.
+ 
+     They take ``hass`` explicitly and close over nothing else: which
