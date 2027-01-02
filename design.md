@@ -1,6 +1,6 @@
 # design/r13-one-record: one record for each job (R13-ONE-RECORD)
 
-Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 3f4262b2cf21: `spike/jobs.py`, 330 lines, tried on a scratch origin (`spike/trials.txt`).
+Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at fad623a4a2fe: `spike/jobs.py`, 330 lines, tried on a scratch origin (`spike/trials.txt`).
 
 ## In short
 
@@ -51,7 +51,7 @@ sequenceDiagram
 | sign of life | `handoff-wip/*-comms` | commits of `job/<id>` |
 | result | `probe/pre-t-*`, `probe/rev-*`, `probe/revt-*`, `review/<pr>` | `RESULT.md` in `job/<id>` |
 | a verdict that counts | `verdict/<pr>` and the comment; `design-verdict/<group>` | the same; only `confirm` and `close` write them |
-| a stop | `BLOCKED.md` on `handoff-wip/*` | `Stopped:` in `RESULT.md` |
+| a stop | the stop file on `handoff-wip/*` | `Stopped:` in `RESULT.md` |
 | what is owed | the ledger, and four lists of lines dealt with | `board`, stored nowhere |
 | finished work | nowhere | `refs/jobs/done/<id>` |
 
