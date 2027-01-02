@@ -35,7 +35,7 @@ Stood on main 33fe6194ce6a, plan/r13 c789cdac7bd3, roster 9a6fa3a5d829, design/r
 | merge, blocked, first merge again | 3 | 2 | 3 | 2 |
 - Only "the newest verdict comment has the same whole text" is right in all three. The first-line rule of the finder harness loses a carried verdict; the "any" rule leaves the block as the newest word.
 - In the window 16 pairs share their whole text, 7 to 135 seconds apart with no verdict between, so one read before the post should stop all 16. Two posters at the same moment would still both post. Not found: what posted the second time.
-- Self-test of app_comment.sh, ok and failed: main 92 and 0; with the newest rule 68 and 24, because its gh stub does not answer the read of the thread; with a stub that answers an empty thread 88 and 4.
+- Self-test of app_comment.sh: main passes 92 of 92. With the newest rule its gh stub must first answer the read of the thread, or every posting case fails; with a stub that answers an empty thread 92 pass and 0 fail.
 ## 6. Runs
 - Ten outcomes to 19 readers gave 13 different sets of answers. A cancelled run is red to 8, unmeasured to 4, absent to 6, and has its own word in 1. By reading, gate.py calls it unread, prelude.py walks past it on main, and sweep.py lists it among the clean ones.
 - Owner: merge_train.run_state with latest_runs, given a fourth word, cancelled. A merge decision takes it as not green; a rate leaves it out and prints how many. postmerge.py:254 and merge_train.py:3195 already write that word by hand. latest_by_name in dora_keys.py needs a time bound (issue 5498).
