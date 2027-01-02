@@ -10307,11 +10307,8 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and len(em.zone_ids(True)) == 2
         and em.unknown_kinds({}) == ()
     )
-    checks["emitters setup_heat_share bounded in (0, 1) and upper_heat_share fallback"] = (
-        0.0 < em.setup_heat_share(0.4, "radiator", "floor") < 1.0
-        and 0.0 < em.setup_heat_share(0.5, "floor", "floor") < 1.0
-        and abs(em.setup_heat_share(0.5, "floor", "floor") - 0.5) < 1e-9
-        and 0.0 <= em.upper_heat_share(0.35, 0.4, (None, None)) <= 1.0
+    checks["emitters upper_heat_share fallback"] = (
+        0.0 <= em.upper_heat_share(0.35, 0.4, (None, None)) <= 1.0
     )
     h1 = em.house_emitters(p1)
     h2 = em.house_emitters(p2)
@@ -10324,7 +10321,6 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and em.valve_ua(p1) > 0.0
         and len(em.circuit_masses(p1, c1)) == len(c1)
         and len(em.zone_conductances(p2)) == 2
-        and len(em.through_slabs(h1, [0.2] * len(h1.circuits))) == len(h1.circuits)
         and em.moved(p1) is False
         and em.circuit_total([1.0, 2.0, 3.0]) == 6.0
     )
@@ -10447,7 +10443,7 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and vs.valve_sample_owner(35.0, None, [20.0], 21.0) is None
     )
     sh = vs.ValveCurveShift()
-    sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0, running=True)
     sh_cur = sh.current(1.0, outlet_fresh=True)
     checks["valve_store ValveCurveShift observe, freshness, and shifted_flow_set"] = (
         sh_cur >= 0.0
@@ -10611,10 +10607,10 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
     fv_unsized = em._first_value(em.Emitter(EMITTER_RADIATORS, None), 3.0, None)
 
     # _raw_uas_and_bends, emitter_circuits, moved, buffer_capacity, house_emitters, _stiffness, zone_heat, zone_conductances, still_fans
-    p_ev_ok = ThermalParameters(mixing_valve_mode="smart_write", emitter_evidence=0.5)
-    p_ev_0 = ThermalParameters(mixing_valve_mode="smart_write", emitter_evidence=0.0)
+    p_ev_ok = ThermalParameters(mixing_valve_mode="smart_write")
+    p_ev_0 = ThermalParameters(mixing_valve_mode="smart_write", emitters_rated=True)
     p_ev_out = ThermalParameters(mixing_valve_mode="smart_write", emitter_output=(("house", 1.5),))
-    p_ev_stay = ThermalParameters(mixing_valve_mode="none", emitter_evidence=0.5, emitter_output=(("house", 1.5),))
+    p_ev_stay = ThermalParameters(mixing_valve_mode="none", emitter_output=(("house", 1.5),))
     ec_out = em.emitter_circuits(p_ev_out)
     ec_0 = em.emitter_circuits(p_ev_0)
     ec_stay = em.emitter_circuits(p_ev_stay)
@@ -10629,8 +10625,6 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
     ec_wstop = em.emitter_circuits(p_wstop)
     bc_tiny = em.buffer_capacity(ThermalParameters(buffer_tank_volume=1e-9))
     bc_ok = em.buffer_capacity(ThermalParameters(buffer_tank_volume=100.0))
-    he_wr0 = em.house_emitters(ThermalParameters(mixing_valve_mode="smart_write", valve_flow_written=True, emitter_evidence=0.0))
-    he_wr1 = em.house_emitters(ThermalParameters(mixing_valve_mode="smart_write", valve_flow_written=True, emitter_evidence=0.5))
     # _stiffness: slab branch raises worst when c_buf huge & slab_mass small
     p_stiff_slab = ThermalParameters(mixing_valve_mode="smart_write", buffer_tank_volume=10000.0, slab_thermal_mass=0.2, slab_heat_transfer=2.0)
     p_stiff_rad = replace(p_stiff_slab, lower_floor_emitter=EMITTER_RADIATORS)
@@ -10688,7 +10682,6 @@ def _r12_batch_e_emitters_pins() -> dict[str, bool]:
             and ec_fstop[0].ua == 0.0 and ec_fstop[0].share == 1.0 and ec_wstop[0].ua == 0.0 and ec_wstop[0].share == 1.0
             and em.moved(p_ev_ok) and not em.moved(p_ev_0) and em.moved(p_ev_out) and not em.moved(p_ev_stay)
             and bc_tiny == 0.04 and bc_ok > 0.05
-            and he_wr0.today is None and he_wr1.today is not None
             and stiff_slab > stiff_rad
             and zh_mix == ([5.0], [3.0]) and zh_alone == ([4.0], [0.0])
             and zc_zero == [0.0, 0.0] and zc_zero_lrn[0] > 0.0 and zc_zero_lrn[1] == 0.0
@@ -10913,20 +10906,20 @@ def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
         and vs.valve_sample_owner(35.0, None, [20.0], 21.0) is None
     )
     sh = vs.ValveCurveShift()
-    off_res = sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_NONE, max_flow_c=55.0, now_h=1.0)
-    drop_res = sh.observe(40.0, 50.0, [23.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
-    ok_res = sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    off_res = sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_NONE, max_flow_c=55.0, now_h=1.0, running=True)
+    drop_res = sh.observe(40.0, 50.0, [23.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0, running=True)
+    ok_res = sh.observe(40.0, 50.0, [19.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0, running=True)
     k_now = sh.current(1.0, outlet_fresh=True)
     # Near tank ceiling (within VALVE_REGULATING_MARGIN_K): must not lower existing shift.
-    sh.observe(49.5, 50.0, [19.0], 21.0, 49.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.2)
+    sh.observe(49.5, 50.0, [19.0], 21.0, 49.0, mode=mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.2, running=True)
     k_near = sh.current(1.2, outlet_fresh=True)
     # Clamp against max_flow_c and min/max shift bounds.
-    sh.observe(54.0, 60.0, [19.0], 21.0, 52.0, mode=mv.MODE_MANUAL, max_flow_c=53.0, now_h=1.3)
+    sh.observe(54.0, 60.0, [19.0], 21.0, 52.0, mode=mv.MODE_MANUAL, max_flow_c=53.0, now_h=1.3, running=True)
     k_cap = sh.current(1.3, outlet_fresh=True)
     sh_hi = vs.ValveCurveShift()
-    sh_hi.observe(70.0, 80.0, [19.0], 21.0, 30.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
+    sh_hi.observe(70.0, 80.0, [19.0], 21.0, 30.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0, running=True)
     sh_lo = vs.ValveCurveShift()
-    sh_lo.observe(20.0, 50.0, [19.0], 21.0, 60.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
+    sh_lo.observe(20.0, 50.0, [19.0], 21.0, 60.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0, running=True)
     checks["valve_store ValveCurveShift mode, margin, clamps, freshness, expiry"] = (
         off_res is None
         and drop_res != "shift"
@@ -11530,7 +11523,7 @@ def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
     )
     # Zero/negative delivery guard in ValveCurveShift & shifted_flow_set
     sh_c = tc_vs.ValveCurveShift()
-    sh_c.observe(42.0, 50.0, [19.0], 21.0, 38.0, mode=tc_mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0)
+    sh_c.observe(42.0, 50.0, [19.0], 21.0, 38.0, mode=tc_mv.MODE_MANUAL, max_flow_c=55.0, now_h=1.0, running=True)
     checks["valve_store ValveCurveShift exact shift and expiry boundary"] = (
         abs(sh_c.current(1.0, outlet_fresh=True) - 4.0) < 1e-9
         and sh_c.current(1.0 + tc_vs.VALVE_SHIFT_MAX_AGE_H, outlet_fresh=True) == 4.0
@@ -11617,7 +11610,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     from heatpump_optimizer.zone_groups import ZoneGroupSpec
 
     # === emitters.py (7 sites: L506x2, L568, L617, L644x2, L679) ===
-    p_rad0 = ThermalParameters(mixing_valve_mode="smart_write", lower_floor_emitter=EMITTER_RADIATORS, emitter_evidence=0.0)
+    p_rad0 = ThermalParameters(mixing_valve_mode="smart_write", lower_floor_emitter=EMITTER_RADIATORS, emitters_rated=True)
     ec_rad0 = em.emitter_circuits(p_rad0)
     bc_eq = em.buffer_capacity(SimpleNamespace(buffer_tank_thermal_mass=1e-6))
     he_alone = em.house_emitters(p_rad0)
@@ -11907,15 +11900,15 @@ def _r12_batch_e_valve_pins() -> dict[str, bool]:
     })
     # A slab fed around the valve is taken at the curve too, so the layout asks what the one-tank valve asks.
     out["nzone_flow_set asks one curve of a direct slab and a valved one, straight"] = all(
-        abs(_engine_curve(_kinds(p_ds, *z), t_out) - _engine_curve(_kinds(p_1t, *z), t_out)) < 1e-9
+        abs(_engine_curve(_kinds(p_ds, *z, emitters_rated=True), t_out) - _engine_curve(_kinds(p_1t, *z, emitters_rated=True), t_out)) < 1e-9
         for z in ((rads, floor), (floor, floor), (rads, rads)) for t_out in (-15.0, -5.0, 5.0))
     out["nzone_flow_set asks one curve of a direct slab and a valved one, bent"] = all(
-        abs(_engine_curve(_kinds(p_ds, *z, emitter_evidence=1.0), t_out) - _engine_curve(_kinds(p_1t, *z, emitter_evidence=1.0), t_out)) < 1e-3
+        abs(_engine_curve(_kinds(p_ds, *z), t_out) - _engine_curve(_kinds(p_1t, *z), t_out)) < 1e-3
         for z in ((rads, floor), (rads, rads)) for t_out in (-15.0, -5.0, 5.0))
     out["nzone_flow_set holds the house at the target, one circuit a zone"] = all(
         abs(_engine_settles(p, t_out) - 21.0) < 0.01 for t_out in (-15.0, -5.0) for p in (
             _kinds(p_bent_fl, rads), _kinds(p_bent_fl, floor), _kinds(p_1t, rads, floor),
-            _kinds(p_bent_fl, rads, emitter_evidence=1.0), _kinds(p_1t, rads, rads, emitter_evidence=1.0)))
+            _kinds(p_bent_fl, rads, emitters_rated=True), _kinds(p_1t, rads, rads, emitters_rated=True), _kinds(p_1t, rads, rads)))
     out["nzone_flow_set holds the house at the target, two circuits in a zone"] = all(
         abs(_engine_settles(p, t_out) - 21.0) < 0.01 for t_out in (-15.0, -5.0) for p in (
             _kinds(p_bent_fl, rads + floor), _kinds(p_1t, rads + floor, rads + floor), _kinds(p_1t, floor, rads + floor)))
@@ -12003,11 +11996,11 @@ def _r12_batch_e_valve_pins() -> dict[str, bool]:
     # 6. valve_sample_owner, ValveCurveShift, shifted_flow_set, observe_valve_shift (L1546-1620)
     vcs = vs.ValveCurveShift()
     ow_mix = vs.valve_sample_owner(35.0, 45.0, [20.0, 22.0], 21.0)
-    o_reg = vcs.observe(38.0, 45.0, [20.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0)
+    o_reg = vcs.observe(38.0, 45.0, [20.0], 21.0, 35.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0, running=True)
     sh_reg = vcs.shift_k
-    vcs.observe(44.5, 45.0, [20.0], 21.0, 43.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0)
+    vcs.observe(44.5, 45.0, [20.0], 21.0, 43.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0, running=True)
     sh_keep = vcs.shift_k
-    vcs.observe(46.0, 55.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=45.0, now_h=3.0)
+    vcs.observe(46.0, 55.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=45.0, now_h=3.0, running=True)
     sh_cap = vcs.shift_k
     p_sh = _dc_replace(p_bent_fl, valve_curve_shift_k=4.0, buffer_max_temp=42.0)
     sf_off = vs.shifted_flow_set(35.0, _dc_replace(p_sh, valve_curve_shift_k=0.0), [19.0], 21.0)
@@ -12326,15 +12319,15 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
         "lower_floor_heat_loss": 0.08, "buffer_tank_volume": 200.0, "upper_floor_emitter": "radiators",
         "lower_floor_emitter": "floor", "pump_max_outlet_c": 65.0,
     }) for layout in ("valve_upper_direct_slab", "single_tank_valve"))
-    # Evidence of half the nameplate output asks a hot curve, written to 45 C with a floor behind the valve, else to 55 C.
+    # Emitters a fifth of their first figure ask a hot curve, written to 45 C with a floor behind the valve, else to 55 C.
     f_dir_slab, f_val_slab = (_engine_curve(_dc_replace(
-        p, valve_flow_written=True, emitter_evidence=1.0, emitter_output=(("upper", 0.2), ("lower", 0.2))), -30.0) for p in (p_ds, p_vs))
+        p, valve_flow_written=True, emitter_output=(("upper", 0.2), ("lower", 0.2))), -30.0) for p in (p_ds, p_vs))
     p_1z = tm.ThermalParameters.from_config({
         "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
         "two_zone_mode": "off", "buffer_tank_volume": 200.0, "internal_gains": 0.6,
     })
     p_1z = _dc_replace(p_1z, zone_emitters=(("house", (em.Emitter(K.EMITTER_RADIATORS, None),)),))
-    f_1z_bent, f_1z_gain = (_engine_curve(_dc_replace(p_1z, emitter_evidence=1.0, internal_gains=g), -5.0) for g in (0.0, 0.6))
+    f_1z_bent, f_1z_gain = (_engine_curve(_dc_replace(p_1z, internal_gains=g), -5.0) for g in (0.0, 0.6))
     bc_lo = vs._bent_curve(0.3, [(0, 0.3, 0.4), (1, 0.3, 0.1)], 21.0, 20.99, (0.1, 0.1), (0.0, 0.0), 0.5, 0.0)
     bc_asym = vs._bent_curve(0.3, [(0, 0.3, 0.6), (1, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
     bc_flip = vs._bent_curve(0.3, [(1, 0.3, 0.6), (0, 0.3, 0.15)], 21.0, -5.0, (0.15, 0.05), (0.1, 0.0), 0.5, 0.0)
@@ -12411,13 +12404,13 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
 
     vcs = vs.ValveCurveShift(shift_k=4.0)
     vcs.observe(45.0 - vs.VALVE_REGULATING_MARGIN_K, 45.0, [20.0], 21.0, 45.0 - vs.VALVE_REGULATING_MARGIN_K - 1.0,
-                mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0)
+                mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=1.0, running=True)
     sh_bnd = vcs.shift_k
-    vcs.observe(44.8, 45.0, [20.0], 21.0, 42.3, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0)
+    vcs.observe(44.8, 45.0, [20.0], 21.0, 42.3, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=2.0, running=True)
     sh_up = vcs.shift_k
-    vcs.observe(44.8, 45.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=3.0)
+    vcs.observe(44.8, 45.0, [20.0], 21.0, 44.0, mode=mv.MODE_MANUAL, max_flow_c=50.0, now_h=3.0, running=True)
     sh_stay = vcs.shift_k
-    vcs.observe(44.0, 50.0, [20.0], 21.0, 40.0, mode=mv.MODE_MANUAL, max_flow_c=44.0, now_h=4.0)
+    vcs.observe(44.0, 50.0, [20.0], 21.0, 40.0, mode=mv.MODE_MANUAL, max_flow_c=44.0, now_h=4.0, running=True)
     sh_eqmax = vcs.shift_k
     p_sh_on = _dc_replace(p_cap, valve_curve_shift_k=4.0, buffer_max_temp=42.0)
     p_sh_none = _dc_replace(p_sh_on, mixing_valve_mode=mv.MODE_NONE)
@@ -12497,7 +12490,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     p_em0 = ThermalParameters(
         mixing_valve_mode=THROTTLE,
         emitter_output=(),
-        emitter_evidence=0.0,
+        emitters_rated=True,
         lower_floor_emitter="radiators",
         upper_floor_emitter="radiators",
     )
@@ -12505,12 +12498,12 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     # _raw_uas_and_bends takes (p, entries_4tuple, ids)
     _z_ids = _em.zone_ids(p_em0.two_zone_enabled)
     _z_ent = [(z, e, sh, sl) for z, row in enumerate(_em.zone_entries(p_em0)) for e, sh, sl in [(one, 1.0, None) for one in row]]
-    uas0, bends0, learned0 = _em._raw_uas_and_bends(p_em0, _z_ent, _z_ids)
-    p_em1 = _dc_replace(p_em0, emitter_evidence=0.5)
-    uas1, bends1, learned1 = _em._raw_uas_and_bends(p_em1, _z_ent, _z_ids)
-    checks["emitters._raw_uas_and_bends e<=0 vs e>0"] = (
-        not learned0 and all(b == 0.0 for b in bends0) and len(uas0) >= 1
-        and learned1 and all(b > 0.0 for b in bends1) and len(uas1) >= 1
+    uas0, bends0 = _em._raw_uas_and_bends(p_em0, _z_ent, _z_ids)
+    p_em1 = _dc_replace(p_em0, emitters_rated=False)
+    uas1, bends1 = _em._raw_uas_and_bends(p_em1, _z_ent, _z_ids)
+    checks["emitters._raw_uas_and_bends rated vs on their own law"] = (
+        all(b == 0.0 for b in bends0) and len(uas0) >= 1
+        and all(b > 0.0 for b in bends1) and len(uas1) >= 1 and uas1 != uas0
     )
     g0 = _zg.ZoneGroupSpec(group_id="g0", label="G0", rooms=("r0",), emitter_kind="direct", emitter_share=0.0)
     g1 = _zg.ZoneGroupSpec(group_id="g1", label="G1", rooms=("r1",), emitter_kind="direct", emitter_share=0.0)
@@ -12602,7 +12595,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     )
 
     # --- emitter_learning.py: L243, L255, L372, L459, L560, L604, L716-720, L829, L853, L854 (16 killable sites; L40 is TYPE_CHECKING) ---
-    p_el = ThermalParameters(mixing_valve_mode=THROTTLE, emitter_evidence=0.5, lower_floor_emitter="radiators")
+    p_el = ThermalParameters(mixing_valve_mode=THROTTLE, lower_floor_emitter="radiators")
     seeded = _el.seed_scales_from_evidence({"position": 0.5}, p_el)
     checks["emitter_learning.seed_scales valid bounds"] = seeded is not None and all(_el.SCALE_MIN <= v <= _el.SCALE_MAX for v in seeded.values())
     sp_rad = _el.ZoneSpec(
@@ -12702,9 +12695,9 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     checks["zone_learning._apply_replay_open zone_water_moves c>0"] = (
         res_mv.zone_water_moves == (("g0", False), ("g1", True))
     )
-    p_rp0 = _dc_replace(p_zl, emitter_output=(), emitter_evidence=0.0)
-    p_rp1 = _dc_replace(p_zl, emitter_output=(), emitter_evidence=0.5)
-    checks["zone_learning.replay_params evidence>0 counts as learned"] = (
+    p_rp0 = _dc_replace(p_zl, emitter_output=())
+    p_rp1 = _dc_replace(p_zl, emitter_output=(("g0", 1.0),))
+    checks["zone_learning.replay_params a strength counts as learned"] = (
         _zl.replay_params(p_rp0, [0.0, 0.0]).emitter_open_part == 1.0
         and _zl.replay_params(p_rp1, [0.0, 0.0]).emitter_open_part == 0.0
     )
@@ -12794,13 +12787,13 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
 
     tl_vs, _, st_vs, mdl_vs, *_ = _mk_tl2()
     checks["thermal_learning.observe_valve_shift delegates"] = isinstance(tl_vs.observe_valve_shift(_Rd(), mdl_vs, st_vs, 1.0), float)
-    p_em_tl = ThermalParameters(mixing_valve_mode=THROTTLE, emitter_output=(), emitter_evidence=0.5)
+    p_em_tl = ThermalParameters(mixing_valve_mode=THROTTLE, emitter_output=())
     tl_e, _, _, _, saved_e, pub_e, _ = _mk_tl2(params=p_em_tl, measured_kw=None, cmd_kw=0.0, mode_observed=True, cooling=True)
     tl_e.emitter_learner.count = 0
     tl_e.emitter_learner.zone_counts = [0]
     tl_e.emitter_learner.seeded_from_evidence = False
     asyncio.run(tl_e._async_learn_emitters(_Rd(vals={_c.CONF_BUFFER_TANK_TEMP_ENTITY: 35.0})))
-    checks["thermal_learning._async_learn_emitters no publish/save when empty"] = not any("emitter_output" in kw for kw in pub_e) and saved_e[0] == 0
+    checks["thermal_learning._async_learn_emitters publishes no strength and saves nothing when empty"] = {kw["emitter_output"] for kw in pub_e if "emitter_output" in kw} == {()} and saved_e[0] == 0
     tl_b, *_ = _mk_tl2(params=ThermalParameters(mixing_valve_mode=THROTTLE))
     tl_b._last_buffer_temp = 40.0
     tl_b._last_buffer_time = datetime.now(timezone.utc) - timedelta(hours=2)
@@ -12920,7 +12913,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
         slab_temperature=22.0, upper_slab_temperature=23.0, outdoor_temperature=-5.0, buffer_tank_temperature=42.0,
     )
     # L3179: flow_target_for_indoor nameplate=True vs False with emitter_output set
-    p_eo = _dc_replace(tm.ThermalParameters.from_config({"two_zone_mode": "off", "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual", "buffer_tank_volume": 200.0}), emitter_output=(("house", 0.5),), emitter_evidence=20.0)
+    p_eo = _dc_replace(tm.ThermalParameters.from_config({"two_zone_mode": "off", "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual", "buffer_tank_volume": 200.0}), emitter_output=(("house", 0.5),))
     m_eo = tm.ThermalModel(p_eo)
     ft_np = m_eo.flow_target_for_indoor(21.0, -5.0, nameplate=True)
     ft_lr = m_eo.flow_target_for_indoor(21.0, -5.0, nameplate=False)
@@ -13026,7 +13019,7 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
         "topology_layout": "single_tank_valve", "mixing_valve_mode": "manual",
         "buffer_tank_volume": 200.0, "upper_floor_emitter": "floor",
     }), pump_max_outlet_c=40.0)
-    f_cap40 = _engine_curve(_dc_replace(p_cap, valve_flow_written=True, emitter_evidence=1.0, emitter_output=(("house", 0.2),)), -20.0)
+    f_cap40 = _engine_curve(_dc_replace(p_cap, valve_flow_written=True, emitter_output=(("house", 0.2),)), -20.0)
     # A tank a kelvin above the slab: what the circuit draws, then what the store holds over a standing loss
     c_1c, h1_1c = _engine_delivery(p_cap, (21.0,), 22.0, 40.0)
     _, h1_sh = _engine_delivery(p_cap, (21.0,), 22.0, 40.0, 0.0, 0.5)
@@ -15365,29 +15358,18 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
         and abs(float(st_u[0]) + float(src_u[0]) - 4.0) < 1e-6
     )
 
-    # valve_store:833, 835, 837 (nzone_flow_set emitter_evidence & FLOOR_FLOW_MAX_C clamp)
+    # valve_store (nzone_flow_set: the written flow's ceiling, and the nameplate's own curve without one)
     zl = np.array([[0.2]])
-    p_base = tm.ThermalParameters(emitter_evidence=0.0, valve_flow_written=True, pump_max_outlet_c=60.0)
-    p_ev_nw = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=False, pump_max_outlet_c=60.0)
-    p_ev_hi = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=60.0)
-    p_ev_lo = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=38.0)
-    f_base = vs.nzone_flow_set(p_base, zl, [-15.0], [21.0])[0]
-    _orig_cc = vs._curve_circuits
-    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),) if p.emitter_evidence > 0 else _orig_cc(p)):
-        f_nw = vs.nzone_flow_set(p_ev_nw, zl, [-15.0], [21.0])[0]
-        f_hi = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
-        f_lo = vs.nzone_flow_set(p_ev_lo, zl, [-15.0], [21.0])[0]
-    p_ev_30 = tm.ThermalParameters(emitter_evidence=0.5, valve_flow_written=True, pump_max_outlet_c=30.0)
-    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),) if p.emitter_evidence > 0 else _orig_cc(p)):
-        f_cold = vs.nzone_flow_set(p_ev_30, zl, [-15.0], [21.0])[0]
-    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 2.0),) if p.emitter_evidence > 0 else _orig_cc(p)):
-        f_small = vs.nzone_flow_set(p_ev_hi, zl, [-15.0], [21.0])[0]
-    out["valve_store:833-837 nzone_flow_set emitter_evidence"] = (
-        f_nw > vs.FLOOR_FLOW_MAX_C
-        and abs(f_hi - vs.FLOOR_FLOW_MAX_C) < 1e-9
-        and abs(f_lo - 38.0) < 1e-9
-        and abs(f_cold - f_base) < 1e-9
-        and f_small < f_base < vs.FLOOR_FLOW_MAX_C
+    p_cut = {name: tm.ThermalParameters(valve_flow_written=name != "unwritten", emitters_rated=name == "rated", pump_max_outlet_c=outlet)
+             for name, outlet in (("unwritten", 60.0), ("written", 60.0), ("outlet 38", 38.0), ("outlet 30", 30.0), ("rated", 30.0))}
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 0.25),)):
+        f_cut = {name: vs.nzone_flow_set(p, zl, [-15.0], [21.0])[0] for name, p in p_cut.items()}
+    with mock.patch.object(vs, "_curve_circuits", side_effect=lambda p: ((0, 0.0, 2.0),)):
+        f_small = vs.nzone_flow_set(p_cut["written"], zl, [-15.0], [21.0])[0]
+    out["valve_store nzone_flow_set written ceiling"] = (
+        f_cut["unwritten"] == f_cut["rated"] > vs.FLOOR_FLOW_MAX_C
+        and (f_cut["written"], f_cut["outlet 38"], f_cut["outlet 30"]) == (vs.FLOOR_FLOW_MAX_C, 38.0, 30.0)
+        and f_small < vs.FLOOR_FLOW_MAX_C
     )
     return out
 
@@ -16588,7 +16570,7 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
     _p_rad = tm.ThermalParameters(
         two_zone_enabled=True, upper_floor_emitter="radiators", lower_floor_emitter="floor",
         mixing_valve_mode="manual", mixing_valve_target=35.0, buffer_tank_volume=500.0,
-        emitter_evidence=1.0, max_electrical_power=2.0, cop_nominal=4.0,
+        emitter_output=(("upper", 1.0), ("lower", 1.0)), max_electrical_power=2.0, cop_nominal=4.0,
         upper_floor_heat_loss=0.07, lower_floor_heat_loss=0.07,
         upper_floor_thermal_mass=4.0, lower_floor_thermal_mass=4.0,
         slab_thermal_mass=3.0, slab_heat_transfer=0.7,
@@ -16661,13 +16643,13 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     p_rad = _tm.ThermalParameters(
         two_zone_enabled=True, upper_floor_emitter="radiators", lower_floor_emitter="floor",
         mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=800.0,
-        emitter_evidence=1.0, upper_floor_heat_loss=0.08, lower_floor_heat_loss=0.09,
+        emitter_output=(("upper", 1.0), ("lower", 1.0)), upper_floor_heat_loss=0.08, lower_floor_heat_loss=0.09,
         upper_floor_thermal_mass=4.0, lower_floor_thermal_mass=4.0, slab_thermal_mass=3.15, slab_heat_transfer=0.7,
         max_electrical_power=2.0, cop_nominal=4.0,
     )
     p_1z_rad = _tm.ThermalParameters(
         two_zone_enabled=False, lower_floor_emitter="radiators", mixing_valve_mode="manual",
-        mixing_valve_target=21.0, buffer_tank_volume=500.0, emitter_evidence=1.0,
+        mixing_valve_target=21.0, buffer_tank_volume=500.0, emitter_output=(("house", 1.0),),
         heat_loss_coefficient=0.18, room_thermal_mass=4.0, max_electrical_power=2.0, cop_nominal=4.0,
     )
     f_2z_cold = _vs.nzone_flow_set(p_rad, np.array([[0.08, 0.09]]), [-10.0], None)[0]
@@ -16691,8 +16673,8 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     p_rad_w = replace(p_rad, mixing_valve_target=30.0)
     m_rad = _tm.ThermalModel(p_rad)
     m_rad_w = _tm.ThermalModel(p_rad_w)
-    m_st = _tm.ThermalModel(replace(p_rad, emitter_evidence=0.0))
-    m_nv = _tm.ThermalModel(replace(p_rad, mixing_valve_mode="none", emitter_evidence=0.0))
+    m_st = _tm.ThermalModel(replace(p_rad, emitters_rated=True))
+    m_nv = _tm.ThermalModel(replace(p_rad, mixing_valve_mode="none"))
     top_bent = _vs.valve_top_equilibrium(m_rad, st0, -5.0, 0.0, 0.0, 0.0)
     top_bent_nxt = m_rad.simulate_step(top_bent, 0.0, -5.0, external_heat_kw=0.0, dt_hours=0.01) if top_bent is not None else None
     top_bent_err = max(abs(getattr(top_bent_nxt, k) - getattr(top_bent, k)) for k in ("upper_floor_temperature", "lower_floor_temperature", "slab_temperature")) if top_bent_nxt is not None else 9.0
@@ -16702,7 +16684,7 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     top_eq_none = _vs._nzone_top_equilibrium(m_t0, st0, [_vs.DrawingCircuit(0.2, 15.0, 15.0, 0.0), _vs.DrawingCircuit(0.2, 15.0, 15.0, 0.0)], 15.0, np.array([0.08, 0.09]), 0.0)
     top_zua = _vs._nzone_top_equilibrium(m_t0, st0, [_vs.DrawingCircuit(0.0, 15.0, 20.0, 0.0), _vs.DrawingCircuit(0.2, 50.0, 20.0, 0.0)], 20.0, np.array([0.08, 0.09]), 0.0)
     top_st = _vs.valve_top_equilibrium(m_st, st0, -5.0, 0.0, 0.0, 0.0)
-    top_st_none = _vs.valve_top_equilibrium(_tm.ThermalModel(replace(p_rad, emitter_evidence=0.0, buffer_max_temp=15.0)), st0, 20.0, 0.0, 0.0, 0.0)
+    top_st_none = _vs.valve_top_equilibrium(_tm.ThermalModel(replace(p_rad, emitters_rated=True, buffer_max_temp=15.0)), st0, 20.0, 0.0, 0.0, 0.0)
     h_bent, q_bent = _sy._held_equilibrium(m_rad_w, 20.0, -5.0)
     h_bent_nxt = m_rad_w.simulate_step(h_bent, 0.0, -5.0, external_heat_kw=q_bent, dt_hours=0.01)
     h_bent_err = max(abs(getattr(h_bent_nxt, k) - getattr(h_bent, k)) for k in ("upper_floor_temperature", "lower_floor_temperature", "slab_temperature", "buffer_tank_temperature"))
@@ -17466,7 +17448,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0,
         topology_layout_override=c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
         upper_floor_emitter=c.EMITTER_RADIATORS, lower_floor_emitter=c.EMITTER_RADIATORS,
-        emitter_evidence=1.0, wind_sensitivity=0.0,
+        emitter_output=(("upper", 1.0), ("lower", 1.0)), wind_sensitivity=0.0,
     )
     f1_1z_ok = abs(_settle_curve(p_f1_1z, -15.0)[1] - 21.0) < 0.02
     f1_2z_ok = abs(_settle_curve(p_f1_2z, -15.0)[1] - 21.0) < 0.02
@@ -17611,7 +17593,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     from heatpump_optimizer import valve_store as _sb_vs
     _sb_m = __f3_tm.ThermalModel(__f3_tm.ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0, upper_floor_emitter="radiators",
-        lower_floor_emitter="floor", emitter_evidence=1.0, internal_gains=0.0))
+        lower_floor_emitter="floor", emitter_output=(("upper", 1.0), ("lower", 1.0)), internal_gains=0.0))
     _sb_s = __f3_tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
                                  slab_temperature=22.0, buffer_tank_temperature=35.0)
     _sb_at, _ = _sb_vs._settled_groups(_sb_m, _sb_s, (0.0, 0.0, 0.0, 0.0), _sb_vs._valve_draw_circuits(_sb_m, _sb_s, 0.0, 0.0, 0.0), 30.0)
@@ -17723,31 +17705,31 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
 
     # --- #5016 (1c): sticky.py — wide-open valve on cold tank must not keep negative shift alive ---
     sh_st = vs.ValveCurveShift()
-    sh_st.observe(30.0, 45.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0)
-    sh_st.observe(22.0, 34.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.5)
+    sh_st.observe(30.0, 45.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0, running=True)
+    sh_st.observe(22.0, 34.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.5, running=True)
     st_at_05 = sh_st.current(0.5)
-    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0)
+    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0, running=True)
     st_at_10 = sh_st.current(1.0)
-    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=2.0)
+    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=2.0, running=True)
     st_at_20 = sh_st.current(2.0)
-    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=8.0)
+    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=8.0, running=True)
     st_at_80 = sh_st.current(8.0)
     # Positive open-valve lower bound still works and expires without keeping an old higher value alive.
     sh_pos = vs.ValveCurveShift()
-    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
-    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=0.1)
+    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0, running=True)
+    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=0.1, running=True)
     pos_01 = sh_pos.current(0.1)
-    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=1.2)
+    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=1.2, running=True)
     pos_12 = sh_pos.current(1.2)
     # Exact boundary pins: regulating edge (1604), open lb==0 no refresh (1606), open lb==active refresh (1614)
     sh_reg_edge = vs.ValveCurveShift()
-    sh_reg_edge.observe(38.0, 40.0, (20.6,), 23.0, 42.0, mode="manual", max_flow_c=70.0, now_h=0.0)
+    sh_reg_edge.observe(38.0, 40.0, (20.6,), 23.0, 42.0, mode="manual", max_flow_c=70.0, now_h=0.0, running=True)
     sh_lb0 = vs.ValveCurveShift()
-    sh_lb0.observe(27.0, 40.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0)
-    sh_lb0.observe(30.0, 30.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0)
+    sh_lb0.observe(27.0, 40.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0, running=True)
+    sh_lb0.observe(30.0, 30.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0, running=True)
     sh_eq = vs.ValveCurveShift()
-    sh_eq.observe(44.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
-    sh_eq.observe(44.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=1.0)
+    sh_eq.observe(44.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0, running=True)
+    sh_eq.observe(44.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=1.0, running=True)
     sticky_ok = (
         abs(st_at_05 - (-8.0)) < 1e-9
         and abs(st_at_10 - (-3.0)) < 1e-9
@@ -18156,9 +18138,9 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     )
     # ValveCurveShift.observe must not renew updated_at_h when open under curve (+9 at 0h, bound +4 through 2.5h -> 0.0)
     _vcs_age = vs.ValveCurveShift()
-    _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
+    _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0, running=True)
     for _hh in (0.5, 1.0, 1.5, 2.0, 2.5):
-        _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=_hh)
+        _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=_hh, running=True)
     _age_ok = abs(_vcs_age.current(2.5) - 4.0) < 1e-6
     # ThermalLearning.observe_valve_shift forwards loop_still even when reader shows running pump
     from heatpump_optimizer import circulation as _circ_gp, coordinator as _coord_gp, thermal_learning as _tl_gp
@@ -18984,7 +18966,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     p_sid = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
         upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
-        emitter_evidence=1.0, internal_gains=0.0,
+        emitter_output=(("upper", 1.0), ("lower", 1.0)), internal_gains=0.0,
     )
     m_sid = ThermalModel(p_sid)
     st_sid, q_sid = sid._held_equilibrium(m_sid, observed=20.0, outdoor=20.5)
@@ -19045,7 +19027,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         tlo.space_evidence = lambda *_a, **_kw: None
         tlo.emitter_learner = SimpleNamespace(
             observe=lambda _p, s: (seen_samples.append(s), False)[1],
-            in_use=lambda _p: ((), 0.0),
+            in_use=lambda _p: (),
         )
         rdr = SimpleNamespace(read=lambda _k: SimpleNamespace(ok=False, ok_value=None, value=None, problem="not_configured"), read_bool=lambda _k: SimpleNamespace(ok=False, flag=None, problem="not_configured"))
         asyncio.run(tlo._async_learn_emitters(rdr, None))
@@ -19075,7 +19057,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     p_vs2 = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
         upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
-        emitter_evidence=1.0, internal_gains=0.0,
+        emitter_output=(("upper", 1.0), ("lower", 1.0)), internal_gains=0.0,
     )
     m_vs2 = ThermalModel(p_vs2)
     st_vs2 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=35.0)
@@ -19090,7 +19072,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     p_vte = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
         upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
-        internal_gains=0.0, mixing_valve_target=21.0, emitter_evidence=1.0,
+        internal_gains=0.0, mixing_valve_target=21.0, emitter_output=(("upper", 1.0), ("lower", 1.0)),
     )
     m_vte = ThermalModel(p_vte)
     st_vte = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0)
