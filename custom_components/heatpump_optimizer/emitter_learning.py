@@ -92,7 +92,7 @@ class ZoneSpec(NamedTuple):
     slab_mass_kwh_per_k: float = 0.0
     slab_transfer_kw_per_k: float = 0.0
     direct_to_tank: bool = False
-    start: float = 1.0  # the strength in use before any sample: below 1 where the nameplate figure is the weaker
+    start: float = 1.0
 
     @property
     def has_slab(self) -> bool:

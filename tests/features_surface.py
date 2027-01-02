@@ -13914,11 +13914,10 @@ def _zn_house(groups, rooms=(), **more):
 def _zn_open(params, calls):
     """The plant itself: a closed loop takes nothing, and behind a valve the tank then sees the open ones alone."""
     part = np.maximum(calls if calls.any() else np.ones(len(calls)), 1e-9)
+    if params.mixing_valve_mode != "none":
+        return _zn_replace(params, zone_open_parts=tuple((g.group_id, float(x)) for g, x in zip(params.zone_groups, part)))
     shares = np.array([g.emitter_share for g in params.zone_groups])
-    valved = params.mixing_valve_mode != "none"
-    return _zn_replace(
-        params, emitter_design_delta_t=params.emitter_design_delta_t * (float(shares.sum() / (shares * part).sum()) if valved else 1.0),
-        zone_groups=tuple(_zn_replace(g, emitter_share=float(kw)) for g, kw in zip(params.zone_groups, shares * part)))
+    return _zn_replace(params, zone_groups=tuple(_zn_replace(g, emitter_share=float(kw)) for g, kw in zip(params.zone_groups, shares * part)))
 
 
 async def _zn_inline(_hass, job, *args):
@@ -14069,7 +14068,7 @@ R.check("no outdoor reading freezes level and ratios by the lower floor's own re
         f"{_zn_blind[:4]} {dict(_zn_blind[4]._learner_freezes)}")
 
 _zn_valve = {"mixing_valve_mode": "manual", "mixing_valve_target": 22.0, "buffer_tank_volume": 500, "buffer_tank_temp_entity": "sensor.tank"}
-_zn_valved = _zn_run(_zn_house(_zn_groups(), thermal_power_entity="sensor.heat", **_zn_valve), _ZN_OFF, days=3)
+_zn_valved = _zn_run(_zn_house(_zn_groups(), heat_pump_thermal_power_entity="sensor.heat", **_zn_valve), _ZN_OFF, days=3)
 R.check("behind a mixing valve with the pump's heat metered, the ratios are within 0.05",
         _zn_worst(_zn_valved) < 0.05, f"{_zn_worst(_zn_valved)} level {_zn_valved[1]:.3f}")
 

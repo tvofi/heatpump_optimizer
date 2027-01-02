@@ -32,7 +32,6 @@ if TYPE_CHECKING:
     from .entry_config import EntryConfig
     from .thermal_model import ThermalParameters, ThermalState
 
-#: The answers to whose loop the floor-return sensor sits in; without one it is the lower floor's.
 LOOP_UPPER = "upper"
 LOOPS = ("lower", LOOP_UPPER)
 #: The design day the first value is sized on: 21 degC inside, -15 degC outside.
