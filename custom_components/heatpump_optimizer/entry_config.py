@@ -181,6 +181,9 @@ class _GroupIds:
 
 
 _ZONE_NAME = _OneOf(_GroupIds())
+_DHW_DISINFECTION_MODES = _OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL)))
+_HEATER_ON_METER = _OneOf(frozenset((const.HEATER_ON_METER_YES, const.HEATER_ON_METER_NO)))
+_VALVE_TARGET_KINDS = _OneOf(mixing_valve.WRITE_TARGET_KINDS)
 
 
 def _rs_zone_slot() -> Any:
@@ -212,6 +215,7 @@ class EntryConfig(Mapping[str, Any]):
     dhw_setpoint_entity: str | None = _entity_slot()
     dhw_temp_entity: str | None = _entity_slot()
     grid_fee_entity: str | None = _entity_slot()
+    heat_pump_backup_heater_entity: str | None = _entity_slot()
     heat_pump_capacity_limited_entity: str | None = _entity_slot()
     heat_pump_defrost_entity: str | None = _entity_slot()
     heat_pump_dhw_booster_entity: str | None = _entity_slot()
@@ -443,12 +447,11 @@ class EntryConfig(Mapping[str, Any]):
     ecl110_command_topic: str = _key("", _text)
     ecl110_displace_set_topic: str = _key("", _text)
     ecl110_state_topic: str = _key("", _text)
-    dhw_disinfection_mode: str = _key(
-        const.DEFAULT_DHW_DISINFECTION_MODE, _OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
+    dhw_disinfection_mode: str = _key(const.DEFAULT_DHW_DISINFECTION_MODE, _DHW_DISINFECTION_MODES)
     freq_control_mode: str = _key(const.DEFAULT_FREQ_CONTROL_MODE, _text)
-    mixing_valve_write_target_kind: str = _key(
-        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _OneOf(mixing_valve.WRITE_TARGET_KINDS))
+    mixing_valve_write_target_kind: str = _key(const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _VALVE_TARGET_KINDS)
     # A kind this version does not know falls back to offset.
+    heater_on_power_meter: str = _key("", _HEATER_ON_METER)
     heat_curve_target_kind: str = _key(
         const.DEFAULT_HEAT_CURVE_TARGET_KIND, _OneOf(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
     peak_tariff_hours: str = _key(const.DEFAULT_PEAK_TARIFF_HOURS, _text)

@@ -7271,7 +7271,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         heater = electric_heat_interval(
             self._pump_signals.electric_heat, latched=self._immersion_active,
-            immersion_element=ctx._config.immersion_feedback_enabled, config=ctx._config.raw,
+            immersion_element=ctx._config.immersion_feedback_enabled, config=ctx._config,
             actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params),
             hours=elapsed_hours, outdoor_c=pending.get("outdoor"),
         )

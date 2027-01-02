@@ -399,7 +399,7 @@ def grid_view_bundle(
     """Return ``savings_months`` plus optional ``scenario_savings`` view fields."""
     wood, hybrid = wood_furnace_on(cfg), hybrid_source.offered(cfg)
     from .pump_signals import heater_configured  # local: avoids coordinator/offer import cycle
-    heater = heater_configured(cfg.raw, cfg.immersion_feedback_enabled)
+    heater = heater_configured(cfg, cfg.immersion_feedback_enabled)
     sav_rows = ledger.savings_months(
         now, wood_configured=wood, hybrid_configured=hybrid, heater_configured=heater
     )

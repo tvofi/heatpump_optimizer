@@ -75,7 +75,6 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -92,7 +91,6 @@ from .const import (
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
-    CONF_HEATER_ON_POWER_METER,
     HEATER_ON_METER_NO,
     HEATER_ON_METER_YES,
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
@@ -307,19 +305,19 @@ class ElectricHeaterInterval:
     mild_weather: bool
 
 
-def heater_configured(config: Mapping[str, Any], immersion_element: bool) -> bool:
+def heater_configured(config: EntryConfig, immersion_element: bool) -> bool:
     """Whether the entry configures any electric-heater signal or immersion element."""
     return bool(
-        config.get(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY)
-        or config.get(CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY)
+        config.heat_pump_backup_heater_entity
+        or config.heat_pump_dhw_booster_entity
         or immersion_element
     )
 
 
-def heater_on_meter_flag(config: Mapping[str, Any]) -> bool | None:
+def heater_on_meter_flag(config: EntryConfig) -> bool | None:
     """Whether the user declared the electric heater on the pump power meter."""
     return {HEATER_ON_METER_YES: True, HEATER_ON_METER_NO: False}.get(
-        str(config.get(CONF_HEATER_ON_POWER_METER))
+        config.heater_on_power_meter
     )
 
 
@@ -366,15 +364,15 @@ def electric_heat_interval(
     *,
     latched: bool,
     immersion_element: bool,
-    config: Mapping[str, Any],
+    config: EntryConfig,
     actual_kw: float | None,
     threshold_kw: float,
     hours: float,
     outdoor_c: float | None = None,
 ) -> ElectricHeaterInterval:
     """Resolve one settled interval's electric-heater state without guessing missing values."""
-    backup_cfg = bool(config.get(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY))
-    booster_cfg = bool(config.get(CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY))
+    backup_cfg = bool(config.heat_pump_backup_heater_entity)
+    booster_cfg = bool(config.heat_pump_dhw_booster_entity)
     imm_cfg = bool(immersion_element)
     meter_ok = heater_on_meter_flag(config) is not False
     carve_out = (
