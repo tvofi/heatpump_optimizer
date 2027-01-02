@@ -1035,15 +1035,17 @@
             "name": "Muggvern",
             "data": {
               "indoor_humidity_entity": "Fuktighetssensor innendørs (valgfritt)",
+              "indoor_humidity_temp_entity": "Temperatur ved fuktighetssensoren (valgfritt)",
               "mold_guard_enabled": "Hold kalde flater under muggfuktighet",
               "mold_floor_breach_margin": "Margin for advarsel om brutt muggbunn",
               "thermal_bridge_frsi": "Verste kuldebrofaktor (fRsi)"
             },
             "data_description": {
               "indoor_humidity_entity": "En sensor for relativ fuktighet i oppholdsrommet. Uten en slik sensor forblir muggvernet av uansett bryteren.",
+              "indoor_humidity_temp_entity": "Temperaturen der fuktigheten måles. La stå tomt for å bruke innetemperaturen. Er den valgt, men gir ingen verdi, har muggvernet ikke noe gulv, som uten fuktighetsverdi.",
               "mold_guard_enabled": "Det kaldeste stedet i huset — en vindusfals, et hjørne bak en garderobe — ligger godt under romtemperaturen, og mugg begynner å vokse der overflatefuktigheten holder seg over 80 %. Når dette er på, lar ikke optimalisereren huset gli ned under temperaturen som holder det stedet trygt, beregnet ut fra målt innefuktighet og utendørsprognosen. Trenger fuktighetssensoren nedenfor; den varmer aldri opp forbi komfortmålet ditt — vedvarende høy fuktighet er et ventilasjonsproblem, ikke et oppvarmingsproblem.",
               "mold_floor_breach_margin": "Hvor langt under den mugg-trygge grensen det målte rommet kan falle før den binære sensoren Gulvgrense for mugg brutt slår seg på. Advarselen finnes fordi en modus kun for varmtvann (romoppvarming av) ikke kan holde grensen, så rommet kan kjøles fritt under den mens planen fortsatt lover grensen.",
-              "thermal_bridge_frsi": "Hvor kald den verste overflaten blir, som en brøkdel: overflate = ute + fRsi × (rom − ute). 0,75 er veiledningen i det svenske byggeregelverket; lavere betyr et kaldere verste sted og et mer forsiktig vern."
+              "thermal_bridge_frsi": "Hvor kald den verste overflaten blir, som en brøkdel: overflate = ute + fRsi × (rom − ute). 0,75 er veiledningen i det svenske byggeregelverket; lavere betyr et kaldere verste sted og et mer forsiktig vern. Den bestemmer gulvet vernet holder: med 50 % fuktighet ved 21 °C inne og 0 °C ute holder faktoren 0,75 rommene over 18,1 °C og 0,65 over 20,9 °C, men aldri over komforttemperaturen din. Uten vernet og en gjeldende fuktighetsverdi finnes det ikke noe slikt gulv. Senk den bare for et sted du har målt kaldere."
             }
           }
         }
@@ -1897,6 +1899,7 @@
           "main_fuse_amperes": "Størrelse på hovedsikring",
           "main_fuse_phases": "Faser",
           "fuse_guard_enabled": "Hold planen under hovedsikringen",
+          "power_limit_entity": "Effektgrense fra en annen automasjon (valgfritt)",
           "peak_guard_enabled": "Direkte topp-vakt",
           "peak_guard_margin_kw": "Margin for topp-vakten",
           "silent_mode_windows": "Pumpens egen nattmodus-timeplan",
@@ -1906,7 +1909,8 @@
         "data_description": {
           "main_fuse_amperes": "Husets hovedsikring i ampere, fra nettavtalen din. Å oppgi den begrenser ingenting i seg selv: slå på \"Hold planen under hovedsikringen\" for å holde planen under sikringen. 0 lar den være ukonfigurert, noe som holder sikringsrådgiveren og sikringsvakten hvilende, og lar marginsensoren følge toppen i kapasitetstariffen alene, utilgjengelig uten kapasitetstariff — det finnes ingen trygg standard å gjette, og en feil ville begrenset et større hus.",
           "main_fuse_phases": "Nesten alle svenske hus er 3-fase.",
-          "fuse_guard_enabled": "Begrenser varmepumpens planlagte effekt til det sikringen har igjen etter resten av huset. Hvis en begrensning ville gjøre komfortgulvet uoppnåelig, sier planen det på sensorene sine i stedet for å bli kald i stillhet.",
+          "fuse_guard_enabled": "Begrenser varmepumpens planlagte effekt til det sikringen har igjen etter resten av huset. Hvis en begrensning ville gjøre komfortgulvet uoppnåelig, sier planen det på sensorene sine i stedet for å bli kald i stillhet. En boost, modusen Komfort og et måleeksperiment holdes også til den, og venter mens den etterlater mindre enn varmepumpens laveste nivå.",
+          "power_limit_entity": "Det meste varmepumpen kan planlegges å trekke, satt av en annen automasjon, i W eller kW. Bare en pumpe grensen stopper, trekker sikkert mindre. En grense under pumpens laveste nivå stopper pumpen, til rommene eller varmtvannet ellers ville forlate gulvet sitt. En boost du selv starter, går forbi grensen, og det gjør også modusene Komfort og Boost. En grense som beskytter hovedsikringen, hører hjemme i innstillingen for hovedsikringen, som ingen av dem går forbi. Grensen slutter når sensoren er utilgjengelig eller ikke er skrevet på 6 timer, 30 minutter for en sensor som rapporterer jevnlig.",
           "peak_guard_enabled": "Overvåker effektmåleren direkte og, når gjeldende målevindu anslås å sette en ny fakturert topp, holder tilbake det den kan resten av vinduet: elektrisk varmtvann når planen varmer vann, og en liten senking av varmekurven når en varmekurveutgang (et ECL110-emne eller en varmekurve-entitet) er konfigurert. Tilbys bare der minst én av de to finnes. Trenger en effektmåler; en kald tank eller et brutt komfortgulv vinner alltid over vakten.",
           "peak_guard_margin_kw": "Hvor langt under den fakturerte terskelen vakten begynner å virke. Større fanger flere topper og griper inn oftere.",
           "silent_mode_windows": "Når varmepumpens egen stille modus eller nattmodus begrenser kompressoren, skrevet som tidsrommene for varmtvann, for eksempel \"22:00-06:00\". Timeplanen ligger i pumpen, der planen ikke kan lese den: uten den regner planen med full effekt i de timene. La stå tomt for å planlegge uten den.",
@@ -2214,6 +2218,7 @@
       "grid_fee_rules_implausible": "En avgiftsregel har en sats over {fee_bound} {currency}/kWh. Overføringsavgifter ligger på noen tideler av en enhet per kWh i valutaer som kronen og euroen, og på titalls enheter i valutaer som forinten og yenen, så en verdi av denne størrelsen er nesten alltid øre eller cent skrevet inn der hele {currency} var ment — i kroner 25 i stedet for 0,25.",
       "invalid_peak_months": "Disse månedene kunne ikke leses. Bruk områder som \"Nov-Mar\" eller enkeltmåneder som \"Jul\".",
       "invalid_peak_hours": "Disse timene kunne ikke leses. Bruk 24-timers områder som \"07:00-19:00\".",
+      "power_limit_no_unit": "Entiteten har ingen effektenhet som optimereren leser (W, kW eller MW). Velg en som har det, eller angi måleenheten.",
       "min_above_target": "Minimumstemperaturen er over ønsket temperatur.",
       "max_below_target": "Maksimumstemperaturen er under ønsket temperatur.",
       "night_above_day": "Nattetemperaturen er over dagtemperaturen.",
@@ -2861,6 +2866,10 @@
       "title": "Planen lar huset falle under komfortgulvet",
       "description": "Planen for {name} har huset opptil {shortfall} °C under komfortgulvet i løpet av de planlagte timene. Gulvet er minimumstemperaturen din, eller høyere der muggvernet, et rom under sin måltemperatur eller marginen for prognosefeil har hevet det. Et stille tidsrom eller pumpens egen nattmodus-timeplan holder varmepumpen tilbake. Forkort tidsrommet, eller øk effekten som beholdes i stille modus. Varselet forsvinner når planen tar seg opp igjen."
     },
+    "plan_below_comfort_floor_idle_power_limit": {
+      "title": "Planen lar huset falle under komfortgulvet",
+      "description": "Planen for {name} har huset opptil {shortfall} °C under komfortgulvet i løpet av de planlagte timene. Gulvet er minimumstemperaturen din, eller høyere der muggvernet, et rom under sin måltemperatur eller marginen for prognosefeil har hevet det. En effektgrense fra en annen automasjon holder varmepumpen tilbake. Hev eller fjern grensen. Varselet forsvinner når planen tar seg opp igjen."
+    },
     "plan_below_comfort_floor_idle_capacity": {
       "title": "Planen lar huset falle under komfortgulvet",
       "description": "Planen for {name} har huset opptil {shortfall} °C under komfortgulvet i løpet av de planlagte timene. Gulvet er minimumstemperaturen din, eller høyere der muggvernet, et rom under sin måltemperatur eller marginen for prognosefeil har hevet det. Varmepumpens målte kapasitet holder planen tilbake: varmepumpen er ikke sett levere mer i dette været. En annen varmekilde kan være nødvendig i de kaldeste timene. Varselet forsvinner når planen tar seg opp igjen."
@@ -2884,6 +2893,10 @@
     "plan_below_hot_water_floor_idle_silent_mode": {
       "title": "Planen lar varmtvannet falle under minimumet sitt",
       "description": "Planen for {name} har varmtvannet opptil {shortfall} °C under temperaturen det må holde i løpet av de planlagte timene. Et stille tidsrom eller pumpens egen nattmodus-timeplan holder varmepumpen tilbake. Forkort tidsrommet, eller øk effekten som beholdes i stille modus. Varselet forsvinner når planen tar seg opp igjen."
+    },
+    "plan_below_hot_water_floor_idle_power_limit": {
+      "title": "Planen lar varmtvannet falle under minimumet sitt",
+      "description": "Planen for {name} har varmtvannet opptil {shortfall} °C under temperaturen det må holde i løpet av de planlagte timene. En effektgrense fra en annen automasjon holder varmepumpen tilbake. Hev eller fjern grensen. Varselet forsvinner når planen tar seg opp igjen."
     },
     "plan_below_hot_water_floor_idle_capacity": {
       "title": "Planen lar varmtvannet falle under minimumet sitt",
@@ -2987,6 +3000,18 @@
           "combi_store_invalid": "Velg en av de tre tanktypene."
         }
       }
+    },
+    "power_limit_under_lowest": {
+      "title": "En effektgrense er lavere enn varmepumpen kan gå på",
+      "description": "{entity} begrenser varmepumpen i {name} til {limit} kW. Det laveste nivået er {lowest} kW, så grensen stopper den. Planen lar pumpen gå på sitt laveste nivå bare så lenge rommene eller varmtvannet ellers ville forlate gulvet sitt: {hours} t av de neste {span} t. Varselet forsvinner når grensen heves eller fjernes."
+    },
+    "boost_over_power_limit": {
+      "title": "En boost går over effektgrensen",
+      "description": "Boosten i {name} går på {power} kW til {until}, over grensen på {limit} kW fra {entity}: {energy} kWh over den, omtrent {cost}. Varselet forsvinner når boosten eller grensen slutter."
+    },
+    "boost_mode_over_power_limit": {
+      "title": "En boost går over effektgrensen",
+      "description": "Boostmodus kjører {name} på {power} kW, over grensen på {limit} kW fra {entity}: {energy} kWh over den hver time, omtrent {cost} i timen. Varselet forsvinner når modusen eller grensen slutter."
     }
   },
   "device": {
@@ -3180,6 +3205,7 @@
           "idle_dearer": "Dyrere enn timene som brukes",
           "idle_fuse": "Begrenset av sikringen",
           "idle_other_channel": "Den andre kanalen har kapasiteten",
+          "idle_power_limit": "Begrenset av en annen automasjons effektgrense",
           "idle_silent_mode": "Begrenset av stille modus",
           "idle_solar": "Venter på sol",
           "legionella": "Antilegionella-syklus",

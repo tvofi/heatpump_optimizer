@@ -1035,15 +1035,17 @@
             "name": "Mold guard",
             "data": {
               "indoor_humidity_entity": "Indoor humidity sensor (optional)",
+              "indoor_humidity_temp_entity": "Temperature beside the humidity sensor (optional)",
               "mold_guard_enabled": "Keep cold surfaces below mold humidity",
               "mold_floor_breach_margin": "Mold floor breach warning margin",
               "thermal_bridge_frsi": "Worst thermal bridge factor (fRsi)"
             },
             "data_description": {
               "indoor_humidity_entity": "A relative humidity sensor in the living space. Without one the mold guard stays off regardless of the switch.",
+              "indoor_humidity_temp_entity": "The temperature where the humidity is measured. Leave empty to use the indoor temperature. While it is set but gives no reading, the mold guard has no floor, as without a humidity reading.",
               "mold_guard_enabled": "The coldest spot in the house — a window reveal, a corner behind a wardrobe — sits well below room temperature, and mold starts growing where its surface humidity stays above 80%. With this on, the optimizer will not coast the house below the temperature that keeps that spot safe, computed from the measured indoor humidity and the outdoor forecast. Needs the humidity sensor below; it never heats past your comfort target — persistent high humidity is a ventilation problem, not a heating one.",
               "mold_floor_breach_margin": "How far below the mold-safe floor the measured room may fall before the Mold Floor Breach binary sensor turns on. The warning exists because a hot-water-only mode (space heating off) cannot hold the floor, so the room can free-cool below it while the plan still promises the floor.",
-              "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard."
+              "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard. It sets the floor the guard holds: with 50% humidity at 21 °C indoors and 0 °C outside, a factor of 0.75 keeps the rooms above 18.1 °C and 0.65 above 20.9 °C, but never above your comfort target. Without the guard and a live humidity reading there is no such floor. Lower it only for a spot you have measured colder."
             }
           }
         }
@@ -1897,6 +1899,7 @@
           "main_fuse_amperes": "Main fuse size",
           "main_fuse_phases": "Phases",
           "fuse_guard_enabled": "Keep the plan under the main fuse",
+          "power_limit_entity": "Power limit from another automation (optional)",
           "peak_guard_enabled": "Live peak guard",
           "peak_guard_margin_kw": "Peak guard margin",
           "silent_mode_windows": "Pump's own night-mode schedule",
@@ -1906,7 +1909,8 @@
         "data_description": {
           "main_fuse_amperes": "The house's main fuse in amperes, from your grid contract. Entering it caps nothing by itself: turn on \"Keep the plan under the main fuse\" to hold the plan below the fuse. 0 leaves it unconfigured, which keeps the fuse advisor and the fuse guard dormant, and leaves the headroom sensor following the capacity-tariff peak alone, unavailable without a capacity tariff — there is no safe default to guess, and a wrong one would cap a bigger house.",
           "main_fuse_phases": "Nearly every Swedish house is 3-phase.",
-          "fuse_guard_enabled": "Caps the heat pump's planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so on its sensors instead of silently going cold.",
+          "fuse_guard_enabled": "Caps the heat pump's planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so on its sensors instead of silently going cold. A boost, the Comfort mode and a measuring experiment are held to it too, and wait while it leaves less than the heat pump's lowest level.",
+          "power_limit_entity": "The most the heat pump may be planned to draw, set by another automation, in W or kW. Only a pump it stops is certain to draw less. A limit under the pump's lowest level stops the pump, until the rooms or the hot water would otherwise leave their floor. A boost you start yourself passes this limit, and so do the Comfort and Boost modes. A limit that protects the main fuse belongs in the main fuse setting, which none of them passes. The limit ends when its sensor is unavailable or has not been written for 6 hours, 30 minutes for a sensor that reports at regular times.",
           "peak_guard_enabled": "Watches the power meter live and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter; a cold tank or a breached comfort floor always wins over the guard.",
           "peak_guard_margin_kw": "How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often.",
           "silent_mode_windows": "When the heat pump's own silent or night mode caps the compressor, written like the hot water time frames, for example \"22:00-06:00\". The schedule lives in the pump, where the plan cannot read it: without it, the plan counts on full power in those hours. Leave empty to plan without it.",
@@ -2214,6 +2218,7 @@
       "grid_fee_rules_implausible": "A fee rule has a rate above {fee_bound} {currency}/kWh. Transfer fees run a few tenths of a unit per kWh in currencies such as the krona or the euro, and tens of units in ones such as the forint or the yen, so a value this size is almost always öre or cents typed where whole {currency} were meant — in kronor, 25 instead of 0.25.",
       "invalid_peak_months": "Those months could not be read. Use ranges like \"Nov-Mar\" or single months like \"Jul\".",
       "invalid_peak_hours": "Those hours could not be read. Use 24-hour ranges like \"07:00-19:00\".",
+      "power_limit_no_unit": "That entity has no power unit the optimizer reads (W, kW or MW). Pick one that has, or set its unit of measurement.",
       "min_above_target": "The minimum temperature is above the target temperature.",
       "max_below_target": "The maximum temperature is below the target temperature.",
       "night_above_day": "The night temperature is above the day temperature.",
@@ -2861,6 +2866,10 @@
       "title": "The plan lets the house fall below the comfort floor",
       "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. That floor is your minimum temperature, or higher where the mold guard, a room below its target or the margin for forecast error has raised it. A silent window or the pump's own night-mode schedule holds the heat pump back. Shorten the window, or raise the power kept in silent mode. This notice clears when the plan recovers."
     },
+    "plan_below_comfort_floor_idle_power_limit": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. That floor is your minimum temperature, or higher where the mold guard, a room below its target or the margin for forecast error has raised it. A power limit set by another automation holds the heat pump back. Raise or lift the limit. This notice clears when the plan recovers."
+    },
     "plan_below_comfort_floor_idle_capacity": {
       "title": "The plan lets the house fall below the comfort floor",
       "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. That floor is your minimum temperature, or higher where the mold guard, a room below its target or the margin for forecast error has raised it. The measured heat pump capacity holds the plan back: the heat pump has not been seen to deliver more in this weather. Another heat source may be needed in the coldest hours. This notice clears when the plan recovers."
@@ -2884,6 +2893,10 @@
     "plan_below_hot_water_floor_idle_silent_mode": {
       "title": "The plan lets the hot water fall below its minimum",
       "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. A silent window or the pump's own night-mode schedule holds the heat pump back. Shorten the window, or raise the power kept in silent mode. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor_idle_power_limit": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. A power limit set by another automation holds the heat pump back. Raise or lift the limit. This notice clears when the plan recovers."
     },
     "plan_below_hot_water_floor_idle_capacity": {
       "title": "The plan lets the hot water fall below its minimum",
@@ -2987,6 +3000,18 @@
           "combi_store_invalid": "Choose one of the three tank types."
         }
       }
+    },
+    "power_limit_under_lowest": {
+      "title": "A power limit is lower than the heat pump can run at",
+      "description": "{entity} limits the heat pump of {name} to {limit} kW. Its lowest level is {lowest} kW, so the limit stops it. The plan lets the pump run at its lowest level only as long as the rooms or the hot water would otherwise leave their floor: {hours} h of the next {span} h. This notice clears when the limit is raised or lifted."
+    },
+    "boost_over_power_limit": {
+      "title": "A boost runs over the power limit",
+      "description": "The boost of {name} runs at {power} kW until {until}, over the limit of {limit} kW from {entity}: {energy} kWh over it, about {cost}. This notice clears when the boost or the limit ends."
+    },
+    "boost_mode_over_power_limit": {
+      "title": "A boost runs over the power limit",
+      "description": "Boost mode runs {name} at {power} kW, over the limit of {limit} kW from {entity}: {energy} kWh over it each hour, about {cost} an hour. This notice clears when the mode or the limit ends."
     }
   },
   "device": {
@@ -3180,6 +3205,7 @@
           "idle_dearer": "More expensive than the hours used",
           "idle_fuse": "Capped by the fuse",
           "idle_other_channel": "The other channel has the capacity",
+          "idle_power_limit": "Capped by another automation's power limit",
           "idle_silent_mode": "Capped by silent mode",
           "idle_solar": "Waiting for solar",
           "legionella": "Anti-legionella cycle",
