@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g13-p5",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-RECORDS-ONE-READER-p5",
+  "pr": null,
+  "head": "8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g13-p5.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-records-one-reader-p5"
+  ],
+  "created_at": "2027-01-02T14:09:08Z"
+}
