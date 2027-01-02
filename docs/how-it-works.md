@@ -198,6 +198,11 @@ that cannot duty-cycle and prices no start is planned at a start price of 0.1,
 so that commit does not ship more starts than the plan it replaced. (Finding and
 method: Bankaifan, pull request 3529.)
 
+Where no start has a price and the capacity charge averages several hours, a
+lower charge buys no extra starts: the solve keeps to the number of starts its
+best first plan has, and lowers the charge by moving power between the steps
+that plan already runs, or by another plan that starts no more often.
+
 ### Weather anticipation is emergent, not a bonus
 
 There is no "heat before the wind arrives" term and no "don't heat before the

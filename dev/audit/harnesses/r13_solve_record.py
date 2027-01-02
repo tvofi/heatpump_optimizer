@@ -4,7 +4,7 @@
 The golden scenarios as tests/golden.py builds them, each tree's own copy, and ``cases``: every kind of house (zones, buffer
 tank, valve mode, hot water, three zone groups) with a start, a month's peak and an export price, then one axis at a time over
 them: milder days, emitters, a low supply ceiling, learned approach, learned people's heat, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
-source, each combi store. 30-minute steps over ``--hours``; the golden scenarios keep their own clock. Left out are
+source, each combi store. ``--step``-minute steps (30, or the product's own 15) over ``--hours``; the golden scenarios keep their own clock. Left out are
 ``solve_time_ms`` and ``_dhw_requirement``, which one tree keeps on the optimizer.
 
 ``outlets``, run only where ``--only`` names it, is a sample of houses under a low supply ceiling, for a change that sends a descent to
@@ -13,13 +13,15 @@ their day. ``score`` is a plan's objective with the exact bill in place of the s
 
 RESULT moved_<set>: plans with any published field that differs between the trees, and which fields; apart, those whose own counters alone differ.
 RESULT score_by_kind: ``score`` of each kind of ``outlets`` and ``peaks`` house, after less before.
+RESULT starts: compressor starts a plan makes (``runs.edge_count`` of the combined draw), the mean before and after, the most after, and the
+houses that start more often than before, apart those whose start has a price: 0 is asked of the houses without one.
 RESULT colder / tank_colder: the most K h any house spends further under its floor after than before.
 RESULT cost_up: the most any plan's predicted cost rises, money; RESULT score_up: its ``score``.
 RESULT cpu_ratio: process time of all solves, after over before, lowest of ``--repeats``; and per case the worst one.
 RESULT thread_factor: the most process time a solve takes per second of wall clock; 1 where nothing beside the pinned thread computes.
 
 Command:
-  python3 dev/audit/harnesses/r13_solve_record.py --before <tree at the base> [--after <tree>] [--only <substring>] [--repeats 1] [--hours 12]
+  python3 dev/audit/harnesses/r13_solve_record.py --before <tree at the base> [--after <tree>] [--only <substring>] [--repeats 1] [--hours 12] [--step 30]
 """
 from __future__ import annotations
 
@@ -116,12 +118,18 @@ def peaks(steps):
     """Houses billed on the mean of their highest hours whatever the day: one and two zones, hot water, k, a start price or none, a learned
     approach or none, a flat load beside the pump or an evening one."""
     for zones, dhw, count, start, load, day, approach in itertools.product(
-            (False, True), (False, True), (2, 3), (0.0, 0.5), ("flat", "evening"), ("winter_cold", "shoulder"), (False, True)):
+            (False, True), (False, True), (2, 3, 5), (0.0, 0.5), ("flat", "evening"), ("winter_cold", "shoulder"), (False, True)):
         yield (f"{2 if zones else 1} zone {'dhw' if dhw else 'no dhw'}, {'start price' if start else 'no start price'}{', approach' if approach else ''}"
                f"/+k={count}, {load}, {day}",
                {"two_zone": zones, "dhw": dhw, "buffer_tank_volume": 0.0, "mixing_valve_mode": "none", "dhw_enabled": dhw, "two_zone_mode": "on" if zones else "off"},
                {"cycling_cost": start, "peak_price_per_kw": 60.0, "peak_threshold_kw": 2.0, "peak_count": count, "peak_distinct_days": False},
                {"day": day, "load": load, "approach": approach})
+
+
+def drawn(result):
+    """A published plan's combined draw, kW a step."""
+    import numpy as np
+    return np.asarray(result.power_schedule, dtype=float) + (np.asarray(result.dhw_power_schedule, dtype=float) if result.dhw_power_schedule else 0.0)
 
 
 def exact_score(opt, result, n):
@@ -130,11 +138,11 @@ def exact_score(opt, result, n):
     from heatpump_optimizer import tariff
     if not opt.config.peak_price_per_kw > 0:
         return float(result.objective_value)
-    drawn = np.asarray(result.power_schedule, dtype=float) + (np.asarray(result.dhw_power_schedule, dtype=float) if result.dhw_power_schedule else 0.0)
-    if drawn.size != n:
+    draw = drawn(result)
+    if draw.size != n:
         return float(result.objective_value)
     beside, bill = opt.config.baseline_load_array(n), opt._peak_billing(n, opt.config.dt_hours, result.timestamps[0] if result.timestamps else None)
-    return float(result.objective_value) - float(tariff.peak_cost_batch(drawn[None], beside, bill)[0]) + float(tariff.peak_cost(drawn, beside, bill))
+    return float(result.objective_value) - float(tariff.peak_cost_batch(draw[None], beside, bill)[0]) + float(tariff.peak_cost(draw, beside, bill))
 
 
 def plain(value):
@@ -158,6 +166,7 @@ def record(opt, result, spent, wall):
     """One plan's published fields, the process time it took and how far under its floors it runs."""
     from dataclasses import fields
     import numpy as np
+    from heatpump_optimizer import runs
     fields_ = {f.name: plain(getattr(result, f.name)) for f in fields(result) if f.name not in ("solve_time_ms", "_dhw_requirement")}
     fields_["predictive_info"] = {k: v for k, v in (fields_.get("predictive_info") or {}).items() if k != "solve_time_ms"}
     airs = list(result.zone_temps.values()) if result.zone_temps else (
@@ -166,10 +175,11 @@ def record(opt, result, spent, wall):
     under = max(float(np.sum(np.maximum(0.0, opt.config.min_temp - np.asarray(air, dtype=float)[1:])) * dt) for air in airs)
     tank = result.dhw_temp_trajectory
     cold = float(np.sum(np.maximum(0.0, opt.model.params.dhw_min_temp - np.asarray(tank, dtype=float)[1:])) * dt) if tank else 0.0
-    return {"fields": fields_, "cpu": spent, "wall": wall, "under": under, "cold": cold, "score": exact_score(opt, result, opt.config.n_steps)}
+    return {"fields": fields_, "cpu": spent, "wall": wall, "under": under, "cold": cold, "score": exact_score(opt, result, opt.config.n_steps),
+            "starts": runs.edge_count(drawn(result)), "priced": opt.config.start_price > 0}
 
 
-def solve(steps, options, config, given):
+def solve(steps, options, config, given, step=30):
     """One generated case in the tree this process runs in."""
     from dataclasses import replace
     from datetime import datetime
@@ -183,19 +193,19 @@ def solve(steps, options, config, given):
     from profiles import house, prices, solve_inputs, weather
 
     options, given = dict(options), dict(given)
-    groups, start, half = options.pop("groups", 0), datetime(2026, 1, 15), slice(None, None, 2)
+    groups, start, half = options.pop("groups", 0), datetime(2026, 1, 15), slice(None, None, step // 15)
     params = ThermalParameters.from_config(house(**options))
     if groups:
         params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(groups)))
     if "gains" in given:
         params = replace(params, internal_gains_profile=given.pop("gains"))
     opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
-        horizon_hours=steps / 2, time_step_minutes=30, target_temp=21.0, min_temp=19.0, max_temp=23.0, **config))
+        horizon_hours=steps * step / 60, time_step_minutes=step, target_temp=21.0, min_temp=19.0, max_temp=23.0, **config))
     out, wind, rain, sun = (np.asarray(series)[half][:steps] for series in weather(given.pop("day", "winter_cold"), start))
     approach, wood, shift = given.pop("approach", False), given.pop("wood", False), given.pop("shift", 0)
     load = given.pop("load", None)
     if load:
-        opt.config.baseline_load_kw = np.where(np.arange(steps) // 2 % 24 == 18, 4.0, 0.4) if load == "evening" else np.full(steps, 0.5)
+        opt.config.baseline_load_kw = np.where(np.arange(steps) * step // 60 % 24 == 18, 4.0, 0.4) if load == "evening" else np.full(steps, 0.5)
     for name in ("space_pins", "dhw_pins"):
         if name in given:
             given[name] = np.array([np.nan if v is None else v for v in given[name]], dtype=float)
@@ -246,25 +256,25 @@ def listed(only, steps):
             *(("outlets", name, rest) for name, *rest in outlets(steps) if only and only in f"outlets {name}")]
 
 
-def shard(i, only, steps):
+def shard(i, only, steps, step):
     """{"<set>|<case>": record} of every ``SHARDS``-th case from ``i``; a case that raises is its message."""
     import logging
     logging.disable(logging.CRITICAL)
     out = {}
     for kind, name, rest in listed(only, steps)[i::SHARDS]:
         try:
-            out[f"{kind}|{name}"] = golden_case(name) if kind == "golden" else solve(steps, *rest)
+            out[f"{kind}|{name}"] = golden_case(name) if kind == "golden" else solve(steps, *rest, step)
         except Exception as err:  # noqa: BLE001 - the two trees are compared on what they raise too
             out[f"{kind}|{name}"] = {"fields": {"raised": f"{type(err).__name__}: {err}"}, "cpu": 0.0, "under": 0.0, "cold": 0.0}
     return out
 
 
-def taken(tree, only, jobs, hours):
+def taken(tree, only, jobs, hours, step):
     """Every case in ``tree``, ``jobs`` processes at a time."""
     path = os.pathsep.join(str(Path(tree) / part) for part in ("tests/hastub", "tests", "custom_components"))
 
     def one(i):
-        run = subprocess.run([sys.executable, str(HERE), "--shard", str(i), "--only", only, "--hours", str(hours)], cwd=tree, capture_output=True, text=True,
+        run = subprocess.run([sys.executable, str(HERE), "--shard", str(i), "--only", only, "--hours", str(hours), "--step", str(step)], cwd=tree, capture_output=True, text=True,
                              env={**os.environ, "PYTHONPATH": path})
         if run.returncode:
             raise SystemExit(f"shard {i}: {run.stderr[-1500:]}")
@@ -286,18 +296,19 @@ def main():
     ask.add_argument("--jobs", type=int, default=4)
     ask.add_argument("--keep-after", help="as --keep, for the after side")
     ask.add_argument("--hours", type=int, default=12)
+    ask.add_argument("--step", type=int, default=30, choices=(15, 30))
     ask.add_argument("--keep", help="read the before side from this file, or write it there")
     ask.add_argument("--shard", type=int)
     args = ask.parse_args()
     if args.shard is not None:
-        return print(json.dumps(shard(args.shard, args.only, 2 * args.hours)))
+        return print(json.dumps(shard(args.shard, args.only, args.hours * 60 // args.step, args.step)))
     sides, cpu = {}, {"before": [], "after": []}
     for _ in range(args.repeats):
         for side, tree, keep in (("before", args.before, args.keep), ("after", args.after, args.keep_after)):
             if keep and Path(keep).is_file():
                 rows = {k: v for k, v in json.loads(Path(keep).read_text()).items() if args.only in k.replace("|", " ")}
             else:
-                rows = taken(tree, args.only, args.jobs, args.hours)
+                rows = taken(tree, args.only, args.jobs, args.hours, args.step)
                 if keep:
                     Path(keep).write_text(json.dumps(rows))
             sides[side] = rows
@@ -330,6 +341,11 @@ def main():
 
     def rise(key):
         return max((float(after[n]["fields"].get(key, 0.0)) - float(before[n]["fields"].get(key, 0.0)) for n in after), default=0.0)
+    for priced in (False, True):
+        pairs = [(before[n]["starts"], after[n]["starts"], n) for n in after if after[n].get("priced") is priced and "starts" in before[n]]
+        up = sorted((a - b, n) for b, a, n in pairs if a > b)
+        print(f"RESULT starts{'_priced' if priced else ''}: mean {sum(p[0] for p in pairs) / max(len(pairs), 1):.2f} -> {sum(p[1] for p in pairs) / max(len(pairs), 1):.2f}, "
+              f"most {max((p[1] for p in pairs), default=0)}, more in {len(up)} of {len(pairs)}{f', by {up[-1][0]} at {up[-1][1]}' if up else ''}")
     print(f"RESULT colder={max(after[n]['under'] - before[n]['under'] for n in after):.4f}")
     print(f"RESULT tank_colder={max(after[n]['cold'] - before[n]['cold'] for n in after):.4f}")
     print(f"RESULT cost_up={rise('predicted_cost'):.4f}")
