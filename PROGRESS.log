@@ -92,3 +92,4 @@
 1798859549 CKPT note 16, second half: NOT built in this group. It switches zone learning on in every zoned home and needs its own measurement and store rule; the five places are in BODY.md Forward-carry. Please give it a job of its own if it is wanted in v12.1 snapshot ff01417095d8
 1798859643 INBOX acked through 17
 1798859887 HB alive
+1798860061 CKPT note 17 answered: points 1, 4, 5 fixed here; point 3 second half (zones start at 21) fixed with a check, first half in docs and carried to NZONE-PUBLISH; point 2 carried on (HOT-WATER-STEP, INTAKE-R12-RESIDUE) with reasons in BODY.md. Last round running; the head freezes with it snapshot c47ae5a40944
