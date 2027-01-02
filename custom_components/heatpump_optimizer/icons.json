@@ -66,6 +66,18 @@
       },
       "optimize_now": {
         "default": "mdi:play-circle-outline"
+      },
+      "too_cold": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "too_cold_zone": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "too_warm": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "too_warm_zone": {
+        "default": "mdi:thermometer-chevron-down"
       }
     },
     "sensor": {
@@ -409,6 +421,9 @@
     },
     "simulate_plan": {
       "service": "mdi:chart-timeline-variant"
+    },
+    "set_room_temperature": {
+      "service": "mdi:home-thermometer"
     }
   }
 }

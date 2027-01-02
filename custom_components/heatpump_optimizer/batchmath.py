@@ -14,6 +14,8 @@ IEEE operation whatever the memory order around it (fixer.md step 15).
 """
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 #: The two sides of every boundary between consecutive steps of a ``[B, n]``
@@ -89,3 +91,10 @@ def rounded_hinge(
     np.maximum(0.0, work, out=work)
     np.add(target, work, out=target)
     return target
+
+
+def padded_nonneg(values: Any, n_steps: int) -> np.ndarray:
+    """A per-step series clipped at zero and fitted to the horizon: cut to
+    ``n_steps``, or padded with zeros when the forecast is shorter."""
+    head = np.clip(np.asarray(values, dtype=float), 0.0, None)[:n_steps]
+    return np.pad(head, (0, n_steps - head.size))

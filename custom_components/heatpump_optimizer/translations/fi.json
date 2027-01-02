@@ -79,7 +79,7 @@
           "day_end_hour": "Päivä päättyy"
         },
         "data_description": {
-          "target_temperature": "Talon vertailulämpötila: termostaatti-entiteetti (climate) näyttää ja asettaa sen. Suunnitelma itse tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä.",
+          "target_temperature": "Lämpötila, jota Mukavuus-tila pitää, ja talon vertailulämpötila varastoidulle lämmölle. Tiloissa Automaattinen ja Säästö suunnitelma tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä.",
           "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
           "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
           "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu löysemmin kuin alaraja: suunnitelma voi ylittää sen hieman, kun kyseinen lämpö on myöhemmin arvokkaampaa. Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
@@ -749,6 +749,21 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Päällekkäiset hiljaiset aikajaksot: poiskytkentäjakso {window} menee päällekkäin äänettömän jakson {other} kanssa päivänä {day}"
+    },
+    "room_temperature_empty": {
+      "message": "Anna lämpötila, loppu tai active: false."
+    },
+    "room_temperature_of_house": {
+      "message": "Tämä huone seuraa koko talolle pyydettyä. Pyydä huoneelle omaa lämpötilaa tai muuta talon pyyntöä."
+    },
+    "room_temperature_no_wish": {
+      "message": "Mitään lämpötilaa, jonka loppua voisi muuttaa, ei ole pyydetty."
+    },
+    "room_temperature_invalid_until": {
+      "message": "\"{until}\" ei ole tonight, tomorrow_morning, always eikä tuleva päivämäärä ja kellonaika."
+    },
+    "room_temperature_unknown_zone": {
+      "message": "Lämmitettyä vyöhykettä \"{zone}\" ei ole. Lämmitetyt vyöhykkeet: {zones}."
     }
   },
   "options": {
@@ -983,7 +998,7 @@
               "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu löysemmin kuin alaraja: suunnitelma voi ylittää sen hieman, kun kyseinen lämpö on myöhemmin arvokkaampaa. Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
               "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
               "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
-              "target_temperature": "Talon vertailulämpötila: termostaatti-entiteetti (climate) näyttää ja asettaa sen. Suunnitelma itse tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä."
+              "target_temperature": "Lämpötila, jota Mukavuus-tila pitää, ja talon vertailulämpötila varastoidulle lämmölle. Tiloissa Automaattinen ja Säästö suunnitelma tavoittelee alla olevia päivän ja yön mukavuuslämpötiloja ja poikkeaa niistä vain välttääkseen kalliit tunnit. Sen on oltava alimman ja ylimmän hyväksyttävän lämpötilan välissä."
             }
           },
           "schedule": {
@@ -2566,6 +2581,13 @@
         "uniform": "Ei selvää eroa",
         "tank_in_tank": "Kyseessä on säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä"
       }
+    },
+    "room_temperature_until": {
+      "options": {
+        "tonight": "Tänä iltana",
+        "tomorrow_morning": "Huomisaamuna",
+        "always": "Aina"
+      }
     }
   },
   "issues": {
@@ -3394,6 +3416,18 @@
       },
       "optimize_now": {
         "name": "Optimoi nyt"
+      },
+      "too_cold": {
+        "name": "Liian kylmä"
+      },
+      "too_warm": {
+        "name": "Liian lämmin"
+      },
+      "too_cold_zone": {
+        "name": "Liian kylmä: {zone}"
+      },
+      "too_warm_zone": {
+        "name": "Liian lämmin: {zone}"
       }
     },
     "switch": {
@@ -3812,7 +3846,7 @@
         },
         "target_temperature": {
           "name": "Mukavuustavoite",
-          "description": "Sisälämpötila, jota suunnitelma pitää. Kirjoitetaan määritykseen, joten se säilyy uudelleenlatauksessa."
+          "description": "Sisälämpötila, jota pidetään tästä lähtien päivin ja öin päivän ja yön mukavuuslämpötilojen sijaan. Aikataulun oma lukema palauttaa aikataulun. Jokainen myöhempi termostaatin säätö korvaa sen lopullisesti: kun säätö päättyy, aikataulu on taas voimassa eikä tämä lukema. Jos se lähetetään yhdessä päivän mukavuuslämpötilan kanssa, se tallennetaan sen sijaan asetetuksi tavoitteeksi."
         }
       }
     },
@@ -3911,6 +3945,32 @@
         "scope": {
           "name": "Laajuus",
           "description": "Asetukset, opitut arvot tai molemmat."
+        }
+      }
+    },
+    "set_room_temperature": {
+      "name": "Aseta huonelämpötila",
+      "description": "Pyydä huonelämpötilaa johonkin hetkeen asti, koko talolle tai yhdelle lämmitetylle vyöhykkeelle. Suunnitelma lämmittää sitä varten, ja sen jälkeen aikataulu on taas voimassa; mitään asetusta ei muuteta. Viimeisin pyyntö on voimassa: termostaatin säätö, painike tai tämä toiminto korvaa edellisen lopullisesti, myös sellaisen, jolla ei ole loppua. Kun optimoija on pois päältä, tai poissaolon, tehostuksen tai eston aikana, pyyntö odottaa. Vastaus kertoo, mitä pyydettiin, mihin asti ja mitä se korvasi.",
+      "fields": {
+        "temperature": {
+          "name": "Lämpötila",
+          "description": "Pyydetty lämpötila, °C, alimman ja ylimmän hyväksyttävän lämpötilan väliltä. Jätä pois, jos haluat muuttaa vain voimassa olevan pyynnön loppua."
+        },
+        "until": {
+          "name": "Asti",
+          "description": "tonight (kun yö alkaa, tai päättyy, jos on jo yö), tomorrow_morning (kun päivä alkaa), always tai päivämäärä ja kellonaika. Jätä pois, jos haluat loppupäivän tai loppuyön, vähintään kaksi tuntia."
+        },
+        "zone": {
+          "name": "Vyöhyke",
+          "description": "Yhden lämmitetyn vyöhykeryhmän tunniste. Jätä pois koko taloa varten, mikä korvaa myös yksittäisten vyöhykkeiden pyynnöt."
+        },
+        "active": {
+          "name": "Aktiivinen",
+          "description": "Pois palaa aikatauluun heti. Ei yhdessä lämpötilan kanssa."
+        },
+        "entry_id": {
+          "name": "Määrityskohde",
+          "description": "Rajaa pyyntö yhteen lämpöpumppuun. Jätä pois, jos haluat soveltaa kaikkiin."
         }
       }
     }

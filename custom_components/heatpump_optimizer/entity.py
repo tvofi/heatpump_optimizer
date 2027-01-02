@@ -406,19 +406,14 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         ``key`` is the stable one and never follows a rename. A translation
         key left out is the class's own ``_attr_translation_key``.
 
-        Assigning ``entity_id`` before the entity is added is Home Assistant's
-        integration-suggested-object-id mechanism: it is used verbatim at first
-        registration and ignored for entities that already exist. Without it,
-        a Home Assistant running in a language with native entity ids (Swedish
-        is one) would derive *translated* object ids from the translation-keyed
-        name, breaking the dashboard card's id-suffix contract on fresh
-        installs. The object id is ``heat_pump_optimizer_`` plus the
-        translation key. Where ``const.ENTITY_FAMILY_OVERRIDES`` homes a key
-        outside its own lead token, the declared family leads, so the id sort
-        keeps the family in one run as the name sort does (D8-s2-02). New
-        installs only: the registry keeps an existing entity's id by
-        ``unique_id``. ``object_id`` replaces the rule only for the climate
-        entity, whose id predates the scheme.
+        ``entity_id`` set before the entity is added is used verbatim at first registration and ignored
+        after it. Without it, a Home Assistant in a language with native entity ids (Swedish is one)
+        derives *translated* ids, which breaks the dashboard card's id-suffix contract on fresh installs.
+        The object id is ``heat_pump_optimizer_`` plus the translation key. Where
+        ``const.ENTITY_FAMILY_OVERRIDES`` homes a key outside its own lead token, the declared family
+        leads, so the id sort keeps the family in one run as the name sort does (D8-s2-02).
+        ``object_id`` replaces the rule for the climate entity, whose id predates the scheme, and for a
+        zone group's buttons, which share one translation key.
         """
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_{key}"
@@ -445,10 +440,11 @@ class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
         entry: HeatPumpOptimizerConfigEntry,
         key: str,
         translation_key: str,
+        object_id: str | None = None,
     ) -> None:
         super().__init__(coordinator)
         self._key = key
-        self._pin_identity(entry, key, translation_key)
+        self._pin_identity(entry, key, translation_key, object_id)
 
 
 def publish_then_refresh(
