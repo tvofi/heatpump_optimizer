@@ -16106,7 +16106,7 @@ from unittest import mock as _sl_mock  # noqa: E402
 import heatpump_optimizer as _sl_integration  # noqa: E402
 from harness import ha_setup_entry as _sl_setup, ha_stop_event as _sl_stop, ha_unload_entry as _sl_unload  # noqa: E402
 from heatpump_optimizer import coordinator as _sl_co, debugger as _sl_dbg, duty_switch as _sl_duty  # noqa: E402
-from heatpump_optimizer import emitters as _sl_emitters, ledger as _sl_ledger, legionella as _sl_leg  # noqa: E402
+from heatpump_optimizer import emitters as _sl_emitters, fuse_advisor as _sl_fuse, ledger as _sl_ledger, legionella as _sl_leg  # noqa: E402
 from heatpump_optimizer import price_tiles as _sl_tiles, room_record as _sl_rr  # noqa: E402
 from heatpump_optimizer import solve_gate as _sl_gate, solve_pipeline as _sl_sp, worker_pipe as _sl_pipe  # noqa: E402
 
@@ -16403,6 +16403,33 @@ R.check("every last save runs once, at Home Assistant's stop, at an unload and a
         and [c.args[1] for c in _sl_told.call_args_list] == ["fail"] * 3, f"{_sl_got} {_sl_told.call_args_list}")
 
 
+async def _sl_bound(hangs):
+    """(seconds an end takes at a bound of 0.4 s, tasks it names as left) with store work that ends, or never does and ignores a cancel once."""
+    hass, entry = _SsHass(), FakeEntry(entry_id=f"sl_bound_{hangs}")
+    tasks, gate, began = _ss_tasks.EntryTasks(hass, entry), _asyncio.Event(), _asyncio.get_running_loop().time()
+
+    async def _deaf():
+        while hangs and not gate.is_set():
+            try:
+                await gate.wait()
+            except _asyncio.CancelledError:
+                pass
+
+    tasks.spawn(_deaf())
+    tasks.at_end("a", lambda: _asyncio.sleep(0))
+    with _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 0.4), _sl_mock.patch.object(_ss_tasks._LOGGER, "warning") as told:
+        await tasks.end(_asyncio.sleep(0))
+    took = _asyncio.get_running_loop().time() - began
+    gate.set()
+    await _sl_turns()
+    return took, [c.args[1] for c in told.call_args_list]
+
+
+_sl_got = {h: _asyncio.run(_sl_bound(h)) for h in (False, True)}
+R.check("an end with nothing left to wait for waits for nothing; work that never ends is waited for once, then named",
+        _sl_got[False][0] < 0.3 and _sl_got[False][1] == [] and 0.4 <= _sl_got[True][0] - 1.0 < 0.75 and _sl_got[True][1] == [1], f"{_sl_got}")
+
+
 def _sl_throttled():
     """Modules of the package that hold a save back for a time or a count, by the names they give it."""
     return {f.stem for f in _CR_PKG.glob("*.py") if any(
@@ -16442,14 +16469,16 @@ async def _sl_ends(how):
     elif how == "unload":
         await _sl_unload(_sl_integration, hass, entry)
     debug = _ss_disk(entry_id, "debug")
-    return (_ss_disk(entry_id, "slab_state")["slab_c"], "close" in str(debug.get("lifecycle")),
-            _ss_disk(entry_id, "tank_memory")["dhw"]["level_c"])
+    at_end, writes = _ss_disk(entry_id, "tank_memory")["dhw"]["level_c"], lambda: _ss_storage.SAVE_COUNTS.get(coord._ctx.tanks.key, 0)
+    before = writes()
+    await coord._ctx.tanks.async_flush()
+    return _ss_disk(entry_id, "slab_state")["slab_c"], "close" in str(debug.get("lifecycle")), at_end, writes() - before
 
 
 _sl_got = {how: _asyncio.run(_sl_ends(how)) for how in ("stop", "unload", "crash")}
 R.check("a stop of Home Assistant keeps what an unload keeps: the newest slab and tank temperatures and the debug collection's "
-        "close; null control, a crash keeps the last periodic save (D15-s1-72, D15-s3-09)",
-        _sl_got == {"stop": (31.0, True, 44.0), "unload": (31.0, True, 44.0), "crash": (22.0, False, 50.0)}, f"{_sl_got}")
+        "close, and writes none of it twice; null control, a crash keeps the last periodic save (D15-s1-72, D15-s3-09)",
+        _sl_got == {"stop": (31.0, True, 44.0, 0), "unload": (31.0, True, 44.0, 0), "crash": (22.0, False, 50.0, 1)}, f"{_sl_got}")
 
 
 async def _sl_books(how, *, minutes=12.0, read_min=None, pending=True):
@@ -16574,6 +16603,23 @@ _sl_first, _sl_second = _asyncio.run(_sl_ledger_trip())
 R.check("a ledger saved before the first review after a restart is the one that was stored, the fuse advice and its due date with it",
         _sl_first == _sl_second and _sl_first["fuse_advisor"]["candidate_fuse_a"] == 16 and bool(_sl_first["fuse_advisor_due"]),
         f"{ {k: (_sl_first.get(k), _sl_second.get(k)) for k in _sl_first if _sl_first.get(k) != _sl_second.get(k)} }")
+
+
+def _sl_advice(stored):
+    """What the fuse advisor holds after a ledger document with ``stored``, and what it would store: (amperes, days until due, stored due)."""
+    now, watch = _ss_dt.now(), _sl_fuse.FuseWatch()
+    dated = {k: (now + _ss_td(days=v)).isoformat() if isinstance(v, int) else v for k, v in stored.items()}
+    watch.restore(dated, _ss_dt.DEFAULT_TIME_ZONE)
+    due = watch.as_stored()["fuse_advisor_due"]
+    return watch.verdict.get("candidate_fuse_a"), watch.due and round((watch.due - now) / _ss_td(days=1)), due == (watch.due and watch.due.isoformat())
+
+
+_sl_kept = {"month": "2026-01", "candidate_fuse_a": 16, "candidate_kw": 11.0, "feasible": True}
+_sl_got = [_sl_advice(s) for s in ({"fuse_advisor": _sl_kept, "fuse_advisor_due": 3}, {"fuse_advisor": _sl_kept, "fuse_advisor_at": -2},
+                                   {"fuse_advisor": _sl_kept}, {"fuse_advisor": {**_sl_kept, "candidate_kw": "much"}, "fuse_advisor_due": 3},
+                                   {"fuse_advisor": [1], "fuse_advisor_due": 3}, {"fuse_advisor_due": 3}, {})]
+R.check("stored fuse advice comes back with its due date, an older file's a week after its stamp; advice off its declared domain, of "
+        "another shape or absent restores neither", _sl_got == [(16, 3, True), (16, 5, True), (16, None, True)] + [(None, None, True)] * 4, f"{_sl_got}")
 
 
 async def _sl_damaged(line, day):
