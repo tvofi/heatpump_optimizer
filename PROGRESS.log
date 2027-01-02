@@ -20,3 +20,4 @@
 1798890616 HB waits for done-unshallow
 1798890808 CKPT bases merged, read; baseline of hand-made houses runs snapshot 88ed7c5c578b
 1798891219 HB alive
+1798891773 CKPT B1, B3, B4, B5 written; faults 3 and 4 found; clean houses quiet so far snapshot 3860c20222ae
