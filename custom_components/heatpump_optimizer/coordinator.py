@@ -236,7 +236,7 @@ from .accuracy import (
     utc_elapsed_seconds,
 )
 from .arbiter_record import LIVE_KEYS, live_state
-from .comfort_learning import ComfortLearner, OverrideEvent, restated, restated_options
+from .comfort_learning import ComfortLearner, OverrideEvent, restated, restated_options, rolled_back
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
 from .entry_tasks import EntryTasks
@@ -1095,12 +1095,14 @@ async def async_arm_sysid(coord: HeatPumpOptimizerCoordinator, sweep: bool = Fal
 
 
 async def _async_restate_comfort(coord: HeatPumpOptimizerCoordinator) -> None:
-    """Restate a comfort weight of before the currency's own scale while prices are held, which
-    makes the currency certain; the record first, then the entry, whose write reloads it."""
+    """Restate a comfort weight of before the currency's own scale (#5184) once prices are held and the feed still says
+    the currency the plan uses; the record first, then the entry, whose write reloads it."""
     await coord._accuracy_store.async_wait_for_read()
     ctx = _ctx_of(coord)
+    if not coord._prices or figure_currency(coord.hass, price_feed(ctx._config), coord.currency) != coord.currency:
+        return
     level = price_level(coord.currency)
-    if coord._prices and (ctx._config.comfort_weight_old_scale or not coord._comfort_learner.per_currency):
+    if not coord._comfort_learner.per_currency or ctx._config.comfort_weight_old_scale and level != 1.0:
         coord._comfort_learner = restated(coord._comfort_learner, level)
         coord._apply_comfort_weight()
         await coord._async_save_accuracy()
@@ -6616,8 +6618,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "comfort": self._comfort_learner.as_dict(),
             "defrost": self._defrost.as_dict(),
             "room_source": room_source.learned_payload(room_source.states_for(self)),
-            **({} if duty is None else {"duty_switch": duty}),
-            # peak_tracker deliberately absent: see _apply_learner_payloads.
+            **({} if duty is None else {"duty_switch": duty}),  # no peak_tracker, deliberately: see _apply_learner_payloads
         }
 
     def _apply_learner_payloads(self, learners: dict[str, Any]) -> None:
@@ -6643,8 +6644,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # released the alarm a day later, and the cycle repeated until a drifted snapshot was in the pool.
         comfort = learners.get("comfort")
         if isinstance(comfort, dict):
-            self._comfort_learner = ComfortLearner.from_dict(
-                comfort, self._comfort_learner.configured_weight, not self._comfort_learner.per_currency)
+            self._comfort_learner = rolled_back(self._comfort_learner, comfort, price_level(self.currency))
             self._apply_comfort_weight()
         defrost = learners.get("defrost")
         if isinstance(defrost, dict):

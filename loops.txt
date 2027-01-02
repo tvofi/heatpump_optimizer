@@ -1,42 +1,122 @@
-Replanned days, before against the prototype. SET = with peak smoothing, NOHINGE = without it; BURST SET = the heavier houses, with it.
-#SET
+Rows behind design.md, on 7638c5c4005. Raw rows: the group's result ref. Scripts: dev/audit/harnesses/r13_objective/.
 
-tariff: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
-2z no tank dhw               185.0  -0.16 |  -0.81  -0.56 | 5.33 5.26 | 0.00 0.00 | 0.00 0.00 | 1 1 | 55 57 | first plan's score -2.68
-1z no tank dhw               120.7  +5.40 |  +3.52  +4.23 | 4.31 4.12 | 0.00 0.00 | 0.00 0.00 | 1 1 | 52 41 | first plan's score -3.54
-1z 500 l valve               100.4  +0.13 |  +0.61  +0.43 | 3.88 3.66 | 0.00 0.00 | 0.00 0.00 | 1 1 | 193 164 | first plan's score -3.77
-2z no tank                   167.5  +0.86 |  -1.01  -0.30 | 5.14 5.08 | 0.00 0.00 | 0.00 0.00 | 1 1 | 45 49 | first plan's score -4.13
-1z no tank                    99.1  +8.59 |  +4.48  +6.03 | 4.54 3.86 | 0.00 0.00 | 0.00 0.00 | 3 1 | 48 36 | first plan's score -3.25
-SUM of 5: el 468.1 +44.84, gas 0.0 +0.00, peak 204.6 -30.02, paid 672.8 +14.82, kw 23.2 -1.20, cold 0.0 +0.00, miss 0.0 +0.00, starts 7.0 -2.00, cpu 393.4 -46.73, obj 721.2 -17.36, sm -93.1 +6.78, sq 196.6 +9.82
-settled at the mean price: 2 better, 3 worse
+PEAK SMOOTHING, lived, replanned every 30 min, 3 starts 0.005 K apart
+tariff: house | nudges | settled before, change | spread before, after | paid change | peak kW | cold K h | missed K h | over K h | room K
+  1z 500 l valve           3 |   -62.31  +9.01 |  4.65  3.03 | +14.00 | 4.13 3.99 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.45 19.34
+  1z no tank               3 |   -46.71  +4.61 |  5.59  3.74 | +10.21 | 4.03 4.12 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.25 19.26
+  1z no tank dhw           3 |   -28.74  +6.85 |  4.79  4.90 | +11.46 | 4.70 4.98 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.44 19.40
+  2z 500 l valve           3 |    -0.65  -0.99 |  1.92  0.50 |  +0.86 | 4.32 4.19 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.43 19.39
+  2z no tank               3 |    39.65  +6.07 |  6.31  7.25 | +10.94 | 5.29 5.81 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.78 19.92
+  2z no tank dhw           3 |    46.23  +2.22 |  3.27  4.57 |  +5.17 | 5.39 5.70 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.80 19.81
+  6 houses, 4 inside their own spread; mean change +4.627 +- 1.013 SEK over 18 pairs, 5 lower, 13 higher
 
-cold: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
-2z no tank dhw                97.7  -1.38 |  -0.55  -0.86 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 4 5 | 23 21 | first plan's score -0.25
-1z no tank dhw                58.0  +0.00 |  +0.00  +0.00 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 5 5 | 10 10 | first plan's score +0.00
-2z no tank                    80.7  +0.00 |  +0.00  +0.00 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 3 3 | 15 15 | first plan's score +0.00
-SUM of 3: el 236.4 -1.38, gas 0.0 +0.00, peak 0.0 +0.00, paid 236.4 -1.38, kw 21.0 +0.00, cold 0.0 -0.00, miss 0.0 +0.00, starts 12.0 +1.00, cpu 47.7 -1.51, obj 271.3 -0.25, sm -200.7 -0.55, sq -35.4 -0.86
-settled at the mean price: 1 better, 0 worse
-#NOHINGE
+SECOND DESCENT (late), lived; before and after on two kinds of processor
+cold: house | nudges | settled before, change | spread before, after | paid change | peak kW | cold K h | missed K h | over K h | room K
+  2z 35 l dhw              2 |   -46.78  -0.03 |  0.24  0.58 |  +0.07 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.50 20.51
+  2z 500 l dhw             2 |   -56.59  +0.24 |  0.06  0.08 |  -0.07 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.51 20.51
+  2z 500 l set valve dhw   1 |   -60.54  -1.12 |  0.00  0.00 |  -1.54 | 7.00 6.99 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.16 20.21
+  2z 500 l valve dhw       2 |   -60.86  -1.01 |  0.38  0.03 |  -1.36 | 7.00 6.98 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.17 20.25
+  2z combi dhw             1 |   -67.95  +3.07 |  0.00  0.00 |  +2.68 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.22 20.04
+  2z direct slab dhw       1 |   -67.61  -0.05 |  0.00  0.00 |  -0.65 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.13 20.08
+  2z gas dhw               2 |   -77.87  -0.02 |  0.01  0.03 |  -0.02 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 0.13 0.12 | 22.43 22.43
+  2z no tank dhw           2 |   -46.13  +0.33 |  0.18  0.19 |  +0.62 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.49 20.51
+  2z small pump valve dhw  2 |   -41.08  -0.00 |  0.02  0.02 |  +0.00 | 3.50 3.50 | 25.77 25.77 | 0.00 0.00 | 0.00 0.00 | 17.89 17.89
+  2z wood tank dhw         2 |   -82.08  +2.24 |  0.07  0.01 |  +2.09 | 7.00 6.99 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 20.38 20.05
+  10 houses, 3 inside their own spread; mean change +0.318 +- 0.281 SEK over 17 pairs, 6 lower, 8 higher
+tariff: house | nudges | settled before, change | spread before, after | paid change | peak kW | cold K h | missed K h | over K h | room K
+  2z 35 l dhw              1 |    44.77  +2.70 |  0.00  0.00 |  +4.67 | 5.37 5.50 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.78 19.85
+  2z 500 l dhw             1 |    35.98  -0.28 |  0.00  0.00 |  +0.45 | 5.38 5.38 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.83 19.79
+  2z 500 l set valve dhw   1 |    10.32  -3.41 |  0.00  0.00 |  -4.54 | 4.65 4.67 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.62 19.47
+  2z 500 l valve dhw       1 |     8.36  +5.19 |  0.00  0.00 |  +7.53 | 4.75 4.75 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.49 19.58
+  2z combi dhw             1 |     0.30  +4.76 |  0.00  0.00 |  +7.09 | 4.54 4.65 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.54 19.60
+  2z direct slab dhw       1 |    -1.57  +4.51 |  0.00  0.00 |  +5.58 | 4.47 4.56 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.77 19.81
+  2z no tank dhw           1 |    44.63  -1.03 |  0.00  0.00 |  -0.47 | 5.35 5.34 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.77 19.77
+  2z small pump valve dhw  1 |   -28.57  -0.00 |  0.00  0.00 |  +0.00 | 3.50 3.50 | 25.80 25.80 | 0.00 0.00 | 0.00 0.00 | 17.88 17.88
+  2z wood tank dhw         1 |   -11.80  -6.78 |  0.00  0.00 |  -8.91 | 4.50 4.34 | 0.00 0.00 | 0.00 0.00 | 0.00 0.00 | 19.99 19.98
+  9 houses, 0 inside their own spread; mean change +0.628 +- 1.356 SEK over 9 pairs, 4 lower, 4 higher
 
-tariff: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
-2z no tank dhw               185.0  +0.99 |  +0.34  +0.58 | 5.33 5.33 | 0.00 0.00 | 0.00 0.00 | 1 1 | 55 57 | first plan's score +0.00
-1z no tank dhw               120.7  +0.00 |  +0.00  +0.00 | 4.31 4.31 | 0.00 0.00 | 0.00 0.00 | 1 1 | 52 52 | first plan's score +0.00
-1z 500 l valve               100.4  +0.00 |  +0.00  +0.00 | 3.88 3.88 | 0.00 0.00 | 0.00 0.00 | 1 1 | 193 196 | first plan's score +0.00
-2z no tank                   167.5  +0.00 |  +0.00  +0.00 | 5.14 5.14 | 0.00 0.00 | 0.00 0.00 | 1 1 | 45 46 | first plan's score +0.00
-1z no tank                    99.1  +0.00 |  +0.00  +0.00 | 4.54 4.54 | 0.00 0.00 | 0.00 0.00 | 3 3 | 48 48 | first plan's score +0.00
-SUM of 5: el 468.1 +0.99, gas 0.0 +0.00, peak 204.6 +0.00, paid 672.8 +0.99, kw 23.2 +0.00, cold 0.0 +0.00, miss 0.0 +0.00, starts 7.0 +0.00, cpu 393.4 +5.13, obj 721.2 +0.00, sm -93.1 +0.34, sq 196.6 +0.58
-settled at the mean price: 0 better, 1 worse
+PLANS, one solve
+null: 306 cells, |move| median 0.054, 90 % 1.341, max 31.425
 
-cold: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
-#BURST SET
+band: 306 plans, 306 the same to the bit, score +0.00, better 0, worse 0; evaluations x1.00; cold +0.000 miss +0.000 over +0.000
+   +0.000 of 69.0  1z 35 l|cold|0  null -0.004  work 17760->17760  saving 47.52->47.52
+   +0.000 of 78.6  1z no tank dhw|cold|0  null -0.010  work 22150->22150  saving 45.89->45.89
+   +0.000 of 78.6  1z 35 l dhw|cold|0  null -0.010  work 22150->22150  saving 45.89->45.89
 
-tariff: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
-2z 500 l valve               132.1  -4.62 |  -3.23  -3.76 | 4.16 3.98 | 0.00 0.00 | 0.00 0.00 | 1 1 | 88 109 | first plan's score -2.67
-2z 500 l valve dhw           152.3  +0.80 |  +0.90  +0.87 | 4.50 4.46 | 0.00 0.00 | 0.00 0.00 | 1 1 | 136 109 | first plan's score -3.64
-SUM of 2: el 218.1 +1.59, gas 0.0 +0.00, peak 66.4 -5.40, paid 284.5 -3.82, kw 8.7 -0.22, cold 0.0 +0.00, miss 0.0 +0.00, starts 2.0 +0.00, cpu 223.7 -5.96, obj 317.5 -6.32, sm 4.3 -2.33, sq 110.3 -2.89
-settled at the mean price: 1 better, 1 worse
+clip: 306 plans, 306 the same to the bit, score +0.00, better 0, worse 0; evaluations x1.00; cold +0.000 miss +0.000 over +0.000
+   +0.000 of 69.0  1z 35 l|cold|0  null -0.004  work 17760->17760  saving 47.52->47.52
+   +0.000 of 78.6  1z no tank dhw|cold|0  null -0.010  work 22150->22150  saving 45.89->45.89
+   +0.000 of 69.0  1z no tank|cold|0  null -0.004  work 17760->17760  saving 47.52->47.52
 
-cold: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
-2z 500 l valve dhw            77.3  -1.91 |  -1.35  -1.56 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 3 5 | 68 70 | first plan's score -0.46
-SUM of 1: el 77.3 -1.91, gas 0.0 +0.00, peak 0.0 +0.00, paid 77.3 -1.91, kw 7.0 -0.00, cold 0.0 +0.00, miss 0.0 +0.00, starts 3.0 +2.00, cpu 68.1 +2.17, obj 108.8 -0.46, sm -64.4 -1.35, sq -10.8 -1.56
-settled at the mean price: 1 better, 0 worse
+cont: 180 plans, 23 the same to the bit, score -27.12, better 91, worse 30; evaluations x1.04; cold +0.014 miss +0.000 over +0.069
+   -2.285 of 193.6  2z no tank dhw|tariff|0  null -2.281  work 80439->85239  saving 17.58->16.50
+   -2.157 of 164.0  2z wood tank dhw|tariff|1  null -0.089  work 132183->122967  saving 24.98->25.13
+   -1.723 of 134.4  2z wood tank dhw|moderate|1  null +0.509  work 89694->99198  saving 25.72->26.34
+   +2.475 of 117.0  2z no tank dhw|coldstarts|0  null +0.312  work 129905->145457  saving 35.36->35.31
+   +2.475 of 117.0  2z 35 l dhw|coldstarts|0  null +0.312  work 138929->138641  saving 35.37->35.31
+   +2.475 of 117.0  2z 500 l dhw|coldstarts|0  null +0.312  work 126353->137393  saving 35.40->35.35
+
+contu: 180 plans, 62 the same to the bit, score -49.45, better 89, worse 6; evaluations x1.84; cold +0.010 miss +0.000 over +0.069
+   -2.285 of 193.6  2z no tank dhw|tariff|0  null -2.281  work 80439->148215  saving 17.58->16.50
+   -2.157 of 164.0  2z wood tank dhw|tariff|1  null -0.089  work 132183->240087  saving 24.98->25.13
+   -1.723 of 134.4  2z wood tank dhw|moderate|1  null +0.509  work 89694->174654  saving 25.72->26.34
+   +0.269 of 68.5  2z 500 l set valve dhw|starts|0  null +0.390  work 196693->391669  saving 19.56->19.97
+   +0.629 of 121.9  2z 500 l valve dhw|coldstarts|1  null +0.582  work 92229->145426  saving 36.29->36.78
+   +0.817 of 173.0  2z 500 l set valve dhw|tariff|0  null +1.623  work 187566->318990  saving 19.90->19.21
+
+four: 136 plans, 97 the same to the bit, score -11.28, better 26, worse 11; evaluations x1.12; cold +0.014 miss +0.000 over +0.000
+   -1.819 of 51.4  3 groups dhw|starts|0  null -0.011  work 117642->127914  saving 18.01->18.47
+   -1.289 of 68.5  2z direct slab|starts|0  null +0.020  work 62304->72864  saving 24.58->23.33
+   -1.223 of 68.5  2z direct slab|starts|1  null +0.020  work 68736->77472  saving 24.23->23.38
+   +1.503 of 117.3  2z 35 l dhw|coldstarts|1  null +0.312  work 134033->142577  saving 35.17->34.52
+   +1.503 of 117.3  2z 500 l dhw|coldstarts|1  null +0.312  work 137297->145841  saving 35.20->34.56
+   +1.512 of 110.0  2z gas dhw|starts|1  null -0.290  work 160276->191380  saving -6.48->-6.58
+
+grp: 36 plans, 13 the same to the bit, score -0.62, better 8, worse 7; evaluations x0.84; cold -0.000 miss +0.000 over +0.000
+   -2.169 of 51.4  3 groups dhw|starts|0  null -0.011  work 117642->91914  saving 18.01->18.74
+   -0.743 of 127.9  3 groups dhw|tariff|1  null -0.004  work 116151->81399  saving 19.53->20.17
+   -0.657 of 127.9  3 groups dhw|tariff|0  null -0.004  work 127383->94743  saving 19.53->20.20
+   +0.273 of 75.1  3 groups|coldstarts|1  null -0.318  work 95904->71520  saving 38.01->39.22
+   +0.840 of 109.5  3 groups|tariff|0  null -0.417  work 114336->88128  saving 17.65->17.46
+   +2.519 of 41.3  3 groups|starts|1  null -0.593  work 97056->81888  saving 17.95->18.08
+
+hinge: 68 plans, 0 the same to the bit, score -234.42, better 64, worse 0; evaluations x1.04; cold -0.027 miss +0.000 over +0.296
+   -8.905 of 238.0  2z gas dhw|tariff|0  null -0.485  work 103959->88887  saving -29.02->-16.76
+   -8.055 of 237.5  2z gas dhw|tariff|1  null -0.485  work 67671->71223  saving -28.46->-16.93
+   -6.668 of 178.4  2z no tank|tariff|0  null -1.042  work 65952->64032  saving 16.68->18.87
+
+late: 180 plans, 49 the same to the bit, score -38.24, better 90, worse 4; evaluations x1.23; cold +0.012 miss +0.000 over +0.000
+   -1.780 of 134.4  2z wood tank dhw|moderate|1  null +0.509  work 89694->117150  saving 25.72->26.21
+   -1.211 of 133.9  2z wood tank dhw|moderate|0  null +0.509  work 88158->112254  saving 28.61->26.14
+   -1.202 of 127.0  2z no tank dhw|moderate|0  null -0.202  work 69726->95079  saving 17.05->17.71
+   +0.396 of 121.4  2z 500 l set valve dhw|coldstarts|0  null +0.582  work 241194->293020  saving 36.97->36.11
+   +0.585 of 121.4  2z 500 l valve dhw|coldstarts|0  null +0.582  work 126117->153559  saving 36.97->36.58
+   +1.396 of 110.0  2z gas dhw|starts|1  null -0.290  work 160276->165940  saving -6.48->-6.37
+
+one: 198 plans, 17 the same to the bit, score -18.75, better 61, worse 73; evaluations x1.27; cold -0.002 miss +0.000 over -0.099
+   -3.959 of 145.4  2z wood tank|tariff|0  null -2.650  work 83040->179904  saving 27.14->21.60
+   -2.515 of 62.0  2z small pump valve|starts|0  null -0.003  work 68064->86784  saving 19.37->16.48
+   -2.376 of 66.2  2z wood tank|starts|0  null -0.449  work 79968->121440  saving 30.04->28.85
+   +2.112 of 109.1  3 groups|tariff|1  null -0.417  work 122400->142848  saving 18.25->18.79
+   +2.740 of 175.8  2z 500 l|tariff|1  null +0.413  work 74112->147072  saving 16.31->16.06
+   +4.451 of 209.9  2z gas|tariff|0  null +3.660  work 73344->60864  saving -27.17->-37.20
+
+refd: 306 plans, 268 the same to the bit, score +2.64, better 15, worse 20; evaluations x1.00; cold +0.005 miss +0.000 over +0.000
+   -0.975 of 60.0  2z 35 l dhw|starts|0  null -0.179  work 85962->99690  saving 22.70->24.30
+   -0.656 of 111.4  2z 500 l dhw|cold|0  null -0.088  work 88446->105726  saving 35.88->35.11
+   -0.496 of 76.2  2z combi dhw|starts|0  null -0.096  work 99314->85585  saving 16.29->16.92
+   +0.399 of 111.0  2z no tank dhw|cold|0  null +0.414  work 97950->92478  saving 36.30->34.50
+   +1.286 of 191.7  2z 500 l dhw|tariff|0  null -0.357  work 87831->79863  saving 16.47->15.48
+   +3.000 of 146.3  1z combi dhw|tariff|0  null +0.220  work 78204->75804  saving 36.05->21.07
+
+DAY TEMPERATURE
+spread of three targets 0.01 K apart: median 0.015 K, 90 % 0.112, max 0.505
+at 21: cells with the same plans 6 of 68
+20.0 base: 68 cells, warmer by 0.05 8, cooler by 0.05 43, mean -0.129 K, paid +1.9 %; lowest [(-0.41, '3 groups dhw', 'moderate'), (-0.38, '1z 35 l', 'cold'), (-0.38, '1z 500 l', 'cold'), (-0.38, '1z no tank', 'cold')]; highest [(0.14, '1z 35 l dhw', 'moderate'), (0.14, '1z 500 l dhw', 'moderate'), (0.14, '1z no tank dhw', 'moderate')]
+     hot water missed 0.043 cold 93.02 over the ceiling 0.428
+20.0 band: 68 cells, warmer by 0.05 0, cooler by 0.05 48, mean -0.152 K, paid +0.1 %; lowest [(-0.48, '1z 500 l set valve', 'cold'), (-0.47, '1z 35 l', 'cold'), (-0.47, '1z 500 l', 'cold'), (-0.47, '1z no tank', 'cold')]; highest [(0.0, '2z gas', 'moderate'), (0.0, '2z gas dhw', 'cold'), (0.0, '2z gas dhw', 'moderate')]
+     hot water missed 0.043 cold 93.03 over the ceiling 0.509
+22.0 base: 68 cells, warmer by 0.05 5, cooler by 0.05 7, mean -0.010 K, paid -0.4 %; lowest [(-0.21, '2z 500 l valve dhw', 'moderate'), (-0.1, '2z wood tank dhw', 'moderate'), (-0.07, '2z combi dhw', 'cold'), (-0.07, '3 groups dhw', 'moderate')]; highest [(0.07, '2z 500 l valve dhw', 'cold'), (0.13, '3 groups', 'moderate'), (0.18, '2z wood tank dhw', 'cold')]
+     hot water missed 0.043 cold 93.02 over the ceiling 0.509
+22.0 band: 68 cells, warmer by 0.05 49, cooler by 0.05 0, mean +0.236 K, paid +2.8 %; lowest [(0.0, '1z small pump dhw', 'cold'), (0.0, '1z small pump dhw', 'moderate'), (0.0, '2z small pump valve', 'cold'), (0.0, '2z small pump valve', 'moderate')]; highest [(0.64, '1z 500 l dhw', 'moderate'), (0.64, '1z no tank dhw', 'moderate'), (0.72, '2z wood tank', 'cold')]
+     hot water missed 0.043 cold 93.02 over the ceiling 0.509

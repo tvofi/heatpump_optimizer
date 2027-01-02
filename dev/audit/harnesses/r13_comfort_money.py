@@ -28,7 +28,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+              "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_name, "1")
 
 HERE = Path(__file__).resolve()
@@ -38,9 +39,13 @@ SHARDS = 8
 
 def repo_root(start):
     """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
     here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
     for cand in (here, *here.parents):
-        if (cand / "custom_components" / "heatpump_optimizer" / "manifest.json").is_file():
+        if (cand / marker).is_file():
             return cand
     raise RuntimeError(f"no repository root above {start}")
 

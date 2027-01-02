@@ -69,22 +69,12 @@ PARAMS_OVER_10_LEFT = {
     "thermal_learning.replay_step":
         "the process-pool interval worker; pinned positional replay arguments "
         "when no room source is configured keep its scalar/optional signature",
-    "optimizer.HeatPumpOptimizer._build_result":
-        "keyword-only already, and every optional is one published result "
-        "field; the OptimizationResult it assembles IS the record",
     "thermal_model.ThermalModel.simulate_step":
         "the public per-step entry, 12 production and 27 test call sites; "
         "its step conditions travel as scalars into step_implicit_nzone",
-    "emitter_learning.make_sample":
-        "the cycle emitter-sample builder; every argument is an observed "
-        "channel reading unpacked from the coordinator cycle",
     "thermal_model.ThermalModel.simulate_trajectory_with_dhw":
         "the public coupled space+DHW rollout entry; carries optional "
         "horizon series alongside the base trajectory signature",
-    "topology.rank_sensor_gaps":
-        "a keyword-only scenario probe for the diagnostics estimate, every "
-        "parameter an independent knob with a published default; a record "
-        "would move those defaults into a second home",
 }
 
 #: The seven planted parameters the control appends to hold_demand_kw's

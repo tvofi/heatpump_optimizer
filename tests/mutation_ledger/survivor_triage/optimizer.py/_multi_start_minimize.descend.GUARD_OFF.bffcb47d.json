@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize.descend GUARD_OFF bffcb47d",
-  "old": "            if shared_memos is None:",
-  "reason": "Equivalent (GUARD_OFF on `if shared_memos is None: own.memo.clear()`): freeing the per-start local memo after a descent is a pure memory optimization and never changes any returned value.",
-  "verdict": "equivalent"
-}

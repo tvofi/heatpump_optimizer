@@ -320,17 +320,30 @@ class ComfortLearner:
         return learner
 
 
-def restated(learner: ComfortLearner, level: float) -> ComfortLearner:
-    """``learner`` with its weights of before the currency's own scale put on it (#5184).
+def _on_scale(weight: float, level: float) -> float:
+    """The weight that costs at ``level`` (``currency.price_level``) what ``weight`` did on the krona's, no further from it than the default."""
+    return weight if level == 1.0 else sorted((weight, round(weight / level, 1), DEFAULT_COMFORT_WEIGHT))[1]
 
-    Each weight becomes the one that costs the same as before at ``level``
-    (``currency.price_level``), no further from the one set than the default.
+
+def restated(learner: ComfortLearner, level: float) -> ComfortLearner:
+    """``learner`` with its weights of before the currency's own scale put on it (#5184)."""
+    if learner.per_currency:
+        return learner
+    return replace(learner, configured_weight=_on_scale(learner.configured_weight, level),
+                   learned_weight=_on_scale(learner.learned_weight, level), per_currency=True)
+
+
+def rolled_back(learner: ComfortLearner, data: dict[str, Any], level: float) -> ComfortLearner:
+    """The learner a snapshot's ``data`` holds, over ``learner``'s own configured weight, which a rollback never moves.
+
+    A record of before the currency's own scale is put on it first, so that the
+    weight it is matched by means what the one in force does. While ``learner``
+    itself is from before, both still wait for :func:`restated`.
     """
-    if learner.per_currency or level == 1.0:
-        return replace(learner, per_currency=True)
-    configured, learned = (sorted((w, round(w / level, 1), DEFAULT_COMFORT_WEIGHT))[1]
-                           for w in (learner.configured_weight, learner.learned_weight))
-    return replace(learner, configured_weight=configured, learned_weight=learned, per_currency=True)
+    if learner.per_currency and data.get("per_currency") is not True:
+        weights = {k: _on_scale(w, level) for k in ("configured_weight", "learned_weight") if (w := finite_float(data.get(k))) is not None}
+        data = {**data, **weights, "per_currency": True}
+    return ComfortLearner.from_dict(data, learner.configured_weight, not learner.per_currency)
 
 
 def restated_options(

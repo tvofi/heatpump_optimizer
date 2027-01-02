@@ -4304,6 +4304,24 @@ def _p2_registry(sources):
                  (ast.Name,), r"^_PEAK_TIE_BAND$",
                  lambda n: n.id == "_PEAK_TIE_BAND" and isinstance(n.ctx, ast.Load)),
              owners=["tariff.py::_tie_blend"], dispositions={}),
+        # D2-s3-76 (R13-SEAM-SOLVE-RECORD): a plan's end is its published walk's last row. The space
+        # path replayed the electric plan where the walk carried the heat under a learned approach.
+        dict(fact="plan_end_state", finding="D2-s3-76",
+             match=_p2_match_node(
+                 (ast.Call,), r"^end_state\(", lambda n: getattr(n.func, "id", None) == "end_state"),
+             owners=["optimizer.py::HeatPumpOptimizer._solve_space_only"],
+             dispositions={
+                 "zone_physics.py::uncoupled_dhw_tracks":
+                     "the coupled walk's own end, handed on with the walk that made it",
+             }),
+        # D7-s2-72 (R13-SEAM-SOLVE-RECORD): one plan's price is row 0 of the batch. The scalar twin
+        # summed the comfort and end terms itself and left the upper slab out.
+        dict(fact="objective_terms", finding="D7-s2-72",
+             match=_p2_match_node(
+                 (ast.Call,), r"\._comfort_terms(_batch)?\(",
+                 lambda n: getattr(n.func, "attr", "").startswith("_comfort_terms")),
+             owners=["optimizer.py::HeatPumpOptimizer._cost_terms_batch",
+                     "optimizer.py::HeatPumpOptimizer._cost_terms_batch.priced"], dispositions={}),
         # D7-s2-59 (R10-TARIFF, R10-ARCH-SHAPES): a range over a named cycle
         # (months, weekdays) wraps where its end precedes its start;
         # dhw_schedule.cyclic_span owns it, and grid_fee's month and weekday
@@ -5023,6 +5041,8 @@ _P2_PLANTS["plan_running_rule"] = "\n\ndef _p2_plant(p):\n    return p > 0.1\n"
 _P2_PLANTS["peak_tie_rule"] = (
     "\n\ndef _p2_plant(x, peak):\n    return x >= peak - _PEAK_TIE_BAND\n"
 )
+_P2_PLANTS["plan_end_state"] = "\n\ndef _p2_plant(start, run, weather):\n    return end_state(start, run, weather)\n"
+_P2_PLANTS["objective_terms"] = "\n\ndef _p2_plant(opt, air):\n    return opt._comfort_terms(air)\n"
 _P2_PLANTS["cyclic_range_wrap"] = (
     "\n\ndef _p2_plant(lo, hi):\n    return [(lo + k) % 12 for k in range(hi)]\n"
 )
@@ -9931,18 +9951,20 @@ _gap_cop = topology.outdoor_cop_miss_sek(2.0, 120.0, 1.0, 3.2, 2.6)
 _gap_dhw = topology.dhw_coast_miss_sek(8.0, 1.5)
 _gap_ranked = topology.rank_sensor_gaps(
     {},
-    house_kw=_gap_house,
-    hp_kw=_gap_hp,
-    peak_price=90.0,
-    peak_window=60,
-    peak_count=3,
-    outdoor_load_kw=2.0,
-    outdoor_hours=120.0,
-    outdoor_price=1.0,
-    cop_true=3.2,
-    cop_guess=2.6,
-    dhw_extra_kwh=8.0,
-    dhw_price=1.5,
+    topology.GapTerms(
+        house_kw=_gap_house,
+        hp_kw=_gap_hp,
+        peak_price=90.0,
+        peak_window=60,
+        peak_count=3,
+        outdoor_load_kw=2.0,
+        outdoor_hours=120.0,
+        outdoor_price=1.0,
+        cop_true=3.2,
+        cop_guess=2.6,
+        dhw_extra_kwh=8.0,
+        dhw_price=1.5,
+    ),
 )
 _gap_by = {row["key"]: row["sek_per_month"] for row in _gap_ranked}
 R.check(
@@ -10006,14 +10028,16 @@ _gap_filled = topology.rank_sensor_gaps(
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
         const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
     },
-    house_kw=_gap_house,
-    hp_kw=_gap_hp,
-    peak_price=90.0,
-    outdoor_load_kw=2.0,
-    outdoor_hours=120.0,
-    outdoor_price=1.0,
-    dhw_extra_kwh=8.0,
-    dhw_price=1.5,
+    topology.GapTerms(
+        house_kw=_gap_house,
+        hp_kw=_gap_hp,
+        peak_price=90.0,
+        outdoor_load_kw=2.0,
+        outdoor_hours=120.0,
+        outdoor_price=1.0,
+        dhw_extra_kwh=8.0,
+        dhw_price=1.5,
+    ),
 )
 R.check(
     "a configured slot ranks 0 extra (null control)",

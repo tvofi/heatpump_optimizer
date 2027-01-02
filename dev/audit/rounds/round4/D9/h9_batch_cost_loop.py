@@ -135,7 +135,7 @@ def reset():
 
 
 def install():
-    orig_ct = OPT.HeatPumpOptimizer._comfort_terms
+    orig_ct = getattr(OPT.HeatPumpOptimizer, "_comfort_terms", None)  # the scalar twin, gone since R13-SEAM-SOLVE-RECORD
     orig_ctb = OPT.HeatPumpOptimizer._cost_terms_batch
     orig_batch = TM.ThermalModel.simulate_trajectory_batch
     orig_min = OPT._scoped_minimize
@@ -212,7 +212,8 @@ def install():
         return orig_answer(lanes)
 
     LS._evaluate_chunk = answer
-    OPT.HeatPumpOptimizer._comfort_terms = ct
+    if orig_ct is not None:
+        OPT.HeatPumpOptimizer._comfort_terms = ct
     OPT.HeatPumpOptimizer._cost_terms_batch = ctb
     TM.ThermalModel.simulate_trajectory_batch = batch
     OPT._scoped_minimize = smin

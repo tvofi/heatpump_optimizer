@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_self_priced_descent BOOLOP c6eb9461",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not _failed(cand.plan.status) and _hot_water_better(opt, h, cand.draws, kept.plan, cand.plan):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not _failed(cand.plan.status) or _hot_water_better(opt, h, cand.draws, kept.plan, cand.plan):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
