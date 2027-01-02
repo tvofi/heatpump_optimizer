@@ -19918,7 +19918,7 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
 def _r13_one_engine_pins() -> dict[str, bool]:
     """The zone list's owners by hand figures: which temperature, slab, loss and target each kind of house reads."""
     from heatpump_optimizer import battery as bat, entry_config as ec, fabric_learning as fl, learner_progress as lp, tank_memory as mem
-    from heatpump_optimizer import zone_groups as zg, zone_learning as zl, zone_solver as zs
+    from heatpump_optimizer import valve_store as vs, zone_groups as zg, zone_learning as zl, zone_solver as zs
     from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
     replace = dataclasses.replace
@@ -19996,6 +19996,10 @@ def _r13_one_engine_pins() -> dict[str, bool]:
             and np.allclose(fl.house_loss_terms(groups), ((0.08 + 0.07) * 1.5, 5.0))
             and [fl.learned_zone_temperature(at, p) for p in (one, floors)] == [20.0, 21.0]
             and np.allclose([fl.house_heat_loss_anchor(p, 2.0) for p in (one, floors, groups)], [one.heat_loss_coefficient, 0.08 + 0.14, 0.15 * 1.5])),
+        "the written flow's limit: a zone's slab behind the valve alone asks for the floor-heating one": [
+            vs._written_flow_cap(p) for p in (kinds["radiators/radiators"], kinds["radiators/floor"], groups, replace(groups, zone_groups=groups.zone_groups[1:]),
+                                              replace(groups, zone_groups=tuple(replace(g, bypasses_valve=g.emitter_kind == "slab") for g in groups.zone_groups)))] == [
+            55.0, 45.0, 45.0, 55.0, 55.0],
         "battery, tank memory and set-points: zone groups beside two floors run as groups": (
             view == [[("house", 5.0)], [("upper_floor", 3.0), ("lower_floor", 8.0)], [("house", one.room_thermal_mass)]]
             and stand == ["assumed", "assumed", None, None] and setpoints == [0, 2, 0]),

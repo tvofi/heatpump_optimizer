@@ -342,6 +342,7 @@ def learner_progress_view(
         ),
     }
     held = dict(frozen or {})
+    splits_frozen = held.get("lower")  # one freeze for every zone's ratio
     for name, (inputs, why) in zones.items():
-        learners[name], held[name] = inputs, held.get("lower") or why
+        learners[name], held[name] = inputs, (splits_frozen if inputs.enabled else None) or why
     return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}
