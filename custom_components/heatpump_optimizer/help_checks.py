@@ -717,9 +717,7 @@ def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:
 
 def _proved(ev: Evidence, p: Part, old: bool) -> Part:
     """``p``, or Cannot tell where it is Fine without its proof; after a failed update only the page's own records prove."""
-    if p.result != FINE:
-        return p
-    if old and not all(key.lstrip("!+").startswith("R.") for key in p.proof):
+    if p.result == FINE and old and not all(key.lstrip("!+").startswith("R.") for key in p.proof):
         return p._replace(result=CANNOT, code="old")
     return p if all(map(ev.proved, p.proof)) else p._replace(result=CANNOT, code="unproved")
 
