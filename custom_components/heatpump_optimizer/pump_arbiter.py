@@ -277,7 +277,7 @@ ISSUE_IGNORED = "pump_write_ignored"
 RETRY_MINUTES = 5.0
 
 
-TICK = timedelta(minutes=1)
+_TICK = timedelta(minutes=1)
 #: Sent with the entry id when a ledger row closes (:mod:`duty_ledger`).
 DUTY_STEP_SIGNAL = "heatpump_optimizer_duty_step_{}"
 
@@ -2178,6 +2178,12 @@ def release_listeners(coord: Any) -> None:
         held.unsubs.pop()()
 
 
+def each_minute(hass: Any, tick: Callable[..., Awaitable[None]]) -> Callable[[], None]:
+    """Arm the one-minute ticker, of the minute pass or of the row alone; the answer ends it."""
+    unsub: Callable[[], None] = async_track_time_interval(hass, tick, _TICK)
+    return unsub
+
+
 def _listen(coord: Any) -> None:
     held, hass = state_for(coord), coord.hass
     heard = bool(held.unsubs)
@@ -2192,7 +2198,7 @@ def _listen(coord: Any) -> None:
         tasks.spawn(apply(coord), stop=True)
 
     if not held.ticks():  # one ticker: the minute pass where one runs (:func:`.step_pass.note_supply`), else the row's own
-        held.row_unsub = async_track_time_interval(hass, _tick, TICK)
+        held.row_unsub = each_minute(hass, _tick)
         held.unsubs.append(held.row_unsub)
     if heard:
         return

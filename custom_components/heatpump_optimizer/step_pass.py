@@ -12,14 +12,13 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
-from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .arbiter_record import ArbiterState
 from .const import SOLVING_MODES
 from .entry_config import EntryConfig
 from .plan_step import plan_step_start
-from .pump_arbiter import TICK, ArbiterInputs, step_gate, step_supply
+from .pump_arbiter import ArbiterInputs, each_minute, step_gate, step_supply
 
 
 @dataclass(frozen=True)
@@ -60,7 +59,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
     async def _tick(_now: Any = None) -> None:
         await wiring.run(supply_tick(held, wiring))
 
-    held.supply_unsub = async_track_time_interval(inp.hass, _tick, TICK)
+    held.supply_unsub = each_minute(inp.hass, _tick)
 
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
