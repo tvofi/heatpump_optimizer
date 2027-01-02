@@ -830,7 +830,7 @@ def _br_around(engaged, solved):
     with _BrSwap(_br_legs, serve_solved=lambda space, bounds, _dhw, _floor, _rule, around: (around("served", bounds), "boxed")), \
             _BrSwap(_br_opt, _engaged=lambda _opt: engaged, _duty_floor=lambda _opt: None, _leg_rule=lambda _opt: None,
                     _resolved_runs=lambda *_args: solved, _lbfgsb_run=lambda *_args: SimpleNamespace(x=[7.0])):
-        got, scope = _br_opt._served_space(None, "space", ("bounds", "objective", "batch", None), None, 5)
+        got, scope = _br_opt._served_space(SimpleNamespace(config=_br_opt.OptimizationConfig()), "space", ("bounds", "objective", "batch", None), None, 5)
     return got if isinstance(got, str) else got.tolist(), scope
 
 
@@ -850,16 +850,19 @@ _br_table("a run's answer is shared only where it takes its gradient from the ba
           _br_shared_run, ((True, {}), "batch"), ((True, None), None), ((False, {}), None), ((False, None), None))
 
 
+from profiles import plan_record as _br_plan  # noqa: E402
+
+
 def _br_replans(space_kw, dhw_kw, derate=0.3):
     """How often a hot-water plan is made again beside ``space_kw``, with room to spare in every step."""
     built = []
-    held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, model=SimpleNamespace(
+    held = SimpleNamespace(model=SimpleNamespace(
         params=SimpleNamespace(cop_partload_derate=derate, one_store=False)))
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_co_optimize" in vars(cls))
     dhw = _br_np.array([dhw_kw])
     with _BrSwap(_br_legs, space_headroom=lambda *_args: _br_np.array([99.0])), \
             _BrSwap(_br_opt, _duty_floor=lambda _opt: None, _dhw_build=lambda *_args, **_kw: (built.append(1), (SimpleNamespace(schedule=dhw), None))[1]):
-        owner._co_optimize(held, SimpleNamespace(dt=0.25), space_power=_br_np.array([space_kw]), dhw_power=dhw, status="ok", best_score=0.0,
+        owner._co_optimize(held, SimpleNamespace(dt=0.25), _br_plan(_br_np.array([space_kw]), dhw),
                            solve_space=None, p_max=5.0, planner=SimpleNamespace(_dhw_coil_wood_forecast=lambda *_args: None))
     return len(built)
 
@@ -4980,8 +4983,8 @@ R.check(
     and _mp_rates["recent None, current 0.0, contract 3.0"] == 3.0,
     repr(_mp_rates),
 )
-_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0)["outdoor_hours"]
-_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0)["outdoor_hours"]
+_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0, {}).outdoor_hours
+_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0, {}).outdoor_hours
 R.check(
     "mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so "
     "half-idle reads fewer outdoor hours than always-on",
@@ -15203,10 +15206,9 @@ R.check("a plan whose hot water owes nothing keeps its score; one that owes some
 
 # A house far from both bounds, and one over its ceiling: the ceiling row is the penalty the minimum is not.
 _why_zs = [_why.zone_scores(
-    lambda room, up, low, lo, hi: (float(np.sum(np.maximum(lo - up[1:], 0) + np.maximum(lo - low[1:], 0)
-                                                + np.maximum(up[1:] - hi, 0) + np.maximum(low[1:] - hi, 0))), 0.25),
-    {"house": np.full(3, 0.0), "upper": np.array([9.0, 17.0, 24.0]), "lower": np.array([9.0, 20.0, 16.0])},
-    True, np.full(2, 18.0), np.full(2, 23.0), {"energy": 4.0}, 7.25)]
+    lambda air, lo, hi: (float(np.sum(np.maximum(lo - air[:, 1:], 0) + np.maximum(air[:, 1:] - hi, 0))), 0.25),
+    {"upper": np.array([9.0, 17.0, 24.0]), "lower": np.array([9.0, 20.0, 16.0])},
+    np.full(2, 18.0), np.full(2, 23.0), {"energy": 4.0}, 7.25)]
 R.check("the penalty is split into each zone's own minimum and what is over the ceiling",
         _why_zs[0].terms == {("energy", ""): 4.0, ("comfort", ""): 0.25, ("floor", "upper"): 1.0, ("floor", "lower"): 2.0, ("ceiling", ""): 1.0}
         and {z: (t.tolist(), f.tolist()) for z, (t, f) in _why_zs[0].held.items()}

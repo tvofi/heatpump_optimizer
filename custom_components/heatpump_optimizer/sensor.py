@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Literal, Mapping, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, Mapping
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -2872,26 +2872,13 @@ def _gap_energy_rate(data: Mapping[str, Any], config: Mapping[str, Any]) -> floa
     return float(rate)
 
 
-class _GapTerms(TypedDict):
-    """The keyword terms ``rank_sensor_gaps`` takes from the probe series.
-
-    A named shape, not ``dict[str, float]``: unpacked with ``**`` a plain
-    float dict could, to the type checker, also supply the ``language`` str.
-    """
-
-    outdoor_load_kw: float
-    outdoor_hours: float
-    outdoor_price: float
-    dhw_extra_kwh: float
-    dhw_price: float
-
-
 def _gap_probe_terms(
     config: Mapping[str, Any],
     hp_vals: list[float],
     house_vals: list[float],
     rate: float,
-) -> _GapTerms:
+    peak: Mapping[str, Any],
+) -> topology.GapTerms:
     """The COP-miss and DHW-coast inputs, from the series the payload carries.
 
     With no measured power series there is nothing to price, so every term
@@ -2910,15 +2897,8 @@ def _gap_probe_terms(
     band. That kWh figure is the documented tank sizing, not reheat energy
     observed in a series: the payload carries no DHW series to read one from.
     """
-    terms: _GapTerms = {
-        "outdoor_load_kw": 0.0,
-        "outdoor_hours": 0.0,
-        "outdoor_price": 0.0,
-        "dhw_extra_kwh": 0.0,
-        "dhw_price": 0.0,
-    }
     if not (hp_vals or house_vals):
-        return terms
+        return topology.GapTerms()
     # The COP miss: the pump's mean observed load, standing for a month of
     # the duty cycle the window shows.
     duty = (
@@ -2930,15 +2910,20 @@ def _gap_probe_terms(
     # month, at the same resolved rate.
     volume = EntryConfig.from_mapping(config).dhw_tank_volume
     band = float(DEFAULT_DHW_SETPOINT) - float(DEFAULT_DHW_MIN_TEMP)
-    terms["outdoor_load_kw"] = sum(hp_vals) / len(hp_vals) if hp_vals else 0.0
-    terms["outdoor_hours"] = 24.0 * 30.0 * duty
-    terms["outdoor_price"] = rate
-    # An install with no hot water has no tank to coast (D8-s1-01): the
-    # model's own answer, so the default volume is never priced for it.
-    if dhw_enabled_from_config(config):
-        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * 30.0
-    terms["dhw_price"] = rate
-    return terms
+    return topology.GapTerms(
+        house_kw=house_vals,
+        hp_kw=hp_vals,
+        peak_price=float(peak.get("price_per_kw") or topology.GapTerms.peak_price),
+        peak_window=int(peak.get("window_minutes") or topology.GapTerms.peak_window),
+        peak_count=int(peak.get("peaks_averaged") or topology.GapTerms.peak_count),
+        outdoor_load_kw=sum(hp_vals) / len(hp_vals) if hp_vals else 0.0,
+        outdoor_hours=24.0 * 30.0 * duty,
+        outdoor_price=rate,
+        # An install with no hot water has no tank to coast (D8-s1-01): the
+        # model's own answer, so the default volume is never priced for it.
+        dhw_extra_kwh=volume * band * WATER_SPECIFIC_HEAT * 30.0 if dhw_enabled_from_config(config) else 0.0,
+        dhw_price=rate,
+    )
 
 
 class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
@@ -2969,18 +2954,8 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
         peak = data.get("peak_tariff") or {}
         return topology.rank_sensor_gaps(
             config,
-            house_kw=house,
-            hp_kw=hp,
-            peak_price=float(peak.get("price_per_kw") or 45.0),
-            peak_window=int(peak.get("window_minutes") or 60),
-            peak_count=int(peak.get("peaks_averaged") or 3),
+            _gap_probe_terms(config, hp, house, _gap_energy_rate(data, config), peak),
             language=self.coordinator.hass.config.language,
-            **_gap_probe_terms(
-                config,
-                hp,
-                house,
-                _gap_energy_rate(data, config),
-            ),
         )
 
     @property

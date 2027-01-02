@@ -1147,7 +1147,7 @@ def _wf_pair(builds, joints, walks, shipped):
     b, why = _wf_one([x for x in builds if x.schedule is dhw_in], "published builds")
     if why:
         return None, walk, None, None, why
-    q = [x for x in builds if x.requirement is shipped.kept[1]]
+    q = [x for x in builds if x.requirement is shipped.requirement]
     q = q[0] if len(q) == 1 else None
     p = b
     if (q is not None and np.shape(q.schedule) == np.shape(b.schedule)
