@@ -677,12 +677,12 @@ async def _outdoor_level(coord: HeatPumpOptimizerCoordinator, thermometer: Input
     feed, now = coord._weather, dt_util.now()
     entity_id = _ctx_of(coord)._config.weather_entity
     feed.look(coord.hass.states.get(entity_id) if entity_id else None)
-    level = thermometer.value if thermometer.ok else feed.outdoor_now(now)
-    known = level is not None
+    fresh = thermometer.value if thermometer.ok else feed.current_c(now)
+    level = feed.outdoor_now(now) if fresh is None else fresh  # a repeated day is planned on, never stored
     if level is None and feed.level_c is None:
         await coord._accuracy_store.async_wait_for_read()
         level = coord._accuracy.last_outdoor(now, _STORED_LEVEL_MAX_AGE)
-    feed.note_level(level, known)
+    feed.note_level(level, fresh is not None)
     return held if level is None else level
 
 
@@ -2291,7 +2291,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
         opt_config=ctx._opt_config, state=ctx._current_state, health=coord._input_health, listed=listed,
         rails=coord._floor_rails(now, listed), away_state=coord._away_state,
         holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
-        forecast_c=coord._weather.outdoor_now(now), external_heat=freezes.external_heat,
+        forecast_c=coord._weather.current_c(now), external_heat=freezes.external_heat,
         overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
         or freezes.hybrid_source)
 
@@ -2958,7 +2958,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
-            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: self._weather.outdoor_now(dt_util.now()), ctx._config),
+            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: self._weather.current_c(dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
@@ -5022,7 +5022,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # count of the forecast it comes from: what the plan is priced
             # against, where `outdoor_temperature` without a thermometer is
             # the constructor default (#282).
-            "outdoor_forecast_temperature": self._weather.outdoor_now(dt_util.now()),
+            "outdoor_forecast_temperature": self._weather.current_c(dt_util.now()),
             "price_known_steps": self._price_known_steps,
             "price_prior": self._price_model.summary(),
             # T1: what the same metered month would have cost under each

@@ -358,6 +358,11 @@ class WeatherFeed:
         """
         return self.outage.stale_hours(dt_util.now())
 
+    def current_c(self, now: datetime) -> float | None:
+        """The row covering ``now``, else what the entity shows, else ``None``: what a protection may read, no repeated day."""
+        row = covering_forecast_row(self.rows, now) or self.live or {}
+        return finite_float(row.get("temperature"))
+
     def outdoor_now(self, now: datetime) -> float | None:
         """The outdoor temperature the plan starts on, degC, as ``trajectories`` has it; ``None`` where the feed knows none.
 
@@ -365,8 +370,8 @@ class WeatherFeed:
         without a thermometer nothing else ever overwrites the state's outdoor
         temperature, a constructor default every model reader then took (#282).
         """
-        row = covering_forecast_row(self.rows, now) or self.live or self._repeated_row(now) or {}
-        return finite_float(row.get("temperature"))
+        current = self.current_c(now)
+        return current if current is not None else finite_float((self._repeated_row(now) or {}).get("temperature"))
 
     def _repeated_row(self, now: datetime) -> dict[str, Any] | None:
         """What an ended forecast says of ``now``: its last day's row (``read_instants``), or its last."""

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.outdoor_now RETURN_DEL 0ac9b61c",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return current if current is not None else finite_float((self._repeated_row(now) or {}).get(\"temperature\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

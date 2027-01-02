@@ -7538,6 +7538,24 @@ try:
     _sf_probe._input_health = SimpleNamespace(live=lambda _slot: -3.0)
     R.check("an outdoor thermometer outranks the weather entity", _sf_outdoor(_sf_probe)[0] == -3.0, f"{_sf_outdoor(_sf_probe)[0]}")
 
+    # A repeated day is planned on; what protects the house, the screen and the stored sample read only what is current.
+    def _sf_readers(hour, shown):
+        coord = _sf_weather([_sf_rows([6.0] * 48), []], [6.0, shown], [0, hour])
+        _asyncio.run(coord._update_current_state())
+        now = _fh_dt.now()
+        return {"frost hold": coord.arbiter_inputs().outdoor_c, "tank stop": _br_co._space_facts(coord, now).forecast_c,
+                "sensor": coord._grid_view()["outdoor_forecast_temperature"],
+                "sample": coord._weather.if_known(coord._ctx._current_state.outdoor_temperature),
+                "plan": coord._ctx._current_state.outdoor_temperature}
+
+    _sf_read_at = {case: _sf_readers(*case) for case in ((47, None), (49, 2.0), (49, None), (144, None))}
+    for _sf_reader in ("frost hold", "tank stop", "sensor", "sample"):
+        _sf_got_c = [got[_sf_reader] for got in _sf_read_at.values()]
+        R.check(f"{_sf_reader}: the row that covers now, else what the entity shows, else nothing; no repeated day",
+                _sf_got_c == [6.0, 2.0, None, None], f"{_sf_got_c}")
+    R.check("and the plan still stands on the repeated day",
+            [_sf_read_at[case]["plan"] for case in ((49, None), (144, None))] == [6.0, 6.0], f"{_sf_read_at}")
+
     # D1-s3-01: a reply without temperatures is no forecast; a gap in one is read off its neighbours.
     _sf_good = [-12.0 + 0.25 * h for h in range(48)]
     _sf_kept = {}

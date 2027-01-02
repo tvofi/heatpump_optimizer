@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:account_of BOOLOP a2e38e69",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return hashlib.sha256(f\"tibber:{entry_id}:{user}\".encode()).hexdigest()[:32] if isinstance(user, str) and user else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return hashlib.sha256(f\"tibber:{entry_id}:{user}\".encode()).hexdigest()[:32] if isinstance(user, str) or user else None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
