@@ -329,7 +329,8 @@ def machinery_line(jobs: dict, owed) -> str:
 #: The jobs that grade the process and never the product (owner ruling 2026-11-13, card P1). `status` is
 #: their one reader: the product jobs of an event class are its REQUIRED less this tuple, computed, never listed.
 MACHINERY_JOBS = ("tests / arch-instrument", "tests / briefs", "tests / closures", "governance / policy-docs",
-                  "governance / wave-script", "governance / env-matrix", "governance / instrument-self-tests")
+                  "governance / wave-script", "governance / env-matrix", "governance / instrument-self-tests",
+                  "governance / instrument-self-tests-2")
 GREEN, RED, UNREAD = "green", "red", "unread"
 
 
@@ -339,10 +340,12 @@ def status(jobs: dict, cls: str) -> tuple[str, str]:
     anything but success or cancelled, a skipped required member included (`gate`'s own rule). Unread: no
     red, and a member absent, unfinished or cancelled; it never reads green. A skipped member `cls` does
     not require (instrument-self-tests, when its scope chose nothing) is not applicable: the verdict is
-    over the members that ran, and unread when none did."""
+    over the members that ran, and unread when none did. So is the self-tests' second half a push's
+    listing lacks: a push runs them all in the first; anywhere else a half the listing lacks is unread."""
     def verdict(names) -> str:
         ran = [jobs.get(n) for n in names
-               if n in REQUIRED[cls] or (jobs.get(n) or ("", ""))[1] != "skipped"]
+               if n in REQUIRED[cls] or ((jobs.get(n) or ("", ""))[1] != "skipped"
+                                         and (n in jobs or cls != "push" or not n.endswith("-2")))]
         if any(j is not None and j[0] == "completed" and j[1] not in ("success", "cancelled") for j in ran):
             return RED
         return GREEN if ran and all(j is not None and j[1] == "success" for j in ran) else UNREAD
@@ -630,7 +633,17 @@ def self_test() -> int:
         check(f"{cls}: every required name reddens exactly one verdict, a machinery job MACHINERY and the rest PRODUCT",
               {x: m for x, m in moved.items() if m != [1 if x in MACHINERY_JOBS else 0]}, {})
     check("the machinery tuple names push-required jobs and the one self-tests lane prelude gates, nothing else",
-          [x for x in MACHINERY_JOBS if x not in REQUIRED["push"]], ["governance / instrument-self-tests"])
+          [x for x in MACHINERY_JOBS if x not in REQUIRED["push"]],
+          ["governance / instrument-self-tests", "governance / instrument-self-tests-2"])
+    half = "governance / instrument-self-tests-2"
+    prj = {x: ("completed", "success") for x in (*REQUIRED["pr"], *MACHINERY_JOBS)}
+    check("the self-tests' second half on a pull request: red is red, running, cancelled and missing are unread",
+          [status({**prj, half: v}, "pr")[1] for v in (red_job, running, cancelled)]
+          + [status({k: v for k, v in prj.items() if k != half}, "pr")[1]], [RED, UNREAD, UNREAD, UNREAD])
+    check("null: both halves green, and a second half skipped because one job took every step, are green",
+          [status(prj, "pr"), status({**prj, half: skipped}, "pr")], [(GREEN, GREEN)] * 2)
+    check("a push, which runs every step in the first half, reads the second where it is listed and never misses it",
+          [status(pj, "push")[1], status({**pj, half: red_job}, "push")[1]], [GREEN, RED])
     check("on a pull request the notes stay one line per job, no machinery line",
           [x for x in judge(ctx, claim, fake(green + ratchet_red[-1:]), cc)[2] if x.startswith("machinery")], [])
     red = [dict(j, conclusion="failure") if j["name"] == "tests / closures" else j for j in green]

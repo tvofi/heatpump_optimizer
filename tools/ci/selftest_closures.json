@@ -44,7 +44,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 5
   },
   "alert-lister-mutants": {
    "run_sha": "4fdd0d7ac03ca44bbd440822fe6860a555091f4f09e9d7c582af968c41acb45c",
@@ -58,7 +59,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "app-approval": {
    "run_sha": "3ef1d085ae4e19ef74bdbdc0ca3474ec99634299b24b819a9239ec197b09ef16",
@@ -76,7 +78,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 90
   },
   "app-push": {
    "run_sha": "26cc360dafe7a744810e0897ce086c705735b348b8f5bc4834ff9f42326ae45b",
@@ -134,7 +137,8 @@
    "git": [
     "archive",
     "merge-base"
-   ]
+   ],
+   "seconds": 104
   },
   "app-verdict-poster": {
    "run_sha": "c71974e46a67a03947b4fa59b07a99c75e6a8895c556223f837636fe1440ae70",
@@ -181,7 +185,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 22
   },
   "bare-array-expansion": {
    "run_sha": "326dc1e0f62f4c20433168c73ba4e5c58726b42e6d829acfc73f4afc9fa6a7c0",
@@ -247,7 +252,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "batch-build": {
    "run_sha": "80c98abba069deda17f9755d3f262d9bdcda00bc8f154ca73c1b4101eeaed1df",
@@ -285,7 +291,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 30
   },
   "beat-job-rows": {
    "run_sha": "277c2a90e900de88586526a82d6e3ca9ae9f278481064ce379d931a1d7e36364",
@@ -608,7 +615,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 196
   },
   "beatd": {
    "run_sha": "890c4cc0063250459d54f074ae06e1953ddfa0feb7148a64ef54276c2a968407",
@@ -5130,7 +5138,8 @@
    "objects": true,
    "git": [
     "rev-list"
-   ]
+   ],
+   "seconds": 419
   },
   "body-patch": {
    "run_sha": "650c56639900914067fdb70081675e619c886dd13d4a30d002322518124ff06a",
@@ -5165,7 +5174,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 62
   },
   "bottleneck-alert": {
    "run_sha": "ed4dead33c2d118cec7a83aa53d6448d96c28ed9b4b8f3880bc9fb7d275eb144",
@@ -5181,7 +5191,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "budget-raise-gate": {
    "run_sha": "8e2afa7d1084b7223a39f0ef593e419b78e3a724781a06ccb99196801427962a",
@@ -5414,7 +5425,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 14
   },
   "carry-check-and-the": {
    "run_sha": "f974a043ac14814d7a3782bea1f5b9cfe6a2c26dbba0f5a88b81031484603058",
@@ -5453,7 +5465,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "ci-predictor": {
    "run_sha": "e06a8fb9b8d49bc863a2e947c030db8b387e81a3f5d114bcb83c22f22534e174",
@@ -7971,7 +7984,8 @@
     "stash",
     "update-ref",
     "write-tree"
-   ]
+   ],
+   "seconds": 378
   },
   "ci-prelude": {
    "run_sha": "493783248b75a0de7544a6396b62a2bc2021aee6f8aa2b790cbfc7183cf607f0",
@@ -8008,7 +8022,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "ci-priority": {
    "run_sha": "40746e39355997eb3ebee6c0a396ae4e0a27faf5313538d009d8b44c857a7408",
@@ -8031,7 +8046,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "ci-probe-instrument": {
    "run_sha": "80189dc4b271d2c5242734dec361f9fa8920e2beb5a67d7965c979630570ca57",
@@ -8073,7 +8089,8 @@
     "fetch",
     "maintenance",
     "rev-list"
-   ]
+   ],
+   "seconds": 8
   },
   "ci-shards": {
    "run_sha": "53c3c834532cba97f34ba0392acb0ce31b23bdb66e9bd30b80bc03f2087018ed",
@@ -8146,7 +8163,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "ci-watcher": {
    "run_sha": "820b4913eacfeeee41bc39a41bfb2b5cf11e5d7350295ebc90b3b3dc65d18da7",
@@ -8168,7 +8186,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 4
   },
   "cloud-dispatcher": {
    "run_sha": "e49c5d629ee31f1ed994740ee1ca890f3771bd1c231c59a91cab8b879ac0191e",
@@ -8212,7 +8231,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 45
   },
   "cloud-relay": {
    "run_sha": "3b48ec7e71b49eae06fc284309966260011f2c4017ab49fd6a752c95b149868f",
@@ -8272,7 +8292,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 396
   },
   "cloud-setup-profile": {
    "run_sha": "0a2fb43948f79c43c90c697eeff8b63e4c98d7ab176a35b3e06398f29fcd69a8",
@@ -8291,7 +8312,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "code-scanning-alert-lister": {
    "run_sha": "4c9e65ae7052e1b039877a4cfeed610ecaf150af983cf72654f5abbf6c161cad",
@@ -8304,7 +8326,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "code-scanning-wait": {
    "run_sha": "919a02871862a9dee51633b9df10d74fea148fd920c3f71e01a60aec416a14ee",
@@ -8326,7 +8349,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "codeql-leg-scope": {
    "run_sha": "949543911e071c99df910451558db232c5be07b3c50fd8b5c797aa510e2660e0",
@@ -8348,7 +8372,8 @@
    "objects": true,
    "git": [
     "diff"
-   ]
+   ],
+   "seconds": 0
   },
   "comment-poster": {
    "run_sha": "9991c3bb0ea6050b48c71c087bd66e39bd2058e14bc412b8e0191c56fb27febe",
@@ -8376,7 +8401,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "corpus-mirror": {
    "run_sha": "18ca9d3ff14c99bc06a1eadd170061d280e575e8c46d8607be1cbbc072bbc698",
@@ -8404,7 +8430,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 337
   },
   "critical-path-and-flow": {
    "run_sha": "0ba2529c06b1249ce07c70b8c93a13dea43c594e2cae1de8dc3daf1e3a2e2d1a",
@@ -8460,7 +8487,8 @@
    "objects": true,
    "git": [
     "show"
-   ]
+   ],
+   "seconds": 8
   },
   "d11lib": {
    "run_sha": "185b7909cace870c42ba9e311e8695006ab81771175ba325e7313cafeda55103",
@@ -8474,7 +8502,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "d14-gh-inputs": {
    "run_sha": "e90969ed965115de5f429faeb7faaba9b4bad1119c65c8ecd659d6eb14d91c67",
@@ -8511,7 +8540,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 9
   },
   "day-chart": {
    "run_sha": "baf2fd4638f92c6a5b8d925f01b49a3d02568db7ee93785ddb86c60126ce82a4",
@@ -8526,7 +8556,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "delivery-row-writer": {
    "run_sha": "250157e503be273a2d938292fa7922442be673437b627fbd61a9d039dab24208",
@@ -8553,7 +8584,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "dependabot-merge-decision": {
    "run_sha": "a7d826e0398adb40091c4957951beec5a48cd9edba2f8729f222b5c07f562291",
@@ -8569,7 +8601,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "dependabot-stale-hash": {
    "run_sha": "2445013550ce957318f15c2ab16451f8eac57f423b25649f89329298292eeb9e",
@@ -8582,7 +8615,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "dependency-graph-census": {
    "run_sha": "2fc275964d5628cecf27226ec91672f83abf35c8fd29a39db34fe589e240479d",
@@ -9803,7 +9837,8 @@
    "objects": true,
    "git": [
     "?"
-   ]
+   ],
+   "seconds": 0
   },
   "detached-launcher": {
    "run_sha": "9939770d9063bef477dcb8e556f4dbde93b73d8dadb3cdc2b2d95f458f2bba0f",
@@ -9816,7 +9851,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "dev-controls": {
    "run_sha": "2430da91ecbe5cb1f525800eeb582c9990d32b428906d4d43f9a9649690744f9",
@@ -9896,7 +9932,8 @@
    "objects": true,
    "git": [
     "show"
-   ]
+   ],
+   "seconds": 1
   },
   "dispatch-cap": {
    "run_sha": "e142fa84a5fb375179e966f5d9a0bf6c3b83fe2ca152c16f90a04bc8c8ee2085",
@@ -9916,7 +9953,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "dora-keys": {
    "run_sha": "392fab1917a2c0d50e4bea82a5a3f729a9b7975d3abb9947656c6f8c62d9f80b",
@@ -9945,7 +9983,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 5
   },
   "early-red-replay": {
    "run_sha": "5115687d20665d4557df9e56b5fac0e34a0f1063fe5f8929026a9d6d078bd180",
@@ -10006,7 +10045,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "failure-log-reader": {
    "run_sha": "79b967aa875bee34c43b9c4194bda86510bdb0f9e98c3df4174bb87462f8852b",
@@ -10028,7 +10068,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "features-block": {
    "run_sha": "b7aa6fd84535cc431422519c2871f860cb64a70b49eda145e6c5e9df4937aefc",
@@ -10046,7 +10087,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "field-coverage": {
    "run_sha": "20b86cfd3342a7bd463505753b1c3622b295268086573b43619714b2fc13c09e",
@@ -10399,7 +10441,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 24
   },
   "figure-block": {
    "run_sha": "7295269b8e4ede5ee5449b86ec2276c56cbd36e12d6e4d0de3373e49703b1cc9",
@@ -10418,7 +10461,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "figure-census": {
    "run_sha": "740c9b07ed8530eb237326010160ac6b0a36a741f8dd09a41ce91c3a78aaacb7",
@@ -10439,7 +10483,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "figure-check": {
    "run_sha": "385940e6e44c968a26113faff8251f21802f10fc64d3fecfbed2011e28f66b58",
@@ -10464,7 +10509,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "finder-overlap": {
    "run_sha": "acc165c99b344a4c6975668d5aca24c15529e9fb81964e9e4b9d0f1fb355786c",
@@ -10484,7 +10530,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 6
   },
   "fragment-check": {
    "run_sha": "90a2ee3e4d234a1f84217fe48e0e88ef1d01dafc9a49c331c518bf0a43063d7b",
@@ -10572,7 +10619,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "gantt-and-verdict-audit": {
    "run_sha": "bae37501fc9694c34802656e7501cb9a999b9bd3a11247564cedc623230bd11a",
@@ -10618,7 +10666,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 78
   },
   "gantt-drift": {
    "run_sha": "166a86552d93555728edf76ea5296105cfd058e20150f8cc1dcd4d417cf9f209",
@@ -10640,7 +10689,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "gate-predicate": {
    "run_sha": "dbd1cf4a4f40114a4869ab0943a911f0f65164587b81ebe19d3336a05aae01d7",
@@ -10665,7 +10715,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "gate-sweep": {
    "run_sha": "14332389bd39165ea708fc743382f9b3ce8bb13b261a96f1394443e1dabbf103",
@@ -10689,7 +10740,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "gh-call-log-shim": {
    "run_sha": "f7b00abdc16649eff7027d19450a7c15669e548a86651f6ef8562e43e4c31489",
@@ -10707,7 +10759,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 29
   },
   "gh-read-run": {
    "run_sha": "e1e5f1991f49a10657c6a31af7ad709b63607e00b2da49b7313f4c8b05cb2214",
@@ -10726,7 +10779,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "github-rest-client": {
    "run_sha": "7626d3fc5a86c738abe40456936eb0f56ba64dbf43bfb6a2042316f882415811",
@@ -10739,7 +10793,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "governance-cost": {
    "run_sha": "ad3a7fa24d7028a3ef06d039940f94ca48c2069c6e5e07c5e4afe7b5846c6ef6",
@@ -10761,7 +10816,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 6
   },
   "handoff-push": {
    "run_sha": "f0f6cb2c0133b342e46866cd03c197a0d0ee41bbd672cc44435fee021100cdf6",
@@ -10799,7 +10855,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 6
   },
   "handover-prompt": {
    "run_sha": "978bb964bf6f2b3577322b27c19093a8d35e6e9ed1da21d05f37a4dd47b0644f",
@@ -10830,7 +10887,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "head-readiness": {
    "run_sha": "d1e9357394f5869b59874ec6e46a8dca2c16072fc3180bcdb3dd7661fc38fc5b",
@@ -10843,7 +10901,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "heartbeat-andon": {
    "run_sha": "c37a5295c81af9650f42bdf9a55da123d3989f942b8d748425ffabd644f2cf47",
@@ -10867,7 +10926,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "hooks-setup": {
    "run_sha": "7f5d3fae3c7c774707a28c760779497243a7bb30c7089b666f6460dafafb8cd8",
@@ -11040,7 +11100,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 208
   },
   "lane-skip-decision": {
    "run_sha": "93637fa3725f392f833de33b8fae0b336cf07368c62ed558f20de81a51e82d82",
@@ -11058,7 +11119,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "leak-detectors": {
    "run_sha": "e3f635fbc1476b3d1d24612d0023356de754b183bebdc8378a8789272aed01ed",
@@ -11077,7 +11139,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "ledger-mutation-harness": {
    "run_sha": "0638a2c8c16dd37e4ee44287fd87c16b49ab5cf7999594462d4e205c0b71558d",
@@ -11107,7 +11170,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "local-alert-lister": {
    "run_sha": "310e0c54c961574777d44e6d821ca44ee2415edd85fdb4ba2baa5653bf7b55ca",
@@ -11125,7 +11189,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "loop-ledger": {
    "run_sha": "95edb059af375232f0da09f23b7ab1bc4166923800970f72578cf90b3be9173a",
@@ -11167,7 +11232,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 135
   },
   "machinery-ratchet": {
    "run_sha": "27ea83021c2a8528abd0f1b88a9ebdb9dfa7346b4a8ca0609d11f72e80f2888d",
@@ -11186,7 +11252,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 19
   },
   "mandate-guard-mutation-harness": {
    "run_sha": "27411fc800ebfa05d4598e2d1740983a5e83e1f46a2a31148907b16d01d310a6",
@@ -11211,7 +11278,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "merge-fast-path": {
    "run_sha": "6fc9020ca7715276e8de746b245c014d20a362b7392d89a8b8b4051850beafb2",
@@ -11243,7 +11311,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "merge-main-bot": {
    "run_sha": "f78803bb77a7d5e82fc4e2272d206f64c6e029e0003fbbee5defebfcb90f295a",
@@ -11271,7 +11340,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "merge-train": {
    "run_sha": "f79ca10ea5b68ac69e0666ca998dae7e3a7a0d3f7c9f1b9bfe1a52f010667c36",
@@ -11541,7 +11611,8 @@
     "ls-tree",
     "rev-list",
     "show"
-   ]
+   ],
+   "seconds": 178
   },
   "moved-path-reader": {
    "run_sha": "5375b0fa5ad187f70df1285f4fc746f92b11055f02ad8c6d4361a43ec0781392",
@@ -11561,7 +11632,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "mutant-driver": {
    "run_sha": "8a12b8665684a89b1d235783bfcda1ebb1ccafa0299a5b924e594cc3ed18e62b",
@@ -11593,7 +11665,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 72
   },
   "mutant-driver-anchors": {
    "run_sha": "060065404ffcb5b7365e5335d315a0e633e43b4d31b404f75b86ba3e9be2659a",
@@ -11633,7 +11706,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "mutant-router": {
    "run_sha": "0f72b3a32b79bc4887c1ea699c3210fc821972043d5ce333d93ee4d520ec3657",
@@ -11657,7 +11731,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "obligations-ledger": {
    "run_sha": "eefbac7949accaf538b201aac6c234820c587f6842cf136cd59d51e031e6e9de",
@@ -11690,7 +11765,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 11
   },
   "offline-spy": {
    "run_sha": "a51b4727e58f96a4e0a1789ef50339ed073e735eea6652a342706135df2012ba",
@@ -11711,7 +11787,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "open-driver": {
    "run_sha": "a40d900542b0c730d047b4001cadd56bed0c7c18e86c0ec66e9065f0f75f5f64",
@@ -11742,7 +11819,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "open-pr": {
    "run_sha": "2e72b01d52ab1335bcc6a6db4394748eb22981395369e23d9d38c81e856bc2a4",
@@ -12040,7 +12118,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1170
   },
   "orchestrator-tick": {
    "run_sha": "3d6d9b5492e86cf277695081249b8930a14cd223f8b17a1a2a162c5e2337c19f",
@@ -12109,7 +12188,8 @@
     "cat-file",
     "fetch",
     "merge-base"
-   ]
+   ],
+   "seconds": 22
   },
   "outside-contract": {
    "run_sha": "025732c1856bbffa8a8875fef362950428daf1f6f935e1d4b723b42eb5e21c29",
@@ -12318,7 +12398,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 4
   },
   "outside-intake": {
    "run_sha": "b1886dcd342b9193dbbf0aaac201f4682a3d288dae24feb1275aaba678eecf4d",
@@ -12345,7 +12426,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 34
   },
   "owed-line-reader": {
    "run_sha": "188ebdb9f5731a219d6cc2d96a08494415aeb1b5d68c579f1c25d4c697992e2d",
@@ -12358,7 +12440,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "owner-only-channel": {
    "run_sha": "c2c46982342aab95297d7124c9da8971b517563860e272194cc651ff60172a3a",
@@ -12581,7 +12664,8 @@
     "fetch",
     "ls-tree",
     "show"
-   ]
+   ],
+   "seconds": 149
   },
   "owner-only-launcher": {
    "run_sha": "124cace5fd4c49d5f16d43d6fa7df412ccddf3e2b58ddc6e120a42e33ff42a6f",
@@ -12595,7 +12679,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 118
   },
   "p3-move-ledger-and": {
    "run_sha": "e7e5dd164671c2df456aec3377e7e82b9a039b6acef2d838ba2325504fb28eee",
@@ -12629,7 +12714,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "pin-rule": {
    "run_sha": "b6dfcf435a5771251bbbd2085b46d16057ce68105bf3fc4e891aefb63dd9dcde",
@@ -12657,7 +12743,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "plan-page": {
    "run_sha": "87be7bdeb72cf26e61fa3d08fdbf093158083de1b44904cad7a2b2f150cf5736",
@@ -12714,7 +12801,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 2
   },
   "plan-public": {
    "run_sha": "abc70dfd4be9ad00009e8ed57e464993780ee62569627840b5783c3ad3b70b6f",
@@ -12743,7 +12831,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 3
   },
   "plan-table": {
    "run_sha": "2d928df151f580316fcbf48a195ec5c1d6b9dd3aefdaa7ba1a8334e19f930565",
@@ -12763,7 +12852,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "plant-recall": {
    "run_sha": "ffb2f1b4145371bbf55365116879ac7177af381841fa04edd56d0b632b89e150",
@@ -12783,7 +12873,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 9
   },
   "policy-lint-mutants": {
    "run_sha": "3e1b10dc363352e2251bc6cdc07107e2356a527ac64ad9c790f61a2c37015d9f",
@@ -13881,7 +13972,8 @@
     "ls-tree",
     "merge-base",
     "show"
-   ]
+   ],
+   "seconds": 643
   },
   "post-merge-bookkeeping": {
    "run_sha": "7f9730626bce97831ee61c879e8b929c037930447bf2bd8c202bbac5e13ade99",
@@ -13921,7 +14013,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 8
   },
   "post-merge-record-line": {
    "run_sha": "f0f980b0b4885b93951ea498acfffac8c721e177169e6cef1a0cf54ac6ae6c3f",
@@ -13947,7 +14040,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "pr-args": {
    "run_sha": "899b6b6134adb436b9d10b4079f0d6107dc774ba0b279abe835eef473262ec0f",
@@ -14245,7 +14339,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 343
   },
   "pr-merger": {
    "run_sha": "49a4573210ed0ee90b52759978d16a2c1f80c901a1e4dca863184a8daaaa8890",
@@ -14289,7 +14384,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 40
   },
   "prepr": {
    "run_sha": "81b5b27a77597fc4f4cc0ef7df3f26ae0c869c3a9ef9ae7a0b76c3db2b8af521",
@@ -15633,7 +15729,8 @@
     "rev-list",
     "show",
     "update-ref"
-   ]
+   ],
+   "seconds": 2930
   },
   "probe-bridge": {
    "run_sha": "e800b265b68d9dcb6f4afbfbe05d49e2f3ebd3842b235ef2997e664d9434e7df",
@@ -15653,7 +15750,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "programme-pulse": {
    "run_sha": "9727fc2f45263c9c62fb3d38e423f05fc851d3f7df647baa2ae57be613cfc41f",
@@ -15677,7 +15775,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "proof-watcher": {
    "run_sha": "015c72cf518e118b335fc365aae0b198358f3c7e7ff14d3f4ceeef2d07f01271",
@@ -15706,7 +15805,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "push-names-the-host": {
    "run_sha": "1b942ab222f3297557c7177fb9a75d3280c217d38b36f0e5b6ff2e09a8491d71",
@@ -15794,7 +15894,8 @@
     "merge-base",
     "rev-list",
     "show"
-   ]
+   ],
+   "seconds": 36
   },
   "push-script-decisions": {
    "run_sha": "0d4cd267739feebe0afed25ac121e3abdf84137cf5bed215350242d96518f514",
@@ -15852,7 +15953,8 @@
     "merge-base",
     "rev-list",
     "show"
-   ]
+   ],
+   "seconds": 3
   },
   "record-predicate-sweep": {
    "run_sha": "f092f3910b4b4b6c698000cd683d2c7a0843a4a3788bfa108ae63f5b6f81d705",
@@ -15868,7 +15970,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "record-row-generator": {
    "run_sha": "9a9a4ca26cb18dee16f8e861a3fc734dbb6ea002a7db16b4316b99ecbad449ec",
@@ -15933,7 +16036,8 @@
    "objects": true,
    "git": [
     "diff"
-   ]
+   ],
+   "seconds": 1
   },
   "ref-pruner": {
    "run_sha": "e9a4011f002b3591593de2307fd743aa0477052bc058be6cff2970467a11f0b9",
@@ -15969,7 +16073,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 6
   },
   "regret-oracle": {
    "run_sha": "ce1dae7ef7bb16cb3968c50f47d1d326523dd6c25b2d15613a1e695508fe5675",
@@ -16186,7 +16291,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 58
   },
   "release-speed": {
    "run_sha": "ee317c9d0e210f068334a370268d27d77251b185aa09fe149dff793a2075ad02",
@@ -16201,7 +16307,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "replay_draws": {
    "run_sha": "1a070faea807cb4aba686ad8b5d99088a0918b43f11754f1609d7d059b490dfc",
@@ -16214,7 +16321,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "resume-renderer": {
    "run_sha": "78b863f6f1c6616877dd271c57f41953f997c677d1c4c4adfd177ccb35892f75",
@@ -16234,7 +16342,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "review-carry": {
    "run_sha": "02aaf8bcf11f88f6d26667091882c9f79e22ecdc327f914b0686f1d3f81f657d",
@@ -16261,7 +16370,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 10
   },
   "review-packet": {
    "run_sha": "5cd83d880b60b227f269115fd2e37e970b8eb1970bd7639d87faf881775b4155",
@@ -16352,7 +16462,8 @@
     "merge-base",
     "rev-list",
     "show"
-   ]
+   ],
+   "seconds": 6
   },
   "review-strength-enumerator": {
    "run_sha": "dd4e2d95f02c3d09150bf9b6b3f512aec576ab8ca32cc18a0cc6aa174e0234dd",
@@ -16416,7 +16527,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 29
   },
   "roster-editor": {
    "run_sha": "69d134ca93555d9ce85205a52a5eb7ef397b6bf559866955924dc0fee3152065",
@@ -16457,7 +16569,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 95
   },
   "roster-library": {
    "run_sha": "ef4cbcbdebfe734c9270dab5c152611820d5f1abdb65bb51f459535bf08e8287",
@@ -16527,7 +16640,8 @@
    "git": [
     "cat-file",
     "ls-tree"
-   ]
+   ],
+   "seconds": 4
   },
   "roster-ops-mutation-harness": {
    "run_sha": "ff64ecaef9c502f634ec498485bc646c76e67e625d81961b0ab116701e85812d",
@@ -16556,7 +16670,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 3
   },
   "roster-queue-runner": {
    "run_sha": "d5cd705b4d2a5ded00be29cdd0c36a43a31afc42011bdb9205b6cf665468041f",
@@ -16591,7 +16706,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 8
   },
   "roster-sync-reconciler": {
    "run_sha": "176c372108c490c2302baaa98ecc0a8a8317d1cd8e51f20abe4f257ad0ee74ea",
@@ -16630,7 +16746,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 7
   },
   "round-closeout": {
    "run_sha": "e63320b15f7e6afe184cddd447296bdc858f072014643de2b7db1af60929a6da",
@@ -16671,7 +16788,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 4
   },
   "round-metrics": {
    "run_sha": "c227d51175cbb33d863c1d66275c946b02feafc5af8c3e926505148191d2bcd4",
@@ -16726,7 +16844,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 272
   },
   "ruleset-cut-over-instrument": {
    "run_sha": "8eade8ef98320d326fd120c27f5825f3096030e499f8d8be5f51a2f9a91e073e",
@@ -16748,7 +16867,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "scorecard": {
    "run_sha": "3215c0b1f85e68b18dde7d804fdeca68363603e0bf8bb708323038e2801941ac",
@@ -16778,7 +16898,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 5
   },
   "seat-controls": {
    "run_sha": "cfb6a0db1d145d2e3b32eb24aab5864718acede02b16d084fc35460f98f11312",
@@ -16803,7 +16924,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 7
   },
   "seat-gen": {
    "run_sha": "bdcf3a8fb40688838be502bc2e91f3d6250b8420289aa407f59c96000492e77d",
@@ -16823,7 +16945,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 15
   },
   "seat-venv-recipe": {
    "run_sha": "0737fc74c297df24dcc3f058fa3564008fd5443912d9d4bc06f747a5aff2edf1",
@@ -16841,7 +16964,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "seats": {
    "run_sha": "d19a1474f9d11ed0ee15b8480709769d041d5f57e45be0f1aede18faf90cf72e",
@@ -18488,7 +18612,8 @@
     "merge-base",
     "rev-list",
     "show"
-   ]
+   ],
+   "seconds": 878
   },
   "selftest-absorb": {
    "run_sha": "5da184dd54cb73a918555ff17e77f723cddb3c5332b9deea5d61fd184abf3bef",
@@ -18537,7 +18662,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 6
   },
   "selftest-scope": {
    "run_sha": "f5ec792ec3efe1110346aa55286c78476472afa3a83a128272f5e87587085203",
@@ -18573,7 +18699,8 @@
    "objects": true,
    "git": [
     "diff"
-   ]
+   ],
+   "seconds": 15
   },
   "selftest-scope-mutants": {
    "run_sha": "00b691b683d6ff8e9527d535aafec449ad59e72a20cd3c063182d4a30fb9af60",
@@ -18609,7 +18736,8 @@
    ],
    "index": true,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 222
   },
   "selftest-wiring": {
    "run_sha": "12270ecc61efdff0edc98cfa58e949ce640919b1af72f63631fb59c588cb8f86",
@@ -18968,7 +19096,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 38
   },
   "session-yield": {
    "run_sha": "0333450d811a39a292237ea8387e8970f589d4b77a4010ba2334986da21b7efd",
@@ -18993,7 +19122,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 22
   },
   "stamp-round-close-mutation": {
    "run_sha": "cbebd8930d74d0d4b42e51386b58cf9d8cef34662c52b45463b62d5588a7da88",
@@ -19018,7 +19148,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "state-doc-writer": {
    "run_sha": "78e714c49c75381ec173e957096d960d7899d651c3167a99cbf70097d17ee208",
@@ -19082,7 +19213,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 25
   },
   "superseded-run-canceller": {
    "run_sha": "daf067ecfa493ed11bd6ec5db87679f66f41558f2e3b43b6ecab5e4fe131b960",
@@ -19111,7 +19243,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 1
   },
   "survivor-list": {
    "run_sha": "644c9178e34209c89b429f7eaa62936c767c0dae6fe9fb2401b395a3c883baed",
@@ -19133,7 +19266,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "sweep-driver": {
    "run_sha": "10057cb4d02b01402b05c56cfc3d202f53128d7fa870db82f8b00d41eb2147d3",
@@ -19155,7 +19289,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "sweep-template": {
    "run_sha": "1d49f84bb509400c39fadeae7a53e0c6b2f3c504729c313b927bdc034000604c",
@@ -19194,7 +19329,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "temp-or-machine-path": {
    "run_sha": "5de9df182b392af5fbf8cfe28d3fb7d5c980b09492dc638523bde313ec1770fb",
@@ -20112,7 +20248,8 @@
    "git": [
     "?",
     "merge-base"
-   ]
+   ],
+   "seconds": 3
   },
   "throwaway-git-helper": {
    "run_sha": "68c3bdf117aad5a466e83779a2b5f643b465304ea3009e5867df077a08b6a7f9",
@@ -20132,7 +20269,8 @@
    "objects": true,
    "git": [
     "?"
-   ]
+   ],
+   "seconds": 1
   },
   "tick-loop": {
    "run_sha": "5f955a1a0af7d2c83832dac4de5dfa3ad2fe9112ea4c94d88f749650d9f7ded8",
@@ -20168,7 +20306,8 @@
     "fetch",
     "maintenance",
     "rev-list"
-   ]
+   ],
+   "seconds": 138
   },
   "token-ledger": {
    "run_sha": "2187606ddb988417845b538a2a014db8fc1fd2616f7bf42e304f706467d5d4a6",
@@ -20203,7 +20342,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 90
   },
   "toolchain": {
    "run_sha": "58a9dcb43610f2fb8ff4466f1623dd23eff5bec9e8fdfd1cf4ca65cfa4bc6b54",
@@ -20237,7 +20377,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 5
   },
   "topic-grammar": {
    "run_sha": "40ac264ceeb40c59d850cd2d025f52a4c92776ec61b0806bd6c52bd159cec58d",
@@ -20260,7 +20401,8 @@
    ],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "train-launcher": {
    "run_sha": "355bdc1a9838e18c3149643e9127300c16aec234aa95e15e88d57bb5da836aeb",
@@ -20291,7 +20433,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 13
   },
   "twin-run-reader": {
    "run_sha": "05d5e8a0774d34d43a926f9e8f18f1f73669f536617125148a2486baaf87907b",
@@ -20304,7 +20447,8 @@
    "dirs": [],
    "index": false,
    "objects": false,
-   "git": []
+   "git": [],
+   "seconds": 0
   },
   "update-pr": {
    "run_sha": "dfbf8038803e4743ee467e3e656bf0f20c07675e47ed36302f4cef35a276b277",
@@ -20720,7 +20864,8 @@
     "merge-base",
     "rev-list",
     "show"
-   ]
+   ],
+   "seconds": 333
   }
  }
 }

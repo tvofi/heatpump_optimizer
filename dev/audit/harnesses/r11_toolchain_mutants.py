@@ -110,7 +110,8 @@ PLANTS = {
     "M-sha-filter": (TOOLCHAIN, ' and r.get("head_sha") == sha]', "]"),
     "M-keep": (PRUNE, "    if name == MAIN_REF or name.startswith(TOOLCHAIN_PREFIX):\n", "    if name == MAIN_REF:\n"),
     "G-empty": (GATE, 'MACHINERY_JOBS = ("tests / arch-instrument", "tests / briefs", "tests / closures", "governance / policy-docs",\n'
-                      '                  "governance / wave-script", "governance / env-matrix", "governance / instrument-self-tests")\n',
+                      '                  "governance / wave-script", "governance / env-matrix", "governance / instrument-self-tests",\n'
+                      '                  "governance / instrument-self-tests-2")\n',
                 "MACHINERY_JOBS = ()\n"),
     "G-unread-green": (GATE, 'j[1] == "success" for j in ran) else UNREAD\n', 'j[1] == "success" for j in ran) else GREEN\n'),
     "G-skip-required": (GATE, "               if n in REQUIRED[cls] or (jobs.get(n)", "               if (jobs.get(n)"),

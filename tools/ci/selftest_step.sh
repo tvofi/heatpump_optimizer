@@ -44,6 +44,7 @@ traced() { # <trace file> <command...>: run the command under strace into the fi
   mkdir -p "${1%/*}"
   local out=$1
   shift
+  : > "$out.start"   # the step's time: selftest_scope.trace_seconds reads the trace's last write against it
   exec strace -f -q -y --seccomp-bpf -e trace="$SYSCALLS" -o "$out" -- "$@"
 }
 if [ "${1:-}" = --as ]; then

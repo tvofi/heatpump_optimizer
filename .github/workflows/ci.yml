@@ -105,6 +105,7 @@ jobs:
       machinery: ${{ steps.derive.outputs.machinery }}
       # R10-CI-SELFTEST-SCOPE: instrument-self-tests' steps (prelude.selftest_scope).
       selftests: ${{ steps.derive.outputs.selftests }}
+      selftests_2: ${{ steps.derive.outputs.selftests_2 }}
       # R10-CI-OWN-DELIVERY-ROW: the same with the PR's own delivery row ignored (arch-instrument).
       machinery_rowblind: ${{ steps.derive.outputs.machinery_rowblind }}
       # #3885: 'true' on a run whose changed list holds no production file; the lanes
@@ -285,6 +286,7 @@ jobs:
       base: ${{ needs.prelude.outputs.base }}
       machinery: ${{ needs.prelude.outputs.machinery }}
       selftests: ${{ needs.prelude.outputs.selftests }}
+      selftests_2: ${{ needs.prelude.outputs.selftests_2 }}
       light: ${{ needs.prelude.outputs.light }}
       stand_down: ${{ needs.prelude.outputs.stand_down }}
     permissions:

@@ -89,6 +89,14 @@ step; `record` itself): a fresh checkout leaves racily clean index entries,
 whose content the first index-refreshing git command re-reads, so without it
 those reads land in whichever traced step refreshes first.
 
+THE TWO HALVES, `halves` (R13-OWNER-CI-TIME): on a pull request the chosen
+steps run in two jobs side by side, `instrument-self-tests` and HALF_2, when
+that ends the later one SPLIT_S sooner. An entry's `seconds` is the time main's
+traced run took for that step: no list of steps is kept by hand, and a step
+that grows moves with the next table main records. Both parts come from one
+call in the prelude, so a step is in one part and never in two. A push never
+splits: its drift check folds every trace of one job.
+
 BLIND SPOTS, stated: a path a process named relative to a working directory
 the trace does not decorate (a non-*at syscall after a chdir) is resolved
 against the repository root; a read through a network or a cache outside the
@@ -120,6 +128,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ".github/workflows/governance.yml"
 JOB = "instrument-self-tests"
+HALF_2 = "instrument-self-tests-2"   # the job's second half, on a pull request `halves` splits
 BOT_STEP = "drift"  # the bot's half on main: the drift step absorbs its own table (`--absorb-out`)
 TABLE = "tools/ci/selftest_closures.json"
 WRAPPER = "tools/ci/selftest_step.sh"
@@ -129,6 +138,7 @@ SELF = "tools/ci/selftest_scope.py"
 GATE_FILES = frozenset({WORKFLOW, ".github/workflows/ci.yml", TABLE, WRAPPER, SELF,
                         "tools/ci/prelude.py"})
 NEW_FILE_PREFIX = "tools/"
+SPLIT_S = 600   # seconds of main's traced run the second job must save: a runner is taken for it
 UNGATED = ("scope", "strace", "launch", "drift", "absorb", "unread")  # they choose, trace, start, audit, repair, report
 TRACE_DIR = "selftest-trace"
 SCOPE_FILE = "selftest-scope.txt"    # under RUNNER_TEMP: the launcher's `sel` reads it
@@ -172,7 +182,7 @@ def job_steps(text: str, job: str = JOB) -> list[Step]:
                len(lines))
     steps: list[Step] = []
     i = start
-    while i < end and lines[i].strip() != "steps:":
+    while i < end and not re.fullmatch(r"\s*steps:( &[\w-]+)?\s*", lines[i]):
         i += 1
     i += 1
     while i < end:
@@ -254,6 +264,62 @@ def settle_gaps(steps: list[Step]) -> list[str]:
         return []
     return ["UNSETTLED job: no untraced step before its first traced one runs "
             "`python3 -I tools/ci/selftest_scope.py settle` on a line of its own"]
+
+
+def detached(steps: list[Step]) -> list[list[str]]:
+    """The self-tests `launch` starts beside the in-line steps, those of one
+    `( ... )` group together: that group runs them one after another."""
+    body = next((s.run or "" for s in steps if s.id == "launch"), "").split("\nLIB\n")[-1]
+    body = "\n".join(x for x in body.splitlines() if not x.lstrip().startswith("#"))
+    groups = [re.findall(r"\bbg_run\s+([\w-]+)", g) for g in re.findall(r"^\((.*?)\)", body, re.M | re.S)]
+    return [g for g in groups if g] + [[n] for n in re.findall(r"\bbg_start\s+([\w-]+)", body)]
+
+
+def halves(value: str, steps: list[Step], table: dict | None) -> tuple[str, str]:
+    """(the first job's `selftests`, the second's) for a selection `output` wrote.
+    Whole, and 'none' for the second, where one job is as good: nothing recorded
+    to weigh by, an id the workflow lacks (the job then runs every step), or a
+    second job that ends the run less than SPLIT_S sooner. The in-line steps and
+    the detached ones run side by side, so each kind is dealt out on its own:
+    the longest first, to the half with the least of it."""
+    every = gated_ids(steps)
+    picked = every if value == "all" else value.split()
+    took = {i: e["seconds"] for i, e in (table or {"steps": {}})["steps"].items() if "seconds" in e}
+    if not took or not set(picked) <= set(every):
+        return value, "none"
+    unknown = sorted(took.values())[len(took) * 3 // 4]   # a step no run has timed: a long one, not a free one
+    beside = [g for g in ([n for n in g if n in picked] for g in detached(steps)) if g]
+    parts: tuple[set, set] = (set(), set())
+    ends, whole = [0.0, 0.0], 0.0
+    for units in ([[i] for i in picked if i not in sum(beside, [])], beside):
+        cost = {tuple(u): sum(took.get(i, unknown) for i in u) for u in units}
+        load = [0.0, 0.0]
+        for u in sorted(cost, key=lambda u: (-cost[u], u)):
+            k = load.index(min(load))
+            load[k] += cost[u]
+            parts[k].update(u)
+        whole = max(whole, sum(load))
+        ends = [max(a, b) for a, b in zip(ends, load)]
+    if whole - max(ends) < SPLIT_S or not all(parts):
+        return value, "none"
+    return " ".join(i for i in every if i in parts[0]), " ".join(i for i in every if i in parts[1])
+
+
+def half_gaps(text: str) -> list[str]:
+    """Every way the workflow's two jobs could leave a chosen step to neither of
+    them or to both: HALF_2 runs JOB's own steps by reference, each job's `scope`
+    step reads that job's list and nothing else, and no step sets one of its own."""
+    def body(job: str) -> str:
+        m = re.search(rf"^  {job}:\n((?:(?: {{4}}.*| *)\n)*)", text + "\n", re.M)
+        return m.group(1) if m else ""
+    one, two = body(JOB), body(HALF_2)
+    ref = re.search(r"^    steps: &([\w-]+)$", one, re.M)
+    lists = [re.findall(r"^ +SELFTESTS: (.*)$", b, re.M) for b in (one, two)]
+    return [why for bad, why in (
+        (not ref or f"\n    steps: *{ref.group(1)}\n" not in two, f"APART {HALF_2}: its steps are not {JOB}'s, by reference"),
+        (lists != [["${{ inputs.selftests }}"], ["${{ inputs.selftests_2 }}"]], f"MIXED lists: the two jobs read {lists}"),
+        ("inputs.selftests_2 != 'none'" not in two, f"UNASKED {HALF_2}: it runs with no list of its own"),
+    ) if bad]
 
 
 # ---------------------------------------------------------------------------
@@ -401,6 +467,14 @@ def diff_changes(base: str, head: str = "HEAD", cwd: Path = ROOT) -> list[tuple[
         if len(parts) == 2:
             out.append((parts[0][:1], parts[1]))
     return out
+
+
+def split(value: str, root: Path = ROOT) -> tuple[str, str]:
+    """The prelude's other entry point: `halves` of a pull request's selection."""
+    try:
+        return halves(value, workflow_steps(root), load_table(root / TABLE))
+    except OSError:
+        return value, "none"
 
 
 def selection(base: str, head: str, root: Path = ROOT) -> str:
@@ -662,6 +736,13 @@ def fork_map(fn, items: list, ctx, jobs: int | None = None):
         yield from pool.map(_pool_worker, items)
 
 
+def trace_seconds(src: Path) -> float | None:
+    """How long a traced command ran: from the stamp selftest_step.sh writes
+    before it execs the tracer to the tracer's last write; None without one."""
+    stamp = src.with_name(src.name + ".start")
+    return max(0.0, src.stat().st_mtime - stamp.stat().st_mtime) if stamp.is_file() else None
+
+
 def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
          jobs: int | None = None) -> tuple[dict[str, dict], list[str]]:
     """(each gated step's measured entry, the refusals): an entry folds the
@@ -703,6 +784,9 @@ def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
             for k in ("index", "objects"):
                 acc[k] = acc[k] or got[k]
         acc["probes"] -= acc["files"]
+        # A waiter's own time is the wait; the self-test it reads is the work.
+        took = [trace_seconds(src) for src in (sources[1:] or sources) if src in done]
+        acc["seconds"] = {} if None in took or not took else {"seconds": round(sum(took))}
         out[s.id] = acc
     ignored = _ignored(root, set().union(*(e["probes"] for e in out.values())) if out else set())
     gone = [r.rstrip("/") for r in retired_paths(root)]
@@ -711,7 +795,7 @@ def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
     return {sid: {"run_sha": next(s.run_sha for s in steps if s.id == sid),
                   "files": sorted(e["files"]), "probes": sorted(e["probes"] - ignored),
                   "dirs": sorted(e["dirs"]), "index": e["index"], "objects": e["objects"],
-                  "git": sorted(e["git"])}
+                  "git": sorted(e["git"]), **e["seconds"]}
             for sid, e in out.items()}, broken
 
 
@@ -833,10 +917,11 @@ def union_entry(old: dict | None, new: dict) -> dict:
     another (R10-RCA-SELFTEST-SCOPE-DRIFT: replacing dropped 660, 8 and 10
     entries in three merges). Over-approximation is safe, so no read leaves --
     a probe stays a probe even where another recording read the path as a
-    file, because `drift` answers a measured probe from `probes` alone."""
+    file, because `drift` answers a measured probe from `probes` alone. The
+    `seconds` are the new recording's, or the old one's where it took none."""
     old = old or {}
     got = {k: sorted(set(old.get(k, ())) | set(new.get(k, ()))) for k in LIST_KINDS}
-    return {**new, **got, **{k: bool(old.get(k)) or bool(new.get(k)) for k in FLAG_KINDS}}
+    return {**{k: old[k] for k in old if k == "seconds"}, **new, **got, **{k: bool(old.get(k)) or bool(new.get(k)) for k in FLAG_KINDS}}
 
 
 def union_record(old: dict | None, measured: dict[str, dict], gated: set[str]) -> dict[str, dict]:
@@ -1305,7 +1390,7 @@ def static_check(root: Path = ROOT) -> int:
     """The pull-request side: the job's gating is consistent and the table is
     not stale against it. No tracing; the drift check is main's."""
     steps = workflow_steps(root)
-    problems = wiring_gaps(steps) + settle_gaps(steps)
+    problems = wiring_gaps(steps) + settle_gaps(steps) + half_gaps((root / WORKFLOW).read_text())
     table = load_table(root / TABLE)
     if table is None:
         problems.append(f"UNREADABLE {TABLE}")
@@ -1781,6 +1866,8 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
                and "docs" in a_e.get("dirs", ()) and a_e.get("run_sha") == job_steps(e2e)[1].run_sha)
             ck("record: a detached self-test's reads are its waiter's",
                "tools/x/slow.sh" in slow_e.get("files", ()) and "tools/x/slow.sh" not in a_e.get("files", ()))
+            ck("record: each step's entry carries the seconds its run took",
+               all(isinstance(e.get("seconds"), int) and 0 <= e["seconds"] < 600 for e in (a_e, slow_e)))
             ck("record: it leaves no trace directory behind", left == [])
             ck("record: the steps run in a scratch clone, without the seat's merge driver: the read "
                "a step makes only where none is configured is recorded",
@@ -2084,11 +2171,18 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         settled = e2e.replace("      - name: Launch\n", "      - name: Strace\n        id: strace\n"
                               "        run: python3 -I tools/ci/selftest_scope.py settle\n"
                               "      - name: Launch\n", 1)
+        settled = settled.replace("    steps:\n", "    env:\n      SELFTESTS: ${{ inputs.selftests }}\n    steps: &all\n", 1) + (
+            f"  {HALF_2}:\n    if: inputs.selftests_2 != 'none'\n    env:\n"
+            "      SELFTESTS: ${{ inputs.selftests_2 }}\n    steps: *all\n")
         (root / WORKFLOW).write_text(settled)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rcs = [main(["static"], root), main(["ids"], root),
                    main(["select", "--change", "M:tools/x/a.py"], root)]
+        (root / WORKFLOW).write_text(settled.replace("inputs.selftests_2 }}", "inputs.selftests }}"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            ck("static refuses a workflow whose two jobs read one list", main(["static"], root) == 1)
+        (root / WORKFLOW).write_text(settled)
         ck("static, ids and select over a fresh table",
            rcs == [0, 0, 0] and "0 problem(s)" in out.getvalue() and "a slow\n" in out.getvalue()
            and "MODE: SCOPED -- 1 step(s) run\n  run a\n" in out.getvalue())
@@ -2752,6 +2846,8 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
                r"          path: \$\{\{ runner\.temp \}\}/absorbed/selftest_closures\.json\n"
                r"          if-no-files-found: ignore$", live, re.M) is not None)
 
+    _halves_self_test(ck, workflow)
+
     # The live table names no landed retired path (tests/layout.py's guard
     # refuses a new reference to one, and a diff re-adding one), and the
     # list it is checked against is not empty (the check's own precondition).
@@ -2773,6 +2869,74 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
        settle_gaps(live) == [])
     print(f"selftest_scope self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
+
+
+def _halves_self_test(ck, workflow: Path) -> None:
+    """R13-OWNER-CI-TIME: each chosen step is in exactly one half, dealt out by
+    the recorded seconds, and one job takes them all where a second is not worth it."""
+    text = workflow.read_text()
+    live = job_steps(text)
+    every, table = gated_ids(live), load_table(ROOT / TABLE)
+    ck("the live workflow's second job is the first one's steps, each job with its own list", half_gaps(text) == [])
+    for why, a, b in (("a second job reading the first one's list", "SELFTESTS: ${{ inputs.selftests_2 }}",
+                       "SELFTESTS: ${{ inputs.selftests }}"),
+                      ("steps written out a second time", "    steps: *instrument-self-test-steps", "    steps:\n      - run: true"),
+                      ("a second job that runs with no list", "inputs.selftests_2 != 'none'", "true")):
+        ck(f"half_gaps refuses {why}", text.count(a) == 1 and len(half_gaps(text.replace(a, b))) == 1)
+    chain = [["open-pr", "pr-args", "update-pr"], ["prepr"], ["beatd"]]
+    ck("the launcher's self-tests are read off its text, one chain and two alone", detached(live) == chain)
+
+    def one_half_each(value: str, tab) -> bool:
+        a, b = halves(value, live, tab)
+        picked = every if value == "all" else value.split()
+        if b == "none":
+            return a == value
+        a, b = a.split(), b.split()
+        return sorted(a + b) == sorted(picked) and a == [i for i in every if i in a] and b == [i for i in every if i in b]
+    ck("every selection of one step, of all but one, 'all' and 'none' gives each step to exactly one half",
+       all(one_half_each(v, table) for v in (*every, *(" ".join(j for j in every if j != i) for i in every), "all", "none")))
+    both = [x.split() for x in halves("all", live, table)]
+    ck(f"the full set splits, {len(both[0])} and {len(both[1])} steps", min(len(x) for x in both) > 1)
+    ck("the chain that runs one after another stays in one half", any(set(chain[0]) <= set(h) for h in both))
+
+    def timed(seconds: dict) -> dict:
+        return {"steps": {i: {"seconds": seconds.get(i, 0)} for i in every}}
+    a, b, c, d = [i for i in every if i not in sum(chain, [])][:4]
+    got = [halves(f"{a} {b} {c} {d}", live, timed(t)) for t in (
+        {a: 4000, b: 3000, c: 2000, d: 1000}, {a: 1000, b: 1000, c: 1000, d: 4000})]
+    ck("the split follows the recorded seconds: the same four steps, other times, other halves",
+       got == [(f"{a} {d}", f"{b} {c}"), (d, f"{a} {b} {c}")])
+    ck("a selection naming a step the workflow lacks is not split: the job then runs every step, and says so",
+       halves(f"{a} {d} nosuch", live, {"steps": {k: {"seconds": 900} for k in (a, b, c, d)}}) == (f"{a} {d} nosuch", "none"))
+    ck("null: the same seconds give the same halves, whatever order the steps are named in",
+       halves(f"{d} {c} {b} {a}", live, timed({a: 4000, b: 3000, c: 2000, d: 1000})) == got[0])
+    ck("a second job that saves less than SPLIT_S is not taken; one that saves it is",
+       [halves(f"{a} {b}", live, timed({a: 5000, b: s}))[1] for s in (SPLIT_S - 1, SPLIT_S)] == ["none", b])
+    ck("nor one beside a detached self-test that lasts as long as the whole job",
+       halves(f"{a} {b} prepr", live, timed({a: 1000, b: 1000, "prepr": 2000})) == (f"{a} {b} prepr", "none"))
+    ck("a step no run has timed counts as a long one (the third quartile), never as free",
+       halves(f"{a} {d}", live, {"steps": {k: {"seconds": 900} for k in (a, b, c)}}) in ((a, d), (d, a)))
+    ck("one job takes every step where the split cannot be made: no table, none timed, an id the workflow lacks",
+       [halves("all", live, None), halves("all", live, {"steps": {i: {} for i in every}}), halves(f"{a} gone", live, table)]
+       == [("all", "none"), ("all", "none"), (f"{a} gone", "none")])
+    with tempfile.TemporaryDirectory() as tmp:
+        own, bg = Path(tmp, "step-slow.trace"), Path(tmp, "bg-slow.trace")
+        for f, start, end in ((own, 100, 130), (bg, 100, 1700)):
+            f.write_text("1 +++ exited with 0 +++\n")
+            stamp = Path(f"{f}.start")
+            stamp.touch()
+            os.utime(stamp, (start, start))
+            os.utime(f, (end, end))
+        pair = [Step("Slow", "slow", "steps.scope.outputs.slow == 'true'", "bg_wait slow\n"),
+                Step("Own", "own", "steps.scope.outputs.own == 'true'", "true\n")]
+        Path(tmp, "step-own.trace").write_text("1 +++ exited with 0 +++\n")
+        ours = fold(Path(tmp), pair, ROOT, 1)[0] if (ROOT / ".git").exists() else {
+            "slow": {"seconds": 1600}, "own": {}}
+        ck("a waiter's seconds are those of the self-test it waits on, not of its wait; no stamp, no seconds",
+           ours["slow"].get("seconds") == 1600 and "seconds" not in ours["own"])
+    ck("the table keeps the newest recording's seconds, and the last one's where a recording took none",
+       union_entry({"seconds": 5}, {"seconds": 9})["seconds"] == 9 and union_entry({"seconds": 5}, {})["seconds"] == 5
+       and "seconds" not in union_entry({}, {}))
 
 
 def main(argv: list[str], root: Path = ROOT) -> int:
@@ -2798,6 +2962,9 @@ def main(argv: list[str], root: Path = ROOT) -> int:
         plan = select(changes or [], load_table(root / TABLE), steps) if changes is not None else \
             {"mode": "FULL", "why": "git cannot diff", "ids": gated_ids(steps)}
         print(mode_line(plan))
+        second = halves(output(plan), steps, load_table(root / TABLE))[1]
+        if second != "none":
+            print(f"  on a pull request, in {HALF_2}: {second}")
         for i in plan["ids"]:
             print(f"  run {i}")
         return 0

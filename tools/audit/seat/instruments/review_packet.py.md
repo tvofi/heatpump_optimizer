@@ -38,7 +38,7 @@
   `instrument-self-tests` step red at the head that the diff's scope reaches
   and main's latest concluded job does not share (`introduced-red`, one line per INTRODUCED step or timeout, by
   `merge_train.introduced_at` through `ci_facts`: one filtered check-run read
-  of the head, and one job-step read when that job is red). The scope is by
+  of the head per half of that job, and one job-step read of a red half). The scope is by
   `merge_train.selftest_unreached` over the three-dot diff, which counts every
   red when git cannot read it (R10-INTRODUCED-REDS-BARRIER, CI-4). A head job
   still running is an advisory of this signal, and so is an unreadable one until

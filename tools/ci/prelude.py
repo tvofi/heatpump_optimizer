@@ -5,7 +5,7 @@
     python3 -I tools/ci/prelude.py --self-test
 
 Prints `key=value` lines: kind, pr, base, head, scope, workset, range_base, light,
-stand_down, machinery, selftests, machinery_rowblind, fast_shards, fast_plan,
+stand_down, machinery, selftests, selftests_2, machinery_rowblind, fast_shards, fast_plan,
 defer, legs. It reads the event from
 GITHUB_EVENT_NAME / GITHUB_EVENT_PATH, and on a push the runs listing and the
 checkout (`push_range`), and nothing else of the run. `derive` and `title` are also the gate's (gate.py derives the event's kind
@@ -107,7 +107,8 @@ LANE_GATE = {("tests.yml", "arch-instrument"): "machinery_rowblind",
              ("tests.yml", "closures"): "machinery",
              ("tests.yml", "closures-shard"): "machinery",
              ("governance.yml", "env-matrix"): "machinery",
-             ("governance.yml", "instrument-self-tests"): "machinery"}
+             ("governance.yml", "instrument-self-tests"): "machinery",
+             ("governance.yml", "instrument-self-tests-2"): "machinery"}
 CLOSURES_JSON = HERE.parents[1] / "tests" / "closures.json"
 # #3885 (owner, 2026-11-25): a change that touches no PRODUCTION file is graded
 # LIGHT. Production is what an install receives or what HACS reads to publish it:
@@ -524,6 +525,13 @@ def selftest_scope(ctx: dict) -> str:
     return st.selection(ctx["base_sha"], ctx["head"])
 
 
+def selftest_halves(value: str) -> tuple[str, str]:
+    """(instrument-self-tests' steps, instrument-self-tests-2's) for a pull
+    request's selection: selftest_scope.py's `halves`, by main's recorded seconds."""
+    import selftest_scope as st
+    return st.split(value)
+
+
 def dispatch_diff(ctx: dict, cwd: Path = HERE.parents[1]) -> "tuple[str, list[str]] | None":
     """(origin/<base>'s sha, the three-dot file list) for a dispatch naming a PR, from the
     checkout at `cwd`; None when git cannot say."""
@@ -671,7 +679,7 @@ def push_range(ctx: dict, get, diff=None, ancestor=None,
 
 
 def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
-            selftests=selftest_scope, dispatch_diff=dispatch_diff, push_range=push_range,
+            selftests=selftest_scope, halves=selftest_halves, dispatch_diff=dispatch_diff, push_range=push_range,
             fast=None) -> tuple[dict, str]:
     """(the outputs, '' or why the prelude fails). `fast` is shards.outputs (main passes it):
     the fast lane's shards, sized by the list the scope reads, its timings read at the base.
@@ -718,6 +726,10 @@ def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
         else selftests(ctx) if selftests_touched(changed)
         else "none"
     )
+    # A push keeps one job: its drift check folds every step's trace.
+    out["selftests_2"] = "none"
+    if scoped == "pull_request" and ev != "push":
+        out["selftests"], out["selftests_2"] = halves(out["selftests"])
     out["machinery_rowblind"] = "true" if scoped != "pull_request" or machinery(changed, rowblind=True) else "false"
     # Both keys always: ci.yml declares them as prelude outputs; empty is one unsharded job.
     out.update({"fast_shards": "", "fast_plan": "", "defer": ""})
@@ -1077,6 +1089,16 @@ def self_test() -> int:
         out, _ = outputs(ctx("pull_request", action="synchronize", pull_request=pr), files, g(live),
                          selftests=lambda c: seen.append(c["head"]) or "picked")
         check(f"selftests: {label}", (out["selftests"], list(seen)), (want_out, want_seen))
+    def two(value):
+        return "one", f"two of {value}"
+    for event, was, want in (
+            (ctx("pull_request", action="synchronize", pull_request=pr), ["tools/ci/gate.py"], ("one", "two of picked")),
+            (ctx("push"), None, ("all", "none"))):
+        o = outputs(event, was, g(live), selftests=lambda c: "picked", halves=two)[0]
+        check(f"the self-tests' two halves: {event['event_name']}", (o["selftests"], o["selftests_2"]), want)
+    o = outputs(ctx("push"), None, lambda p, q=None: (200, {}, live), halves=two, selftests=lambda c: "picked",
+                push_range=lambda c, g: ("P", ["tools/ci/gate.py"]))[0]
+    check("the self-tests' two halves: a light push keeps one job", (o["selftests"], o["selftests_2"]), ("picked", "none"))
     check("selftests: a push runs every step (null control)",
           outputs(ctx("push"), None, g(live), selftests=lambda c: "none")[0]["selftests"], "all")
     import selftest_scope as _st

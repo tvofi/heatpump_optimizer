@@ -149,6 +149,19 @@ scope_mutant "a partial drift names the untraced steps" '        if only is not 
             continue' '        if False:
             continue'
 scope_mutant "a partial drift names an extra entry" 'for sid in sorted(set(table["steps"]) - set(gated_ids(steps))) if only is None else ():' 'for sid in sorted(set(table["steps"]) - set(gated_ids(steps))):'
+# R13-OWNER-CI-TIME: the two halves.
+scope_mutant "a step of the second half runs in the first one too" 'parts[k].update(u)' 'parts[k].update(u), parts[0].update(u)'
+scope_mutant "the halves are dealt by count, not by seconds" 'load[k] += cost[u]' 'load[k] += SPLIT_S'
+scope_mutant "a step no run has timed is free" 'sum(took.get(i, unknown) for i in u)' 'sum(took.get(i, 0) for i in u)'
+scope_mutant "a second job for no gain" 'if whole - max(ends) < SPLIT_S or not all(parts):' 'if not all(parts):'
+scope_mutant "an id the workflow lacks is dealt out" 'if not took or not set(picked) <= set(every):' 'if not took:'
+scope_mutant "the serial chain torn apart" 'return [g for g in groups if g]' 'return [[n] for g in groups for n in g]'
+scope_mutant "a waiter weighed by its wait" '(sources[1:] or sources) if src in done' 'sources[:1] if src in done'
+scope_mutant "the seconds lost where a recording took none" 'for k in old if k == "seconds"}' 'for k in old if False}'
+scope_mutant "static passes two jobs that share a list" ' + half_gaps((root / WORKFLOW).read_text())' ''
+wrapper_mutant "no stamp before the tracer" ': > "$out.start"' ': "$out.start"'
+workflow_mutant "the second job reads the first one's list" 'SELFTESTS: ${{ inputs.selftests_2 }}' 'SELFTESTS: ${{ inputs.selftests }}'
+workflow_mutant "the second job's steps written apart" '    steps: *instrument-self-test-steps' '    steps: []'
 wait
 cat "$tmp"/r.*
 [ "$(ls "$tmp"/r.* | wc -l)" -eq "$n" ] || { echo "MUTANT LOST: $n started, $(ls "$tmp"/r.* | wc -l) reported"; exit 1; }

@@ -35582,7 +35582,7 @@ R.check(
     "governance.yml declares every `with:` key its ci.yml caller passes (GitHub refuses the run otherwise)",
     _bp_undeclared(_BP_CI, _BP_CALLEES["governance.yml"]) == []
     and _bp_undeclared(_BP_CI, re.sub(r"\n    inputs:\n(?:      .*\n)+", "\n", _BP_CALLEES["governance.yml"], count=1))
-    == ["base", "light", "machinery", "selftests", "stand_down"],
+    == ["base", "light", "machinery", "selftests", "selftests_2", "stand_down"],
     f"undeclared: {_bp_undeclared(_BP_CI, _BP_CALLEES['governance.yml'])}",
 )
 # THE BODY IS READ FROM THE API AT RUN TIME, NEVER FROM THE EVENT PAYLOAD.
@@ -35924,6 +35924,22 @@ R.check(
     "and runs on schedule and non-light main pushes (null control: old machinery-only guard fails)",
     not _IST_BAD and bool(_IST_OLD_BAD),
     f"mismatches={_IST_BAD} old_mismatches={_IST_OLD_BAD} if={_IST_IF!r}",
+)
+# R13-OWNER-CI-TIME: the same steps in a second job, which runs only with a list
+# of its own; the first job's `if:` above is unchanged, so neither hides a step.
+_IST_TWO = [((_yaml.safe_load(_DS_GOV) or {}).get("jobs") or {}).get(_n, {})
+            for _n in ("instrument-self-tests", "instrument-self-tests-2")]
+_IST_2_CASES = [({"inputs.machinery": _m, "inputs.selftests_2": _s}, _m != "false" and _s not in ("", "none"))
+                for _m in ("true", "false") for _s in ("", "none", "step-a", "step-a step-b")]
+_IST_2_BAD = [(c, w) for c, w in _IST_2_CASES if _ghx(_IST_TWO[1].get("if", ""), c) is not w]
+R.check(
+    "governance.yml's second self-test job has the first one's steps and its own list, "
+    "and runs only when the prelude gives it one",
+    bool(_IST_TWO[1].get("steps")) and _IST_TWO[0]["steps"] == _IST_TWO[1]["steps"]
+    and [_j["env"].get("SELFTESTS") for _j in _IST_TWO]
+    == ["${{ inputs.selftests }}", "${{ inputs.selftests_2 }}"] and not _IST_2_BAD,
+    f"steps: {[len(_j.get('steps') or ()) for _j in _IST_TWO]} env: {[_j.get('env') for _j in _IST_TWO]} "
+    f"wrong if: {_IST_2_BAD}",
 )
 # --- bare array expansion under set -u (R10-FLY-BUS-BASH32, triage P303) -------
 #

@@ -266,8 +266,8 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
     """(INTRODUCED step names, how read) of the head's instrument-self-tests job,
     scoped by the diff <base>...<head> (merge_train.selftest_unreached, CI-4), by
     merge_train.introduced_at. That is the one rule, which `classify --pr` reads too. It takes one
-    filtered check-run read and one job-step read of the head through `gh`, and
-    only the listing when its job is not red; no merge-base job is read. A red the
+    filtered check-run read per half of the job and one job-step read of a red one
+    through `gh`, and only the listings when neither is red; no merge-base job is read. A red the
     scope reaches is read against main's latest concluded job too, and one red at
     the same step there is main's (merge_train.main_selftest_job, D13-s2-01). A scope
     git cannot read counts every red. A job still running is ([], "pending: ..."),
@@ -290,8 +290,8 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
         except Unavailable:
             return None
 
-    def selftest_runs(sha):  # filtered: the head's unfiltered first page can miss the job
-        got = get(f"repos/{REPO}/commits/{sha}/{merge_train.SELFTESTS_RUNS}")
+    def selftest_runs(sha, query=merge_train.SELFTESTS_RUNS):  # filtered: the head's unfiltered first page can miss the job
+        got = get(f"repos/{REPO}/commits/{sha}/{query}")
         return got.get("check_runs") if isinstance(got, dict) and isinstance(got.get("check_runs"), list) else None
 
     def job_steps(job):
@@ -303,12 +303,13 @@ def introduced_reading(head: str, base: str, read=None, git_read=None) -> tuple[
         pushes = got.get("workflow_runs") if isinstance(got, dict) else None
         return merge_train.main_selftest_job([r["head_sha"] for r in pushes or ()], selftest_runs)
 
-    runs = selftest_runs(head)
-    if runs is None:
+    halves = [selftest_runs(head), selftest_runs(head, merge_train.SELFTESTS_2_RUNS)]
+    if None in halves:
         return [], "unreadable: the head's instrument-self-tests check runs: an introduced red cannot be ruled out (fail closed)"
     try:
         names, how = merge_train.introduced_at(
-            runs, lambda: merge_train.selftest_unreached(git_read or git_out, base, head), job_steps, main_job)
+            sum(halves, []), lambda: merge_train.selftest_unreached(git_read or git_out, base, head), job_steps,
+            main_job, lambda: merge_train.half_2_owed(git_read or git_out, head))
     except ValueError as e:
         return [], f"unreadable: {e}: an introduced red cannot be ruled out (fail closed)"
     if names is None:
@@ -2039,7 +2040,7 @@ def _self_test() -> int:
         return g
     census = git_for("M\ttools/census.py\n")
 
-    def reader(head_steps, broken=(), head_concl=None):
+    def reader(head_steps, broken=(), head_concl=None, second=()):
         reads: list[str] = []
 
         def read(path):
@@ -2049,6 +2050,9 @@ def _self_test() -> int:
             if path.endswith(f"commits/{H}/{merge_train.SELFTESTS_RUNS}"):
                 return {"check_runs": [{"name": merge_train.SELFTESTS, "id": 1, "status": "completed",
                                         "conclusion": head_concl or ("failure" if head_steps else "success")}]}
+            if path.endswith(f"commits/{H}/{merge_train.SELFTESTS_2_RUNS}"):
+                return {"check_runs": [dict({"name": merge_train.SELFTESTS_2, "id": 3, "status": "completed"}, **r)
+                                       for r in second]}
             return {"steps": head_steps if path.endswith("/jobs/1") else None}
         return read, reads
 
@@ -2062,8 +2066,19 @@ def _self_test() -> int:
     check("an unread scope (git unable to diff): every head red but the push-only drift step counts",
           introduced_reading(H, B, reader(hs)[0], git_for(None))[0] == ["census", "render"])
     read, reads = reader([])
-    check("a head whose job did not conclude failure costs one listing and no job read",
-          introduced_reading(H, B, read, census)[0] == [] and len(reads) == 1)
+    check("a head whose job did not conclude failure costs one listing per half and no job read",
+          introduced_reading(H, B, read, census)[0] == [] and len(reads) == 2)
+    two_wf = wf + "  instrument-self-tests-2:\n    steps: *x\n"
+
+    def two_halves(*a):
+        return two_wf if a[0] == "show" and a[1].endswith(".yml") else census(*a)
+    lost = introduced_reading(H, B, reader([])[0], two_halves)
+    check("the self-tests' second half: missing from a head whose workflow has it, or cancelled, refuses; a "
+          "skipped one reads clean (null control)",
+          lost[1].startswith("unreadable") and refused("introduced-red", introduced=lost)
+          and introduced_reading(H, B, reader([], second=({"conclusion": "cancelled"},))[0], two_halves)[1].startswith("unreadable")
+          and introduced_reading(H, B, reader([], second=({"conclusion": "skipped"},))[0], two_halves)[0] == []
+          and "unreadable" not in introduced_reading(H, B, reader([], second=({"conclusion": "skipped"},))[0], two_halves)[1])
     for why, broken in (("the head's job", ("/jobs/1",)), ("the head's listing", (f"commits/{H}/",))):
         got = introduced_reading(H, B, reader(hs, broken=broken)[0], census)
         check(f"fail closed: {why} unreadable refuses introduced-red, never reads clean",

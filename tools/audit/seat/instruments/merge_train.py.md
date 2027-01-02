@@ -217,8 +217,9 @@
   because the owner's approval follows the verdict. A raise_hold Stop, a gate suite still
   running or a failed read (a log included) stays RED; `classify` itself, the train and the merge state are
   unchanged, and without `--pr` the answer is as before. With `--pr` (not `--main`),
-  an `instrument-self-tests` step red (`RED_CONCLUSIONS`: a cancelled or
-  timed_out step too) at the head that the three-dot diff from CI's merge commit
+  an `instrument-self-tests` step red, in the job or in its second half
+  `instrument-self-tests-2` (`RED_CONCLUSIONS`: a cancelled or
+  timed_out step too), at the head that the three-dot diff from CI's merge commit
   (`ci_merge`, with `git merge-base origin/main <sha>` as fallback) reaches by `tools/ci/selftest_scope.py`'s
   `select` (`selftest_unreached`, CI-4), less the push-only drift step, reads RED
   with one `INTRODUCED <step>` line each, and a head job concluding timed_out
@@ -228,7 +229,8 @@
   latest concluded `instrument-self-tests` job (`main_selftest_job`, over main's
   newest 50 pushes) is main's and gets no line; no such job, or one that cannot
   be read, clears nothing (D13-s2-01). The latest run by id is read; one still running reads
-  WAIT (rc 3) where the required set is green. A scope git cannot read (or a
+  WAIT (rc 3) where the required set is green. A head whose workflow has the
+  second half and whose run lists one half without the other is rc 2. A scope git cannot read (or a
   FULL selection) counts every head red, a step skipped by scoping is never red,
   and an unreadable listing or job, a job-level cancelled or startup_failure, or
   a red job with no red step is rc 2. A head job not red (no run, success,

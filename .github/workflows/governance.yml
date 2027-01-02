@@ -45,6 +45,10 @@ on:
         description: "The prelude's: instrument-self-tests' step ids this pull request's diff reaches, 'none', or 'all'; empty (a prelude predating it) runs every step (R10-CI-SELFTEST-SCOPE)"
         type: string
         default: ""
+      selftests_2:
+        description: "The prelude's: the step ids instrument-self-tests-2 runs in place of instrument-self-tests; 'none' or empty: that job is skipped and the first one runs them all"
+        type: string
+        default: ""
       light:
         description: "The prelude's: 'true' on a run whose changed list holds no production file (#3885); a light push scopes instrument-self-tests as a pull request does and traces nothing"
         type: string
@@ -328,8 +332,8 @@ jobs:
     # a step that has taken 7.5 to 15. No more steps can join the five beside
     # the job: the next slowest write into the checkout (policy-lint-mutants)
     # or race the clock in their own fixtures (cloud-relay, verdict-bus).
-    # Splitting the job needs the drift check and the selftest-closures
-    # artifact per shard. Re-derive:
+    # A push is never split: that needs the drift check and the
+    # selftest-closures artifact per shard. Re-derive:
     # dev/audit/harnesses/r11_selftest_timeout.py SINCE UNTIL [SINCE UNTIL].
     timeout-minutes: ${{ github.event_name == 'push' && 210 || 75 }}
     env:
@@ -337,10 +341,11 @@ jobs:
       # A light push (#3885) is scoped as a pull request is and traces nothing: its
       # range touched no production file, and the next push that does re-measures.
       SELFTEST_TRACE: ${{ github.event_name == 'push' && inputs.light != 'true' && '1' || '' }}
+      SELFTESTS: ${{ inputs.selftests }}
     defaults:
       run:
         shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
-    steps:
+    steps: &instrument-self-test-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -354,8 +359,6 @@ jobs:
       # id the workflow does not carry runs every step rather than guessing.
       - name: Choose the self-tests this diff reaches
         id: scope
-        env:
-          SELFTESTS: ${{ inputs.selftests }}
         run: |
           set -euo pipefail
           known=" $(python3 -I tools/ci/selftest_scope.py ids) "
@@ -1974,6 +1977,26 @@ jobs:
         run: |
           . "$RUNNER_TEMP/bg/lib.sh"
           bg_unread
+
+  # THE SECOND HALF OF THE SAME STEPS (R13-OWNER-CI-TIME), on a pull request
+  # whose self-tests take long enough to share out. The prelude gives each
+  # chosen step to one of the two jobs, by the seconds main's run recorded
+  # (tools/ci/selftest_scope.py `halves`), so one run of a step stays one run.
+  # The steps are the job's above, by reference: a step added there is here.
+  # It is no required name and grades nothing, as above; its red is read with
+  # the first half's (`merge_train.py classify --pr`, `gate.py status`).
+  instrument-self-tests-2:
+    if: inputs.machinery != 'false' && inputs.selftests_2 != '' && inputs.selftests_2 != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      HPO_JOB_GRADES: nothing
+      SELFTEST_TRACE: ""
+      SELFTESTS: ${{ inputs.selftests_2 }}
+    defaults:
+      run:
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
+    steps: *instrument-self-test-steps
 
   # THE LANES ABOVE RUN IN ONE ENVIRONMENT. Five separate assertions in this
   # repository were CORRECT and never RAN, because whether they run is decided
