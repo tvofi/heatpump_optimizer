@@ -12284,7 +12284,7 @@ const STOCK_THEMES = {
     mHtml.includes("4.0 h") && mHtml.includes("8.00 SEK") && mHtml.includes("5.33 SEK") && mHtml.includes("1.0 h") && mHtml.includes("mild"),
     mHtml);
   check("R13-BACKUP-HEATER: no_reading tells the home so and never shows 0",
-    nrHtml.length > 0 && /no reading/i.test(nrHtml) && !/\b0(?:\.0+)?\s*(?:h|SEK)\b/.test(nrHtml), nrHtml);
+    nrHtml.length > 0 && /no heater reading/i.test(nrHtml) && !/\b0(?:\.0+)?\s*(?:h|SEK)\b/.test(nrHtml), nrHtml);
   check("R13-BACKUP-HEATER: not_measured shows hours and not measured, never 0.00 SEK",
     nmHtml.includes("2.0 h") && /not measured/i.test(nmHtml) && !/0\.00\s*SEK/.test(nmHtml), nmHtml);
   check("R13-BACKUP-HEATER: partial shows cost and unmetered hours",
