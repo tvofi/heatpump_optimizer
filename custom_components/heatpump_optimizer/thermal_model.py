@@ -2117,7 +2117,7 @@ def _step_floats(n_steps: int, series: Any, absent: float | None = 0.0) -> list[
     return [absent] * n_steps if series is None else np.asarray(series, dtype=float).tolist()
 
 
-def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather: WeatherSeries) -> PumpHeat:
+def nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather: WeatherSeries) -> PumpHeat:
     """The pump's heat from ``power``, ``[B, n]`` kW, for the zone groups' step:
     the COP at the step's weather and, behind a valve, at the tank it charges."""
     p, throttled = model.params, model.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES
@@ -2797,7 +2797,7 @@ class ThermalModel:
     # ------------------------------------------------------------------
 
     def _step_pump_heat(self, step: StepInput, tank_c: float, throttled: bool) -> float:
-        """Scalar thermal output (kW) for one prepared step, matching :func:`_nzone_pump_heat`."""
+        """Scalar thermal output (kW) for one prepared step, matching :func:`nzone_pump_heat`."""
         if step.measured_kw is not None:
             return float(step.measured_kw)
         if step.electrical_power == 0.0:
@@ -3500,7 +3500,7 @@ class ThermalModel:
         level = power_arr if weather.dhw_power_kw is None else power_arr + weather.dhw_power_kw
         w_run = weather if step_hours is None else replace(weather, step_hours=step_hours)
         run = simulate_nzone(
-            self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), w_run,
+            self, initial_state, nzone_pump_heat(self, power_arr, level, weather), w_run,
             (power_arr.shape[0], power_arr.shape[1]), dt_hours,
             valve_targets=valve_targets, limits=direct_limits(p, dt_hours, held),
             apart=parted(power_arr), full_tracks=full_tracks)

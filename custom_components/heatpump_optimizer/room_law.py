@@ -148,10 +148,11 @@ def open_span(span: _Span, now: np.ndarray, buffer: np.ndarray, plan: _SpanPlan,
 def command_shift(model: ThermalModel, law: RoomLaw, heat_kw: np.ndarray, air: np.ndarray, node: np.ndarray) -> np.ndarray:
     """How much hotter than today's command the water must be at each step for the open circuits to take the planned heat, K ``[n]``.
 
-    ``heat_kw`` ``[n]`` is the plan's, ``air`` and ``node`` ``[K, n]`` the rooms and what the circuits heat as each step opens. Never under 0 or
+    ``heat_kw`` ``[n]`` is the plan's, ``air`` and ``node`` the walk's tracks of the rooms and of what the circuits heat, from where the day opens. Never under 0 or
     past the hottest flow, 0 where no heat is planned, and exactly 0 with every circuit open.
     """
     uas, hottest = law.uas[:, None], model.params.flow_heat_c
+    air, node = (track[:, :len(heat_kw)] for track in (air, node))
     passing = uas * openings(law.ceilings.T, air, law.flow, law.ours)
     every, total = circuit_supply(heat_kw, sum_circuits(uas), sum_circuits(uas * node)), sum_circuits(passing)
     shift = np.where(total > _SHUT, circuit_supply(heat_kw, np.maximum(total, _SHUT), sum_circuits(passing * node)), hottest) - every

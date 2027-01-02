@@ -39,7 +39,7 @@ from .drift import utc_elapsed_seconds
 from .emitters import nzone_start_uas
 from .optimizer import HeatPumpOptimizer, SolveInputs
 from .room_law import BAND_K, RoomLaw, Thermostat, command_shift
-from .thermal_model import ThermalModel, WeatherSeries, _nzone_pump_heat
+from .thermal_model import ThermalModel, WeatherSeries, nzone_pump_heat
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_temperatures
 from .zone_solver import schedule_targets, zone_configs
 
@@ -266,10 +266,10 @@ class Day:
         setpoints, shift = None, None
         if choice.ceilings is not None:
             h, model, setpoints = self.under(choice.ceilings), self.opt.model, choice.ceilings[self.block]
-            heat_kw = _nzone_pump_heat(model, choice.heat[None], (choice.heat + self.hot_water)[None], WeatherSeries.from_horizon(h)).known
+            heat_kw = nzone_pump_heat(model, choice.heat[None], (choice.heat + self.hot_water)[None], WeatherSeries.from_horizon(h)).known
             air, nodes = self._rooms(h, choice.heat)
             assert heat_kw is not None  # no valve throttles here, so no tank is read
-            shift = command_shift(model, h.rooms, heat_kw[:, 0], air[:, :-1], nodes[zone_arrays(model.params.zones).heated, :-1])
+            shift = command_shift(model, h.rooms, heat_kw[:, 0], air, nodes[zone_arrays(model.params.zones).heated])
         return RoomPlan(self.h.start_time, self.h.dt, choice.heat, setpoints, choice.gain, shift)
 
 

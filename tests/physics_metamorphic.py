@@ -1260,14 +1260,14 @@ def _check_room_law(rec: Results, rng: np.random.Generator) -> None:
     ran = walked(heat * 2.0, by_row, sealed)
     zones = zone_groups.zone_arrays(sealed.zones)
     kept_kwh = ((ran["zone_air"][:, :, -1] - ran["zone_air"][:, :, 0]) * zones.c_air + (ran["zone_slab"][:, :, -1] - ran["zone_slab"][:, :, 0]) * zones.c_slab).sum(axis=1)
-    made = tm_mod._nzone_pump_heat(tm_mod.ThermalModel(sealed), heat * 2.0, heat * 2.0, tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known.T
+    made = tm_mod.nzone_pump_heat(tm_mod.ThermalModel(sealed), heat * 2.0, heat * 2.0, tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known.T
     short = np.abs((made - ran["refused"]).sum(axis=1) * 0.5 - kept_kwh)
     rec.check("in a house that loses nothing, the pump's heat is what the rooms and slabs took and what was refused, to 1e-9 kWh",
               short.max() < 1e-9 and ran["refused"].max() > 0.1, f"{short.max():.1e} refused {ran['refused'].max():.2f}")
     priced = replace(sealed, flow_curve_cop=True, flow_curve_bias=60.0, cop_flow_reference_temp=35.0)
     ran = walked(heat, by_row, priced)
     taken = ((ran["zone_air"][:, :, -1] - ran["zone_air"][:, :, 0]) * zones.c_air + (ran["zone_slab"][:, :, -1] - ran["zone_slab"][:, :, 0]) * zones.c_slab).sum(axis=1)
-    made = tm_mod._nzone_pump_heat(tm_mod.ThermalModel(priced), heat, heat, tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known.T
+    made = tm_mod.nzone_pump_heat(tm_mod.ThermalModel(priced), heat, heat, tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known.T
     short = np.abs((made - ran["refused"]).sum(axis=1) * 0.5 - taken)
     rec.check("where the plan prices the pump at a curve hotter than the open rooms need, closed rooms cost it nothing more", short.max() < 1e-9, f"{short.max():.1e}")
     rec.check("the curve is read where the plan prices it, and nowhere else",
@@ -1277,7 +1277,7 @@ def _check_room_law(rec: Results, rng: np.random.Generator) -> None:
               np.isfinite(shut["zone_air"]).all() and (np.diff(shut["zone_air"][0, 0]) < 0).all() and shut["refused"].min() > 0.5, str(shut["refused"][0, :3]))
     hot = zone_groups.with_zone_temperatures(model.params, state, air + 50.0, slab + 50.0)
     over = walked(np.full(n, 0.2), np.full((n, 3), np.inf), start=hot)["refused"][0]
-    made = tm_mod._nzone_pump_heat(model, np.full((1, n), 0.2), np.full((1, n), 0.2), tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known[:, 0]
+    made = tm_mod.nzone_pump_heat(model, np.full((1, n), 0.2), np.full((1, n), 0.2), tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known[:, 0]
     rec.check("rooms hotter than the hottest water take nothing and give nothing back", over[0] <= made[0] + 1e-12 and over[0] > 0.5 * made[0], f"{over[0]} of {made[0]}")
     light = replace(model.params, zone_groups=tuple(replace(g, thermal_mass_kwh_per_k=0.1) for g in model.params.zone_groups))
     settled = walked(np.full(n, 1.5), np.full((n, 3), 21.0), light)["zone_air"][0, :, -8:]
