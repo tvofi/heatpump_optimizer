@@ -63593,9 +63593,9 @@ _g5_c = _g5_control()
 _g5_c.hass.services.async_register("homeassistant", "turn_on", _g5_refuse)
 _g5_tick(_g5_c, _LG_REASON)
 R.check(
-    "…and an ON that failed withdraws it from disk again",
+    "…and an ON that failed leaves it there, as the call may have arrived",
     _json.loads(_g5_storage._DISK.get(_g5_c._legionella.store._key, "{}"))
-    .get("disinfection_owned") is None,
+    .get("disinfection_owned") == [_G5_SWITCH],
     f"disk={_g5_storage._DISK.get(_g5_c._legionella.store._key)}",
 )
 

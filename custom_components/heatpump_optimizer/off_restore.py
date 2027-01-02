@@ -519,7 +519,8 @@ async def _current(
 
 
 def _registry_id(hass: HomeAssistant, entity_id: str) -> str | None:
-    return getattr(er.async_get(hass).entities.get(entity_id), "id", None)
+    row = er.async_get(hass).entities.get(entity_id)
+    return None if row is None else row.id
 
 
 def _follow(hass: HomeAssistant, held: _Held, config: Any) -> bool:

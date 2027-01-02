@@ -4674,7 +4674,7 @@ def _p2_registry(sources):
                      "pump_arbiter.py::supply_tick", "switch.py::_cooling_unswitched", "thermal_model.py::probe_install")},
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
-                     "pump_arbiter.py::_supply_restorer")},
+                     "pump_arbiter.py::_supply_restorer", "pump_arbiter.py::_supply_restored")},
                  "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
                  "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "pump_arbiter.py::_adopt": "the reading is supply_on's; the state object gives its age (switch_age)",
