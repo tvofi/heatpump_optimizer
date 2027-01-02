@@ -39,7 +39,7 @@ ORDERS = {
 }
 #: The kinds a replanned day is run for: one of each plant, emitter, store and limit.
 DAYS = ("1 zone, 0 l, none, dhw", "1 zone, 0 l, none, no dhw", "2 zone, 0 l, none, dhw", "1 zone, 500 l, manual, dhw", "1 zone, 500 l, smart_write, dhw",
-        "three groups, dhw", "emitters floor/floor, none, dhw", "emitters radiator/radiator, none, dhw", "clamped, 1 zone dhw", "clamped, 2 zone dhw",
+        "three groups, dhw", "emitters floor/floor, none, dhw", "emitters radiators/radiators, none, dhw", "clamped, 1 zone dhw", "clamped, 2 zone dhw",
         "second source, 1 zone dhw", "outlet 35 C, 1 zone dhw", "winter_mild, none, 1 zone dhw", "summer_cool, none, 1 zone dhw",
         "combi layered, 1 zone", "combi tank_in_tank, 1 zone, wood coil", "switch and legs, 1 zone dhw", "peaks above 3, 1 zone dhw")
 
@@ -142,7 +142,7 @@ def shard(i, reading, only, loss, few):
     whole, count, out = HeatPumpOptimizer.optimize, [], {}
     solves_counted(HeatPumpOptimizer, count)
     HeatPumpOptimizer.optimize = lambda self, inputs: day(self, inputs, whole, count, loss) if reading != "once" else once(self, inputs, whole, count)
-    houses.record = lambda opt, result, spent: {**result, "cpu": spent}
+    houses.record = lambda opt, result, spent, *_wall: {**result, "cpu": spent}
     for name, *rest in list(orders(reading, only, few))[i::SHARDS]:
         out[name] = houses.solve(STEPS, *rest)
     return out
