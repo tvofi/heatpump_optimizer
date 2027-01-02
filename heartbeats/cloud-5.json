@@ -1,11 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2027-01-02T11:53:22Z",
-  "state": "polling",
+  "updated_at": "2027-01-02T11:53:41Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
+  "free_slots": 0,
+  "active_jobs": [
+    "r13-g11-d3-lot2",
+    "r13-g11-d3-lot3",
+    "r13-g11-d3-lot4"
+  ],
   "load_avg": 0.21,
-  "mem_free_mb": 15361,
-  "note": "idle, polling"
+  "mem_free_mb": 15284,
+  "note": "claimed 3 jobs"
 }
