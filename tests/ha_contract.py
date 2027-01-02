@@ -293,8 +293,9 @@ INVENTORY: dict[str, Entry] = {
         "NotImplementedError as upstream does"
     ),
     "homeassistant.components.calendar.CalendarEvent": S(
-        "start, end and summary alone; upstream also checks the order of the "
-        "two stamps and their zones, and holds description and location"
+        "start, end and summary, and upstream's refusal of an end before the "
+        "start by wall clock; upstream also checks the two zones and holds "
+        "description and location"
     ),
     # -- components.climate -------------------------------------------------
     "homeassistant.components.climate.ClimateEntityFeature": H("integer flags, probed"),

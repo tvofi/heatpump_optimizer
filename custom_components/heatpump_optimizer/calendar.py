@@ -37,6 +37,19 @@ async def async_setup_entry(
     async_add_entities([HeatingPlanCalendar(entry.runtime_data, entry)])
 
 
+def _event(start: datetime, end: datetime, name: str) -> CalendarEvent:
+    """The event of one slot, in the server's zone.
+
+    Home Assistant refuses an end whose wall clock lies before the start's, which
+    a slot over the autumn night's repeated hour can have: that event runs on to
+    the start's own clock time the second time round, never short of the slot.
+    """
+    begins, ends = dt_util.as_local(start), dt_util.as_local(end)
+    if ends.replace(tzinfo=None) < begins.replace(tzinfo=None):
+        ends = begins.replace(fold=1)
+    return CalendarEvent(start=begins, end=ends, summary=name)
+
+
 class HeatingPlanCalendar(KeyedHeatPumpOptimizerEntity, CalendarEntity):
     """The planned heating and hot-water slots."""
 
@@ -69,7 +82,7 @@ class HeatingPlanCalendar(KeyedHeatPumpOptimizerEntity, CalendarEntity):
         """The slots that end after ``after`` and start before ``before``, as events in the server's zone."""
         first, last = utc_instant(after), None if before is None else utc_instant(before)
         return [
-            CalendarEvent(start=dt_util.as_local(start), end=dt_util.as_local(end), summary=name)
+            _event(start, end, name)
             for start, end, name in self._slots() if end > first and (last is None or start < last)
         ]
 

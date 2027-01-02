@@ -15902,5 +15902,26 @@ if _cal is not None:
     _cal_sv = _cal_aio.run(_cal_named())
     R.check("the events are named in Home Assistant's language", _cal_sv == ["Rumsvärme", "Varmvatten", "Rumsvärme"], repr(_cal_sv))
 
+    # The autumn night runs 02:00-03:00 twice, and Home Assistant compares an event's stamps by wall clock.
+    from zoneinfo import ZoneInfo as _cal_Zone
+    from homeassistant.util import dt as _cal_hadt
+
+    _cal_night = {"space_plan": {"slots": [
+        {"start": f"2027-10-31T{a}", "end": f"2027-10-31T{b}"} for a, b in (
+            ("01:00:00+02:00", "01:30:00+02:00"), ("02:45:00+02:00", "02:15:00+01:00"), ("03:00:00+01:00", "03:15:00+01:00"))]}}
+    _cal_zone_was, _cal_hadt.DEFAULT_TIME_ZONE = _cal_hadt.DEFAULT_TIME_ZONE, _cal_Zone("Europe/Stockholm")
+    try:
+        _cal_dst = _cal_aio.run(_cal_entity(_cal_night).async_get_events(
+            FakeHass({}), _cal_at(0).replace(month=10, day=30), _cal_at(0).replace(month=11, day=2)))
+    except Exception as _cal_err:  # noqa: BLE001
+        _cal_dst = _cal_err
+    finally:
+        _cal_hadt.DEFAULT_TIME_ZONE = _cal_zone_was
+    _cal_span = [(e.start.timetz().isoformat(), e.end.timetz().isoformat(), e.end.utcoffset().seconds // 3600, e.end.fold)
+                 for e in _cal_dst] if isinstance(_cal_dst, list) else _cal_dst
+    R.check("a slot across the repeated hour keeps every event, ending no earlier than the slot does",
+            isinstance(_cal_dst, list) and len(_cal_dst) == 3
+            and _cal_dst[1].end.utctimetuple()[3:5] >= (1, 15) and _cal_dst[0].end.utctimetuple()[3:5] == (23, 30), repr(_cal_span))
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

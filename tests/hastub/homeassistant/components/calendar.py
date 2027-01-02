@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import Entity
 
 
@@ -11,6 +12,11 @@ class CalendarEvent:
     start: datetime
     end: datetime
     summary: str
+
+    def __post_init__(self) -> None:
+        # Upstream compares the two stamps in local time by their wall clocks.
+        if self.end.replace(tzinfo=None) < self.start.replace(tzinfo=None):
+            raise HomeAssistantError(f"Expected minimum event duration of 0:00:00 ({self.start}, {self.end})")
 
 
 class CalendarEntity(Entity):
