@@ -15988,6 +15988,8 @@ _HP_CASES = [
     ("plan_cold", "C", {**_HP_KEEPS, "C__zone_groups": True, "C__plan_start__house": False,
                         "D__predictive_info__power_cap_breach_c": 2.0, "D__predictive_info__power_cap_breach_causes": ["fuse"]}, [("look_here", "breach")]),
     ("plan_dhw", "D", {}, [("not_in_this_house", "no_tank")]),
+    ("sensors", "A", {"D__input_health": "ok", "C__health_read": False}, [("cannot_tell", "unread")]),
+    ("hot_water", "D", {"D__dhw_enabled": True, "C__health_read": False, "C__tank_set": True}, [("cannot_tell", "unread")]),
     ("pump", "A", {"C__mode_sensor": True, "C__mode_live": True, "D__heat_pump_signals": {"mode_source": "live"}}, [("fine", "mode_ok")]),
     ("rooms", "A", {"D__rooms__average": 20.0, "H__indoor_temp_entity": {"ok": False}}, [("shown", "average")]),
     ("run_pump", "A", {**_HP_ON, "C__update_failed": True}, [("look_here", "update_failed")]),

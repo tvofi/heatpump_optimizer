@@ -2595,8 +2595,8 @@
         "run_pump_plans_only": "No: the pump follows its own controls, and the plan saves nothing until a way to command the pump is chosen. Only watched: {watched}. Commanded beside the pump: {others}.",
         "run_pump_stale": "Not now: the plan is too old to follow.",
         "run_pump_settings": "The settings could not be read.",
-        "run_pump_path_silent": "{path} is set up and does not answer.",
-        "run_pump_path_unread": "{path} is sent, and gives no answer that can be read.",
+        "run_pump_path_silent": "Set up and not answering: {path}.",
+        "run_pump_path_unread": "Sent, with no answer that can be read: {path}.",
         "run_pump_commands": "Yes, through {path}.",
         "plan_mode": "No plan is made in mode {mode}.",
         "plan_failed": "The last calculation failed, {n} in a row. \"Download diagnostics\" holds the cause.",
@@ -2733,9 +2733,9 @@
         "word_auto": "Auto",
         "word_economy": "Economy",
         "word_off": "Off",
-        "word_boost": "a boost",
-        "word_block": "blocked by you",
-        "word_system_identification": "a test of the house",
+        "word_boost": "Boost",
+        "word_block": "Blocked by you",
+        "word_system_identification": "A test of the house",
         "word_boost_space": "Boost Space Heating",
         "word_boost_dhw": "DHW Boost",
         "word_space_reason": "a block on room heating",
@@ -2773,7 +2773,8 @@
         "word_armed": "waiting",
         "word_settling": "settling",
         "word_step": "running",
-        "word_relax": "cooling off"
+        "word_relax": "cooling off",
+        "hot_water_unread": "Not read since the start."
       }
     },
     "help_symptom": {

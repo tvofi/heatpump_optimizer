@@ -10877,8 +10877,8 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, the set-up check, Quick setup, reset, find and all_settings",
-          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "factory_reset",
+          "the pages with no registry row are the overview, the help page, the set-up check, Quick setup, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "help_page", "setup_check", "quick_setup", "factory_reset",
                                         "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []

@@ -86,15 +86,20 @@ def run_pump(ev: Evidence) -> list[Part]:
         return one(LOOK, "off")
     if ev("C.update_failed"):
         return one(LOOK, "update_failed")
-    paths = ev("C.paths")
-    if paths is None:
+    if ev("C.paths") is None:
         return one(CANNOT, "settings")
     pump = [name for name in _usable(ev) if name not in _BESIDE_THE_PUMP]
-    if not pump:
-        watched = [name for name, how in paths.items() if how == "watched"]
-        if not (watched or _usable(ev)):
-            return one(LOOK, "plans_only_bare")
-        return one(LOOK, "plans_only", watched=watched or ["none"], others=_usable(ev) or ["none"])
+    return _commanding(ev, pump) if pump else _plans_only(ev)
+
+
+def _plans_only(ev: Evidence) -> list[Part]:
+    watched = [name for name, how in ev("C.paths").items() if how == "watched"]
+    if not (watched or _usable(ev)):
+        return one(LOOK, "plans_only_bare")
+    return one(LOOK, "plans_only", watched=watched or ["none"], others=_usable(ev) or ["none"])
+
+
+def _commanding(ev: Evidence, pump: list[str]) -> list[Part]:
     solving = ev("D.mode") in _SOLVING
     if solving and ev("D.plan_stale"):
         return one(LOOK, "stale")
@@ -160,6 +165,8 @@ def sensor_row(ev: Evidence) -> list[Part]:
     if ev("D.input_health") in (None, "unknown"):
         return one(CANNOT, "unread")
     readings = {role: r for role, r in (ev("H") or {}).items() if r}
+    if not readings and ev("C.health_read") is False:  # after a reload, before the first read
+        return one(CANNOT, "unread")
     bad, ok = _problems(ev) + _dead_rooms(ev), [role for role, r in readings.items() if r["ok"]]
     out = bad + _silent(ev, readings)
     if ok and not bad:
@@ -345,23 +352,31 @@ def rooms(ev: Evidence) -> list[Part]:
     return out + _dead_rooms(ev)
 
 
-def hot_water(ev: Evidence) -> list[Part]:
-    """Never Fine: warm now says nothing about the shower at seven."""
-    if absent := _no_tank(ev):
-        return absent
-    if not ev("C.tank_read"):  # the sensor the store itself reads, whichever setting it stands under
-        return one(CANNOT, "silent" if ev("C.tank_set") else "no_sensor")
+def _tank_now(ev: Evidence) -> list[Part]:
+    """The tank now, against the plan's need; no need from a plan nobody follows."""
     celsius = ev("D.dhw_temperature")
-    # a need from a plan nobody follows is no need
     need = ev("D.predictive_info.dhw_required_temperature_now") if ev("D.mode") in _SOLVING else None
     low = need is not None and celsius < need
     minutes = ev("D.dhw_mixed.shower_minutes")
     # shower minutes are for water of 40 °C, which a colder tank cannot give
     shower = minutes is not None and celsius >= _SHOWER_C
-    out = one(
+    return one(
         LOOK if low else SHOWN, "below" if low else "now" if shower else "now_plain",
         c=celsius, need=need, minutes=minutes,
     )
+
+
+def hot_water(ev: Evidence) -> list[Part]:
+    """Never Fine: warm now says nothing about the shower at seven."""
+    if absent := _no_tank(ev):
+        return absent
+    if not ev("C.tank_read") and ev("C.health_read") is False:
+        return one(CANNOT, "unread")
+    if not ev("C.tank_read"):  # the sensor the store itself reads, whichever setting it stands under
+        return one(CANNOT, "silent" if ev("C.tank_set") else "no_sensor")
+    out = _tank_now(ev)
+    celsius, need = ev("D.dhw_temperature"), out[0].values["need"]
+    low = need is not None and celsius < need
     # KNOWN WEAKNESS of v12: this part and its text go with R13-HOT-WATER-STEP's repair.
     if low and ev("D.two_zone_enabled") and ev("C.one_store"):
         out.append(part(LOOK, "known_weakness"))
@@ -390,25 +405,30 @@ def _plan_keeps(ev: Evidence, kind: str, figure: str, lowest: str, limit: str) -
     read = () if groups else start_read(ev, kind)
     # Both ways: a full tank whose sensor is dead is planned from a cold one, and "falls" far below.
     if not all(map(ev.proved, read)):
-        if gap:
-            return one(CANNOT, "breach_calculated" if causes else "breach_calculated_unknown", gap=gap, causes=causes)
-        return one(CANNOT, "calculated")
+        return _calculated(gap, causes)
     low, floor = ev(lowest), ev(limit)
     under = low is not None and floor is not None and low < floor - _UNDER_K
     if gap is None:
         return one(LOOK if under else SHOWN, "under" if under else "no_limit", low=low, lo=floor)
     if gap == 0.0:
-        if kind == "space" and ev("D.two_zone_enabled"):
-            return _lower_kept(ev, figure, read)
-        return one(FINE, "kept", (f"D.predictive_info.{figure}", *read))
+        return _kept(ev, kind, figure, read)
     return one(
         LOOK if gap > ev("C.notice_above_k") else SHOWN,
         "breach" if causes else "breach_unknown", gap=gap, causes=causes,
     )
 
 
-def _lower_kept(ev: Evidence, figure: str, read: tuple[str, ...]) -> list[Part]:
-    """The breach figure judges the upper floor alone; the lower one is checked here."""
+def _calculated(gap: float | None, causes: Any) -> list[Part]:
+    """A plan started from a calculated temperature: what it says is not certain."""
+    if not gap:
+        return one(CANNOT, "calculated")
+    return one(CANNOT, "breach_calculated" if causes else "breach_calculated_unknown", gap=gap, causes=causes)
+
+
+def _kept(ev: Evidence, kind: str, figure: str, read: tuple[str, ...]) -> list[Part]:
+    """No breach. With two floors the figure judges the upper one alone, so the lower is checked here."""
+    if not (kind == "space" and ev("D.two_zone_enabled")):
+        return one(FINE, "kept", (f"D.predictive_info.{figure}", *read))
     low, floor = ev("C.low_lower"), ev("C.low_lower_floor")
     if low is None or floor is None:
         return one(SHOWN, "kept_upper")

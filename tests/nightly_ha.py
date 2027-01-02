@@ -1336,7 +1336,7 @@ def option_resubmit(step: str, current: dict) -> dict:
     ``tests/config_flow_steps.py`` validates every page's shown schema against
     this payload, so an unlisted empty-submit page fails there too.
     """
-    if step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings"):
+    if step in ("setup_overview", "help_page", "setup_check", "factory_reset", "find_setting", "all_settings"):
         return {}
     cf = _prod_mod("config_flow")
     const = _prod_mod("const")

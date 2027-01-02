@@ -1698,14 +1698,6 @@ def _dhw_start_below_c(inp: ArbiterInputs, target_c: float | None = None) -> flo
     return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp) if target_c is None else target_c, hysteresis)
 
 
-def next_charge_start_c(inp: ArbiterInputs, setpoint_c: float | None) -> float | None:
-    """Where the pump starts heating water by itself, °C, from the set-point IT has (the help page's own question).
-
-    None where that set-point is not known: the program's target may not be the pump's.
-    """
-    return None if setpoint_c is None else _dhw_start_below_c(inp, setpoint_c)
-
-
 async def apply(coord: Any, now: datetime | None = None) -> None:
     """One arbitration pass; safe to call from the cycle and from the tick."""
     now = now or dt_util.now()

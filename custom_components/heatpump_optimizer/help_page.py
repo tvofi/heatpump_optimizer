@@ -25,10 +25,13 @@ from . import (
     quiet_windows,
     rooms,
 )
+from .coordinator import plan_stale_limit_minutes
+from .drift import stored_age_seconds
 from .entry_config import EntryConfig
 from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
 from .plan_step import PLAN_STEP_MINUTES
 from .schema_lib import vol
+from .thermal_model import dhw_start_below_c
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerCoordinator
@@ -126,6 +129,19 @@ def _fault_text(coord: HeatPumpOptimizerCoordinator, entities: tuple[str, ...]) 
     return "; ".join(said) or None
 
 
+def _answers(
+    coord: HeatPumpOptimizerCoordinator, cfg: Mapping[str, Any], targets: Mapping[str, str]
+) -> tuple[dict[str, bool | None], list[str]]:
+    """Whether each way answers, and pump control's settings that do not: it writes up to four."""
+    answers = {name: _has_state(coord, target) for name, target in targets.items()}
+    dead: list[str] = []
+    if "pump_control" in targets:
+        slots = [entity for entity in pump_slots.entities(cfg).values() if entity]
+        dead = [entity for entity in slots if _has_state(coord, entity) is False]
+        answers["pump_control"] = not dead
+    return answers, dead
+
+
 def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
     inputs = coord.arbiter_inputs()
@@ -138,13 +154,7 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     reads = plan_start.of(health, config, params, rooms.readings_of(coord))
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = (coord.data or {}).get("heat_pump_signals") or {}
-    answers = {name: _has_state(coord, target) for name, target in targets.items()}
-    # pump control writes up to four settings, and each has to answer
-    dead: list[str] = []
-    if "pump_control" in targets:
-        slots = [entity for entity in pump_slots.entities(cfg).values() if entity]
-        dead = [entity for entity in slots if _has_state(coord, entity) is False]
-        answers["pump_control"] = not dead
+    answers, dead = _answers(coord, cfg, targets)
     quiet = quiet_windows.quiet_reason(cfg, now)
     return {
         "plan_start": start._asdict() if start else None,
@@ -161,8 +171,11 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
         "quiet": None if quiet is None else _QUIET.get(quiet, quiet),
         "failures": coord.solve_failures,
-        "dhw_start": pump_arbiter.next_charge_start_c(
-            inputs, pump_slots.observed(coord.hass, cfg, "dhw_setpoint")),
+        "health_read": bool(health and health.readings),
+        # from the set-point the PUMP has; with none known the program's target may not be its
+        "dhw_start": dhw_start_below_c(
+            pump_slots.observed(coord.hass, cfg, "dhw_setpoint"),
+            getattr(inputs.state, "dhw_start_hysteresis_k", None)),
         "notice_above_k": plan_breach.NOTICE_ABOVE_K,
         "low_tank": round(float(min(trajectory[1:])), 2)
         if trajectory is not None and len(trajectory) > 1
@@ -194,9 +207,12 @@ def gather(coord: HeatPumpOptimizerCoordinator, symptom: str = "A") -> Evidence:
     }
     data = dict(coord.data or {})
     # the payload's age is the age at its cycle: measure it when asked
-    age = coord._plan_age_minutes()
+    age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
-        data["plan_age_minutes"], data["plan_stale"] = age, coord._plan_is_stale()
+        data["plan_age_minutes"] = max(0.0, age / 60.0)
+        limit = plan_stale_limit_minutes(coord.effective_config)
+        if limit is not None:
+            data["plan_stale"] = data["plan_age_minutes"] > limit
     facts = _facts(coord)
     if data.get("comfort_temp_day") is not None:
         data["comfort_temp_day"] = facts["room_wanted"]
