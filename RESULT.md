@@ -5,7 +5,7 @@ Read at main 33fe6194ce6a. [M] I checked it against the code there. [F] it rests
 
 ## Findings, by weight
 
-1. [M, run at main: exit status 0 for --head no-such-ref] Whoever stamps a release. tests/delivery_status.py --check --require-rows prints EMPTY and exits 0 when git cannot resolve --head or --since. It should exit 2. Cause: gather() ignores git's exit status. r13 D5-s8-01.
+1. [M, run at main: exit status 0 for --head no-such-ref] Whoever stamps a release. tests/delivery_status.py --check --require-rows prints EMPTY and exits 0 when git cannot resolve --head or --since. Its text even says that the window was read. It should exit 2. Cause: gather() ignores git's exit status. r13 D5-s8-01.
 2. [F] Whoever trusts tests/guard_pins.py. Seven pins cannot fail: a getattr or hasattr guard skips them when the function is gone, and one is a bare True. r13 D5-s10-02.
 3. [M for the pattern] Whoever reads the coverage ratchet. PRAGMA in tests/coverage_ratchet.py demands a colon; coverage 7.18.0 also accepts "# pragma no cover" and two spaces before "cover" (run on five spellings). Production holds 8 by both patterns today, so nothing is hidden yet. Such a line leaves the measure uncounted, and the comment calls the pattern coverage's own. r13 D5-s8-03.
 4. [F] tests/cycle_lane.py counts 0 of 34 descent starts, because it looks for the wrong caller. r13 D5-s8-02.
