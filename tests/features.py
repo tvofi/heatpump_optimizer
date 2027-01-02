@@ -11424,8 +11424,7 @@ from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
 def _tank_run(mode, power, *, target=23.0, hours=6.0, volume=750.0, start=45.0,
               dt=0.25):
     p = ThermalParameters(
-        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, mixing_valve_target=target,
+        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume, mixing_valve_mode=mode, mixing_valve_target=target,
         cop_flow_carnot=True,
     )
     m = ThermalModel(p)
@@ -11811,8 +11810,7 @@ R.check(
 # saturates wide open and delivery follows the raw tank temperature, exactly
 # as the pre-valve calibration assumed.
 _p_dp = ThermalParameters(
-    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=750.0,
-    mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
+    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
     cop_flow_carnot=True,
 )
 _m_dp = ThermalModel(_p_dp)
@@ -11887,11 +11885,8 @@ from heatpump_optimizer.valve_store import _valve_draw_circuits as _valve_draw_c
 
 def _storage_plan(price_profile, two_zone=True):
     p = ThermalParameters(
-        emitters_rated=True, two_zone_enabled=two_zone, buffer_tank_volume=750.0,
-        mixing_valve_mode=_mv.MODE_MANUAL, buffer_max_temp=70.0,
-        cop_flow_carnot=True,
-        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
-        upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
+        emitters_rated=True, two_zone_enabled=two_zone, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, buffer_max_temp=70.0,
+        cop_flow_carnot=True, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
     )
     m = ThermalModel(p)
@@ -11911,9 +11906,8 @@ def _storage_plan(price_profile, two_zone=True):
     outdoor = np.full(n, -10.0)
     zeros = np.zeros(n)
     st = ThermalState(
-        room_temperature=20.0, upper_floor_temperature=20.0,
-        lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=25.0, outdoor_temperature=-10.0,
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=25.0,
+        outdoor_temperature=-10.0,
     )
     r = opt.optimize(inputs=solve_inputs(
         initial_state=st,
@@ -11986,8 +11980,7 @@ R.check(
 )
 
 _p_sz = ThermalParameters(
-    emitters_rated=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL,
-    mixing_valve_target=23.0,
+    emitters_rated=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
 )
 _m_sz = ThermalModel(_p_sz)
 _st_sz = ThermalState(
@@ -12039,9 +12032,7 @@ R.check(
 )
 # The stability count must carry the tank's own row: the shipped 35 L
 # valved tank, one 15-minute step against 400 sub-steps of the same law.
-_m_sz35 = ThermalModel(
-    ThermalParameters(emitters_rated=True, buffer_tank_volume=35.0, mixing_valve_mode=_mv.MODE_MANUAL)
-)
+_m_sz35 = ThermalModel(ThermalParameters(emitters_rated=True, buffer_tank_volume=35.0, mixing_valve_mode=_mv.MODE_MANUAL))
 _st_sz35 = ThermalState(room_temperature=21.0, slab_temperature=22.0,
                         buffer_tank_temperature=60.0, outdoor_temperature=-5.0)
 _one_sz35 = _m_sz35.simulate_step(_st_sz35, 0.0, -5.0, dt_hours=0.25)
@@ -13143,11 +13134,9 @@ R.section("The valve hold schedule (item 29)")
 
 def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
     p = ThermalParameters(
-        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
-        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
-        upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
-        radiator_power_fraction=0.4,
+        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume, mixing_valve_mode=mode, valve_write_configured=wired,
+        buffer_max_temp=70.0, cop_flow_carnot=True, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10,
+        lower_floor_heat_loss=0.09, radiator_power_fraction=0.4,
     )
     m = ThermalModel(p)
     opt = _StoreOpt(m, _StoreCfg(
@@ -13166,9 +13155,8 @@ def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=Tru
     outdoor = np.full(n, -10.0)
     zeros = np.zeros(n)
     st = ThermalState(
-        room_temperature=20.0, upper_floor_temperature=20.0,
-        lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=25.0, outdoor_temperature=-10.0,
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=25.0,
+        outdoor_temperature=-10.0,
     )
     return opt.optimize(inputs=solve_inputs(
         initial_state=st,
@@ -16751,8 +16739,7 @@ def _w2t_over_step(walk, reads, dt):
 # draw cannot pass as a conserved one.
 
 _w2t_p_c = ThermalParameters(
-    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=500.0,
-    mixing_valve_mode=_w2t_mv.MODE_MANUAL, mixing_valve_target=23.0,
+    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=500.0, mixing_valve_mode=_w2t_mv.MODE_MANUAL, mixing_valve_target=23.0,
     cop_flow_carnot=True, wood_tank_configured=True, wood_tank_volume=500.0,
 )
 _w2t_m_c = ThermalModel(_w2t_p_c)

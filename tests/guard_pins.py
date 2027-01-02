@@ -9264,8 +9264,221 @@ def _held_charge_pins() -> dict[str, bool]:
     return pins
 
 
+def _emitter_known_pins() -> dict[str, bool]:
+    """R13-EMITTER-KNOWN: what an emitter starts at, whose loop a return reading speaks for, and a written flow's cap, each at its own line."""
+    from types import SimpleNamespace as NS
+
+    from heatpump_optimizer import (
+        config_flow as cf, emitter_learning as el, emitters as em, setup_history as sh, slab_seed as ss,
+        thermal_model as tm, topology as topo, valve_store as vs, zone_groups as zg, zone_learning as zl, zone_physics as zp)
+
+    def house(*kinds: str, groups: bool = False, **more: Any) -> tm.ThermalParameters:
+        two = len(kinds) == 2
+        slab = dict(emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.6)
+        fields = dict(
+            mixing_valve_mode="manual", max_electrical_power=5.0, cop_nominal=3.5, internal_gains=0.0, two_zone_enabled=two,
+            heat_loss_coefficient=0.15, upper_floor_heat_loss=0.075, lower_floor_heat_loss=0.075, radiator_power_fraction=0.5,
+            upper_floor_emitter=kinds[0] if two else None, lower_floor_emitter=kinds[-1])
+        if groups:
+            fields["zone_groups"] = tuple(zg.ZoneGroupSpec(
+                f"g{k}", f"g{k}", emitter_share=1.0 / len(kinds), **(slab if kind == "floor" else {})) for k, kind in enumerate(kinds))
+        return tm.ThermalParameters(**{**fields, **more})
+
+    rads, floor, pair = house("radiators"), house("floor"), house("floor", "floor")
+    groups = house("radiators", "floor", groups=True)
+
+    def start(firsts: tuple[float, ...], rated: tuple[float, ...], *sizes: float | None) -> tuple[float, ...]:
+        """One zone of two emitters whose two figures are given."""
+        p = house("radiators", zone_emitters=(("house", tuple(em.Emitter(k, s) for k, s in zip(("radiators", "floor"), sizes))),))
+        kept = em.emitter_ends
+        em.emitter_ends = lambda _p: (rated, firsts)
+        try:
+            return em.start_uas(p)
+        finally:
+            em.emitter_ends = kept
+
+    nones = (None, None)
+    spec = el.ZoneSpec("house", (("radiators", 0.1, 1.3),), 1.0, 0.1, 0.0)
+
+    def learner(p: tm.ThermalParameters, count: int, **fields: Any) -> el.EmitterLearner:
+        lr = el.EmitterLearner()
+        lr.ensure_specs(p)
+        lr.count = count
+        for name, value in fields.items():
+            setattr(lr, name, value)
+        return lr
+
+    def loaded(count: int, zone_count: int, seeded: bool) -> bool:
+        """Whether a stored strength of 2.5 comes back."""
+        raw = {**learner(rads, 0).as_dict(), "precision": [[52.0]], "rhs": [127.0], "count": count, "seeded_from_evidence": seeded}
+        raw["zones"] = {"house": {**raw["zones"]["house"], "count": zone_count}}
+        lr = learner(rads, 0)
+        lr.load(raw, rads)
+        return float(lr.scales[0]) > 2.0
+
+    lost = replace(groups, zone_groups=(replace(groups.zone_groups[0], ua_share=0.0), groups.zone_groups[1]))
+
+    def reader(pump: Any = None, flow: Any = None, *, kg_s: bool = True, water: float | None = None) -> Any:
+        """Entities that read ``pump``, ``flow`` and a probe's ``water``; None reads nothing."""
+        said = lambda v: NS(ok=v is not None, ok_value=v, value=v, flag=v, problem=None if v is not None else "not_configured")  # noqa: E731
+        temps = {"valve_outlet_temp_entity": water, "buffer_tank_temp_entity": 68.0, "indoor_temp_entity": 20.5}
+        got = NS(read_bool=lambda _key: said(pump), read=lambda key: said(temps.get(key)))
+        if kg_s:
+            got.read_flow_kg_s = lambda _key: said(flow)
+        return got
+
+    def no_meter(_key: str) -> Any:
+        raise KeyError(_key)
+
+    def runs(*args: Any, **kw: Any) -> bool | None:
+        return em.loop_running(reader(*args, **kw))
+
+    deaf = NS(read_bool=lambda _key: NS(ok=True, flag=True))
+    unread = lambda flag: NS(read_bool=lambda _key: NS(ok=False, flag=flag), read_flow_kg_s=no_meter)  # noqa: E731
+    half = NS(read_bool=lambda _key: NS(ok=True, flag=None), read_flow_kg_s=no_meter)
+    stale = NS(read_flow_kg_s=lambda _key: NS(ok=False, ok_value=0.5))
+
+    def stored(p: tm.ThermalParameters, upper: float | None, loop: str | None) -> tuple[Any, float]:
+        state = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, slab_temperature=22.0, upper_slab_temperature=upper)
+        tm.ThermalModel(replace(p, floor_return_loop=loop)).update_slab_from_return_temp(state, 30.0)
+        return state.upper_slab_temperature and round(state.upper_slab_temperature, 3), round(state.slab_temperature, 3)
+
+    still = tm.ThermalState(slab_temperature=22.0)
+    tm.ThermalModel(floor).update_slab_from_return_temp(still, None)
+
+    heating = NS(mode=NS(dhw=True, space_heat=True), mode_observed=True, defrosting=False)
+    seeds = []
+    for return_c in (None, 32.0, 32.1):
+        ss.seed(NS(update_slab_from_return_temp=lambda _state, value: seeds.append(value)), NS(room_temperature=20.0), return_c, heating)
+    judged = [ss.judge(NS(ok=ok, value=value), 20.0, heating, stopped) for ok, value, stopped in (
+        (True, 32.0, False), (True, 32.1, False), (False, 30.0, False), (True, 30.0, True))]
+
+    def shift(outlet: float, running: bool, before: float = 0.0, tank: float = 68.0, curve: float = 40.0, *, aged: bool = False) -> tuple[Any, float]:
+        vcs = vs.ValveCurveShift()
+        vcs.shift_k, vcs.updated_at_h = before, 0.0
+        said = vcs.observe(outlet, tank, (19.0,), 21.0, curve, mode="manual", max_flow_c=46.0, now_h=0.1, running=running)
+        return said, vcs.updated_at_h if aged else round(vcs.shift_k, 6)
+
+    model = tm.ThermalModel(replace(rads, mixing_valve_target=21.0))
+    cold = tm.ThermalState(room_temperature=20.5, outdoor_temperature=-5.0)
+    warm = reader(True, water=model.flow_target_for_indoor(21.0, -5.0) + 3.0)
+    off = reader(False, water=model.flow_target_for_indoor(21.0, -5.0) + 3.0)
+
+    written = dict(mixing_valve_mode="smart_write", valve_flow_written=True)
+    loss = np.full((1, 1), 0.15)
+    flows = {name: vs.nzone_flow_set(replace(rads, **more), loss, [-40.0], None)[0] for name, more in (
+        ("capped", written), ("rated", {**written, "emitters_rated": True, "max_electrical_power": 1.0}), ("unwritten", {**written, "valve_flow_written": False}))}
+    caps = [vs._written_flow_cap(replace(p, pump_max_outlet_c=65.0)) for p in (
+        rads, floor, house("radiators", "floor", topology_layout_override="valve_upper_direct_slab"), groups,
+        replace(groups, zone_groups=tuple(replace(g, bypasses_valve=g.emitter_kind == "slab") for g in groups.zone_groups)),
+        replace(groups, zone_groups=tuple(replace(g, bypasses_valve=g.emitter_kind != "slab") for g in groups.zone_groups)))]
+
+    half_open = zl.replay_params(groups, (0.5, 0.0))
+    no_valve = zl.replay_params(replace(groups, mixing_valve_mode="none"), (0.5, 1.0))
+    tiny = replace(rads, buffer_tank_volume=20.0)
+    rate = zp._worst_substep_rate(tiny, zp.zone_arrays(tiny.zones), False)
+
+    loop_field = next(f for f in cf._OPTION_FIELDS if f.key == "floor_return_loop")
+    asked = [bool(loop_field.when({"two_zone_mode": mode, **sensor})) for mode in ("on", "off") for sensor in (
+        {"floor_return_temp_entity": "sensor.r"}, {})]
+    gates = [em.emitter_setup({"floor_return_loop": a}, NS(mixing_valve_write_entity=None, mixing_valve_write_target_kind=None), two)[
+        "floor_return_loop"] for a, two in (("upper", True), ("upper", False), ("sideways", True))]
+    floors = {"upper_floor_emitter": "floor", "lower_floor_emitter": "radiators"}
+    upper_loop = replace(house("floor", "radiators"), floor_return_loop="upper")
+    groups_up = replace(groups, floor_return_loop="upper")
+    throttled, rated = rads, replace(rads, emitters_rated=True)
+    open_half = replace(house("radiators", mixing_valve_mode="none"), emitter_open_part=0.5)
+    return {
+        "emitter_learning.ZoneSpec.begun: the nameplate only under a strength of 1": (
+            [spec._replace(start=s).begun for s in (0.99, 1.0, 2.0)] == ["nameplate", "first_figure", "first_figure"]),
+        "emitter_learning._start_scale: the ratio of the two, in its bounds, 1 without a first figure": (
+            [el._start_scale(*a) for a in ((1.0, 4.0), (1.0, 0.0), (0.0, 1.0), (1e9, 1.0))] == [0.25, 1.0, el.START_MIN, el.START_MAX]),
+        "emitter_learning._read_zone_vectors: no zone's water moves while the loop stands": (
+            [el._read_zone_vectors(rads, cold, reader(pump), {}, None)[2] for pump in (True, False)] == [(True,), (False,)]),
+        "emitter_learning.load: a record nothing counts behind gives way, a seed or one count does not": (
+            [loaded(*a) for a in ((0, 0, False), (1, 0, False), (0, 1, False), (0, 0, True))] == [False, True, True, True]),
+        "emitter_learning.in_use: nothing before a sample, a zone's sample or a seed, nor for a zone without a first figure": (
+            [len(learner(rads, c, **f).in_use(rads)) for c, f in ((0, {}), (1, {}), (0, {"zone_counts": [1]}), (0, {"seeded_from_evidence": True}))]
+            == [0, 1, 1, 1] and [z for z, _ in learner(lost, 1).in_use(lost)] == ["g1"]),
+        "emitters.zone_entries: two answers name the floors', one leaves the defaults, zone groups keep theirs": (
+            [tuple(one[0].kind for one in em.zone_entries(p)) for p in (
+                house("floor", "radiators"), replace(house("floor", "radiators"), lower_floor_emitter=None), house("floor", "radiators", groups=True), rads)]
+            == [("floor", "radiators"), ("radiators", "floor"), ("radiators", "floor"), ("radiators",)]),
+        "emitters.read_fields: the named floor's slab, none without one; zone groups have no such answer": (
+            [em.read_fields(p) for p in (rads, floor, pair, replace(pair, floor_return_loop="upper"), house("floor", "radiators"), upper_loop)]
+            == [(), ("slab_temperature",), ("slab_temperature",), ("upper_slab_temperature",), (), ("upper_slab_temperature", "slab_temperature")]
+            and em.read_fields(groups_up) == em.read_fields(groups) == ("slab_temperature",)),
+        "emitters.store_return: into the slabs the loop speaks for, each from its own last value": (
+            [stored(pair, 25.0, a) for a in ("lower", "upper")] == [(25.0, 28.3), (29.2, 22.0)] and stored(rads, None, None) == (None, 22.0)
+            and stored(floor, None, None) == (None, 28.3)),
+        "thermal_model.update_slab_from_return_temp: no reading, no change": still.slab_temperature == 22.0 and still.floor_return_temperature is None,
+        "emitters.nzone_start_uas: the weaker of the two each, the nameplate where a group loses nothing": (
+            em.nzone_start_uas(groups) == [min(a, em.nzone_first_ua(groups, g)) for a, g in zip(em.nzone_nameplate_uas(groups), groups.zone_groups)]
+            and em.nzone_start_uas(groups)[0] < em.nzone_nameplate_uas(groups)[0]
+            and em.nzone_start_uas(replace(groups, max_electrical_power=0.1)) == em.nzone_nameplate_uas(replace(groups, max_electrical_power=0.1))
+            and em.nzone_start_uas(lost)[0] == em.nzone_nameplate_uas(lost)[0] > 0.0),
+        "emitters.start_uas: the whole zone on the figure that sums to less, the first at a tie and where every size is told, the nameplate where it is 0": (
+            [start(*a) for a in (((1.0, 3.0), (2.0, 4.0), *nones), ((3.0, 4.0), (2.0, 4.0), *nones), ((1.0, 3.0), (2.0, 2.0), *nones),
+                                 ((3.0, 4.0), (2.0, 4.0), 1.0, 1.0), ((0.0, 0.0), (2.0, 4.0), *nones))]
+            == [(1.0, 3.0), (2.0, 4.0), (1.0, 3.0), (3.0, 4.0), (2.0, 4.0)]),
+        "emitters._runs_on_law: behind a throttling valve, but not on the nameplate's own curve": (
+            [em._runs_on_law(p) for p in (throttled, rated, replace(rads, mixing_valve_mode="none"))] == [True, False, False]),
+        "emitters._raw_uas_and_bends: without a valve the nameplate by share and by the open part, straight; behind one the weaker figure, bent": (
+            [[round(c.ua, 9) for c in em.emitter_circuits(p)] for p in (open_half, rated)] == [[round(k * em.nameplate_ua(rads), 9)] for k in (0.5, 1.0)]
+            and not any(c.bend for c in em.emitter_circuits(rated)) and em.emitter_circuits(rads)[0].bend > 0.0
+            and em.emitter_circuits(rads)[0].ua == em.start_uas(rads)[0] < em.nameplate_ua(rads)),
+        "emitters.moved: fans, water, an open part or the emitters' own law; zone groups answer for themselves": (
+            [em.moved(p) for p in (rads, rated, open_half, replace(rated, still_fans=("house",)), replace(rated, zone_water_moves=(("house", True),)), groups)]
+            == [True, False, True, True, True, False]),
+        "emitters.valve_ua: the groups' own sum behind a valve, the nameplate's without one, the circuits' in a house": (
+            abs(em.valve_ua(groups) - sum(em.nzone_start_uas(groups))) < 1e-9
+            and em.valve_ua(replace(groups, mixing_valve_mode="none")) == em.nameplate_ua(groups) == em.valve_ua(rated)
+            and em.valve_ua(rads) == em.start_uas(rads)[0]),
+        "emitters.house_emitters: a first read returns the house it keeps": (
+            em.house_emitters(replace(rads, heat_loss_coefficient=0.151234)).circuits == em.emitter_circuits(replace(rads, heat_loss_coefficient=0.151234))),
+        "emitters.emitter_setup: the loop's answer is one of two, and only of two floors": gates == ["upper", None, None],
+        "emitters.loop_running: a pump or a meter that says so, off before on, silence otherwise": (
+            [runs(), runs(True), runs(False), runs(False, 0.5), runs(True, 0.019), runs(None, 0.02), runs(None, 0.0)]
+            == [None, True, False, False, False, True, False]
+            and [em.loop_running(r) for r in (deaf, unread(False), unread(True), half, stale, NS())] == [True, None, None, None, None, None]),
+        "emitters.loop_stopped: the no alone": [em.loop_stopped(reader(p)) for p in (None, True, False)] == [False, False, True],
+        "setup_history.loop_is_floor: the upper floor's answer where the sensor sits there": (
+            [sh.loop_is_floor(floors, p) for p in (replace(upper_loop, floor_return_loop=None), upper_loop)] == [False, True]),
+        "slab_seed.seed, judge: up to 12 K over the room, from a loop that runs": (
+            seeds == [32.0] and judged == [True, False, False, False] and ss.refusal(32.1, 20.0, heating) == ss.REFUSED_ABOVE_ROOM),
+        "thermal_model.flow_target_for_indoor: the nameplate's curve only when asked": (
+            model.flow_target_for_indoor(21.0, -5.0) > model.flow_target_for_indoor(21.0, -5.0, nameplate=True) + 5.0
+            and model.flow_target_for_indoor(21.0, -5.0, nameplate=True) == tm.ThermalModel(replace(model.params, emitters_rated=True)).flow_target_for_indoor(21.0, -5.0)),
+        "topology: the return probe is drawn at the floor whose loop it sits in": (
+            [topo._place_home(p, two_tank=True, return_zone="upper_zone") for p in ("floor_loop", "upper_zone", "pump")] == ["upper_zone", "upper_zone", "pump"]
+            and [topo._return_zone(p) for p in (pair, upper_loop, groups_up)] == [{}, {"return_zone": "upper_zone"}, {}]),
+        "valve_store._written_flow_cap: 45 degC where a slab is behind the valve, 55 where none is or it goes around": (
+            caps == [55.0, 45.0, 55.0, 45.0, 55.0, 45.0]),
+        "valve_store.nzone_flow_set: a written flow keeps the cap; the nameplate's curve and an unwritten one do not": (
+            flows["capped"] == 55.0 < min(flows["rated"], flows["unwritten"])),
+        "valve_store.ValveCurveShift.observe: cold water folds only where the loop runs and ends a shift upwards either way, warm water always, to the outlet's limit": (
+            [shift(36.0, True), shift(36.0, False), shift(36.0, False, 5.0), shift(36.0, False, -3.0), shift(40.0, False, 5.0), shift(44.0, False), shift(49.0, False)]
+            == [("shift", -4.0), ("shift", 0.0), ("shift", 0.0), ("shift", -3.0), ("shift", 0.0), ("shift", 4.0), ("shift", 6.0)]),
+        "valve_store.ValveCurveShift.observe: a valve open to a tank as cold as the water bounds the shift from one side only": (
+            [shift(39.5, True, -9.0, 40.0, 45.0), shift(40.0, False, 5.0, 40.0), shift(44.0, False, 1.0, 44.5), shift(44.0, False, 5.0, 44.5)]
+            == [("shift", -5.5), ("shift", 5.0), ("shift", 4.0), ("shift", 5.0)]
+            and [shift(o, True, -9.0, 40.0, 45.0, aged=True) for o in (39.5, 35.0)] == [("shift", 0.0), ("shift", 0.1)]),
+        "valve_store.observe_valve_shift: a pump that reads off moves nothing": (
+            [round(vs.observe_valve_shift(vs.ValveCurveShift(), r, model, cold, 0.1), 6) for r in (warm, off)] == [3.0, 0.0]),
+        "zone_learning._apply_replay_open: behind a valve each group's own part, a closed one still; without one the heat by share": (
+            dict(half_open.zone_open_parts) == {"g0": 0.5, "g1": 0.0} and dict(half_open.zone_water_moves) == {"g0": True, "g1": False}
+            and [g.emitter_share for g in half_open.zone_groups] == [0.5, 0.5]
+            and [g.emitter_share for g in no_valve.zone_groups] == [0.25, 0.5] and not no_valve.zone_open_parts),
+        "zone_physics._worst_substep_rate: a small tank's steps never under the nameplate's": (
+            rate >= em.nameplate_ua(tiny) / vs.buffer_capacity(tiny) > em.valve_ua(tiny) / vs.buffer_capacity(tiny)),
+        "config_flow: the loop is asked of two floors with a return sensor": asked == [True, False, False, False],
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _emitter_known_pins().items():
+        R.check(f"R13-EMITTER-KNOWN {name}", ok)
     for name, ok in _late_run_pins().items():
         R.check(f"#5079 {name}", ok)
     for name, ok in _held_charge_pins().items():

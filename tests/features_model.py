@@ -18002,7 +18002,7 @@ _ek_others = {n: _ek_loaded(n) for n in (0, 1, "none")}
 R.check("so do a zone group's loss ratio and the sun's aperture; the scalars and the hot-water rate are checked with the count rule",
         _ek_others[0] == (1.0, 1.0) and _ek_others[1] == (1.3, 1.4), f"{_ek_others}")
 
-# Whose loop the return sensor sits in.
+R.section("R13-EMITTER-KNOWN: whose loop the return sensor sits in")
 _EK_BOTH = ("upper_slab_temperature", "slab_temperature")
 _ek_loops = {(up, low, answer): _oe_em.read_fields(_oe_replace(_ek_house(up, low), floor_return_loop=answer))
              for up in ("radiators", "floor") for low in ("radiators", "floor") for answer in (None, "lower", "upper")}
@@ -18036,7 +18036,7 @@ R.check("the setup names the sensor by the loop it sits in and draws it there, a
         _ek_shown == [(("Radiator loop return", "floor_loop"), None, False), (("Floor loop return", "upper_zone"), "upper_zone", True)], f"{_ek_shown}")
 
 
-# The valve's shift: cold water at the probe has two causes, a valve set low and water that stands.
+R.section("R13-EMITTER-KNOWN: cold water at the probe, a valve set low or water that stands")
 def _ek_shift(water, pump=None, flow=None, before=None, defrost=False, out=-5.0, kind="radiators"):
     """The shift after one cycle of ``water`` over the curve, K, or at a temperature as a one-tuple; ``pump`` and ``flow`` as their entities read."""
     p = _ek_house(kind)
