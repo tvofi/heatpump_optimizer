@@ -3102,7 +3102,7 @@ class SolveInputs:
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
     plan: PlanInHand | None = None  #: the plan that runs, as it was made
     quick: bool = False  #: answer from ``plan`` and one usual start, and say whether that is sure (``OptimizationResult.sure``)
-    asked: bool = True  #: the caller changed something ``plan`` was solved under; a quick answer to nothing is sure to stand still
+    asked: bool = True  #: the caller changed something ``plan`` was solved under; a quick answer to nothing that neither failed nor dropped a part is sure
     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
 
 
@@ -4641,7 +4641,7 @@ class HeatPumpOptimizer:
         result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
 
         if quick is not None:
-            result.sure = not inputs.asked or self._sure(quick, result, temp_min_bounds, meter, series.second_source)
+            result.sure = self._sure(quick, result, temp_min_bounds, meter, series.second_source, inputs.asked)
 
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
@@ -4991,14 +4991,19 @@ class HeatPumpOptimizer:
 
     def _sure(
         self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work, source: SecondSource | None,
+        asked: bool = True,
     ) -> bool:
-        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget.
-        Nor one beside a priced second ``source``. Where the search starts decides which of the two heats, and nothing in the answer
+        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget,
+        and otherwise always one to nothing ``asked``, which is meant to stand still. Nor one beside a priced second ``source``. Where the search starts decides which of the two heats, and nothing in the answer
         tells a wrong choice: 0.9 K off with a tank of 750 l, 8.9 a day with 60 l."""
+        if _failed(result.status) or meter.dropped:
+            return False
+        if not asked:
+            return True
         params, heating = self.model.params, np.asarray(result.power_schedule)
         short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
         coldest = np.min(room_tracks(result, params), axis=0)[1:]
-        return source is None and not (_failed(result.status) or meter.dropped) and sure(in_hand, heating, coldest, short_k, meter.searches)
+        return source is None and sure(in_hand, heating, coldest, short_k, meter.searches)
 
     def _tighten_buffer_caps(
         self,
