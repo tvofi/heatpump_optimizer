@@ -1,0 +1,217 @@
+loop.py, closed loops. A job line names the house; base is v12.0.0. Sets e, h: with the lower floor's learner; a1: without it, so its two-floor losses are not production's.
+== a1
+## radiators rated manual out -12 dr 0 {}
+   v12  cost [54.1, 46.2, 49.0] lo [18.0, 18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 82 s
+   head cost [65.4, 56.8, 57.2] lo [19.0, 18.7, 19.1] mean [20.0] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 216 s
+## radiators first manual out -12 dr 0 {}
+   v12  cost [59.9, 108.3, 120.0] lo [17.3, 18.3, 19.6] mean [20.0] underKh 6.5 loss [1.82, 2.55, 2.85] ratio None flow None dhw 99 trip 0 rej 0 40 s
+   head cost [66.3, 69.9, 69.8] lo [18.0, 18.0, 18.0] mean [18.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 256 s
+## fan_convectors rated manual out -12 dr 0 {}
+   v12  cost [54.1, 46.2, 49.0] lo [18.0, 18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 105 s
+   head cost [57.9, 55.5, 55.0] lo [18.7, 18.6, 18.8] mean [19.9] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 105 s
+## fan_convectors first manual out -12 dr 0 {}
+   v12  cost [59.9, 88.6, 118.6] lo [17.8, 18.9, 19.7] mean [20.2] underKh 1.1 loss [1.72, 2.27, 2.52] ratio None flow None dhw 99 trip 0 rej 0 73 s
+   head cost [56.8, 60.8, 61.1] lo [18.0, 18.0, 18.0] mean [18.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 96 s
+## floor rated manual out -12 dr 0 {}
+   v12  cost [55.2, 43.5, 47.6] lo [18.0, 18.0, 18.0] mean [18.7] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 104 s
+   head cost [55.9, 45.8, 47.0] lo [18.1, 18.1, 18.1] mean [18.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 76 s
+## floor first manual out -12 dr 0 {}
+   v12  cost [54.0, 48.8, 49.6] lo [18.0, 18.0, 18.0] mean [18.5] underKh 0.1 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 104 s
+   head cost [52.4, 49.3, 50.1] lo [18.0, 18.0, 18.0] mean [18.5] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 88 s
+## radiators/floor rated manual out -12 dr 0 {}
+   v12  cost [47.9, 46.9, 46.9] lo [18.0, 18.0, 18.0] mean [19.5, 18.7] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 151 s
+   head cost [58.2, 45.6, 48.2] lo [18.2, 18.1, 17.9] mean [19.2, 18.6] underKh 0.0 loss [0.58, 0.5, 0.47] ratio None flow None dhw 99 trip 0 rej 0 242 s
+## radiators/floor first manual out -12 dr 0 {}
+   v12  cost [56.0, 112.6, 120.0] lo [16.5, 17.5, 18.7] mean [19.1, 20.9] underKh 22.5 loss [1.89, 3.0, 3.0] ratio None flow None dhw 99 trip 0 rej 0 69 s
+   head cost [77.9, 64.0, 61.6] lo [18.0, 18.0, 18.0] mean [18.4, 20.3] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 211 s
+## radiators+floor rated manual out -12 dr 0 {}
+   v12  cost [45.0, 46.2, 45.1] lo [18.0, 18.0, 18.0] mean [19.0] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 71 s
+   head cost [43.9, 49.4, 44.9] lo [18.1, 18.0, 17.9] mean [18.7] underKh 0.2 loss [0.7, 0.68, 0.67] ratio None flow None dhw 99 trip 0 rej 0 185 s
+## radiators+floor first manual out -12 dr 0 {}
+   v12  cost [53.3, 85.9, 96.2] lo [17.7, 18.3, 19.3] mean [19.7] underKh 2.0 loss [1.67, 2.1, 2.26] ratio None flow None dhw 99 trip 0 rej 0 119 s
+   head cost [54.8, 55.2, 57.7] lo [18.0, 18.0, 18.0] mean [18.4] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 196 s
+## radiators/radiators rated manual out -12 dr 0 {}
+   v12  cost [54.9, 49.9, 49.5] lo [18.0, 18.0, 18.0] mean [19.4, 19.4] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 199 s
+   head cost [69.3, 60.4, 59.8] lo [19.4, 19.3, 19.3] mean [20.2, 20.2] underKh 0.0 loss [1.01, 1.02, 1.02] ratio None flow None dhw 99 trip 0 rej 0 361 s
+## radiators/radiators first manual out -12 dr 0 {}
+   v12  cost [58.5, 108.4, 120.0] lo [17.1, 18.3, 19.4] mean [20.0, 19.9] underKh 8.2 loss [1.8, 2.5, 2.8] ratio None flow None dhw 99 trip 0 rej 0 85 s
+   head cost [67.7, 70.4, 70.6] lo [18.0, 18.0, 18.0] mean [18.7, 18.7] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow None dhw 99 trip 0 rej 0 406 s
+## radiators rated smart_ out -12 dr 0 {}
+   v12  cost [53.8, 48.4, 48.7] lo [18.0, 18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow 25 dhw 99 trip 0 rej 0 182 s
+   head cost [63.8, 48.0, 47.2] lo [18.7, 18.6, 18.8] mean [20.9] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow 53 dhw 99 trip 0 rej 0 625 s
+## radiators first smart_ out -12 dr 0 {}
+   v12  cost [60.8, 120.0, 120.0] lo [13.0, 11.0, 10.6] mean [10.8] underKh 382.4 loss [1.89, 3.0, 3.0] ratio None flow 34 dhw 99 trip 0 rej 0 57 s
+   head cost [66.3, 70.1, 69.8] lo [18.0, 18.0, 18.0] mean [18.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow 53 dhw 99 trip 0 rej 0 627 s
+## radiators/floor rated smart_ out -12 dr 0 {}
+   v12  cost [44.8, 46.9, 52.9] lo [18.0, 18.0, 18.0] mean [19.5, 18.7] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow 26 dhw 99 trip 0 rej 0 314 s
+   head cost [58.5, 48.6, 45.8] lo [18.3, 18.2, 18.0] mean [19.5, 19.0] underKh 0.0 loss [0.59, 0.55, 0.53] ratio None flow 32 dhw 99 trip 0 rej 0 645 s
+## radiators/floor first smart_ out -12 dr 0 {}
+   v12  cost [56.0, 120.0, 120.0] lo [15.3, 15.1, 16.1] mean [16.6, 18.3] underKh 129.0 loss [1.89, 3.0, 3.0] ratio None flow 37 dhw 99 trip 0 rej 0 120 s
+   head cost [77.4, 64.8, 61.7] lo [18.0, 18.0, 18.0] mean [18.4, 20.3] underKh 0.0 loss [1.0, 1.0, 1.0] ratio None flow 40 dhw 99 trip 0 rej 0 607 s
+== e
+## radiators/floor rated manual out -4 dr 0 {'days': 6}
+   v12  cost [22.3, 23.8, 23.9, 24.2, 23.9, 24.3] lo [18.0, 18.0, 18.0, 18.0, 18.0, 18.0] mean [19.4, 18.9] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 292 s
+   head cost [28.8, 23.5, 27.2, 25.5, 24.0, 23.1] lo [18.2, 17.7, 17.6, 17.6, 17.5, 17.5] mean [19.6, 19.1] underKh 3.1 loss [0.54, 0.52, 0.5] ratio 3.0 flow None dhw 99 trip 0 rej 0 602 s
+## radiators/floor rated manual out -4 dr 0 {'days': 6}
+   head cost [28.2, 20.5, 21.8, 22.7, 26.0, 25.2] lo [18.2, 17.1, 17.2, 17.5, 17.7, 17.8] mean [19.1, 18.5] underKh 8.6 loss [0.82, 0.83, 0.83] ratio 1.0 flow None dhw 99 trip 0 rej 0 572 s
+## radiators/radiators rated manual out -4 dr 0 {'days': 6}
+   head cost [34.8, 29.4, 27.9, 29.3, 29.5, 28.7] lo [18.6, 18.6, 18.6, 18.6, 18.6, 18.6] mean [20.1, 20.1] underKh 0.0 loss [1.01, 1.01, 1.01] ratio 1.0 flow None dhw 99 trip 0 rej 0 877 s
+## radiators/floor rated manual out -4 dr 0 {'days': 6}
+   head cost [29.1, 20.1, 24.7, 24.7, 25.3, 25.3] lo [18.2, 17.4, 17.6, 17.6, 17.6, 17.6] mean [19.2, 18.7] underKh 3.1 loss [0.47, 0.46, 0.44] ratio 1.82 flow None dhw 99 trip 0 rej 0 839 s
+== g0
+## radiators rated manual out -4 dr 0 {'days': 2, 'probe': 0}
+   v12  cost [25.0, 26.6] lo [18.0, 18.0] mean [19.4] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 72 s
+   head cost [28.8, 24.4] lo [18.3, 18.2] mean [19.5] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 213 s
+## radiators rated manual out -12 dr 0 {'days': 2, 'probe': 0}
+   v12  cost [54.1, 46.2] lo [18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 58 s
+   head cost [56.1, 51.1] lo [18.2, 18.3] mean [19.6] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 227 s
+## radiators/floor rated manual out -4 dr 0 {'days': 2, 'probe': 0}
+   v12  cost [22.3, 23.8] lo [18.0, 18.0] mean [19.5, 18.9] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 132 s
+   head cost [28.0, 26.8] lo [18.4, 18.2] mean [20.0, 19.5] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 241 s
+## floor/radiators rated manual out -4 dr 0 {'days': 2, 'probe': 0}
+   v12  cost [24.3, 24.4] lo [18.0, 18.0] mean [19.0, 19.6] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 109 s
+   head cost [26.9, 22.9] lo [18.1, 17.8] mean [18.7, 19.3] underKh 0.3 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 251 s
+## radiators rated manual out -4 dr 0 {'loss': 0.3, 'days': 2, 'probe': 0}
+   v12  cost [60.3, 58.7] lo [18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 104 s
+   head cost [64.2, 61.0] lo [18.1, 18.2] mean [19.5] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 148 s
+## radiators/radiators rated manual out -4 dr 0 {'kw': 3, 'loss': 0.2, 'days': 2, 'probe': 0}
+   v12  cost [35.8, 37.6] lo [18.0, 18.0] mean [19.2, 19.2] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 160 s
+   head cost [40.8, 39.6] lo [18.2, 18.2] mean [19.4, 19.4] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 175 s
+== g1
+## radiators rated manual out -4 dr 0 {'days': 2, 'probe': 0, 'loss0': 0.81}
+   head cost [22.7, 25.6] lo [17.7, 18.0] mean [18.9] underKh 0.4 loss [0.81, 0.81] ratio 1.0 flow None dhw 99 trip 0 rej 0 182 s
+## radiators rated manual out -12 dr 0 {'days': 2, 'probe': 0, 'loss0': 0.81}
+   head cost [46.1, 56.0] lo [17.7, 17.9] mean [19.0] underKh 0.5 loss [0.81, 0.81] ratio 1.0 flow None dhw 99 trip 0 rej 0 162 s
+## radiators/floor rated manual out -4 dr 0 {'days': 2, 'probe': 0, 'loss0': 0.42}
+   head cost [18.6, 23.4] lo [17.0, 17.9] mean [19.1, 18.6] underKh 2.7 loss [0.42, 0.42] ratio 3.0 flow None dhw 99 trip 0 rej 0 253 s
+## floor/radiators rated manual out -4 dr 0 {'days': 2, 'probe': 0, 'loss0': 1.72}
+   head cost [31.0, 23.9] lo [18.6, 18.6] mean [19.3, 20.0] underKh 0.0 loss [1.72, 1.72] ratio 0.3 flow None dhw 99 trip 0 rej 0 313 s
+## radiators rated manual out -4 dr 0 {'loss': 0.3, 'days': 2, 'probe': 0, 'loss0': 0.74}
+   head cost [50.0, 63.4] lo [17.3, 17.3] mean [18.1] underKh 7.4 loss [0.74, 0.74] ratio 1.0 flow None dhw 99 trip 0 rej 0 218 s
+## radiators/radiators rated manual out -4 dr 0 {'kw': 3, 'loss': 0.2, 'days': 2, 'probe': 0, 'loss0': 0.84}
+   head cost [35.6, 37.4] lo [17.6, 17.7] mean [18.7, 18.8] underKh 1.9 loss [0.84, 0.84] ratio 1.0 flow None dhw 99 trip 0 rej 0 246 s
+== h
+## radiators/floor rated manual out -4 dr 0 {'days': 4}
+   head cost [31.1, 27.8, 26.9, 27.9] lo [18.4, 18.3, 18.3, 18.3] mean [20.2, 19.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 605 s
+## radiators/floor rated manual out -4 dr 0 {'days': 4}
+   head cost [32.1, 30.4, 31.5, 31.4] lo [18.5, 18.6, 18.6, 18.7] mean [20.4, 19.8] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.69 flow None dhw 99 trip 0 rej 0 602 s
+## radiators/floor rated manual out -4 dr 0 {'days': 4}
+   head cost [30.4, 24.5, 24.2, 24.9] lo [18.3, 17.9, 17.7, 17.7] mean [19.6, 19.1] underKh 0.6 loss [1.0, 1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 356 s
+## floor/radiators rated manual out -4 dr 0 {'days': 4}
+   head cost [27.7, 28.9, 28.5, 27.3] lo [18.2, 18.6, 18.7, 18.8] mean [19.5, 20.1] underKh 0.0 loss [1.7, 1.78, 1.81] ratio 0.33 flow None dhw 99 trip 0 rej 0 364 s
+## radiators/floor rated manual out 4 dr 0 {'days': 4}
+   head cost [10.6, 11.6, 11.6, 11.8] lo [18.4, 18.1, 18.1, 18.1] mean [19.7, 19.4] underKh 0.0 loss [0.63, 0.61, 0.6] ratio 2.75 flow None dhw 99 trip 0 rej 0 202 s
+## radiators/floor rated manual out -4 dr 0 {'days': 4, 'leak': 0.6}
+   head cost [27.7, 19.3, 20.3, 20.4] lo [20.0, 19.7, 19.7, 19.8] mean [20.7, 20.3] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.12 flow None dhw 99 trip 0 rej 0 262 s
+== hv
+## floor/radiators rated manual out -4 dr 0 {'days': 4}
+   v12  cost [24.3, 24.4, 24.9, 23.7] lo [18.0, 18.0, 18.0, 18.0] mean [19.0, 19.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 261 s
+## radiators/floor rated manual out 4 dr 0 {'days': 4}
+   v12  cost [9.5, 10.4, 11.0, 11.0] lo [18.3, 18.1, 18.0, 18.0] mean [19.5, 19.2] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 164 s
+## radiators/floor rated manual out -4 dr 0 {'days': 4, 'leak': 0.6}
+   v12  cost [13.2, 12.3, 12.0, 11.8] lo [18.7, 18.6, 18.4, 18.3] mean [19.7, 19.5] underKh 0.0 loss [0.79, 0.7, 0.65] ratio 0.92 flow None dhw 99 trip 0 rej 0 192 s
+== m
+## radiators rated manual out 4 dr 0 {'days': 2}
+   v12  cost [11.4, 11.2] lo [18.2, 18.3] mean [19.6] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 66 s
+   head cost [14.7, 12.7] lo [18.7, 18.8] mean [19.9] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 97 s
+## radiators first manual out 4 dr 0 {'days': 2}
+   v12  cost [13.3, 24.9] lo [18.0, 18.8] mean [19.1] underKh 0.0 loss [1.89, 3.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 53 s
+   head cost [14.5, 15.1] lo [18.5, 18.3] mean [18.8] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 85 s
+## floor rated manual out 4 dr 0 {'days': 2}
+   v12  cost [10.3, 10.8] lo [18.8, 18.8] mean [19.2] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 38 s
+   head cost [10.4, 10.8] lo [18.8, 18.8] mean [19.2] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 39 s
+## floor first manual out 4 dr 0 {'days': 2}
+   v12  cost [10.3, 11.5] lo [18.7, 18.6] mean [19.0] underKh 0.0 loss [1.11, 1.21] ratio 1.0 flow None dhw 99 trip 0 rej 0 40 s
+   head cost [10.1, 11.7] lo [18.8, 18.8] mean [19.1] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 40 s
+## radiators rated manual out -4 dr 9 {'days': 2}
+   v12  cost [14.5, 18.6] lo [18.0, 18.4] mean [19.7] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 48 s
+   head cost [18.1, 19.9] lo [18.1, 19.0] mean [20.1] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 80 s
+## radiators first manual out -4 dr 9 {'days': 2}
+   v12  cost [16.4, 34.5] lo [17.7, 18.7] mean [19.0] underKh 1.2 loss [1.89, 3.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 53 s
+   head cost [17.2, 23.4] lo [18.0, 18.6] mean [19.0] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 72 s
+## floor rated manual out -4 dr 9 {'days': 2}
+   v12  cost [11.4, 18.3] lo [18.3, 18.8] mean [19.1] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 35 s
+   head cost [11.6, 19.8] lo [18.3, 18.8] mean [19.1] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 35 s
+## floor first manual out -4 dr 9 {'days': 2}
+   v12  cost [11.3, 22.0] lo [18.2, 18.6] mean [18.9] underKh 0.0 loss [1.13, 1.21] ratio 1.0 flow None dhw 99 trip 0 rej 0 31 s
+   head cost [12.0, 20.8] lo [18.3, 18.7] mean [19.0] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 32 s
+## radiators rated manual out -8 dr 0 {'days': 2, 'dhw': 1}
+   v12  cost [43.2, 41.5] lo [18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 41.7 trip 0 rej 0 52 s
+   head cost [51.7, 44.9] lo [18.9, 18.8] mean [19.9] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 41.7 trip 0 rej 0 75 s
+## radiators first manual out -8 dr 0 {'days': 2, 'dhw': 1}
+   v12  cost [46.1, 65.8] lo [17.3, 17.9] mean [18.4] underKh 5.1 loss [1.43, 1.98] ratio 1.0 flow None dhw 41.7 trip 0 rej 0 51 s
+   head cost [51.1, 53.4] lo [18.0, 18.0] mean [18.6] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 41.7 trip 0 rej 0 108 s
+## radiators/floor first manual out -8 dr 0 {'days': 2, 'dhw': 1}
+   v12  cost [42.1, 57.1] lo [16.7, 17.2] mean [17.6, 19.2] underKh 25.0 loss [1.43, 2.07] ratio 0.71 flow None dhw 41.7 trip 0 rej 0 70 s
+   head cost [55.0, 51.8] lo [18.0, 18.0] mean [18.4, 20.1] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow None dhw 41.7 trip 0 rej 0 123 s
+## radiators rated smart_ out -4 dr 0 {'days': 2}
+   v12  cost [24.4, 25.9] lo [18.0, 18.0] mean [19.3] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow 24 dhw 99 trip 0 rej 0 98 s
+   head cost [32.2, 23.6] lo [18.7, 18.7] mean [20.7] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow 47 dhw 99 trip 0 rej 0 143 s
+## radiators first smart_ out -4 dr 0 {'days': 2}
+   v12  cost [30.7, 110.5] lo [14.7, 13.1] mean [13.6] underKh 139.9 loss [1.89, 3.0] ratio 1.0 flow 29 dhw 99 trip 0 rej 0 85 s
+   head cost [31.8, 33.8] lo [18.1, 18.0] mean [18.6] underKh 0.0 loss [1.0, 1.0] ratio 1.0 flow 47 dhw 99 trip 0 rej 0 190 s
+== u
+## radiators first manual out -4 dr 0 {'days': 5, 'loss0': 3.0}
+   head cost [76.0, 45.7, 39.7, 41.1, 38.5] lo [20.0, 19.7, 19.0, 18.8, 18.6] mean [19.1] underKh 0.0 loss [1.35, 1.26, 1.19] ratio 1.0 flow None dhw 99 trip 0 rej 0 582 s
+## radiators/floor first manual out -4 dr 0 {'days': 5, 'loss0': 3.0}
+   head cost [105.9, 45.7, 26.9, 31.5, 27.7] lo [19.0, 19.2, 18.6, 18.3, 18.1] mean [18.6, 20.1] underKh 0.0 loss [1.23, 1.12, 1.04] ratio 0.91 flow None dhw 99 trip 0 rej 0 558 s
+## radiators first manual out -4 dr 0 {'days': 5, 'loss0': 1.0}
+   head cost [32.0, 33.6, 33.2, 34.2, 34.2] lo [18.1, 18.0, 18.0, 18.0, 18.1] mean [18.6] underKh 0.0 loss [1.0, 1.0, 1.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 540 s
+== uv
+## radiators first manual out -4 dr 0 {'days': 2, 'loss0': 3.0}
+   v12  cost [65.6, 58.6] lo [19.9, 20.2] mean [20.3] underKh 0.0 loss [3.0, 3.0] ratio 1.0 flow None dhw 99 trip 0 rej 0 67 s
+## radiators/floor first manual out -4 dr 0 {'days': 2, 'loss0': 3.0}
+   v12  cost [64.2, 40.3] lo [18.9, 18.9] mean [19.2, 20.7] underKh 0.0 loss [3.0, 3.0] ratio 0.49 flow None dhw 99 trip 0 rej 0 163 s
+== settle.py
+head one radiators rated {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one radiators rated {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 0.89, 1.0), (3, 0.85, 1.0), (5, 0.84, 1.0), (10, 0.83, 1.0), (20, 0.81, 1.0)]
+head one radiators first {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one radiators first {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one fan_convectors rated {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one fan_convectors rated {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 0.94, 1.0), (3, 0.91, 1.0), (5, 0.91, 1.0), (10, 0.9, 1.0), (20, 0.89, 1.0)]
+head one fan_convectors first {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one fan_convectors first {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one floor rated {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one floor rated {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 0.99, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one floor first {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one floor first {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one radiators+floor rated {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 0.98, 1.0), (3, 0.97, 1.0), (5, 0.96, 1.0), (10, 0.94, 1.0), (20, 0.92, 1.0)]
+head one radiators+floor rated {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 0.91, 1.0), (3, 0.94, 1.0), (5, 0.95, 1.0), (10, 0.96, 1.0), (20, 0.96, 1.0)]
+head one radiators+floor first {'kw': 5, 'loss': 0.15, 'probe': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head one radiators+floor first {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head noise radiators rated {'kw': 5, 'loss': 0.15, 'step': 0.5, 'tank': 500} day,loss,ratio: [(1, 1.01, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0)]
+head noise radiators rated {'kw': 5, 'loss': 0.15, 'step': 1.0, 'tank': 500} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0)]
+head noise radiators rated {'kw': 5, 'loss': 0.15, 'step': 1.0, 'tank': 1000} day,loss,ratio: [(1, 1.01, 1.0), (3, 1.02, 1.0), (5, 1.02, 1.0), (10, 1.02, 1.0)]
+head noise radiators rated {'kw': 5, 'loss': 0.15, 'step': 0.5, 'tank': 1000} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0)]
+head noise radiators rated {'kw': 5, 'loss': 0.15, 'step': 0.5, 'tank': 35} day,loss,ratio: [(1, 0.92, 1.0), (3, 0.89, 1.0), (5, 0.88, 1.0), (10, 0.87, 1.0)]
+head noise radiators first {'kw': 5, 'loss': 0.15, 'step': 0.5, 'tank': 500} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.01, 1.0), (5, 1.01, 1.0), (10, 1.01, 1.0)]
+head noise radiators first {'kw': 5, 'loss': 0.15, 'step': 1.0, 'tank': 500} day,loss,ratio: [(1, 1.01, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0)]
+head noise radiators first {'kw': 5, 'loss': 0.15, 'step': 1.0, 'tank': 1000} day,loss,ratio: [(1, 0.96, 1.0), (3, 0.96, 1.0), (5, 0.95, 1.0), (10, 0.94, 1.0)]
+head noise radiators first {'kw': 5, 'loss': 0.15, 'step': 0.5, 'tank': 1000} day,loss,ratio: [(1, 0.99, 1.0), (3, 0.99, 1.0), (5, 0.99, 1.0), (10, 0.99, 1.0)]
+head noise radiators first {'kw': 5, 'loss': 0.15, 'step': 0.5, 'tank': 35} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0)]
+head noprobe radiators rated {'kw': 5, 'loss': 0.15, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.89, 1.0), (3, 0.85, 1.0), (5, 0.84, 1.0), (10, 0.83, 1.0), (20, 0.81, 1.0)]
+head noprobe radiators rated {'kw': 3, 'loss': 0.2, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.9, 1.0), (3, 0.86, 1.0), (5, 0.86, 1.0), (10, 0.85, 1.0), (20, 0.84, 1.0)]
+head noprobe radiators rated {'kw': 5, 'loss': 0.3, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.9, 1.0), (3, 0.86, 1.0), (5, 0.84, 1.0), (10, 0.79, 1.0), (20, 0.74, 1.0)]
+head noprobe radiators rated {'kw': 8, 'loss': 0.1, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.91, 1.0), (3, 0.87, 1.0), (5, 0.87, 1.0), (10, 0.85, 1.0), (20, 0.83, 1.0)]
+head noprobe fan_convectors rated {'kw': 5, 'loss': 0.15, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.94, 1.0), (3, 0.91, 1.0), (5, 0.91, 1.0), (10, 0.9, 1.0), (20, 0.89, 1.0)]
+head noprobe fan_convectors rated {'kw': 3, 'loss': 0.2, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.97, 1.0), (3, 0.96, 1.0), (5, 0.95, 1.0), (10, 0.95, 1.0), (20, 0.94, 1.0)]
+head noprobe fan_convectors rated {'kw': 5, 'loss': 0.3, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.97, 1.0), (3, 0.94, 1.0), (5, 0.92, 1.0), (10, 0.86, 1.0), (20, 0.82, 1.0)]
+head noprobe fan_convectors rated {'kw': 8, 'loss': 0.1, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.95, 1.0), (3, 0.91, 1.0), (5, 0.9, 1.0), (10, 0.89, 1.0), (20, 0.86, 1.0)]
+head noprobe floor rated {'kw': 5, 'loss': 0.15, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.99, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head noprobe floor rated {'kw': 3, 'loss': 0.2, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head noprobe floor rated {'kw': 5, 'loss': 0.3, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 1.0, 1.0), (3, 1.0, 1.0), (5, 1.0, 1.0), (10, 1.0, 1.0), (20, 1.0, 1.0)]
+head noprobe floor rated {'kw': 8, 'loss': 0.1, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.97, 1.0), (3, 0.99, 1.0), (5, 0.99, 1.0), (10, 0.99, 1.0), (20, 0.99, 1.0)]
+head noprobe radiators/floor rated {'kw': 5, 'loss': 0.15, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.66, 1.64), (3, 0.54, 2.98), (5, 0.52, 3.0), (10, 0.47, 3.0), (20, 0.42, 3.0)]
+head noprobe radiators/floor rated {'kw': 3, 'loss': 0.2, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.64, 1.63), (3, 0.47, 3.0), (5, 0.45, 3.0), (10, 0.41, 3.0), (20, 0.37, 3.0)]
+head noprobe radiators/floor rated {'kw': 5, 'loss': 0.3, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.65, 1.66), (3, 0.5, 3.0), (5, 0.48, 3.0), (10, 0.43, 3.0), (20, 0.36, 3.0)]
+head noprobe radiators/floor rated {'kw': 8, 'loss': 0.1, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.68, 1.63), (3, 0.59, 2.79), (5, 0.59, 2.93), (10, 0.58, 2.99), (20, 0.56, 3.0)]
+head noprobe radiators/radiators rated {'kw': 5, 'loss': 0.15, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.89, 0.94), (3, 0.84, 0.95), (5, 0.84, 0.91), (10, 0.83, 0.92), (20, 0.8, 0.95)]
+head noprobe radiators/radiators rated {'kw': 3, 'loss': 0.2, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.89, 0.97), (3, 0.86, 1.01), (5, 0.85, 0.99), (10, 0.85, 0.99), (20, 0.84, 1.0)]
+head noprobe radiators/radiators rated {'kw': 5, 'loss': 0.3, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.9, 0.97), (3, 0.85, 1.02), (5, 0.83, 0.97), (10, 0.78, 0.94), (20, 0.74, 0.95)]
+head noprobe radiators/radiators rated {'kw': 8, 'loss': 0.1, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 0.9, 0.95), (3, 0.86, 0.91), (5, 0.85, 0.86), (10, 0.84, 0.85), (20, 0.81, 0.82)]
+head noprobe floor/radiators rated {'kw': 5, 'loss': 0.15, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 1.37, 0.61), (3, 1.68, 0.33), (5, 1.71, 0.3), (10, 1.72, 0.3), (20, 1.72, 0.3)]
+head noprobe floor/radiators rated {'kw': 3, 'loss': 0.2, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 1.35, 0.59), (3, 1.61, 0.31), (5, 1.63, 0.3), (10, 1.64, 0.3), (20, 1.64, 0.3)]
+head noprobe floor/radiators rated {'kw': 5, 'loss': 0.3, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 1.38, 0.6), (3, 1.61, 0.31), (5, 1.63, 0.3), (10, 1.64, 0.3), (20, 1.64, 0.3)]
+head noprobe floor/radiators rated {'kw': 8, 'loss': 0.1, 'probe': 0, 'low': 1} day,loss,ratio: [(1, 1.34, 0.65), (3, 1.69, 0.37), (5, 1.74, 0.33), (10, 1.75, 0.33), (20, 1.75, 0.32)]
+head noprobe radiators 2 {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 0.91, 1.0), (3, 0.88, 1.0), (5, 0.88, 1.0), (10, 0.88, 1.0), (20, 0.88, 1.0)]
+head noprobe radiators 4 {'kw': 5, 'loss': 0.15, 'probe': 0} day,loss,ratio: [(1, 0.89, 1.0), (3, 0.86, 1.0), (5, 0.86, 1.0), (10, 0.85, 1.0), (20, 0.85, 1.0)]
