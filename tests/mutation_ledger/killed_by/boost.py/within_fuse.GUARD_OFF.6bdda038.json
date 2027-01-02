@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:within_fuse GUARD_OFF 6bdda038",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if row.get(\"dhw_power\"):",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

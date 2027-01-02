@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:age_limit_for BOOLOP 72572cc8",
+  "killed_by": "tests/features_plan.py",
+  "old": "    on_change = key in HELPER_WRITTEN_KEYS and entity_id.split(\".\")[0] in HELPER_DOMAINS or not source_polls(owner, entity_id, state)",
+  "reason": "BOOLOP (`on_change = key in HELPER_WRITTEN_KEYS or entity_id.split(\".\")[0] in HELPER_DOMAINS or not source_polls(owner, entity_id, state)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

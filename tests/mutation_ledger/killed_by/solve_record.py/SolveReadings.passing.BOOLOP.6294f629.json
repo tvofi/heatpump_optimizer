@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:SolveReadings.passing BOOLOP 6294f629",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return bool(np.any(now != always)) or (self.outside_kw is not None and self.outside_kw < p_max) or any(",
+  "reason": "BOOLOP (`return bool(np.any(now != always)) or (self.outside_kw is not None or self.outside_kw < p_max) or any(`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

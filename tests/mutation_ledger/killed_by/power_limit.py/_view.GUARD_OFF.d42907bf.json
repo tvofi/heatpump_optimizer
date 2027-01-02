@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:_view GUARD_OFF d42907bf",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if held_kw is None:",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:relieved CMP_BOUND 3b105baa",
+  "killed_by": "tests/features_plan.py",
+  "old": "    gives = np.flatnonzero((lifted[last:] > held[last:]) & (lifted[last:] >= lowest_kw(params) - LEVEL_SLACK_KW))  # not under a full fuse",
+  "reason": "CMP_BOUND (`gives = np.flatnonzero((lifted[last:] >= held[last:]) & (lifted[last:] >= lowest_kw(params) - LEVEL_SLACK_KW))  # not under a full fuse`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

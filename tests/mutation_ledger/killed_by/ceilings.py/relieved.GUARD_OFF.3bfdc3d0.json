@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:relieved GUARD_OFF 3bfdc3d0",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if relief.tank and params.dhw_enabled and not limits.dhw_blocked:",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

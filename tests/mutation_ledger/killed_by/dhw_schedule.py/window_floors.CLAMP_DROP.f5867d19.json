@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:window_floors CLAMP_DROP f5867d19",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return inside, before, np.where(inside, tap_c, min(store.store_temp_for_tap(params.dhw_idle_min_temp), tap_c)).astype(float)",
+  "reason": "CLAMP_DROP (`return inside, before, np.where(inside, tap_c, (store.store_temp_for_tap(params.dhw_idle_min_temp))).astype(float)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

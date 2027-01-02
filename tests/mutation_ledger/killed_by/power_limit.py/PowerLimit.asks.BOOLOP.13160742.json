@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:PowerLimit.asks BOOLOP 13160742",
+  "killed_by": "tests/features_plan.py",
+  "old": "        self._lows = [(t, low) for t, low in self._lows if at - t < memory_s and low < kw] + ([] if said is None else [(at, said)])",
+  "reason": "BOOLOP (`self._lows = [(t, low) for t, low in self._lows if at - t < memory_s or low < kw] + ([] if said is None else [(at, said)])`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}
