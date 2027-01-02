@@ -1,0 +1,32 @@
+## crash
+RESULT stop before the hand-back, economy down 10 | held 3 | start ('off', [], [('sel', 'Heating + DHW'), ('num', 35)]) | +30 ('off', [], []) | +90 ('economy', ['number.dhw', 'number.flow', 'select.mode']) chosen economy err []
+RESULT stop before the hand-back, economy down 90 | held 3 | start ('economy', ['number.dhw', 'number.flow', 'switch.hp'], [('sel', 'Heating + DHW'), ('num', 35), ('num', 40), ('num', 25), ('swi', 'turn_off')]) | +30 ('economy', ['number.dhw', 'number.flow', 'switch.hp'], [('swi', 'turn_off')]) | +90 ('economy', ['number.dhw', 'number.flow', 'select.mode']) chosen economy err []
+RESULT stop before the hand-back, comfort down 10 | held 3 | start ('off', [], [('num', 35)]) | +30 ('off', [], []) | +90 ('comfort', ['number.dhw', 'number.flow', 'select.mode']) chosen comfort err []
+RESULT stop before the hand-back, comfort down 90 | held 3 | start ('comfort', [], [('num', 35), ('swi', 'turn_on')]) | +30 ('comfort', [], [('swi', 'turn_on')]) | +90 ('comfort', []) chosen comfort err []
+RESULT stop before the hand-back, boost down 10 | held 3 | start ('off', [], [('num', 35)]) | +30 ('off', [], []) | +90 ('boost', ['number.dhw', 'number.flow', 'select.mode']) chosen boost err []
+RESULT stop before the hand-back, boost down 90 | held 3 | start ('boost', ['number.flow'], [('num', 35), ('num', 55), ('swi', 'turn_on')]) | +30 ('boost', ['number.flow'], [('swi', 'turn_on')]) | +90 ('boost', ['number.flow']) chosen boost err []
+## crash0
+RESULT no pause, comfort held ['number.dhw', 'number.flow', 'select.mode'] | start (['number.dhw', 'number.flow', 'select.mode'], [('swi', 'turn_on')]) | +30 (['number.dhw', 'number.flow', 'select.mode'], [('swi', 'turn_on')]) | +90 ['number.dhw', 'number.flow', 'select.mode'] {'switch.hp': 'on', 'select.mode': 'Heating + DHW', 'number.dhw': '55', 'number.flow': '35'}
+RESULT no pause, boost held ['number.dhw', 'number.flow', 'select.mode'] | start (['number.dhw', 'number.flow', 'select.mode'], [('swi', 'turn_on')]) | +30 (['number.dhw', 'number.flow', 'select.mode'], [('swi', 'turn_on')]) | +90 ['number.dhw', 'number.flow', 'select.mode'] {'switch.hp': 'on', 'select.mode': 'Heating + DHW', 'number.dhw': '55', 'number.flow': '55'}
+RESULT no pause, economy held ['number.dhw', 'number.flow', 'select.mode'] | start (['number.dhw', 'number.flow', 'select.mode', 'switch.hp'], [('num', 25), ('swi', 'turn_off')]) | +30 (['number.dhw', 'number.flow', 'select.mode', 'switch.hp'], [('swi', 'turn_off')]) | +90 ['number.dhw', 'number.flow', 'select.mode'] {'switch.hp': 'on', 'select.mode': 'DHW (Hot Water)', 'number.dhw': '55', 'number.flow': '25'}
+## surface
+RESULT before {'force': 'economy', 'chosen': 'economy', 'thermostat': 'heat', 'action': 'heating', 'preset': 'economy', 'switch': True}
+RESULT in the pause {'force': 'off', 'chosen': 'economy', 'thermostat': 'heat', 'action': 'idle', 'preset': 'economy', 'switch': True} economy off
+RESULT Optimizer Active turned on in it {'force': 'off', 'chosen': 'economy', 'thermostat': 'heat', 'action': 'idle', 'preset': 'economy', 'switch': True}
+RESULT thermostat turned on in it {'force': 'off', 'chosen': 'auto', 'thermostat': 'auto', 'action': 'idle', 'preset': 'auto', 'switch': True}
+## offon
+RESULT switch.turn_on by the note: keeps the mode chosen | half an hour after the end: {'force': 'off', 'chosen': 'off', 'thermostat': 'off', 'action': 'off', 'preset': None, 'switch': False} holds []
+RESULT today's rule: Auto from Off | half an hour after the end: {'force': 'auto', 'chosen': 'auto', 'thermostat': 'auto', 'action': 'idle', 'preset': 'auto', 'switch': True} holds ['number.dhw', 'number.flow', 'switch.hp']
+## gone
+RESULT away at the press number.flow held ['number.dhw', 'number.flow', 'select.mode', 'switch.hp'] left ['number.flow'] | minutes after its answer 23 now 35
+RESULT away at the press select.mode held ['number.dhw', 'number.flow', 'select.mode', 'switch.hp'] left ['select.mode'] | minutes after its answer 0 now Heating + DHW
+RESULT away at the press switch.hp held ['number.dhw', 'number.flow', 'select.mode', 'switch.hp'] left ['switch.hp'] | minutes after its answer 23 now on
+## line
+RESULT one zone, minimum 19 auto | floor in force 19.0 | block ends at 17.8 | solve min 19.0 night offset 0.5 | asked inside the pause 19.0
+RESULT one zone, minimum 19 economy | floor in force 19.0 | block ends at 17.8 | solve min 17.5 night offset 0.5 | asked inside the pause 19.0
+RESULT minimum 14 auto | floor in force 14.0 | block ends at 15.3 | solve min 14.0 night offset 0.5 | asked inside the pause 14.0
+RESULT minimum 14 economy | floor in force 14.0 | block ends at 15.3 | solve min 14.0 night offset 0.5 | asked inside the pause 14.0
+RESULT night lower by 2 auto | floor in force 19.0 | block ends at 17.8 | solve min 19.0 night offset 2.0 | asked inside the pause 19.0
+RESULT night lower by 2 economy | floor in force 19.0 | block ends at 17.8 | solve min 17.5 night offset 2.0 | asked inside the pause 19.0
+RESULT away at 12 auto | floor in force 12.0 | block ends at 15.3 | solve min 12.0 night offset 0.5 | asked inside the pause 12.0
+RESULT away at 12 economy | floor in force 12.0 | block ends at 15.3 | solve min 12.0 night offset 0.5 | asked inside the pause 12.0
