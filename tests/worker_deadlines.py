@@ -327,7 +327,7 @@ def _slow_cycles(coord, mod, outcomes, minutes=30, seconds=1500.0):
                 asked.append(budget)
                 cause = {"kill": mod.worker_pipe.SolveDeadline("slow"), "stall": mod.ProcessWorkerTimeout("stalled")}.get(outcome)
                 if cause is not None:
-                    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+                    mod._raise_update_failed("process_worker_timeout", cause, minutes="30")
                 if outcome == "raise":
                     raise ValueError("solver")
                 spent = full if budget is None else budget
