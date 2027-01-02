@@ -17158,6 +17158,19 @@ async def _mp_nights():
         h.say("price_feed_stale")
         await h.cycle(0.1)
         out["reader"] = [*first, await h.ask(until=end, reader="a"), await h.ask(until=end, reader="b"), await h.ask(until=end), await h.ask(until=end)]
+        day = _MpTd(days=1)
+        h = await home("mp_night_missed").start()  # told in the night, off over two mornings; what the day told itself stays out
+        out["missed"] = [await h.ask(since=_MP_T0 - day, until=end - day, reader="a")]
+        h.say("price_feed_stale")
+        out["missed"].append(await h.cycle(0.5))
+        h.say("freq_watchdog")
+        out["missed"].append(await h.cycle(11.0))
+        h.pass_by(50.0)
+        await h.start()
+        h.say("price_feed_stale"), h.say("freq_watchdog")
+        await h.cycle(0.1)
+        span = {"since": _MP_T0 + 2 * day, "until": end + 2 * day}
+        out["missed"] += [await h.ask(**span), await h.ask(**span, reader="new"), await h.ask(**span, reader="a"), await h.ask(**span, reader="a")]
         h = await home("mp_night_plain").start()
         h.say("price_feed_stale")
         await h.cycle(0.5)
@@ -17285,6 +17298,8 @@ R.check("a stale sensor that reads unavailable after the restart is the same tro
 R.check("each reader gets a message once, over a restart too; who names no reader gets it every time and takes nothing",
         _mp_night["reader"] == [[], ["price_feed_stale"], [], ["price_feed_stale"], ["price_feed_stale"], ["price_feed_stale"]]
         and _mp_night["plain"] == [[], []], f"{_mp_night['reader']} {_mp_night['plain']}")
+R.check("a reader that missed a night is given that night too, and not what was told by day (live review, M7)",
+        _mp_night["missed"] == [[], ["price_feed_stale"], ["freq_watchdog"], [], [], ["price_feed_stale"], []], f"{_mp_night['missed']}")
 _mp_wait = _mp_aio.run(_mp_steady())
 R.check("a read that fails every other cycle is no message (live review of b5d3054f28, M3)", _mp_wait["flap"] == [], f"{_mp_wait['flap']}")
 R.check("what only asks for a look is told once it has stood an hour, what is new then one message a group; the urgent at once",

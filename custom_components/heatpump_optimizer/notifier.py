@@ -29,6 +29,7 @@ its state, in the same store.
 """
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable, Container, Coroutine, Iterable, Mapping
 from datetime import datetime, timedelta
@@ -415,9 +416,17 @@ class Outbox:
         wait = messages.again_after(oid, told.times)
         return wait is not None and told.at is not None and not timedelta(0) <= now - told.at < wait
 
-    def held_back(self, since: datetime, until: datetime, groups: Container[str] | None) -> list[str]:
-        """The ids told from ``since`` to ``until`` that have not ended and were not urgent: what quiet hours held back."""
-        return [oid for oid, told in self.told.items() if told.at is not None and since <= told.at < until
+    def held_back(
+        self, since: datetime, until: datetime, groups: Container[str] | None, answered: datetime | None = None,
+    ) -> list[str]:
+        """The ids told from ``since`` to ``until`` that have not ended and were not urgent: what quiet hours held back.
+
+        To a reader ``answered`` before, what came after that answer: in this span, or at the same hours of a day it missed.
+        """
+        def asked(at: datetime) -> bool:
+            missed = max(0, math.ceil((since - at) / timedelta(days=1)))
+            return at + timedelta(days=missed) < until and (missed == 0 if answered is None else at >= answered)
+        return [oid for oid, told in self.told.items() if told.at is not None and asked(told.at)
                 and (row := messages.row_of(oid)).urgency != "act_now" and (groups is None or row.group in groups)]
 
     def owe(self, oid: str) -> None:
@@ -607,7 +616,7 @@ class Notifier:
         nor had the time to (``SETTLE_S``), is told when it is.
         """
         standing = self._standing()
-        held = self._outbox.held_back(max(since, self._read.get(reader or "", since)), until, groups)
+        held = self._outbox.held_back(since, until, groups, self._read.get(reader or ""))
         if reader:
             self._read[reader] = until
             for oid in held:

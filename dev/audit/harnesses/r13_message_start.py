@@ -59,7 +59,7 @@ def quiet(start):
     return [t.strftime("%H:%M:%S") for t in at] or ["00:00:00", "00:00:00"]
 
 
-def prepare(root, port, seeded, start):
+def prepare(root, port, seeded, start, phone):
     """The home's files: its configuration, the blueprint and one automation from it, the integration and its entry."""
     from homeassistant import config_entries as ce
 
@@ -67,7 +67,7 @@ def prepare(root, port, seeded, start):
     own = {"price_source": "entity", "price_entity": "sensor.ci_prices", "min_temperature": 20.0, "heat_pump_power_entity": None, "dhw_temp_entity": None}
     write(root / "configuration.yaml", CONFIG.format(port=port))
     write(root / "automations.yaml", [{"id": "a", "alias": "a", "use_blueprint": {"path": "hpo/n.yaml", "input": {
-        "notify_entity": "notify.x", "quiet_start": quiet(start)[0], "quiet_end": quiet(start)[1]}}}])
+        "notify_entity": "notify.x", "quiet_start": quiet(start)[0], "quiet_end": quiet(start)[1], "phone_action": phone}}}])
     (root / "blueprints/automation/hpo").mkdir(parents=True)
     write(root / "blueprints/automation/hpo/n.yaml",
           (REPO / "blueprints/automation/notifications.yaml").read_text().replace('delay: "00:15:00"', 'delay: "00:00:05"'))
@@ -99,7 +99,7 @@ def prices():
 async def run(given, root):
     nightly, seeded = seed()
     entry_id, phone, titles = seeded["entry_id"], [], []
-    prepare(root, given.port, seeded, given.start)
+    prepare(root, given.port, seeded, given.start, given.phone)
     ago = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=30)).isoformat()
     store(root, entry_id, {"freq_watchdog": {"key": "up", "at": ago, "times": 1}} if given.start == "missed" else {})
     sys.path.insert(0, str(root))
@@ -139,7 +139,7 @@ async def run(given, root):
     async def send(call):
         phone.append(call.data["message"])
         titles.append(call.data["title"])
-    hass.services.async_register("notify", "send_message", send)
+    hass.services.async_register("notify", "mobile_app_ok" if given.phone else "send_message", send)
     await asyncio.sleep(12)  # the first solve runs in the background
     if given.start == "stopped":
         hass.bus.async_listen_once(const.EVENT_HOMEASSISTANT_START, core.callback(lambda _e: hass.set_state(core.CoreState.stopping)))
@@ -185,6 +185,7 @@ def main():
     ask.add_argument("start", choices=("normal", "reload", "stopped", "night", "missed"))
     ask.add_argument("--early", action="store_true")
     ask.add_argument("--nightly", action="store_true")
+    ask.add_argument("--phone", default="", choices=("", "mobile_app_ok", " notify.mobile_app_ok"), help="the text in the blueprint's phone action")
     ask.add_argument("--dir", type=Path)
     ask.add_argument("--port", type=int, default=18231)
     given = ask.parse_args()

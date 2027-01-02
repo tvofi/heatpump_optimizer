@@ -183,7 +183,7 @@ until `until` (now, if left out), still applies and did not need you at once.
 Limit it with `groups` and `entry_id`. An automation that keeps quiet hours asks
 it in the morning, so what was held back is sent then, and nothing that has
 ended. Name a `reader`, such as the automation, and it is given each message
-once. After a restart some checks need time to find again what stood before it,
+once, with what it missed in the same hours of earlier days. After a restart some checks need time to find again what stood before it,
 up to three hours: a message the reader asks for before that is sent as a new
 one when it is found.
 
