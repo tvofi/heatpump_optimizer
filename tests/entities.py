@@ -48515,7 +48515,12 @@ R.check(
 # that seam is closed in price_model and pinned by tests/features.py.
 # D7-s2-61 emptied it: the two coordinator power reads now parse through
 # inputs.state_power_kw, so their float() is inputs.py's.
-_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {}
+_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {
+    ("modbus_prefill.py", "_in_role_unit", "finite_float(raw)"): (
+        "state_power_kw",
+        "checks finiteness and avoids reformatting unchanged raw text; power and temperature conversions run through inputs.state_power_kw and inputs.temperature_c",
+    ),
+}
 
 
 def _p8_state_obj(n, objs):
@@ -53197,6 +53202,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_observe_hybrid_interval'): ('routed', (('thermal_learning.py', 'ThermalLearning.measured_heat_kw'),), "replays the hybrid interval on _interval_measured_heat_kw's heat"),
     ('coordinator.py', '_power_windows'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_publish_params'): ('learner', _R11_CL_WHY["learn"]),
+    ('coordinator.py', '_noted'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_publish_uncycled'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),

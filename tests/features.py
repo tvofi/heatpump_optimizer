@@ -83187,12 +83187,8 @@ R.check(
 
 # --- R13-INPUT-RANKING: prefill (#5101, #5183, #5506) and feedback_gaps removal ---
 import types as _r13_types  # noqa: E402
-from harness import FakeCoordinator as _fb_coord  # noqa: E402
-from harness import FakeEntry as _fb_entry  # noqa: E402
-from heatpump_optimizer import const as _fb_const  # noqa: E402
-from heatpump_optimizer import device_prefill as _r13_dp, input_rank as _r13_ir  # noqa: E402
-from heatpump_optimizer import modbus_prefill as _r13_mp, prefill_offer as _r13_po  # noqa: E402
-from heatpump_optimizer import thermal_model as _r13_tm  # noqa: E402
+from harness import FakeCoordinator as _fb_coord, FakeEntry as _fb_entry  # noqa: E402
+from heatpump_optimizer import const as _fb_const, device_prefill as _r13_dp, modbus_prefill as _r13_mp, prefill_offer as _r13_po, thermal_model as _r13_tm  # noqa: E402
 from heatpump_optimizer.sensor import SensorGapAdvisorSensor as _FbGapSensor  # noqa: E402
 
 _r13_mixed = [
@@ -83256,7 +83252,6 @@ R.check(
 
 def _fb_attr(cfg):
     coord = _fb_coord({}, _config=dict(cfg))
-    _r13_ir.cache(coord, cfg, _r13_tm.ThermalParameters.from_config(dict(cfg)))
     gap = _FbGapSensor(coord, _fb_entry())
     gap.hass = FakeHass()
     return gap.native_value, gap.extra_state_attributes
