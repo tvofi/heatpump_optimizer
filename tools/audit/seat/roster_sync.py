@@ -1486,7 +1486,7 @@ def self_test() -> int:
         roster_lib.groups_of(grown)["R9-OPEN"]["carry"] = ["added late"]
         (grow / ROSTER).write_text(roster_edit.dump(grown), encoding="utf-8")
         git("-C", str(grow), "commit", "-qam", "a brief grows")
-        git("-C", str(grow), "push", "-q", "origin", branch)
+        git("-C", str(bare), "fetch", "-q", str(grow), f"{branch}:{branch}")
         for again in ("first", "second"):
             rc, out, err = calls(drv, state, "--apply")
             check(f"a brief grown after its handoff is reported, {again} pass",
