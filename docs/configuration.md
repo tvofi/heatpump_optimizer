@@ -313,7 +313,7 @@ The zone editor's list, opened by **Set up more than two zones**. It works as
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Name | none | up to 40 characters | Your own name for the zone. |
-| Room thermometers in this zone | none | from the list's thermometers | The plan starts the zone at their mean. A thermometer can be in one zone only. |
+| Room thermometers in this zone | none | from the list's thermometers | A thermometer can be in one zone only. |
 | What heats it | Radiators or fan coils | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
 | Floor area | 20 m² | 1–1000 m² | Only the proportions between the zones count. |
 | Heat loss compared with the rest of the house | 1.0 | 0.1–5 | Per square metre. |
@@ -1638,17 +1638,17 @@ choose **Save the zones**.
 | Zone field | Range | What it means |
 |---|---|---|
 | Name | up to 40 characters | Your own name for the zone. |
-| Room thermometers in this zone | from *Room thermometers* | The plan starts the zone at their mean, see below. A thermometer can be in one zone only. |
+| Room thermometers in this zone | from *Room thermometers* | A thermometer can be in one zone only. |
 | What heats it | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
 | Floor area | 1–1000 m² | Only the proportions between the zones count. |
 | Heat loss compared with the rest of the house | 0.1–5, default 1 | Per square metre. 1.5 suits a corner room with large windows. |
 | Target by day, target at night | 5–28 °C, or empty | Empty by day follows the house; empty at night keeps the day target. The night target can be no higher than the day target. |
 
-Every plan starts a zone at the mean of its room thermometers that read. With fewer
-than half of them readable, or none chosen, the plan carries its own estimate of the
-zone, which begins at the indoor reading. The first zone in the list is the one the
-indoor temperature sensor stands for: its own rooms are used only while that sensor
-does not read. The zones' heat loss is not learned from their room thermometers.
+Every plan starts a zone at the mean of its room thermometers that read; with fewer
+than half of them readable, or none chosen, it carries its own estimate of the zone,
+which begins at the indoor reading. The indoor temperature sensor stands for the first
+zone in the list, whose own rooms are used only while that sensor does not read, and no
+zone's heat loss is learned from its room thermometers.
 
 A zone with no emitter must have its own day target. The only way to warm such a
 room is to overheat the rooms around it, so holding it at the house's target
