@@ -27,7 +27,8 @@ in `features_surface.py` and the hand figures in `guard_pins.py` pass. Last bit 
 Note: "`k_slab / (ua + k_slab)` spelled only in `valve_store`" is not met to the letter: `emitters.in_series` is a second spelling, for floats,
 registered in `tests/entities.py`.
 Note: cost against main, processor time, at 696222f63b: a batch of 16 plans by 96 quarters with a capped source 0.92 to 1.14, a step 0.92 to
-1.13, the rest even. Not timed at 4f22da566f, which adds a few array operations where the circuits are behind.
+1.13, the rest even. At 4f22da566f, two floors, 35 and 300 l: the batch 1.07 to 1.18, a step 0.98 to 1.14, no source even within 6 %
+(least of two or three rounds on a busy machine). That is 3 to 11 % over 696222f63b for the batch: small, and no reason to hold the change.
 
 ## The two reviews side by side
 - Only the first: a capped source halved what the colder circuit got (settled before the head I began with); 0 over 0 at a source of 0 kW (came
@@ -54,4 +55,4 @@ Note: cost against main, processor time, at 696222f63b: a batch of 16 plans by 9
 ## Not read or not run
 No suite, mutation run or structure metric; the golden claims' figures not computed again, nor whether 8cf2bee50b moves a fixture with a capped
 source.
-Left: at 4f22da566f the paths 4, 5, 7, 8 and 9, the hot-water walk and the cost were not run again; I read its difference whole and ran 2, 3, 13 and F1, F2.
+Left: at 4f22da566f the paths 4, 5, 7, 8 and 9 and the hot-water walk were not run again; I read its difference whole, timed it, and ran 2, 3, 13 and F1, F2.
