@@ -37,3 +37,17 @@ Who meets it: somebody who picks a sensor whose list is in watts and labelled kW
 Shown by: the test line above with strings.json:2416. One sentence is enough: the text (and the docs row) should also cover values too high for the unit the list names.
 
 Settled by my own runs at 044abdd3fa: note 9 (one single zone group and the humidity sensor with the mould guard off are no longer named; two groups, two floors, a valve, a buffer probe and the guard on still are) and note 10 (a list in watts labelled kW: none of it counts, the plan is the one without a forecast; labelled W: as before). Solcast, Open-Meteo watts, the documented template form and lists with sunrise and sunset stamps to the second are all taken as on main. The golden comparison of your own commits at 742df3265f against 397aae14c6: 57 of 57 unmoved.
+12 1798852184 NOTE Note 12 (not blocking), head 044abdd3fa. cycle_draw.py:73-82 (D1-s2-02): a pump meter that falls silent counts as metered up to the end of the cycle that finds it dead.
+
+CycleDraw.close calls note(at, None) first, which adds all the time since the last note to _metered_s at the last value, and asks for the half only then. A meter that turns "unavailable" is noted when it does, so its gap is right. One that just stops (last value kept, no event) is noted only here: its closing read is refused because nothing came for more than 30 minutes, and those same minutes are counted as read.
+
+Run through the real cycles, a meter that repeats 3.0 kW each minute and then says nothing:
+- cycles of 60 min, last report at minute 1: reported for 1 of 60 min, closing read none, the cycle's mean 3.0, booked 3.000 kWh. Merge base: no mean, the plan's own ask (0 here).
+- cycles of 30 min, last report at minute 31: for 60-90 it reported 0 of 30 min, booked 1.500 kWh. Merge base: the plan's ask.
+- cycles of 15 min, last report at minute 16: 45-60, 0 of 15 min, booked 0.750 kWh.
+
+Who meets it: a house whose meter goes quiet without "unavailable" (MQTT without an availability topic, a battery or radio meter out of reach). Once per silence one cycle more of the last value goes into the booked energy and cost, and into the slab's estimate (thermal_learning.py:1496); the house-loss learner skips the cycle as before. The promise that does not hold is METERED_SHARE's ("the least part of a cycle the meter must have read", "mostly measured").
+
+Command, from the tree: PYTHONPATH=tests/hastub python3 p_silent_meter.py (on probe/pre-t-review-r13-seam-readings under probes/; it needs the finder's rig, dev/audit/rounds/round13/D1/s2).
+
+One sentence: where the closing read is refused for its age, the time after the meter's last report is not metered time.
