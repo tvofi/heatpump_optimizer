@@ -10414,7 +10414,8 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       }
       .savings-table th, .savings-table td { padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); }
       .savings-table :is(th, td):first-child { padding-left: 0; }
-      .savings-table :is(th, td):last-child { padding-right: 0; }
+      /* The last column keeps one pixel: a browser scrolls a box by whole pixels only. */
+      .savings-table :is(th, td):last-child { padding-right: 1px; }
       .savings-table:not(.receipt-table) td:first-child { white-space: nowrap; }
       .savings-table th { text-align: left; font-weight: 600; }
       .savings-table th.num, .savings-table td.num { text-align: right; }
@@ -10567,7 +10568,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-s, 6px);
         border: 1px solid var(--hpo-divider, #e0e0e0);
         background: var(--hpo-surface, #ffffff);
-        color: var(--hpo-text, #212121);
+        color: var(--hpo-text, #212121); color-scheme: ${darkMode ? "dark" : "light"};
       }
       /* A list of fields is one grid: the names in the first column, the fields in the second. */
       .whatif .wi-fields, .whatif .wi-sliders {

@@ -684,7 +684,7 @@ function gridFaults([view, floor]) {
     for (const t of all(".savings-table")) {
       const w = t.parentElement, s = getComputedStyle(w);
       const [first, last] = [t.rows[0].cells[0], t.rows[0].cells[t.rows[0].cells.length - 1]].map((e) => getComputedStyle(e));
-      if (parseFloat(first.paddingLeft) || parseFloat(last.paddingRight)) out.push("a table's text stands inside the page's edges");
+      if (parseFloat(first.paddingLeft) || parseFloat(last.paddingRight) > 1) out.push("a table's text stands inside the page's edges");
       if (!/auto|scroll/.test(s.overflowX) || w === body) out.push("a table has no scroll box of its own");
       else if (w.scrollWidth > w.clientWidth + 1 && (w.tabIndex !== 0 || !w.getAttribute("aria-label"))) out.push("a table's scroll box is out of the keyboard's reach or has no name");
     }
@@ -972,7 +972,9 @@ async function themeMismatch({ browser, check, plan }) {
             if (r < (text ? 4.5 : 3)) chart.low.push(`${el.getAttribute("class")}${el.dataset.key ? ":" + el.dataset.key : ""} ${r.toFixed(2)}:1`);
           }
         }
-        return { view, seen, runs, low, tabs, panel: !!panel, chart,
+        // The browser draws a field's calendar and clock itself, in the scheme the field names.
+        const fields = view === "plan" ? [...scope.querySelectorAll("input[type=time], input[type=date], input[type=datetime-local], .whatif select")].map((e) => getComputedStyle(e).colorScheme) : [];
+        return { view, seen, runs, low, tabs, panel: !!panel, chart, fields,
           tiles: root.querySelectorAll(".tile").length, stats: root.querySelectorAll(".hl-stat").length,
           idle: !!root.querySelector('.status-pill[data-status="idle"]') };
       }, [c.vars, { health: healthSt, failed: failedSt }[view] || st, c.dark, view]);
@@ -990,6 +992,8 @@ async function themeMismatch({ browser, check, plan }) {
       check(`D4-s3-72 the editor's chart, lane labels included, clears the same floors with ${c.name}`,
         first.panel && first.chart.seen >= 12 && first.chart.low.length === 0,
         `${first.chart.seen} measured; under the floor: ${first.chart.low.slice(0, 6).join(", ")}`);
+      check(`a field's own calendar and clock are drawn for the card's scheme with ${c.name}`,
+        first.fields.length >= 2 && first.fields.every((s) => s === (c.dark ? "dark" : "light")), first.fields.join(" "));
       const failed = await mount("failed");
       check(`D4-s3-71 a refused save, a refused pin and a warning clear 4.5:1 with ${c.name}`,
         Object.keys(failed.runs).filter((k) => /dearer|wi-warn/.test(k)).length >= 3 && failed.low.length === 0,
@@ -3928,9 +3932,9 @@ try {
       },
     },
   };
-  const unreachableInk = async (w, lang, dlgPage) => {
+  const unreachableInk = async (w, lang, dlgPage, cut) => {
     await clipPage.setViewportSize({ width: w, height: 812 });
-    return clipPage.evaluate(async ([st, w2, lang2, pg]) => {
+    return clipPage.evaluate(async ([st, w2, lang2, pg, cut2]) => {
       document.head.querySelectorAll("style.hpo-test").forEach((n) => n.remove());
       document.body.innerHTML = "";
       const style = document.createElement("style");
@@ -3954,6 +3958,11 @@ try {
       // not what a phone user is reading here.
       const dlg = card.shadowRoot.querySelector("dialog.expanded");
       if (!dlg) return { over: -1, who: "no dialog", runs: 0 };
+      // The control: the last column's text ends `cut2` px outside a box that no longer scrolls.
+      if (cut2) for (const t of dlg.querySelectorAll(".savings-table")) {
+        const pad = parseFloat(getComputedStyle(t.rows[0].cells[t.rows[0].cells.length - 1]).paddingRight);
+        Object.assign(t.parentElement.style, { width: `${t.getBoundingClientRect().width - pad - cut2}px`, overflowX: "hidden" });
+      }
       // The reachable extra of a clipping ancestor: `hidden`/`clip` reaches
       // none of its overflow, `auto`/`scroll` reaches all of it -- which is
       // what the fix buys.
@@ -4003,7 +4012,7 @@ try {
         }
       }
       return worst ? { ...worst, runs, tableRuns } : { over: -1, who: "none", runs, tableRuns };
-    }, [clipStates, w, lang, dlgPage]);
+    }, [clipStates, w, lang, dlgPage, cut]);
   };
 
   const clipCells = [];
@@ -4022,6 +4031,9 @@ try {
           `${c.w}px ${c.lang}/${c.pg}: ${c.over}px "${c.txt}" clipped by ${c.clip}`).join("; ")
       : `${clipCells.length} cell(s) clean; worst ink reach ` +
         `${Math.max(...clipCells.map((c) => c.over)).toFixed(1)} px`);
+  const cut = await unreachableInk(360, "en", "savings", 2);
+  check("and the same measurement sees 2 px of a table's last column cut off",
+    cut.over > 1.5 && cut.over < 2.5, `${cut.over} px "${cut.txt}" clipped by ${cut.clip}`);
   // The control on the metric itself: a walk that found no text run would
   // report no unreachable text for the wrong reason, and the savings arms
   // only measure the defect if the table actually rendered.
