@@ -14057,7 +14057,7 @@ R.check("#5184: only the default price of a start takes the level; a typed one i
 # ---------------------------------------------------------------------------
 R.section("R13-CAPS-AND-FLOORS: power limit, main fuse and the mold floor's mean")
 from unittest import mock as _cf_mock  # noqa: E402
-from heatpump_optimizer import ceilings as _cf_ceil, config_flow as _cf_flow, issues as _cf_issues, power_limit as _cf_pl  # noqa: E402
+from heatpump_optimizer import ceilings as _cf_ceil, config_flow as _cf_flow, issues as _cf_issues, manual_plan as _cf_manual, power_limit as _cf_pl  # noqa: E402
 from heatpump_optimizer import solve_lead as _cf_lead, solve_record as _cf_sr, sysid as _cf_sysid, thermal_model as _cf_tm  # noqa: E402
 from plants import _r9f13_make as _cf_plant  # noqa: E402
 
@@ -14319,6 +14319,83 @@ try:
     R.check("at an interval of two hours a second one-minute dip holds the pump half an hour after the last lift, not two hours",
             _cf_dips[:3] == [600, 660, 1200] and len(_cf_dips) == 4 and _cf_dips[3] == 660 + 1800, repr(_cf_dips))
 
+    # The rule itself, one judgement at a time: (minutes, what the source says) after each other against one plan.
+    def _cf_judged(writes, kw=(5.0,) * 8, outside=None, from_min=0, low=1.0, interval=30):
+        source, said = _cf_pl.PowerLimit(), [None]
+        config, reader = SimpleNamespace(power_limit_entity="x", optimization_interval=interval), SimpleNamespace(read_state_power_kw=lambda *_a, **_k: said[0])
+        plan = SimpleNamespace(timestamps=[_R9F13_NOW + timedelta(minutes=from_min + 15 * i) for i in range(len(kw))], power_schedule=list(kw),
+                               dhw_power_schedule=None, outside_kw=outside)
+        params, got = SimpleNamespace(min_electrical_power=low, max_electrical_power=5.0), []
+        for minutes, said[0] in writes:
+            _sa_dt.freeze(_R9F13_NOW + timedelta(minutes=minutes))
+            held = source.held_kw(reader, config)
+            got.append((held, source.asks(config, _cf_pl.Facts(reader, params, plan, False))))
+        return got, len(source._lows)
+
+    _cf_table = {
+        "0.1 kW over waits": (_cf_judged([(0, 2.5)], (2.6,) * 8), ([(2.5, False)], 1)), "0.15 kW over asks": (_cf_judged([(0, 2.45)], (2.6,) * 8), ([(2.45, True)], 1)),
+        "the step that starts now is the one in force": (_cf_judged([(0, 2.0)], (5.0, 0.0, 0.0), from_min=-15), ([(2.0, False)], 1)),
+        "a step that starts when the next plan is due is that plan's": (_cf_judged([(0, 2.0)], (0.0, 0.0, 5.0)), ([(2.0, False)], 1)),
+        "a step before it is not": (_cf_judged([(0, 2.0)], (0.0, 5.0)), ([(2.0, True)], 1)),
+        "the lowest level itself is a level": (_cf_judged([(0, 1.0 - 1e-9)], (1.0,) * 8), ([(1.0 - 1e-9, False)], 1)),
+        "asked against once, a tenth lower waits too, lower still asks": (_cf_judged([(0, 2.6), (1, 2.5), (2, 2.4)]), ([(2.6, True), (2.5, False), (2.4, True)], 1)),
+        "and again after half an hour": (_cf_judged([(0, 2.0), (15, 2.0), (30, 2.0)]), ([(2.0, True), (2.0, False), (2.0, True)], 1)),
+        "a low is remembered half an hour": (_cf_judged([(0, 1.0), (29, 5.0), (30, 5.0)], outside=1.0), ([(1.0, False), (1.0, True), (5.0, False)], 1)),
+        "and no longer": (_cf_judged([(0, 1.0), (30, 5.0)], (4.0,) * 8), ([(1.0, True), (5.0, False)], 1)),
+        "the same again keeps no more": (_cf_judged([(i / 10, 2.0) for i in range(5)], (2.0,) * 8), ([(2.0, False)] * 5, 1)),
+        "a limit raised below the maximum waits": (_cf_judged([(0, 4.0)], (2.0,) * 8, outside=2.0), ([(4.0, False)], 1)),
+        "one raised to the maximum is lifted": (_cf_judged([(0, 5.0)], (2.0,) * 8, outside=2.0), ([(5.0, True)], 1)),
+    }
+    R.check("a limit asks for a plan where a step before the next one is due breaks it by more than 0.1 kW, or where it is lifted; once per level and half hour",
+            all(got == want for got, want in _cf_table.values()), repr({k: v for k, v in _cf_table.items() if v[0] != v[1]}))
+
+    # The listener: one timer for a lift that may not ask yet, dropped with the entry; none without a source.
+    def _cf_followed(entity, on_unload=True):
+        heard, timers, dropped, unload, tasks, said = [], [], [], [], [], [0.0]
+        reader = SimpleNamespace(read_state_power_kw=lambda *_a, **_k: said[0])
+        plan = SimpleNamespace(timestamps=[_R9F13_NOW + timedelta(minutes=15 * i) for i in range(9)], power_schedule=[0.0] * 9, dhw_power_schedule=None, outside_kw=0.0)
+        entry = SimpleNamespace(async_create_background_task=lambda _h, job, name: (job.close(), tasks.append(name)), **({"async_on_unload": unload.append} if on_unload else {}))
+        facts = lambda: _cf_pl.Facts(reader, SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0), plan, False)  # noqa: E731
+        source = _cf_pl.PowerLimit()
+
+        async def refresh():
+            return None
+
+        with _cf_mock.patch.object(_cf_pl, "async_track_state_change_event", lambda _h, ids, cb: heard.append((ids, cb)) or (lambda: dropped.append("source"))), \
+                _cf_mock.patch.object(_cf_pl, "async_call_later", lambda _h, s, cb: timers.append((s, cb)) or (lambda: dropped.append("timer"))):
+            source.follow(None, entry, SimpleNamespace(power_limit_entity=entity, optimization_interval=120), facts, refresh)
+            if not heard:
+                return len(unload), source.landed()
+            for minutes, kw in ((0, 5.0), (5, 0.0), (6, 5.0), (7, 5.0)):
+                _sa_dt.freeze(_R9F13_NOW + timedelta(minutes=minutes))
+                said[0] = kw
+                heard[0][1](None)
+            waits = [round(s) for s, _cb in timers]
+            _sa_dt.freeze(at := _R9F13_NOW + timedelta(minutes=30))
+            timers[-1][1](at)
+            before = list(dropped)
+            source.landed()
+            heard[0][1](None)
+            for drop in unload:
+                drop()
+        return heard[0][0], waits, len(tasks), before, sorted(set(dropped))
+
+    _cf_heard = [_cf_followed("number.x"), _cf_followed(None), _cf_followed("number.x", on_unload=False)]
+    R.check("a second lift within half an hour waits on one timer and then asks; without a source, or an entry to unload with, nothing is heard",
+            _cf_heard == [(["number.x"], [1440, 1380], 2, ["timer"], ["source", "timer"]), (0, False), (0, False)], repr(_cf_heard))
+
+    _cf_steps = SimpleNamespace(timestamps=[_R9F13_NOW + timedelta(minutes=m) for m in (-5, 10, 25)], prices=[1.0, 2.0, 4.0], power_schedule=[3.0, 3.1, 0.0],
+                                dhw_power_schedule=None, gives_way_at=None)
+    _cf_lap = [round(h * 60.0, 6) for h in _cf_pl._overlaps_h(_cf_steps, _R9F13_NOW, _R9F13_NOW + timedelta(minutes=20))]
+    _cf_overs = [_cf_pl._boost_over(boost, 0.0 if boost[0] < 1 else 2.0, _cf_steps, 1.0, _R9F13_NOW) for boost in ((0.1, None), (1.0, None), (3.0, None))]
+    _cf_told = [_cf_pl.published(SimpleNamespace(power_limit_entity="x"), None, SimpleNamespace(held_kw=lambda *_a, kw=kw: kw),
+                                 SimpleNamespace(min_electrical_power=3.0), _cf_steps, 90.0, (0.0, None), 1.0)["power_limit"]
+                for kw in (_sa_dt.freeze(_R9F13_NOW), 3.0, 3.0 - 1e-9, 2.9) if kw is not None]
+    R.check("what is told: the part of a step still ahead, an hour of a boost without an end, no boost under the limit, no pump stopped at its lowest level",
+            _cf_lap == [10.0, 10.0, 0.0] and _cf_overs[:2] == [None, None] and _cf_overs[2]["until"] is None and _cf_overs[2]["energy_kwh"] == 1.0
+            and abs(_cf_overs[2]["cost"] - (10 * 1.0 + 15 * 2.0 + 15 * 4.0 + 20 * 1.0) / 60.0) < 0.01
+            and [t["stops_pump"] for t in _cf_told] == [False, False, True] and [t["over_hours"] for t in _cf_told] == [0.0, 0.25, 0.25], repr((_cf_lap, _cf_overs, _cf_told)))
+
     # The main fuse over a boost, the Comfort mode and an experiment: the supply switch's own calls.
     _CF_FUSE = {**{k: v for k, v in _CF_ONOFF.items() if k != "power_limit_entity"}, "heat_pump_switch_entity": "switch.hp", "dhw_enabled": True,
                 "dhw_tank_volume": 200.0, "fuse_guard_enabled": True, "main_fuse_amperes": 16, "house_power_entity": "sensor.house"}
@@ -14346,6 +14423,8 @@ try:
                     return 3.0
                 coord._sysid.phase = "step"
                 coord._learning_frozen = lambda *_a, **_k: None
+                if house_w == "edge":
+                    boost_mod.held_for(coord).fuse = _cf_ceil.FuseRoom(2.9, 3.0)
                 with _cf_mock.patch.object(_br_co, "_sysid_step_off_loop", step), _cf_mock.patch.object(type(coord._sysid), "active", True):
                     await coord._run_system_identification(np.ones(96))
                 return coord._current_action.get("mode") == "system_identification", coord._sysid.result.reason
@@ -14360,9 +14439,9 @@ try:
             all(_cf_sw[case, "10900"] == (["turn_off"], "idle_fuse") for case in ("boost rooms", "boost tank", "boost", "comfort")), repr(_cf_sw))
     R.check("with room under the fuse each of them runs (control)",
             all(_cf_sw[case, "2000"][0] == ["turn_on"] for case in ("boost rooms", "boost tank", "boost", "comfort")), repr(_cf_sw))
-    _cf_ex = {house: _asyncio.run(_cf_switched("experiment", house)) for house in ("10900", "2000")}
+    _cf_ex = {house: _asyncio.run(_cf_switched("experiment", house)) for house in ("10900", "2000", "edge")}
     R.check("a measuring experiment stands down where the fuse leaves less than its level, and runs with room",
-            _cf_ex["10900"][0] is False and "fuse" in str(_cf_ex["10900"][1]) and _cf_ex["2000"][0] is True, repr(_cf_ex))
+            _cf_ex["10900"][0] is False and "fuse" in str(_cf_ex["10900"][1]) and _cf_ex["2000"][0] is True and _cf_ex["edge"][0] is True, repr(_cf_ex))
     _cf_signal = SimpleNamespace(space_blocked=False)
     R.check("an experiment stands down under another automation's limit",
             "limits" in str(_cf_sysid.hold_reason(_cf_signal, None, {"indoor_temp_entity": "sensor.a"}, _R9F13_NOW, 2.0))
@@ -14381,6 +14460,11 @@ try:
     R.check("a boost that waits is set and does not run; without a guard it runs",
             (_cf_wait.active("dhw", _cf_now), _cf_wait.running("dhw", _cf_now), _cf_runs.running("dhw", _cf_now), _cf_runs.running("dhw", _cf_now + timedelta(hours=2)))
             == (True, False, True, False))
+    _cf_pass = SimpleNamespace(
+        cycle_duty=None, mode="auto", plan_stale=False, action={}, plan=SimpleNamespace(
+            timestamps=[_cf_now + timedelta(minutes=15 * i) for i in range(4)], power_schedule=[0.0] * 4, dhw_power_schedule=None))
+    R.check("the supply switch is on for a boost that runs, and the plan's for one that waits",
+            [_sa_pa.step_supply(_cf_pass, held, _cf_now) for held in (_cf_runs, _cf_wait)] == [True, False])
     _cf_idle = _cf_overlay(_cf_wait, power=0.0, dhw_power=0.0, space_reason="idle", dhw_reason="idle")
     _cf_busy = _cf_overlay(_cf_wait, power=1.0, dhw_power=1.0, space_reason="cheap_price", dhw_reason="dhw_ready")
     _cf_cycle = _cf_overlay(_cf_wait, power=0.0, dhw_power=0.0, dhw_reason="legionella")
@@ -14439,6 +14523,12 @@ try:
     _cf_quiet = _cf_c._build_data_dict()["power_limit"]
     R.check("no plan speaks in Comfort, so nothing says the limit stops the pump", _cf_quiet["stops_pump"] is False and _cf_data["power_limit"]["stops_pump"] is True)
 
+    R.check("Comfort and Boost that wait for the fuse serve no duty, one that runs serves its own",
+            [_cf_manual.fixed_duty(m, {"space_reason": r}) for m in ("comfort", "boost") for r in ("idle_fuse", "boost")] == ["idle", None, "idle", "both"])
+    _cf_row = next(row for row in _cf_flow._OPTION_FIELDS if row.key == "power_limit_entity")
+    R.check("the options page offers what an automation can write a limit to", _cf_row.widget.config["filter"][0]["domain"] == ["sensor", "number", "input_number"],
+            repr(_cf_row.widget.config))
+
     # The options page.
     _cf_hass = FakeHass({"input_number.bare": FakeState("2"), "sensor.w": FakeState("2000", attributes={"unit_of_measurement": "W"})})
     _cf_page = lambda entity: _asyncio.run(_cf_flow.HeatPumpOptimizerOptionsFlow._silent_window_errors(  # noqa: E731
@@ -14465,6 +14555,26 @@ try:
     _cf_damp = _cf_floor(_cf_mean([(50.0, 21.0)] * 200 + [(65.0, 21.0)] * 288).e_hpa)
     R.check("an hour of shower lifts the floor by less than 0.6 K, three damp days by over nine tenths of the step",
             0.0 < _cf_shower - _cf_dry < 0.6 and _cf_damp - _cf_dry > 0.9 * (_cf_wet - _cf_dry), f"{_cf_shower - _cf_dry:.2f} {(_cf_damp - _cf_dry) / (_cf_wet - _cf_dry):.2f}")
+    _cf_young = moisture.MoistureMean()
+    for _cf_t, _cf_rh in ((0.0, 50.0), (0.0, 80.0), (3600.0, 50.0), (7200.0, 50.0), (10800.0, 80.0)):
+        _cf_young.take_in((_cf_rh, 21.0), _cf_t)
+    R.check("the first day is a plain mean of what was read, and two readings at one instant are one",
+            abs(_cf_young.e_hpa - vapor_pressure(21.0, 60.0)) < 1e-9 and _cf_young.kept()[1:] == [10800.0, 3.0], repr(_cf_young.kept()))
+    _cf_kept = []
+    for _cf_raw in ([10.0, 5.0, 50.0], [10.0, 5.0, -3.0], [10.0, 5.0], [10.0, 5.0, "x"], "x"):
+        (_cf_one := moisture.MoistureMean()).restore(_cf_raw, 9.0)
+        _cf_kept.append(_cf_one.kept())
+    R.check("a stored mean covers no more than a day and no less than nothing, and one that is not whole is none",
+            _cf_kept == [[10.0, 5.0, 24.0], [10.0, 5.0, 0.0], None, None, None], repr(_cf_kept))
+
+    def _cf_air(rh, room, entity="sensor.rh"):
+        reader = SimpleNamespace(read=lambda key, entity_id: SimpleNamespace(ok_value=rh))
+        return moisture.live_air(reader, SimpleNamespace(indoor_humidity_entity=entity, indoor_humidity_temp_entity=None), room)
+
+    _cf_airs = [_cf_air(*row) for row in ((0.0, 21.0), (100.0, 21.0), (100.1, 21.0), (None, 21.0), (50.0, None), (50.0, float("nan")), (50.0, 21, None))]
+    R.check("0 % is no reading and 100 % is one; no temperature, or no sensor, is none either", _cf_airs == [None, (100.0, 21.0)] + [None] * 5, repr(_cf_airs))
+    R.check("the vapour pressure stays within dry and saturated air",
+            vapor_pressure(20.0, -5.0) == 0.0 and vapor_pressure(20.0, 120.0) == vapor_pressure(20.0, 100.0) > 2 * vapor_pressure(20.0, 49.0))
     _cf_back, _cf_ahead, _cf_old = (moisture.MoistureMean() for _ in range(3))
     _cf_back.restore(json.loads(json.dumps(_cf_steady.kept())), 1e9)
     _cf_ahead.restore([10.0, 5e9, 24.0], 1e9)

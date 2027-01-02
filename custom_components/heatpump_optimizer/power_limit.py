@@ -14,6 +14,7 @@ from . import ceilings
 from .const import CONF_POWER_LIMIT_ENTITY
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
+from .plan_step import PLAN_STEP
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -44,18 +45,16 @@ def now_kw(reader: Any, config: EntryConfig) -> float | None:
     return reader.read_state_power_kw(CONF_POWER_LIMIT_ENTITY, entity_id=entity_id, sign="clamp") if entity_id else None
 
 
-def _drawn_until_next(plan: OptimizationResult, now: datetime, span_s: float) -> float:
-    """The most ``plan`` draws from now until the next one is due, kW: the step in force, and those that start before it."""
-    first = max((i for i, t in enumerate(plan.timestamps) if t <= now), default=0)
-    dhw = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
-    return max((space + hot for t, space, hot in list(zip(plan.timestamps, plan.power_schedule, dhw))[first:]
-                if utc_elapsed_seconds(t, now) < span_s), default=0.0)
-
-
 def _overlaps_h(plan: OptimizationResult, now: datetime, end: datetime) -> list[float]:
     """How much of each step of ``plan`` lies between ``now`` and ``end``, h."""
     return [max(0.0, utc_elapsed_seconds(min(stop, end), max(start, now))) / 3600.0
-            for start, stop in zip(plan.timestamps, [*plan.timestamps[1:], *plan.timestamps[-1:]])]
+            for start, stop in zip(plan.timestamps, [*plan.timestamps[1:], *(utc_shift(t, PLAN_STEP) for t in plan.timestamps[-1:])])]
+
+
+def _draws(plan: OptimizationResult, now: datetime, span_s: float) -> list[tuple[float, float]]:
+    """What ``plan`` draws in each step within ``span_s`` from now, kW, and for how long, h."""
+    dhw = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
+    return [(space + hot, h) for h, space, hot in zip(_overlaps_h(plan, now, utc_shift(now, timedelta(seconds=span_s))), plan.power_schedule, dhw) if h > 0.0]
 
 
 def _boost_over(
@@ -95,10 +94,8 @@ def published(
     out["boost"] = _boost_over(boost, held_kw, plan, price, now)
     if plan is None:
         return {"power_limit": out}
-    dhw = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
     out["stops_pump"] = held_kw < lowest - ceilings.LEVEL_SLACK_KW
-    out["over_hours"] = round(sum(
-        h for h, space, hot in zip(_overlaps_h(plan, now, utc_shift(now, timedelta(minutes=life_min))), plan.power_schedule, dhw) if space + hot > held_kw + SLACK_KW), 2)
+    out["over_hours"] = round(sum(h for kw, h in _draws(plan, now, 60.0 * life_min) if kw > held_kw + SLACK_KW), 2)
     return {"power_limit": out, "power_limit_gives_way_at": None if plan.gives_way_at is None else plan.gives_way_at.isoformat()}
 
 
@@ -137,10 +134,10 @@ class PowerLimit:
         lowest, top = ceilings.lowest_kw(params), params.max_electrical_power
 
         def level(limit: float) -> float:  # every limit under the lowest level stops the pump alike
-            return 0.0 if limit < lowest - ceilings.LEVEL_SLACK_KW else min(limit, top)
+            return 0.0 if limit < lowest - ceilings.LEVEL_SLACK_KW else limit
 
         was, low = level(_NONE_KW if plan.outside_kw is None else plan.outside_kw), level(self._lows[0][1])
-        if low < was and _drawn_until_next(plan, now, 60.0 * config.optimization_interval) > low + SLACK_KW:
+        if low < was and any(drawn > low + SLACK_KW for drawn, _h in _draws(plan, now, 60.0 * config.optimization_interval)):
             before, asked, asked_at = self._asked
             if before is plan and low >= asked - SLACK_KW and at - asked_at < memory_s:
                 return False

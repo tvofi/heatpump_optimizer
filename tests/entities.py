@@ -50071,6 +50071,7 @@ _egb3_resolve = {
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
+    "power_limit.published(ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data['mode'] in SOLVING_MODES and (not data['plan_stale']) else None, plan_stale_limit_minutes(ctx._config) or PLAN_STALE_FLOOR_MINUTES, boost.drawn(data['current_action'], boost.held_for(self)), data.get('current_price'))": ("power_limit", "published"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, spot, dt_util.now(), owner=self.entry)": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
@@ -53897,6 +53898,7 @@ _R11_CL_REGISTRY = {
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('ceilings.py', 'fold'): ('non_parameter', 'folds the ceilings on the pump into one series; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.observe_bias'): ('non_parameter', 'diagnostic bias history ring; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.observe_health'): ('non_parameter', 'diagnostic health history ring; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.start_day'): ('non_parameter', _R11_CL_WHY["ledger"]),

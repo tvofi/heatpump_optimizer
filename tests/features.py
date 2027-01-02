@@ -70854,7 +70854,7 @@ _P6_READ_ONLY = {
         "buffer_tank_temp_entity", "dhw_temp_entity", "floor_return_temp_entity",
         "heat_pump_energy_entity", "heat_pump_power_entity", "house_power_entity", "hybrid_source_cost_entity",
         "indoor_temp_entity", "lower_floor_temp_entity", "mixing_valve_target_entity",
-        "outdoor_temp_entity", "pv_production_entity", "solar_radiation_entity",
+        "outdoor_temp_entity", "power_limit_entity", "pv_production_entity", "solar_radiation_entity",
         "valve_outlet_temp_entity", "wood_tank_bottom_entity", "wood_tank_top_entity",
     )},
     **{key: "a status flag read as on or off" for key in (
@@ -104006,7 +104006,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
     if unit is not None:
         config["space_setpoint_unit"] = unit
     return _sk_ns(mode="auto",
-        config=config, hass=FakeHass(states),
+        config=config, hass=FakeHass(states), fuse_kw=None,
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
         params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
