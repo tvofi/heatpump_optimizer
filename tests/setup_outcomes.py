@@ -1141,7 +1141,7 @@ def _run_coordinator_cycles(
         dt_util.freeze(None)
 
     solves = [s for s in seen if s[0] == "optimize_in_process"]
-    kwh = dhw_kwh = None
+    kwh = dhw_kwh = plan_sig = None
     finite = None
     over_max = None
     over_cap = None
@@ -1171,6 +1171,8 @@ def _run_coordinator_cycles(
         finite = bool(np.all(np.isfinite(pw)) and np.all(np.isfinite(dq)))
         kwh = round(float(np.nansum(pw)) / 4.0, 4)
         dhw_kwh = round(float(np.nansum(dq)) / 4.0, 4)
+        plan = [np.round(np.asarray(track, dtype=float), 2).tolist() for track in (pw, dq, r.room_temp_trajectory)]
+        plan_sig = hashlib.sha256(json.dumps(plan).encode()).hexdigest()[:16]
         p_max = float(cfg.get(C.CONF_HEAT_PUMP_MAX_POWER, C.DEFAULT_HEAT_PUMP_MAX_POWER))
         tot = pw + dq
         max_tot = round(float(np.nanmax(tot)), 4)
@@ -1249,6 +1251,7 @@ def _run_coordinator_cycles(
         "kwh": kwh,
         "dhw_kwh": dhw_kwh,
         "max_tot": max_tot,
+        "plan_sig": plan_sig,
         "finite": finite,
         "over_max": over_max,
         "over_cap": over_cap,
@@ -1764,6 +1767,7 @@ def outcome_signature(out: Mapping[str, Any]) -> str:
         "kwh": out.get("kwh"),
         "dhw_kwh": out.get("dhw_kwh"),
         "max_tot": out.get("max_tot"),
+        "plan": out.get("plan_sig"),
         "writes": write_counts,
         "status": out.get("status"),
         "owner_total": owner_total,
@@ -2857,6 +2861,14 @@ def night_jobs(rows: list[Mapping[str, Any]], curated: list[Mapping[str, Any]], 
     ]
 
 
+def says_nothing(out: Mapping[str, Any]) -> str | None:
+    """Why a generated house's plan cannot tell its setup from another's: the smallest and the largest sizes leave it no choice."""
+    base = out.get("cold_rerun", out)
+    if out.get("tier") in REALISTIC_TIERS or base.get("kwh") is None:
+        return None
+    return "idle all day" if base["kwh"] + base["dhw_kwh"] < 1e-6 else "flat out all day" if base.get("saturated") else None
+
+
 def night_row(done: Mapping[str, Any]) -> dict[str, Any]:
     """What a shard keeps of a finished job: its faults, what the reach map needs, and what it read and commanded."""
     out = done["out"]
@@ -2864,6 +2876,7 @@ def night_row(done: Mapping[str, Any]) -> dict[str, Any]:
     return {
         **{key: done[key] for key in ("job_id", "kind", "errs", "known", "cpu_s", "funcs")},
         **{key: out.get(key) for key in ("i", "tier", "axis_a", "axis_b", "config_hash", "outcome_sig")},
+        "mute": says_nothing(out),
         "read": out.get("read_stored") or [], "unread": out.get("unread_stored") or [],
         "commanded": sorted(devices.get("writes") or ()), "idle": devices.get("idle") or [],
         "held": devices.get("held") or {}, "judged": devices.get("judged") or {},
@@ -2915,7 +2928,7 @@ def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
     if missing := [job["id"] for job in jobs if job["id"] not in ran]:
         wrong += 1
         print(f"FAIL not run: {', '.join(missing)}", file=sys.stderr)
-    houses = [{**row, "id": row["job_id"]} for row in rows if row["config_hash"]]
+    houses = [{**row, "id": row["job_id"]} for row in rows if row["config_hash"] and not row["mute"]]
     for house, errs in judge_days(rows).items():
         fails, known = split_known(house, errs)
         wrong += len(fails)
@@ -2929,6 +2942,9 @@ def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
                     for no, yes in (("unread", "read"), ("idle", "commanded")))
     print(f"NOT COVERED, a setting no house's cycles read: {', '.join(unread) or 'none'}")
     print(f"NOT COVERED, a device no house commands: {', '.join(idle) or 'none'}")
+    for why in sorted({row["mute"] for row in rows if row["mute"]}):
+        mute = sorted(row["job_id"] for row in rows if row["mute"] == why)
+        print(f"NOT COVERED, a house whose plan is {why}: {len(mute)}, {', '.join(mute)}")
     unlived = sorted({f"{job['id']} ({why})" for job in jobs if job["kind"] == "curated" and (why := followable(job["entry"]["config"]))})
     print(f"NOT COVERED, a hand-made house whose day is not followed: {', '.join(unlived) or 'none'}")
     judged, held = (sum((Counter(row[key]) for row in rows), Counter()) for key in ("judged", "held"))
@@ -3284,6 +3300,11 @@ def run_self_test() -> int:
         KNOWN_RED.update(real_known)
     c4942 = check_combi_cap_4942((6,))
     arm("combi_4942 coordinator-driven cap <= 3.0 kW", c4942["ok"], json.dumps(c4942))
+
+    idle, flat, busy = ({"tier": "synthetic_breadth", "kwh": k, "dhw_kwh": 0.0, "saturated": k > 9} for k in (0.0, 10.0, 5.0))
+    arm("a generated house that idles or runs flat out is named, a hand-made one and a working one are compared",
+        [says_nothing(x) for x in (idle, flat, busy, {**busy, "cold_rerun": idle}, {**idle, "tier": REALISTIC_COMMON})]
+        == ["idle all day", "flat out all day", None, "idle all day", None])
 
     def day_rows(*totals: float) -> list[dict[str, Any]]:
         return [{"day": {"id": "h", "arm": arm, "feature": "CONF_X", "score": {"finite": True, "total": total}}}
@@ -3794,7 +3815,7 @@ def _select(args: argparse.Namespace) -> int:
         fails += [f"{res['kind']}={res['job_id']}: {fault}" for fault in res["errs"]]
         for fault in res["known"]:
             print(f"KNOWN RED {res['job_id']}: {fault}")
-    fails += [f"SUSPECT_IDENTICAL sig={s['sig']} ids={s['ids']}" for s in detect_suspect_identical([res["out"] for res in ran])]
+    fails += [f"SUSPECT_IDENTICAL sig={s['sig']} ids={s['ids']}" for s in detect_suspect_identical([res["out"] for res in ran if not says_nothing(res["out"])])]
     for fault in fails:
         print(f"FAIL setup_outcomes {fault}", file=sys.stderr)
     return 1 if fails else 0
