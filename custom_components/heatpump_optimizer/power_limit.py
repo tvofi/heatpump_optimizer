@@ -73,6 +73,25 @@ def _boost_over(
             "energy_kwh": round(over_kw * hours, 2), "cost": None if cost is None else round(cost, 2)}
 
 
+def _view(
+    config: EntryConfig, reader: Any, held_kw: float | None, params: ThermalParameters, plan: OptimizationResult | None,
+    life_min: float, boost: tuple[float, datetime | None], price: float | None,
+) -> PowerLimitView:
+    """The limit a plan asked now is held to, ``held_kw``, or why there is none, and what ``plan`` and ``boost`` draw over it."""
+    now, lowest = dt_util.now(), ceilings.lowest_kw(params)
+    out: PowerLimitView = {
+        "entity_id": str(config.power_limit_entity), "limit_kw": held_kw, "problem": None, "lowest_kw": lowest,
+        "stops_pump": False, "over_hours": 0.0, "span_hours": round(life_min / 60.0, 2), "boost": None}
+    if held_kw is None:
+        out["problem"] = reader.read(CONF_POWER_LIMIT_ENTITY, entity_id=config.power_limit_entity).problem or "unknown_unit"
+        return out
+    out["boost"] = _boost_over(boost, held_kw, plan, price, now)
+    if plan is not None:
+        out["stops_pump"] = held_kw < lowest - ceilings.LEVEL_SLACK_KW
+        out["over_hours"] = round(sum(h for kw, h in _draws(plan, now, 60.0 * life_min) if kw > held_kw + SLACK_KW), 2)
+    return out
+
+
 def published(
     config: EntryConfig, reader: Any, source: PowerLimit, params: ThermalParameters, plan: OptimizationResult | None,
     life_min: float, boost: tuple[float, datetime | None], price: float | None,
@@ -81,22 +100,11 @@ def published(
 
     ``plan`` is the plan in force, ``None`` where no plan speaks; ``boost`` what a person's boost draws now, kW, 0 for none, and its end.
     """
-    entity_id = config.power_limit_entity
-    if not entity_id:
+    if not config.power_limit_entity:
         return {}
-    held_kw, now, lowest = source.held_kw(reader, config), dt_util.now(), ceilings.lowest_kw(params)
-    out: PowerLimitView = {
-        "entity_id": entity_id, "limit_kw": held_kw, "problem": None, "lowest_kw": lowest,
-        "stops_pump": False, "over_hours": 0.0, "span_hours": round(life_min / 60.0, 2), "boost": None}
-    if held_kw is None:
-        out["problem"] = reader.read(CONF_POWER_LIMIT_ENTITY, entity_id=entity_id).problem or "unknown_unit"
-        return {"power_limit": out}
-    out["boost"] = _boost_over(boost, held_kw, plan, price, now)
-    if plan is None:
-        return {"power_limit": out}
-    out["stops_pump"] = held_kw < lowest - ceilings.LEVEL_SLACK_KW
-    out["over_hours"] = round(sum(h for kw, h in _draws(plan, now, 60.0 * life_min) if kw > held_kw + SLACK_KW), 2)
-    return {"power_limit": out, "power_limit_gives_way_at": None if plan.gives_way_at is None else plan.gives_way_at.isoformat()}
+    gives = None if plan is None else plan.gives_way_at
+    return {"power_limit": _view(config, reader, source.held_kw(reader, config), params, plan, life_min, boost, price),
+            "power_limit_gives_way_at": None if gives is None else gives.isoformat()}
 
 
 class PowerLimit:
@@ -138,12 +146,16 @@ class PowerLimit:
 
         was, low = level(_NONE_KW if plan.outside_kw is None else plan.outside_kw), level(self._lows[0][1])
         if low < was and any(drawn > low + SLACK_KW for drawn, _h in _draws(plan, now, 60.0 * config.optimization_interval)):
-            before, asked, asked_at = self._asked
-            if before is plan and low >= asked - SLACK_KW and at - asked_at < memory_s:
-                return False
-            self._asked = (plan, low, at)
-            return True
+            return self._once(plan, low, at, memory_s)
         return was < top <= kw and self._lift(at, memory_s)
+
+    def _once(self, plan: OptimizationResult, low: float, at: float, memory_s: float) -> bool:
+        """Whether ``plan`` was not asked against at this level within the memory; takes the asking in."""
+        before, asked, asked_at = self._asked
+        if before is plan and low >= asked - SLACK_KW and at - asked_at < memory_s:
+            return False
+        self._asked = (plan, low, at)
+        return True
 
     def _lift(self, at: float, memory_s: float) -> bool:
         """Whether a limit lifted now asks: at once, and once per memory; else it waits out the rest of that."""
