@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Coroutine
+from functools import partial
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary, WeakSet
 
@@ -36,7 +37,7 @@ class EntryTasks:
         self._kept: set[Any] = set()
         self._stop: set[Any] = set()
         #: What each module still has to save, by its name (:meth:`at_end`).
-        self._last: dict[str, Callable[[], Awaitable[Any]]] = {}
+        self._last: dict[str, Callable[[], Coroutine[Any, Any, None]]] = {}
         #: Takes :meth:`_at_stop` off Home Assistant's shutdown jobs.
         self._unhook: Callable[[], None] | None = None
         self.refused = False
@@ -84,7 +85,7 @@ class EntryTasks:
         """
         if self._unhook is None:
             self._unhook = self._hass.async_add_shutdown_job(HassJob(self._at_stop))
-        self._last[name] = save
+        self._last[name] = partial(_last_save, name, save)
 
     async def _at_stop(self) -> None:
         self._unhook = None  # left in place: taken out while Home Assistant walks its jobs, it would hide the next one
@@ -97,8 +98,8 @@ class EntryTasks:
         if self._unhook is not None:
             self._unhook()
             self._unhook = None
-        for name, save in last.items():
-            self.spawn(_last_save(name, save))
+        for start in last.values():
+            self.spawn(start())
 
     async def _over(self, tasks: set[Any], passed: frozenset[Any] = frozenset()) -> set[Any]:
         """Wait, bounded, for ``tasks`` and all store work but ``passed``; what still runs then."""

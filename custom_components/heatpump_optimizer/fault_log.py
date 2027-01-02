@@ -313,7 +313,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
             _apply(rec, [(event.data.get("entity_id"), event.data.get("new_state"))])
 
     rec.releases.append(async_track_state_change_event(hass, entities, _changed))
-    tasks.at_end("the fault record", lambda: async_close(entry))
+    tasks.at_end("the fault record", lambda: async_close(entry, rec))
 
 
 def _release(rec: _Record) -> bool:
@@ -327,10 +327,11 @@ def _release(rec: _Record) -> bool:
     return True
 
 
-async def async_close(entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Unsubscribe, cancel the deferred save, then save, and let the record go; a second call does nothing."""
-    rec = _RECORDS.pop(entry, None)
-    if rec is not None and _release(rec):
+async def async_close(entry: HeatPumpOptimizerConfigEntry, rec: _Record) -> None:
+    """Unsubscribe ``rec``, cancel its deferred save, then save, and let it go, never a later run's; a second call does nothing."""
+    if _RECORDS.get(entry) is rec:
+        del _RECORDS[entry]
+    if _release(rec):
         await _save(rec)
 
 

@@ -73,14 +73,16 @@ class FuseWatch:
         """The ledger document's fields for :meth:`restore`."""
         return {"fuse_advisor": dict(self.verdict), "fuse_advisor_due": self.due and self.due.isoformat()}
 
-    def restore(self, stored: Mapping[str, Any], zone: tzinfo) -> None:
+    def restore(self, stored: Mapping[str, Any], zone: tzinfo, amps: float) -> None:
         """The verdict and its due instant as the ledger document holds them; neither where it holds no admitted verdict.
 
         Restored with the rest of that document: a save before the next review would write
-        over what only memory lacks (D15-s1-04). A naive instant is read in ``zone``.
+        over what only memory lacks (D15-s1-04). A naive instant is read in ``zone``. A verdict
+        on another main fuse than the configured ``amps`` is no advice on this one: asked anew.
         """
         advisor: FuseAdvisor | None = stored.get("fuse_advisor")
-        if not isinstance(advisor, dict) or not admitted("ledger", {"fuse_advisor": advisor}):
+        if (not isinstance(advisor, dict) or not admitted("ledger", {"fuse_advisor": advisor})
+                or advisor.get("current_fuse_a", int(amps)) != int(amps)):
             return
         due = stored_instant(stored.get("fuse_advisor_due"), zone)
         if due is None:  # written before the due instant was: due a week after its stamp

@@ -2163,8 +2163,8 @@ async def _fl_unload():
     _FL_CLOCK[0] += 1000.0
     await _fl_fire(hass, "sensor.fd", "P3", 10)
     action, rec = hass.state_listeners[0][1], _fl._RECORDS[entry]
-    await _fl.async_close(entry)
-    await _fl.async_close(entry)
+    await _fl.async_close(entry, rec)
+    await _fl.async_close(entry, rec)
     saves = _fl_storage.SAVE_COUNTS.get(_fl_key(entry), 0)
     action(_fl_types.SimpleNamespace(data={"entity_id": "sensor.fd", "new_state": _fl_state("OK", 20)}))
     for _ in range(3):
@@ -2224,7 +2224,7 @@ R.check(
 async def _fl_late():
     hass, entry = _FlHass({"sensor.fd": _fl_state("P3", 5)}), _fl_entry(entry_id="fl_late")
     await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _FlTasks(hass, entry))
-    await _fl.async_close(entry)
+    await _fl.async_close(entry, _fl._RECORDS[entry])
     hass2, entry2 = _FlHass({"sensor.fd": _fl_state("OK", 500)}), _fl_entry(entry_id="fl_late")
     await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(_FL_TEXT), _FlTasks(hass2, entry2))
     await _fl_fire(hass2, "sensor.fd", "E5", 600)
@@ -2248,7 +2248,7 @@ async def _fl_members():
     hass, entry = _FlHass(dict(states)), _fl_entry(entry_id="fl_members")
     config = {_FL_C.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: ["sensor.b1", "sensor.b3"]}
     await _fl.async_setup(hass, entry, _FlConfig.from_mapping(config), _FlTasks(hass, entry))
-    await _fl.async_close(entry)
+    await _fl.async_close(entry, _fl._RECORDS[entry])
     hass2, entry2 = _FlHass(dict(states)), _fl_entry(entry_id="fl_members")
     await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(config), _FlTasks(hass2, entry2))
     return _fl._RECORDS[entry2].log
@@ -2360,7 +2360,7 @@ async def _fl_v1(version):
     _fl_storage._VERSIONS[_fl_key(entry)] = version
     await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _FlTasks(hass, entry))
     log = _fl._RECORDS[entry].log
-    await _fl.async_close(entry)
+    await _fl.async_close(entry, _fl._RECORDS[entry])
     return log.since_s, log.episodes, log.open, _fl_storage._VERSIONS[_fl_key(entry)]
 
 
@@ -16107,7 +16107,7 @@ import heatpump_optimizer as _sl_integration  # noqa: E402
 from harness import ha_setup_entry as _sl_setup, ha_stop_event as _sl_stop, ha_unload_entry as _sl_unload  # noqa: E402
 from heatpump_optimizer import coordinator as _sl_co, debugger as _sl_dbg, duty_switch as _sl_duty  # noqa: E402
 from heatpump_optimizer import emitters as _sl_emitters, fuse_advisor as _sl_fuse, ledger as _sl_ledger, legionella as _sl_leg  # noqa: E402
-from heatpump_optimizer import price_tiles as _sl_tiles, room_record as _sl_rr  # noqa: E402
+from heatpump_optimizer import fault_log as _sl_fl, price_tiles as _sl_tiles, room_record as _sl_rr, sensor as _sl_sensor  # noqa: E402
 from heatpump_optimizer import solve_gate as _sl_gate, solve_pipeline as _sl_sp, worker_pipe as _sl_pipe  # noqa: E402
 
 
@@ -16481,7 +16481,7 @@ R.check("a stop of Home Assistant keeps what an unload keeps: the newest slab an
         _sl_got == {"stop": (31.0, True, 44.0, 0), "unload": (31.0, True, 44.0, 0), "crash": (22.0, False, 50.0, 1)}, f"{_sl_got}")
 
 
-async def _sl_books(how, *, minutes=12.0, read_min=None, pending=True):
+async def _sl_books(how, *, minutes=12.0, read_min=None, pending=True, last_kw=None):
     """(kWh, cost, settled kWh of the month) an entry's end books, a pump at 2 kW and a price of 1.0 per kWh."""
     hass, _entry, coord = await _sl_up(f"sl_books_{how}_{minutes}_{read_min}_{pending}")
     entry_id, t0 = coord.entry.entry_id, _ss_dt.now()
@@ -16497,6 +16497,8 @@ async def _sl_books(how, *, minutes=12.0, read_min=None, pending=True):
             _sl_co.cycle_draw.draw_of(coord).note(_ss_dt.now(), 4.0)
         before = dict(coord._energy_totals)
         _ss_dt.freeze(t0 + _ss_td(minutes=minutes))
+        if last_kw is not None:  # a change no listener is left to hear
+            hass.states.set("sensor.pump_power", FakeState(last_kw, unit="kW"))
         if how == "stop":
             await _sl_stop(hass)
             _ss_dt.freeze(t0 + _ss_td(minutes=minutes + 6))
@@ -16536,9 +16538,9 @@ R.check("a setup whose first refresh fails saves no heartbeat: the next one stil
         _sl_got == ("ConfigEntryNotReady", True), f"{_sl_got}")
 
 
-async def _sl_hybrid(replay):
+async def _sl_hybrid(replay, beats):
     """(kWh booked, hours the month holds unpriced) of a house with a priced second source whose interval a stop cuts."""
-    hass, _entry, coord = await _sl_up(f"sl_hybrid_{replay is None}", hybrid_source_enabled=True, hybrid_source_cost=0.9,
+    hass, _entry, coord = await _sl_up(f"sl_hybrid_{replay}", hybrid_source_enabled=True, hybrid_source_cost=0.9,
                                        hybrid_source_capacity_kw=6.0, mixing_valve_mode="smart_write", mixing_valve_target=35.0,
                                        buffer_tank_volume=300.0, topology_layout="single_tank_valve")
     t0, asked = _ss_dt.now(), []
@@ -16551,12 +16553,16 @@ async def _sl_hybrid(replay):
 
         async def _replayed(_hass, _fn, *args):
             asked.append(1)
+            if replay == "slow":
+                await _asyncio.sleep(30.0)
             if replay is None:
                 raise _sl_pipe.ProcessWorkerUnavailable("stopping")
             return replay
 
-        with _sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed):
+        with (_sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed), _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 2.0),
+              _sl_mock.patch.object(_sl_co, "END_WAIT_S", 0.4, create=True)):
             await _sl_stop(hass)
+        beats.append(_ss_disk(coord.entry.entry_id, "energy")["last_tick"] == _ss_dt.now().isoformat())
         unpriced = sum(row.get("hybrid_unpriced_hours", 0.0) for row in _sl_find(coord._ledger.as_dict(), "hybrid_unpriced_hours"))
         return round(coord._energy_totals["total_energy_kwh"] - before, 3), unpriced, len(asked)
     finally:
@@ -16570,19 +16576,23 @@ def _sl_find(node, key):
     return [hit for v in node for hit in _sl_find(v, key)] if isinstance(node, list) else []
 
 
-_sl_got = {name: _asyncio.run(_sl_hybrid(replay)) for name, replay in (("replayed", (0.2, 0.0)), ("no replay", None))}
+_sl_beats = []
+_sl_got = {name: _asyncio.run(_sl_hybrid(replay, _sl_beats)) for name, replay in (
+    ("replayed", (0.2, 0.0)), ("no replay", None), ("slow", "slow"))}
 R.check("a second source's share of the cut interval comes from its replay; with none the time stays unbooked and the month keeps its saving",
-        _sl_got == {"replayed": (0.4, 0, 1), "no replay": (0.0, 0, 1)}, f"{_sl_got}")
+        _sl_got == {"replayed": (0.4, 0, 1), "no replay": (0.0, 0, 1), "slow": (0.0, 0, 1)}, f"{_sl_got}")
+R.check("a replay slower than half the end's wait costs its interval alone: the totals and the heartbeat are saved as with a quick one",
+        _sl_beats == [True] * 3, f"{_sl_beats}")
 
 
 _sl_cases = {"stop": ("stop", {}), "unload": ("unload", {}), "none open": ("stop", {"pending": False}),
              "two minutes": ("unload", {"minutes": 2.0}), "too long a gap": ("stop", {"minutes": 300.0}),
-             "cut inside a cycle": ("unload", {"read_min": 30.0, "minutes": 36.0})}
+             "cut inside a cycle": ("unload", {"read_min": 30.0, "minutes": 36.0}), "a last change unheard": ("unload", {"last_kw": "6.0"})}
 _sl_got = {name: _asyncio.run(_sl_books(how, **kw))[:2] for name, (how, kw) in _sl_cases.items()}
 R.check("the interval an entry's end cuts is booked once, as metered, at a stop and at an unload alike; a refresh cut between its "
         "reads and its settlement books each side on its own readings; null controls, none open and a gap too long book nothing (D15-s3-75)",
         _sl_got == {"stop": (0.4, 0.4), "unload": (0.4, 0.4), "none open": (0.0, 0.0), "two minutes": (0.0667, 0.0667),
-                    "too long a gap": (0.0, 0.0), "cut inside a cycle": (1.4, 1.4)}, f"{_sl_got}")
+                    "too long a gap": (0.0, 0.0), "cut inside a cycle": (1.4, 1.4), "a last change unheard": (0.4, 0.4)}, f"{_sl_got}")
 
 
 # -- the ledger's document: what is saved is what a start restores (D15-s1-04) --
@@ -16605,11 +16615,11 @@ R.check("a ledger saved before the first review after a restart is the one that 
         f"{ {k: (_sl_first.get(k), _sl_second.get(k)) for k in _sl_first if _sl_first.get(k) != _sl_second.get(k)} }")
 
 
-def _sl_advice(stored):
+def _sl_advice(stored, amps=20.0):
     """What the fuse advisor holds after a ledger document with ``stored``, and what it would store: (amperes, days until due, stored due)."""
     now, watch = _ss_dt.now(), _sl_fuse.FuseWatch()
     dated = {k: (now + _ss_td(days=v)).isoformat() if isinstance(v, int) else v for k, v in stored.items()}
-    watch.restore(dated, _ss_dt.DEFAULT_TIME_ZONE)
+    watch.restore(dated, _ss_dt.DEFAULT_TIME_ZONE, amps)
     due = watch.as_stored()["fuse_advisor_due"]
     return watch.verdict.get("candidate_fuse_a"), watch.due and round((watch.due - now) / _ss_td(days=1)), due == (watch.due and watch.due.isoformat())
 
@@ -16620,6 +16630,9 @@ _sl_got = [_sl_advice(s) for s in ({"fuse_advisor": _sl_kept, "fuse_advisor_due"
                                    {"fuse_advisor": [1], "fuse_advisor_due": 3}, {"fuse_advisor_due": 3}, {})]
 R.check("stored fuse advice comes back with its due date, an older file's a week after its stamp; advice off its declared domain, of "
         "another shape or absent restores neither", _sl_got == [(16, 3, True), (16, 5, True), (16, None, True)] + [(None, None, True)] * 4, f"{_sl_got}")
+_sl_got = [_sl_advice({"fuse_advisor": {**_sl_kept, "current_fuse_a": 20}, "fuse_advisor_due": 3}, amps)[:2] for amps in (20.0, 20.5, 16.0, 25.0, 0.0)]
+R.check("advice about another main fuse than the configured one, or about one no longer set, is not taken back; null control, the same fuse's is",
+        _sl_got == [(16, 3)] * 2 + [(None, None)] * 3, f"{_sl_got}")
 
 
 async def _sl_damaged(line, day):
@@ -16852,7 +16865,7 @@ R.check("a fan flag whose polling source went silent on off stops holding the fa
         "one written on change hold it", _sl_got == {(False, 0.5): 1, (False, 3.0): 1, (True, 0.5): 1, (True, 3.0): 0}, f"{_sl_got}")
 
 
-async def _sl_reloaded():
+async def _sl_reloaded(shown):
     """The first-solve marker of a reload's first payload: (stated, its bound in minutes, cleared by a solve)."""
     hass, entry, coord = await _sl_up("sl_reload")
     coord.data = {**coord.data, "last_optimization": _ss_dt.now()}
@@ -16861,13 +16874,41 @@ async def _sl_reloaded():
     with _sl_mock.patch.object(_SsCoord, "async_request_refresh", _ss_nothing):
         await _sl_setup(_sl_integration, hass, entry)
     data = entry.runtime_data.data
+    plan = _sl_sensor.SpaceHeatingPlanSensor(entry.runtime_data, entry)
+    for payload, slots in ((data, True), (data, False), ({k: v for k, v in data.items() if not k.startswith("first_solve")}, True)):
+        entry.runtime_data.data = {**payload, plan._plan_key: {"slots": [], "total_cost": 1.0} if slots else None}
+        attributes = plan.extra_state_attributes
+        shown.append(("slot_count" in attributes and attributes["total_cost"] == 1.0,
+                      [attributes.get(k) == data[k] for k in _sl_gate.FIRST_SOLVE_PENDING_KEYS]))
+    entry.runtime_data.data = data
     return ("first_solve_pending_since" in data, round(data.get("first_solve_pending_bound_s", 0.0) / 60.0) >= 30,
             "first_solve_pending_since" in entry.runtime_data._build_data_dict())
 
 
-_sl_got = _asyncio.run(_sl_reloaded())
+_sl_shown = []
+_sl_got = _asyncio.run(_sl_reloaded(_sl_shown))
 R.check("the plan a reload republishes says it waits for the first solve, and for how long at most; the payload after a solve does not",
         _sl_got == (True, True, False), f"{_sl_got}")
+R.check("the plan sensor gives the marker beside that plan as beside none; null control, neither key once the payload has none",
+        _sl_shown == [(True, [True, True]), (False, [True, True]), (True, [False, False])], f"{_sl_shown}")
+
+
+async def _sl_late_close():
+    """Whether the next run's fault record is still held after the last save of the run before it, which came late."""
+    hass, entry = _sl_hass(), FakeEntry(entry_id="sl_late_close")
+    hass.states.set("sensor.fault", FakeState("OK"))
+    runs = [_ss_tasks.EntryTasks(hass, entry) for _ in range(2)]
+    for tasks in runs:
+        await _sl_fl.async_setup(hass, entry, _sl_co.EntryConfig.from_mapping({_ss_const.CONF_HEAT_PUMP_FAULT_ENTITY: "sensor.fault"}), tasks)
+    held = []
+    for tasks in runs:
+        await tasks.end(_asyncio.sleep(0))
+        held.append(_sl_fl.diagnostics_view(entry) is not None)
+    return held
+
+
+_sl_got = _asyncio.run(_sl_late_close())
+R.check("a run's late last save lets go of its own fault record and not of the next run's", _sl_got == [True, False], f"{_sl_got}")
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
