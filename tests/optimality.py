@@ -844,8 +844,9 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
 
     def base_rec(self, *a, **kw):
         out = real_base(self, *a, **kw)
-        base["energy"] = float(np.sum(out[0]) * DT)
-        base["pmax"] = float(self.model.params.max_electrical_power)
+        if "start" not in kw:  # the thermostat the starts are built from; the settlement walks it once more
+            base["energy"] = float(np.sum(out[0]) * DT)
+            base["pmax"] = float(self.model.params.max_electrical_power)
         return out
 
     with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec), \

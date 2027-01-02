@@ -9492,6 +9492,8 @@ def main() -> int:
         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
     for name, ok in _r13_solve_record_pins().items():
         R.check(f"R13-SEAM-SOLVE-RECORD {name}", ok)
+    for name, ok in _r13_objective_pins().items():
+        R.check(f"R13-SEAM-OBJECTIVE {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -13164,7 +13166,7 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
             f0 == 0 and f1 == 1 and np.allclose(tr[0], [10.0, 11.0, 0.0]) and len(wt.states) == 2
         ),
         "fd_gradient.run_once unwraps partial args into memo key": len(run_calls) == 2,
-        "ledger.REFERENCE_BASIS == 7": ledger.REFERENCE_BASIS == 7,
+        "ledger.REFERENCE_BASIS == 8": ledger.REFERENCE_BASIS == 8,
         "price_tiles.specs shifts targets and adds zone_shift_c only with zones": (
             ts_z[k0]["zone_shift_c"] == -1.0 and ts_z[k1]["target_temp"] == 22.0
             and "zone_shift_c" not in ts_plain[k0]
@@ -14493,8 +14495,8 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
     st_o = ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=40.0, buffer_tank_temperature=35.0, outdoor_temperature=0.0)
     dec_dhw = opt_dhw._deferred_energy_cost(st_b, st_o, np.ones(4), np.zeros(4), include_dhw=True)
     dec_nodhw = opt_dhw._deferred_energy_cost(st_b, st_o, np.ones(4), np.zeros(4), include_dhw=False)
-    ste_hi = opt_2z._stored_thermal_energy(st_b, include_dhw=False)
-    ste_lo = opt_2z._stored_thermal_energy(st_o, include_dhw=False)
+    # A buffer tank counts where it is a store, and nothing of it where it is not.
+    ste, ste_none = (o._stored_thermal_energy(st_b) - o._stored_thermal_energy(st_o) for o in (opt_cl, opt_2z))
     # 10. Tiny 3-slot real combi optimize() -> hits L972, L4350, L5898, L5909, L5919!
     opt_cb_s = HeatPumpOptimizer(ThermalModel(p_cl), OptimizationConfig(comfort_weight=10.0))
     st_cb_s = ThermalState(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=46.0,
@@ -14525,7 +14527,7 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
             abs(ssc_2z - ssc_caps["slab"]) < 1e-9
             and ctb_1z[0].shape == (1,) and zs_1z == ([], []) and zs_nz == ([], [])
             and dec_dhw > dec_nodhw + 1e-3
-            and abs((ste_hi - ste_lo) - opt_2z.model.params.buffer_tank_thermal_mass * 15.0) < 1e-6
+            and abs(ste - p_cl.buffer_tank_thermal_mass * 15.0) < 1e-6 and ste_none == 0.0
         ),
     }
 
@@ -19824,6 +19826,37 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
         "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
             stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
             and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
+    }
+
+
+def _r13_objective_pins() -> dict[str, bool]:
+    """Which tanks are settled, and where a valve's curve or the pump ends the reference's held state (R13-SEAM-OBJECTIVE)."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer import heat_price, thermal_model as tm
+    from profiles import house
+
+    def plant(**options):
+        params = tm.ThermalParameters.from_config(house(two_zone=True, dhw=False, buffer_tank_volume=750.0, **options))
+        params.dhw_enabled = False
+        return params
+
+    valved = {"mixing_valve_mode": "manual", "mixing_valve_target": 21.0, "buffer_max_temperature": 56.0}
+    wood = plant(**valved, wood_tank_top_entity="sensor.wood_top", wood_tank_volume=500.0)
+    names = {label: [tank.name for tank in heat_price.tank_stores(params, None, hot_water=True, wood=True)]
+             for label, params in (("wood", wood), ("valve", plant(**valved)), ("none", plant()))}
+    at = tm.ThermalState(room_temperature=20.5, slab_temperature=22.0, outdoor_temperature=-15.0, upper_floor_temperature=20.5,
+                         lower_floor_temperature=20.5, buffer_tank_temperature=30.0)
+    model = tm.ThermalModel(plant(**valved, heat_pump_max_power=9.0))
+    held = om._level_held_state(model, at, om.WeatherSeries(
+        outdoor_temps=np.array([-15.0]), wind_speeds=np.zeros(1), precipitation=np.zeros(1), solar_radiation=np.zeros(1)), 21.0)
+    tops = [om._held_at_valve_top(model, held, 1e3, (-15.0, 0.0, 0.0, 0.0), None, *room) for room in ((), (0.1,))]
+    return {
+        "a wood tank and a buffer behind a valve are settled, a buffer without one is not": names == {
+            "wood": ["wood", "buffer", "dhw"], "valve": ["buffer", "dhw"], "none": ["dhw"]},
+        "past its curve a house is held at the curve's top where the pump can make that, and not where the pump's rest cannot":
+            tops[0] is not None and abs(tops[0].room_temperature - 21.0) < 1e-6 and tops[1] is None,
+        "a COP of 0 is still a finite tank power": bool(np.isfinite(om.reference_tank_kw(
+            SimpleNamespace(params=tm.ThermalParameters(dhw_enabled=True), marginal_cop=lambda *_a, **_k: 0.0), np.zeros(2), None, 55.0))),
     }
 
 

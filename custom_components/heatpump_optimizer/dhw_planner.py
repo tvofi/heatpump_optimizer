@@ -311,6 +311,22 @@ class _PlannerConfig(Protocol):
     clamp_planned_levels: bool
 
 
+def reference_tank_kw(
+    model: ThermalModel, outdoor_temps: np.ndarray, humidity: np.ndarray | None, setpoint_c: float,
+) -> float:
+    """The flat power of the reference house's hot-water tank, kW: held at its setpoint around the
+    clock, draw plus standby, the behaviour the demand time frames exist to avoid.
+
+    Its rooms get what the pump has beside this (#5234). The reference house has no wood side, so
+    no refill coil: whatever the coil saves counts in the saving (owner ruling, 2026-11-04).
+    """
+    p = model.params
+    cop = max(model.marginal_cop(float(np.mean(outdoor_temps)), "dhw", setpoint_c, mean_humidity(humidity)), 1e-3)
+    store = p.dhw_store
+    standby_loss = store.ua_kw_per_c * max(setpoint_c - store.ambient_c, 0.0)
+    return float(dhw_power_kw(p, setpoint_c, (p.dhw_draw_power + standby_loss) / cop, cop))
+
+
 class DhwPlanner:
     """Plans the hot-water charge for one solve; built once per ``optimize``.
 
@@ -378,20 +394,7 @@ class DhwPlanner:
         humidity: np.ndarray | None = None,
     ) -> tuple[np.ndarray, float, float, float]:
         """Always-hot DHW baseline, then the space/DHW cost split."""
-        # Baseline DHW: a tank held at setpoint around the clock, draw plus
-        # standby, the behaviour the demand time frames exist to avoid.
-        p = self.model.params
-        cop_dhw = max(
-            self.model.marginal_cop(
-                float(np.mean(outdoor_temps)), "dhw", dhw_setpoint, mean_humidity(humidity)),
-            1e-3,
-        )
-        store = p.dhw_store
-        standby_loss = store.ua_kw_per_c * max(dhw_setpoint - store.ambient_c, 0.0)
-        # The reference house has no wood side, so no refill coil: whatever the
-        # coil saves counts in the saving (owner ruling, 2026-11-04).
-        baseline_dhw = np.full(
-            n_steps, dhw_power_kw(p, dhw_setpoint, (p.dhw_draw_power + standby_loss) / cop_dhw, cop_dhw))
+        baseline_dhw = np.full(n_steps, reference_tank_kw(self.model, outdoor_temps, humidity, dhw_setpoint))
         # All three figures are piecewise in the PV surplus, like the objective.
         # The baseline house would self-consume the same sun, so pricing only
         # the optimized plan that way would manufacture fictitious savings.
