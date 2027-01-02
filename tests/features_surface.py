@@ -6698,6 +6698,20 @@ def _cp_planted(old, new, kind, *words):
     return any(p.startswith(f"card:{line} ") and all(w in p for w in words) for p in fresh)
 
 
+#: Numbers the card types at its top level for a rule the program owns.
+_CP_RULE = {"RUNNING_KW": _cp_const.MIN_RUNNING_DRAW_KW}
+
+
+def _cp_rule_problems(src):
+    """Each such number that is not the program's; one the card no longer types is a problem too."""
+    typed = _CpCard(src).numbers
+    return [f"{n} is {typed.get(n)}, the program's is {v}" for n, v in _CP_RULE.items() if typed.get(n) != v]
+
+
+R.check("R13: the card calls a step running from the program's own least draw (D7-s3-03)",
+        _cp_rule_problems(_cp_src) == []
+        and _cp_rule_problems(_cp_src.replace("const RUNNING_KW = 0.1;", "const RUNNING_KW = 0.05;")) != []
+        and _cp_rule_problems(_cp_src.replace("RUNNING_KW", "RUNS_KW")) != [], f"{_cp_rule_problems(_cp_src)}")
 _cp_live = _cp_problems(_cp_src)
 R.check("R13: every slider and number field of the card has the limits of the settings page and the service forms, "
         "and a step that reaches each value they offer", _cp_live[0] == [], f"{_cp_live[0]}")
