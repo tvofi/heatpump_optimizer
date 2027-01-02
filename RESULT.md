@@ -14,7 +14,7 @@ Part 1, the record and design reviews:
 - 6 (Order 1b). A design reviewer whose prompt (cloud_dispatch.py:448-452) names the command that 1b removes; prompts change in part 3. In part 3 replan.py:1023 reads `dispatch/<topic>` and is not in the list. Read.
 
 Part 3, the roster:
-- 7 (Shape 8). The lead, waiting for a second part: a group reads `in-progress` from its first claim until it is done, so after its first merge nobody is told that the next part is ready, and a merged group with an open carry counts as live against the cap. The word must end when the `Done:` commit is on main. Run for the line that stays silent (ledger.py), read for the cap (replan.py:1209).
+- 7 (Shape 8). The lead, waiting for a second part: a group reads `in-progress` from its first claim until it is done, so after its first merge nobody is told that the next part is ready, and a merged group with an open carry loses the word `carries-open` that shows it. The word must end when the `Done:` commit is on main. Run for the line that stays silent (ledger.py), read for the other (roster_lib.py `derive_done`, replan.py:1209-1229).
 
 ## Should change
 
