@@ -733,11 +733,15 @@ def _level_rule(rec: _Record | None, cfg: Any) -> duty_legs.LegRule:
     return leg_rule(rec, cfg) if rec is not None else duty_legs.entry_rule(duty_legs.DEFAULT_RULE, cfg, duty_legs.IDLE, False)
 
 
+def _stored_legs(rec: _Record, start: datetime) -> Any:
+    """The legs stored at the first pass of the both step from ``start``; ``None`` with none stored for it."""
+    return rec.order[1] if rec.order is not None and rec.order[0] == start else None
+
+
 def _step_order(result: Any, i: int, rec: _Record | None, legs: tuple[Any, ...]) -> Any:
     stamps = getattr(result, "timestamps", None) or ()
-    if rec is not None and rec.loaded and i < len(stamps) and rec.order is not None and rec.order[0] == stamps[i]:
-        return rec.order[1]
-    return legs[i]
+    stored = _stored_legs(rec, stamps[i]) if rec is not None and rec.loaded and i < len(stamps) else None
+    return legs[i] if stored is None else stored
 
 
 def heating_level_kw(result: Any, i: int, rec: _Record | None = None, cfg: Any = None) -> float | None:
@@ -763,15 +767,18 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
     A both step serves its first leg for that leg's minutes, then its last,
     the legs being ``duty_legs.plan_legs`` under :func:`leg_rule`, decided
     once per step of ``step_min`` minutes (a record not loaded latches
-    nothing). Then the minimum legs (:func:`_kept_leg`) may keep the leg the
-    pump is in, ``observed`` being the actual-duty role's duty and its start.
+    nothing). A re-plan that leaves the step hot water alone is served by its
+    own legs: the stored ones would refuse it until the next step. Then the
+    minimum legs (:func:`_kept_leg`) may keep the leg the pump is in,
+    ``observed`` being the actual-duty role's duty and its start.
     """
     start, rule = result.timestamps[i], leg_rule(rec, cfg)
     legs = _plan_legs(result, rule, step_min)
-    if duty == "both" and rec.loaded and (rec.order is None or rec.order[0] != start):
+    if duty == "both" and rec.loaded and _stored_legs(rec, start) is None:
         rec.order = (start, legs[i])
-    if rec.order is not None and rec.order[0] == start:
-        legs = (*legs[:i], rec.order[1], *legs[i + 1:])
+    stored = _stored_legs(rec, start)
+    if duty != "dhw" and stored is not None:
+        legs = (*legs[:i], stored, *legs[i + 1:])
     if duty == "both":
         duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
     shut = duty == "space" and _room_kw(result, i) == 0.0  # a limit or an order ends hot water, its minimum leg with it
