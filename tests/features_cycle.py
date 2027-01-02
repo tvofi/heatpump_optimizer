@@ -2115,6 +2115,7 @@ R.check(
 )
 R.section("#5184: an update puts a comfort weight on the currency's own scale, once")
 import json as _cl_json  # noqa: E402
+from unittest import mock as _cl_mock  # noqa: E402
 
 import heatpump_optimizer as _cl_integ  # noqa: E402
 from heatpump_optimizer import const as _cl_const  # noqa: E402
@@ -2395,7 +2396,7 @@ R.check("#5184: the migration marks a weight that is not the default, in an entr
 
 
 async def _cl_cycle():
-    """The cycle itself restates, and the solve's hubs get the level."""
+    """The cycle itself restates, and the level reaches the plan and the card's what-if."""
     hass, entry = _cl_home("cycle", comfort_weight=0.5)
     c = await _cl_started(hass, entry, _CL_OLD(0.5))
     c._prices = [{"total": 0.2}]
@@ -2404,15 +2405,29 @@ async def _cl_cycle():
         return ()
     c._async_read_inputs, c._actuate_plan, c._mode = _none, _none, _cl_const.MODE_OFF
     await c._async_update_data()
-    return entry.options["comfort_weight"], c._solve_hubs(4)[0].money_level
+
+    asked = []
+
+    async def _keep(_hass, optimizer, _inputs):
+        asked.append(optimizer.config.money_level)
+        raise RuntimeError("the job is the measurement")
+
+    now = _cl_co.dt_util.now()
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    c._prices = [{"starts_at": (midnight + timedelta(hours=h)).isoformat(), "total": 0.2} for h in range(48)]
+    record = c._solve_record(_cl_co.plan_step_start(now), c._forecast_arrays(now))
+    with _cl_mock.patch.object(_cl_co, "_await_optimize", _keep), _cl_mock.patch.object(
+            _cl_co.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        await c.async_simulate({"target_temp": 20.5}, limited=False)
+    return entry.options["comfort_weight"], [record.config.money_level, *asked]
 
 
 try:
     _cl_cyc = _asyncio.run(_cl_cycle())
 except Exception as _cl_err:  # noqa: BLE001 - as above
     _cl_cyc = repr(_cl_err)
-R.check("#5184: the cycle restates the weight, and the hubs the plan and the what-if are both built from carry the currency's level",
-        _cl_cyc == (5.0, _CL_EUR), repr(_cl_cyc))
+R.check("#5184: the cycle restates the weight, and the plan and the what-if are handed the currency's level",
+        _cl_cyc == (5.0, [_CL_EUR, _CL_EUR]), repr(_cl_cyc))
 
 R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the emitters an entry lists, at setup and in a cycle")
 
