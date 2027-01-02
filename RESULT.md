@@ -43,4 +43,19 @@ TRAPS
 - TARGET_COUNTS_IN is read by both halves of rooms.py and stays with the readings. payload.py needs HeldLift for typing only: imported at run time it closes a ring.
 - The logger changes name with the module: whoever listens to the coordinator logger misses the fallback warning.
 - Feeds and lifecycle conflict in coordinator.py in two places where each side deletes something; both resolve to nothing.
+
+READ WHEN THIS WAS WRITTEN (the corrected scripts; the figures in 1, 5 and 7 are from the run before two corrections)
+- joined head: coordinator 7633 -> 7258 lines; modules with an unbound name: 0; wrong-way imports: 2
+- main 33fe6194ce6a: coordinator 8210 -> 7837 lines; modules with an unbound name: 0; wrong-way imports: 2
+- feeds 12ca8d02717c: coordinator 7645 -> 7271 lines; modules with an unbound name: 0; wrong-way imports: 2
+- lifecycle 02794f2b06eb: coordinator 8198 -> 7825 lines; modules with an unbound name: 0; wrong-way imports: 2
+- solve-inputs d5b45ea6c648: coordinator 8209 -> 7836 lines; modules with an unbound name: 0; wrong-way imports: 2
+- against main, newest heads: 12ca8d02717c worker-block changed: -; 02794f2b06eb worker-block changed: ['_shutdown_process_pool', '_run_in_process']; d5b45ea6c648 worker-block changed: -
+- the whole run on the joined head: 36 modules changed, 3 new (room_lift.py, solve_worker.py, zone_spec.py), +1094 -1019 lines
+- modules loaded after the moves: entry_config: 4 const drift plan_step zone_spec; rooms: 12 batchmath comfort_floor const drift emitters mixing_valve payload room_lift rooms zone_groups zone_solver zone_spec; inputs: 15 batchmath comfort_floor const drift emitters entry_config log_latch mixing_valve payload plan_step room_lift rooms zone_groups zone_solver zone_spec; thermal_model: 14 const cop_law dhw_schedule drift emitters entry_config flow_lift mixing_valve plan_step presets valve_store zone_groups zone_physics zone_spec; log_latch: 1 const
+- wrong-way imports left: settings  -> solve run  payload.py:43 top from room_lift import room_lift; physics   -> hot water  thermal_model.py:136 top from dhw_schedule import DHWWindowError, FULL_DAY, Window, ov
+- architecture score, joined head, before -> after: import_cycle_modules 0 -> 5
+- score.py: "admissible": false,
+- score.py: "dS": -2.585,
+- testbill.py at main 33fe6194ce6a: TOTAL {'QUIET assignment': 72, 'loud read': 132, 'still there, read': 21, 'still there, import': 1, 'loud import': 4, 'QUIET getattr default': 6, 'QUIET patch: caller moved': 7, 'loud patch': 2} in 12 files
 Left: a script that re-points the tests (testbill.py only lists the places); then tests/worker_deadlines.py on the moved and on the unmoved head; the budgets of tests/structure.py on the moved tree; the score of each move on its own; test e.
