@@ -1,4 +1,4 @@
-INCOMPLETE (cut at 01:30Z, 2 January 2027; the last line says what is left)
+INCOMPLETE (stopped at 01:50Z, 2 January 2027; the last line says what is left)
 R13-HUB-SPLIT, trial: how the builder starts, and whether the place in the plan stands. No test has run on a moved tree.
 Heads: main 33fe6194ce6a; feeds 9e7bf466d976 and 9d71bb6e1d4f; lifecycle c0ea6fb6b44b; solve-inputs 390f304b2c45. The joined head is a throwaway merge of the last three; only its package files are a valid merge, its test files are not.
 Scripts beside this file: moves.py (the moves, by name, to run again on a later head); edges.py (wrong-way imports by the seams of the plan); blocks.py (who edits the worker block); unbound.py (names nothing binds; 0 on the unmoved head); testbill.py (loud and quiet places in the tests).
@@ -40,7 +40,7 @@ TRAPS
 - Checks that find the hand-off by its bare name do not see calls in the new module (from reading, not run): entities.py _P12_THREAD_ARG and _HUB_THREAD_ARGS, deployment_shape.py
   WORKER_SEAMS, features_surface.py _w4931_targets, tools/audit/enumerate.py, classes n_unbudgeted_background and n_solve_recompute. The scripts keep the old names in the coordinator.
 - Tables keyed by file and function, and 39 mutation-ledger files under killed_by/coordinator.py, have to follow the moved functions.
-- TARGET_COUNTS_IN is read by both halves of rooms.py and stays with the readings. payload.py needs HeldLift for typing only: imported at run time it closes a ring of 5 modules (dS -2.585, not admissible).
+- TARGET_COUNTS_IN is read by both halves of rooms.py and stays with the readings. payload.py names rooms.HeldLift in its text only: an import added for that closed a ring of 5 modules (dS -2.585, not admissible).
 - The logger changes name with the module: whoever listens to the coordinator logger misses the fallback warning.
 - Feeds and lifecycle conflict in coordinator.py in two places where each side deletes something; both resolve to nothing.
 
