@@ -7,11 +7,11 @@ Code: refs/heads/handoff-wip/r13-seam-pins-wip, holding the base handoff-wip/r13
 - 58 ledger rows of code that is gone removed; the harness classified; three structure budgets recorded lower; dS +1.5850.
 - F1 of the finder: 8.264 kWh on the base, 0.417 here (one house of six, -8 C, whose run-up begins inside the four hours).
 
-## Running
-Replanned days, 20 cases at both ends; tests/features_plan.py, tests/features.py.
+## Running (07:20Z)
+The scoped gate (GATE_SCOPE=auto), then the mutation pins against e3455b4659.
 
 ## Left
-`once` over all kinds (null control), mutation pins, closures, scoped gate, BODY.md, freeze.
+Mutation pins, prepr, BODY.md to its head, freeze. The null control is done: 0 of 208 plans moved; the replanned days are in BODY.md.
 
 ## Ruled out
 - Line alone (+0.15 or +0.4 K without the extra loss): worst case 3.2 and 1.2 K h colder than the base. Loss 25 % instead of 15 %: no warmer, more starts, and the finder's F1 rises to 1.25 kWh.
