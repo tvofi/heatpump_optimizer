@@ -1,16 +1,16 @@
 INCOMPLETE
 # R13-COP-LEARNER from the side of the home
-Read and measured at 5a9e16b6c05b against origin/main 33fe6194ce6a. The branch now stands at 468253f56a80. Nothing below was measured again there; external_heat.py, the file of finding 1, is identical there.
+Read at 5a9e16b6c05b against origin/main 33fe6194ce6a, the watch (plan_echo.py) again at 12d788ac02de. Measured at 5a9e16b6c05b unless an item names the newer commit.
 Probes p1 to p4 ran on both trees on one machine. They are not pushed; the recipe stands with each item.
 
 ## Findings by weight
 1. The own charge of a home is called outside heat where the power meter reads the pump alone and the heater question is unanswered. Proposed as blocking: with a 3 kW element main does not do it.
    Who: a wood furnace and outside-heat detection switched on (off by default), a meter on the pump only, an electric element running beside the pump at full power, and Electric heater on the power meter left empty. The help text says to leave it empty if you do not know, and does not say that the answer steers this limit.
    Line: external_heat.py 350, element_metered is true whenever a meter reading exists and the answer is not no. An empty answer so counts as a meter that would show the element. coordinator.py _max_pump_rise then takes the pump efficiency at the tank temperature and leaves room only for draw the meter shows above the pump maximum, here none.
-   What happens, charges called outside heat out of 72, main then head: no element 0 and 0; 2 kW 0 and 0 (closest 0.79 and 1.01 of the limit); 3 kW 0 and 20; 6 kW 22 and 52.
+   What happens, charges called outside heat out of 72, main then head: no element 0 and 0; 2 kW 0 and 0 (closest 0.79 and 1.01 of the limit); 3 kW 0 and 20; 6 kW 22 and 52. Measured again at 12d788ac02de: 20 and 52.
    By reading the callers and the docs, the plan is then handed a forecast of free heat and learning freezes. Not run.
-   What should: an empty answer is unknown and gets the limit that the answer no gets. By reading that is the outdoor-temperature limit main has; not run.
-   Proven by a probe (p3): real coordinator, detector and limit, simulated tank. Hot-water and buffer tank, 200 and 300 l, pump 2 and 3 kW, outdoors -7, 0 and 7 C, a reading every 10, 15 and 30 min, 45 to 60 C, no losses, no water drawn, element on all through. Only the empty answer was run.
+   What should: an empty answer is unknown and gets the limit that the answer no gets. Run at 12d788ac02de with the answer no: 0 with 3 kW and 22 with 6 kW, the counts of main.
+   Proven by a probe (p3): real coordinator, detector and limit, simulated tank. Hot-water and buffer tank, 200 and 300 l, pump 2 and 3 kW, outdoors -7, 0 and 7 C, a reading every 10, 15 and 30 min, 45 to 60 C, no losses, no water drawn, element on all through. The answers empty and no were run, yes was not.
    It is the rest of L14 in the list of the first reviewer: that repair covers a home without a meter and a home that answered no.
 2. A ground-source pump that does deliver the heat asked is at times taken for one that draws the power asked. Note.
    Who: a heat-led pump whose true efficiency does not follow the outdoor temperature as the model does. 180 days from day 270, two random series (p2).
@@ -36,4 +36,4 @@ Read at 5a9e16b6c05b, effect not measured: coordinator.py 7952 (_battery_view, a
 
 ## Unread and left
 Three of eight homes were walked: air-source in cold spells, ground-source through a season, wood furnace with an element. Not walked: a missing sensor, a change by the person, the first day after the update from v12.0.0, two or more zones, a day of 23 or 25 hours.
-Left: send finding 1 to the builder (not sent); run it at the newest head and with the answers no and yes; finding 2 at the newest head; items 3 to 6; the effect of the siblings; the five homes; each test without its repair.
+Left: send finding 1 to the builder (not sent); finding 2 at the newest head; items 3 to 6; the effect of the siblings; the five homes; each test without its repair.
