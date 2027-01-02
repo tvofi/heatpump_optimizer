@@ -2,6 +2,7 @@ status: in-progress
 job: r13-job-g13-add2
 group: R13-RECORDS-ONE-READER
 base: 8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348
-updated_utc: 2027-01-02T14:28:58Z
-done: E13-ROLE-CLAUSES, E13-MERGE-GROUP-LINK, E13-ROUND-METRICS-CLOSED
-stage: implementing E13-GATE-RED-CAUSE
+head: d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f
+updated_utc: 2027-01-02T14:57:34Z
+done: E13-ROLE-CLAUSES, E13-MERGE-GROUP-LINK, E13-ROUND-METRICS-CLOSED, E13-GATE-RED-CAUSE
+stage: finalizing doc_claims.py and entities.py verification (both hit 600s command limit under high VM load)
