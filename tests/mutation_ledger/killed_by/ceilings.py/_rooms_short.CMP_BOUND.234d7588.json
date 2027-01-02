@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:_rooms_short CMP_BOUND 234d7588",
+  "killed_by": "tests/features_plan.py",
+  "old": "        heated = np.array([group.emitter_share > 0.0 for group in params.zone_groups])",
+  "reason": "CMP_BOUND (`heated = np.array([group.emitter_share >= 0.0 for group in params.zone_groups])`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

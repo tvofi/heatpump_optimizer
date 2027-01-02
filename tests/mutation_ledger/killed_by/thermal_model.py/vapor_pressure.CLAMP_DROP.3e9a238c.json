@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:vapor_pressure CLAMP_DROP 3e9a238c",
+  "killed_by": "tests/features_plan.py",
+  "old": "    rh = min(max(rh_percent, 0.0), 100.0) / 100.0",
+  "reason": "CLAMP_DROP (`rh = (max(rh_percent, 0.0)) / 100.0`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:drawn RETURN_DEL 91807d0d",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return (max(kw for kw, _ in live), max((end for _, end in live), key=datetime.timestamp)) if live else (0.0, None)",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

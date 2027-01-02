@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_boost_live BOOLOP d3c8cb67",
+  "killed_by": "tests/features_plan.py",
+  "old": "        coord is not None and boost.held_for(coord).running(boost.CHANNEL_SPACE, now))",
+  "reason": "BOOLOP (`coord is not None or boost.held_for(coord).running(boost.CHANNEL_SPACE, now))`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}
