@@ -11177,6 +11177,7 @@ def _wd_marks():
         ("away, back with ours, then another", False, ((2.0, None, 1), (None, 2.0, 0), (2.0, 5.0, 0)), 5.0), ("the same on a knob, undone", True, ((2.0, None, 1), (None, 2.0, 0), (2.0, 0.0, 0)), 0.0),
         ("another, then away", False, ((2.0, 5.0, 0), (5.0, None, 1), (None, 5.0, 0)), 5.0), ("undone on a knob, then away", True, ((2.0, 0.0, 0), (0.0, None, 1), (None, 0.0, 0)), 0.0),
         ("the one before, then away", False, ((2.0, 0.0, 0), (0.0, None, 1), (None, 7.0, 0)), 7.0), ("away twice, a default between", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, None, 1), (None, 7.0, 0)), 7.0),
+        ("away, a default that stands", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, 7.0, 0)), 7.0), ("another, ours again, then away", False, ((2.0, 5.0, 0), (5.0, 2.0, 0), (2.0, None, 1), (None, 7.0, 0)), 7.0),
         ("the earlier command, late", False, ((2.0, 1.0, 0),), 1.0), ("the earlier one on a knob that kept ours", True, ((2.0, 1.0, 0),), 1.0),
         ("away, back with a default, then another", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, 5.0, 0)), 5.0), ("no value, not away", False, ((2.0, None, 0), (None, 9.0, 0)), 9.0),
         ("a call that raised and had arrived", False, "raise", 9.0), ("a call not made", False, "held", 9.0), ("one that raised and arrives a minute on", False, (60.0, (2.0, 9.0, 0)), 9.0),
@@ -11198,7 +11199,7 @@ def _wd_marks():
 _wd_mk = _wd_marks()
 R.check("an outage ends once the entity shows our value again, and a value somebody set before it stays theirs; an earlier command that lands late, and a call that "
         "raised and arrived, are the optimizer's own and are put right",
-        [k for k, due in _wd_mk.items() if due] == ["the one before, then away", "away twice, a default between", "the earlier command, late", "a call that raised and had arrived", "one that raised and arrives a minute on"],
+        [k for k, due in _wd_mk.items() if due] == ["the one before, then away", "away twice, a default between", "away, a default that stands", "another, ours again, then away", "the earlier command, late", "a call that raised and had arrived", "one that raised and arrives a minute on"],
         f"{_wd_mk!r}")
 
 
