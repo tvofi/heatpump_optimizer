@@ -3,7 +3,7 @@
 Drives:
 1. Null control (`scenario_savings_enabled=False`): untouched ledger rows,
    receipts, coordinator payload, and store.
-2. Analytical `flat` and `scaled` (`scale=1.0` under ToU fees + uniform fees)
+2. Analytical `scaled` (`scale=1.0` under ToU fees + uniform fees)
    D1 backfill across multi-month historical ledgers (0.0% discrepancy).
 3. Bounded HA Recorder LTS (`ha-nuclear-whatif` 60-day external/entity LTS)
    backfill (`D1=backfill`, `D2=extrapolated`): 100% covered month, 20/30-day

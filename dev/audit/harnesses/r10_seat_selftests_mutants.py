@@ -158,7 +158,7 @@ MUTANTS = [
      "        return WAIT_RC if why else 0\n"),
     ("record_row-5", "record_row.py", "        return WAIT_RC if why else 0\n",
      "        return 0 if why else WAIT_RC\n"),
-    # R10-FLY-TRAIN-DEFAULTS part 2: the #201 line carries the whole sha; a group is named by equality or its pr.
+    # R10-FLY-TRAIN-DEFAULTS part 2: the record line carries the whole sha; a group is named by equality or its pr.
     ("record_beat-1", "record_beat.py", 'TEMPLATE = "Merged #{pr} {sha} ({group}).', 'TEMPLATE = "Merged #{pr} {sha:.12} ({group}).'),
     ("record_beat-2", "record_beat.py", '(grp.get("resume") or {}).get("pr") == pr:', "True:"),
     ("S20", "resume_doc.py", "done = {k for k in G if k not in open_}",
@@ -489,8 +489,8 @@ MUTANTS = [
     ("flow_metrics-2", "flow_metrics.py", 'fixes = [m for m in ms if not m["branch"].startswith(record)]',
      "fixes = list(ms)"),
     # r10-ci-layout P2a U9c: the ruleset cut-over instrument lives in tools/ci/,
-    # so its file is named from the repository root. -1 skips the read-back's
-    # second half, -2 its first, -3 the staged-hash precondition.
+    # so its file is named from the repository root. -1 and -2 no longer match the
+# instrument, -3 the staged-hash precondition.
     ("ruleset_cutover-1", "tools/ci/ruleset_cutover.py",
      "    if without_checks(after) != without_checks(six(rollback)):", "    if False:"),
     ("ruleset_cutover-2", "tools/ci/ruleset_cutover.py",

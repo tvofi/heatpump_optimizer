@@ -45,7 +45,7 @@ Baseline: the operator text is
 `thermal_model._partload_derate`; mutation is applied in memory, nothing on
 disk changes.
 Perturbation: --identity applies each mutant's *old* line as the "mutant";
-every RESULT count above must read 0, so any difference reported is the
+every difference count above must read 0, so any difference reported is the
 operator's and not the comparison's. The normal run's tie-only control, which
 differs on all seven tied cells, shows the comparison sees a difference there
 when one exists.

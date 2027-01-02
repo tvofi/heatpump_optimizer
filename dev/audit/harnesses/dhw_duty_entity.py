@@ -20,8 +20,8 @@ an ``assumed_state`` one and a ``Heating`` one.
                ``unknown``, Heating ``space-instead``).
   the fix      duty ``hot_water`` closes ``dhw delivered dhw_min=15`` and duty
                ``heating`` ``space space-instead dhw_min=0`` under every select;
-               the ``duty_entity=None`` lines print as at ddaa547f28 (the null
-               control).
+               the ``duty_entity=None`` lines print as at ddaa547f28, the assumed
+               select's verdict now spelled ``unmeasured`` (the null control).
 """
 import sys
 from dataclasses import replace

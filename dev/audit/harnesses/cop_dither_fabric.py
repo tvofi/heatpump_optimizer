@@ -33,8 +33,8 @@ whose window evidence stays obtainable is unreachable here, so the probe is
 removed by making ``MeasuredCop._admits`` false.
 
 Row ``gate_off_dither`` names the refusal behind the ``refusals_*`` tally,
-whose house-fold text ("no space interval ...") ``_interval_space_power``
-returns for several gates. It runs the dither again with
+whose house-fold text ("no space interval ...") is logged where ``_interval_space_power``
+gives no interval, for several gates. It runs the dither again with
 ``COP_TRACKING_ERROR_GATE`` (the draw gap ``_interval_space_power`` refuses
 past) raised out of reach. Its house samples against the dither row are the
 cycles that gate took (R11-SEAM-learners, carry 3); the null row under the

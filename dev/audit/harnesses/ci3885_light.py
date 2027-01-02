@@ -314,7 +314,7 @@ def _ts(s: str) -> dt.datetime:
 
 def _soft(path: str) -> list:
     """`api`, with a listing GitHub keeps refusing read as empty (a run whose jobs answer 502 past
-    every retry): one unreadable run must not void the day; its line says jobs_unread."""
+    every retry): one unreadable run must not void the day; its line says `job listings unread`."""
     try:
         return api(path)
     except subprocess.CalledProcessError:

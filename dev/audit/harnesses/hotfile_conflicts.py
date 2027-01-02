@@ -21,7 +21,7 @@ A file absent from ANCHORS is never rewritten, so its ``after`` count is its
 ``driver`` count; ``other files`` is the null control that the routing moves
 nothing it does not route. The merge driver must be installed
 (``python3 tools/merge/ledger_merge.py --install``). Git must be 2.40 or
-later; anything but merge-tree's exit 0 or 1 refuses (exit 2).
+later; anything but merge-tree's exit 0 or 1 refuses (exit 1).
 """
 from __future__ import annotations
 

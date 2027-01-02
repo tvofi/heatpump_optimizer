@@ -7,7 +7,7 @@ The machinery lanes (tools/ci/prelude.py `machinery`) are the steps whose
 .github/workflows/tests.yml and governance.yml. This driver reads those steps
 off the workflow YAML of the tree it runs in, so it covers a step added later
 without an edit here. It runs each lane's `run:` steps in order, in a fresh
-clone of HEAD (tests/throwaway_git.py), under one `strace -f -y`. Then it reports every syscall
+clone of HEAD (tests/throwaway_git.py), under one `strace` a step. Then it reports every syscall
 naming a path under `<clone>/dev/programme/delivery/`, plus every exec whose
 argv names `dev/programme`, so a `git show HEAD:<row>` counts as a read too.
 `uses:` steps (checkout, setup-*, upload-artifact) are listed, not run.

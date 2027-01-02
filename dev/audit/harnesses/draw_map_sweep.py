@@ -30,6 +30,8 @@ whose draw is 0.4 kW + 0.25 kW/K of lift, capped at 3.2 kW under 4.0 kW. It
 reports levels held, yield report, cost bound vs metered energy and integral,
 and where draws went (window, idle, ceiling store and sources). It also checks
 band-top sample vs steady mean (r17) and starts vs a one-level plan (r2).
+
+Frozen evidence: the stub lacks dhw_tank_setpoint, so the yield and night arms raise.
 """
 from __future__ import annotations
 
