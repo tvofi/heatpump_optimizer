@@ -13325,10 +13325,10 @@ _FR_STEPS = {
 
 
 def _fr_sites(source):
-    """Each shared step's call sites, and where the saving is worked out; the reference day is no solve path."""
+    """Each shared step's call sites, and where the saving is worked out; the reference day and a release's run-up solve nothing."""
     found = _FrCounter()
     for fn in _fr_ast.walk(_fr_ast.parse(source)):
-        if isinstance(fn, _fr_ast.FunctionDef) and fn.name not in ("reference_day", "_start_anchor"):
+        if isinstance(fn, _fr_ast.FunctionDef) and fn.name not in ("reference_day", "_start_anchor", "_room_over"):
             for node in _fr_ast.walk(fn):
                 if isinstance(node, _fr_ast.Call):
                     found[getattr(node.func, "attr", getattr(node.func, "id", None))] += 1
