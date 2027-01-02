@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g29",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-one-source-lists",
+  "pr": null,
+  "head": "af587d87d7a325a82ed59e7513e053f143ff5c0d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g29.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-one-source-lists"
+  ],
+  "created_at": "2027-01-02T13:37:00Z"
+}
