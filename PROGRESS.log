@@ -1,2 +1,3 @@
 1798902197 INIT r13-owner-ci-time
 1798902219 HB alive
+1798902517 CKPT guard, split, replay measured; long runs going snapshot 23ec84b8974b
