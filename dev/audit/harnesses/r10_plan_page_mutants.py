@@ -204,6 +204,11 @@ MUTANTS = [
     ("closing-unread-stamp", PAGE, 'if x["kind"] != replan.ROUND_CLOSE]', "if True]"),
     ("closing-unread-line", PAGE, "    if cl:\n        cl_txt", "    cl = cl or end\n    if cl:\n        cl_txt"),
     ("closing-names-capped", PAGE, "if len(xs) > CLOSING_NAMES_MAX:", "if False:"),
+    ("closing-tile-error", PAGE, "about.append(replan.closing_error(told))", "pass"),
+    ("closing-tile-day", PAGE, '{_date(summ["closure"]) if', '{_when(summ["closure"]) if'),
+    ("closing-dark-post-bars", PAGE, '"groups": {k: {**g, "start": None, "finish": None} if k in post else g', '"groups": {k: g'),
+    ("closing-dark-post-finish", PAGE, '"summary": {**plan["summary"], "post_closure_finish": None},',
+     '"summary": plan["summary"],'),
     ("closing-list-after", PAGE, "{f['after_merged']} of them merged", "{len(f['after'])} batches merged"),
 ]
 

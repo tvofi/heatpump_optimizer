@@ -4501,6 +4501,10 @@ def selftest() -> int:
                 "late": {"expected": late, "left": late, "weight": late, "from": iso(start, 0),
                          "to": iso(start, 600), "source": "fixture"},
                 "weights": {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0}, "unread": list(unread)}
+    expect("closing: a date with no back-test on record says its error is unmeasured",
+           closing_error({}) == "its error has not been measured"
+           and closing_error({"error": {"early_days": 2, "late_days": 3}})
+           == "measured error from 2 days too early to 3 days too late")
     owed = {"groups": [dict(g, design="owed") if g["group"] == "A" else g for g in croster["groups"]]}
 
     def cdraw(d, pauses):

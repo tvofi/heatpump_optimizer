@@ -1208,6 +1208,12 @@ def self_test() -> int:
 
     # ---- the objective block (R11-ARCH-OBJECTIVE): each planted plan beside
     # its passing twin, the null control, on in-memory dicts (no replan.py run).
+    dateless = {"summary": {"closure": None}, "closing": {"unread": [
+        {"input": "accounts", "why": "no capacity file was given"}]}}
+    t("a projection without a date says why, never an empty field (null control: a date stays itself)",
+      _closure_of(dateless) == "not dated: accounts: no capacity file was given"
+      and _closure_of({"summary": {"closure": "2026-01-01T00:00:00Z"}}) == "2026-01-01T00:00:00Z",
+      _closure_of(dateless))
     terms = json.loads((ROOT / OBJECTIVE_CONFIG).read_text())["terms"]
     t("BETTER names exactly objective.json's terms (a new term refuses until 0018 gives it "
       "a direction)", sorted(BETTER) == sorted(terms), repr(sorted(set(BETTER) ^ set(terms))))
