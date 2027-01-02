@@ -81,3 +81,4 @@
 1798856786 INBOX acked through 10
 1798856844 CKPT tariff_plus_two_zone answered: no fault of the change. It only drops the charge at step 68 (17:00): hot water 9.18 to 8.75 SEK. The old room plan beside the new hot water scores 91.59 (old plan 92.02). The room solve's 7 starts miss it and ship 94.04; with the old room plan as an 8th start it ends at 91.56. Extra price-ranked starts reach 92.63 to 93.10. Cause: the room solve's start set, R13-SEAM-OBJECTIVE's (its carry 14), as in optimality's dhw|two|winter_moderate|winter_cold. The own-tank set of 68: 2 score worse by over 0.05, mean 0.67 better. Head stays fc31a282fb; my own mutant run had ended before the note snapshot c039b5bc1073
 1798856849 HB waits for done-z
+1798857121 HB waits for done-z
