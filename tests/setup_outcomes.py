@@ -3066,11 +3066,16 @@ def split_known(job_id: str, errs: list[str]) -> tuple[list[str], list[str]]:
     return fails, known
 
 
+#: What a run says of a setting that did not reach the solve as stored, and of one that nothing read.
+LOST = ("unknown", "ec_diff", "tp_diff", "oc_diff", "cap_diff")
+UNREAD = ("unread_ents", "unread_stored")
+
+
 def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "", strict: bool = False) -> list[str]:
     """What is wrong with a run. ``strict``: a setting nothing read is wrong too; without it the night prints it as not covered."""
     errs: list[str] = []
     if res.get("lost", res.get("refused")) or (strict and res.get("refused")):
-        why = {name: res[name] for name in ("unknown", "ec_diff", "tp_diff", "oc_diff", "cap_diff", "unread_ents", "unread_stored") if res.get(name)}
+        why = {name: res[name] for name in LOST + (UNREAD if strict else ()) if res.get(name)}
         errs.append(f"{prefix}refused {json.dumps(why)}" if why else f"{prefix}refused")
     if res.get("finite") is not True:
         errs.append(f"{prefix}finite={res.get('finite')!r}")
