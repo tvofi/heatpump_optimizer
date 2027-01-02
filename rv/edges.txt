@@ -1,0 +1,23 @@
+a month at 10 min: 124 writes, 7.4 MB, file 70325 bytes, rows 1344
+a month at 120 min: 124 writes, 7.4 MB, file 70322 bytes, rows 1344
+disk full for a day: 47 tries, old file whole True, log {('ERROR', 'Could not persist the day record: [Errno 28] No space left on device'): 2}; first cycle after: rows on disk 192 of 192; kWh booked 91.20, in rows 91.20
+a newer release's file, a week: untouched True, log {('WARNING', 'heatpump_optimizer_lv_day_record: it was saved by a newer release than'): 2, ('WARNING', 'Could not read the day record, and no save is made until it reads: Sto'): 2}, waiting 512 settled 512, bytes at 600 and 1007 cycles [472913, 488468], kWh booked 318.9
+   after a removal on disk: False
+a file read after a cut: whole (null control): rows 78, saved again 76
+a file read after a cut: half a file: rows 4, saved again 2
+a file read after a cut: empty: rows 4, saved again 2
+a file read after a cut: zeros: rows 4, saved again 2
+clock -1 h: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock -1 h, restarted there: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +1 h: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +1 h, restarted there: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +2.5 h: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +2.5 h, restarted there: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +312 h: 92 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +312 h, restarted there: 92 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +480 h: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock +480 h, restarted there: 0 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock -480 h: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock -480 h, restarted there: 96 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock -8760 h: 92 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475
+clock -8760 h, restarted there: 92 of 96 old rows, right rows after 8 of 8, most energy in one quarter 0.475

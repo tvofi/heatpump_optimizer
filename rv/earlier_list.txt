@@ -1,0 +1,69 @@
+thirteen days: seen by 2: FAIL the record is two weeks of quarters, its document is version 1, and more than a day of facts can wait
+a save in twelve hours: seen by 2: FAIL the record is two weeks of quarters, its document is version 1, and more than a day of facts can wait
+a save in three hours: seen by 2: FAIL the record is two weeks of quarters, its document is version 1, and more than a day of facts can wait
+held for four hours: seen by 1: FAIL a run unheard for over three hours is not credited, one of three hours is
+begin blanks nothing: seen by 1: FAIL a clock that went back writes its quarters anew, and none holds two intervals' energy  [{0.475, 0.95}]
+begin leaves it closed: seen by 8: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+begin blanks an open one: seen by 1: raised: TypeError: type NoneType doesn't define __round__ method
+the lap not looked at: seen by 1: FAIL a run told late adds nothing to a quarter a settlement closed, and one two weeks on takes that quarter's place  [[None] [None]]
+no bounds: seen by 1: FAIL a cell holds its column's own limits, a value past one leaves it empty, and a sum stops at the limit
+a sum replaces: seen by 4: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+sum not clamped: seen by 1: raised: OverflowError: signed integer is less than minimum
+stretches not summed: seen by 1: FAIL the action that held a quarter longest names it, however often a cycle cuts its stretch
+the last of equals: seen by 1: FAIL an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a quarter equally leave the fi
+codes without end: seen by 1: FAIL an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a quarter equally leave the fi
+a gap's quarters without end: its line stands 0 times
+the run replaces: seen by 3: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+an old reason stays: seen by 1: FAIL an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a quarter equally leave the fi
+always measured: seen by 1: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+a bad one met twice: seen by 1: FAIL a bad settlement is met once; a tally of another quarter than the newest is not written, and a newest quarter that has no row, or is no number, o
+water for space: seen by 3: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+cost at the market's price: no check sees it
+no price for what is sold: seen by 1: raised: TypeError: type NoneType doesn't define __round__ method
+the end a second late: seen by 4: FAIL a clock a year wrong for one, two or ten settled intervals, either way, costs the record no row of the day before it, and the first right interva
+no quarter left open: seen by 4: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+all quarters left open: seen by 2: FAIL a clock that went back writes its quarters anew, and none holds two intervals' energy  [{0.475, 0.95}]
+only the last left open: seen by 1: FAIL a start or stop still under its debounce when a cycle closes the quarters costs no second of the run, on either side of a quarter's edge, and a z
+only the pending change's left open: seen by 1: FAIL the document round-trips; one with no readable time or codes reads as an empty ring, a bad column costs itself, and a bad tally is none  [False [
+slivers: seen by 2: FAIL an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a quarter equally leave the fi
+a pending change credited to now: seen by 1: FAIL a start or stop still under its debounce when a cycle closes the quarters costs no second of the run, on either side of a quarter's edge, and a z
+the pending class credited: seen by 1: FAIL a start or stop still under its debounce when a cycle closes the quarters costs no second of the run, on either side of a quarter's edge, and a z
+a closed row written over: seen by 1: FAIL a run told late adds nothing to a quarter a settlement closed, and one two weeks on takes that quarter's place  [[300.0] [300.0]]
+only open rows: seen by 5: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+what came early is lost: seen by 2: FAIL a fact of the quarter after a settlement's last waits for the next one, and one further ahead came from a clock that ran ahead  [[['a', None, Non
+what came early stays for ever: seen by 1: FAIL a fact of the quarter after a settlement's last waits for the next one, and one further ahead came from a clock that ran ahead  [[['a', None, Non
+the action's stretch not credited: seen by 3: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a stop credits no run: seen by 1: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a stop names no last quarter: seen by 2: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a stop writes nothing that waited: seen by 2: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+another quarter's tally: seen by 1: FAIL a bad settlement is met once; a tally of another quarter than the newest is not written, and a newest quarter that has no row, or is no number, o
+no tally in the file: seen by 2: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a read row is closed: seen by 3: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a last that is true: seen by 1: FAIL a bad settlement is met once; a tally of another quarter than the newest is not written, and a newest quarter that has no row, or is no number, o
+a last with no row: seen by 1: FAIL a bad settlement is met once; a tally of another quarter than the newest is not written, and a newest quarter that has no row, or is no number, o
+a last below nought: seen by 1: FAIL the document round-trips; one with no readable time or codes reads as an empty ring, a bad column costs itself, and a bad tally is none  [True [F
+old rows written: seen by 2: FAIL the oldest row a file holds is 1,343 quarters before the newest  [['0', '0']]
+old rows read back: seen by 1: FAIL a row older than two weeks is neither written nor read back after a long stop; null control, a stop of three days keeps the day before it  [(olde
+one old row too many: seen by 1: FAIL the oldest row a file holds is 1,343 quarters before the newest  [['0', '0']]
+one row too few: seen by 1: FAIL the oldest row a file holds is 1,343 quarters before the newest  [['', '']]
+written after a removal: seen by 1: FAIL nothing writes the record again after its removal, though the unload was refused and the coordinator lives on  [(written again: with a record, wi
+the removal not marked: seen by 1: FAIL nothing writes the record again after its removal, though the unload was refused and the coordinator lives on  [(written again: with a record, wi
+a late read writes over: seen by 1: FAIL through Home Assistant's own set-up, cycles and unload the file holds the settled quarters' energy and every quarter's mode up to the unload; a c
+a save not remembered: seen by 4: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a clock set back never saves: seen by 1: FAIL through Home Assistant's own set-up, cycles and unload the file holds the settled quarters' energy and every quarter's mode up to the unload; a c
+a stop saves nothing: seen by 5: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a stop closes nothing: seen by 3: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+an unread file unsaid: seen by 1: FAIL each fault is one warning (a failing note of the action is heard twice, at its adoption and in the cycle's credit), a file unread for three cycle
+a fault in the credit stops the step: seen by 1: raised: RuntimeError: planted
+no listener for the stop: seen by 1: FAIL Home Assistant's stop saves the record, and a released coordinator leaves no listener of it  [(2, 2, True, 0)]
+the runs not heard: seen by 4: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+a fault reaches its teller: seen by 1: raised: RuntimeError: planted
+a removal leaves the file: seen by 2: FAIL removing the integration deletes its record, and goes through where the disk refuses, which tells when someone was home, and no other entry's  [(
+a removal that fails raises: seen by 1: raised: OSError: disk
+no action told: seen by 6: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+no settlement told: its line stands 0 times
+no step in the cycle: seen by 1: raised: KeyError: 'heatpump_optimizer_dyr_day_record'
+in the debug bundle: no check sees it
+a piece starts an hour late: seen by 1: raised: TypeError: type NoneType doesn't define __round__ method
+not saved at an unload: seen by 1: FAIL through Home Assistant's own set-up, cycles and unload the file holds the settled quarters' energy and every quarter's mode up to the unload; a c
+not forgotten at a removal: seen by 2: FAIL removing the integration deletes its record, and goes through where the disk refuses, which tells when someone was home, and no other entry's  [(

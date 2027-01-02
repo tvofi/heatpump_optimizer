@@ -1,0 +1,23 @@
+no change: no check sees it
+room: the list before the sensor: seen by 1: FAIL an indoor sensor that goes unavailable or stale leaves the room empty, never the level the plan goes on with, and the other readings stand; where
+room: never the list: seen by 2: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+sun: the held value: seen by 1: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+sun: only the sensor: seen by 1: FAIL a sun source that stops answering leaves the sun empty, a second source stands in, and a dark hour is 0  [(([250.0, 250.0, 250.0, 250.0], [None, 
+tank and buffer changed over: seen by 2: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+recent by the clock's other side: no check sees it
+recent changes the memory: seen by 1: FAIL a clock a year wrong for one, two or ten settled intervals, either way, costs the record no row of the day before it, and the first right interva
+close: the quarter after: seen by 1: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+close: nothing settled first: seen by 1: FAIL Home Assistant's stop saves the record, and a released coordinator leaves no listener of it  [(2, 8, True, 0)]
+held: never forgotten: seen by 1: FAIL a run unheard for over three hours is not credited, one of three hours is
+held: at stands still: seen by 12: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+price of the last stretch: seen by 2: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+asked energy called measured: seen by 1: FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the ledger's, the signal's and 
+a lost load is a loaded one: seen by 2: FAIL a file that cannot be read for the first hours costs nothing once it reads: the old rows and all that was heard meanwhile are there; one never re
+the save time moves on a failure: no check sees it
+codes not bound when read: no check sees it
+tally codes not bound: seen by 1: raised: IndexError: list index out of range
+totals: hot water counted as space: no check sees it
+parts: fee and scenario changed over: no check sees it
+room history: bounds without the scale: no check sees it
+removed: the store of another entry: seen by 2: FAIL removing the integration deletes its record, and goes through where the disk refuses, which tells when someone was home, and no other entry's  [(
+a second read of the cycle each time: no check sees it

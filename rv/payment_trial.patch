@@ -1,0 +1,112 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 42ab045e22..95c1776a67 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -3218,7 +3218,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         module assigns the slot (#1739).
+         """
+         self._pipeline.hub.run_action(action)
+-        day_record.hear(self, day_record.DayRecord.note_action, action, dt_util.now())
++        day_record.hear(day_record.record_of(self), day_record.DayRecord.note_action, action, dt_util.now())
+ 
+     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
+         """One pass's read-only inputs for the pump arbiter (#1739).
+@@ -3853,7 +3853,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # actually happened, accumulate energy, and train the derate.
+             # #1644 (D1-s2-91): each step owns its own failure.
+             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
+-            await _best_effort_cycle_step(lambda: day_record.async_note_cycle(self, dt_util.now()), "Day record skipped: %s", hass=self.hass)
++            await _best_effort_cycle_step(lambda: day_record.async_note_cycle(day_record.record_of(self), dt_util.now()), "Day record skipped: %s", hass=self.hass)
+             await _best_effort_cycle_step(
+                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
+             )
+@@ -7284,7 +7284,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             for key, kwh in metered.totals().items():
+                 self._energy_totals[key] += kwh
+ 
+-        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self), rooms.whole_c(rooms.readings_of(self), _ctx_of(self)._thermal_params.two_floors), self._solar_radiation if self._open_meteo or self._reading_ok(CONF_SOLAR_RADIATION_ENTITY) else None)
++        day_record.hear(day_record.record_of(self), day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self), rooms.whole_c(rooms.readings_of(self), _ctx_of(self)._thermal_params.two_floors), self._solar_radiation if self._open_meteo or self._reading_ok(CONF_SOLAR_RADIATION_ENTITY) else None)
+         for part in parts:
+             fraction = part.hours / elapsed_hours
+             part_kwh = energy * fraction
+diff --git a/custom_components/heatpump_optimizer/day_record.py b/custom_components/heatpump_optimizer/day_record.py
+index 7276275957..3541ec3d22 100644
+--- a/custom_components/heatpump_optimizer/day_record.py
++++ b/custom_components/heatpump_optimizer/day_record.py
+@@ -148,6 +148,7 @@ class Held:
+ @dataclass
+ class DayRecord:
+     store: QuarantiningStore[dict[str, Any]]
++    signal: running_signal.Signal | None = None
+     ring: Ring = field(default_factory=Ring)
+     run: Held = field(default_factory=Held)
+     action: Held = field(default_factory=Held)
+@@ -298,23 +299,24 @@ def record_of(coord: Any) -> DayRecord:
+     rec = _RECORDS.get(coord)
+     if rec is None:
+         rec = _RECORDS[coord] = _new_record(coord.hass, coord.entry.entry_id)
++        rec.signal = running_signal.signal_for(coord)
+ 
+         async def _stop(_event: Any) -> None:
+-            await async_flush(coord)
++            await flush(rec)
+ 
+         coord.entry.async_on_unload(coord.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
+-        running_signal.subscribe(running_signal.signal_for(coord), partial(hear, coord, DayRecord.note_run))
++        running_signal.subscribe(rec.signal, partial(hear, rec, DayRecord.note_run))
+     return rec
+ 
+ 
+-def hear(coord: Any, note: Callable[..., None], *facts: Any) -> None:
++def hear(rec: DayRecord, note: Callable[..., None], *facts: Any) -> None:
+     """Hand the record one fact. The caller's work is done or goes on, whatever happens in here."""
+     try:
+-        note(record_of(coord), *facts)
++        note(rec, *facts)
+     except Exception as err:  # noqa: BLE001 - the record only listens: its fault is never its teller's
+-        log_held(coord, f"day_record.{note.__name__}", True, "Day record skipped a fact: %s", err)
++        log_held(rec.store, f"day_record.{note.__name__}", True, "Day record skipped a fact: %s", err)
+     else:
+-        log_held(coord, f"day_record.{note.__name__}", False)
++        log_held(rec.store, f"day_record.{note.__name__}", False)
+ 
+ 
+ async def _load(rec: DayRecord) -> None:
+@@ -335,26 +337,30 @@ async def _persist(rec: DayRecord) -> None:
+         rec.saved_at = rec.ring.last
+ 
+ 
+-async def async_note_cycle(coord: Any, now: datetime) -> None:
++async def async_note_cycle(rec: DayRecord, now: datetime) -> None:
+     """The cycle's step: the run and the action credited to now, what was heard written, and a save when one is due."""
+-    rec = record_of(coord)
+-    hear(coord, DayRecord.credit, now, running_signal.held_until(running_signal.signal_for(coord), now))
++    hear(rec, DayRecord.credit, now, running_signal.held_until(rec.signal, now))
+     if not rec.loaded:
+         await _load(rec)
+     if rec.loaded:
+-        hear(coord, DayRecord.take)
++        hear(rec, DayRecord.take)
+         if not 0 <= rec.ring.last - rec.saved_at < SAVE_EVERY:
+             await _persist(rec)
+ 
+ 
+-async def async_flush(coord: Any) -> None:
++async def flush(rec: DayRecord) -> None:
+     """The save at unload and at Home Assistant's stop, with what still waited."""
+-    if (rec := _RECORDS.get(coord)) is not None and rec.loaded:
++    if rec.loaded:
+         now = dt_util.now()
+-        hear(coord, DayRecord.close, now, running_signal.held_until(running_signal.signal_for(coord), now))
++        hear(rec, DayRecord.close, now, running_signal.held_until(rec.signal, now))
+         await _persist(rec)
+ 
+ 
++async def async_flush(coord: Any) -> None:
++    if (rec := _RECORDS.get(coord)) is not None:
++        await flush(rec)
++
++
+ async def async_forget(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+     """``async_remove_entry``: the record tells when someone was home, so it goes with the entry. A coordinator that lives
+     on, because its unload was refused, writes it no more."""

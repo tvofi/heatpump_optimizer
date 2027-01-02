@@ -1,0 +1,25 @@
+no change | features_surface rc=0 127s | 
+the save time moves on a failure | features_surface rc=0 130s | 
+codes not bound when read | finite_boundary rc=0 182s | 
+recent by the clock\''s other side | features_surface rc=0 124s | 
+no change | finite_boundary rc=0 178s | 
+codes not bound when read | features_surface rc=0 128s | 
+parts: fee and scenario changed over | features_surface rc=1 22s |   FAIL an interval no meter read has no actual cost; a metered one costs its energy at the interval's price  [[None, None]];
+parts: fee and scenario changed over | features_cycle rc=1 10s |   FAIL spot, fee and total cost follow the price step  [({'kwh': 1.0, 'sek': 2.3333333333333335}, {'space_energy_kwh': 0.75, 'dhw_energy_kwh': 0.25, 'total_energy_kwh': 1;  FAIL a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half  [covered {'dhw': (0.125, 0.0625), 'space': (0.37;
+totals: hot water counted as space | features_surface rc=0 141s | 
+totals: hot water counted as space | features_cycle rc=0 7s | 
+room history: bounds without the scale | features_surface rc=0 142s | 
+rows ahead of the newest dropped from the file | features_surface rc=0 172s | 
+debug_collect bundle rc=0   FAIL a16:debug_inline  [the download 1556B against the 40000B cap; 0 row(s) inline]
+  FAIL the debug bundle carries no cell of the day record, and its store self-test still judges the file; positive control, without the rule the bundle carries it  [(['day_record', 'room_history'], Tr
+debug_collect rev rc=0   FAIL a16:debug_inline  [the download 1556B against the 40000B cap; 0 row(s) inline]
+comb features_model rc=1 399s
+  FAIL R11-N-CONFOUNDED-LEARNER: _record_accuracy drops unplanned DHW charges from AccuracySample/heat_loss_refit while keeping DHW energy totals; clean space and planned-share intervals record (null 
+  FAIL settled ledger books the duty split directly on planned, dwell and unplanned intervals  [{'planned': (0.5, {'kwh': 1.5, 'sek': 3.75}), 'dwell': (1.0, {'kwh': 1.0, 'sek': 2.5}), 'unplanned': (2.
+comb features rc=1 1205s
+  FAIL the ledger and the diagnosis triple split by the same observed dwell (one third space) where the plan said all space  [space 1.5 dhw 1.0 diag 1.0]
+  FAIL after a reload, a sample at or before the ring's last row opens nothing: the times run on, a null row filling the half hour no cycle reached  [[0, 30, 60, 90, 120]]
+  FAIL the store round-trips the ring unchanged; one out-of-range cell drops that room's ring whole and keeps the other; a bad house cell nulls the house columns and keeps the rooms; a column of the w
+  FAIL a document at every range's ends loads whole; times that do not run on by a half hour, unparsable times and a column that is not text each cost what they own
+  FAIL the energy totals book an unplanned charge as hot water, read on the settled interval's own split (the next interval's hot-water ask does not decide it); null controls: no rise books space, a p
+a second read of the cycle each time | features_surface rc=0 137s | 
