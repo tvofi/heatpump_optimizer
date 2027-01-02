@@ -576,6 +576,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # Outbox: each occurrence the owner was told of; null where it stood before an update.
         "told/~": _TEXT, "told/*/key": _TEXT._replace(whole=_TOLD), "told/*/at": _AT0,
         "told/*/times": Domain("int", 1, whole=_TOLD),
+        "read/~": _TEXT, "read/*": _AT,
         # cold_watch.dump: the floors and readings by when they held, and the spell they make.
         **{f"cold/{series}/#/0": _AT._replace(whole=_COLD) for series in ("floors", "readings", "gained")},
         **{f"cold/{series}/#/1": _R._replace(whole=_COLD) for series in ("floors", "readings", "gained")},

@@ -126,12 +126,11 @@ variables:
     {{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)
        or (quiet_start > quiet_end
            and (now_time >= quiet_start or now_time < quiet_end)) }}
-  # The last quiet hours that have ended, and whether this automation ran since.
+  # The last quiet hours that have ended.
   ended: "{{ today_at(quiet_end) - timedelta(days=0 if now_time >= quiet_end else 1) }}"
   began: >-
     {{ today_at(quiet_start) - timedelta(days=(0 if now_time >= quiet_end else 1)
        + (1 if quiet_start > quiet_end else 0)) }}
-  last_run: "{{ as_timestamp(this.attributes.last_triggered, 0) if this is defined and this else 0 }}"
 trigger:
   - platform: event
     event_type: heatpump_optimizer_message
@@ -157,14 +156,15 @@ action:
       - condition: "{{ quiet_start != quiet_end }}"
       - if: "{{ trigger.id == 'start' }}"
         then:
-          # Home Assistant was off when quiet hours ended: ask once the checks have had time to find again what stands.
-          - condition: "{{ not quiet and 0 < last_run < as_timestamp(ended) }}"
+          # Home Assistant may have been off when quiet hours ended. What this automation has been given is not given again.
+          - condition: "{{ not quiet }}"
           - delay: "00:15:00"
       - action: heatpump_optimizer.get_messages
         data:
           since: "{{ began }}"
           until: "{{ ended }}"
           groups: "{{ groups }}"
+          reader: "{{ this.entity_id }}"
         response_variable: waiting
       - variables:
           messages: "{{ waiting.messages }}"

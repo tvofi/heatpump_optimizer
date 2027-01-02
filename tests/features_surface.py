@@ -16872,6 +16872,16 @@ class _MpHome:
         for cb in self.hass.bus.listeners_for("repairs_issue_registry_updated"):
             cb(_MpEvent("repairs_issue_registry_updated", {"domain": "heatpump_optimizer", "issue_id": issue_id, "action": "create"}))
 
+    async def ask(self, since=None, until=None, groups=None, reader=None):
+        """The ids and the words ``get_messages`` answers, for a reader where one is named."""
+        self.hass.config_entries = _mp_types.SimpleNamespace(async_entries=lambda d: [self.entry], async_get_entry=lambda e: self.entry)
+        self.entry.runtime_data, self.entry.state = self.coord, _mp_svc.ConfigEntryState.LOADED
+        data = {k: v for k, v in (("since", since or _MP_T0), ("until", until), ("groups", groups), ("reader", reader)) if v is not None}
+        found = await _mp_svc.handle_get_messages(self.hass, _mp_types.SimpleNamespace(data=data))
+        await self.settle()
+        self.words = [m["message"] for m in found["messages"]]
+        return [m["id"] for m in found["messages"]]
+
     async def timer(self):
         """The armed timers run out; their delays."""
         armed, self.hass.timers = list(getattr(self.hass, "timers", [])), []
@@ -16967,12 +16977,7 @@ async def _mp_lives():
         h.say("price_feed_stale"), h.say("grid_fee_sign"), h.say("pump_fault_hold")
         await h.cycle(plan_stale=True, plan_age_minutes=95.0)
         h.say("grid_fee_sign", False)
-        h.hass.config_entries = _mp_types.SimpleNamespace(async_entries=lambda d: [h.entry], async_get_entry=lambda e: h.entry)
-        h.entry.runtime_data, h.entry.state = h.coord, _mp_svc.ConfigEntryState.LOADED
-
-        async def ask(**data):
-            found = await _mp_svc.handle_get_messages(h.hass, _mp_types.SimpleNamespace(data=data))
-            return [m["id"] for m in found["messages"]]
+        ask = h.ask
         out["morning"] = await ask(since=since), await ask(since=since, groups=["plan"]), await ask(since=h.now + _MP_H), await ask(since=since, groups=[]), await ask(since=since, until=h.now)
         out["ignored"] = h.up()
         h.hass.issues[:] = [(d, i, {**k, "dismissed_version": "12.0.0"}) for d, i, k in h.hass.issues]
@@ -17021,6 +17026,44 @@ async def _mp_lives():
     return out
 
 
+async def _mp_nights():
+    """Quiet hours from ``_MP_T0`` to ten hours on, told at their start, over restarts (live review of b5d3054f28, M1)."""
+    out, end, stale = {}, _MP_T0 + 10 * _MP_H, [{"input": "x", "entity_id": "sensor.x", "problem": "stale", "age_minutes": 99.0}]
+    gone = [{**stale[0], "problem": "unavailable", "age_minutes": None}]
+    with _mp_world() as home:
+        for name, off in (("floor", 9.5), ("over", 10.2)):  # restarted before the night ends; off over its end
+            h = await home(f"mp_night_{name}").start()
+            h.say("floor_return_silent")
+            told = await h.cycle(0.5)
+            await h.cycle(off - 0.5)
+            await h.start()
+            asked = [await h.cycle(0.5), await h.ask(until=end, reader="a")]
+            h.say("floor_return_silent")
+            out[name] = [told, *asked, await h.cycle(0.5), await h.cycle(0.5), await h.ask(until=end, reader="a")]
+        h = await home("mp_night_input").start()
+        told = await h.cycle(0.5, input_problems=stale)
+        await h.start()
+        after = [await h.cycle(4.0, input_problems=gone), await h.cycle(5.5, input_problems=gone)]
+        out["input"] = [told, *after, await h.ask(until=end, reader="a"), h.words, await h.cycle(0.5), await h.cycle(0.5, input_problems=gone)]
+        h = await home("mp_night_reader").start()
+        h.say("price_feed_stale")
+        await h.cycle(0.5)
+        await h.cycle(9.5)
+        first = [await h.ask(until=end, groups=["pump"], reader="pump"), await h.ask(until=end, reader="a")]
+        await h.start()
+        h.say("price_feed_stale")
+        await h.cycle(0.1)
+        out["reader"] = [*first, await h.ask(until=end, reader="a"), await h.ask(until=end, reader="b"), await h.ask(until=end), await h.ask(until=end)]
+        h = await home("mp_night_plain").start()
+        h.say("price_feed_stale")
+        await h.cycle(0.5)
+        await h.start()
+        plain = await h.ask(until=end)
+        h.say("price_feed_stale")
+        out["plain"] = [plain, await h.cycle(0.5)]
+    return out
+
+
 async def _mp_edges():
     """What the lives above leave open: an end inside the run, an event that comes back, the stored count, the boundaries."""
     out = {}
@@ -17063,6 +17106,16 @@ async def _mp_edges():
 
 _mp_second_ = _MpTd(seconds=1)
 _mp = _mp_aio.run(_mp_lives())
+_mp_night = _mp_aio.run(_mp_nights())
+R.check(
+    "a message quiet hours held back is not lost to a restart: what the morning's reader asks for before its check has found it "
+    "again is told when it is found, once",
+    _mp_night["floor"] == _mp_night["over"] == [["floor_return_silent"], [], [], ["floor_return_silent"], [], []], f"{_mp_night}")
+R.check("a stale sensor that reads unavailable after the restart is the same trouble, in words of its own; alone it is not told",
+        _mp_night["input"] == [["input_stale:x"], [], [], ["input_stale:x"], ["sensor.x gives no reading."], [], []], f"{_mp_night['input']}")
+R.check("each reader gets a message once, over a restart too; who names no reader gets it every time and takes nothing",
+        _mp_night["reader"] == [[], ["price_feed_stale"], [], ["price_feed_stale"], ["price_feed_stale"], ["price_feed_stale"]]
+        and _mp_night["plain"] == [[], []], f"{_mp_night['reader']} {_mp_night['plain']}")
 _mp_edge = _mp_aio.run(_mp_edges())
 R.check("a notice and an event that end inside the run are told again when they come back",
         _mp_edge["back"] == [["input_stale:x", "price_feed_stale"][::-1], [], ["input_stale:x"], ["price_feed_stale"]], f"{_mp_edge['back']}")

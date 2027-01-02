@@ -841,6 +841,9 @@
     },
     "message_button_integration": {
       "message": "Åpne integrasjonen"
+    },
+    "message_input_silent": {
+      "message": "{entity} gir ingen avlesning."
     }
   },
   "options": {
@@ -4164,7 +4167,7 @@
     },
     "get_messages": {
       "name": "Hent ventende meldinger",
-      "description": "Returnerer meldingene som er sendt siden et gitt tidspunkt, fortsatt gjelder og ikke krevde deg med en gang. Varslings-blueprinten spør etter dem når de stille timene slutter. Ingenting endres.",
+      "description": "Returnerer meldingene som er sendt siden et gitt tidspunkt, fortsatt gjelder og ikke krevde deg med en gang. Varslings-blueprinten spør etter dem når de stille timene slutter.",
       "fields": {
         "since": {
           "name": "Siden",
@@ -4181,6 +4184,10 @@
         "entry_id": {
           "name": "Konfigurasjonsoppføring",
           "description": "Bare meldinger fra denne konfigurasjonsoppføringen. Utelat for alle."
+        },
+        "reader": {
+          "name": "Leser",
+          "description": "Et navn på den som spør, for eksempel automatiseringens. Meldingene gis da bare én gang til denne leseren, og en som ennå ikke er bekreftet etter en omstart, sendes som en ny melding når den er det. Utelat for bare å se."
         }
       }
     }

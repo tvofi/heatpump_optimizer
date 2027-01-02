@@ -841,6 +841,9 @@
     },
     "message_button_integration": {
       "message": "Åbn integrationen"
+    },
+    "message_input_silent": {
+      "message": "{entity} giver ingen måling."
     }
   },
   "options": {
@@ -4164,7 +4167,7 @@
     },
     "get_messages": {
       "name": "Hent ventende meddelelser",
-      "description": "Returnerer de meddelelser, der er sendt siden et givet tidspunkt, stadig gælder og ikke krævede dig med det samme. Notifikations-blueprintet spørger efter dem, når de stille timer slutter. Intet ændres.",
+      "description": "Returnerer de meddelelser, der er sendt siden et givet tidspunkt, stadig gælder og ikke krævede dig med det samme. Notifikations-blueprintet spørger efter dem, når de stille timer slutter.",
       "fields": {
         "since": {
           "name": "Siden",
@@ -4181,6 +4184,10 @@
         "entry_id": {
           "name": "Konfigurationspost",
           "description": "Kun meddelelser fra denne konfigurationspost. Udelad for alle."
+        },
+        "reader": {
+          "name": "Læser",
+          "description": "Et navn på den, der spørger, for eksempel automatiseringens. Meddelelserne gives så kun én gang til denne læser, og en, der endnu ikke er bekræftet efter en genstart, sendes som en ny meddelelse, når den er. Udelad for kun at kigge."
         }
       }
     }

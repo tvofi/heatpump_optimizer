@@ -9,7 +9,7 @@ set-up. Needs an interpreter with ``homeassistant``, which fetches the integrati
 
 start ``normal``; ``reload``: then reloaded, and set up anew while Home Assistant runs; ``stopped``: stopped while it
 starts; ``night``: started in quiet hours that end a minute later, beside a second entry's messages; ``missed``: started
-after them, in a home whose automation last ran before they ended (its wait of 15 min is 5 s here). ``--early`` is the null control: messages are told from the set-up on, before any automation listens. The wait
+after them (its wait of 15 min is 5 s here), with what they held back not found again yet. ``--early`` is the null control: messages are told from the set-up on, before any automation listens. The wait
 of 60 s after the start (``notifier.ARMED_S``) is 3 s here. ``--nightly`` runs the nightly lane's own check A18 as well.
 """
 from __future__ import annotations
@@ -71,12 +71,6 @@ def prepare(root, port, seeded, start):
     (root / "blueprints/automation/hpo").mkdir(parents=True)
     write(root / "blueprints/automation/hpo/n.yaml",
           (REPO / "blueprints/automation/notifications.yaml").read_text().replace('delay: "00:15:00"', 'delay: "00:00:05"'))
-    if start == "missed":  # the automation last ran two hours ago
-        ran = (now - dt.timedelta(hours=2)).isoformat()
-        write(root / ".storage/core.restore_state", {"version": 1, "minor_version": 1, "key": "core.restore_state", "data": [{
-            "state": {"entity_id": "automation.a", "state": "on", "attributes": {"last_triggered": ran}, "last_changed": ran,
-                      "last_updated": ran, "context": {"id": "0", "parent_id": None, "user_id": None}},
-            "extra_data": None, "last_seen": now.isoformat()}]})
     shutil.copytree(REPO / "custom_components" / DOMAIN, root / "custom_components" / DOMAIN)
     write(root / ".storage/core.config_entries", {
         "version": ce.STORAGE_VERSION, "minor_version": ce.STORAGE_VERSION_MINOR, "key": "core.config_entries", "data": {"entries": [{
@@ -160,8 +154,8 @@ async def run(given, root):
 
         real_answer = services.notifier.waiting  # a second entry's answer beside the first's
 
-        def both(entry, since, until):
-            mine = real_answer(entry, since, until)
+        def both(*asked):
+            mine = real_answer(*asked)
             return mine + [{**m, "entry_id": "second", "title": "Cabin"} for m in mine]
         services.notifier.waiting = both
         await asyncio.sleep(62)

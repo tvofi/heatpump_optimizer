@@ -841,6 +841,9 @@
     },
     "message_button_integration": {
       "message": "Open the integration"
+    },
+    "message_input_silent": {
+      "message": "{entity} gives no reading."
     }
   },
   "options": {
@@ -4164,7 +4167,7 @@
     },
     "get_messages": {
       "name": "Get Waiting Messages",
-      "description": "Returns the messages sent since a given time that still apply and did not need you at once. The notification blueprint asks for them when quiet hours end. Nothing is changed.",
+      "description": "Returns the messages sent since a given time that still apply and did not need you at once. The notification blueprint asks for them when quiet hours end.",
       "fields": {
         "since": {
           "name": "Since",
@@ -4181,6 +4184,10 @@
         "entry_id": {
           "name": "Config entry",
           "description": "Only messages of this config entry. Leave it out for all."
+        },
+        "reader": {
+          "name": "Reader",
+          "description": "A name for who asks, such as the automation's. Messages are then given to this reader once, and one that a restart has not confirmed yet is sent as a new message when it is. Leave it out to only look."
         }
       }
     }

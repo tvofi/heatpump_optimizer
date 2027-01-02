@@ -841,6 +841,9 @@
     },
     "message_button_integration": {
       "message": "Avaa integraatio"
+    },
+    "message_input_silent": {
+      "message": "{entity} ei anna lukemaa."
     }
   },
   "options": {
@@ -4164,7 +4167,7 @@
     },
     "get_messages": {
       "name": "Hae odottavat viestit",
-      "description": "Palauttaa annetun ajan jälkeen lähetetyt viestit, jotka ovat yhä voimassa eivätkä vaatineet sinua heti. Ilmoitusten blueprint kysyy ne, kun hiljaiset tunnit päättyvät. Mitään ei muuteta.",
+      "description": "Palauttaa annetun ajan jälkeen lähetetyt viestit, jotka ovat yhä voimassa eivätkä vaatineet sinua heti. Ilmoitusten blueprint kysyy ne, kun hiljaiset tunnit päättyvät.",
       "fields": {
         "since": {
           "name": "Alkaen",
@@ -4181,6 +4184,10 @@
         "entry_id": {
           "name": "Määritysmerkintä",
           "description": "Vain tämän määritysmerkinnän viestit. Jätä pois, jos haluat kaikki."
+        },
+        "reader": {
+          "name": "Lukija",
+          "description": "Kysyjän nimi, esimerkiksi automaation. Tämä lukija saa silloin kunkin viestin vain kerran, ja viesti, jota ei ole uudelleenkäynnistyksen jälkeen vielä vahvistettu, lähetetään uutena, kun se vahvistuu. Jätä pois, jos haluat vain katsoa."
         }
       }
     }

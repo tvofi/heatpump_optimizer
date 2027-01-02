@@ -694,3 +694,6 @@ get_messages:
     entry_id:
       selector:
         text: null
+    reader:
+      selector:
+        text: null

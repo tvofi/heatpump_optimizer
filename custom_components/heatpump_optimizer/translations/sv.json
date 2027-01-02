@@ -841,6 +841,9 @@
     },
     "message_button_integration": {
       "message": "Öppna integrationen"
+    },
+    "message_input_silent": {
+      "message": "{entity} ger ingen avläsning."
     }
   },
   "options": {
@@ -4164,7 +4167,7 @@
     },
     "get_messages": {
       "name": "Hämta väntande meddelanden",
-      "description": "Returnerar de meddelanden som skickats sedan en viss tid, som fortfarande gäller och inte krävde dig genast. Aviseringsblueprinten frågar efter dem när de tysta timmarna slutar. Inget ändras.",
+      "description": "Returnerar de meddelanden som skickats sedan en viss tid, som fortfarande gäller och inte krävde dig genast. Aviseringsblueprinten frågar efter dem när de tysta timmarna slutar.",
       "fields": {
         "since": {
           "name": "Sedan",
@@ -4181,6 +4184,10 @@
         "entry_id": {
           "name": "Konfigurationspost",
           "description": "Bara meddelanden från den här konfigurationsposten. Utelämna för alla."
+        },
+        "reader": {
+          "name": "Läsare",
+          "description": "Ett namn på den som frågar, till exempel automationens. Meddelandena ges då bara en gång till den läsaren, och ett som ännu inte har bekräftats efter en omstart skickas som ett nytt meddelande när det bekräftas. Utelämna för att bara titta."
         }
       }
     }

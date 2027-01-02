@@ -654,6 +654,7 @@ async def _save_notifier(coord):
         from homeassistant.util import dt as dt_util
         now = dt_util.utcnow()
         held._outbox.told = {"plan_stale": notifier.Told("stale", now), "house_cold": notifier.Told("up", now, 2), "receipt": notifier.Told("2026-01")}
+        held._read = {"automation.a": now}
         held._cold = cold_watch.step(cold_watch.step(cold_watch.Cold(), now, 15.0, 15.0), now, 12.0, 20.0)
     await held._async_save()
 

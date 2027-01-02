@@ -377,6 +377,7 @@ SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
         vol.Optional("until"): cv.datetime,
         vol.Optional("groups"): [cv.string],
         vol.Optional("entry_id"): cv.string,
+        vol.Optional("reader"): cv.string,
     }
 )
 
@@ -1532,11 +1533,11 @@ async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> 
 
 
 async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
-    """What quiet hours held back and still stands: ``notifier.Notifier.waiting`` of each entry, the chosen groups."""
-    since, until, groups = dt_util.as_utc(call.data["since"]), call.data.get("until"), call.data.get("groups")
-    return {"messages": [
-        message for entry in _loaded_entries(hass, call.data.get("entry_id"))
-        for message in notifier.waiting(entry, since, until and dt_util.as_utc(until)) if groups is None or message["group"] in groups]}
+    """What quiet hours held back and still stands, of each entry (``notifier.waiting``)."""
+    data, now = call.data, dt_util.utcnow()
+    since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
+    return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
+                         for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
 
 
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:

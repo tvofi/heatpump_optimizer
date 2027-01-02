@@ -841,6 +841,9 @@
     },
     "message_button_integration": {
       "message": "Integration öffnen"
+    },
+    "message_input_silent": {
+      "message": "{entity} liefert keinen Messwert."
     }
   },
   "options": {
@@ -4164,7 +4167,7 @@
     },
     "get_messages": {
       "name": "Wartende Meldungen abrufen",
-      "description": "Gibt die seit einem Zeitpunkt gesendeten Meldungen zurück, die noch gelten und nicht sofort jemanden brauchten. Der Benachrichtigungs-Blueprint fragt am Ende der Ruhezeit danach. Es wird nichts geändert.",
+      "description": "Gibt die seit einem Zeitpunkt gesendeten Meldungen zurück, die noch gelten und nicht sofort jemanden brauchten. Der Benachrichtigungs-Blueprint fragt am Ende der Ruhezeit danach.",
       "fields": {
         "since": {
           "name": "Seit",
@@ -4181,6 +4184,10 @@
         "entry_id": {
           "name": "Konfigurationseintrag",
           "description": "Nur Meldungen dieses Konfigurationseintrags. Weglassen für alle."
+        },
+        "reader": {
+          "name": "Empfänger",
+          "description": "Ein Name für den Abfragenden, etwa der der Automatisierung. Dieser Empfänger bekommt jede Meldung dann nur einmal, und eine, die nach einem Neustart noch nicht bestätigt ist, wird als neue Meldung gesendet, sobald sie es ist. Weglassen, um nur nachzusehen."
         }
       }
     }

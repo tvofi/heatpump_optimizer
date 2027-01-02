@@ -202,12 +202,22 @@ def _inputs(data: Payload) -> Detected:
     }
 
 
+def _entity_of(problem: InputProblem) -> dict[str, str]:
+    return {"entity": str(problem.get("entity_id") or problem.get("input"))}
+
+
 def _input_told(problem: InputProblem) -> Sentence:
     """A stale input's sentence; an age no clock can tell (a stamp ahead of it) has one of its own."""
-    age, entity = problem.get("age_minutes"), {"entity": str(problem.get("entity_id") or problem.get("input"))}
+    age, entity = problem.get("age_minutes"), _entity_of(problem)
     if age is None:
         return "message_input_ahead", entity
     return "message_input_stale", {**entity, "age": f"{age:.0f}"}
+
+
+def _still_silent(data: Payload, told: Container[str]) -> dict[str, Occurrence]:
+    """The inputs the owner was told of as stale that have another problem now: a restart reads a dead sensor as unavailable."""
+    return {oid: Occurrence(EVENT_INPUT_STALE, "stale", {}, (("message_input_silent", _entity_of(p)),))
+            for p in data.get("input_problems") or () if (oid := f"input_stale:{p.get('input')}") in told}
 
 
 def _plan(data: Payload) -> Detected:
@@ -346,6 +356,10 @@ class Told(NamedTuple):
             return None
 
 
+#: The key of a telling nobody got: no occurrence has it.
+_OWED = ""
+
+
 class Outbox:
     """What the owner has been told: each occurrence once, kept until it has ended."""
 
@@ -382,10 +396,14 @@ class Outbox:
         wait = messages.again_after(oid, told.times)
         return wait is not None and told.at is not None and not timedelta(0) <= now - told.at < wait
 
-    def held_back(self, since: datetime, until: datetime | None, standing: Container[str]) -> list[str]:
-        """The ids told from ``since`` to ``until`` (None: now) that still stand and were not urgent: what quiet hours held back."""
-        return [oid for oid, told in self.told.items() if told.at is not None and told.at >= since
-                and (until is None or told.at < until) and oid in standing and messages.row_of(oid).urgency != "act_now"]
+    def held_back(self, since: datetime, until: datetime, groups: Container[str] | None) -> list[str]:
+        """The ids told from ``since`` to ``until`` that have not ended and were not urgent: what quiet hours held back."""
+        return [oid for oid, told in self.told.items() if told.at is not None and since <= told.at < until
+                and (row := messages.row_of(oid)).urgency != "act_now" and (groups is None or row.group in groups)]
+
+    def owe(self, oid: str) -> None:
+        """Count ``oid`` as not told: it was asked for before this run found it again, and is told once it is."""
+        self.told[oid] = self.told[oid]._replace(key=_OWED)
 
 
 def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told]:
@@ -400,10 +418,12 @@ def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told
 _NOTIFIERS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, Notifier] = WeakKeyDictionary()
 
 
-def waiting(entry: HeatPumpOptimizerConfigEntry, since: datetime, until: datetime | None) -> list[Message]:
-    """What ``entry`` told from ``since`` to ``until``, still stands and was not urgent, a message each."""
+def waiting(
+    entry: HeatPumpOptimizerConfigEntry, since: datetime, until: datetime, groups: Container[str] | None, reader: str | None,
+) -> list[Message]:
+    """What ``entry`` told from ``since`` to ``until``, still stands and was not urgent, a message each; ``reader`` gets it once."""
     notifier = _NOTIFIERS.get(entry)
-    return [] if notifier is None else notifier.messages_held(since, until)
+    return [] if notifier is None else notifier.messages_held(since, until, groups, reader)
 
 
 class Notifier:
@@ -431,6 +451,8 @@ class Notifier:
         self._baseline = True
         self._outbox, self._born = Outbox(), time.monotonic()
         self._cold = cold_watch.Cold()
+        #: up to when each reader of :meth:`messages_held` has been answered
+        self._read: dict[str, datetime] = {}
         #: what each detector that has answered in this run sees now
         self._seen: dict[str, dict[str, Occurrence]] = {}
         #: whether an automation can hear a message yet (:func:`once_heard`)
@@ -446,6 +468,8 @@ class Notifier:
             self._outbox = Outbox(
                 {oid: kept for oid, one in told.items() if (kept := Told.load(one)) is not None} if isinstance(told, dict)
                 else told_before(sent if isinstance(sent, dict) else {}, issues.known(self._hass, self._entry_id)))
+            read = raw.get("read")
+            self._read = {who: at for who, one in (read if isinstance(read, dict) else {}).items() if (at := stored_instant(one))}
             self._cold = cold_watch.load(raw.get("cold"), dt_util.utcnow())
             if self._cold.standing:  # before a reading: a silent sensor does not end it
                 self._show_cold()
@@ -460,7 +484,7 @@ class Notifier:
         await save_held(
             self._store, "notifier state", lambda: self._store.async_save(lambda: {
                 "sent": dict(self._sent), "told": {oid: told.as_record() for oid, told in self._outbox.told.items()},
-                "cold": cold_watch.dump(self._cold)}),
+                "read": {who: at.isoformat() for who, at in self._read.items()}, "cold": cold_watch.dump(self._cold)}),
         )
 
     def handle(self, data: Payload) -> None:
@@ -473,7 +497,7 @@ class Notifier:
             seen = detect(data)
             if seen is None:
                 continue
-            self._seen[prefix] = seen
+            self._seen[prefix] = seen if prefix != "input_stale" else {**_still_silent(data, self._outbox.told), **seen}
             for oid, occurrence in seen.items():
                 if self._sent.get(oid) == occurrence.key:
                     continue
@@ -555,9 +579,21 @@ class Notifier:
         if self._gathering is not None:
             self._gathering()
 
-    def messages_held(self, since: datetime, until: datetime | None) -> list[Message]:
-        """What quiet hours held back, a message each, in today's words."""
-        return [self._message([oid]) for oid in self._outbox.held_back(since, until, self._standing())]
+    def messages_held(self, since: datetime, until: datetime, groups: Container[str] | None, reader: str | None) -> list[Message]:
+        """What quiet hours held back, a message each, in today's words.
+
+        A named ``reader`` takes delivery: it is not given the same span twice, and what this run has not found again yet,
+        nor had the time to (``SETTLE_S``), is told when it is.
+        """
+        standing = self._standing()
+        held = self._outbox.held_back(max(since, self._read.get(reader or "", since)), until, groups)
+        if reader:
+            self._read[reader] = until
+            for oid in held:
+                if oid not in standing:
+                    self._outbox.owe(oid)
+            self._spawn(self._async_save())
+        return [self._message([oid]) for oid in held if oid in standing]
 
     def _standing(self) -> dict[str, str]:
         """Every message that could be told now, by id: the notices up, and what the detectors see, each with its key."""
