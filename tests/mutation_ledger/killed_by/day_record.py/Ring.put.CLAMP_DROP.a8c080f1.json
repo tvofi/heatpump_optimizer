@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:Ring.put CLAMP_DROP a8c080f1",
+  "killed_by": "tests/features_surface.py",
+  "old": "        self.cells[name][q % QUARTERS] = max(lo, min(hi, round(units) + (held if add and held != NONE else 0)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.cells[name][q % QUARTERS] = (lo)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:_new_record RETURN_DEL 2324f8f2",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return DayRecord(QuarantiningStore(hass, DAY_RECORD_STORE_VERSION, f\"{DOMAIN}_{entry_id}_day_record\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

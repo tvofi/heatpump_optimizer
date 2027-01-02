@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:async_flush GUARD_OFF b040c678",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if (rec := _RECORDS.get(coord)) is not None and rec.loaded:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
