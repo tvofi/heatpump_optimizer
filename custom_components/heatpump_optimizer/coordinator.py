@@ -714,8 +714,8 @@ async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
     coord.async_update_listeners()
 
 
-def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
-    """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover."""
+def _republish_handover_ages(coord: Any, handover: Payload, bound: timedelta) -> Payload:
+    """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover, marked as awaiting its solve for ``bound``."""
     last = handover.get("last_optimization")
     if isinstance(last, datetime):
         coord._pipeline.hub.hand_over(last)
@@ -723,6 +723,7 @@ def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
     handover["plan_age_minutes"] = round(age, 1) if age is not None else None
     handover["plan_stale"] = coord._plan_is_stale()
     handover["next_optimization"] = dt_util.now()  # the background solve setup requested
+    handover.update(solve_gate.mark_first_solve_pending({}, bound))
     return handover
 
 
@@ -3974,8 +3975,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
             )
-            handover.update(solve_gate.mark_first_solve_pending({}, bound))
-            return _republish_handover_ages(self, handover)
+            return _republish_handover_ages(self, handover, bound)
 
         try:
             await self._async_read_inputs()

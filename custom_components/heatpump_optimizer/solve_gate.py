@@ -171,7 +171,7 @@ class SolveGate:
     #: A request landed during a solve or the refresh around it; one refresh follows, once that has published.
     trailing: bool = False
     #: The finished solve's what-if steps, for after its plan is published.
-    extras: Steps | None = None
+    extras: Steps = ()
     #: The running extra solve's time limit; a refresh request ends it.
     what_if: asyncio.Timeout | None = None
     #: A plan has been published since this start.
@@ -294,7 +294,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     gate.solve_began = time.monotonic()
     gate.entry_mode = mode
     gate.background_taken = False
-    gate.extras = None
+    gate.extras = ()
     CURRENT.set(gate)
     return True
 
@@ -311,9 +311,8 @@ def worker_stopping(hass: Any) -> bool:
 
 
 def let_go(owner: Any) -> None:
-    """Drop what ``owner``'s gate holds of it: a value that reaches its weak key keeps both for good (D14-s2-71)."""
-    if (gate := peek(owner)) is not None:
-        gate.extras = gate.unplanned = None
+    """Drop ``owner``'s gate at its release: what-ifs still on it reach their weak key, and would keep both for good (D14-s2-71)."""
+    _GATES.pop(owner, None)
 
 
 def end_solve(gate: SolveGate, fixed: bool) -> None:
@@ -392,7 +391,7 @@ async def async_publish_solved(
     start, and while the entities still read unavailable: that cycle ends first.
     A publication that raises is logged by ``step`` and never keeps the pump from its write.
     """
-    extras, gate.extras = gate.extras, None
+    extras, gate.extras = gate.extras, ()
     if gate.unplanned is not None and (extras or mode not in SOLVING_MODES):
         gate.unplanned()
         gate.unplanned = None

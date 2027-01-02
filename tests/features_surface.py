@@ -16179,6 +16179,24 @@ R.check("a save waits for both of two overlapping reads of its store; null contr
         _sl_got == {False: (False, True), True: (False, True)}, f"{_sl_got}")
 
 
+async def _sl_asked_late():
+    """What each of the two saves stores when its document changes while the store's read is in flight."""
+    out = []
+    for save in ("async_save", "async_save_if_changed"):
+        store, state = _ss_store.QuarantiningStore(_SsHass(), 1, f"sl_late_{save}"), {"v": "before the read"}
+        with store._in_flight():
+            saving = _asyncio.ensure_future(getattr(store, save)(lambda state=state: dict(state)))
+            await _sl_turns(2)
+            state["v"] = "as read"
+        await saving
+        out.append(_ss_json.loads(_ss_storage._DISK[f"sl_late_{save}"])["v"])
+    return out
+
+
+_sl_got = _asyncio.run(_sl_asked_late())
+R.check("a save asks for its document once the read in flight has landed, a save of changes alone alike", _sl_got == ["as read"] * 2, f"{_sl_got}")
+
+
 # -- the awaits of a solve: one rule after each (D1-s1-01, D1-s1-73) --
 class _SlBand:
     def as_dict(self):
@@ -16452,7 +16470,9 @@ async def _sl_books(how, *, minutes=12.0, read_min=None, pending=True):
         _ss_dt.freeze(t0 + _ss_td(minutes=minutes))
         if how == "stop":
             await _sl_stop(hass)
-            await _sl_stop(hass)
+            _ss_dt.freeze(t0 + _ss_td(minutes=minutes + 6))
+            coord._record_accuracy()  # a cycle the stop left running: what it closes is booked already
+            await coord._async_save_energy_totals()
         elif how == "unload":
             await _sl_unload(_sl_integration, hass, _entry)
         saved = _ss_disk(entry_id, "energy")

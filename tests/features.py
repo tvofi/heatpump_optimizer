@@ -39049,7 +39049,7 @@ class _SysIdHost:
     _commanded_split = Coord._commanded_split
 
     def __init__(self, signals) -> None:
-        self.hass = FakeHass()  # #1658: the step is awaited off the loop
+        self.hass, self._entry_released, self._mode = FakeHass(), False, "auto"  # #1658: the step is awaited off the loop
         self._pump_signals = signals
         self._external_heat_active = False
         self._input_health = None
