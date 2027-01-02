@@ -28,4 +28,4 @@ Group R13-PLAN-one-date. One date, one producer: yes inside the tree. But the pa
 
 Decided in the owner's place: the branch's own date, with its parts and sources, is the better answer; the overlay's two dates are not needed and go when this lands. The approved plan's two dates stay beside it as the yardstick.
 Docs: one closing date, its parts, no date when an input is unread | closing date, close without pauses, projected programme close | none false in README, docs or the page's guide
-Ran at this head, all exit 0: replan self-test with its mutants, plan_page self-test (180), its 11 new mutants (0 survive), sweep_gantt (28), doc_claims (493), entities (3607 ok). Merges clean with main. Not run: the gate.
+Ran at this head, all exit 0: replan self-test with its mutants, plan_page self-test (180), its 11 new mutants (0 survive), sweep_gantt (28), doc_claims (493), entities (3533). Merges clean with main. Not run: the gate.
