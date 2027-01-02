@@ -150,3 +150,4 @@
 1798856052 HB waits for done-clo2
 1798856278 INBOX acked through 22
 1798856293 CKPT final code 88e2224f08; closure recording and injection arms run snapshot 84e3e79d0bad
+1798856298 HB waits for done-clo4
