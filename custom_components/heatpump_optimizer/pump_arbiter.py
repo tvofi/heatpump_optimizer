@@ -1864,8 +1864,8 @@ def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, 
     if not _controls(booked) or held.step_cut not in (None, plan_step_start(now)):
         return "", "", ""
     inp = _effective(rec, boost.held_for(coord), booked, now)
-    served = None if held.frost_holding else _leased(
-        inp, copy.copy(held), _served(coord, inp, _step_duty(coord, inp, now), now, copy.copy(rec)), now)
+    asked = _step_duty(coord, inp, now)
+    served = None if held.frost_holding else _leased(inp, copy.copy(held), _served(coord, inp, asked, now, copy.copy(rec)), now, asked)
     floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
     books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
     single = {(True, False): pump_mode.MODE_HEAT, (False, True): pump_mode.MODE_DHW}
