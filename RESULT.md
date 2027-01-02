@@ -17,4 +17,6 @@ Decided in the owner's place
 
 Needs: an edge after R13-HELP-PAGE; `setup_page.py` off the group's files; R13-FAMILY-VIEW keeps its switch in the entry or on the card itself; R13-INPUT-RANKING gives its worded list as its own text; eight files and the translations beyond the group's list (named in the note).
 
-Open: the steering sentence, the checklist's removal, Hide per home and zone groups are designed but not in the prototype; the box in the new front, the repository's own tests and lint, and five of six languages are not run; the fixtures are not rerun with the new row; today's missing card file at a start without prices is read in code.
+Open: the steering sentence, the checklist's removal, Hide per home and zone groups are designed but not in the prototype; the box in the new front, the repository's own tests and lint, and five of six languages are not run; today's missing card file at a start without prices is read in code.
+
+Ended after the note was handed in, on the prototype's last tree: of 57 fixtures 51 are the same and six are to be claimed. `config_flow` gains `card_page` (last page, settings page, seeds, the settings search). `coord_all_features`, `coord_dhw`, `coord_grid_fee`, `coord_minimal` and `coord_pv_forecast_sensor` gain one row, the floor loop's return, in `setup_topology.slots`; no value of a plan moves. So the note's null control holds for the page and the steps, and that row is the one thing a home with one heated floor sees in its data.
