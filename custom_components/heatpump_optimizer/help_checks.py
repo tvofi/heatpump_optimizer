@@ -628,7 +628,7 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("setup", "ABCDEJ", setup_row),
     ("plan_cold", "AC", plan_cold),
     ("plan_dhw", "D", plan_dhw),
-    (,
+    ("starts", "EGH", starts_row),
     ("electric", "E", electric),
     ("valve", "ABC", valve),
     ("bacteria", "DEG", bacteria),
