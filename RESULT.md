@@ -1,99 +1,80 @@
 INCOMPLETE
 
-Delta review of D16-s2-01 (#5209), round 2.
+# Delta review of D16-s2-01 (#5209), stopped: the change moves to v12.1
 
-**Reading, under the condition that the whole suites end green: merge**, for 38e8ece3d670dcb26a6155bd89bf3eff0a321a4c and for the
-joined head 6b117bc4d6bab2d1e49d14c79e00610ed807afd7. I found no blocker left in code, tests or harness. It becomes a verdict line
-when these are in:
+The reading "merge" of b1d616ff9c is withdrawn. There is a blocker in code at 38e8ece3d670dcb26a6155bd89bf3eff0a321a4c and at the
+joined head 6b117bc4d6bab2d1e49d14c79e00610ed807afd7. The patch here is a draft: it closes the blocker's cells and opens three wrong
+minutes in the finder's harness, cause not looked into.
 
-1. The whole suites. None has ended at these heads. `tests/features_actuation.py` runs now; the others start at 02:00Z.
-2. The ledger commit that follows (pins of killed mutants): its delta.
-3. BODY.md and TITLE.txt of this head, not published yet.
+## The blocker
 
-## What moved since 0d53f2b9b139, the head I judged before
+`plan_split` no longer cuts the split by a mode marked as the optimizer's (`pump_arbiter.own`), and `barred` compares the step with the
+mode the arbiter would write (`_mode_for`), never with the mode the slot shows. A pump that refuses the mode, takes it late, or has a
+read-only `sensor` with `options` in the mode slot is sent the frequency of a duty it is not in. v12.0.0 cut by the mode read at the
+last cycle.
 
-- The product: `barred` in `pump_arbiter.py`, asked by `served_kw` and by `_command_frequency` where it has no target. Read whole.
-- a205e0a20c34 took out the clause that let every shared step through. I had measured it as a fault: a sweep standing down for a cold
-  tank in a shared step had its heating level sent while the pump made hot water (5 of 320 random runs, all sweeps).
-- 38e8ece3d6 changes no product line, only the inputs of two older checks. Their old inputs booked one duty alone in a step planned
-  for both. That is no real state but in a sweep: a boost adds its duty to the action and to the served duty alike, a block takes it
-  from both. (Blocks I read only; my random runs hold none.)
-- The joined head is an automatic merge but for two files measured again: `tests/closures.json` gains the new harness's row,
-  `tests/structure_budgets.json` is lower than its first parent in four metrics and higher in none. The change to the product and to
-  the two edited test files has the same patch-id as at the head.
+`stuck_mode.py`, 90 minutes, steps heat, hot water, heat, hot water, hot water, heat; the select shows the mode the pump is in. Each
+cell: frequency writes for a duty the pump is not in / minutes they stand / minutes of the step's own duty at another Hz. 0d53f2b9b139
+gives the figures of the joined head.
 
-The fixer asked whether Control can be on with a heating or hot-water mode not marked as the optimizer's. Not lastingly:
-`_pump_signals` is read in one place, through `own`, which marks each of these modes whenever Control holds the pump. Only a change
-from Off opens a gap, until the refresh that the same call starts. In a shared step the frequency then waits for that cycle.
-
-## Controls
-
-The product is byte-identical from a205e0a20c34 on, so what I took there stands at 38e8ece3d6.
-
-| control | v12.0.0 | 0d53f2b9b139 | head | joined |
-|---|---|---|---|---|
-| the finder's harness: wrong minutes of 1410, kWh, null | 365, 8.61, 0 | 0, 0.00, 0 | 0, 0.00, 0 | 0, 0.00, 0 |
-| the three new checks | not run | 2 fail, the null control passes | 3 pass | 3 pass |
-| the two older checks with their new inputs | the #5209 one fails | both pass | both pass | both pass |
-| `tests/structure.py` | | | passed | passed |
-| `tests/closure.py no-copies` | | | | rc 0 |
-
-The fixer's harness gives the same figures as at 0d53f2b9b139, each null included.
-
-**My cells.** Writes of the step's frequency for a duty the pump does not serve / minutes such a value stands / minutes the view
-shows it. Head and joined head are 0/0/0 in every row but the last, and agree line by line.
-
-| cell | v12.0.0 | 0d53f2b9b139 |
-|---|---|---|
-| a charge kept by its 10 min leg over a heating step | 0/0/3 | 1/3/3 |
-| the same, legs of 15 min | 0/0/8 | 1/8/8 |
-| heating kept over a hot-water step | 1/5/5 | 1/5/7 |
-| the same, a cycle inside the leg | 0/0/0 | 1/5/7 |
-| a disinfection held over a heating step | 0/0/0 | 1/15/15 |
-| a sweep standing down for a cold tank | 1/28/3 | 1/28/25 |
-| a restart inside a charge the duty sensor shows | 0/0/0 | 1/9/9 |
-| first and fourth row on a moving clock | 0/0/3, 0/0/0 | 1/3/3, 1/5/7 |
-| no mode select, so no duty to read: 1/5/7 at every tree, the head too | 1/5/7 | 1/5/7 |
-
-Correction: my earlier result gave 1 write and 10 min, 2 and 10, for the sweep. Wrong: each cycle's overlay dropped my sweep. The
-row above is right.
-
-**320 random runs** (plans, legs, cycles, boosts, sweeps, disinfections, duty sensor, half on a moving clock):
-
-| | v12.0.0 | 0d53f2b9b139 | head |
+| pump | v12.0.0 | joined head | with the draft patch |
 |---|---|---|---|
-| writes of the step's frequency while the pump is in the other duty | 24 | 81 | 0 |
-| minutes such a value stands | 309 | 679 | 64 |
-| minutes the view shows it | 140 | 820 | 0 |
-| minutes in the step's own duty at another frequency | 4351 | 2507 | 2496 |
+| takes the mode at once (null) | 0 / 0 / 58 | 0 / 0 / 5 | 0 / 0 / 5 |
+| call fails or is ignored for good, pump in heating | 0 / 0 / 5 | 2 / 45 / 5 | 0 / 0 / 5 |
+| the same, pump in hot water | 0 / 0 / 0 | 3 / 40 / 0 | 0 / 0 / 0 |
+| call fails or is ignored from minute 20 to 50 | 0 / 15 / 35 | 1 / 15 / 5 | 0 / 0 / 5 |
+| 1 minute late | 0 / 1 / 55 | 4 / 4 / 5 | 0 / 0 / 5 |
+| 3 minutes late | 0 / 4 / 46 | 4 / 16 / 5 | 0 / 0 / 5 |
+| 6 minutes late | 0 / 7 / 37 | 4 / 28 / 5 | 0 / 0 / 5 |
+| 3 minutes late, a cycle every 10 minutes | 0 / 0 / 36 | 4 / 16 / 5 | 0 / 0 / 5 |
 
-The 64 minutes are values that were right when written and stand on after the pump changed duty. 200 more runs with the supply cut off
-early, 0d53f2b9b139 to head: 33 such writes to 0, 303 min to 46, view 330 to 0. The writes of every other entity are identical in all
-165 + 107 runs on a still clock. Null: of the 230 runs whose pump is never in the other duty, 229 have the same frequency writes. In
-the last one a sweep's level is no longer sent to a pump that is switched off and whose next duty is the stand-down's hot water.
+Up to 6 minutes late the joined head has fewer wrong minutes in sum than v12.0.0; for a mode refused for good it has more (50 or 40
+against 5 or 0). The probe's "10 min late" cell never changes mode, since each repeated call restarts its delay: read it as "ignored".
 
-**The step tail now runs each minute while a duty is kept.** With all five writers configured (kept charge, kept heating, five
-disinfections, a valve that drops out) no other entity gets an extra write. CPU about 0.1 s in five hours, against 0.03 s.
+`sensor_mode.py`, a read-only enum sensor in the mode slot, same measure:
 
-**21 mutants of the repair** against the three new checks: 19 killed, the clause put back among them. The two others run under the
-whole file now (first note below).
+| house | v12.0.0 | joined head | with the draft patch |
+|---|---|---|---|
+| the pump keeps to hot water | 1 / 10 / 0 | 3 / 40 / 0 | 0 / 0 / 0 |
+| told to stay in heating | 0 / 0 / 5 | 2 / 45 / 5 | 0 / 0 / 5 |
+| shared steps | 1 / 10 / 0 | 2 / 25 / 0 | 0 / 0 / 0 |
+| idle steps between | 1 / 10 / 0 | 2 / 25 / 0 | 0 / 0 / 0 |
+| a full tank | 0 / 0 / 5 | 0 / 0 / 5 | 0 / 0 / 5 |
 
-## Notes
+In this house the cells named "follows its set-points" do not test a pump that follows: the arbiter finds the mode among the sensor's
+options, leaves the hot-water set-point at 50, and the modelled pump stays in hot water. A plain sensor without `options` that says
+"Heating" is not accepted as a mode; v12.0.0, 0d53f2b9b139 and the joined head give the same figures there.
 
-- Note: test-gap: two mutants pass the three new checks. `_command_frequency` returning True in place of `barred(...)`: an idle step
-  then owes its tail each minute. `barred` reading the duty in place of `_mode_for(inp, served)`: differs on a select without the
-  single modes. Two cells would hold them: an idle step owes nothing; a held disinfection on a select with the combined mode only is
-  let through.
-- Note: timing: `_command_frequency` asks `barred` twice, 0.3 ms apart. If the leg ends between the two, the write is neither sent nor
-  owed, and waits for the next step or cycle (minute 30 in place of 18 in my cell). Late, never wrong. Asking once closes it.
-- Note: body: it must say what ends a withheld write: the end of the leg, the hold or the stand-down, seen by the tail's retry each
-  minute. The first new check drives that end (minutes 18, 29, 20 and 30). In a sweep the step tick is gated, so there it is the cycle.
-- Note: body: my notes on the body of 0d53f2b9b139 stand until I have read the new one (the carry line of #5346, the finder's figure,
-  the learners' sentence without D16-s2-04, "half an hour" as the default cycle's figure).
+The body's sentence that a mode the optimizer did not write still blocks as before is false for the read-only sensor.
 
-## Instruments
+## The draft patch, `barred_live_mode.patch` (on 6b117bc4d6)
 
-Mine, on the finder's rig (branch `handoff/audit-r13-find-B11`, D16/s2): `kept_leg.py`, `rand_leg.py` with `rand_cmp.py`, `race.py`,
-`writers.py`. Run each in a tree that holds the rig, with PYTHONPATH=tests/hastub. Their oracle is the plan's array, the mode entity
-and a 20 Hz per kW map, nothing of the arbiter's. The head's column of the random runs was taken on cfa21d5cc9 with the clause removed
-by me: the same code as the head, equal syntax trees with docstrings left out.
+`barred` also answers yes when the mode the slot shows now is the other single duty. My kept-duty cells (`kept_leg.py`, on this ref
+at b1d616ff9c) are identical to the joined head's, line by line. The finder's harness is not clean: both heads give 0 wrong minutes,
+the patched tree gives
+
+```
+CELL plan=tour phase=0 wrong=1/450 min gap=0.03 kWh null_gchv=0 null_no_select=0
+CELL plan=tour phase=10 wrong=2/450 min gap=0.07 kWh null_gchv=0 null_no_select=0
+RESULT wrong_minutes_control=3 min
+RESULT booked_minutes=1410 min
+RESULT gap_kwh=0.11 kWh
+RESULT null_wrong_minutes=0 min
+```
+
+I told the coordinator and the fixer that the patch works before this run ended; that was too early. Not run with the patch: the #5209
+checks, the random houses, any whole suite, mutants.
+
+## Taken on the head's product since b1d616ff9c
+
+- Correction: b1d616ff9c says that a shared step whose action books one duty is no real state outside a sweep. It is one: a block that
+  has run out leaves it until the next step or cycle.
+- 150 random runs with a space or hot-water block (`rand_block.py`): writes for the other duty v12.0.0 2, 0d53f2b9b139 11, joined head
+  0. 1390 minutes of a shared step whose action books one duty, 143 of them with the pump in the other duty: nothing is sent or shown.
+  All my random pumps take the mode at once, so none of these runs could show the blocker.
+- Two mutants survive the whole of tests/features_actuation.py (run at a205e0a20c34, same product code): `_command_frequency` always
+  owes its tail, and `barred` compares the duty instead of the mode. Cells that would stop them: an idle step owes nothing; a held
+  disinfection on a select that offers only the combined mode is let through.
+- I built every probe named here; the finder's harness is the finder's.
+
+Left: the cause of the three wrong minutes; a check with a select that ignores the mode and then takes it; random houses whose pump refuses or lags; the #5209 checks, the finder's harness and the whole suites on a new head.

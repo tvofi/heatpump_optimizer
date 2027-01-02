@@ -1,0 +1,19 @@
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index ea86c90e88..8e5a95a55a 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -1836,10 +1836,12 @@ def barred(coord: Any, split: tuple[float, float]) -> bool:
+         return False
+     inp = _effective(rec, boost.held_for(coord), booked, now)
+     served = _leased(inp, copy.copy(held), _served(coord, inp, _step_duty(coord, inp, now), now, copy.copy(rec)), now)
+-    other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}.get(_mode_for(inp, served) or "")
++    shown = _slot_state(inp, "mode")
++    live = pump_mode.resolve(getattr(shown, "state", None), strict=not pump_mode.declares_current_option(shown)) if shown else None
++    other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}
+     floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
+     books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
+-    return books == other
++    return books in (other.get(_mode_for(inp, served) or ""), other.get(live or ""))
+ 
+ 
+ def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
