@@ -26,6 +26,6 @@ One line in 2b and in Neighbours (a): an emitter record with `seeded_from_eviden
 - A meter read at the instant plans 4 to 15 % too high a COP in frost at 30 min, on the base as here. Refusing does not change it at that interval.
 
 ## Suites, second round's prototype against this one
-features_inputs 1 and 1 red, features_surface 1 and 1 red: the same checks, both named in the note. Not finished at hand-in: features_model, finite_boundary, guard_pins, entities. Not run: goldens, plan matrix, architecture score.
+the same checks fail on both. features_inputs, features_surface, features_model and finite_boundary 1 each, all named in the note; guard_pins passes whole; entities 6 each. Four of those six are in the note (key reads, learner census). Two are not: the coverage job's cache key and the release ZIP's build step. This design touches no file of theirs, but they were not run on the base. Not run: goldens, plan matrix, architecture score.
 
 No question for the owner.
