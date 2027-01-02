@@ -1841,9 +1841,10 @@ def barred(coord: Any, split: tuple[float, float], signals: Any) -> bool:
 
 
 async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> float:
-    """:func:`served_kw` for the frequency write. A pump that shows the other duty gets this minute's pass first, so the
-    frequency follows a mode taken at once in the same minute; a mode write that fails is left to the arbiter's own tick."""
+    """:func:`served_kw` for the frequency write. A pump that shows the other duty gets this minute's pass first
+    (off, the lead of its switch-on), so the frequency follows a mode taken at once in the same minute; a failing call is not repeated."""
     if barred(coord, split, signals) and not holds(coord.entry, "arbiter_write:mode"):
+        await _lead_mode(coord, True)
         await apply(coord)
     return served_kw(coord, split, signals)
 
@@ -2037,7 +2038,6 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
     """At a step boundary, the step half (:func:`_step_writes`, every install, a
     new step or a pending target), then the supply half (a switch configured).
-    A tick that finds a tail holding the lock returns, so ticks never queue.
 
     The cycle writes once per interval, so a step change would otherwise
     reach the pump up to one interval late (#2492). Only a change, a held write

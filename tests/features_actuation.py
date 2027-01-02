@@ -9041,10 +9041,34 @@ R.check(
     f"{_fk_shown} {_fk_calls}",
 )
 
+def _fk_quiet(duties):
+    """The arbiter's passes in a day of ``duties``, and whether each tail still owed a write."""
+    real, passes, owed = (_ca_pa.apply, _ca_pa.run_writers), [], []
+
+    async def counted(coord, *a):
+        passes.append(coord)
+        return await real[0](coord, *a)
+
+    async def told(*a):
+        owed.append(await real[1](*a))
+        return owed[-1]
+    _ca_pa.apply, _ca_pa.run_writers = counted, told
+    try:
+        _fk_day(duties)
+    finally:
+        _ca_pa.apply, _ca_pa.run_writers = real
+    return len(passes), owed
+
+
+_fk_passes = _r11ar_try(_fk_quiet, "s-")
+R.check("null control: an idle step after heating starts no pass but the 31 minutes' and the two cycles', and owes no frequency",
+        _fk_passes == (33, [False] * 3), f"{_fk_passes}")
+
 _fk_turned = [(0, 30.0), (8, 40.0), (15, 30.0)]
 _fk_plain = {
     "steps long enough for every leg": _r11ar_try(lambda: _fk_day("sdsd", minutes=46)),
     "a shared step, in each of its legs": _r11ar_try(lambda: _fk_day("sbs", minutes=31)),
+    "a pump switched on for the other duty": _r11ar_try(lambda: _fk_day("s--d", minutes=47)),
     "a heating boost over a hot-water step": _r11ar_try(lambda: _fk_day("sdd", boost=_ca_boost.CHANNEL_SPACE)),
     "minimum legs of 0": _r11ar_try(lambda: _fk_day("ssss", "dsss", mode_leg_dhw_min_minutes=0, mode_leg_heat_min_minutes=0)),
     "pump duty Observe": _r11ar_try(lambda: _fk_day("ssss", "dsss", pump_duty_mode="observe")),
@@ -9059,6 +9083,7 @@ R.check(
         "steps long enough for every leg": (
             [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (30, 30.0, "Heating"), (45, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (30, 30.0), (45, 40.0)]),
         "a shared step, in each of its legs": ([(0, 30.0, "Heating"), (15, 70.0, _DHW_AL), (30, 30.0, "Heating")], [(0, 30.0), (15, 70.0), (30, 30.0)]),
+        "a pump switched on for the other duty": ([(0, 30.0, "Heating"), (45, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (45, 40.0)]),
         "a heating boost over a hot-water step": ([(0, 80.0, "Heating"), (15, 90.0, _BOTH_AL)], [(0, 80.0), (15, 90.0)]),
         "minimum legs of 0": ([(0, 30.0, "Heating"), (8, 40.0, _DHW_AL), (15, 30.0, "Heating")], _fk_turned),
         "pump duty Observe": ([(m, hz, _BOTH_AL) for m, hz in _fk_turned], _fk_turned),
