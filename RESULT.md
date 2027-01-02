@@ -24,34 +24,11 @@ i. A gate both narrow: none at these heads. LIFECYCLE alone changes what solve_g
 - DAY-RECORD adds a store at version 1. No head changes another store's version. Not run: the chain on stored v12.0.0 data.
 
 ## Budgets
-tests/structure.py on the two joined trees, with a stand-in seam for _await_first_plan; the lines it does not pass, as it printed them. Each branch alone was not run, so which of these one branch breaks by itself is open.
-- Hand-joined 15: rc=1, 16 lines ok, 310 not:
-  - class_excess_loc = 13196 (every class's span past 300, summed; the coordinator's 614 helper lines count in its span)
-  - inherited_excess_loc = 669 (what in-package bases add past it)
-  - max_method_loc = 308 (the worst one, budgeted; a count over a threshold stops pricing growth)
-  - custom_components/heatpump_optimizer/optimizer.py:4371  cc=42  optimize
-  - custom_components/heatpump_optimizer/defrost.py:471  cc=32  from_dict
-  - custom_components/heatpump_optimizer/coordinator.py:3871  cc=31  _update_current_state
-  - custom_components/heatpump_optimizer/optimizer.py:6105  cc=30  get_current_action
-  - custom_components/heatpump_optimizer/legionella.py:509  cc=25  async_track_cycle
-  - max_cc = 42 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
-  - custom_components/heatpump_optimizer/config_flow.py: 509  > 50
-  - custom_components/heatpump_optimizer/entry_config.py: 228  > 50
-  - custom_components/heatpump_optimizer/thermal_model.py: 133  > 50
-- Rule-joined 22: rc=1, 11 lines ok, 347 not:
-  - class_excess_loc = 12912 (every class's span past 300, summed; the coordinator's 646 helper lines count in its span)
-  - inherited_excess_loc = 669 (what in-package bases add past it)
-  - max_method_loc = 308 (the worst one, budgeted; a count over a threshold stops pricing growth)
-  - custom_components/heatpump_optimizer/optimizer.py:4248  cc=42  optimize
-  - custom_components/heatpump_optimizer/defrost.py:471  cc=32  from_dict
-  - custom_components/heatpump_optimizer/coordinator.py:3923  cc=31  _update_current_state
-  - custom_components/heatpump_optimizer/optimizer.py:5852  cc=30  get_current_action
-  - custom_components/heatpump_optimizer/legionella.py:513  cc=25  async_track_cycle
-  - max_cc = 42 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
-  - custom_components/heatpump_optimizer/config_flow.py: 510  > 50
-  - custom_components/heatpump_optimizer/entry_config.py: 228  > 50
-  - custom_components/heatpump_optimizer/thermal_model.py: 133  > 50
-- The ledger merge driver adds both sides' deltas in tests/structure_budgets.json and tests/closures.json, for a maximum (max_class_loc) too: the joined budget file is a sum, not a measurement.
+tests/structure.py on the two joined trees, against the budget file as the ledger merge driver summed it, with a stand-in seam for _await_first_plan. Each branch alone was not run, so which of these one branch breaks by itself is open.
+- Hand-joined 15: two budgets are broken, functions_cc_over_15 25 > 22 (+3) and name_kept_members 37 > 33 (+4). No other line fails; with room are class_excess_loc 13196 (budget 13756), max_class_loc 5013 (5290), module_excess_loc 15422 (16304), coordinator_attrs 89 (100), max_cc 42 (44), max_method_loc 308 (333), seam_cut_total 263 (269).
+- Rule-joined 22: the same two (functions_cc_over_15 25 > 22, name_kept_members 38 > 33) and five that the sides taken unread can have caused: dead_methods 5 > 0, dead_nested_functions 1 > 0, dead_top_level_symbols 13 > 0, duplication_copies 1 > 0, unloaded_package_imports 6 > 0. They are the list to clear when the last 7 are joined by hand: a helper both sides kept, an import one side dropped.
+- Which three functions crossed 15 is not traced. The hand picks that put two branches' conditions into one reader (thermal_learning._stored_learner, StandbyLearner.load in dhw_learning.py, the load in comfort_learning.py) are where to look first.
+- The ledger merge driver adds both sides' deltas in tests/structure_budgets.json and tests/closures.json, for a maximum too: the joined file allows max_class_loc 5290 where the class measures 5013. It is a sum, not a measurement.
 
 ## First failing tests
 1. An entry at 7.4 with a comfort weight of the old scale and prices held: after one cycle the weight is restated. Fails on the join (a).
@@ -63,4 +40,4 @@ tests/structure.py on the two joined trees, with a stand-in seam for _await_firs
 ## Traps
 A file listed as conflicting that carries no markers (tests/golden/claimed_drift.txt, mutation-ledger entries) was committed as its merge driver left it, unread. UNREAD and COARSE lines in the logs are shortcuts of the trial, not resolutions. tests/structure.py stops at the seam map on every tree that holds the NOTICES head: _await_first_plan (97c09b0356) has no seam there; the trial gave it a stand-in to reach the budgets.
 
-Left: the hand join of the last 7 heads (SEAM-LIFECYCLE, SEAM-WRITE-DOOR, EMITTER-KNOWN, SEAM-SOLVE-RECORD, SEAM-SPEED, HOT-WATER-STEP, SEAM-HOLD-LEDGER); every house and suite on the joined tree; the two counted literals and the four goldens; the migration chain on stored data; the notes to the builders (those to SEAM-FEEDS, NOTICES, COMFORT-MONEY and SEAM-LIFECYCLE went out at 01:25Z and their arrival is not confirmed; SEAM-READINGS, NUMBER-DOOR, LEARNER-LAWS and LEARN-EVIDENCE got none, and what each must change stands under a to g above).
+Left: the hand join of the last 7 heads (SEAM-LIFECYCLE, SEAM-WRITE-DOOR, EMITTER-KNOWN, SEAM-SOLVE-RECORD, SEAM-SPEED, HOT-WATER-STEP, SEAM-HOLD-LEDGER); every house and suite on the joined tree; the two counted literals and the four goldens; the migration chain on stored data; each branch alone through tests/structure.py, and the three functions that crossed 15; the notes to the builders (those to SEAM-FEEDS, NOTICES, COMFORT-MONEY and SEAM-LIFECYCLE went out at 01:25Z and their arrival is not confirmed; SEAM-READINGS, NUMBER-DOOR, LEARNER-LAWS and LEARN-EVIDENCE got none, and what each must change stands under a to g above).
