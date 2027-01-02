@@ -1,0 +1,52 @@
+{"tree": "before", "house": "A 1z heat only, mild", "day": "cs", "by": 0.0, "hash": "a6724d7a9744", "room": [19.4819, 19.4819], "cost": 59.719}
+{"tree": "before", "house": "A 1z heat only, mild", "day": "cs", "by": 1.0, "hash": "d694b7a1858b", "room": [19.4011, 19.4011], "cost": 58.472}
+{"tree": "before", "house": "A 1z heat only, mild", "day": "cs", "by": -1.0, "hash": "ea2650d08c3a", "room": [19.5353, 19.5353], "cost": 60.734}
+{"tree": "before", "house": "C 1z+water light, cold dear", "day": "cs", "by": 0.0, "hash": "5696b557e87e", "room": [20.5023, 20.5023], "cost": 32.171}
+{"tree": "before", "house": "C 1z+water light, cold dear", "day": "cs", "by": 1.0, "hash": "bb93506d71cf", "room": [20.646, 20.646], "cost": 32.529}
+{"tree": "before", "house": "C 1z+water light, cold dear", "day": "cs", "by": -1.0, "hash": "57d3942c7a69", "room": [19.9137, 19.9137], "cost": 31.827}
+{"tree": "before", "house": "Q 1z lowest 17", "day": "cs", "by": 0.0, "hash": "d4f8f83a0f71", "room": [18.5945, 18.5945], "cost": 35.88}
+{"tree": "before", "house": "Q 1z lowest 17", "day": "cs", "by": 1.0, "hash": "ba9957fbfc65", "room": [18.5826, 18.5826], "cost": 35.333}
+{"tree": "before", "house": "Q 1z lowest 17", "day": "cs", "by": -1.0, "hash": "a517ae32be9d", "room": [18.602, 18.602], "cost": 36.13}
+{"tree": "before", "house": "A 1z heat only, mild", "day": "mf", "by": 0.0, "hash": "2059402aba43", "room": [20.3298, 20.3298], "cost": 26.551}
+{"tree": "before", "house": "A 1z heat only, mild", "day": "mf", "by": 1.0, "hash": "c0997379d03d", "room": [20.4487, 20.4487], "cost": 26.77}
+{"tree": "before", "house": "A 1z heat only, mild", "day": "mf", "by": -1.0, "hash": "761a09609bc7", "room": [19.897, 19.897], "cost": 25.7}
+{"tree": "before", "house": "C 1z+water light, cold dear", "day": "mf", "by": 0.0, "hash": "732132f430a9", "room": [20.7108, 20.7108], "cost": 16.224}
+{"tree": "before", "house": "C 1z+water light, cold dear", "day": "mf", "by": 1.0, "hash": "e363aa8f26c4", "room": [21.2572, 21.2572], "cost": 16.641}
+{"tree": "before", "house": "C 1z+water light, cold dear", "day": "mf", "by": -1.0, "hash": "6ce561dac6d2", "room": [19.976, 19.976], "cost": 15.645}
+{"tree": "before", "house": "Q 1z lowest 17", "day": "mf", "by": 0.0, "hash": "3170bea50780", "room": [19.0164, 19.0164], "cost": 23.405}
+{"tree": "before", "house": "Q 1z lowest 17", "day": "mf", "by": 1.0, "hash": "e9f0089ad07c", "room": [18.9683, 18.9683], "cost": 23.332}
+{"tree": "before", "house": "Q 1z lowest 17", "day": "mf", "by": -1.0, "hash": "e1807cd4879e", "room": [19.0714, 19.0714], "cost": 23.783}
+{"tree": "after", "house": "A 1z heat only, mild", "day": "cs", "by": 0.0, "hash": "a6724d7a9744", "room": [19.4819, 19.4819], "cost": 59.719}
+{"tree": "after", "house": "A 1z heat only, mild", "day": "cs", "by": 1.0, "hash": "dcc1b0d95e85", "room": [19.5942, 19.5942], "cost": 61.608}
+{"tree": "after", "house": "A 1z heat only, mild", "day": "cs", "by": -1.0, "hash": "a514f1a85860", "room": [19.3948, 19.3948], "cost": 58.298}
+{"tree": "after", "house": "C 1z+water light, cold dear", "day": "cs", "by": 0.0, "hash": "5696b557e87e", "room": [20.5023, 20.5023], "cost": 32.171}
+{"tree": "after", "house": "C 1z+water light, cold dear", "day": "cs", "by": 1.0, "hash": "b232775de5c1", "room": [21.0268, 21.0268], "cost": 33.459}
+{"tree": "after", "house": "C 1z+water light, cold dear", "day": "cs", "by": -1.0, "hash": "0032b6dea34e", "room": [19.7035, 19.7035], "cost": 31.127}
+{"tree": "after", "house": "Q 1z lowest 17", "day": "cs", "by": 0.0, "hash": "d4f8f83a0f71", "room": [18.5945, 18.5945], "cost": 35.88}
+{"tree": "after", "house": "Q 1z lowest 17", "day": "cs", "by": 1.0, "hash": "3d86d413eb2d", "room": [18.6213, 18.6213], "cost": 36.766}
+{"tree": "after", "house": "Q 1z lowest 17", "day": "cs", "by": -1.0, "hash": "009bf0b1ad7e", "room": [18.45, 18.45], "cost": 33.99}
+{"tree": "after", "house": "A 1z heat only, mild", "day": "mf", "by": 0.0, "hash": "2059402aba43", "room": [20.3298, 20.3298], "cost": 26.551}
+{"tree": "after", "house": "A 1z heat only, mild", "day": "mf", "by": 1.0, "hash": "7a8d52fc87c5", "room": [20.932, 20.932], "cost": 27.821}
+{"tree": "after", "house": "A 1z heat only, mild", "day": "mf", "by": -1.0, "hash": "266bd0b8262f", "room": [19.5199, 19.5199], "cost": 24.74}
+{"tree": "after", "house": "C 1z+water light, cold dear", "day": "mf", "by": 0.0, "hash": "732132f430a9", "room": [20.7108, 20.7108], "cost": 16.224}
+{"tree": "after", "house": "C 1z+water light, cold dear", "day": "mf", "by": 1.0, "hash": "b17b24710f24", "room": [21.5154, 21.5154], "cost": 16.787}
+{"tree": "after", "house": "C 1z+water light, cold dear", "day": "mf", "by": -1.0, "hash": "264134dad461", "room": [19.8402, 19.8402], "cost": 15.546}
+{"tree": "after", "house": "Q 1z lowest 17", "day": "mf", "by": 0.0, "hash": "3170bea50780", "room": [19.0164, 19.0164], "cost": 23.405}
+{"tree": "after", "house": "Q 1z lowest 17", "day": "mf", "by": 1.0, "hash": "9e24d439b9fc", "room": [19.6835, 19.6835], "cost": 24.617}
+{"tree": "after", "house": "Q 1z lowest 17", "day": "mf", "by": -1.0, "hash": "dfb030ff95e2", "room": [18.9306, 18.9306], "cost": 23.683}
+{"tree": "both", "house": "A 1z heat only, mild", "day": "cs", "by": 0.0, "hash": "a6724d7a9744", "room": [19.4819, 19.4819], "cost": 59.719}
+{"tree": "both", "house": "A 1z heat only, mild", "day": "cs", "by": 1.0, "hash": "d694b7a1858b", "room": [19.4011, 19.4011], "cost": 58.472}
+{"tree": "both", "house": "C 1z+water light, cold dear", "day": "cs", "by": 0.0, "hash": "5696b557e87e", "room": [20.5023, 20.5023], "cost": 32.171}
+{"tree": "both", "house": "C 1z+water light, cold dear", "day": "cs", "by": 1.0, "hash": "bb93506d71cf", "room": [20.646, 20.646], "cost": 32.529}
+{"tree": "both", "house": "Q 1z lowest 17", "day": "cs", "by": 0.0, "hash": "d4f8f83a0f71", "room": [18.5945, 18.5945], "cost": 35.88}
+{"tree": "both", "house": "Q 1z lowest 17", "day": "cs", "by": 1.0, "hash": "ba9957fbfc65", "room": [18.5826, 18.5826], "cost": 35.333}
+{"tree": "both", "house": "A 1z heat only, mild", "day": "mf", "by": 0.0, "hash": "2059402aba43", "room": [20.3298, 20.3298], "cost": 26.551}
+{"tree": "both", "house": "A 1z heat only, mild", "day": "mf", "by": 1.0, "hash": "c0997379d03d", "room": [20.4487, 20.4487], "cost": 26.77}
+{"tree": "both", "house": "C 1z+water light, cold dear", "day": "mf", "by": 0.0, "hash": "732132f430a9", "room": [20.7108, 20.7108], "cost": 16.224}
+{"tree": "both", "house": "C 1z+water light, cold dear", "day": "mf", "by": 1.0, "hash": "e363aa8f26c4", "room": [21.2572, 21.2572], "cost": 16.641}
+{"tree": "both", "house": "Q 1z lowest 17", "day": "mf", "by": 0.0, "hash": "3170bea50780", "room": [19.0164, 19.0164], "cost": 23.405}
+{"tree": "both", "house": "Q 1z lowest 17", "day": "mf", "by": 1.0, "hash": "e9f0089ad07c", "room": [18.9683, 18.9683], "cost": 23.332}
+{"tree": "before", "house": "G 2z heat only, spring", "day": "cs", "by": 0.0, "hash": "b47494cc875f", "room": [19.5473, 20.2249], "cost": 94.684}
+{"tree": "before", "house": "G 2z heat only, spring", "day": "mf", "by": 0.0, "hash": "0e8e15b28c6b", "room": [19.7905, 20.5287], "cost": 36.583}
+{"tree": "after", "house": "G 2z heat only, spring", "day": "cs", "by": 0.0, "hash": "b47494cc875f", "room": [19.5473, 20.2249], "cost": 94.684}
+{"tree": "after", "house": "G 2z heat only, spring", "day": "mf", "by": 0.0, "hash": "0e8e15b28c6b", "room": [19.7905, 20.5287], "cost": 36.583}

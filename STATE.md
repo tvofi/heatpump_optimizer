@@ -1,5 +1,4 @@
 # STATE, poc-r13-day-warmth
 
-- 01:04Z: cause found and checked by the product's own function (slope.py). Runs under way: 20 houses, cold and mild, steep and flat prices.
-- Next: the repeated-solve comparison (wander.py), then the table in RESULT.md.
-- To run again: see the head of day.py. `REPO` is a tree of the objective head, `STUDY` a folder with wlib.py and stress_presets_shim.py.
+Done; the answers are in POC.md. Stopped unfinished: four lived days for G and for the mild flat day (`last.jsonl`), H on the mild steep day (`wander.jsonl`), house I (`heavy.jsonl`).
+To run again: the head of `day.py`. `REPO` is a tree of the objective's head, `STUDY` a folder with `wlib.py` and `stress_presets_shim.py`. Tables: `wtab.py`, `final.py`, `sign.py`, `tab.py`.

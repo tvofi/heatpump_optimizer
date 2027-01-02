@@ -1,0 +1,12 @@
+{"house": "A 1z heat only, mild", "day": "cs", "minutes": 15, "weight": 1.0, "by": 0.0, "n": 96, "room": 19.482, "cost": 59.72, "status": "optimal"}
+{"house": "A 1z heat only, mild", "day": "cs", "minutes": 15, "weight": 1.0, "by": 1.0, "n": 96, "room": 19.401, "cost": 58.47, "status": "optimal"}
+{"house": "A 1z heat only, mild", "day": "cs", "minutes": 30, "weight": 1.0, "by": 0.0, "n": 48, "room": 19.359, "cost": 57.88, "status": "optimal"}
+{"house": "A 1z heat only, mild", "day": "cs", "minutes": 30, "weight": 1.0, "by": 1.0, "n": 48, "room": 19.361, "cost": 57.56, "status": "optimal"}
+{"house": "A 1z heat only, mild", "day": "cs", "minutes": 30, "weight": 2.0, "by": 0.0, "n": 48, "room": 19.419, "cost": 59.03, "status": "optimal"}
+{"house": "A 1z heat only, mild", "day": "cs", "minutes": 30, "weight": 2.0, "by": 1.0, "n": 48, "room": 19.367, "cost": 57.91, "status": "optimal"}
+{"house": "C 1z+water light, cold dear", "day": "cs", "minutes": 15, "weight": 1.0, "by": 0.0, "n": 96, "room": 20.502, "cost": 32.17, "status": "optimal"}
+{"house": "C 1z+water light, cold dear", "day": "cs", "minutes": 15, "weight": 1.0, "by": 1.0, "n": 96, "room": 20.646, "cost": 32.53, "status": "optimal"}
+{"house": "C 1z+water light, cold dear", "day": "cs", "minutes": 30, "weight": 1.0, "by": 0.0, "n": 48, "room": 20.085, "cost": 32.46, "status": "optimal"}
+{"house": "C 1z+water light, cold dear", "day": "cs", "minutes": 30, "weight": 1.0, "by": 1.0, "n": 48, "room": 19.932, "cost": 32.26, "status": "optimal"}
+{"house": "C 1z+water light, cold dear", "day": "cs", "minutes": 30, "weight": 2.0, "by": 0.0, "n": 48, "room": 20.466, "cost": 32.98, "status": "optimal"}
+{"house": "C 1z+water light, cold dear", "day": "cs", "minutes": 30, "weight": 2.0, "by": 1.0, "n": 48, "room": 20.602, "cost": 33.3, "status": "optimal"}

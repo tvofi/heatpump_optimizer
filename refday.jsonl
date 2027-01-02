@@ -1,0 +1,27 @@
+{"house": "A 1z heat only, mild", "day": "cs", "kwh": [62.367, 63.759], "price": 1.4596, "sek": 2.03}
+{"house": "B 1z+water slab, cold", "day": "cs", "kwh": [72.252, 72.923], "price": 1.4596, "sek": 0.98}
+{"house": "C 1z+water light, cold dear", "day": "cs", "kwh": [24.555, 25.17], "price": 1.4596, "sek": 0.9}
+{"house": "D 2z+water, cold", "day": "cs", "kwh": [79.839, 81.336], "price": 1.4596, "sek": 2.18}
+{"house": "G 2z heat only, spring", "day": "cs", "kwh": [79.876, 81.456], "price": 1.4596, "sek": 2.31}
+{"house": "H 1z+water, flat price", "day": "cs", "kwh": [62.332, 63.66], "price": 1.4596, "sek": 1.94}
+{"house": "J 1z masonry, floor heat", "day": "cs", "kwh": [130.5, 130.5], "price": 1.4596, "sek": 0.0}
+{"house": "K 1z timber, radiators", "day": "cs", "kwh": [24.555, 25.17], "price": 1.4596, "sek": 0.9}
+{"house": "Q 1z lowest 17", "day": "cs", "kwh": [62.367, 63.759], "price": 1.4596, "sek": 2.03}
+{"house": "A 1z heat only, mild", "day": "ms", "kwh": [28.042, 29.524], "price": 1.4596, "sek": 2.16}
+{"house": "B 1z+water slab, cold", "day": "ms", "kwh": [32.828, 34.651], "price": 1.4596, "sek": 2.66}
+{"house": "C 1z+water light, cold dear", "day": "ms", "kwh": [10.541, 11.053], "price": 1.4596, "sek": 0.75}
+{"house": "D 2z+water, cold", "day": "ms", "kwh": [34.101, 35.589], "price": 1.4596, "sek": 2.17}
+{"house": "G 2z heat only, spring", "day": "ms", "kwh": [34.102, 35.606], "price": 1.4596, "sek": 2.2}
+{"house": "H 1z+water, flat price", "day": "ms", "kwh": [28.037, 29.514], "price": 1.4596, "sek": 2.16}
+{"house": "J 1z masonry, floor heat", "day": "ms", "kwh": [60.756, 63.653], "price": 1.4596, "sek": 4.23}
+{"house": "K 1z timber, radiators", "day": "ms", "kwh": [10.541, 11.053], "price": 1.4596, "sek": 0.75}
+{"house": "Q 1z lowest 17", "day": "ms", "kwh": [28.042, 29.524], "price": 1.4596, "sek": 2.16}
+{"house": "A 1z heat only, mild", "day": "mf", "kwh": [28.042, 29.524], "price": 1.2, "sek": 1.78}
+{"house": "B 1z+water slab, cold", "day": "mf", "kwh": [32.828, 34.651], "price": 1.2, "sek": 2.19}
+{"house": "C 1z+water light, cold dear", "day": "mf", "kwh": [10.541, 11.053], "price": 1.2, "sek": 0.61}
+{"house": "D 2z+water, cold", "day": "mf", "kwh": [34.101, 35.589], "price": 1.2, "sek": 1.79}
+{"house": "G 2z heat only, spring", "day": "mf", "kwh": [34.102, 35.606], "price": 1.2, "sek": 1.8}
+{"house": "H 1z+water, flat price", "day": "mf", "kwh": [28.037, 29.514], "price": 1.2, "sek": 1.77}
+{"house": "J 1z masonry, floor heat", "day": "mf", "kwh": [60.756, 63.653], "price": 1.2, "sek": 3.48}
+{"house": "K 1z timber, radiators", "day": "mf", "kwh": [10.541, 11.053], "price": 1.2, "sek": 0.61}
+{"house": "Q 1z lowest 17", "day": "mf", "kwh": [28.042, 29.524], "price": 1.2, "sek": 1.78}

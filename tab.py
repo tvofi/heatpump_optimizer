@@ -13,7 +13,7 @@ base = {(r["house"], r["day"], r["dob"]): r for r in rows if r["by"] == 0 and no
 cells = defaultdict(list)
 for r in rows:
     b = base.get((r["house"], r["day"], r["dob"]))
-    if r.get("error") or r["by"] == 0 or b is None:
+    if r.get("error") or r["by"] == 0 or b is None or len(r["days"]) < 2:
         continue
     out = []
     for d, e in zip(r["days"], b["days"]):
