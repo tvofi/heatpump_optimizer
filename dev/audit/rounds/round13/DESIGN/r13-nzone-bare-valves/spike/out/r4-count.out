@@ -1,0 +1,15 @@
+rooms that stay lowered when every bare room is too warm, the last one most
+house                                                       +5 C      +2 to +5 C      under +2 C     no forecast   (a position valve under +2 C: at 75 %)
+4 rooms, unproven                                            3 4            none            none            none
+5 rooms, unproven                                            4 5            none            none            none
+1 room, 1 or 2 radiators, unproven                          none            none            none            none
+1 room, position                                               1               1               1               1
+3 rooms, the first with 2 radiators, unproven                2 3            none            none            none
+slab of 5 loops and 3 radiators, unproven                  2 3 4            none            none            none
+slab of 3 loops and 3 radiators, unproven                  2 3 4            none            none            none
+2 proven, 2 unproven                                     1 2 3 4             1 2             1 2             1 2
+2 position, 3 unproven                                   1 2 4 5             1 2             1 2             1 2
+3 thermostats, 2 unproven                                    4 5            none            none            none
+5 proven                                               1 2 3 4 5       1 2 3 4 5       1 2 3 4 5       1 2 3 4 5
+32736 houses of up to five rooms, one valve silent or none: 0 over a limit that a valve still answering could mend; 0 where `lowered` and the rule written room by room differ
+4000 random houses of 1 to 8 rooms, 16 schedules each: without bare valves `openings` the same to the last bit in 4000; one bare valve that may not be lowered is an open room in 4000
