@@ -24,8 +24,8 @@ Refs #3800: its three named sites are behind the door. The class stays open, wit
 
 ## What changes for a house
 
-- **A lost command comes back**, at most six times a day, at the next step or cycle. For a thermostat the optimizer commands and for a circulation pump, lost means that it never arrived, or that the device went away since, as in a power cut. For a mixing valve behind a number, it also means that the value from before the write is back. A device that never keeps it is sent it once more, then every 6 hours, and the log says so once.
-- **What is set or undone by hand on a thermostat or a pump is left alone**, until the plan changes its own command.
+- **A lost command comes back**, at most six times a day, at the next step or cycle. For a thermostat the optimizer commands and for a circulation pump, lost means that it never arrived, or that the device went away since, as in a power cut, and came back with another value. For a mixing valve behind a number, it also means that the value from before the write is back. A device that never keeps it is sent it once more, then every 6 hours, and the log says so once.
+- **What is set or undone by hand on a thermostat or a pump is left alone**, until the plan changes its own command or Home Assistant restarts. That holds through a later outage too, and for a change made just after one.
 - **A command that met an entity that was away is sent when it is back**, on the next minute. That holds for the power switch, the valve, the compressor frequency, the circulation pumps, the heat curve and its topics. Before, it waited for the next step or cycle. In Comfort and Boost the next cycle still sends all of these but the power switch, as before.
 - **A call that raises is sent again each minute, 15 times in 24 hours, and then with the next step or cycle.** Fifteen is one plan step's minutes. Before, the valve and the frequency were sent again each minute without a limit, the others not at all until the next step or cycle.
 - **The heat curve stays inside the household's band** after the entity's step rounds the value, and the record is the value sent.
@@ -37,7 +37,7 @@ Refs #3800: its three named sites are behind the door. The class stays open, wit
 
 ## Head
 
-`3ecdffa7a5d554a4a2099fb7b41bebb18a19760f`
+`@HEAD@`
 
 ## Figures
 
@@ -85,7 +85,7 @@ The reviewer's six outputs against eleven ways a value changes, 66 cases of 12 h
 ## Known limits
 
 1. **A pump or thermostat that kept the command and then reads its old value, without ever reading unavailable, is not sent it again.** That is the finder's own case for a pump, and it stays open under #5237. It reads the same as somebody switching it off, and main leaves that alone.
-2. **Within a minute and a half of a command, turning a pump or thermostat back to where it was is put right once.** It reads the same as a command that never arrived.
+2. **Within a minute and a half of a command, turning a pump or thermostat back to where it was is put right once.** It reads the same as a command that never arrived. So does a change made while the device was out of reach, which Home Assistant first sees when it is back. That is written over at the next step, where main leaves it: it cannot be told from a default the device starts with.
 3. **A valve behind a number that is set by hand to exactly its old value is put back**, at most six times a day. Any other value is left.
 4. **A refusal longer than 15 minutes.** After the day's 15 retries the valve and the compressor frequency wait for the next step, so they can be up to 14 minutes later than before once the device answers again. The bound is the plan's.
 5. **The arbiter's own slots keep their retry.** A hot-water set-point or mode whose call raises is still tried about once a minute, 743 and 744 calls in 12 hours, as before. Their retry table also holds back a release (D16-s3-01 and its group), so a longer wait there would delay the hand-back until that is repaired. Carry: R13-SEAM-HOLD-LEDGER
@@ -93,6 +93,8 @@ The reviewer's six outputs against eleven ways a value changes, 66 cases of 12 h
 
 7. **Comfort and Boost.** No plan step is followed there, so an owed valve, frequency, pump or curve command waits for the next cycle, as before.
 8. **The disinfection switch gives up its claim where the ON raised or did not read back at once.** Where it arrived all the same, nobody switches it off. Main does the same. Who owns such a hold is the hold ledger's to say. Carry: R13-SEAM-HOLD-LEDGER
+9. **A change by hand ahead of a restart or a reload of the integration is written over at the first step after it.** The record of what was sent is not stored. Main does the same.
+10. **A valve, circulation pump or frequency entity that got another name, or was replaced, is never commanded once the options name the new one.** `_arm_restorer` in `off_restore.py` first wants to put the old entity's baseline back, that entity is unavailable, and the refused arming stops every later write. Main does the same. Carry: R13-SEAM-HOLD-LEDGER
 
 The plan names two pull requests. The change is one here, since the answer of the door is what ties the two halves together.
 
@@ -104,11 +106,11 @@ A tree check in `tests/entities.py` refuses any other module that makes a servic
 
 ## Mutation proof
 
-@PROOF@
+`PROOF custom_components/heatpump_optimizer/pump_arbiter.py:2082 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit`
 
 ## Architecture score
 
-@ARCH@
+`Architecture score: dS +0.0028 IMPROVES`, from `coord_footprint` 2070 to 2066: `python3 tools/audit/archscore/score.py --diff origin/main HEAD`.
 
 No budget is raised. Three fall: `class_excess_loc`, `max_class_loc` and `module_excess_loc`.
 
@@ -126,7 +128,7 @@ Process state (c): the process was followed and did not give the intended result
 
 ## Forward-carry
 
-- The arbiter slots' unbounded retry and the disinfection switch's claim, limits 5 and 8 above, go to the brief of the hold ledger in `dev/programme/rosters/wave-r13-groups.json` on `handoff/audit-r13-roster`. Carry: R13-SEAM-HOLD-LEDGER
+- The arbiter slots' unbounded retry, the disinfection switch's claim and the arming refused after an entity was replaced, limits 5, 8 and 10 above, go to the brief of the hold ledger in `dev/programme/rosters/wave-r13-groups.json` on `handoff/audit-r13-roster`. Carry: R13-SEAM-HOLD-LEDGER
 
 ## Friction
 
