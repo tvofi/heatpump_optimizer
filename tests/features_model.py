@@ -16980,10 +16980,10 @@ _oz_rows = _oz_lp.learner_progress_view(
     _oz_tm.ThermalState(outdoor_temperature=0.0, zone_temperatures=(21.0, 20.0, 20.0)), _oz_tm.ThermalParameters(zone_groups=tuple(
         _oz_zg.ZoneGroupSpec(f"g{k}", f"g{k}", sensor_entity=entity) for k, entity in enumerate(("sensor.a", None, "sensor.c")))), SimpleNamespace(
         lower_floor_temp_entity=None, solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
-    [], datetime(2026, 1, 3, tzinfo=UTC), (400, 0, 0), {}, {"g1": (0, "no_sensor:g1"), "g2": (0, "unread:g2")})
-R.check("a zone group without a thermometer is off and says why, not frozen for good; null control, one that does not read is frozen",
+    [], datetime(2026, 1, 3, tzinfo=UTC), (400, 0, 0), {"lower": ("ventilation", None)}, {"g1": (0, "no_sensor:g1"), "g2": (0, "unread:g2")})
+R.check("a zone group without a thermometer is off and says why, not frozen for good; null control, one that has one is frozen by an open window",
         [(_oz_rows[key]["phase"], _oz_rows[key]["waiting_for"]) for key in ("zone_g1", "zone_g2", "lower")]
-        == [("off", "no_sensor:g1"), ("frozen", "unread:g2"), ("off", None)], f"{_oz_rows}")
+        == [("off", "no_sensor:g1"), ("frozen", "ventilation"), ("off", None)], f"{_oz_rows}")
 
 # A house that stores zone groups beside the older two floors runs on its groups: every reader of its figures does.
 from heatpump_optimizer import battery as _oz_bat  # noqa: E402

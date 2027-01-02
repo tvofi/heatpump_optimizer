@@ -343,5 +343,5 @@ def learner_progress_view(
     }
     held = dict(frozen or {})
     for name, (inputs, why) in zones.items():
-        learners[name], held[name] = inputs, held.get("lower") or why
+        learners[name], held[name] = inputs, (held.get("lower") if inputs.enabled else None) or why
     return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}
