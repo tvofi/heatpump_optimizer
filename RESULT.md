@@ -1,4 +1,4 @@
-INCOMPLETE
+Done
 
 # Trial for R13-CARD-HOUSE-ZONES: does the published shape carry the house, and does the drawing hold
 
@@ -9,7 +9,7 @@ For the reader who takes the group up. A throwaway trial, no production code. It
 **1. The published row does not carry the drawing: two keys are missing. Every home with zone groups meets it.**
 - No highest temperature. The row (`ZoneView`, payload.py) has `target_c` and `min_c` only, and the design's rule is "both ends or no scale". So no zone gets a scale, a warning ring or a place in "5 of 5 within limits". The solve holds the value (22.0 and 23.0 °C measured); `rooms.zones_published` has it as `limits.max_temp`, and `_comfort_at` drops it.
 - A silent thermometer looks like none. Last report 9 h old, `unavailable`, entity gone, no thermometer at all: four identical rows, `measured: false, age_minutes: null, temperature: 21.25`. The design wants "–" and a word for the first three, "≈" only for the last.
-- The design's own source for that word does not have it. It reads "missing or old" from the input-problem sensor's `problems`, and that list never names a zone's own thermometer: dead or 9 h old it stays empty, also after a whole cycle with a solve (problems.py). Control: in the same set-up a dead outdoor sensor and a dead or 9 h old indoor sensor are named. So a home gets no notice either when a room's own thermometer dies. `read_groups` has the reading's problem word in hand and drops it.
+- The design's own source for that word does not have it. It reads "missing or old" from the input-problem sensor's `problems`, and that list never names a zone's own thermometer: dead or 9 h old it stays empty, also after a whole cycle with a solve (problems.py). Control: in the same set-up a dead outdoor sensor and a dead or 9 h old indoor sensor are named. So a home gets no notice either when a room's own thermometer dies; main 33fe6194ce does the same today (same script), and one search of the plan's findings did not show it. `read_groups` has the reading's problem word in hand and drops it.
 - Proven by limits.py (1, 2, 3, 8 zones), silent.py (five states) and problems.py, the real coordinator over the test stubs. Controls: `min_c` and `target_c` equal the solve's in every row; a reading 4 minutes old gives `measured: true, age 4.0`.
 - Smallest change: `max_c: float` beside `min_c`, and `problem: str | null` from that word; 1,280 bytes more at 32 zones. Sent to the publishing group's builder; not in at 92b07e15ad.
 
