@@ -514,6 +514,39 @@ def _run_part1() -> None:
         and ra.reduced_water_c(43.0, 0.0, physical_max_c=75.0) == 43.0,
     )
 
+    # 12. POC item 9: rooms readers use wanted_c, never our written command
+    rr = [rooms.RoomReading("climate.r1", 21.4, target_c=23.0, calling=True, hvac_mode="heat", wanted_c=21.0, command_c=23.0)]
+    pub = rooms.published(rr)["rooms"]["per_room"]["climate.r1"]
+    R.check(
+        "POC item 9 largest_shortfall, highest_target_c, and published target read wanted_c",
+        rooms.largest_shortfall(rr) == (-0.3999999999999986, "climate.r1")
+        and rooms.highest_target_c(rr, 25.0) == 21.0
+        and pub["target"] == 21.0
+        and pub["command"] == 23.0,
+        repr((rooms.largest_shortfall(rr), rooms.highest_target_c(rr, 25.0), pub)),
+    )
+
+    # 13. room_history marks and excludes rows under our command (E3)
+    hist = room_history.History()
+    per = None
+    h = room_history.House(5.0, 30.0, 1.5, True)
+    for step in range(160):
+        t = 1_000_000 + step * 30
+        rd = [rooms.RoomReading("climate.r1", 20.0 + (0.2 if step % 2 else -0.2), 21.0, bool(step % 2), "heat")]
+        per, _ = room_history.note(hist, per, t, rd, h, controlled_entities={"climate.r1"})
+    per, _ = room_history.note(hist, per, 1_000_000 + 160 * 30, [], h)
+    rep = room_history.identifiability_report(hist)
+    reloaded_hist = room_history.loaded(json.loads(json.dumps(room_history.stored(hist))))
+    rep_reloaded = room_history.identifiability_report(reloaded_hist)
+    R.check(
+        "room_history marks controlled rows, persists 'ours', and excludes them from E3 separability after reload",
+        rep["rooms"]["climate.r1"]["code"] == "short_history"
+        and rep["rooms"]["climate.r1"]["pairs"] == 0
+        and rep_reloaded["rooms"]["climate.r1"]["code"] == "short_history"
+        and rep_reloaded["rooms"]["climate.r1"]["pairs"] == 0,
+        repr((rep["rooms"]["climate.r1"], rep_reloaded["rooms"]["climate.r1"])),
+    )
+
     # 14. Additional red-without-it mutant checks for C3, C4, step rounding, and E7
     d_c3_mut = ra.decide(groups, reads, {}, {"r1": 15.0, "r2": 15.0}, {"r1": (10.0, 24.0), "r2": (10.0, 24.0)}, now)
     R.check("Mutant check: loosening C3 lower bound lets 15.0 through (pin goes red without C3)", any(c.target_c == 15.0 for c in d_c3_mut.commands))
@@ -731,4 +764,5 @@ def _run_part3() -> None:
 
 
 _run_part1()
+_run_part2()
 sys.exit(R.close("R13-NZONE-ACTUATION CHECKS"))

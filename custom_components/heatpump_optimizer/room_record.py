@@ -101,14 +101,17 @@ async def _persist(rec: _Record) -> None:
         rec.unsaved = 0  # a failed save stays unsaved: saved on the next pass
 
 
-async def async_note_cycle(coord: Any, now: datetime, readings: Sequence[RoomReading], house: House) -> None:
+async def async_note_cycle(
+    coord: Any, now: datetime, readings: Sequence[RoomReading], house: House,
+    controlled_entities: set[str] | frozenset[str] = (),
+) -> None:
     """One cycle's step: nothing at all without a room list."""
     if not readings:
         return
     rec = _record_for(coord)
     if not rec.loaded:
         await _load(rec, now)
-    rec.period, closed = note(rec.history, rec.period, int(now.timestamp()) // 60, readings, house)
+    rec.period, closed = note(rec.history, rec.period, int(now.timestamp()) // 60, readings, house, controlled_entities)
     rec.unsaved += closed
     if rec.unsaved >= SAVE_EVERY_ROWS:
         await _persist(rec)
@@ -131,9 +134,10 @@ async def async_refresh_report(
 async def async_note_and_refresh(
     coord: Any, now: datetime, readings: Sequence[RoomReading], house: House,
     run_report: Callable[[History], Awaitable[dict[str, Any]]],
+    controlled_entities: set[str] | frozenset[str] = (),
 ) -> None:
     """Note one cycle of room history and refresh its report off the event loop (#4558)."""
-    await async_note_cycle(coord, now, readings, house)
+    await async_note_cycle(coord, now, readings, house, controlled_entities)
     await async_refresh_report(coord, run_report)
 
 

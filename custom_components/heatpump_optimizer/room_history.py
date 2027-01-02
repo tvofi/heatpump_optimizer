@@ -86,6 +86,8 @@ class History:
     rooms: dict[str, dict[str, list[int | None]]] = field(default_factory=dict)
     house: dict[str, list[int | None]] = field(
         default_factory=lambda: {f: [] for f in HOUSE_FIELDS})
+    #: Optional per-room mark (``1`` when our command was in force, ``0`` or absent otherwise).
+    ours: dict[str, list[int]] = field(default_factory=dict)
 
 
 @dataclass
@@ -99,6 +101,7 @@ class Period:
     power: list[int] = field(default_factory=list)
     space: int = 0
     cycles: int = 0
+    ours: set[str] = field(default_factory=set)
 
 
 def _centi(value: float | None, name: str) -> int | None:
@@ -134,13 +137,14 @@ def _accumulate(period: Period, readings: Sequence[RoomReading], house: House) -
 
 
 def _append(history: History, start: int, rooms: Mapping[str, list[Any]] | None,
-            house: Mapping[str, int | None] | None) -> None:
+            house: Mapping[str, int | None] | None, ours: set[str] | None = None) -> None:
     """One row at ``start``; ``rooms`` None is a missing period (every cell null)."""
     width = len(history.times)
     history.times.append(start)
     if rooms is not None:
         for gone in set(history.rooms) - set(rooms):
             del history.rooms[gone]
+            history.ours.pop(gone, None)
         for entity in rooms:
             history.rooms.setdefault(entity, {f: [None] * width for f in ROOM_FIELDS})
     for entity, columns in history.rooms.items():
@@ -148,6 +152,12 @@ def _append(history: History, start: int, rooms: Mapping[str, list[Any]] | None,
         columns["t"].append(None if tally is None else tally[0])
         columns["target"].append(None if tally is None else tally[1])
         columns["call"].append(None if tally is None else _share(tally[2], tally[3]))
+    if ours:
+        for entity in ours:
+            if entity in history.rooms:
+                history.ours.setdefault(entity, [0] * width)
+    for entity, marks in history.ours.items():
+        marks.append(1 if (ours and entity in ours) else 0)
     for name in HOUSE_FIELDS:
         history.house[name].append(None if house is None else house[name])
 
@@ -164,17 +174,19 @@ def _close_period(history: History, period: Period) -> None:
         "power": round(sum(period.power) / len(period.power)) if period.power else None,
         "space": _share(period.space, period.cycles),
     }
-    _append(history, period.start, period.rooms, house)
+    _append(history, period.start, period.rooms, house, period.ours)
     keep = next(i for i, t in enumerate(history.times) if t >= cut)
     if keep:
         del history.times[:keep]
         for columns in (*history.rooms.values(), history.house):
             for name in columns:
                 del columns[name][:keep]
+        for marks in history.ours.values():
+            del marks[:keep]
 
 
 def note(history: History, period: Period | None, now_min: int,
-         readings: Sequence[RoomReading], house: House) -> tuple[Period | None, int]:
+         readings: Sequence[RoomReading], house: House, controlled_entities: set[str] | frozenset[str] = ()) -> tuple[Period | None, int]:
     """Fold one cycle in: ``(the open period, rows closed)``.
 
     A sample whose half hour lies before the open period, or at or before the
@@ -191,6 +203,8 @@ def note(history: History, period: Period | None, now_min: int,
         period, closed = None, 1
     period = period or Period(start)
     _accumulate(period, readings, house)
+    if controlled_entities:
+        period.ours.update(controlled_entities)
     return period, closed
 
 
@@ -215,12 +229,15 @@ def unpack(text: Any, bounds: tuple[float, float], width: int) -> list[int | Non
 
 
 def stored(history: History) -> dict[str, Any]:
-    """The store document."""
-    return {
+    """The store document; ``ours`` is omitted when no row is marked (null control)."""
+    doc: dict[str, Any] = {
         "times": pack(history.times),
         "rooms": {e: {f: pack(c[f]) for f in ROOM_FIELDS} for e, c in history.rooms.items()},
         "house": {f: pack(history.house[f]) for f in HOUSE_FIELDS},
     }
+    if any(any(marks) for marks in history.ours.values()):
+        doc["ours"] = {e: pack(marks) for e, marks in history.ours.items() if any(marks)}
+    return doc
 
 
 def _times(text: Any) -> list[int] | None:
@@ -255,8 +272,14 @@ def loaded(raw: Any) -> History:
     rooms = raw.get("rooms") if isinstance(raw.get("rooms"), Mapping) else {}
     parsed = {str(e): _columns(c, ROOM_FIELDS, len(times)) for e, c in rooms.items()}
     house = _columns(raw.get("house"), HOUSE_FIELDS, len(times))
+    ours: dict[str, list[int]] = {}
+    if isinstance(raw_ours := raw.get("ours"), Mapping):
+        for e, text in raw_ours.items():
+            col = unpack(text, (0.0, 1.0), len(times))
+            if col is not None:
+                ours[str(e)] = [1 if v else 0 for v in col]
     return History(times, {e: c for e, c in parsed.items() if c is not None},
-                   house or {f: [None] * len(times) for f in HOUSE_FIELDS})
+                   house or {f: [None] * len(times) for f in HOUSE_FIELDS}, ours)
 
 
 def drop_ahead(history: History, now_min: int) -> int:
@@ -271,6 +294,8 @@ def drop_ahead(history: History, now_min: int) -> int:
     for columns in (*history.rooms.values(), history.house):
         for column in columns.values():
             del column[reached:]
+    for marks in history.ours.values():
+        del marks[reached:]
     return ahead
 
 
@@ -345,11 +370,14 @@ def separability(history: History, name: str, temps: Sequence[float | None], cal
     share = calls[name]
     if np.isnan(share).all():
         return {"code": "no_action"}
+    marks = history.ours.get(name)
+    unmarked = [not (marks and i < len(marks) and marks[i]) for i in range(len(share))]
     known = (~np.isnan(share)).tolist()
-    pairs = [(i, j) for i, j in _step_pairs(history, temps) if known[i]]
+    pairs = [(i, j) for i, j in _step_pairs(history, temps) if known[i] and unmarked[i] and unmarked[j]]
     if len(pairs) < MIN_PAIRS:
         return {"code": "short_history", "pairs": len(pairs)}
-    on = float(np.mean(share[~np.isnan(share)] >= CALLING_SHARE / FULL_SHARE))
+    kept_share = np.array([share[i] for i in range(len(share)) if unmarked[i] and not np.isnan(share[i])], dtype=float)
+    on = float(np.mean(kept_share >= CALLING_SHARE / FULL_SHARE)) if kept_share.size else 0.0
     if on < NEVER_FRACTION:
         return {"code": "never_calling", "calling_fraction": round(on, 3)}
     if on > ALWAYS_FRACTION:

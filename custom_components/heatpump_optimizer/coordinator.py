@@ -3841,7 +3841,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
-                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.group_identifiability_report, history, _ctx_of(self)._thermal_params.zone_groups)), "Room history skipped: %s", hass=self.hass)
+                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.group_identifiability_report, history, _ctx_of(self)._thermal_params.zone_groups), room_actuation.controlled_entities(self)), "Room history skipped: %s", hass=self.hass)
             # Close the loop: pair the previous interval's prediction with what
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
@@ -4210,7 +4210,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         prior = ctx._current_state
         state = replace(prior)
         indoor = reader.read(CONF_INDOOR_TEMP_ENTITY)
-        rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
+        listed_rooms = read_rooms(reader, ctx._config.room_temperature_entities)
+        if wmap := room_actuation.wanted_map(self):
+            listed_rooms = tuple(
+                replace(r, wanted_c=pair[0], command_c=pair[1]) if (pair := wmap.get(r.entity_id)) is not None else r
+                for r in listed_rooms
+            )
+        rooms.record(self, listed_rooms)
         # For two-zone: indoor sensor is typically upper floor
         state.room_temperature = state.upper_floor_temperature = house_level(
             indoor, rooms.readings_of(self), self._optimization_result,
@@ -7036,6 +7042,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "power": draw_range.expect(self._accuracy.draw, self._commanded_split(), ctx._thermal_params, now.timestamp(), interval_h),
             "split": self._commanded_split(),
             "flow_command": pump_arbiter.flow_command(self),
+            **({"shift_in_force": s} if (s := room_actuation.shift_in_force(self)) > 0.0 else {}),
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),
             "dhw_power": float(self._current_action.get("dhw_power", 0.0)),

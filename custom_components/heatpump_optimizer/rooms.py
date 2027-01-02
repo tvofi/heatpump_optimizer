@@ -57,6 +57,13 @@ class RoomReading:
     calling: bool | None = None
     hvac_mode: str | None = None
     problem: str | None = None
+    wanted_c: float | None = None  #: controlled room's wanted figure (POC item 9); None leaves target_c as-is
+    command_c: float | None = None  #: controlled room's written command (POC item 9); omitted when None
+
+
+def _effective_target_c(reading: RoomReading) -> float | None:
+    """The wanted figure for a controlled room, else the thermostat's reported target (POC item 9)."""
+    return reading.wanted_c if reading.wanted_c is not None else reading.target_c
 
 
 def usable_c(reading: RoomReading) -> float | None:
@@ -108,8 +115,8 @@ def house_c(readings: Sequence[RoomReading], two_zone: bool, fallback_c: float) 
 
 def highest_target_c(readings: Sequence[RoomReading], top_c: float) -> float:
     """The highest target a listed room's own thermostat asks for, degC, at most ``top_c``; ``-inf`` with none."""
-    return max((min(r.target_c, top_c) for r in readings
-                if usable_c(r) is not None and r.target_c is not None and r.hvac_mode in TARGET_COUNTS_IN), default=-math.inf)
+    return max((min(tgt, top_c) for r in readings
+                if usable_c(r) is not None and (tgt := _effective_target_c(r)) is not None and r.hvac_mode in TARGET_COUNTS_IN), default=-math.inf)
 
 
 def measured_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
@@ -187,12 +194,16 @@ def published(readings: Sequence[RoomReading], lift: HeldLift | None = None) -> 
 
 def _room(reading: RoomReading, temperature_c: float) -> Room:
     """One readable room as published: a thermostat's target and state beside it."""
-    return {
+    tgt = _effective_target_c(reading)
+    row: Any = {
         "temperature": round(temperature_c, 2),
-        "target": None if reading.target_c is None else round(reading.target_c, 2),
+        "target": None if tgt is None else round(tgt, 2),
         "calling": reading.calling,
         "hvac_mode": reading.hvac_mode,
     }
+    if reading.command_c is not None:
+        row["command"] = round(reading.command_c, 2)
+    return row
 
 
 def _lift(held: HeldLift) -> RoomLift:
@@ -286,8 +297,8 @@ def largest_shortfall(readings: Sequence[RoomReading]) -> tuple[float, str] | No
     """The readable room furthest under its own target, K, and its entity;
     None where no room has a target that counts (:data:`TARGET_COUNTS_IN`)."""
     short = [
-        (r.target_c - t, r.entity_id) for r in readings
-        if (t := usable_c(r)) is not None and r.target_c is not None
+        (tgt - t, r.entity_id) for r in readings
+        if (t := usable_c(r)) is not None and (tgt := _effective_target_c(r)) is not None
         and r.hvac_mode in TARGET_COUNTS_IN
     ]
     return max(short) if short else None
