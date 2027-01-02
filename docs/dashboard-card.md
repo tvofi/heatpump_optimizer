@@ -61,7 +61,7 @@ precedence:
 | **Comfort** or **Boost: running without a plan** | Neither plan sensor has a plan, but a supply switch is assigned, and comfort mode, boost mode or a running boost still switches the pump on. |
 | **Fallback: pump's own curve** | Neither plan sensor has a plan and nothing above applies, so the optimizer actuates nothing and the pump follows its own heating curve. |
 | **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would treat it as having no plan. |
-| **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
+| **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the integration's own rule to stop acting on an old plan. The chart gives way to a line that says so, and the plan's figures go until a new one is made. |
 | **External heat detected** | The External Heat Source sensor is on: something other than the heat pump, such as a stove, is warming the tanks, and planned heating is held back while they stay warm enough. |
 | **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |
 | **Idle** | The plan is current and nothing is heating at this moment. |
@@ -671,7 +671,7 @@ On a device too slow to calculate the price of a degree after every plan, the ro
 when its figure was calculated, or that it is being calculated.
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
-fuse size and compressor frequency. These advisors are off by default, so the card never
+fuse size and compressor frequency, and the mixing valve's setting if you have such a valve and turned its sensor off. The first four are off by default, so the card never
 reads their advice. A row goes once its advisor is there (for the fuse size,
 once the monthly peak sensor publishes its advice), and a wood furnace or
 compressor frequency sensor that is already configured is asked only to turn
@@ -715,7 +715,7 @@ figure of its own.* The page shows, top to bottom:
   **Stale** once the plan is past the limit the header's own status pill uses.
   **Still learning** lists default-enabled sensors waiting for evidence, with reasons in words. They cover savings (first month with a booked saving), heat pump COP (power meter plus runtime), prediction accuracy (first scored interval), and optimization score (first scored day). Home Assistant hides an unavailable entity's attributes, so the
   card cannot read the sensor's own `waiting_for` code and the reason is keyed
-  by the sensor. A sensor that has a value is not listed; with nothing waiting
+  by the sensor. The Input Problem sensor's `waiting_for` attribute lists them all. A sensor that has a value is not listed; with nothing waiting
   the block is absent.
 - **Inputs.** One row per input the integration has read, with its age. A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag. It also shows age and limit, so "2 h 10 min ago, limit 1 h" reads at a glance. A healthy input says how long ago it reported. The rows
   come from the Input Problem sensor's `problems` and `input_ages_minutes`

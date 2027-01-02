@@ -134,10 +134,10 @@ They bound both the plan and every override, including the peak guard's.
 ## Sensors
 
 Two sensors report the displace, whichever way it goes out. Both follow the MQTT topics and the entity: with none stored they are
-**unavailable and disabled by default**. Because heat-curve settings live only
-on the **Heat curve control** options page (not during initial setup), both
-start disabled on every new install until you enable them from the
-integration's device page. Both are **diagnostic**, so they sit with the other advisories there.
+**unavailable and disabled by default**. Setting one up on the **Heat curve
+control** options page turns them on, unless you turned them off yourself. With
+only a state topic, the effective displace alone shows: what the controller
+reports. Both are **diagnostic**, so they sit with the other advisories there.
 
 | Sensor | Unit | What it shows |
 |---|---|---|
