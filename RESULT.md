@@ -41,7 +41,7 @@ No decision for the owner: the three in section 8 are taken, and the points ask 
 | own 500 l, two zones | 35.1, 45.1, 50.0 | 70.97, 71.27, 72.38 |
 | pump of 1.5 kW, tank at 30 | 29.4, 46.5, 50.0 | 52.11 in all; the coldest room 0.04 K colder |
 | away, tank at 21 | 20.9, 45.3, 52.0 | 23.28, 28.65, 30.84 |
-| fuse cap; solar panels | 45.5; 45.1 | +0.18; +0.13 |
+| fuse cap; solar panels in spring | 45.5; 45.1 | +0.18; +0.13 |
 | layered, and tank in tank | 36.1, 45.7, 49.0 | 36.52, 38.05, 38.94 |
 | the same, two zones | 36.1, 45.7, 49.0 | 56.70, 57.13, 56.97 |
 | layered, outlet 45 | 36.1, 39.7, 39.7 (limit 39.8) | 35.72, 36.64, 36.64 |
