@@ -5223,8 +5223,10 @@ _p2_tail_unfenced = {
     k: (_p2_fails(_p2_scan({**_P2_SOURCES, "coordinator.py": src}, _P2_REGISTRY)), _p2_fence_fails(src))
     for k, src in _p2_tail_planted.items()
 }
-# The step gone, fence and call: nothing strays, so only ``requires`` answers.
-_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_TAIL_UNFENCES["hand_back"][0], "pass"))
+# The step gone, fence and call, from the cycle and from the minute tick: nothing strays, so only ``requires`` answers.
+_P2_HAND_BACK = _P2_TAIL_UNFENCES["hand_back"][0]
+_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_HAND_BACK, "pass").replace(
+    _P2_HAND_BACK.replace("_async_hand_back, self)", "_async_hand_back, coord)"), "pass"))
 _p2_new_fence_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
     _P2_TAIL_RETURN,
     '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
