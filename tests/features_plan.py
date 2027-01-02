@@ -13981,4 +13981,65 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("R13-BLUEPRINTS: where the current price stands in the day")
+from heatpump_optimizer.price_model import DayPrices  # noqa: E402
+
+def _r13b_rank(current, rows, now, fee_at):
+    return DayPrices().price_now(current, rows, now, fee_at)["price_day_rank"]
+
+
+# -- the price the day is at ------------------------------------------------
+_r13b_midnight = datetime(2026, 1, 15, tzinfo=timezone.utc)
+_r13b_rows = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0 if h < 12 else 2.0}
+    for h in range(48)
+]
+_r13b_no_fee = lambda at: 0.0
+_r13b_noon = _r13b_midnight + timedelta(hours=13)
+_r13b_ranks = (
+    _r13b_rank(1.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(2.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(0.5, _r13b_rows[:1] * 24, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(None, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(1.0, [], _r13b_noon, _r13b_no_fee),
+)
+R.check(
+    "the day rank reads the cheapest price as 0 and the dear half of a two-level day as 0.75",
+    _r13b_ranks[:2] == (0.0, 0.75), repr(_r13b_ranks),
+)
+R.check(
+    "the day rank is None without a current price or a published day",
+    _r13b_ranks[3:] == (None, None), repr(_r13b_ranks),
+)
+R.check(
+    "the day rank adds the fee the current price was built with",
+    _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda at: 1.0) == 0.75,
+    "fee not applied",
+)
+_r13b_held = DayPrices()
+_r13b_moved = tuple(
+    _r13b_held.price_now(2.0, rows, _r13b_noon, _r13b_no_fee)["price_day_rank"]
+    for rows in (_r13b_rows, _r13b_rows, [{"starts_at": r["starts_at"], "total": 2.0} for r in _r13b_rows])
+)
+R.check(
+    "the day rank is held for one price list and read again from a new one",
+    _r13b_moved == (0.75, 0.75, 0.0), repr(_r13b_moved),
+)
+_r13b_short = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 2.0 if 17 <= h < 21 else 1.0}
+    for h in range(24)
+]
+R.check(
+    "a four-hour peak is dear and the twenty cheap hours are cheap, so the day returns",
+    (_r13b_rank(2.0, _r13b_short, _r13b_noon, _r13b_no_fee) >= 0.75
+     and _r13b_rank(1.0, _r13b_short, _r13b_noon, _r13b_no_fee) == 0.0),
+    "a long cheap stretch does not read cheap",
+)
+R.check(
+    "the day rank of a flat day is 0",
+    _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
+               _r13b_noon, _r13b_no_fee) == 0.0,
+    "not 0",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

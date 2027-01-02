@@ -184,41 +184,10 @@ def _profile_index(when: datetime) -> int:
     return PROFILE_WEEKEND if when.weekday() >= 5 else PROFILE_WEEKDAY
 
 
-@dataclass
-class PriceShapeModel:
-    """Normalised mean price by hour of day, split weekday/weekend.
+class DayPrices:
+    """The day's all-in prices, held for one price list, date and fee."""
 
-    The 24-bin hourly ``shapes`` are the model as it has always been. The
-    quarter factors (#19) and residual variance (#34) are strictly additive
-    refinements. Absent from an old store they default to "no effect", and
-    the loader never reshapes ``shapes`` itself — the silent-fallback loader
-    would discard a reshaped payload, learned state and all.
-    """
-
-    #: ``shapes[profile][hour]``, each profile normalised to mean 1.0.
-    shapes: list[list[float]] = field(
-        default_factory=lambda: [[1.0] * HOURS_PER_DAY for _ in range(2)]
-    )
-    #: Number of complete days folded into each profile.
-    days: list[int] = field(default_factory=lambda: [0, 0])
-    #: ``quarter_factors[profile][hour*4+q]``: each quarter's price relative
-    #: to its hour's mean, each hour's four factors normalised to mean 1.0.
-    quarter_factors: list[list[float]] = field(
-        default_factory=lambda: [[1.0] * QUARTERS_PER_DAY for _ in range(2)]
-    )
-    #: Complete quarter-resolution days folded into each profile.
-    quarter_days: list[int] = field(default_factory=lambda: [0, 0])
-    #: EWMA of squared normalised prior residuals per (profile, hour): how
-    #: far the day's real normalised price landed from what the trusted
-    #: shape would have predicted for that hour.
-    residual_var: list[list[float]] = field(
-        default_factory=lambda: [[0.0] * HOURS_PER_DAY for _ in range(2)]
-    )
-    #: ``price_now``'s held day: the list, date and fee it was read for.
-    _day: tuple[list[dict[str, Any]], date, float, np.ndarray] | None = field(
-        default=None, repr=False, compare=False)
-
-    # -- learning -----------------------------------------------------------
+    _day: tuple[list[dict[str, Any]], date, float, np.ndarray] | None = None
 
     def price_now(
         self, current: float | None, entries: list[dict[str, Any]], now: datetime,
@@ -253,6 +222,42 @@ class PriceShapeModel:
         cheapest = current <= float(day.min()) + 1e-9
         rank = 0.0 if cheapest else float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
         return {"current_price": current, "price_day_rank": rank}
+
+
+@dataclass
+class PriceShapeModel:
+    """Normalised mean price by hour of day, split weekday/weekend.
+
+    The 24-bin hourly ``shapes`` are the model as it has always been. The
+    quarter factors (#19) and residual variance (#34) are strictly additive
+    refinements. Absent from an old store they default to "no effect", and
+    the loader never reshapes ``shapes`` itself — the silent-fallback loader
+    would discard a reshaped payload, learned state and all.
+    """
+
+    #: ``shapes[profile][hour]``, each profile normalised to mean 1.0.
+    shapes: list[list[float]] = field(
+        default_factory=lambda: [[1.0] * HOURS_PER_DAY for _ in range(2)]
+    )
+    #: Number of complete days folded into each profile.
+    days: list[int] = field(default_factory=lambda: [0, 0])
+    #: ``quarter_factors[profile][hour*4+q]``: each quarter's price relative
+    #: to its hour's mean, each hour's four factors normalised to mean 1.0.
+    quarter_factors: list[list[float]] = field(
+        default_factory=lambda: [[1.0] * QUARTERS_PER_DAY for _ in range(2)]
+    )
+    #: Complete quarter-resolution days folded into each profile.
+    quarter_days: list[int] = field(default_factory=lambda: [0, 0])
+    #: EWMA of squared normalised prior residuals per (profile, hour): how
+    #: far the day's real normalised price landed from what the trusted
+    #: shape would have predicted for that hour.
+    residual_var: list[list[float]] = field(
+        default_factory=lambda: [[0.0] * HOURS_PER_DAY for _ in range(2)]
+    )
+    #: Today's published prices, for where the current one stands among them.
+    today: DayPrices = field(default_factory=lambda: DayPrices(), repr=False, compare=False)
+
+    # -- learning -----------------------------------------------------------
 
     def observe_day(self, when: datetime, hourly_prices: list[float]) -> bool:
         """Fold one complete day of hourly prices into the shape.
