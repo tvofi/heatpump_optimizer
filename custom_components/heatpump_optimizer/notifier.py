@@ -45,7 +45,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, MODE_OFF
 from .drift import stored_instant
 from .entry_config import EntryConfig, two_zone_from_config
-from . import cold_watch, issues, messages, plan_rows, quiet_windows
+from . import cold_watch, issues, messages, plan_rows, quiet_windows, rooms
 from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
@@ -537,10 +537,10 @@ class Notifier:
         if changed:
             self._spawn(self._async_save())
 
-    def watch_cold(self, data: Payload, config: EntryConfig, room_c: float | None, floor_c: float) -> None:
+    def watch_cold(self, mode: str, config: EntryConfig, room_c: float | None, floor_c: float) -> None:
         """One cycle of the cold alarm: a reading of this cycle beside the floor in force, which mode off holds none of."""
         was, self._cold = self._cold, cold_watch.step(
-            self._cold, dt_util.utcnow(), room_c, None if data.get("mode") == MODE_OFF else floor_c,
+            self._cold, dt_util.utcnow(), room_c, None if mode == MODE_OFF else floor_c,
             not quiet_windows.off_now(config, dt_util.now()))
         if cold_watch.worth_keeping(was, self._cold):
             self._spawn(self._async_save())
@@ -668,8 +668,13 @@ async def async_setup_notifier(
     def _on_update() -> None:
         if coordinator.data is not None:
             notifier.handle(coordinator.data)
-            notifier.watch_cold(coordinator.data, coordinator.effective_config, *coordinator.measured_beside_floor(dt_util.now()))
         notifier.tell(coordinator.last_update_success)
 
+    def _on_read() -> None:
+        """Before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made."""
+        notifier.watch_cold(coordinator.mode, coordinator.effective_config, *coordinator.measured_beside_floor(dt_util.now()))
+        notifier.tell()
+
     entry.async_on_unload(coordinator.async_add_listener(_on_update))
+    entry.async_on_unload(rooms.on_read(coordinator, _on_read))
     await notifier.async_begin(entry)

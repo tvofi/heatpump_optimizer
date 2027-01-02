@@ -3879,6 +3879,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_read_inputs(self) -> None:
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
+        await _best_effort_cycle_step(functools.partial(rooms.was_read, self), "Cold watch skipped: %s", hass=self.hass)
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
         recovered = await self._fetch_tibber_prices()
         issues.log_price_recovered(recovered, self.last_update_success)

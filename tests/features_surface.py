@@ -16697,6 +16697,8 @@ from heatpump_optimizer import cold_watch as _mp_cw, issues as _mp_is, messages 
 from heatpump_optimizer import pump_schedule as _mp_ps, quiet_windows as _mp_qw, rooms as _mp_rooms, services as _mp_svc  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _MpConfig  # noqa: E402
 from heatpump_optimizer import log_latch as _log_latch  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _MpCoordinator  # noqa: E402
+from homeassistant.helpers.update_coordinator import UpdateFailed as _MpFailed  # noqa: E402
 
 _MP_PKG = _fl_pathlib.Path(_mp_no.__file__).parent
 _MP_DOCS = {p.stem: _fl_json.loads(p.read_text("utf-8")) for p in sorted((_MP_PKG / "translations").glob("*.json"))}
@@ -16907,7 +16909,8 @@ R.check("a house whose only thermometers stand in zones without an emitter is to
 
 
 class _MpCoord:
-    def __init__(self, config):
+    def __init__(self, config, entry):
+        self.entry, self.mode = entry, "economy"
         self.effective_config, self.listeners, self.data = _MpConfig.from_mapping(config), [], {}
         self.last_update_success = True
         self.room, self.floor = 21.0, 20.0
@@ -16934,7 +16937,7 @@ class _MpHome:
         self.entry.title = "Home"
         self.hass.state, self.hass.config.language = state, self.language
         self.hass.issues = self.issues if keep else []
-        self.coord, self.saves = _MpCoord(self.config), []
+        self.coord, self.saves = _MpCoord(self.config, self.entry), []
         self.entry.async_create_background_task = lambda hass, coro, name, eager_start=True: self.saves.append(coro)
         await _mp_no.async_setup_notifier(self.hass, self.entry, self.coord)
         await self.settle()
@@ -16955,9 +16958,20 @@ class _MpHome:
         self.pass_by(hours)
         self.coord.room = self.coord.room if room == "same" else room
         self.coord.data = {"plan_stale": False, "input_problems": [], **data}
-        before = len(self.hass.bus.fired)
+        self.coord.mode, before = data.get("mode", "economy"), len(self.hass.bus.fired)
+        _mp_rooms.was_read(self.coord)
         for cb in list(self.coord.listeners):
             cb()
+        await self.settle()
+        return self.told(before)
+
+    async def failed(self, hours, room):
+        """An update that reads the rooms and then fails, as one before it did: Home Assistant calls no listener."""
+        self.pass_by(hours)
+        self.coord.room, before = room, len(self.hass.bus.fired)
+        _mp_rooms.was_read(self.coord)
+        for cb in self.hass.bus.listeners_for("repairs_issue_registry_updated"):
+            cb(_MpEvent("repairs_issue_registry_updated", {"domain": "heatpump_optimizer", "issue_id": "house_cold", "action": "create"}))
         await self.settle()
         return self.told(before)
 
@@ -17176,7 +17190,7 @@ async def _mp_steady():
         h.say("pump_mode_cooling", False)
         glimpse += await h.cycle(0.5)
         h.say("pump_mode_cooling", heard=True)
-        out["mode"] = [glimpse, h.told(), await h.cycle(0.1), await h.cycle(0.1)]
+        out["mode"] = [glimpse, h.told(), [d for d, _a in h.hass.timers], await h.cycle(599.5 / 3600), await h.cycle(0.5 / 3600)]
         h = await home("mp_owed").start()
         h.say("price_feed_stale")
         for _ in range(3):
@@ -17206,6 +17220,8 @@ async def _mp_steady():
         for undo in h.entry._on_unload:
             undo()
         out["clock"].append(len(h.hass.timers))
+        h = await home("mp_outage").start()
+        out["outage"] = [sum([await h.failed(0.5, 15.0) for _ in range(n)], []) for n in (9, 1, 2, 24)]
         h = await home("mp_manual").start()
         out["manual"] = [await h.cycle(0.25, manual_plan={"released_space": [{"step": 1, "reason": "safety"}], "expires_at": "2026-01-01T13:00:00+00:00"})]
         out["manual"].append(await h.cycle(0.25))
@@ -17274,11 +17290,46 @@ R.check("a read that fails every other cycle is no message (live review of b5d30
 R.check("what only asks for a look is told once it has stood an hour, what is new then one message a group; the urgent at once",
         _mp_wait["stands"] == [["pump_fault_hold"], [], [], ["price_feed_stale", "input_stale:x"], []], f"{_mp_wait['stands']}")
 R.check("a pump that reads cooling for a moment is no message; one that does for ten minutes is",
-        _mp_wait["mode"] == [[], [], [], ["pump_mode_cooling"]], f"{_mp_wait['mode']}")
+        _mp_wait["mode"] == [[], [], [600.0], [], ["pump_mode_cooling"]], f"{_mp_wait['mode']}")
 R.check("the hour runs out on a clock of its own while no update succeeds, and an event waits for one that does (live review, M4)",
         _mp_wait["failing"] == [[], [3600.0], [], [1800.0], [1800.0], ["price_feed_stale"], [], ["input_stale:x"]], f"{_mp_wait['failing']}")
 R.check("a step safety releases from a manual plan is told at once, as is a month's receipt: neither waits for what may end (live review, M4)",
         _mp_wait["manual"] == [["manual_plan:space"], []] and _mp_me.stands_for("receipt") == _MpTd(0), f"{_mp_wait['manual']}")
+R.check("a house that turns cold while no update succeeds is told of as in any other, and again (live review, M5)",
+        _mp_wait["outage"] == [[], ["house_cold"], ["house_cold"], ["house_cold"]], f"{_mp_wait['outage']}")
+
+
+class _MpReader:
+    """The coordinator's own reads over a feed with no price for now."""
+    hass, last_update_success = FakeHass(), False
+
+    async def _update_current_state(self):
+        _mp_no_price.append("read")
+
+    async def _fetch_tibber_prices(self):
+        raise _MpFailed("no price")
+
+
+async def _mp_no_prices(broken):
+    def watch():
+        _mp_no_price.append("watched")
+        if broken:
+            raise RuntimeError("x")
+    coord = _MpReader()
+    undo = _mp_rooms.on_read(coord, watch)
+    for _ in range(2):
+        try:
+            await _MpCoordinator._async_read_inputs(coord)
+        except _MpFailed as err:
+            _mp_no_price.append(str(err))
+        undo()
+
+
+_mp_no_price = []
+for _mp_broken in (False, True):
+    _mp_aio.run(_mp_no_prices(_mp_broken))
+R.check("every cycle that has read the rooms hands them to the watch, before a price that is missing ends it; a fault of the watch ends none",
+        _mp_no_price == ["read", "watched", "no price", "read", "no price"] * 2, f"{_mp_no_price}")
 R.check("one clock runs while something waits, and none after an unload", _mp_wait["clock"] == [1, 0, 1, 0], f"{_mp_wait['clock']}")
 R.check("one owed to a reader has stood already", _mp_wait["owed"] == ["price_feed_stale"], f"{_mp_wait['owed']}")
 _mp_edge = _mp_aio.run(_mp_edges())
