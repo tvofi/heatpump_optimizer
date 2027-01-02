@@ -18433,19 +18433,20 @@ R.check("a floor's strength is learned within a quarter of its own from a tank t
         all(n >= 3 and abs(got / own - 1.0) < 0.25 for got, own, n in _ek_floor), f"{_ek_floor}")
 
 
-def _ek_window_weight(kind, hours):
-    """What one window of the tank's balance adds to the learner's sum: 1 kWh drawn in ``hours``, so the longer, the less the water stood over the floor."""
+def _ek_window_weight(kind, hours, expected=1.0):
+    """What one window of the tank's balance adds to the learner's sum: 1 kWh drawn in ``hours``, so the longer, the less the water stood over the floor; ``expected`` is the model's own, kWh."""
     p, lr = _ek_house(kind, buffer_tank_volume=500.0), _ek_el.EmitterLearner()
     lr.ensure_specs(p)
     lr.scales, lr._last_fade_h, held = _ek_np.array([1.0]), hours, float(lr.A[0, 0])
     sample = _ek_el.make_sample(p, hours, tank_c=40.0, outlet_c=28.0, rooms_c=(20.0,), outdoor_c=-5.0, pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True)
-    lr._commit_store_window(sample, _ek_el._StoreWindow(0.0, 45.0, _ek_np.array([1.0])), hours, 1.0)
+    lr._commit_store_window(sample, _ek_el._StoreWindow(0.0, 45.0, _ek_np.array([expected])), hours, 1.0)
     return float(lr.A[0, 0]) - held
 
 
 _ek_weights = {kind: [_ek_window_weight(kind, hours) for hours in (1.0, 4.0)] for kind in ("floor", "radiators")}
-R.check("a window of the tank's balance counts less the closer the water was to a floor's modelled slab; radiators have no slab",
-        _ek_weights["floor"][1] < 0.2 * _ek_weights["floor"][0] and len(set(_ek_weights["radiators"])) == 1, f"{_ek_weights}")
+R.check("a window of the tank's balance counts less the closer the water was to a floor's modelled slab; radiators have no slab, and a window the model expects nothing in says nothing",
+        _ek_weights["floor"][1] < 0.2 * _ek_weights["floor"][0] and len(set(_ek_weights["radiators"])) == 1
+        and _ek_window_weight("floor", 1.0, 0.0) == _ek_window_weight("radiators", 1.0, 0.0) == 0.0, f"{_ek_weights}")
 
 
 def _ek_thaw(shift=8.0, pump=True, outlet=True, defrosted=True):
