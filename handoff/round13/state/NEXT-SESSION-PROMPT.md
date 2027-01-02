@@ -21,14 +21,14 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-OWNER-BUG-CAUSE (stage in-progress, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-ARCHITECT-PLAN (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-OWNER-CI-TIME (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-GATE-one-door (stage carries-open): no branch pushed yet, so nothing to fetch
+- R13-GATE-one-door (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-GATE-test-box (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-GATE-writer-reviewer (stage in-review): no branch pushed yet, so nothing to fetch
 - R13-ROSTER-derived-done (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-POLICY-standin (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-POLICY-full-universe (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-POLICY-full-universe (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-PLAN-one-date (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-LOOPS-end (stage carries-open): no branch pushed yet, so nothing to fetch
+- R13-LOOPS-end (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HA-DEPS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HELP-PAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-ASSISTANT-REMOVAL (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -71,7 +71,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-ONE-ENGINE-END (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HA-RULES (stage in-progress, branch `handoff-wip/r13-ha-rules`): `git fetch origin handoff-wip/r13-ha-rules && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-HELD-OUT (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-SEVERITY-TEXT (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-SEVERITY-TEXT (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-BETA-CHANNEL (stage in-progress, branch `handoff-wip/r13-beta-channel`): `git fetch origin handoff-wip/r13-beta-channel && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
 Ready next (after-edges satisfied; nothing open constrains them): R12-LEDGERED-SURVIVORS, R12-OWNER-BUG-CAUSE, R12-TEXT-dev-docs, R13-ARCHITECT-PLAN, R13-ASSISTANT-REMOVAL, R13-AWAY-TIME, R13-BETA-CHANNEL, R13-BLUEPRINTS, R13-CALENDAR-AND-SMALL, R13-CARD-DRAWINGS, R13-CARD-HELPERS, R13-CHECKS-SAY-RED, R13-COMFORT-MONEY, R13-COP-LEARNER, R13-DAY-RECORD, R13-DOCS-CHANGE-FIRST, R13-FINDER-RECORDS, R13-FIX-BLOCK-FLOOR, R13-FIX-LOOP-READING, R13-FIX-STORE-SAVE, R13-FIX-TIBBER-HOME, R13-FROST-LEG, R13-GATE-one-door, R13-GATE-test-box, R13-HA-DEPS, R13-HA-RULES, R13-HELD-OUT, R13-HOTFIX-LIVE-1, R13-HUNG-CYCLE, R13-LEARNER-LAWS, R13-LOOPS-end, R13-MEASURES-HONEST, R13-NUMBER-DOOR, R13-NZONE-PUBLISH, R13-OUTLET-OFFSET, R13-OWNER-CI-TIME, R13-POLICY-full-universe, R13-POLICY-standin, R13-REPLAY-HOME, R13-ROSTER-derived-done, R13-SEAM-ENTITIES, R13-SEAM-LEARN-EVIDENCE, R13-SEAM-NOTICES, R13-SEAM-STEP-KERNEL, R13-SEVERITY-TEXT, R13-SOLVE-INPUTS, R13-STRESS-GUARD, R13-ZONE-THERMOMETERS

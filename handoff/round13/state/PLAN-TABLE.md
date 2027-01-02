@@ -194,15 +194,15 @@ gantt
 | R13-INTAKE-R12-RESIDUE | IN | 1 | absorbed | #3313, #3369, #3656, #3758, #3800, #3961, #4387, #4388, #4389, #4423, #4451, #4527, #4531, #4544, #4545, #4560, #4623, #4625, #4633, #4639, #4658, #4677, #4730, #4731, #4733, #4734, #4735, #4737, #4738, #4739, #4753, #4759, #4770 | opus/opus | - | Holding group: carries round 12's finished groups left open. |  |
 | R13-ARCHITECT-PLAN | IN | 1 | carries-open | - | opus/opus | - | P3: triage the verified findings together with every INPUT group and the residue, group them by owning seam, plan review, then the owner. |  |
 | R13-OWNER-CI-TIME | C | 1 | in-progress | #5480 | opus/opus | - | Owner group, never on hold: shorten the test time. |  |
-| R13-GATE-one-door | C | 1 | carries-open | - | opus/opus | - | F1 and F7: one way into main. |  |
+| R13-GATE-one-door | C | 1 | in-progress | - | opus/opus | - | F1 and F7: one way into main. |  |
 | R13-GATE-test-box | C | 1 | in-progress | - | opus/opus | - | F2 and the record format; merges just before one-door. |  |
 | R13-GATE-writer-reviewer | C | 2 | in-review | #5338 | opus/opus | - | F3: a reviewer is not a writer of the branch. |  |
 | R13-GATE-no-admin | C | 3 | not-started | #5337, #5462 | opus/opus | - | F4 and F5; needs the owner's own steps. |  |
 | R13-ROSTER-derived-done | C | 1 | in-progress | #5378, #5439 | opus/opus | - | F6: done is read from main, never typed. |  |
 | R13-POLICY-standin | C | 1 | in-progress | #3656, #4625, #4735, #4978, #4979, #4980, #5385, #5390, #5392, #5393, #5417, #5461, #5494, #5495, #5496, #5796 | opus/opus | - | Policy texts of the gate groups; owner approves before merge. |  |
-| R13-POLICY-full-universe | C | 1 | in-progress | - | opus/opus | - | Every finder covers the whole dimension every round (owner, 2026-12-31). |  |
+| R13-POLICY-full-universe | C | 1 | carries-open | - | opus/opus | - | Every finder covers the whole dimension every round (owner, 2026-12-31). |  |
 | R13-PLAN-one-date | C | 2 | in-progress | - | opus/opus | - | F8: one mechanical closing date; before the fix phase's first date. |  |
-| R13-LOOPS-end | C | 1 | carries-open | #5358, #5422 | opus/opus | - | F9: a loop ends when its work ends. |  |
+| R13-LOOPS-end | C | 1 | in-progress | #5358, #5422 | opus/opus | - | F9: a loop ends when its work ends. |  |
 | R13-LEAD-exam | C | 4 | not-started | - | opus/opus | - | F10. |  |
 | R13-HA-DEPS | C | 1 | in-progress | - | opus/opus | - | Home Assistant dependencies, two pull requests. |  |
 | R13-HELP-PAGE | A | 2 | in-progress | - | opus/opus | - | The approved page without AI, 28 rows, in its own four steps. |  |
@@ -290,7 +290,7 @@ gantt
 | R13-FINDER-RECORDS | C | 1 | not-started | - | opus/opus | - | Round 12's finder reports and one judge record land, round 13's with them, without which three terms of the objective cannot be read. |  |
 | R13-AUDIT-UNIVERSE | C | 2 | not-started | #4738, #5202, #5203, #5204, #5215, #5297, #5298, #5299, #5300, #5312, #5388, #5389, #5418, #5427 | opus/opus | - | What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. |  |
 | R13-HELD-OUT | C | 1 | in-progress | - | opus/opus | - | Known faults nobody was told of: the finder half is counted after the judge, the reviewer half needs five of them in this round's fix branches, so it starts... |  |
-| R13-SEVERITY-TEXT | C | 1 | in-progress | - | opus/opus | - | The approved definition stands once. |  |
+| R13-SEVERITY-TEXT | C | 1 | carries-open | - | opus/opus | - | The approved definition stands once. |  |
 | R13-AUDIT-PLAN-PERMANENT | C | 2 | not-started | - | opus/opus | - | The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. |  |
 | R13-BETA-CHANNEL | C | 1 | in-progress | - | opus/opus | - | Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. |  |
 | R13-ONE-RECORD | C | 3 | not-started | - | opus/opus | - | One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. |  |
