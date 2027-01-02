@@ -249,7 +249,7 @@
       },
       "user_sensors": {
         "title": "Valfria givare",
-        "description": "Alla givare här är valfria. Hoppa över det du inte har — optimeraren fungerar ändå, bara mindre exakt.",
+        "description": "Ingenting på den här sidan är obligatoriskt, och varje givare kan läggas till senare. Utan en brytare visas planen bara.\n\n{best_first}",
         "data": {
           "indoor_temp_entity": "Inomhusgivare",
           "outdoor_temp_entity": "Utomhusgivare",
@@ -383,7 +383,7 @@
       },
       "setup_overview": {
         "title": "Ditt system, som det är inställt",
-        "description": "Vad optimeraren tror att ditt system är, utifrån nuvarande inställningar. En tom plats visas tom med avsikt — det är en givare den här anläggningen skulle kunna använda men inte har.\n\n{setup_summary}"
+        "description": "Vad optimeraren tror att ditt system är, utifrån nuvarande inställningar. En tom plats visas tom med avsikt — det är en givare den här anläggningen skulle kunna använda men inte har.\n\n{setup_summary}\n\n{best_first}"
       },
       "device_prefill": {
         "title": "Förifyll från en värmepumpsenhet",
@@ -882,7 +882,7 @@
       },
       "setup_overview": {
         "title": "Ditt system, som det är inställt",
-        "description": "Vad optimeraren tror att ditt system är, utifrån nuvarande inställningar. En tom plats visas tom med avsikt — det är en givare den här anläggningen skulle kunna använda men inte har.\n\n{setup_summary}"
+        "description": "Vad optimeraren tror att ditt system är, utifrån nuvarande inställningar. En tom plats visas tom med avsikt — det är en givare den här anläggningen skulle kunna använda men inte har.\n\n{setup_summary}\n\n{best_first}"
       },
       "find_setting": {
         "title": "Hitta en inställning",

@@ -213,7 +213,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters
+from . import draw_range, emitters, input_rank
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -711,7 +711,7 @@ _SHUTDOWN_LOCK_TIMEOUT_S = 5.0
 
 async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
     """Publish ``data``, else the cycle's payload and the published first-solve marker (no plan lands here), outside a cycle: ``async_set_updated_data`` re-arms the interval."""
-    coord.data = data if data is not None else solve_gate.keep_first_solve_marker(coord.data or {}, await _with_sensor_advisor(coord, coord._build_data_dict()))
+    coord.data = data if data is not None else solve_gate.keep_first_solve_marker(coord.data or {}, _noted(coord))
     coord.async_update_listeners()
 
 
@@ -1546,31 +1546,10 @@ def _recovery_off_loop(
     return estimate
 
 
-async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
-    """D9-s2-01: rank the sensor advisor once per cycle, off the event loop.
-
-    The ranking sweeps ``ThermalModel.simulate_step`` across every candidate's
-    clamp band; both plan sensors publish this one cached answer, where each
-    used to re-simulate it on the loop at every state write. An advisory:
-    a failed ranking leaves the attribute out and never fails the cycle.
-    The floor-breach notices are read off this same payload, as the sensors' are.
-    """
+def _noted(coordinator: Any) -> Payload:
+    """The cycle's payload, its floor-breach notices read off it as the sensors are."""
+    data: Payload = coordinator._build_data_dict()
     issues.note_plan_breaches(coordinator.hass, coordinator.entry, data)
-    hp_kw = [  # the numbers only, holes dropped (#1226)
-        float(v) for v in data.get("heat_pump_power_series") or ()
-        if isinstance(v, (int, float))
-    ]
-    config = dict(getattr(coordinator, "_ctx", coordinator)._config)
-    try:  # hp_kw positional: the worker call ships a named function
-        ranking = await _await_off_loop(
-            coordinator.hass, topology.rank_sensor_advisor, config, hp_kw,
-            coordinator.hass.config.language,
-        )
-    except Exception as err:  # noqa: BLE001 - an advisory never fails the cycle
-        _LOGGER.debug("Sensor advisor ranking skipped: %s", err)
-        ranking = None
-    if ranking:
-        data["sensor_advisor"] = ranking
     return data
 
 
@@ -2751,6 +2730,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._init_runtime_state(skip_first_solve, reload_handover)
         tanks = tank_memory.TankMemory(hass, entry.entry_id)
         self._ctx = CoordinatorContext(config, thermal_params, self.hass, current_state, opt_config, tanks)
+        # Worked out once per configuration; every reload builds a new coordinator.
+        self._missing_inputs: tuple[input_rank.Input, ...] = tuple(input_rank.missing(config, thermal_params))
         self._init_dhw_learning(hass, entry)
         self._init_learned(hass, entry)
         self._init_measurements()
@@ -3862,7 +3843,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
-            return await _with_sensor_advisor(self, self._build_data_dict())
+            return _noted(self)
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -5588,7 +5569,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         what the system looks like. Pure over configuration — not part of
         the data dict, because it only changes when the config does.
         """
-        return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
+        ctx = _ctx_of(self)
+        return topology.describe_setup(ctx._config, self.hass.config.language, missing=self._missing_inputs)
 
     def _mixing_valve_view(self) -> MixingValveView:
         """The valve mode in force, and what a dumb valve should be set to.

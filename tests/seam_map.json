@@ -253,7 +253,7 @@
   "coordinator._store_diagnosis": "core",
   "coordinator._tail_freeze": "learning",
   "coordinator._with_current_fee": "grid",
-  "coordinator._with_sensor_advisor": "core",
+  "coordinator._noted": "core",
   "coordinator.async_adopt_heat_loss_refit": "learning",
   "coordinator.async_arm_sysid": "learning",
   "coordinator.async_factory_reset": "learning",

@@ -249,7 +249,7 @@
       },
       "user_sensors": {
         "title": "Optional sensors",
-        "description": "Every sensor here is optional. Skip any you do not have — the optimizer still works, just with less accuracy.",
+        "description": "Nothing on this page is required, and every sensor can be added later. Without a switch the plan is only shown.\n\n{best_first}",
         "data": {
           "indoor_temp_entity": "Indoor temperature sensor",
           "outdoor_temp_entity": "Outdoor temperature sensor",
@@ -383,7 +383,7 @@
       },
       "setup_overview": {
         "title": "Your system, as configured",
-        "description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.\n\n{setup_summary}"
+        "description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.\n\n{setup_summary}\n\n{best_first}"
       },
       "device_prefill": {
         "title": "Pre-fill from a heat pump device",
@@ -882,7 +882,7 @@
       },
       "setup_overview": {
         "title": "Your system, as configured",
-        "description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.\n\n{setup_summary}"
+        "description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.\n\n{setup_summary}\n\n{best_first}"
       },
       "find_setting": {
         "title": "Find a setting",

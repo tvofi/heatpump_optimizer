@@ -249,7 +249,7 @@
       },
       "user_sensors": {
         "title": "Optionale Sensoren",
-        "description": "Jeder Sensor hier ist optional. Überspringe, was du nicht hast – der Optimierer funktioniert trotzdem, nur mit geringerer Genauigkeit.",
+        "description": "Nichts auf dieser Seite ist Pflicht, und jeder Sensor kann später hinzugefügt werden. Ohne Schalter wird der Plan nur angezeigt.\n\n{best_first}",
         "data": {
           "indoor_temp_entity": "Innentemperatursensor",
           "outdoor_temp_entity": "Außentemperatursensor",
@@ -383,7 +383,7 @@
       },
       "setup_overview": {
         "title": "Dein System, wie konfiguriert",
-        "description": "Was der Optimierer anhand der aktuellen Konfiguration für dein System hält. Ein leerer Platz wird absichtlich leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und der nicht vorhanden ist.\n\n{setup_summary}"
+        "description": "Was der Optimierer anhand der aktuellen Konfiguration für dein System hält. Ein leerer Platz wird absichtlich leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und der nicht vorhanden ist.\n\n{setup_summary}\n\n{best_first}"
       },
       "device_prefill": {
         "title": "Aus einem Wärmepumpengerät vorausfüllen",
@@ -882,7 +882,7 @@
       },
       "setup_overview": {
         "title": "Deine Anlage, wie konfiguriert",
-        "description": "Was der Optimierer aus der aktuellen Konfiguration über deine Anlage annimmt. Ein leerer Platz wird absichtlich als leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und nicht hat.\n\n{setup_summary}"
+        "description": "Was der Optimierer aus der aktuellen Konfiguration über deine Anlage annimmt. Ein leerer Platz wird absichtlich als leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und nicht hat.\n\n{setup_summary}\n\n{best_first}"
       },
       "find_setting": {
         "title": "Einstellung finden",

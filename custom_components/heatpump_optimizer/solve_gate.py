@@ -391,8 +391,7 @@ async def async_publish_solved(
     if not extras:
         return ()
     first, gate.landed = not gate.landed, True
-    seen = (published or {}).get("sensor_advisor")  # ranked again at the cycle's end
-    await step(lambda: publish({**build(), **({"sensor_advisor": seen} if seen else {})}),
+    await step(lambda: publish(build()),
                "Publishing the solved plan ahead of the pump's write skipped: %s")
     return extras if available and not first else ()
 

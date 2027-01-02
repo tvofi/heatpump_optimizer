@@ -249,7 +249,7 @@
       },
       "user_sensors": {
         "title": "Valinnaiset anturit",
-        "description": "Kaikki tämän sivun anturit ovat valinnaisia. Ohita ne, joita sinulla ei ole — optimoija toimii silti, mutta vähemmän tarkasti.",
+        "description": "Mikään tällä sivulla ei ole pakollista, ja jokaisen anturin voi lisätä myöhemmin. Ilman kytkintä suunnitelma vain näytetään.\n\n{best_first}",
         "data": {
           "indoor_temp_entity": "Sisälämpötila-anturi",
           "outdoor_temp_entity": "Ulkolämpötila-anturi",
@@ -383,7 +383,7 @@
       },
       "setup_overview": {
         "title": "Järjestelmäsi sellaisena kuin se on määritetty",
-        "description": "Mitä optimoija nykyisen määrityksen perusteella uskoo järjestelmäsi olevan. Tyhjä paikka näytetään tyhjänä tarkoituksella — se on anturi, jota tämä asennus voisi käyttää mutta jota sillä ei ole.\n\n{setup_summary}"
+        "description": "Mitä optimoija nykyisen määrityksen perusteella uskoo järjestelmäsi olevan. Tyhjä paikka näytetään tyhjänä tarkoituksella — se on anturi, jota tämä asennus voisi käyttää mutta jota sillä ei ole.\n\n{setup_summary}\n\n{best_first}"
       },
       "device_prefill": {
         "title": "Esitäytä lämpöpumppulaitteesta",
@@ -882,7 +882,7 @@
       },
       "setup_overview": {
         "title": "Järjestelmäsi sellaisena kuin se on määritetty",
-        "description": "Mitä optimoija nykyisen määrityksen perusteella uskoo järjestelmäsi olevan. Tyhjä paikka näytetään tyhjänä tarkoituksella — se on anturi, jota tämä asennus voisi käyttää mutta jota sillä ei ole.\n\n{setup_summary}"
+        "description": "Mitä optimoija nykyisen määrityksen perusteella uskoo järjestelmäsi olevan. Tyhjä paikka näytetään tyhjänä tarkoituksella — se on anturi, jota tämä asennus voisi käyttää mutta jota sillä ei ole.\n\n{setup_summary}\n\n{best_first}"
       },
       "find_setting": {
         "title": "Etsi asetus",

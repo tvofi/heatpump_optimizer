@@ -641,20 +641,6 @@ class Ecl110Payload(TypedDict, total=False):
     context: Ecl110Context
 
 
-class SensorAdvisorRow(TypedDict, total=False):
-    key: str
-    label: str
-    priced: bool
-    reason: str
-    parameters: list[str]
-    spread_c: float
-
-
-class SensorAdvisor(TypedDict):
-    basis: str
-    candidates: list[SensorAdvisorRow]
-
-
 class ExternalHeat(TypedDict, total=False):
     active: bool
     confidence: float
@@ -1267,10 +1253,4 @@ class Payload(
     HybridSourceView,
     total=False,
 ):
-    """The coordinator's ``data``: one key per published attribute.
-
-    The keys are the slices'. ``sensor_advisor`` is the one this class adds:
-    ``_with_sensor_advisor`` attaches it after the assembler has run.
-    """
-
-    sensor_advisor: SensorAdvisor
+    """The coordinator's ``data``: one key per published attribute."""

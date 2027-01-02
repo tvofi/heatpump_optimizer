@@ -2044,7 +2044,8 @@ async def _setup_overview_form(
         step_id="setup_overview",
         data_schema=vol.Schema({}),
         description_placeholders={
-            "setup_summary": topology.render_text_summary(setup, undrawn.values())
+            "setup_summary": topology.render_text_summary(setup, undrawn.values()),
+            "best_first": topology.best_first(setup["sensor_gaps"], flow.hass.config.language),
         },
         last_step=last_step,
     )
@@ -2214,7 +2215,14 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             schema = self.add_suggested_values_to_schema(vol.Schema(_user_sensors_fields(self.hass)), shown)
         else:
             schema = vol.Schema(_user_sensors_sections(self.hass))
-        return self.async_show_form(step_id="user_sensors", errors=errors, data_schema=schema)
+        page = [key for _group, keys in _USER_SENSORS_GROUPS for key in keys]
+        best = topology.missing_inputs(shown, self.hass.config.language, page)
+        return self.async_show_form(
+            step_id="user_sensors",
+            errors=errors,
+            data_schema=schema,
+            description_placeholders={"best_first": topology.best_first(best, self.hass.config.language)},
+        )
 
     def _device_prefill_form(
         self, schema: vol.Schema, notes: dict[str, str], errors: dict[str, str]

@@ -249,7 +249,7 @@
       },
       "user_sensors": {
         "title": "Valgfri sensorer",
-        "description": "Alle sensorer her er valgfri. Spring over dem, du ikke har — optimeringen virker stadig, blot med lavere nøjagtighed.",
+        "description": "Intet på denne side er obligatorisk, og hver sensor kan tilføjes senere. Uden en kontakt vises planen kun.\n\n{best_first}",
         "data": {
           "indoor_temp_entity": "Sensor for indetemperatur",
           "outdoor_temp_entity": "Sensor for udetemperatur",
@@ -383,7 +383,7 @@
       },
       "setup_overview": {
         "title": "Dit system, som det er konfigureret",
-        "description": "Hvad optimeringen mener, dit system er, ud fra den nuværende konfiguration. En tom plads vises bevidst som tom — det er en sensor, som denne opsætning kunne bruge og ikke har.\n\n{setup_summary}"
+        "description": "Hvad optimeringen mener, dit system er, ud fra den nuværende konfiguration. En tom plads vises bevidst som tom — det er en sensor, som denne opsætning kunne bruge og ikke har.\n\n{setup_summary}\n\n{best_first}"
       },
       "device_prefill": {
         "title": "Forudfyld fra en varmepumpeenhed",
@@ -882,7 +882,7 @@
       },
       "setup_overview": {
         "title": "Dit system, som det er konfigureret",
-        "description": "Hvad optimeringen mener, dit system er, ud fra den nuværende konfiguration. En tom plads vises bevidst som tom — det er en sensor, som denne opsætning kunne bruge og ikke har.\n\n{setup_summary}"
+        "description": "Hvad optimeringen mener, dit system er, ud fra den nuværende konfiguration. En tom plads vises bevidst som tom — det er en sensor, som denne opsætning kunne bruge og ikke har.\n\n{setup_summary}\n\n{best_first}"
       },
       "find_setting": {
         "title": "Find en indstilling",

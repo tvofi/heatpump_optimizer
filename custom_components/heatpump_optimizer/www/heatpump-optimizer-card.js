@@ -360,22 +360,14 @@ const STRINGS = {
     // The sensor advisor page (#1269): the backend's ranking of which
     // UNCONFIGURED optional temperature sensors would tighten the thermal
     // model most. Every quantified row is an estimate and says so.
-    "advisor.heading": "Sensors that would tighten the model",
-    "advisor.empty": "No sensor ranking to show. It is left out when every optional temperature sensor is configured.",
-    "advisor.estimated": "estimated",
-    "advisor.basis_history": "Estimate from a replay driven by this install's measured power draw.",
-    "advisor.basis_config": "Estimate from a replay driven by configured defaults — no measured power draw yet.",
-    "advisor.spread_note":
-      "How far apart the model's own temperature predictions can sit until "
-      + "this sensor pins them down.",
-    "advisor.unpriced_heading": "Not priced by this estimate",
-    "advisor.reason_weather_backed":
-      "Outdoor temperature already arrives from the weather entity; this "
-      + "estimate cannot price a local probe's added accuracy.",
-    "advisor.reason_state_estimate":
-      "Feeds a state estimate, not a learned model parameter.",
-    "advisor.reason_no_clamped_parameter":
-      "Its learners fit quantities this estimate has no measurement band for.",
+    "advisor.heading": "Sensors that would help",
+    "advisor.empty": "Every helpful optional sensor is configured.",
+    "advisor.gain_needed": "Needed",
+    "advisor.gain_most": "Helps most",
+    "advisor.gain_some": "Helps",
+    "advisor.gain_little": "Helps a little",
+    "advisor.basis_note": "Measured on model homes, not in this one.",
+    "advisor.basis_note_needed": "Measured on model homes, not in this one. Needed rows are what that switch relies on.",
     "advisor.act_hint": "Choose a sensor to assign it on the Setup page.",
     // The advisor inbox (R9-UX-2, #1795): ranked by monthly value.
     "advisor.inbox_heading": "Worth doing",
@@ -386,8 +378,6 @@ const STRINGS = {
     "advisor.no_value": "no estimate",
     "advisor.waiting": "Still learning: {reason}",
     "advisor.unavailable": "This advice is unavailable right now",
-    "advisor.gap_title": "Add a {label} sensor",
-    "advisor.gap_detail": "The model prices the missing sensor.",
     "advisor.act_assign": "Assign sensor",
     "advisor.dhw_title": "Hot-water setpoint {from} → {to} °C",
     "advisor.dhw_detail": "Cheapest setpoint that still covers your heaviest draw.",
@@ -431,14 +421,6 @@ const STRINGS = {
     "advisor.step_grid": "Configure → Savings, grid & solar → Grid tariffs & fuse protection → Grid peak tariff, then Savings, grid & solar → Grid tariffs & fuse protection → Fuse and peak guards",
     "advisor.step_metering": "Configure → Sensors & heat pump → Power and solar sensors",
     // The feedback-sensor recommendation (R9-UX-9, #1956).
-    "advisor.feedback_title": "Add a heat pump power, energy, frequency or flow sensor",
-    "advisor.feedback_detail":
-      "Without one the planner cannot see what the pump really draws, and no reliable estimate exists without it. Any one is enough: {list}.",
-    "advisor.feedback_power": "power",
-    "advisor.feedback_energy": "energy",
-    "advisor.feedback_frequency": "compressor frequency",
-    "advisor.feedback_flow": "water mass flow",
-    "advisor.act_dismiss": "Dismiss",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Actual",
@@ -1518,22 +1500,14 @@ const STRINGS = {
     "health.debug_final": "Klar med {rows} poster. Ladda ner diagnostik för att behålla dem.",
     "health.debug_confirm": "En ny start kastar den avslutade insamlingen. Ladda ner diagnostik först för att behålla den och tryck sedan Starta igen.",
     "health.act_debug_start": "Starta",
-    "advisor.heading": "Givare som skulle skärpa modellen",
-    "advisor.empty": "Ingen givarrankning att visa. Den utelämnas när alla valfria temperaturgivare är konfigurerade.",
-    "advisor.estimated": "uppskattat",
-    "advisor.basis_history": "Uppskattning från en återuppspelning driven av anläggningens uppmätta effektuttag.",
-    "advisor.basis_config": "Uppskattning från en återuppspelning driven av konfigurerade standardvärden — inget uppmätt effektuttag ännu.",
-    "advisor.spread_note":
-      "Hur långt isär modellens egna temperaturprognoser kan sitta tills "
-      + "denna givare låser dem.",
-    "advisor.unpriced_heading": "Prissätts inte av denna uppskattning",
-    "advisor.reason_weather_backed":
-      "Utetemperaturen kommer redan från väderentiteten; denna uppskattning "
-      + "kan inte prissätta en lokal givares extra träffsäkerhet.",
-    "advisor.reason_state_estimate":
-      "Matar en tillståndsuppskattning, inte en inlärd modellparameter.",
-    "advisor.reason_no_clamped_parameter":
-      "Dess lärande anpassar storheter denna uppskattning saknar mätband för.",
+    "advisor.heading": "Givare som skulle hjälpa",
+    "advisor.empty": "Alla valfria givare som hjälper är konfigurerade.",
+    "advisor.gain_needed": "Behövs",
+    "advisor.gain_most": "Hjälper mest",
+    "advisor.gain_some": "Hjälper",
+    "advisor.gain_little": "Hjälper lite",
+    "advisor.basis_note": "Uppmätt på modellhus, inte i detta hem.",
+    "advisor.basis_note_needed": "Uppmätt på modellhus, inte i detta hem. Rader märkta Behövs är vad funktionen bygger på.",
     "advisor.act_hint":
       "Välj en givare för att tilldela den på anläggningssidan.",
     "advisor.inbox_heading": "Värt att göra",
@@ -1544,8 +1518,6 @@ const STRINGS = {
     "advisor.no_value": "ingen uppskattning",
     "advisor.waiting": "Lär sig fortfarande: {reason}",
     "advisor.unavailable": "Rådet är inte tillgängligt just nu",
-    "advisor.gap_title": "Lägg till en {label}-givare",
-    "advisor.gap_detail": "Modellen prissätter den saknade givaren.",
     "advisor.act_assign": "Tilldela givare",
     "advisor.dhw_title": "Varmvattenbörvärde {from} → {to} °C",
     "advisor.dhw_detail": "Billigaste börvärdet som ändå täcker ditt tyngsta uttag.",
@@ -1586,14 +1558,6 @@ const STRINGS = {
     "advisor.step_building": "Konfigurera → Värmesystem och byggnad → Värmesystem och värmelagring",
     "advisor.step_grid": "Konfigurera → Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Effekttariff, sedan Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Säkring och effekttak",
     "advisor.step_metering": "Konfigurera → Givare och värmepump → Effekt- och solgivare",
-    "advisor.feedback_title": "Lägg till en givare för värmepumpens effekt, energi, frekvens eller flöde",
-    "advisor.feedback_detail":
-      "Utan en kan planeraren inte se vad pumpen faktiskt drar, och ingen pålitlig uppskattning finns utan den. En räcker: {list}.",
-    "advisor.feedback_power": "effekt",
-    "advisor.feedback_energy": "energi",
-    "advisor.feedback_frequency": "kompressorfrekvens",
-    "advisor.feedback_flow": "vattenmassflöde",
-    "advisor.act_dismiss": "Avfärda",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
     "savings.col_actual": "Faktisk",
@@ -2624,16 +2588,14 @@ const STRINGS = {
     "health.debug_final": "Mit {rows} Datensätzen abgeschlossen. Lade die Diagnose herunter, um sie zu behalten.",
     "health.debug_confirm": "Ein erneuter Start verwirft die abgeschlossene Aufzeichnung. Lade zuerst die Diagnose herunter, um sie zu behalten, und drücke dann erneut „Start“.",
     "health.act_debug_start": "Start",
-    "advisor.heading": "Sensoren, die das Modell genauer machen würden",
-    "advisor.empty": "Keine Sensor-Rangliste vorhanden. Sie entfällt, wenn jeder optionale Temperatursensor eingerichtet ist.",
-    "advisor.estimated": "geschätzt",
-    "advisor.basis_history": "Schätzung aus einer Wiedergabe, die auf der gemessenen Leistungsaufnahme dieser Installation beruht.",
-    "advisor.basis_config": "Schätzung aus einer Wiedergabe mit den konfigurierten Standardwerten – noch keine gemessene Leistungsaufnahme.",
-    "advisor.spread_note": "Wie weit die Temperaturprognosen des Modells auseinanderliegen können, bis dieser Sensor sie festlegt.",
-    "advisor.unpriced_heading": "Von dieser Schätzung nicht bewertet",
-    "advisor.reason_weather_backed": "Die Außentemperatur kommt bereits von der Wetter-Entität; diese Schätzung kann die zusätzliche Genauigkeit eines lokalen Fühlers nicht bewerten.",
-    "advisor.reason_state_estimate": "Speist eine Zustandsschätzung, keinen gelernten Modellparameter.",
-    "advisor.reason_no_clamped_parameter": "Seine Lernmodelle passen Größen an, für die diese Schätzung kein Messband hat.",
+    "advisor.heading": "Sensoren, die helfen würden",
+    "advisor.empty": "Alle hilfreichen optionalen Sensoren sind eingerichtet.",
+    "advisor.gain_needed": "Benötigt",
+    "advisor.gain_most": "Hilft am meisten",
+    "advisor.gain_some": "Hilft",
+    "advisor.gain_little": "Hilft ein wenig",
+    "advisor.basis_note": "An Modellhäusern gemessen, nicht in diesem Haus.",
+    "advisor.basis_note_needed": "An Modellhäusern gemessen, nicht in diesem Haus. Als Benötigt markierte Zeilen sind Voraussetzung der jeweiligen Funktion.",
     "advisor.act_hint": "Wähle einen Sensor, um ihn auf der Seite „Anlage“ zuzuweisen.",
     "advisor.inbox_heading": "Lohnt sich",
     "advisor.inbox_empty": "Nichts zu tun: Der Plan ist bereits so günstig, wie deine Einstellungen es erlauben.",
@@ -2642,8 +2604,6 @@ const STRINGS = {
     "advisor.no_value": "keine Schätzung",
     "advisor.waiting": "Lernt noch: {reason}",
     "advisor.unavailable": "Dieser Ratschlag ist derzeit nicht verfügbar",
-    "advisor.gap_title": "Sensor „{label}“ hinzufügen",
-    "advisor.gap_detail": "Das Modell bewertet den fehlenden Sensor.",
     "advisor.act_assign": "Sensor zuweisen",
     "advisor.dhw_title": "Warmwasser-Sollwert {from} → {to} °C",
     "advisor.dhw_detail": "Günstigster Sollwert, der deinen höchsten Verbrauch noch deckt.",
@@ -2681,13 +2641,6 @@ const STRINGS = {
     "advisor.step_building": "Konfigurieren → Heizsystem & Gebäude → Heizsystem und Wärmespeicher",
     "advisor.step_grid": "Konfigurieren → Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Lastspitzentarif des Netzes, dann Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Sicherung und Spitzenwächter",
     "advisor.step_metering": "Konfigurieren → Sensoren & Wärmepumpe → Leistungs- und Solarsensoren",
-    "advisor.feedback_title": "Leistungs-, Energie-, Frequenz- oder Durchflusssensor der Wärmepumpe hinzufügen",
-    "advisor.feedback_detail": "Ohne einen solchen Sensor kann der Planer nicht sehen, was die Pumpe tatsächlich aufnimmt, und ohne ihn gibt es keine verlässliche Schätzung. Einer genügt: {list}.",
-    "advisor.feedback_power": "Leistung",
-    "advisor.feedback_energy": "Energie",
-    "advisor.feedback_frequency": "Verdichterfrequenz",
-    "advisor.feedback_flow": "Wassermassenstrom",
-    "advisor.act_dismiss": "Verwerfen",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
     "savings.col_actual": "Tatsächlich",
@@ -3553,16 +3506,14 @@ const STRINGS = {
     "health.debug_final": "Valmis, {rows} tietuetta. Lataa diagnostiikka, jotta säilytät ne.",
     "health.debug_confirm": "Uusi käynnistys hylkää valmistuneen keräyksen. Lataa ensin diagnostiikka säilyttääksesi sen ja paina sitten Käynnistä uudelleen.",
     "health.act_debug_start": "Käynnistä",
-    "advisor.heading": "Anturit, jotka tarkentaisivat mallia",
-    "advisor.empty": "Anturien paremmuusjärjestystä ei ole näytettäväksi. Se jätetään pois, kun kaikki valinnaiset lämpötila-anturit on määritetty.",
-    "advisor.estimated": "arvioitu",
-    "advisor.basis_history": "Arvio toistosta, jota ohjaa tämän asennuksen mitattu tehonotto.",
-    "advisor.basis_config": "Arvio toistosta, jota ohjaavat määritetyt oletusarvot — mitattua tehonottoa ei ole vielä.",
-    "advisor.spread_note": "Kuinka kauas toisistaan mallin omat lämpötilaennusteet voivat olla, kunnes tämä anturi kiinnittää ne.",
-    "advisor.unpriced_heading": "Tämä arvio ei hinnoittele",
-    "advisor.reason_weather_backed": "Ulkolämpötila tulee jo sääentiteetistä; tämä arvio ei voi hinnoitella paikallisen anturin tuomaa lisätarkkuutta.",
-    "advisor.reason_state_estimate": "Syöttää tila-arviota, ei opittua mallin parametria.",
-    "advisor.reason_no_clamped_parameter": "Sen oppijat sovittavat suureita, joille tällä arviolla ei ole mittausaluetta.",
+    "advisor.heading": "Anturit, joista olisi hyötyä",
+    "advisor.empty": "Kaikki hyödylliset valinnaiset anturit on määritetty.",
+    "advisor.gain_needed": "Tarvitaan",
+    "advisor.gain_most": "Auttaa eniten",
+    "advisor.gain_some": "Auttaa",
+    "advisor.gain_little": "Auttaa hieman",
+    "advisor.basis_note": "Mitattu mallitaloissa, ei tässä talossa.",
+    "advisor.basis_note_needed": "Mitattu mallitaloissa, ei tässä talossa. Tarvitaan-rivit ovat kytketyn toiminnon edellytys.",
     "advisor.act_hint": "Valitse anturi liittääksesi sen Asennus-sivulla.",
     "advisor.inbox_heading": "Kannattaa tehdä",
     "advisor.inbox_empty": "Ei tehtävää: suunnitelma on jo niin edullinen kuin asetuksesi sallivat.",
@@ -3571,8 +3522,6 @@ const STRINGS = {
     "advisor.no_value": "ei arviota",
     "advisor.waiting": "Oppii vielä: {reason}",
     "advisor.unavailable": "Tämä neuvo ei ole nyt saatavilla",
-    "advisor.gap_title": "Lisää {label}-anturi",
-    "advisor.gap_detail": "Malli hinnoittelee puuttuvan anturin.",
     "advisor.act_assign": "Liitä anturi",
     "advisor.dhw_title": "Käyttöveden asetusarvo {from} → {to} °C",
     "advisor.dhw_detail": "Edullisin asetusarvo, joka silti kattaa suurimman kulutuksesi.",
@@ -3610,13 +3559,6 @@ const STRINGS = {
     "advisor.step_building": "Määritä → Lämmitysjärjestelmä ja rakennus → Lämmitysjärjestelmä ja lämmönvarastointi",
     "advisor.step_grid": "Määritä → Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Verkon huipputariffi, sitten Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Sulake ja huippusuojat",
     "advisor.step_metering": "Määritä → Anturit ja lämpöpumppu → Teho- ja aurinkoanturit",
-    "advisor.feedback_title": "Lisää lämpöpumpun teho-, energia-, taajuus- tai virtausanturi",
-    "advisor.feedback_detail": "Ilman sitä suunnittelija ei näe, mitä pumppu todella ottaa, eikä luotettavaa arviota ole olemassa. Yksi riittää: {list}.",
-    "advisor.feedback_power": "teho",
-    "advisor.feedback_energy": "energia",
-    "advisor.feedback_frequency": "kompressorin taajuus",
-    "advisor.feedback_flow": "veden massavirta",
-    "advisor.act_dismiss": "Hylkää",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
     "savings.col_actual": "Toteutunut",
@@ -4480,16 +4422,14 @@ const STRINGS = {
     "health.debug_final": "Ferdig med {rows} poster. Last ned diagnostikk for å beholde dem.",
     "health.debug_confirm": "Ny start forkaster den ferdige innsamlingen. Last ned diagnostikk først for å beholde den, og trykk deretter Start igjen.",
     "health.act_debug_start": "Start",
-    "advisor.heading": "Sensorer som ville gjort modellen skarpere",
-    "advisor.empty": "Ingen sensorrangering å vise. Den utelates når alle valgfrie temperatursensorer er konfigurert.",
-    "advisor.estimated": "anslått",
-    "advisor.basis_history": "Estimat fra en avspilling drevet av installasjonens målte effektuttak.",
-    "advisor.basis_config": "Estimat fra en avspilling drevet av konfigurerte standardverdier — ingen målt effektuttak ennå.",
-    "advisor.spread_note": "Hvor langt fra hverandre modellens egne temperaturprognoser kan ligge til denne sensoren fester dem.",
-    "advisor.unpriced_heading": "Prises ikke av dette estimatet",
-    "advisor.reason_weather_backed": "Utetemperaturen kommer allerede fra værentiteten; dette estimatet kan ikke prise den ekstra nøyaktigheten til en lokal sensor.",
-    "advisor.reason_state_estimate": "Mater et tilstandsestimat, ikke en lært modellparameter.",
-    "advisor.reason_no_clamped_parameter": "Læringen tilpasser størrelser dette estimatet ikke har noe målebånd for.",
+    "advisor.heading": "Sensorer som ville hjelpe",
+    "advisor.empty": "Alle nyttige valgfrie sensorer er konfigurert.",
+    "advisor.gain_needed": "Nødvendig",
+    "advisor.gain_most": "Hjelper mest",
+    "advisor.gain_some": "Hjelper",
+    "advisor.gain_little": "Hjelper litt",
+    "advisor.basis_note": "Målt på modellhus, ikke i dette hjemmet.",
+    "advisor.basis_note_needed": "Målt på modellhus, ikke i dette hjemmet. Rader merket Nødvendig er det funksjonen er avhengig av.",
     "advisor.act_hint": "Velg en sensor for å tildele den på Anlegg-siden.",
     "advisor.inbox_heading": "Verdt å gjøre",
     "advisor.inbox_empty": "Ingenting å gjøre: planen er allerede så billig som innstillingene dine tillater.",
@@ -4498,8 +4438,6 @@ const STRINGS = {
     "advisor.no_value": "ingen estimat",
     "advisor.waiting": "Lærer fortsatt: {reason}",
     "advisor.unavailable": "Dette rådet er utilgjengelig akkurat nå",
-    "advisor.gap_title": "Legg til en {label}-sensor",
-    "advisor.gap_detail": "Modellen priser den manglende sensoren.",
     "advisor.act_assign": "Tildel sensor",
     "advisor.dhw_title": "Settpunkt for varmtvann {from} → {to} °C",
     "advisor.dhw_detail": "Billigste settpunkt som fortsatt dekker ditt tyngste uttak.",
@@ -4537,13 +4475,6 @@ const STRINGS = {
     "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
     "advisor.step_grid": "Konfigurer → Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Effekttopp i nettleien, deretter Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Sikring og effektvakter",
     "advisor.step_metering": "Konfigurer → Sensorer og varmepumpe → Effekt- og solsensorer",
-    "advisor.feedback_title": "Legg til en sensor for varmepumpens effekt, energi, frekvens eller flyt",
-    "advisor.feedback_detail": "Uten en kan planleggeren ikke se hva pumpen faktisk trekker, og ingen pålitelig estimering finnes uten den. Én er nok: {list}.",
-    "advisor.feedback_power": "effekt",
-    "advisor.feedback_energy": "energi",
-    "advisor.feedback_frequency": "kompressorfrekvens",
-    "advisor.feedback_flow": "vannmassestrøm",
-    "advisor.act_dismiss": "Avvis",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
     "savings.col_actual": "Faktisk",
@@ -5407,16 +5338,14 @@ const STRINGS = {
     "health.debug_final": "Færdig med {rows} poster. Download diagnostik for at beholde dem.",
     "health.debug_confirm": "Starter du igen, kasseres den afsluttede indsamling. Download diagnostik først for at beholde den, og tryk derefter på Start igen.",
     "health.act_debug_start": "Start",
-    "advisor.heading": "Sensorer, der ville gøre modellen mere præcis",
-    "advisor.empty": "Ingen sensorrangering at vise. Den udelades, når alle valgfrie temperatursensorer er konfigureret.",
-    "advisor.estimated": "estimeret",
-    "advisor.basis_history": "Estimat fra en genafspilning drevet af denne installations målte effektforbrug.",
-    "advisor.basis_config": "Estimat fra en genafspilning drevet af konfigurerede standardværdier — endnu intet målt effektforbrug.",
-    "advisor.spread_note": "Hvor langt fra hinanden modellens egne temperaturprognoser kan ligge, indtil denne sensor fastlåser dem.",
-    "advisor.unpriced_heading": "Prissættes ikke af dette estimat",
-    "advisor.reason_weather_backed": "Udetemperaturen kommer allerede fra vejrentiteten; dette estimat kan ikke prissætte den ekstra nøjagtighed fra en lokal føler.",
-    "advisor.reason_state_estimate": "Fodrer et tilstandsestimat, ikke en indlært modelparameter.",
-    "advisor.reason_no_clamped_parameter": "Dens indlæring tilpasser størrelser, som dette estimat ikke har noget målebånd for.",
+    "advisor.heading": "Sensorer, der ville hjælpe",
+    "advisor.empty": "Alle nyttige valgfrie sensorer er konfigureret.",
+    "advisor.gain_needed": "Nødvendig",
+    "advisor.gain_most": "Hjælper mest",
+    "advisor.gain_some": "Hjælper",
+    "advisor.gain_little": "Hjælper lidt",
+    "advisor.basis_note": "Målt på modelhuse, ikke i dette hjem.",
+    "advisor.basis_note_needed": "Målt på modelhuse, ikke i dette hjem. Rækker mærket Nødvendig er det, funktionen afhænger af.",
     "advisor.act_hint": "Vælg en sensor for at tildele den på siden Opsætning.",
     "advisor.inbox_heading": "Værd at gøre",
     "advisor.inbox_empty": "Intet at gøre: planen er allerede så billig, som dine indstillinger tillader.",
@@ -5425,8 +5354,6 @@ const STRINGS = {
     "advisor.no_value": "intet estimat",
     "advisor.waiting": "Lærer stadig: {reason}",
     "advisor.unavailable": "Dette råd er ikke tilgængeligt lige nu",
-    "advisor.gap_title": "Tilføj en {label}-sensor",
-    "advisor.gap_detail": "Modellen prissætter den manglende sensor.",
     "advisor.act_assign": "Tildel sensor",
     "advisor.dhw_title": "Setpunkt for varmt brugsvand {from} → {to} °C",
     "advisor.dhw_detail": "Det billigste setpunkt, der stadig dækker dit største forbrug.",
@@ -5464,13 +5391,6 @@ const STRINGS = {
     "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
     "advisor.step_grid": "Konfigurer → Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Spidstarif på nettet, derefter Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Sikring og spidsbeskyttelse",
     "advisor.step_metering": "Konfigurer → Sensorer og varmepumpe → Effekt- og solsensorer",
-    "advisor.feedback_title": "Tilføj en sensor til varmepumpens effekt, energi, frekvens eller flow",
-    "advisor.feedback_detail": "Uden en kan planlæggeren ikke se, hvad pumpen faktisk trækker, og uden den findes der intet pålideligt estimat. Én er nok: {list}.",
-    "advisor.feedback_power": "effekt",
-    "advisor.feedback_energy": "energi",
-    "advisor.feedback_frequency": "kompressorfrekvens",
-    "advisor.feedback_flow": "vandmassestrøm",
-    "advisor.act_dismiss": "Afvis",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Faktisk",
@@ -14829,7 +14749,6 @@ function headlineHtml(plan, cfg, shown = {}) {
 // read of a disabled-by-default sensor. The advisor sensors join the render
 // signature through this list, not through HEADLINE_SUFFIXES.
 const ADVISOR_SUFFIXES = {
-  gap: "_sensor_gap_advisor",
   dhw: "_dhw_setpoint_advisor",
   valve: "_valve_target_recommendation",
   restart: "_model_restart_advisor",
@@ -14993,15 +14912,6 @@ function advisorRows(host) {
   const tiles = priceTiles(plan);
   const rows = [
     ...restartRows(plan),
-    advisorRow(plan, "gap", (value, attrs) => {
-      if (!(value > 0) || !attrs.top_slot) return null;
-      const gap = (attrs.gaps || []).find((g) => g.key === attrs.top_slot) || {};
-      return {
-        value, act: "assign", key: attrs.top_slot,
-        title: L("advisor.gap_title", { label: String(gap.label || attrs.top_slot) }),
-        detail: L("advisor.gap_detail"),
-      };
-    }),
     advisorRow(plan, "dhw", (to, attrs) => {
       const from = readNumber(attrs.current_setpoint);
       if (!Number.isFinite(to) || from === null || to === from) return null;
@@ -15038,7 +14948,7 @@ function advisorRows(host) {
 
 function advisorRowHtml(host, row) {
   const act = {
-    assign: "advisor.act_assign", apply_dhw: "advisor.act_apply",
+    apply_dhw: "advisor.act_apply",
     apply_valve: "advisor.act_apply", try_degree: "advisor.act_degree",
     adopt_refit: "advisor.act_adopt", restore_snapshot: "advisor.act_restore",
   };
@@ -15059,41 +14969,8 @@ function advisorRowHtml(host, row) {
     </div>`;
 }
 
-// The feedback recommendation (R9-UX-9, #1956): the backend lists the sensor
-// classes an install with no power, energy or frequency signal could add, on
-// the gap advisor it already publishes. Dismissal is a per-browser
-// convenience, so it lives in localStorage and never in the plan.
-const FEEDBACK_DISMISS_KEY = `${CARD_TAG}:advice-dismissed:feedback`;
-
-function feedbackDismissed() {
-  return storedText(FEEDBACK_DISMISS_KEY) === "1";
-}
-
-function dismissFeedback() {
-  storeText(FEEDBACK_DISMISS_KEY, "1");
-}
-
-/** The classes still worth adding, or none: an older backend publishes no
- * list, a metered install an empty one, and a dismissed row nothing. */
-function feedbackGaps(plan) {
-  const st = plan.statEntity(ADVISOR_SUFFIXES.gap);
-  const gaps = st && st.state !== "unavailable" && attrsOf(st).feedback_gaps;
-  return Array.isArray(gaps) && !feedbackDismissed()
-    ? gaps.filter((g) => g && g.class && g.key) : [];
-}
-
-function feedbackRowHtml(gaps) {
-  const list = gaps.map((g) => `${L(`advisor.feedback_${g.class}`)} (${g.key})`).join(", ");
-  return `<div class="fact-inbox-row" data-advice="feedback">
-      <span class="fact-text">${esc(L("advisor.feedback_title"))}<span class="fact-sub">${esc(L("advisor.feedback_detail", { list }))}</span><span class="fact-sub">${esc(L("advisor.step_metering"))}</span></span>
-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
-      <button type="button" class="fact-act" data-act="dismiss_feedback">${esc(L("advisor.act_dismiss"))}</button>
-    </div>`;
-}
-
 function advisorInboxHtml(host) {
   const rows = advisorRows(host);
-  const feedback = feedbackGaps(host.plan);
   const ids = Object.keys(ADVISOR_OPT_IN);
   const optIn = (priceTiles(host.plan) || degreeWaitRow(host.plan) ? ids : ["degree", ...ids]).map((id) => {
     const advisor = ADVISOR_OPT_IN[id];
@@ -15109,10 +14986,8 @@ function advisorInboxHtml(host) {
     </div>`;
   }).join("");
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
-    ${(rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
-      : feedback.length ? ""
-        : `<div class="empty">${esc(startupText(host.plan, "advisor.inbox_empty"))}</div>`)
-      + (feedback.length ? feedbackRowHtml(feedback) : "")}
+    ${rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
+      : `<div class="empty">${esc(startupText(host.plan, "advisor.inbox_empty"))}</div>`}
     ${optIn && `<div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>`}
     ${optIn}`;
 }
@@ -15907,80 +15782,56 @@ function replayHtml(st, cur) {
     <div class="replay-leg"><span>${key(true)}${esc(L("replay.promised", { time: at }))}</span><span>${key(false)}${esc(L("replay.measured"))}</span></div>${svg}</div>`;
 }
 
-// ---- The sensor advisor page (#1269) ---------------------------------------
+// ---- The sensor ranking page -----------------------------------------------
 //
-// Draws the `sensor_advisor` attribute the plan sensors publish: the
-// backend's ranking of which UNCONFIGURED optional temperature sensors
-// would tighten the thermal model most. The card renders the ranking and
-// routes action through the setup page's assign picker -- the physics
-// never crosses into JavaScript, so the page can never disagree with what
-// the model believes a sensor is worth. Module-level functions rather than
-// element members: the host's own-member ratchet exists to push exactly
-// this kind of page renderer out to a collaborator shape.
+// Draws `setup_topology.sensor_gaps`: the backend's single ranked list of
+// optional sensors this home has not added, grouped by gain, with its basis
+// note below. One copy (not the advisor entity, which may be switched off),
+// and an Assign button only where the key is a setup slot.
+const GAIN_ORDER = ["needed", "most", "some", "little"];
+
 function advisorPageHtml(host) {
-  const adv = host.plan.attrRaw("sensor_advisor", null);
-  const rows = adv && Array.isArray(adv.candidates) ? adv.candidates : [];
+  const topo = setupTopology(host.plan);
+  const rows = topo && Array.isArray(topo.sensor_gaps) ? topo.sensor_gaps : [];
+  const slots = new Set((topo && Array.isArray(topo.slots) ? topo.slots : []).map((s) => s.key));
   const inbox = advisorInboxHtml(host);
   if (!rows.length) {
-    // The backend publishes no ranking when every optional temperature sensor
-    // is configured (or if ranking raises), so the copy names that as the case that leaves it out
-    // rather than claiming it. Same shape as the savings page's empty copy
-    // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
       ${esc(startupText(host.plan, "advisor.empty"))}</div>
       <div class="setup-result" role="status"></div></div>`;
   }
-  const spread = (row) => {
-    const value = Number(row.spread_c);
-    return Number.isFinite(value)
-      ? `±${value.toFixed(2)} °C <span class="fact-est">${esc(L("advisor.estimated"))}</span>`
-      : "—";
-  };
-  const isPriced = (row) => !!(row && row.priced);
-  const priced = rows.filter(isPriced);
-  const unpriced = rows.filter((row) => row && !row.priced);
-  // Every quantified row carries the estimate badge and its spread; a row
-  // the proxy cannot price renders its reason instead of a number, below
-  // every ranked row, so it can never pose as one.
-  // A row's action is the assign picker, an admin action: a non-admin's
-  // ranking is the same rows as text, without the hint to act on them.
   const admin = isAdmin(host.hass);
-  const tag = admin ? 'button type="button"' : "div";
-  const rowHtml = (row) => `<${tag} class="fact-row"
-      data-key="${esc(String(row.key || ""))}">
-      <span class="fact-label">${esc(String(row.label || row.key || ""))}</span>
-      <span class="fact-value">${isPriced(row)
-        ? spread(row)
-        : esc(L(`advisor.reason_${row.reason || "no_clamped_parameter"}`))}
-      </span>
-    </${admin ? "button" : "div"}>`;
+  const rowHtml = (row) => {
+    const canAssign = admin && row.key && slots.has(row.key);
+    return `<div class="fact-row" data-key="${esc(String(row.key || ""))}">
+      <span class="fact-text"><span class="fact-label">${esc(String(row.label || row.key || ""))}</span>
+      <span class="fact-sub">${esc(String(row.loses || ""))}</span></span>
+      ${canAssign ? `<button type="button" class="fact-act" data-act="assign" data-key="${esc(String(row.key))}">${esc(L("advisor.act_assign"))}</button>` : ""}
+    </div>`;
+  };
+  const sections = GAIN_ORDER.map((gain) => {
+    const group = rows.filter((row) => row && row.gain === gain);
+    if (!group.length) return "";
+    return `<div class="fact-unpriced-head">${esc(L(`advisor.gain_${gain}`))}</div>${group.map(rowHtml).join("")}`;
+  }).join("");
+  const noteKey = rows.some((row) => row && row.basis === "estimated")
+    ? "advisor.basis_note_needed" : "advisor.basis_note";
+  const anySlot = admin && rows.some((row) => row && slots.has(row.key));
   return `<div class="setup-page advisor-page">
     ${inbox}
     <div class="fact-head">
       <span class="fact-title">${esc(L("advisor.heading"))}</span>
-      <span class="fact-basis">${esc(L(
-        adv.basis === "history" ? "advisor.basis_history" : "advisor.basis_config"
-      ))}</span>
     </div>
-    <div class="fact-note">${esc(L("advisor.spread_note"))}</div>
-    ${priced.map(rowHtml).join("")}
-    ${unpriced.length ? `<div class="fact-unpriced-head">${esc(L("advisor.unpriced_heading"))}</div>` : ""}
-    ${unpriced.map(rowHtml).join("")}
-    ${admin ? `<div class="setup-hint">${esc(L("advisor.act_hint"))}</div>` : ""}
+    ${sections}
+    <div class="fact-note">${esc(L(noteKey))}</div>
+    ${anySlot ? `<div class="setup-hint">${esc(L("advisor.act_hint"))}</div>` : ""}
     <div class="setup-result" role="status"></div>
   </div>`;
 }
 
-/** Wire the advisor page's rows: acting on a suggestion lands in the setup
- * page's assign picker for that exact slot, pre-opened -- the one editing
- * lane the card already owns, rather than a second one grown here. */
+/** Wire the advisor page's actions through the inbox handler. */
 function attachAdvisorPage(host, root) {
   attachAdvisorInbox(host, root);
-  onButton(root, ".fact-row", (row, ev) => {
-    const key = row.dataset.key;
-    if (!key) return;
-    openSetupSlot(host, key, ev);
-  });
 }
 
 /** The deep link into the Setup tab: that slot's assign picker, open. The
@@ -16079,10 +15930,6 @@ function attachAdvisorInbox(host, root) {
       host.dialog.goTo("plan");
       host._render();
       host.whatIf.run();
-      return;
-    } else if (act === "dismiss_feedback") {
-      dismissFeedback();
-      host._render();
       return;
     } else if (act === "open_options") {
       openHaLink(host, "options", null);
