@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_planned_minutes CLAMP_DROP 0d3fbc13",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            begun = max(begun, elapsed - 1.0) if begun is not None and duty == \"space\" else begun",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`begun = (begun) if begun is not None and duty == \"space\" else begun`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

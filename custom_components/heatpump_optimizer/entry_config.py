@@ -9,7 +9,7 @@ it, when the coordinator is built; an options save that changes anything
 reloads the entry, so a coordinator never sees its configuration change.
 
 A field's name is its stored key, so the declaration is the only place a key
-is spelled at runtime. The object is still the read-only merged mapping, for
+is spelled at runtime, and a default the settings table holds is read from it. The object is still the read-only merged mapping, for
 the parsers that take one whole (the thermal parameters, the grid-fee
 schedule, the topology).
 """
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Container, Iterator, Mapping
-from dataclasses import dataclass, field, fields
+from dataclasses import MISSING, Field, dataclass, field, fields
 from types import MappingProxyType
 from typing import Any
 
@@ -25,7 +25,7 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float, typed_number
 from .plan_step import PLAN_STEP_MINUTES
-from .setting_ranges import readers_in_use
+from .setting_ranges import WIRING, field_default, readers_in_use
 from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
 _LOGGER = logging.getLogger(__name__)
@@ -166,6 +166,20 @@ def _key(default: Any, parse: Parse) -> Any:
     return field(default=parse(default, default), metadata={"parse": parse})
 
 
+def _setting(parse: Parse) -> Any:
+    """A field whose default is the settings table's (``setting_ranges.field_default``), filled by ``_from_table``."""
+    return field(metadata={"parse": parse})
+
+
+def _from_table(cls: type) -> type:
+    """``cls`` with each ``_setting`` field defaulted from the table, before ``dataclass`` reads it."""
+    for name in cls.__annotations__:
+        slot = cls.__dict__.get(name)
+        if isinstance(slot, Field) and slot.default is MISSING and "parse" in slot.metadata:
+            setattr(cls, name, _key(field_default(name), slot.metadata["parse"]))
+    return cls
+
+
 def _entity_slot() -> Any:
     return _key(None, _entity)
 
@@ -197,6 +211,7 @@ def _known_zones(parsed: dict[str, Any]) -> dict[str, Any]:
 
 
 @dataclass(frozen=True, eq=False)
+@_from_table
 class EntryConfig(Mapping[str, Any]):
     """One entry's merged data and options, each declared key parsed once."""
     raw: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}), repr=False)
@@ -257,152 +272,151 @@ class EntryConfig(Mapping[str, Any]):
     zone_groups: tuple[ZoneGroupSpec, ...] = _key((), _zone_groups)
 
     # Switches.
-    capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
-    comfort_learning_enabled: bool = _key(const.DEFAULT_COMFORT_LEARNING_ENABLED, _flag)
-    confidence_margins_enabled: bool = _key(const.DEFAULT_CONFIDENCE_MARGINS_ENABLED, _flag)
-    curve_learning_enabled: bool = _key(const.DEFAULT_CURVE_LEARNING_ENABLED, _flag)
-    dhw_free_disinfection_enabled: bool = _key(const.DEFAULT_DHW_FREE_DISINFECTION_ENABLED, _flag)
-    dhw_quantile_targets_enabled: bool = _key(const.DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, _flag)
-    ecl110_mqtt_retain: bool = _key(const.DEFAULT_ECL110_RETAIN, _flag)
-    external_heat_detection_enabled: bool = _key(const.DEFAULT_EXTERNAL_HEAT_ENABLED, _flag)
-    fault_hold: bool = _key(const.DEFAULT_FAULT_HOLD, _flag)
-    frost_hold: bool = _key(const.DEFAULT_FROST_HOLD, _flag)
-    fuse_guard_enabled: bool = _key(const.DEFAULT_FUSE_GUARD_ENABLED, _flag)
-    immersion_feedback_enabled: bool = _key(const.DEFAULT_IMMERSION_FEEDBACK_ENABLED, _flag)
-    internal_gains_learning_enabled: bool = _key(const.DEFAULT_INTERNAL_GAINS_LEARNING_ENABLED, _flag)
-    mold_guard_enabled: bool = _key(const.DEFAULT_MOLD_GUARD_ENABLED, _flag)
-    no_cooling_circuit: bool = _key(const.DEFAULT_NO_COOLING_CIRCUIT, _flag)
-    open_window_relax_enabled: bool = _key(const.DEFAULT_OPEN_WINDOW_RELAX_ENABLED, _flag)
-    outage_recovery_enabled: bool = _key(const.DEFAULT_OUTAGE_RECOVERY_ENABLED, _flag)
-    peak_guard_enabled: bool = _key(const.DEFAULT_PEAK_GUARD_ENABLED, _flag)
-    peak_tariff_distinct_days: bool = _key(const.DEFAULT_PEAK_TARIFF_DISTINCT_DAYS, _flag)
-    peak_tariff_enabled: bool = _key(const.DEFAULT_PEAK_TARIFF_ENABLED, _flag)
-    peak_tariff_weekdays_only: bool = _key(const.DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, _flag)
-    precip_type_enabled: bool = _key(const.DEFAULT_PRECIP_TYPE_ENABLED, _flag)
-    room_lift_enabled: bool = _key(const.DEFAULT_ROOM_LIFT_ENABLED, _flag)
-    scenario_savings_enabled: bool = _key(const.DEFAULT_SCENARIO_SAVINGS_ENABLED, _flag)
-    space_setpoint_power_feedback: bool = _key(const.DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, _flag)
-    price_prior_enabled: bool = _key(const.DEFAULT_PRICE_PRIOR_ENABLED, _flag)
-    price_tiles_enabled: bool = _key(const.DEFAULT_PRICE_TILES_ENABLED, _flag)
-    pv_enabled: bool = _key(const.DEFAULT_PV_ENABLED, _flag)
-    snow_roof_factor_enabled: bool = _key(const.DEFAULT_SNOW_ROOF_FACTOR_ENABLED, _flag)
-    solar_aperture_learning_enabled: bool = _key(const.DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, _flag)
-    staleness_watchdog_enabled: bool = _key(const.DEFAULT_STALENESS_ENABLED, _flag)
-    system_identification_enabled: bool = _key(const.DEFAULT_SYSID_ENABLED, _flag)
-    wear_autotune_enabled: bool = _key(const.DEFAULT_WEAR_AUTOTUNE_ENABLED, _flag)
+    capacity_curve_enabled: bool = _setting(_flag)
+    comfort_learning_enabled: bool = _setting(_flag)
+    confidence_margins_enabled: bool = _setting(_flag)
+    curve_learning_enabled: bool = _setting(_flag)
+    dhw_free_disinfection_enabled: bool = _setting(_flag)
+    dhw_quantile_targets_enabled: bool = _setting(_flag)
+    ecl110_mqtt_retain: bool = _setting(_flag)
+    external_heat_detection_enabled: bool = _setting(_flag)
+    fault_hold: bool = _setting(_flag)
+    frost_hold: bool = _setting(_flag)
+    fuse_guard_enabled: bool = _setting(_flag)
+    immersion_feedback_enabled: bool = _setting(_flag)
+    internal_gains_learning_enabled: bool = _setting(_flag)
+    mold_guard_enabled: bool = _setting(_flag)
+    no_cooling_circuit: bool = _setting(_flag)
+    open_window_relax_enabled: bool = _setting(_flag)
+    outage_recovery_enabled: bool = _setting(_flag)
+    peak_guard_enabled: bool = _setting(_flag)
+    peak_tariff_distinct_days: bool = _setting(_flag)
+    peak_tariff_enabled: bool = _setting(_flag)
+    peak_tariff_weekdays_only: bool = _setting(_flag)
+    precip_type_enabled: bool = _setting(_flag)
+    room_lift_enabled: bool = _setting(_flag)
+    scenario_savings_enabled: bool = _setting(_flag)
+    space_setpoint_power_feedback: bool = _setting(_flag)
+    price_prior_enabled: bool = _setting(_flag)
+    price_tiles_enabled: bool = _setting(_flag)
+    pv_enabled: bool = _setting(_flag)
+    snow_roof_factor_enabled: bool = _setting(_flag)
+    solar_aperture_learning_enabled: bool = _setting(_flag)
+    staleness_watchdog_enabled: bool = _setting(_flag)
+    system_identification_enabled: bool = _setting(_flag)
+    wear_autotune_enabled: bool = _setting(_flag)
 
     # Numbers.
-    comfort_temp_day: float = _key(const.DEFAULT_COMFORT_TEMP_DAY, finite_float)
-    comfort_temp_night: float = _key(const.DEFAULT_COMFORT_TEMP_NIGHT, finite_float)
-    comfort_weight: float = _key(const.DEFAULT_COMFORT_WEIGHT, finite_float)
-    compressor_cycling_cost: float = _key(const.DEFAULT_CYCLING_COST, finite_float)
-    compressor_freq_max_hz: float = _key(const.DEFAULT_COMPRESSOR_FREQ_MAX_HZ, finite_float)
-    compressor_freq_min_hz: float = _key(const.DEFAULT_COMPRESSOR_FREQ_MIN_HZ, finite_float)
-    compressor_rated_starts: float = _key(const.DEFAULT_COMPRESSOR_RATED_STARTS, finite_float)
-    compressor_replacement_cost: float = _key(const.DEFAULT_COMPRESSOR_REPLACEMENT_COST, finite_float)
-    contract_fixed_price: float = _key(const.DEFAULT_CONTRACT_FIXED_PRICE, finite_float)
+    comfort_temp_day: float = _setting(finite_float)
+    comfort_temp_night: float = _setting(finite_float)
+    comfort_weight: float = _setting(finite_float)
+    comfort_weight_old_scale: bool = _key(False, _flag)
+    compressor_cycling_cost: float = _setting(finite_float)
+    compressor_freq_max_hz: float = _setting(finite_float)
+    compressor_freq_min_hz: float = _setting(finite_float)
+    compressor_rated_starts: float = _setting(finite_float)
+    compressor_replacement_cost: float = _setting(finite_float)
+    contract_fixed_price: float = _setting(finite_float)
     cop_scale: float = _key(const.DEFAULT_COP_SCALE, finite_float)
     # A volume of 0 is an unset field, not an empty tank.
-    dhw_tank_volume: float = _key(const.DEFAULT_DHW_TANK_VOLUME, _nonzero_number)
-    ecl110_displace_max: float = _key(const.DEFAULT_ECL110_DISPLACE_MAX, finite_float)
-    ecl110_displace_min: float = _key(const.DEFAULT_ECL110_DISPLACE_MIN, finite_float)
-    heat_curve_offset_band_k: float = _key(const.DEFAULT_HEAT_CURVE_OFFSET_BAND_K, finite_float)
-    heat_curve_persistent_band_k: float = _key(const.DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K, finite_float)
-    heat_curve_persistent_writes_per_day: float = _key(
-        const.DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY, finite_float)
-    heat_curve_persistent_min_dwell_minutes: float = _key(
-        const.DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, finite_float)
-    frost_hold_below_c: float = _key(const.DEFAULT_FROST_HOLD_BELOW_C, finite_float)
-    external_heat_decay_minutes: float = _key(const.DEFAULT_EXTERNAL_HEAT_DECAY_MINUTES, finite_float)
-    external_heat_min_rise: float = _key(const.DEFAULT_EXTERNAL_HEAT_MIN_RISE, finite_float)
-    main_fuse_amperes: float = _key(const.DEFAULT_MAIN_FUSE_A, finite_float)
-    main_fuse_phases: float = _key(const.DEFAULT_MAIN_FUSE_PHASES, finite_float)
-    max_temperature: float = _key(const.DEFAULT_MAX_TEMP, finite_float)
-    min_temperature: float = _key(const.DEFAULT_MIN_TEMP, finite_float)
-    night_min_offset: float = _key(const.DEFAULT_NIGHT_MIN_OFFSET, finite_float)
-    mixing_valve_target: float = _key(const.DEFAULT_MIXING_VALVE_TARGET, finite_float)
-    mold_floor_breach_margin: float = _key(const.DEFAULT_MOLD_FLOOR_BREACH_MARGIN, finite_float)
-    optimization_interval: float = _key(const.DEFAULT_OPTIMIZATION_INTERVAL, _interval_minutes)
-    peak_guard_margin_kw: float = _key(const.DEFAULT_PEAK_GUARD_MARGIN_KW, finite_float)
-    peak_tariff_offpeak_factor: float = _key(const.DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, finite_float)
-    peak_tariff_peaks_averaged: float = _key(const.DEFAULT_PEAK_TARIFF_COUNT, finite_float)
-    peak_tariff_price_per_kw: float = _key(const.DEFAULT_PEAK_TARIFF_PRICE, finite_float)
+    dhw_tank_volume: float = _setting(_nonzero_number)
+    ecl110_displace_max: float = _setting(finite_float)
+    ecl110_displace_min: float = _setting(finite_float)
+    heat_curve_offset_band_k: float = _setting(finite_float)
+    heat_curve_persistent_band_k: float = _setting(finite_float)
+    heat_curve_persistent_writes_per_day: float = _setting(finite_float)
+    heat_curve_persistent_min_dwell_minutes: float = _setting(finite_float)
+    frost_hold_below_c: float = _setting(finite_float)
+    external_heat_decay_minutes: float = _setting(finite_float)
+    external_heat_min_rise: float = _setting(finite_float)
+    main_fuse_amperes: float = _setting(finite_float)
+    main_fuse_phases: float = _setting(finite_float)
+    max_temperature: float = _setting(finite_float)
+    min_temperature: float = _setting(finite_float)
+    night_min_offset: float = _setting(finite_float)
+    mixing_valve_target: float = _setting(finite_float)
+    mold_floor_breach_margin: float = _setting(finite_float)
+    optimization_interval: float = _setting(_interval_minutes)
+    peak_guard_margin_kw: float = _setting(finite_float)
+    peak_tariff_offpeak_factor: float = _setting(finite_float)
+    peak_tariff_peaks_averaged: float = _setting(finite_float)
+    peak_tariff_price_per_kw: float = _setting(finite_float)
     # Whole minutes, as the grid page's save stores it: a float here would be
     # rendered by that page's select as text it does not offer.
     peak_tariff_window_minutes: int = _key(const.DEFAULT_PEAK_TARIFF_WINDOW, _whole)
-    price_risk_lambda: float = _key(const.DEFAULT_PRICE_RISK_LAMBDA, finite_float)
-    price_weight: float = _key(const.DEFAULT_PRICE_WEIGHT, finite_float)
-    pv_export_price: float = _key(const.DEFAULT_PV_EXPORT_PRICE, finite_float)
-    pv_peak_kw: float = _key(const.DEFAULT_PV_PEAK_KW, finite_float)
-    pv_system_efficiency: float = _key(const.DEFAULT_PV_EFFICIENCY, finite_float)
-    shower_flow_lpm: float = _key(const.DEFAULT_SHOWER_FLOW_LPM, finite_float)
-    staleness_max_age_scale: float = _key(const.DEFAULT_STALENESS_SCALE, finite_float)
-    target_temperature: float = _key(const.DEFAULT_TARGET_TEMP, finite_float)
-    thermal_bridge_frsi: float = _key(const.DEFAULT_THERMAL_BRIDGE_FRSI, finite_float)
-    vvc_lead_minutes: float = _key(const.DEFAULT_VVC_LEAD_MINUTES, finite_float)
-    wood_lighting_lead_minutes: float = _key(const.DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _lead_minutes)
-    wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, _nonzero_number)
+    price_risk_lambda: float = _setting(finite_float)
+    price_weight: float = _setting(finite_float)
+    pv_export_price: float = _setting(finite_float)
+    pv_peak_kw: float = _setting(finite_float)
+    pv_system_efficiency: float = _setting(finite_float)
+    shower_flow_lpm: float = _setting(finite_float)
+    staleness_max_age_scale: float = _setting(finite_float)
+    target_temperature: float = _setting(finite_float)
+    thermal_bridge_frsi: float = _setting(finite_float)
+    vvc_lead_minutes: float = _setting(finite_float)
+    wood_lighting_lead_minutes: float = _setting(_lead_minutes)
+    wood_tank_volume: float = _setting(_nonzero_number)
 
     # Numbers other readers take off the stored mapping. Declared so each has one parse,
     # and the migration repairs a non-number stored under it (D1-s2-05).
-    away_dhw_min_temperature: float = _key(const.DEFAULT_AWAY_DHW_MIN_TEMP, finite_float)
-    away_temperature: float = _key(const.DEFAULT_AWAY_TEMPERATURE, finite_float)
+    away_dhw_min_temperature: float = _setting(finite_float)
+    away_temperature: float = _setting(finite_float)
     buffer_cooling_rate: float = _key(const.DEFAULT_BUFFER_COOLING_RATE, finite_float)
-    buffer_max_temperature: float = _key(const.DEFAULT_BUFFER_MAX_TEMP, finite_float)
+    buffer_max_temperature: float = _setting(finite_float)
     buffer_tank_heat_loss: float = _key(const.DEFAULT_BUFFER_TANK_LOSS, finite_float)
-    buffer_tank_volume: float = _key(const.DEFAULT_BUFFER_TANK_VOLUME, finite_float)
+    buffer_tank_volume: float = _setting(finite_float)
     combi_charge_below: float = _key(0.0, finite_float)
-    combi_dhw_effectiveness: float = _key(const.DEFAULT_COMBI_DHW_EFFECTIVENESS, finite_float)
-    combi_potable_volume_l: float = _key(const.DEFAULT_COMBI_POTABLE_VOLUME_L, finite_float)
-    dhw_cooling_rate: float = _key(const.DEFAULT_DHW_COOLING_RATE, finite_float)
-    dhw_daily_consumption: float = _key(const.DEFAULT_DHW_DAILY_CONSUMPTION, finite_float)
-    dhw_idle_min_temperature: float = _key(const.DEFAULT_DHW_IDLE_MIN_TEMP, finite_float)
-    dhw_inlet_seasonal_amplitude: float = _key(const.DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE, finite_float)
-    dhw_inlet_temp: float = _key(const.DEFAULT_DHW_INLET_TEMP, finite_float)
-    dhw_legionella_interval_days: float = _key(const.DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS, finite_float)
-    dhw_legionella_min_interval_days: float = _key(const.DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, finite_float)
-    dhw_legionella_temperature: float = _key(const.DEFAULT_DHW_LEGIONELLA_TEMP, finite_float)
-    dhw_min_temperature: float = _key(const.DEFAULT_DHW_MIN_TEMP, finite_float)
-    dhw_setpoint: float = _key(const.DEFAULT_DHW_SETPOINT, finite_float)
-    tank_room_temperature: float = _key(const.DEFAULT_TANK_ROOM_TEMP, finite_float)
-    ecl110_pid_time_constant_hours: float = _key(const.DEFAULT_ECL110_PID_TIME_CONSTANT, finite_float)
-    flow_heat_c: float = _key(const.DEFAULT_FLOW_HEAT_C, finite_float)
-    flow_min_lift_k: float = _key(const.DEFAULT_FLOW_MIN_LIFT_K, finite_float)
-    greywater_recovery_effectiveness: float = _key(const.DEFAULT_GREYWATER_RECOVERY, finite_float)
-    grid_fee_fixed: float = _key(const.DEFAULT_GRID_FEE_FIXED, finite_float)
-    heat_pump_cop_nominal: float = _key(const.DEFAULT_HEAT_PUMP_COP_NOMINAL, _nonzero_number)
-    heat_pump_cop_partload_derate: float = _key(const.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE, finite_float)
-    heat_pump_max_power: float = _key(const.DEFAULT_HEAT_PUMP_MAX_POWER, finite_float)
+    combi_dhw_effectiveness: float = _setting(finite_float)
+    combi_potable_volume_l: float = _setting(finite_float)
+    dhw_cooling_rate: float = _setting(finite_float)
+    dhw_daily_consumption: float = _setting(finite_float)
+    dhw_idle_min_temperature: float = _setting(finite_float)
+    dhw_inlet_seasonal_amplitude: float = _setting(finite_float)
+    dhw_inlet_temp: float = _setting(finite_float)
+    dhw_legionella_interval_days: float = _setting(finite_float)
+    dhw_legionella_min_interval_days: float = _setting(finite_float)
+    dhw_legionella_temperature: float = _setting(finite_float)
+    dhw_min_temperature: float = _setting(finite_float)
+    dhw_setpoint: float = _setting(finite_float)
+    tank_room_temperature: float = _setting(finite_float)
+    ecl110_pid_time_constant_hours: float = _setting(finite_float)
+    flow_heat_c: float = _setting(finite_float)
+    flow_min_lift_k: float = _setting(finite_float)
+    greywater_recovery_effectiveness: float = _setting(finite_float)
+    grid_fee_fixed: float = _setting(finite_float)
+    heat_pump_cop_nominal: float = _setting(_nonzero_number)
+    heat_pump_cop_partload_derate: float = _setting(finite_float)
+    heat_pump_max_power: float = _setting(finite_float)
     heat_pump_max_outlet_temp: float | None = _key(None, finite_float)
-    heat_pump_min_power: float = _key(const.DEFAULT_HEAT_PUMP_MIN_POWER, finite_float)
+    heat_pump_min_power: float = _setting(finite_float)
     heated_area_m2: float = _key(const.DEFAULT_HEATED_AREA, finite_float)
-    house_heat_loss_coefficient: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, finite_float)
+    house_heat_loss_coefficient: float = _setting(finite_float)
     house_heat_loss_scale: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_SCALE, finite_float)
-    house_thermal_mass: float = _key(const.DEFAULT_HOUSE_THERMAL_MASS, finite_float)
-    inter_zone_heat_transfer: float = _key(const.DEFAULT_INTER_ZONE_TRANSFER, finite_float)
-    lower_floor_heat_loss: float = _key(const.DEFAULT_LOWER_FLOOR_HEAT_LOSS, finite_float)
+    house_thermal_mass: float = _setting(finite_float)
+    inter_zone_heat_transfer: float = _setting(finite_float)
+    lower_floor_heat_loss: float = _setting(finite_float)
     lower_floor_loss_ratio: float = _key(const.DEFAULT_LOWER_FLOOR_LOSS_RATIO, finite_float)
-    lower_floor_thermal_mass: float = _key(const.DEFAULT_LOWER_FLOOR_THERMAL_MASS, finite_float)
-    price_surcharge: float = _key(const.DEFAULT_PRICE_SURCHARGE, finite_float)
-    price_vat: float = _key(const.DEFAULT_PRICE_VAT, _nonzero_number)
-    radiator_power_fraction: float = _key(const.DEFAULT_RADIATOR_POWER_FRACTION, finite_float)
-    rain_heat_loss_multiplier: float = _key(const.DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, finite_float)
-    slab_heat_transfer: float = _key(const.DEFAULT_SLAB_HEAT_TRANSFER, finite_float)
-    slab_thermal_mass: float = _key(const.DEFAULT_SLAB_THERMAL_MASS, finite_float)
-    solar_heat_gain_coefficient: float = _key(const.DEFAULT_SOLAR_HEAT_GAIN_COEFF, finite_float)
-    solar_orientation_factor: float = _key(const.DEFAULT_SOLAR_ORIENTATION_FACTOR, finite_float)
+    lower_floor_thermal_mass: float = _setting(finite_float)
+    price_surcharge: float = _setting(finite_float)
+    price_vat: float = _setting(_nonzero_number)
+    radiator_power_fraction: float = _setting(finite_float)
+    rain_heat_loss_multiplier: float = _setting(finite_float)
+    slab_heat_transfer: float = _setting(finite_float)
+    slab_thermal_mass: float = _setting(finite_float)
+    solar_heat_gain_coefficient: float = _setting(finite_float)
+    solar_orientation_factor: float = _setting(finite_float)
     solar_upper_fraction: float = _key(const.DEFAULT_SOLAR_UPPER_FRACTION, finite_float)
-    upper_floor_area_ratio: float = _key(const.DEFAULT_UPPER_FLOOR_AREA_RATIO, finite_float)
-    upper_floor_heat_loss: float = _key(const.DEFAULT_UPPER_FLOOR_HEAT_LOSS, finite_float)
-    upper_floor_thermal_mass: float = _key(const.DEFAULT_UPPER_FLOOR_THERMAL_MASS, finite_float)
-    wind_sensitivity_factor: float = _key(const.DEFAULT_WIND_SENSITIVITY, finite_float)
-    window_area: float = _key(const.DEFAULT_WINDOW_AREA, finite_float)
-    wood_furnace_efficiency: float = _key(const.DEFAULT_WOOD_FURNACE_EFFICIENCY, finite_float)
+    upper_floor_area_ratio: float = _setting(finite_float)
+    upper_floor_heat_loss: float = _setting(finite_float)
+    upper_floor_thermal_mass: float = _setting(finite_float)
+    wind_sensitivity_factor: float = _setting(finite_float)
+    window_area: float = _setting(finite_float)
+    wood_furnace_efficiency: float = _setting(finite_float)
     wood_price_sek_m3: float | None = _key(None, finite_float)
     hybrid_source_cost: float | None = _key(None, finite_float)
     hybrid_source_capacity_kw: float = _key(0.0, finite_float)
     hybrid_source_hold_temp: float = _key(0.0, finite_float)
-    hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _nonzero_number)
+    hybrid_source_design_spread: float = _setting(_nonzero_number)
     room_source_a_surface_coeff: float | None = _key(None, finite_float)
     room_source_a_firing_kwh: float | None = _key(None, finite_float)
     room_source_a_burn_hours: float | None = _key(None, finite_float)
@@ -415,12 +429,12 @@ class EntryConfig(Mapping[str, Any]):
     room_source_b_decay_hours: float | None = _key(None, finite_float)
     room_source_b_factor: float | None = _key(None, finite_float)
     room_source_b_rated_kw: float | None = _key(None, finite_float)
-    scenario_flat_price: float = _key(const.DEFAULT_SCENARIO_FLAT_PRICE, finite_float)
-    scenario_scale: float = _key(const.DEFAULT_SCENARIO_SCALE, finite_float)
-    scenario_offset: float = _key(const.DEFAULT_SCENARIO_OFFSET, finite_float)
-    scenario_currency_factor: float = _key(const.DEFAULT_SCENARIO_CURRENCY_FACTOR, _nonzero_number)
+    scenario_flat_price: float = _setting(finite_float)
+    scenario_scale: float = _setting(finite_float)
+    scenario_offset: float = _setting(finite_float)
+    scenario_currency_factor: float = _setting(_nonzero_number)
     # A fraction this version cannot read caps nothing: None, not the default.
-    silent_mode_power_fraction: float | None = _key(const.DEFAULT_SILENT_MODE_FRACTION, _refused_number)
+    silent_mode_power_fraction: float | None = _setting(_refused_number)
     space_setpoint_high_limit_c: float | None = _key(None, _refused_number)
 
     # Optional numbers: None keeps the weekday or ordinary-day value.
@@ -430,11 +444,11 @@ class EntryConfig(Mapping[str, Any]):
     holiday_comfort_temp_night: float | None = _key(None, finite_float)
 
     # Whole numbers.
-    day_end_hour: int = _key(const.DEFAULT_DAY_END_HOUR, _whole)
-    day_start_hour: int = _key(const.DEFAULT_DAY_START_HOUR, _whole)
+    day_end_hour: int = _setting(_whole)
+    day_start_hour: int = _setting(_whole)
     day_end_hour_weekend: int | None = _key(None, _whole)
     day_start_hour_weekend: int | None = _key(None, _whole)
-    ecl110_mqtt_qos: int = _key(const.DEFAULT_ECL110_QOS, _whole)
+    ecl110_mqtt_qos: int = _setting(_whole)
     holiday_day_end_hour: int | None = _key(None, _whole)
     holiday_day_start_hour: int | None = _key(None, _whole)
 
@@ -444,32 +458,29 @@ class EntryConfig(Mapping[str, Any]):
     ecl110_command_topic: str = _key("", _text)
     ecl110_displace_set_topic: str = _key("", _text)
     ecl110_state_topic: str = _key("", _text)
-    dhw_disinfection_mode: str = _key(
-        const.DEFAULT_DHW_DISINFECTION_MODE, _OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
-    freq_control_mode: str = _key(const.DEFAULT_FREQ_CONTROL_MODE, _text)
-    mixing_valve_write_target_kind: str = _key(
-        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _OneOf(mixing_valve.WRITE_TARGET_KINDS))
+    dhw_disinfection_mode: str = _setting(_OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
+    freq_control_mode: str = _setting(_text)
+    mixing_valve_write_target_kind: str = _setting(_OneOf(mixing_valve.WRITE_TARGET_KINDS))
     # A kind this version does not know falls back to offset.
-    heat_curve_target_kind: str = _key(
-        const.DEFAULT_HEAT_CURVE_TARGET_KIND, _OneOf(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
-    peak_tariff_hours: str = _key(const.DEFAULT_PEAK_TARIFF_HOURS, _text)
-    peak_tariff_months: str = _key(const.DEFAULT_PEAK_TARIFF_MONTHS, _text)
-    price_source: str = _key(const.DEFAULT_PRICE_SOURCE, _text)
+    heat_curve_target_kind: str = _setting(_OneOf(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
+    peak_tariff_hours: str = _setting(_text)
+    peak_tariff_months: str = _setting(_text)
+    price_source: str = _setting(_text)
     quiet_off_windows: str = _key("", _spec)
     quiet_silent_windows: str = _key("", _spec)
-    pump_duty_mode: str = _key(const.DEFAULT_PUMP_DUTY_MODE, _OneOf(frozenset(const.PUMP_DUTY_MODES)))
-    mode_leg_heat_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
-    mode_leg_dhw_min_minutes: float = _key(const.DEFAULT_MODE_LEG_MIN_MINUTES, _leg_minutes)
-    silent_mode_windows: Any = _key(const.DEFAULT_SILENT_MODE_WINDOWS, _or_default)
-    solar_forecast_source: str = _key(const.DEFAULT_SOLAR_FORECAST_SOURCE, _text)
+    pump_duty_mode: str = _setting(_OneOf(frozenset(const.PUMP_DUTY_MODES)))
+    mode_leg_heat_min_minutes: float = _setting(_leg_minutes)
+    mode_leg_dhw_min_minutes: float = _setting(_leg_minutes)
+    silent_mode_windows: Any = _setting(_or_default)
+    solar_forecast_source: str = _setting(_text)
     solar_location: Any = _key(None, _as_stored)
-    space_setpoint_unit: str = _key(const.DEFAULT_SPACE_SETPOINT_UNIT, _OneOf(frozenset(const.SPACE_SETPOINT_UNITS)))
+    space_setpoint_unit: str = _setting(_OneOf(frozenset(const.SPACE_SETPOINT_UNITS)))
     room_source_a_kind: str = _rs_kind_slot()
     room_source_a_zone: str = _rs_zone_slot()
     room_source_b_kind: str = _rs_kind_slot()
     room_source_b_zone: str = _rs_zone_slot()
-    scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _OneOf(frozenset(const.SCENARIO_SOURCES)))
-    scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _OneOf(frozenset(const.SCENARIO_TEMPLATES)))
+    scenario_source: str = _setting(_OneOf(frozenset(const.SCENARIO_SOURCES)))
+    scenario_template: str = _setting(_OneOf(frozenset(const.SCENARIO_TEMPLATES)))
     combi_store: str = _key(const.COMBI_STORE_SEPARATE, _OneOf(frozenset((const.COMBI_STORE_SEPARATE, *const.COMBI_STORE_VALUES))))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
@@ -565,65 +576,13 @@ def _restore(raw: dict[str, Any], parsed: dict[str, Any]) -> EntryConfig:
 
 # -- the factory reset (R10-FACTORY-RESET) ------------------------------------
 
-#: What a factory reset keeps: the wiring that connects the entry to the house,
-#: each with the reason. Every other stored key is a setting and is dropped.
-_WIRING: dict[str, str] = {
-    "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
-    const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
-    const.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
-    const.CONF_PRICE_SOURCE: "the price source",
-    const.CONF_TIBBER_TOKEN: "the price source's credential",
-    const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
-    "its default would leave an assigned radiation sensor unread",
-    const.CONF_TWO_ZONE_MODE: "zone topology, written as the settings in force derive it",
-    const.CONF_UPPER_EMITTER: "emitter topology",
-    const.CONF_LOWER_EMITTER: "emitter topology",
-    const.CONF_ZONE_EMITTERS: "emitter topology: each floor's kinds and sizes",
-    const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
-    const.CONF_COMBI_STORE: "tank plumbing: whether the two tanks are zones of one combi store",
-    const.CONF_COMBI_CHARGE_BELOW: "tank plumbing: share of a combi hot-water charge warming the lower zone",
-    const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
-    const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
-    const.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",
-    const.CONF_PUMP_INLET: "tank plumbing: where the pump draws from",
-    const.CONF_DHW_EXCHANGER: "tank plumbing: the separate hot-water tank's coil or jacket",
-    const.CONF_WOOD_FURNACE_ENABLED: "furnace topology, written as the settings in force derive it",
-    const.CONF_DHW_WOOD_COIL_ENABLED: "tank plumbing: a coil the furnace heats",
-    const.CONF_ROOM_SOURCE_A_KIND: "what room source A's assigned entities are",
-    const.CONF_ROOM_SOURCE_A_ZONE: "which zone room source A heats",
-    const.CONF_ROOM_SOURCE_B_KIND: "what room source B's assigned entities are",
-    const.CONF_ROOM_SOURCE_B_ZONE: "which zone room source B heats",
-    const.CONF_MIXING_VALVE_MODE: "valve topology",
-    const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "what the valve's write entity is",
-    const.CONF_SPACE_SETPOINT_UNIT: "what the setpoint entity's number means",
-    const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C: "the hottest water the house takes: without it a boost writes the entity's maximum",
-    const.CONF_FLOW_HEAT_C: "the hottest water the plan asks for: the default is too hot for a floor loop",
-    const.CONF_HEATER_ON_POWER_METER: "what the heat pump's power meter measures",
-    const.CONF_HEAT_METER_SEES_DHW: "what the heat meter measures",
-    const.CONF_COP_SEES_DHW: "what the COP sensor measures",
-    const.CONF_NO_COOLING_CIRCUIT: "what the pump is piped to",
-    const.CONF_TOPOLOGY_LAYOUT: "the plant layout",
-    const.CONF_TOPOLOGY_POSITIONS: "the plant diagram's sensor positions",
-    const.CONF_ECL110_COMMAND_TOPIC: "the controller's MQTT wiring",
-    const.CONF_ECL110_DISPLACE_SET_TOPIC: "the controller's MQTT wiring",
-    const.CONF_ECL110_STATE_TOPIC: "the controller's MQTT wiring",
-    const.CONF_ECL110_QOS: "the controller's MQTT wiring",
-    const.CONF_ECL110_RETAIN: "the controller's MQTT wiring",
-    # ghc-d03: FACTORY_KEPT keeps the _entity key; without its kind a reset
-    # would keep the entity and drop what it is.
-    const.CONF_HEAT_CURVE_TARGET_KIND: "what the heat-curve entity is",
-    const.CONF_MODBUS_PREFILL_PREFIX: "the heat pump device the entities came from",
-    const.CONF_MAIN_FUSE_A: "the house's main fuse: a default arms the fuse guard "
-    "against a fuse the house does not have",
-    const.CONF_MAIN_FUSE_PHASES: "the house's main fuse",
-}
 FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
     **{
         key: "an entity assignment"
         for name, key in vars(const).items()
         if name.startswith("CONF_") and isinstance(key, str) and key.endswith(("_entity", "_entities"))
     },
-    **_WIRING,
+    **WIRING,
 })
 
 Settings = tuple[Mapping[str, Any], Mapping[str, Any]]

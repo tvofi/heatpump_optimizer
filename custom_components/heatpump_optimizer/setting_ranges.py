@@ -614,6 +614,58 @@ READ_BY: Final[dict[str, dict[str, Any]]] = {
 }
 
 
+#: What a factory reset keeps (``entry_config.FACTORY_KEPT``, beside the assigned entities): the wiring that connects the entry to the house,
+#: each with the reason. Every other stored key is a setting and is dropped.
+WIRING: Final[dict[str, str]] = {
+    "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
+    c.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
+    c.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
+    c.CONF_PRICE_SOURCE: "the price source",
+    c.CONF_TIBBER_TOKEN: "the price source's credential",
+    c.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
+    "its default would leave an assigned radiation sensor unread",
+    c.CONF_TWO_ZONE_MODE: "zone topology, written as the settings in force derive it",
+    c.CONF_UPPER_EMITTER: "emitter topology",
+    c.CONF_LOWER_EMITTER: "emitter topology",
+    c.CONF_ZONE_EMITTERS: "emitter topology: each floor's kinds and sizes",
+    c.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
+    c.CONF_COMBI_STORE: "tank plumbing: whether the two tanks are zones of one combi store",
+    c.CONF_COMBI_CHARGE_BELOW: "tank plumbing: share of a combi hot-water charge warming the lower zone",
+    c.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
+    c.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
+    c.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",
+    c.CONF_PUMP_INLET: "tank plumbing: where the pump draws from",
+    c.CONF_DHW_EXCHANGER: "tank plumbing: the separate hot-water tank's coil or jacket",
+    c.CONF_WOOD_FURNACE_ENABLED: "furnace topology, written as the settings in force derive it",
+    c.CONF_DHW_WOOD_COIL_ENABLED: "tank plumbing: a coil the furnace heats",
+    c.CONF_ROOM_SOURCE_A_KIND: "what room source A's assigned entities are",
+    c.CONF_ROOM_SOURCE_A_ZONE: "which zone room source A heats",
+    c.CONF_ROOM_SOURCE_B_KIND: "what room source B's assigned entities are",
+    c.CONF_ROOM_SOURCE_B_ZONE: "which zone room source B heats",
+    c.CONF_MIXING_VALVE_MODE: "valve topology",
+    c.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "what the valve's write entity is",
+    c.CONF_SPACE_SETPOINT_UNIT: "what the setpoint entity's number means",
+    c.CONF_SPACE_SETPOINT_HIGH_LIMIT_C: "the hottest water the house takes: without it a boost writes the entity's maximum",
+    c.CONF_FLOW_HEAT_C: "the hottest water the plan asks for: the default is too hot for a floor loop",
+    c.CONF_HEATER_ON_POWER_METER: "what the heat pump's power meter measures",
+    c.CONF_HEAT_METER_SEES_DHW: "what the heat meter measures",
+    c.CONF_COP_SEES_DHW: "what the COP sensor measures",
+    c.CONF_NO_COOLING_CIRCUIT: "what the pump is piped to",
+    c.CONF_TOPOLOGY_LAYOUT: "the plant layout",
+    c.CONF_TOPOLOGY_POSITIONS: "the plant diagram's sensor positions",
+    c.CONF_ECL110_COMMAND_TOPIC: "the controller's MQTT wiring",
+    c.CONF_ECL110_DISPLACE_SET_TOPIC: "the controller's MQTT wiring",
+    c.CONF_ECL110_STATE_TOPIC: "the controller's MQTT wiring",
+    c.CONF_ECL110_QOS: "the controller's MQTT wiring",
+    c.CONF_ECL110_RETAIN: "the controller's MQTT wiring",
+    # ghc-d03: FACTORY_KEPT keeps the _entity key; without its kind a reset
+    # would keep the entity and drop what it is.
+    c.CONF_HEAT_CURVE_TARGET_KIND: "what the heat-curve entity is",
+    c.CONF_MODBUS_PREFILL_PREFIX: "the heat pump device the entities came from",
+    c.CONF_MAIN_FUSE_A: "the house's main fuse: a default arms the fuse guard "
+    "against a fuse the house does not have",
+    c.CONF_MAIN_FUSE_PHASES: "the house's main fuse",
+}
 def readers_in_use(config: Mapping[str, Any]) -> dict[str, Any]:
     """The stored settings that make ``config`` read the entities it assigns (``READ_BY``)."""
     return {
@@ -659,3 +711,9 @@ def setup_default(key: str) -> Any:
     if isinstance(default, Suggested):
         return default.fallback if default.setup is None else default.setup
     return default
+
+
+def field_default(key: str) -> Any:
+    """The value ``key`` has while not stored: the form's, or the shipped figure of the model the set-up wizard proposes."""
+    value = absent_value(next(row for row in (*SETUP_ROWS, *OPTION_ROWS) if row.key == key))
+    return setup_default(key) if value is STORED else value
