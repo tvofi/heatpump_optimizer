@@ -15915,6 +15915,24 @@ R.check(
     len(_sg_classes) > 80 and not _sg_second, f"{len(_sg_classes)} classes; {_sg_second}",
 )
 
+_sg_w = _sg_coord(dict(_sg_probes))
+_sg_w.data = _sg_w._build_data_dict()
+_sg_run = _sg_entities(_sg_w)
+for _sg_e in _sg_run.values():
+    _sg_asyncio.run(_sg_e.async_added_to_hass())
+_sg_told = _sg_run["binary_sensor.heat_pump_optimizer_input_problem"]
+_sg_codes = _sg_told.extra_state_attributes.get("waiting_for")
+for _sg_f in [f for e in _sg_run.values() for f in e.on_remove]:
+    _sg_f()
+R.check(
+    "#5130: the reasons are read where Home Assistant shows them, on the always available Input Problem sensor: each "
+    "unavailable entity and its code; null: with every entity removed it names none",
+    _sg_told.available and len(_sg_codes) > 5
+    and _sg_codes == {i: e._missing() for i, e in _sg_run.items() if not e.available}
+    and "waiting_for" not in _sg_told.extra_state_attributes,
+    f"{_sg_codes}",
+)
+
 # -- an input that comes later turns its sensors on ---------------------------
 _sg_later = {**_sg_probes, "mixing_valve_mode": "manual", "floor_return_temp_entity": "sensor.floor",
              "ecl110_command_topic": "curve/set", "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.tank"}
@@ -15961,7 +15979,11 @@ R.check(
 
 # -- a plan that is too old states nothing ------------------------------------
 _sg_solved = _sg_coord({**_sg_golden.coordinator_scenarios()["coord_dhw"], **_sg_later,
-                        "lower_floor_temp_entity": "sensor.floor", "heat_pump_power_entity": "sensor.power"},
+                        "lower_floor_temp_entity": "sensor.floor", "heat_pump_power_entity": "sensor.power",
+                        "wood_furnace_enabled": True, "wood_price_sek_m3": 100.0, "wood_type": "birch", "wood_packing": "packed",
+                        "wood_furnace_efficiency": 75.0, "wood_tank_top_entity": "sensor.tank",
+                        "external_heat_detection_enabled": True, "peak_tariff_enabled": True,
+                        "peak_tariff_price_per_kw": 45.0, "main_fuse_amperes": 20.0, "pv_enabled": True, "pv_peak_kw": 8.0},
                        {"sensor.floor": "27.0", "sensor.tank": "48.0", "sensor.power": "2.1"})
 _sg_dt.freeze(_sg_t0)
 try:
@@ -16003,7 +16025,8 @@ R.check(
     _sg_stale <= _SG_LAST_SOLVE <= _sg_fresh
     and {"plan_space_heating", "plan_dhw_heating", "plan_predicted_savings", "plan_savings_percentage", "cost_predicted",
          "cost_baseline", "dhw_heating_cost", "plan_narrative", "dhw_heating_schedule", "optimization_schedule",
-         "optimization_schedule_steps", "predictive_optimization_insight"} <= _sg_fresh - _sg_stale,
+         "optimization_schedule_steps", "predictive_optimization_insight", "wood_cheaper",
+         "cost_monthly_peak_power", "cost_power_headroom"} <= _sg_fresh - _sg_stale,
     f"fresh={sorted(_sg_fresh)} stale={sorted(_sg_stale)}",
 )
 _sg_published({**_sg_full, "plan_stale": True})
@@ -16013,8 +16036,10 @@ _sg_last = _sg_all["sensor.heat_pump_optimizer_last_optimization"].extra_state_a
 _sg_kept = ("plan_kind", "setup_topology", "day_start_hour", "comfort_temp_day", "dhw_windows_spec", "manual_plan_window_hours")
 R.check(
     "#5141: the plan sensors then read 'no plan' with the house's settings still on them for the card, the climate shows no "
-    "saving, and Last Optimization carries the verdict and its limit",
-    _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
+    "saving, the wood advice is unavailable, and Last Optimization carries the verdict and its limit",
+    not _sg_all["sensor.heat_pump_optimizer_wood_burn_advisor"].available
+    and _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
+    and _sg_attrs["active_now"] is bool(_sg_full["space_plan"]["active_now"])
     and _sg_attrs["total_cost"] is None and "why_now" not in _sg_attrs and "floor_breach_c" not in _sg_attrs
     and all(_sg_attrs.get(k) is not None for k in _sg_kept)
     and [_sg_climate[k] for k in ("predicted_savings", "savings_percentage", "dhw_heating_cost", "pre_heat_urgency")] == [None] * 4

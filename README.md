@@ -545,14 +545,17 @@ group it is in.
 
 A plan is too old once no new one has come for three runs, and never sooner than
 90 minutes. That also happens in Off, Comfort and Boost, where no plan is made.
-Every sensor that tells you something of the plan is then unavailable: its money,
-its schedules, the narrative and the forecast insight. The two *Plan* sensors that
-back the card read `no plan` instead and keep your settings in their attributes.
+Every sensor that tells you something of the plan is then unavailable, as it is
+after a restart until the first plan: its money, its schedules, the narrative, the
+forecast insight, the solar surplus and the wood advice. A sensor that also tells
+you something else, such as the month's peak power, the power headroom or the second
+heat source, drops what came from the plan. The two *Plan* sensors that back the card
+read `no plan` instead and keep your settings in their attributes.
 
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Optimization Schedule | — | The whole 24 h schedule, in attributes | Diagnostic; not recorded |
-| Optimization Schedule Steps | — | How many steps that schedule has, as a number | Diagnostic; unknown before the first refresh payload, `0` before the first solve or for an empty schedule |
+| Optimization Schedule Steps | — | How many steps that schedule has, as a number | Diagnostic; `0` for an empty schedule |
 | Plan Space Heating (next 24 h) | — | Planned space-heating slots plus the full-horizon forecast | Backs the card; forecast not recorded |
 | Plan DHW Heating (next 24 h) | — | Planned hot-water slots plus the full-horizon forecast | Backs the card; forecast not recorded |
 | DHW Heating Schedule | — | The whole 24 h of planned hot-water heating periods | Not recorded |
@@ -610,7 +613,7 @@ back the card read `no plan` instead and keep your settings in their attributes.
 |---|---|---|---|
 | Solar Irradiance | W/m² | The irradiance the plan uses, with the forecast horizon in attributes | |
 | Solar Heat Gain | kW | Passive solar gain through the windows right now | |
-| Solar Surplus Forecast | kWh | Forecast PV surplus the heat pump could absorb | Disabled by default; unavailable unless PV is enabled |
+| Solar Surplus Forecast | kWh | Forecast PV surplus the heat pump could absorb | Disabled by default; unavailable unless PV is enabled and a plan is in force |
 | Thermal Battery Charge | % | State of charge of house and tanks against the comfort band | Unavailable when no store is sensed at all; `components[].measured` and `modelled_components` say which stores are estimated |
 | Thermal Battery Energy | kWh | Stored energy available above the comfort floor | Unavailable when no store is sensed at all; `modelled_components` says which are estimated |
 
@@ -659,7 +662,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 
 | Binary sensor | On when | Notes |
 |---|---|---|
-| Input Problem | An optimizer input is stale or missing | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes |
+| Input Problem | An optimizer input is stale or missing | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes; `waiting_for` names each unavailable entity of the integration and what it waits for |
 | Open Window Detected | The house is losing heat as if a window were open | Diagnostic; learning from room air pauses while it is on |
 | External Heat Source | Something other than the heat pump is heating the tanks | Evidence in attributes |
 | Away Mode | The away setback is active | Return time and recovery state in attributes |

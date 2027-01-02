@@ -45,8 +45,8 @@ from .coordinator import (
     plan_stale_limit_minutes,
     predicted_next_room_temp,
 )
-from .entity import HOT_WATER, INDOOR_READING, PLAN_IN_FORCE, WOOD_FURNACE, Gate, enable_opened, in_force, input_gate, payload_gate, plan_too_old, reading_gate
-from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
+from .entity import HOT_WATER, INDOOR_READING, PLAN_IN_FORCE, WOOD_FURNACE, Gate, enable_opened, input_gate, payload_gate, plan_too_old, reading_gate
+from .entity import HeatPumpOptimizerEntity, action_heating_channels, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_TOPIC_SLOTS, published_displace, published_effective_displace
 from .emitters import slabs
@@ -1177,8 +1177,8 @@ class DHWTemperatureSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if data := self.coordinator.data:
-            info = in_force(data).get("predictive_info") or {}
+        if data := self._data():
+            info = data.get("predictive_info") or {}
             return {
                 "dhw_setpoint": data.get("dhw_setpoint"),
                 "dhw_min_temperature": data.get("dhw_min_temperature"),
@@ -1420,7 +1420,7 @@ _EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
 
 #: What the plan sensors publish of a plan too old to use: nothing of its own. What the
 #: house is set to stays beside it, for the card's pages and editors.
-_PLAN_TOO_OLD: Final[dict[str, Any]] = {"slots": [], "total_energy_kwh": None, "total_cost": None}
+_PLAN_TOO_OLD: Final[dict[str, Any]] = {"slots": [], "total_energy_kwh": None, "total_cost": None, "too_old": True}
 
 
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
@@ -1470,14 +1470,16 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         if not self.coordinator.data:
             return {}
         if plan_too_old(self.coordinator.data):
-            return _PLAN_TOO_OLD
+            # Whether the circuit heats is the live action's word, not the plan's.
+            active = action_heating_channels(self.coordinator.data.get("current_action"))
+            return {**_PLAN_TOO_OLD, "active_now": active[self._plan_kind == "dhw"]}
         plan = self.coordinator.data.get(self._plan_key)
         return plan if isinstance(plan, dict) else {}
 
     @property
     def native_value(self) -> str | None:
         plan = self._plan
-        if not plan or plan is _PLAN_TOO_OLD:
+        if not plan or "too_old" in plan:
             return "no plan"
         slots = plan.get("slots", [])
         if not slots:
@@ -1542,7 +1544,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := self._data().get(k))},
             }
         slots = plan.get("slots", [])
-        data = in_force(self._data())
+        data = self._data()
         horizon = plan_rows.horizon_of(data)
         next_slot = _next_slot_start(horizon, slots)
         # The resolved per-day schedule the plan was made against (#1260),
@@ -1563,7 +1565,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
             "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
             "total_cost": plan.get("total_cost", 0.0), **{k: plan[k] for k in ("pv_export_price",) if k in plan},  # PV only
-            "active_now": plan.get("active_now", False),
+            "active_now": bool(plan.get("active_now")),
             "next_slot_start": next_slot,
             # The schedule this plan was made against, so the card's what-if
             # editor can pre-fill from what is really in force rather than
@@ -2154,7 +2156,7 @@ class MonthlyPeakSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
 class PVSurplusSensor(HeatPumpOptimizerSensorBase):
     """Forecast solar surplus available to the heat pump."""
 
-    _gates = (payload_gate("solar_panels", "pv_enabled"),)
+    _gates = (payload_gate("solar_panels", "pv_enabled"), PLAN_IN_FORCE)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
     _attr_suggested_display_precision = 2
@@ -2883,7 +2885,7 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
 class WoodBurnAdvisorSensor(HeatPumpOptimizerSensorBase):
     """48 h light/skip advice when the wood furnace is on (#702)."""
 
-    _gates = (WOOD_FURNACE,)
+    _gates = (WOOD_FURNACE, PLAN_IN_FORCE)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     # The wood furnace is an options-page opt-in most installs never turn
     # on; the advisor waits for it, so disabled rather than shipped dead

@@ -715,7 +715,7 @@ figure of its own.* The page shows, top to bottom:
   **Stale** once the plan is past the limit the header's own status pill uses.
   **Still learning** lists default-enabled sensors waiting for evidence, with reasons in words. They cover savings (first month with a booked saving), heat pump COP (power meter plus runtime), prediction accuracy (first scored interval), and optimization score (first scored day). Home Assistant hides an unavailable entity's attributes, so the
   card cannot read the sensor's own `waiting_for` code and the reason is keyed
-  by the sensor. A sensor that has a value is not listed; with nothing waiting
+  by the sensor. The Input Problem sensor's `waiting_for` attribute lists them all. A sensor that has a value is not listed; with nothing waiting
   the block is absent.
 - **Inputs.** One row per input the integration has read, with its age. A failing input states what is wrong in words: stale, unavailable, entity not found, not a number, outside its plausible range, unrecognised state, or not a yes/no flag. It also shows age and limit, so "2 h 10 min ago, limit 1 h" reads at a glance. A healthy input says how long ago it reported. The rows
   come from the Input Problem sensor's `problems` and `input_ages_minutes`

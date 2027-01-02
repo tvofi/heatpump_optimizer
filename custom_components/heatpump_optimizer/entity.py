@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Awaitable, Coroutine, Iterable, Mapping
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
+from weakref import WeakKeyDictionary
 
 import numpy as np
 
@@ -352,6 +353,19 @@ class Gate(NamedTuple):
     reads: tuple[str, ...] = ()
 
 
+#: The entities Home Assistant runs, by the coordinator they read.
+_RUNNING: WeakKeyDictionary[Any, list[HeatPumpOptimizerEntity]] = WeakKeyDictionary()
+
+
+def waiting(coordinator: Any) -> dict[str, str]:
+    """Each running entity with a shut gate, by entity id, and what it waits for.
+
+    Home Assistant publishes no attribute of an unavailable entity, so the reason
+    it names itself is read here, by one that is always available.
+    """
+    return {e.entity_id: code for e in _RUNNING.get(coordinator, ()) if (code := e._missing()) is not None}
+
+
 class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"]):
     """What every Heat Pump Optimizer entity has in common.
 
@@ -415,6 +429,13 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
 
     #: What must hold for this entity to answer, in the order it is asked.
     _gates: tuple[Gate, ...] = ()
+
+    async def async_added_to_hass(self) -> None:
+        """Join the running entities until Home Assistant removes this one."""
+        await super().async_added_to_hass()
+        running = _RUNNING.setdefault(self.coordinator, [])
+        running.append(self)
+        self.async_on_remove(lambda: running.remove(self))
 
     def _missing(self) -> str | None:
         """The first shut gate's code; ``None`` while every gate is open."""
@@ -482,8 +503,8 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         self.entity_id = f"{self._platform_domain}.{object_id}"
 
     def _data(self) -> Payload:
-        """The coordinator's published payload, empty before the first refresh."""
-        return self.coordinator.data or Payload()
+        """The published payload as ``in_force`` leaves it, empty before the first refresh."""
+        return in_force(self.coordinator.data or Payload())
 
 
 class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
@@ -632,9 +653,9 @@ def reading_gate(key: str, code: str | None = None) -> Gate:
 #: The indoor thermometer, which the payload names the upper floor in both layouts.
 INDOOR_READING = reading_gate("upper_floor_temperature", "indoor_temperature_reading")
 
-#: Shut once the plan is past its limit, whether the solves fail or the mode makes
-#: none: it says nothing about now. One verdict, the coordinator's ``plan_stale``.
-PLAN_IN_FORCE = Gate(lambda entity: "new_plan" if plan_too_old(entity._data()) else None)
+#: Shut while there is no plan to speak for now: none made since the start, or the last
+#: one past its limit, whether the solves fail or the mode makes none.
+PLAN_IN_FORCE = Gate(lambda entity: None if has_plan(entity._data()) else "new_plan")
 
 #: A hot-water entity: on, and answering, only where the install has hot water.
 HOT_WATER = (
@@ -652,13 +673,40 @@ def plan_too_old(data: Mapping[str, Any]) -> bool:
     return bool(data.get("plan_stale"))
 
 
-#: What the payload says of the plan, as the entities that outlive it read it.
-_PLAN_KEYS = ("horizon", "predictive_info", "why_now", "predicted_savings", "savings_percentage", "dhw_heating_cost")
+def has_plan(data: Mapping[str, Any]) -> bool:
+    """Whether the payload holds a plan that speaks for now: one was solved and is not too old."""
+    return data.get("optimization_status") != "not_run" and not plan_too_old(data)
 
 
-def in_force(data: Mapping[str, Any]) -> Mapping[str, Any]:
-    """The payload, its plan's facts ``None`` once the plan is too old to state any."""
-    return {**data, **dict.fromkeys(_PLAN_KEYS)} if plan_too_old(data) else data
+#: What the payload says of the plan beside the two plans themselves, and the parts
+#: of its mixed blocks that only the plan can tell.
+_PLAN_KEYS = (
+    "horizon", "predictive_info", "why_now", "predicted_savings", "savings_percentage", "dhw_heating_cost",
+    "projected_peak_kw", "projected_peak_cost", "pv_self_consumed_kwh",
+)
+_PLAN_PARTS = {
+    "power_headroom": {"horizon_headroom_kw"},
+    "wood_fuel": {
+        "cheaper", "cheaper_hour_count", "cheaper_windows", "lighting_start", "lighting_end", "night_advice", "slots"},
+    "hybrid_source": {
+        "cheaper", "cheaper_hour_count", "cheaper_steps", "step_cheaper", "pump_heat_cost", "planned_source_kwh",
+        "planned_pump_heat_kwh", "fuel_cost", "source_alone_cost"},
+}
+
+
+def in_force(data: Payload) -> Payload:
+    """The payload, without its plan's facts where no plan speaks for now."""
+    if has_plan(data):
+        return data
+    blocks: Mapping[str, Any] = data
+    kept = {
+        block: {k: v for k, v in (blocks.get(block) or {}).items() if k not in parts}
+        for block, parts in _PLAN_PARTS.items() if block in blocks
+    }
+    # The second source is active because the plan gives it heat; the rest of its status is the house's.
+    if (source := kept.get("hybrid_source", {})).get("status") == "active":
+        source["status"] = "standby"
+    return cast("Payload", {**data, **dict.fromkeys(_PLAN_KEYS), **kept})
 
 
 def enable_opened(hass: HomeAssistant, entities: Iterable[HeatPumpOptimizerEntity]) -> None:

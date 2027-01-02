@@ -32,7 +32,7 @@ from .const import (
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
-from .entity import INDOOR_READING, dhw_setpoint, effective_outdoor, live_mode, in_force, payload_number, zone_setpoint_attributes
+from .entity import INDOOR_READING, dhw_setpoint, effective_outdoor, live_mode, payload_number, zone_setpoint_attributes
 from .entity import published_displace, published_effective_displace
 from .entry_config import EntryConfig
 
@@ -222,7 +222,7 @@ class HeatPumpOptimizerClimate(HeatPumpOptimizerEntity, ClimateEntity):
         """Return extra state attributes including two-zone info."""
         if not self.coordinator.data:
             return {}
-        data = in_force(self.coordinator.data)
+        data = self._data()
         action = data.get("current_action", {})
         config = self.coordinator.effective_config
         attrs = {

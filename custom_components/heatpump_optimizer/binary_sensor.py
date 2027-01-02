@@ -30,7 +30,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import KeyedHeatPumpOptimizerEntity, WOOD_FURNACE
+from .entity import KeyedHeatPumpOptimizerEntity, PLAN_IN_FORCE, WOOD_FURNACE, waiting
 from . import plan_rows
 from .payload import Payload
 from .const import finite_float
@@ -101,6 +101,8 @@ class InputHealthBinarySensor(_OptimizerBinarySensorBase):
             "input_ages_minutes": data.get("input_ages_minutes", {}),
             "learners_frozen": data.get("learners_frozen", False),
             "learner_freeze_reason": data.get("learner_freeze_reason"),
+            # Absent while nothing waits.
+            **({"waiting_for": waits} if (waits := waiting(self.coordinator)) else {}),
         }
 
 
@@ -306,7 +308,7 @@ class WoodCheaperBinarySensor(_OptimizerBinarySensorBase):
     ) -> None:
         super().__init__(coordinator, entry, "wood_cheaper", "wood_cheaper")
 
-    _gates = (WOOD_FURNACE,)
+    _gates = (WOOD_FURNACE, PLAN_IN_FORCE)
 
     @property
     def is_on(self) -> bool:
