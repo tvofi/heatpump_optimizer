@@ -1,0 +1,5 @@
+HEAD=062c53816ef9ae011ab10dffe1b2dd861d58118d
+CMD: python3 tools/audit/archscore/score.py --diff af587d87d7a325a82ed59e7513e053f143ff5c0d HEAD
+Architecture score: dS +0.0007 IMPROVES
+  coord_footprint 2102 -> 2101  +0.0007
+EXIT=0

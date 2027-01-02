@@ -1,0 +1,8 @@
+HEAD=062c53816ef9ae011ab10dffe1b2dd861d58118d
+CMD: python3 -u tests/mutation_table.py --scope changed --base af587d87d7a325a82ed59e7513e053f143ff5c0d --max 0
+  0 unpinned site(s) of 13616 candidate sites, 0 at the ratchet base af587d87d7a325a82ed59e7513e053f143ff5c0d; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 17 production file(s) whose code this diff adds or modifies
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+EXIT=0

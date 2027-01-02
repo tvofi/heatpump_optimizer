@@ -1,0 +1,9 @@
+HEAD=062c53816ef9ae011ab10dffe1b2dd861d58118d
+CMD: python3 -u tests/mutation_table.py --scope changed --base 7103de04b50fc025e2bbeb0b1e0849c5f6d9558c --max 0
+  0 unpinned site(s) of 13616 candidate sites, 0 at the ratchet base 7103de04b50fc025e2bbeb0b1e0849c5f6d9558c; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 45 production file(s) whose code this diff adds or modifies
+  1 drawn site(s) hold a survivor_triage mark: tests/entities.py, which would call them killed for the mark's sake, is not one of their drivers
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+EXIT=0
