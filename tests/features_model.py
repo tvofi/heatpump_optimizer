@@ -17037,6 +17037,59 @@ R.check("... null control: a night a calm sky would refuse too is not waited for
         _wx_never == (_oe_sys.PHASE_ABORTED, "never adoptable"), str(_wx_never))
 
 
+def _wx_nights(wind_at, learner_at=lambda h: 0):
+    """An armed experiment from 2026-02-01 00:00 through step(), over two nights, on ``_wx_slab``
+    standing in ``wind_at(h)`` m/s of wind at hour ``h``. Returns it and each finish or idle it reached."""
+    run, at = _oe_sys.SystemIdentification(_oe_sys.SysIdConfig()), datetime(2026, 2, 1, tzinfo=UTC)
+    assert run.arm(at, plant=_wx_slab)
+    model, ends = _oe_Model(_wx_slab), []
+    cop = float(model.compute_cop(0.0))
+    state, _ = _oe_sys._held_equilibrium(model, 21.0, 0.0, (wind_at(0.0), 0.0))
+    for i in range(6 * 30):
+        h, sky, before = i / 6.0, (wind_at(i / 6.0), 0.0), run.phase
+        house = _oe_sys.HousePlant.of_params(_wx_slab, sky)
+        if i and sky[0] < wind_at((i - 1) / 6.0):  # a calmer night comes a day later: the house has settled again
+            state, _ = _oe_sys._held_equilibrium(model, 21.0, 0.0, sky)
+        held = house.power_for_heat(cop, _oe_sys._held_equilibrium(model, 21.0, 0.0, sky)[1])
+        power = run.step(now=at + timedelta(minutes=10 * i), room_temp=float(state.upper_floor_temperature),
+                         outdoor_temp=0.0, price=0.5, price_horizon=np.linspace(0.5, 2.0, 96), learner_samples=learner_at(h),
+                         max_power_kw=_wx_slab.max_electrical_power, cop=cop, plan_power_kw=held, house=house)
+        if run.phase != before and (run.phase in (_oe_sys.PHASE_DONE, _oe_sys.PHASE_IDLE, _oe_sys.PHASE_ABORTED)
+                                    or before in (_oe_sys.PHASE_SETTLING, _oe_sys.PHASE_RELAX) and run.phase == _oe_sys.PHASE_ARMED):
+            ends.append((run.phase, run.result.reason, run.last_run))
+        if not run.active:
+            break
+        for _ in range(10):
+            state = model.simulate_step(state, 0.0, 0.0, wind_speed=sky[0], precipitation=0.0, dt_hours=1.0 / 60.0,
+                                        external_heat_kw=house.delivered_heat(cop, held if power is None else power))
+    return run, ends
+
+
+def _wx_adopted(run):
+    d = _oe_sys.adoption_decision(run.result, _wx_slab)
+    return run.phase == _oe_sys.PHASE_DONE and d.admit and abs(d.scale - 1.0) < 0.02
+
+
+_wx_run, _wx_ends = _wx_nights(lambda h: 8.0 if h < 12 else 0.0)
+R.check("a windy night that waits, then a calm one: the same press ends adopted, at the house's own loss",
+        _wx_adopted(_wx_run) and _wx_ends[0][0] == _oe_sys.PHASE_ARMED, str(_wx_ends))
+_wx_run, _wx_ends = _wx_nights(lambda h: 8.0 if 2 <= h < 12 else 0.0)
+R.check("wind rising after the experiment began: it waits for calm again, the press unspent, the reason as at the start",
+        _wx_ends[0][0] == _oe_sys.PHASE_ARMED and _wx_ends[0][2] is None
+        and _wx_ends[0][1].startswith("waiting for calmer weather: even a noise-free"), str(_wx_ends))
+R.check("... and the calm night after it adopts", _wx_adopted(_wx_run), str(_wx_ends))
+_wx_run, _wx_ends = _wx_nights(lambda h: 3.5 if h >= 4.5 else 0.0)
+R.check("wind rising when the readings already suffice: judged as before, and adopted",
+        _wx_adopted(_wx_run) and len(_wx_ends) == 1 and _wx_run.last_run is not None, str(_wx_ends))
+_wx_run, _wx_ends = _wx_nights(lambda h: 8.0 if 2 <= h < 12 else 0.0, lambda h: 200 if h > 12 else 0)
+R.check("... and a wait that the passive learner outruns ends at its 200 samples, as a wait at the start does",
+        _wx_ends[-1][:2] == (_oe_sys.PHASE_IDLE, "house already converged"), str(_wx_ends))
+with mock.patch.object(_oe_sys, "slab_ua_adoption_halfwidth", lambda *a: float("inf")):
+    _wx_run, _wx_ends = _wx_nights(lambda h: 0.0)
+R.check("... null control: a calm night whose fit is too wide is spent, not waited for",
+        _wx_run.phase == _oe_sys.PHASE_DONE and _wx_run.last_run is not None, str(_wx_ends))
+
+
 def _wx_coordinator_house():
     """The plant the coordinator hands the experiment's step."""
     seen = {}

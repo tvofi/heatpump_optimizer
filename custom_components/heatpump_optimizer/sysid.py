@@ -1797,6 +1797,7 @@ class SystemIdentification:
         self.result: SysIdResult = SysIdResult()
         self._baseline_temp: float | None = None
         self._step_power: float = 0.0
+        self._told_step: tuple[float, float] = (0.0, 0.0)  # the sized step's heat and its outdoor reading
         #: The armed kind; its step length (a probe's is searched); the probe
         #: step's last start; whether the last probe missed the top (a fit's
         #: arm clears it); the last arm press; a freeze's hold (#2808).
@@ -1814,11 +1815,8 @@ class SystemIdentification:
         self.probe_missed: bool = False
         self.last_attempt: datetime | None = None
         self.held: str | None = None
-        #: Slab pair (C_s, k_s) and initial-guess room pair (UA, C_r) from
-        #: the plant declared at arm time, recorded ONLY when the #991
-        #: identifiability gate passed on it. ``_finish`` routes the
-        #: experiment to the slab fit only when the pair is present, so
-        #: the gate's refusals stay in front of the fit.
+        #: Slab pair (C_s, k_s) and room guess (UA, C_r) of the plant declared at arm time, recorded ONLY when the
+        #: #991 identifiability gate passed on it: ``_finish`` fits only with the pair, behind the gate's refusals.
         self._slab_pair: tuple[float, float] | None = None
         self._slab_prior: tuple[float, float] | None = None
         #: The declared plant when it is two-zone (#1524): the sizer and the
@@ -1971,10 +1969,8 @@ class SystemIdentification:
             )
             return peak <= bound and final <= bound
 
-        # The noise headroom first. Where the fitting band closes under it --
-        # a slab house, whose relax phase cools past a tighter bound at any
-        # step small enough to peak under it -- the full bound, as before:
-        # an experiment with no margin beats no experiment.
+        # The noise headroom first. Where the fitting band closes under it (a slab house's relax phase cools past a
+        # tighter bound at any step that peaks under it), the full bound: a margin-less experiment beats none.
         for bound in (full - SIZING_NOISE_HEADROOM_C, full):
             if fits(q_max, bound):
                 return max_power_kw
@@ -1989,11 +1985,8 @@ class SystemIdentification:
                         hi = q
                 if best is not None:
                     break
-                # #1524: the fitting steps are a BAND around the hold power
-                # (too little heat cools the room past the bound too), so a
-                # bisection that stepped under the band read "too cold" as
-                # "too big". The restart bisects up from the largest fitting
-                # point of a grid.
+                # #1524: the fitting steps are a BAND around the hold power (too little heat breaks the bound too), so
+                # a bisection under it read "too cold" as "too big". Restart from a grid's largest fitting point.
                 grid = [
                     q for q in np.linspace(0.0, q_max, 33)[1:] if fits(q, bound)
                 ]
@@ -2054,17 +2047,30 @@ class SystemIdentification:
                 return
             self._step_power = sized
             step_heat = house.delivered_heat(max(cop, 0.1), sized)
+            self._told_step = (step_heat, outdoor_temp)
             unadoptable = self._unadoptable(step_heat, outdoor_temp)
             if unadoptable:
-                if house.weather != (0.0, 0.0) and not self._unadoptable(step_heat, outdoor_temp, (0.0, 0.0)):
-                    self.phase, self.samples = PHASE_ARMED, []
-                    self.result = SysIdResult(completed=False, reason=f"waiting for calmer weather: {unadoptable}")
-                else:
+                if not self._waits_for_calm(unadoptable):
                     self.abort(unadoptable)
                 return
         else:
             self._step_power = max_power_kw * 0.3
         _LOGGER.debug("System identification step: injecting %.2f kW", self._step_power)
+
+    def _waits_for_calm(self, why: str | None = None) -> bool:
+        """Back to waiting when only the weather keeps the sized step out (#5475). ``why``: the refusal at the step's
+        start; ``None``: a finished fit's, which waits if too wide and the worst weather read explains it."""
+        if why is None:
+            r = self.result
+            hw = slab_ua_adoption_halfwidth(r.ua_profile_halfwidth, r.ua_prior_halfwidth, r.ua_told_halfwidth, r.ua_noise_halfwidth)
+            if hw is not None and not hw <= UA_ADOPTION_HALFWIDTH_BAR:
+                winds, rains = zip(*(s.weather for s in self.samples))
+                why = self._unadoptable(*self._told_step, (max(winds), max(rains)))
+        if why is None or self._unadoptable(*self._told_step, (0.0, 0.0)):
+            return False
+        self.phase, self.samples = PHASE_ARMED, []
+        self.result = SysIdResult(completed=False, reason=f"waiting for calmer weather: {why}")
+        return True
 
     def _unadoptable(self, step_kw: float, outdoor: float, weather: tuple[float, float] | None = None) -> str | None:
         """Why tonight's own noise-free fit could not be adopted in ``weather`` (``None``: the last sample's), or ``None``.
@@ -2202,18 +2208,16 @@ class SystemIdentification:
             # Nothing is fitted: the meter's draws went to the draw store.
             self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
             return
-        self.last_run = now
         try:
             self.result = self.identify_slab()
         except Exception as err:  # noqa: BLE001 - the fit must fail alone
-            # A fit that raises must not fail the coordinator's whole update
-            # cycle (R6 D7-03 #1396): the armed night is discarded and a
-            # refusal is published, instead of the exception unwinding through
-            # _async_update_data. The solver's own bounds stop the measured
-            # OverflowError before it reaches here; this is the seam guard for
-            # whatever shape the divergence takes next.
+            # A fit that raises must not fail the coordinator's whole update cycle (R6 D7-03 #1396): the night is
+            # discarded and a refusal published. The seam guard for whatever shape a divergence takes next.
             _LOGGER.exception("System identification fit raised: %s", err)
             self.result = SysIdResult(completed=False, reason="fit raised")
+        if self._waits_for_calm():
+            return
+        self.last_run = now
         if self.result.completed:
             _LOGGER.info(
                 "System identification complete: tau=%.2f h, UA=%.4f kW/°C, "
@@ -2259,10 +2263,8 @@ class SystemIdentification:
         slab_mass, slab_transfer = self._slab_pair
         ua0, cr0 = self._slab_prior
         if bool(np.any((dts <= 1e-3) | (dts > 2.0))):
-            # A cadence gap breaks the rollout's state chain, so the night is
-            # refused: a one-state fit of the two-state plant the arm declared
-            # was adopted at +7.29 % UA bias (#1330). The slow-mode predicate
-            # is checked first (#942), and names its own reason.
+            # A cadence gap breaks the rollout's state chain, so the night is refused: a one-state fit of the declared
+            # two-state plant was adopted at +7.29 % UA bias (#1330). The slow-mode predicate goes first (#942).
             one_state_ok, one_state_why = slab_mode_one_state_identifiability(
                 float(cr0), float(slab_mass), float(slab_transfer), self.config
             )
@@ -2283,10 +2285,8 @@ class SystemIdentification:
         residual = _ridged(error, self.config.gains_prior_kw, SLAB_INTERCEPT_PRIOR_SD_KW)
         prior_g = self.config.gains_prior_kw
 
-        # Multi-start over the room-capacity decade: the cost surface has a
-        # competing local minimum along C_r (measured while porting: a 3x
-        # seed parked at −61 % UA noise-free where the true basin sits at
-        # 0), and the declared plant's figures seed only one point of it.
+        # Multi-start over the room-capacity decade: the cost surface has a competing local minimum along C_r
+        # (a 3x seed parked at −61 % UA noise-free), and the declared plant's figures seed only one point of it.
         best_x: np.ndarray | None = None
         best_cost = float("inf")
         for mult in (1.0 / 3.0, 1.0, 3.0):
