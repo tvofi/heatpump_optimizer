@@ -937,3 +937,13 @@
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
+#
+# R13-CALENDAR-AND-SMALL: the hot-water plan sensor no longer repeats the setup
+# drawing and the sensor ranking, which the card reads on the space plan. The
+# six entity captures lose those two attributes; no other leaf moves.
+coord_all_features  # dhw_heating_plan drops setup_topology and sensor_advisor
+coord_dhw  # dhw_heating_plan drops setup_topology and sensor_advisor
+coord_grid_fee  # dhw_heating_plan drops setup_topology and sensor_advisor
+coord_minimal  # dhw_heating_plan drops setup_topology and sensor_advisor
+coord_pv_forecast_sensor  # dhw_heating_plan drops setup_topology and sensor_advisor
+coord_two_zone  # dhw_heating_plan drops setup_topology and sensor_advisor
