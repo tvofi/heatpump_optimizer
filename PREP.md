@@ -32,7 +32,7 @@ Refused: default "none". A home that imports the new blueprint would then be run
 
 ## 3. File by file
 
-1. `const.py`, `entry_config.py`, `messages.py`, `notifier.py`: the diff in section 9. Run: the hours start at 22:00 with nothing stored, and 62 of R13-MESSAGE-PATH's 64 message checks still pass; section 6 has the other two. The end of the hours and the wake are written, not run.
+1. `const.py`, `entry_config.py`, `messages.py`, `notifier.py`: the diff in section 9. Run: the hours start at 22:00 with nothing stored, and 62 of R13-MESSAGE-PATH's 64 message checks still pass; section 6 has the other two. The end of the hours, the wake and the nights the clock changes are run by the tests of section 5.
 2. `setting_ranges.py`, in `OPTION_ROWS` (written). The pattern is `CONF_SILENT_MODE_WINDOWS`:
 ```python
     Row("messages", c.CONF_MESSAGE_URGENCY, c.DEFAULT_MESSAGE_URGENCY, Choice("message_urgency")),
@@ -72,7 +72,7 @@ Eight texts a language, in this order: title and menu entry; the page's descript
 
 ## 5. Tests that must fail first
 
-In `tests/features_surface.py`, after the block of R13-MESSAGE-PATH, with its `_mp_` names (written, never run):
+In `tests/features_surface.py`, after the block of R13-MESSAGE-PATH, with its `_mp_` names. Run once on the prototype with the 64 older checks and the empty hours of section 6 in `_MpHome`: all 67 pass:
 ```python
 # -- R13-MESSAGE-FORM: the owner's two choices: what is sent, and the hours in which the rest waits --------------------
 R.section("R13-MESSAGE-FORM: what is sent, and the hours in which messages wait")
@@ -145,8 +145,8 @@ Mutations that must die: the `hold` choice in `due`; the `inf`, `0.0` and `24.0`
 ## 6. Traps
 
 - The night checks of R13-MESSAGE-PATH go red with the new default (run: 64 of 64 pass without the change, 62 with it): "a message quiet hours held back is not lost to a restart ..." and "a reader that missed a night is given that night too ...". Their homes start at 12:00 and pass 22:00. They test the v12.1 blueprint's reader, so put `"message_hold_windows": ""` into the config of `_MpHome.__init__`, before `**config`; do not change what they expect.
-- The new blueprint has no quiet hours of its own. A home on an older version that imports it is rung at night. Say in its description that it needs the version this ships in.
-- The older blueprint keeps its own hours beside the form's. By reading, each message still comes once: what the form holds is fired after the blueprint's hours or is asked for at their end. The case to test is the same end for both, 07:00: the event and the blueprint's question fall in the same second.
+- The new blueprint has no quiet hours of its own, and the import links in `README.md` and `docs/automations.md` point at the main branch (read). So from the merge on, a home on v12.1 that imports it is rung at night, before the release is out too. Say in its description which version it needs, and merge this group close to its release.
+- The older blueprint keeps its own hours beside the form's. By reading, each message still comes once: what the form holds is fired after the blueprint's hours or is asked for at their end. The case to test is the same end for both, 07:00: the event and the blueprint's question fall in the same second. `Outbox.held_back` takes only what was told before the end, so a message told at 07:00 is not given twice (read).
 - "Quiet" is taken. `quiet_windows.py`, `CONF_QUIET_SILENT_WINDOWS` and `CONF_QUIET_OFF_WINDOWS` are the pump's silent and off hours. Use no `quiet_` key and no "quiet hours" in the form.
 - At the wake only notices are told. `comfort`, `input_stale` and `plan_stale` wait for the next cycle that read the sensors (`Outbox._fresh`), so a test must run a cycle after 07:00 for them.
 - A stored "" must mean none. `_spec` keeps it; `_or_default` would turn it into the default.
