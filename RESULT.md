@@ -45,13 +45,22 @@ correction. The walk takes `DhwWalk(step_hours, dt_hours, draw_rates, valve_targ
 5. **Who else is changing these lines?** (read) one-engine-end 3e0d30ef3016 (4 package lines, 7 new test calls) and sysid-one-fit 91cbcb5a3d30
    (4 and 9; it keeps the argument `house`, which the step never reads). hot-water-step f7668c0a8009 and solve-record 7e852f6f08f0 only indent
    the walk's call. seam-pins de8c44b61eaf changes 3 lines, owner-setup-tests ec6ef7b42103 2. Run the script after the first two have landed.
-6. **Does a step get slower?** (run) No. Bytecode instructions per step, a count that load does not touch: 2,030 before and 2,050 after with one
+6. **Does a step get slower?** (run, `cost.py`) Not by the count of bytecode instructions, which load does not touch. Per step: 2,030 before and 2,050 after with one
    floor and no valve, 4,375 and 4,395 with two floors and no valve, 7,243 and 7,203 with a valve, 7,485 and 7,444 with a wood tank. Best
    processor times, old and new in turn: 21.5 and 21.9, 40.4 and 41.8, 96.9 and 95.9, 113.2 and 110.8 microseconds.
+   A walk of 96 steps that calls the step each time: 749,936 before and 746,139 after with a combi tank, 780,766 and 776,873 with the coil in
+   the wood tank. Its time in two runs each: combi 10.29 and 10.56 ms old, 10.58 and 10.60 new; coil 12.82 and 13.03 old, 13.16 and 12.57 new.
+   So by time the two trees are within 3.5 % of each other either way, and a loaded machine cannot tell that from nothing.
 7. **Does the script work on a later head?** (run) Nearly. On sysid-one-fit 91cbcb5a3d30 and on one-engine-end 3e0d30ef3016, each alone, it moves
    220 and 221 calls of the step, 47 of the walk and 72 reads, with 65 by hand. On both it misses one definition: the line in
    `step_implicit_nzone` that sets the tank's temperature. Neither merges into the speed head without conflicts: sysid-one-fit in
    tests/features_model.py, one-engine-end in thermal_model.py and zone_physics.py, both in tests/structure_budgets.json.
+
+The structure score's own last lines, speed head against the moved tree, not interpreted here:
+```
+Architecture score: dS +0.8074 IMPROVES
+  params_over_10 6 -> 3  +0.8074
+```
 
 ## First failing tests to write
 - A step leaves `vars(model)` as it was, except for the prepared-plant cache.
@@ -69,4 +78,4 @@ correction. The walk takes `DhwWalk(step_hours, dt_hours, draw_rates, valve_targ
 6. features.py 24333 reads the source text of `replay_step`; tools/audit/archscore/planted/perturb/G2_dedupe.py (13, 39, 63) quotes the old
    parameters; the mutation ledger's rows for the changed functions have to be retired or pinned again.
 
-Left, in this order: the structure score of the moved tree, not read yet; the 65 places to be moved by hand; the test suite on the moved tree, never run; the script on the head where speed, one-engine-end and sysid-one-fit stand together.
+Left, in this order: reading the structure score printed above; a check for names the moved files no longer import, not finished; the 65 places to be moved by hand; the test suite on the moved tree, never run; the time of a step on a quiet machine; the script on the head where speed, one-engine-end and sysid-one-fit stand together.
