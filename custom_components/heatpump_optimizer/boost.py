@@ -574,8 +574,9 @@ def overlay(action: CurrentAction, held: BoostState, specs: BoostOverlay, now: d
             action["mode"] = "hot_water"
     _zero_unserved(action, *specs.no_duty)
     _zero_blocked(action, held, specs)
-    if space or dhw:  # one pump serves both: together they draw what it can
-        action["power"] = min(action.get("power", 0.0), specs.max_power - action.get("dhw_power", 0.0))
+    left = specs.max_power - action.get("dhw_power", 0.0)
+    if (space or dhw) and action.get("power", 0.0) > left:  # one pump serves both: together they draw what it can
+        action["power"], action["power_normalized"] = left, left / specs.max_power
 
 
 def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:

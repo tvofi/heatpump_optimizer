@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, hold_wish
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -306,7 +306,7 @@ async def _ca_cycle(coord, *, boosted=True, minute=0):
     """The cycle's supply write at ``minute``, a space boost held where ``boosted``."""
     now = _CA_T0 + timedelta(minutes=minute)
     if boosted:
-        _ca_boost.held_for(coord).until[_ca_boost.CHANNEL_SPACE] = _CA_T0 + timedelta(hours=1)
+        hold_wish(_ca_boost.held_for(coord), _ca_boost.CHANNEL_SPACE, _CA_T0 + timedelta(hours=1))
     _ca_dt.freeze(now)
     try:
         on = _ca_pa.cycle_supply(coord.arbiter_inputs(), _ca_boost.held_for(coord), False, now)
@@ -2872,8 +2872,6 @@ _bf = {name: tuple(_bf_reason(t + d, **kw) for d in (-0.1, 0.1)) for name, t, kw
     ("form, unheated first at 12", 15.3, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Store", emitter="none", day_c=12.0), _BF_REST)}),
     ("form, unheated first without a target, second at 23", 17.8, {"zone_groups": _bf_form(
         _bf_za.ZoneAnswer("Store", emitter="none"), _bf_za.ZoneAnswer("Bath", day_c=23.0))}),
-    ("assistant, first 23", 21.3, {"zone_groups": _bf_form(*_bf_za.suggested_answers(
-        [{"label": "Bath", "area_m2": 20, "day_c": 23.0}, {"label": "Living", "area_m2": 60}], {}))}),
     ("stored at 17, 20", 15.8, {"zone_groups": _bf_stored(17.0, 20.0)}),
     ("stored at 21, 17", 19.8, {"zone_groups": _bf_stored(21.0, 17.0)}))}
 R.check(
@@ -8934,8 +8932,8 @@ _al_kws = {
     "closed run": _al_kw(), "tank under its start": _al_kw(40.0), "duty off after Control": _al_kw(change=_al_duty_off),
     "experiment": _al_kw(change=lambda c: c._current_action.update(mode="system_identification")),
     "disinfection": _al_kw(change=lambda c: c._current_action.update(dhw_reason=_ca_pa.REASON_LEGIONELLA)),
-    "hot-water boost": _al_kw(change=lambda c: _ca_boost.held_for(c).until.update({_ca_boost.CHANNEL_DHW: _FB_T0 + timedelta(hours=2)})),
-    "space boost": _al_kw(change=lambda c: _ca_boost.held_for(c).until.update({_ca_boost.CHANNEL_SPACE: _FB_T0 + timedelta(hours=2)})),
+    "hot-water boost": _al_kw(change=lambda c: hold_wish(_ca_boost.held_for(c), _ca_boost.CHANNEL_DHW, _FB_T0 + timedelta(hours=2))),
+    "space boost": _al_kw(change=lambda c: hold_wish(_ca_boost.held_for(c), _ca_boost.CHANNEL_SPACE, _FB_T0 + timedelta(hours=2))),
 }
 R.check(
     "the frequency target and its watchdog read the served power: 1.5 kW on a run Control does not serve, the whole 3.5 everywhere else",
@@ -8971,7 +8969,7 @@ def _al_count(tank, boosted=None):
     coord, rec = _al_dhw(tank=tank, space=(0.0,))
     _al_step(coord, 1)
     if boosted:
-        _ca_boost.held_for(coord).until[boosted] = _FB_T0 + timedelta(hours=2)
+        hold_wish(_ca_boost.held_for(coord), boosted, _FB_T0 + timedelta(hours=2))
         _al_step(coord, 1, minute=3)
     signals = SimpleNamespace(mode=_ca_pa.pump_mode.capability("Heating"), mode_observed=True)
     return _al_ds.solve_fields(rec, _AlState(), signals, {"power": 0.0, "dhw_power": 2.0})["compressor_running"]
@@ -8988,7 +8986,7 @@ def _al_boosted(tank):
     coord, rec = _al_dhw(tank=tank, mode=_BOTH_AL)
     _al_step(coord, 1)
     before = rec.run_open, rec.charge
-    _ca_boost.held_for(coord).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=2)
+    hold_wish(_ca_boost.held_for(coord), _ca_boost.CHANNEL_DHW, _FB_T0 + timedelta(hours=2))
     _al_step(coord, 1, minute=3)
     return before, (rec.run_open, rec.charge)
 
@@ -9655,7 +9653,7 @@ def _ts_play(name, states=None, before=None, plan=1.0, away_state=None, **extra)
 
 
 def _ts_boost(coord):
-    _ts_cm.boost.held_for(coord).until["space"] = _TS_T0 + timedelta(hours=1)
+    hold_wish(_ts_cm.boost.held_for(coord), "space", _TS_T0 + timedelta(hours=1))
 
 
 def _ts_fault(coord):
@@ -10646,7 +10644,7 @@ def _af_chk_disinfect_and_stale_run():
     # Carry [8] early-return expiry: an open run older than one plan step (or ahead of the clock) is dropped by _effective
     # during boost/disinfection/no-plan, while one within [0, 15 min] is kept.
     cs, rs = _al_dhw(tank=45.0, space=(0.0,))
-    _ca_boost.held_for(cs).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    hold_wish(_ca_boost.held_for(cs), _ca_boost.CHANNEL_DHW, _FB_T0 + timedelta(hours=4))
     rs.run_step, rs.run_open = None, None
     _ca_pa._effective(rs, _ca_boost.held_for(cs), cs.arbiter_inputs(), _FB_T0 + timedelta(minutes=1))
     none_stays = rs.run_open
@@ -10665,7 +10663,7 @@ def _af_chk_disinfect_and_stale_run():
     # Non-aligned step stamp: _effective uses inp.plan.timestamps[i] (not plan_step_start(now)).
     cn, rn = _al_dhw(tank=45.0, space=(0.0,))
     cn._optimization_result.timestamps = [_FB_T0 + timedelta(minutes=5 + 15 * k) for k in range(24)]
-    _ca_boost.held_for(cn).until[_ca_boost.CHANNEL_DHW] = _FB_T0 + timedelta(hours=4)
+    hold_wish(_ca_boost.held_for(cn), _ca_boost.CHANNEL_DHW, _FB_T0 + timedelta(hours=4))
     rn.run_step, rn.run_open = _FB_T0 + timedelta(minutes=5), True
     _ca_pa._effective(rn, _ca_boost.held_for(cn), cn.arbiter_inputs(), _FB_T0 + timedelta(minutes=6))
     kept_offgrid = rn.run_open is True

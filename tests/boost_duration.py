@@ -26,7 +26,7 @@ from homeassistant.config_entries import ConfigEntryState  # noqa: E402
 from homeassistant.exceptions import ServiceValidationError  # noqa: E402
 from homeassistant.helpers import storage as storage_stub  # noqa: E402
 
-from harness import FakeEntry, FakeHass, Results  # noqa: E402
+from harness import FakeEntry, FakeHass, Results, hold_wish, wish_ends  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import services as services_mod  # noqa: E402
@@ -90,56 +90,55 @@ def _length_and_extension() -> None:
     held = boost_mod.BoostState()
     held.set(SPACE, True, NOW, duration=4 * H)
     check("a 240-minute press runs four hours from the press",
-          lambda: held.until[SPACE] == NOW + 4 * H and held.started(SPACE) == NOW)
+          lambda: wish_ends(held)[SPACE] == NOW + 4 * H and held.wish(SPACE).start == NOW)
     default = boost_mod.BoostState()
     default.set(SPACE, True, NOW)
     check("null control: a press naming no length runs the switch's two hours",
-          lambda: default.until[SPACE] == NOW + 2 * H and default.length_of(SPACE) == 2 * H)
+          lambda: wish_ends(default)[SPACE] == NOW + 2 * H and default.wish(SPACE).length == 2 * H)
 
     held.extend(SPACE, NOW + H, H)
     check("an extension adds to the end and keeps the start",
-          lambda: held.until[SPACE] == NOW + 5 * H and held.started(SPACE) == NOW
-          and held.length_of(SPACE) == 5 * H)
+          lambda: wish_ends(held)[SPACE] == NOW + 5 * H and held.wish(SPACE).start == NOW
+          and held.wish(SPACE).length == 5 * H)
     held.extend(SPACE, NOW + 2 * H, 6 * H)
     check("an extension is capped at BOOST_MAX from the start",
-          lambda: held.until[SPACE] == NOW + 8 * H and held.started(SPACE) == NOW
-          and held.length_of(SPACE) == boost_mod.BOOST_MAX == 8 * H)
+          lambda: wish_ends(held)[SPACE] == NOW + 8 * H and held.wish(SPACE).start == NOW
+          and held.wish(SPACE).length == boost_mod.BOOST_MAX == 8 * H)
     edge = boost_mod.BoostState()
     edge.set(SPACE, True, NOW, duration=boost_mod.BOOST_MAX - timedelta(milliseconds=500))
     edge.extend(SPACE, NOW + H, timedelta(seconds=1))
     check("an extension half a second past BOOST_MAX lands on the cap, not past it",
-          lambda: edge.until[SPACE] == NOW + boost_mod.BOOST_MAX
-          and edge.length_of(SPACE) == boost_mod.BOOST_MAX)
+          lambda: wish_ends(edge)[SPACE] == NOW + boost_mod.BOOST_MAX
+          and edge.wish(SPACE).length == boost_mod.BOOST_MAX)
     off = boost_mod.BoostState()
     off.extend(DHW, NOW, H)
     check("an extension of an off channel starts a boost of its own length",
-          lambda: off.until[DHW] == NOW + H and off.started(DHW) == NOW)
+          lambda: wish_ends(off)[DHW] == NOW + H and off.wish(DHW).start == NOW)
     lapsed = boost_mod.BoostState()
     lapsed.set(DHW, True, NOW, duration=H)
     lapsed.extend(DHW, NOW + 2 * H, H)
     check("an extension after the end starts afresh, not from the old start",
-          lambda: lapsed.until[DHW] == NOW + 3 * H and lapsed.started(DHW) == NOW + 2 * H)
+          lambda: wish_ends(lapsed)[DHW] == NOW + 3 * H and lapsed.wish(DHW).start == NOW + 2 * H)
     again = boost_mod.BoostState()
     again.set(DHW, True, NOW, duration=6 * H)
     again.set(DHW, True, NOW + H, duration=H)
     check("a press on a running boost restarts it: the later press wins",
-          lambda: again.until[DHW] == NOW + 2 * H and again.started(DHW) == NOW + H)
+          lambda: wish_ends(again)[DHW] == NOW + 2 * H and again.wish(DHW).start == NOW + H)
 
     stop = boost_mod.BoostState()
     stop.set(DHW, True, NOW, duration=4 * H)
     stop.set(DHW, False, NOW + H, extend=H)
-    check("a cancel carrying an extension cancels", lambda: DHW not in stop.until)
+    check("a cancel carrying an extension cancels", lambda: DHW not in wish_ends(stop))
     gone = boost_mod.BoostState()
     gone.set(DHW, True, NOW, duration=4 * H)
-    gone.blocked[DHW] = NOW + H
+    hold_wish(gone, DHW, NOW + H, block=True)
     kept = boost_mod.BoostState()
     kept.set(SPACE, True, NOW, duration=4 * H)
     gone.drop(DHW)
-    check("drop forgets the channel's end, its length and its block",
-          lambda: DHW not in gone.until and DHW not in gone.length
-          and DHW not in gone.blocked and gone.length_of(DHW) == 2 * H)
+    check("drop forgets the channel's boost and its block",
+          lambda: DHW not in wish_ends(gone) and DHW not in wish_ends(gone, block=True))
     check("null control: an undropped four-hour boost keeps its end and its length",
-          lambda: kept.until[SPACE] == NOW + 4 * H and kept.length_of(SPACE) == 4 * H)
+          lambda: wish_ends(kept)[SPACE] == NOW + 4 * H and kept.wish(SPACE).length == 4 * H)
     check("the bounds: 15 and 480 minutes are a boost, 14 and 481 are not",
           lambda: [boost_mod.length_refused(m * M) for m in (15, 480, 14, 481)]
           == [False, False, True, True])
@@ -150,12 +149,12 @@ def _clock_step() -> None:
     held.set(SPACE, True, NOW, duration=4 * H)
     held.expire(NOW - 3 * H)
     check("a clock step back holds a four-hour boost to four hours from the stepped clock",
-          lambda: held.until[SPACE] == NOW + H)
+          lambda: wish_ends(held)[SPACE] == NOW + H)
     kept = boost_mod.BoostState()
     kept.set(SPACE, True, NOW, duration=4 * H)
     kept.expire(NOW + H)
     check("null control: an unstepped clock leaves the four-hour end where it was",
-          lambda: kept.until[SPACE] == NOW + 4 * H)
+          lambda: wish_ends(kept)[SPACE] == NOW + 4 * H)
 
 
 def _interval_boosted() -> None:
@@ -167,8 +166,7 @@ def _interval_boosted() -> None:
     try:
         re_pressed = boost_mod.interval_boosted({}, coord)
         held.space_since = None
-        held.until[SPACE] = NOW + 3 * H
-        held.length[SPACE] = 4 * H
+        hold_wish(held, SPACE, NOW + 3 * H, hours=4)
         dt_mod.freeze(NOW + 30 * M)
         restored = boost_mod.interval_boosted({}, coord)
         held.set(SPACE, False, NOW + 30 * M)
@@ -218,23 +216,23 @@ def _persistence() -> None:
 
     four_back = restored({SPACE: {"until": (NOW + 3 * H).isoformat(), "hours": 4.0}})
     check("a stored four-hour boost restores its length and its start",
-          lambda: four_back.length_of(SPACE) == 4 * H and four_back.started(SPACE) == NOW - H)
+          lambda: four_back.wish(SPACE).length == 4 * H and four_back.wish(SPACE).start == NOW - H)
     stepped = restored({DHW: {"until": (NOW + 6 * H).isoformat()},
                         SPACE: {"until": (NOW + 6 * H).isoformat(), "hours": 8.0}})
     check("a restored boost past its own length is held to it before any cycle; one within it is kept",
-          lambda: stepped.until[DHW] == NOW + 2 * H and stepped.until[SPACE] == NOW + 6 * H)
+          lambda: wish_ends(stepped)[DHW] == NOW + 2 * H and wish_ends(stepped)[SPACE] == NOW + 6 * H)
     bare = restored({SPACE: {"until": (NOW + H).isoformat()}})
     check("a stored boost with no length restores two hours",
-          lambda: bare.length_of(SPACE) == 2 * H)
+          lambda: bare.wish(SPACE).length == 2 * H)
     odd = restored({SPACE: {"until": (NOW + H).isoformat(), "hours": 9.0}})
     check("a stored length outside its declaration restores two hours",
-          lambda: odd.length_of(SPACE) == 2 * H)
+          lambda: odd.wish(SPACE).length == 2 * H)
     block = restored({"block_dhw": {"until": (NOW + 6 * H).isoformat()}})
     check("a restored block is held to two hours before any cycle, under the eight-hour lead",
-          lambda: block.blocked[DHW] == NOW + 2 * H and block.block_active(DHW, NOW + H))
+          lambda: wish_ends(block, block=True)[DHW] == NOW + 2 * H and block.block_active(DHW, NOW + H))
     near = restored({"block_dhw": {"until": (NOW + H).isoformat()}})
     check("null control: a restored block inside its two hours keeps its end",
-          lambda: near.blocked[DHW] == NOW + H)
+          lambda: wish_ends(near, block=True)[DHW] == NOW + H)
     storage_stub._reset_store_disk()
 
 
@@ -245,7 +243,7 @@ def _attributes() -> None:
     off = sw.extra_state_attributes
     boost_mod.held_for(coord).set(SPACE, True, dt_mod.now() - H, duration=4 * H)
     on = sw.extra_state_attributes
-    start = boost_mod.held_for(coord).started(SPACE)
+    start = boost_mod.held_for(coord).wish(SPACE).start
     check("the boost switch publishes no window while off",
           lambda: off is None)
     check("the boost switch publishes started_at, finishes_at and duration while on",
@@ -283,28 +281,28 @@ def _set_boost_service() -> None:
     call(channel=SPACE, entry_id="tank", duration=240)
     tank, tankless = (boost_mod.held_for(coords[k]) for k in ("tank", "tankless"))
     check("an entry_id boosts that entry alone, for its duration",
-          lambda: tank.length_of(SPACE) == 4 * H and SPACE in tank.until
-          and SPACE not in tankless.until)
+          lambda: tank.wish(SPACE).length == 4 * H and SPACE in wish_ends(tank)
+          and SPACE not in wish_ends(tankless))
     check("the call publishes and actuates through the entry's background task",
           lambda: coords["tank"].published == 1
           and coords["tank"].entry.background_tasks == ["heatpump_optimizer_action_refresh"])
     call(channel=SPACE, entry_id="tank", extend=60)
     check("extend: 60 adds an hour and keeps the start",
-          lambda: tank.length_of(SPACE) == 5 * H and tank.started(SPACE) is not None
-          and tank.until[SPACE] - tank.started(SPACE) == 5 * H)
+          lambda: tank.wish(SPACE).length == 5 * H and tank.wish(SPACE).start is not None
+          and wish_ends(tank)[SPACE] - tank.wish(SPACE).start == 5 * H)
     call(channel=SPACE, entry_id="tankless")
     check("null control: a call naming neither length starts the switch's two hours",
-          lambda: tankless.length_of(SPACE) == 2 * H and SPACE in tankless.until)
+          lambda: tankless.wish(SPACE).length == 2 * H and SPACE in wish_ends(tankless))
     call(channel=SPACE, entry_id="tank", active=False)
-    check("active: false cancels", lambda: SPACE not in tank.until)
+    check("active: false cancels", lambda: SPACE not in wish_ends(tank))
     check("10 and 500 minutes are refused, translated, before any write",
           lambda: refused(channel=DHW, entry_id="tank", duration=10) == "boost_invalid_duration"
           and refused(channel=DHW, entry_id="tank", extend=500) == "boost_invalid_duration"
-          and DHW not in tank.until)
+          and DHW not in wish_ends(tank))
     check("a length no timedelta holds (nan, inf, -inf, 1e300) is refused, translated, before any write",
           lambda: all(refused(channel=DHW, entry_id="tank", **{key: text}) == "boost_invalid_duration"
                       for key in ("duration", "extend") for text in ("nan", "inf", "-inf", "1e300"))
-          and DHW not in tank.until)
+          and DHW not in wish_ends(tank))
     try:
         call(channel=DHW, entry_id="tank", extend=500)
         placeholders = None
@@ -317,10 +315,10 @@ def _set_boost_service() -> None:
     check("a hot-water boost on an entry with no tank is refused for that entry",
           lambda: refused(channel=DHW, entry_id="tankless") == "boost_no_hot_water"
           and refused(channel=DHW) == "boost_no_hot_water"
-          and DHW not in tankless.until and DHW not in tank.until)
+          and DHW not in wish_ends(tankless) and DHW not in wish_ends(tank))
     call(channel=DHW, entry_id="tank", duration=15)
     check("null control: the tank's own entry boosts hot water",
-          lambda: tank.length_of(DHW) == 15 * M and DHW in tank.until)
+          lambda: tank.wish(DHW).length == 15 * M and DHW in wish_ends(tank))
 
 
 def _one_helper() -> None:
@@ -349,7 +347,7 @@ def _one_helper() -> None:
           lambda: coord.refreshes == 0
           and coord.entry.background_tasks == ["heatpump_optimizer_action_refresh"] * 2)
     check("a switch press runs the two-hour default",
-          lambda: boost_mod.held_for(coord).length_of(DHW) == H)
+          lambda: boost_mod.held_for(coord).wish(DHW).length == H)
     direct = _Coord(entry_id="direct")
     _run(boost_mod.set_channel(direct, SPACE, True))
     asked = direct.refreshes
@@ -369,39 +367,39 @@ def _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw) -> None:
     _run(sw_dhw.async_turn_off())
     call(channel="all", block=True, entry_id="tank", extend=60)
     check("D12 E4 tank, both channels freed: extend starts no block",
-          lambda: tank.blocked == {} and not tank.full_block())
+          lambda: wish_ends(tank, block=True) == {} and not tank.full_block())
     call(channel="all", block=True, entry_id="tank", duration=240)
     lapsed = dt_mod.now() - M
-    tank.blocked[DHW] = lapsed
-    end = tank.blocked[SPACE]
+    hold_wish(tank, DHW, lapsed, block=True)
+    end = wish_ends(tank, block=True)[SPACE]
     call(channel="all", block=True, entry_id="tank", extend=60)
-    check("D12 E7 tank, hot water's block lapsed unexpired: extend adds to space alone, the lapsed end kept",
-          lambda: tank.blocked.get(DHW) == lapsed and tank.blocked[SPACE] == end + H)
+    check("D12 E7 tank, hot water's block lapsed unexpired: extend adds to space alone, the lapsed one is over",
+          lambda: wish_ends(tank, block=True) == {SPACE: end + H})
     call(channel="all", block=True, entry_id="tank", duration=240)
     call(channel=SPACE, entry_id="tank", duration=60)
-    boost_end, end = tank.until[SPACE], tank.blocked[DHW]
+    boost_end, end = wish_ends(tank)[SPACE], wish_ends(tank, block=True)[DHW]
     call(channel="all", block=True, entry_id="tank", extend=60)
     check("D12 E8 tank, space boosted beside a hot-water block: extend adds to hot water alone, the boost kept",
-          lambda: tank.until.get(SPACE) == boost_end and SPACE not in tank.blocked
-          and tank.blocked[DHW] == end + H)
+          lambda: wish_ends(tank).get(SPACE) == boost_end and SPACE not in wish_ends(tank, block=True)
+          and wish_ends(tank, block=True)[DHW] == end + H)
     call(channel="all", block=True, entry_id="tank", duration=240)
     tank.held_off[SPACE] = (boost_mod.RELEASE_ROOM, dt_mod.now())
-    ends = dict(tank.blocked)
+    ends = dict(wish_ends(tank, block=True))
     call(channel="all", block=True, entry_id="tank", extend=60)
     check("D12 E10 tank, space block held off by a floor: extend adds an hour to both, the held-off one kept",
-          lambda: tank.blocked == {one: end + H for one, end in ends.items()} and len(ends) == 2)
+          lambda: wish_ends(tank, block=True) == {one: end + H for one, end in ends.items()} and len(ends) == 2)
     tank.held_off.clear()
     call(channel="all", block=True, entry_id="tank", active=False)
     call(channel=SPACE, entry_id="tank", active=False)
     sw_tl = switch_mod.BlockSpaceSwitch(coords["tankless"], coords["tankless"].entry)
-    end = tankless.blocked[SPACE]
+    end = wish_ends(tankless, block=True)[SPACE]
     call(channel="all", block=True, entry_id="tankless", extend=60)
     check("D12 E5 tankless, space block live (null control): extend adds the hour",
-          lambda: tankless.blocked[SPACE] == end + H and DHW not in tankless.blocked)
+          lambda: wish_ends(tankless, block=True)[SPACE] == end + H and DHW not in wish_ends(tankless, block=True))
     _run(sw_tl.async_turn_off())
     call(channel="all", block=True, entry_id="tankless", extend=60)
     check("D12 E6 tankless, space block freed: extend starts no block",
-          lambda: tankless.blocked == {})
+          lambda: wish_ends(tankless, block=True) == {})
 
 
 def _tail() -> None:
@@ -457,55 +455,55 @@ def _block_panel_service() -> None:
     before = dt_mod.now()
     call(channel="all", block=True, entry_id="tank", duration=360)
     check("a six-hour panel block blocks space and hot water for six hours each",
-          lambda: tank.length_of(SPACE, block=True) == tank.length_of(DHW, block=True) == 6 * H
-          and tank.blocked[SPACE] == tank.blocked[DHW]
-          and 6 * H - M < tank.blocked[SPACE] - before <= 6 * H + M)
+          lambda: tank.wish(SPACE, block=True).length == tank.wish(DHW, block=True).length == 6 * H
+          and wish_ends(tank, block=True)[SPACE] == wish_ends(tank, block=True)[DHW]
+          and 6 * H - M < wish_ends(tank, block=True)[SPACE] - before <= 6 * H + M)
     sw_space = switch_mod.BlockSpaceSwitch(coords["tank"], coords["tank"].entry)
     sw_dhw = switch_mod.BlockDhwSwitch(coords["tank"], coords["tank"].entry)
     check("both block switches read on and publish the six-hour window",
           lambda: sw_space.is_on and sw_dhw.is_on
           and sw_space.extra_state_attributes["duration"] == "6:00:00"
           and sw_dhw.extra_state_attributes["duration"] == "6:00:00")
-    end = tank.blocked[SPACE]
+    end = wish_ends(tank, block=True)[SPACE]
     call(channel="all", block=True, entry_id="tank", extend=60)
     check("extend: 60 adds an hour to every live channel's block, the start kept",
-          lambda: tank.blocked[SPACE] == tank.blocked[DHW] == end + H
-          and tank.length_of(SPACE, block=True) == 7 * H)
+          lambda: wish_ends(tank, block=True)[SPACE] == wish_ends(tank, block=True)[DHW] == end + H
+          and tank.wish(SPACE, block=True).length == 7 * H)
     # The design's "extend adds to every live channel's block" read from the
     # freed side: a channel the user switched off mid-block stays free. The
     # both-live case above is this check's null control.
     for freed, kept, switch in ((DHW, SPACE, sw_dhw), (SPACE, DHW, sw_space)):
         call(channel="all", block=True, entry_id="tank", duration=240)
         _run(switch.async_turn_off())
-        end = tank.blocked[kept]
+        end = wish_ends(tank, block=True)[kept]
         call(channel="all", block=True, entry_id="tank", extend=60)
         check(f"extend after {freed}'s switch-off adds an hour to {kept} alone, {freed} stays free",
-              lambda: freed not in tank.blocked and tank.blocked[kept] == end + H
+              lambda: freed not in wish_ends(tank, block=True) and wish_ends(tank, block=True)[kept] == end + H
               and not tank.full_block())
     call(channel="all", block=True, entry_id="tankless", duration=240)
     check("a tankless entry's panel block is its space block alone, a full block",
-          lambda: tankless.length_of(SPACE, block=True) == 4 * H and DHW not in tankless.blocked)
+          lambda: tankless.wish(SPACE, block=True).length == 4 * H and DHW not in wish_ends(tankless, block=True))
     _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw)
     call(channel="all", block=True, entry_id="tank", active=False)
     check("active: false clears both channels",
-          lambda: tank.blocked == {} and tank.block_length == {})
+          lambda: wish_ends(tank, block=True) == {})
     check("a single channel's block with a length is refused, translated",
           lambda: refused(channel=DHW, block=True, entry_id="tank", duration=360) == "block_length_needs_all"
           and refused(channel=SPACE, block=True, entry_id="tank", extend=60) == "block_length_needs_all")
     check("D12 X3 tankless: a hot-water block is refused like a hot-water boost, nothing blocked",
           lambda: refused(channel=DHW, block=True, entry_id="tankless") == "boost_no_hot_water"
-          and DHW not in tankless.blocked)
+          and DHW not in wish_ends(tankless, block=True))
     check("channel all without block is refused, translated",
           lambda: refused(channel="all", entry_id="tank", duration=240) == "boost_all_needs_block")
     check("a panel length outside the bounds is refused, translated",
           lambda: refused(channel="all", block=True, entry_id="tank", duration=600) == "boost_invalid_duration")
     call(channel=SPACE, block=True, entry_id="tank")
     check("null control: a single channel's lengthless block is the switch's two hours, unstored length",
-          lambda: tank.blocked.get(SPACE) is not None and SPACE not in tank.block_length
-          and DHW not in tank.blocked)
+          lambda: wish_ends(tank, block=True).get(SPACE) is not None and tank.wish(SPACE, block=True).length == 2 * H
+          and DHW not in wish_ends(tank, block=True))
     call(channel=SPACE, entry_id="tank", duration=60)
     check("a boost pressed during a block wins its channel (later press wins)",
-          lambda: SPACE in tank.until and SPACE not in tank.blocked)
+          lambda: SPACE in wish_ends(tank) and SPACE not in wish_ends(tank, block=True))
 
 
 def _block_persistence() -> None:
@@ -533,13 +531,13 @@ def _block_persistence() -> None:
         dt_mod.now = stamp
         storage_stub._reset_store_disk()
     check("restore keeps the six-hour block's length and the cooling mark",
-          lambda: back.blocked[DHW] == NOW + 6 * H and back.length_of(DHW, block=True) == 6 * H
+          lambda: wish_ends(back, block=True)[DHW] == NOW + 6 * H and back.wish(DHW, block=True).length == 6 * H
           and back.cool_off is True)
     stepped = boost_mod.BoostState()
     stepped.set(SPACE, True, NOW, block=True, duration=6 * H)
     stepped.expire(NOW - 3 * H)
     check("a clock stepped back holds a six-hour block to six hours from now",
-          lambda: stepped.blocked[SPACE] == NOW + 3 * H)
+          lambda: wish_ends(stepped, block=True)[SPACE] == NOW + 3 * H)
 
 
 def _disinfection_store_max() -> None:

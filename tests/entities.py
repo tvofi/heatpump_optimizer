@@ -47,6 +47,7 @@ from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_
 _PL_IMPORT = "import('./" + _layout_locate(".claude/workflows/policy_lint.mjs") + "')"
 _COUNTS_IMPORT = "import('./" + _layout_locate(".claude/workflows/counts.mjs") + "')"
 from harness import (
+    wish_ends,
     SHIPPED_LANGS,
     TRANSLATED_LANGS,
     EagerHass,
@@ -14352,7 +14353,7 @@ _boost_persisted = []
 
 
 async def _boost_persist_recorder(coord):
-    _boost_persisted.append((coord, sorted(_boost_mod.held_for(coord).until)))
+    _boost_persisted.append((coord, sorted(wish_ends(_boost_mod.held_for(coord)))))
 
 
 _boost_persist_real = _boost_mod.persist
@@ -14407,13 +14408,13 @@ R.check(
 )
 _block_persisted = []
 _block_held = _boost_mod.held_for(dhw_block_sw.coordinator)
-_block_held.until.clear()
-_block_held.blocked.clear()
+_block_held.book.held.clear()
+_block_held.book.held.clear()
 
 
 async def _block_persist_recorder(coord):
     held = _boost_mod.held_for(coord)
-    _block_persisted.append((sorted(held.until), sorted(held.blocked)))
+    _block_persisted.append((sorted(wish_ends(held)), sorted(wish_ends(held, block=True))))
 
 
 _boost_mod.persist = _block_persist_recorder
@@ -19816,8 +19817,8 @@ R.check("set_away reaches the coordinator", "set_away" in _svc_log)
 _svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "duration": 240})
 R.check(
     "set_boost holds a four-hour space boost on the coordinator",
-    _boost_mod.held_for(_svc_coord).length_of("space").total_seconds() == 4 * 3600
-    and "space" in _boost_mod.held_for(_svc_coord).until,
+    _boost_mod.held_for(_svc_coord).wish("space").length.total_seconds() == 4 * 3600
+    and "space" in wish_ends(_boost_mod.held_for(_svc_coord)),
     str(_boost_mod.held_for(_svc_coord)),
 )
 _svc_call(const.SERVICE_SET_BOOST, {"channel": "space", "active": False})

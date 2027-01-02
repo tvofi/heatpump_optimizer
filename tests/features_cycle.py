@@ -363,7 +363,7 @@ def _bb_displace(asked):
         sent.append(displace)
 
     house = _bb_ns(_ctx=_bb_ns(_config=_bb_ns(curve_learning_enabled=False)), _ecl110_displace_min=-5.0, _ecl110_displace_max=5.0, _current_action=None,
-                   hass=None, entry=None, _mode="auto", _entry_released=False)
+                   hass=None, entry=None, plan_mode="auto", _entry_released=False)
     with _BrSwap(_br_co.heat_curve, ecl110_legacy_payload=lambda *_args: {}, publish=publish):
         _br_at_noon(lambda: _bb_co.async_publish_ecl110_command(house, asked, True))
     return sent

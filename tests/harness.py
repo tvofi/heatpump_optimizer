@@ -537,10 +537,11 @@ class FakeCoordinator:
         # change at once on a set call; ``data`` changes only on a refresh.
         # With no payload the mode is the real coordinator's own default.
         self.mode = (data or {}).get("mode", "auto")
-        self._away_state = SimpleNamespace(
-            override_active=bool((data or {}).get("away_override_active")),
-            override_return_iso=(data or {}).get("away_override_return_time"),
-        )
+        from heatpump_optimizer import away  # noqa: PLC0415
+        until = (data or {}).get("away_override_return_time")
+        self._away_state = away.AwayState(next_return_iso=until)
+        if (data or {}).get("away_override_active"):
+            away_held(self, away.parse_return_time(until))
         self.mode_calls: list[str] = []
         # One entry per refresh requested: what ``on_refresh`` returned when
         # it was asked for (a test sets it to read what had been published).
@@ -577,12 +578,9 @@ class FakeCoordinator:
 
     async def async_set_away(self, active=None, return_time=None, *, refresh=True):
         self.away_calls.append({"active": active, "return_time": return_time})
-        if active is not None:
-            self._away_state.override_active = bool(active)
-        if active is False:
-            self._away_state.override_return_iso = None
-        elif return_time is not None:
-            self._away_state.override_return_iso = return_time.isoformat()
+        from heatpump_optimizer import away, wishes  # noqa: PLC0415
+        when = away.OMIT if return_time is None else return_time.isoformat()
+        self._away_state = away.press(self, self._away_state, active, when, datetime.now(UTC), lambda kind, target, _now: wishes.book_of(self).take(kind, target))
         if refresh:
             await self.async_request_refresh()
 
@@ -871,6 +869,31 @@ async def learn_lower(coord: Any, interval: Any, span_heat_kw: float | None = No
 
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:
     return (now or datetime.now(UTC)) - timedelta(minutes=minutes)
+
+
+def wish_ends(held: Any, *, block: bool = False) -> dict[str, datetime]:
+    """Each channel's end of the boosts (or blocks) a ``BoostState`` holds, ended or not."""
+    return {target: w.until for (kind, target), w in held.book.held.items() if kind == ("block" if block else "boost")}
+
+
+def hold_wish(held: Any, channel: str, end: datetime, *, hours: float = 2.0, block: bool = False) -> None:
+    """A boost (or block) ending at ``end`` put on the record as a load would, with no press behind it."""
+    from heatpump_optimizer.wishes import Wish  # noqa: PLC0415
+    start = (end.astimezone(timezone.utc) - timedelta(hours=hours)).astimezone(end.tzinfo)
+    held.book.put(Wish("block" if block else "boost", channel, start, end))
+
+
+def lay_over(action: Any, held: Any, now: datetime | None = None, **specs: Any) -> None:
+    """``boost.overlay`` at ``now``, else just before the first end held: a wish of any date is in force."""
+    from heatpump_optimizer import boost  # noqa: PLC0415
+    ends = [w.until for w in held.book.held.values()]
+    boost.overlay(action, held, boost.BoostOverlay(**specs), now or min(ends, default=datetime.now(UTC)) - timedelta(seconds=1))
+
+
+def away_held(coord: Any, until: datetime | None = None) -> None:
+    """The Away switch of ``coord`` on, until ``until`` or for good, with no press behind it."""
+    from heatpump_optimizer import wishes  # noqa: PLC0415
+    wishes.book_of(coord).put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, until))
 
 
 class CapturingOptimizer:

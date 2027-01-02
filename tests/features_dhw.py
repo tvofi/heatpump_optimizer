@@ -22,7 +22,7 @@ from unittest import mock as _lim_mock
 import numpy as np
 from homeassistant.util import dt as _dh_dt
 
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
+from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config, hold_wish
 
 from heatpump_optimizer import away as _dh_away
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
@@ -1302,12 +1302,11 @@ def _r12_interrupts():
     out["manual plan with hot water"] = why({"dhw_reason": "manual_plan", "dhw_power": 1.0})
     out["pump mode makes no hot water"] = why(pump=_dh_a.__class__(mode=_dh_pm.ModeCapability(
         key="heating", label="Heating", space_heat=True, dhw=False), mode_observed=True, mode_owned=False))
-    held.blocked["dhw"] = _R12_T0 + timedelta(hours=1)
-    held.block_length["dhw"] = timedelta(hours=1)
+    hold_wish(held, "dhw", _R12_T0 + timedelta(hours=1), hours=1, block=True)
     out["block set after the start"] = why()
-    held.block_length["dhw"] = timedelta(hours=2)
+    hold_wish(held, "dhw", _R12_T0 + timedelta(hours=1), block=True)
     out["block set before the start"] = why()
-    held.blocked.clear()
+    held.book.held.clear()
     real = _dh_leg_mod.fault_hold.held
     _dh_leg_mod.fault_hold.held = lambda entry: True
     try:
@@ -1426,7 +1425,7 @@ def _r12_arbiter():
     held = _r12_boost.held_for(coord)
     inp = _dh_replace(coord.arbiter_inputs(), cycle_duty="dhw")
     out = [_r12_arb._planned_duty(coord, inp, now), _r12_arb.step_supply(inp, held, now)]
-    held.until["space"] = now + timedelta(hours=1)
+    hold_wish(held, "space", now + timedelta(hours=1))
     out.append(_r12_arb._planned_duty(coord, inp, now))
     due = SimpleNamespace(data={"dhw_legionella_due_in_hours": 1.0})
     snap = SimpleNamespace(disinfecting=False, state=None, params=None)
@@ -2139,8 +2138,7 @@ _r12_table("R12: a kept or assumed level is not published as measured; a read on
 def _r12_block_at(seconds):
     coord = _dh_coord()
     held = _r12_boost.held_for(coord)
-    held.blocked["dhw"] = _R12_T0 + timedelta(hours=1, seconds=seconds)
-    held.block_length["dhw"] = timedelta(hours=1)
+    hold_wish(held, "dhw", _R12_T0 + timedelta(hours=1, seconds=seconds), hours=1, block=True)
     return _dh_leg_mod.cycle_interrupt(_R12_T0, coord._mode, coord.entry, held, {}, PumpSignals(), "")
 
 

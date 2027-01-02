@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
+from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower, hold_wish, wish_ends
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -2218,11 +2218,11 @@ _held = _boost.BoostState()
 _held.set(_boost.CHANNEL_DHW, True, _set_at)
 R.check(
     "boost: set on the fold night lasts a true two hours",
-    utc_elapsed_seconds(_held.until[_boost.CHANNEL_DHW], _set_at) / 3600.0 == 2.0,
+    utc_elapsed_seconds(wish_ends(_held)[_boost.CHANNEL_DHW], _set_at) / 3600.0 == 2.0,
     "",
 )
 _held = _boost.BoostState()
-_held.until[_boost.CHANNEL_DHW] = datetime(2026, 10, 25, 2, 50, tzinfo=STHLM)
+hold_wish(_held, _boost.CHANNEL_DHW, datetime(2026, 10, 25, 2, 50, tzinfo=STHLM))
 R.check(
     "boost: inactive once its true end has passed, though the wall clock reads before it",
     _held.active(
@@ -2231,19 +2231,19 @@ R.check(
     is False,
     "",
 )
-_held.until[_boost.CHANNEL_DHW] = datetime(2026, 10, 25, 2, 30, tzinfo=STHLM, fold=1)
+hold_wish(_held, _boost.CHANNEL_DHW, datetime(2026, 10, 25, 2, 30, tzinfo=STHLM, fold=1))
 _held.expire(datetime(2026, 10, 25, 2, 45, tzinfo=STHLM))
 R.check(
     "boost: kept with a true 45 minutes still to run across the fold",
-    _boost.CHANNEL_DHW in _held.until,
+    _boost.CHANNEL_DHW in wish_ends(_held),
     "",
 )
-_held.until[_boost.CHANNEL_DHW] = datetime(2026, 10, 25, 4, 45, tzinfo=STHLM)
+hold_wish(_held, _boost.CHANNEL_DHW, datetime(2026, 10, 25, 4, 45, tzinfo=STHLM))
 _exp_now = datetime(2026, 10, 25, 2, 45, tzinfo=STHLM)
 _held.expire(_exp_now)
 R.check(
     "boost: an end three true hours out is clamped to two true hours from now",
-    utc_elapsed_seconds(_held.until[_boost.CHANNEL_DHW], _exp_now) / 3600.0 == 2.0,
+    utc_elapsed_seconds(wish_ends(_held)[_boost.CHANNEL_DHW], _exp_now) / 3600.0 == 2.0,
     "",
 )
 

@@ -13426,7 +13426,7 @@ def _sf_optimize(landed, named=None):
     async def refresh():
         gate.reason = named
     gate = _SfNS(reason="an earlier refresh's")
-    coord = _SfNS(mode="auto", async_refresh=refresh, last_update_success=landed)
+    coord = _SfNS(plan_mode="auto", async_refresh=refresh, last_update_success=landed)
     held = _sf_gate.gate_for
     _sf_gate.gate_for = lambda c: gate
     try:

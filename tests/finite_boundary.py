@@ -1625,8 +1625,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     boost.held_for(coord).set("dhw", True, _A4_NOW)
     run(boost.persist(coord))
     away = importlib.import_module("heatpump_optimizer.away")
-    coord._away_state.override_active = True
-    coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
+    coord._away_state.next_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
     # Both hybrid flags off their defaults, so a loader keeping either default is seen.
     run(boost.set_hybrid_source(coord, {"hybrid_source_enabled": True}, enabled=False, manual=True))
@@ -2865,7 +2864,7 @@ def _a6_order_free_checks(of) -> None:
 
 #: Each subtree :func:`_a6_kept_arm` removes, as the load at the base wrote it back.
 _A6_ABSENT = {
-    "away override": {"active": False, "migrated_helpers": True, "return_time": None},
+    "away override": {"active": False, "migrated_helpers": True, "return_time": None, "wish": True},
     "comfort": {"configured_weight": 5.0, "per_currency": True, "evidence": 0.0, "history": [], "last_update": None,
                 "learned_weight": 5.0, "overrides": 0},
     "days seen": [], "fuse advice": {}, "ledger months": {}, "month reports": {}, "score day": {},
@@ -3411,7 +3410,7 @@ def _load_admission_arm(by_name) -> None:
         _storage._DISK[prefix + "boost"] = json.dumps({"ignore_extheat_block": word})
         _storage._DISK[prefix + "snapshots"] = json.dumps({"drift_inputs_healthy": word, "alarmed": word})
         _storage._DISK[_so._OFFER_STORE_KEY] = json.dumps(dict.fromkeys(("install_declined", "connect_offered", "connect_declined"), word))
-        await _aw.restore_override(coord, lambda p: adopted.update(p) or _aw.apply_override_payload(_aw.AwayState(), p), {}, lambda _e: (None, {}))
+        await _aw.restore_override(coord, lambda p: adopted.update(p) or _aw.apply_override_payload(coord, _aw.AwayState(), p), {}, lambda _e: (None, {}))
         await _bo.restore(coord)
         await coord._async_load_snapshots()
         offer = await _so.load_offer_state(coord.hass)
