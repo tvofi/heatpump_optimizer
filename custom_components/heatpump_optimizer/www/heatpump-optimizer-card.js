@@ -19076,7 +19076,7 @@ const PROCESS_STROKES = {
 // strictly below L/R and strictly above Row B (heat_pump.top).
 const PROCESS_GRID = {
   slot: 8, pad: 8, inset: 4, title: 16, reading: 14, capH: 14,
-  charW: 6.5, capW: 6.0, lead: 2,
+  charW: 6.5, capW: 6.0, titlePx: 13, lead: 2,
   riserPitch: 10, lanePitch: 12, bandPad: 6,
   compactMaxW: 760, feetH: 4, domeR: 10,
   probeR: 2.5, teeR: 4, pumpR: 12, sightW: 6,
@@ -20238,8 +20238,8 @@ function processGeometry(plant, net) {
     const end = endPt("taps", tap);
     labels.push({ role: "taps", x: end.x + G.slot, y: end.y - G.capH * 0.5, w: L("process.to_taps").length * G.capW, h: G.capH });
   }
-  // The drawing is as wide as its columns and every localized label in it, with room for a font wider than reckoned.
-  const width = Math.ceil(Math.max(x, ...labels.map((l) => l.x + l.w * 1.1))) + G.pad;
+  // The drawing is as wide as its columns and every localized label in it, a title by its glyphs too.
+  const width = Math.ceil(Math.max(x, ...labels.map((l) => l.x + Math.max(l.w, l.ink || 0)))) + G.pad;
   return {
     width, height, bands, cols, boxes, junctions: jpos, paths, crossings, labels,
   };
@@ -20358,17 +20358,17 @@ function processLabelBoxes(plant, boxes) {
     const row = processPlace(part, plant);
     if (!row || row.valve || row.title === "none") return;
     const zones = plant.parts.filter((p) => p.kind === part.kind);
-    const chars = processTitle(part, zones.indexOf(part), plant).length;
+    const title = processTitle(part, zones.indexOf(part), plant);
     const above = row.title === "above";
     const below = row.title === "below";
-    const w = chars * G.charW;
+    const w = title.length * G.charW;
     const anchor = row.titleAnchor || "middle";
     const tx = { start: b.x, middle: b.x + b.w * 0.5 - w * 0.5, end: b.x + b.w - w }[anchor];
     const aboveGap = (row.abovePad || G.labelGap) + (row.aboveCaption && processCaption(part) ? G.capH : 0);
     const ty = above ? b.y - G.title - aboveGap
       : below ? b.y + b.h + (row.belowPad || G.labelGap)
         : b.y + G.inset;
-    out.push({ part: part.id, role: "title", anchor, x: tx, y: ty, w, h: G.title });
+    out.push({ part: part.id, role: "title", anchor, x: tx, y: ty, w, h: G.title, ink: setupTextW(title, G.titlePx, true) });
     const words = (PROCESS_STATUS_WORDS[part.kind] || []).map((k) => L(k).length);
     if (words.length) {
       const sw = Math.max(...words) * G.capW;
