@@ -1995,6 +1995,8 @@ def followable(cfg: Mapping[str, Any]) -> str | None:
     p = TM.ThermalParameters.from_config(cfg)
     if p.several_zones and not p.two_zone_enabled:
         return "zone groups"
+    if p.slab_fed_direct:
+        return "a slab fed straight from the store, which the plant's thermostat overheats"
     if cfg.get(C.CONF_HYBRID_SOURCE_ENABLED):
         return "a second heat source"
     return "a room heater" if any(k.startswith("room_source_") for k in cfg) else None
