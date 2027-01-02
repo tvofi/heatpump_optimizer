@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/__init__.py:async_migrate_entry BOOLOP f5f98087",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if minor < 5 and EntryConfig.from_mapping(effective).comfort_weight != DEFAULT_COMFORT_WEIGHT:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if minor < 5 or EntryConfig.from_mapping(effective).comfort_weight != DEFAULT_COMFORT_WEIGHT:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

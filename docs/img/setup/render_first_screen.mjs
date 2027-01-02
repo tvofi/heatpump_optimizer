@@ -3,8 +3,7 @@
 //
 // The setup captures are renders, not screenshots of a live Home Assistant:
 // this draws the config flow's first step (config.step.user) and the
-// finish-setup menu (config.step.finish_setup, every entry offered, as on an
-// install with an AI Task entity) from translations/en.json and the manifest
+// finish-setup menu (config.step.finish_setup, every entry offered) from translations/en.json and the manifest
 // name, so each picture carries the step's own title, description, labels and
 // help texts. Run it after a change to any of them:
 //
@@ -26,7 +25,7 @@ const COMPONENT = join(ROOT, "custom_components", "heatpump_optimizer");
 const OUT = join(HERE, "01-first-screen.png");
 const MENU_OUT = join(HERE, "03-menu.png");
 // The finish-setup menu in the order config_flow.async_step_finish_setup offers it.
-const MENU = ["quick_setup", "assistant_setup", "assistant_setup_ai_task", "temperature", "finish_now"];
+const MENU = ["quick_setup", "temperature", "finish_now"];
 
 // The order and widget of each first-step field; the values shown are the
 // defaults a new entry starts from.

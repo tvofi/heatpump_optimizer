@@ -70,6 +70,16 @@
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+# R13-ASSISTANT-REMOVAL: config_flow moves 4 leaves, float-free, all downward:
+# the two assistant pages are gone and both menus that offered them are one
+# entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
+config_flow  # the assistant pages and their two menu entries are removed
+coord_all_features  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_dhw  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_grid_fee  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_minimal  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_pv_forecast_sensor  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_two_zone  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
@@ -937,9 +947,3 @@
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
-coord_all_features  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
-coord_dhw  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
-coord_grid_fee  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
-coord_minimal  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
-coord_pv_forecast_sensor  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
-coord_two_zone  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)

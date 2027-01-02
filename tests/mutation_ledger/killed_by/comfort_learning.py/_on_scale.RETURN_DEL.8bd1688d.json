@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:_on_scale RETURN_DEL 8bd1688d",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return weight if level == 1.0 else sorted((weight, round(weight / level, 1), DEFAULT_COMFORT_WEIGHT))[1]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

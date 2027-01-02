@@ -3,8 +3,7 @@
 A household knows a zone's rooms, its floor area, what heats it and how warm it
 should be. ``ZoneAnswer`` is that, and it is all ``build_groups`` stores: the rest
 of each ``ZoneGroupSpec`` is the house's, read whenever the entry is, so a later
-change to the house reaches every zone. The setup assistant answers the
-same questions with rooms by number, so no entity id leaves the installation.
+change to the house reaches every zone.
 
 Pure: no Home Assistant import and no state.
 """
@@ -170,96 +169,3 @@ def build_groups(
     validate_zone_groups_payload(
         payload, wood_tank=house.wood_tank_configured, room_entities=configured_rooms(config))
     return payload
-
-
-# -- the assistant's form of the same answers --------------------------------
-
-
-def suggestion_of(config: Mapping[str, Any]) -> list[dict[str, Any]] | None:
-    """The stored zones as an assistant sees them, or None where none is stored.
-
-    A zone and its rooms are numbers: a label or an entity id may name a person.
-    """
-    rooms = configured_rooms(config)
-    zones = [
-        {
-            "zone": number,
-            "rooms": [rooms.index(room) + 1 for room in answer.rooms],
-            "emitter": answer.emitter,
-            "area_m2": answer.area_m2,
-            "loss_factor": answer.loss_factor,
-            **({"day_c": answer.day_c} if answer.day_c is not None else {}),
-            **({"night_c": answer.night_c} if answer.night_c is not None else {}),
-        }
-        for number, answer in enumerate(answers_of(config), 1)
-    ]
-    return zones or None
-
-
-_SUGGESTED_KEYS: Final = frozenset(
-    {"zone", "label", "rooms", "emitter", "area_m2", "loss_factor", "day_c", "night_c"}
-)
-#: The range of each number a suggested zone may carry.
-SUGGESTED_RANGES: Final = {
-    "area_m2": AREA_M2, "loss_factor": LOSS_FACTOR, "day_c": TARGET_C, "night_c": TARGET_C,
-}
-
-
-def _whole(value: Any, highest: int, name: str) -> int:
-    if type(value) is not int or not 1 <= value <= highest:
-        raise ValueError(f"{name} is not a number from 1 to {highest}")
-    return value
-
-
-def _suggested_figures(item: Mapping[str, Any]) -> dict[str, float]:
-    figures: dict[str, float] = {}
-    for key, (low, high) in SUGGESTED_RANGES.items():
-        if key not in item:
-            continue
-        value = item[key]
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
-            raise ValueError(f"{key} is not a number from {low:g} to {high:g}")
-        figures[key] = float(value)
-    return figures
-
-
-def _suggested_rooms(numbers: Any, rooms: Sequence[str]) -> tuple[str, ...]:
-    if not isinstance(numbers, list):
-        raise ValueError("rooms is not a list")
-    places = [_whole(number, len(rooms), "a room") for number in numbers]
-    if len(set(places)) != len(places):
-        raise ValueError("a room is named twice")
-    return tuple(rooms[place - 1] for place in places)
-
-
-def _one_suggested(item: Any, known: Sequence[ZoneAnswer], rooms: Sequence[str]) -> ZoneAnswer:
-    if not isinstance(item, Mapping) or not set(item) <= _SUGGESTED_KEYS or "area_m2" not in item:
-        raise ValueError(f"a zone needs area_m2 and takes only {', '.join(sorted(_SUGGESTED_KEYS))}")
-    emitter = item.get("emitter", "direct")
-    if emitter not in EMITTER_KINDS:
-        raise ValueError(f"emitter is none of {', '.join(EMITTER_KINDS)}")
-    held = known[_whole(item["zone"], len(known), "zone") - 1] if "zone" in item else None
-    label = item.get("label", held.label if held else None)
-    if not isinstance(label, str) or not label.isprintable() or len(label) > LABEL_MAX_CHARS:
-        raise ValueError(f"label is not a name of at most {LABEL_MAX_CHARS} characters")
-    return ZoneAnswer(
-        label=label, rooms=_suggested_rooms(item.get("rooms", []), rooms), emitter=emitter,
-        group_id=held.group_id if held else None, **_suggested_figures(item),
-    )
-
-
-def suggested_answers(value: Any, config: Mapping[str, Any]) -> tuple[ZoneAnswer, ...]:
-    """An assistant's zones as answers to this installation, or ``ValueError`` naming what is wrong."""
-    if not isinstance(value, list) or not 1 <= len(value) <= ZONE_GROUPS_MAX:
-        raise ValueError(f"the zones are not a list of 1 to {ZONE_GROUPS_MAX}")
-    known, rooms = answers_of(config), configured_rooms(config)
-    answers = tuple(_one_suggested(item, known, rooms) for item in value)
-    kept = [answer.group_id for answer in answers if answer.group_id]
-    if len(set(kept)) != len(kept):
-        raise ValueError("a zone is named twice")
-    for index, answer in enumerate(answers):
-        if problem := answer_problem(answer, answers[:index]):
-            raise ValueError(f"zone {index + 1}: {problem[1].removeprefix('zone_').replace('_', ' ')}")
-    if all(answer.emitter == EMITTER_NONE for answer in answers):
-        raise ValueError("no zone has an emitter")
-    return answers

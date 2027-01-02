@@ -13,9 +13,9 @@
   {
    "png": "docs/img/readme/mermaid-setup-flow.png",
    "png_dark": "docs/img/readme/mermaid-setup-flow-dark.png",
-   "block_sha256": "66a4fb5437bb1a67ff643321b4f8ef0cacd4472ede502c18f86dd24f08e5ee7a",
-   "png_sha256": "fd55ae4c074678cf178a4be8dcf18427a7b13033cba76cc99d0eaeee83a89572",
-   "png_dark_sha256": "a7437cccf675836caddab4a18f6acacc79d6a76492738306fe1dedc8facab9ae"
+   "block_sha256": "e14dda04c9aa932ef2255be95c1220aacb2475423f59db71972a7d84d51e0e64",
+   "png_sha256": "049afaa66777cfd1d54b076c5e0faef2d3fe369175caa34db6a89ac3a7ecd64b",
+   "png_dark_sha256": "3a6ac7fcd949a57984c14f104ad1a1849a40ecf85ef8b567c0682e7b03bf9b3d"
   }
  ]
 }
