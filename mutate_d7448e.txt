@@ -1,0 +1,18 @@
+no change: no check sees it
+old rows written: seen by 1: FAIL a row older than two weeks is neither written nor read back after a long stop; null control, a stop of three days keeps the day before it  [(olde
+old rows read back: no check sees it
+one old row too many: no check sees it
+one row too few: no check sees it
+written after a removal: seen by 1: FAIL nothing writes the record again after its removal, though the unload was refused and the coordinator lives on  [(written again: with a record, wi
+the removal not marked: seen by 1: FAIL nothing writes the record again after its removal, though the unload was refused and the coordinator lives on  [(written again: with a record, wi
+only the last left open: seen by 1: FAIL a start or stop still under its debounce when a cycle closes the quarters costs no second of the run, on either side of a quarter's edge, and a z
+only the pending change's left open: seen by 1: FAIL the document round-trips; one with no readable time or codes reads as an empty ring, a bad column costs itself, and a bad tally is none  [False [
+a stop credits no run: seen by 1: FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest over both sides of it; null 
+a clock set back never saves: no check sees it
+no price for what is sold: seen by 1: raised: TypeError: type NoneType doesn't define __round__ method
+a piece starts an hour late: seen by 1: raised: TypeError: type NoneType doesn't define __round__ method
+a closed row written over: no check sees it
+the lap not looked at: no check sees it
+a late read writes over: no check sees it
+slivers: seen by 1: FAIL an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a quarter equally leave the fi
+not saved at an unload: no check sees it

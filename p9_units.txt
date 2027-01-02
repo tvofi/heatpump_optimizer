@@ -1,0 +1,5 @@
+°C (21.3, -4.0, 48.0, 20.1, 38.0) last heard 0.0 h before  -> {'room': 20.5, 'lower': 20.1, 'outdoor': -4.0, 'tank': 48.0, 'buffer': 38.0}
+°F (70.34, 24.8, 118.4, 68.18, 100.4) last heard 0.0 h before  -> {'room': 20.5, 'lower': 20.1, 'outdoor': -4.0, 'tank': 48.0, 'buffer': 38.0}
+°C (21.3, -4.0, 48.0, 20.1, 38.0) last heard 30 h before  -> {'room': 20.5, 'lower': None, 'outdoor': None, 'tank': None, 'buffer': None}
+°C (21.3, -4.0, 48.0, 20.1, 38.0) last heard 0.0 h before unavailable -> {'room': 20.5, 'lower': None, 'outdoor': None, 'tank': None, 'buffer': None}
+(with the record, coordinator freed after its unload, held by) [(False, True, []), (True, True, [])]

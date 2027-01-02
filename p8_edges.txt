@@ -1,0 +1,5 @@
+10 min cycle, 12 seeds of 3 days: 0 quarters differ from the signal's edges, 0.00 h of run time missing (negative: too much)
+30 min cycle, 12 seeds of 3 days: 0 quarters differ from the signal's edges, 0.00 h of run time missing (negative: too much)
+60 min cycle, 12 seeds of 3 days: 0 quarters differ from the signal's edges, 0.00 h of run time missing (negative: too much)
+120 min cycle, 12 seeds of 3 days: 0 quarters differ from the signal's edges, 0.00 h of run time missing (negative: too much)
+quarters 12672 run hours 1280.5 first ones (minutes, seed, quarter, cell, by the edges, known): []

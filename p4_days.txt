@@ -1,0 +1,37 @@
+spring day, 10 min cycle, phase 0 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 10 min cycle, phase 433 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 30 min cycle, phase 0 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 30 min cycle, phase 433 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 60 min cycle, phase 0 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 60 min cycle, phase 433 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 120 min cycle, phase 0 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+spring day, 120 min cycle, phase 433 s: 92 quarters, 92 with energy, 92 wholly settled; all right
+autumn day, 10 min cycle, phase 0 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 10 min cycle, phase 433 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 30 min cycle, phase 0 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 30 min cycle, phase 433 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 60 min cycle, phase 0 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 60 min cycle, phase 433 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 120 min cycle, phase 0 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+autumn day, 120 min cycle, phase 433 s: 100 quarters, 100 with energy, 100 wholly settled; all right
+restart at midnight of a new month, saved, 10 min: 144 quarters, 144 with energy, 142 wholly settled; all right
+restarts each third hour, saved, 10 min: 136 quarters, 136 with energy, 115 wholly settled; all right
+restart at midnight of a new month, saved, 30 min: 144 quarters, 143 with energy, 141 wholly settled; all right
+restarts each third hour, saved, 30 min: 136 quarters, 126 with energy, 105 wholly settled; all right
+restart at midnight of a new month, saved, 120 min: 144 quarters, 134 with energy, 131 wholly settled; all right
+restarts each third hour, saved, 120 min: 136 quarters, 102 with energy, 81 wholly settled; all right
+restart at midnight of a new month, killed, 10 min: 144 quarters, 121 with energy, 142 wholly settled; energy wrong 1 [68]; cost wrong 1 [68]; run time wrong 1 [(68, 80.0, 540)]; reason wrong 1 [(68, 'r2', {'r2': 200.0, 'r3': 600.0, 'r4': 100.0})]; energy missing 22 [69, 70, 71]; run time missing 22 [69, 70, 71]
+restarts each third hour, killed, 10 min: 136 quarters, 18 with energy, 115 wholly settled; energy missing 103 [0, 1, 2]; run time missing 103 [0, 1, 2]; energy wrong 5 [21, 45, 69]; cost wrong 5 [21, 45, 69]; run time wrong 5 [(21, 0.0, 540), (45, 0.0, 540), (69, 0.0, 540)]; reason wrong 5 [(21, 'r2', {'r2': 120.0, 'r3': 600.0, 'r4': 180.0}), (45, 'r3', {'r3': 120.0, 'r4': 600.0, 'r0': 180.0}), (69, 'r4', {'r4': 120.0, 'r0': 600.0, 'r1': 180.0})]
+restart at midnight of a new month, killed, 30 min: 144 quarters, 123 with energy, 141 wholly settled; energy wrong 1 [70]; cost wrong 1 [70]; run time wrong 1 [(70, 0.0, 420)]; reason wrong 1 [(70, 'r1', {'r1': 200.0, 'r2': 700.0})]; energy missing 19 [71, 72, 73]; run time missing 9 [72, 74, 76]
+restarts each third hour, killed, 30 min: 136 quarters, 23 with energy, 105 wholly settled; energy missing 88 [0, 1, 2]; run time missing 39 [0, 2, 4]; energy wrong 5 [22, 46, 70]; cost wrong 5 [22, 46, 70]; run time wrong 5 [(22, 0.0, 420), (46, 0.0, 420), (70, 0.0, 420)]; reason wrong 5 [(22, 'r3', {'r3': 420.0, 'r4': 480.0}), (46, 'r0', {'r0': 420.0, 'r1': 480.0}), (70, 'r2', {'r2': 420.0, 'r3': 480.0})]
+restart at midnight of a new month, killed, 120 min: 144 quarters, 126 with energy, 131 wholly settled; energy wrong 1 [76]; cost wrong 1 [76]; run time wrong 1 [(76, 0.0, 420)]; reason wrong 1 [(76, 'r4', {'r4': 200.0, 'r0': 700.0})]; energy missing 7 [77, 78, 79]
+restarts each third hour, killed, 120 min: 136 quarters, 57 with energy, 81 wholly settled; energy missing 35 [9, 10, 11]
+twelve hours missing, saved, 10 min: 156 quarters, 108 with energy, 106 wholly settled; all right
+twelve hours missing, saved, 30 min: 156 quarters, 107 with energy, 106 wholly settled; all right
+twelve hours missing, saved, 120 min: 156 quarters, 105 with energy, 103 wholly settled; all right
+twelve hours missing, killed, 10 min: 156 quarters, 108 with energy, 106 wholly settled; all right
+twelve hours missing, killed, 30 min: 156 quarters, 85 with energy, 106 wholly settled; energy missing 22 [2, 3, 4]; run time missing 11 [2, 4, 6]
+twelve hours missing, killed, 120 min: 156 quarters, 89 with energy, 103 wholly settled; energy missing 16 [8, 9, 10]; run time missing 2 [8, 16]
+twelve hours missing, asleep in the same process, 10 min: 156 quarters, 108 with energy, 106 wholly settled; all right
+twelve hours missing, asleep in the same process, 30 min: 156 quarters, 107 with energy, 106 wholly settled; all right
+twelve hours missing, asleep in the same process, 120 min: 156 quarters, 105 with energy, 103 wholly settled; all right

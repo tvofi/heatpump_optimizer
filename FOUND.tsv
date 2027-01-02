@@ -1,2 +1,4 @@
 n	sent (UTC)	head	weight	finding	settled at	how checked
-1	00:38	3ee691acdd	blocking	day_record.py:211 and 324: a start or stop still under its 30 s debounce when the cycle's step runs leaves the whole interval's run time out of the record (p1_pending.py)	open
+1	00:38	3ee691acdd	blocking	day_record.py:211 and 324: a start or stop still under its 30 s debounce when the cycle's step runs leaves the whole interval's run time out of the record (p1_pending.py)	49bf37f574	p1_pending.py there: none of 1,336 quarters wrong in any of the 12 cases (at 3ee691acdd up to 1,162 without a run cell); p8_edges.py at d7448ece2b: 12,672 quarters of chance changes, none differs from the signal's own edges
+2	00:52	3ee691acdd	to the lead alone	two points, sent to the lead by message	d7448ece2b	own runs, before and after
+3	01:28	d7448ece2b	blocking (tests)	four lines of the record that no test sees: the save at an unload, the lap of a ring that has gone round, the trim at reading, a save after a clock set back (mutate.py)	open
