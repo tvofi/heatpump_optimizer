@@ -124,29 +124,39 @@ action:
   # A side is acted on as the price enters it, and at the first reading after
   # a start, so a restart while the price falls still returns to normal.
   - variables:
-      dear: >-
-        {% set out = [] %}{% for s in [trigger.from_state, trigger.to_state] %}
+      dear_now: >-
+        {% set s = trigger.to_state %}
         {% set rank = s.attributes.get('day_rank') if s is not none else none %}
-        {% set ok = s is not none and is_number(s.state) %}
-        {% set _ = out.append(ok and (s.state | float > price_high if price_high > 0
-        else rank is not none and rank * 100 >= day_high_share)) %}{% endfor %}
-        {{ out[1] and not out[0] }}
-      cheap: >-
-        {% set out = [] %}{% for s in [trigger.from_state, trigger.to_state] %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float > price_high if price_high > 0
+        else rank is not none and rank * 100 >= day_high_share) }}
+      dear_before: >-
+        {% set s = trigger.from_state %}
         {% set rank = s.attributes.get('day_rank') if s is not none else none %}
-        {% set ok = s is not none and is_number(s.state) %}
-        {% set _ = out.append(ok and (s.state | float < price_back_down if price_back_down > 0
-        else rank is not none and rank * 100 <= day_low_share)) %}{% endfor %}
-        {{ out[1] and not out[0] }}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float > price_high if price_high > 0
+        else rank is not none and rank * 100 >= day_high_share) }}
+      cheap_now: >-
+        {% set s = trigger.to_state %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float < price_back_down if price_back_down > 0
+        else rank is not none and rank * 100 <= day_low_share) }}
+      cheap_before: >-
+        {% set s = trigger.from_state %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float < price_back_down if price_back_down > 0
+        else rank is not none and rank * 100 <= day_low_share) }}
   - choose:
       - conditions:
-          - "{{ dear }}"
+          - "{{ dear_now and not dear_before }}"
         sequence:
           - service: heatpump_optimizer.set_mode
             data:
               mode: "{{ expensive_mode }}"
       - conditions:
-          - "{{ cheap }}"
+          - "{{ cheap_now and not cheap_before }}"
         sequence:
           - service: heatpump_optimizer.set_mode
             data:

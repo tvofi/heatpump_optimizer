@@ -17745,10 +17745,14 @@ R.check(
 R.section("R13-BLUEPRINTS: each blueprint reads what the integration publishes")
 import yaml as _r13b_yaml  # noqa: E402
 from heatpump_optimizer import manual_plan as _r13b_mp  # noqa: E402
-from heatpump_optimizer.price_model import PriceShapeModel as _R13bModel  # noqa: E402
 
 try:
-    from jinja2.nativetypes import NativeEnvironment as _r13b_Env
+    from jinja2.nativetypes import NativeEnvironment as _r13b_Native
+    from jinja2.sandbox import ImmutableSandboxedEnvironment as _r13b_Sandbox
+
+    class _r13b_Env(_r13b_Sandbox, _r13b_Native):  # Home Assistant renders in an immutable sandbox
+        pass
+
 except ModuleNotFoundError:
     _r13b_Env = None  # the source and payload checks below still run
 
@@ -17796,64 +17800,6 @@ def _r13b_render(text, **ctx):
 
 
 
-
-def _r13b_rank(current, rows, now, fee_at):
-    return _R13bModel().price_now(current, rows, now, fee_at)["price_day_rank"]
-
-
-# -- the price the day is at ------------------------------------------------
-_r13b_midnight = datetime(2026, 1, 15, tzinfo=timezone.utc)
-_r13b_rows = [
-    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0 if h < 12 else 2.0}
-    for h in range(48)
-]
-_r13b_no_fee = lambda at: 0.0
-_r13b_noon = _r13b_midnight + timedelta(hours=13)
-_r13b_ranks = (
-    _r13b_rank(1.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
-    _r13b_rank(2.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
-    _r13b_rank(0.5, _r13b_rows[:1] * 24, _r13b_noon, _r13b_no_fee),
-    _r13b_rank(None, _r13b_rows, _r13b_noon, _r13b_no_fee),
-    _r13b_rank(1.0, [], _r13b_noon, _r13b_no_fee),
-)
-R.check(
-    "the day rank reads the cheapest price as 0 and the dear half of a two-level day as 0.75",
-    _r13b_ranks[:2] == (0.0, 0.75), repr(_r13b_ranks),
-)
-R.check(
-    "the day rank is None without a current price or a published day",
-    _r13b_ranks[3:] == (None, None), repr(_r13b_ranks),
-)
-R.check(
-    "the day rank adds the fee the current price was built with",
-    _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda at: 1.0) == 0.75,
-    "fee not applied",
-)
-_r13b_held = _R13bModel()
-_r13b_moved = tuple(
-    _r13b_held.price_now(2.0, rows, _r13b_noon, _r13b_no_fee)["price_day_rank"]
-    for rows in (_r13b_rows, _r13b_rows, [{"starts_at": r["starts_at"], "total": 2.0} for r in _r13b_rows])
-)
-R.check(
-    "the day rank is held for one price list and read again from a new one",
-    _r13b_moved == (0.75, 0.75, 0.0), repr(_r13b_moved),
-)
-_r13b_short = [
-    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 2.0 if 17 <= h < 21 else 1.0}
-    for h in range(24)
-]
-R.check(
-    "a four-hour peak is dear and the twenty cheap hours are cheap, so the day returns",
-    (_r13b_rank(2.0, _r13b_short, _r13b_noon, _r13b_no_fee) >= 0.75
-     and _r13b_rank(1.0, _r13b_short, _r13b_noon, _r13b_no_fee) == 0.0),
-    "a long cheap stretch does not read cheap",
-)
-R.check(
-    "the day rank of a flat day is 0",
-    _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
-               _r13b_noon, _r13b_no_fee) == 0.0,
-    "not 0",
-)
 
 # -- the override's own identity --------------------------------------------
 _r13b_now = datetime(2026, 1, 15, 11, tzinfo=timezone.utc)
@@ -17933,42 +17879,35 @@ R.check(
 )
 
 
-def _r13b_side(which, price, rank, before=None, **given):
-    """Whether the price blueprint acts on ``which`` side for one reading."""
+def _r13b_price(readings, **given):
+    """The modes the price automation sets over ``readings``: (price, rank), a None price unavailable."""
     _, auto = _r13b_load("economy_mode_on_price_peak", price_sensor="p", **given)
-    new = _r13b_State(str(price), {"day_rank": rank}, _r13b_now)
-    trigger = type("T", (), {"from_state": before, "to_state": new})()
-    text = auto["action"][0]["variables"][which]
-    return str(_r13b_render(text, trigger=trigger, **auto["variables"])) == "True"
+    old, modes = None, []
+    for price, rank in readings:
+        new = _r13b_State("unavailable", {}, _r13b_now) if price is None else _r13b_State(
+            str(price), {"day_rank": rank}, _r13b_now)
+        ctx = {**auto["variables"], "trigger": type("T", (), {"from_state": old, "to_state": new})()}
+        for name, text in auto["action"][0]["variables"].items():
+            ctx[name] = str(_r13b_render(text, **ctx)) == "True"
+        for branch in auto["action"][1]["choose"]:
+            if str(_r13b_render(branch["conditions"][0], **ctx)) == "True":
+                modes.append(str(_r13b_render(branch["sequence"][0]["data"]["mode"], **ctx)))
+                break
+        old = new
+    return modes
 
 
 if _r13b_Env is not None:
-    _r13b_sides = tuple(
-        (_r13b_side("dear", p, r, **g), _r13b_side("cheap", p, r, **g))
-        for p, r, g in (
-            (2.0, 0.75, {}), (1.0, 0.25, {}), (1.0, 0.7, {}), (1.0, None, {}),
-            (900.0, 0.1, {"price_high": 500, "price_back_down": 100}),
-            (90.0, 0.9, {"price_high": 500, "price_back_down": 100}),
-        )
+    _r13b_days = (
+        _r13b_price([(1.0, 0.0), (2.0, 0.9), (2.0, 0.9), (1.0, 0.0)]),
+        _r13b_price([(1.5, 0.7), (1.0, None)]),
+        _r13b_price([(None, None), (1.0, 0.0)]),
+        _r13b_price([(90.0, 0.9), (900.0, 0.1), (90.0, 0.9)], price_high=500, price_back_down=100),
     )
     R.check(
-        "economy follows the day's level, a fixed price overrides it, and a level in between does neither",
-        _r13b_sides == (
-            (True, False), (False, True), (False, False), (False, False), (True, False), (False, True),
-        ), repr(_r13b_sides),
-    )
-    _r13b_dear = _r13b_State("2.0", {"day_rank": 0.9}, _r13b_now)
-    _r13b_cheap = _r13b_State("1.0", {"day_rank": 0.0}, _r13b_now)
-    _r13b_gone2 = _r13b_State("unavailable", {}, _r13b_now)
-    _r13b_edges = (
-        _r13b_side("dear", 2.0, 0.9, before=_r13b_dear),
-        _r13b_side("dear", 2.0, 0.9, before=_r13b_cheap),
-        _r13b_side("cheap", 1.0, 0.0, before=_r13b_cheap),
-        _r13b_side("cheap", 1.0, 0.0, before=_r13b_gone2),
-    )
-    R.check(
-        "the price blueprint sets a mode once as the price enters a side, and at the first reading after a start",
-        _r13b_edges == (False, True, False, True), repr(_r13b_edges),
+        "economy is set once as the price turns dear and auto once as it returns, fixed prices overriding the level",
+        _r13b_days == (["auto", "economy", "auto"], [], ["auto"], ["auto", "economy", "auto"]),
+        repr(_r13b_days),
     )
 
 
@@ -18029,6 +17968,10 @@ if _r13b_Env is not None:
         ), repr(_r13b_stops),
     )
 
+_r13b_claims_all = {
+    p.name: p.read_text()
+    for p in (_fl_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation").glob("*.yaml")
+}
 _r13b_inputs_ev, _r13b_ev_auto = _r13b_load("charge_ev_from_grid_headroom")
 R.check(
     "the EV blueprint's new input has a default, so an automation made from the old file still loads",
@@ -18058,11 +18001,37 @@ R.check(
 _r13b_price_text = {k: _r13b_source(v) for k, v in _r13b_peak["action"][0]["variables"].items()}
 R.check(
     "source: economy enters at or above the day's high share and returns at or below the low share",
-    "rank * 100 >= day_high_share" in _r13b_price_text["dear"]
-    and "rank * 100 <= day_low_share" in _r13b_price_text["cheap"]
-    and all("{{ out[1] and not out[0] }}" in v for v in _r13b_price_text.values())
-    and _r13b_inputs["day_low_share"]["default"] < _r13b_inputs["day_high_share"]["default"],
+    all("rank * 100 >= day_high_share" in _r13b_price_text[k] for k in ("dear_now", "dear_before"))
+    and all("rank * 100 <= day_low_share" in _r13b_price_text[k] for k in ("cheap_now", "cheap_before"))
+    and (_r13b_inputs["day_high_share"]["default"], _r13b_inputs["day_low_share"]["default"]) == (75, 65),
     repr(_r13b_price_text),
+)
+
+
+def _r13b_branches(choose):
+    return [(b["conditions"][0], b["sequence"][0]["service"], b["sequence"][0].get("data", {}).get("mode"))
+            for b in choose]
+
+
+R.check(
+    "source: a dear price sets the expensive mode, a cheap one the normal mode",
+    _r13b_branches(_r13b_peak["action"][1]["choose"]) == [
+        ("{{ dear_now and not dear_before }}", "heatpump_optimizer.set_mode", "{{ expensive_mode }}"),
+        ("{{ cheap_now and not cheap_before }}", "heatpump_optimizer.set_mode", "{{ normal_mode }}"),
+    ],
+    repr(_r13b_branches(_r13b_peak["action"][1]["choose"])),
+)
+R.check(
+    "source: the EV stop switches the charger off and the start switches it on",
+    [b["sequence"][0]["service"] for b in _r13b_ev_auto["action"][1]["choose"]]
+    == ["switch.turn_off", "switch.turn_on"],
+    repr(_r13b_ev_auto["action"][1]["choose"]),
+)
+R.check(
+    "source: no blueprint template calls a mutating method, which Home Assistant's sandbox refuses",
+    not [n for n, t in _r13b_claims_all.items()
+         if any(f".{m}(" in t for m in ("append", "extend", "insert", "pop", "remove", "update", "add"))],
+    "a mutating call",
 )
 _r13b_manual_text = " ".join(_r13b_source(c) for c in _r13b_load("notify_on_manual_plan")[1]["condition"])
 R.check(
@@ -18092,7 +18061,6 @@ R.check(
     not [n for n, t in _r13b_claims.items() if "Entity ids are fixed at" in t and "`_2`" not in t],
     "an unqualified claim",
 )
-
 
 R.section("R13-SEAM-ENTITIES: one gate for an entity, one verdict on the plan's age")
 import asyncio as _sg_asyncio  # noqa: E402

@@ -5437,7 +5437,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         tariff = self._capacity_tariff()
         forecast, spot = self._weather_forecast, self._current_spot_price()
         return {
-            **self._price_model.price_now(_with_current_fee(self, spot), self._prices, dt_util.now(), self._current_grid_fee, dt_util.as_local),
+            **self._price_model.today.price_now(_with_current_fee(self, spot), self._prices, dt_util.now(), self._current_grid_fee, dt_util.as_local),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
             "prices_available": len(self._prices),
