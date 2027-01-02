@@ -50,3 +50,4 @@
 1798848170 HB waits for done-mut
 1798848407 INBOX acked through 9
 1798848603 CKPT re-cut: L1-L5, L8-L10 are one axis, the experiment. The learner returns to main's code; a passive watch (plan_echo) replaces it: no hold, no dither. L6, L7 mended beside it snapshot 2b21a4347b0d
+1798848651 HB alive
