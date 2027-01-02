@@ -15,3 +15,4 @@
 1798849181 CKPT ruling read and its mandate checked; memory of a batch down 42 to 51 %, pushed; raises next snapshot 50cd61f81b53
 1798849190 HB waits for done-mem
 1798849285 HB alive
+1798849425 HB waits for done-mem
