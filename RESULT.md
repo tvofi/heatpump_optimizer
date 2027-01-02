@@ -1,33 +1,36 @@
-INCOMPLETE
+Done
 
 # Live design review of R13-SAFE-STOP
 
-Read: the note and prototype of 01:17Z, not frozen. Run: the prototype of 00:55Z on the same base `01e5fb170141`, with the real cycle, minute tick, arbiter pass and ledger and a simulated relay. "Read" marks a point without a run. Points 1, 3, 5 and 6 are run again on the newer one and still there.
+Design review: revise 66275b9d3bddab2eac88cc5fe33632cdb37decfb class-open
 
-Design review: none yet, the note is not frozen. Leaning: revise, for 1 to 4. Each has a small change; none needs another shape.
+The shape is right and stays: one owner per fact, one writer of the switch, one exit table, nothing new for a house without the field. The frozen note takes F1 to F8 of FOUND.md. Two of the rules it added for them do not work as written. Both need a sentence or two, no other shape. A second review needs S5, S7 and S9 only.
 
-## Findings by weight (details in FOUND.md)
+Runs: the frozen prototype on its base `b0f0e2cc516a`, with the real cycle, minute tick, arbiter pass and ledger and a simulated relay. "Read" marks a point without a run.
 
-1. **An on that is refused once is followed by an off (F7, second half).** Who: any house with the field whose relay misses one order at a start between two cycles. 45 of 60 min heated, 59 without the field. Should: no renewal while an order is owed. Run. Its first half, the late reading, is answered by S4.
-2. **An orderly stop leaves mode and set-point (F1).** Who: a house without a timed relay whose host stays down. The note: "An orderly stop switches the pump on". 0 of 660 paused minutes heat afterwards, 660 with the field; a stop in a hot-water run heats no room in either. Should: both values given back at a stop too. Run with a real stop; the change was tried and works, and `_row_waits` must let a stop pass where the switch's reading is late. `decision: owner`: the ledger's docstring gives the ruling of 2026-12-24 as the power switch only. Until then the note says what a stop leaves.
-3. **A relay that refuses the off (F2).** Who: any house with the field that steers a set-point. In 3 h 43 writes to the heating set-point and 41 to the tank's, against 1 and 0. Should: lend once until an off has landed. Run.
-4. **The two nights the clock changes (F3).** Who: any house with the field. Autumn, N 60: renewed after 75 real minutes, too late. Spring, N 30 and 60: a good relay is noted as "did not come back". Should: elapsed time in UTC. Run on the prototype's own function.
-5. **A mode or set-point call that does not return holds the off back (F4).** Without the field the off goes at its minute; with it none goes. Should: a time limit. Run.
-6. **After a self-made start the pump stays on until the next cycle (F9).** First day: N 30 with a cycle of 120 min, 90 min on in the pause; N 100 with 30 min, 20. The note says "at least 10 min". Should: the tick asks for the off again after the minimum run. Run.
-7. **The renewal runs on after Off is chosen (F8),** where the relay was away at the press: four offs before the on, none without the field; the on comes at the same minute. Should: ask the mode too. Run.
-8. **The place** names neither R13-PAUSE before it in `off_restore.py`, nor R13-SEAM-STEP-PASS and R13-HYBRID-SOURCE after it in `pump_arbiter.py`. Read.
-9. **"Covered" must look at the value that is lent (F5):** a mode before that does not heat rooms, or a hold with no value before, brings no heat. Read.
-10. Small, read: the recipes say the first long pause shows whether a repeated off restarts the relay's time, but S7 repeats none in that pause (F6). The disinfection switch is outside `HOLDS` and gets no line (F10). A hung solver in a house without a timer never ends; no group is named for it.
+## What must change in the note
+
+1. **S9 sends nothing as written.** "An orderly stop lends too, with the field: the same exit, after the switch is on." Who: every house with the field that steers mode or set-point, at each orderly stop. The prototype has no S9, so I called the exit by hand after the stop's hand-back: `timed_off` writes nothing, in a pause and in a hot-water run, with a prompt and a late reading. `_CLOSING_REASONS` names only UNLOAD, STOP and REMOVE. What worked, on the prototype of 01:17Z: the exit `STOP` on the mode and heating set-point rows, both values back in both cases. Two things go with it: `_row_waits` must let STOP pass, or a relay whose reading is late keeps the plan's mode (run); and "with the field" needs a place, because the exit table has no condition (read). Missing test: an orderly stop with a late reading.
+2. **`decision: owner` in S9.** The ledger's docstring gives the ruling of 2026-12-24 as: the power switch is given back, every other hold stays on disk. S9 writes mode and set-points at a stop too. The note does not name the ruling.
+3. **S5, last clause: "the next renewal lends" is true of the heating set-point only.** A renewal goes out while the switch reads off, and then `_row_waits` holds the mode back. Run: 45 sent, mode unchanged. Who: a house that steers the mode, after a relay refused an off and then took it. A crash in that pause leaves the plan's mode, which is hot water only where the pause followed a hot-water run. Should: say that this pause is not covered, or let the exit pass.
+4. **S7: "one start of at least 10 min" lasts to the next cycle (F9).** Run: N 30 with a cycle of 120 min, 90 min on in the pause; N 100 with 30 min, 20. Should: the sentence says so, or the tick asks for the off again after the minimum run.
+
+## For the builder
+
+- S4: "no renewal while an order is owed" closes the on that is refused once: 59 of 60 min against 45 in the prototype, and the early cut-off keeps 115 of 115. Run.
+- Red today in the prototype, so good first tests: a refused off gives 43 writes to the heating set-point and 41 to the tank's in 3 h, 1 and 0 without the field; a mode call that hangs means no off at all; on the autumn night N 60 is renewed after 75 real minutes, on the spring night N 30 and 60 are noted as "did not come back"; with Off chosen while the relay is away four offs go out before the on.
+- The rules for these (S4, S5, S8) are designed and not run; the note says so itself.
+- Carry: R13-SAFE-STOP (item F10). The disinfection switch keeps its own record outside `HOLDS`, so "one line per device by the ledger's own test" has no line for it. Read.
+- Carry, group to be named (item F11). A hung solver in a house without a timer: "it is never". Read.
 
 ## Followed and found right
 
-- With the field, a stop in any of the 660 paused minutes leaves a pump that heats: 660 of 660 in "mode and water" and in "mixed". Run.
-- The lent mode is not taken for a person's choice and does not block hot water in the plan. Read.
-- The lend opens no episode in the learner of the duty switch. Read.
-- A reload that forgets the time of the last off does no harm. Read.
-- A switch marked unavailable causes no lend: it is checked first. Read.
-- No line in common with the design of R13-SEAM-POWER-LOOP. Read.
+- Without the field the "switch only" house gets the same orders as on the base, also with a late reading and a refused on. Run.
+- The lent mode is not taken for a person's choice, does not block hot water in the plan and opens no episode in the learner of the duty switch. Read.
+- A switch marked unavailable causes no lend; a reload that forgets the time of the last off does no harm. Read.
+- The lend ends the run of the power loop, and so does the first pass after any planned off on the base. Read.
+- The place now names R13-PAUSE before it and R13-SEAM-STEP-PASS after it. In a pause nothing is renewed, which fits R13-PAUSE. Read.
 
 ## Left
 
-What the lend does to the kept stop value of the power loop; the designs of R13-HYBRID-SOURCE, R13-NZONE-BARE-VALVES, R13-THERMOSTAT and R13-SETTINGS-TABLE beside this one; the verdict on the frozen head.
+Not done: the other eleven houses of the null control; the actuation suite and the structure budgets on the prototype, which nobody has run; a real relay. The notes of R13-HYBRID-SOURCE, R13-THERMOSTAT and R13-NZONE-BARE-VALVES were searched for this group's names, not read whole.

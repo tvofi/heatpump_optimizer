@@ -1,5 +1,16 @@
 # Live review of the design of R13-SAFE-STOP: findings, newest at the end
 
+## 01.46 UTC: against the frozen note 66275b9d3bdd
+
+Taken: F1 (for houses with the field), F2 to F8 and the place. Still open:
+
+1. **S9 sends nothing as written.** I called the exit by hand after the stop's hand-back: `timed_off` writes nothing, in a pause and in a hot-water run, with a prompt and a late reading. `_CLOSING_REASONS` names only UNLOAD, STOP and REMOVE. The exit `STOP` on the mode and heating set-point rows did give both values back. `_row_waits` must let it pass too, or a relay whose reading is late keeps the plan's mode. The ruling of 2026-12-24, as the ledger's docstring gives it, is the power switch only: `decision: owner`.
+2. **S5, "the next renewal lends":** a renewal goes out while the switch reads off, and then `_row_waits` holds the mode back. Run: 45 sent, mode unchanged. Say that this pause is not covered, or let the exit pass.
+3. **S7, "one start of at least 10 min":** it lasts to the next cycle (F9 below): N 30 with a cycle of 120 min 90 min, N 100 with 30 min 20.
+4. F10 and the hung solver without a timer, as below.
+
+What follows is older.
+
 ## 01.36 UTC: where the note of 01:17Z stands
 
 Points 1, 3, 5 and 6 are run again on the prototype of 01:17Z and still there; the others were run on that of 00:55Z. Details of F1 to F8, as first measured, stand further down.
