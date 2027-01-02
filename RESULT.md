@@ -1,10 +1,10 @@
-INCOMPLETE
+Fix done: 398e8a0072990a190b066073cb9b76f2d8335a6f
 
 # R13-TIMED-WISH: one record of what a person asked for until when
 
-Code: `handoff-wip/r13-timed-wish`, a clean series of seven commits on the joined base (see STATE.md); coordinator.py is in one commit, the last one that changes the integration. BODY.md and TITLE.txt are ready for a pull request.
+Code: `handoff-wip/r13-timed-wish`, a clean series of six commits on the head of #5822, which main holds since 8cc5845e0b15; coordinator.py is in one commit, the last one that changes the integration. BODY.md and TITLE.txt are ready for a pull request.
 
-Decision asked for: R13-TIMED-WISH may open as a pull request once #5822 (the release bundle) has merged, which this branch contains. R13-THERMOSTAT, R13-PAUSE, R13-HOT-WATER-WISH and R13-NZONE-ACTUATION can start from this branch.
+Decision asked for: R13-TIMED-WISH may open as a pull request. #5822 (the release bundle), which it stands on, has merged. R13-THERMOSTAT, R13-PAUSE, R13-HOT-WATER-WISH and R13-NZONE-ACTUATION can start from this branch.
 
 ## The review's notes
 
@@ -42,3 +42,21 @@ Decision asked for: R13-TIMED-WISH may open as a pull request once #5822 (the re
   Carry: dismissed: needed for n1
 - Auto and Economy share a plan, and Comfort and Boost an action: a change inside a pair owes nothing.
   Carry: dismissed: measured, no write differs
+
+## Checks at the head
+
+- Scoped gate (`GATE_SCOPE=auto`, MODE: SCOPED, 40 scripts run, 4 scoped out): every script passes but `tests/golden.py`. It ran on 4482e56d45a1, whose tree differs from the head by the claim and the six fixtures below only; `entities.py` passed again at the head itself. `tests/golden.py` in strict mode is red on the box, 56 of 57 scenarios, and as red on the base: the fixtures' floats belong to another maths library. The one difference from the base is the new key `mode_in_force`.
+- `tests/env_drift.py --all origin/main`, the form the required check runs: 57 scenarios, nothing unclaimed, nothing stale. Six coordinator fixtures gained that one key and are claimed; no value moves. The scoped gate's short form does not show this.
+- Mutants: `mutation_table.py --scope changed --max 0` passes; every added site is pinned. Six proofs are in BODY.md.
+- Structure passes with three rows recorded lower and no raise; `no-copies`, `doc_claims`, typing, `features_freeze.py --check`, closures recorded.
+- Architecture score: dS +0.5630, WORSENS for `coord_footprint` 2085 -> 2117 alone; what was tried is in BODY.md.
+- `prepr.sh` with `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1` (its log says the code steps were skipped): the one refusal, a file named in the body, is repaired and the body check passes.
+- Joined with origin/main 307d9a2dff98, which came after the freeze: merges clean; structure, `features_cycle.py`, `boost_duration.py`, `cycle_lane.py` and `guard_pins.py` pass. It is not merged in, so the head stays the one measured.
+
+## For whoever opens the pull request
+
+- `coord_footprint` rises, so the score's own check will ask for the reason; it is in the body.
+  Carry: dismissed: stated in the body
+
+Not run: a real Home Assistant. The retry of a refused setup is checked against the harness's entry manager, which models the failed state and the unload callbacks.
+  Carry: dismissed: no Home Assistant on the box
