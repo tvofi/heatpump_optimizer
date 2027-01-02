@@ -2,3 +2,4 @@
 1798870112 HB start
 1798870205 CKPT delta read, suites started at 12be81e8de snapshot 3cbaf940e47a
 1798870589 CKPT own null control running; enumerate self-test red at head snapshot ecb418164e4b
+1798870803 HB waits for done-null
