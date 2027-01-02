@@ -13,24 +13,29 @@ git show origin/handoff/audit-r13-roster:dev/programme/rosters/wave-r13-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
+- R12-TEXT-comments-production (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-comments-tooling (stage in-review, branch `handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms`): `git fetch origin handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-TEXT-dev-docs (stage carries-open): no branch pushed yet, so nothing to fetch
+- R12-CLASS-CLOSE-PRODUCT (stage carries-open, branch `fix/r12-batch-g`): `git fetch origin fix/r12-batch-g && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-LEDGERED-SURVIVORS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-BUG-CAUSE (stage in-progress, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-ARCHITECT-PLAN (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-OWNER-CI-TIME (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-GATE-one-door (stage in-review): no branch pushed yet, so nothing to fetch
+- R13-GATE-one-door (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-GATE-test-box (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-GATE-writer-reviewer (stage in-review): no branch pushed yet, so nothing to fetch
 - R13-ROSTER-derived-done (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-POLICY-standin (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-POLICY-full-universe (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-PLAN-one-date (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-LOOPS-end (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-HA-DEPS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HELP-PAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-ASSISTANT-REMOVAL (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-CARD-HOUSE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-HOT-WATER-STEP (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-HOTFIX-LIVE-1 (stage in-progress, branch `handoff-wip/r13-hotfix-setpoint-climb`): `git fetch origin handoff-wip/r13-hotfix-setpoint-climb && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R13-DOCS-CHANGE-FIRST (stage in-review, branch `handoff-wip/r13-docs-change-first`): `git fetch origin handoff-wip/r13-docs-change-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-HOTFIX-LIVE-1 (stage carries-open, branch `handoff-wip/r13-hotfix-setpoint-climb`): `git fetch origin handoff-wip/r13-hotfix-setpoint-climb && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R13-DOCS-CHANGE-FIRST (stage carries-open, branch `handoff-wip/r13-docs-change-first`): `git fetch origin handoff-wip/r13-docs-change-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R13-STRESS-GUARD (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-MEASURES-HONEST (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-CHECKS-SAY-RED (stage in-progress): no branch pushed yet, so nothing to fetch
