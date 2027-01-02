@@ -15905,24 +15905,29 @@ def _sk_house(config: dict, **sets: object) -> _sk_tm.ThermalModel:
     return _sk_tm.ThermalModel(_sk_replace(_sk_tm.ThermalParameters.from_config(config), **sets))
 
 
-def _sk_walks(model: _sk_tm.ThermalModel) -> dict[str, tuple[list[float], list[float]]]:
+def _sk_walks(model: _sk_tm.ThermalModel, with_room: bool = False) -> dict[str, tuple[list[float], list[float]]]:
     """Each temperature along 24 steps: stepped one by one, and the batch's first row."""
     rng = _sk_np.random.default_rng(5114)
     power, out, sun = rng.uniform(0.0, 4.0, 24), rng.uniform(-10.0, 5.0, 24), rng.uniform(0.0, 300.0, 24)
+    room = rng.uniform(0.0, 1.5, (24, 1)) if with_room else None
     state = start = _sk_tm.ThermalState(room_temperature=20.3, slab_temperature=23.7, buffer_tank_temperature=34.1, outdoor_temperature=-3.0)
     got = []
-    for p_kw, t_out, w in zip(power.tolist(), out.tolist(), sun.tolist()):
-        state = model.simulate_step(state, p_kw, t_out, solar_radiation=w, dt_hours=0.25)
+    for p_kw, t_out, w, own in zip(power.tolist(), out.tolist(), sun.tolist(), [None] * 24 if room is None else room.tolist()):
+        state = model.simulate_step(state, p_kw, t_out, solar_radiation=w, dt_hours=0.25, room_heat_kw=own)
         got.append((state.room_temperature, state.slab_temperature, state.buffer_tank_temperature))
-    run = model.simulate_trajectory_batch(start, power[None], _sk_tm.WeatherSeries(outdoor_temps=out, solar_radiation=sun), dt_hours=0.25)
+    run = model.simulate_trajectory_batch(start, power[None], _sk_tm.WeatherSeries(
+        outdoor_temps=out, solar_radiation=sun, room_heat_kw=room), dt_hours=0.25)
     return {name: (list(track), run[name][0, 1:].tolist()) for name, track in zip(("room", "slab", "buffer"), zip(*got))}
 
 
 _sk_parity = {
-    (mode, slab): sum(a != b for one, two in _sk_walks(_sk_house(
-        {"mixing_valve_mode": mode}, slab_thermal_mass=slab, two_zone_enabled=False)).values() for a, b in zip(one, two, strict=True))
-    for mode in ("none", "manual") for slab in (5.0, 7.3)}
-R.check("a one-zone house stepped ends on the floats of the same schedule run whole, with a valve and without (#5114)",
+    (mode, slab, with_room): sum(a != b for one, two in _sk_walks(_sk_house(
+        {"mixing_valve_mode": mode}, slab_thermal_mass=slab, two_zone_enabled=False), with_room).values() for a, b in zip(one, two, strict=True))
+    for mode in ("none", "manual") for slab in (5.0, 7.3) for with_room in (False, True)}
+_sk_parity["radiators, a room's own heat"] = sum(a != b for one, two in _sk_walks(_sk_house(
+    {"mixing_valve_mode": "none", "zone_emitters": {"house": [{"kind": "radiators"}]}, "lower_floor_emitter": "radiators"},
+    two_zone_enabled=False, room_thermal_mass=3.1, heat_loss_coefficient=0.31), True).values() for a, b in zip(one, two, strict=True))
+R.check("a one-zone house stepped ends on the floats of the same schedule run whole, with a valve and without, a room's own heat or none (#5114)",
         set(_sk_parity.values()) == {0}, repr(_sk_parity))
 
 # A floor and radiators in one zone: the radiators heat the air, which is light, so their part of
@@ -15948,7 +15953,7 @@ R.check("a valved step takes no limits of the direct circuits, an unvalved one t
 
 # Every emitter circuit of a house with a second source gets at least what it would without it from the same
 # state, whatever the source's capacity, the tank or the other emitters (#5254).
-_sk_rng, _sk_bad, _sk_lifted = _sk_np.random.default_rng(5254), [], 0
+_sk_rng, _sk_bad, _sk_lifted, _sk_wasted, _sk_short = _sk_np.random.default_rng(5254), [], 0, [], 0
 _sk_plants = [
     _sk_house({"mixing_valve_mode": "manual", "zone_emitters": {"house": [{"kind": kind} for kind in kinds]},
                "lower_floor_emitter": "floor" if "floor" in kinds else "radiators"}, two_zone_enabled=False, buffer_tank_volume=litres)
@@ -15959,12 +15964,13 @@ _sk_plants += [_sk_house({"mixing_valve_mode": "manual"}, buffer_tank_volume=lit
     _sk_zg.ZoneGroupSpec("b", "b", thermal_mass_kwh_per_k=4.0, emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.4))) for litres in (35.0, 300.0)]
 
 
-def _sk_given(model: _sk_tm.ThermalModel, state: _sk_tm.ThermalState, pump: float, out: float, source: object) -> tuple[_sk_np.ndarray, float]:
-    """What each circuit gets in the step's first part, kW, and what the source gave of it."""
+def _sk_given(model: _sk_tm.ThermalModel, state: _sk_tm.ThermalState, pump: float, out: float, source: object) -> tuple[_sk_np.ndarray, float, float]:
+    """What each circuit gets in the step's first part, kW, what the source gave of it, and what the tank gave."""
     got = []
     with _sk_mock.patch.object(_sk_zp, "nzone_valve_delivery", side_effect=lambda *a: got.append(_sk_vs.nzone_valve_delivery(*a)) or got[-1]):
         model.simulate_step(state, pump, out, dt_hours=0.25, source=source)
-    return (got[0].stores, 0.0) if got[0].source is None else (got[0].stores + got[0].source, float(got[0].source.sum()))
+    stores, source_kw = got[0].stores, got[0].source
+    return (stores, 0.0, float(stores.sum())) if source_kw is None else (stores + source_kw, float(source_kw.sum()), float(stores.sum()))
 
 
 for _sk_m in _sk_plants:
@@ -15974,13 +15980,20 @@ for _sk_m in _sk_plants:
                                  buffer_tank_temperature=float(_sk_rng.uniform(18.0, 50.0)))
         _sk_out, _sk_pump = float(_sk_rng.uniform(-15.0, 5.0)), float(_sk_rng.uniform(0.0, 3.0)) * (_sk_rng.random() < 0.5)
         _sk_hold, _sk_row = (None, 45.0)[int(_sk_rng.integers(2))], []
-        for _sk_cap in (None, 0.0, 0.05, 0.5, 2.0, 5.0, 12.0):
+        for _sk_cap in (None, 0.0, 0.05, 0.5, 2.0, 5.0, 12.0, _sk_math.inf):
             _sk_row.append(_sk_given(_sk_m, _sk_state, _sk_pump, _sk_out, None if _sk_cap is None else _sk_vs.SourceStep(_sk_cap, _sk_hold, 5.0)))
         _sk_lifted += _sk_row[2][1] > 0.0
-        if any((kw < _sk_row[0][0] - 1e-9).any() for kw, _ in _sk_row):
+        for kw, _, tank_kw in _sk_row[1:] if len(_sk_row[0][0]) > 1 else ():
+            if (kw < _sk_row[-1][0] - 1e-6).any():  # short of the curve, which a source without a limit reaches
+                _sk_short += 1
+                if tank_kw < -1e-9:
+                    _sk_wasted.append((_sk_m.params.buffer_tank_volume, _sk_state.buffer_tank_temperature, kw.tolist(), tank_kw))
+        if any((kw < _sk_row[0][0] - 1e-9).any() for kw, _, _ in _sk_row):
             _sk_bad.append((_sk_m.params.buffer_tank_volume, _sk_state.buffer_tank_temperature, _sk_hold, _sk_row))
 R.check("a capped second source leaves no emitter circuit less heat than no source, over houses, tanks and capacities (#5254)",
         not _sk_bad and _sk_lifted > 250, f"{len(_sk_bad)} of 400 states worse, {_sk_lifted} lifted; first {_sk_bad[:1]}")
+R.check("where emitters share the water, a source warms the tank only when each has what the curve asks (#5254)",
+        not _sk_wasted and _sk_short > 300, f"{len(_sk_wasted)} of {_sk_short} short states warm the tank; first {_sk_wasted[:2]}")
 _sk_twin = []
 for _sk_m in (_sk_plants[6], _sk_plants[8]):  # 35 l: two floors, two zone groups
     _sk_begun = _sk_state = _sk_tm.ThermalState(upper_floor_temperature=17.0, lower_floor_temperature=20.0, slab_temperature=23.0, buffer_tank_temperature=20.5)
