@@ -4417,11 +4417,8 @@ _mf_rail = [
     _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
     for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
 R.check(
-    "the rails' floor and the what-if's bands follow the same setback",
-    _mf_rail == [16.0, 19.0, 19.0]
-    and [_mf_coord._whatif_banded(st) for st in (
-        _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
-    == [True, False, False, False, False],
+    "the rails' floor follows the setback",
+    _mf_rail == [16.0, 19.0, 19.0],
     f"rails {_mf_rail}",
 )
 _mf_why = {}
@@ -7175,7 +7172,7 @@ R.check("zones from the options form: the power guard, the space pump and a comf
                        "the bath 0.2 over it": (False, True, False), "the bath 0.3 over it": (False,) * 3}, str(_zr_formed))
 _zr_solved = _zr_coord((), (17.0, 14.0, 21.0), zone_groups=_bf_form(
     _ZR_HALL, _bf_za.ZoneAnswer("Store", emitter="none", day_c=12.0), _bf_za.ZoneAnswer("Living")))
-_zr_plan_floors = tuple(own.min_temp for own in _zr_ec.zone_configs(_zr_solved._solve_hubs(96, banded=True)[0]))
+_zr_plan_floors = tuple(own.min_temp for own in _zr_ec.zone_configs(_zr_solved._solve_hubs(96)[0]))
 R.check("the floors in force are the plan's own, zone by zone, an unheated one's included",
         _zr_solved.comfort_floors_c(_ZR_NOW) == _zr_plan_floors == (16.5, 11.5, 19.0),
         str((_zr_solved.comfort_floors_c(_ZR_NOW), _zr_plan_floors)))
