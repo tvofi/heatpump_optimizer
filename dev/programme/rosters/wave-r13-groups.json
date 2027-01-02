@@ -6769,7 +6769,10 @@
     "Night findings of 2 January for this group (R13-DAY-RECORD). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The own thermometer of a second or third zone group is kept in neither the day record nor the room history. Source: probe/pre-t-par-c-day-record@2cd462d7412 RESULT.md, probe/pre-t-par-c-day-record@2cd462d7412 FOUND.tsv.\n- An unavailable or stale indoor sensor is recorded as a made-up room temperature. Source: probe/pre-t-par-c-day-record@2cd462d7412 RESULT.md, probe/pre-t-par-c-day-record@2cd462d7412 FOUND.tsv.\n- The diagnosis of the last interval stores the same made-up value as the actual room temperature, on main too. Source: probe/pre-t-par-c-day-record@2cd462d7412 RESULT.md, probe/pre-t-par-c-day-record@2cd462d7412 FOUND.tsv.\n- The sun column must go into the day record while that branch is open. Source: probe/pre-t-par-e-look-back@7d53a1ba21c RESULT.md.\n- Five one-line changes leave the day record's tests green and each needs a check: day_record missing from the unload in __init__.py (up to six hours lost at reload); the lap comparison with NONE in day_record.py (ring past 1344 quarters never driven); the oldest row trimmed one too many; old rows not trimmed on load; and nothing saved for hours after a clock set back. Source: probe/pre-t-review-r13-day-record@f9071ef7523 RESULT.md, probe/pre-t-review-r13-day-record@f9071ef7523 FOUND.tsv."
    ],
    "architect_note": "The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design.",
-   "brief": "The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design."
+   "brief": "The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/day_record.py"
+   ]
   },
   {
    "group": "R13-CALENDAR-AND-SMALL",
@@ -6833,7 +6836,10 @@
     "Night findings of 2 January for this group (R13-CALENDAR-AND-SMALL). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The calendar raises over a daylight-saving turn. Source: probe/pre-t-par-c-calendar-and-small@23fa75c0174 RESULT.md.\n- The calendar does not ask whether the plan is in force. Source: probe/pre-t-par-c-calendar-and-small@23fa75c0174 RESULT.md.\n- The plan sensor size item is closed for the hot-water plan only, and the new calendar sidebar page needs a release line. Source: probe/pre-t-par-c-calendar-and-small@23fa75c0174 RESULT.md."
    ],
    "architect_note": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size.",
-   "brief": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size."
+   "brief": "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/calendar.py"
+   ]
   },
   {
    "group": "R13-BLUEPRINTS",
@@ -7606,7 +7612,10 @@
     "A power switch whose own call never returns (tvofi asked on 2 January whether it can be fixed): the wait for a write in flight gets a time limit, after which the write is told again and any other path to the pump (mode, climate, set-point) is used; a call that lands late is recognised by the read-back and put right, which is the reason ADR-R12-008 gave for waiting without a limit, so that record is changed with it. A device that never answers on any path cannot be cured here: that is the timed relay of R13-SAFE-STOP, and the message is R13-MESSAGE-PATH's."
    ],
    "architect_note": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main. `inputs.write_setpoint` is half a door already: build on it.",
-   "brief": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main. `inputs.write_setpoint` is half a door already: build on it."
+   "brief": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main. `inputs.write_setpoint` is half a door already: build on it.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/write_door.py"
+   ]
   },
   {
    "group": "R13-SEAM-HOLD-LEDGER",
@@ -8146,7 +8155,10 @@
     "From the second look at the plan for facts with two owners (2 January 2027; read at 398e8a007299, not run). If the branch is already approved, this goes to R13-ONE-FACT-ONE-OWNER and holds nothing.\n- The plan's row boost-hours says the card reads the published limit. The branch publishes none and does not touch the card: BOOST_MAX_MIN is 480, the pills end at 8, and services.yaml has max 480, beside const.BOOST_MAX_HOURS. Least cure: compare the three with const in tests/features_surface.py. Control: const at 6 hours turns it red.\n- wishes.py:23-24 types \"space\" and \"dhw\" a fourth time (boost.py, manual_plan.py, heat_energy.py). Import them from one of these, or let the others import them from wishes.py."
    ],
    "architect_note": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared.",
-   "brief": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared."
+   "brief": "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. Away is settled at every cycle, not only as a solve is prepared.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/wishes.py"
+   ]
   },
   {
    "group": "R13-HONEST-SAVING",
@@ -8405,7 +8417,10 @@
     "Night findings of 2 January for this group (R13-HOT-WATER-WISH). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- When a wish cannot be met, nothing says so (500 l at 25 C, 2 kW, 50 C asked an hour ahead: the plan knows 33.3): let the action's answer carry the expected temperature and how much is missing. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- A full tank must count as reached where the pump would not start: 0.5 K is not the limit that counts when the pump waits for 5 or 10 K, so a full tank reads 1.3 K short (50.7 of 52), or hot water is ordered for six dear cycles and the wish ends as not reached. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- A wish for a full tank also buys a separate start of 0.15 to 0.36 kWh in the last half hour in most houses, for the last degree. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- The circulation loop's pump stops when the wish is met, which is when the shower starts; a window keeps it running. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- The due time is stored as the end less HELD: pin it, or a later release with another HELD moves every stored wish. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- set_temperature may come with an operation mode, and the prototype drops the mode. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md.\n- R13-PAUSE puts a pause in front of the chosen mode, so \"why it waits\" must name the pause beside Off, Comfort and Boost. Source: probe/pre-t-review-design-r13-hot-water-wish@f377a338ca RESULT.md."
    ],
    "architect_note": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.",
-   "brief": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself."
+   "brief": "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/water_heater.py"
+   ]
   },
   {
    "group": "R13-COP-LEARNER",
@@ -8976,7 +8991,10 @@
     "From the review of the hung-cycle repair (probe/pre-t-review-r13-hung-cycle-fix at c3b7998bee2): when an update never returns and the minute tick gives the pump back, nobody is told. One message, once per hang, through the one path."
    ],
    "architect_note": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so.",
-   "brief": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so."
+   "brief": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/cold_watch.py"
+   ]
   },
   {
    "group": "R13-SENSOR-PLACEMENT",
@@ -9036,7 +9054,10 @@
     "The design is approved at fd5a83aced3c (design-verdict/r13-sensor-placement). The second review's six notes (probe/pre-t-review-design-r13-sensor-placement-2: edited, moved, answered, groups, two-sensors, stub) are part of the order, each with its failing test first. Starts once R13-SEAM-LEARN-EVIDENCE is merged."
    ],
    "architect_note": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.",
-   "brief": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house."
+   "brief": "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/room_trust.py"
+   ]
   },
   {
    "group": "R13-SYSID-ONE-FIT",
@@ -9561,6 +9582,11 @@
     "change coupling",
     "no assignment to a detector's field from outside its module",
     "shared_inplace_writes stays 0"
+   ],
+   "new_files": [
+    "custom_components/heatpump_optimizer/weather_feed.py",
+    "custom_components/heatpump_optimizer/tibber.py",
+    "custom_components/heatpump_optimizer/event_watch.py"
    ]
   },
   {
@@ -9691,6 +9717,9 @@
     "mutation kill rate",
     "change coupling",
     "all 293 option rows equal: key, order, default, widget, group"
+   ],
+   "new_files": [
+    "custom_components/heatpump_optimizer/setting_ranges.py"
    ]
   },
   {
@@ -10180,7 +10209,10 @@
     "Night findings of 2 January for this group (R13-ALL-WELL). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The all-well design's heaviest open points (numbers as in FOUND.md): 13 two common healthy houses read 'needs a look' for good; 2 a dead pump at 12 C reads 'All is well'; 1 Ignore cannot end a red line; 8 a combi tank reads 'Hot water ready now' at 40.6 C; 9 a solar house reads amber every night; 3 'room temperature is not measured' to an owner who listed room sensors; FOUND.md has the rest. Source: probe/pre-t-par-e-all-well@6867f4affd4 RESULT.md, probe/pre-t-par-e-all-well@6867f4affd4 FOUND.md.\n- R13-ALL-WELL (its item 4) moves helpers that the input-ranking change deletes (line 68 of the input-ranking note). Source: probe/pre-t-par-e-input-ranking@187f3c7ca0 RESULT.md."
    ],
    "architect_note": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault.",
-   "brief": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault."
+   "brief": "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page. A house without a room sensor reads `room not measured`, not a fault.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/all_well.py"
+   ]
   },
   {
    "group": "R13-SEAM-ENTITIES",
@@ -10361,6 +10393,9 @@
     "change coupling",
     "the removed rankings are deleted, not wrapped",
     "duplication_copies and params_over_10 do not rise"
+   ],
+   "new_files": [
+    "custom_components/heatpump_optimizer/input_rank.py"
    ]
   },
   {
@@ -10601,7 +10636,10 @@
     "Night findings of 2 January for this group (R13-PAUSE). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A pause is undone by a turn-on or an automation, one false reading ends it and a room-list house cannot pause. Source: probe/pre-t-par-e-pause@ba0055ed61d RESULT.md.\n- A house with listed rooms and one cool zone: a block of heating never holds there ('the room is at the safety floor'). The pause draft's review says the block has the same fault as its pause; it does not say it ran it on main. Source: probe/pre-t-par-e-pause@ba0055ed61d RESULT.md."
    ],
    "architect_note": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted.",
-   "brief": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted."
+   "brief": "Pause: Off, and back at a time. Needs the hold ledger, because under Off one device that is away today leaves the others on the optimizer's values. The pump then runs by itself. Only a measured room at the house's own lowest temperature ends a pause, with a message; the frost hold by outdoor temperature never does, so nobody's service visit is interrupted.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/wishes.py"
+   ]
   },
   {
    "group": "R13-FAMILY-VIEW",
@@ -10958,6 +10996,9 @@
     "mutation kill rate",
     "change coupling",
     "duplication_copies and params_over_10 do not rise"
+   ],
+   "new_files": [
+    "custom_components/heatpump_optimizer/room_alloc.py"
    ]
   },
   {
@@ -11017,7 +11058,10 @@
     "From the design's approval (357080e8c33c; probe/pre-t-review-design-r13-nzone-room-law, rv/):\n## Notes for the builder\n- `nzone_start_uas` splits the first figure by heat loss and does not know an emitter's size. The spike split it by `emitter_share` (`house.py`, `ua_law`), so the \"one small emitter\" rows rest on a figure the product will not have. With the product's: -143, -156, -134, -262 become 0, -69, -6, 0; none worse. Say so beside the table, or take the group's `emitter_share` into the first figure.\n- Quick solve: as built it takes the plan in hand and the best usual start (`few_starts`). Use that and drop the \"only start\" need: 9 to 41 s, two real days at most 9.5 of 6872 worse than from one start. Its design, point 6, says room ceilings stay whole; this note's figures and mine overrule that line.\n- Side effects of a long run (`rv/gate.py`, by the code of fa44dd3477). (a) A run cut by the interval enters `gate.took`, and every price tile then goes \"paced\" for a day: keep the law out of `gate.slow`. (b) One worker serves all: a person's what-if, or a second pump's live solve, waits for the whole run, up to 212 s. End the run when either asks, or send it in parts. (c) A worker that fails sends `_await_optimize` and `_await_off_loop` to a thread in Home Assistant, and the first counts towards the live solve's three failures. Call `_await_process` and treat any failure as \"no run\".\n- Publish before the run (`Turn.announce`), or the cycle's end waits for it. The six-hour block is spent when a run finishes, not when it starts; else a home that often asks for a refresh gets none.\n- `SolveInputs.rooms` sits in the record that the live solve, the fuse question and the tiles read too. Only the law may read it; null control with a room chosen for all four. Say what a shortened record (`work_budget`) does: no run, with a reason.\n- Kinds table: row 2 says \"any tank\", row 3 admits a tank without a valve. E8 decides: only the throttling valve excludes.\n- `tests/room_plant.py`: add the course sun, sun, frost without sun, frost (`sun_goes` in `rv/mine.py`) as a listed loss that may only fall."
    ],
    "architect_note": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve.",
-   "brief": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve."
+   "brief": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/room_alloc.py"
+   ]
   },
   {
    "group": "R13-NZONE-ACTUATION",
@@ -11086,7 +11130,11 @@
     "Owner, 2 January 2027, on the start of room control: \"Shadow days: agree, but the user should be able to override and turn it on anyway with a warning.\" Agreed is: seven of ten days, a day counted only if the gain is over 1 %, a run finished on it and the emitter figure was already confirmed; 'no run' shown apart from 'no gain'. To build: a choice to start room control before the seven days, with a warning that says what has not been shown yet (days counted, gain so far, emitter strength measured or not). The override does not lift the safety limits (lowest room temperature, flow, a wrong model), and the rule for staying on (none of ten) counts from the start as usual; switching it back is one step."
    ],
    "architect_note": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
-   "brief": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days."
+   "brief": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/room_actuation.py",
+    "custom_components/heatpump_optimizer/wishes.py"
+   ]
   },
   {
    "group": "R13-NZONE-FORM",
@@ -11206,7 +11254,10 @@
     "Night findings of 2 January for this group (R13-NZONE-VALVE-HOUSES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The valve-houses design has open points on restart, idle thermostats, a layered tank and its order before the room law. Source: probe/pre-t-par-e-nzone-valve-houses@64f4347a0e9 RESULT.md."
    ],
    "architect_note": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
-   "brief": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set."
+   "brief": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/room_alloc.py"
+   ]
   },
   {
    "group": "R13-ONE-FACT-ONE-OWNER",
@@ -11359,7 +11410,10 @@
    "design": "none",
    "carry": [],
    "architect_note": "Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go.",
-   "brief": "Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go."
+   "brief": "Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/entity_shims.py"
+   ]
   },
   {
    "group": "R13-RECORDS-ONE-READER",
@@ -11762,7 +11816,10 @@
     "Night findings of 2 January for this group (R13-AUDIT-PLAN-PERMANENT). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The permanent audit plan's build note lists eleven points: (1) it needs two pull requests, the grader check-wave-script.mjs before audit-plan.js; (2) R13-POLICY-standin rewords the target sentence plan_check.py reads, with no roster edge; (3) seats are told to run a find.py nobody delivers; (4) the read stage needs a TABLE.tsv no tool writes; (5) the trial script ends REVIEWED for a change with no tree test; (6) 50 of 53 rows answered passes unless the caller states the rows; (7) with the calling session as architect the first revise is recorded as the owner's decision; (8) an update's publish reads before/PLAN.json, which no step writes; (9) the copy's own test throws from the group's folder and no CI step starts it; (10) make_packs.py and merged_bodies.py have no self-test; (11) audit-verify.js lints a draft path that moves. Source: probe/pre-t-par-b-audit-plan-permanent@7e680031b50 RESULT.md."
    ],
    "architect_note": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator.",
-   "brief": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator."
+   "brief": "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator.",
+   "new_files": [
+    "tools/audit/seat/p3/"
+   ]
   },
   {
    "group": "R13-BETA-CHANNEL",
@@ -11989,7 +12046,11 @@
     "Ruled by the owner on 2 January: row \"7 days ahead\" of table 2 in refs/heads/probe/pre-t-review-design-r13-nzone-bare-valves-4 RESULT.md, on the approved design 3285ed1a4c65599915e46b0265ed339fcda7f661 (refs/heads/design/r13-nzone-bare-valves-3). An unproven open-or-shut valve is lowered only from +5 C outdoors, an unproven position valve or floor actuator stands under 75 % only from +2 C, each by the reading and by the coldest hour of the next 7 days of the forecast; a shorter or stale forecast, or none, counts as cold. This replaces the design's 24 hours and its sentence at design.md:147. A valve proven to open by itself is free of both. The two limits and the seven days stand in one named place. The code asks for hourly rows only today: take daily rows where the weather entity gives them, one reader for both. With it: items rbv-ahead, rbv-words-frost, rbv-words-numbers, rbv-words-forecast, rbv-turn-test of that review; the words take the figures of the chosen row (under 5 C in 14 days: 2.1 % shut, 4.5 % at 25 %; 6.8 and 11.2 % with a forecast 3 K too warm), and a test ties words to limits. Null control: homes without bare valves the same to the last bit."
    ],
    "architect_note": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.",
-   "brief": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it."
+   "brief": "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. No such valve can be controlled when this group is merged: the writer refuses a valve that has no stored acceptance, and only R13-NZONE-BARE-FORM can store one. A check proves the refusal. Until then such rooms may collect shadow days if the note allows it.",
+   "new_files": [
+    "custom_components/heatpump_optimizer/room_actuation.py",
+    "tests/room_plant.py"
+   ]
   },
   {
    "group": "R13-NZONE-BARE-FORM",
@@ -12400,7 +12461,10 @@
     "Three drafted rule texts of the token study, for the owner's approval before round 14; nothing is changed until then. (1) `standing-merge.md`: a stand-in test run counts only by a receipt that a script writes, never a model: commit, command, exit code, start and end, and the log's SHA-256; the checker computes the hash again, reads the exit code from the log's last line, compares the commit with the head to merge and refuses what is missing or different. First the checker with a self-test that refuses an empty receipt, a wrong commit, a changed log, a non-zero exit and a list of scripts shorter than the gate asks for; then 30 jobs both ways with equal receipts; only then a cheaper model. (2) `orchestrator.md`: a brief names the helpers its seat may start; without a line, only the two Haiku kinds, for searching and reading; every judgement and measurement is the seat's own; a seat whose scope is too large reports what it has not read. Undone when confirmed medium findings per finder fall below 1.5 or a planted fault is missed that an unlimited twin found. (3) `orchestrator.md`, in place of the sentence on the cheapest model: a job goes to the cheapest model only where a script checks its result, and the brief names that check; such a seat never writes a board line, a verdict, a closure or a roster stage. One kind of job first, 20 jobs; more than one refused result, or one wrong result that passed, moves it back. Both files stand at their budget, so as much must be cut as is added."
    ],
    "architect_note": "",
-   "brief": "Every round 13 proposal is triaged once under dev/governance/roles/proposal-triage.md before the round ends, duplicates merged, uses and cost summed, a prototype's measured effect cited. Round 13 has the instrument freeze of every round: an instrument fault found during the round gets a registered local overlay and a proposal, and its permanent fix waits for this group. The ACCEPTs are cut into instrument groups, built by R13-OWNER-PROPOSAL-BUILD. Starts once the last product group is in review. The bar is unchanged (over 20 percent to add)."
+   "brief": "Every round 13 proposal is triaged once under dev/governance/roles/proposal-triage.md before the round ends, duplicates merged, uses and cost summed, a prototype's measured effect cited. Round 13 has the instrument freeze of every round: an instrument fault found during the round gets a registered local overlay and a proposal, and its permanent fix waits for this group. The ACCEPTs are cut into instrument groups, built by R13-OWNER-PROPOSAL-BUILD. Starts once the last product group is in review. The bar is unchanged (over 20 percent to add).",
+   "new_files": [
+    "dev/audit/rounds/round13/proposals-triage"
+   ]
   },
   {
    "group": "R13-OWNER-PROPOSAL-BUILD",
@@ -12500,7 +12564,10 @@
     "note": "prepared from the night findings of 2 January",
     "pr": null
    },
-   "seam": "surface"
+   "seam": "surface",
+   "new_files": [
+    "custom_components/heatpump_optimizer/cold_watch.py"
+   ]
   },
   {
    "kind": "defect",
