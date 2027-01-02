@@ -1310,7 +1310,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
     "commit": "a833923514053c3890435fe64e87ba8b8599e1ce",
     "last_step": null,
@@ -1706,7 +1706,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
     "commit": "69f6d29224d9de05061521f98c405ae51a80af13",
     "last_step": null,
@@ -1945,7 +1945,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "fix/r12-batch-g",
     "commit": "5c02221e0631806c14849bac466b1954407f3f4f",
     "last_step": null,
@@ -2310,9 +2310,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "e404079adf98ea003934175514dabc22ca56fb77",
+    "commit": "60032bc8ebd4111caea1bf870c59f3c9be7a737d",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 3, 4, 5, 6, 7, 8, 15, 16 and the 10 newer ledgered sites; proof on probe/pre-t-m4-group-proof @ 7651dde83c.",
     "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c). | move-finding #3800 from R12-SEAM-test-gates-F (issues) | set-files hot_files ['tests/mutation_survivors.json', 'tests/mutation_budgets.json'] -> []"
@@ -4690,7 +4690,7 @@
     "The owner has ruled (1 January 2027) that the lead creates the public key and the GitHub rule for the test box's records, under the mandate, without asking again; both come only once step 4 of the gate design is approved. Measured the same day: a rule against update and deletion on record/** would also cover the branch record/autofix, which .github/workflows/nightly.yml updates each night, and would stop that job. The records therefore need a branch name no other writer uses; control: with the rule in force a nightly run still moves record/autofix, and a push that changes an existing record is refused."
    ],
    "resume": {
-    "stage": "in-review",
+    "stage": "carries-open",
     "branch": "",
     "commit": "0875fa9d26dcabd0adacbb5033cac146ce5ca599",
     "last_step": "",
@@ -5109,7 +5109,7 @@
    "brief": "F9: a loop ends when its work ends.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
@@ -5918,7 +5918,7 @@
    "brief": "Three faults reported from a live installation on v12.0.0, each with its own pull request and released at once as a hotfix: the flow set-point that climbs with the supply temperature in low-power runs, hot water booked in a quarter that is over when the plan is published, and the card naming a raised lower limit without its source. D15-s2-78 and D15-s2-79 are cured by #5081 and #5075: run their harness and close.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-hotfix-setpoint-climb",
     "commit": "4989674191b5ee3234660bd0163b33c0d2ca9c96",
     "last_step": "three fixers dispatched, 1 January 2027",
@@ -5964,9 +5964,9 @@
    "brief": "tvofi, 2027-01-01: \"Yes, build the simpler form\". The fix reviewer lists from the diff what a change alters for a reader, searches the documents for it and names every sentence it makes false; user text is corrected in the same pull request, developer text is a note with its carry. The verdict carries one Docs line and the seat bus refuses a product or tool verdict without it. No matrix, no tags, no new required check. Once a round a blind replay of 21 known merges: the step stays while readers find at least 7 of 25 sentences.",
    "carry": [],
    "resume": {
-    "stage": "in-review",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-docs-change-first",
-    "commit": "",
+    "commit": "054dccdb97fd0ef57e99ae06cc6ecdb38792d10b",
     "last_step": "",
     "next_step": "",
     "note": "builder build-r13-docs-change-first queued 2027-01-01T11:57Z; study: probe/pre-t-judge-r13-doc-map",
