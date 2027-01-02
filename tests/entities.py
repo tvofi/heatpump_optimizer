@@ -24736,9 +24736,10 @@ R.check(
 )
 # The package root no longer exposes a PEP 562 __getattr__ facade or _lazy
 # helper (#4674). The #588 probe must still execute an import_module whose
-# caller frame carries __init__.py's filename, of a module that is not loaded:
-# up to 2026.12 Home Assistant's detector ignores a name that is a sys.modules
-# key as written, from 2027.1 also a relative name whose absolute form is one.
+# caller frame carries __init__.py's filename, of a module that is not loaded.
+# Up to 2026.12 Home Assistant's detector ignores a name that is a sys.modules
+# key as written. From 2027.1 it also ignores a relative name whose absolute
+# form is one.
 import importlib as _probe_importlib  # noqa: E402
 
 _probe_calls: list[tuple[str, str | None, str]] = []
