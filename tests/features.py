@@ -82933,7 +82933,7 @@ _wrr_tr_missing = []
 for _wrr_name in ("strings.json", "translations/en.json", "translations/sv.json"):
     _wrr_doc = _fi_json.loads((_wrr_tr_root / _wrr_name).read_text(encoding="utf-8"))
     _wrr_opts = _wrr_doc["selector"]["space_setpoint_unit"]["options"]
-    _wrr_ind = _wrr_doc["options"]["step"]["entities"]["sections"]["indoor"]
+    _wrr_ind = _wrr_doc["options"]["step"]["entities"]["sections"]["space_setpoint"]
     _wrr_tr_missing += [f"{_wrr_name}:unit:{u}" for u in _RT_UNITS if not _wrr_opts.get(u)]
     _wrr_tr_missing += [
         f"{_wrr_name}:{part}:{key}"
