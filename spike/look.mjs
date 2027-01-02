@@ -135,12 +135,18 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
   const whole = (t) => t.every((x, i) => !i || x - t[i - 1] === 900000);
   const first = line();
   // Rule 3: older.through is through - 30 min while the clock is at through + 2 min
-  // (clock quarter = through), so those two unsettled quarters stay empty before the plan.
-  const firstRule3Gap = !whole(first) && !first.some((x) => x >= through - 1800000 && x < through);
+  // (clock quarter = through), so those two unsettled quarters stay empty before the plan
+  // with explicit null spacer rows breaking every series across the gap and "not known yet" on hover.
+  const firstGapBroken = ["price", "dhw_slots", "space_slots", "outdoor", "dhw_temp", "house_temp"].every(
+    (k) => (c._series.find((x) => x.key === k) || { lines: [] }).lines.length >= 2
+  );
+  const gapHover = plain(hover(c, through - 900000));
+  const firstRule3Gap = !whole(first) && !first.some((x) => x >= through - 1800000 && x < through) &&
+    firstGapBroken && c.histSource.modeAt(through - 900000) === "not known yet" && gapHover.includes("not known yet");
   answers[todayIs] = full; box.ctx.Date = rig.frozenDateClass(Date, now);
   c.hass = { ...c._hass, states: rig.planStates(plan) };
   for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 20));
-  ok("a new plan asks again for today, once, leaving rule 3 gap before and none after", firstRule3Gap && whole(line()) && asked.join() === "today,today", `${asked.join()}; ${line().length} steps`);
+  ok("a new plan asks again for today, once, leaving rule 3 gap before and none after", firstRule3Gap && whole(line()) && asked.join() === "today,today", `${asked.join()}; ${line().length} steps; broken=${firstGapBroken}; hover=${gapHover}`);
 }
 {
   const { c } = make(); c._onCardClick({});

@@ -28,7 +28,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 270.13,
@@ -62,7 +62,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -79,7 +79,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -181,7 +181,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.41,
@@ -215,7 +215,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -232,7 +232,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -279,7 +279,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -336,7 +336,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 270.13,
@@ -370,7 +370,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -387,7 +387,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -489,7 +489,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.41,
@@ -523,7 +523,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -540,7 +540,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -587,7 +587,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -644,7 +644,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -678,7 +678,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -695,7 +695,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -798,7 +798,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -832,7 +832,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -849,7 +849,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -896,7 +896,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -954,7 +954,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -988,7 +988,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -1005,7 +1005,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -1108,7 +1108,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -1142,7 +1142,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -1159,7 +1159,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -1206,7 +1206,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -1264,7 +1264,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 283.73,
@@ -1298,7 +1298,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 283.73,
@@ -1315,7 +1315,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 335.73,
@@ -1443,7 +1443,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 286,
@@ -1477,7 +1477,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 286,
@@ -1494,7 +1494,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 338,
@@ -1531,7 +1531,7 @@
       "notes": [
         {
           "cls": "hist-note.day-save-note",
-          "text": "Die Datei zeigt, wann die Wärmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
+          "text": "Die Datei zeigt, wann die W\u00e4rmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
           "w": 321.59,
           "h": 246.8,
           "right": 340.8,
@@ -1567,7 +1567,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -1624,7 +1624,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 283.73,
@@ -1658,7 +1658,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 283.73,
@@ -1675,7 +1675,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 335.73,
@@ -1803,7 +1803,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 286,
@@ -1837,7 +1837,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 286,
@@ -1854,7 +1854,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 19.2,
           "y": 338,
@@ -1891,7 +1891,7 @@
       "notes": [
         {
           "cls": "hist-note.day-save-note",
-          "text": "Die Datei zeigt, wann die Wärmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
+          "text": "Die Datei zeigt, wann die W\u00e4rmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
           "w": 321.59,
           "h": 246.8,
           "right": 340.8,
@@ -1927,7 +1927,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -1984,7 +1984,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 236.19,
@@ -2018,7 +2018,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 236.19,
@@ -2035,7 +2035,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 249.41,
@@ -2164,7 +2164,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.69,
@@ -2198,7 +2198,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.69,
@@ -2215,7 +2215,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 241.91,
@@ -2252,7 +2252,7 @@
       "notes": [
         {
           "cls": "hist-note.day-save-note",
-          "text": "Die Datei zeigt, wann die Wärmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
+          "text": "Die Datei zeigt, wann die W\u00e4rmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
           "w": 928,
           "h": 216.8,
           "right": 964,
@@ -2288,7 +2288,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -2346,7 +2346,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 236.19,
@@ -2380,7 +2380,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 236.19,
@@ -2397,7 +2397,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 19.6 kWhHot water 0.1 kWh29.92 SEKran for 2 h 48 min",
+          "text": "Heating 19.6\u00a0kWhHot water 0.1\u00a0kWh29.92\u00a0SEKran for 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 249.41,
@@ -2526,7 +2526,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.69,
@@ -2560,7 +2560,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.69,
@@ -2577,7 +2577,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 19,6 kWhWarmwasser 0,1 kWh29,92 SEKlief 2 h 48 min",
+          "text": "Heizung 19,6\u00a0kWhWarmwasser 0,1\u00a0kWh29,92\u00a0SEKlief 2 h 48 min",
           "disabled": false,
           "x": 302,
           "y": 241.91,
@@ -2614,7 +2614,7 @@
       "notes": [
         {
           "cls": "hist-note.day-save-note",
-          "text": "Die Datei zeigt, wann die Wärmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
+          "text": "Die Datei zeigt, wann die W\u00e4rmepumpe lief und wann Warmwasser genutzt wurde, und kann daher verraten, wann jemand zu Hause war. Lies sie, bevor du sie teilst.\n      {\n  \"day\": \"202",
           "w": 928,
           "h": 216.8,
           "right": 964,
@@ -2650,7 +2650,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -2708,7 +2708,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 271.36,
@@ -2742,7 +2742,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 271.36,
@@ -2759,7 +2759,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 7.9 kWhHot water <0.1 kWh12.15 SEKran for 1 h 10 minrecorded for 10 h of 24 h",
+          "text": "Heating 7.9\u00a0kWhHot water <0.1\u00a0kWh12.15\u00a0SEKran for 1 h 10 minrecorded for 10\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -2861,7 +2861,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -2895,7 +2895,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -2912,7 +2912,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 7,9 kWhWarmwasser <0,1 kWh12,15 SEKlief 1 h 10 minaufgezeichnet 10 h von 24 h",
+          "text": "Heizung 7,9\u00a0kWhWarmwasser <0,1\u00a0kWh12,15\u00a0SEKlief 1 h 10 minaufgezeichnet 10\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -2959,7 +2959,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -3016,7 +3016,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 271.36,
@@ -3050,7 +3050,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 271.36,
@@ -3067,7 +3067,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 7.9 kWhHot water <0.1 kWh12.15 SEKran for 1 h 10 minrecorded for 10 h of 24 h",
+          "text": "Heating 7.9\u00a0kWhHot water <0.1\u00a0kWh12.15\u00a0SEKran for 1 h 10 minrecorded for 10\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -3169,7 +3169,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -3203,7 +3203,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -3220,7 +3220,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 7,9 kWhWarmwasser <0,1 kWh12,15 SEKlief 1 h 10 minaufgezeichnet 10 h von 24 h",
+          "text": "Heizung 7,9\u00a0kWhWarmwasser <0,1\u00a0kWh12,15\u00a0SEKlief 1 h 10 minaufgezeichnet 10\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -3267,7 +3267,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -3324,7 +3324,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -3358,7 +3358,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -3375,7 +3375,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 7.9 kWhHot water <0.1 kWh12.15 SEKran for 1 h 10 minrecorded for 10 h of 24 h",
+          "text": "Heating 7.9\u00a0kWhHot water <0.1\u00a0kWh12.15\u00a0SEKran for 1 h 10 minrecorded for 10\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -3478,7 +3478,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -3512,7 +3512,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -3529,7 +3529,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 7,9 kWhWarmwasser <0,1 kWh12,15 SEKlief 1 h 10 minaufgezeichnet 10 h von 24 h",
+          "text": "Heizung 7,9\u00a0kWhWarmwasser <0,1\u00a0kWh12,15\u00a0SEKlief 1 h 10 minaufgezeichnet 10\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -3576,7 +3576,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -3634,7 +3634,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -3668,7 +3668,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -3685,7 +3685,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 7.9 kWhHot water <0.1 kWh12.15 SEKran for 1 h 10 minrecorded for 10 h of 24 h",
+          "text": "Heating 7.9\u00a0kWhHot water <0.1\u00a0kWh12.15\u00a0SEKran for 1 h 10 minrecorded for 10\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -3788,7 +3788,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -3822,7 +3822,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -3839,7 +3839,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 7,9 kWhWarmwasser <0,1 kWh12,15 SEKlief 1 h 10 minaufgezeichnet 10 h von 24 h",
+          "text": "Heizung 7,9\u00a0kWhWarmwasser <0,1\u00a0kWh12,15\u00a0SEKlief 1 h 10 minaufgezeichnet 10\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -3886,7 +3886,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -3944,7 +3944,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 271.36,
@@ -3978,7 +3978,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 271.36,
@@ -3995,7 +3995,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.7 kWhHot water 0.1 kWh24.25 SEKran for 2 h 27 minrecorded for 20.75 h of 24 h",
+          "text": "Heating 15.7\u00a0kWhHot water 0.1\u00a0kWh24.25\u00a0SEKran for 2 h 27 minrecorded for 20.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -4097,7 +4097,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -4131,7 +4131,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -4148,7 +4148,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,7 kWhWarmwasser 0,1 kWh24,25 SEKlief 2 h 27 minaufgezeichnet 20,75 h von 24 h",
+          "text": "Heizung 15,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,25\u00a0SEKlief 2 h 27 minaufgezeichnet 20,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -4195,7 +4195,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -4252,7 +4252,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 271.36,
@@ -4286,7 +4286,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 271.36,
@@ -4303,7 +4303,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.7 kWhHot water 0.1 kWh24.25 SEKran for 2 h 27 minrecorded for 20.75 h of 24 h",
+          "text": "Heating 15.7\u00a0kWhHot water 0.1\u00a0kWh24.25\u00a0SEKran for 2 h 27 minrecorded for 20.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -4405,7 +4405,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -4439,7 +4439,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -4456,7 +4456,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,7 kWhWarmwasser 0,1 kWh24,25 SEKlief 2 h 27 minaufgezeichnet 20,75 h von 24 h",
+          "text": "Heizung 15,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,25\u00a0SEKlief 2 h 27 minaufgezeichnet 20,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -4503,7 +4503,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -4560,7 +4560,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -4594,7 +4594,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -4611,7 +4611,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.7 kWhHot water 0.1 kWh24.25 SEKran for 2 h 27 minrecorded for 20.75 h of 24 h",
+          "text": "Heating 15.7\u00a0kWhHot water 0.1\u00a0kWh24.25\u00a0SEKran for 2 h 27 minrecorded for 20.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -4714,7 +4714,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -4748,7 +4748,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -4765,7 +4765,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,7 kWhWarmwasser 0,1 kWh24,25 SEKlief 2 h 27 minaufgezeichnet 20,75 h von 24 h",
+          "text": "Heizung 15,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,25\u00a0SEKlief 2 h 27 minaufgezeichnet 20,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -4812,7 +4812,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -4870,7 +4870,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -4904,7 +4904,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -4921,7 +4921,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.7 kWhHot water 0.1 kWh24.25 SEKran for 2 h 27 minrecorded for 20.75 h of 24 h",
+          "text": "Heating 15.7\u00a0kWhHot water 0.1\u00a0kWh24.25\u00a0SEKran for 2 h 27 minrecorded for 20.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -5024,7 +5024,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -5058,7 +5058,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -5075,7 +5075,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,7 kWhWarmwasser 0,1 kWh24,25 SEKlief 2 h 27 minaufgezeichnet 20,75 h von 24 h",
+          "text": "Heizung 15,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,25\u00a0SEKlief 2 h 27 minaufgezeichnet 20,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -5122,7 +5122,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -5180,7 +5180,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 228.59,
@@ -5214,7 +5214,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 228.59,
@@ -5291,7 +5291,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 228.59,
@@ -5325,7 +5325,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 228.59,
@@ -5402,7 +5402,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 228.59,
@@ -5436,7 +5436,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 228.59,
@@ -5513,7 +5513,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 228.59,
@@ -5547,7 +5547,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 228.59,
@@ -5624,7 +5624,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 128.05,
           "y": 182,
@@ -5658,7 +5658,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 342.05,
           "y": 182,
@@ -5735,7 +5735,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 128.05,
           "y": 182,
@@ -5769,7 +5769,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 342.05,
           "y": 182,
@@ -5846,7 +5846,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 128.05,
           "y": 182,
@@ -5880,7 +5880,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 342.05,
           "y": 182,
@@ -5957,7 +5957,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 128.05,
           "y": 182,
@@ -5991,7 +5991,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 342.05,
           "y": 182,
@@ -6068,7 +6068,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 270.13,
@@ -6085,7 +6085,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, March 28 (23 h)",
+          "text": "Sunday, March 28 (23\u00a0h)",
           "disabled": false,
           "x": 71.2,
           "y": 284.13,
@@ -6102,7 +6102,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -6119,7 +6119,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.6 kWhHot water 0.1 kWh25.14 SEKran for 2 h 41 min",
+          "text": "Heating 18.6\u00a0kWhHot water 0.1\u00a0kWh25.14\u00a0SEKran for 2 h 41 min",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -6220,7 +6220,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.41,
@@ -6237,7 +6237,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 28. März (23 h)",
+          "text": "Sonntag, 28. M\u00e4rz (23\u00a0h)",
           "disabled": false,
           "x": 71.2,
           "y": 286.41,
@@ -6254,7 +6254,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 234.08,
           "y": 272.41,
@@ -6271,7 +6271,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,6 kWhWarmwasser 0,1 kWh25,14 SEKlief 2 h 41 min",
+          "text": "Heizung 18,6\u00a0kWhWarmwasser 0,1\u00a0kWh25,14\u00a0SEKlief 2 h 41 min",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -6318,7 +6318,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -6374,7 +6374,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 270.13,
@@ -6391,7 +6391,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, March 28 (23 h)",
+          "text": "Sunday, March 28 (23\u00a0h)",
           "disabled": false,
           "x": 71.2,
           "y": 284.13,
@@ -6408,7 +6408,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -6425,7 +6425,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.6 kWhHot water 0.1 kWh25.14 SEKran for 2 h 41 min",
+          "text": "Heating 18.6\u00a0kWhHot water 0.1\u00a0kWh25.14\u00a0SEKran for 2 h 41 min",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -6526,7 +6526,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.41,
@@ -6543,7 +6543,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 28. März (23 h)",
+          "text": "Sonntag, 28. M\u00e4rz (23\u00a0h)",
           "disabled": false,
           "x": 71.2,
           "y": 286.41,
@@ -6560,7 +6560,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 234.08,
           "y": 272.41,
@@ -6577,7 +6577,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,6 kWhWarmwasser 0,1 kWh25,14 SEKlief 2 h 41 min",
+          "text": "Heizung 18,6\u00a0kWhWarmwasser 0,1\u00a0kWh25,14\u00a0SEKlief 2 h 41 min",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -6624,7 +6624,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -6680,7 +6680,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -6697,7 +6697,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, March 28 (23 h)",
+          "text": "Sunday, March 28 (23\u00a0h)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -6714,7 +6714,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -6731,7 +6731,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.6 kWhHot water 0.1 kWh25.14 SEKran for 2 h 41 min",
+          "text": "Heating 18.6\u00a0kWhHot water 0.1\u00a0kWh25.14\u00a0SEKran for 2 h 41 min",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -6833,7 +6833,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -6850,7 +6850,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 28. März (23 h)",
+          "text": "Sonntag, 28. M\u00e4rz (23\u00a0h)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -6867,7 +6867,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250.88,
           "y": 228.59,
@@ -6884,7 +6884,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,6 kWhWarmwasser 0,1 kWh25,14 SEKlief 2 h 41 min",
+          "text": "Heizung 18,6\u00a0kWhWarmwasser 0,1\u00a0kWh25,14\u00a0SEKlief 2 h 41 min",
           "disabled": false,
           "x": 302.88,
           "y": 241.81,
@@ -6931,7 +6931,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -6988,7 +6988,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -7005,7 +7005,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, March 28 (23 h)",
+          "text": "Sunday, March 28 (23\u00a0h)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -7022,7 +7022,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -7039,7 +7039,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.6 kWhHot water 0.1 kWh25.14 SEKran for 2 h 41 min",
+          "text": "Heating 18.6\u00a0kWhHot water 0.1\u00a0kWh25.14\u00a0SEKran for 2 h 41 min",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -7141,7 +7141,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -7158,7 +7158,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 28. März (23 h)",
+          "text": "Sonntag, 28. M\u00e4rz (23\u00a0h)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -7175,7 +7175,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250.88,
           "y": 228.59,
@@ -7192,7 +7192,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,6 kWhWarmwasser 0,1 kWh25,14 SEKlief 2 h 41 min",
+          "text": "Heizung 18,6\u00a0kWhWarmwasser 0,1\u00a0kWh25,14\u00a0SEKlief 2 h 41 min",
           "disabled": false,
           "x": 302.88,
           "y": 241.81,
@@ -7239,7 +7239,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -7296,7 +7296,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 271.95,
@@ -7313,7 +7313,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, October 25 (25 h, 02:00 AM twice)",
+          "text": "Sunday, October 25 (25\u00a0h, 02:00 AM twice)",
           "disabled": false,
           "x": 71.2,
           "y": 285.95,
@@ -7330,7 +7330,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 19.2,
           "y": 323.95,
@@ -7347,7 +7347,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 21.5 kWhHot water 0.1 kWh32.43 SEKran for 2 h 55 min",
+          "text": "Heating 21.5\u00a0kWhHot water 0.1\u00a0kWh32.43\u00a0SEKran for 2 h 55 min",
           "disabled": false,
           "x": 71.2,
           "y": 327.41,
@@ -7448,7 +7448,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.45,
@@ -7465,7 +7465,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 25. Oktober (25 h, 02:00 zweimal)",
+          "text": "Sonntag, 25. Oktober (25\u00a0h, 02:00 zweimal)",
           "disabled": false,
           "x": 19.2,
           "y": 325.45,
@@ -7482,7 +7482,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 19.2,
           "y": 349.45,
@@ -7499,7 +7499,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 21,5 kWhWarmwasser 0,1 kWh32,43 SEKlief 2 h 55 min",
+          "text": "Heizung 21,5\u00a0kWhWarmwasser 0,1\u00a0kWh32,43\u00a0SEKlief 2 h 55 min",
           "disabled": false,
           "x": 71.2,
           "y": 352.91,
@@ -7546,7 +7546,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -7603,7 +7603,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 271.95,
@@ -7620,7 +7620,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, October 25 (25 h, 02:00 AM twice)",
+          "text": "Sunday, October 25 (25\u00a0h, 02:00 AM twice)",
           "disabled": false,
           "x": 71.2,
           "y": 285.95,
@@ -7637,7 +7637,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 19.2,
           "y": 323.95,
@@ -7654,7 +7654,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 21.5 kWhHot water 0.1 kWh32.43 SEKran for 2 h 55 min",
+          "text": "Heating 21.5\u00a0kWhHot water 0.1\u00a0kWh32.43\u00a0SEKran for 2 h 55 min",
           "disabled": false,
           "x": 71.2,
           "y": 327.41,
@@ -7755,7 +7755,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.45,
@@ -7772,7 +7772,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 25. Oktober (25 h, 02:00 zweimal)",
+          "text": "Sonntag, 25. Oktober (25\u00a0h, 02:00 zweimal)",
           "disabled": false,
           "x": 19.2,
           "y": 325.45,
@@ -7789,7 +7789,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 19.2,
           "y": 349.45,
@@ -7806,7 +7806,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 21,5 kWhWarmwasser 0,1 kWh32,43 SEKlief 2 h 55 min",
+          "text": "Heizung 21,5\u00a0kWhWarmwasser 0,1\u00a0kWh32,43\u00a0SEKlief 2 h 55 min",
           "disabled": false,
           "x": 71.2,
           "y": 352.91,
@@ -7853,7 +7853,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -7910,7 +7910,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -7927,7 +7927,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, October 25 (25 h, 02:00 AM twice)",
+          "text": "Sunday, October 25 (25\u00a0h, 02:00 AM twice)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -7944,7 +7944,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 362.67,
           "y": 228.59,
@@ -7961,7 +7961,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 21.5 kWhHot water 0.1 kWh32.43 SEKran for 2 h 55 min",
+          "text": "Heating 21.5\u00a0kWhHot water 0.1\u00a0kWh32.43\u00a0SEKran for 2 h 55 min",
           "disabled": false,
           "x": 414.67,
           "y": 241.81,
@@ -8064,7 +8064,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -8081,7 +8081,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 25. Oktober (25 h, 02:00 zweimal)",
+          "text": "Sonntag, 25. Oktober (25\u00a0h, 02:00 zweimal)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -8098,7 +8098,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 366.83,
           "y": 228.59,
@@ -8115,7 +8115,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 21,5 kWhWarmwasser 0,1 kWh32,43 SEKlief 2 h 55 min",
+          "text": "Heizung 21,5\u00a0kWhWarmwasser 0,1\u00a0kWh32,43\u00a0SEKlief 2 h 55 min",
           "disabled": false,
           "x": 418.83,
           "y": 232.05,
@@ -8162,7 +8162,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -8172,7 +8172,7 @@
       "actionedBands": 30,
       "xTickLabels": [
         "00:00",
-        "02:00 (2.)",
+        "02:00\u00a0(2.)",
         "05:00",
         "08:00",
         "11:00",
@@ -8220,7 +8220,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -8237,7 +8237,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sunday, October 25 (25 h, 02:00 AM twice)",
+          "text": "Sunday, October 25 (25\u00a0h, 02:00 AM twice)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -8254,7 +8254,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 362.67,
           "y": 228.59,
@@ -8271,7 +8271,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 21.5 kWhHot water 0.1 kWh32.43 SEKran for 2 h 55 min",
+          "text": "Heating 21.5\u00a0kWhHot water 0.1\u00a0kWh32.43\u00a0SEKran for 2 h 55 min",
           "disabled": false,
           "x": 414.67,
           "y": 241.81,
@@ -8374,7 +8374,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -8391,7 +8391,7 @@
         {
           "cls": "day-name",
           "tag": "span",
-          "text": "Sonntag, 25. Oktober (25 h, 02:00 zweimal)",
+          "text": "Sonntag, 25. Oktober (25\u00a0h, 02:00 zweimal)",
           "disabled": false,
           "x": 88,
           "y": 242.59,
@@ -8408,7 +8408,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 366.83,
           "y": 228.59,
@@ -8425,7 +8425,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 21,5 kWhWarmwasser 0,1 kWh32,43 SEKlief 2 h 55 min",
+          "text": "Heizung 21,5\u00a0kWhWarmwasser 0,1\u00a0kWh32,43\u00a0SEKlief 2 h 55 min",
           "disabled": false,
           "x": 418.83,
           "y": 232.05,
@@ -8472,7 +8472,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -8482,7 +8482,7 @@
       "actionedBands": 30,
       "xTickLabels": [
         "00:00",
-        "02:00 (2.)",
+        "02:00\u00a0(2.)",
         "05:00",
         "08:00",
         "11:00",
@@ -8530,7 +8530,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 321.14,
@@ -8564,7 +8564,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 267.02,
           "y": 321.14,
@@ -8581,7 +8581,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 11.7 kWhHot water 0.1 kWh17.31 SEKran for 1 h 38 minrecorded for 12.75 h of 24 h",
+          "text": "Heating 11.7\u00a0kWhHot water 0.1\u00a0kWh17.31\u00a0SEKran for 1 h 38 minrecorded for 12.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 373.14,
@@ -8680,7 +8680,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 338.78,
@@ -8714,7 +8714,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 275.31,
           "y": 338.78,
@@ -8731,7 +8731,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 11,7 kWhWarmwasser 0,1 kWh17,31 SEKlief 1 h 38 minaufgezeichnet 12,75 h von 24 h",
+          "text": "Heizung 11,7\u00a0kWhWarmwasser 0,1\u00a0kWh17,31\u00a0SEKlief 1 h 38 minaufgezeichnet 12,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 390.78,
@@ -8778,15 +8778,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 17,
@@ -8830,7 +8830,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 321.14,
@@ -8864,7 +8864,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 267.02,
           "y": 321.14,
@@ -8881,7 +8881,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 11.7 kWhHot water 0.1 kWh17.31 SEKran for 1 h 38 minrecorded for 12.75 h of 24 h",
+          "text": "Heating 11.7\u00a0kWhHot water 0.1\u00a0kWh17.31\u00a0SEKran for 1 h 38 minrecorded for 12.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 373.14,
@@ -8980,7 +8980,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 338.78,
@@ -9014,7 +9014,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 275.31,
           "y": 338.78,
@@ -9031,7 +9031,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 11,7 kWhWarmwasser 0,1 kWh17,31 SEKlief 1 h 38 minaufgezeichnet 12,75 h von 24 h",
+          "text": "Heizung 11,7\u00a0kWhWarmwasser 0,1\u00a0kWh17,31\u00a0SEKlief 1 h 38 minaufgezeichnet 12,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 390.78,
@@ -9078,15 +9078,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 17,
@@ -9130,7 +9130,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 258.19,
@@ -9164,7 +9164,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 283.81,
           "y": 258.19,
@@ -9181,7 +9181,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 11.7 kWhHot water 0.1 kWh17.31 SEKran for 1 h 38 minrecorded for 12.75 h of 24 h",
+          "text": "Heating 11.7\u00a0kWhHot water 0.1\u00a0kWh17.31\u00a0SEKran for 1 h 38 minrecorded for 12.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 335.81,
           "y": 261.64,
@@ -9288,7 +9288,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 300.44,
@@ -9322,7 +9322,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 292.11,
           "y": 300.44,
@@ -9339,7 +9339,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 11,7 kWhWarmwasser 0,1 kWh17,31 SEKlief 1 h 38 minaufgezeichnet 12,75 h von 24 h",
+          "text": "Heizung 11,7\u00a0kWhWarmwasser 0,1\u00a0kWh17,31\u00a0SEKlief 1 h 38 minaufgezeichnet 12,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 344.11,
           "y": 303.89,
@@ -9386,15 +9386,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 17,
@@ -9448,7 +9448,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 258.19,
@@ -9482,7 +9482,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 283.81,
           "y": 258.19,
@@ -9499,7 +9499,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 11.7 kWhHot water 0.1 kWh17.31 SEKran for 1 h 38 minrecorded for 12.75 h of 24 h",
+          "text": "Heating 11.7\u00a0kWhHot water 0.1\u00a0kWh17.31\u00a0SEKran for 1 h 38 minrecorded for 12.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 335.81,
           "y": 261.64,
@@ -9606,7 +9606,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 300.44,
@@ -9640,7 +9640,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 292.11,
           "y": 300.44,
@@ -9657,7 +9657,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 11,7 kWhWarmwasser 0,1 kWh17,31 SEKlief 1 h 38 minaufgezeichnet 12,75 h von 24 h",
+          "text": "Heizung 11,7\u00a0kWhWarmwasser 0,1\u00a0kWh17,31\u00a0SEKlief 1 h 38 minaufgezeichnet 12,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 344.11,
           "y": 303.89,
@@ -9704,15 +9704,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 17,
@@ -9766,7 +9766,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.34,
@@ -9800,7 +9800,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 233.2,
           "y": 273.34,
@@ -9894,7 +9894,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 289.53,
@@ -9928,7 +9928,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 233.2,
           "y": 289.53,
@@ -9970,15 +9970,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 0,
       "actionedBands": 0,
@@ -10022,7 +10022,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.34,
@@ -10056,7 +10056,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 233.2,
           "y": 273.34,
@@ -10150,7 +10150,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 289.53,
@@ -10184,7 +10184,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 233.2,
           "y": 289.53,
@@ -10226,15 +10226,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 0,
       "actionedBands": 0,
@@ -10278,7 +10278,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 207.47,
@@ -10312,7 +10312,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 250,
           "y": 207.47,
@@ -10415,7 +10415,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 246.97,
@@ -10449,7 +10449,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 250,
           "y": 246.97,
@@ -10491,15 +10491,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 0,
       "actionedBands": 0,
@@ -10556,7 +10556,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 207.47,
@@ -10590,7 +10590,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 250,
           "y": 207.47,
@@ -10693,7 +10693,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 246.97,
@@ -10727,7 +10727,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": true,
           "x": 250,
           "y": 246.97,
@@ -10769,15 +10769,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 0,
       "actionedBands": 0,
@@ -10834,7 +10834,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 318.73,
@@ -10868,7 +10868,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 267.02,
           "y": 318.73,
@@ -10962,7 +10962,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 335.83,
@@ -10996,7 +10996,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 275.31,
           "y": 335.83,
@@ -11038,15 +11038,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 0,
@@ -11090,7 +11090,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 318.73,
@@ -11124,7 +11124,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 267.02,
           "y": 318.73,
@@ -11218,7 +11218,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 335.83,
@@ -11252,7 +11252,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 275.31,
           "y": 335.83,
@@ -11294,15 +11294,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 0,
@@ -11346,7 +11346,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 260.69,
@@ -11380,7 +11380,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 283.81,
           "y": 260.69,
@@ -11482,7 +11482,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 302.44,
@@ -11516,7 +11516,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 292.11,
           "y": 302.44,
@@ -11558,15 +11558,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 0,
@@ -11620,7 +11620,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 260.69,
@@ -11654,7 +11654,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 283.81,
           "y": 260.69,
@@ -11756,7 +11756,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 302.44,
@@ -11790,7 +11790,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 292.11,
           "y": 302.44,
@@ -11832,15 +11832,15 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung",
-        "Wärmepreis, Heizung",
-        "Wärmepreis, Warmwasser"
+        "W\u00e4rmepreis, Heizung",
+        "W\u00e4rmepreis, Warmwasser"
       ],
       "legendNotes": [
-        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt."
+        "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft gr\u00f6\u00dfer wird. Fehlt, bis genug Verlauf vorliegt."
       ],
       "laneMoreCount": 2,
       "actionedBands": 0,
@@ -11894,7 +11894,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 270.13,
@@ -11928,7 +11928,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -11945,7 +11945,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -12047,7 +12047,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -12081,7 +12081,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -12098,7 +12098,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -12145,7 +12145,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -12202,7 +12202,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 270.13,
@@ -12236,7 +12236,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -12253,7 +12253,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -12355,7 +12355,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -12389,7 +12389,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -12406,7 +12406,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -12453,7 +12453,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -12510,7 +12510,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -12544,7 +12544,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -12561,7 +12561,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -12664,7 +12664,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -12698,7 +12698,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -12715,7 +12715,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -12762,7 +12762,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -12820,7 +12820,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -12854,7 +12854,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -12871,7 +12871,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -12974,7 +12974,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -13008,7 +13008,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -13025,7 +13025,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -13072,7 +13072,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -13130,7 +13130,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.08,
@@ -13164,7 +13164,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 235.89,
           "y": 272.08,
@@ -13181,7 +13181,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.08,
@@ -13283,7 +13283,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.13,
@@ -13317,7 +13317,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 273.13,
@@ -13334,7 +13334,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 325.13,
@@ -13381,7 +13381,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -13438,7 +13438,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.08,
@@ -13472,7 +13472,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 235.89,
           "y": 272.08,
@@ -13489,7 +13489,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.08,
@@ -13591,7 +13591,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.13,
@@ -13625,7 +13625,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 273.13,
@@ -13642,7 +13642,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 325.13,
@@ -13689,7 +13689,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -13746,7 +13746,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -13780,7 +13780,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 252.69,
           "y": 228.59,
@@ -13797,7 +13797,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 304.69,
           "y": 232.05,
@@ -13900,7 +13900,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -13934,7 +13934,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -13951,7 +13951,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -13998,7 +13998,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -14056,7 +14056,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -14090,7 +14090,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 252.69,
           "y": 228.59,
@@ -14107,7 +14107,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 304.69,
           "y": 232.05,
@@ -14210,7 +14210,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -14244,7 +14244,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -14261,7 +14261,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -14308,7 +14308,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -14366,7 +14366,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.08,
@@ -14400,7 +14400,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.08,
@@ -14417,7 +14417,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minmeasured for 12 h of 23.75 hrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minmeasured for 12\u00a0h of 23.75\u00a0hrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.08,
@@ -14519,7 +14519,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 273.13,
@@ -14553,7 +14553,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 273.13,
@@ -14570,7 +14570,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 mingemessen 12 h von 23,75 haufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 mingemessen 12\u00a0h von 23,75\u00a0haufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 325.13,
@@ -14617,7 +14617,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -14674,7 +14674,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.08,
@@ -14708,7 +14708,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.08,
@@ -14725,7 +14725,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minmeasured for 12 h of 23.75 hrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minmeasured for 12\u00a0h of 23.75\u00a0hrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.08,
@@ -14827,7 +14827,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 273.13,
@@ -14861,7 +14861,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 273.13,
@@ -14878,7 +14878,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 mingemessen 12 h von 23,75 haufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 mingemessen 12\u00a0h von 23,75\u00a0haufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 325.13,
@@ -14925,7 +14925,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -14982,7 +14982,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -15016,7 +15016,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -15033,7 +15033,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minmeasured for 12 h of 23.75 hrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minmeasured for 12\u00a0h of 23.75\u00a0hrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -15136,7 +15136,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -15170,7 +15170,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -15187,7 +15187,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 mingemessen 12 h von 23,75 haufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 mingemessen 12\u00a0h von 23,75\u00a0haufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -15234,7 +15234,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -15292,7 +15292,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -15326,7 +15326,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -15343,7 +15343,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minmeasured for 12 h of 23.75 hrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minmeasured for 12\u00a0h of 23.75\u00a0hrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -15446,7 +15446,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -15480,7 +15480,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -15497,7 +15497,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 mingemessen 12 h von 23,75 haufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 mingemessen 12\u00a0h von 23,75\u00a0haufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -15544,7 +15544,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -15602,7 +15602,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 270.13,
@@ -15636,7 +15636,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -15653,7 +15653,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -15756,7 +15756,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -15790,7 +15790,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -15807,7 +15807,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -15854,7 +15854,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -15912,7 +15912,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 270.13,
@@ -15946,7 +15946,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 270.13,
@@ -15963,7 +15963,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 322.13,
@@ -16066,7 +16066,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -16100,7 +16100,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -16117,7 +16117,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -16164,7 +16164,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -16222,7 +16222,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -16256,7 +16256,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -16273,7 +16273,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -16376,7 +16376,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -16410,7 +16410,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -16427,7 +16427,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -16474,7 +16474,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -16532,7 +16532,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -16566,7 +16566,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -16583,7 +16583,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 15.1 kWh22.23 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 15.1\u00a0kWh22.23\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -16686,7 +16686,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -16720,7 +16720,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -16737,7 +16737,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 15,1 kWh22,23 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 15,1\u00a0kWh22,23\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 241.81,
@@ -16784,7 +16784,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -16842,7 +16842,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 271.36,
@@ -16876,7 +16876,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 271.36,
@@ -16893,7 +16893,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -16995,7 +16995,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -17029,7 +17029,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -17046,7 +17046,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -17093,7 +17093,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -17150,7 +17150,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 271.36,
@@ -17184,7 +17184,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 271.36,
@@ -17201,7 +17201,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -17303,7 +17303,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -17337,7 +17337,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -17354,7 +17354,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -17401,7 +17401,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -17458,7 +17458,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -17492,7 +17492,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -17509,7 +17509,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -17612,7 +17612,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -17646,7 +17646,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -17663,7 +17663,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -17710,7 +17710,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -17768,7 +17768,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -17802,7 +17802,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -17819,7 +17819,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh27.28 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh27.28\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -17922,7 +17922,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -17956,7 +17956,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -17973,7 +17973,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh27,28 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh27,28\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -18020,7 +18020,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -18078,7 +18078,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.08,
@@ -18112,7 +18112,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 235.89,
           "y": 272.08,
@@ -18129,7 +18129,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.08,
@@ -18231,7 +18231,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.13,
@@ -18265,7 +18265,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 273.13,
@@ -18282,7 +18282,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 325.13,
@@ -18329,7 +18329,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -18386,7 +18386,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.08,
@@ -18420,7 +18420,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 235.89,
           "y": 272.08,
@@ -18437,7 +18437,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.08,
@@ -18539,7 +18539,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 273.13,
@@ -18573,7 +18573,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 273.13,
@@ -18590,7 +18590,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 325.13,
@@ -18637,7 +18637,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -18694,7 +18694,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -18728,7 +18728,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 252.69,
           "y": 228.59,
@@ -18745,7 +18745,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 304.69,
           "y": 232.05,
@@ -18848,7 +18848,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -18882,7 +18882,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -18899,7 +18899,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -18946,7 +18946,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -19004,7 +19004,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -19038,7 +19038,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 252.69,
           "y": 228.59,
@@ -19055,7 +19055,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 16.0 kWhHot water 3.0 kWh25.16 SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75 h of 24 h",
+          "text": "Heating 16.0\u00a0kWhHot water 3.0\u00a0kWh25.16\u00a0SEKran for 2 h 48 minenergy asked for, not measuredrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 304.69,
           "y": 232.05,
@@ -19158,7 +19158,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -19192,7 +19192,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -19209,7 +19209,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 16,0 kWhWarmwasser 3,0 kWh25,16 SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 16,0\u00a0kWhWarmwasser 3,0\u00a0kWh25,16\u00a0SEKlief 2 h 48 minangeforderte Energie, nicht gemessenaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -19256,7 +19256,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -19314,7 +19314,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 271.36,
@@ -19348,7 +19348,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 235.89,
           "y": 271.36,
@@ -19365,7 +19365,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh24.57 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh24.57\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -19467,7 +19467,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.41,
@@ -19501,7 +19501,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -19518,7 +19518,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh24,57 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,57\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -19565,7 +19565,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -19622,7 +19622,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 271.36,
@@ -19656,7 +19656,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 235.89,
           "y": 271.36,
@@ -19673,7 +19673,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh24.57 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh24.57\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 323.36,
@@ -19775,7 +19775,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 19.2,
           "y": 272.41,
@@ -19809,7 +19809,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 233.2,
           "y": 272.41,
@@ -19826,7 +19826,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh24,57 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,57\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -19873,7 +19873,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -19930,7 +19930,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -19964,7 +19964,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 252.69,
           "y": 228.59,
@@ -19981,7 +19981,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh24.57 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh24.57\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 304.69,
           "y": 232.05,
@@ -20084,7 +20084,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -20118,7 +20118,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -20135,7 +20135,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh24,57 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,57\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -20182,7 +20182,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -20240,7 +20240,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -20274,7 +20274,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 252.69,
           "y": 228.59,
@@ -20291,7 +20291,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heating 18.7 kWhHot water 0.1 kWh24.57 SEKran for 2 h 48 minrecorded for 23.75 h of 24 h",
+          "text": "Heating 18.7\u00a0kWhHot water 0.1\u00a0kWh24.57\u00a0SEKran for 2 h 48 minrecorded for 23.75\u00a0h of 24\u00a0h",
           "disabled": false,
           "x": 304.69,
           "y": 232.05,
@@ -20394,7 +20394,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": false,
           "x": 36,
           "y": 228.59,
@@ -20428,7 +20428,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 250,
           "y": 228.59,
@@ -20445,7 +20445,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Heizung 18,7 kWhWarmwasser 0,1 kWh24,57 SEKlief 2 h 48 minaufgezeichnet 23,75 h von 24 h",
+          "text": "Heizung 18,7\u00a0kWhWarmwasser 0,1\u00a0kWh24,57\u00a0SEKlief 2 h 48 minaufgezeichnet 23,75\u00a0h von 24\u00a0h",
           "disabled": false,
           "x": 302,
           "y": 232.05,
@@ -20492,7 +20492,7 @@
         "Warmwasserbereitung",
         "Raumheizung",
         "Umgesetzte Leistung",
-        "Außentemperatur",
+        "Au\u00dfentemperatur",
         "Temperatur Warmwasserspeicher",
         "Haustemperatur",
         "Sonneneinstrahlung"
@@ -20550,7 +20550,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -20584,7 +20584,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 247.02,
           "y": 272.41,
@@ -20601,7 +20601,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Lämmitys 18,7 kWhKäyttövesi 0,1 kWh29,17 SEKkävi 2 h 48 mintallennettu 23,75 h / 24 h",
+          "text": "L\u00e4mmitys 18,7\u00a0kWhK\u00e4ytt\u00f6vesi 0,1\u00a0kWh29,17\u00a0SEKk\u00e4vi 2 h 48 mintallennettu 23,75\u00a0h / 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -20618,7 +20618,7 @@
         {
           "cls": "day-act.day-save",
           "tag": "button",
-          "text": "Tallenna tämä päivä",
+          "text": "Tallenna t\u00e4m\u00e4 p\u00e4iv\u00e4",
           "disabled": false,
           "x": 19.2,
           "y": 369.5,
@@ -20644,14 +20644,14 @@
         "overflows": true
       },
       "legendChips": [
-        "Sähkön hinta",
-        "Käyttöveden lämmitys",
-        "Tilojen lämmitys",
+        "S\u00e4hk\u00f6n hinta",
+        "K\u00e4ytt\u00f6veden l\u00e4mmitys",
+        "Tilojen l\u00e4mmitys",
         "Toteutettu teho",
-        "Ulkolämpötila",
-        "Käyttövesivaraajan lämpötila",
-        "Talon lämpötila",
-        "Auringon säteily"
+        "Ulkol\u00e4mp\u00f6tila",
+        "K\u00e4ytt\u00f6vesivaraajan l\u00e4mp\u00f6tila",
+        "Talon l\u00e4mp\u00f6tila",
+        "Auringon s\u00e4teily"
       ],
       "legendNotes": [],
       "laneMoreCount": 0,
@@ -20664,7 +20664,7 @@
         "16.00",
         "20.00",
         "00.00",
-        "−20"
+        "\u221220"
       ],
       "hasChart": true,
       "svgClippedTexts": [],
@@ -20705,7 +20705,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 19.2,
           "y": 272.41,
@@ -20739,7 +20739,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 247.02,
           "y": 272.41,
@@ -20756,7 +20756,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Lämmitys 18,7 kWhKäyttövesi 0,1 kWh29,17 SEKkävi 2 h 48 mintallennettu 23,75 h / 24 h",
+          "text": "L\u00e4mmitys 18,7\u00a0kWhK\u00e4ytt\u00f6vesi 0,1\u00a0kWh29,17\u00a0SEKk\u00e4vi 2 h 48 mintallennettu 23,75\u00a0h / 24\u00a0h",
           "disabled": false,
           "x": 19.2,
           "y": 324.41,
@@ -20773,7 +20773,7 @@
         {
           "cls": "day-act.day-save",
           "tag": "button",
-          "text": "Tallenna tämä päivä",
+          "text": "Tallenna t\u00e4m\u00e4 p\u00e4iv\u00e4",
           "disabled": false,
           "x": 19.2,
           "y": 369.5,
@@ -20799,14 +20799,14 @@
         "overflows": true
       },
       "legendChips": [
-        "Sähkön hinta",
-        "Käyttöveden lämmitys",
-        "Tilojen lämmitys",
+        "S\u00e4hk\u00f6n hinta",
+        "K\u00e4ytt\u00f6veden l\u00e4mmitys",
+        "Tilojen l\u00e4mmitys",
         "Toteutettu teho",
-        "Ulkolämpötila",
-        "Käyttövesivaraajan lämpötila",
-        "Talon lämpötila",
-        "Auringon säteily"
+        "Ulkol\u00e4mp\u00f6tila",
+        "K\u00e4ytt\u00f6vesivaraajan l\u00e4mp\u00f6tila",
+        "Talon l\u00e4mp\u00f6tila",
+        "Auringon s\u00e4teily"
       ],
       "legendNotes": [],
       "laneMoreCount": 0,
@@ -20819,7 +20819,7 @@
         "16.00",
         "20.00",
         "00.00",
-        "−20"
+        "\u221220"
       ],
       "hasChart": true,
       "svgClippedTexts": [],
@@ -20860,7 +20860,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -20894,7 +20894,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 263.81,
           "y": 228.59,
@@ -20911,7 +20911,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Lämmitys 18,7 kWhKäyttövesi 0,1 kWh29,17 SEKkävi 2 h 48 mintallennettu 23,75 h / 24 h",
+          "text": "L\u00e4mmitys 18,7\u00a0kWhK\u00e4ytt\u00f6vesi 0,1\u00a0kWh29,17\u00a0SEKk\u00e4vi 2 h 48 mintallennettu 23,75\u00a0h / 24\u00a0h",
           "disabled": false,
           "x": 315.81,
           "y": 232.05,
@@ -20928,7 +20928,7 @@
         {
           "cls": "day-act.day-save",
           "tag": "button",
-          "text": "Tallenna tämä päivä",
+          "text": "Tallenna t\u00e4m\u00e4 p\u00e4iv\u00e4",
           "disabled": false,
           "x": 821.47,
           "y": 228.59,
@@ -20954,14 +20954,14 @@
         "overflows": false
       },
       "legendChips": [
-        "Sähkön hinta",
-        "Käyttöveden lämmitys",
-        "Tilojen lämmitys",
+        "S\u00e4hk\u00f6n hinta",
+        "K\u00e4ytt\u00f6veden l\u00e4mmitys",
+        "Tilojen l\u00e4mmitys",
         "Toteutettu teho",
-        "Ulkolämpötila",
-        "Käyttövesivaraajan lämpötila",
-        "Talon lämpötila",
-        "Auringon säteily"
+        "Ulkol\u00e4mp\u00f6tila",
+        "K\u00e4ytt\u00f6vesivaraajan l\u00e4mp\u00f6tila",
+        "Talon l\u00e4mp\u00f6tila",
+        "Auringon s\u00e4teily"
       ],
       "legendNotes": [],
       "laneMoreCount": 0,
@@ -21016,7 +21016,7 @@
         {
           "cls": "day-act.day-back",
           "tag": "button",
-          "text": "◀",
+          "text": "\u25c0",
           "disabled": true,
           "x": 36,
           "y": 228.59,
@@ -21050,7 +21050,7 @@
         {
           "cls": "day-act.day-fwd",
           "tag": "button",
-          "text": "▶",
+          "text": "\u25b6",
           "disabled": false,
           "x": 263.81,
           "y": 228.59,
@@ -21067,7 +21067,7 @@
         {
           "cls": "day-sum",
           "tag": "span",
-          "text": "Lämmitys 18,7 kWhKäyttövesi 0,1 kWh29,17 SEKkävi 2 h 48 mintallennettu 23,75 h / 24 h",
+          "text": "L\u00e4mmitys 18,7\u00a0kWhK\u00e4ytt\u00f6vesi 0,1\u00a0kWh29,17\u00a0SEKk\u00e4vi 2 h 48 mintallennettu 23,75\u00a0h / 24\u00a0h",
           "disabled": false,
           "x": 315.81,
           "y": 232.05,
@@ -21084,7 +21084,7 @@
         {
           "cls": "day-act.day-save",
           "tag": "button",
-          "text": "Tallenna tämä päivä",
+          "text": "Tallenna t\u00e4m\u00e4 p\u00e4iv\u00e4",
           "disabled": false,
           "x": 821.47,
           "y": 228.59,
@@ -21110,14 +21110,14 @@
         "overflows": false
       },
       "legendChips": [
-        "Sähkön hinta",
-        "Käyttöveden lämmitys",
-        "Tilojen lämmitys",
+        "S\u00e4hk\u00f6n hinta",
+        "K\u00e4ytt\u00f6veden l\u00e4mmitys",
+        "Tilojen l\u00e4mmitys",
         "Toteutettu teho",
-        "Ulkolämpötila",
-        "Käyttövesivaraajan lämpötila",
-        "Talon lämpötila",
-        "Auringon säteily"
+        "Ulkol\u00e4mp\u00f6tila",
+        "K\u00e4ytt\u00f6vesivaraajan l\u00e4mp\u00f6tila",
+        "Talon l\u00e4mp\u00f6tila",
+        "Auringon s\u00e4teily"
       ],
       "legendNotes": [],
       "laneMoreCount": 0,

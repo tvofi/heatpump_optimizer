@@ -24,7 +24,7 @@ ok   the pan back reads the same record today,2026-12-14; 96 points, from 2026-1
 ok   one scale across the pan 
 ok   the pan stops at 48 h today,2026-12-14,2026-12-13
  heatpump-optimizer-card  v12.0.0 
-ok   a new plan asks again for today, once, leaving rule 3 gap before and none after today,today; 96 steps
+ok   a new plan asks again for today, once, leaving rule 3 gap before and none after today,today; 96 steps; broken=true; hover=01:30 PM / / Actioned: not known yet / / /
  heatpump-optimizer-card  v12.0.0 
 ok   an unsaved try waits while a day is looked at 
  heatpump-optimizer-card  v12.0.0 
