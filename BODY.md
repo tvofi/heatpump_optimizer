@@ -17,14 +17,14 @@ Closes #5437
 
 ## Head
 
-05236650cdd0d994b7ed4e6e83285a60cdb5f547, on the solve record's branch at 0ab745bec3 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
+0d2d9151283b8cb703ff22278aed74b78746eae2, on the solve record's branch at 0ab745bec3 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
 
 ## Mutation proof
 
 The last act of `ship_charges` taken back to the one before this change, so the last pass never runs:
 
 ```
-PROOF custom_components/heatpump_optimizer/dhw_charges.py:628 LINE_REVERT: killed by tests/guard_pins.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/dhw_charges.py:643 LINE_REVERT: killed by tests/guard_pins.py, which the diff changed; green on the head and on an inert edit
 ```
 
 The mutation table passes with an empty pool: every line this change adds is pinned, four of them by a triage as ties.
@@ -67,7 +67,7 @@ The finders' harnesses, main 4989674191b5 then head. At the head they run throug
 - The sets own, stores and the first runs of coil, starts, due and derate were taken before the start-condition repair and the early stop. 26 houses over five sets plan the same bits before and after both, and none of those four sets gives a start hysteresis.
 - CPU: own tank 2.72 s a solve, +0.13 s; stores 3.0 s, +0.16 s; a mixed tank on a derated pump 8.1 to 12.9 s in the worst of two houses, because each schedule now has a tank of its own.
 - 602 random houses with a start hysteresis: no charge loses its start to the last pass (the live review's `settle_start.py`; 11 of 335 before the repair).
-- Goldens: 17 fixtures move and are claimed, hot water cheaper in each; 13 more lie on the may-drift list.
+- Goldens: 18 fixtures move and are claimed, hot water cheaper in each; 13 more lie on the may-drift list.
 
 ## Stress rows
 
