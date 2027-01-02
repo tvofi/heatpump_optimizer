@@ -553,8 +553,8 @@ def pace_kept(R, make_coord, plan) -> None:
         never == [] and written == [slow._asdict(), _work.Pace(150000.0, 300.0)._asdict()], f"{never} {written}",
     )
     R.check(
-        "a restart takes the pace up where it was, missing fields at their defaults; a solve finished before the store was read stands",
-        again == {"slow": slow, "nothing": _work.Pace(), "part": _work.Pace(kills=3)} and _gate.gate_for(running).pace == _work.Pace(1.0, 1.0),
+        "a restart takes the pace up where it was, missing fields at their defaults, an older release's kills as one; a solve finished before the store was read stands",
+        again == {"slow": slow, "nothing": _work.Pace(), "part": _work.Pace(kills=1)} and _gate.gate_for(running).pace == _work.Pace(1.0, 1.0),
         f"{again} {_gate.gate_for(running).pace}",
     )
 
