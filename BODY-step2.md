@@ -1,0 +1,90 @@
+Fields, tables and bars of the card stood on edges of their own: the two lists of time windows had different columns, some rows ran out of a phone's page, a wide table moved the whole page, and the chart began and ended away from the text around it. Everything in the card and in each page now stands between one left edge and one right edge. The dimensions' criteria ask for this at every width from 320 px.
+
+- **Fields** share one rule and one set of columns in every list. The return time of the away box belongs to it, as do the wood fires and the silent windows. No row runs out of a phone's page.
+- **Wide tables** on the savings page scroll in a box of their own, which the keyboard reaches, with a line above that says so.
+- **Every control** of the pages meets the 24 px floor for a mouse and 44 px for a finger.
+- **The chart** reaches from edge to edge. Lane names stand over their bars, and the zoom buttons of the enlarged view have a row of their own.
+- **A wide table keeps its place** and the keyboard's focus when a new plan arrives.
+- **On a phone the close button** stands on the title's row instead of under the page buttons.
+- **The "now" label** of the chart turns to the left of its line where it would run out of the chart.
+- **The receipt's bars** start and end together and no reason runs into its bar, amounts in the advice list stand in a column, and the notice about an unreadable scenario looks as the other notices.
+- **The replay** makes room for a cost axis of five figures.
+- **The process view** makes room for a label wider than reckoned. The Norwegian "Varmtvannssirkulasjon" stood outside the drawing.
+- **The setup editor** shrinks its drawing on a narrow window, down to 560 px. A finger there drags boxes and cannot scroll: at 480 px two of six boxes lay out of reach, now none does.
+- **Box titles** of the setup drawing wrap inside their box, which the longest German one needs at 320 px.
+- **A junction dot** of the process view is drawn only where three pipes meet.
+- **A plan sensor that is unavailable** keeps its place. Before, the card could take another heat pump's sensor while the integration restarted, if the sensor had been renamed.
+- **The diagnostics button** led nowhere for a reader without administrator rights. That reader now gets a sentence that says who can download the file.
+
+Closes #5284
+Closes #5285
+Closes #5286
+Closes #5287
+Closes #5290
+Closes #5293
+Closes #5306
+
+This is the first step of the house card, on top of R13-CARD-HELPERS and R13-CARD-DRAWINGS.
+
+Two known limits, not changed here. The download of the diagnostics file on an iPhone has not been tried on a phone. A release of the hot water for disinfection is still published under the reason "safety"; a reason of its own needs lines in the optimizer module, whose size caps have no room.
+
+At 320 px the editor shows the first column whole and part of the second. The third still needs a wider screen, as the guide says.
+
+## Head
+
+8ea3c509b6690bc321d37404da2448ac7ba0125a
+
+## Mutation proof
+
+The alignment check walks each page in six languages at 320, 375, 390, 520 and 1100 px, with a mouse and with a finger. With the base's card all six views are red: 114, 475, 81, 93, 120 and 108 faults. Ten hand mutants of the changed lines, one at a time: nine turn it red. The tenth lets the last column of a window's row follow its button, which has a fixed width, so the drawing is the same.
+
+```
+the away field leaves the one field rule      FAIL  18 faults: the return time looks unlike the time field
+a table has no scroll box                     FAIL  15 faults: the page scrolls sideways by 127 px
+each receipt bar has a grid of its own        FAIL  18 faults: the bars start at 117.6, 124.6, 131.6
+```
+
+Of the later parts, each check was red on the code before its change: the "now" label, the table's place, the close button's row, reasons 6 to 13 px into their bars, the junction dots (seven of eleven houses), the editor's width and the titles (the German four-way house with its 750 L tank).
+
+## Null control
+
+- The unmutated card has no fault in any view, language or width.
+- `every function of the card before the house is still there` lists the controls of the present card and opens each. It is green on the base and here.
+- Twelve of the test houses, drawn before and after on a phone and on a wide dark screen, before the drawings group was merged in: the same parts, pipes and readings.
+
+## Figures
+
+The finders' harnesses, before this step against this branch:
+
+| finding | base | here |
+|---|---|---|
+| advice rows without a price that run out of the page | 12 | 0 |
+| lowest control, mouse pointer | 21 px | 24 px |
+| table cells that scroll the whole page | 17, some in the setup assistant, which is gone | 0 |
+| what-if fields out of the page at 375 px, widest | 97 px | 0 |
+| receipt bars off their common start | 36 of 36 | 0 of 36 |
+| properties in which the away field differs from the time field, light and dark | 3 and 4 | 0 and 0 |
+| properties in which the scenario notice differs from the wood notice | 4 | 0 |
+
+- Drawn states that move: `node tests/card_drift.mjs 8cc5845e0bf`
+
+## Architecture score
+
+Architecture score: dS +0.0000 NULL
+
+## Red checks
+
+none
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [ ] I certify the three points of the contributing guide's licence section.
+Third-party: none

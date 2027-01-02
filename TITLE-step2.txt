@@ -1,0 +1,1 @@
+Card: one left and one right edge, one grid for fields, and wide tables that scroll in their own box
