@@ -4713,6 +4713,7 @@ def selftest() -> int:
         pull = git_("commit-tree", "-p", base, "-p", side, "-m", "Merge pull request #7 from x/y",
                     f"{base}^{{tree}}", at="2026-01-05T00:00:00Z")
         rca_sha = git_("commit-tree", "-p", base, "-m", "rca", f"{base}^{{tree}}", at="2026-01-06T00:00:00Z")
+        edge_sha = git_("commit-tree", "-p", base, "-m", "edge", f"{base}^{{tree}}", at="2026-01-08T00:00:00Z")
         git_("update-ref", "refs/remotes/origin/main", pull)
         span = (dt.datetime(2026, 1, 1), dt.datetime(2026, 1, 8))
         W = {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0}
@@ -4730,9 +4731,12 @@ def selftest() -> int:
         expect("merged: a pull request's merge counts without a recorded commit, once beside one that "
                "records it, and an unmerged one does not",
                merges(("M", "carries-open", {"pr": 7})) == (1.6, 1)
+               and merges(("M", "done", {"pr": 7})) == (1.6, 1)
                and merges(("M", "carries-open", {"pr": 7}), ("L", "done", {"commit": pull[:12]})) == (2.5, 1)
                and merges(("M", "carries-open", {"pr": 7}), ("L", "done", {"commit": pull})) == (2.5, 1)
                and merges(("M", "carries-open", {"pr": 8})) == (0.0, 0))
+        expect("merged: a merge at the window's closing minute is not counted",
+               merges(("M", "done", {"commit": edge_sha})) == (0.0, 0))
         for st in roster_lib.DONE_STAGES:
             try:
                 merges(("M", st, {"pr": 8}))
