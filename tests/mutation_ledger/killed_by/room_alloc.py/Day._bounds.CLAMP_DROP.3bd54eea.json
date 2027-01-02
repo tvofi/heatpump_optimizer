@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:Day._bounds CLAMP_DROP 3bd54eea",
+  "killed_by": "tests/features_plan.py",
+  "old": "        high = np.tile(np.maximum(low, high), (count, 1))",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): CLAMP_DROP (`high = np.tile((low), (count, 1))`) took it from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -324,9 +324,9 @@ _SHADOWS: WeakKeyDictionary[Any, RoomShadow] = WeakKeyDictionary()
 
 
 def _remembered(shadow: RoomShadow, groups: Sequence[ZoneGroupSpec], read: Sequence[Thermostat]) -> tuple[Thermostat, ...]:
-    """``read``, each silent thermostat at the last setpoint it reported."""
+    """``read``, each group that does not answer at the last setpoint it reported whole, else at what it does tell."""
     shadow.setpoints |= {g.group_id: t.setpoint_c for g, t in zip(groups, read) if t.answers and t.setpoint_c is not None}
-    return tuple(t if t.answers else t._replace(setpoint_c=shadow.setpoints.get(g.group_id)) for g, t in zip(groups, read))
+    return tuple(t if t.answers else t._replace(setpoint_c=shadow.setpoints.get(g.group_id, t.setpoint_c)) for g, t in zip(groups, read))
 
 
 async def review(

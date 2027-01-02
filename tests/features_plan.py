@@ -14202,6 +14202,8 @@ def _rv_asked(last=None, hours=0.0, found=_rv_found, opt=_rv_opt, **kw):
 
 
 _rv_steps = replace(_rv_run1, heat=np.arange(24.0), ceilings=np.arange(48.0).reshape(24, 2))
+_rv_second = _ra.plan_rooms(_rv_opt, _rv_in, _ra.Ask(_rv_live, None, _rv_found, _rv_run1))
+R.check("planned again from its own plan and ceilings, the same day gains as much", _rv_second.ceilings is not None and _rv_second.gain > 0.98 * _rv_run1.gain, f"{_rv_second.gain} {_rv_run1.gain}")
 _, _rv_heat, _rv_ceil, _rv_whole = _rv_asked()
 R.check("a first run searches whole from today's plan, without ceilings", np.array_equal(_rv_heat, _rv_live) and _rv_ceil is None and _rv_whole is True)
 _, _rv_heat, _rv_ceil, _rv_whole = _rv_asked(_rv_steps, 6.0)
@@ -14216,6 +14218,11 @@ R.check("past the end of the last run stands the same clock time a day before",
 _rv_bounds = _rv_asked()[0].ceilings
 R.check("a ceiling is at least the warmest its person wants, and half the band, and at most the room's maximum",
         _rv_bounds.low.tolist() == [[21.5, 16.5]] * 2 and _rv_bounds.high.tolist() == [[23.0, 18.0]] * 2 and np.isinf(_rv_bounds.found).all(), str(_rv_bounds))
+_rv_over_slab = _rv_asked(opt=_rv_plant.chosen(slabs=(1,))[0])[0]
+_rv_still, _rv_moved = _rv_over_slab.played(_rv_live, _rv_over_slab.ceilings.found), [_rv_over_slab.played(_rv_live, _rv_over_slab.ceilings.found, (k, 1.0))[1] for k in range(3)]
+_rv_kept = np.array(_rv_moved) - _rv_still[1]
+R.check("a day is played from a house one node of which starts warmer: each room's air, then each slab; what is left of it at the end is a part, and its own the most for the slab",
+        len(_rv_still[1]) == 3 and (_rv_kept > 0.0).all() and (_rv_kept < 1.0).all() and _rv_kept[2].argmax() == 2, str(_rv_kept))
 _rv_seen = _rv_asked(found=(_RvStat(20.0), _RvStat(19.0, answers=False)))[0]
 R.check("a thermostat stands where it was found; one that does not answer is neither ours nor counted for flow",
         _rv_seen.ceilings.found[0].tolist() == [20.0, 19.0] and _rv_seen.law.ours.tolist() == [True, False] and _rv_seen.law.flow.tolist() == [1.0, 0.0], str(_rv_seen.law))
@@ -14249,6 +14256,13 @@ with _rv_mock.patch.object(type(_rv_hot_opt), "_solve_space", lambda self, dhw, 
     except RuntimeError as _rv_err:
         _rv_failed = str(_rv_err)
 R.check("a pump solve that failed is no plan", "failed (planted)" in _rv_failed, _rv_failed)
+
+try:
+    with _rv_mock.patch.object(type(_rv_opt), "optimize", lambda self, inputs: None):
+        _rv_failed = str(_ra.plan_rooms(_rv_opt, _rv_in, _ra.Ask(_rv_live, None, _rv_found, None)))
+except RuntimeError as _rv_err:
+    _rv_failed = str(_rv_err)
+R.check("a solve that ends before the run took its place is no plan", "ended before" in _rv_failed, _rv_failed)
 
 # --- Who enters ---
 _rv_driven = _DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control"})

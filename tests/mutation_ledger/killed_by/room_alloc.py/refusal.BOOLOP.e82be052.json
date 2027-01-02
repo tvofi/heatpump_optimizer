@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:refusal BOOLOP e82be052",
+  "killed_by": "tests/features_cycle.py",
+  "old": "         or (bool(config.space_setpoint_entity) and config.space_setpoint_unit == \"indoor\")),",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_cycle.py, its header and the R13-NZONE-ROOM-LAW section): BOOLOP (`or (bool(config.space_setpoint_entity) or config.space_setpoint_unit == \"indoor\")),`) took it from rc=0 failed=0 to rc=1 failed=0."
+}

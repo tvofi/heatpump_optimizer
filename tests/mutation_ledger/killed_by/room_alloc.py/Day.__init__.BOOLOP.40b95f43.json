@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:Day.__init__ BOOLOP 40b95f43",
+  "killed_by": "tests/features_plan.py",
+  "old": "        flow = np.array([slot.min_flow_share if slot is not None and t.answers else 0.0 for slot, t in slots])",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): BOOLOP (`flow = np.array([slot.min_flow_share if slot is not None or t.answers else 0.0 for slot, t in slots])`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

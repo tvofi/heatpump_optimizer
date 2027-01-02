@@ -2245,7 +2245,7 @@ R.check("it says why it does not run, waits its turn in silence, and reads nothi
 
 
 async def _rs_ended(ask):
-    """A run that would take a minute, with ``ask(gate)`` made while it runs: how long it held the worker, and what it left."""
+    """A run that would take a minute, with ``ask(gate)`` made while it runs: that the cycle went on, how long it held the worker, and what it left."""
     owner, other = _RsOwner(), _RsOwner()
     gate = _rs_gate.gate_for(owner)
     job = _asyncio.ensure_future(_rs_review(owner, gate, _rs_record(), _rs_sleep))
@@ -2253,8 +2253,8 @@ async def _rs_ended(ask):
     began = _asyncio.get_running_loop().time()
     ran = gate.yielding is not None
     await ask(gate, _rs_gate.gate_for(other))
-    await _asyncio.wait_for(_asyncio.gather(job, return_exceptions=True), 5.0)
-    return ran, _asyncio.get_running_loop().time() - began < 1.0, _rs_state(owner), gate.took, gate.worker_fallbacks
+    [came] = await _asyncio.wait_for(_asyncio.gather(job, return_exceptions=True), 5.0)
+    return not isinstance(came, BaseException), ran, _asyncio.get_running_loop().time() - began < 1.0, _rs_state(owner), gate.took, gate.worker_fallbacks
 
 
 async def _rs_sleep():
@@ -2281,8 +2281,8 @@ async def _rs_due(gate, other):
 _rs_got = {name: _asyncio.run(_rs_ended(ask)) for name, ask in (("a person's what-if", _rs_person), ("a second pump's live solve", _rs_other_pump),
                                                                 ("a refresh", _rs_refresh), ("the next cycle", _rs_due))}
 R.check("a person's what-if, a second pump's solve or a refresh ends a run at once, and it is owed still; one that took the whole interval is not tried again in its block",
-        _rs_got == {**{n: (True, True, (None, False, False), {}, 0) for n in ("a person's what-if", "a second pump's live solve", "a refresh")},
-                    "the next cycle": (True, True, ("too_slow", True, False), {}, 0)}, str(_rs_got))
+        _rs_got == {**{n: (True, True, True, (None, False, False), {}, 0) for n in ("a person's what-if", "a second pump's live solve", "a refresh")},
+                    "the next cycle": (True, True, True, ("too_slow", True, False), {}, 0)}, str(_rs_got))
 
 
 def _rs_broken():
@@ -2296,9 +2296,10 @@ R.check("a worker that fails is no plan and no failure of the live solve's", _rs
 # A thermostat that falls silent is planned at the last setpoint it told.
 _rs_own3, _rs_g3 = _RsOwner(), _rs_gate.SolveGate()
 _rs_logs = [_asyncio.run(_rs_review(_rs_own3, _rs_g3, _rs_record(hours), _rs_plan, read=lambda said=said: said)) for hours, said in (
-    (0.0, [_RsStat(20.0), _RsStat(None, False)]), (6.0, [_RsStat(None, False), _RsStat(18.0)]))]
-R.check("a silent thermostat is planned at the setpoint it last told, and as open where it never told one",
-        [log[1].thermostats for log in _rs_logs] == [(_RsStat(20.0), _RsStat(None, False)), (_RsStat(20.0, False), _RsStat(18.0))], str(_rs_logs))
+    (0.0, [_RsStat(20.0), _RsStat(None, False)]), (6.0, [_RsStat(None, False), _RsStat(19.0, False)]), (12.0, [_RsStat(22.0, False), _RsStat(18.0)]), (18.0, [_RsStat(None, False)] * 2))]
+R.check("a silent thermostat is planned at the setpoint it last told, at what its neighbours in the group tell where it never did, and as open where none does",
+        [log[1].thermostats for log in _rs_logs] == [(_RsStat(20.0), _RsStat(None, False)), (_RsStat(20.0, False), _RsStat(19.0, False)),
+                                                     (_RsStat(20.0, False), _RsStat(18.0)), (_RsStat(20.0, False), _RsStat(18.0, False))], str([log[1].thermostats for log in _rs_logs]))
 
 
 def _rs_climate(target, mode="heat", celsius=20.0):

@@ -1264,6 +1264,21 @@ def _check_room_law(rec: Results, rng: np.random.Generator) -> None:
     short = np.abs((made - ran["refused"]).sum(axis=1) * 0.5 - kept_kwh)
     rec.check("in a house that loses nothing, the pump's heat is what the rooms and slabs took and what was refused, to 1e-9 kWh",
               short.max() < 1e-9 and ran["refused"].max() > 0.1, f"{short.max():.1e} refused {ran['refused'].max():.2f}")
+    priced = replace(sealed, flow_curve_cop=True, flow_curve_bias=60.0, cop_flow_reference_temp=35.0)
+    ran = walked(heat, by_row, priced)
+    taken = ((ran["zone_air"][:, :, -1] - ran["zone_air"][:, :, 0]) * zones.c_air + (ran["zone_slab"][:, :, -1] - ran["zone_slab"][:, :, 0]) * zones.c_slab).sum(axis=1)
+    made = tm_mod._nzone_pump_heat(tm_mod.ThermalModel(priced), heat, heat, tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known.T
+    short = np.abs((made - ran["refused"]).sum(axis=1) * 0.5 - taken)
+    rec.check("where the plan prices the pump at a curve hotter than the open rooms need, closed rooms cost it nothing more", short.max() < 1e-9, f"{short.max():.1e}")
+    rec.check("the curve is read where the plan prices it, and nowhere else",
+              [room_law.priced_curve(tm_mod.ThermalModel(p), [-3.0])[0] for p in (priced, sealed)] == [tm_mod.ThermalModel(priced).curve_flow_temp(-3.0), -np.inf])
+    shut = walked(np.full(n, 1.0), np.full((n, 3), -np.inf))
+    rec.check("with every thermostat off all heat is refused, and the rooms only cool",
+              np.isfinite(shut["zone_air"]).all() and (np.diff(shut["zone_air"][0, 0]) < 0).all() and shut["refused"].min() > 0.5, str(shut["refused"][0, :3]))
+    hot = zone_groups.with_zone_temperatures(model.params, state, air + 50.0, slab + 50.0)
+    over = walked(np.full(n, 0.2), np.full((n, 3), np.inf), start=hot)["refused"][0]
+    made = tm_mod._nzone_pump_heat(model, np.full((1, n), 0.2), np.full((1, n), 0.2), tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known[:, 0]
+    rec.check("rooms hotter than the hottest water take nothing and give nothing back", over[0] <= made[0] + 1e-12 and over[0] > 0.5 * made[0], f"{over[0]} of {made[0]}")
     closed = [22.0, 16.0, 16.0]
     lifted, unlifted = (walked(np.full(n, 1.0), np.tile(closed, (n, 1)), p)["zone_air"][0, 0, -1] for p in (model.params, plain))
     rec.check("with rooms closed the water is hotter and the pump's heat costs more: the open room gets less of it", lifted < unlifted - 0.01, f"{lifted} {unlifted}")

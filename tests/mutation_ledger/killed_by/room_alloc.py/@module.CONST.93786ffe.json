@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:<module> CONST 93786ffe",
+  "killed_by": "tests/features_plan.py",
+  "old": "BLOCK_HOURS = 6",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): CONST (`BLOCK_HOURS = 12`) took it from rc=0 failed=0 to rc=1 failed=3."
+}

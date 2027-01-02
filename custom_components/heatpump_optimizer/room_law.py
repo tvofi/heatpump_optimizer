@@ -41,8 +41,6 @@ COLDEST_ROOM_C = 15.0
 MOST_LIFT_K = 12.0
 #: The conductance, kW/K, under which no circuit passes anything.
 _SHUT = 1e-9
-#: Halvings of that range: the lift is found to a thousandth of a kelvin.
-_LIFT_HALVINGS = 14
 
 
 class Thermostat(NamedTuple):
@@ -92,7 +90,7 @@ def openings(setpoints: np.ndarray, air: np.ndarray, flow: np.ndarray, ours: np.
     if not (ours.any() and short.any()):
         return opened
     low, high = np.zeros(air.shape[1]), np.full(air.shape[1], MOST_LIFT_K)
-    for _ in range(_LIFT_HALVINGS):
+    for _ in range(14):  # halvings: the lift to a thousandth of a kelvin
         middle = 0.5 * (low + high)
         enough = sum_circuits(parts * _opened(setpoints + middle * ours[:, None], air)) >= 1.0
         low, high = np.where(enough, low, middle), np.where(enough, middle, high)

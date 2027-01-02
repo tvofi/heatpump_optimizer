@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_law.py:open_span RETURN_DEL c7d0b05b",
+  "killed_by": "tests/features_model.py",
+  "old": "    return after",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/physics_metamorphic.py, whole): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
+}

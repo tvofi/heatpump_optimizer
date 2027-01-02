@@ -17080,7 +17080,7 @@ R.check("a trajectory with hot water copies no weather series", _OzWeather.copie
 R.section("R13-NZONE-ROOM-LAW: how open a thermostat is, and what closed rooms do to the water")
 
 import room_plant as _rw_plant  # noqa: E402
-from heatpump_optimizer import emitters as _rw_em, room_law as _rl  # noqa: E402
+from heatpump_optimizer import emitters as _rw_em, room_law as _rl, zone_groups as _rw_zg  # noqa: E402
 
 _rw_one, _rw_ours = np.ones(1), np.array([True])
 
@@ -17099,6 +17099,7 @@ R.check("where the open rooms carry less than the pump's least flow, our setpoin
 _rw_enough = _rw_open([20.0, 20.0], [20.0, 21.0], [2.0, 2.0], [True, True]).tolist()
 R.check("null: with flow enough no setpoint is lifted", _rw_enough == [0.5, 0.0], str(_rw_enough))
 _rw_silent = _rw_open([20.0, 20.0], [20.0, 21.0], [0.0, 1.0], [False, True])
+R.check("the lift ends at twelve kelvin: a room fourteen over its setpoint stays closed, flow or none", _rw_open([20.0], [34.0], [1.0], [True]).tolist() == [0.0])
 R.check("a thermostat that does not answer counts for no flow, so our room opens whole", abs(_rw_silent[1] - 1.0) < 2e-3 and _rw_silent[0] == 0.5, str(_rw_silent))
 
 _rw_p = _rw_plant.chosen(emitter=(1.0, 3.0))[0].model.params
@@ -17110,6 +17111,10 @@ _rw_weak = replace(_rw_p, max_electrical_power=0.2)
 R.check("null: a nameplate weaker than the first figure is the figure", _rw_em.nzone_start_uas(_rw_weak) == _rw_em.nzone_nameplate_uas(_rw_weak))
 _rw_no_loss = replace(_rw_p, zone_groups=(replace(_rw_p.zone_groups[0], ua_share=0.0), _rw_p.zone_groups[1]))
 R.check("a room that loses nothing has no first figure, and takes the nameplate's", _rw_em.nzone_start_uas(_rw_no_loss)[0] == _rw_em.nzone_nameplate_uas(_rw_no_loss)[0] > 0.0)
+
+_rw_rate = [_rl.fastest_rate(replace(_rw_p, flow_heat_c=55.0), _rw_zg.zone_arrays(_rw_plant.chosen((21.0,), slabs=slabs)[0].model.params.zones), np.array([0.1])) for slabs in ((), (0,))]
+R.check("a radiator's thermostat answers forty kelvin of water over its band, on the air; a slab's does not hurry it",
+        abs(_rw_rate[0] - 0.1 * 41.0 / 6.0) < 1e-12 and abs(_rw_rate[1] - (0.1 + 0.5) / 2.0) < 1e-12, str(_rw_rate))
 
 # One of two rooms closed: the other alone carries the heat, so the water stands above today's command by what that takes.
 _rw_model = _rw_plant.chosen(emitter=(1.0, 3.0))[0].model
@@ -17127,6 +17132,8 @@ _rw_got = _rw_shift([25.0, 10.0])
 R.check("with one room closed the command rises by the water the open one needs less what all would, by the weaker figure",
         abs(_rw_got[0] - min(_rw_want, _rw_model.params.flow_heat_c - _rw_all)) < 1e-9 and _rw_got[0] > 1.0, f"{_rw_got} want {_rw_want}")
 R.check("no heat asks for no shift, and a command already at the hottest flow has none left", _rw_got[1] == 0.0 and _rw_got[2] == 0.0, str(_rw_got))
+_rw_shut = _rw_shift([10.0, 10.0])
+R.check("with every room closed the command asks for the hottest water there is", abs(_rw_shut[0] + _rw_all - _rw_model.params.flow_heat_c) < 1e-9, str(_rw_shut))
 R.check("null: with every room open the shift is exactly 0", _rw_shift([25.0, 25.0]).tolist() == [0.0, 0.0, 0.0])
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
