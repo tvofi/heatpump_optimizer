@@ -162,3 +162,80 @@
    fi your_choice_away: Poissa-tila on päällä: taloa pidetään viileämpänä. | switch Poissa | binary sensor Poissaolotila
    fi run_pump_off: Tila on Pois | sensor state Pois
    fi your_choice_none_asked: Lisälämpöä tai estoa ei ole voimassa. | switches Tilalämmityksen tehostus, Käyttövesi: tehostus | second source Toinen lämmönlähde
+
+# weekend
+## a Saturday at 09:00, 23 wanted at weekends, 21 on weekdays [symptom a, member]
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day.
+   mould guard, the floor the plan holds at -5 outside: [21.]
+## mould guard on, 65 % humidity, lowest 15, room 18 [symptom a, member]
+   en rooms       shown             house: 18.0 °C, wanted 21.0 °C by day.
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 17.64 °C, and the lowest allowed at that hour is 14.5 °C.
+
+# unknown_cause
+## quiet Off hours 20-22, asked at 03:00 [symptom a, member]
+   en plan_cold   look_here         No: up to 1.13 °C below it, because of -.
+   sv plan_cold   look_here         Nej: upp till 1.13 °C under den, på grund av -.
+   nb plan_cold   look_here         Nei: inntil 1.13 °C under den på grunn av -.
+   da plan_cold   look_here         Nej: op til 1.13 °C under den på grund af -.
+   de plan_cold   look_here         Nein: bis zu 1.13 °C darunter, wegen -.
+   fi plan_cold   look_here         Ei: enintään 1.13 °C sen alle, syy: -.
+
+# dead_setting
+   written to: ['number.dhw', 'switch.pump']
+## the heating set-point is dead, the hot-water one answers [symptom a, administrator]
+   en run_pump    fine              Yes, through power_switch. Yes, through pump_control.
+   en plan        fine              Made 0.0 min ago, full length.
+   en sensors     fine              No problem seen in 3.
+   en why_heat    shown             Cheapest hours
+   en why_water   shown             Charging the tank ahead of the hot water windows. Next hot water hours in 5.0 h.
+   en obeyed      cannot_tell       The pump reports nothing that shows it. A power or status sensor would.
+   en pump        not_in_this_house No connection, fault or mode sensor is set up.
+   en holds       fine              Not kept on for frost.
+   en your_choice fine              Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day.
+   en hot_water   shown             50.0 °C, about 33.3 min of shower.
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 19.86 °C, and the lowest allowed at that hour is 17.0 °C.
+   en plan_dhw    shown             No limit holds the pump back in this plan. The tank's lowest point is 43.03 °C; outside your hot water hours it may fall to 20.0 °C.
+
+# own_start
+   the pump's hot-water set-point now: 30.0, its start hysteresis 7.0, so it starts by itself below 23.0
+## pump control on, a step that heats the house [symptom d, member]
+   en hot_water   shown             50.0 °C, about 33.3 min of shower. The pump starts heating water by itself only below 48.0 °C.
+   the pump's hot-water set-point now: 45.0, its start hysteresis 7.0, so it starts by itself below 38.0
+## pump control off, the pump's own set-point 45 [symptom d, member]
+   en hot_water   shown             50.0 °C, about 33.3 min of shower. The pump starts heating water by itself only below 48.0 °C.
+
+# lukewarm
+## tank at 30 °C [symptom d, member]
+   en hot_water   shown             30.0 °C, about 16.7 min of shower.
+   sv hot_water   shown             30.0 °C, ungefär 16.7 min dusch.
+
+# second_source
+   second heat source: manual enabled True
+## the Second Heat Source is on, by hand [symptom a, member]
+   en your_choice fine              Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   sv your_choice fine              Bortaläget är av. Ingen egen plan gäller. Ingen extravärme och ingen spärr gäller. Inget test av huset körs eller väntar.
+   nb your_choice fine              Borte-modus er av. Ingen egen plan gjelder. Ingen ekstra varme og ingen sperre gjelder. Ingen test av huset kjører eller venter.
+   da your_choice fine              Ude-tilstand er slået fra. Ingen egen plan gælder. Ingen ekstra varme og ingen spærring gælder. Ingen test af huset kører eller venter.
+
+# zone_sensor
+## two zone groups, every thermometer of the living zone is dead [symptom c, administrator]
+   en sensors     fine              No problem seen in 2.
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day. Room 1: 12.5 °C, wanted 12.0 °C.
+   en plan_cold   cannot_tell       Not judged: the program does not say which of your zone groups were read.
+
+# clock_change
+   2026-10-25 nearest on the plan's own clock: (20.0, 20.0, '07:00')
+## the day of 2026-10-25 [symptom a, member]
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 19.6 °C, and the lowest allowed at that hour is 20.0 °C.
+   2026-10-27 nearest on the plan's own clock: (20.0, 20.0, '21:45')
+## the day of 2026-10-27 [symptom a, member]
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 20.0 °C, and the lowest allowed at that hour is 20.0 °C.
+
+# more_names
+   en pump control is off | the setting: ['Pump duty control'] | The download holds the cause.
+   sv pumpstyrningen är av | the setting: ['Styrning av pumpens uppgift'] | Orsaken finns i nedladdningen.
+   nb pumpestyringen er av | the setting: ['Styring av pumpedrift'] | Årsaken finnes i nedlastingen.
+   da pumpestyringen er slået fra | the setting: ['Pumpens driftsstyring'] | Årsagen findes i downloaden.
+   de Die Pumpensteuerung ist aus | the setting: ['Steuerung der Pumpenfunktion'] | Die Ursache steht im Download.
+   fi pumpun ohjaus on pois | the setting: ['Pumpun toimintatilan ohjaus'] | Syy on ladattavassa tiedostossa.
