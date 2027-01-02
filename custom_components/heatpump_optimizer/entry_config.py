@@ -294,6 +294,7 @@ class EntryConfig(Mapping[str, Any]):
     comfort_temp_day: float = _key(const.DEFAULT_COMFORT_TEMP_DAY, finite_float)
     comfort_temp_night: float = _key(const.DEFAULT_COMFORT_TEMP_NIGHT, finite_float)
     comfort_weight: float = _key(const.DEFAULT_COMFORT_WEIGHT, finite_float)
+    comfort_weight_old_scale: bool = _key(False, _flag)
     compressor_cycling_cost: float = _key(const.DEFAULT_CYCLING_COST, finite_float)
     compressor_freq_max_hz: float = _key(const.DEFAULT_COMPRESSOR_FREQ_MAX_HZ, finite_float)
     compressor_freq_min_hz: float = _key(const.DEFAULT_COMPRESSOR_FREQ_MIN_HZ, finite_float)
@@ -747,3 +748,11 @@ def two_zone_from_config(config: Mapping[str, Any]) -> bool:
     if two_zone_mode == const.TWO_ZONE_MODE_OFF:
         return False
     return any(key in config for key in TWO_ZONE_FIELDS)
+
+
+def parsed_key(merged: Mapping[str, Any], name: str) -> Any:
+    """``merged``'s ``name`` by its own parse: for a reader of one key every cycle.
+
+    Not for a room source's zone, which ``from_mapping`` also checks against the zone groups."""
+    declared = EntryConfig.__dataclass_fields__[name]
+    return declared.metadata["parse"](merged[name], declared.default) if name in merged else declared.default

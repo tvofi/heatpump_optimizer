@@ -4,8 +4,7 @@ Status: recorded 2026-11-12 from the repository owner's rulings of that day.
 Lands as roster group R10-OUTSIDE-CONTRIBUTOR-CYCLE in two parts (part 2 is
 the merge train's side) and supersedes the retired group
 R10-PR-CONTRACT-OUTSIDE. It amends 0011 (who may author) and 0013 (whose
-verdict is confirmed) for allowlisted contributors only. Where 0011 cites
-`tools/audit/app_approve.sh`, the file is `tools/pr/app_approve.sh`.
+verdict is confirmed) for allowlisted contributors only.
 
 ## Context
 

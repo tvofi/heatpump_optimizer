@@ -35,7 +35,7 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
                          control level; --markdown prints the docs block, --installs the null control's installs
   d14-classes [--status open]   dev/audit/config/bugclasses.json entries that carry a status
   d15-installs           dev/audit/config/bundles.json, one line per bundle an install sent
-  d16-writes [--cells]   every call of, or reference to, `services.async_call` (`write ... domain=<literal>`,
+  d16-writes [--cells]   every call of, or reference to, `services.async_call` or the write door's senders (`write ... domain=<literal>`,
                          `domain=?` when the domain is no literal; a literal on READ_ONLY_DOMAINS is no write)
                          and every `log_held` site; --cells crosses each with the plan states of STATES, and
                          refuses unless const.py's PUMP_DUTY_MODES equal the duty modes those states name
@@ -61,6 +61,9 @@ requirements. tests/doc_claims.py runs their arms as self_test(production=True),
 import argparse, ast, collections, collections.abc, contextlib, dataclasses, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "classes"))
+from service_calls import domain_node, door_names, sender  # noqa: E402
 
 PKG = "custom_components/heatpump_optimizer"
 OBJECTIVE, IDENTITIES, BUNDLES = "dev/audit/config/objective.json", "dev/audit/config/identities.json", "dev/audit/config/bundles.json"
@@ -135,12 +138,12 @@ def d16(repo, cells=False, **_):
     out = []
     for p in pkg_files(repo):
         tree = parse(p)
-        calls = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}
+        calls, door = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}, door_names(tree)
         for n, q in scoped(tree):
-            if isinstance(n, ast.Attribute) and n.attr == "async_call" and isinstance(n.value, ast.Attribute) and n.value.attr == "services":
+            if sender(n, door) is not None:
                 # a reference handed on uncalled is a writer too: its domain is whatever the receiver passes
                 c = calls.get(id(n))
-                arg = c and (c.args[0] if c.args else next((k.value for k in c.keywords if k.arg == "domain"), None))
+                arg = c and domain_node(c, door)
                 dom = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else "?"
                 if dom not in READ_ONLY_DOMAINS:
                     out.append(f"write {rel(repo, p)}:{n.lineno} {q} domain={dom}")
@@ -1502,6 +1505,10 @@ def self_test(production=False):
         arm("d16 null control: the same call on another domain is a write", len(planted(more("    hass.services.async_call('number', 'set_value')\n"))), 4)
         arm("d16 a reference handed on uncalled is a write with no literal domain", writes(planted(more("    g = hass.services.async_call\n"))), ["f domain=?", "f domain=a", "f domain=a"])
         arm("d16 a call whose domain is no literal is a cell, never dropped", writes(planted(cut(X, CALL, "    hass.services.async_call(*svc(e), {})\n"))), ["f domain=?", "f domain=a"])
+        arm("d16 a command through the write door is a write of its caller, by either import; another `call` is none",
+            writes(planted(more("    call('c')\n    write_door.send_command(hass, 'number', 's', {})\n"))) + writes(planted(cut(
+                X, "def f(hass):\n", "from .write_door import call\ndef f(hass):\n    call(hass, 'select', 's', {})\n"))),
+            ["f domain=a", "f domain=a", "f domain=number", "f domain=a", "f domain=a", "f domain=select"])
         arm("d16 a domain passed by keyword is read", writes(planted(cut(X, CALL, "    hass.services.async_call(domain='weather', service='s')\n"))), ["f domain=a"])
         real_states = STATES
         try:

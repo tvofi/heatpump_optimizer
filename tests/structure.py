@@ -3970,9 +3970,9 @@ def private_reach_sites(roles: CoordinatorRoles) -> list[tuple[str, int, str, st
 def module_reach_sites(roles: CoordinatorRoles) -> list[tuple[str, int, str, str, str]]:
     """``private_reach_sites`` for the classes beside the coordinator in its module.
 
-    ``CoordinatorContext`` publishes onto the coordinator and
-    ``CoordinatorDiagnostics`` reads it into a view (#1739): the sanctioned
-    collaborators, whose reach neither a class span nor the seam cut prices.
+    ``CoordinatorDiagnostics`` reads the coordinator into a view (#1739): the
+    sanctioned collaborator, whose reach neither a class span nor the seam cut
+    prices.
     """
     return _reach_sites(roles, beside=True)
 

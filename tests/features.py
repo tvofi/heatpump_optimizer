@@ -19980,7 +19980,7 @@ _adv_calls = []
 def _advisor_coord(payload_extra=None, **cfg):
     c = _t2_coord(main_fuse_amperes=20.0, main_fuse_phases=3, **cfg)
 
-    async def _fake_simulate(overrides, limited=True, base=None, steady=False):
+    async def _fake_simulate(overrides, limited=True, base=None, steady=False, lasting=False):
         _adv_calls.append(overrides)
         return {
             "overrides": overrides,
@@ -19995,7 +19995,7 @@ def _advisor_coord(payload_extra=None, **cfg):
             **(payload_extra or {}),
         }
 
-    c.async_simulate = _fake_simulate
+    c._simulate_against = _fake_simulate
     return c
 
 _adv_calls.clear()
@@ -20899,7 +20899,7 @@ _c6._thermal_params.dhw_schedule_enabled = True
 from heatpump_optimizer.dhw_schedule import parse_windows as _parse_w
 
 _c6._thermal_params.dhw_windows = _parse_w("06:00-08:30")
-# The pump entity exists: a write to one with no state is never sent (D16-s1-05, inputs.delivers_to).
+# The pump entity exists: a write to one with no state is never sent (D16-s1-05, write_record.delivers_to).
 _c6.hass.states.set("switch.vvc", FakeState("off"))
 _asyncio.run(_c6._async_drive_pumps())
 _first_calls = len(_c6.hass.services.calls)
@@ -20924,12 +20924,12 @@ R.check(
 from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
-_circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
+_circ.commanded(_c6b.entry)["switch.vvc"] = _circ.Standing(written=0.0)  # last schedule-driven command
 _c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
-    _circ.commanded(_c6b.entry).get("switch.vvc") is True
+    _circ.commanded(_c6b.entry)["switch.vvc"].written == 1.0
     and len(_c6b.hass.services.calls) == 1
     and _c6b.hass.services.calls[0][1] == "turn_on",
     "a configured pump abandoned in its last commanded state is a "
@@ -21085,7 +21085,7 @@ import inspect as _d102_inspect  # noqa: E402
 from heatpump_optimizer import coordinator as _d102_mod  # noqa: E402
 
 _D102_VERBS = {"turn_on", "turn_off", "set_value", "set_temperature"}
-_D102_DIRECT = {"async_publish_current_action", "command", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
+_D102_DIRECT = {"async_publish_current_action", "command", "command_valve", "command_frequency", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
 _D102_FUNCS = (_d102_ast.FunctionDef, _d102_ast.AsyncFunctionDef)
 
 
@@ -21839,7 +21839,7 @@ R.check(
 )
 # Wiring, pinned at the source level like the learner-ordering checks:
 # the relax must be gated on its flag, and the widenings reach a solve only
-# through its banded hubs.
+# through its hubs.
 _run_src = inspect.getsource(_Coord._floor_widening)
 _hubs_src = inspect.getsource(_Coord._solve_hubs)
 R.check(
@@ -21848,7 +21848,7 @@ R.check(
     < _run_src.find("open_window_relax_enabled")
     < _run_src.find("OPEN_WINDOW_RELAX_C")
     and "_learned.vent_cusum.tripped" in _run_src
-    and 0 < _hubs_src.find("if banded:") < _hubs_src.find("self._floor_widening()"),
+    and 0 < _hubs_src.find("away_mode.solve_bands(") < _hubs_src.find("self._floor_widening()"),
     "dropping the config gate or applying the relax outside a solve's bands "
     "must fail here, not in a February install",
 )
@@ -23725,7 +23725,7 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    all(s in inspect.getsource(_Coord._solve_record) for s in ("quiet_windows.tighten_caps(", "self._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
     and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 
@@ -26750,7 +26750,7 @@ async def _fake_sim(overrides, limited=True, base=None, steady=False):
     }
 
 
-_ctile.async_simulate = _fake_sim
+_ctile._simulate_against = _fake_sim
 _next_main_solve(_ctile)
 _asyncio.run(_ctile._maybe_refresh_price_tile(_solve_record_now(_ctile)))
 R.check(
@@ -26758,7 +26758,7 @@ R.check(
     not price_tiles.book(_ctile),
 )
 _ctile2 = _t2_coord(price_tiles_enabled=True)
-_ctile2.async_simulate = _fake_sim
+_ctile2._simulate_against = _fake_sim
 _next_main_solve(_ctile2)
 _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
@@ -26778,17 +26778,17 @@ _ctile2_limited_seen = {}
 
 
 async def _fake_sim_route(overrides, limited=True, base=None, steady=False):
-    _ctile2_limited_seen["limited"] = limited
+    _ctile2_limited_seen["base"] = base is not None
     return {"rate_limited": False}
 
 
-_ctile2.async_simulate = _fake_sim_route
+_ctile2._simulate_against = _fake_sim_route
 _next_main_solve(_ctile2)
 _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
     "#1753: the tile solves through the user-limit-free path, so its turn "
     "is always spent",
-    _ctile2_limited_seen.get("limited") is False
+    _ctile2_limited_seen.get("base") is True
     and price_tiles.rotation(_ctile2).cursor == 2,
     str(_ctile2_limited_seen),
 )
@@ -26972,7 +26972,7 @@ _ctile3_route = {}
 
 
 async def _fake_sim_poison(overrides, limited=True, _c=_ctile3, base=None, steady=False):
-    _ctile3_route["limited"] = limited
+    _ctile3_route["base"] = base is not None
     return {
         "monthly_cost_delta": -1.0,
         "monthly_held_cost_delta": -1.0,
@@ -26981,12 +26981,12 @@ async def _fake_sim_poison(overrides, limited=True, _c=_ctile3, base=None, stead
     }
 
 
-_ctile3.async_simulate = _fake_sim_poison
+_ctile3._simulate_against = _fake_sim_poison
 _next_main_solve(_ctile3)
 _asyncio.run(_ctile3._maybe_refresh_price_tile(_solve_record_now(_ctile3)))
 R.check(
-    "#1753: the tile takes the limited=False path -- no borrow to restore",
-    _ctile3_route.get("limited") is False
+    "#1753: the tile asks against its record -- no borrow to restore",
+    _ctile3_route.get("base") is True
     and _coord_mod.whatif.state_for(_ctile3).answer is _marker3
     and _coord_mod.whatif.state_for(_ctile3).last_at == _stamp3
     and price_tiles.book(_ctile3),
@@ -27013,7 +27013,7 @@ async def _fake_sim_err(overrides, limited=True, base=None, steady=False):
     return {"error": "boom", "rate_limited": False}
 
 
-_ctile4.async_simulate = _fake_sim_err
+_ctile4._simulate_against = _fake_sim_err
 _next_main_solve(_ctile4)
 _asyncio.run(_ctile4._maybe_refresh_price_tile(_solve_record_now(_ctile4)))
 R.check(
@@ -28286,7 +28286,7 @@ def _dd_pushed(overrides):
     coord._prices = list(_svc_crash_coord._prices)
 
     coord._opt_config.peak_distinct_days = None
-    solved = coord._solve_hubs(4, banded=True)[0].peak_distinct_days
+    solved = coord._solve_hubs(4)[0].peak_distinct_days
     return solved, coord._opt_config.peak_distinct_days
 
 
@@ -28309,9 +28309,9 @@ def _dsp_pushed(learner):
     _asyncio.run(_ha_setup_entry(_integ, hass, entry))
     coord = entry.runtime_data
     coord._prices = list(_svc_crash_coord._prices)
-    never = coord._solve_hubs(4, banded=True)[0]
+    never = coord._solve_hubs(4)[0]
     _dsp_push_ds.record_for(coord).learner = learner
-    return never, coord._solve_hubs(4, banded=True)[0], coord._opt_config
+    return never, coord._solve_hubs(4)[0], coord._opt_config
 
 
 _dsp_push_d = _dsp_push_ds.Direction
@@ -28613,7 +28613,6 @@ _HPO_SERVICE_MAP = {
     "diagnose_interval": "handle_diagnose_interval",
     "debug_collect": "handle_debug_collect",
     "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
-    "export_tuning_brief": "handle_export_tuning_brief", "suggest_settings": "handle_suggest_settings",
 }
 _hpo_hass = FakeHass()
 _asyncio.run(_ha_setup_component(_integ, _hpo_hass))
@@ -28887,11 +28886,11 @@ R.check(
 )
 _g_coord._last_optimization = _g_dt.now() - timedelta(days=1)
 _g_coord._mode = "boost"
+boost_mod.adopt_plan(_g_coord, _g_coord._current_action, "boost")  # Boost's own, as its cycle adopts it
 _asyncio.run(_g_cycle(_g_coord))
 R.check(
     "fixed-rule modes carry no horizon and ignore staleness",
-    _g_pub == ["scheduled_update", "scheduled_update"],
-    f"published {_g_pub}",
+    _g_pub == ["scheduled_update", "scheduled_update"], f"published {_g_pub}",
 )
 
 # --- a rollback must not un-remember billed peaks --------------------------------
@@ -31903,7 +31902,7 @@ async def _solve_after_shutdown() -> tuple:
 
 async def _uninterrupted_cycle() -> tuple:
     """NULL CONTROL: with no shutdown, the same cycle still actuates and saves."""
-    coord = _solve_coord()
+    coord = _solve_coord(); coord.hass.states.set(str(coord.effective_config.heat_pump_switch_entity), FakeState("unknown"))
     hass = coord.hass
     saves_before = sum(_ha_storage.SAVE_COUNTS.values())
     await coord._async_update_data()
@@ -32817,19 +32816,19 @@ async def _st_failures():
         out["fuse_failed"] = dict(coord._fuse_advisor)
     # And healthy: the fuse advisor's money is the answer's steady key.
     answers = []
-    real = coord.async_simulate
+    real = coord._simulate_against
 
     async def _spy(overrides, **kwargs):
         answers.append((kwargs, await real(overrides, **kwargs)))
         return answers[-1][1]
 
-    coord.async_simulate = _spy
+    coord._simulate_against = _spy
     try:
         coord._fuse_advisor_due = _st_dt.now() - timedelta(days=1)
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
     finally:
-        del coord.async_simulate
+        del coord._simulate_against
     out["fuse_ok"] = (dict(coord._fuse_advisor), answers)
     return out
 
@@ -32865,7 +32864,7 @@ R.check(
     "the fuse advisor asks for the steady figure on the background path and "
     "publishes it as its money",
     len(_st_fuse_answers) == 1
-    and _st_fuse_answers[0][0].get("steady") is True and _st_fuse_answers[0][0].get("limited") is False
+    and _st_fuse_answers[0][0].get("steady") is True
     and isinstance(_st_fuse_answers[0][1].get(_ST_KEY), float)
     and _st_fuse.get("cost_delta_sek_month") == _st_fuse_answers[0][1][_ST_KEY],
     repr((_st_fuse, [(k, a.get(_ST_KEY), a.get("monthly_settled_cost_delta")) for k, a in _st_fuse_answers])),
@@ -32913,6 +32912,7 @@ async def _st_tiles():
         for label, age in (("same_instant", timedelta(0)), ("inside", clock - timedelta(seconds=1)),
                            ("at", clock)):
             _st_dt.freeze(start + age)
+            record = _solve_record_now(coord)
             before, stamp = seams.counts(), price_tiles.book(coord)["power_cap_75"]["computed_at"]
             for _ in names:
                 _next_main_solve(coord)
@@ -33220,24 +33220,21 @@ R.check(
 
 
 async def _st_user_band():
-    """The ``banded`` each ``_solve_hubs`` call of one user what-if was handed."""
-    coord = await _st_coord()
-    handed, real = [], coord._solve_hubs
-
-    def _spy(n_steps, *, banded, band=None):
-        handed.append(banded)
-        return real(n_steps, banded=banded, band=band)
-
-    coord._solve_hubs = _spy
-    answer = await _st_ask(coord, {"min_temp": 18.5})
-    return handed, "error" in answer
+    """The floor an empty user what-if solves under in economy, at home and in the plan's own record."""
+    floors, real = [], _st_cmod.whatif.scratch_copies
+    with _r9f13_mock.patch.object(_st_cmod.whatif, "scratch_copies", lambda *a: (got := real(*a), floors.append(got[0].min_temp))[0]):
+        for mode in (_st_cmod.MODE_ECONOMY, None):
+            coord = await _st_coord()
+            coord._mode = mode or coord._mode
+            floors.append(_solve_record_now(coord).config.min_temp)
+            await _st_ask(coord, {})
+    return floors
 
 
 _st_user_band_seen = _asyncio.run(_st_user_band())
 R.check(
-    "#1795: the card's what-if on a house that is not away reads the hubs "
-    "unbanded: economy's and an open window's widened floor are not in its price",
-    _st_user_band_seen[0] == [False] and not _st_user_band_seen[1],
+    "the card's what-if in economy solves under the plan's widened floor; null: at home both keep the configured one",
+    _st_user_band_seen[0] == _st_user_band_seen[1] < _st_user_band_seen[2] == _st_user_band_seen[3],
     repr(_st_user_band_seen),
 )
 # The weekday. With weekend temperatures a schedule holds other setpoints from
@@ -36341,7 +36338,7 @@ _G4_FUSE = {
     _g4_const.CONF_MAIN_FUSE_A: 16,
     _g4_const.CONF_MAIN_FUSE_PHASES: 1,
 }
-_g4_c, _g4_runs = _g4_plan({**_G4_SILENT, **_G4_FUSE}, simulate={"power_cap_kw": 4.2})
+_g4_c, _g4_runs = _g4_plan({**_G4_SILENT, **_G4_FUSE}, simulate={"power_cap_kw": 3.3})
 _g4_pmax = float(_g4_c._thermal_params.max_electrical_power)
 _g4_in = (
     _g4_window_steps(_g4_runs[0][1], len(_g4_runs[0][0]))
@@ -36365,10 +36362,10 @@ R.check(
 _g4_sim_caps = _g4_runs[1][0] if len(_g4_runs) > 1 else None
 _g4_sim_in = _g4_window_steps(_g4_runs[1][1], len(_g4_sim_caps)) if _g4_sim_caps is not None else []
 R.check(
-    "the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it",
+    "the what-if's caps: the derate in the window, the simulated 3.3 kW cap outside it",
     _g4_sim_caps is not None and 0 < len(_g4_sim_in) < len(_g4_sim_caps)
     and all(abs(float(_g4_sim_caps[i]) - 0.6 * _g4_pmax) < 1e-9 for i in _g4_sim_in)
-    and all(abs(float(_g4_sim_caps[i]) - 4.2) < 1e-9
+    and all(abs(float(_g4_sim_caps[i]) - 3.3) < 1e-9
             for i in range(len(_g4_sim_caps)) if i not in _g4_sim_in),
     f"{None if _g4_sim_caps is None else sorted(set(np.round(_g4_sim_caps, 4).tolist()))}",
 )
@@ -36386,15 +36383,13 @@ R.check(
     f"{[None if c is None else len(_g4_capped(c, _g4_pmax)) for c, _ in _g4_runs2]}",
 )
 # The null: the same window at fraction 1.0 hands both solves exactly what
-# an install without the options does -- the fuse cap, and no cap at all.
+# an install without the options does: the fuse cap.
 _g4_c3, _g4_runs3 = _g4_plan({_G4_WIN: "00:00-06:00", _G4_FRAC: 1.0, **_G4_FUSE},
                              simulate={"target_temp": 20.5})
 R.check(
-    "at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None",
+    "at fraction 1.0 the plan and the what-if get the bare fuse cap",
     len(_g4_runs3) == 2
-    and _g4_runs3[0][0] is not None
-    and {round(float(v), 9) for v in _g4_runs3[0][0]} == {3.68}
-    and _g4_runs3[1][0] is None,
+    and all(c is not None and {round(float(v), 9) for v in c} == {3.68} for c, _ in _g4_runs3),
     f"{[None if c is None else sorted(set(np.round(c, 4).tolist())) for c, _ in _g4_runs3]}",
 )
 
@@ -39923,7 +39918,7 @@ def _ac_calls(signals, heat_pump_on):
     with_config(c, {CONF_HEAT_PUMP_SWITCH_ENTITY: _ac_entity, "frost_hold": False})
     c._pump_signals = signals
     c._current_action = {"heat_pump_on": heat_pump_on, "power": 0.0}
-    c._mode = "comfort"
+    c._mode = "comfort"; c.hass.states.set(_ac_entity, FakeState("unknown"))  # a switch with no state hears no call
     _asyncio.run(c._apply_action())
     return [
         call
@@ -39995,10 +39990,10 @@ R.check(
 
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
-_wf_src = inspect.getsource(_Coord._whatif_solve) + inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
+_wf_src = inspect.getsource(inspect.getmodule(_Coord).solve_record.limits_for) + inspect.getsource(inspect.getmodule(_Coord)._solve_readings)
 R.check(
     "the shadow solve inherits the block from the call snapshot, like every other live input",
-    all(f"{b}=snap.{b}" in _wf_src and f"coord._pump_signals.{b}" in _wf_src
+    all(f"{b}=r.{b}" in _wf_src and f"{b}=signals.{b}" in _wf_src
         for b in ("space_blocked", "dhw_blocked")),
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
@@ -40896,8 +40891,8 @@ async def _pt_degree_at_seam(room):
     out = {}
     for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
         # As the tile rotation asks: the steady figure for the cap alone.
-        answer = await coord.async_simulate(
-            dict(overrides), limited=False, base=record, steady="power_cap_kw" in overrides)
+        answer = await coord._simulate_against(
+            dict(overrides), base=record, steady="power_cap_kw" in overrides)
         out[name] = (price_tiles.monthly_figure(overrides, answer), answer.get("monthly_cost_delta"))
     return out
 
@@ -42504,8 +42499,6 @@ _ET_KEYS = {
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"}, "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
-    **{f"assistant_{k}": set() for k in ("entry_id_required", "brief_failed", "bad_format", "too_many")},  # R11-AI-SETUP-ASSISTANT-P2
-    **{f"assistant_{k}": set() for k in ("one_source", "ai_task_unavailable", "ai_task_failed")},  # R11-AI-SETUP-ASSISTANT-P3
 }
 
 
@@ -42583,7 +42576,7 @@ _GER_REQUIRED = {
     "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"},
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
-    "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"}, "suggest_settings": {"answer": "{}"},
+    "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"},
 }
 _ger_actions = sorted(_et_idle.services.async_services()[_DOMAIN])
 _ger_bad, _ger_unreached = [], []
@@ -42936,9 +42929,8 @@ _et_check(
 
 #: The keys no _et_check above drives, by the script that asserts them. A new key is driven above or named here.
 _ET_NOT_DRIVEN_HERE = set((
-    # assistant.py, boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
-    "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
-    "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
+    # boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
+    "block_length_needs_all boost_all_needs_block "
     "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout process_worker_killed "
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes tibber_fetch_failed_several_homes "
     # features_surface.py, config_flow_steps.py
@@ -46432,18 +46424,16 @@ from heatpump_optimizer.diagnosis import diagnose_record as _g3_diagnose
 from heatpump_optimizer.optimizer import optimize_in_process as _g3_opt_job
 
 _g3_run = inspect.getsource(Coord._pipeline.func)
-_g3_sim = inspect.getsource(Coord.async_simulate) + inspect.getsource(Coord._whatif_solve)
+_g3_sim = inspect.getsource(Coord._price_ask) + inspect.getsource(Coord._whatif_solve)
 _g3_diag = inspect.getsource(Coord.async_diagnose_interval)
 R.check(
     "async_run_optimization submits a picklable job, not a lambda",
     "_await_optimize(self.hass, optimizer, inputs)" in _g3_run,
 )
 R.check(
-    "async_simulate submits a picklable job, not a lambda",
+    "a what-if submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
-    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a))
-    and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
-            for b in ("space_blocked", "dhw_blocked")),
+    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a)),
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -55031,12 +55021,12 @@ def _t3_tile(answer, **config):
     """Run one tile refresh against a stubbed simulation."""
     c = _t3_coord(price_tiles_enabled=True, **config)
 
-    async def simulate(overrides, limited=True, base=None, steady=False):
+    async def simulate(overrides, limited=True, base=None, steady=False, lasting=False):
         if isinstance(answer, Exception):
             raise answer
         return answer
 
-    c.async_simulate = simulate
+    c._simulate_against = simulate
     return _t3_drive(c, "_maybe_refresh_price_tile", _solve_record_now(c))
 
 
@@ -56942,9 +56932,9 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _t5_pump_fail = _t5_pumps(vvc_pump_entity="switch.vvc", fail=True)
 R.check(
     "a pump command that FAILED is not remembered as done",
-    dict(_circ.commanded(_t5_pump_fail.entry)) == {}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items() if s.written is not None} == {}
     and _t5_pump_fail._t5_escaped is None,
-    f"commanded {dict(_circ.commanded(_t5_pump_fail.entry))!r}, escaped "
+    f"commanded {list(_circ.commanded(_t5_pump_fail.entry).items())!r}, escaped "
     f"{_t5_pump_fail._t5_escaped!r} -- recording before the call succeeds "
     "leaves a briefly unavailable entity in the wrong state until the next "
     "transition, which may be hours",
@@ -56956,9 +56946,9 @@ _t5_pump_plan = _t5_pumps(
 )
 R.check(
     "the space pump follows a solved plan, indexed from the plan's own clock",
-    dict(_circ.commanded(_t5_pump_plan.entry)) == {"switch.space": True}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items() if s.written is not None} == {"switch.space": True}
     and _t5_pump_plan._t5_escaped is None,
-    f"{dict(_circ.commanded(_t5_pump_plan.entry))!r} from a plan heating at the "
+    f"{list(_circ.commanded(_t5_pump_plan.entry).items())!r} from a plan heating at the "
     "current step -- the index comes from the plan's first timestamp against "
     "the clock, not from position, so a stale plan cannot read as step 0",
 )
@@ -60938,7 +60928,7 @@ class _G8RepHass:
 
 def _g8_fix(data, user_input=None, refuse_clear=False):
     flow = _g8_rep.DhwSetpointRepairFlow()
-    flow.hass = _G8RepHass()
+    flow.hass = _G8RepHass(); flow.hass.states.set(str((data or {}).get("entity_id")), FakeState("unknown"))
     flow.data = data
     reg = _G8LegIssues(refuse=refuse_clear)
     real = _g8_issues.ir.async_delete_issue
@@ -62619,7 +62609,7 @@ import logging as _g5_logging  # noqa: E402
 
 from homeassistant.helpers import storage as _g5_storage  # noqa: E402
 
-from heatpump_optimizer import disinfection as _g5_dis  # noqa: E402
+from heatpump_optimizer import disinfection as _g5_dis, write_door as _g5_door  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_DHW_DISINFECTION_MODE as _G5_MODE,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY as _G5_ENTITY,
@@ -62741,7 +62731,7 @@ class _G5HaServices(_HarnessFakeServices):
 
 def _g5_unit(observed=False, **config):
     service = _G5Service()
-    switch = _g5_dis.DisinfectionSwitch(dict(config), service, service.read_state)
+    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call, hass=SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service)): _g5_door.call(hass, *call), service.read_state)
     switch.observed = observed
     return switch, service
 
@@ -64304,7 +64294,7 @@ R.check(
     f"got {_p8_sp_c!r}",
 )
 _p8_flow = _sp_repairs.DhwSetpointRepairFlow()
-_p8_flow.hass = _FakeHass({})
+_p8_flow.hass = _FakeHass({(_p8_sp_f[0][2].get("data") or {}).get("entity_id") if _p8_sp_f else "": FakeState("122", unit="°F")})
 _p8_flow.data = dict(_p8_sp_f[0][2].get("data", {})) if _p8_sp_f else {}
 _asyncio.run(_p8_flow.async_step_confirm({}))
 R.check(
@@ -66853,14 +66843,14 @@ async def _r11ar_again_scn(off):
     between that and cycle 2, whose action asks for the same things."""
     hass, entry, c, _written = await _r11ar_plant(idle=False)
     action = {"heat_pump_on": True, "displace_value": 2.0, "valve_target": 20.0}
-    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, dict(_r11ar_circ.commanded(entry)))
+    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
     _r11ar_settle(hass)
     recorded = None
     if off:
         await c.async_set_mode(_R11AR_OFF, refresh=False)
         await _r11ar_cycle(c, 16)
         _r11ar_settle(hass)
-        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, dict(_r11ar_circ.commanded(entry)))
+        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
     c._mode, c._current_action = _R11AR_AUTO, dict(action)
     c._freq_last_write = None  # no write inside the rate limit
@@ -67220,7 +67210,7 @@ async def _r11awc_release_scn(off):
         _r11ar_settle(hass)
         after = {
             "valve": c._valve_target.commanded_c, "freq": c._freq_watchdog.commanded,
-            "circ": dict(_r11ar_circ.commanded(entry)),
+            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None},
             "arbiter": sorted(set(_r11awc_pa.state_for(c).written) - {"space_setpoint"}),
         }
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
@@ -67485,10 +67475,10 @@ async def _r11ar_pump_stale_scn(pump, field, entity):
     await _r11ar_circ.command(hass, entry, config, pump, False, "r")
     _r11ar_settle(hass)
     off = hass.states.get(entity).state
-    held = dict(_r11ar_circ.commanded(entry))
+    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_or.async_cycle(hass, entry, config, False, True)
     calls = _r11ar_settle(hass)
-    return off, held, hass.states.get(entity).state, dict(_r11ar_circ.commanded(entry)), _r11ar_n(calls, entity)
+    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}, _r11ar_n(calls, entity)
 
 
 _r11ar_ps = _r11ar_try(_r11ar_aio.run, _r11ar_pump_stale_scn(
@@ -67521,7 +67511,7 @@ async def _r11ar_failed_cmd_scn(fail):
     hass.services.async_call = call
     config = {"vvc_pump_entity": "switch.vvc_pump"}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
-    recorded = dict(_r11ar_circ.commanded(entry))
+    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
     return recorded, attempts
 
@@ -67549,7 +67539,7 @@ async def _r11ar_refused_arm_scn(busy):
     if busy:  # the key's restore is in flight: the arm is refused
         held.busy.add(_r11ar_circ.DHW)
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, False, "r")
-    return [s for _d, s, _data in hass.services.calls], dict(_r11ar_circ.commanded(entry))
+    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
 
 
 def _r11ar_neutrals():
@@ -67619,13 +67609,13 @@ async def _r11ar_tail_scn(kind, last, target):
         return True
 
     async def send(value):
-        sent.append(value)  # the valve's send answers None: written
+        return sent.append(value) or (_r11ar_circ.Sent.LANDED if kind == "freq" else None)  # the valve's send answers None: written
     if kind == "freq":
         tail = FrequencyWatchdog()
         tail.commanded = last
     else:
-        tail = ValveTarget(epsilon_k=0.5, commanded_c=last)
-    return await tail.command(target, arm, send), sent
+        tail = ValveTarget(epsilon_k=0.5, standing=_r11ar_circ.Standing(written=last))
+    return bool(await tail.command(target, arm, send)), sent
 
 
 _r11ar_tails = {
@@ -70919,7 +70909,7 @@ def _p6_coord(states, **cfg):
 
 
 async def _p6_switch(eid):
-    coord = _p6_coord({}, **{hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY: eid})
+    coord = _p6_coord({eid: FakeState("unknown")}, **{hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY: eid})
 
     async def _no_publish(**_kw):
         return None
@@ -70970,7 +70960,7 @@ async def _p6_freq(eid):
 
 
 async def _p6_setpoint(eid):
-    hass = FakeHass({})
+    hass = FakeHass({eid: FakeState("50")})
     await _p6_inputs.write_setpoint(hass, eid, 55.0)
     return hass.services.calls
 
@@ -75799,7 +75789,7 @@ for _r9egb1_iso_n, _r9egb1_iso_h in (
     for _i, _p in _r9egb1_mutables(_r9egb1_iso_h).items():
         _r9egb1_iso_live.setdefault(_i, f"{_r9egb1_iso_n}{_p[4:]}")
 _r9egb1_iso_rec = _solve_record_now(_r9egb1_iso)
-_r9egb1_iso_base = _r9egb1_iso._solve_hubs(4, banded=False)
+_r9egb1_iso_base = _r9egb1_iso._solve_hubs(4)
 _r9egb1_iso_side = {}
 for _r9egb1_iso_n, _r9egb1_iso_o in (
         ("record.config", _r9egb1_iso_rec.config),
@@ -76034,9 +76024,9 @@ R.check(
 _r9egb1_v = _solve_coord()
 with_config(_r9egb1_v, {_r9egb1_const.CONF_PEAK_TARIFF_ENABLED: True})
 _r9egb1_v_now = dt_util.now()
-_r9egb1_v_off = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v_off = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
 _r9egb1_v._outage_recovery_until = _r9egb1_v_now + timedelta(hours=2)
-_r9egb1_v_on = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v_on = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
 R.check(
     "#1736 post-outage recovery prices a month with no peak reference from "
     "zero; outside recovery the term stays off (an infinite threshold)",
@@ -76441,9 +76431,7 @@ R.check(
     str((_ux5_occ, _ux5_plain_evt, _ux5_ok)),
 )
 _ux5_home = _r9egb1_coord()
-_ux5_home_cfg = _ux5_home._solve_hubs(
-    8, banded=_r9egb1_cmod._whatif_banded(_ux5_home._away_state)
-)[0]
+_ux5_home_cfg = _ux5_home._solve_hubs(8)[0]
 _ux5_away = _r9egb1_coord(away=True)
 # The update resolves away before it publishes; a payload read before that
 # still shows the configured floor, which is the defect's own shape.
@@ -76453,8 +76441,7 @@ _ux5_away_view = _ux5_away._build_data_dict()
 _ux5_home_view = _ux5_home._build_data_dict()
 R.check(
     "UX-5 without a setback the what-if band and the published floor stay configured",
-    not _r9egb1_cmod._whatif_banded(_ux5_home._away_state)
-    and _ux5_home_cfg.target_temp == _ux5_home._opt_config.target_temp
+    _ux5_home_cfg.target_temp == _ux5_home._opt_config.target_temp
     and _ux5_home_cfg.min_temp == _ux5_home._opt_config.min_temp
     and _ux5_home_view["min_temperature"] == _ux5_home._opt_config.min_temp
     and "configured_min_temperature" not in _ux5_home_view,
@@ -76463,8 +76450,7 @@ R.check(
 R.check(
     "UX-5 during a setback the thermal view publishes the floor the plan uses "
     "and names the configured one beside it",
-    _r9egb1_cmod._whatif_banded(_ux5_away._away_state)
-    and _ux5_away_view["min_temperature"] == min(
+    _ux5_away_view["min_temperature"] == min(
         _ux5_away._opt_config.min_temp, _ux5_away._away_state.target_temperature)
     and _ux5_away_view["configured_min_temperature"] == _ux5_away._opt_config.min_temp
     and _ux5_away_view["min_temperature"] != _ux5_away_view["configured_min_temperature"],
@@ -82619,7 +82605,7 @@ R.check(
 # maximum). A number's ``min``/``max``, a climate or water heater's
 # ``min_temp``/``max_temp``, in the entity's own unit; the maximum rounds
 # down onto the step and the minimum up, so the value sent is one the
-# entity accepts. A range with its ends crossed is clamped to the maximum.
+# entity accepts. Where its range holds none, ends crossed, nothing is sent (D16-s1-75).
 R.check(
     "a set-point above the entity's maximum is sent as the maximum, below its "
     "minimum as the minimum: a number's min/max and a climate's min_temp/max_temp",
@@ -82632,21 +82618,21 @@ R.check(
 )
 R.check(
     "the range ends land on the step the entity accepts: a maximum off the step "
-    "rounds down, a minimum off it rounds up; crossed ends send the maximum",
+    "rounds down, a minimum off it rounds up; crossed ends send nothing",
     _bst_sent(65.0, {"max": 63, "step": 5}) == [60]
     and _bst_sent(10.0, {"min": 22, "step": 5}) == [25]
-    and _bst_sent(50.0, {"min": 60, "max": 40}) == [40],
+    and _bst_sent(50.0, {"min": 60, "max": 40}) == [],
     f"{_bst_sent(65.0, {'max': 63, 'step': 5})} {_bst_sent(10.0, {'min': 22, 'step': 5})} "
     f"{_bst_sent(50.0, {'min': 60, 'max': 40})}",
 )
 R.check(
     "null control: a value inside the range, an entity stating no range, a "
-    "non-numeric bound and an entity with no state are sent unchanged",
+    "non-numeric bound are sent unchanged; an entity with no state is sent nothing",
     _bst_sent(45.0, {"min": 5, "max": 62}) == [45]
     and _bst_sent(65.0) == [65]
     and _bst_sent(65.0, {"max": "unknown"}) == [65]
     and (lambda h: (_bst_aio.run(_bst_in.write_setpoint(h, "number.bst_none", 65.0)),
-                    [d["value"] for _d, _s, d in h.services.calls])[1])(FakeHass({})) == [65],
+                    [d["value"] for _d, _s, d in h.services.calls])[1])(FakeHass({})) == [],
 )
 
 
@@ -82665,7 +82651,7 @@ R.check(
 
 
 def _bst_valve_sent(target_c, attrs):
-    from heatpump_optimizer import coordinator as _bst_cmod
+    from heatpump_optimizer import number_restore as _bst_cmod
     hass = FakeHass({"number.bst_valve": FakeState("40", unit="°C", attributes=attrs)})
     _bst_aio.run(_bst_cmod._valve_write_problem(hass, "number.bst_valve", target_c))
     return [data["value"] for _d, _s, data in hass.services.calls]
@@ -85571,7 +85557,7 @@ with_config(_fd_ov, {"comfort_learning_enabled": True})
 _fd_ov._prices = [{"total": 1.0, "starts_at": "2099-01-01T00:00:00+00:00"}]
 _fd_ov_seen = []
 _fd_ov._comfort_learner = _FdNS(record_override=_fd_ov_seen.append,
-                                configured_weight=1.0, effective_weight=1.0)
+                                weight_in_force=lambda _learning: 1.0)
 _fd_dt.freeze(_FD_T0)
 _fd_ov.record_setpoint_override(22.0)
 _fd_dt.freeze(None)
@@ -86513,9 +86499,9 @@ async def _ls_fixed_cycle(mode):
     seen = []
     real = boost_mod.adopt_plan
 
-    def _spy(c, action):
+    def _spy(c, action, *fixed):
         seen.append("price" in action)
-        real(c, action)
+        real(c, action, *fixed)
 
     boost_mod.adopt_plan = _spy
     try:
@@ -86781,7 +86767,7 @@ def _al_coord(hass, **kwargs):
 
 def _al_bands(coord):
     """The comfort day band and floor the solve plans with, and away_active."""
-    cfg = coord._solve_hubs(8, banded=True)[0].in_force_at(dt_util.now())
+    cfg = coord._solve_hubs(8)[0].in_force_at(dt_util.now())
     return cfg.comfort_temp_day, cfg.min_temp, coord._away_state.active
 
 
@@ -86914,7 +86900,7 @@ async def _ls_tile_cancel():
             raise _ls_aio.CancelledError
         return {"monthly_held_cost_delta": -1.0, "min_room_temperature": 20.0}
 
-    coord.async_simulate = _sim
+    coord._simulate_against = _sim
     try:
         _next_main_solve(coord)
         await coord._maybe_refresh_price_tile(record)
@@ -93145,7 +93131,7 @@ R.check(
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "carried", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "carried", "detach",
-                     "drop_run", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "drop_run", "heating_level_kw", "learned_payload", "note_asked", "note_charge", "note_mode_write", "note_pass", "planner_fields",
                      "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
@@ -94038,10 +94024,10 @@ _cpd_hub = _cp_cmod._ctx_of(_cpd_c)._thermal_params
 _cpd_hub_max = float(_cpd_hub.max_electrical_power)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 12, _cpd_time.time())
 _cpd_band_c = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
-_cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_c)
+_cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, band=_cpd_band_c)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 11, _cpd_time.time())
 _cpd_band_11 = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
-_cpd_params_11 = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_11)[1]
+_cpd_params_11 = _cpd_c._solve_hubs(8, band=_cpd_band_11)[1]
 R.check(
     "invariants 1 and 3(iv): twelve store samples at half the hub's maximum put the learned "
     "top in the solve copy and never in the hub; eleven leave the copy on the hub's figures",
@@ -96468,8 +96454,8 @@ R.check(
 )
 # Roster Carry 8 of R10-ARBITER-OFF-RESTORE, live since #3405 merged: the off
 # restore's own-write refusal (_arm_space) reads the arbiter's last space
-# write, and a loop move drops that record so the move is sent (_note_sent).
-# The dropped record is the run's prev_c, kept until a write replaces it, so
+# write, and a loop move that landed replaces that record (_note_sent).
+# The record it replaced is the run's prev_c, kept until the next one, so
 # an unarmed key (an upgrade) never captures the optimizer's own 26.0 as the
 # person's baseline, after one loop move or a second one with no write
 # between. A restore ends the run with the record (_space_restored). Control:
@@ -96592,7 +96578,7 @@ R.check(
 # take it as the person's), and a written record becomes the dropped one.
 # Control: before each, the fact is held.
 _fb_wr_sent, _fb_wr_coord, _fb_wr_held = _fb_own([25.8], arm=False)
-_fb_wr_before = dict(_fb_wr_held.dropped)
+_fb_wr_before = dict(_fb_wr_held.dropped); _fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("25.0", attributes={"min": 15, "max": 45, "step": 0.1}))
 _fb_aio.run(_fb_pa._write(_fb_wr_coord, _fb_wr_coord.arbiter_inputs(), "space_setpoint", 25.8, _FB_NOW))
 _fb_wr_written = _fb_wr_held.written.pop("space_setpoint", (None,))[0]
@@ -99739,13 +99725,19 @@ R.check(
 )
 import inspect as _hsr_inspect  # noqa: E402
 
+_hsrk_kept = []
+for _hsrk_then, _hsrk_now in (({"power": 3.0}, {}), ({}, {"power": 3.0})):
+    _hsr_record_reading(_hsrk_then)
+    _hsr_live._current_action = _hsrk_now
+    _hsrk_horizon = _hsr_live._forecast_arrays(_hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
+    _hsr_ds.record_for(_hsr_live).solved_charge = bool(_hsrk_then)
+    _hsrk_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsrk_horizon, _hsr_live._thermal_params, _hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
+    _hsrk_kept.append((_hsrk_got.solved_running, _hsrk_got.solved_charge))
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
-    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
-    "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
-    in _hsr_inspect.getsource(Coord._solve_record),
+    _hsrk_kept == [(True, True), (False, False)],
+    f"{_hsrk_kept}",
 )
 # The same reading tells the planner whether a hot-water charge runs now
 # (pump_signals.with_dhw_under_way): the scheduled solve's state carries it.
@@ -101019,7 +101011,7 @@ _mf_hub = _mf_cmod._ctx_of(_mf_c)._thermal_params
 _mf_lo, _mf_hi = float(_mf_hub.min_electrical_power), float(_mf_hub.max_electrical_power)
 _mf_c._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
 _mf_cband = _mf_cmod.solve_record.solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config, _cpd_time.time())
-_mf_copy = _mf_c._solve_hubs(8, banded=False, band=_mf_cband)[1]
+_mf_copy = _mf_c._solve_hubs(8, band=_mf_cband)[1]
 _mf_c2 = _mf_cmod.HeatPumpOptimizerCoordinator(
     FakeHass(), _r9f13_entry(data={k: v for k, v in _mf_on_off.items() if k != "compressor_modulation"}))
 _mf_c2._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
@@ -101891,8 +101883,8 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     dt_util.freeze(_T5_NOW)
     try:
         horizon = c._forecast_arrays(_T5_NOW)
-        config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon))[1].limits, field)
+        config, params, state = c._solve_hubs(len(horizon.prices))
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon, params, _T5_NOW))[1].limits, field)
     finally:
         dt_util.freeze(None)
 

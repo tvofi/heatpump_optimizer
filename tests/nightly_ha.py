@@ -530,13 +530,15 @@ BLOCKING_REPORT = "Detected blocking call to"
 # ``(integration, filename, lineno)`` (``homeassistant.util.loop``
 # ``_PREVIOUSLY_REPORTED``; a repeat is DEBUG). ``import_module`` is wrapped
 # ``strict=False`` and is skipped when ``args[0]`` is already in
-# ``sys.modules`` (``block_async_io._check_import_call_allowed``). The probe
-# passes a relative name, which is never a ``sys.modules`` key. A begin/end
+# ``sys.modules``, from 2027.1 also when its absolute form is
+# (``block_async_io._check_import_call_allowed``). The probe names a module
+# that does not exist, so no release can find it loaded. A begin/end
 # window keeps shutdown (#525's second offender) in the pin half; one
 # sentinel after the probe would hide it.
 BLOCKING_PROBE_BEGIN = "<<<nightly-ha-blocking-probe-begin>>>"
 BLOCKING_PROBE_END = "<<<nightly-ha-blocking-probe-end>>>"
 BLOCKING_POSITIVE_CONTROL = "log:blocking_positive_control"
+BLOCKING_PROBE_MODULE = ".nightly_blocking_probe"
 
 # Config-option keys that seed a thermometer. Popped for A3(e)'s second seed.
 THERMOMETER_KEYS = (
@@ -1269,12 +1271,11 @@ def check_a5_byte_unchanged(checks: Checks, before: dict, after: dict) -> None:
 
 
 # Options pages whose untouched submit is refused on the page with the named
-# error, nothing written (R11-HOTFIX-AI-ASK-SILENT): the assistant page offers
-# no setting, and an empty submit says what to fill instead of leaving silently.
+# error, nothing written.
 # The pre-fill page refuses a source that suggests nothing (D4-s2-02), which is
 # every untouched submit on an install without the Modbus package.
 EMPTY_SUBMIT_REFUSED: dict[str, str] = {
-    "assistant": "assistant_no_source", "modbus_prefill": "prefill_nothing_suggested",
+    "modbus_prefill": "prefill_nothing_suggested",
 }
 
 
@@ -1329,15 +1330,15 @@ def option_resubmit(step: str, current: dict) -> dict:
     are flat. Home Assistant validates the shown schema before the handler
     runs, so a flat resubmit is ``InvalidData`` on every grouped page.
     Five pages save nothing and show no after-save choice, so each posts
-    ``{}``: ``setup_overview``, ``factory_reset``, ``find_setting``,
-    ``all_settings``, and ``assistant``. ``setup_overview`` and
+    ``{}``: ``setup_overview``, ``factory_reset``, ``find_setting`` and
+    ``all_settings``. ``setup_overview`` and
     ``all_settings`` return their menu (``menu_overview_setup``).
     ``find_setting`` returns the first menu (#4244). ``factory_reset`` is
     unconfirmed and returns ``menu_learning_system`` (#3047).
     ``tests/config_flow_steps.py`` validates every page's shown schema against
     this payload, so an unlisted empty-submit page fails there too.
     """
-    if step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if step in ("setup_overview", "setup_check", "factory_reset", "find_setting", "all_settings"):
         return {}
     cf = _prod_mod("config_flow")
     const = _prod_mod("const")
@@ -2206,7 +2207,7 @@ async def _async_check_pub(checks: Checks, hass, entry) -> None:
     from homeassistant.core import callback
 
     cls = module.HeatPumpOptimizerCoordinator
-    real_solve, real_simulate = module._await_optimize, cls.async_simulate
+    real_solve, real_simulate = module._await_optimize, cls._price_ask
     extra = contextvars.ContextVar("hpo_pub_extra", default=False)
     events: list[tuple[float, str, int]] = []
     state = {"n": 0, "flying": 0, "requests": 0}
@@ -2278,7 +2279,7 @@ async def _async_check_pub(checks: Checks, hass, entry) -> None:
 
     await _async_settle(hass)
     stop = hass.bus.async_listen(EVENT_STATE_CHANGED, shown)
-    module._await_optimize, cls.async_simulate = solve, simulate
+    module._await_optimize, cls._price_ask = solve, simulate
     quiet, busy = [], []
     try:
         quiet = await arm(entry.runtime_data.async_refresh, 1, 0)
@@ -2286,7 +2287,7 @@ async def _async_check_pub(checks: Checks, hass, entry) -> None:
     except Exception as err:  # noqa: BLE001 - judged below on what was seen
         print(f"  ..   pub: {type(err).__name__}: {err}", flush=True)
     finally:
-        module._await_optimize, cls.async_simulate = real_solve, real_simulate
+        module._await_optimize, cls._price_ask = real_solve, real_simulate
         stop()
     await _async_settle(hass)
     check_pub(checks, quiet, busy)
@@ -3374,9 +3375,9 @@ def _provoke_lazy_on_loop() -> None:
 
     ``__init__._lazy`` was removed as test-only (#4674). Compiling a relative
     ``import_module`` against ``__init__.py``'s filename keeps Home Assistant's
-    stack attribution on this integration while still passing a relative name,
-    which is never a ``sys.modules`` key, so a cached sibling still trips the
-    detector.
+    stack attribution on this integration. The module does not exist: the
+    detector reports the call before the import runs, and ignores a module
+    that is loaded, as every real sibling is by now.
     """
     import importlib
 
@@ -3389,7 +3390,7 @@ def _provoke_lazy_on_loop() -> None:
             return
     try:
         probe = compile(
-            "__importlib.import_module('.coordinator', __package__)\n",
+            f"__importlib.import_module({BLOCKING_PROBE_MODULE!r}, __package__)\n",
             pkg.__file__,
             "exec",
         )
@@ -3403,6 +3404,8 @@ def _provoke_lazy_on_loop() -> None:
             },
         )
     except Exception as exc:
+        if getattr(exc, "name", None) == f"{pkg.__package__}{BLOCKING_PROBE_MODULE}":
+            return
         print(f"  ..   blocking probe raise: {type(exc).__name__}: {exc}", flush=True)
 
 

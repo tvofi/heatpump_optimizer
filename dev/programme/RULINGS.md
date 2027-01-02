@@ -35,8 +35,6 @@ divergence"). Re-read on change after every compaction
   you may act as me in any way necessary without asking?" The orchestrator posts
   that review itself and never sends it back to him (what such a review must
   carry is decision 0013's).
-- A seat's denial is never laundered through the mandate (the raise-under-mandate
-  rule moved to `CLAUDE.md` rule 2 and decision 0013; see Superseded).
 - 2026-11-15: "The owners own words can also be you under the mandate." Wording
   the owner owns (dimension briefs) may be written under the mandate, declared
   with its id.
@@ -80,48 +78,16 @@ divergence"). Re-read on change after every compaction
 
 ## Round scope and the objective
 
-- 2026-11-13: "Also verify that the other dimensions also covers the full
-  codebase in their contracts, I want future rounds to always check everything
-  in their dimension, not only small samples" (for D5 and D6, `D6.md` states it). Where `D3.md` and `D11.md`
-  still sample, the change is owned by R11-PRE-BRIEFS-TEXT part 2.
 - 2026-11-15: "As soon as everything that is critical to land before the finder
   phase, the finding phase can start in parallel with the remaining groups";
   "Only the finder critical are required for finder start"; "i meant cutover as
   when the finders are finished, so that such groups can move in parallel with
   the finders." What is still open when the finders finish goes to the architect
   and planner phase. "Token Ledger not critical to land before finders."
-- 2026-11-15: "Remember that any still open round 10 groups need to be moved to
-  round 11 before or at cutover, round 10 no longer is active".
 - 2026-11-13: "Make sure the future rounds can use the audit playbook even with
   the addition of the objective function and the improved audit dimension. It
   should also make the round orchestrator pick up the carries and pre-finder
   carries from the previous round."
-- 2026-12-31 (what a round's finders cover): "All finders, in every round,
-  should always cover the full universe of that dimension. Rerunning on old
-  ground can find new bugs"
-
-## Round 11 plan, design and ratchet rulings, 2026-11-18
-
-Words not kept are marked "as recorded"; the bracketed readings are the
-orchestrator's.
-
-- 2026-11-18, the P3 plan (as recorded; mandate 6893738184, after one hour
-  without an answer): (1) floor metrics count as the third scored class, with
-  the 40% cap checked at stamp; (2) the instrument-comment deferral to round 12
-  is confirmed (tooling freeze); (3) the ADR-007 designer starts in the first
-  wave; (4) the circ term is banked only with a registered restore owner and a
-  no-circ case added; (5) the architect's small fixes apply without a fourth
-  review (designs owed for R11-SEAM-tests and R11-SEAM-card, the dead-state to
-  ratchets edge dropped, the hub brief's stale-holder check). Confirmed by him
-  the same day: "I confirm your plan".
-- 2026-11-18 (as recorded), `R11-ARCH-OBJECTIVE` carry 390ea33c: the settlement
-  rows stay UNDECIDED in the 0018 record, with no policy change.
-- 2026-11-18 (as recorded), D3 in round 11: the late-intake D3-s1 finding or
-  findings go through verifier and judge into the register, and the remainder
-  runs on cloud boxes, with results to the plan as an addendum and deviation. The
-  late finding was judged by one seat acting as verifier and judge, a recorded
-  deviation; an independent re-judge is owed at plan review, then a plan
-  amendment.
 
 ## The instrument freeze, proposals and root cause
 
@@ -129,25 +95,16 @@ orchestrator's.
   local fixes in-round, file proposal permanent fixes for consolidation and
   cost/benefit that is carried to the start of next round". (The freeze's
   exceptions, local in-round fix and round-end triage are `orchestrator.md`
-  section 5's and `proposal-triage.md`'s. When accepted proposals are built:
-  the ruling of 2026-12-26 below, triaged and built before the round ends.)
-- 2026-12-23: "from now on, round 12 has an instrument freeze. All non production
-  code changes that is already in the plan stays, but any new ones not in the
-  plan is fixed with a local overlay and a round end proposal is filed." Reading:
-  in round 12, instrument changes already in the plan proceed; a new instrument
-  change not in the plan is made as a local overlay, and a round-end proposal is
-  filed for it.
+  section 5's and `proposal-triage.md`'s.)
 - 2026-11-01: "On any deadlock, you fix it by hand while waiting on the
   permanent fix." 2026-11-13: "For the relay, this repos shape is fix it
   locally, file permanent fix as a proposal".
-- 2026-11-14: "limiter first, write that in" (R11-PRE-MACHINERY-LIMITER before
-  the other pre-finder instrument groups).
 - 2026-11-14, loop-study cards: "L1 loop ledger: Yes · L2 countermeasure order:
   Yes · L3 unread not red: Yes · L4 price induced work: Yes · L5 triage by
   instrument: Yes · L6 probation revert first: All three parts · L9 generate
   after merge: Yes · Build timing: At round 11 start, per the freeze" (L7 and
-  L8 are `defect-root-cause.md`'s; see Superseded). Build timing: see the ruling of
-  2026-12-26, before the round ends.
+  L8 are `defect-root-cause.md`'s; see Superseded). Build timing: before the round ends
+  (`orchestrator.md` section 5).
 - 2026-09-16: "deploy the rca, it should be done immediately and not deferred as
   owed" (product and release defects and outages; tooling friction is counted by
   family and analysed at round end, L8). The trigger and the separate seat are
@@ -155,34 +112,6 @@ orchestrator's.
 - 2026-11-13: "you may have a fixer have more carries based on their kind,
   locally for now and filed as a permanent proposal" (operational until the
   round-end proposal triage rules PC-1113-08).
-- 2026-11-01: never propose or triage CI-capacity widening: runners, paid plan,
-  second account (as recorded). 2026-11-13: "No" to raising the Actions
-  concurrency limit; never ask again. 2026-11-12: "You know you can run seats
-  locally if needed right?" (a macOS-only check runs on a local seat).
-
-## Process changes ruled 2026-11-13 and 2026-11-14
-
-- Cards, verbatim: "P1: Yes · P2: Declining cap, one in one out, severity route
-  narrowed · P3: Yes · P4: Yes, local and cloud · P5: Keep and do the rest · P6:
-  Yes · P7: Yes, fold in · P8: Yes · P9: Yes, design first in round 11 · P10:
-  Yes · P12: Yes, during round 11 · P13: Yes · P14: Yes · R1: Yes, keep one
-  exception seat · R2: Yes, render on change · R3: "Full for CLAUDE.md,
-  orchestrator contract and rulings; changes only for instrument pages" · X1:
-  No, mandate stays as is · X2: Yes, trial" (P11 is `orchestrator.md` section
-  5's; see Superseded). On P9, P10, P12, P14, R1, R2: "They should be fixed in
-  the beginning of round 11 before the finders run".
-- 2026-11-14: "Day 1 plus shadow" (the shadow runs beside round 11 as a
-  measurement; the switch to an integration branch is his decision after it);
-  "Yes." to "small shadow first; driver only if the replay passes"; "If cloud
-  seats for speculative gating is feasible, they should run haiku";
-  "remerge_main.sh definitely needs to be scoped down aggressively" (merging
-  main only on a conflict is `fixer.md` step 6's).
-- 2026-11-14: "Keep them open" (never close a re-routed pull request to cut the
-  branch count).
-- 2026-11-11, study review: "I agree with all the recommendations" (as recorded:
-  `tests / ci-ratchet` advisory on a push to main; D11 and D13 name the
-  convergence scorecard). 2026-11-12: "2. Round 11" (the product-only required
-  check set).
 
 ## Priority, caps and the critical path
 
@@ -199,18 +128,6 @@ orchestrator's.
   required check on main, or a machinery bug deadlocking all merges. 2026-10-29:
   "critical-path PRs jump the record step too" (card, 2026-11-15: "Keep both
   parts").
-- 2026-11-13: "All production groups now goes above the cap" (orchestrator's
-  context: the soft cap of 20 open pull requests before starting new groups,
-  2026-11-11). Narrowed by the next two entries.
-- 2026-12-23 (from a verbatim copy noted at 09:21Z): "You have 42 open PRs,
-  way above the soft cap of 20, that means you cannot start work on new
-  unblocked groups except critical path, outside and owner groups. Have an
-  opus seat design a merge drain strategy, including merge order, batching
-  with the merge train, stacking and admin merges with ruleset disable for
-  instrument only errors. Target should be to drain the open PRs within 4
-  hours".
-- 2026-12-23: "Critical path, outside and owner groups are never on hold, they
-  go above the cap".
 - 2026-11-11: "Do it, it is already decided and should be built in, no critical
   path, outside or hotfix PR should wait in CI queue"; "Dont do A" (no merging
   on a combined proof with the required-check rule narrowed).
@@ -266,15 +183,6 @@ orchestrator's.
   run is not repeated at the opening (scoped prepr is `fixer.md` step 5's).
 - 2026-11-11: "4. Go with what you recommend" (a finished merge verdict may post
   before CI is green; the train still gates CI).
-- 2026-12-23, about #4780 alone: "If 4780 genuinely was verifiable green, you
-  may admin merge it with ruleset disable".
-- 2026-12-23 (as recorded): cloud tests stand in for GitHub at every step,
-  review start, mint, posting the signed verdict, approval and merge, when
-  GitHub's own run is missing or was cancelled; a GitHub check that concluded
-  failure still needs a named cause.
-- 2026-12-23 (as recorded): wave 1's product group may land before its
-  calculation-count results, and a minor speed regression is fixed in a
-  follow-up pull request.
 
 ## Reviews
 
@@ -304,8 +212,6 @@ orchestrator's.
   "R10-PR-CONTRACT-OUTSIDE should be cancelled, drop that path"; "With our
   additions in mind, change the strategy to mergeing our version, but thank the
   outside cotributor in the PR description".
-- 2026-11-06, for every outside pull request either way: "For outside PRs, the
-  reviewer needs to take extra care on code security".
 
 ## Seats and models
 
@@ -362,8 +268,6 @@ orchestrator's.
 - 2026-11-13: "5. Leave." (duplicate record lines on #3394 stay).
 - 2026-09-24 (as recorded): the owner is named only "tvofi" (card, 2026-11-15:
   "Keep the naming rule only"; who approves what is `CLAUDE.md`'s Identity).
-- 2026-10-22: "please have your seats not post claude code footers, especially
-  not with direct links to sessions".
 - 2026-11-12: "ok, correct any references to that script or remove it entirely"
   (`nudge.md`, which binds Cursor orchestrators only).
 - 2026-10-28: "no, you keep working while waiting on background jobs";
@@ -389,26 +293,9 @@ orchestrator's.
   3-5 bug fix PRs touching that path between the stamps, if I don't tell you
   otherwise". (Orchestrator's reading: the releases ruling of 2026-12-31, under
   Round 13 rulings, narrows this on what lies between stamps.)
-- 2026-11-13: "Every release requiring extra steps should either be shipped with
-  an automated migration script or very clearly describe the human action needed
-  at the beginning of the release notes."; "the incorrect config flow text and
-  the release notes omission are defects in themselves".
 
 ## Round 12 readiness rulings, 2026-12-22
 
-Words not kept are marked "as recorded". Rulings 1-4 below were recorded from
-tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
-`4f281710fdc67ab6955f682228f8e12f40150be7`):
-
-- 2026-12-22 (as recorded), `head_ready.py` row `inherited-named`: auto-waive
-  in-tree at `review` and `verdict`, keeping `train` and `merge` refusing
-  (`(NOT_READY, "red-inherited")`) and preserving precedence for any unnamed
-  inherited red, `unread` red, `pending` checks, or `approval`. Implemented in
-  PR 2.
-- 2026-12-22 (as recorded), `ciproxy` `PASS` receipt survival across
-  `ci: re-record closures`: fail-closed diff-scope-unchanged (`selected(head) ⊆
-  selected(anc)` and `MODE: FULL` did not appear anew, via
-  `review_carry.py --mode ciproxy`). Implemented in PR 2.
 - 2026-12-22 (as recorded), P835 and P837 graduation: staged shadow-first
   graduation approved (P835 early `ci-red` return after 20-dispatch shadow;
   P837 carry-shadow routing after 1-week shadow; file-disjointness carry
@@ -417,16 +304,6 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   holds for the P837 shadow row alone. The P835 watcher was recorded as built and is
   not in the tree: at `771c3df737` nothing under `tools/audit/seat/` returns a review
   early on an owed red.
-- 2026-12-22 (as recorded), `probe/ci-*` trust/signing identity: dedicated
-  `$HPO_IDENTITY_DIR/identity-ciproxy.pem` slot (fail-closed in code when
-  absent; listed in `tools/audit/seat/owner_only.py` `IDENTITY_FILES`), reusing
-  existing `identity-approver.pem` key material locally once PR 2 lands.
-  Implemented in PR 2.
-- Note on `.github/CODEOWNERS`: PR 1 of `R12-DESIGN-REVIEW-READINESS` touches
-  three code-owned paths (`dev/governance/roles/fixer.md`,
-  `tools/audit/carry_audit.py`, and `.claude/workflows/web-fix-wave.js`), which
-  require `@tvofi` approving review under `main-protect` code-owner review.
-- 2026-12-22, as recorded (round 12 plan, "Target spread rule: option (c)"; ADR-R12-042): the 40% cap on one metric's share of the round's dS stays recorded as unmet; no weight is edited; a round-end proposal (`proposal-triage.md`) re-weighs the scored metrics.
 
 ## Round 12 rulings, 2026-12-23 to 2026-12-25
 
@@ -443,19 +320,13 @@ Text in parentheses before or after a quote says what it answers or binds.
   handling, aligned with the audit generality dimension, the objective function
   and the architecture dimension" (moves to policy with CLASS-CLOSE-GOV).
 - 2026-12-25: "Call all test scripts what they are actually named"
-- 2026-12-25: "Can you make sure to cleanup the tree to maximum 4 branches"
-- 2026-12-25: "At round end, same as last round"
 - 2026-12-25: "Archives of past work history should not be classified as dead"
-- 2026-12-25: "Also look for dead documents that should be cleaned up"
-  (answered by the later ruling below on the first 2).
 - 2026-12-25, on hung cloud test seats: "Stop them, you may always do that when
   you need."
 - 2026-12-24: "Remember that the planner architect can plan refactorings and
   deduplications that are not related to bug fixes, the judge will have to take
   that into account." (`architect-planner.md` step 6 states refactor groups
   only where findings fall short of the target, and `judge.md` states neither.)
-- 2026-12-25, on making the designs of round 13's per-room zones now, with the
-  building left in round 13: "Yes, do as you recommend"
 - 2026-12-25, on the loop-call budget raise of v11.1.1: "Yes it is ok provided
   the slow machine update fixes it"
 - 2026-12-25: "Please make sure the playbook is stateless and applicable on any
@@ -473,12 +344,6 @@ Text in parentheses before or after a quote says what it answers or binds.
 - 2026-12-23: "Make sure to plan any docs and texts fixes in an optimal way
   during the round, since some of our planned groups might change the behaviour
   the docs describe."
-- 2026-12-24, on the architecture-score study: "Change of plan. I want the
-  architecture score study done as soon as possible"
-- 2026-12-25, on the setup assistant: "No, hold that off for a while. I want an
-  investigation of the AI assistant functionality, so that it makes full use of
-  all useful available data to enable the user to set an optimal configuration
-  for their install, in general, absolutely not only tied to combi tanks"
 - 2026-12-25: "Also, you have many seats ongoing (not a problem per se), please
   make sure their tasks are not overlapping or redundant"
   (orchestrator's reading: before a job is published its files and its question
@@ -508,8 +373,6 @@ Text in parentheses before or after a quote says what it answers or binds.
   would, however, want it to be able to point out likely misconfigurations, such
   as setting a heat pump return temperature as a floor loop return temperature
   on an install when these temperatures would not be the same, if possible."
-- 2026-12-25: "the general rule from now on should be that the AI should only do
-  things no reasonably simple mechanical check can do"
 - 2026-12-26 (`R12-OWNER-ASSISTANT-GUIDE`), asked whether the AI pre-filling of
   the 11 answers in the first set-up goes too: "Yes, remove it."; and: "But it
   also means that the simple checks have to be built"
@@ -524,16 +387,6 @@ Text in parentheses before or after a quote says what it answers or binds.
   narrower, beside the ruling of 2026-12-24 on the combination matrix: "Good.
   Make sure to identify any more known installs, there are multiple users that
   has described their setup and submitted diagnostics files"
-- 2026-12-26 (`R12-CLASS-CLOSE-GOV`), to six clarifications (D15 replays every
-  known real install as configured, D9 compares with the previous release, D0
-  runs days off the forecast, D2 tests money scaling and odd prices, D8 judges a
-  reading by its role, test houses take the program's configuration path): "Yes"
-- 2026-12-26 (`R12-OWNER-INSTALL-REPLAY`, `R12-OWNER-RELEASE-SPEED`,
-  `R12-OWNER-PROPOSAL-TRIAGE`): "These tools go in during the tool freeze. Also,
-  I like the round end proposals to be triaged and instrument group(s) for what
-  makes the cut for the next round done before round end"
-- 2026-12-26 (`R12-OWNER-PROPOSAL-BUILD`), asked whether the approved tool groups
-  are also built before the round ends, not only planned: "Yes"
 - 2026-12-26 (`R12-OWNER-BUG-CAUSE`, `R12-OWNER-FINDER-PAIRS`,
   `R12-OWNER-SETUP-TESTS`): "I want you to add recording the cause of every bug,
   two independent finders per area, and automated tests across all setups (to a
@@ -581,31 +434,12 @@ second copy was found.
   Combi cannot be split, may merge over size limit alone with two
   reviewers): "1. yes. 2. yes. 3. yes. 4. yes. 5. all round 13 branches
   stay, they go above 4. 6. yes 7. yes, alone and with two reviewers"
-- 2026-12-30 (Plan v48 — one-time exception to the 2026-12-25 no-deferral
-  ruling: G1, G2, Batch R + Combi, L1, S0, W, Z, and the final organic
-  green FULL run stay in round 12; O1–O3, P1, P2, C1–C3, T-A, T-B,
-  V1–V4, K, and N move to round 13's fix phase, keeping unfinished stages
-  with next step and the owner's words via `roster_edit.py`, not `done`,
-  not `deferred`, 0 stranded carries; running-house defects are not
-  covered by the move): "Move all of it / Optimizer rest, assistant
-  removal, texts and tooling move; v12.0.0 around 2 January"
-- 2026-12-30, `R12-OWNER-ASSISTANT-GUIDE` (Round 13 work; `C1` 11 setup
-  checks + removing AI tuning-proposal button and AI pre-filling proceed as
-  designed; deletion of the whole assistant stops pending a Round 13 study
-  on diagnostics analysis and troubleshooting): "Do as designed, but instead
-  of removing it, study how it can be made truly helpful, like analysing
-  diagnostics data and help troubleshooting"
 - 2026-12-30, `R12-OWNER-ASSISTANT-GUIDE` settled after study (26 December
   design stands: `C1` 11 setup checks first, then `C2`/`C3` remove
   `assistant.py` and `assistant_flow.py` whole; all Round 13 work merging
   only in R13 fix phase; Claude Code briefs new R13 help-page-without-AI and
   AI-test groups): "Yes to all five / Plan the help page and the AI test for
   Round 13, with no AI if it fails"
-- 2026-12-30, Round 12 closeout lead handoff (Claude Code leads Round 12
-  closeout: merges, reviews, PRs, roster, records, and tagging; Antigravity
-  builds, fixes, runs quick local tests, and pushes `handoff/*` refs only):
-  "Take over the lead / I merge, review, keep records and tag; Antigravity
-  only builds and fixes"
 - 2026-12-30, (two design defects of `R12-CLASS-CLOSE-PRODUCT`, rows 14 and
   53, that is the pump starting by itself in a planned pause on flow
   set-point installations, and two checks that judge missed hot water
@@ -647,15 +481,6 @@ the lead's session; no second copy.
   responsive"
 - 2026-12-30 (every session): "Make sure everything you and antigravity does
   makes optimal use of prompt cache and has optimal token use"
-- 2026-12-30 (which seats may run before the finders): "Do not dispatch finders
-  for round 13 yet, only fixers and designers and their reviewers." Replaced by
-  the next entry once its conditions hold.
-- 2026-12-31 (start of round 13's finders), asked "May I start the finders as
-  soon as that's the case, without asking you again?", answered "Yes". The case,
-  in the orchestrator's wording: the evaluation reviewed, ruled and merged; the
-  full-coverage rule on `main`;
-  the three Home Assistant dependency changes on `main`; the baseline pinned
-  with architecture score and scopes check.
 - 2026-12-30 (`R13-ARCHITECT-PLAN`, `R13-CARD-HOUSE`,
   `R13-PROCESS-VIEW-LOOSE-PIPE`, `R13-NZONE-FULL-MODEL`): "Yes, the card may go
   to design review. Only one small thing, the process view has a pipe that leads
@@ -761,7 +586,7 @@ the lead's session; no second copy.
 
 ## Superseded, spent or expired
 
-Entries retired up to 2026-12-26 are in
+Entries retired up to 2026-12-26, and those of 2027-01-01, are in
 `dev/archive/rulings-spent-2026-12.md`; a later one is listed here.
 
 - 2026-12-24, the architecture-score study at the end of round 12, before the
