@@ -35,7 +35,7 @@ Remedy, run: `COMFORT` only in `_STANDING_KINDS` gives v12.0.0's figures in ever
 - Stores of 4 houses from v12.0.0 to the head and back: nothing lost. A restart inside an interval, with a defrost, drop-out or stove before it: equal to the base.
 - Finders at both ends: m3 13, 6, 6, 15, 15 to 1, 0, 0, 0, 0 (its call to the removed listener replaced by events); h71 9 to 0; h72 1 to 0. `idle_charge.py` ran out of time here; m3_open_window and m5 not run.
 - 25 mutants of mine, at least one per changed rule: all killed by the group's section, a no-op survives.
-- Of the builder's 14 open sites the older suites kill coordinator:7038, heat_energy:631 and zone_learning:361 and :400; thermal_learning:123, dhw_learning:275 and :309, heat_energy:236 and pump_signals:693 and :743 are still running here.
+- The builder's open sites: the older suites kill 7038, heat_energy:631, thermal_learning:123, dhw_learning:275 and :309, zone_learning:361 and :400; 3566 is a leftover; heat_energy:236 survives two suites (a change stamped ahead of its read, minor). Not settled here, as `features.py` takes over 20 minutes each: pump_signals:693 and :743. **743 matters**: with its condition gone, one online drop-out of 5 minutes reads as a defrost of 67 % duty (none at the head). Add a check in the group's section. Carry: R13-SEAM-LEARN-EVIDENCE
 - `tests/entities.py` (3535 checks) and `tests/doc_claims.py` (493) finished whole at this head. Main merges without a conflict. The head must be rebuilt on the base's repaired branch.
 
 Decided in the owner's place: v12.0.0's answer to a cold room stands over the approved design, by the rule of 24 December.
