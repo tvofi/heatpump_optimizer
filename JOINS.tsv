@@ -1,0 +1,36 @@
+branch	head	the group's eight checks	p10: rows against the solve	p19: a zone's thermometer	note
+r13-assistant-removal	073a541268	8 of 8	-	-	-
+r13-blueprints	c31a33f6cc	8 of 8	0 of 48 moments differ	-	-
+r13-calendar-and-small	5d799bbcb2	-	-	-	conflict in sensor.py
+r13-comfort-money	6b675afc88	8 of 8	-	-	-
+r13-cop-learner	06e7f77662	8 of 8	0 of 48 moments differ	-	-
+r13-day-record	3ee691acdd	8 of 8	0 of 48 moments differ	-	-
+r13-emitter-known	e71bb6a2fc	8 of 8	0 of 48 moments differ	-	-
+r13-freq-split-ready	cfa21d5cc9	8 of 8	0 of 48 moments differ	-	-
+r13-gate-test-box	5ce30743b1	-	-	-	conflict in tests/closures_recorded/tests/harness_headers.py.json
+r13-ha-rules	ea9b43c2ed	8 of 8	0 of 48 moments differ	-	-
+r13-help-page	c226d3c9c0	8 of 8	0 of 48 moments differ	-	-
+r13-hold-ledger	34d831aa89	8 of 8	0 of 48 moments differ	-	p19 not finished in 420 s at a load of 70
+r13-honest-saving	c1bae4d094	-	-	-	conflict in www/heatpump-optimizer-card.js
+r13-hot-water-step	f7668c0a80	8 of 8	0 of 48 moments differ	-	-
+r13-hotfix-two-floor-valve	fe00529166	8 of 8	0 of 48 moments differ	-	-
+r13-learn-evidence	41318d0ff5	8 of 8	0 of 48 moments differ	-	-
+r13-learner-laws	59395ad308	8 of 8	0 of 48 moments differ	-	-
+r13-measures-honest	b8605d7d6b	8 of 8	-	-	-
+r13-message-path	b5d3054f28	8 of 8	0 of 48 moments differ	-	p19 not finished in 420 s at a load of 70
+r13-notices	01a849b88d	8 of 8	0 of 48 moments differ	17 without a problem, 0 with	-
+r13-number-door	9b0071b298	8 of 8	0 of 48 moments differ	17 without a problem, 0 with	-
+r13-one-engine-end	1bd25d5d7f	8 of 8	0 of 48 moments differ	-	-
+r13-repairs-joined	c30f79a4c5	8 of 8	0 of 48 moments differ	-	-
+r13-replay-home	7a86f62ecd	8 of 8	-	-	-
+r13-seam-entities	9c4d8447c6	8 of 8	0 of 48 moments differ	-	-
+r13-seam-feeds	e560bb5d76	8 of 8	0 of 48 moments differ	-	only with one line of the group's new test changed (probes/joined.py): the test sets `_prices`, now `_price_feed.rows`
+r13-seam-lifecycle	c0ea6fb6b4	8 of 8	0 of 48 moments differ	-	-
+r13-seam-readings	742df3265f	-	-	-	conflict in coordinator.py inputs.py thermal_learning.py
+r13-seam-speed	10b2321257	8 of 8	-	-	-
+r13-settings-table	ce2fe5ee84	8 of 8	0 of 48 moments differ	-	-
+r13-solve-inputs	390f304b2c	8 of 8	0 of 48 moments differ	-	only with one line of the group's new test changed (probes/joined.py): the test calls `_solve_hubs(96, banded=True)`, now without `banded`
+r13-solve-record	7e852f6f08	8 of 8	0 of 48 moments differ	-	-
+r13-step-kernel	696222f63b	8 of 8	0 of 48 moments differ	-	-
+r13-stress-guard	61c318de15	8 of 8	-	-	-
+r13-write-door	ef20ecc172	8 of 8	0 of 48 moments differ	-	-
