@@ -1189,12 +1189,20 @@ def _ml_entered(minimum, late, wanted="dhw"):
     return late + served.index(wanted) if wanted in served else None, served.count(wanted)
 
 
-_ml_late_runs = {(m, late, duty): _ml_entered(m, late, duty) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13) for duty in ("dhw", "space")}
+_ml_late_runs = {(m, late): _ml_entered(m, late) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13)}
 R.check(
-    "#5079: a run the plan gives a whole step starts at once however late the plan came, hot water or heating after it, "
-    "and its minimum carries it into the next step",
-    all(got == (late, max(15 - late, m)) for (m, late, _duty), got in _ml_late_runs.items()),
+    "#5079: a hot-water run the plan gives a whole step starts at once however late the plan came, and its minimum "
+    "carries it into the next step",
+    all(got == (late, max(15 - late, m)) for (m, late), got in _ml_late_runs.items()),
     str({k: v for k, v in _ml_late_runs.items() if v != (k[1], max(15 - k[1], k[0]))}),
+)
+# Hot water runs, and ``late`` minutes into a step the plan makes it heating, with hot water again after it.
+_ml_late_heat = {(m, late): _ml_entered(m, late, "space") for m in (0, 10, 15) for late in (0, 1, 2, 5, 6, 7, 13)}
+R.check(
+    "#5079: heating before more hot water is entered only with its shortest run left, give or take a pass a minute late: "
+    "5 min of it would cut one charge in two; null control, with the minimum at 0 it is entered with 2 min left",
+    all(got == ((late, max(15 - late, m)) if 15 - max(late - 1, 0) >= m else (None, 0)) for (m, late), got in _ml_late_heat.items()),
+    str(_ml_late_heat),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
@@ -3751,8 +3759,8 @@ def _sa_roads(c):
     now = _sa_pss(dt_util.now())
     horizon = c._forecast_arrays(now)
     rec = c._solve_record(now, horizon)
-    config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon))[1]
+    config, params, state = c._solve_hubs(len(horizon.prices))
+    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon, params, now))[1]
     w_params = _sa_whatif.scratch_copies(config, params, {})[1]
     return (rec.inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, rec.params, now.timestamp()),
             w_inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, w_params, now.timestamp()))
@@ -4461,10 +4469,10 @@ _uf_c = _uf_coord()
 _uf_mod = sys.modules[type(_uf_c).__module__]
 _uf_now = _sa_dt.now()
 _uf_h = _uf_c._forecast_arrays(_uf_now)
-_uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices), banded=False)
+_uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices))
 _uf_builds = {
     "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
-    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h))[1].forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h, _uf_par, _uf_now))[1].forecast,
 }
 _uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
              "price_known", "pv_surplus", "price_sigma")
@@ -9585,6 +9593,7 @@ _R12SC_QUIET = {
     "heat_pump_capacity_limited_entity": "binary_sensor.hp_night_mode_frequency_reduction_active",
     "quiet_silent_windows": "13:00-20:00",
     "silent_mode_power_fraction": 0.5,
+    "fuse_guard_enabled": True, "main_fuse_amperes": 16, "capacity_curve_enabled": True,
 }
 #: What the live half never reads, so a move of it must keep the half: the wood
 #: stove's step, the monthly scaling, a snowfall series no solve is handed, and
@@ -9592,12 +9601,14 @@ _R12SC_QUIET = {
 #: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
 #: the grid fee already inside ``prices``. The solve reads ``precipitation``,
 #: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
-#: And the target a degree tile moves its own from: the live half asks for no target.
+#: And the target a degree tile moves its own from, and a floor's widening: the live half asks for neither.
+#: And what ends within the horizon (``SolveReadings.lasting``), which a month's figure is solved without.
 _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
-    "snapshot.taken_at",  # ages a measured silent cap alone, and this house meters no power
-    "snapshot.moved_from_c",
+    "snapshot.taken_at",  # the instant the card's slot is spent at
+    "snapshot.moved_from_c", "snapshot.source_reading", "snapshot.widen_by",
+    "snapshot.space_pins", "snapshot.dhw_pins", "snapshot.external_heat_kw", "snapshot.room_heat_kw", "snapshot.caps", "snapshot.cap_reasons",
 }
 
 
@@ -9663,13 +9674,21 @@ async def _r12sc_key_census():
         base = {
             "source": _source(3.0, 0.4), "draw": _r12sc_drawn(params, 0.8), "margins": np.full(n, 0.1),
             "lift": _r12sc_rooms.HeldLift(lift_c=0.4, anchor_c=0.5),
+            "caps": np.full(n, 3.0), "silent_ceiling_kw": 4.0, "cap_reasons": np.full(n, "idle_fuse", dtype=object),
+            "lasting_caps": (np.full(n, 4.5), np.full(n, "idle_fuse", dtype=object)),
+            "space_pins": np.ones(n), "dhw_pins": np.ones(n), "external_heat_kw": np.full(n, 0.5),
+            "room_heat_kw": np.full((n, 1), 0.5), "away_floor_drop_c": 1.0,
         }
         # Each snapshot field's move, by hand: most are not numbers.
         snap_moves = {
             "config_raw": lambda v: {**v, "quiet_silent_windows": "13:00-21:00"},
             "quiet_states": lambda v: {},
-            "taken_at": lambda v: v + timedelta(days=2),  # the quiet states have aged
+            "taken_at": lambda v: v + timedelta(days=2),
+            "silent_ceiling_kw": lambda v: 3.5,  # over the floor a silent cap is raised to
             "source": lambda v: _source(3.0, 0.5),
+            "lasting_caps": lambda v: (v[0] - 1.5, v[1]),  # under the silent window's own ceiling too
+            "cap_reasons": lambda v: np.full(n, "idle_capacity", dtype=object),
+            "fuel_sek_per_kwh": lambda v: {k: 0.3 for k in v},
             "draw": lambda v: _r12sc_drawn(params, 0.6),
             "lift": lambda v: _r12sc_dc.replace(v, lift_c=0.3),
             "configured_c": lambda v: v - 10.0,  # under this house's floors, or the cap could not be seen to move
@@ -9684,8 +9703,8 @@ async def _r12sc_key_census():
         async def _shadow(*_a, **_k):
             return plan
 
-        def _capture(c, horizon, record=None):
-            snap = _r12sc_dc.replace(real_capture(c, horizon, record), **base)
+        def _capture(c, horizon, params, at):
+            snap = _r12sc_dc.replace(real_capture(c, horizon, params, at), **base)
             return _r12sc_dc.replace(snap, **{
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
@@ -9707,10 +9726,10 @@ async def _r12sc_key_census():
 
         coord._forecast_arrays, coord._solve_hubs = _horizon, _hubs
         rows = {
-            "snapshot": [f.name for f in _r12sc_dc.fields(_r12sc_cm.whatif.WhatIfSnapshot)],
+            "snapshot": [f.name for f in _r12sc_dc.fields(_r12sc_cm.solve_record.SolveReadings)],
             "horizon": list(_r12sc_cm.ForecastArrays._fields),
         }
-        for owner, hub in zip(("config", "params", "state"), real_hubs(n, banded=False)):
+        for owner, hub in zip(("config", "params", "state"), real_hubs(n)):
             rows[owner] = [f.name for f in _r12sc_dc.fields(hub) if not f.name.endswith("_cache")]
         out = {}
         with _r12sc_mock.patch.multiple(_r12sc_cm, _await_off_loop=_off_loop, _await_optimize=_shadow, _capture_whatif=_capture):
@@ -9736,10 +9755,10 @@ R.check(
 )
 
 _r12sc_out = np.array([-20.0, 10.0])
-_r12sc_mf = _r12sc_cm.whatif.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
-_r12sc_no_mf = [_r12sc_cm.whatif.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
+_r12sc_mf = _r12sc_cm.solve_record.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
+_r12sc_no_mf = [_r12sc_cm.solve_record.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
 _r12sc_cap = float(np.mean(_r12sc_mf))
-_r12sc_capped = _r12sc_cm.whatif.capped_floors(_r12sc_mf, _r12sc_cap)
+_r12sc_capped = _r12sc_cm.solve_record.capped_floors(_r12sc_mf, _r12sc_cap)
 R.check(
     "a what-if's mold floor is higher the colder it is outside and stops at the simulated target; no humidity or no room reading is no floor (#4479)",
     _r12sc_mf[0] > _r12sc_mf[1] and _r12sc_capped.tolist() == [_r12sc_cap, _r12sc_mf[1]] and _r12sc_no_mf == [None] * 3,
@@ -9747,13 +9766,13 @@ R.check(
 )
 
 # (the target an ask moves from, the ask): the card's moves from the configured 21, an away solve's tile from 16.
-_wic_cap = [_r12sc_cm.whatif.WhatIfSnapshot.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
+_wic_cap = [_r12sc_cm.solve_record.SolveReadings.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
     (21.0, {}), (21.0, {"target_temp": 18.0}), (21.0, {"target_temp": 21.3}), (16.0, {"target_temp": 17.0}), (16.0, {}))]
 R.check(
     "a simulated target override caps its own what-if floor",
     _wic_cap == [21.0, 18.0, 21.3, 22.0, 21.0]
-    and _r12sc_cm.whatif.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
-    and _r12sc_cm.whatif.capped_floors(None, 18.0) is None,
+    and _r12sc_cm.solve_record.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
+    and _r12sc_cm.solve_record.capped_floors(None, 18.0) is None,
     f"{_wic_cap}",
 )
 
@@ -10049,7 +10068,7 @@ class _MtOwner:
     def __init__(self, asked):
         self._ctx, self.asked = _MtNs(_config=_MtNs(price_tiles_enabled=True)), asked
 
-    async def async_simulate(self, overrides, *, limited, base, steady):
+    async def _simulate_against(self, overrides, *, base, steady):
         self.asked.append((overrides, base))
         return {}
 
@@ -10058,7 +10077,7 @@ def _mt_targets(state):
     """Per degree tile, the comfort target its solve reads now and at the return; then whether the cap tile's record is the solve's own."""
     bands, _ = _mt_solve_bands(_MtCfg(), _MtNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0), state)
     record, asked = _mt_coord.solve_record.SolveRecord(
-        _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None), []
+        _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None, None, None), []
     for turn in range(2):
         owner = _MtOwner(asked)
         _mt_tiles.rotation(owner).cursor = turn
@@ -11639,19 +11658,19 @@ R.check(
 )
 
 
-def _nz_hubs(stored, banded):
+def _nz_hubs(stored):
     c = Coord(FakeHass({}), _DsFakeEntry({"zone_groups": stored}))
-    return c._solve_hubs(4, banded=banded)[0]
+    return c._solve_hubs(4)[0]
 
 
 _nz_list = _nz_stored([_NzSpec(name, name, **own) for name, own in _NZ_GROUPS.items()])
-_nz_live = _nz_hubs(_nz_list, True)
+_nz_live = _nz_hubs(_nz_list)
 R.check(
-    "the scheduled solve's configuration carries the bands of every stored group; an unbanded one, and a "
-    "house without groups, carry none (null)",
+    "the scheduled solve's configuration carries the bands of every stored group; a "
+    "house without groups carries none (null)",
     len(_nz_live.zone_bands) == len(_nz_live.zones) == len(_NZ_GROUPS)
     and _nz_live.zone_bands[1]["min_temp"] == 16.0
-    and _nz_hubs(_nz_list, False).zone_bands == () == _nz_hubs([], True).zone_bands,
+    and _nz_hubs([]).zone_bands == (),
     repr(_nz_live.zone_bands),
 )
 
@@ -12288,7 +12307,7 @@ R.check(
 _nz_back_cfg = _nz_replace(_nz_k4, **_nz_away.solve_bands(_nz_k4, _NZ_TANK, _nz_return)[0])
 _nz_rows = _nz_sd.away_floor_drops(_nz_back_cfg, _nz_hours, _nz_when, 3.0)
 _nz_drops = _nz_zs.zone_away_drops(_nz_banded(_nz_house(), _nz_return, (1.5,)), 3.0)
-_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None)
+_nz_rec = _mt_coord.solve_record.SolveRecord(_nz_back_cfg, _nz_k4_opt.model.params, None, None, None, None)
 _nz_tiled = []
 for _nz_ask in list(dict(_nz_tiles.specs(_nz_back_cfg, 6.0)).values())[:2]:
     _nz_cfg = _nz_whatif.scratch_copies(_nz_tiles.tile_base(_nz_rec, _nz_ask).config, _nz_k4_opt.model.params, _nz_ask)[0]
@@ -12800,7 +12819,7 @@ try:
         await _sm_plan(_sm_fast)
         record = _sm_fast.gate.extras[1][0].args[0]
         _name, _caps = _sm_tiles.specs(record.config, record.params.max_electrical_power)[2]
-        _sm_whole.update(await _sm_fast.co.async_simulate(dict(_caps), limited=False, base=record, steady=True))
+        _sm_whole.update(await _sm_fast.co._simulate_against(dict(_caps), base=record, steady=True))
 
     _asyncio.run(_sm_ask_whole())
 
@@ -12922,27 +12941,26 @@ try:
     R.check("fuse advice that is no longer asked for holds up the tiles for one cycle, and takes no tile's turn",
             _sm_begun == [["solve"]] and _sm_blocked == [[], ["target_minus_1"], ["target_minus_1", "target_plus_1"]], f"{_sm_begun} {_sm_blocked}")
 
-    # A later part judges the captured states' age when they were captured.
+    # A later part takes the silent ceiling judged when its readings were captured.
     _sm_age, _sm_nows = _SmHouse("sm_age", 1.0, 1.0), []
     _asyncio.run(_sm_plan(_sm_age))
     _sm_base = _sm_age.gate.extras[0][0].args[0]
     _sm_hzn = _sm_age.co._forecast_arrays(_NP_NOW)
-    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn)
+    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn, _sm_base.params, _NP_NOW)
     _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
-    _sm_reader = _np_cm.entry_reader
-    with mock.patch.object(_np_cm, "entry_reader", lambda *a, **k: (_sm_nows.append(k["now"]()), _sm_reader(*a, **k))[1]):
+    with mock.patch.object(_np_cm.quiet_windows, "measured_ceiling_kw", lambda *_a, **_k: _sm_nows.append(1)):
         _sm_age.co._whatif_solve({}, _sm_base.config, _sm_base.params, _sm_base.inputs.state, _sm_hzn, _NP_NOW, False, _sm_snap)
     _sa_dt.freeze(_NP_NOW)
-    R.check("a solve built 48 minutes after its snapshot judges the captured readings at the snapshot's instant",
-            _sm_nows == [_NP_NOW], str(_sm_nows))
+    R.check("a solve built 48 minutes after its snapshot judges no reading again: the snapshot's silent ceiling stands",
+            _sm_nows == [], str(_sm_nows))
 
     # The fuse advice, three solves, before the tiles. Its candidate cap binds: the pump can draw more than it.
     def _sm_fused(name, extra, rule=True):
         """Four intervals of one house with a 25 A main fuse, and the caps its advisor asked for."""
         house, asked = _SmHouse(name, 540.0, 660.0, {"main_fuse_amperes": 25, **extra}), []
         load = float(house.co._baseline_house_load(1)[0])
-        ask = house.co.async_simulate
-        house.co.async_simulate = lambda overrides, **how: (asked.append(dict(overrides)), ask(overrides, **how))[1]
+        ask = house.co._simulate_against
+        house.co._simulate_against = lambda overrides, **how: (asked.append(dict(overrides)), ask(overrides, **how))[1]
         with mock.patch.object(_sm_whatif, "can_bind", _sm_whatif.can_bind if rule else lambda o, _top: dict(o)):
             ran = house.run(4)
         cap = house.co.effective_config.fuse_kw_at(20) - load
@@ -13040,7 +13058,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
     cap = co.effective_config.fuse_kw_at({25: 20, 20: 16}[amps]) - float(co._baseline_house_load(1)[0])
     if top is not None:
         record.params.max_electrical_power = top(cap)
-    real = co.async_simulate
+    real = co._simulate_against
 
     async def ask(overrides, **how):
         asked.append(dict(overrides))
@@ -13056,7 +13074,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
             return _sm_solve(*args)
         return fn(*args)
 
-    co.async_simulate = ask
+    co._simulate_against = ask
     off = contextlib.nullcontext() if rule else mock.patch.object(_sm_whatif, "can_bind", lambda o, _top: dict(o))
     with off, mock.patch.object(_np_cm, "_await_optimize", solve), mock.patch.object(_np_cm, "_await_off_loop", off_loop), \
             mock.patch.object(_np_cm, "_publish_uncycled", mock.AsyncMock()):
@@ -13204,7 +13222,7 @@ async def _sm_failing(advice, start, age, answer, days=5):
         asked.append(_sa_dt.now())
         return {**answer, **({} if "error" in answer else {"overrides": overrides})}
 
-    co.async_simulate = ask
+    co._simulate_against = ask
     for k in range(days * 96):
         _sa_dt.freeze(start + timedelta(minutes=15 * k))
         async with _np_gate.what_if_time(gate, 15.0):
@@ -13927,7 +13945,7 @@ from heatpump_optimizer import zone_groups as _fr_zg  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _FrOpt, OptimizationConfig as _FrCfg  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel as _FrTM, ThermalParameters as _FrTP, ThermalState as _FrState  # noqa: E402
 from profiles import solve_inputs as _fr_inputs  # noqa: E402
-from heatpump_optimizer import whatif as _fr_wi  # noqa: E402
+from heatpump_optimizer import solve_record as _fr_wi  # noqa: E402
 from heatpump_optimizer.zone_solver import ZoneComfort as _FrZone  # noqa: E402
 
 _FR_HOME = dict(target_temp=21.0, min_temp=19.5, max_temp=23.0)
@@ -13983,5 +14001,51 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
     _fr_rows[_fr_warm] = (_fr_f.get("zone"), *_fr_said(_fr_f))
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
+
+R.section("#5184: what a krona is worth in each currency, and the what-if on the plan's own level")
+from heatpump_optimizer import currency as _cl_cur, whatif as _cl_whatif  # noqa: E402
+_cl_levels = {code: _cl_cur.price_level(code) for code in ("SEK", "eur", "NOK", "JPY", "TWD", "XXX", "", None)}
+R.check("#5184: the krona's level is exactly 1, so is an unknown code's; a rate gives the others and a code without one its round number",
+        _cl_levels["SEK"] == _cl_levels["XXX"] == _cl_levels[""] == _cl_levels[None] == 1.0
+        and [round(_cl_levels[c], 3) for c in ("eur", "NOK", "JPY", "TWD")] == [0.088, 0.956, 15.328, 5.0], repr(_cl_levels))
+_cl_both = {code: round(units / _cl_cur.price_level(code), 2) for code, units in _cl_cur._UNITS_PER_SEK.items()}
+R.check("#5184: the two tables of what a currency is worth agree: a round bound is 0.9 to 2.5 times the level, in every code with both",
+        len(_cl_both) == 20 and all(0.9 <= ratio <= 2.5 for ratio in _cl_both.values()), repr(_cl_both))
+try:
+    _cl_asked = _cl_whatif.scratch_copies(_FrCfg(money_level=15.3), _FrTP(), {"comfort_weight": 2.0})[0]
+    _cl_asked = _cl_asked.comfort_weight, _cl_asked.money_level
+except TypeError as _cl_err:
+    _cl_asked = repr(_cl_err)
+R.check("#5184: a what-if with a typed comfort weight is priced on the plan's level", _cl_asked == (2.0, 15.3), repr(_cl_asked))
+
+R.section("#5184: comfort and an unpriced start cost the same in every currency")
+# The same house and winter day with every money input times k, a power of two so that only the solver's own
+# tolerance is left: with the level k the plan costs what the krona's does. Without it, k = 1/16 pays for warmth.
+from heatpump_optimizer.currency import price_level as _cm_level  # noqa: E402
+from heatpump_optimizer.optimizer import CLAMPED_DEFAULT_START_PRICE as _CM_START  # noqa: E402
+
+
+def _cm_plan(k, level=1.0, **cfg):
+    opt = _FrOpt(_FrTM(_FrTP(max_electrical_power=3.0)), _FrCfg(
+        horizon_hours=24, time_step_minutes=30, cycling_cost=0.5 * k, peak_price_per_kw=2.0 * k, pv_export_price=0.1 * k,
+        **({"money_level": level} if level != 1.0 else {}), **cfg))
+    return opt.optimize(inputs=solve_inputs(
+        initial_state=_FrState(room_temperature=20.5, slab_temperature=23.0, outdoor_temperature=-3.0),
+        prices=np.where(np.arange(48) % 24 < 12, 0.6, 2.4) * k, outdoor_temps=np.full(48, -3.0), start_time=_FR_T0))
+
+
+_cm_sek = _cm_plan(1.0)
+_cm_cost = {(k, level): _cm_plan(k, level).predicted_cost / k / _cm_sek.predicted_cost
+            for k in (1 / 16, 16.0) for level in (1.0, k)}
+try:
+    _cm_starts = [_FrCfg(clamp_planned_levels=on, cycling_cost=cost, money_level=_cm_level("EUR")).start_price
+                  for on, cost in ((True, 0.0), (True, 0.3), (False, 0.0), (False, 0.3))]
+except TypeError as _cm_err:
+    _cm_starts = repr(_cm_err)
+R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's plan at the krona's cost; "
+        "without the level the cheap unit buys warmth (the control)",
+        all(abs(_cm_cost[k, k] - 1.0) < 0.02 for k in (1 / 16, 16.0)) and _cm_cost[1 / 16, 1.0] > 1.05, repr(_cm_cost))
+R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
+        _cm_starts == [_CM_START * _cm_level("EUR"), 0.3, 0.0, 0.3], repr(_cm_starts))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

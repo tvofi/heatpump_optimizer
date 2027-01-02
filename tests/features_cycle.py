@@ -924,6 +924,142 @@ R.check(
 )
 
 
+# #5816: a frost hold stands in for the plan's OFF. No write comes to end it once the plan is let go. The
+# hand-back ends it, and the arbiter's next pass serves the pump's own control. #5817: Comfort and Boost ask no
+# price, so a cycle whose prices fail carries them out. Behind a cycle that hangs a stale plan, or Off's action, is let
+# go in them. The plant reads no outdoor sensor, which sets the frost latch.
+from heatpump_optimizer.const import MODE_BOOST as _LG_BOOST, MODE_COMFORT as _LG_COMFORT  # noqa: E402
+_LG_PINS = _fh_coordinator.pump_arbiter.manual_plan
+
+
+async def _lg_scn(mode=None, *, frost=True, stale=True, hung=False, off=False, pause=None):
+    """An idle plan step, then ``mode`` chosen, one cycle whose prices fail (or whose reads never return, and the
+    minute tick runs), and one pass: the pump's switch, mode and flow read, the hold and its last noted run. ``off``:
+    Off is chosen before it and carried out. ``pause``: the mode's action was adopted under a pause of these
+    channels, which has ended."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(frost=frost), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c, duties="dd" + "-" * 30)
+    arb, held, now = _fh_coordinator.pump_arbiter, _fh_coordinator.pump_arbiter.state_for(c), _R11AR_T0 + timedelta(minutes=61)
+    _fh_coordinator.boost.adopt_plan(c, c._current_action)
+    _fh_dt.freeze(now)
+    tasks = []
+
+    async def _start(coro):
+        tasks.append(_asyncio.ensure_future(coro))
+        for _ in range(50):
+            await _asyncio.sleep(0)
+
+    async def _reads():
+        if hung:
+            await _asyncio.Event().wait()
+        raise _fh_update_failed("no price covers now")
+
+    c._async_read_inputs = _reads
+    try:
+        c._last_optimization = now - (timedelta(hours=10) if stale else timedelta(minutes=5))
+        for m in [_MODE_OFF] * off + [mode] * (mode is not None):
+            await c.async_set_mode(m, refresh=False)
+            if m == _MODE_OFF:
+                _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action(), m)
+                await c._actuate_plan()
+        if pause is not None:
+            dhw = _LG_PINS.PIN_OFF if pause == "both" else None
+            row = _LG_PINS.apply_fixed_pin(c._fixed_mode_action(), _LG_PINS.FixedPins(_LG_PINS.PIN_OFF, dhw, dhw is None), 0.0, 2.0)
+            _fh_coordinator.boost.adopt_plan(c, row, mode)
+            await c._actuate_plan()
+        await _start(c._async_update_data())
+        if hung:
+            await _start(arb.supply_tick(held, held.wiring))
+        _r11ar_settle(hass)
+        _fh_dt.freeze(now + timedelta(minutes=1))
+        await arb.apply(c)
+        _r11ar_settle(hass)
+        ran = None if held.frost is None else held.frost.ran_at
+        return (tuple(hass.states.get(e).state for e in ("switch.hp", "select.pump_mode", "number.water_set")),
+                held.frost_holding, ran is not None and ran == now)
+    finally:
+        for task in tasks:
+            task.cancel()
+        await _asyncio.gather(*tasks, return_exceptions=True)
+        _fh_dt.freeze(None)
+
+
+_lg = lambda *a, **k: _asyncio.run(_lg_scn(*a, **k))  # noqa: E731
+_LG_OWN, _LG_HELD = ("on", "Heating + DHW", "35"), ("on", "Heating", "25")
+for _lg_name, _lg_got, _lg_want in (
+    ("#5816: an idle step held on for frost, the plan gone stale behind a price outage: the cycle ends the hold, notes its "
+     "run for the learners, and the next pass serves the pump's own control", _lg(), (_LG_OWN, False, True)),
+    ("#5816: ... behind a cycle that never returns, the minute tick does the same", _lg(hung=True), (_LG_OWN, False, True)),
+    ("... null control: the plan five minutes old, the hold stays and so does its floor", _lg(stale=False), (_LG_HELD, True, False)),
+    ("... null control: with the frost hold off, the switch the plan turned off comes back on", _lg(frost=False), (_LG_OWN, False, False)),
+    ("#5817: Comfort chosen in a price outage, the plan's step five minutes old and the pump switched off by it: the failed "
+     "cycle carries Comfort out", _lg(_LG_COMFORT, frost=False, stale=False), (_LG_OWN, False, False)),
+    ("#5817: ... held on for frost, the hold ends", _lg(_LG_COMFORT, stale=False), (_LG_OWN, False, False)),
+    ("#5817: ... Boost chosen gets Boost's own flow", _lg(_LG_BOOST, stale=False), (("on", "Heating + DHW", "63"), False, False)),
+    ("#5817: ... Off and then Comfort chosen: the hold Off left set does not come back", _lg(_LG_COMFORT, off=True), (_LG_OWN, False, False)),
+    ("#5817: ... a pause of heating and hot water ends in Comfort: the pump runs again", _lg(_LG_COMFORT, pause="both", frost=False), (_LG_OWN, False, False)),
+    ("#5817: ... a pause of heating alone ends in Comfort: heating is back", _lg(_LG_COMFORT, pause="heating", frost=False), (_LG_OWN, False, False)),
+    ("#5817: behind a cycle that never returns, Comfort chosen on a stale plan: the minute tick brings the switch on",
+     _lg(_LG_COMFORT, frost=False, hung=True), (_LG_OWN, False, False)),
+    ("#5817: ... Off and then Comfort chosen: the tick ends the hold", _lg(_LG_COMFORT, off=True, hung=True), (_LG_OWN, False, True)),
+    ("... null control: on a plan five minutes old the tick lets nothing go",
+     _lg(_LG_COMFORT, frost=False, stale=False, hung=True), (("off", "DHW (Hot Water)", "25"), False, False)),
+):
+    R.check(_lg_name, _lg_got == _lg_want, f"{_lg_got!r} != {_lg_want!r}")
+
+
+async def _lg_gone_scn(mode, adopted):
+    """Whether the plan is let go in ``mode``, its solve ten hours old and the action adopted last ``adopted``'s."""
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    _fh_coordinator.boost.adopt_plan(c, c._current_action)
+    c._last_optimization = _fh_dt.now() - timedelta(hours=10)
+    if adopted is not None:
+        c._mode = adopted
+        _fh_coordinator.boost.adopt_plan(c, c._fixed_mode_action(), adopted)
+    c._mode = mode
+    return _fh_coordinator._plan_let_go(c)
+
+
+_lg_gone = [[_asyncio.run(_lg_gone_scn(m, k)) for k in (None, _MODE_OFF, _LG_COMFORT, _LG_BOOST)] for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF, "auto")]
+R.check(
+    "#5817: in Comfort and Boost a stale plan's action and Off's are let go; null controls: neither Comfort's nor "
+    "Boost's own is, and in Off nothing, which hands back by itself; in Auto whatever is in hand",
+    _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4, [True] * 4], f"{_lg_gone!r}",
+)
+
+
+async def _lg_base_scn(way):
+    """The mode the base is noted under: after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    c._pipeline.effects.adopt(c._current_action, _R11AR_T0)
+    plan = _fh_coordinator.boost.base_mode(c)
+    await c.async_set_mode(_LG_COMFORT, refresh=False)
+
+    async def _reads():
+        if way == "failed":
+            raise _fh_update_failed("no price covers now")
+
+    c._async_read_inputs = _reads
+    try:
+        c._pipeline.effects.fixed_mode() if way == "solve" else await c._async_update_data()
+    except _fh_update_failed:
+        pass
+    return plan, _fh_coordinator.boost.base_mode(c)
+
+
+_lg_bases = {w: _asyncio.run(_lg_base_scn(w)) for w in ("cycle", "solve", "failed")}
+R.check(
+    "#5817: a plan's action is noted under no fixed mode, and Comfort's own under Comfort on each way it is adopted",
+    _lg_bases == dict.fromkeys(("cycle", "solve", "failed"), (None, _LG_COMFORT)), f"{_lg_bases!r}",
+)
+_lg_calls = []
+_fh_coordinator.frost_hold.let_go(_fh_coordinator.pump_arbiter.ArbiterState(), lambda: _lg_calls.append(1), True)
+R.check("... with no hold on, letting go reads nothing", _lg_calls == [], f"{_lg_calls!r}")
+
+
 async def _fh_raise(*_a, **_k):
     raise RuntimeError("injected hand-back failure")
 
@@ -1619,7 +1755,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         loads.append(1)
         return None if stored is None else (dict(stored[0]), _R9F13_NOW + timedelta(days=7 - stored[1]))
 
-    c.async_simulate = simulate
+    c._simulate_against = simulate
     if verdict is not None:
         c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
     if blocked:
@@ -1854,7 +1990,7 @@ R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
     _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
-                    "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
+                    "solve_record": {"const", "draw_range", "entry_config", "payload", "quiet_windows", "rooms", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
     repr(_sp_reached),
 )
@@ -2244,6 +2380,322 @@ R.check(
     _r12c_const.topology_layout_valid("slab_shunt", throttling=True, two_zone=True, wood_probe=True) is False
     and _r12c_const.topology_layout_valid("no_such_layout", throttling=False, two_zone=False, wood_probe=False) is False,
 )
+R.section("#5184: an update puts a comfort weight on the currency's own scale, once")
+import json as _cl_json  # noqa: E402
+from unittest import mock as _cl_mock  # noqa: E402
+
+import heatpump_optimizer as _cl_integ  # noqa: E402
+from heatpump_optimizer import const as _cl_const  # noqa: E402
+from heatpump_optimizer import coordinator as _cl_co  # noqa: E402
+from homeassistant.helpers import storage as _cl_storage  # noqa: E402
+from profiles import house as _cl_house  # noqa: E402
+
+_CL_FEED = {"price_source": "entity", "price_entity": "sensor.prices", "weather_entity": "weather.home"}
+_CL_EUR = 1.0 / 11.3465  # a euro was 11.3465 kronor on 15 December 2026
+_CL_OLD = lambda c, l=None, **k: {"comfort": {"configured_weight": c, "learned_weight": l or c, "evidence": 0.0, "overrides": 0, **k}}  # noqa: E731
+
+
+def _cl_home(name, unit="EUR/kWh", instance="EUR", **options):
+    hass, entry = FakeHass(), FakeEntry(entry_id=f"cl_{name}", data=dict(_CL_FEED), options={**_cl_house(), **options})
+    hass.config.currency = instance
+    hass.states.set("sensor.prices", FakeState("0.2", unit=unit))
+    entry.version, entry.minor_version = 7, 4
+    return hass, entry
+
+
+async def _cl_started(hass, entry, stored=None, unread=False):
+    await _cl_integ.async_migrate_entry(hass, entry)
+    c = _cl_co.HeatPumpOptimizerCoordinator(hass, entry)
+    if stored is not None:
+        _cl_storage._DISK[c._accuracy_store._store_key] = _cl_json.dumps(stored)
+    if unread:
+        async def _raise():
+            raise OSError("unreadable")
+        c._accuracy_store.async_load = _raise
+    await c._async_load_accuracy()
+    return c
+
+
+def _cl_force(c):
+    """(weight in the plan, its price in the plan, the entry's weight, the entry's mark)."""
+    config = c._solve_hubs(4)[0]
+    return (round(config.comfort_weight, 2), round(config.comfort_weight * config.money_level / _CL_EUR, 2),
+            c.entry.options["comfort_weight"], "comfort_weight_old_scale" in c.entry.options)
+
+
+async def _cl_update(name, weight, stored=None, *, prices=True, lose_entry=False, unread=False, learn=False, **home):
+    """An updated home's first priced cycle and the reload after it: what each leaves, and the entry writes of both."""
+    hass, entry = _cl_home(name, comfort_weight=weight, comfort_learning_enabled=learn, **home)
+    c = await _cl_started(hass, entry, stored, unread)
+    writes = len(hass.config_entries.updated)
+    c._prices = [{"total": 0.2}] if prices else []
+    if lose_entry:  # Home Assistant stops between the two writes
+        hass.config_entries.async_update_entry = lambda *a, **k: None
+    await _cl_co._async_restate_comfort(c)
+    if lose_entry:
+        del hass.config_entries.async_update_entry
+    after = await _cl_started(hass, entry)
+    after._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(after)
+    last = await _cl_started(hass, entry)
+    return _cl_force(last), len(hass.config_entries.updated) - writes
+
+
+_CL_ROWS = {  # (weight, stored record, more) -> (plan weight, in euro terms, entry weight, mark), entry writes
+    "turned down": ((0.5, _CL_OLD(0.5)), ((5.0, 5.0, 5.0, False), 1)),
+    "far down": ((0.2, _CL_OLD(0.2)), ((2.3, 2.3, 2.3, False), 1)),
+    "default": ((5.0, _CL_OLD(5.0)), ((5.0, 5.0, 5.0, False), 0)),
+    "turned up": ((10.0, _CL_OLD(10.0)), ((10.0, 10.0, 10.0, False), 1)),
+    "no store file": ((0.5,), ((5.0, 5.0, 5.0, False), 1)),
+    "store unread": ((0.5, _CL_OLD(0.5), dict(unread=True)), ((5.0, 5.0, 5.0, False), 1)),
+    "no comfort record": ((0.5, {"mode": "auto"}), ((5.0, 5.0, 5.0, False), 1)),
+    "changed since the last save": ((0.5, _CL_OLD(5.0)), ((5.0, 5.0, 5.0, False), 1)),
+    "stopped between the writes": ((0.5, _CL_OLD(0.5), dict(lose_entry=True)), ((5.0, 5.0, 5.0, False), 1)),
+    "turned up, stopped between": ((10.0, _CL_OLD(10.0), dict(lose_entry=True)), ((10.0, 10.0, 10.0, False), 1)),
+    "no prices yet": ((0.5, _CL_OLD(0.5), dict(prices=False)), ((5.0, 5.0, 5.0, False), 1)),
+    "learned down": ((5.0, _CL_OLD(5.0, 1.0), dict(learn=True)), ((5.0, 5.0, 5.0, False), 0)),
+    "learned up": ((5.0, _CL_OLD(5.0, 12.0), dict(learn=True)), ((12.0, 12.0, 5.0, False), 0)),
+}
+
+
+def _cl_row(name, weight, stored=None, more=None, **home):
+    try:
+        return _asyncio.run(_cl_update(name.replace(" ", "_"), weight, stored, **{**(more or {}), **home}))
+    except Exception as err:  # noqa: BLE001 - the base has none of this: a raise is the row's answer
+        return repr(err)
+
+
+_cl_got = {name: _cl_row(name, *args) for name, (args, _) in _CL_ROWS.items()}
+R.check("#5184: an updated euro home's weight costs what it did, up to the default, whatever its store holds; "
+        "once, with one write of the entry, and none where the weight is the default",
+        _cl_got == {name: want for name, (_, want) in _CL_ROWS.items()},
+        repr({n: (v, _CL_ROWS[n][1]) for n, v in _cl_got.items() if v != _CL_ROWS[n][1]}))
+_cl_sek = {w: _cl_row(f"krona {w}", w, _CL_OLD(w), unit="SEK/kWh", instance="SEK") for w in (0.5, 5.0, 10.0)}
+R.check("#5184: null, a krona home keeps its weight and its entry is not written",
+        all(isinstance(v, tuple) and v[0][0] == v[0][2] == w and v[1] == 0 for w, v in _cl_sek.items()), repr(_cl_sek))
+async def _cl_at_once():
+    """The plan's weight with learning on, at construction and right after the restating, before any reload."""
+    hass, entry = _cl_home("at_once", comfort_weight=0.5, comfort_learning_enabled=True)
+    await _cl_integ.async_migrate_entry(hass, entry)
+    c = _cl_co.HeatPumpOptimizerCoordinator(hass, entry)
+    first = c._solve_hubs(4)[0].comfort_weight
+    c._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(c)
+    return first, c._solve_hubs(4)[0].comfort_weight
+
+
+try:
+    _cl_now = _asyncio.run(_cl_at_once())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_now = repr(_cl_err)
+R.check("#5184: with learning on and nothing stored the first plan has the learner's own floor, as before, "
+        "and the next one the restated weight without waiting for the reload", _cl_now == (1.0, 5.0), repr(_cl_now))
+_cl_feed = _cl_row("euro feed", 0.5, _CL_OLD(0.5), unit="EUR/kWh", instance="SEK")
+R.check("#5184: the feed's own currency decides, not the instance's", _cl_feed == ((5.0, 5.0, 5.0, False), 1), repr(_cl_feed))
+
+
+async def _cl_late_feed():
+    """A euro feed on a krona instance, unavailable when the cycle read the currency and up when it fetched the prices."""
+    hass, entry = _cl_home("late_feed", instance="SEK", comfort_weight=0.5)
+    hass.states.set("sensor.prices", FakeState("unavailable"))
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    hass.states.set("sensor.prices", FakeState("0.2", unit="EUR/kWh"))
+    c._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(c)
+    first = c.currency, c._comfort_learner.per_currency
+    c.currency = "EUR"  # the next cycle's own read
+    await _cl_co._async_restate_comfort(c)
+    return first, entry.options["comfort_weight"]
+
+
+try:
+    _cl_late = _asyncio.run(_cl_late_feed())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_late = repr(_cl_err)
+R.check("#5184: nothing is restated while the feed says another currency than the plan uses; the next cycle does",
+        _cl_late == (("SEK", False), 5.0), repr(_cl_late))
+
+
+async def _cl_new_and_later():
+    """A weight typed at the new scale: in a home set up on it, and after an update that restated nothing."""
+    out = []
+    for minor in (_cl_const.CONFIG_ENTRY_MINOR_VERSION, 4):
+        hass, entry = _cl_home(f"typed_{minor}")
+        entry.minor_version = minor
+        if minor != 4:
+            entry.options["comfort_weight"] = 0.5
+        for _ in range(2):
+            c = await _cl_started(hass, entry)
+            c._prices = [{"total": 0.2}]
+            await _cl_co._async_restate_comfort(c)
+            entry.options["comfort_weight"] = 0.5
+        out.append(_cl_force(await _cl_started(hass, entry)))
+    hass, entry = _cl_home("undone", comfort_weight=0.5)
+    entry.minor_version = _cl_const.CONFIG_ENTRY_MINOR_VERSION  # an undone reset puts an old record and weight back, unmarked
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    await _cl_co._async_restate_comfort(c)
+    held = _cl_force(c)[0], c._comfort_learner.per_currency  # no prices held yet: nothing is restated
+    c._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(c)
+    out.append((held, entry.options["comfort_weight"]))
+    hass, entry = _cl_home("unset")
+    entry.options.pop("comfort_weight", None)
+    c = await _cl_started(hass, entry, _CL_OLD(5.0))
+    c._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(c)
+    out.append("comfort_weight" in entry.options)
+    hass, entry = _cl_home("rollback", unit="NOK/kWh")
+    c = await _cl_started(hass, entry)
+    c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 3.0)["comfort"]})  # a snapshot from before the update
+    c._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(c)
+    learned = [c._comfort_learner.learned_weight]
+    c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 3.0, per_currency=True)["comfort"]})  # and one from after it
+    return out, [*learned, c._comfort_learner.learned_weight]
+
+
+try:
+    _cl_typed = _asyncio.run(_cl_new_and_later())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_typed = repr(_cl_err)
+async def _cl_rolled_back():
+    """A weight typed again on the new scale, then the product's own rollback to a snapshot the release before took."""
+    out = []
+    for typed, learned in ((0.5, 3.0), (5.0, 3.0), (5.0, 12.0)):
+        hass, entry = _cl_home(f"rolled_{typed}_{learned}", comfort_weight=0.5)
+        c = await _cl_started(hass, entry, _CL_OLD(0.5, learned))
+        c._prices = [{"total": 0.2}]
+        before = {**c._learner_snapshot_payloads(), "comfort": _CL_OLD(0.5, learned)["comfort"]}
+        await _cl_co._async_restate_comfort(c)
+        entry.options["comfort_weight"] = typed
+        c = await _cl_started(hass, entry)
+        c._prices, c._snapshots_loaded = [{"total": 0.2}], True
+        c._snapshot_ring.take(_fh_dt.now(), before, {"temperature_bias": 0.1}, True)
+        restored = await c.async_restore_learned_snapshot()
+        await _cl_co._async_restate_comfort(c)
+        out.append((restored, entry.options["comfort_weight"], c._comfort_learner.configured_weight, c._comfort_learner.learned_weight))
+    return out
+
+
+try:
+    _cl_roll = _asyncio.run(_cl_rolled_back())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_roll = repr(_cl_err)
+R.check("#5184: a rollback to an older snapshot moves no setting; what was learned comes back where the weight still means the "
+        "same, on the new scale, and not where it was typed anew",
+        _cl_roll == [(True, 0.5, 0.5, 0.5), (True, 5.0, 5.0, 5.0), (True, 5.0, 5.0, 12.0)], repr(_cl_roll))
+
+
+async def _cl_krona_cycles():
+    """What a krona home's later cycles publish, and its weight typed since once the feed turns to euro."""
+    hass, entry = _cl_home("krona_later", unit="SEK/kWh", instance="SEK", comfort_weight=0.5)
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    c._prices, seen = [{"total": 0.2}], []
+    for _ in range(3):
+        await _cl_co._async_restate_comfort(c)
+        seen.append(c._ctx)
+    entry.options["comfort_weight"] = 1.0
+    for unit in ("SEK/kWh", "EUR/kWh"):
+        hass.states.set("sensor.prices", FakeState("0.2", unit=unit))
+        c = await _cl_started(hass, entry)
+        c._prices = [{"total": 0.2}]
+        await _cl_co._async_restate_comfort(c)
+    return seen[1] is seen[0] and seen[2] is seen[0], entry.options["comfort_weight"], "comfort_weight_old_scale" in entry.options
+
+
+try:
+    _cl_krona = _asyncio.run(_cl_krona_cycles())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_krona = repr(_cl_err)
+R.check("#5184: a krona home is restated in one cycle and not in every one, and a weight it typed since stands when its feed turns to euro",
+        _cl_krona == (True, 1.0, False), repr(_cl_krona))
+R.check("#5184: a weight set on the new scale is kept as typed; one an undone reset or an older snapshot brings back is "
+        "restated once prices are held; a weight never stored stays unstored",
+        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], [3.1, 3.0]), repr(_cl_typed))
+
+
+async def _cl_before_the_read():
+    """What is restated when the startup read, or an older snapshot of another weight, lands first."""
+    hass, entry = _cl_home("reading", comfort_learning_enabled=True)
+    await _cl_integ.async_migrate_entry(hass, entry)
+    c = _cl_co.HeatPumpOptimizerCoordinator(hass, entry)
+    _cl_storage._DISK[c._accuracy_store._store_key] = _cl_json.dumps(_CL_OLD(5.0, 12.0))
+    waited = c._accuracy_store.async_wait_for_read
+
+    async def _landing():
+        c._accuracy_store.async_wait_for_read = waited
+        await c._async_load_accuracy()
+    c._accuracy_store.async_wait_for_read, c._prices = _landing, [{"total": 0.2}]
+    c._comfort_learner.per_currency = False
+    await _cl_co._async_restate_comfort(c)
+    read = c._comfort_learner.learned_weight, c._comfort_learner.per_currency
+    hass, entry = _cl_home("rolled", comfort_weight=0.5)
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    c._apply_learner_payloads({"comfort": _CL_OLD(5.0)["comfort"]})
+    c._prices = [{"total": 0.2}]
+    await _cl_co._async_restate_comfort(c)
+    return read, entry.options["comfort_weight"]
+
+
+try:
+    _cl_read = _asyncio.run(_cl_before_the_read())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_read = repr(_cl_err)
+R.check("#5184: the restating waits for the record being read, and a rollback to another weight before it loses nothing",
+        _cl_read == ((12.0, True), 5.0), repr(_cl_read))
+
+
+def _cl_marked(minor, weight, known):
+    """Whether the migration of a release whose minor version is ``known`` marks the weight of an entry at ``minor``."""
+    hass, entry = _cl_home("marked", comfort_weight=weight)
+    entry.minor_version, was = minor, _cl_integ.CONFIG_ENTRY_MINOR_VERSION
+    _cl_integ.CONFIG_ENTRY_MINOR_VERSION = known
+    try:
+        _asyncio.run(_cl_integ.async_migrate_entry(hass, entry))
+    finally:
+        _cl_integ.CONFIG_ENTRY_MINOR_VERSION = was
+    return "comfort_weight_old_scale" in entry.options
+
+
+_cl_marks = [_cl_marked(*row) for row in ((4, 0.5, 5), (4, 5.0, 5), (4, 0.5, 6), (5, 0.5, 6))]
+R.check("#5184: the migration marks a weight that is not the default, in an entry of before 7.5 only",
+        _cl_marks == [True, False, True, False], repr(_cl_marks))
+
+
+async def _cl_cycle():
+    """The cycle itself restates, and the level reaches the plan and the card's what-if."""
+    hass, entry = _cl_home("cycle", comfort_weight=0.5)
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    c._prices = [{"total": 0.2}]
+
+    async def _none(*_a, **_k):
+        return ()
+    c._async_read_inputs, c._actuate_plan, c._mode = _none, _none, _cl_const.MODE_OFF
+    await c._async_update_data()
+
+    asked = []
+
+    async def _keep(_hass, optimizer, _inputs):
+        asked.append(optimizer.config.money_level)
+        raise RuntimeError("the job is the measurement")
+
+    now = _cl_co.dt_util.now()
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    c._prices = [{"starts_at": (midnight + timedelta(hours=h)).isoformat(), "total": 0.2} for h in range(48)]
+    record = c._solve_record(_cl_co.plan_step_start(now), c._forecast_arrays(now))
+    with _cl_mock.patch.object(_cl_co, "_await_optimize", _keep), _cl_mock.patch.object(
+            _cl_co.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        await c.async_simulate({"target_temp": 20.5}, limited=False)
+    return entry.options["comfort_weight"], [record.config.money_level, *asked]
+
+
+try:
+    _cl_cyc = _asyncio.run(_cl_cycle())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_cyc = repr(_cl_err)
+R.check("#5184: the cycle restates the weight, and the plan and the what-if are handed the currency's level",
+        _cl_cyc == (5.0, [_CL_EUR, _CL_EUR]), repr(_cl_cyc))
+
 R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the emitters an entry lists, at setup and in a cycle")
 
 import heatpump_optimizer as _ek_integration
@@ -2280,11 +2732,504 @@ def _ek_cycle(state):
     seen, observe = [], _ek_el.EmitterLearner.observe
     with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
         _asyncio.run(coord._update_current_state())
-    return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
+    return coord._thermal_model.params.still_fans, coord._solve_hubs(4)[1].still_fans, seen
 
 
 _ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
 R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
         _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
+
+
+R.section("R13-SOLVE-INPUTS: the plan and every what-if are bounded by one set of readings")
+import asyncio as _osb_aio  # noqa: E402
+import dataclasses as _osb_dc  # noqa: E402
+from datetime import datetime as _osb_dt, timedelta as _osb_td  # noqa: E402
+from unittest import mock as _osb_mock  # noqa: E402
+
+from harness import FakeEntry as _OsbEntry, FakeHass as _OsbHass, FakeState as _OsbState  # noqa: E402
+from homeassistant.util import dt as _osb_clock  # noqa: E402
+from plants import _LC_DATA as _OSB_DATA  # noqa: E402
+
+from heatpump_optimizer import coordinator as _osb_cm  # noqa: E402
+
+
+def _osb_coord(extra={}):
+    """A house at 21 °C in and -5 °C out with a day of published prices from ``_OSB_T0``."""
+    hass = _OsbHass()
+    hass.states.set("sensor.indoor", _OsbState("21.0"))
+    hass.states.set("sensor.outdoor", _OsbState("-5.0"))
+    coord = _osb_cm.HeatPumpOptimizerCoordinator(hass, _OsbEntry(data={
+        **_OSB_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}))
+    coord._prices = [{"starts_at": (_OSB_T0 + _osb_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)} for h in range(24)]
+    coord._ctx.publish(coord, _osb_cm.replace(_osb_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    return coord
+
+
+# One builder: an ask that changes nothing is solved from the plan's own inputs, in every kind of house.
+def _osb_diff(a, b, path=""):
+    """The dotted names of the fields in which two solves' records differ."""
+    if _osb_dc.is_dataclass(a) and _osb_dc.is_dataclass(b):
+        return [x for f in _osb_dc.fields(a) if not f.name.endswith("_cache")
+                for x in _osb_diff(getattr(a, f.name), getattr(b, f.name), f"{path}.{f.name}")]
+    if isinstance(a, np.ndarray) and isinstance(b, np.ndarray):
+        return [] if a.shape == b.shape and repr(a.tolist()) == repr(b.tolist()) else [path]
+    same = a.__dict__ if hasattr(a, "__dict__") else a, b.__dict__ if hasattr(b, "__dict__") else b
+    return [] if repr(same[0]) == repr(same[1]) else [path]
+
+
+def _osb_pins(c):
+    start, end, expiry = ((_OSB_T0 + _osb_td(hours=h)).isoformat() for h in (2, 5, 12))
+    c._manual_override = _osb_cm.ManualOverride.from_dict({"space_slots": [{"start": start, "end": end}], "dhw_slots": None, "expires_at": expiry})
+
+
+def _osb_free_heat(c):
+    c._external_heat_forecast = lambda n: np.r_[np.full(8, 1.5), np.zeros(n - 8)]
+
+
+def _osb_away(hours):
+    return lambda c: setattr(c, "_away_state", _osb_cm.away_mode.AwayState(
+        active=True, setback_temperature=16.0, target_temperature=16.0, hours_until_return=hours,
+        return_time=None if hours is None else _OSB_T0 + _osb_td(hours=hours)))
+
+
+_OSB_T0 = _osb_dt(2026, 12, 15, 12, 0, tzinfo=_osb_clock.DEFAULT_TIME_ZONE)
+_OSB_ROOM = {"room": False}
+_OSB_FUSE = {"fuse_guard_enabled": True, "main_fuse_amperes": 16}
+#: House: its options, what its live state holds, and the record field that state puts in the plan (None: a plain house).
+_OSB_HOUSES = {
+    "one zone": ({}, None, None),
+    "two zones, hot water": ({"two_zone_mode": "on", "dhw_tank_volume": 200.0}, None, None),
+    "buffer tank, manual valve": ({"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}, None, None),
+    "buffer tank, smart valve": ({"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_read"}, None, None),
+    "manual pins": ({}, _osb_pins, "space_pins"),
+    "fuse guard": (_OSB_FUSE, lambda c: setattr(c, "_measured_house_power", 8.0), "power_caps_extra"),
+    "learned capacity": ({"capacity_curve_enabled": True},
+                         lambda c: c._learned.capacity_envelope.update({b: [4.0, 500] for b in range(-6, 6)}), "power_caps_extra"),
+    "free heat": ({}, _osb_free_heat, "external_heat_kw"),
+    "room source": ({}, lambda c: _OSB_ROOM.update(room=True), "room_heat_kw"),
+    "economy": ({}, lambda c: setattr(c, "_mode", _osb_cm.MODE_ECONOMY), "unwidened_min_temp"),
+    "away": ({"dhw_tank_volume": 200.0}, _osb_away(None), "away_floor_drop_c"),
+    "away, back in 6 h": ({"dhw_tank_volume": 200.0}, _osb_away(6.0), "away_floor_drop_c"),
+}
+
+
+async def _osb_jobs(extra, state, asks, based=(False, True)):
+    """The live record of one house, and the job each ask hands the solver: the card's, then the background's."""
+    coord, jobs = _osb_coord(extra), []
+    _OSB_ROOM["room"] = False
+    if state is not None:
+        state(coord)
+    room = _osb_cm.room_source.forecast
+
+    async def _keep(_hass, optimizer, inputs):
+        jobs.append((optimizer.config, optimizer.model.params, inputs))
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(
+            _osb_cm.room_source, "forecast", lambda *a, **k: np.full((a[3], 1), 0.4) if _OSB_ROOM["room"] else room(*a, **k)), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        for base in based:
+            for ask in asks(record):
+                await (coord._simulate_against(ask, base=record) if base else coord.async_simulate(ask, limited=False))
+    return coord, record, jobs
+
+
+def _osb_run(*args, **kwargs):
+    _osb_clock.freeze(_OSB_T0)
+    try:
+        return _osb_aio.run(_osb_jobs(*args, **kwargs))
+    finally:
+        _osb_clock.freeze(None)
+
+
+def _osb_same(record):
+    return [{"comfort_weight": record.config.comfort_weight}]  # restated, so a background ask is solved too
+
+
+_osb_wrong, _osb_idle = {}, []
+for _osb_name, (_osb_extra, _osb_state, _osb_field) in _OSB_HOUSES.items():
+    _, _osb_rec, _osb_got = _osb_run(_osb_extra, _osb_state, _osb_same)
+    _osb_live = (_osb_rec.config, _osb_rec.params, _osb_rec.inputs)
+    _osb_wrong[_osb_name] = [_osb_diff(live, job) for got in _osb_got for live, job in zip(_osb_live, got)]
+    if _osb_field is not None and all(getattr(o, _osb_field, None) is None for o in (
+            _osb_rec.config, _osb_rec.inputs.limits, _osb_rec.inputs.forecast)):
+        _osb_idle.append(_osb_name)
+R.check(
+    "an ask that changes nothing is solved from the plan's own configuration, house and inputs, for the card and for a "
+    "background ask, in every kind of house; each house with a limit of its own has it in the plan (precondition)",
+    not _osb_idle and all(len(w) == 6 and not any(w) for w in _osb_wrong.values()),
+    f"no limit in the plan: {_osb_idle}; differing: { {k: w for k, w in _osb_wrong.items() if any(w) or len(w) != 6} }",
+)
+
+# An ask tightens or moves a limit the plan has; it never starts from empty.
+_, _osb_rec, ((_, _, _osb_low), (_, _, _osb_high)) = _osb_run(
+    _OSB_FUSE, lambda c: setattr(c, "_measured_house_power", 8.0), lambda _r: [{"power_cap_kw": 1.0}, {"power_cap_kw": 5.0}], (False,))
+_osb_fuse = _osb_rec.inputs.limits.power_caps_extra
+_osb_wood = {"wood_slots": [{"start": (_OSB_T0 + _osb_td(hours=1)).isoformat(), "end": (_OSB_T0 + _osb_td(hours=2)).isoformat(),
+                             "liters": 40.0}],
+             "wood_type": "birch", "wood_packing": "packed", "wood_price_sek_m3": 700.0, "wood_furnace_efficiency": 70.0}
+_osb_burn = [_osb_run({}, state, lambda _r: [_osb_wood], (False,))[2] for state in (None, _osb_free_heat)]
+_osb_heat = [None if not got else got[0][2].forecast.external_heat_kw for got in _osb_burn]
+R.check(
+    "an asked power cap under the fuse's ceiling takes its place and one over it changes nothing; asked firewood is "
+    "added to the heat already forecast",
+    1.0 < float(np.min(_osb_fuse)) < 5.0 and np.array_equal(_osb_low.limits.power_caps_extra, np.minimum(_osb_fuse, 1.0))
+    and np.array_equal(_osb_high.limits.power_caps_extra, _osb_fuse)
+    and all(h is not None for h in _osb_heat) and float(np.max(_osb_heat[0])) > 0.0
+    and np.allclose(_osb_heat[1] - _osb_heat[0], np.r_[np.full(8, 1.5), np.zeros(len(_osb_heat[0]) - 8)]),
+    f"fuse {_osb_fuse[:1]} low {_osb_low.limits.power_caps_extra[:1]} high {_osb_high.limits.power_caps_extra[:1]} "
+    f"wood {[None if h is None else h[:10].round(2).tolist() for h in _osb_heat]}",
+)
+
+# A floor asked for is the one a house configured with it plans, whatever floor the 15 °C limit has already cut.
+def _osb_modes(*modes):
+    def state(c):
+        if "economy" in modes:
+            c._mode = _osb_cm.MODE_ECONOMY
+        c._learned.vent_cusum.tripped = "window" in modes
+    return state
+
+
+_osb_floor = []
+for _osb_mode in ((), ("economy",), ("window",), ("economy", "window")):
+    _osb_as = {v: _osb_run({"min_temperature": v, "open_window_relax_enabled": True}, _osb_modes(*_osb_mode), lambda _r: [
+        {"min_temp": a} for a in (16.0, 17.0, 20.0)]) for v in (16.0, 17.0, 20.0)}
+    _osb_floor += [(_osb_mode, had, ask, (job[0].min_temp, job[0].unwidened_min_temp), (_osb_as[ask][1].config.min_temp, _osb_as[ask][1].config.unwidened_min_temp))
+                   for had, (_, _, jobs) in _osb_as.items() for ask, job in zip((16.0, 17.0, 20.0) * 2, jobs)]
+R.check(
+    "a minimum temperature asked for is widened by economy and an open window as the same figure configured is, from any floor in force, for the card and for a background ask; with neither it is the one asked for (null)",
+    len(_osb_floor) == 72 and all(got == want for *_, got, want in _osb_floor)
+    and {got for mode, _, ask, got, _ in _osb_floor if ask == 20.0} == {(20.0, None), (18.5, 20.0), (19.0, 20.0), (17.5, 20.0)},
+    f"{[row for row in _osb_floor if row[3] != row[4]]} {sorted({row[3][0] for row in _osb_floor if row[2] == 20.0})}",
+)
+
+
+# A month's figure is solved without what ends within the horizon, whatever the house does this minute; the horizon's own is solved with it.
+async def _osb_months(state, asks):
+    coord = _osb_coord({"dhw_tank_volume": 200.0, "fuse_guard_enabled": True, "main_fuse_amperes": 16, "main_fuse_phases": 3})
+    coord._measured_house_power = 0.5
+    if state is not None:
+        state(coord)
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    plan = _osb_cm.optimize_in_process(_osb_cm.HeatPumpOptimizer(_osb_cm.ThermalModel(record.params), record.config), record.inputs)
+    solves = []
+
+    def _solved(*job):
+        solves.append(1)
+        return plan_of(*job)
+
+    async def _solve(_hass, *job):
+        return _solved(*job)
+
+    async def _here(_hass, fn, *args):
+        return fn(*args)
+
+    plan_of, out = _osb_cm.optimize_in_process, {}
+    with _osb_mock.patch.multiple(_osb_cm, _await_optimize=_solve, _await_off_loop=_here, optimize_in_process=_solved), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: plan)):
+        for name, ask in asks.items():
+            solves.clear()
+            got = await coord.async_simulate(ask, limited=False, steady=True)
+            out[name] = (got[_osb_cm.whatif.STEADY_KEY], got.get(_osb_cm.price_tiles.SHIFTED_KEY)), got["cost_delta"], len(solves)
+    return out
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_month = {name: _osb_aio.run(_osb_months(state, {"floor": {"min_temp": 18.0}, "cap": {"power_cap_kw": 3.0}, "schedule": {"target_temp": 22.0, "comfort_temp_day": 22.0}}))
+                  for name, state in {"quiet": None, "a car on charge": lambda c: setattr(c, "_measured_house_power", 9.0),
+                                      "manual plan": _osb_pins, "a fire": _osb_free_heat}.items()}
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the month's figure of a floor, of a cap and of a schedule, both ends of its range, is the same with a car on charge, a manual plan or a fire as in a quiet house, and the plan's own difference is not (null)",
+    all({ask: got[0] for ask, got in house.items()} == {ask: got[0] for ask, got in _osb_month["quiet"].items()} for house in _osb_month.values())
+    and None not in _osb_month["quiet"]["schedule"][0] and all(got[0][0] for got in _osb_month["quiet"].values())
+    and all(any(got[1] != _osb_month["quiet"][ask][1] for ask, got in house.items()) for name, house in _osb_month.items() if name != "quiet"),
+    repr(_osb_month),
+)
+R.check(
+    "the far end of a schedule's range takes a solve of its own only where something that ends today bounds the plan",
+    {name: house["schedule"][2] for name, house in _osb_month.items()} == {"quiet": 1, "a car on charge": 2, "manual plan": 2, "a fire": 2},
+    repr({name: house["schedule"][2] for name, house in _osb_month.items()}),
+)
+
+
+# The pins of an ask stand on the grid its solve starts on, though a quarter turns while the ask is read.
+def _osb_turned():
+    coord = _osb_coord()
+    _osb_pins(coord)
+    horizon = coord._forecast_arrays(_OSB_T0)
+    want = coord._manual_pins(_OSB_T0, len(horizon.prices))[0]
+    _osb_clock.freeze(_OSB_T0 + _osb_td(minutes=15))
+    return np.array_equal(want, _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params, _OSB_T0).space_pins, equal_nan=True)
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_grid = _osb_turned()
+finally:
+    _osb_clock.freeze(None)
+R.check("an ask's pins stand on the grid of the solve's start when a quarter turns meanwhile", _osb_grid, repr(_osb_grid))
+
+
+# A manual plan that has expired pins no ask, and an ask leaves it for the next solve to drop.
+def _osb_expired(c):
+    _osb_pins(c)
+    c._manual_override.expires_at = _OSB_T0 - _osb_td(minutes=1)
+
+
+async def _osb_late(state):
+    coord = _osb_coord()
+    state(coord)
+    horizon = coord._forecast_arrays(_OSB_T0)
+    got = _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params, _OSB_T0)
+    return got.space_pins is not None, coord._manual_override is not None
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_kept = [_osb_aio.run(_osb_late(s)) for s in (_osb_expired, _osb_pins)]
+finally:
+    _osb_clock.freeze(None)
+R.check("an expired manual plan pins no what-if and is not dropped by one; one in force pins it (null)",
+        _osb_kept == [(False, True), (True, True)], repr(_osb_kept))
+
+
+# D1-s3-82: the slot a failed ask spent holds its failure, never the answer before it.
+async def _osb_fail(limited):
+    coord = _osb_coord()
+    held = _osb_cm.whatif.state_for(coord)
+    held.answer = {"cost_delta": -1.0}
+
+    async def _boom(*_a, **_k):
+        raise RuntimeError("worker exploded")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _boom), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        first = await coord.async_simulate({}, limited=limited)
+        if not limited:
+            return first, held.answer
+        return first, await coord.async_simulate({}, limited=True)
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_user, _osb_back = (_osb_aio.run(_osb_fail(limited)) for limited in (True, False))
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "D1-s3-82: the call after a failed what-if answers that failure, rate-limited; a background ask's failure leaves the card's answer (null)",
+    _osb_user == ({"error": "worker exploded", "rate_limited": False}, {"error": "worker exploded", "rate_limited": True})
+    and _osb_back == ({"error": "worker exploded", "rate_limited": False}, {"cost_delta": -1.0}),
+    repr((_osb_user, _osb_back)),
+)
+
+
+# A refused ask starts no solve, so it spends no slot and leaves the answer held; a background ask hands its answer back.
+async def _osb_edges():
+    coord = _osb_coord()
+    held = _osb_cm.whatif.state_for(coord)
+    held.answer = {"cost_delta": -1.0}
+
+    async def _boom(*_a, **_k):
+        raise RuntimeError("worker exploded")
+
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    unplanned = await coord._simulate_against({"power_cap_kw": 1.0}, base=record)
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _boom), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        refused = await coord.async_simulate({"dhw_windows": "nonsense"})
+        kept = held.last_at, dict(held.answer)
+        failed = await coord._simulate_against({"power_cap_kw": 1.0}, base=record)
+    return unplanned.get("error"), "error" in refused, kept, failed.get("error")
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_edge = _osb_aio.run(_osb_edges())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "a refused what-if spends no slot and leaves the held answer; a background ask answers no_plan before a plan and its failure after",
+    _osb_edge == ("no_plan", True, (None, {"cost_delta": -1.0}), "worker exploded"),
+    repr(_osb_edge),
+)
+
+
+# The card's ask is refused without a plan and without prices, and one that a newer ask overtook solves nothing.
+async def _osb_queue():
+    unplanned, unpriced, coord = _osb_coord(), _osb_coord(), _osb_coord()
+    held, solved, release = _osb_cm.whatif.state_for(coord), [], _osb_aio.Event()
+
+    async def _slow(_hass, optimizer, _inputs):
+        solved.append(optimizer.config.target_temp)
+        await release.wait()
+        raise RuntimeError("worker exploded")
+
+    unpriced._prices = []
+    release.set()  # only the overlapping asks wait
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _slow), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda c: None if c is unplanned else object())):
+        errors = [(await c.async_simulate({})).get("error") for c in (unplanned, unpriced)]
+        release.clear()
+        asks = []
+        for target in (20.0, 20.5, 22.0):
+            held.last_at = None  # a solve longer than the limiter's interval reopens the slot
+            asks.append(_osb_aio.ensure_future(coord.async_simulate({"target_temp": target})))
+            for _ in range(5):  # to where it waits
+                await _osb_aio.sleep(0)
+        release.set()
+        return errors, [(await a)["rate_limited"] for a in asks], solved
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_queued = _osb_aio.run(_osb_queue())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the card's what-if answers no_plan before a plan and no_prices without prices; of three overlapping asks the one in the middle is overtaken and solves nothing",
+    _osb_queued == (["no_plan", "no_prices"], [False, True, False], [20.0, 22.0]),
+    repr(_osb_queued),
+)
+
+
+# What a background ask answers: a paced degree tile the thermostat's side alone, another the whole figure, the month's only when asked.
+async def _osb_answers():
+    coord = _osb_coord()
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    plan = _osb_cm.optimize_in_process(_osb_cm.HeatPumpOptimizer(_osb_cm.ThermalModel(record.params), record.config), record.inputs)
+    solves = []
+
+    async def _solve(_hass, optimizer, inputs):
+        solves.append(1)
+        return _osb_cm.optimize_in_process(optimizer, inputs)
+
+    async def _here(_hass, fn, *args):
+        return fn(*args)
+
+    out = {}
+    with _osb_mock.patch.multiple(_osb_cm, _await_optimize=_solve, _await_off_loop=_here), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: plan)), \
+            _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()):
+        for name, paced, steady in (("paced", True, False), ("whole", False, False), ("month", False, True)):
+            with _osb_mock.patch.object(_osb_cm.solve_gate, "turn_for", lambda *_a, paced=paced: _osb_cm.solve_gate.Turn(paced=paced)):
+                solves.clear()
+                got = await coord._simulate_against({"power_cap_kw": 2.0}, base=record, steady=steady) or {}
+                out[name] = (len(solves), "monthly_held_cost_delta" in got, "cost_delta" in got, _osb_cm.whatif.STEADY_KEY in got)
+    return out
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_answer = _osb_aio.run(_osb_answers())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "a paced background ask solves nothing and answers the thermostat's figure alone; an unpaced one solves and answers all but the month's figure, which only a steady ask adds",
+    _osb_answer == {"paced": (0, True, False, False), "whole": (1, True, True, False), "month": (1, True, True, True)},
+    repr(_osb_answer),
+)
+
+
+# The live plan reads the silent-mode sensors as it always did: a slot an older release stored as a list is unset, and hass remembers who polls.
+_OSB_SILENT = {"quiet_silent_windows": "13:00-20:00", "silent_mode_power_fraction": 0.9}
+_OSB_SLOTS = ("heat_pump_capacity_limited_entity", "heat_pump_power_entity", "compressor_freq_entity", "compressor_freq_sensor")
+
+
+def _osb_cap(extra, state=None):
+    record = _osb_run({**_OSB_SILENT, **extra}, state, lambda _r: [])[1]
+    caps = record.inputs.limits.power_caps_extra
+    return None if caps is None else caps.tolist()
+
+
+def _osb_died(polled):
+    """A pump drawing 4.2 kW whose silent flag went quiet on ``on`` 7 h ago; ``polled``: its source had been seen polling."""
+    def state(c):
+        if polled:  # the live reader sees it repeat its state an hour before the last
+            c.hass.states.set("switch.silent", _OsbState("on", last_updated=_OSB_T0 - _osb_td(hours=8), last_reported=_OSB_T0 - _osb_td(hours=7)))
+            _osb_cm._live_reader(c).read_bool("heat_pump_capacity_limited_entity")
+        for eid, value, hours, unit in (("switch.silent", "on", 7, None), ("sensor.kw", "4.2", 0, "kW")):
+            at = _OSB_T0 - _osb_td(hours=hours)
+            c.hass.states.set(eid, _OsbState(value, last_updated=at, last_reported=at, unit=unit))
+    return state
+
+
+_osb_flag = {"heat_pump_capacity_limited_entity": "switch.silent"}
+_osb_unset = _osb_cap(_osb_flag)
+_osb_listed = {(slot, type(bad).__name__): _osb_cap({**_osb_flag, slot: bad}) == (_osb_cap({}) if slot in _osb_flag else _osb_unset)
+               for slot in _OSB_SLOTS for bad in (["sensor.x"], {"entity": "sensor.x"})}
+_osb_ceiling = {polled: min(_osb_cap({**_osb_flag, "heat_pump_power_entity": "sensor.kw"}, _osb_died(polled))) for polled in (True, False)}
+R.check(
+    "a silent-mode slot stored as a list or a dict plans as one not set; the draw under a silent flag whose polling source died is no ceiling, and under one pushed on change it is (null)",
+    len(_osb_listed) == 8 and all(_osb_listed.values()) and min(_osb_unset) < 5.0 and _osb_ceiling == {True: min(_osb_unset), False: 4.2},
+    f"{[k for k, same in _osb_listed.items() if not same]} unset {min(_osb_unset)} {_osb_ceiling}",
+)
+
+
+# An integration that repeats an unchanged state moves ``last_reported`` on the same State object, here between the plan's solve and the ask.
+async def _osb_repeated():
+    coord, jobs = _osb_coord({**_OSB_SILENT, **_osb_flag, "heat_pump_power_entity": "sensor.kw"}), []
+    _osb_died(False)(coord)
+
+    async def _keep(_hass, _optimizer, inputs):
+        jobs.append(inputs.limits.power_caps_extra)
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        _osb_clock.freeze(_OSB_T0 + _osb_td(seconds=40))
+        for eid in ("switch.silent", "sensor.kw"):
+            coord.hass.states.get(eid).last_reported = _OSB_T0 + _osb_td(seconds=40)
+        await coord._simulate_against({"comfort_weight": record.config.comfort_weight}, base=record)
+    return [None if caps is None else float(min(caps)) for caps in (record.inputs.limits.power_caps_extra, *jobs)]
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_repeat = _osb_aio.run(_osb_repeated())
+finally:
+    _osb_clock.freeze(None)
+R.check("a background ask keeps the plan's silent ceiling when the sensors repeat their state after the plan's solve",
+        _osb_repeat == [4.2, 4.2], repr(_osb_repeat))
+
+
+# The fuse advice is about the house and stands for a week: a stove warm today is not in its ask, and it is in a tile's.
+async def _osb_advice():
+    coord, jobs = _osb_coord({"fuse_guard_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 1}), {}
+    coord._measured_house_power = 2.0
+    _osb_pins(coord)
+    _osb_free_heat(coord)
+
+    async def _keep(_hass, _optimizer, inputs):
+        jobs.setdefault(asker, inputs)
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()), \
+            _osb_mock.patch.object(_osb_cm.room_source, "forecast", lambda *a, **k: np.full((a[3], 1), 0.4)), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        for asker, ask in (("advice", lambda: coord._maybe_run_fuse_advisor(record)),
+                           ("tile", lambda: coord._simulate_against({"target_temp": 20.0}, base=record))):
+            _osb_cm.solve_gate.gate_for(coord).background_taken = False
+            await ask()
+    return {name: (*(v is not None for v in (job.limits.space_pins, job.forecast.external_heat_kw, job.forecast.room_heat_kw)),
+                   round(float(np.min(job.limits.power_caps_extra)), 2)) for name, job in jobs.items()}
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_advised = _osb_aio.run(_osb_advice())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the fuse advice is solved without the manual plan, the fire and the stove's heat, under the smaller fuse alone; a tile's ask has all three and the plan's own ceiling (null)",
+    _osb_advised == {"advice": (False, False, False, 1.68), "tile": (True, True, True, 2.6)},
+    repr(_osb_advised),
+)
+
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

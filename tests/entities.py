@@ -3930,7 +3930,8 @@ _P2_CYCLE = {
 #: Steps pinned in `_P2_FENCED` (subset of the cycle's fenced calls; #1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "_async_hand_back", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "_async_hand_back", "_async_restate_comfort", "_back", "boost.carry_out", "early_cutoff.arm", "pump_arbiter.apply",
+    "room_record.async_note_and_refresh",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",
@@ -5673,7 +5674,8 @@ if _EntryConfig is not None:
     def _ec_weight(on):
         _, c = _ec_build({const.CONF_COMFORT_LEARNING_ENABLED: on, const.CONF_COMFORT_WEIGHT: 5.0})
         c._comfort_learner.learned_weight = 9.0
-        return c._comfort_weight()
+        c._apply_comfort_weight()
+        return c._ctx._opt_config.comfort_weight
 
     def _ec_capacity(on):
         """The capacity curve: (a learned bucket caps the plan, a full-power interval folds)."""
@@ -8440,15 +8442,15 @@ try:
         }
         for h in range(48)
     ]
-    _solve_calls = []
-    _solve_series = _solve_coord._mold_floor_series
+    _solve_used = []
+    _solve_series, _solve_build = _solve_coord._mold_floor_series, _solve_coord._solve_record
 
-    def _record_solve_series(outdoor):
-        floors = _solve_series(outdoor)
-        _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
-        return floors
+    def _solve_recorded(*args):
+        record = _solve_build(*args)
+        _solve_used.append(record.inputs.limits.min_temp_floors)  # what the solver is handed, its cap included
+        return record
 
-    _solve_coord._mold_floor_series = _record_solve_series
+    _solve_coord._solve_record = _solve_recorded
 
     async def _solve_once():
         await _solve_coord._update_current_state()
@@ -8456,8 +8458,6 @@ try:
         _solve_coord.data = _solve_coord._build_data_dict()
 
     asyncio.run(_solve_once())
-    _solve_used = [floors for outdoor, floors in _solve_calls if len(outdoor) > 1]
-    _solve_calls.clear()
     _solve_entity = binary_sensor.MoldFloorBreachBinarySensor(
         _solve_coord, FakeEntry(data=_solve_config)
     )
@@ -24737,9 +24737,11 @@ R.check(
     "wrapping import_module ran the import on the loop (A14)",
 )
 # The package root no longer exposes a PEP 562 __getattr__ facade or _lazy
-# helper (#4674). The #588 probe must still execute a relative import_module
-# whose caller frame carries __init__.py's filename so Home Assistant's
-# detector attributes it to this integration even when coordinator is cached.
+# helper (#4674). The #588 probe must still execute an import_module whose
+# caller frame carries __init__.py's filename, of a module that is not loaded.
+# Up to 2026.12 Home Assistant's detector ignores a name that is a sys.modules
+# key as written. From 2027.1 it also ignores a relative name whose absolute
+# form is one.
 import importlib as _probe_importlib  # noqa: E402
 
 _probe_calls: list[tuple[str, str | None, str]] = []
@@ -24767,8 +24769,27 @@ finally:
         sys.modules.pop("custom_components.heatpump_optimizer", None)
 R.check(
     "the blocking probe runs a relative import attributed to __init__.py",
-    _probe_calls == [(".coordinator", integration.__package__, integration.__file__)],
+    len(_probe_calls) == 1 and _probe_calls[0][0].startswith(".")
+    and _probe_calls[0][1:] == (integration.__package__, integration.__file__),
     f"calls={_probe_calls!r}",
+)
+
+
+def _probe_unseen(name: str, package: str | None) -> list[str]:
+    """The releases whose loop detector ignores this import (block_async_io._check_import_call_allowed)."""
+    return [release for release, key in (
+        ("2026.12", name), ("2027.1", _probe_importlib.util.resolve_name(name, package))) if key in sys.modules]
+
+
+R.check(
+    "the blocking probe imports a module neither the 2026.12 nor the 2027.1 detector takes for loaded",
+    [_probe_unseen(*call[:2]) for call in _probe_calls] == [[]],
+    f"ignored by {[_probe_unseen(*call[:2]) for call in _probe_calls]}",
+)
+R.check(
+    "null control: a loaded sibling under its relative name is ignored by the 2027.1 detector alone",
+    _probe_unseen(".coordinator", integration.__package__) == ["2027.1"],
+    f"{_probe_unseen('.coordinator', integration.__package__)}",
 )
 
 # tools/audit/preflight.sh refuses a closing keyword the orchestrator did not
@@ -40603,7 +40624,7 @@ try:
     _CFR_EXCL = _CFR.get("excluded_jobs") or {}
     # The quote the record entry's citation has to carry, checked in both the workflow and citation (`_CFR_QUOTE`). Whatever the `record` job's report
     # step says about why its red is by design, the citation has to be quoting.
-    _CFR_QUOTE = ("REFUSED fails this job (D11-04): a rowless merge is the "
+    _CFR_QUOTE = ("REFUSED does not fail this job (card C5): a rowless merge is the "
                   "batch interval")
     _CFR_RECORD_JOB = _workflow_job(
         (_closure.ROOT / ".github/workflows/governance.yml").read_text(), "record")
@@ -53651,7 +53672,6 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_view'): ('non_parameter', 'diagnostic learning summary view; learns no parameter'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
@@ -53669,8 +53689,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate._as_it_stands'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('coordinator.py', '_capture_whatif'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
+    ('coordinator.py', '_solve_readings'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),

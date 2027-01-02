@@ -493,9 +493,9 @@ _br_table("a hot-water leg runs its minimum before the pump changes over and yie
           (("dhw", "space", -1.0), "space"), (("space", "dhw", 0.0), "dhw"), (("space", "dhw", 5.0, _br_duty.pump_mode.MODE_DHW), "space"),
           (("space", "dhw", 10.0, _br_duty.pump_mode.MODE_DHW), "dhw"))
 _br_legs_of = ((("space", 10.0), ("dhw", 20.0)), (("idle", 5.0), ("space", 25.0)))
-_br_table("the minutes the plan gives the run of a duty that covers now: its whole length, idle time with it, over the steps",
+_br_table("the minutes the plan gives the run of a duty that covers now: hot water whole, heating what is left and a minute, idle time with it, over the steps",
           lambda minutes, duty: _br_round(_br_duty._planned_minutes(_br_legs_of, _R9F13_NOW, _br_min(minutes), duty)),
-          ((0, "space"), 10.0), ((4, "space"), 10.0), ((10, "space"), 0.0), ((12, "space"), 0.0),
+          ((0, "space"), 10.0), ((4, "space"), 7.0), ((10, "space"), 0.0), ((12, "space"), 0.0),
           ((10, "dhw"), 25.0), ((15, "dhw"), 25.0), ((30, "dhw"), 25.0), ((9, "dhw"), 0.0),
           ((-5, "space"), 10.0), ((-5, "dhw"), 0.0), ((35, "space"), _br_math.inf))
 
@@ -2985,7 +2985,7 @@ _cr_old = _cr_ctx._ctx
 _cr_old_cfg = (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight)
 _cr_aio.run(_cr_ctx.async_set_target_temperature(_cr_old_cfg[0] + 1.0))
 _cr_mid = _cr_ctx._ctx
-_cr_ctx._comfort_weight = lambda: _cr_old_cfg[1] + 2.0
+_cr_ctx._comfort_learner.configured_weight = _cr_old_cfg[1] + 2.0
 _cr_ctx._apply_comfort_weight()
 R.check(
     "D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of "
@@ -15293,7 +15293,7 @@ _w4931_audited = {
     "_await_off_loop", "_await_optimize", "_learning_ports", "_hybrid_replayed",
     "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
     "_async_update_data", "_pipeline", "async_diagnose_interval",
-    "async_simulate", "_held_solve",
+    "_price_ask", "_month_solve",
 }
 _w4931_run_wi_calls = [
     n for n in _w4931_ast.walk(_w4931_tree)
@@ -15316,7 +15316,7 @@ _w4931_be_ok = bool(_w4931_be_worker_calls) and all(
 )
 _w4931_sim_fn = next(
     n for n in _w4931_ast.walk(_w4931_tree)
-    if isinstance(n, _w4931_ast.AsyncFunctionDef) and n.name == "async_simulate"
+    if isinstance(n, _w4931_ast.AsyncFunctionDef) and n.name == "_price_ask"
 )
 _w4931_sim_warns_raw = any(
     isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Attribute) and n.func.attr == "warning"

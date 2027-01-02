@@ -5359,11 +5359,11 @@ _p3c_hz = _hy_cm.ForecastArrays(np.ones(8), _p3c_z, _p3c_z, _p3c_z, _p3c_z, np.o
 _p3c_live_fc = _p3c_c_on._solve_record(_p3c_now, _p3c_hz).inputs.forecast
 _p3c_ctx_on = _p3c_ctx(_p3c_c_on)
 _p3c_wi_fc = _p3c_c_on._whatif_solve(
-    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_on, _p3c_hz),
+    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_on, _p3c_hz, _p3c_ctx_on._thermal_params, _p3c_now),
 )[1].forecast
 _p3c_ctx_off = _p3c_ctx(_p3c_c_off)
 _p3c_wi_null = _p3c_c_off._whatif_solve(
-    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_off, _p3c_hz),
+    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_off, _p3c_hz, _p3c_ctx_off._thermal_params, _p3c_now),
 )[1].forecast
 R.check(
     "528634e4: _whatif_solve forwards hybrid second_source and source_cost matching _solve_record; "
@@ -14711,6 +14711,37 @@ R.check("shifted_flow_set applies only where all rooms are strictly under target
         and np.array_equal(_p4_u, np.array([45.0, 35.0]))
         and _p4_vs.shifted_flow_set(35.0, _oe_replace(_p4_p, valve_curve_shift_k=0.0), (20.0, 20.5), 21.0) == 35.0)
 
+# An open valve passes the tank's own water, and a probe that reads low shows it as mixed. The plan keeps the tank no warmer than it
+# believes reaches the rooms, so a curve moved down on such a reading is confirmed by the next one.
+def _p4_probe_day(error_k, set_k=0.0, mode="manual", curve=40.0, tank=46.0):
+    """Lowest and last shift over twelve hours in which the tank cools, 1 K a quarter, to the curve the plan believes."""
+    sh, lowest = _p4_vs.ValveCurveShift(), 0.0
+    for k in range(48):
+        sh.observe(min(tank, curve + set_k) + error_k, tank, (20.0,), 21.0, curve, mode=mode, max_flow_c=60.0, now_h=k / 4)
+        lowest = min(lowest, sh.current(k / 4))
+        tank = max(tank - 1.0, curve + sh.current(k / 4))
+    return lowest, sh.current(47 / 4)
+
+_p4_open = _p4_vs.ValveCurveShift()
+_p4_open.observe(28.0, 30.0, (20.0,), 23.0, 40.0, mode="manual", max_flow_c=60.0, now_h=0.0)
+_p4_days = {(m, e): _p4_probe_day(e, mode=m) for m in ("manual", "smart_read") for e in (0.0, -1.0, -2.0, -3.0, -5.0, 2.0)}
+R.check("a probe that reads low behind an open valve never moves the curve by more than its own error, and the tank is not left cold",
+        _p4_open.shift_k == 0.0 and all(lo >= min(e, 0.0) and abs(end) <= abs(e) for (m, e), (lo, end) in _p4_days.items()),
+        f"{_p4_open.shift_k} {_p4_days}")
+_p4_true = _p4_vs.ValveCurveShift()
+_p4_true.observe(32.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=60.0, now_h=0.0)
+R.check("null control: a valve that mixes under the planned curve, the tank above that curve, keeps its learnt shift",
+        _p4_true.current(0.5) == -8.0, f"{_p4_true.shift_k}")
+# The tank warms from 30 to 40 under a planned curve of 41: the valve set to 32 holds the outlet, the open one lets it follow the tank.
+_p4_climb = {(set_c, e): _p4_vs.ValveCurveShift() for set_c in (32.0, 99.0) for e in (0.0, -2.0, -5.0)}
+for _k in range(11):
+    for (_set_c, _e), _sh in _p4_climb.items():
+        _sh.observe(min(30.0 + _k, _set_c) + _e, 30.0 + _k, (20.0,), 21.0, 41.0, mode="manual", max_flow_c=60.0, now_h=_k / 4)
+_p4_climbed = {k: sh.current(2.5) for k, sh in _p4_climb.items()}
+R.check("a tank that warms tells a valve set lower from an open one: the first is learnt under the planned curve, the second moves nothing",
+        _p4_climbed == {(32.0, 0.0): -9.0, (32.0, -2.0): -11.0, (32.0, -5.0): -14.0, (99.0, 0.0): 0.0, (99.0, -2.0): 0.0, (99.0, -5.0): 0.0},
+        f"{_p4_climbed}")
+
 # R2 blocker 4: observe_valve_shift checks reader.read(...).ok instead of falling back to cached state temps.
 class _P4Reader:
     def __init__(self, readings):
@@ -15412,7 +15443,7 @@ R.check("two-zone simulate_trajectory_batch matches scalar on space_flow=0, Seco
 
 # ValveCurveShift.observe clamps shift_k to [VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K] even when curve > max_flow_c.
 _r3_vcs = _p4_vs.ValveCurveShift()
-_r3_vcs.observe(outlet=75.0, tank=80.0, rooms=(19.0,), target=21.0, curve=80.0, mode="manual", max_flow_c=60.0, now_h=10.0)
+_r3_vcs.observe(outlet=75.0, tank=90.0, rooms=(19.0,), target=21.0, curve=80.0, mode="manual", max_flow_c=60.0, now_h=10.0)
 R.check("ValveCurveShift.observe keeps shift_k within [VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K] when curve exceeds max_flow_c",
         _p4_vs.VALVE_SHIFT_MIN_K <= _r3_vcs.shift_k <= _p4_vs.VALVE_SHIFT_MAX_K and _r3_vcs.shift_k == _p4_vs.VALVE_SHIFT_MIN_K,
         f"shift_k={_r3_vcs.shift_k}")
@@ -16945,5 +16976,55 @@ HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_min
     precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
 R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
+
+R.section("#5184: a comfort weight from before the currency's own scale is restated once")
+from heatpump_optimizer.comfort_learning import ComfortLearner as _CmLearner  # noqa: E402
+from heatpump_optimizer import comfort_learning as _cm_cl  # noqa: E402
+
+_CM_EUR, _CM_JPY = 0.088, 15.3
+
+
+def _cm_restated(level, configured, learned=None, **record):
+    """(configured, learned) after one and after two calls, from a stored record of before the scale."""
+    learner = _CmLearner.from_dict({"configured_weight": configured, "learned_weight": learned or configured, **record}, configured)
+    out = []
+    for _ in range(2):
+        learner = _cm_cl.restated(learner, level)
+        out.append((learner.configured_weight, learner.learned_weight))
+    return out
+
+
+_cm_rows = {  # level, configured, learned -> both after it: the weight that costs the same, never past the default 5
+    (_CM_EUR, 0.2, 1.0): (2.3, 5.0), (_CM_EUR, 0.5, 1.0): (5.0, 5.0), (_CM_EUR, 3.0, 3.0): (5.0, 5.0),
+    (_CM_EUR, 5.0, 5.0): (5.0, 5.0), (_CM_EUR, 10.0, 12.0): (10.0, 12.0), (_CM_EUR, 5.0, 1.0): (5.0, 5.0),
+    (_CM_JPY, 20.0, 20.0): (5.0, 5.0), (_CM_JPY, 2.0, 2.0): (2.0, 2.0), (1.5, 9.0, 6.0): (6.0, 5.0),
+    (1.0, 0.5, 1.0): (0.5, 1.0), (1.0, 12.0, 30.0): (12.0, 30.0), (1.0, 0.27, 3.27): (0.27, 3.27)}
+_cm_got = {row: _cm_restated(*row) for row in _cm_rows} if hasattr(_cm_cl, "restated") else {}
+R.check("#5184: each weight becomes the one that costs the same, no further than the default, and a second call moves nothing; "
+        "a level of 1 moves none", _cm_got == {row: [want, want] for row, want in _cm_rows.items()},
+        repr({r: (v, _cm_rows[r]) for r, v in _cm_got.items() if v != [_cm_rows[r]] * 2}) if _cm_got else "no restated")
+
+
+def _cm_mark(data, weight, **kw):
+    try:
+        return _CmLearner.from_dict(data, weight, **kw).per_currency
+    except (TypeError, AttributeError) as err:
+        return repr(err)
+
+
+_cm_rec = {"configured_weight": 0.5, "learned_weight": 1.0}
+_cm_marks = {  # a record of the weight in force says which scale it is on; without one the entry does
+    "old record": _cm_mark(_cm_rec, 0.5), "old record, entry says old": _cm_mark(_cm_rec, 0.5, old_scale=True),
+    "marked record, entry says old": _cm_mark({**_cm_rec, "per_currency": True}, 0.5, old_scale=True),
+    "no record": _cm_mark(None, 0.5), "no record, entry says old": _cm_mark(None, 0.5, old_scale=True),
+    "weight set since": _cm_mark(_cm_rec, 2.0), "weight set since, entry says old": _cm_mark(_cm_rec, 2.0, old_scale=True)}
+R.check("#5184: the scale is read from a record of the weight in force, else from the entry; what is saved carries it",
+        list(_cm_marks.values()) == [False, False, True, True, False, True, False]
+        and _CmLearner().as_dict().get("per_currency") is True, repr(_cm_marks))
+_cm_kept = [_cm_cl.restated(_CmLearner.from_dict(_cm_rec, 0.5), level).per_currency for level in (1.0, _CM_EUR)] if _cm_got else []
+R.check("#5184: a configuration that names no level prices in kronor, as every caller before it",
+        getattr(OptimizationConfig(), "money_level", None) == 1.0)
+R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
+        _cm_kept == [True, True], repr(_cm_kept))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

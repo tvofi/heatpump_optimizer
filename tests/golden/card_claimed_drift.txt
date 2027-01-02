@@ -55,9 +55,9 @@ shared_steps_hover  # the hovered price with two decimals; the rest as in expand
 tooltip_hover  # the hovered price with two decimals; the rest as in expanded_plan; the chart's edges and lane names
 coarse_pointer  # as in expanded_plan; the chart's edges and lane names
 reduced_motion  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
-setup_single_buffer  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
-setup_two_tank  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
-setup_coil  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+setup_single_buffer  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the assistant section under the setup view is removed
+setup_two_tank  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the assistant section under the setup view is removed
+setup_coil  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the assistant section under the setup view is removed
 advisor_page  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the unpriced rows' class
 savings_page  # percents one way, line names with their capitals, the replay's hours in the reader's clock, amounts kept on one line; the style sheet; blanks between button attributes; the chart's edges and lane names; the table in a scroll box of its own
 savings_empty  # the style sheet, and blanks between the attributes of the dialog's buttons; the edges of R13-CARD-HOUSE step 2 in it
@@ -65,9 +65,9 @@ health_page  # the chart and the style sheet as in plan_inline; blanks between b
 setup_not_published  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
 advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
 advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
-layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
-layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
-picker_open_filtered  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names
+layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the assistant section under the setup view is removed
+layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the assistant section under the setup view is removed
+picker_open_filtered  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the chart's edges and lane names; the assistant section under the setup view is removed
 wood_alert  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
 wood_lane  # the chart and the style sheet as in plan_inline; the chart's edges and lane names
 wood_whatif  # as in expanded_plan; the chart's edges and lane names; the wood fire's fields named and in columns
