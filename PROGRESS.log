@@ -67,3 +67,4 @@
 1798894296 DONE finished
 1798894836 CKPT claimed review-r13-nzone-room-law; reading snapshot 51a6cb0d6118
 1798894850 HB alive
+1798894965 CKPT gate probe: a run that always fails starves the price tile 0 of 48; reading the floors snapshot 9f471f0fa768
