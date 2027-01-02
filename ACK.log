@@ -6,3 +6,4 @@ ack 5 1798847297 NOTE Live review, finding 4, NOTE, head 6f6cb3bd. The new rule 
 ack 6 1798848065 NOTE Live review of R13-SETTINGS-TABLE, head 6f6cb3bd418d, NOTE: the refusal #5111 adds tells a one-zone home that it runs two zones.
 ack 7 1798850200 NOTE Live review, finding 6, NOTE, head ce2fe5ee. Three carries on the plan's row for R13-SETTINGS-TABLE are neither built nor named as left in your state file, so the body would close the row with them open.
 ack 8 1798851073 NOTE Live review, finding 7, NOTE, head ce2fe5ee. A home that presses Ignore on one of the three new notices gets it back with its next saved setting.
+ack 9 1798853033 NOTE Live review, finding 8, NOTE, head 62509fb9. A sibling of the two control modes the judge refuses: the mixing valve "Commanded by the optimizer" is saved without the entity it commands, and no one is told.
