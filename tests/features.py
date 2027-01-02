@@ -94916,7 +94916,11 @@ with _c2238_mock.patch.object(
     )
     _c2238_p3_h = SimpleNamespace(
         space_pins=np.zeros(3), dhw_pins=None, space_blocked=False, dhw_blocked=False, temp_min_bounds=np.full(3, 18.0), compressor_running=False)
-    _c2238_omod._release_pins(_c2238_p3_opt, _c2238_p3_h, _c2238_result(3), last=False)
+    # The release walks the result's own steps, so its sentinel is the result's length.
+    with _c2238_mock.patch.object(
+        _c2238_omod.OptimizationResult, "sensor_trajectory", lambda _s, _two: [_C2238_SENTINEL_C] * 4, create=True
+    ):
+        _c2238_omod._release_pins(_c2238_p3_opt, _c2238_p3_h, _c2238_result(3), last=False)
 R.check(
     "R10-CLONE-2238 P3: next-room temp, lead buckets, the breach report and "
     "the safety release all read OptimizationResult.sensor_trajectory",
