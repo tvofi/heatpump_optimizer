@@ -1,0 +1,70 @@
+no change: UNSEEN
+thirteen days: SEEN FAIL the record is two weeks of quarters, its document is version 1, and more than a day o
+a save in twelve hours: SEEN FAIL the record is two weeks of quarters, its document is version 1, and more than a day o
+a save in three hours: SEEN FAIL the record is two weeks of quarters, its document is version 1, and more than a day o
+held for four hours: SEEN FAIL a run unheard for over three hours is not credited, one of three hours is
+begin blanks nothing: SEEN FAIL a clock that went back writes its quarters anew, and none holds two intervals' energy
+begin leaves it closed: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+begin blanks an open one: SEEN raised
+the lap not looked at: SEEN FAIL a run told late adds nothing to a quarter a settlement closed, and one two weeks on t
+no bounds: SEEN FAIL a cell holds its column's own limits, a value past one leaves it empty, and a sum sto
+a sum replaces: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+sum not clamped: SEEN raised
+stretches not summed: SEEN FAIL the action that held a quarter longest names it, however often a cycle cuts its stret
+the last of equals: SEEN FAIL an action with no reason leaves the reason empty and out of the codes, a hundred code
+codes without end: SEEN FAIL an action with no reason leaves the reason empty and out of the codes, a hundred code
+a gap's quarters without end: NOT APPLIED 0
+the run replaces: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+an old reason stays: SEEN FAIL an action with no reason leaves the reason empty and out of the codes, a hundred code
+always measured: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+a bad one met twice: SEEN FAIL a bad settlement is met once; a tally of another quarter than the newest is not writt
+water for space: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+cost at the market's price: UNSEEN
+no price for what is sold: SEEN raised
+the end a second late: SEEN FAIL a clock a year wrong for one, two or ten settled intervals, either way, costs the rec
+no quarter left open: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+all quarters left open: SEEN FAIL a clock that went back writes its quarters anew, and none holds two intervals' energy
+only the last left open: SEEN FAIL a start or stop still under its debounce when a cycle closes the quarters costs no se
+only the pending change's left open: SEEN FAIL the document round-trips; one with no readable time or codes reads as an empty ring, 
+slivers: SEEN FAIL an action with no reason leaves the reason empty and out of the codes, a hundred code
+a pending change credited to now: SEEN FAIL a start or stop still under its debounce when a cycle closes the quarters costs no se
+the pending class credited: SEEN FAIL a start or stop still under its debounce when a cycle closes the quarters costs no se
+a closed row written over: SEEN FAIL a run told late adds nothing to a quarter a settlement closed, and one two weeks on t
+only open rows: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+what came early is lost: SEEN FAIL a fact of the quarter after a settlement's last waits for the next one, and one furth
+what came early stays for ever: SEEN FAIL a fact of the quarter after a settlement's last waits for the next one, and one furth
+the action's stretch not credited: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a stop credits no run: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a stop names no last quarter: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a stop writes nothing that waited: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+another quarter's tally: SEEN FAIL a bad settlement is met once; a tally of another quarter than the newest is not writt
+no tally in the file: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a read row is closed: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a last that is true: SEEN FAIL a bad settlement is met once; a tally of another quarter than the newest is not writt
+a last with no row: SEEN FAIL a bad settlement is met once; a tally of another quarter than the newest is not writt
+a last below nought: SEEN FAIL the document round-trips; one with no readable time or codes reads as an empty ring, 
+old rows written: SEEN FAIL the oldest row a file holds is 1,343 quarters before the newest  [['0', '0']]
+old rows read back: SEEN FAIL a row older than two weeks is neither written nor read back after a long stop; null c
+one old row too many: SEEN FAIL the oldest row a file holds is 1,343 quarters before the newest  [['0', '0']]
+one row too few: SEEN FAIL the oldest row a file holds is 1,343 quarters before the newest  [['', '']]
+written after a removal: SEEN FAIL nothing writes the record again after its removal, though the unload was refused and 
+the removal not marked: SEEN FAIL nothing writes the record again after its removal, though the unload was refused and 
+a late read writes over: SEEN FAIL through Home Assistant's own set-up, cycles and unload the file holds the settled qua
+a save not remembered: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a clock set back never saves: SEEN FAIL through Home Assistant's own set-up, cycles and unload the file holds the settled qua
+a stop saves nothing: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+a stop closes nothing: SEEN FAIL a restart in a quarter keeps the day's rows, the seconds run before it, and the actio
+an unread file unsaid: SEEN FAIL each fault is one warning (a failing note of the action is heard twice, at its adopti
+a fault in the credit stops the step: SEEN raised
+no listener for the stop: SEEN FAIL Home Assistant's stop saves the record, and a released coordinator leaves no listener
+the runs not heard: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+a fault reaches its teller: SEEN raised
+a removal leaves the file: SEEN FAIL removing the integration deletes its record, and goes through where the disk refuses,
+a removal that fails raises: SEEN raised
+no action told: SEEN FAIL R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, pric
+no settlement told: SEEN raised
+no step in the cycle: SEEN raised
+in the debug bundle: UNSEEN
+a piece starts an hour late: SEEN raised
+not saved at an unload: SEEN FAIL through Home Assistant's own set-up, cycles and unload the file holds the settled qua
+not forgotten at a removal: SEEN FAIL removing the integration deletes its record, and goes through where the disk refuses,

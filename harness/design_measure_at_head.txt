@@ -1,0 +1,49 @@
+== the record against the ledger, two days
+meter, one zone, hot water     10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [192, 0, 192, 192, 0] why 192
+meter, one zone, hot water     30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [192, 0, 192, 192, 0] why 192
+meter, one zone, hot water    120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [192, 0, 192, 192, 0] why 192
+no sensor at all               10 min  kWh   38.000 /   38.000  cost  53.5435 /  53.5435  run s 60480/60480  null control True  temps [0, 0, 0, 0, 0] why 192
+no sensor at all               30 min  kWh   38.000 /   38.000  cost  53.5435 /  53.5435  run s 20160/20160  null control True  temps [0, 0, 0, 0, 0] why 192
+no sensor at all              120 min  kWh   32.000 /   32.000  cost  43.9850 /  43.9850  run s 5040/5040  null control True  temps [0, 0, 0, 0, 0] why 192
+no meter, frequency            10 min  kWh   38.000 /   38.000  cost  53.5435 /  53.5435  run s 60480/60480  null control True  temps [192, 0, 0, 0, 0] why 192
+no meter, frequency            30 min  kWh   38.000 /   38.000  cost  53.5435 /  53.5435  run s 20160/20160  null control True  temps [192, 0, 0, 0, 0] why 192
+no meter, frequency           120 min  kWh   32.000 /   32.000  cost  43.9850 /  43.9850  run s 5040/5040  null control True  temps [192, 0, 0, 0, 0] why 192
+two floors, buffer, valve      10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [192, 192, 0, 0, 192] why 192
+two floors, buffer, valve      30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [192, 192, 0, 0, 192] why 192
+two floors, buffer, valve     120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [192, 192, 0, 0, 192] why 192
+solar cells, fee               10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [0, 0, 0, 0, 0] why 192
+solar cells, fee               30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [0, 0, 0, 0, 0] why 192
+solar cells, fee              120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [0, 0, 0, 0, 0] why 192
+wood stove and buffer          10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [192, 0, 0, 0, 192] why 192
+wood stove and buffer          30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [192, 0, 0, 0, 192] why 192
+wood stove and buffer         120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [192, 0, 0, 0, 192] why 192
+mixing valve written           10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [192, 0, 0, 0, 0] why 192
+mixing valve written           30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [192, 0, 0, 0, 0] why 192
+mixing valve written          120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [192, 0, 0, 0, 0] why 192
+no hot water                   10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [192, 0, 0, 0, 0] why 192
+no hot water                   30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [192, 0, 0, 0, 0] why 192
+no hot water                  120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [192, 0, 0, 0, 0] why 192
+capacity tariff                10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [0, 0, 0, 0, 0] why 192
+capacity tariff                30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [0, 0, 0, 0, 0] why 192
+capacity tariff               120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [0, 0, 0, 0, 0] why 192
+room list                      10 min  kWh   39.092 /   39.092  cost  55.1681 /  55.1683  run s 60480/60480  null control True  temps [0, 0, 0, 0, 0] why 192
+room list                      30 min  kWh   38.475 /   38.475  cost  54.4301 /  54.4301  run s 20160/20160  null control True  temps [0, 0, 0, 0, 0] why 192
+room list                     120 min  kWh   28.300 /   28.300  cost  41.1535 /  41.1535  run s 5040/5040  null control True  temps [0, 0, 0, 0, 0] why 192
+== a restart in the middle: day two on the disk of day one
+quarters with energy 192 of 192; kWh 37.55
+== the file cannot be read for the first six hours
+Could not read the day record, and no save is made until it reads: not yet
+kWh 38.475 of 38.475 ; run s 20160 of 20160 ; reasons 192 of 192
+== clock faults
+one hour behind                    rows before 192, while wrong 192, after one right interval 194; newest row right True
+boots in 1972                      rows before 192, while wrong 192, after one right interval 194; newest row right True
+three days ahead, then right       rows before 192, while wrong 192, after one right interval 194; newest row right True
+a year ahead, then right           rows before 192, while wrong 192, after one right interval 194; newest row right True
+== size, memory, time: full two weeks at 10 minutes
+file 72421 bytes; ring 86016 bytes; build ms 2.17 json ms 0.13 load ms 3.1
+round trip True writes in 15 days 60
+one day for the page 11979 bytes
+== retained growth, 200 intervals in then 600 measured (ring not yet full)
+bytes per cycle 1.32 of 199;  ms per cycle (traced) 0.154
+== a price missing for one quarter
+{'space': [0.5, 0.5, 0.5], 'price': [1.1, None, 3.1], 'cost': [0.55, None, 1.55]}
