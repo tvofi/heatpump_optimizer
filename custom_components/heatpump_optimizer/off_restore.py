@@ -316,7 +316,7 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
             state = raw.get("state")
             if isinstance(state, Mapping):
                 held.consumers = {str(k): dict(v) for k, v in state.items() if isinstance(v, Mapping)}
-            if older:
+            if _identify(hass, held) or older:
                 await _save(held)
             held.loaded = True
     return held
@@ -523,6 +523,14 @@ def _registry_id(hass: HomeAssistant, entity_id: str) -> str | None:
     return None if row is None else row.id
 
 
+def _identify(hass: HomeAssistant, held: _Held) -> bool:
+    """Ask the registry what it calls each hold that names no id, as none v12.0.0 stored does; whether one was found."""
+    unnamed = [hold for hold in (*held.armed.values(), *(hold for _key, hold in held.left)) if hold.registry_id is None]
+    for hold in unnamed:
+        hold.registry_id = _registry_id(hass, hold.entity_id)
+    return any(hold.registry_id for hold in unnamed)
+
+
 def _follow(hass: HomeAssistant, held: _Held, config: Any) -> bool:
     """Put each hold in ``left`` under a slot that names its entity now, also by a new name; whether one moved."""
     moved = False
@@ -541,11 +549,14 @@ def _follow(hass: HomeAssistant, held: _Held, config: Any) -> bool:
 
 def _renamed(hass: HomeAssistant, hold: Hold, restorer: Restorer) -> bool:
     """Whether ``restorer``'s entity is ``hold``'s by another name: the registry says so, or where it keeps one of the
-    two not, the old name is gone and the new one shows the value last written."""
+    two not, the old name is gone and the new one shows the value last written. Where it keeps neither and nobody knows what
+    was written (a hold of v12.0.0's, a call that raised), a new name is likelier than a new device."""
     if not restorer.is_entity or hold.fixed is not (restorer.neutral is not None) or hass.states.get(hold.entity_id) is not None:
         return False
     now = _registry_id(hass, restorer.entity_id)
-    return now == hold.registry_id if now and hold.registry_id else _shows(hass, restorer.entity_id, hold.written)
+    if now and hold.registry_id:
+        return now == hold.registry_id
+    return not (now or hold.registry_id) if hold.written is None else _shows(hass, restorer.entity_id, hold.written)
 
 
 def _shows(hass: HomeAssistant, entity_id: str, value: Any) -> bool:
@@ -679,8 +690,9 @@ async def async_restore(
 ) -> int:
     """Give back the holds whose exits name ``reason``, or those of ``only``, and every one in ``left``; how many landed.
 
-    In the order of :data:`HOLDS`, one try each, whatever the one before it did; a key whose restore is in flight is
-    left to that restore, each after the writes in flight on it have landed (:func:`writing`). Saved after each hold
+    In the order of :data:`HOLDS`, those with a write in flight last, one try each, whatever the one before it did; a key
+    whose restore is in flight is left to that restore, each after the writes in flight on it have landed (:func:`writing`):
+    a call that never returns holds back its own key alone. Saved after each hold
     that changed: a pass cut short repeats no landed restore.
     """
     held = await _armed_record(hass, entry)
@@ -690,7 +702,7 @@ async def async_restore(
     for key, hold in list(held.left):
         sent += still() and await _restore_one(hass, entry, config, held, key, hold, reason)
     keys = held.armed.keys() | held.writing.keys()  # a write in flight may not have armed yet
-    for key in [k for k in HOLDS if k in keys] + [k for k in keys if k not in HOLDS]:
+    for key in sorted([k for k in HOLDS if k in keys] + [k for k in keys if k not in HOLDS], key=lambda k: k in held.writing):
         if still() and (reason in _exits(key) if only is None else key in only):
             sent += await _restore_one(hass, entry, config, held, key, None, reason)
     held.restores += sent
