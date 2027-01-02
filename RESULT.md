@@ -41,7 +41,8 @@ Between the two heads one rule (a commanded valve needs its entity), its texts a
 ## Findings of the group (read unless a probe is named; for none did I check that its test fails without the fix)
 - Built: D12-s2-02 #5223, D12-s3-73 #5099, D17-s2-73 #5107, D17-s3-72 #5111, D17-s3-76 #5113, D4-s2-05 #5276, D7-s4-02 #5407. By a count (probe): D10-s2-73 #5172 (15 raised errors, none with fixed English), D4-s2-75 #5325 (each service choice has its words in six languages).
 - Built with a gap: D7-s3-02 #5397 (finding 1), D15-s2-80 #5467 (finding 3), D4-s2-02 #5169 (finding 4).
-- Partly checked: D17-s3-73 #5147 (the upper ends agree; the form starts the wood price at 0.01, the service at 0), D4-s2-08 #5149 (the texts now point to the card's Setup tab; the tab not opened), D4-s2-76 #5304 (new groups; `lower_floor_temp_entity` stands under "Heat pump and tanks").
+- Partly checked: D17-s3-73 #5147 (the upper ends agree; the form starts the wood price at 0.01, the service at 0), D4-s2-08 #5149 (the texts now point to the card's Setup tab; the tab not opened).
+- Built with a leftover: D4-s2-76 #5304. The lower floor's room thermometer (`lower_floor_temp_entity`) still stands under "Heat pump and tanks", in the wizard and in the options, as on main (read in both trees).
 
 ## Carries
 - Built (read): "Tibber" in the recovery line, VAT and surcharge in `series_error`, wood tank "no" with a new probe, the late valve suggestion with two zones, the reset pairs (but see finding 2). Left elsewhere by the builder: dead weather feed, `peak_miss_sek`, flat-price saving, dead tank sensor value held, class issue #4740.
