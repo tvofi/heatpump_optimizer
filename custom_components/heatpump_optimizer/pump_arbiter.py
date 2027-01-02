@@ -2014,6 +2014,8 @@ class SupplyWiring:
     #: The step-derived writers' one tail (:func:`run_writers`); returns
     #: whether a write is still owed.
     tail: Callable[..., Awaitable[bool]] | None = None
+    #: The cycle's hand-back, where a cycle is in flight (``coordinator._async_owed_back``).
+    owed_back: Callable[[], Awaitable[None]] | None = None
 
 
 def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetime | None = None) -> None:
@@ -2035,8 +2037,8 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
-    """At a step boundary, the step half (:func:`_step_writes`, every install, a
-    new step or a pending target), then the supply half (a switch configured).
+    """The hand-back owed while a cycle is in flight; then, at a step boundary, the step half (:func:`_step_writes`, every
+    install, a new step or a pending target), then the supply half (a switch configured).
     A tick that finds a tail holding the lock returns, so ticks never queue.
 
     The cycle writes once per interval, so a step change would otherwise
@@ -2044,6 +2046,8 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
     or one the cooling gate refused (``cooling_asked``) is written: an early
     cut-off holds until the next cycle, as ``early_cutoff`` documents.
     """
+    if wiring.owed_back is not None:  # ahead of the lock: a write that never returns holds it
+        await wiring.owed_back()
     now = now or dt_util.now()
     if held.tail_lock.locked():
         return  # the cycle's tail runs: the next minute decides again
@@ -2099,12 +2103,8 @@ async def step_transition(
 
 
 def _action_supply(inp: ArbiterInputs) -> bool | None:
-    """The action's supply where the cycle would write it in a plan mode, or ``None``.
-
-    The retry for a held write :func:`step_supply` gives no command for (an
-    empty plan): a mode left, a stale plan or no action drops it, as the
-    cycle would write nothing.
-    """
+    """The action's supply where the cycle would write it in a plan mode, or ``None``: the retry for a held write
+    :func:`step_supply` gives no command for (an empty plan). A mode left, a stale plan or no action drops it."""
     if inp.mode not in SOLVING_MODES or inp.plan_stale or not inp.action:
         return None
     return bool(inp.action.get("heat_pump_on"))
