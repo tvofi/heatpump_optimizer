@@ -7968,10 +7968,10 @@ R.check("only a reply that names a viewer says a token is right (D1-s3-72)",
 _sf_bad_then_good = _SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": []}}}])),
                                (200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row]}}}])))
 _sf_noted = []
-_sf_second = _asyncio.run(_sf_pf.pull_prices(_sf_bad_then_good, {"tibber_token": "tok"}, note_account=_sf_noted.append))
+_sf_second = _asyncio.run(_sf_pf.pull_prices(_sf_bad_then_good, {"tibber_token": "tok"}, note_account=_sf_noted.append, owner=FakeEntry(data={}, entry_id="e1")))
 R.check("quarters without a price fall back to the hours, and the reply's account is told",
         _sf_second[0] == "ok" and ["QUARTER_HOURLY" in q for q in _sf_bad_then_good.asked] == [True, False]
-        and _sf_noted == [_sf_tib.account_of(_sf_homes([]))] and "u-1" not in _sf_noted[0], f"{_sf_second} {_sf_noted}")
+        and _sf_noted == [_sf_tib.account_of(_sf_homes([]), "e1")] and "u-1" not in _sf_noted[0], f"{_sf_second} {_sf_noted}")
 
 _sf_once = _SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row]}}}])))
 R.check("quarters that read are asked for once, and the hours are not", len(_asyncio.run(_sf_tib.fetch_prices(_sf_once, "tok"))) == 1 and len(_sf_once.asked) == 1)
@@ -8023,7 +8023,7 @@ _sf_said_why = [(f.kind, f.status, str(f)) for f in (_sf_tib.reply_failure(*a) f
 R.check("each way a reply fails has its class and its words", _sf_said_why == [
     (_sf_pm.AUTH, "401", "Tibber refused the token (HTTP 401); reauthentication started"), (_sf_pm.HTTP_STATUS, "502", "Tibber API error: 502"),
     (_sf_pm.NO_PRICES, "", "Tibber API returned no data"), (_sf_pm.RAW, "", "Tibber API errors: ['x']")]
-    and [_sf_tib.account_of(_sf_homes([]) if u is None else {"data": {"viewer": {"userId": u}}}) is None for u in (None, "", 7)] == [False, True, True], f"{_sf_said_why}")
+    and [_sf_tib.account_of(_sf_homes([]) if u is None else {"data": {"viewer": {"userId": u}}}, "e1") is None for u in (None, "", 7)] == [False, True, True], f"{_sf_said_why}")
 _SF_NO_ROWS = _sf_homes([{"currentSubscription": {"priceInfo": {"today": []}}}])
 _sf_twofold = [_asyncio.run(_sf_tib.fetch_prices(_SfSession(*replies), "tok")) for replies in (
     ((200, _SF_NO_ROWS), (503, None)), ((200, _SF_NO_ROWS), (200, _SF_NO_ROWS)), ((200, _SF_NO_ROWS), (401, None)), ((500, None), (200, _sf_homes([]))))]
@@ -8037,7 +8037,7 @@ R.check("where the hours fail too, the first reason stays with the later status;
 
 # D10-s1-74: reauthentication keeps the account, and a flow never falls back to another house.
 _SF_MINE, _SF_OTHERS = ({"data": {"viewer": {"name": "H", "userId": u}}} for u in ("u-1", "u-2"))
-_sf_account = _sf_tib.account_of(_SF_MINE)
+_sf_account = _sf_tib.account_of(_SF_MINE, "e1")
 
 
 def _sf_reauth(stored, reply):
@@ -8060,6 +8060,24 @@ _sf_reauthed = {"same": _sf_reauth(_sf_account, _SF_MINE), "other": _sf_reauth(_
 R.check("reauthentication takes a new token of the same account and refuses another account's, storing nothing (D10-s1-74)",
         _sf_reauthed == {"same": ("reauth_successful", "new"), "other": ("tibber_wrong_account", "old"),
                          "never noted": ("reauth_successful", "new"), "reply names none": ("reauth_successful", "new")}, f"{_sf_reauthed}")
+
+
+_sf_marks = []
+for _sf_id in ("e1", "e2"):
+    _asyncio.run(_sf_pf.pull_prices(
+        _SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row]}}}]))), {"tibber_token": "tok"},
+        note_account=_sf_marks.append, owner=FakeEntry(data={}, entry_id=_sf_id)))
+R.check("one account gives two entries two different marks", len(set(_sf_marks)) == 2, f"{_sf_marks}")
+_sf_held_marks = [_sf_reauth(m, _sf_homes([]))[0] for m in _sf_marks]
+R.check("an entry built again from its stored mark knows its account, and not by another entry's mark",
+        _sf_held_marks == ["reauth_successful", "tibber_wrong_account"], f"{_sf_held_marks}")
+from heatpump_optimizer.diagnostics import redacted as _sf_redacted  # noqa: E402
+
+_sf_word_mark = "plainly not hex"
+_sf_hidden = _sf_redacted({"entry": {"tibber_account": _sf_word_mark}, "note": f"read {_sf_word_mark} here"},
+                          [{"tibber_account": _sf_word_mark}])
+R.check("the download and the settings text hide the mark by its key's name, whatever it looks like",
+        _sf_word_mark not in repr(_sf_hidden), f"{_sf_hidden}")
 
 
 def _sf_from_context(context, ids):

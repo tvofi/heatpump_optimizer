@@ -413,12 +413,12 @@ _WINDOW_PLACEHOLDERS: Final = {"min_window_minutes": f"{MIN_WINDOW_MINUTES:g}"}
 
 _LOGGER = logging.getLogger(__name__)
 
-async def validate_tibber_token(hass: HomeAssistant, token: str, account: str | None = None) -> str:
+async def validate_tibber_token(hass: HomeAssistant, token: str, account: str | None = None, entry_id: str = "") -> str:
     """Tibber's word on the token (``tibber.check_token``); any failure to ask is "cannot_connect"."""
     try:
         # Home Assistant's shared session -- never closed here. A private
         # ClientSession per validation attempt leaked its connection pool.
-        return await tibber.check_token(async_get_clientsession(hass), token, account)
+        return await tibber.check_token(async_get_clientsession(hass), token, account, entry_id)
     except Exception as err:  # noqa: BLE001 - every failure to ask is one form answer
         # The type alone: the message can quote the request, token included.
         _LOGGER.debug("Tibber token check failed: %s", type(err).__name__)
@@ -429,11 +429,11 @@ async def validate_tibber_token(hass: HomeAssistant, token: str, account: str | 
 _TOKEN_ERRORS: Final = {"invalid_auth": "invalid_tibber_token", "wrong_account": "tibber_wrong_account"}
 
 
-async def tibber_token_error(hass: HomeAssistant, token: str | None, account: str | None = None) -> str | None:
+async def tibber_token_error(hass: HomeAssistant, token: str | None, account: str | None = None, entry_id: str = "") -> str | None:
     """The form error for a Tibber token that Tibber refuses, cannot be asked about, or gave to another ``account``."""
     if not token:
         return "tibber_token_required"
-    verdict = await validate_tibber_token(hass, token, *([account] if account else []))
+    verdict = await validate_tibber_token(hass, token, *([account, entry_id] if account else []))
     return None if verdict == "ok" else _TOKEN_ERRORS.get(verdict, "cannot_connect")
 
 
@@ -3399,7 +3399,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
             entry = self._reauth_entry
             assert entry is not None
             if not (error := await tibber_token_error(
-                    self.hass, user_input[CONF_TIBBER_TOKEN], entry.data.get(CONF_TIBBER_ACCOUNT))):
+                    self.hass, user_input[CONF_TIBBER_TOKEN], entry.data.get(CONF_TIBBER_ACCOUNT), entry.entry_id)):
                 data, options = placed(
                     {**_in_force(entry), CONF_TIBBER_TOKEN: user_input[CONF_TIBBER_TOKEN]}
                 )

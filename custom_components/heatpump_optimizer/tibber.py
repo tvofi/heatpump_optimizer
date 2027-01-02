@@ -99,13 +99,13 @@ def reply_failure(status: int, body: Any) -> PriceFailure | None:
     return None
 
 
-def account_of(body: Any) -> str | None:
-    """A digest of the user a reply speaks for, or ``None`` where it names none: the id itself is not stored."""
+def account_of(body: Any, entry_id: str) -> str | None:
+    """A digest of entry ``entry_id`` and the user a reply speaks for, or ``None`` where it names none."""
     user = _field(_field(_field(body, "data"), "viewer"), "userId")
-    return hashlib.sha256(f"tibber:{user}".encode()).hexdigest()[:32] if isinstance(user, str) and user else None
+    return hashlib.sha256(f"tibber:{entry_id}:{user}".encode()).hexdigest()[:32] if isinstance(user, str) and user else None
 
 
-async def check_token(session: Any, token: str, account: str | None = None) -> str:
+async def check_token(session: Any, token: str, account: str | None = None, entry_id: str = "") -> str:
     """Tibber's word on ``token``: "ok", "invalid_auth", "wrong_account" or "cannot_connect".
 
     The distinction matters at 03:00 with the router rebooting: a network
@@ -113,7 +113,7 @@ async def check_token(session: Any, token: str, account: str | None = None) -> s
     token fixes nothing, and the message sends them to the wrong place. So only
     Tibber's own refusal may say "invalid", and only a reply that names a
     viewer may say "ok"; everything else is a connectivity answer.
-    ``account`` is the one the token has to belong to, where it is known.
+    ``account`` is the mark entry ``entry_id`` holds the token to, where it is known.
     """
     status, body = await _ask(session, token, TOKEN_QUERY, 10)
     failure = reply_failure(status, body)
@@ -125,7 +125,7 @@ async def check_token(session: Any, token: str, account: str | None = None) -> s
     if failure is not None or not isinstance(_field(_field(body, "data"), "viewer"), Mapping):
         _LOGGER.debug("Tibber token check answered HTTP %s without a verdict", status)
         return "cannot_connect"
-    return "wrong_account" if account and account_of(body) not in (None, account) else "ok"
+    return "wrong_account" if account and account_of(body, entry_id) not in (None, account) else "ok"
 
 
 def _subscription(homes: Any) -> Any:
@@ -196,7 +196,7 @@ async def fetch_prices(
         if not isinstance(parsed, PriceFailure):
             if reason is None:
                 log_held(owner, "implausible_price_rows", False)
-            if note_account is not None and (account := account_of(body)) is not None:
+            if note_account is not None and (account := account_of(body, owner.entry_id)) is not None:
                 note_account(account)
             return parsed
         reason = parsed
