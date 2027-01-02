@@ -288,15 +288,15 @@ def gap():
 
 
 async def _inflight(mode):
-    """The pause's end falls inside the solve of a regular cycle that began before it."""
+    """The pause's end falls inside a regular cycle, after its settling: the forecast takes ninety seconds to come."""
     r = await booted(mode)
     await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=30))
     await r.drain(); await r.settle()
     await minute(r, 29)
     writes(r)
-    seen, real = [], r.c.async_run_optimization
+    seen, real = [], r.c._fetch_weather_forecast
 
-    async def solve(*a, **k):
+    async def slow():
         if not seen:
             r.now += timedelta(seconds=90); r.touch()
             for row in [x for x in DUE if x[0] <= r.now]:
@@ -304,16 +304,16 @@ async def _inflight(mode):
                 row[1](r.now)
             await asyncio.sleep(0)
             seen.append(r.c.mode)
-        return await real(*a, **k)
-    r.c.async_run_optimization = solve
+        return await real()
+    r.c._fetch_weather_forecast = slow
     await r.c.async_refresh()
-    during = writes(r)
+    at_once, during = r.c.mode, writes(r)
     for _ in range(3):  # the clock stands: whatever follows, follows at once
         await r.drain(); await r.settle()
         for row in [x for x in DUE if x[0] <= r.now]:
             DUE.remove(row)
             row[1](r.now)
-    return f"in the solve {seen}, written by that cycle {during}, after it mode {r.c.mode}, shown {r.c.data['mode']}, {r.errors[:1]}"
+    return f"mode inside it after the end {seen}, when it is over {at_once}, written by it {during}; with the clock standing still: mode {r.c.mode}, shown {r.c.data['mode']}, {r.errors[:1]}"
 
 
 def inflight():

@@ -567,9 +567,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
-        "away_house/until": Domain("instant", ahead_h=10 * 366 * 24),
         # A pause, and one a cold room ended; its length only where the switch gave it.
-        **{f"{kind}_house/until": Domain("instant", ahead_h=10 * 366 * 24) for kind in ("pause", "pause_cut")},
+        **{f"{kind}_house/until": Domain("instant", ahead_h=10 * 366 * 24) for kind in ("away", "pause", "pause_cut")},
         **{f"{kind}_house/hours": Domain("real", 0.0, c.BOOST_MAX_HOURS) for kind in ("pause", "pause_cut")},
         # boost.supply_link's mark: the block wrote OFF over cooling.
         "block_cool_off": _FLAG,

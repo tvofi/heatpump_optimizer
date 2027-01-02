@@ -24,11 +24,11 @@ async def async_setup_entry(
     async_add_entities([AwayReturnDateTime(coordinator, entry), PauseUntilDateTime(coordinator, entry)])
 
 
-class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
-    """Published return instant for the Plan-page away override."""
+class _KeyedDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
+    """A time of the house under its own key."""
 
-    _attr_translation_key = "away_return"
     _platform_domain = "datetime"
+    _unique_key: str
 
     def __init__(
         self,
@@ -36,7 +36,14 @@ class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
         entry: HeatPumpOptimizerConfigEntry,
     ) -> None:
         super().__init__(coordinator)
-        self._pin_identity(entry, "away_return")
+        self._pin_identity(entry, self._unique_key)
+
+
+class AwayReturnDateTime(_KeyedDateTime):
+    """Published return instant for the Plan-page away override."""
+
+    _attr_translation_key = "away_return"
+    _unique_key = "away_return"
 
     @property
     def native_value(self) -> datetime | None:
@@ -49,19 +56,11 @@ class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
         publish_then_refresh(self)
 
 
-class PauseUntilDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
+class PauseUntilDateTime(_KeyedDateTime):
     """When the pause ends. A time set here starts a pause, or moves the running one's end."""
 
     _attr_translation_key = "pause_until"
-    _platform_domain = "datetime"
-
-    def __init__(
-        self,
-        coordinator: HeatPumpOptimizerCoordinator,
-        entry: HeatPumpOptimizerConfigEntry,
-    ) -> None:
-        super().__init__(coordinator)
-        self._pin_identity(entry, "pause_until")
+    _unique_key = "pause_until"
 
     @property
     def native_value(self) -> datetime | None:
