@@ -60,7 +60,7 @@ RERUN_SOURCES = ("simulation", "property-test")
 UNHELD_ENTITY = "sensor.product_reads_unheld"
 HOLD_MODULES = ("pump_arbiter", "off_restore", "coordinator", "inputs", "heat_curve", "store", "log_latch", "pv_forecast",
                 "price_model", "disinfection", "pump_mode", "circulation", "number_restore", "pump_slots", "supply_hold",
-                "write_door")
+                "write_door", "day_record")
 
 
 class Refuse(Exception):
