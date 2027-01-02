@@ -751,3 +751,11 @@ def two_zone_from_config(config: Mapping[str, Any]) -> bool:
     if two_zone_mode == const.TWO_ZONE_MODE_OFF:
         return False
     return any(key in config for key in TWO_ZONE_FIELDS)
+
+
+def parsed_key(merged: Mapping[str, Any], name: str) -> Any:
+    """``merged``'s ``name`` by its own parse: for a reader of one key every cycle.
+
+    Not for a room source's zone, which ``from_mapping`` also checks against the zone groups."""
+    declared = EntryConfig.__dataclass_fields__[name]
+    return declared.metadata["parse"](merged[name], declared.default) if name in merged else declared.default

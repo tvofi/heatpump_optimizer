@@ -652,6 +652,17 @@ COST_LOOP_CLASS_GAP_MS = 10.0
 #: Each tuple is ``(job, fixture, loop_ref_ms, loop_cpu_ratio)``.
 COST_LOOP_ONLY_DRAWS: tuple[tuple[str, str, float, float], ...] = (
     ("161885683758", "install-away.json", 81.76, 0.2685),  # PR #4982
+    # Every draw of class lref159 on runner image 20261220.41.1, which came in
+    # beside 20261214.36.1 on 2026-12-31. The first is v12.0.0's loop code
+    # (3230109 span calls against its 3230721). On the older image the class read
+    # 0.2112 and 0.2122 in the two days before.
+    ("164161812157", "install-away.json", 160.41, 0.2404),
+    ("164347357823", "install-away.json", 157.94, 0.2482),
+    ("164388469181", "install-away.json", 161.61, 0.2437),
+    ("164640210358", "install-away.json", 161.91, 0.2401),
+    ("164656229680", "install-away.json", 159.18, 0.2415),
+    ("164918808567", "install-away.json", 158.53, 0.2561),
+    ("164934336651", "install-away.json", 156.74, 0.2459),
 )
 #: ``loop_ref_ms`` runner classes derived by ``derive_loop_cost_classes`` for
 #: ``install-away.json`` (contiguous half-open ``[lo, hi)``, 5 % outer edges).
@@ -668,7 +679,7 @@ COST_LOOP_CLASS_BUDGETS: dict[str, dict[str, dict[str, float]]] = {
         "lref83": {"loop_cpu_ratio": 0.3109},
         "lref116": {"loop_cpu_ratio": 0.2749},
         "lref133": {"loop_cpu_ratio": 0.2269},
-        "lref159": {"loop_cpu_ratio": 0.2261},
+        "lref159": {"loop_cpu_ratio": 0.2675},
     },
 }
 #: Every CI draw on record: one row per job, fixture and run (``clean`` or a
@@ -1573,7 +1584,7 @@ def controls() -> list[tuple[str, bool, str]]:
     sensors = json.loads((ROOT / "custom_components" / "heatpump_optimizer"
                           / "strings.json").read_text())["entity"]["sensor"]
     options = {v for k, v in vars(const).items() if k.startswith("CONF_")}
-    made = mixing_valve.recommend_target(comfort_min=18.0, comfort_max=21.5).target
+    made = mixing_valve.recommend_target(21.5).target
     res.append(("control:no_default:setpoint_keys_are_published_config",
                 made == 21.5 and all(k in sensors and set(o) <= options
                                      for k, o in SETPOINT_KEYS.items()),
@@ -4348,6 +4359,105 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
     }
 
 
+#: Calls on the event-loop thread per cycle, Python's and C's, over the first
+#: ``LOOP_CALL_HOURS`` of the synthetic day after its first cycle.
+#: ``loop_cpu_ratio`` is a clock: it moves with the runner's image, and its band
+#: lets a creep of a few percent a release through. A count does neither.
+LOOP_CALL_HOURS = 6.0
+#: Per Python version, since each counts its built-ins differently: the count
+#: recorded, and v12.0.0's. This lane runs 3.13, the fast lane 3.14.
+LOOP_CALLS = {"3.13": (66068.3, 68253.6), "3.14": (61029.4, 63571.6)}
+#: What a count may read over the recorded one, as a share of it.
+LOOP_CALLS_SLACK = 0.02
+
+
+def loop_calls() -> dict:
+    """The profiler's call count inside each cycle's loop span, in this process.
+
+    The span is ``loop_cpu_ratio``'s: the update and the entity sweep, paused
+    across every executor job, which the double runs inline on this thread.
+    """
+    import cProfile
+    import pstats
+    import types
+
+    import harness
+
+    prof, on, cycles = cProfile.Profile(), [False], [0]
+
+    def switch(to: bool) -> None:
+        (prof.enable if to else prof.disable)()
+        on[0] = to
+
+    def off_loop(func):
+        def run(*args):
+            was = on[0]
+            if was:
+                switch(False)
+            try:
+                return func(*args)
+            finally:
+                if was:
+                    switch(True)
+        return run
+
+    def span(func):
+        def run(*args, **kwargs):
+            if not cycles[0]:  # the first cycle fills what later ones keep, and is traced
+                return func(*args, **kwargs)
+            switch(True)
+            try:
+                return func(*args, **kwargs)
+            finally:
+                switch(False)
+        return run
+
+    real_job = harness.FakeHass.async_add_executor_job
+
+    async def job(self, func, *args):
+        return await real_job(self, off_loop(func), *args)
+
+    plain_run, counted_run, counted_sweep = asyncio.run, span(asyncio.run), span(sweep)
+
+    def run(coro, *args, **kwargs):
+        cycle = getattr(coro, "__name__", "").startswith("_async_update_data")
+        return (counted_run if cycle else plain_run)(coro, *args, **kwargs)
+
+    def swept(*args, **kwargs):
+        try:
+            return counted_sweep(*args, **kwargs)
+        finally:
+            cycles[0] += 1
+
+    harness.FakeHass.async_add_executor_job = job
+    globals().update(asyncio=types.SimpleNamespace(**{**vars(asyncio), "run": run}), sweep=swept)
+    src = json.loads((FIXTURES / _SYNTHETIC).read_text())
+    start = datetime.fromisoformat(src["window"]["start"])
+    src["window"]["end"] = (start + timedelta(hours=LOOP_CALL_HOURS)).isoformat()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "day.json"
+        path.write_text(json.dumps(src))
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_fixture(path, 30)
+    return {"cycles": cycles[0] - 1, "calls": round(pstats.Stats(prof).total_calls / (cycles[0] - 1), 1)}
+
+
+def loop_calls_check() -> tuple[str, bool, str]:
+    """``loop_calls`` in its own interpreter, against ``LOOP_CALLS``."""
+    zone = json.loads((FIXTURES / _SYNTHETIC).read_text()).get("time_zone") or "UTC"
+    proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--loop-calls"],
+                          capture_output=True, text=True, cwd=ROOT, env=child_env(zone))
+    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith(MARK)), None)
+    calls = json.loads(line[len(MARK):])["calls"] if line else 0.0
+    version = "{}.{}".format(*sys.version_info)
+    recorded, v12 = LOOP_CALLS.get(version, (0.0, 0.0))
+    return (f"a cycle's calls on the event loop are within {LOOP_CALLS_SLACK:.0%} of the count recorded, "
+            "and v12.0.0's are over",
+            0.5 * recorded < calls <= (1.0 + LOOP_CALLS_SLACK) * recorded < v12,
+            f"{calls} a cycle on Python {version}, recorded {recorded}, v12.0.0 {v12}"
+            if line else proc.stderr.strip()[-600:])
+
+
 def cpu_spike_only(offenders: list[str]) -> bool:
     """True when every clean offender is a cpu_ratio or loop_cpu_ratio ceiling overrun."""
     return bool(offenders) and all(
@@ -4441,7 +4551,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kernels", choices=tuple(KERNEL_ARMS), help=argparse.SUPPRESS)
     ap.add_argument("--kernel-checks", nargs="+", choices=tuple(KERNEL_ARMS), metavar="ARM",
                     help="run only these P10 arms' checks; rc 1 when one fails")
+    ap.add_argument("--loop-calls", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+
+    if args.loop_calls:
+        print(MARK + json.dumps(loop_calls()))
+        return 0
 
     if args.kernel_checks:
         verdicts = kernel_checks(tuple(args.kernel_checks))
@@ -4473,6 +4588,9 @@ def main(argv: list[str] | None = None) -> int:
         R.check(name, ok, detail)
     name, ok, detail = synthetic_reproduces()
     R.check("the synthetic fixture is what synthesize.py + export.py write", ok, detail)
+
+    R.section("the event loop's calls a cycle")
+    R.check(*loop_calls_check())
 
     perturbed: list[str] = []
     ran: list[tuple[Path, dict, dict[str, dict]]] = []

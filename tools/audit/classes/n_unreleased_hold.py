@@ -6,7 +6,7 @@ on some exit (stale plan, Off, unload, remove, cooling, or failed restore), so
 the device keeps the optimizer's last write.
 
 Static rule (custom_components/heatpump_optimizer):
-  1. write-site: every ``services.async_call(...)`` targeting an actuator (not a
+  1. write-site: every ``services.async_call(...)``, or call of the write door, targeting an actuator (not a
      read-only call with ``return_response=True`` or domain in
      ``READ_ONLY_DOMAINS``) and every ``DisinfectionSwitch(...)`` construction.
      A write site is wired iff its enclosing function or a package caller
@@ -45,6 +45,9 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from service_calls import domain_node, door_names, sender  # noqa: E402
+
 READ_ONLY_DOMAINS = frozenset({"weather", "ai_task", "recorder", "persistent_notification"})
 EXIT_FUNCS = ("async_mode_change", "async_unload", "async_setup", "async_expire", "async_forget")
 HOLD_TRIGGERS = frozenset({"holding", "consult", "hold"})
@@ -82,10 +85,9 @@ def _is_lazy_off_restore_assign(stmt: ast.AST) -> str | None:
     return None
 
 
-def _const_domain(call: ast.Call) -> str | None:
-    if call.args and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str):
-        return call.args[0].value
-    return None
+def _const_domain(call: ast.Call, door: set[str]) -> str | None:
+    arg = domain_node(call, door)
+    return arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else None
 
 
 def _has_return_response(call: ast.Call) -> bool:
@@ -95,14 +97,9 @@ def _has_return_response(call: ast.Call) -> bool:
     )
 
 
-def _is_services_async_call(node: ast.AST) -> ast.Call | None:
-    if not isinstance(node, ast.Call):
-        return None
-    f = node.func
-    if isinstance(f, ast.Attribute) and f.attr == "async_call":
-        if isinstance(f.value, ast.Attribute) and f.value.attr == "services":
-            return node
-    return None
+def _is_services_async_call(node: ast.AST, door: set[str]) -> ast.Call | None:
+    """``node`` where it sends a service call, itself or through the write door (``service_calls``)."""
+    return node if isinstance(node, ast.Call) and sender(node.func, door) is not None else None
 
 
 def _is_falsey_const(node: ast.expr | None) -> bool:
@@ -200,6 +197,7 @@ def scan(pkg: Path) -> tuple[int, int, list[tuple[str, str]]]:
                         mod_registers.add(p)
                     if _is_arm_call(n):
                         mod_arms.add(p)
+        door = door_names(t)
         for q, fn in _collect_functions(t):
             bare = q.rsplit(".", 1)[-1]
             fn_calls[bare] |= _call_targets(fn)
@@ -224,9 +222,9 @@ def scan(pkg: Path) -> tuple[int, int, list[tuple[str, str]]]:
                     elif isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) and n.func.value.id == "fault_hold":
                         if n.func.attr in HOLD_TRIGGERS:
                             fault_hold_used = True
-                    sc = _is_services_async_call(n)
+                    sc = _is_services_async_call(n, door)
                     if sc is not None:
-                        dom = _const_domain(sc)
+                        dom = _const_domain(sc, door)
                         if dom in READ_ONLY_DOMAINS or _has_return_response(sc):
                             continue
                         write_sites.append((p, q, bare, sc.lineno, dom or "?"))

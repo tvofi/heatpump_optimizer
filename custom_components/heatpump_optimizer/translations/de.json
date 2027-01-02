@@ -2798,6 +2798,9 @@
             "title": "Pumpe auf {target} °C setzen",
             "description": "Der Warmwasser-Sollwert der Pumpe an {entity} liegt unter {target} °C. Dies schreibt {target} °C in diese Entität: die bereits konfigurierte Desinfektions- oder Mindesttemperatur, auf der Stufe der Entität und innerhalb ihres Maximums."
           }
+        },
+        "abort": {
+          "not_written": "{entity} ist nicht verfügbar oder kann {target} °C nicht annehmen, daher wurde nichts geschrieben. Starten Sie die Behebung erneut, sobald sie es kann."
         }
       }
     },

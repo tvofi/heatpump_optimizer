@@ -32,8 +32,8 @@ from .const import (
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
-from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
-from .entity import PayloadFlagMixin
+from .entity import INDOOR_READING, dhw_setpoint, effective_outdoor, live_mode, payload_number, zone_setpoint_attributes
+from .entity import published_displace, published_effective_displace
 from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
@@ -90,7 +90,7 @@ async def async_setup_entry(
     async_add_entities([HeatPumpOptimizerClimate(coordinator, entry)])
 
 
-class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, ClimateEntity):
+class HeatPumpOptimizerClimate(HeatPumpOptimizerEntity, ClimateEntity):
     """Climate entity for the Heat Pump Optimizer."""
 
     # The device's main feature: a device-named entity (name None) takes the
@@ -138,12 +138,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         self._attr_min_temp = config.min_temperature
         self._attr_max_temp = config.max_temperature
 
-    # Unavailable while the indoor thermometer has not read.
-    # ``native_current_temperature`` used to return ``ThermalState.room_temperature``
-    # (21.0 °C) on a default install with no indoor entity, and the climate
-    # entity stayed available, so the thermostat card published that
-    # constructor default as a measurement (A3(e)).
-    _available_flag = ("reading_ok", "upper_floor_temperature")
+    # Unavailable while the indoor thermometer has not read: the constructor
+    # default (21.0 °C) is not a measurement the thermostat card may show (A3(e)).
+    _gates = (INDOOR_READING,)
 
     @property
     def native_current_temperature(self) -> float | None:
@@ -179,7 +176,9 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     @property
     def hvac_action(self) -> HVACAction | None:
         if self.coordinator.data:
-            action = self.coordinator.data.get("current_action", {})
+            action = self._data().get("current_action", {})
+            if action is None:  # the pump was given back: what it does is its own curve's
+                return None
 
             # The running action first, not the mode alone: a boost overlay
             # (boost.overlay) sets heat_pump_on/power_normalized on the action
@@ -223,10 +222,10 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes including two-zone info."""
-        data = self.coordinator.data
-        if not data:
+        if not self.coordinator.data:
             return {}
-        action = data.get("current_action", {})
+        data = self._data()
+        action = data.get("current_action") or {}
         config = self.coordinator.effective_config
         attrs = {
             "optimizer_mode": action_mode(action) or "unknown",
@@ -234,7 +233,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "recommended_power_kw": commanded_power_kw(action),
             "heat_pump_on": action.get("heat_pump_on"),
             "ecl110_displace": published_displace(data, config),
-            "ecl110_effective_displace": published_displace(data, config, "ecl110_effective_displace"),
+            "ecl110_effective_displace": published_effective_displace(data, config),
             "outdoor_temperature": effective_outdoor(data)[0],
             "solar_heat_gain_kw": data.get("solar_heat_gain"),
             "solar_radiation_wm2": data.get("solar_radiation"),
@@ -246,6 +245,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         for key in _MEASURED_TEMPERATURES:
             attrs[key] = self._measured(key)
         predictive = data.get("predictive_info", {})
+        if predictive is None:  # of a plan too old: the keys stay, unknown
+            attrs.update(dict.fromkeys(_PREDICTIVE_INSIGHTS))
         if predictive:
             for key in _PREDICTIVE_INSIGHTS:
                 attrs[key] = predictive.get(key)

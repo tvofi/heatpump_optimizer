@@ -1708,17 +1708,23 @@ def test_reload_handover_expiry(R: Results) -> None:
     )
     asyncio.run(ha_setup_entry(integ, fresh_hass, fresh_entry))
     # #924 re-cut: the first refresh now RUNS through the base class, so it
-    # does not leave the handover latched -- it publishes it. The payload
-    # dict is handed through by identity, which is the stronger form of the
-    # property this check always pinned: the fresh plan reached the entities.
+    # does not leave the handover latched -- it publishes it. Each value of the
+    # payload but its ages is handed through by identity, which is the stronger form
+    # of the property this check always pinned: the fresh plan reached the entities.
     R.check(
         "setup's first refresh publishes the one-minute plan, by identity",
-        fresh_entry.runtime_data.data is payload
+        _handed_on(fresh_entry.runtime_data.data, payload)
         and fresh_entry.runtime_data._reload_handover is None,
-        f"data is payload: {fresh_entry.runtime_data.data is payload}, "
+        f"handed on: {_handed_on(fresh_entry.runtime_data.data, payload)}, "
         f"handover consumed: "
         f"{fresh_entry.runtime_data._reload_handover is None}",
     )
+
+
+def _handed_on(data: dict, payload: dict) -> bool:
+    """Whether ``data`` is ``payload``, value by value the same object, but for the ages judged anew."""
+    ages = {"plan_age_minutes", "plan_stale", "next_optimization"}
+    return data.keys() == payload.keys() | ages and all(data[k] is v for k, v in payload.items() if k not in ages)
 
 
 def test_reload_handover_republish_ages(R: Results) -> None:
@@ -1742,8 +1748,8 @@ def test_reload_handover_republish_ages(R: Results) -> None:
     coord._reload_handover = payload
     out = asyncio.run(coord._async_first_refresh_light())
     R.check(
-        "republish keeps the payload object so the features.py identity pin holds",
-        out is payload,
+        "republish hands on each value of the payload but its ages, and leaves the old payload as it was",
+        _handed_on(out, payload) and out is not payload and payload["plan_stale"] is False and payload["plan_age_minutes"] == 0.0,
     )
     R.check(
         "republish recomputes plan_age_minutes from last_optimization",
@@ -2560,8 +2566,8 @@ def test_silent_ceiling_level(R: Results) -> None:
         }, entry_id=f"silent_{modulation}"))
         from heatpump_optimizer.coordinator import _capture_whatif
         record = c._solve_record(t0, horizon)
-        config, params, state = c._solve_hubs(4, banded=False)
-        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False, _capture_whatif(c, horizon))[1]
+        config, params, state = c._solve_hubs(4)
+        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False, _capture_whatif(c, horizon, params, t0))[1]
         caps = [x.limits.power_caps_extra for x in (record.inputs, whatif)]
         return [None if v is None else round(float(v[0]), 6) for v in caps]
 

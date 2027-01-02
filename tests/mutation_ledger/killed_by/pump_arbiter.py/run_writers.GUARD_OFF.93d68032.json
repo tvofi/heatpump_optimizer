@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:run_writers GUARD_OFF 93d68032",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if (not due or i in due) and await write():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

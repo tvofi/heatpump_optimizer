@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_record.py:Standing._dropped RETURN_DEL 666c79a8",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return self.gone or (_near(value, tolerance, self.before, self.earlier) and not (self.by_hand and self.kept))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
