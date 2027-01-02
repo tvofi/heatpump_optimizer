@@ -1686,6 +1686,14 @@ jobs:
           python3 -I tools/ci/shards.py --self-test | tee "$RUNNER_TEMP/shards-self-test.txt"
           grep -Eq '^shards self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/shards-self-test.txt"
 
+      # The line that turns a verdict into an exit status, and the rules with no
+      # row of their own, of ten programs (#5359, #5360): one table, each row a
+      # command on a tree that breaks one rule, refused by name.
+      - name: Show each policy and plan refusal through the program's own command line
+        id: entry-exits
+        if: ${{ !cancelled() && steps.scope.outputs.entry-exits == 'true' }}
+        run: python3 -I tools/ci/entry_exits.py --self-test
+
       # The wrapper every step here runs in, which refuses a self-test without
       # its tally (#5793), and three controls no step started (#5336, #5441).
       - name: Show the step wrapper, the host probe, the autofix census, the local nightly shim and the held-run approver refusing their fixtures
