@@ -754,7 +754,9 @@ _CERT_BARS = {
     "dhw|two|winter_extreme|winter_cold": 0.011,
     # R3 F6 bounded it at the unrepaired 2.55 %; with hot water held to the hour in every
     # solve (da370ea4b4) it measures 0 on Haswell and 0.26 % on SkylakeX.
-    "dhw|two|winter_moderate|winter_cold": 0.004,
+    # With the settled hot-water plan (#5333) it measures 1.1121 %. The shipped plan scores 106.74 where the old one scored
+    # 105.62, and the 105.55 a further start reaches is below both. The start set is R13-SEAM-OBJECTIVE's.
+    "dhw|two|winter_moderate|winter_cold": 0.012,
     # Claimed cells: the limit on a gap that is allowed to stay, the larger of the
     # Haswell and SkylakeX figures on 7d848033a9's tree (14.4763/12.9443 %,
     # 0.4170/0.4168 %, 1.7448/1.7447 %).

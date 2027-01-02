@@ -8016,9 +8016,9 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_ws = _pl_opt._with_dhw_power(_lv_w, _lv_dw, _cl_m, (50.0, np.zeros(len(_lv_dw))), 0.25)
+_lv_ws = _pl_opt._with_dhw_power(_lv_w, _lv_dw, _cl_m, ThermalState(dhw_temperature=50.0), None, 0.25)
 R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
-        _lv_ws.dhw_power_kw is _lv_dw and _pl_opt._with_dhw_power(_lv_w, None, _cl_m, (50.0, np.zeros(1)), 0.25) is _lv_w)
+        _lv_ws.dhw_power_kw is _lv_dw and _pl_opt._with_dhw_power(_lv_w, None, _cl_m, ThermalState(dhw_temperature=50.0), None, 0.25) is _lv_w)
 
 # #4769's sweep: every plant shape at full power for two warm days and at a
 # 60 kW tap, each store against its own ceiling and floor; every COP reader
@@ -16121,7 +16121,7 @@ else:
     _cl_heat_below = _cl_tm.charge_below_kw(_cl_up, _cl_tm.dhw_charge_kw(_cl_um, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
     _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_up)
     _cl_wood_d = abs(_cl_jt[6][1] - _cl_ji[6][1]) if _cl_jt[6] is not None else 0.0
-    _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um, (45.0, np.zeros(8)), 0.25)
+    _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um, ThermalState(dhw_temperature=45.0), None, 0.25)
     _cl_sc = _cl_um.simulate_trajectory(_cl_us, _cl_sp, _cl_plan_w)
     _cl_bt = _cl_um.simulate_trajectory_batch(_cl_us, np.stack([_cl_sp, np.zeros(8)]), _cl_plan_w)
     R.check(
@@ -16143,7 +16143,7 @@ else:
         _cl_ja = _cl_zm.simulate_trajectory_with_dhw(_cl_zs, np.full(8, 0.5), _cl_hw, _cl_za)[5][1]
         _cl_jb = _cl_zm.simulate_trajectory_with_dhw(_cl_zs, np.full(8, 0.5), np.zeros(8), _cl_za)[5][1]
         _cl_zh = _cl_tm.charge_below_kw(_cl_zp, _cl_tm.dhw_charge_kw(_cl_zm, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
-        _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm, (45.0, np.zeros(8)), 0.25)
+        _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm, ThermalState(dhw_temperature=45.0), None, 0.25)
         _cl_zb = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_zpw)["buffer"][0][1]
         _cl_z0 = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_za)["buffer"][0][1]
         _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
@@ -16182,7 +16182,7 @@ else:
     _cl_lim_p = replace(_cl_st_p, pump_max_outlet_c=50.0)
     _cl_st_w, _cl_st_kw = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True), np.array([1.5, 0.0, 0.0, 0.0])
     _cl_st_got = {(name, start): float(_cl_opt._with_dhw_power(
-        _cl_st_w, _cl_st_kw, _cl_tm.ThermalModel(p), (start, np.zeros(4)), 0.25).store_below_kw[0])
+        _cl_st_w, _cl_st_kw, _cl_tm.ThermalModel(p), ThermalState(dhw_temperature=start), None, 0.25).store_below_kw[0])
         for name, p in (("open", _cl_st_p), ("limited", _cl_lim_p)) for start in (40.0, 49.9)}
     _cl_st_want = {("open", t): _cl_tm.charge_below_kw(_cl_st_p, _cl_tm.dhw_charge_kw(_cl_tm.ThermalModel(_cl_st_p), t, 1.5, 0.0)) for t in (40.0, 49.9)}
     _cl_st_room = _cl_tm.charge_below_kw(_cl_lim_p, 0.1 * _cl_lim_p.dhw_store.capacity_kwh_per_c / 0.25)
@@ -16404,9 +16404,9 @@ _clr_b2_sc = np.array([_clr_b2_cap["obj"](row, _clr_b2_dhw) for row in _clr_b2_m
 _clr_b2_bt = np.asarray(_clr_b2_cap["batch"](_clr_b2_mat, _clr_b2_dhw))
 _clr_b2_nz_p = replace(_clr_b2_p, zone_groups=(_cl_zg.ZoneGroupSpec("0", "0", emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.5), _cl_zg.ZoneGroupSpec("1", "1")), zone_loss_ratios=(1.0, 1.0))
 _clr_b2_nz_m = _cl_tm.ThermalModel(_clr_b2_nz_p)
-_clr_b2_nz_w = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, (50.0, np.zeros(4)), 0.25, space_power_kw=_clr_b2_mat)
+_clr_b2_nz_w = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, ThermalState(dhw_temperature=50.0), None, 0.25, space_power_kw=_clr_b2_mat)
 _clr_b2_nz_bt = _clr_b2_nz_m.simulate_trajectory_batch(_clr_b2_s, _clr_b2_mat, _clr_b2_nz_w)["buffer"]
-_clr_b2_nz_sc = _clr_b2_nz_m.simulate_trajectory(_clr_b2_s, _clr_b2_mat[0], _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, (50.0, np.zeros(4)), 0.25, space_power_kw=_clr_b2_mat[0]))[4]
+_clr_b2_nz_sc = _clr_b2_nz_m.simulate_trajectory(_clr_b2_s, _clr_b2_mat[0], _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, ThermalState(dhw_temperature=50.0), None, 0.25, space_power_kw=_clr_b2_mat[0]))[4]
 R.check(
     "objective_batch matches objective and 2-group simulate_nzone matches scalar under cop_partload_derate=0.25 and dhw_charge_below=0.7",
     bool(np.allclose(_clr_b2_sc, _clr_b2_bt, atol=1e-12, rtol=1e-12))

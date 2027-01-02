@@ -1675,14 +1675,15 @@ PRICE_MEAN_GUESS_EPS = 1e-3
 
 def _with_dhw_power(
     weather: WeatherSeries, dhw_power_kw: np.ndarray | None, model: ThermalModel,
-    tank: tuple[float, np.ndarray], dt_hours: float, space_power_kw: np.ndarray | None = None,
+    state: ThermalState, step_hours: np.ndarray | None, dt_hours: float, space_power_kw: np.ndarray | None = None,
 ) -> WeatherSeries:
     """``weather`` carrying the hot-water plan's draw and the heat its charges leave in the buffer, or as it is without one.
-    ``tank`` is the hot-water tank's start and its draws (``thermal_model.dhw_charges_kw``)."""
+    The charges are those of the tank in ``state`` under the plan and the taps' draw (``thermal_model.dhw_charges_kw``)."""
     if dhw_power_kw is None:
         return weather
     p, below = model.params, None
     if p.dhw_charge_below:
+        tank = state.dhw_temperature, model.dhw_draw_rates(dhw_clock_hours(len(dhw_power_kw), dt_hours, step_hours))
         below = charge_below_kw(p, dhw_charges_kw(model, tank, dhw_power_kw, weather, space_power_kw, dt_hours))
     return replace(weather, dhw_power_kw=dhw_power_kw, store_below_kw=below)
 
@@ -1828,13 +1829,6 @@ def _self_priced_descent(
     return kept
 
 
-def _tank_under(
-    model: ThermalModel, state: ThermalState, n_steps: int, dt: float, step_hours: np.ndarray | None,
-) -> tuple[float, np.ndarray]:
-    """The hot-water tank as a solve finds it and what the taps draw from it, as the joint walk reads them."""
-    return state.dhw_temperature, model.dhw_draw_rates(dhw_clock_hours(n_steps, dt, step_hours))
-
-
 def _refused_heat(
     opt: HeatPumpOptimizer, weather: WeatherSeries, initial_state: ThermalState,
     result: OptimizationResult, dt: float, valve_targets: np.ndarray | None, step_hours: np.ndarray | None,
@@ -1843,10 +1837,9 @@ def _refused_heat(
     sched = np.asarray(result.power_schedule, dtype=float)
     raw = getattr(result, "dhw_power_schedule", None)
     dhw = np.zeros_like(sched) if raw is None or len(raw) == 0 else np.asarray(raw, dtype=float)
-    if dhw.any():
-        weather = _with_dhw_power(weather, dhw, opt.model, _tank_under(opt.model, initial_state, sched.size, dt, step_hours), dt, sched)
     ref = opt.model.simulate_trajectory(
-        initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets, weather=weather,
+        initial_state=initial_state, power_schedule=sched, dt_hours=dt, valve_targets=valve_targets,
+        weather=_with_dhw_power(weather, dhw if dhw.any() else None, opt.model, initial_state, step_hours, dt, sched),
         step_hours=step_hours)[5]
     return sched, dhw, ref
 
@@ -5069,11 +5062,10 @@ class HeatPumpOptimizer:
         capacity = self._grid_terms(h.n_steps, dt, h.start_time)
         energy_cost_of = self._energy_cost_fn(prices, dt)
         start_cost, switch_cost = _start_cost_fn(self, h.compressor_running), _switch_cost_fn(self)
-        tank = _tank_under(self.model, initial_state, h.n_steps, dt, h.step_hours)
 
         def batch_walk(heat: np.ndarray, dhw_kw: np.ndarray | None, **how: bool) -> dict[str, np.ndarray]:
             return self.model.simulate_trajectory_batch(
-                initial_state, heat, _with_dhw_power(weather, dhw_kw, self.model, tank, dt, heat),
+                initial_state, heat, _with_dhw_power(weather, dhw_kw, self.model, initial_state, h.step_hours, dt, heat),
                 dt_hours=dt, valve_targets=h.valve_targets, step_hours=h.step_hours, **how)
 
         def objective_batch(
