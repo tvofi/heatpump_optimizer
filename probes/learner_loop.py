@@ -8,7 +8,9 @@ Both trees: PYTHONPATH=custom_components:tests:tests/hastub, this file's first a
            (plan180, plan300: the running steps the real plan gave a 180 and a 300 litre tank over two summer days at spot prices)
   maximum  <true> <share of a day's intervals asked at the maximum> <days> [seeds]
   scatter  <true> <comma list of the draw's scatter, one standard deviation> <days> [seeds]
-  cycling  <true> <comma list of litres between pump and house> <fixed|inverter> <days> [seeds]   (a thermostat's own on and off, 5 K, minute by minute)"""
+  cycling  <true> <comma list of litres between pump and house> <fixed|inverter> <days> [seeds]   (a thermostat's own on and off, 5 K, minute by minute)
+  two      <true> <scatter of heating> <scatter of hot water> <days between restarts, 0 never> <summer days> <winter days> [hot water asks: moving|flat|max] [seeds]
+           (both kinds deliver the heat asked; 4 hot-water intervals a day, 26 of heating in winter)"""
 import sys
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -129,7 +131,7 @@ def kinds(order, true, shares, asks):
                 for i in range(space + runs):
                     hot = i >= space
                     if hot:
-                        ask = PLANS[asks][k % len(PLANS[asks])] if asks in PLANS else (0.8 if asks == "flat" else h.rng.uniform(0.5, 0.9)) * TOP
+                        ask = PLANS[asks][k % len(PLANS[asks])] if asks in PLANS else (0.8 if asks == "flat" else 1.0 if asks == "max" else h.rng.uniform(0.5, 0.9)) * TOP
                         k += 1
                         drew = share * 0.8 * TOP if share else ask * h.scale / true
                     else:
@@ -214,6 +216,37 @@ def cycling(true, litres, kind, days, seeds=2):
             line(h, path, kept, f"heat-led {kind} pump on its own thermostat, {volume:.0f} l, true {true}, seed {seed}, scatter of the half-hour draw {np.std(ratios):.2f} round {np.mean(ratios):.2f}")
 
 
+def parts(h):
+    """What each question stands at, on a tree that asks two."""
+    asks = getattr(h.cop, "asks", None)
+    if asks is None:
+        return ""
+    return "; " + ", ".join(f"{n}: {p.response}, base {None if p.base is None else round(p.base, 3)}, runs {p.running}, pairs {len(p.dither.contrasts)}"
+                            for n, p in (("heating", asks.space), ("hot water", asks.hot_water))) + f", held {len(h.cop.held)}"
+
+
+def two(true, sd_space, sd_hot, period, summer, winter, asks="moving", seeds=2):
+    global NOISE
+    for seed in range(1, seeds + 1):
+        h, path, day, k, at_end = House(seed), [], 0, 0, []
+        for phase, days in (("summer", summer), ("winter", winter)):
+            for _ in range(days):
+                space = 26 if phase == "winter" else 0
+                if period and day and day % period == 0:
+                    h.restart()
+                for i in range(space + 4):
+                    hot = i >= space
+                    NOISE = sd_hot if hot else sd_space
+                    share = h.rng.uniform(0.3, 0.8) if asks == "moving" else 0.7 if asks == "flat" else 1.0
+                    ask = float(share * TOP) if hot else ask_of(h)
+                    h.cycle(T0 + timedelta(days=day, minutes=30 * i), ask, min(TOP, ask * h.scale / true), hot)
+                day += 1
+                if day % 10 == 0:
+                    path.append(round(h.scale, 3))
+            at_end.append(f"{phase} ends: folds {h.folds}{parts(h)}")
+        print(NAME, f"true {true}, scatter heating {sd_space} hot water {sd_hot}, hot-water asks {asks}, restart each {period or 'never'} d, seed {seed}: each 10 days {path}; {at_end}", flush=True)
+
+
 A = sys.argv[2:]
 nums = lambda s: [float(x) for x in s.split(",")]  # noqa: E731
 if sys.argv[1] == "restart":
@@ -222,6 +255,8 @@ elif sys.argv[1] == "replaced":
     replaced(float(A[0]), float(A[1]))
 elif sys.argv[1] == "kinds":
     kinds(A[0], float(A[1]), nums(A[2]), A[3])
+elif sys.argv[1] == "two":
+    two(float(A[0]), float(A[1]), float(A[2]), int(A[3]), int(A[4]), int(A[5]), A[6] if len(A) > 6 else "moving", int(A[7]) if len(A) > 7 else 2)
 elif sys.argv[1] == "scatter":
     scatter(float(A[0]), nums(A[1]), int(A[2]), int(A[3]) if len(A) > 3 else 3)
 elif sys.argv[1] == "cycling":
