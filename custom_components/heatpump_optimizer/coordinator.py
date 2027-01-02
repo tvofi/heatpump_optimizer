@@ -727,14 +727,6 @@ def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
     return handover
 
 
-def _in_outage(coord: Any, handover: Payload | None, err: Exception) -> Payload:
-    """Setup after a reload does not wait for a price: the plan from before, let go, beside the Away in force. Else ``err``, logged once by its latch (#216)."""
-    if handover is None or isinstance(err, ConfigEntryAuthFailed):
-        raise err
-    boost.no_plan_came(coord)
-    return _republish_handover_ages(coord, cast(Payload, {**handover, **_fold_away(coord.away_state, _ctx_of(coord)._opt_config, away_mode.wish_of(coord))}))
-
-
 def _utc_age_seconds(newer: datetime, older: datetime) -> float:
     """Seconds between two stamps as instants (#1299).
 
@@ -3996,7 +3988,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed) as err:
-            return _in_outage(self, handover, err)
+            return _republish_handover_ages(self, boost.in_outage(self, handover, err, _fold_away(self._away_state, _ctx_of(self)._opt_config, away_mode.wish_of(self))))
         except Exception as err:
             _fail_update_held(err)
 
@@ -4211,8 +4203,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()
-        if boost.held_for(self).mode_told is None:
-            await self._mode_moved()
         self._mode = mode  # before the await: a choice made while Off restores is the newer one (#4751)
         await self._mode_moved()
         _LOGGER.info("Operation mode set to: %s", mode)
@@ -6887,8 +6877,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         config = away_mode.config_from_mapping(ctx._config)
         now = dt_util.now()
         wish = away_mode.wish_of(self)
-        written = self._away_state
         presence_raw, presence_attrs = self._entity_state(config.presence_entity)
+        written = self._away_state
         comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
         resolved = await away_mode.resolve(
             config,

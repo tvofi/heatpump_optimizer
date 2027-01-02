@@ -34,6 +34,7 @@ from weakref import WeakKeyDictionary
 from .store import QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode, solve_gate, work
@@ -49,6 +50,7 @@ from .const import (
     ECONOMY_ABSOLUTE_FLOOR,
     ECONOMY_MIN_TEMP_WIDENING,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
+    MODE_AUTO,
     MODE_BOOST,
     SOLVING_MODES,
     SPACE_PUMP_FLOOR_MARGIN_C,
@@ -190,8 +192,8 @@ class BoostState:
     #: came of the cycle that owed it, so the one in hand is let go. ``adopt_plan`` clears both.
     owes_plan: bool = False
     void: bool = False
-    #: The mode in force the learners and the ledger were last told (``coordinator._mode_moved``); None: none since the start.
-    mode_told: str | None = None
+    #: The mode in force the learners and the ledger were last told (``mode_moved``, ``mode_restored``); a start is Auto.
+    mode_told: str = MODE_AUTO
     #: Whether the house was away when they were.
     away_told: bool = False
     #: Something was taken out that the store still has.
@@ -702,10 +704,9 @@ async def mode_moved(coord: Any, mode: str, config: Any, *ledgers: Any) -> None:
         return
     held.mode_told = mode
     # Two solving modes share a plan; any other change leaves the one in hand made for a mode no longer in force.
-    held.owes_plan = held.owes_plan or (was is not None and not {was, mode} <= set(SOLVING_MODES))
-    note_mode_change(coord, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
-    if was is not None:
-        await off_restore.async_mode_change(coord.hass, coord.entry, config, was, mode)
+    held.owes_plan = held.owes_plan or not {was, mode} <= set(SOLVING_MODES)
+    note_mode_change(coord, was, mode)  # #1935: the mode's settling tail
+    await off_restore.async_mode_change(coord.hass, coord.entry, config, was, mode)
     if mode not in SOLVING_MODES:
         # The plan stops being what runs, so its unmatured promises (T5 #16) are void.
         for ledger in ledgers:
@@ -733,6 +734,15 @@ def taken_over(coord: Any, handover: Mapping[str, Any] | None, state: away_mode.
     held.void = same and handover.get("plan_stale") is True
     held.owes_plan = held.void or not same
     return same
+
+
+def in_outage(coord: Any, handover: Any, err: Exception, away: Any) -> Any:
+    """Setup after a reload does not wait for a price: the plan from before, let go, beside the Away in force.
+    Else ``err``, which the price latch logged once (#216)."""
+    if handover is None or isinstance(err, ConfigEntryAuthFailed):
+        raise err
+    no_plan_came(coord)
+    return {**handover, **away}
 
 
 def no_plan_came(coord: Any) -> None:
