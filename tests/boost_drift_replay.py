@@ -44,7 +44,7 @@ from datetime import timedelta, timezone
 import numpy as np
 
 import homeassistant.util.dt as dt_mod
-from harness import copied, learners_of, FakeEntry, FakeHass, FakeState, Results
+from harness import copied, learners_of, FakeEntry, FakeHass, FakeState, Results, hold_wish, wish_ends
 from profiles import solve_inputs
 
 from heatpump_optimizer import boost as boost_mod
@@ -466,7 +466,7 @@ def prefix_trace(st: dict, i: int) -> tuple:
     samples = coord._accuracy.samples
     return (
         i, repr(sorted(coord._current_action.items())), coord._mode,
-        repr(sorted(held.until.items())), repr(held.space_settle_until),
+        repr(sorted(wish_ends(held).items())), repr(held.space_settle_until),
         coord._learning_frozen("sensor.indoor"),
         learners_of(coord).house_heat_loss_samples, learners_of(coord).house_heat_loss_scale,
         st["house_state"].room_temperature, st["draw"],
@@ -654,7 +654,7 @@ def check_freeze_units() -> None:
     asyncio.run(boost_mod.set_channel(
         coord, boost_mod.CHANNEL_DHW, True, refresh=False))
     held = boost_mod.held_for(coord)
-    held.until.pop(boost_mod.CHANNEL_SPACE, None)
+    held.book.take("boost", boost_mod.CHANNEL_SPACE)
     held.space_settle_until = now + timedelta(hours=1)
     R.check(
         "the settling tail freezes learning after the overlay ends, and a "
@@ -692,19 +692,19 @@ def check_freeze_units() -> None:
     coord5 = build_coord()
     now5 = dt_mod.now()
     held5 = boost_mod.held_for(coord5)
-    held5.until[boost_mod.CHANNEL_SPACE] = now5
+    hold_wish(held5, boost_mod.CHANNEL_SPACE, now5)
     R.check(
         "an overlay ending exactly now did not govern the closing "
         "interval (no tag)",
         not boost_mod.interval_boosted({}, coord5),
     )
-    held5.until[boost_mod.CHANNEL_SPACE] = now5 + timedelta(hours=2)
+    hold_wish(held5, boost_mod.CHANNEL_SPACE, now5 + timedelta(hours=2))
     R.check(
         "an overlay beginning exactly now governs only the NEXT interval "
         "(no tag on the closing one)",
         not boost_mod.interval_boosted({}, coord5),
     )
-    held5.until[boost_mod.CHANNEL_SPACE] = now5 + timedelta(hours=1)
+    hold_wish(held5, boost_mod.CHANNEL_SPACE, now5 + timedelta(hours=1))
     R.check(
         "an overlay that began mid-interval tags the closing interval",
         boost_mod.interval_boosted({}, coord5),

@@ -7598,7 +7598,7 @@ def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
         return list(trajectory)
 
     host = _MpcHost(
-        _mode=coordinator_mod.MODE_AUTO, _sysid=SimpleNamespace(active=False),
+        plan_mode=coordinator_mod.MODE_AUTO, _sysid=SimpleNamespace(active=False),
         # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
         _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
         _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
@@ -7627,7 +7627,7 @@ def _pin_mpc_8a040c32_room():
 def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     """_predicted_next_room_temp in auto mode on a plan whose room trajectory is ``trajectory``."""
     result = SimpleNamespace(room_temp_trajectory=list(trajectory), sensor_trajectory=lambda two_zone: list(trajectory))
-    host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
+    host = SimpleNamespace(plan_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
                            _thermal_params=SimpleNamespace(two_floors=False))
@@ -12283,7 +12283,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
             vent_cusum=SimpleNamespace(tripped=True),
         ),
         target_temperature=21.0,
-        _mode="optimize",
+        plan_mode="optimize",
         _dhw_learner=SimpleNamespace(pattern_for=lambda _w: [1.0 / 24.0] * 24, draw_stats={}),
         _immersion_dhw_margin=lambda _n: 0.0,
         _legionella=SimpleNamespace(last_cycle=now_fri - timedelta(days=6), deadline=lambda: now_fri + timedelta(days=1)),
