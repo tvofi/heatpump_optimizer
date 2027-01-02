@@ -1,6 +1,6 @@
-# Found while the design is made: R13-HYBRID-SOURCE (1 to 5 run on the prototype of `191f58bf38f6`, 6 to 8 read on `beae94e8b712`)
+# Found while the design is made: R13-HYBRID-SOURCE (frozen head `0276afdb7251`; the tracks of 2, 3 and 4 run again on the frozen head's prototype)
 
-1 to 5 were run on the prototype's own functions, 6 to 8 are read. Heaviest first within each.
+1 to 4 and 8 were run on the prototype's own functions, 5 to 7 are read. The order of weight is in RESULT.md.
 
 1. **One reading below the minimum is enough to hand a healthy boiler's tank back, and that is an ordinary dip.** A burner needs minutes to start and the cycle reads every half hour. `spike/handback.py` cannot show
    it: its boiler warms the tank inside the step in which it starts. Minute by minute, the designer's draws, `fall_after` on half-hour readings, 30 days, 4 draws, the kindest pump (it charges only when the tank is short):
@@ -21,7 +21,7 @@
    out. Wanted: forget on `off` and `disabled` alone. One test row a code.
 3. **The answer stays "the source" while the pump itself is seen making the hot water.** `pump_heats` counts only after a fall. Duty control is off by default (`DEFAULT_PUMP_DUTY_MODE`), so nothing gates the pump's own
    thermostat there, nor in control where no hot-water set-point entity is mapped. Such a house gets a plan, a cost, and a fuse and peak reckoning without the 4 to 5 kWh a day the pump does draw; today they are in it.
-   A help text does not make the answer true. Wanted: a charge nobody asked for (no boost, pin, cycle or planned charge) is a No with its own code; a row in section 6 for "no hot-water set-point entity".
+   A help text does not make the answer true. Outside control `charging` is the plan's own first step, so the pump's charge is never seen there; the pump's report (`pump_signals`) can tell. Wanted: where that report is read, a charge nobody asked for (no boost, pin, cycle or planned charge) is a No with its own code; a row in section 6 for "no hot-water set-point entity".
 4. **A charge the pump makes while the tank's sensor is unread passes for the source.** `fall_after` returns the record unchanged on `None`, whatever `pump_heats` says. Track: fallen, charged to 50, cooled to 46, sensor
    unread while the pump charges, then 55: trusted. Wanted: an unread tank with a charge asks for a new charge and a new turn, `(-inf, ...)`.
 5. **The reason is a raw word.** `refusal` and `freeze_reason` on the same sensor have translated states (`state_attributes` in `strings.json`, six languages); `hot_water_reason` has none in commit 5's list. README's table
