@@ -1,4 +1,4 @@
-Fix done: 5e5a4968b7762c2e78b919a4d80ddde8c2f7f630
+Fix done: 122b46b233708db28ce200bb08a9b6e0fd4799f4
 
 R13-QUICK-SOLVE, the fix of the review of c01280a396. Code on handoff-wip/r13-quick-solve-d. BODY.md and TITLE.txt beside this file.
 Decision: ready for the delta review; for the join, after what is named below.
@@ -13,6 +13,7 @@ Decision: ready for the delta review; for the join, after what is named below.
 ## Checks
 - Green: entities.py, doc_claims.py (whole, at the last head), features.py, features_plan.py, guard_pins.py, structure.py, class_ratchet.py, mutation_table `--scope changed --max 0`. No budget raised.
 - features.py, features_plan.py and class_ratchet.py ran one commit set earlier; only tests/mutation_ledger moved after them.
+- The commits were re-authored after the checks (author name only, same trees): the checks read the tree of this head.
 - Not run: the scoped gate, prepr, stress.py, the times, the golden drift. No PR, so no red history.
 
 ## What the join must keep (tried with merge-tree on handoff-wip/r13-batch-chain at fefa0e21ea; not merged)
