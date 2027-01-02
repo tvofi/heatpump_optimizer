@@ -1,0 +1,6 @@
+BASE: 74b85c5292a3d18e67468c6443d2d9a08a99917f
+CMD: env PYTHONDONTWRITEBYTECODE=1 nice -n 18 python3 tests/env_drift.py --capture <base> <tmp>/base_golden.json --all
+START: 2027-01-02T14:58:15Z
+END: 2027-01-02T14:59:32Z
+ELAPSED: 77s
+RC: 0

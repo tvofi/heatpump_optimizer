@@ -1,0 +1,9 @@
+BASE: 74b85c5292a3d18e67468c6443d2d9a08a99917f
+HEAD: d54587cec616b24a1ecda25ff771b26b8f748616
+CMD: env PYTHONDONTWRITEBYTECODE=1 python3 cmp_golden.py
+START: 2027-01-02T15:07:20Z
+bytes_equal=True base_bytes=1720471 head_bytes=1720471
+base_sha256=d233da3699115fda0ec0ab3f010efdbf2f80b519c6b233d28033c7f2dfeb924f head_sha256=d233da3699115fda0ec0ab3f010efdbf2f80b519c6b233d28033c7f2dfeb924f
+total=57 plan=50 coord=6 config_flow=1 diffs=0 []
+END: 2027-01-02T15:07:20Z
+RC: 0

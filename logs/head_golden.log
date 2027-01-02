@@ -1,0 +1,6 @@
+HEAD: d54587cec616b24a1ecda25ff771b26b8f748616
+CMD: env PYTHONDONTWRITEBYTECODE=1 nice -n 18 python3 tests/env_drift.py --capture <repo> <tmp>/head_golden.json --all
+START: 2027-01-02T15:05:16Z
+END: 2027-01-02T15:06:13Z
+ELAPSED: 57s
+RC: 0

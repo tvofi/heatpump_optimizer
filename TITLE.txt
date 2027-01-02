@@ -1,0 +1,1 @@
+fix(typing): clear the four mypy errors in room_law, room_alloc and solve_gate
