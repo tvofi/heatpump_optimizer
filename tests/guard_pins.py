@@ -9497,6 +9497,8 @@ def main() -> int:
         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
     for name, ok in _r13_step_kernel_pins().items():
         R.check(f"R13-SEAM-STEP-KERNEL {name}", ok)
+    for name, ok in _r13_one_engine_pins().items():
+        R.check(f"R13-ONE-ENGINE-END {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -19859,6 +19861,92 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         "valve_store.nzone_valve_delivery: the delivery without the source is worked out only where a capped source leaves the circuits behind": (
             asked == [(0, True), (0, True), (0, True), (1, True)]),
         "zone_groups.house_temperatures: one zone's slab is its own to the bit, and none without a slab": bare[3] is None and alone[3] == 23.7,
+    }
+
+
+def _r13_one_engine_pins() -> dict[str, bool]:
+    """The zone list's owners by hand figures: which temperature, slab, loss and target each kind of house reads."""
+    from heatpump_optimizer import battery as bat, entry_config as ec, fabric_learning as fl, learner_progress as lp, tank_memory as mem
+    from heatpump_optimizer import zone_groups as zg, zone_learning as zl, zone_solver as zs
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+    replace = dataclasses.replace
+    kinds = {f"{above}/{below}": ThermalParameters(two_zone_enabled=True, upper_floor_emitter=above, lower_floor_emitter=below, lower_floor_loss_ratio=1.5)
+             for above in ("floor", "radiators") for below in ("floor", "radiators")}
+    slab = {"emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.5}
+    groups = ThermalParameters(two_zone_enabled=True, lower_floor_loss_ratio=1.5, zone_loss_ratios=(1.0, 2.0), zone_groups=(
+        zg.ZoneGroupSpec("a", "a", thermal_mass_kwh_per_k=3.0, **slab), zg.ZoneGroupSpec("b", "b", sensor_entity="sensor.b")))
+    one = ThermalParameters(lower_floor_loss_ratio=1.5)
+    at = ThermalState(room_temperature=20.0, slab_temperature=25.0, upper_floor_temperature=21.0, lower_floor_temperature=19.0, outdoor_temperature=13.0,
+                      zone_temperatures=(22.0, 18.0), zone_slab_temperatures=(27.0, 18.0))
+    read = {name: [x.tolist() for x in zg.zone_temperatures(p, state)] for name, p, state in (
+        ("one", one, at), ("groups", groups, at), ("too few", groups, replace(at, zone_temperatures=(1.0,), zone_slab_temperatures=(1.0,))),
+        ("radiators above", kinds["radiators/floor"], at), ("slab above", kinds["floor/floor"], at),
+        ("slab above read", kinds["floor/floor"], replace(at, upper_slab_temperature=24.0)))}
+    slabs = {name: zg.house_slabs(p, np.array([30.0, 31.0]), 29.0) for name, p in (*kinds.items(), ("groups", groups), ("one", one))}
+    after = {name: zg.with_zone_temperatures(p, at, np.array([21.0, 19.0]), np.array([30.0, 31.0])) for name, p in kinds.items()}
+    tracks = {name: ThermalModel(p).simulate_trajectory_batch(at, np.zeros((1, 2)), WeatherSeries(outdoor_temps=np.zeros(2)), dt_hours=0.25) for name, p in kinds.items()}
+    zones = {name: zl.split_zones(p, SimpleNamespace(lower_floor_temp_entity="sensor.low")) for name, p in (("floors", kinds["radiators/floor"]), ("groups", groups), ("one", one))}
+    cold = {t: len(zl.measurable(zones["floors"], kinds["radiators/floor"], replace(at, outdoor_temperature=t))) for t in (13.0, 13.1)}
+    owner = type("Owner", (), {})()
+    free = [zl.separable_zones(owner, p) for p in (one, kinds["radiators/floor"], groups)]
+    zl.watch_of(owner, groups).held = {"b": "unread:b"}
+    house = OptimizationConfig(min_temp=19.0, max_temp=23.0, comfort_temp_day=21.0, comfort_temp_night=20.0, night_min_offset=0.5,
+                               comfort_temp_night_weekend=18.0, holiday_comfort_night=17.0)
+
+    def own(**zone):
+        return zs._own_targets(house, zs.ZoneComfort("z", **zone))
+
+    view = [[(c.name, round(c.capacity_kwh_per_c, 9)) for c in bat.build(p, at, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0).components
+             if c.name in ("house", "upper_floor", "lower_floor")] for p in (groups, kinds["radiators/floor"], one)]
+    stand = [mem.TankMemory.stand_in(SimpleNamespace(records={}), p, ec.EntryConfig.from_mapping({}), datetime(2026, 1, 3, tzinfo=UTC))("buffer")[1]
+             for p in (groups, replace(groups, two_zone_enabled=False), replace(groups, zone_groups=groups.zone_groups[:1]), one)]
+    setpoints = [len(HeatPumpOptimizer(ThermalModel(p), house)._zone_setpoints(np.zeros(2), [None, None])[0]) for p in (groups, kinds["radiators/floor"], one)]
+    zero = zg.reanchor_zone_losses((0.1, (0.1, 0.1)), (0.2, (0.0, 0.1)), 1.0, (1.0, 1.0), (1.0, (1.0, 1.0)), scale_bounds=(0.4, 2.0), ratio_bounds=(0.2, 5.0))
+    lost = []
+    for item in ({"group_id": "a", "label": "A", "floor": None}, {"group_id": "a", "label": "A", "sensor_entity": None}):
+        try:
+            zg.deserialize_zone_groups([item])
+            lost.append("")
+        except ValueError as refused:
+            lost.append(str(refused))
+    off = lp.learner_progress(lp.LearnerInputs(False, 3, None, None, None, None), ("no_sensor:b", None))
+    floors = kinds["radiators/floor"]
+    return {
+        "zone_temperatures: each kind of house's own fields, the house's one figure where a state holds too few": read == {
+            "one": [[20.0], [25.0]], "groups": [[22.0, 18.0], [27.0, 18.0]], "too few": [[20.0, 20.0], [25.0, 25.0]],
+            "radiators above": [[21.0, 19.0], [25.0, 25.0]], "slab above": [[21.0, 19.0], [21.0, 25.0]], "slab above read": [[21.0, 19.0], [24.0, 25.0]]},
+        "house_slabs: two floors keep their own, an only one above is the house's too, other houses have the mean": slabs == {
+            "floor/floor": (30.0, 31.0), "floor/radiators": (30.0, 30.0), "radiators/floor": (None, 31.0), "radiators/radiators": (None, None),
+            "groups": (None, 29.0), "one": (None, 29.0)},
+        "with_zone_temperatures: the same, and a house without a slab keeps the figure it had": {
+            name: (state.upper_slab_temperature, state.slab_temperature) for name, state in after.items()} == {
+            "floor/floor": (30.0, 31.0), "floor/radiators": (30.0, 30.0), "radiators/floor": (None, 31.0), "radiators/radiators": (None, 25.0)},
+        "house_tracks: the house's slab opens where the state has it, or at the only slab above; without one it stands": (
+            {name: (float(got["slab"][0, 0]), got["upper_slab"] is None) for name, got in tracks.items()} == {
+                "floor/floor": (25.0, False), "floor/radiators": (21.0, False), "radiators/floor": (25.0, True), "radiators/radiators": (25.0, True)}
+            and tracks["radiators/radiators"]["slab"].tolist() == [[25.0] * 3] and tracks["radiators/floor"]["slab"][0, 2] < 25.0),
+        "split_zones and measurable: a zone after the first, by its own air, from exactly 6 K on": (
+            [[(z.zone_id, z.place) for z in found] for found in zones.values()] == [[(zl.LOWER, 1)], [("b", 1)], []] and cold == {13.0: 1, 13.1: 0}),
+        "separable_zones: every zone but a group held back": (
+            free == [(True,), (True, True), (True, True)] and zl.separable_zones(owner, groups) == (True, False)),
+        "_own_targets: a night one the allowance under a minimum the group states, no further, and not under one worked out": (
+            own(night_c=20.0, min_c=20.0) == {"comfort_temp_night": 20.0, "comfort_temp_night_weekend": 19.5, "holiday_comfort_night": 17.0}
+            and own(night_c=20.0, min_c=20.0, from_house=True)["comfort_temp_night_weekend"] == 20.0
+            and own(night_c=20.0)["comfort_temp_night_weekend"] == 19.0 and own(day_c=25.0, max_c=24.0)["comfort_temp_day"] == 24.0
+            and own() == {}),
+        "the learned level's terms: the first zone's alone, or with groups the whole house's": (
+            fl.house_loss_terms(floors) == (floors.upper_floor_heat_loss, floors.upper_floor_thermal_mass)
+            and fl.house_loss_terms(one) == (one.heat_loss_coefficient, one.room_thermal_mass)
+            and np.allclose(fl.house_loss_terms(groups), ((0.08 + 0.07) * 1.5, 5.0))
+            and [fl.learned_zone_temperature(at, p) for p in (one, floors)] == [20.0, 21.0]
+            and np.allclose([fl.house_heat_loss_anchor(p, 2.0) for p in (one, floors, groups)], [one.heat_loss_coefficient, 0.08 + 0.14, 0.15 * 1.5])),
+        "battery, tank memory and set-points: zone groups beside two floors run as groups": (
+            view == [[("house", 5.0)], [("upper_floor", 3.0), ("lower_floor", 8.0)], [("house", one.room_thermal_mass)]]
+            and stand == ["assumed", "assumed", None, None] and setpoints == [0, 2, 0]),
+        "reanchor_zone_losses: a zone set to lose nothing leaves the house its total": abs(zero[0] * (0.2 + 0.1 * zero[1][1]) - 0.3) < 1e-12 and zero[1][0] == 1.0,
+        "a stored group refuses an unknown key that holds nothing, and takes a known one": "unknown floor" in lost[0] and lost[1] == "",
+        "learner_progress: an off learner keeps the reason as its wait": (off["phase"], off["waiting_for"]) == ("off", "no_sensor:b"),
     }
 
 
