@@ -1,0 +1,147 @@
+cycle 60 min, 0 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                       38 | 0.15 0.172 0.375 | 5.2 6.1 |   | 0
+bad 0.15                      40 | 0.172 0.212 0.455 | 1.9 1.9 |   | 0
+bad 0.2                       40 | 0.203 0.32 0.698 | 2.0 2.0 |   | 0
+leaky light                    0 | 0.087 0.101 0.115 | - - | 0 11 | 0
+light blocks                   0 | 0.091 0.101 0.116 | - - | 0 10 | 0
+light onoff                    0 | 0.09 0.102 0.115 | - - | 0 10 | 0
+light stove                    0 | 0.09 0.103 0.116 | - - | 0 13 | 0
+light stove with the heat      0 | 0.074 0.09 0.109 | - - | 0 1 | 0
+light sun                      0 | 0.094 0.102 0.113 | - - | 0 13 | 0
+light sun with the heat        0 | 0.069 0.073 0.082 | - - | 0 0 | 0
+true 1 K sensor                0 | 0.078 0.1 0.128 | - - | 1 12 | 0
+true airing                    0 | 0.082 0.098 0.113 | - - | 0 4 | 0
+true airing with the heat      0 | 0.064 0.072 0.086 | - - | 0 0 | 0
+true blocks                    0 | 0.084 0.097 0.11 | - - | 0 4 | 0
+true blocks tank               0 | 0.049 0.055 0.064 | - - | 0 0 | 0
+true onoff                     0 | 0.086 0.094 0.11 | - - | 0 3 | 0
+true onoff tank                0 | 0.047 0.061 0.071 | - - | 0 0 | 0
+true stove                     0 | 0.081 0.095 0.113 | - - | 0 4 | 0
+true stove with the heat       0 | 0.061 0.073 0.116 | - - | 0 1 | 0
+cycle 60 min, 12 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                       19 | 0.099 0.137 0.2 | 4.9 5.5 |   | 0
+bad 0.15                      19 | 0.085 0.127 0.276 | 1.9 2.2 |   | 0
+bad 0.2                       24 | 0.073 0.168 0.354 | 2.0 2.1 |   | 0
+leaky light                   19 | 0.127 0.14 0.148 | 1.9 4.1 | 37 40 | 0
+light blocks                  16 | 0.127 0.139 0.149 | 6.1 18.5 | 38 40 | 0
+light onoff                   22 | 0.131 0.141 0.147 | 11.9 12.6 | 39 40 | 0
+light stove                   18 | 0.125 0.139 0.148 | 3.2 14.0 | 38 40 | 0
+light stove with the heat      0 | 0.082 0.093 0.129 | - - | 1 8 | 0
+light sun                     13 | 0.125 0.139 0.146 | 9.4 11.3 | 39 40 | 0
+light sun with the heat        0 | 0.049 0.08 0.089 | - - | 0 0 | 0
+true 1 K sensor                5 | 0.082 0.126 0.161 | 8.8 12.8 | 22 30 | 0
+true airing                    4 | 0.101 0.121 0.141 | 10.7 12.0 | 20 30 | 0
+true airing with the heat      0 | 0.052 0.063 0.088 | - - | 0 0 | 0
+true blocks                    6 | 0.109 0.121 0.149 | 2.8 11.5 | 19 37 | 0
+true blocks tank               0 | 0.064 0.071 0.094 | - - | 0 0 | 0
+true onoff                     8 | 0.108 0.123 0.147 | 8.6 11.1 | 20 36 | 0
+true onoff tank                0 | 0.04 0.063 0.08 | - - | 0 0 | 0
+true stove                     3 | 0.102 0.122 0.147 | 1.9 2.1 | 20 34 | 0
+true stove with the heat       0 | 0.063 0.083 0.124 | - - | 1 3 | 0
+cycle 60 min, 24 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                        0 | -0.329 -0.116 0.09 | - - |   | 0
+bad 0.15                       0 | -0.775 -0.209 0.04 | - - |   | 32
+bad 0.2                        0 | -1.192 -0.557 0.0 | - - |   | 24
+leaky light                    0 | 0.087 0.099 0.114 | - - | 0 3 | 27
+light blocks                   6 | 0.066 0.106 0.174 | 6.5 7.2 | 12 18 | 0
+light onoff                   14 | 0.086 0.119 0.21 | 11.7 12.3 | 18 27 | 0
+light stove                    7 | 0.067 0.11 0.193 | 13.3 14.2 | 9 22 | 0
+light stove with the heat      0 | 0.049 0.067 0.103 | - - | 0 0 | 0
+light sun                      0 | 0.072 0.094 0.12 | - - | 0 8 | 0
+light sun with the heat        0 | 0.051 0.064 0.082 | - - | 0 0 | 0
+true 1 K sensor                0 | 0.036 0.077 0.116 | - - | 0 3 | 2
+true airing                    7 | 0.055 0.091 0.189 | 9.4 10.0 | 11 14 | 0
+true airing with the heat      0 | 0.034 0.049 0.071 | - - | 0 0 | 0
+true blocks                    0 | 0.062 0.085 0.123 | - - | 1 6 | 1
+true blocks tank               0 | 0.074 0.085 0.118 | - - | 0 1 | 0
+true onoff                     3 | 0.069 0.103 0.179 | 8.8 8.8 | 4 18 | 0
+true onoff tank                0 | 0.039 0.081 0.092 | - - | 0 0 | 0
+true stove                     1 | 0.058 0.087 0.159 | 19.1 19.1 | 2 4 | 0
+true stove with the heat       0 | 0.028 0.051 0.098 | - - | 0 0 | 0
+cycle 60 min, 36 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                       40 | 0.344 0.433 1.398 | 2.4 4.4 |   | 0
+bad 0.15                       0 | -0.306 -0.255 -0.182 | - - |   | 32
+bad 0.2                        1 | -0.464 -0.31 2.34 | 3.0 3.0 |   | 22
+leaky light                    0 | 0.037 0.056 0.073 | - - | 0 0 | 24
+light blocks                  13 | 0.081 0.102 0.214 | 5.1 5.8 | 15 17 | 0
+light onoff                   20 | 0.08 0.14 0.249 | 11.2 11.8 | 22 25 | 0
+light stove                   12 | 0.076 0.103 0.222 | 13.3 14.3 | 17 19 | 0
+light stove with the heat      2 | 0.009 0.068 0.152 | 3.1 3.1 | 3 4 | 0
+light sun                      0 | 0.066 0.083 0.095 | - - | 0 0 | 0
+light sun with the heat        0 | 0.027 0.069 0.086 | - - | 0 0 | 0
+true 1 K sensor                0 | 0.0 0.065 0.099 | - - | 0 0 | 2
+true airing                   16 | 0.073 0.112 0.222 | 7.8 9.3 | 18 22 | 0
+true airing with the heat      0 | -0.01 0.014 0.068 | - - | 0 0 | 0
+true blocks                    0 | 0.032 0.074 0.097 | - - | 0 0 | 1
+true blocks tank               0 | 0.046 0.055 0.079 | - - | 0 0 | 0
+true onoff                    16 | 0.086 0.117 0.221 | 8.7 11.6 | 19 21 | 0
+true onoff tank                0 | 0.045 0.061 0.089 | - - | 0 0 | 0
+true stove                     6 | 0.05 0.08 0.209 | 19.1 19.4 | 6 7 | 0
+true stove with the heat       0 | -0.011 0.034 0.101 | - - | 0 0 | 0
+cycle 48 min, 12 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                       19 | 0.108 0.139 0.21 | 5.1 7.4 |   | 0
+bad 0.15                      22 | 0.111 0.147 0.305 | 1.9 6.4 |   | 0
+bad 0.2                       31 | 0.109 0.189 0.441 | 1.9 2.4 |   | 0
+leaky light                    0 | 0.09 0.114 0.125 | - - | 3 25 | 0
+light blocks                   0 | 0.097 0.112 0.123 | - - | 2 26 | 0
+light onoff                    0 | 0.095 0.114 0.123 | - - | 2 26 | 0
+light stove                    0 | 0.096 0.116 0.124 | - - | 2 28 | 0
+light stove with the heat      0 | 0.078 0.093 0.114 | - - | 0 4 | 0
+light sun                      0 | 0.102 0.114 0.124 | - - | 1 29 | 0
+light sun with the heat        0 | 0.065 0.073 0.086 | - - | 0 0 | 0
+true 1 K sensor                0 | 0.084 0.102 0.13 | - - | 3 14 | 0
+true airing                    0 | 0.087 0.101 0.123 | - - | 1 14 | 0
+true airing with the heat      0 | 0.047 0.059 0.089 | - - | 0 0 | 0
+true blocks                    0 | 0.09 0.105 0.121 | - - | 0 13 | 0
+true blocks tank               0 | 0.06 0.068 0.082 | - - | 0 0 | 0
+true onoff                     0 | 0.092 0.103 0.118 | - - | 0 7 | 0
+true onoff tank                0 | 0.05 0.068 0.081 | - - | 0 0 | 0
+true stove                     0 | 0.087 0.104 0.118 | - - | 0 12 | 0
+true stove with the heat       0 | 0.063 0.075 0.107 | - - | 0 0 | 0
+cycle 48 min, 24 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                       21 | 0.109 0.14 0.21 | 3.3 7.7 |   | 0
+bad 0.15                      27 | 0.106 0.148 0.365 | 1.9 9.0 |   | 0
+bad 0.2                       33 | 0.107 0.212 0.46 | 2.0 3.9 |   | 0
+leaky light                    0 | 0.091 0.114 0.123 | - - | 1 24 | 0
+light blocks                   0 | 0.098 0.112 0.12 | - - | 0 25 | 0
+light onoff                    0 | 0.094 0.113 0.126 | - - | 2 25 | 0
+light stove                    0 | 0.095 0.115 0.124 | - - | 3 29 | 0
+light stove with the heat      0 | 0.074 0.085 0.112 | - - | 0 1 | 0
+light sun                      0 | 0.101 0.113 0.123 | - - | 2 28 | 0
+light sun with the heat        0 | 0.057 0.073 0.099 | - - | 0 0 | 0
+true 1 K sensor                1 | 0.076 0.102 0.145 | 19.8 19.8 | 4 16 | 0
+true airing                    0 | 0.086 0.102 0.122 | - - | 1 14 | 0
+true airing with the heat      0 | 0.046 0.06 0.088 | - - | 0 0 | 0
+true blocks                    0 | 0.089 0.105 0.121 | - - | 0 12 | 0
+true blocks tank               0 | 0.059 0.07 0.084 | - - | 0 0 | 0
+true onoff                     0 | 0.093 0.101 0.118 | - - | 0 7 | 0
+true onoff tank                0 | 0.049 0.068 0.082 | - - | 0 0 | 0
+true stove                     0 | 0.086 0.104 0.119 | - - | 0 12 | 0
+true stove with the heat       0 | 0.06 0.074 0.105 | - - | 0 0 | 0
+cycle 36 min, 12 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad 0.1                        0 | - - - | - - |   | 40
+bad 0.15                       0 | - - - | - - |   | 40
+bad 0.2                        0 | - - - | - - |   | 40
+leaky light                    0 | - - - | - - | 0 0 | 40
+light blocks                   0 | - - - | - - | 0 0 | 40
+light onoff                    0 | - - - | - - | 0 0 | 40
+light stove                    0 | - - - | - - | 0 0 | 40
+light stove with the heat      0 | - - - | - - | 0 0 | 40
+light sun                      0 | - - - | - - | 0 0 | 40
+light sun with the heat        0 | - - - | - - | 0 0 | 40
+true 1 K sensor                0 | - - - | - - | 0 0 | 40
+true airing                    0 | - - - | - - | 0 0 | 40
+true airing with the heat      0 | - - - | - - | 0 0 | 40
+true blocks                    0 | - - - | - - | 0 0 | 40
+true blocks tank               0 | - - - | - - | 0 0 | 40
+true onoff                     0 | - - - | - - | 0 0 | 40
+true onoff tank                0 | - - - | - - | 0 0 | 40
+true stove                     0 | - - - | - - | 0 0 | 40
+true stove with the heat       0 | - - - | - - | 0 0 | 40
