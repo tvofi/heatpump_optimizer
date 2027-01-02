@@ -1,3 +1,4 @@
 1798878563 INIT r13-outlet-offset
 1798878617 HB alive
 1798878822 CKPT diff read, learner scan done, closed loops and mutants running
+1798878827 HB waits for done-checks
