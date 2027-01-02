@@ -137,7 +137,7 @@ def _flow(entry):
 async def rerender(step, null):
     base, bad = REJECT[step]
     rows = [r for r in cf._page_rows(step, {**base, c.CONF_WOOD_FURNACE_ENABLED: True})
-            if r.default is cf._STORED]
+            if r.default is cf.STORED]
     stored = {r.key: f"sensor.stored_{i}" for i, r in enumerate(rows)}
     res = await getattr(_flow(FakeEntry(data={**base, **stored})), f"async_step_{step}")(
         dict(bad) if not null else {**stored, **bad})

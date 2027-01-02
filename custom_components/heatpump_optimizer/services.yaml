@@ -31,6 +31,7 @@ set_boost:
       example: dhw
       selector:
         select:
+          translation_key: boost_channel
           options:
           - dhw
           - space
@@ -69,6 +70,7 @@ set_mode:
       example: auto
       selector:
         select:
+          translation_key: operation_mode
           options:
           - auto
           - comfort
@@ -226,13 +228,14 @@ set_thermal_parameters:
           unit_of_measurement: °C/h
     buffer_cooling_rate:
       required: false
-      example: 6.0
+      example: 1.0
       selector:
         number:
-          min: 0.5
-          max: 30.0
-          step: 0.5
+          min: 0.01
+          max: 50
+          step: any
           unit_of_measurement: °C/h
+          mode: box
     dhw_schedule_enabled:
       required: false
       example: true
@@ -428,17 +431,27 @@ simulate_plan:
         object: null
     wood_type:
       selector:
-        text: null
+        select:
+          translation_key: wood_type
+          options:
+          - birch
+          - pine
+          - mixed
     wood_packing:
       selector:
-        text: null
+        select:
+          translation_key: wood_packing
+          options:
+          - packed
+          - loose
     wood_price_sek_m3:
       selector:
         number:
-          min: 1
-          max: 10000
-          step: 1
+          min: 0.01
+          max: 50000000
+          step: any
           unit_of_measurement: /m³
+          mode: box
     wood_furnace_efficiency:
       selector:
         number:
@@ -490,18 +503,21 @@ apply_topology:
     tank_coupling:
       selector:
         select:
+          translation_key: tank_coupling
           options:
           - separate
           - joined
     pump_inlet:
       selector:
         select:
+          translation_key: pump_inlet
           options:
           - buffer_bottom
           - joining_pipe
     dhw_exchanger:
       selector:
         select:
+          translation_key: dhw_exchanger
           options:
           - coil
           - jacket
@@ -593,6 +609,7 @@ restore_learned_snapshot:
       example: snapshot
       selector:
         select:
+          translation_key: restore_source
           options:
           - snapshot
           - refit
@@ -606,6 +623,7 @@ reset_heat_loss_learners:
       - house_heat_loss_scale
       selector:
         select:
+          translation_key: heat_loss_learner
           multiple: true
           options:
           - house_heat_loss_scale
@@ -639,6 +657,7 @@ debug_collect:
       example: status
       selector:
         select:
+          translation_key: debug_action
           options:
           - start
           - stop

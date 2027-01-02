@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:_refuse_block_shape RAISE_DEL be755816",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    raise _invalid_call(\"block_length_needs_all\", {\"channel\": channel})",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RAISE_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:<module> BOOLOP 37e03a6e",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "         lambda config: grid_fee.reads_entity(config) and not config.get(c.CONF_GRID_FEE_ENTITY), _always),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lambda config: grid_fee.reads_entity(config) or not config.get(c.CONF_GRID_FEE_ENTITY), _always),`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=14."
+}

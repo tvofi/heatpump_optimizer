@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from . import const
+from . import const, setting_ranges
 from .draw_range import AGREE_TOLERANCE, COP_HEAT_METERED, COP_NO_ELECTRIC, COP_SENSOR
 from .fabric_learning import HOUSE_LOSS_ALPHA, HOUSE_LOSS_MAX_STEP
 from .slab_seed import SLAB_SEED_MAX_ABOVE_ROOM_K
@@ -408,13 +408,13 @@ def lines(evidence: Evidence, verdicts: Collection[Verdict], state: str, rules: 
 
 #: Samples needed for ~98.2% of the fabric EWMA walk (4 / HOUSE_LOSS_ALPHA).
 MIN_LOSS_SAMPLES = round(4 / HOUSE_LOSS_ALPHA)
-#: (step, low, high, unit) for the four settings Part 2 may offer; matches config_flow._OPTION_FIELDS.
-SUGGESTED_SPECS: Mapping[str, tuple[float, float, float, str]] = {
-    const.CONF_HEAT_PUMP_MAX_POWER: (0.5, 1.0, 20.0, "kW"),
-    const.CONF_HEAT_PUMP_MIN_POWER: (0.5, 0.0, 10.0, "kW"),
-    const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: (1.0, 40.0, 85.0, "°C"),
-    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: (0.01, 0.01, 1.0, "kW/°C"),
-}
+#: The settings Part 2 may offer a measured figure for.
+SUGGESTED_KEYS: tuple[str, ...] = (
+    const.CONF_HEAT_PUMP_MAX_POWER,
+    const.CONF_HEAT_PUMP_MIN_POWER,
+    const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP,
+    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
+)
 
 
 @dataclass(frozen=True)
@@ -442,16 +442,22 @@ class Suggestion:
     key: str
     measured: float
     entered: float | None
-    unit: str
-    step: float
     source: str
     direction: str
     why_refused: str = ""
 
+    @property
+    def unit(self) -> str:
+        return setting_ranges.number(self.key).unit or ""
+
+    @property
+    def rounding(self) -> float:
+        return setting_ranges.number(self.key).step
+
 
 def snap(key: str, value: float) -> float:
     """Round ``value`` to the setting's step and clamp it inside its widget bounds."""
-    step, low, high, _unit = SUGGESTED_SPECS[key]
+    low, high, step = setting_ranges.number(key)[:3]
     return float(min(high, max(low, round(round(value / step) * step, 6))))
 
 
@@ -483,11 +489,11 @@ def _max_power_suggestions(
     if power_v is not None and power_v.state == QUESTION and power_v.value is not None and heater_ok:
         cand = snap(key, power_v.value)
         if cand > (1 + AGREE_TOLERANCE) * base:
-            yield Suggestion(key, cand, entered, "kW", 0.5, "power", "up")
+            yield Suggestion(key, cand, entered, "power", "up")
     if live.learned_max_kw is not None:
         low_cand = snap(key, live.learned_max_kw)
         if low_cand < (1 - AGREE_TOLERANCE) * base:
-            yield Suggestion(key, low_cand, entered, "kW", 0.5, "learned_max_kw", "down", why_refused="transient_ceiling_cap")
+            yield Suggestion(key, low_cand, entered, "learned_max_kw", "down", why_refused="transient_ceiling_cap")
 
 
 def _min_power_suggestion(live: LiveFigures, current: Mapping[str, Any]) -> Iterator[Suggestion]:
@@ -498,7 +504,7 @@ def _min_power_suggestion(live: LiveFigures, current: Mapping[str, Any]) -> Iter
     base = const.DEFAULT_HEAT_PUMP_MIN_POWER if entered is None else entered
     cand = snap(key, live.learned_min_kw)
     if base >= 0 and cand > (1 + AGREE_TOLERANCE) * base:
-        yield Suggestion(key, cand, entered, "kW", 0.5, "learned_min_kw", "up")
+        yield Suggestion(key, cand, entered, "learned_min_kw", "up")
 
 
 def _outlet_suggestion(by_rule: Mapping[str, Verdict], current: Mapping[str, Any]) -> Iterator[Suggestion]:
@@ -509,9 +515,9 @@ def _outlet_suggestion(by_rule: Mapping[str, Verdict], current: Mapping[str, Any
     entered = const.finite_float(current.get(key))
     cand = snap(key, outlet_v.value)
     if cand > outlet_v.value + SENSORS_DIFFER_K:
-        yield Suggestion(key, cand, entered, "°C", 1.0, "outlet_limit", "down", why_refused="out_of_widget_range")
+        yield Suggestion(key, cand, entered, "outlet_limit", "down", why_refused="out_of_widget_range")
     elif entered is None or entered - cand >= SENSORS_DIFFER_K:
-        yield Suggestion(key, cand, entered, "°C", 1.0, "outlet_limit", "down")
+        yield Suggestion(key, cand, entered, "outlet_limit", "down")
 
 
 def _loss_suggestion(live: LiveFigures, current: Mapping[str, Any]) -> Iterator[Suggestion]:
@@ -531,7 +537,7 @@ def _loss_suggestion(live: LiveFigures, current: Mapping[str, Any]) -> Iterator[
         else "still_learning" if live.house_heat_loss_samples < MIN_LOSS_SAMPLES
         else ""
     )
-    yield Suggestion(key, cand, entered, "kW/°C", 0.01, "house_heat_loss", "up" if cand > entered else "down", why_refused=why)
+    yield Suggestion(key, cand, entered, "house_heat_loss", "up" if cand > entered else "down", why_refused=why)
 
 
 def suggested_figures(

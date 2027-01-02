@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_named_refusals RETURN_DEL 8b73bd0c",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return settings_index.refused_fields(flow, step_id, schema, errors, comfort_band.accepted({**stored, **shown}))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+}

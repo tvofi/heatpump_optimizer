@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:<module> CMP_BOUND 966660ba",
+  "killed_by": "tests/features_surface.py",
+  "old": "         lambda config: config.fuse_guard_enabled and config.main_fuse_amperes <= 0),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`lambda config: config.fuse_guard_enabled and config.main_fuse_amperes < 0),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

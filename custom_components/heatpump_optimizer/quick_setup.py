@@ -46,6 +46,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from . import presets
+from .comfort_band import combi_store_keys
 from .const import (
     BUFFER_STORE_MIN_VOLUME,
     CONF_BUFFER_TANK_TEMP_ENTITY,
@@ -54,12 +55,14 @@ from .const import (
     CONF_BUILDING_FOUNDATION,
     CONF_BUILDING_PRESET_ENABLED,
     CONF_BUILDING_STRUCTURE,
+    CONF_COMBI_STORE,
     CONF_DHW_ENABLED,
     CONF_DHW_TEMP_ENTITY,
     CONF_DHW_WINDOWS,
     CONF_HEATED_AREA,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
+    CONF_MIXING_VALVE_MODE,
     CONF_TWO_ZONE_MODE,
     CONF_UPPER_EMITTER,
     CONF_WOOD_FURNACE_ENABLED,
@@ -277,6 +280,13 @@ def reanswer(
     return derived, changed
 
 
+def _combi_store(answers: Mapping[str, Any]) -> dict[str, Any]:
+    """The keys of a tank that serves the rooms and the taps, with the valve it is used through."""
+    store = combi_store_keys(answers.get(CONF_COMBI_STORE))
+    valve = answers.get(CONF_MIXING_VALVE_MODE)
+    return {**store, **({CONF_MIXING_VALVE_MODE: valve} if store and valve else {})}
+
+
 def derive(
     answers: Mapping[str, Any], current: Mapping[str, Any] = MappingProxyType({})
 ) -> dict[str, Any]:
@@ -300,8 +310,7 @@ def derive(
     heated_area = finite_float(answers.get(CONF_HEATED_AREA), DEFAULT_HEATED_AREA)
     upper_emitter = answers.get(CONF_UPPER_EMITTER, presets.EMITTER_RADIATORS)
     lower_emitter = answers.get(CONF_LOWER_EMITTER, presets.EMITTER_FLOOR)
-    wood_top = answers.get(CONF_WOOD_TANK_TOP_ENTITY)
-    wood_bottom = answers.get(CONF_WOOD_TANK_BOTTOM_ENTITY)
+    wood_tank = bool(answers.get(FIELD_WOOD_BUFFER_TANK, SHIPPED_ANSWERS[FIELD_WOOD_BUFFER_TANK]))
 
     preset = presets.BuildingPreset(
         structure=structure,
@@ -336,9 +345,10 @@ def derive(
         CONF_LOWER_EMITTER: lower_emitter,
         # A probe is part of the two-tank model's gate (with a throttling
         # valve, set in Options), so they are written whenever the user
-        # picked them; the volume alone changes nothing.
-        **({CONF_WOOD_TANK_TOP_ENTITY: wood_top} if wood_top else {}),
-        **({CONF_WOOD_TANK_BOTTOM_ENTITY: wood_bottom} if wood_bottom else {}),
+        # picked them for a tank the house has; the volume alone changes
+        # nothing. Over a "no" they would read back as "yes" (D12-s3-73).
+        **{key: answers[key] for key in WOOD_PROBES if wood_tank and answers.get(key)},
+        **_combi_store(answers),
         **changed_answers(answers, current),
         **derived,
     }

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:<module> BOOLOP 518923bf",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "         lambda config: config.freq_control_mode == c.FREQ_MODE_CONTROL and not config.compressor_freq_entity),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lambda config: config.freq_control_mode == c.FREQ_MODE_CONTROL or not config.compressor_freq_entity),`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=9."
+}

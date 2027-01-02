@@ -135,7 +135,7 @@ def main() -> int:
     # that swallows its own miss prints a confident zero: the first draft of this
     # one reported `not_a_list_of_rows` and a bare import line, and both read
     # exactly like a real answer.
-    from heatpump_optimizer import config_flow
+    from heatpump_optimizer import setting_ranges
     from heatpump_optimizer.grid_fee import SWEDEN_CATALOG
 
     rows = [
@@ -149,13 +149,13 @@ def main() -> int:
     )
     lines = [
         ln.strip()
-        for ln in open(config_flow.__file__, encoding="utf-8").read().splitlines()
-        if "CONF_PEAK_TARIFF_WINDOW" in ln and "_select(" in ln
+        for ln in open(setting_ranges.__file__, encoding="utf-8").read().splitlines()
+        if "CONF_PEAK_TARIFF_WINDOW" in ln and "Choice(" in ln
     ]
     d2lib.result(
         "options_selector_choices",
         f"{len(lines)}_matching_line(s): "
-        + (lines[0][lines[0].find("_select(") :] if lines else "NONE_FOUND"),
+        + (lines[0][lines[0].find("Choice(") :] if lines else "NONE_FOUND"),
     )
 
     d2lib.env_footer()

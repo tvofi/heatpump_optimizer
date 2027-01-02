@@ -30,7 +30,7 @@ import numpy as np  # noqa: E402
 
 from harness import FakeEntry, FakeHass, FakeState, Results  # noqa: E402
 from heatpump_optimizer import config_flow as flow_mod  # noqa: E402
-from heatpump_optimizer import const as C  # noqa: E402
+from heatpump_optimizer import const as C, setting_ranges  # noqa: E402
 from heatpump_optimizer import (  # noqa: E402
     dhw_schedule, fabric_learning, flow_meter, modbus_prefill, presets, process_plant, quick_setup, slab_seed,
 )
@@ -920,10 +920,12 @@ def suggested_rules() -> None:
     ev_unseen = sc.Evidence(c={}, entity={}, heater_unseen=True, heater_metered=None, max_kw=6.0)
     ev_no_meter = sc.Evidence(c={}, entity={}, heater_unseen=True, heater_metered=False, max_kw=6.0)
 
-    # Specs stay aligned with config_flow._OPTION_FIELDS bounds and units.
-    for key, (_step, lo, hi, unit) in sc.SUGGESTED_SPECS.items():
-        cfg = next(r for r in flow_mod._OPTION_FIELDS if r.key == key).widget.config
-        R.check(f"spec {key} matches OptionsFlow widget", (cfg["min"], cfg["max"], cfg["unit_of_measurement"]) == (lo, hi, unit), str((cfg, lo, hi, unit)))
+    # A figure is rounded to the step and held inside the range of the setting's own field.
+    for key in sc.SUGGESTED_KEYS:
+        cfg, grid = next(r for r in flow_mod._OPTION_FIELDS if r.key == key).widget.config, setting_ranges.number(key)
+        R.check(f"a figure for {key} stays inside its field", (sc.snap(key, -1e6), sc.snap(key, 1e6)) == (cfg["min"], cfg["max"]), str(cfg))
+        R.check(f"a figure for {key} is a whole number of its steps",
+                sc.snap(key, grid.low + 2.4 * grid.step) == round(round(grid.low / grid.step + 2.4) * grid.step, 6), str(grid))
 
     # 1. heat_pump_max_power: upward raw p99 only; downward learned_max_kw status-only.
     cur_p = {C.CONF_HEAT_PUMP_MAX_POWER: 6.0}
@@ -1063,7 +1065,7 @@ async def _apply_and_validators() -> None:
         return flow, entry, updated, inputs, verdicts
 
     # All 4 take_over_* and setup_check_apply bound on HeatPumpOptimizerOptionsFlow.
-    for name in ("setup_check_apply", *(f"take_over_{k}" for k in sc.SUGGESTED_SPECS)):
+    for name in ("setup_check_apply", *(f"take_over_{k}" for k in sc.SUGGESTED_KEYS)):
         R.check(f"OptionsFlow binds async_step_{name}", hasattr(flow_mod.HeatPumpOptimizerOptionsFlow, f"async_step_{name}"))
 
     # Cross-field validators suppress menu entry: min_power_above_max, partload_derate_above_limit, silent_mode_under_floor.
@@ -1355,7 +1357,7 @@ def _qag7_zero2_pins() -> dict[str, bool]:
 
     # setup_page: _not_judged ignores non-str list entry, _filter_suggestions keeps already refused item
     nj = sp._not_judged({next(iter(sc.NOT_JUDGED)): [123, "sensor.x"]}, {})
-    ref = sc.Suggestion("k", 1.0, 2.0, "kW", 0.5, "src", "up", why_refused="already")
+    ref = sc.Suggestion(C.CONF_HEAT_PUMP_MAX_POWER, 1.0, 2.0, "src", "up", why_refused="already")
     filt = sp._filter_suggestions((ref,), {}, lambda a, b: ({}, a))
     sp_ok = len(nj) == 1 and "sensor.x" in nj[0] and filt == (ref,)
 
@@ -1581,17 +1583,17 @@ def _qag7_zero5_pins() -> None:
         with mock.patch.object(sp.settings_index, "parent_menu", new=mock.AsyncMock(return_value={"type": "parent"})):
             with mock.patch.object(sp, "_phrases", new=mock.AsyncMock(return_value={"preset_disarm_note": "DISARM"})):
                 with mock.patch.object(sp, "_option_words", new=mock.AsyncMock(return_value=({}, {}))):
-                    sg_hp = sc.Suggestion(C.CONF_HEAT_PUMP_MAX_POWER, 12.0, 10.0, "kW", 0.5, "power", "up")
+                    sg_hp = sc.Suggestion(C.CONF_HEAT_PUMP_MAX_POWER, 12.0, 10.0, "power", "up")
                     ph_hp = await sp._apply_placeholders(hass_p, sg_hp, {C.CONF_BUILDING_PRESET_ENABLED: True})
                     R.check("zero5 sp._apply_placeholders non-loss key empty note", ph_hp["note"] == "")
-                    sg_hl = sc.Suggestion(C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT, 0.3, 0.2, "kW/°C", 0.01, "house_heat_loss", "up")
+                    sg_hl = sc.Suggestion(C.CONF_HOUSE_HEAT_LOSS_COEFFICIENT, 0.3, 0.2, "house_heat_loss", "up")
                     ph_hl = await sp._apply_placeholders(hass_p, sg_hl, {C.CONF_BUILDING_PRESET_ENABLED: False})
                     R.check("zero5 sp._apply_placeholders preset off empty note", ph_hl["note"] == "")
                     flow_p._setup_check = (set(), {}, {}, sc.Evidence(entity={}, c={}), [], sc.LiveFigures(**live0.__dict__))
                     step_fn = sp.check_step([], [], lambda *a: ({}, {}))
                     res_empty = await step_fn(flow_p, user_input={})
                     R.check("zero5 sp.page_step empty wanted/actions -> parent", res_empty == {"type": "parent"})
-                    sg_ref = sc.Suggestion(C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP, 50.0, 55.0, "°C", 1.0, "outlet_limit", "down", why_refused="min_power_above_max")
+                    sg_ref = sc.Suggestion(C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP, 50.0, 55.0, "outlet_limit", "down", why_refused="min_power_above_max")
                     res_ref = await sp._confirm_apply(flow_p, [], lambda d, f: ({}, d), sg_ref.key, [sg_ref], {})
                     R.check("zero5 sp._confirm_apply refused -> form", res_ref.get("type") == "form")
                     res_err = await sp._confirm_apply(flow_p, [], lambda d, f: ({"base": "bad"}, {}), sg_hp.key, [sg_hp], {})

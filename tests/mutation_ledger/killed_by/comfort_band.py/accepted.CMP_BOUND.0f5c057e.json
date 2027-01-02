@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:accepted CMP_BOUND 0f5c057e",
+  "killed_by": "tests/features_surface.py",
+  "old": "        ranges[night_key] = (night_limit if floored and night_limit <= warmest else None, warmest)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`ranges[night_key] = (night_limit if floored and night_limit < warmest else None, warmest)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

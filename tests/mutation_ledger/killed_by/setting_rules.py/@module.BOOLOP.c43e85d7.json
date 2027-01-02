@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:<module> BOOLOP c43e85d7",
+  "killed_by": "tests/features_surface.py",
+  "old": "         lambda config: config.get(c.CONF_MIXING_VALVE_MODE) == MODE_SMART_WRITE and not config.get(c.CONF_MIXING_VALVE_WRITE_ENTITY), _always),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lambda config: config.get(c.CONF_MIXING_VALVE_MODE) == MODE_SMART_WRITE or not config.get(c.CONF_MIXING_VALVE_WRITE_ENTITY), _always),`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

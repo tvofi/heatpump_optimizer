@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:<module> BOOLOP e8fc10ed",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if fallback is not STORED and key not in _ABSENT_IS_NOT_DEFAULT",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if fallback is not STORED or key not in _ABSENT_IS_NOT_DEFAULT`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+}

@@ -327,7 +327,7 @@ def _slow_cycles(coord, mod, outcomes, minutes=30, seconds=1500.0):
                 asked.append(budget)
                 cause = {"kill": mod.worker_pipe.SolveDeadline("slow"), "stall": mod.ProcessWorkerTimeout("stalled")}.get(outcome)
                 if cause is not None:
-                    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+                    mod._raise_update_failed("process_worker_timeout", cause, minutes="30")
                 if outcome == "raise":
                     raise ValueError("solver")
                 spent = full if budget is None else budget
@@ -419,7 +419,7 @@ def shortened_solves(R, make_coord):
 
         async def _answers(_hass, _optimizer, inputs):
             if next(played) == "kill":
-                mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+                mod._raise_update_failed("process_worker_timeout", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
             return plan
         saved, mod._await_optimize = mod._await_optimize, _answers
         try:
@@ -449,7 +449,7 @@ def shortened_solves(R, make_coord):
 
     async def _dies(_hass, _optimizer, inputs):
         lost_asked.append(inputs.limits.work_budget)
-        mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+        mod._raise_update_failed("process_worker_timeout", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
 
     lost_asked, saved_await, mod._await_optimize = [], mod._await_optimize, _dies
     try:

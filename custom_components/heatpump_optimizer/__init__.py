@@ -346,6 +346,8 @@ async def async_setup_entry(
     unknown = unknown_kinds(config)
     (await _async_lazy(hass, "issues")).set_issue(
         hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
+    issues_mod, rules = await _async_lazy(hass, "issues"), await _async_lazy(hass, "setting_rules")
+    issues_mod.sync_setting_faults(hass, entry.entry_id, rules.standing(config))
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(
         hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)
@@ -473,3 +475,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_forget(hass, entry.entry_id)
     await (await _async_lazy(hass, "day_record")).async_forget(hass, entry)
     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
+    faultless = (await _async_lazy(hass, "setting_rules")).standing({})
+    (await _async_lazy(hass, "issues")).sync_setting_faults(hass, entry.entry_id, faultless)

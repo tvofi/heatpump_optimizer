@@ -81,7 +81,7 @@ R.check("the entry parses the sensor as an entity slot: its id, and unset when a
 _br_rfield = [(f.step, f.group, f.default) for f in _br_cf._OPTION_FIELDS
               if f.key == _br_const.CONF_BUFFER_ROOM_TEMP_ENTITY]
 R.check("the options flow offers the sensor once, beside the tank-room number on the heat-storage page",
-        _br_rfield == [("building", "plant_room", _br_cf._STORED)], f"{_br_rfield}")
+        _br_rfield == [("building", "plant_room", _br_cf.STORED)], f"{_br_rfield}")
 
 
 # --- R11-D12-no-indoor-house: with no indoor reading, what the house is ------
