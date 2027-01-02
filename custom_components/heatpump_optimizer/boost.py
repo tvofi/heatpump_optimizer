@@ -50,6 +50,7 @@ from .const import (
     MODE_BOOST,
     SPACE_PUMP_FLOOR_MARGIN_C,
     finite_float,
+    stored_count,
     typed_number,
 )
 from .dhw_schedule import hour_in_windows, windows_in_force
@@ -841,7 +842,7 @@ def _restore_block(held: BoostState, channel: str, end: datetime, record: Mappin
 
 def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
     """A stored boost's (``block_<channel>``: block's) length; absent or outside its declaration, two hours."""
-    hours = typed_number((payload or {}).get("hours"))
+    hours = stored_count(typed_number((payload or {}).get("hours")))
     if hours is not None and admitted("boost", {channel: {"hours": hours}}):
         return timedelta(hours=hours)
     return _BOOST_WINDOW
