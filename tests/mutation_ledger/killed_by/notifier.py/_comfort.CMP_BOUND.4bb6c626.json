@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:_comfort CMP_BOUND 4bb6c626",
+  "killed_by": "tests/features_surface.py",
+  "old": "    }, ((\"message_comfort\", {\"low\": f\"{low:.1f}\", \"floor\": f\"{floor:.1f}\", \"time\": _clock(when)}),), floor - low < plan_breach.NOTICE_ABOVE_K)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`}, ((\"message_comfort\", {\"low\": f\"{low:.1f}\", \"floor\": f\"{floor:.1f}\", \"time\": _clock(when)}),), floor - low <= plan_breach.NOTICE_ABOVE_K)}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

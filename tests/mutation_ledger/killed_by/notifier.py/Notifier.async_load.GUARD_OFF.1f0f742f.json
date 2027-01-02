@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier.async_load GUARD_OFF 1f0f742f",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if self._cold.standing:  # before a reading: a silent sensor does not end it",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # before a reading: a silent sensor does not end it`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

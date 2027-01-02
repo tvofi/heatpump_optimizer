@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_get_messages CLAMP_DROP 6fc136a5",
+  "killed_by": "tests/features_surface.py",
+  "old": "    since, until = dt_util.as_utc(data[\"since\"]), min(now, dt_util.as_utc(data.get(\"until\") or now))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`since, until = dt_util.as_utc(data[\"since\"]), (now)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

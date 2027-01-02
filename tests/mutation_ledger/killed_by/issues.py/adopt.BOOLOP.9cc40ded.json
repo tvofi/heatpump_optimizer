@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:adopt BOOLOP 9cc40ded",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if not kept and (old.active or old.dismissed_version is None):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not kept or (old.active or old.dismissed_version is None):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

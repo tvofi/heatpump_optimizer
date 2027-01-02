@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier._named RETURN_DEL 1ec472a8",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return {**placeholders, \"entity\": str(name)} if name else placeholders",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Outbox.sync BOOLOP c08dcc2b",
+  "killed_by": "tests/features_surface.py",
+  "old": "        ended = [oid for oid in self.told if oid not in standing and self._over(oid, age_s, answered)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`ended = [oid for oid in self.told if oid not in standing or self._over(oid, age_s, answered)]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

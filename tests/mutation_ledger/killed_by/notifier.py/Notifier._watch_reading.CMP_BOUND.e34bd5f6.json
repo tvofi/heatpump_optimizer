@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier._watch_reading CMP_BOUND e34bd5f6",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if read or now_s - self._read_s >= UNREAD_S:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if read or now_s - self._read_s > UNREAD_S:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

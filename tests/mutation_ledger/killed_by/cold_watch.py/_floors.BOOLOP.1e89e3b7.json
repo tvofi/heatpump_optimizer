@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:_floors BOOLOP 1e89e3b7",
+  "killed_by": "tests/features_surface.py",
+  "old": "    excused = room_c < floor_c - CLEAR_K and now - gained[0] < STALLED",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`excused = room_c < floor_c - CLEAR_K or now - gained[0] < STALLED`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

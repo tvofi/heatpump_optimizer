@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:dump BOOLOP ace55bff",
+  "killed_by": "tests/features_surface.py",
+  "old": "            \"since\": cold.since and cold.since.isoformat(), \"gained\": rows((cold.gained,) if cold.gained else ())}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`\"since\": cold.since or cold.since.isoformat(), \"gained\": rows((cold.gained,) if cold.gained else ())}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

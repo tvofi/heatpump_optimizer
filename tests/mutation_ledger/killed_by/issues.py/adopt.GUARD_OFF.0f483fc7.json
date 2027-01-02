@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:adopt GUARD_OFF 0f483fc7",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if messages.row_of(issue_id).urgency != \"log\":  # one that is a line in the log now only leaves Repairs",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # one that is a line in the log now only leaves Repairs`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

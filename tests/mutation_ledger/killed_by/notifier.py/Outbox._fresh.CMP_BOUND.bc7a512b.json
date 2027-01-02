@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Outbox._fresh CMP_BOUND bc7a512b",
+  "killed_by": "tests/features_surface.py",
+  "old": "                if left_s > 0 or not measured and messages.row_of(k).kind == \"event\" and messages.stands_for(k)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if left_s >= 0 or not measured and messages.row_of(k).kind == \"event\" and messages.stands_for(k)}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
