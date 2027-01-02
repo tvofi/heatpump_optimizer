@@ -124,7 +124,7 @@ async def main():
                             {c.CONF_DHW_DISINFECTION_MODE: "observe"}, None, (), True),
         "refused-cleared": ("the pump refuses the disinfection switch; the person clears the slot", "dhw_disinfection_reverted", tank, *wet,
                             {}, None, (c.CONF_DHW_DISINFECTION_SWITCH_ENTITY,), True),
-        "refused-no-tank": ("the pump refuses the disinfection switch; the person removes the hot water", "dhw_disinfection_reverted", tank, *wet,
+        "refused-no-tank": ("the pump refuses the disinfection switch; a tank volume of 0, read as the default, so hot water stays on (null: must stay)", "dhw_disinfection_reverted", tank, *wet,
                             {"dhw_tank_volume": 0.0}, None, (), True),
         "refused-no-water": ("the pump refuses the disinfection switch; the person switches hot water off", "dhw_disinfection_reverted", tank, *wet,
                              {"dhw_enabled": False}, None, (), True),
