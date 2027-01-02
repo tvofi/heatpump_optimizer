@@ -187,6 +187,7 @@ from .inputs import (
     temperature_c,
     write_setpoint_c,
     record_secondary,
+    valve_target_c,
 )
 from .external_heat import (
     ExternalHeatConfig,
@@ -4290,8 +4291,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # — and so whether surplus heat can reach the tank at all.
         valve_target = reader.read(CONF_MIXING_VALVE_TARGET_ENTITY)
         if valve_target.problem != "not_configured":  # a lost entity hands back to the configured target (D1-s2-03)
-            held = valve_target.ok_value
-            _publish_params(self, mixing_valve_target=ctx._config.mixing_valve_target if held is None else held)
+            _publish_params(self, mixing_valve_target=valve_target_c(reader, valve_target, ctx._config, ctx._thermal_params.mixing_valve_target))
 
         # Measured electrical draw. Optional, and everything downstream has to
         # degrade cleanly without it, because most installs will not have one.

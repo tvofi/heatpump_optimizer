@@ -454,7 +454,7 @@ def _collect_stat_targets(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEnt
     tout_id = _er_entity_by_suffix(hass, eid, "_outdoor_temp") or "sensor.hpo_outdoor_temp"
     tout_fb_id = cfg.outdoor_temp_entity if cfg.outdoor_temp_entity != tout_id else None
     cur_price_id = _er_entity_by_suffix(hass, eid, "_current_price") or "sensor.hpo_current_price"
-    raw_price_id = cfg.price_entity
+    raw_price_id = price_feed(cfg)
     scen_ent_id = cfg.scenario_entity
     ext_stat_id = _external_stat_id(hass, scen_ent_id) if (
         scen_ent_id and cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL

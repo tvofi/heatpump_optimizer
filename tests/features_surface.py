@@ -8808,7 +8808,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         entry_id="e_bf",
         data={"tibber_token": "t", "weather_entity": "weather.home"},
         options={
-            _c.CONF_PRICE_ENTITY: "sensor.raw_spot",
+            _c.CONF_PRICE_SOURCE: _c.PRICE_SOURCE_ENTITY, _c.CONF_PRICE_ENTITY: "sensor.raw_spot",
             _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
             _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
             _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT,

@@ -1,9 +1,9 @@
 """When anything stands on an optional sensor slot.
 
 A setup keeps the entities of a function that is switched off, or that the house
-does not have, and the answer to "does a dead one matter" used to be given at each
-read, by some and not by others: a house without hot water was told its tank sensor
-was missing. :data:`SLOT_IN_USE` is the one answer, by slot; the reader's problem
+does not have. Whether a dead one matters used to be answered at each read, by
+some and not by others: a house without hot water was told its tank sensor
+was missing. The one answer, by slot, is :data:`SLOT_IN_USE`; the reader's problem
 record, the price-unit notices and the export price ask it.
 """
 from __future__ import annotations

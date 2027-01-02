@@ -7565,7 +7565,7 @@ R.check("the silent ceiling asked without a cycle's reader still reads its meter
         _sr_quiet._power_entity_kw("sensor.p", FakeHass({"sensor.p": FakeState("2", unit="kW", last_updated=datetime.now(UTC))}).states.get) == 2.0)
 
 R.section("what a reading may be, and what a lost one leaves")
-from heatpump_optimizer import cycle_draw as _sr_cd, flow_lift as _sr_fl, flow_meter as _sr_fm, pv_forecast as _sr_pvf  # noqa: E402
+from heatpump_optimizer import cycle_draw as _sr_cd, flow_lift as _sr_fl, flow_meter as _sr_fm, pv_forecast as _sr_pvf, scenario_offer as _sr_offer  # noqa: E402
 
 _SR_TP = {_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.h"}
 _sr_heat = {run: _sr_fm.read_heat_output_kw(_InReader(FakeHass({"sensor.h": FakeState("9", unit="kW")}), _SR_TP), _SR_TP, None, run)
@@ -7655,10 +7655,19 @@ _ep_dt.freeze(_FR_NOW)
 try:
     _sr_v = _ff_coord(_SR_VALVE, {"sensor.v": _ff_at("27", unit="°C")})
     _sr_targets = [_sr_v._ctx._thermal_params.mixing_valve_target]
-    for _sr_state in (FakeState("unavailable"), _ff_at("28", unit="°C")):
+    for _sr_state in (FakeState("unavailable", last_updated=_FR_NOW), _ff_at("28", unit="°C")):
         _sr_v.hass.states.set("sensor.v", _sr_state)
         _sl_asyncio.run(_sr_v._update_current_state())
         _sr_targets.append(_sr_v._ctx._thermal_params.mixing_valve_target)
+    _sr_u = _ff_coord({"mixing_valve_target_entity": "sensor.v"}, {"sensor.v": _ff_at("21", unit="°C")})
+    _sr_untyped = [_sr_u._ctx._thermal_params.mixing_valve_target]
+    for _sr_h, _sr_state in ((6, FakeState("unavailable", last_updated=_FR_NOW)), (6.1, FakeState("unavailable", last_updated=_FR_NOW)),
+                             (7, _ff_at("20", unit="°C")), (7, None), (7, _ff_at("19", unit="°C")), (7, FakeState("unavailable"))):
+        _ep_dt.freeze(_FR_NOW + timedelta(hours=_sr_h))
+        _sr_u.hass.states.set("sensor.v", _sr_state)
+        _sl_asyncio.run(_sr_u._update_current_state())
+        _sr_untyped.append(_sr_u._ctx._thermal_params.mixing_valve_target)
+    _ep_dt.freeze(_FR_NOW)
     _sr_none = _ff_coord({"mixing_valve_target": 22.5}, {})._ctx._thermal_params.mixing_valve_target
     _sr_d = _ff_coord({"dhw_enabled": True, "dhw_temp_entity": "sensor.t"}, {"sensor.t": _ff_at("54", unit="°C")})
     _sr_tank = [_sr_d._dhw_temperature]
@@ -7675,6 +7684,11 @@ finally:
     _ep_dt.freeze(None)
 R.check("a lost valve target hands the plan back the configured one, and a returned one is read again (D1-s2-03)",
         _sr_targets == [27.0, 22.5, 28.0] and _sr_none == 22.5, f"{_sr_targets} {_sr_none}")
+R.check("with no target configured the last one read stands for six hours, and no longer or when the entity is gone: 0 is the comfort ceiling",
+        _sr_untyped == [21.0, 21.0, 0.0, 20.0, 0.0, 19.0, 0.0], str(_sr_untyped))
+R.check("the scenario's price history is the price entity's only while the prices come from it (D12-s2-71)",
+        [_sr_offer._collect_stat_targets(FakeHass(), _SlEntry(data={}), _sr_in.EntryConfig.from_mapping(
+            {"price_entity": "sensor.old", "price_source": source}))["raw_price_id"] for source in ("tibber", "entity")] == [None, "sensor.old"])
 R.check("a lost hot water sensor leaves no reading behind", _sr_tank == [54.0, None], str(_sr_tank))
 R.check("the humidity is the covering row's, the first one's before it, and none past the forecast's end", _sr_damp == [60.0, 60.0, 70.0, None], str(_sr_damp))
 
