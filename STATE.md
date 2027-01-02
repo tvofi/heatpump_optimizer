@@ -1,20 +1,14 @@
 # STATE: design of R13-SAFE-STOP (name: safe-stop)
 
-Written 2027-01-02T01:20Z. The note is whole on `refs/heads/design/r13-safe-stop-wip`; the live reviewer's objections are answered in it as they come.
+Written 2027-01-02T01:45Z. **Done:** the note is on `refs/heads/design/r13-safe-stop` (`66275b9d3bdd`), with `spike/spike.patch`, `spike/rig.py` and `spike/recipes.md` beside it.
 
-Base: hold ledger `01e5fb170141d663d9c2b0d023be54d8eb9190a4`, main `33fe6194ce6a`. First measured at `fc364c14c2fa`, then the spike was carried over and the runs repeated; no figure changed by it.
+Base: hold ledger `b0f0e2cc516aad77682c63b50a2ef86ff537d372`, main `33fe6194ce6a`. Measured at `01e5fb170141`; repeated at the base with the same result: the null control, the crash day, the late orders, the person's own off, the late reading at a switch-on.
 
-Measured with `spike/rig.py` (the parts are named on its command line):
-- null control, twelve houses, field empty: every call of the day identical on base and spike
-- a crash in every minute of the day; every kind of house with the field set
-- steady days with relay times 30, 60, 120, 240 and cycles of 30, 60, 120 min
-- late, lost and refused orders; a slow reading; a person's off; a hung solver; a long early cut-off; crash and restart
-- what every held device stands on in a pause
-- a switch-on by the minute tick with a late reading
+Run the rig in a worktree of that base with the patch applied: `PYTHONPATH=tests:tests/hastub python rig.py <part>`; parts: steady, crash, lend, one, late, own_off, hung, cut, restart, left, tank, kinds, null, flip.
 
-What the measurements changed: the off is sent every quarter of N, not every third (two lost orders in a row gave a start); the tank's set-point is lent back too; the heating circulation pump is named as not covered; no off after our own on (the spike sent one in the same minute).
-
-Running: all parts once more on the final spike; the architecture score; the repository's own actuation suite on both trees.
-Not measured: any real relay or pump. The field's form, the lines of the settings check and their texts are designed, not built.
-
-Next: the objections, the last figures, then the note on `refs/heads/design/r13-safe-stop`.
+For whoever goes on (F1 to F8 are the live review's findings):
+1. In the prototype `off_again` asks whether the last order that LANDED was our on. An on that raised leaves `Hold.written` empty, so the off still goes out after it (second half of F7). Note the order before the call, and renew nothing while `supply_owed`.
+2. Ages are taken with `now - sent` in `power_switch.py`, four places: change them to `drift.utc_elapsed_seconds` (F3).
+3. The lend has no time limit and is repeated at every try of a refused off (F2, F4).
+4. `renew` does not ask for Off or a pause (F8). `TIMED` is not run at an orderly stop (F1).
+5. The time of the last off is kept in memory only.
