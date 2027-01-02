@@ -153,7 +153,7 @@ from .tariff import (
 )
 from .dhw_schedule import weekdays_before_steps
 from . import duty_legs, plan_breach, runs, work
-from .lockstep import batch_scores, evaluations_in_order, ranked_starts, run_in_order, scored_outcomes, side_by_side
+from .lockstep import batch_scores, evaluations_in_order, point_key, ranked_starts, run_in_order, scored_outcomes, side_by_side
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1326,7 +1326,7 @@ def _fused_value_and_gradient(
             values.append(float(out[0]))
             return out
 
-        grad = _batch_fd_gradient(centred, a, x, None, fd_eps, bounds)
+        grad = _batch_fd_gradient(centred, a, x, None, fd_eps, bounds, waits=hasattr(batch_objective, "asks"))
         return values[-1], grad
 
     return value_and_gradient
@@ -1395,10 +1395,9 @@ def _lbfgsb_run(
 #: per ``_multi_start_minimize`` call. Measured, not guessed: the heaviest
 #: stress scenario's repeat reuse distance p99 is 111 evaluations (27 % of
 #: its batch evaluations are repeats) and its whole solve holds 585
-#: distinct points, so the bound prices the memo at under 1 MiB of
-#: retained keys and values where the row-matrix key it replaces retained
-#: 27-41 MiB against 3.5 MiB recorded traced peaks.
-_EVAL_MEMO_MAX_ENTRIES = 512
+#: distinct points. At 256 a recorded two-zone day asks 24,702 batches where
+#: 512 asks 24,698, and holds 240 KiB less; 128 asks 220 more.
+_EVAL_MEMO_MAX_ENTRIES = 256
 
 
 def _memoized_value_and_gradient(
@@ -1432,7 +1431,7 @@ def _memoized_value_and_gradient(
     key it retains is the whole of the per-solve memory the memo costs
     (the row-matrix key this replaces held ~37-75 KiB per entry and blew
     the stress gate's recorded per-scenario traced peaks 3.5 -> 27-41 MiB;
-    an ``x`` key is ~0.8 KiB, and the four blown scenarios' peaks return
+    a digest of ``x`` is 65 bytes, and the four blown scenarios' peaks return
     to their recorded values under the bound). The bound is sized to the
     measured reuse structure, not to the budget alone: repeats come from
     a start or polish re-walking the previous walk's points, so the reuse
@@ -1447,7 +1446,7 @@ def _memoized_value_and_gradient(
         return plain
 
     def fun(x: np.ndarray, *a: Any) -> Any:
-        key = np.asarray(x, dtype=float).tobytes()
+        key = point_key(x)
         hit = memo.get(key)
         if hit is not None:
             memo[key] = memo.pop(key)
@@ -1563,7 +1562,7 @@ class _Descents:
             if self.batch is self.law:
                 return res
             # The memo's value, not ``res.fun``: after a failed line search that is another point's.
-            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
+            seen = self.memo.get(point_key(res.x))
             free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
             if free == self.objective(res.x, *args):
                 return res
@@ -3662,10 +3661,9 @@ class HeatPumpOptimizer:
     def _cost_terms_batch(
         self,
         traj: dict[str, np.ndarray],
-        grid_power: np.ndarray,
         *,
+        energy_cost: Any,
         level_cost: np.ndarray,
-        energy_cost_of: Callable[[np.ndarray], Any],
         terminal_cost_batch: Callable[[Mapping[str, np.ndarray]], np.ndarray],
         comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
@@ -3680,19 +3678,16 @@ class HeatPumpOptimizer:
         on the same schedule bit for bit -- pinned on the production
         closures by tests/features.py (#948 section).
 
-        ``grid_power`` is what the grid sees per row -- the space schedule
-        alone on the space-only path, space plus the DHW plan on the DHW
-        path -- because the energy, cycling and capacity terms are
-        properties of the combined draw, while the comfort and terminal
-        terms read ``traj``, which the space schedule alone produces.
-        ``level_cost`` is what the caller priced on the shipped level, which
-        a priced stop makes differ from that draw: cycling, capacity, switches.
+        ``energy_cost`` prices what the grid sees per row, the hot water's share
+        included, and ``level_cost`` the shipped level, which a priced stop makes
+        differ from it: cycling, capacity, switches. Both come before the walk,
+        which so holds no combined draw; ``traj`` is the space schedule's alone.
         ``comfort`` is ``_comfort_terms``'s arguments past the temperatures.
         """
         weight = self.config.price_weight
         penalty, comfort_cost = self._comfort_terms_batch(
             traj["room"], traj["upper"], traj["lower"], *comfort, zone_air=traj.get("zone_air"))
-        energy = energy_cost_of(grid_power) * weight
+        energy = energy_cost * weight
         if fuel_cost_of is not None:  # per row, the scalar objective's own function (#4001)
             energy = energy + np.array([fuel_cost_of(row) for row in traj["source"]]) * weight
         grid, end = level_cost * weight, terminal_cost_batch(named_tracks(self.model.params, traj))
@@ -5295,6 +5290,11 @@ class HeatPumpOptimizer:
             """
             space_matrix, dhw_plan_power, heat_matrix, grid_power, drawn = _shipped_and_received(
                 self, space_matrix, dhw_plan_power, avail, descent)
+            energy_cost = energy_cost_of(drawn)
+            level_cost = _plus_term(
+                _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
+                switch_cost(space_matrix, dhw_plan_power, descent))
+            del grid_power, drawn  # a walk holds its own rows, not the combined draw's as well
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
@@ -5306,11 +5306,7 @@ class HeatPumpOptimizer:
                 full_tracks=False,
             )
             return self._cost_terms_batch(
-                traj, drawn,
-                level_cost=_plus_term(
-                    _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
-                    switch_cost(space_matrix, dhw_plan_power, descent)),
-                energy_cost_of=energy_cost_of, terminal_cost_batch=terminal_cost_batch,
+                traj, energy_cost=energy_cost, level_cost=level_cost, terminal_cost_batch=terminal_cost_batch,
                 comfort=comfort, fuel_cost_of=fuel_cost_of, scored=scored)
 
         return _space_traj, objective, objective_batch, self._energy_cost_fn(h.money_prices, dt)

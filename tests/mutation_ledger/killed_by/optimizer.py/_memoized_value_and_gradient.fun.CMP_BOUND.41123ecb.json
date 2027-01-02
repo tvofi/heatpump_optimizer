@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_memoized_value_and_gradient.fun CMP_BOUND 41123ecb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if len(memo) > _EVAL_MEMO_MAX_ENTRIES:",
+  "reason": "CMP_BOUND (`if len(memo) >= _EVAL_MEMO_MAX_ENTRIES:`) took tests/guard_pins.py from rc=0 to rc=1: the pin \"the evaluation memo keeps the last 256 points\"."
+}

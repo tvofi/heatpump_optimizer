@@ -51,6 +51,7 @@ def batch_fd_gradient(
     f0: float | None,
     eps: float,
     bounds: list[tuple[float, float]],
+    waits: bool = False,
 ) -> np.ndarray:
     """The gradient scipy would estimate itself -- computed as ONE batch.
 
@@ -86,6 +87,8 @@ def batch_fd_gradient(
     reads it from the same batch instead of the scalar objective
     (``_fused_value_and_gradient``, R9 D9-s1-02).
 
+    ``waits``: the batch is asked beside other starts', and takes :class:`StepRows`.
+
     The batch holds one row per FREE variable. A fixed variable's step is
     zero, so its row would be ``x0`` again: a whole simulated horizon whose
     value the division then never reads. A committed mask, a full DHW block
@@ -98,7 +101,7 @@ def batch_fd_gradient(
     lead = 1 if f0 is None else 0
     if lead == 0 and not free.any():
         return np.zeros(x0.size, dtype=float)
-    f = batch_objective(_fd_rows(x0, h, lead, free), *args)
+    f = batch_objective((StepRows if waits else _fd_rows)(x0, h, lead, free), *args)
     if f0 is None:
         f0 = float(f[0])
     return _fd_divide(f[lead:], f0, x0, h, free)
@@ -146,6 +149,19 @@ def _fd_rows(
     rows = np.tile(x0, (lead + stepped.size, 1))
     rows[lead + np.arange(stepped.size), stepped] = (x0 + h)[stepped]
     return rows
+
+
+class StepRows:
+    """:func:`_fd_rows`, made when read: of several starts side by side, one that waits for a batch holds its point, not its rows."""
+
+    def __init__(self, x0: np.ndarray, h: np.ndarray, lead: int, free: np.ndarray) -> None:
+        self.of, self.count = (x0, h, lead, free), lead + int(np.count_nonzero(free))
+
+    def __len__(self) -> int:
+        return self.count
+
+    def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
+        return _fd_rows(*self.of)
 
 
 def _fd_divide(

@@ -8231,7 +8231,7 @@ for _name, _kept, _lifted, _fun in (("fun is another point's", True, 5.0, 4.0), 
                 *, _k: bool = _kept, _v: float = _lifted, _f: float = _fun, _runs: list = _ds_runs, _free: object = _ds_free) -> object:
         _runs.append(("free" if batch is _free else "law", len(memo)))
         if _k:
-            memo[np.array([1.0, 2.0]).tobytes()] = (_v, None)
+            memo[_pl_opt.point_key([1.0, 2.0])] = (_v, None)
         return _NS_P6(x=np.array([1.0, 2.0]), fun=_f)
 
     with mock.patch.object(_pl_opt, "_lbfgsb_run", _ds_run), mock.patch.object(_pl_opt, "_lbfgsb_restart", lambda res, *a: res):

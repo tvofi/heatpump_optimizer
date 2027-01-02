@@ -2116,12 +2116,13 @@ def _step_floats(n_steps: int, series: Any, absent: float | None = 0.0) -> list[
     return [absent] * n_steps if series is None else np.asarray(series, dtype=float).tolist()
 
 
-def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather: WeatherSeries) -> PumpHeat:
+def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, weather: WeatherSeries) -> PumpHeat:
     """The pump's heat from ``power``, ``[B, n]`` kW, for the zone groups' step:
     the COP at the step's weather and, behind a valve, at the tank it charges."""
     p, throttled = model.params, model.params.mixing_valve_mode in mixing_valve.THROTTLING_MODES
-    factor = partload_factor(p, np.broadcast_to(level, power.shape)) if p.cop_partload_derate else None
-    by_step, factors = power.T.copy(order="C"), None if factor is None else factor.T.copy(order="C")
+    by_step, factors = power.T, None
+    if p.cop_partload_derate:  # it reads the compressor's whole draw, the hot water's share included
+        factors = partload_factor(p, power if weather.dhw_power_kw is None else power + weather.dhw_power_kw).T.copy(order="C")
     outdoor, humidity = _step_floats(len(by_step), weather.outdoor_temps), _step_floats(len(by_step), weather.humidity, None)
     if not throttled:  # no tank to read: the whole horizon's heat is known before the walk
         can_cache = type(model)._batch_cop is ThermalModel._batch_cop and "_batch_cop" not in model.__dict__
@@ -2133,8 +2134,12 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
             cops = np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
             if can_cache:
                 setattr(model, "_direct_cop_cache", (copy.deepcopy(p), cop_key, cops))
-        known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
-        return PumpHeat(lambda i, rows: lambda tank: cast(np.ndarray, known[i][rows]), known)
+
+        def known(steps: slice, rows: Any) -> np.ndarray:
+            return cast(np.ndarray, delivered_heat_kw(
+                p, cops[steps, None], by_step[steps, rows], factor=None if factors is None else factors[steps, rows]))
+
+        return PumpHeat(lambda i, rows: lambda tank: known(slice(i, i + 1), rows)[0], known)
     runs = by_step.any(axis=1).tolist()
 
     def at(i: int, rows: Any) -> Callable[[np.ndarray], np.ndarray]:
@@ -3495,11 +3500,9 @@ class ThermalModel:
         """
         p = self.params
         power_arr = np.asarray(power_matrix, dtype=float)
-        level = power_arr if weather.dhw_power_kw is None else power_arr + weather.dhw_power_kw
         w_run = weather if step_hours is None else replace(weather, step_hours=step_hours)
         run = simulate_nzone(
-            self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), w_run,
-            (power_arr.shape[0], power_arr.shape[1]), dt_hours,
+            self, initial_state, _nzone_pump_heat(self, power_arr, weather), w_run, power_arr.shape, dt_hours,
             valve_targets=valve_targets, limits=direct_limits(p, dt_hours, held),
             apart=parted(power_arr), full_tracks=full_tracks)
         over = run.store_below_refused

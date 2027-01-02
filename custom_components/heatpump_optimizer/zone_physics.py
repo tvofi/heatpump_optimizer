@@ -57,11 +57,11 @@ EULER_MONOTONE_MAX_RATIO: float = 1.0
 
 #: The pump's heat, kW, at a step, the tank temperatures it charges, and the rows of the batch they are.
 class PumpHeat(NamedTuple):
-    """The heat the compressor's power makes, kW: ``at(step, rows)`` is the step's as a function of the tank, and ``known``,
-    ``[n, B]``, the whole horizon's where no tank is read."""
+    """The heat the compressor's power makes, kW: ``at(step, rows)`` is the step's as a function of the tank, and
+    ``known(steps, rows)`` a span's, ``[steps, rows]``, where no tank is read."""
 
     at: Callable[[int, Any], Callable[[np.ndarray], np.ndarray]]
-    known: np.ndarray | None = None
+    known: Callable[[slice, Any], np.ndarray] | None = None
 
 #: Steps between two looks at which schedules of a batch have parted (``_zone_spans``); until the next look a row that parts is walked
 #: from the span's start. 4, 8 and 16 take the same time within the noise. With no look at all a gradient of 32 groups takes half as long again.
@@ -466,7 +466,7 @@ def _direct_span(
     n_nodes, steps, limits = len(now), range(span.first, span.last), plan.limits
     known = plan.pump_heat.known
     pump_kw = (
-        known[span.first:span.last, span.rows] if known is not None
+        known(slice(span.first, span.last), span.rows) if known is not None
         else np.array([plan.pump_heat.at(i, span.rows)(stores[0]) for i in steps]))
     total = pump_kw if plan.ext_arr is None else pump_kw + plan.ext_arr[span.first:span.last, None]
     walk = np.empty((len(steps) + 1, n_nodes + len(plan.places), len(span.rows)))
@@ -518,18 +518,19 @@ class _Reach:
 
 
 def _bound_at(plan: _SpanPlan, begun: list[_SpanState], flows: list[_Flows]) -> int | None:
-    """The first sub-step walked free in which a bound of a tank binds: the laws of :func:`_valved_flows`, asked of all at once.
-    ``begun`` is the nodes and tanks at each sub-step's start, and after the last."""
+    """The first sub-step walked free in which a bound of a tank binds: the laws of :func:`_valved_flows`, asked of all at once,
+    one after the other so that only one's figures are laid side by side. ``begun`` is the nodes and tanks at each sub-step's start,
+    and after the last."""
     p, c, dt = plan.p, plan.circuits, plan.dt
     asks = [cast(_Asks, f.asks) for f in flows]
-    charge, pump, loss, rate, drawn = np.array([(*a[:4], f.emitted) for a, f in zip(asks, flows)]).transpose(1, 0, 2)
     tanks = np.array([s[1] for s in begun[:-1]])
     joined = None if asks[0].joined is None else np.array([a.joined for a in asks])
-    bound = tank_charge_rate(p, rate, pump, tanks, c.c_buf, dt, joined)[1] > 0.0
+    bound = tank_charge_rate(p, *np.array([[a.rate for a in asks], [a.pump for a in asks]]), tanks, c.c_buf, dt, joined)[1] > 0.0
     if plan.two_tank:  # what the tanks can give was asked on the way, with the wood tank's share
         bound |= np.array([s[2] for s in begun[1:]]) >= WOOD_TANK_MAX_TEMP
     else:
-        coldest = np.minimum.reduce(np.array([s[0] for s in begun[:-1]])[:, plan.fed], axis=1)
+        coldest = np.minimum.reduce(np.array([s[0][plan.fed] for s in begun[:-1]]), axis=1)
+        charge, loss, drawn = np.array([[a.charge for a in asks], [a.loss for a in asks], [f.emitted for f in flows]])
         bound |= tank_bounded_draw(drawn, charge, loss, c.c_buf, tanks, coldest, dt) < drawn
     hit = bound.any(axis=1)
     return int(hit.argmax()) if hit.any() else None
@@ -653,10 +654,10 @@ def _scatter_span(
     if full_tracks:
         for j, k in enumerate(slab_indices):
             _scatter_values(after[:, n_air + j, :], of, slabs[:, k, t_slice], rows)
-    if stood is not None:
-        _scatter_values(stood, of, buffers[:, t_slice], rows)
-    if woods is not None and burnt_span is not None:
-        _scatter_values(burnt_span, of, woods[:, t_slice], rows)
+        if stood is not None:
+            _scatter_values(stood, of, buffers[:, t_slice], rows)
+        if woods is not None and burnt_span is not None:
+            _scatter_values(burnt_span, of, woods[:, t_slice], rows)
     step_slice = slice(t_slice.start - 1, t_slice.stop - 1)
     for flow, book in books.items():
         if flow not in booked:
@@ -664,18 +665,20 @@ def _scatter_span(
         _scatter_values(book, of, booked[flow][:, step_slice], rows)
 
 
-def _scatter_end_slabs(
-    last: _SpanRecord | None, slabs: np.ndarray, n_air: int, slab_indices: list[int], rows: int,
+def _scatter_ends(
+    last: _SpanRecord | None, slabs: np.ndarray, buffers: np.ndarray, woods: np.ndarray | None,
+    n_air: int, slab_indices: list[int], rows: int,
 ) -> None:
+    """The last step's slabs and tanks, for a run that keeps no more of them."""
     if last is None:
         return
-    _, last_after, _, _, _, last_of = last
+    _, after, stood, burnt, _, of = last
     for j, k in enumerate(slab_indices):
-        end_slab = last_after[-1, n_air + j]
-        if len(end_slab) == rows:
-            slabs[:, k, 0] = end_slab
-        else:
-            np.take(end_slab, last_of, axis=0, out=slabs[:, k, 0])
+        _scatter_values(after[-1:, n_air + j], of, slabs[:, k], rows)
+    if stood is not None:
+        _scatter_values(stood[-1:], of, buffers, rows)
+    if woods is not None and burnt is not None:
+        _scatter_values(burnt[-1:], of, woods, rows)
 
 
 def _assemble_nzone_run(
@@ -685,25 +688,26 @@ def _assemble_nzone_run(
 ) -> NZoneRun:
     """The run of the spans ``walked``. Each is written out before the next is walked, so that a batch holds one span beside its tracks."""
     rows, n = shape
+    kept = n + 1 if full_tracks else 1
     airs = np.empty((rows, len(air), n + 1))
     airs[:, :, 0] = air
-    slabs = np.empty((rows, len(slab), n + 1 if full_tracks else 1))
+    slabs = np.empty((rows, len(slab), kept))
     slabs[:] = slab[:, None]
     if stood_1d is not None:
-        buffers = np.broadcast_to(stood_1d, (rows, n + 1))
+        buffers = np.broadcast_to(stood_1d[-kept:], (rows, kept))
     else:
-        buffers = np.empty((rows, n + 1))
+        buffers = np.empty((rows, kept))
         buffers[:, 0] = start.buffer_tank_temperature
     woods: np.ndarray | None = None
     if start.wood_tank_temperature is not None:
-        woods = np.empty((rows, n + 1))
+        woods = np.empty((rows, kept))
         woods[:] = float(start.wood_tank_temperature)
     booked: dict[int, np.ndarray] = {}
     last = None
     for last in walked:
         _scatter_span(last, airs, slabs, buffers, woods, booked, slab_indices, rows, n, full_tracks)
     if not full_tracks:
-        _scatter_end_slabs(last, slabs, len(air), slab_indices, rows)
+        _scatter_ends(last, slabs, buffers, woods, len(air), slab_indices, rows)
     below_refused = booked.pop(6, None)
     if n_sub != 1:
         for book in booked.values():

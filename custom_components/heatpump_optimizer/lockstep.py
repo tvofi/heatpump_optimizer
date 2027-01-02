@@ -18,6 +18,7 @@ import threading
 import time
 from collections.abc import Callable, Sequence
 from functools import partial
+from hashlib import sha256
 from typing import Any
 
 import numpy as np
@@ -109,7 +110,7 @@ def _evaluate_chunk(lanes: Sequence[_Lane]) -> None:
     batch, _, args = lanes[0].asked
     if len(lanes) == 1:
         try:
-            lanes[0].answer = batch(lanes[0].asked[1], *args)
+            lanes[0].answer = batch(np.asarray(lanes[0].asked[1]), *args)
         except Exception as err:  # noqa: BLE001 - the lane whose rows raise gets the error
             lanes[0].answer = err
         return
@@ -189,19 +190,24 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     return [lane.outcome for lane in lanes]
 
 
+def point_key(x: np.ndarray) -> bytes:
+    """What an evaluation memo knows a point by: a digest, a twelfth of the bytes of a day's 96 steps."""
+    return sha256(np.asarray(x, dtype=float).tobytes()).digest()
+
+
 def batch_scores(
     points: Sequence[np.ndarray],
     score_of: Callable[[np.ndarray], float],
     batch_score: Callable[[np.ndarray], Any] | None = None,
     memo: dict[bytes, Any] | None = None,
 ) -> list[float]:
-    """Score ``points`` once per distinct array, reusing ``memo`` and ``batch_score`` when available."""
+    """Score ``points`` once per distinct array, reusing ``memo`` (by :func:`point_key`) and ``batch_score`` when available."""
     seen: dict[bytes, float] = {}
     missing: dict[bytes, np.ndarray] = {}
     keys: list[bytes] = []
     for pt in points:
         arr = np.asarray(pt, dtype=float)
-        k = arr.tobytes()
+        k = point_key(arr)
         keys.append(k)
         if k in seen or k in missing:
             continue

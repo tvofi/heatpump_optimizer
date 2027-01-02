@@ -5325,6 +5325,39 @@ def _pin_lockstep():
             and mixed[3:] == [1.0, None] and run_together([]) == [] and threading.active_count() == before)
 
 
+def _pin_evaluation_memo_is_bounded():
+    """The evaluation memo keeps the last 256 points it was asked for and no more."""
+    from heatpump_optimizer import lockstep, optimizer
+    memo, points = {}, [np.array([float(i)]) for i in range(257)]
+    fun = optimizer._memoized_value_and_gradient(lambda rows: rows[:, 0] ** 2, [(0.0, 999.0)], 1e-4, memo)
+    for x in (*points[:256], points[0]):
+        fun(x)
+    full = len(memo)
+    fun(points[256])
+    return full == len(memo) == 256 and [lockstep.point_key(points[i]) in memo for i in (0, 1, 2)] == [True, False, True]
+
+
+def _pin_waiting_start_holds_no_rows():
+    """A gradient asked beside other starts hands over its point, and the rows, equal to one alone's, are made when the batch reads them."""
+    from heatpump_optimizer import fd_gradient, lockstep, optimizer
+    x, bounds, seen = np.array([1.0, 2.0, 0.5]), [(0.0, 4.0), (2.0, 2.0), (0.0, 0.5)], []
+    def batch(rows):
+        seen.append(rows)
+        return (np.asarray(rows) ** 2).sum(axis=1)
+    def gradient(shared):
+        return optimizer._fused_value_and_gradient(shared(batch), bounds, 1e-4)(x)
+    def asked(rows):
+        seen.append(rows)
+        return batch(rows)
+    alone, beside = gradient(lambda b: b), lockstep.run_together([gradient, gradient])
+    asked.asks = batch
+    waiting = gradient(lambda b: asked)
+    made = fd_gradient.StepRows(x, *(lambda h, free: (h, 1, free))(*fd_gradient._fd_steps(x, 1e-4, bounds)))
+    return (type(seen[0]) is np.ndarray and seen[0].shape == (3, 3) and np.array_equal(seen[1], np.concatenate([seen[0]] * 2))
+            and type(seen[2]) is fd_gradient.StepRows and len(seen[2]) == len(made) == 3 and np.array_equal(made, seen[0])
+            and all(got[0] == alone[0] and np.array_equal(got[1], alone[1]) for got in (*beside, waiting)))
+
+
 def _pin_lockstep_leaves_no_thread():
     """run_together: an exit in a batch, an exit set on the solving thread from outside, a run that exits and a third
     thread that cannot start all reach the caller and leave no thread. No run can swallow its stop, none begins after
@@ -5569,6 +5602,8 @@ def _solver_pins_F() -> dict[str, bool]:
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
         "a multi-start keeps every end": _pin_ends_kept,
         "runs side by side share a batch and nothing else": _pin_lockstep,
+        "a start that waits beside others holds no rows": _pin_waiting_start_holds_no_rows,
+        "the evaluation memo keeps the last 256 points": _pin_evaluation_memo_is_bounded,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "a descent repeated beside others is not run again": _pin_lockstep_repeat,
         "runs side by side hold one BLAS limit, the continuation's too": _pin_lockstep_blas,
@@ -10162,7 +10197,7 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     p1, p2, p3 = np.array([1.0]), np.array([2.0]), np.array([3.0])
     _sc = lambda x: (scalar_calls.append(float(x[0])), float(x[0]) * 10.0)[1]
     _bc = lambda rows: (batch_calls.append(len(rows)), rows[:, 0] * 10.0)[1]
-    s_one = ls.batch_scores([p1, p1, p2], _sc, _bc, memo={p2.tobytes(): (99.0,)})
+    s_one = ls.batch_scores([p1, p1, p2], _sc, _bc, memo={ls.point_key(p2): (99.0,)})
     s_two = ls.batch_scores([p1, p3, p1], _sc, _bc)
     s_nob = ls.batch_scores([p1, p3], _sc, None)
 
@@ -14134,7 +14169,7 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
             self.hits += 1
             return super().__contains__(key)
     p2 = np.array([2.0])
-    cm = _CountingMemo({p2.tobytes(): (99.0,)})
+    cm = _CountingMemo({ls.point_key(p2): (99.0,)})
     ls.batch_scores([p2, p2], lambda x: float(x[0]), None, memo=cm)
     bs_called_1: list[int] = []
     with mock.patch.object(ls, "batch_scores", side_effect=lambda *a, **k: (bs_called_1.append(1), [1.0])[1]):
@@ -15296,7 +15331,7 @@ def _brc_last12_pins() -> dict[str, bool]:
     circ_w = NS(c_buf=0.5, c_wood=0.5)
     got_w = vs.ZoneDelivery(np.zeros((1, 1)), wood_draw=np.array([0.0]), wood_loss=np.array([0.0]))
     step_w = zp._Step(0.0, 40.0, None)
-    with mock.patch.object(zp, "nzone_valve_delivery", return_value=got_w), mock.patch.object(zp, "buffer_loss_kw", return_value=np.array([0.0])), mock.patch.object(zp, "tank_charge_rate", side_effect=lambda p, r, *a: (r, np.array([0.0]))):
+    with mock.patch.object(zp, "nzone_valve_delivery", return_value=got_w), mock.patch.object(zp, "buffer_loss_law", return_value=lambda tank: np.array([0.0])), mock.patch.object(zp, "tank_charge_rate", side_effect=lambda p, r, *a: (r, np.array([0.0]))):
         with mock.patch.object(zp, "two_tank_coupling_kw", return_value=0.0):
             with mock.patch.object(zp, "two_tank_rates", return_value=(np.array([0.0]), np.array([10.0]))):
                 f_hi = zp._valved_flows(p_2z, circ_w, None, np.zeros((1, 1)), np.array([40.0]), np.array([zp.WOOD_TANK_MAX_TEMP + 5.0]), True, np.array([0.0]), step_w, 1.0)

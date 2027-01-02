@@ -15546,23 +15546,29 @@ _oc_plans[1:] += np.eye(16) * 0.1
 _oc_plans = np.concatenate([_oc_plans[:1], _oc_plans])  # duplicate row 0 -> apart == n
 _oc_w = _nz_weather(16)
 _oc_s = _NzS(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=38.0)
-_oc_ph = _nz_tm._nzone_pump_heat(_oc_m_v, _oc_plans, _oc_plans, _oc_w)
+_oc_ph = _nz_tm._nzone_pump_heat(_oc_m_v, _oc_plans, _oc_w)
 _oc_r_full = _nz_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=None, full_tracks=True)
 _oc_r_part = _nz_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=_nz_zp.parted(_oc_plans), full_tracks=True)
 _oc_r_end = _nz_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=_nz_zp.parted(_oc_plans), full_tracks=False)
 _oc_r_one = _nz_zp.simulate_nzone(
-    _oc_m_v, _oc_s, _nz_tm._nzone_pump_heat(_oc_m_v, _oc_plans[5:6], _oc_plans[5:6], _oc_w), _oc_w, (1, 16), 0.25)
+    _oc_m_v, _oc_s, _nz_tm._nzone_pump_heat(_oc_m_v, _oc_plans[5:6], _oc_w), _oc_w, (1, 16), 0.25)
 _oc_bt_full = _oc_m_v.simulate_trajectory_batch(_oc_s, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=True)
 _oc_bt_end = _oc_m_v.simulate_trajectory_batch(_oc_s, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=False)
 R.check("simulate_nzone span scatter matches full walk and single row bit for bit, duplicate row included",
         all((a is None and b is None) or np.array_equal(a, b) for a, b in zip(_oc_r_full, _oc_r_part))
         and all((a is None and b is None) or np.array_equal(a[5:6], b) for a, b in zip(_oc_r_part, _oc_r_one)))
-R.check("full_tracks=False matches full_tracks=True bit for bit on air, end slabs, buffer and house end summaries",
+R.check("full_tracks=False matches full_tracks=True bit for bit on air, and on the end of slabs, tank and house",
         np.array_equal(_oc_r_part.slab[:, :, -1:], _oc_r_end.slab)
         and np.array_equal(_oc_bt_full["zone_air"], _oc_bt_end["zone_air"])
         and np.array_equal(_oc_bt_full["zone_slab"][:, :, -1:], _oc_bt_end["zone_slab"])
-        and np.array_equal(_oc_bt_full["buffer"], _oc_bt_end["buffer"])
+        and np.array_equal(_oc_bt_full["buffer"][:, -1:], _oc_bt_end["buffer"])
         and all(np.array_equal(_oc_bt_full[k][:, -1:], _oc_bt_end[k]) for k in ("room", "upper", "lower", "slab")))
+_oc_s_wood = _NzS(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=38.0, wood_tank_temperature=60.0)
+_oc_wood_full, _oc_wood_end = (
+    _oc_m_v.simulate_trajectory_batch(_oc_s_wood, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=kept)["wood"] for kept in (True, False))
+R.check("full_tracks=False keeps the end of the wood tank, for every schedule",
+        _oc_wood_full.shape == (18, 17) and np.array_equal(_oc_wood_full[:, -1:], _oc_wood_end),
+        f"{_oc_wood_full.shape} {_oc_wood_end.shape}")
 
 _oc_w_src = _nz_weather(
     16, second_source=_nz_vs.SecondSource(capacity_kw=np.full(16, 50.0), design_spread_k=5.0))
@@ -15582,7 +15588,7 @@ _oc_empty_ok = (
 for _oc_eshape in ((0, 8), (3, 0)):
     _oc_ep = np.empty(_oc_eshape)
     _oc_er = _nz_zp.simulate_nzone(
-        _oc_m_v, _oc_s, _nz_tm._nzone_pump_heat(_oc_m_v, _oc_ep, _oc_ep, _nz_weather(_oc_eshape[1])),
+        _oc_m_v, _oc_s, _nz_tm._nzone_pump_heat(_oc_m_v, _oc_ep, _nz_weather(_oc_eshape[1])),
         _nz_weather(_oc_eshape[1]), _oc_eshape, 0.25, apart=_nz_zp.parted(_oc_ep), full_tracks=False)
     _oc_empty_ok = (_oc_empty_ok and _oc_er.air.shape == (_oc_eshape[0], 4, _oc_eshape[1] + 1)
                     and _oc_er.slab.shape == (_oc_eshape[0], 4, 1))
