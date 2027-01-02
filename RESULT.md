@@ -1,63 +1,99 @@
 INCOMPLETE
 
-Delta review of D16-s2-01 (#5209), round 2. The head moves once more (a duty kept by its minimum leg), so no verdict is given on
-0d53f2b9b1392e5b18a20da24684af9db5af6401; what follows was measured there and is used again on the new head.
+Delta review of D16-s2-01 (#5209), round 2.
 
-## The defect the new head must remove: reproduced
+**Reading, under the condition that the whole suites end green: merge**, for 38e8ece3d670dcb26a6155bd89bf3eff0a321a4c and for the
+joined head 6b117bc4d6bab2d1e49d14c79e00610ed807afd7. I found no blocker left in code, tests or harness. It becomes a verdict line
+when these are in:
 
-`kept_leg.py` follows the production coordinator on the finder's rig, minimum legs at their default, map 20 Hz per kW. It counts
-writes of the plan step's frequency while the pump is in the other duty, and the minutes such a value stands.
+1. The whole suites. None has ended at these heads. `tests/features_actuation.py` runs now; the others start at 02:00Z.
+2. The ledger commit that follows (pins of killed mutants): its delta.
+3. BODY.md and TITLE.txt of this head, not published yet.
 
-| cell | base 4989674191b5 | 0d53f2b9b139 |
+## What moved since 0d53f2b9b139, the head I judged before
+
+- The product: `barred` in `pump_arbiter.py`, asked by `served_kw` and by `_command_frequency` where it has no target. Read whole.
+- a205e0a20c34 took out the clause that let every shared step through. I had measured it as a fault: a sweep standing down for a cold
+  tank in a shared step had its heating level sent while the pump made hot water (5 of 320 random runs, all sweeps).
+- 38e8ece3d6 changes no product line, only the inputs of two older checks. Their old inputs booked one duty alone in a step planned
+  for both. That is no real state but in a sweep: a boost adds its duty to the action and to the served duty alike, a block takes it
+  from both. (Blocks I read only; my random runs hold none.)
+- The joined head is an automatic merge but for two files measured again: `tests/closures.json` gains the new harness's row,
+  `tests/structure_budgets.json` is lower than its first parent in four metrics and higher in none. The change to the product and to
+  the two edited test files has the same patch-id as at the head.
+
+The fixer asked whether Control can be on with a heating or hot-water mode not marked as the optimizer's. Not lastingly:
+`_pump_signals` is read in one place, through `own`, which marks each of these modes whenever Control holds the pump. Only a change
+from Off opens a gap, until the refresh that the same call starts. In a shared step the frequency then waits for that cycle.
+
+## Controls
+
+The product is byte-identical from a205e0a20c34 on, so what I took there stands at 38e8ece3d6.
+
+| control | v12.0.0 | 0d53f2b9b139 | head | joined |
+|---|---|---|---|---|
+| the finder's harness: wrong minutes of 1410, kWh, null | 365, 8.61, 0 | 0, 0.00, 0 | 0, 0.00, 0 | 0, 0.00, 0 |
+| the three new checks | not run | 2 fail, the null control passes | 3 pass | 3 pass |
+| the two older checks with their new inputs | the #5209 one fails | both pass | both pass | both pass |
+| `tests/structure.py` | | | passed | passed |
+| `tests/closure.py no-copies` | | | | rc 0 |
+
+The fixer's harness gives the same figures as at 0d53f2b9b139, each null included.
+
+**My cells.** Writes of the step's frequency for a duty the pump does not serve / minutes such a value stands / minutes the view
+shows it. Head and joined head are 0/0/0 in every row but the last, and agree line by line.
+
+| cell | v12.0.0 | 0d53f2b9b139 |
 |---|---|---|
-| a: a charge kept over a heating step | 0 writes, 0 min | 1, 3 min (50 Hz in hot water) |
-| a15: the same, legs of 15 min | 0, 0 | 1, 8 min |
-| b: heating kept over a hot-water step, no cycle inside the leg | 1, 5 min | 1, 5 min (40 Hz in heating) |
-| b2: the same, a cycle inside the leg | 0, 0 | 1, 5 min |
-| c: a disinfection held over a heating step | 0, 0 | 1, 15 min, as long as the step lasts |
-| d: a sweep standing down for a cold tank | 1, 10 min | 2, 10 min |
-| a and b2 on a moving clock | 0, 0 | 1 each, 3 and 5 min |
-| o: a restart inside a charge the actual-duty sensor shows | 0, 0 | 1, 9 min |
-| null: legs 0 (a, b), long steps, shared steps, duty control off, no single duty offered | 0, 0 | 0, 0 |
+| a charge kept by its 10 min leg over a heating step | 0/0/3 | 1/3/3 |
+| the same, legs of 15 min | 0/0/8 | 1/8/8 |
+| heating kept over a hot-water step | 1/5/5 | 1/5/7 |
+| the same, a cycle inside the leg | 0/0/0 | 1/5/7 |
+| a disinfection held over a heating step | 0/0/0 | 1/15/15 |
+| a sweep standing down for a cold tank | 1/28/3 | 1/28/25 |
+| a restart inside a charge the duty sensor shows | 0/0/0 | 1/9/9 |
+| first and fourth row on a moving clock | 0/0/3, 0/0/0 | 1/3/3, 1/5/7 |
+| no mode select, so no duty to read: 1/5/7 at every tree, the head too | 1/5/7 | 1/5/7 |
 
-Four things for the repair and its check:
+Correction: my earlier result gave 1 write and 10 min, 2 and 10, for the sweep. Wrong: each cycle's overlay dropped my sweep. The
+row above is right.
 
-- The class is every pass whose served duty is not the step's, not the minimum leg alone: c and d go through `cycle_duty` and the
-  sweep's stand-down and never meet `_kept_leg`.
-- `rec.kept_at == now` holds only inside one pass. The writers read the clock again, so a repair that compares it with their own
-  `now` passes on a frozen clock and does nothing on a real one. The moving-clock cells show it.
-- In cell o the leg that runs is the sensor's, not one of our own writes: the record holds it with `leg_observed` True and the start
-  the sensor gives.
-- The null cells keep every write they have at 0d53f2b9b139, minute and value (`kept_at_0d53f2b9b139.txt`).
+**320 random runs** (plans, legs, cycles, boosts, sweeps, disinfections, duty sensor, half on a moving clock):
 
-## Points 1 to 4, at 0d53f2b9b139
+| | v12.0.0 | 0d53f2b9b139 | head |
+|---|---|---|---|
+| writes of the step's frequency while the pump is in the other duty | 24 | 81 | 0 |
+| minutes such a value stands | 309 | 679 | 64 |
+| minutes the view shows it | 140 | 820 | 0 |
+| minutes in the step's own duty at another frequency | 4351 | 2507 | 2496 |
 
-1. No production line differs from ba491cec00 but what main brought: the branch's own three-dot diff of `custom_components/` is
-   byte-identical at both heads, the tree equals main 4989674191b5 plus the reviewed patch, the merge commit equals the automatic
-   merge, and no commit after ba491cec00 but that merge touches `custom_components/`.
-2. Both test repairs fail on the defect and pass at the head. The watchdog's notice removed: `tests/features_surface.py` 1 of 1479
-   red, the notice's own check. The three readers put back: `tests/features_actuation.py` 1 of 765 red, the #5209 check. At the head
-   1479 and 765 pass. Each of these alone is red too, once: one reader of the three, either channel cut for an owned mode, either
-   channel never cut, the learners moved to the plan's split, the watchdog never watching, the notice not persistent, the notice
-   without its entity.
-3. The finder's harness (sha1 fb6d7a3433355ad08bf1e1daca1b6435ebce2992): 365 of 1410 wrong minutes and 8.61 kWh at the base, 0 and
-   0.00 at the head, null 0 at both. It sets both minimum legs to 0, so it cannot see the defect above.
-4. `tests/entities.py` 3533 pass, `tests/structure.py` passed with recorded equal to measured, `tests/closure.py no-copies` rc 0.
-   Scoped gate (34 scripts): the gate's own run passed the drift, card, replay and score scripts, `tests/features.py` and
-   `tests/features_plan.py`; I stopped it there when the head moved and ran the others directly, all green so far;
-   `tests/features_model.py`, `tests/features_inputs.py` and the typing census still run.
+The 64 minutes are values that were right when written and stand on after the pump changed duty. 200 more runs with the supply cut off
+early, 0d53f2b9b139 to head: 33 such writes to 0, 303 min to 46, view 330 to 0. The writes of every other entity are identical in all
+165 + 107 runs on a still clock. Null: of the 230 runs whose pump is never in the other duty, 229 have the same frequency writes. In
+the last one a sweep's level is no longer sent to a pump that is switched off and whose next duty is the stand-down's hot water.
 
-## The body: two lines stop `pr-contract`, whatever the head
+**The step tail now runs each minute while a duty is kept.** With all five writers configured (kept charge, kept heating, five
+disinfections, a valve that drops out) no other entity gets an extra write. CPU about 0.1 s in five hours, against 0.03 s.
 
-Checked as the workflow calls them; with the two lines below both pass, and `policy_lint.mjs --pr-body` stays at 0 errors.
+**21 mutants of the repair** against the three new checks: 19 killed, the clause put back among them. The two others run under the
+whole file now (first note below).
 
-- Note: body: `carry_audit.py check --body` refuses `Carry: #5346` ("no live roster group lists it": an issue's owner is read from
-  main's roster, where the group is not). `Carry: R13-FIX-FREQ-SPLIT` is routed, through the round's roster branch. It is the pull
-  request's own group, so the line says why it may: #5346 is the group's second finding, a part the hotfix leaves out.
-- Note: body: `figure_lint.mjs --pr-body` refuses the finder's figure, since its path is not in this tree. This text passes:
-  "The finder's harness reads 365 of 1410 wrong minutes at the base and 0 at the head, null 0 at both. It rests on the finder's
-  branch `handoff/audit-r13-find-B11` (D16/s2, freq_split.py, sha1 fb6d7a3433355ad08bf1e1daca1b6435ebce2992), not in this tree."
-- Note: body: "the remaining readers are the learners'" leaves out the disinfection switch's guard, which still asks the last
-  cycle's mode: D16-s2-04 (#5210), group R13-SEAM-STEP-PASS.
-- Note: body: "for up to half an hour" is the default cycle's figure. The longest wrong stretch is one cycle: 10 min at a cycle of
-  10, 30 at 30, 55 at 60, 115 at 120; 0 at the head at each.
+## Notes
+
+- Note: test-gap: two mutants pass the three new checks. `_command_frequency` returning True in place of `barred(...)`: an idle step
+  then owes its tail each minute. `barred` reading the duty in place of `_mode_for(inp, served)`: differs on a select without the
+  single modes. Two cells would hold them: an idle step owes nothing; a held disinfection on a select with the combined mode only is
+  let through.
+- Note: timing: `_command_frequency` asks `barred` twice, 0.3 ms apart. If the leg ends between the two, the write is neither sent nor
+  owed, and waits for the next step or cycle (minute 30 in place of 18 in my cell). Late, never wrong. Asking once closes it.
+- Note: body: it must say what ends a withheld write: the end of the leg, the hold or the stand-down, seen by the tail's retry each
+  minute. The first new check drives that end (minutes 18, 29, 20 and 30). In a sweep the step tick is gated, so there it is the cycle.
+- Note: body: my notes on the body of 0d53f2b9b139 stand until I have read the new one (the carry line of #5346, the finder's figure,
+  the learners' sentence without D16-s2-04, "half an hour" as the default cycle's figure).
+
+## Instruments
+
+Mine, on the finder's rig (branch `handoff/audit-r13-find-B11`, D16/s2): `kept_leg.py`, `rand_leg.py` with `rand_cmp.py`, `race.py`,
+`writers.py`. Run each in a tree that holds the rig, with PYTHONPATH=tests/hastub. Their oracle is the plan's array, the mode entity
+and a 20 Hz per kW map, nothing of the arbiter's. The head's column of the random runs was taken on cfa21d5cc9 with the clause removed
+by me: the same code as the head, equal syntax trees with docstrings left out.

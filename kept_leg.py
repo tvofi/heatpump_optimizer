@@ -4,8 +4,6 @@ Each cell follows the production coordinator minute by minute. Printed: every fr
 minute and the step's own duty; RESULT lines: writes of the step's value made while the pump is in the other duty, the minutes such a
 value stands while it still is, and the minutes the published recommendation shows it. The oracle is the plan's array and the mode
 entity, nothing of the arbiter's. ``moving``: the clock advances a millisecond at each reading, as a real one does.
-Run in a tree that holds the finder's rig (handoff/audit-r13-find-B11, dev/audit/rounds/round13/D16/s2/rig.py):
-    PYTHONPATH=tests/hastub python3 kept_leg.py
 """
 import os, sys
 from dataclasses import replace
@@ -54,12 +52,13 @@ def cell(before, after, legs=None, at=8, minutes=45, every=60, cycle_duty=(), sw
         real = c.arbiter_inputs
         c.arbiter_inputs = lambda: replace(real(), cycle_duty="dhw", disinfecting=True) if minute() in cycle_duty else real()
     if sweep:
-        cut = c._cut_action
-        def over(*a):
-            cut(*a)
-            if minute() in sweep:
-                c._current_action = {**(c._current_action or {}), "mode": "system_identification", "kind": "power_sweep", "power": 3.0, "dhw_power": 0.0, "heat_pump_on": True}
-        c._cut_action = over
+        def swept(real):  # both builders of the action: a cycle's boost overlay makes it anew from the plan
+            def over(*a):
+                real(*a)
+                if minute() in sweep:
+                    c._current_action = {**(c._current_action or {}), "mode": "system_identification", "kind": "power_sweep", "power": 3.0, "dhw_power": 0.0, "heat_pump_on": True}
+            return over
+        c._cut_action, c._overlay_boost = swept(c._cut_action), swept(c._overlay_boost)
     rows, views = [], {}
 
     def hook(rig, m, when):
@@ -102,6 +101,7 @@ def main():
     cell(*B, every=2, name="b2 the same, a cycle every 2 min")
     cell([D, P, P, P], [D, P, P, P], every=5, cycle_duty=range(0, 30), name="c a disinfection held over a heating step")
     cell([P] * 4, [P] * 4, every=5, sweep=range(15, 40), name="d a sweep standing down for a cold tank")
+    cell(["both"] * 4, ["both"] * 4, every=5, sweep=range(15, 40), name="d2 the same sweep over shared steps")
     cell(*A, moving=True, name="a on a moving clock")
     cell(*B, moving=True, every=2, name="b2 on a moving clock")
     cell([P] * 4, [P] * 4, legs=15, every=5, seen=1, name="o a restart inside a charge the actual-duty sensor shows")
