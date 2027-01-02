@@ -305,7 +305,7 @@ gantt
 | R13-TANK-COLD-ALARM | CORE | 3 | not-started | - | opus/opus | - | A hot-water tank that stands below 40 degrees is told by the cold alarm, as a new small part beside the all-well line. |  |
 | R13-SAVING-HOUSE | CORE | 4 | not-started | - | opus/opus | - | The month's saving compares the bill with a house run as a plain thermostat, and that house is set back to the target at every new plan, so the figure is wro... |  |
 | R13-OUTLET-OFFSET | CORE | 1 | not-started | **#5807** | opus/opus | - | A mixing valve's outlet thermometer that reads low moves the learned curve shift down, so the plan gets dearer and the rooms colder; this came with v12.0.0. |  |
-| R13-HUNG-CYCLE | CORE | 1 | not-started | **#5801** | opus/opus | - | An update cycle or a solve that never returns may leave the pump as it was last told, since the exit for an old plan runs from the cycle only. |  |
+| R13-HUNG-CYCLE | CORE | 1 | carries-open | **#5801** | opus/opus | - | An update cycle or a solve that never returns may leave the pump as it was last told, since the exit for an old plan runs from the cycle only. |  |
 | R13-FROST-LEG | CORE | 1 | not-started | **#5802** | opus/opus | - | The frost hold's Heating order is kept as a minimum heating leg of the plan, so the rooms are heated in a step meant for hot water: over eight days 147 minut... |  |
 | R13-AWAY-TIME | CORE | 1 | not-started | **#5803** | opus/opus | - | The card shows the Away return time in UTC and saves the wrong hour, on main and in v12.0.0. |  |
 | R13-ZONE-THERMOMETERS | CORE | 1 | not-started | **#5804** | opus/opus | - | Zones made on the setup-form pages after the first are never read: the reader of zone groups asks only for the sensor stored under the first page's name, so... |  |
