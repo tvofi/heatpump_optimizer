@@ -27,10 +27,11 @@ The setup tests of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``):
   files as reaching all houses.
 
 - What a house is held to is read off its stored settings here, never through
-  the product's readers: each plain setting in the solve, the comfort band and
-  the hot-water hours of each step, its price and fee, and the lowest each room
-  may be in the plan and on the lived day. Hours are the house's own: some stand
-  in zones with an offset, two over a clock change.
+  the product's readers. That is each plain setting in the solve; the comfort
+  band, the hot-water hours, the price and the fee of each step; and the lowest
+  each room may be, in the plan and on the lived day.
+- Hours are the house's own. Some houses stand in zones with an offset, two of
+  them over a clock change.
 - Every entity the optimizer commands is a device that follows, and is held
   against the published plan each minute and against the state it was found in
   after Off and after an unload (``tests/house_devices.py``).
