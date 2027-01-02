@@ -95,6 +95,7 @@ Left out because a branch in flight changes it: the assistant and its docs parag
    house ['smart_read'] tank 500.0 store True throttles True ['zone_climate']
    house ['smart_write'] tank None store False throttles True ['zone_climate', 'zone_flow_share']
    house ['smart_write'] tank 500.0 store True throttles True ['zone_climate']
+   The patch of appendix A still asks the share of a house with a throttling valve and a small tank, although that house is offered no choice. Draw the share only together with the choice (one line in _drawn, not yet in the patch).
 
 ## 5. Failing tests (tests/features_surface.py, after the block "Edit: a stored actuation slot survives")
 
