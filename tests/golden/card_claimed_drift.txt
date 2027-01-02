@@ -34,6 +34,8 @@
 # its style sheet. A chart's plot starts after its widest number and ends at the page's edge, with the lanes' names over
 # their bars and the reading of now at the unit line's other end. Against a base with the two groups above, every state
 # below moves for that alone.
+# R13-CARD-HOUSE, step 1, as well: heat is orange, hot water plum and striped, the price blue, the sun an ochre line. Every
+# state carries those colours in its style sheet, and every chart in its series, its chips and its lanes.
 no_plan  # the style sheet only: the what-if status words bring their ground, the drawing takes the plot's; the edges of R13-CARD-HOUSE step 2 in it
 no_plan_expanded  # the style sheet, and blanks between the attributes of the dialog's buttons; the edges of R13-CARD-HOUSE step 2 in it
 plan_inline  # the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet; the chart's edges and lane names

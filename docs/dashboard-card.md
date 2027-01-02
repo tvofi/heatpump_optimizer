@@ -6,10 +6,10 @@ each panel with its own scale:
 
 - **Price** (per kWh in your currency)
   - **Electricity price** (stepped filled area)
-  - **Solar irradiance** (dashed stepped area): a relative curve behind the
+  - **Solar irradiance** (dashed stepped line): a relative curve behind the
     price, with no axis of its own; the tooltip gives it in W/m²
 - **Heating power** (kW)
-  - **DHW heating** power (stepped filled band)
+  - **DHW heating** power (stepped band, striped)
   - **Space heating** power (stepped filled band)
   - **Actioned power** — what the heat pump actually did, left of "now" when you pan back. A mode band runs along the panel base for heating hours (from the action sensor's state history, which every install has). Commanded power in kW sits above it when the action sensor publishes `power_kw`.
   - **Silent window** and **Off window** — a band along the top of the panel
@@ -31,6 +31,11 @@ The chart is drawn as hand-written inline SVG — there is **no** dependency on
 Chart.js, ApexCharts, npm or any CDN.
 
 A vertical "now" marker marks the current time across all three panels. Hovering or touching the chart shows a crosshair and a tooltip with every visible series at the nearest sample. The tooltip also explains **why** the plan is heating, or why it left an idle step off.
+
+One colour stands for one thing. Heat is orange: the planned space heating and
+the house's temperature. Hot water is plum, and its heating is striped, so it is
+told from space heating without the colour. The electricity price has the blue
+of its tile, outdoors a lighter blue, and the sun is ochre.
 
 The colours are chosen per panel, with a light and a dark set, so that every
 pair of series in one panel stays apart for readers with deuteranopia,

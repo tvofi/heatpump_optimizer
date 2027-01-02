@@ -11253,8 +11253,8 @@ const slotHit = (card, key) => {
   const a = build(shared);
   a._onCardClick({});
   const first = ids(a);
-  check("the two charts of one render get distinct ids",
-    first.length === 2 && first[0] !== first[1], first.join(","));
+  check("the two charts of one render get distinct ids, for their stripes and their shared bands",
+    first.length === 4 && new Set(first).size === 4, first.join(","));
   a._render();
   check("and a second render hands out the same ids again",
     JSON.stringify(ids(a)) === JSON.stringify(first), ids(a).join(","));
@@ -11674,6 +11674,46 @@ const slotHit = (card, key) => {
   }
   check("series sharing a draw style are separated by more than colour (#558 C1)",
     undistinguished.length === 0, undistinguished.join("; "));
+}
+
+// --- R13-CARD-HOUSE step 1: one colour for one thing, in the chart as in the tiles ---
+{
+  const toks = vm.runInContext("CARD_TOKENS", ctx);
+  const series = (key) => toks[`--hpo-series-${key}`];
+  const hue = (h) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
+    return (60 * (hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) + 360) % 360;
+  };
+  const wrong = [];
+  for (const theme of ["light", "dark"]) {
+    const same = (a, b, what) => { if (a[theme] !== b[theme]) wrong.push(`${what}, ${theme}: ${a[theme]} and ${b[theme]}`); };
+    same(series("space_slots"), toks["--hpo-heat"], "planned heating and heat");
+    same(series("house_temp"), toks["--hpo-heat"], "the house's temperature and heat");
+    same(series("dhw_slots"), series("dhw_temp"), "hot-water heating and the tank");
+    same(series("price"), toks["--hpo-accent"], "the price in the chart and on its tile");
+    for (const [what, tok, from, to] of [["heat", toks["--hpo-heat"], 15, 35], ["hot water", series("dhw_slots"), 310, 335],
+      ["the price", series("price"), 195, 210], ["the sun", series("solar"), 40, 50], ["the heat price for rooms", series("heat_space"), 15, 35]]) {
+      const h = hue(tok[theme]);
+      if (h < from || h > to) wrong.push(`${what}, ${theme}: ${tok[theme]}, hue ${h.toFixed(0)}`);
+    }
+  }
+  // On the dark card heat is lit enough for text; the light card's orange reads 4.3:1 there.
+  const lum = (h) => [1, 3, 5].reduce((sum, i, k) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return sum + [0.2126, 0.7152, 0.0722][k] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0);
+  const onDark = (lum(toks["--hpo-heat"].dark) + 0.05) / (lum(toks["--hpo-plot"].dark) + 0.05);
+  if (onDark < 4.5) wrong.push(`heat on the dark panel ${onDark.toFixed(2)}:1`);
+  check("heat is orange, hot water plum, the price blue and the sun ochre, each in one shade per theme", !wrong.length, wrong.join("; "));
+
+  const card = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+  card._onCardClick({});
+  const dump = collect(card.shadowRoot).join("\n");
+  const area = (key) => [...dump.matchAll(new RegExp(`<path class="series" data-key="${key}"[^>]* fill="(?!none)([^"]+)"`, "g"))].map((m) => m[1]);
+  const ids = [...dump.matchAll(/<pattern id="([^"]+)"/g)].map((m) => m[1]);
+  const striped = area("dhw_slots"), plain = area("space_slots");
+  check("hot water is striped in the chart, in the small one and in the enlarged, and heating is not",
+    striped.length >= 2 && striped.every((f) => ids.includes((/^url\(#(.+)\)$/.exec(f) || [])[1])) && plain.length >= 2 && !plain.some((f) => /url/.test(f)),
+    `hot water ${striped.join(" ")}; heating ${plain.join(" ")}`);
+  check("no two of the chart's patterns share a name", new Set(ids).size === ids.length, ids.join(" "));
 }
 
 // --- D4-12 (#266): what-if delta sentence grammar -------------------------
@@ -14026,11 +14066,11 @@ check("without an indoor reading the corner now label is absent",
       !!p && p.key === "stale", JSON.stringify(p));
   } finally { ctx.Date = FrozenDate; }
 
-  // D2 fills: the price area at 16% and the solar area at 10%, the slot/action bands at 35% and the heat-price fills at 0%.
+  // D2 fills: the price area at 16%, the slot/action bands at 35%, the solar curve and the heat prices without one.
   const fillOf = (d, key) => (d.match(new RegExp(`<path class="series" data-key="${key}"[^>]*fill-opacity="([\\d.]+)"`)) || [])[1];
   const fDump = dumpOf(build(idle()));
-  check("UI-3 fills: the price area is drawn at 16% and the solar area at 10%",
-    fillOf(fDump, "price") === "0.16" && fillOf(fDump, "solar") === "0.1",
+  check("UI-3 fills: the price area is drawn at 16% and the sun as a line without a fill",
+    fillOf(fDump, "price") === "0.16" && fillOf(fDump, "solar") === undefined && /<path class="series" data-key="solar"[^>]*fill="none"/.test(fDump),
     `price ${fillOf(fDump, "price")}, solar ${fillOf(fDump, "solar")}`);
 
   // Tiles: price now, planned heating, plan cost, indoor temperature.
@@ -17849,11 +17889,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const views = [false, true].map((darkMode) => pvView(topo, states, { darkMode }));
     const sha = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 16);
-    check("process view (a) golden: the owner cell's view in both themes", views.map(sha).join(",") === "d80116925f518c99,a0ed486d5d15359e", views.map(sha).join(","));
+    check("process view (a) golden: the owner cell's view in both themes", views.map(sha).join(",") === "d80116925f518c99,bfcc4c62c7692979", views.map(sha).join(","));
     // Without the ways' paint and its words in the legend it is the drawing that filled every open way black.
     const bare = views.map((html) => sha(html.replace(/(<path class="pv-valve[^>]*?) style="fill:[^"]*" data-ramp="[^"]*"/g, "$1").replace(/ in its pipe[^;]*?s color; an outlined/, " an outlined")));
     check("process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing",
-      bare.join(",") === "fc740323bd7cf7bb,61ffcfb5100daefb", bare.join(","));
+      bare.join(",") === "fc740323bd7cf7bb,da16b7abbc0c500f", bare.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {

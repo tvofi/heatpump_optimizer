@@ -6326,6 +6326,11 @@ const DEFAULTS = {
 // its own card and against deuteranope, protanope and tritanope confusion
 // (D4). Both reach the markup through the `--hpo-series-<key>` tokens
 // (`seriesPaint`), so a theme switch repaints without a redraw.
+/* One colour for one thing: heat is orange and hot water plum wherever they are drawn, and the price
+ * has the blue of its tile. */
+const HEAT = { light: "#d2601f", dark: "#f08a3c" };
+const HOT_WATER = { light: "#9c3070", dark: "#d65fa3" };
+const SIGNATURE_BLUE = { light: "#026aa8", dark: "#4fb3f0" };
 const SERIES_DEFS = [
   {
     key: "price",
@@ -6336,8 +6341,8 @@ const SERIES_DEFS = [
     // fallback shape.
     unit: "SEK/kWh",
     panel: "price",
-    color: "#4a3aa7",
-    colorDark: "#9085e9",
+    color: SIGNATURE_BLUE.light,
+    colorDark: SIGNATURE_BLUE.dark,
     sensor: "either",
     field: "price",
     style: "stepArea",
@@ -6351,10 +6356,13 @@ const SERIES_DEFS = [
     axis: "power",
     unit: "kW",
     panel: "power",
-    color: "#d2403f",
-    colorDark: "#e66767",
+    color: HOT_WATER.light,
+    colorDark: HOT_WATER.dark,
     sensor: "dhw",
     field: "dhw_power",
+    // Striped as well as plum, line and area: told from heating without its colour.
+    dash: "3 2",
+    striped: true,
     style: "stepBars",
   },
   {
@@ -6363,8 +6371,8 @@ const SERIES_DEFS = [
     axis: "power",
     unit: "kW",
     panel: "power",
-    color: "#2a78d6",
-    colorDark: "#3987e5",
+    color: HEAT.light,
+    colorDark: HEAT.dark,
     sensor: "space",
     field: "space_power",
     style: "stepBars",
@@ -6435,8 +6443,8 @@ const SERIES_DEFS = [
     axis: "temp",
     unit: "\u00b0C",
     panel: "temps",
-    color: "#c2477a",
-    colorDark: "#d55181",
+    color: HOT_WATER.light,
+    colorDark: HOT_WATER.dark,
     sensor: "dhw",
     field: "dhw_temp",
     // v5.2.0: the model's own expected error for the tank, published per
@@ -6476,8 +6484,8 @@ const SERIES_DEFS = [
     axis: "temp",
     unit: "\u00b0C",
     panel: "temps",
-    color: "#008300",
-    colorDark: "#1f9d1f",
+    color: HEAT.light,
+    colorDark: HEAT.dark,
     sensor: "space",
     field: "room",
     extra: ["upper", "lower"],
@@ -6502,11 +6510,11 @@ const SERIES_DEFS = [
     axis: "solar",
     unit: "W/m\u00b2",
     panel: "price",
-    color: "#d4561f",
-    colorDark: "#d95926",
+    color: "#a37a10",
+    colorDark: "#e3c25a",
     sensor: "solar",
     field: "ghi",
-    areaOpacity: 0.1,
+    areaOpacity: 0,
     // The dash is the second channel that survives monochrome and every
     // form of colour blindness, and it says "relative, not a second price":
     // price, solar, and the heat-price series share the `stepArea` branch
@@ -6528,8 +6536,8 @@ const SERIES_DEFS = [
     unitKey: "series.heat_unit",
     noteKey: "series.heat_note",
     panel: "price",
-    color: "#0b7d8c",
-    colorDark: "#2bb3c4",
+    color: "#8a4207",
+    colorDark: "#c8763a",
     sensor: "space",
     field: "heat_price",
     areaOpacity: 0,
@@ -6585,7 +6593,7 @@ const EXPAND_ICON =
 // price line stepping down through the cheap hours with the heat pooled in
 // the lowest step, on a 48-unit lattice. Painted by class from the token
 // layer below, so the line follows the theme (fjord on light, glacier on
-// dark) and the pool stays ember in both.
+// dark) and the pool is the theme's heat.
 const DUSK_MARK =
   '<svg class="hpo-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
   '<path class="mark-pool" d="M20 22 V26 H27 V35 H36 V22 Z"/>' +
@@ -9241,8 +9249,8 @@ const CARD_TOKENS = {
   // as their surface: one pair, one switch.
   "--hpo-ink": { light: "#212121", dark: "#e1e1e1" },
   "--hpo-ink-2": { light: "#727272", dark: "#9b9b9b" },
-  "--hpo-accent": { light: "#026aa8", dark: "#4fb3f0" },
-  "--hpo-heat": { light: "#d2601f", dark: "#d2601f" },
+  "--hpo-accent": SIGNATURE_BLUE,
+  "--hpo-heat": HEAT,
   "--hpo-ok": { light: "#1c7350", dark: "#1fad6b" },
   "--hpo-ok-bg": { light: "#e8f1ed", dark: "#1c3027" },
   "--hpo-warn": { light: "#8a5a00", dark: "#e3b25a" },
@@ -9267,6 +9275,7 @@ for (const d of SERIES_DEFS) {
 function seriesPaint(def) {
   return `var(--hpo-series-${def.key}, ${def.color})`;
 }
+const paintOf = (key) => seriesPaint(SERIES_DEFS.find((d) => d.key === key));
 // The scale tokens, the same in both themes. `--hpo-text-base` is the body
 // size the dialog's own floor fixes (DIALOG_FONT_PX_MIN, R10-CARD-VOICE H1).
 const CARD_SCALE_TOKENS = {
@@ -13115,7 +13124,7 @@ function renderChart(frame, opts) {
   for (const st of order) {
     for (const s of visible) {
       if (s.style !== st) continue;
-      const path = seriesPath(s, scaleX, scaleY, baseOf(s.axis));
+      const path = seriesPath(s, scaleX, scaleY, baseOf(s.axis), () => stripes(s.color, nextPatternId(), marginScale));
       // #1495: with space heating blocked the house/upper/lower traces are a
       // promise the pump is not executing, so they are de-emphasized rather
       // than charted as a forecast. The group opacity covers the primary room
@@ -13423,8 +13432,14 @@ function bandEnvelope(s, scaleX, scaleY) {
   return out.join("");
 }
 
-function seriesPath(s, scaleX, scaleY, plotB) {
-  const out = [];
+/** Stripes of one colour for a filled area: the markup that declares them, and the paint. */
+function stripes(color, id, scale) {
+  return [`<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45) scale(${scale.toFixed(2)})"><rect width="4.8" height="7" fill="${color}"/></pattern></defs>`, `url(#${id})`];
+}
+
+function seriesPath(s, scaleX, scaleY, plotB, striped) {
+  const [pattern, stripe] = s.striped ? striped() : ["", ""];
+  const out = [pattern];
   // Under its own edges and under the tank curve, so neither is tinted by it.
   const envelope = bandEnvelope(s, scaleX, scaleY);
   if (envelope) out.push(envelope);
@@ -13458,7 +13473,7 @@ function seriesPath(s, scaleX, scaleY, plotB) {
       const fillOpacity =
         s.style === "stepBars" ? 0.35 : s.areaOpacity !== undefined ? s.areaOpacity : 0.18;
       if (fillOpacity) out.push(
-        `<path class="series" data-key="${s.key}" pointer-events="none" d="${areaD}" fill="${s.color}" fill-opacity="${fillOpacity}" stroke="none"/>`
+        `<path class="series" data-key="${s.key}" pointer-events="none" d="${areaD}" fill="${stripe || s.color}" fill-opacity="${stripe ? 1 : fillOpacity}" stroke="none"/>`
       );
       // `dash` is the non-colour channel two same-style series need to be
       // told apart (#558 C1); it rides on the stroke only, so the filled
@@ -16183,8 +16198,8 @@ function replayHtml(st, cur, widthPx) {
   const left = Math.max(40, ...panels.flatMap(replayScale).map((v) => Math.ceil(textWidth(written(v, 0, 1), 12)) + 7));
   const ticks = [0, 6, 12, 18, 24].map((h) =>
     `<text x="${(left + ((W - left - 8) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHourTick(h % 24)}</text>`).join("");
-  const house = "var(--hpo-series-house_temp, #008300)";
-  const price = "var(--hpo-series-price, #4a3aa7)";
+  const house = paintOf("house_temp");
+  const price = paintOf("price");
   const svg = `<svg viewBox="0 0 ${W} 330" role="img" aria-label="${esc(L("replay.title"))}">${
     replayPanel(W, left, 28, panels[0], house, L("replay.indoor"), "°C")}${
     replayPanel(W, left, 182, panels[1], price, L("replay.cost"), L("replay.cost_unit", { unit: cur }))}${ticks}</svg>`;
@@ -16706,13 +16721,13 @@ class ManualPlan {
         channel: "dhw",
         label: L("slots.lane_dhw"),
         field: "dhw_power",
-        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "dhw_slots")),
+        color: paintOf("dhw_slots"),
       },
       {
         channel: "space",
         label: L("slots.lane_space"),
         field: "space_power",
-        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "space_slots")),
+        color: paintOf("space_slots"),
       },
     ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
   }
