@@ -23,36 +23,48 @@ window closes there is no reference peak yet, so a tariff-only install reads
 0.0 kW because no kW is free while the peak is being set. Its `limit_source`
 attribute then reads `capacity tariff with no peak reference yet`, telling that
 state apart from a measured limit. With no fuse and no
-capacity tariff it stays unavailable, and without a whole-house meter it only
-sees the heat pump itself, which the sensor's attributes say out loud.
+capacity tariff it stays unavailable (a tariff alone reports only in the months
+it bills), and without a whole-house meter it only sees the heat pump itself,
+which the `baseline_source` attribute says out loud. Do not drive a charger from
+it without a house meter.
 
-This automation starts a simple charger whenever at least 5 kW of headroom
-opens up and stops it below 2 kW:
+This automation starts a 7.4 kW charger once the headroom is above its draw
+plus 2 kW, and stops it below 2 kW or without a house meter. A running charger
+takes its own draw out of the headroom, so a start threshold closer to the stop
+threshold than that would switch it on and off all day:
 
 ```yaml
 automation:
   - alias: Charge the EV while the grid has headroom
+    mode: queued
     trigger:
-      - platform: numeric_state
+      - platform: state
         entity_id: sensor.heat_pump_optimizer_cost_power_headroom
-        above: 5
-      - platform: numeric_state
-        entity_id: sensor.heat_pump_optimizer_cost_power_headroom
-        below: 2
     action:
       - choose:
           - conditions:
-              - condition: numeric_state
-                entity_id: sensor.heat_pump_optimizer_cost_power_headroom
-                above: 2
+              - >-
+                {{ is_state('switch.ev_charger', 'on')
+                and is_number(trigger.to_state.state)
+                and (trigger.to_state.state | float < 2
+                or trigger.to_state.attributes.get('baseline_source') != 'house meter') }}
+            sequence:
+              - service: switch.turn_off
+                target:
+                  entity_id: switch.ev_charger
+          - conditions:
+              - >-
+                {% set old = trigger.from_state %}{% set new = trigger.to_state %}
+                {{ is_state('switch.ev_charger', 'off')
+                and new.attributes.get('baseline_source') == 'house meter'
+                and is_number(new.state) and new.state | float > 9.4
+                and not (old is not none and is_number(old.state)
+                and old.attributes.get('baseline_source') == 'house meter'
+                and old.state | float > 9.4) }}
             sequence:
               - service: switch.turn_on
                 target:
                   entity_id: switch.ev_charger
-        default:
-          - service: switch.turn_off
-            target:
-              entity_id: switch.ev_charger
 ```
 
 A charger with a dynamic current limit can instead follow the number directly,
@@ -66,32 +78,35 @@ current electricity price (spot plus any configured DSO transfer fee,
 quarter-hourly or hourly) in your currency per kWh. `set_mode` accepts `auto`, `comfort`,
 `economy`, `boost` and `off`: economy lets the plan ride out expensive hours up
 to 1.5 °C below the comfort floor (never below 15 °C), and `auto` hands full
-optimization back. Swap the thresholds for your market's prices:
+optimization back. The sensor's `day_rank` attribute says where the current
+price stands among today's published prices (0 for the day's cheapest, up to 1,
+equal prices counting half), which needs no threshold in your currency:
 
 ```yaml
 automation:
   - alias: Economy mode through the evening price peak
     trigger:
-      - platform: numeric_state
+      - platform: state
         entity_id: sensor.heat_pump_optimizer_cost_current_electricity_price
-        above: 0.40
-        id: price_high
-      - platform: numeric_state
-        entity_id: sensor.heat_pump_optimizer_cost_current_electricity_price
-        below: 0.25
-        id: price_back_down
     action:
+      - variables:
+          now_rank: "{{ trigger.to_state.attributes.get('day_rank') }}"
+          was_rank: >-
+            {{ trigger.from_state.attributes.get('day_rank') if trigger.from_state
+            else none }}
       - choose:
           - conditions:
-              - condition: trigger
-                id: price_high
+              - >-
+                {{ now_rank is not none and now_rank >= 0.75
+                and (was_rank is none or was_rank < 0.75) }}
             sequence:
               - service: heatpump_optimizer.set_mode
                 data:
                   mode: economy
           - conditions:
-              - condition: trigger
-                id: price_back_down
+              - >-
+                {{ now_rank is not none and now_rank <= 0.65
+                and (was_rank is none or was_rank > 0.65) }}
             sequence:
               - service: heatpump_optimizer.set_mode
                 data:
@@ -107,11 +122,12 @@ loaded entry fails with a validation error rather than doing nothing (see
 ## Automation example: know when a manual plan is pinned
 
 While an `apply_manual_plan` override is active, the plan sensors carry a
-`manual_override` attribute with the expiry time; the attribute is null
-otherwise. This fires a notification when one appears, and again only when
-another override replaces it. The attribute also changes at every solve that
-releases a slot, so the second condition compares the expiry time rather than
-the whole attribute:
+`manual_override` attribute with when it was applied (`created_at`) and when it
+ends (`expires_at`); the attribute is null otherwise. This fires a notification
+when one appears, and again when another override replaces it. Switching the
+optimizer off and back on also announces the same override again. A solve that
+releases a slot changes the attribute too, and a reload makes the sensor
+unavailable for a moment, so the condition compares the override's own identity:
 
 ```yaml
 automation:
@@ -123,17 +139,24 @@ automation:
     condition:
       - "{{ trigger.to_state.attributes.get('manual_override') is not none }}"
       - >-
-        {{ trigger.from_state is none
-        or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')
-        != trigger.to_state.attributes.manual_override.expires_at }}
+        {% set new = trigger.to_state.attributes.manual_override %}
+        {% set old = trigger.from_state %}
+        {% if old is none %}{{ true }}
+        {% elif old.state in ['unavailable', 'unknown'] %}{{
+        as_timestamp(new.get('created_at'), 0) > as_timestamp(old.last_changed) }}
+        {% else %}{% set was = old.attributes.get('manual_override') or {} %}{{
+        [was.get('created_at'), was.get('expires_at')]
+        != [new.get('created_at'), new.get('expires_at')] }}{% endif %}
     action:
       - service: notify.persistent_notification
         data:
           title: Manual plan active
           message: >-
-            Heating slots are pinned until
-            {{ state_attr('sensor.heat_pump_optimizer_plan_space_heating',
-            'manual_override').expires_at }}.
+            {% set plan = trigger.to_state.attributes.manual_override %}
+            {%- if plan.space_slots is not none and plan.dhw_slots is not none
+            %}Heating and hot water{% elif plan.dhw_slots is not none %}Hot
+            water{% else %}Heating{% endif %} slots are pinned until {{
+            as_timestamp(plan.expires_at) | timestamp_custom('%H:%M') }}.
 ```
 
 The pins constrain timing only — safety still releases any slot the tank
@@ -178,6 +201,8 @@ automation:
 
 The blueprint below turns all five into messages for one notify target.
 
+Import a blueprint again to take up its current version.
+
 ## Blueprints
 
 The three examples above, and the events, are also shipped as importable Home Assistant blueprints,
@@ -185,8 +210,8 @@ taking the sensor and thresholds as inputs instead of the
 hard-coded entity ids. Import them from Settings → Automations & Scenes →
 Blueprints → Import Blueprint:
 
-- [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above.
-- [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above.
+- [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above; set the charger's power (not set counts as 11 kW, and a notification asks for it when that holds the charger back).
+- [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above, with optional fixed prices instead of the day's level.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
-- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).
+- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through and that hold the monthly receipt until they end. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).
 - [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — one phone notification on a day the plan expects firewood to be cheaper than the heat pump. It names the cheaper windows (`cheaper_windows` on the Wood Cheaper Than Heat Pump sensor) and when to light the furnace (`lighting_start` to `lighting_end`, opened by the lead time on **Heating system and heat storage**). An optional follow-up fires when a replan adds a new non-overlapping window that is not yet open; a moved or split window sends nothing. No follow-up is sent after a configurable cutoff, 21:00 by default. Silent on a day with none.

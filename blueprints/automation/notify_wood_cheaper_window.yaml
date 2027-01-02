@@ -21,7 +21,7 @@ blueprint:
         The optimizer's wood comparison sensor. It is disabled by default;
         enable it under the integration's entities once the wood furnace is
         set up. Entity ids are fixed at `binary_sensor.heat_pump_optimizer_*`
-        regardless of the entry name.
+        on a first entry (a second entry's ids end in `_2`, unless renamed).
       default: binary_sensor.heat_pump_optimizer_wood_cheaper
       selector:
         entity:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:DayPrices.price_now CMP_BOUND 2b164bc0",
+  "old": "        cheapest = current <= float(day.min()) + 1e-9",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`). The two part only when the current price is exactly the day's cheapest plus 1e-9; current and the day's values are the same spot-plus-fee sums, so the cheapest price is below that bound under either comparison and no published price lies on it (R13-BLUEPRINTS).",
+  "verdict": "equivalent"
+}

@@ -360,6 +360,7 @@
   "predicted_cost": null,
   "predicted_savings": null,
   "predictive_info": {},
+  "price_day_rank": 0.0,
   "price_known_steps": 96,
   "price_prior": {
    "weekday_days": 0,
@@ -1290,7 +1291,9 @@
    "native_value": null
   },
   "current_price": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "day_rank": 0.0
+   },
    "native_value": 0.6
   },
   "current_setpoint": {

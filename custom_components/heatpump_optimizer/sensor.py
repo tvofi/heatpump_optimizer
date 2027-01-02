@@ -560,6 +560,10 @@ class CurrentPriceSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         super().__init__(coordinator, entry, "current_price", "cost_current_electricity_price")
         self._attr_native_unit_of_measurement = f"{coordinator.currency}/kWh"
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"day_rank": self._data().get("price_day_rank")}
+
 
 class CurrentSetpointSensor(HeatPumpOptimizerSensorBase):
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -575,9 +579,7 @@ class CurrentSetpointSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.coordinator.data:
-            return zone_setpoint_attributes(_mapping(self._data().get("current_action")))
-        return {}
+        return zone_setpoint_attributes(_mapping(self._data().get("current_action")))
 
 
 class CurrentPowerSensor(HeatPumpOptimizerSensorBase):
@@ -590,9 +592,7 @@ class CurrentPowerSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> float | None:
-        if self.coordinator.data:
-            return commanded_power_kw(self._data().get("current_action"))
-        return None
+        return commanded_power_kw(self._data().get("current_action"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

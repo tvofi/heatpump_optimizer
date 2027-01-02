@@ -31,7 +31,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, TypedDict
 
 import aiohttp
 import numpy as np
@@ -43,7 +43,7 @@ from .const import (
 )
 from .const import finite_float
 from .currency import declared_currency, money_scale
-from .drift import comparable_ts, utc_instant
+from .drift import comparable_ts, utc_instant, utc_step_starts
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
 from .log_latch import log_held
@@ -184,6 +184,46 @@ def _profile_index(when: datetime) -> int:
     return PROFILE_WEEKEND if when.weekday() >= 5 else PROFILE_WEEKDAY
 
 
+class DayPrices:
+    """The day's all-in prices, held for one price list, date and fee."""
+
+    _day: tuple[list[dict[str, Any]], date, float, np.ndarray] | None = None
+
+    def price_now(
+        self, current: float | None, entries: list[dict[str, Any]], now: datetime,
+        fee_at: Any, local_fn: Any = None,
+    ) -> PriceNow:
+        """``current``, and where it sits among today's published all-in prices.
+
+        The share of the day's quarter-hours that are cheaper, plus half the
+        share that cost the same; the day's cheapest reads 0, so one long
+        cheap stretch is cheap and a flat day is never dear. ``fee_at`` gives
+        the fee ``current`` was built with. ``None`` without a current price
+        or a published price from local midnight on. The day is held for one
+        price list, date and fee: the cycle asks several times.
+        """
+        if current is None:
+            return {"current_price": None, "price_day_rank": None}
+        today, fee_now = now.date(), fee_at(now) or 0.0
+        held = self._day
+        if held is None or held[0] is not entries or held[1:3] != (today, fee_now):
+            midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            steps = [
+                at for at in utc_step_starts(midnight, 100, timedelta(minutes=15), 0)
+                if at.date() == today
+            ]
+            known = known_prices_for(entries, steps, local_fn)
+            day = np.array([spot + (fee_at(at) or 0.0) for spot, at in zip(known, steps)])
+            held = self._day = (entries, today, fee_now, day)
+        day = held[3]
+        if not day.size:
+            return {"current_price": current, "price_day_rank": None}
+        same = np.isclose(day, current, rtol=0.0, atol=1e-9)
+        cheapest = current <= float(day.min()) + 1e-9
+        rank = 0.0 if cheapest else float(np.mean((day < current) & ~same) + np.mean(same) / 2.0)
+        return {"current_price": current, "price_day_rank": rank}
+
+
 @dataclass
 class PriceShapeModel:
     """Normalised mean price by hour of day, split weekday/weekend.
@@ -214,6 +254,8 @@ class PriceShapeModel:
     residual_var: list[list[float]] = field(
         default_factory=lambda: [[0.0] * HOURS_PER_DAY for _ in range(2)]
     )
+    #: Today's published prices, for where the current one stands among them.
+    today: DayPrices = field(default_factory=lambda: DayPrices(), repr=False, compare=False)
 
     # -- learning -----------------------------------------------------------
 
@@ -836,6 +878,11 @@ def known_prices_for(
             break
         known.append(rows[idx][1])
     return known
+
+
+class PriceNow(TypedDict):
+    current_price: float | None
+    price_day_rank: float | None
 
 
 def covers_now(

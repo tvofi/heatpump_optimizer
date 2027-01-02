@@ -14002,6 +14002,144 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("R13-BLUEPRINTS: where the current price stands in the day")
+from heatpump_optimizer.price_model import DayPrices  # noqa: E402
+
+def _r13b_rank(current, rows, now, fee_at):
+    return DayPrices().price_now(current, rows, now, fee_at)["price_day_rank"]
+
+
+# -- the price the day is at ------------------------------------------------
+_r13b_midnight = datetime(2026, 1, 15, tzinfo=timezone.utc)
+_r13b_rows = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0 if h < 12 else 2.0}
+    for h in range(48)
+]
+_r13b_no_fee = lambda at: 0.0
+_r13b_noon = _r13b_midnight + timedelta(hours=13)
+_r13b_ranks = (
+    _r13b_rank(1.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(2.0, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(0.5, _r13b_rows[:1] * 24, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(None, _r13b_rows, _r13b_noon, _r13b_no_fee),
+    _r13b_rank(1.0, [], _r13b_noon, _r13b_no_fee),
+)
+R.check(
+    "the day rank reads the cheapest price as 0 and the dear half of a two-level day as 0.75",
+    _r13b_ranks[:2] == (0.0, 0.75), repr(_r13b_ranks),
+)
+R.check(
+    "the day rank is None without a current price or a published day",
+    _r13b_ranks[3:] == (None, None), repr(_r13b_ranks),
+)
+R.check(
+    "the day rank adds the fee the current price was built with",
+    _r13b_rank(3.0, _r13b_rows, _r13b_noon, lambda at: 1.0) == 0.75,
+    "fee not applied",
+)
+_r13b_held = DayPrices()
+_r13b_moved = tuple(
+    _r13b_held.price_now(2.0, rows, _r13b_noon, _r13b_no_fee)["price_day_rank"]
+    for rows in (_r13b_rows, _r13b_rows, [{"starts_at": r["starts_at"], "total": 2.0} for r in _r13b_rows])
+)
+R.check(
+    "the day rank is held for one price list and read again from a new one",
+    _r13b_moved == (0.75, 0.75, 0.0), repr(_r13b_moved),
+)
+_r13b_short = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 2.0 if 17 <= h < 21 else 1.0}
+    for h in range(24)
+]
+R.check(
+    "a four-hour peak is dear and the twenty cheap hours are cheap, so the day returns",
+    (_r13b_rank(2.0, _r13b_short, _r13b_noon, _r13b_no_fee) >= 0.75
+     and _r13b_rank(1.0, _r13b_short, _r13b_noon, _r13b_no_fee) == 0.0),
+    "a long cheap stretch does not read cheap",
+)
+_r13b_flat = [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows]
+_r13b_tou = lambda at: 0.6 if 6 <= at.hour < 22 else 0.2
+R.check(
+    "the day rank adds each step's own fee: a dear daytime fee makes noon dear on a flat spot day",
+    abs(_r13b_rank(1.6, _r13b_flat, _r13b_noon, _r13b_tou) - 2.0 / 3.0) < 1e-9,
+    repr(_r13b_rank(1.6, _r13b_flat, _r13b_noon, _r13b_tou)),
+)
+_r13b_two_days = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(),
+     "total": (1.0 if h < 12 else 2.0) * (1 if h < 24 else 2)}
+    for h in range(48)
+]
+_r13b_night = DayPrices()
+_r13b_over = tuple(
+    _r13b_night.price_now(2.0, _r13b_two_days, _r13b_midnight + timedelta(days=d, hours=13), _r13b_no_fee)["price_day_rank"]
+    for d in (0, 1)
+)
+R.check(
+    "the day rank is read again over midnight on the same price list",
+    _r13b_over == (0.75, 0.0), repr(_r13b_over),
+)
+R.check(
+    "the day rank of a flat day is 0",
+    _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
+               _r13b_noon, _r13b_no_fee) == 0.0,
+    "not 0",
+)
+
+# Quarter-hour prices on the day the clocks go back: 25 hours, 100 quarters,
+# each dearer than the one before, so quarter i reads (i + 0.5) / 100.
+_r13b_zone = _RmtZI("Europe/Stockholm")
+_r13b_back = datetime(2026, 10, 24, 22, 0, tzinfo=timezone.utc)
+_r13b_quarters = [
+    {"starts_at": (_r13b_back + timedelta(minutes=15 * i)).astimezone(_r13b_zone).isoformat(),
+     "total": 1.0 + i / 100.0}
+    for i in range(100)
+]
+_r13b_read = [
+    _r13b_rank(1.0 + i / 100.0, _r13b_quarters,
+               datetime(2026, 10, 25, 12, 0, tzinfo=_r13b_zone), _r13b_no_fee)
+    for i in range(100)
+]
+_r13b_wrong = [
+    (i, got) for i, got in enumerate(_r13b_read)
+    if abs(got - ((i + 0.5) / 100.0 if i else 0.0)) > 1e-9
+]
+R.check(
+    "the day rank counts all 100 quarter-hour prices of the 25-hour day",
+    not _r13b_wrong, f"{len(_r13b_wrong)}/100 wrong: {_r13b_wrong[:4]}",
+)
+
+# The sensor of a coordinator whose grid fee differs by the hour, on a flat
+# spot day: 16 hours carry the fee, so one of them reads 8/24 + 16/24/2.
+from heatpump_optimizer import sensor as _r13b_sensor  # noqa: E402
+
+_r13b_entry = _DsFakeEntry(data={
+    _rmt_const.CONF_GRID_FEE_MODE: _rmt_gf.MODE_RULES,
+    _rmt_const.CONF_GRID_FEE_RULES: "06:00-22:00 = 0.6",
+    _rmt_const.CONF_GRID_FEE_FIXED: 0.0,
+})
+_r13b_coord = Coord(FakeHass(), _r13b_entry)
+_r13b_coord._prices = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0}
+    for h in range(48)
+]
+
+
+def _r13b_sensed(hour):
+    _sa_dt.freeze(_r13b_midnight + timedelta(hours=hour))
+    try:
+        _r13b_coord.data = _r13b_coord._grid_view()
+    finally:
+        _sa_dt.freeze(None)
+    return _r13b_sensor.CurrentPriceSensor(
+        _r13b_coord, _r13b_entry).extra_state_attributes["day_rank"]
+
+
+_r13b_seen = (_r13b_sensed(13), _r13b_sensed(3))
+R.check(
+    "the price sensor's day_rank carries the coordinator's grid fee hour by hour",
+    _r13b_seen[1] == 0.0 and _r13b_seen[0] is not None and abs(_r13b_seen[0] - 2.0 / 3.0) < 1e-9,
+    repr(_r13b_seen),
+)
+
 R.section("#5184: what a krona is worth in each currency, and the what-if on the plan's own level")
 from heatpump_optimizer import currency as _cl_cur, whatif as _cl_whatif  # noqa: E402
 _cl_levels = {code: _cl_cur.price_level(code) for code in ("SEK", "eur", "NOK", "JPY", "TWD", "XXX", "", None)}

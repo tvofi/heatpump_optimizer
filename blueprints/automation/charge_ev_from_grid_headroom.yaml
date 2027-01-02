@@ -2,12 +2,22 @@ blueprint:
   name: Heat Pump Optimizer - charge an EV from grid headroom
   description: >-
     Start a simple EV charger whenever the optimizer's Cost Power Headroom
-    sensor opens up enough room on the grid, and stop it again when the
-    headroom shrinks. The sensor is min(main fuse, capacity threshold)
-    minus the current house draw, clamped at zero, in kW. The sensor is
-    disabled by default: enable it on the integration's device page. It
-    stays unavailable while nothing bounds the house: set a main fuse size
-    in the options, or enable a capacity tariff, and it reports.
+    sensor opens up enough room on the grid for it, and stop it again when
+    the headroom shrinks. The sensor is min(main fuse, capacity threshold)
+    minus the current house draw, clamped at zero, in kW. This needs a
+    whole-house power meter set in the options: without one the sensor sees
+    only the heat pump, so the charger is switched off and never started.
+    The sensor is disabled by default: enable it on the integration's device
+    page. It stays unavailable while nothing bounds the house: set a main
+    fuse size in the options, or enable a capacity tariff (with only a
+    tariff, it reports in the months the tariff bills). Import this again if
+    you already use it, and set the charger's power: until you do it counts
+    as 11 kW, so a smaller charger on a small fuse waits for more room than
+    it needs, or never starts. A notification says so when that is why the
+    charger is not started. The charger is started as the room opens: if it
+    is already open when the automation is saved, switch it on once. Use one
+    charger per headroom sensor: two chargers on one sensor start together and
+    can take more than the room.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml
@@ -16,17 +26,34 @@ blueprint:
       name: Cost Power Headroom sensor
       description: >-
         The optimizer's Cost Power Headroom sensor, in kW. Entity ids are
-        fixed at `sensor.heat_pump_optimizer_*` regardless of the entry name.
+        fixed at `sensor.heat_pump_optimizer_*` on a first entry (a second
+        entry's ids end in `_2`, unless renamed).
       default: sensor.heat_pump_optimizer_cost_power_headroom
       selector:
         entity:
           filter:
             integration: heatpump_optimizer
             domain: sensor
+    charger_power_kw:
+      name: Charger power
+      description: >-
+        The power the charger draws while it charges, in kW: the highest it
+        is set to. A running charger takes this out of the headroom, so it is
+        only started once the headroom is above this plus the stop threshold;
+        too low and it switches on and off all day. 0 means not set, which
+        counts as 11; a charger of 22 kW must be set too.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 63
+          step: 0.1
+          unit_of_measurement: kW
     start_above_kw:
       name: Start charging above
       description: >-
-        Start the charger when headroom rises above this many kW.
+        Start the charger when headroom rises above this many kW, or above
+        the charger power plus the stop threshold where that is higher.
       default: 5
       selector:
         number:
@@ -37,8 +64,7 @@ blueprint:
     stop_below_kw:
       name: Stop charging below
       description: >-
-        Stop the charger when headroom falls below this many kW. Keep it
-        below the start threshold so the two do not fight.
+        Stop the charger when headroom falls below this many kW.
       default: 2
       selector:
         number:
@@ -52,24 +78,70 @@ blueprint:
       selector:
         entity:
           domain: switch
+mode: queued
+max_exceeded: silent
 trigger:
-  - platform: numeric_state
+  # Every reading, and every change of what it was read from.
+  - platform: state
     entity_id: !input headroom_sensor
-    above: !input start_above_kw
-  - platform: numeric_state
-    entity_id: !input headroom_sensor
-    below: !input stop_below_kw
+variables:
+  charger_power_kw: !input charger_power_kw
+  start_above_kw: !input start_above_kw
+  stop_below_kw: !input stop_below_kw
+  charger_switch: !input charger_switch
 action:
+  - variables:
+      start_at: >-
+        {{ [start_above_kw,
+        (charger_power_kw if charger_power_kw > 0 else 11) + stop_below_kw] | max }}
+      power_notice_id: "heatpump_optimizer_charger_power_{{ charger_switch }}"
   - choose:
+      # Stop on what is true now, whenever it became so.
       - conditions:
-          - condition: numeric_state
-            entity_id: !input headroom_sensor
-            above: !input stop_below_kw
+          - >-
+            {{ is_state(charger_switch, 'on')
+            and is_number(trigger.to_state.state)
+            and (trigger.to_state.state | float < stop_below_kw
+            or trigger.to_state.attributes.get('baseline_source') != 'house meter') }}
+        sequence:
+          - service: switch.turn_off
+            target:
+              entity_id: !input charger_switch
+      # Start as the room opens, so a charger you switched off stays off.
+      - conditions:
+          - >-
+            {% set old = trigger.from_state %}{% set new = trigger.to_state %}
+            {{ is_state(charger_switch, 'off')
+            and new.attributes.get('baseline_source') == 'house meter'
+            and is_number(new.state) and new.state | float > start_at
+            and not (old is not none and is_number(old.state)
+            and old.attributes.get('baseline_source') == 'house meter'
+            and old.state | float > start_at) }}
         sequence:
           - service: switch.turn_on
             target:
               entity_id: !input charger_switch
-    default:
-      - service: switch.turn_off
-        target:
-          entity_id: !input charger_switch
+  # A power that is not set, and is why the charger is not started, is said.
+  - choose:
+      - conditions:
+          - "{{ charger_power_kw > 0 }}"
+        sequence:
+          - service: persistent_notification.dismiss
+            data:
+              notification_id: "{{ power_notice_id }}"
+      - conditions:
+          - >-
+            {% set new = trigger.to_state %}
+            {{ is_state(charger_switch, 'off')
+            and new.attributes.get('baseline_source') == 'house meter'
+            and is_number(new.state) and new.state | float > start_above_kw
+            and new.state | float < start_at }}
+        sequence:
+          - service: persistent_notification.create
+            data:
+              notification_id: "{{ power_notice_id }}"
+              title: Set the charger's power
+              message: >-
+                The charger's power needs to be set in the automation that
+                starts {{ charger_switch }}. Until then it counts as 11 kW, and
+                the car may not be charged.

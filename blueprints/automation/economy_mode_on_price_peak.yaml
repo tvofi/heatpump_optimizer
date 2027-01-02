@@ -2,12 +2,13 @@ blueprint:
   name: Heat Pump Optimizer - economy mode through the evening price peak
   description: >-
     Switch the optimizer's operating mode when the current electricity
-    price crosses your expensive threshold, and switch it back when the
-    price falls again. Economy lets the plan ride out expensive hours up
+    price is expensive for the day, and switch it back when it is cheap
+    again: by default where the price stands among today's published prices,
+    or fixed prices you set. Import this again if you already use it. At Home Assistant's start it sets the mode for the price at that moment, over one you set by hand. Economy lets the plan ride out expensive hours up
     to 1.5 °C below the comfort floor (never below 15 °C); auto hands full
     optimization back. set_mode acts on every loaded entry at once and
     requests a fresh solve immediately, so the new mode shows up in the
-    plan straight away. Swap the thresholds for your market's prices.
+    plan straight away.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml
@@ -28,27 +29,57 @@ blueprint:
             integration: heatpump_optimizer
             domain: sensor
     price_high:
-      name: Expensive above
+      name: Expensive above (fixed price)
       description: >-
-        Switch to the expensive-hours mode when the price rises above
-        this, in your currency per kWh.
-      default: 0.4
+        A fixed price, in your currency per kWh, above which the hour is
+        expensive. Leave at 0 to use the day's level below instead.
+      default: 0
       selector:
         number:
           min: 0
-          max: 10
+          max: 50000
           step: 0.01
+          mode: box
     price_back_down:
-      name: Cheap again below
+      name: Cheap again below (fixed price)
       description: >-
-        Return to the normal mode when the price falls below this. Keep it
-        below the expensive threshold so the two do not fight.
-      default: 0.25
+        A fixed price below which the normal mode returns. Keep it below the
+        expensive price so the two do not fight. Leave at 0 to use the day's
+        level below instead.
+      default: 0
       selector:
         number:
           min: 0
-          max: 10
+          max: 50000
           step: 0.01
+          mode: box
+    day_high_share:
+      name: Expensive from this share of the day
+      description: >-
+        Used while the fixed expensive price is 0. Expensive once the price
+        is at least as high as this share of today's prices; equal prices
+        count half, and the day's cheapest counts as 0, so a flat day is never
+        expensive and every day returns to normal.
+      default: 75
+      selector:
+        number:
+          min: 51
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+    day_low_share:
+      name: Cheap again up to this share of the day
+      description: >-
+        Used while the fixed cheap price is 0. The normal mode returns once
+        the price is no higher than this share of today's prices. Keep it
+        below the share above.
+      default: 65
+      selector:
+        number:
+          min: 0
+          max: 99
+          step: 1
+          unit_of_measurement: "%"
     expensive_mode:
       name: Mode while expensive
       description: >-
@@ -77,27 +108,60 @@ blueprint:
             - boost
             - "off"
 trigger:
-  - platform: numeric_state
+  # Every reading, and every change of the price's place in the day.
+  - platform: state
     entity_id: !input price_sensor
-    above: !input price_high
-    id: price_high
-  - platform: numeric_state
-    entity_id: !input price_sensor
-    below: !input price_back_down
-    id: price_back_down
+  # The sensor may have its value before this automation listens.
+  - platform: homeassistant
+    event: start
+mode: queued
+max_exceeded: silent
+variables:
+  price_sensor: !input price_sensor
+  price_high: !input price_high
+  price_back_down: !input price_back_down
+  day_high_share: !input day_high_share
+  day_low_share: !input day_low_share
+  expensive_mode: !input expensive_mode
+  normal_mode: !input normal_mode
 action:
+  # A side is acted on as the price enters it, and at the first reading after
+  # a start, so a restart while the price falls still returns to normal.
+  - variables:
+      dear_now: >-
+        {% set s = trigger.to_state if trigger.platform == 'state' else states[price_sensor] %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float > price_high if price_high > 0
+        else rank is not none and rank * 100 >= day_high_share) }}
+      dear_before: >-
+        {% set s = trigger.from_state if trigger.platform == 'state' else none %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float > price_high if price_high > 0
+        else rank is not none and rank * 100 >= day_high_share) }}
+      cheap_now: >-
+        {% set s = trigger.to_state if trigger.platform == 'state' else states[price_sensor] %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float < price_back_down if price_back_down > 0
+        else rank is not none and rank * 100 <= day_low_share) }}
+      cheap_before: >-
+        {% set s = trigger.from_state if trigger.platform == 'state' else none %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {{ s is not none and is_number(s.state)
+        and (s.state | float < price_back_down if price_back_down > 0
+        else rank is not none and rank * 100 <= day_low_share) }}
   - choose:
       - conditions:
-          - condition: trigger
-            id: price_high
+          - "{{ dear_now and not dear_before }}"
         sequence:
           - service: heatpump_optimizer.set_mode
             data:
-              mode: !input expensive_mode
+              mode: "{{ expensive_mode }}"
       - conditions:
-          - condition: trigger
-            id: price_back_down
+          - "{{ cheap_now and not cheap_before }}"
         sequence:
           - service: heatpump_optimizer.set_mode
             data:
-              mode: !input normal_mode
+              mode: "{{ normal_mode }}"

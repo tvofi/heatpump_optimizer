@@ -85,6 +85,12 @@ coord_pv_forecast_sensor  # the added waiting_for leaves; no plan, so no plan's 
 coord_two_zone  # the added waiting_for leaves; no plan, so no plan's facts
 valve_storage_flat_prices  # space_reasons: cheap_price -> later_floor or scheduled
 config_flow  # the assistant pages and their two menu entries are removed
+coord_all_features  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_dhw  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_grid_fee  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_minimal  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_pv_forecast_sensor  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
+coord_two_zone  # R13-BLUEPRINTS: the payload and the current-price sensor gain day_rank (two new leaves, no number moves)
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
