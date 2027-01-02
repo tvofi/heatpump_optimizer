@@ -258,18 +258,18 @@ const STRINGS = {
     "health.model_estimate": "Still the settings' estimate: no samples yet.",
     "health.model_default": "Still the settings' rate: no samples yet.",
     "health.model_learning": "Learning: {n} of about {need} samples.",
-    "health.model_faster": "{what} loses heat {pct} % faster than the settings estimated.",
-    "health.model_slower": "{what} loses heat {pct} % slower than the settings estimated.",
+    "health.model_faster": "{what} loses heat {pct} faster than the settings estimated.",
+    "health.model_slower": "{what} loses heat {pct} slower than the settings estimated.",
     "health.model_as_set": "{what} loses heat as the settings estimated.",
     "health.model_w_per_k": "{v} W/K",
     "health.model_window": "Window scale {v}",
-    "health.model_share": "{v} % of the house-wide estimate",
+    "health.model_share": "{v} of the house-wide estimate",
     "health.model_per_hour": "{v} °C per hour",
     "health.model_cop_normal": "Normal (COP scale {v})",
     "health.model_cop_low": "Below its own history",
     "health.model_cop_fine": "No sign of degradation.",
     "health.model_cop_alarm": "It delivers less heat per kWh than it used to; check filters, defrost and flow.",
-    "health.model_gains_peak": "People, cooking and appliances add up to {kw} kW around {hh}:00.",
+    "health.model_gains_peak": "People, cooking and appliances add up to {kw} kW around {time}.",
     "health.support_title": "Something looks wrong?",
     "health.support_detail":
       "Download diagnostics saves a file for a bug report: " +
@@ -293,12 +293,12 @@ const STRINGS = {
     "health.learner_frozen_any": "Paused while a boost runs.",
     "health.learner_frozen_other": "Paused until its inputs are usable again.",
     "health.learner_waiting_any": "Waiting for conditions it can learn in.",
-    "health.learner_counting": "Learning: {pct} % of the samples it needs.",
+    "health.learner_counting": "Learning: {pct} of the samples it needs.",
     "health.learner_eta": "About {d} days until enough samples.",
-    "health.learner_settling": "Settling on its value: {pct} %.",
+    "health.learner_settling": "Settling on its value: {pct}.",
     "health.learner_settling_any": "Settling on its value.",
     "health.metric_zone": "One zone of the house: how its own heat loss is learned next to the settings, and whether its heating can be told apart from the other zones'. The figure is how much of the time its rooms call for heat.",
-    "health.zone_calls": "Calls {v} %",
+    "health.zone_calls": "Calls {v}",
     "health.zone_first": "Its heat loss is learned as the house's.",
     "health.zone_modelled": "No thermometer reads here: the temperature is the model's.",
     "health.zone_another": "another zone",
@@ -334,7 +334,7 @@ const STRINGS = {
     "health.cop_reason_duty_floor": "The heat pump ran too little in the interval to judge.",
     "health.cop_reason_frost_band": "Skipped in the frost band, where defrosting distorts the reading.",
     "health.cop_reason_draw_distorted": "The power draw was distorted by something else in the interval.",
-    "health.cop_reason_tracking_gate": "The pump's power draw against the plan moved more than 30 % away from its recent average in the interval.",
+    "health.cop_reason_tracking_gate": "The pump's power draw against the plan moved more than 30% away from its recent average in the interval.",
     "health.cop_reason_draw_off_ask": "The power draw departed from what the plan asked for.",
     "health.cop_reason_blended_duty": "Space heating and hot water shared the interval, so neither can be judged.",
     "health.cop_reason_modelled_cop": "The model's own efficiency for the interval was unusable (0.1 or lower), so there was nothing to compare against.",
@@ -347,7 +347,7 @@ const STRINGS = {
     "health.cop_reason_span_too_long": "The meter span ran too long to use.",
     "health.metric_heat_loss": "How fast the house loses heat, in watts per degree of difference between inside and outside. Higher is a leakier house; with no samples it is the settings' estimate.",
     "health.metric_solar": "How much of the sun's heat the windows let in, against the settings. Above 1 lets in more; with no samples it is the settings' value.",
-    "health.metric_lower": "The lower floor's heat loss as a share of the house-wide estimate for it: the settings' value with the whole house's learned correction. Above 100 % loses more; with no samples it is 100 %.",
+    "health.metric_lower": "The lower floor's heat loss as a share of the house-wide estimate for it: the settings' value with the whole house's learned correction. Above 100% loses more; with no samples it is 100%.",
     "health.metric_tank": "How fast the hot-water tank cools when the pump is off, in °C per hour. Lower is better insulated; with no samples it is the rate set in the settings.",
     "health.metric_cop": "Whether the heat pump still delivers as much heat per kWh as it used to. A dash means it is not yet watched.",
     "health.metric_gains": "Heat from people, cooking and appliances by hour of day, in kW, which the plan counts as free heating. Higher bars are more free heat; with no samples the plan counts the flat internal-gains setting.",
@@ -411,7 +411,7 @@ const STRINGS = {
     // The drift alarm's restart points (R9-DIAG-2S, #1936).
     "advisor.refit_title": "Restart the heat-loss model at {to} (now {from})",
     "advisor.refit_detail":
-      "Refitted from {days} settled days ({pairs} intervals) since the last boost or restore; about ±{band} % uncertain. Nothing changes until you accept.",
+      "Refitted from {days} settled days ({pairs} intervals) since the last boost or restore; about ±{band} uncertain. Nothing changes until you accept.",
     "advisor.refit_wait_title": "Heat-loss refit pending",
     "advisor.refit_wait_detail":
       "Predictions are drifting. A refit needs {need} settled days of evidence; {days} so far.",
@@ -458,7 +458,7 @@ const STRINGS = {
     "savings.unavailable": "The monthly savings sensor is unavailable.",
     "savings.col_scenario_savings": "Scenario savings",
     "savings.toggle_scenario": "Show scenario",
-    "savings.scenario_estimated": "partial ({pct}%)",
+    "savings.scenario_estimated": "partial ({pct})",
     "savings.scenario_other_basis": "other scenario",
     "savings.scenario_counterfactual_note": "Scenario figures are hypothetical and counterfactual comparisons against {label}.",
     "savings.scenario_external_attribution": "Source: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
@@ -478,8 +478,8 @@ const STRINGS = {
     "receipt.line_wear": "Compressor wear",
     "receipt.total": "Total",
     "receipt.not_priced": "not priced",
-    "receipt.peak": "peak {kw} kW",
-    "receipt.starts": "{n} starts",
+    "receipt.peak": "peak {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starts",
     "receipt.covers": "Covers {lines}. The savings figure compares only the spot price and the per-kWh grid fee. kWh your solar surplus covered count at the export compensation.",
     "receipt.by_reason": "Where the money went",
     "replay.title": "Yesterday: the plan against reality",
@@ -592,7 +592,7 @@ const STRINGS = {
 
     // chart / plan annotations
     "plan.now": "now",
-    "plan.now_temp": "{temp} °C",
+    "plan.now_temp": "{temp} {unit}",
     "plan.space_blocked": "No space heating in the pump's current mode: the house trace is the plan's promise, not what the pump is executing.",
     "plan.estimated_prices": "estimated prices",
     "plan.zoom_out": "Zoom out",
@@ -661,7 +661,7 @@ const STRINGS = {
     "why.sub_dearer": "this hour is pricier than the hours the plan uses",
     "why.sub_coasting": "the temperature is above the floor, so the plan is coasting",
     "why.price_rank":
-      "{price} {unit} is among the most expensive {pct} % of the plan " +
+      "{price} {unit} is among the most expensive {pct} of the plan " +
       "(cheapest {min})",
     "why.coast_space": "the house is coasting on heat stored {from}\u2013{to}",
     "why.coast_dhw": "the tank was heated {from}\u2013{to}",
@@ -1109,8 +1109,8 @@ const STRINGS = {
     "score.label_machine": "Heat pump",
     "score.label_operation": "Driving",
     // The percent is a template because the spacing is orthographic:
-    // English sets "(8%)", Swedish "(8 %)".
-    "headline.savings_pct": "({pct}%)",
+    // English sets "(8%)", Swedish "(8%)".
+    "headline.savings_pct": "({pct})",
     // R10-CARD-COLLAPSE: the headline's two folds. The why-now fold reuses
     // its own "whynow.title"; the narrative fold's rows total in one line.
     "fold.narrative_title": "Plan by reason",
@@ -1124,7 +1124,7 @@ const STRINGS = {
     "whynow.dir_run": "pushes toward running",
     "whynow.dir_idle": "pushes toward idle",
     "whynow.dir_neutral": "no effect now",
-    "whynow.weight": "{sign}{w}%",
+    "whynow.weight": "{sign}{w}",
     "whynow.later_floor": "Heating now so {zone} stays above {limit} °C at {when}.",
     "whynow.later_floor_short": "Heating now so {zone} falls less far below {limit} °C at {when}.",
     "whynow.without": "Without this run {zone} would be at {without} °C at {when}, and its minimum is {limit} °C.",
@@ -1419,18 +1419,18 @@ const STRINGS = {
     "health.model_estimate": "Fortfarande inställningarnas uppskattning: inga mätningar än.",
     "health.model_default": "Fortfarande inställningarnas värde: inga mätningar än.",
     "health.model_learning": "Lär sig: {n} av ungefär {need} mätningar.",
-    "health.model_faster": "{what} förlorar värme {pct} % snabbare än inställningarna uppskattade.",
-    "health.model_slower": "{what} förlorar värme {pct} % långsammare än inställningarna uppskattade.",
+    "health.model_faster": "{what} förlorar värme {pct} snabbare än inställningarna uppskattade.",
+    "health.model_slower": "{what} förlorar värme {pct} långsammare än inställningarna uppskattade.",
     "health.model_as_set": "{what} förlorar värme som inställningarna uppskattade.",
     "health.model_w_per_k": "{v} W/K",
     "health.model_window": "Fönsterskala {v}",
-    "health.model_share": "{v} % av husets samlade uppskattning",
+    "health.model_share": "{v} av husets samlade uppskattning",
     "health.model_per_hour": "{v} °C per timme",
     "health.model_cop_normal": "Normal (COP-skala {v})",
     "health.model_cop_low": "Under sin egen historik",
     "health.model_cop_fine": "Inga tecken på försämring.",
     "health.model_cop_alarm": "Den ger mindre värme per kWh än förut; kontrollera filter, avfrostning och flöde.",
-    "health.model_gains_peak": "Människor, matlagning och apparater ger upp till {kw} kW runt {hh}:00.",
+    "health.model_gains_peak": "Människor, matlagning och apparater ger upp till {kw} kW runt {time}.",
     "health.support_title": "Ser något fel ut?",
     "health.support_detail":
       "Ladda ner diagnostik sparar en fil för en felrapport: " +
@@ -1454,12 +1454,12 @@ const STRINGS = {
     "health.learner_frozen_any": "Pausad medan en boost pågår.",
     "health.learner_frozen_other": "Pausad tills dess indata är användbara igen.",
     "health.learner_waiting_any": "Väntar på förhållanden den kan lära sig i.",
-    "health.learner_counting": "Lär sig: {pct} % av mätningarna den behöver.",
+    "health.learner_counting": "Lär sig: {pct} av mätningarna den behöver.",
     "health.learner_eta": "Ungefär {d} dagar till tillräckligt med mätvärden.",
-    "health.learner_settling": "Stabiliserar sitt värde: {pct} %.",
+    "health.learner_settling": "Stabiliserar sitt värde: {pct}.",
     "health.learner_settling_any": "Stabiliserar sitt värde.",
     "health.metric_zone": "En zon i huset: hur dess egen värmeförlust lärs in jämfört med inställningarna, och om dess uppvärmning går att skilja från de andra zonernas. Siffran är hur stor del av tiden dess rum kallar på värme.",
-    "health.zone_calls": "Kallar {v} %",
+    "health.zone_calls": "Kallar {v}",
     "health.zone_first": "Dess värmeförlust lärs in som husets.",
     "health.zone_modelled": "Ingen termometer ger värde här: temperaturen är modellens.",
     "health.zone_another": "en annan zon",
@@ -1568,7 +1568,7 @@ const STRINGS = {
     "advisor.apply_failed": "Kunde inte verkställa: {error}",
     "advisor.refit_title": "Starta om värmeförlustmodellen på {to} (nu {from})",
     "advisor.refit_detail":
-      "Omanpassad från {days} lugna dagar ({pairs} intervall) sedan senaste boost eller återställning; osäkerhet ungefär ±{band} %. Ingenting ändras förrän du godtar.",
+      "Omanpassad från {days} lugna dagar ({pairs} intervall) sedan senaste boost eller återställning; osäkerhet ungefär ±{band}. Ingenting ändras förrän du godtar.",
     "advisor.refit_wait_title": "Omanpassning av värmeförlusten väntar",
     "advisor.refit_wait_detail":
       "Prognoserna driver. En omanpassning kräver {need} lugna dagar med underlag; {days} hittills.",
@@ -1613,7 +1613,7 @@ const STRINGS = {
     "savings.unavailable": "Sensorn för månadsbesparing är otillgänglig.",
     "savings.col_scenario_savings": "Scenariobesparing",
     "savings.toggle_scenario": "Visa scenario",
-    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_estimated": "delvis ({pct})",
     "savings.scenario_other_basis": "annat scenario",
     "savings.scenario_counterfactual_note": "Scenariosiffror är hypotetiska och kontrafaktiska jämförelser mot {label}.",
     "savings.scenario_external_attribution": "Källa: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
@@ -1633,8 +1633,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorslitage",
     "receipt.total": "Totalt",
     "receipt.not_priced": "ej prissatt",
-    "receipt.peak": "topp {kw} kW",
-    "receipt.starts": "{n} starter",
+    "receipt.peak": "topp {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starter",
     "receipt.covers": "Omfattar {lines}. Sparandet jämför bara spotpriset och nätavgiften per kWh. kWh som solöverskottet täckt räknas till exportersättningen.",
     "receipt.by_reason": "Vart pengarna gick",
     "replay.title": "I går: planen mot verkligheten",
@@ -1728,7 +1728,7 @@ const STRINGS = {
       "Visas först när det finns tillräckligt med historik.",
 
     "plan.now": "nu",
-    "plan.now_temp": "{temp} °C",
+    "plan.now_temp": "{temp} {unit}",
     "plan.space_blocked": "Ingen rumsuppvärmning i pumpens nuvarande driftläge: hustemperaturen är planens löfte, inte vad pumpen utför.",
     "plan.estimated_prices": "uppskattade priser",
     "plan.zoom_out": "Zooma ut",
@@ -1790,7 +1790,7 @@ const STRINGS = {
     "why.sub_dearer": "denna timme är dyrare än de timmar planen använder",
     "why.sub_coasting": "temperaturen ligger över golvet, så planen går på sparad värme",
     "why.price_rank":
-      "{price} {unit} hör till de dyraste {pct} % av planen " +
+      "{price} {unit} hör till de dyraste {pct} av planen " +
       "(billigast {min})",
     "why.coast_space": "huset lever på värme som lagrades {from}\u2013{to}",
     "why.coast_dhw": "tanken värmdes {from}\u2013{to}",
@@ -2221,7 +2221,7 @@ const STRINGS = {
     "score.evidence_frozen": "{n} avvisade medan inlärningen var fryst",
     "score.label_machine": "Värmepumpen",
     "score.label_operation": "Körningen",
-    "headline.savings_pct": "({pct} %)",
+    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Planen per skäl",
     "fold.narrative_total": "{kwh} kWh · {cost} totalt",
     "fold.hint": "Klicka för att visa eller dölja detaljerna.",
@@ -2233,7 +2233,7 @@ const STRINGS = {
     "whynow.dir_run": "driver mot drift",
     "whynow.dir_idle": "driver mot vila",
     "whynow.dir_neutral": "ingen påverkan nu",
-    "whynow.weight": "{sign}{w} %",
+    "whynow.weight": "{sign}{w}",
     "whynow.later_floor": "Värmer nu för att {zone} ska hålla sig över {limit} °C kl. {when}.",
     "whynow.later_floor_short": "Värmer nu för att {zone} inte ska falla lika långt under {limit} °C kl. {when}.",
     "whynow.without":
@@ -2528,18 +2528,18 @@ const STRINGS = {
     "health.model_estimate": "Noch die Schätzung aus den Einstellungen: noch keine Messwerte.",
     "health.model_default": "Noch der Wert aus den Einstellungen: noch keine Messwerte.",
     "health.model_learning": "Lernt: {n} von etwa {need} Messwerten.",
-    "health.model_faster": "{what} verliert {pct} % schneller Wärme als in den Einstellungen geschätzt.",
-    "health.model_slower": "{what} verliert {pct} % langsamer Wärme als in den Einstellungen geschätzt.",
+    "health.model_faster": "{what} verliert {pct} schneller Wärme als in den Einstellungen geschätzt.",
+    "health.model_slower": "{what} verliert {pct} langsamer Wärme als in den Einstellungen geschätzt.",
     "health.model_as_set": "{what} verliert Wärme wie in den Einstellungen geschätzt.",
     "health.model_w_per_k": "{v} W/K",
     "health.model_window": "Fensterfaktor {v}",
-    "health.model_share": "{v} % der hausweiten Schätzung",
+    "health.model_share": "{v} der hausweiten Schätzung",
     "health.model_per_hour": "{v} °C pro Stunde",
     "health.model_cop_normal": "Normal (COP-Faktor {v})",
     "health.model_cop_low": "Unter dem eigenen Verlauf",
     "health.model_cop_fine": "Keine Anzeichen von Verschlechterung.",
     "health.model_cop_alarm": "Sie liefert weniger Wärme pro kWh als früher; prüfe Filter, Abtauung und Durchfluss.",
-    "health.model_gains_peak": "Personen, Kochen und Geräte tragen gegen {hh}:00 Uhr zusammen {kw} kW bei.",
+    "health.model_gains_peak": "Personen, Kochen und Geräte tragen gegen {time} zusammen {kw} kW bei.",
     "health.support_title": "Stimmt etwas nicht?",
     "health.support_detail": "„Diagnose herunterladen“ speichert eine Datei für einen Fehlerbericht: Sie enthält die letzte Diagnose, Eingangszustände, den aktuellen Plan und das, was das Modell gelernt hat, ohne Token, Namen, Personen, Kalender und Standorte.",
     "health.act_diagnostics": "Diagnose herunterladen",
@@ -2560,12 +2560,12 @@ const STRINGS = {
     "health.learner_frozen_any": "Pausiert, solange ein Boost läuft.",
     "health.learner_frozen_other": "Pausiert, bis die Eingaben wieder brauchbar sind.",
     "health.learner_waiting_any": "Wartet auf Bedingungen, unter denen es lernen kann.",
-    "health.learner_counting": "Lernt: {pct} % der benötigten Messwerte.",
+    "health.learner_counting": "Lernt: {pct} der benötigten Messwerte.",
     "health.learner_eta": "Noch etwa {d} Tage bis genügend Messwerte.",
-    "health.learner_settling": "Pendelt sich auf seinen Wert ein: {pct} %.",
+    "health.learner_settling": "Pendelt sich auf seinen Wert ein: {pct}.",
     "health.learner_settling_any": "Pendelt sich auf seinen Wert ein.",
     "health.metric_zone": "Eine Zone des Hauses: wie ihr eigener Wärmeverlust gegenüber den Einstellungen gelernt wird und ob sich ihre Beheizung von der der anderen Zonen unterscheiden lässt. Die Zahl ist der Anteil der Zeit, in der ihre Räume Wärme anfordern.",
-    "health.zone_calls": "Anforderung {v} %",
+    "health.zone_calls": "Anforderung {v}",
     "health.zone_first": "Ihr Wärmeverlust wird als der des Hauses gelernt.",
     "health.zone_modelled": "Hier misst kein Thermometer: Die Temperatur stammt aus dem Modell.",
     "health.zone_another": "einer anderen Zone",
@@ -2664,7 +2664,7 @@ const STRINGS = {
     "advisor.applied_setpoint": "Warmwasser-Sollwert auf {to} °C gesetzt.",
     "advisor.apply_failed": "Anwenden nicht möglich: {error}",
     "advisor.refit_title": "Wärmeverlustmodell bei {to} neu starten (jetzt {from})",
-    "advisor.refit_detail": "Neu angepasst aus {days} abgeschlossenen Tagen ({pairs} Intervalle) seit dem letzten Boost oder der letzten Wiederherstellung; etwa ±{band} % Unsicherheit. Es ändert sich nichts, bis du zustimmst.",
+    "advisor.refit_detail": "Neu angepasst aus {days} abgeschlossenen Tagen ({pairs} Intervalle) seit dem letzten Boost oder der letzten Wiederherstellung; etwa ±{band} Unsicherheit. Es ändert sich nichts, bis du zustimmst.",
     "advisor.refit_wait_title": "Neuanpassung des Wärmeverlusts ausstehend",
     "advisor.refit_wait_detail": "Die Vorhersagen driften. Eine Neuanpassung benötigt Belege aus {need} abgeschlossenen Tagen; bisher {days}.",
     "advisor.restore_title": "Modell von {when} wiederherstellen",
@@ -2709,7 +2709,7 @@ const STRINGS = {
     "savings.unavailable": "Der Sensor für die monatliche Einsparung ist nicht verfügbar.",
     "savings.col_scenario_savings": "Szenario-Einsparung",
     "savings.toggle_scenario": "Szenario anzeigen",
-    "savings.scenario_estimated": "teilweise ({pct}%)",
+    "savings.scenario_estimated": "teilweise ({pct})",
     "savings.scenario_other_basis": "anderes Szenario",
     "savings.scenario_counterfactual_note": "Szenario-Werte sind hypothetische und kontrafaktische Vergleiche gegen {label}.",
     "savings.scenario_external_attribution": "Quelle: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
@@ -2729,8 +2729,8 @@ const STRINGS = {
     "receipt.line_wear": "Verdichterverschleiß",
     "receipt.total": "Gesamt",
     "receipt.not_priced": "nicht bewertet",
-    "receipt.peak": "Spitze {kw} kW",
-    "receipt.starts": "{n} Starts",
+    "receipt.peak": "Spitze {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0Starts",
     "receipt.covers": "Umfasst {lines}. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss gedeckte kWh zählen zur Einspeisevergütung.",
     "receipt.by_reason": "Wohin das Geld ging",
     "replay.title": "Gestern: der Plan gegenüber der Realität",
@@ -2814,7 +2814,7 @@ const STRINGS = {
     "series.dhw_band_note": "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Fehlt, bis genug Verlauf vorliegt.",
     "series.dhw_band_note_floored": "Gestrichelt: der erwartete Fehler des Modells, der weiter in der Zukunft größer wird. Innerhalb eines Bedarfsfensters ist die untere Grenze auf das Fensterminimum begrenzt. Fehlt, bis genug Verlauf vorliegt.",
     "plan.now": "jetzt",
-    "plan.now_temp": "{temp} °C",
+    "plan.now_temp": "{temp} {unit}",
     "plan.space_blocked": "Keine Raumheizung im aktuellen Betriebsmodus der Pumpe: Die Hauskurve ist die Zusage des Plans, nicht das, was die Pumpe gerade ausführt.",
     "plan.estimated_prices": "geschätzte Preise",
     "plan.zoom_out": "Verkleinern",
@@ -2859,7 +2859,7 @@ const STRINGS = {
     "why.sub_solar": "der Plan auf Solarstrom wartet",
     "why.sub_dearer": "diese Stunde teurer ist als die Stunden, die der Plan nutzt",
     "why.sub_coasting": "die Temperatur über der Untergrenze liegt und der Plan daher ausläuft",
-    "why.price_rank": "{price} {unit} gehört zu den teuersten {pct} % des Plans (günstigster {min})",
+    "why.price_rank": "{price} {unit} gehört zu den teuersten {pct} des Plans (günstigster {min})",
     "why.coast_space": "das Haus zehrt von gespeicherter Wärme {from}–{to}",
     "why.coast_dhw": "der Speicher wurde {from}–{to} aufgeheizt",
     "why.next_space": "der nächste Heizlauf ist um {time} bei {price} {unit}",
@@ -3163,7 +3163,7 @@ const STRINGS = {
     "score.evidence_frozen": "{n} abgelehnt, während das Lernen eingefroren war",
     "score.label_machine": "Wärmepumpe",
     "score.label_operation": "Betrieb",
-    "headline.savings_pct": "({pct} %)",
+    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Plan nach Grund",
     "fold.narrative_total": "{kwh} kWh · {cost} insgesamt",
     "fold.hint": "Klicken, um die Details ein- oder auszublenden.",
@@ -3175,7 +3175,7 @@ const STRINGS = {
     "whynow.dir_run": "drängt zum Laufen",
     "whynow.dir_idle": "drängt zum Pausieren",
     "whynow.dir_neutral": "derzeit ohne Einfluss",
-    "whynow.weight": "{sign}{w} %",
+    "whynow.weight": "{sign}{w}",
     "whynow.later_floor": "Heizt jetzt, damit {zone} um {when} über {limit} °C bleibt.",
     "whynow.later_floor_short": "Heizt jetzt, damit {zone} um {when} weniger weit unter {limit} °C fällt.",
     "whynow.without": "Ohne diesen Lauf läge {zone} um {when} bei {without} °C, und das Minimum ist {limit} °C.",
@@ -3457,18 +3457,18 @@ const STRINGS = {
     "health.model_estimate": "Edelleen asetusten arvio: ei vielä näytteitä.",
     "health.model_default": "Edelleen asetusten arvo: ei vielä näytteitä.",
     "health.model_learning": "Oppii: {n} näytettä noin {need} näytteestä.",
-    "health.model_faster": "{what}: lämpöhäviö on {pct} % suurempi kuin asetusten arvio.",
-    "health.model_slower": "{what}: lämpöhäviö on {pct} % pienempi kuin asetusten arvio.",
+    "health.model_faster": "{what}: lämpöhäviö on {pct} suurempi kuin asetusten arvio.",
+    "health.model_slower": "{what}: lämpöhäviö on {pct} pienempi kuin asetusten arvio.",
     "health.model_as_set": "{what}: lämpöhäviö vastaa asetusten arviota.",
     "health.model_w_per_k": "{v} W/K",
     "health.model_window": "Ikkunakerroin {v}",
-    "health.model_share": "{v} % koko talon arviosta",
+    "health.model_share": "{v} koko talon arviosta",
     "health.model_per_hour": "{v} °C tunnissa",
     "health.model_cop_normal": "Normaali (COP-kerroin {v})",
     "health.model_cop_low": "Alle oman historiansa",
     "health.model_cop_fine": "Ei merkkejä heikkenemisestä.",
     "health.model_cop_alarm": "Se tuottaa vähemmän lämpöä kilowattituntia kohti kuin ennen; tarkista suodattimet, sulatus ja virtaus.",
-    "health.model_gains_peak": "Ihmiset, ruoanlaitto ja laitteet tuottavat yhteensä {kw} kW noin klo {hh}:00.",
+    "health.model_gains_peak": "Ihmiset, ruoanlaitto ja laitteet tuottavat yhteensä {kw} kW noin klo {time}.",
     "health.support_title": "Näyttääkö jokin olevan vialla?",
     "health.support_detail": "Lataa diagnostiikka -toiminto tallentaa tiedoston vikaraporttia varten: siinä on viimeisin diagnoosi, syötteiden tilat, nykyinen suunnitelma ja se, mitä malli on oppinut. Tunnisteet, nimet, henkilöt, kalenterit ja sijainnit on poistettu.",
     "health.act_diagnostics": "Lataa diagnostiikka",
@@ -3489,12 +3489,12 @@ const STRINGS = {
     "health.learner_frozen_any": "Tauolla tehostuksen ajan.",
     "health.learner_frozen_other": "Tauolla, kunnes sen syötteet ovat taas käyttökelpoisia.",
     "health.learner_waiting_any": "Odottaa olosuhteita, joissa se voi oppia.",
-    "health.learner_counting": "Oppii: {pct} % tarvittavista näytteistä.",
+    "health.learner_counting": "Oppii: {pct} tarvittavista näytteistä.",
     "health.learner_eta": "Noin {d} päivää, kunnes näytteitä on tarpeeksi.",
-    "health.learner_settling": "Arvo asettuu: {pct} %.",
+    "health.learner_settling": "Arvo asettuu: {pct}.",
     "health.learner_settling_any": "Arvo asettuu.",
     "health.metric_zone": "Yksi talon vyöhyke: miten sen oma lämpöhäviö opitaan asetuksiin verrattuna ja erottuuko sen lämmitys muista vyöhykkeistä. Luku kertoo, kuinka suuren osan ajasta sen huoneet pyytävät lämpöä.",
-    "health.zone_calls": "Pyyntö {v} %",
+    "health.zone_calls": "Pyyntö {v}",
     "health.zone_first": "Sen lämpöhäviö opitaan talon lämpöhäviönä.",
     "health.zone_modelled": "Mikään lämpömittari ei mittaa täällä: lämpötila on mallin.",
     "health.zone_another": "toinen vyöhyke",
@@ -3593,7 +3593,7 @@ const STRINGS = {
     "advisor.applied_setpoint": "Käyttöveden asetusarvoksi asetettu {to} °C.",
     "advisor.apply_failed": "Käyttöönotto ei onnistunut: {error}",
     "advisor.refit_title": "Käynnistä lämpöhäviömalli uudelleen arvolla {to} (nyt {from})",
-    "advisor.refit_detail": "Sovitettu uudelleen {days} vakaan päivän ({pairs} jakson) perusteella viimeisimmän tehostuksen tai palautuksen jälkeen; epävarmuus noin ±{band} %. Mikään ei muutu, ennen kuin hyväksyt.",
+    "advisor.refit_detail": "Sovitettu uudelleen {days} vakaan päivän ({pairs} jakson) perusteella viimeisimmän tehostuksen tai palautuksen jälkeen; epävarmuus noin ±{band}. Mikään ei muutu, ennen kuin hyväksyt.",
     "advisor.refit_wait_title": "Lämpöhäviön uudelleensovitus odottaa",
     "advisor.refit_wait_detail": "Ennusteet ajautuvat pois. Uudelleensovitus vaatii {need} vakaata päivää todisteeksi; toistaiseksi {days}.",
     "advisor.restore_title": "Palauta malli ajalta {when}",
@@ -3636,7 +3636,7 @@ const STRINGS = {
     "savings.unavailable": "Kuukausisäästön anturi ei ole saatavilla.",
     "savings.col_scenario_savings": "Skenaariosäästö",
     "savings.toggle_scenario": "Näytä skenaario",
-    "savings.scenario_estimated": "osittainen ({pct}%)",
+    "savings.scenario_estimated": "osittainen ({pct})",
     "savings.scenario_other_basis": "eri skenaario",
     "savings.scenario_counterfactual_note": "Skenaarioluvut ovat hypoteettisia ja kontrafaktuaalisia vertailuja kohteeseen {label}.",
     "savings.scenario_external_attribution": "Lähde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
@@ -3656,8 +3656,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorin kuluminen",
     "receipt.total": "Yhteensä",
     "receipt.not_priced": "ei hinnoiteltu",
-    "receipt.peak": "huippu {kw} kW",
-    "receipt.starts": "{n} käynnistystä",
+    "receipt.peak": "huippu {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0käynnistystä",
     "receipt.covers": "Kattaa: {lines}. Säästölukema vertaa vain pörssihintaa ja kWh-kohtaista verkkomaksua. Aurinkoylijäämän kattamat kWh lasketaan vientikorvauksen hinnalla.",
     "receipt.by_reason": "Mihin rahat menivät",
     "replay.title": "Eilen: suunnitelma todellisuutta vasten",
@@ -3741,7 +3741,7 @@ const STRINGS = {
     "series.dhw_band_note": "Katkoviiva: mallin odotettu virhe, joka kasvaa kauemmas ennusteessa. Puuttuu, kunnes historiaa on riittävästi.",
     "series.dhw_band_note_floored": "Katkoviiva: mallin odotettu virhe, joka kasvaa kauemmas ennusteessa. Tarvejakson sisällä alareuna on rajattu jakson minimiin. Puuttuu, kunnes historiaa on riittävästi.",
     "plan.now": "nyt",
-    "plan.now_temp": "{temp} °C",
+    "plan.now_temp": "{temp} {unit}",
     "plan.space_blocked": "Ei tilojen lämmitystä pumpun nykyisessä käyttötilassa: talokäyrä on suunnitelman lupaus, ei se, mitä pumppu toteuttaa.",
     "plan.estimated_prices": "arvioidut hinnat",
     "plan.zoom_out": "Loitonna",
@@ -3786,7 +3786,7 @@ const STRINGS = {
     "why.sub_solar": "suunnitelma odottaa aurinkoa",
     "why.sub_dearer": "tämä tunti on kalliimpi kuin suunnitelman käyttämät tunnit",
     "why.sub_coasting": "lämpötila on alarajan yläpuolella, joten suunnitelma liukuu",
-    "why.price_rank": "{price} {unit} kuuluu suunnitelman kalleimpaan {pct} % (halvin {min})",
+    "why.price_rank": "{price} {unit} kuuluu suunnitelman kalleimpaan {pct} (halvin {min})",
     "why.coast_space": "talo liukuu varastoidulla lämmöllä {from}–{to}",
     "why.coast_dhw": "varaajaa lämmitettiin {from}–{to}",
     "why.next_space": "seuraava lämmitysajo on klo {time} hintaan {price} {unit}",
@@ -4090,7 +4090,7 @@ const STRINGS = {
     "score.evidence_frozen": "{n} hylättiin oppimisen ollessa jäädytettynä",
     "score.label_machine": "Lämpöpumppu",
     "score.label_operation": "Ajo",
-    "headline.savings_pct": "({pct} %)",
+    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Suunnitelma syittäin",
     "fold.narrative_total": "{kwh} kWh · {cost} yhteensä",
     "fold.hint": "Näytä tai piilota tiedot napsauttamalla.",
@@ -4102,7 +4102,7 @@ const STRINGS = {
     "whynow.dir_run": "työntää käymään",
     "whynow.dir_idle": "työntää lepäämään",
     "whynow.dir_neutral": "ei vaikutusta nyt",
-    "whynow.weight": "{sign}{w} %",
+    "whynow.weight": "{sign}{w}",
     "whynow.later_floor": "Lämmitetään nyt, jotta {zone} pysyy yli {limit} °C:n lämpötilassa ({when}).",
     "whynow.later_floor_short": "Lämmitetään nyt, jotta {zone} putoaa vähemmän alle {limit} °C:n ({when}).",
     "whynow.without": "Ilman tätä jaksoa {zone} olisi {without} °C:ssa ({when}), ja alaraja on {limit} °C.",
@@ -4384,18 +4384,18 @@ const STRINGS = {
     "health.model_estimate": "Fortsatt innstillingenes estimat: ingen målinger ennå.",
     "health.model_default": "Fortsatt innstillingenes verdi: ingen målinger ennå.",
     "health.model_learning": "Lærer: {n} av omtrent {need} målinger.",
-    "health.model_faster": "{what} mister varme {pct} % raskere enn innstillingene anslo.",
-    "health.model_slower": "{what} mister varme {pct} % saktere enn innstillingene anslo.",
+    "health.model_faster": "{what} mister varme {pct} raskere enn innstillingene anslo.",
+    "health.model_slower": "{what} mister varme {pct} saktere enn innstillingene anslo.",
     "health.model_as_set": "{what} mister varme slik innstillingene anslo.",
     "health.model_w_per_k": "{v} W/K",
     "health.model_window": "Vinduskala {v}",
-    "health.model_share": "{v} % av husets samlede estimat",
+    "health.model_share": "{v} av husets samlede estimat",
     "health.model_per_hour": "{v} °C per time",
     "health.model_cop_normal": "Normal (COP-skala {v})",
     "health.model_cop_low": "Under egen historikk",
     "health.model_cop_fine": "Ingen tegn til forringelse.",
     "health.model_cop_alarm": "Den gir mindre varme per kWh enn før; sjekk filtre, avriming og flyt.",
-    "health.model_gains_peak": "Folk, matlaging og apparater gir opptil {kw} kW rundt {hh}:00.",
+    "health.model_gains_peak": "Folk, matlaging og apparater gir opptil {kw} kW rundt {time}.",
     "health.support_title": "Ser noe galt ut?",
     "health.support_detail": "Last ned diagnostikk lagrer en fil til en feilrapport: den inneholder siste diagnose, tilstanden til inndata, gjeldende plan og det modellen har lært, uten tokens, navn, personer, kalendere og steder.",
     "health.act_diagnostics": "Last ned diagnostikk",
@@ -4416,12 +4416,12 @@ const STRINGS = {
     "health.learner_frozen_any": "Satt på pause mens en boost pågår.",
     "health.learner_frozen_other": "Satt på pause til inndataene er brukbare igjen.",
     "health.learner_waiting_any": "Venter på forhold den kan lære i.",
-    "health.learner_counting": "Lærer: {pct} % av målingene den trenger.",
+    "health.learner_counting": "Lærer: {pct} av målingene den trenger.",
     "health.learner_eta": "Omtrent {d} dager til nok målinger.",
-    "health.learner_settling": "Stabiliserer verdien: {pct} %.",
+    "health.learner_settling": "Stabiliserer verdien: {pct}.",
     "health.learner_settling_any": "Stabiliserer verdien.",
     "health.metric_zone": "Én sone i huset: hvordan dens eget varmetap læres sammenlignet med innstillingene, og om oppvarmingen kan skilles fra de andre sonenes. Tallet er hvor stor del av tiden rommene ber om varme.",
-    "health.zone_calls": "Ber {v} %",
+    "health.zone_calls": "Ber {v}",
     "health.zone_first": "Varmetapet læres som husets.",
     "health.zone_modelled": "Ingen termometer måler her: temperaturen er modellens.",
     "health.zone_another": "en annen sone",
@@ -4520,7 +4520,7 @@ const STRINGS = {
     "advisor.applied_setpoint": "Settpunktet for varmtvann er satt til {to} °C.",
     "advisor.apply_failed": "Kunne ikke bruke: {error}",
     "advisor.refit_title": "Start varmetapsmodellen på nytt ved {to} (nå {from})",
-    "advisor.refit_detail": "Tilpasset på nytt fra {days} stabile dager ({pairs} intervaller) siden siste boost eller gjenoppretting; usikkerhet omtrent ±{band} %. Ingenting endres før du godtar.",
+    "advisor.refit_detail": "Tilpasset på nytt fra {days} stabile dager ({pairs} intervaller) siden siste boost eller gjenoppretting; usikkerhet omtrent ±{band}. Ingenting endres før du godtar.",
     "advisor.refit_wait_title": "Ny tilpasning av varmetap venter",
     "advisor.refit_wait_detail": "Prognosene driver. En ny tilpasning krever {need} stabile dager med grunnlag; {days} så langt.",
     "advisor.restore_title": "Gjenopprett modellen fra {when}",
@@ -4563,7 +4563,7 @@ const STRINGS = {
     "savings.unavailable": "Sensoren for månedlig besparelse er utilgjengelig.",
     "savings.col_scenario_savings": "Scenariobesparelse",
     "savings.toggle_scenario": "Vis scenario",
-    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_estimated": "delvis ({pct})",
     "savings.scenario_other_basis": "annet scenario",
     "savings.scenario_counterfactual_note": "Scenariotall er hypotetiske og kontrafaktiske sammenligninger mot {label}.",
     "savings.scenario_external_attribution": "Kilde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
@@ -4583,8 +4583,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorslitasje",
     "receipt.total": "Totalt",
     "receipt.not_priced": "ikke priset",
-    "receipt.peak": "topp {kw} kW",
-    "receipt.starts": "{n} starter",
+    "receipt.peak": "topp {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starter",
     "receipt.covers": "Omfatter {lines}. Besparelsen sammenligner bare spotprisen og nettleien per kWh. kWh dekket av soloverskuddet regnes til eksportgodtgjørelsen.",
     "receipt.by_reason": "Hvor pengene gikk",
     "replay.title": "I går: planen mot virkeligheten",
@@ -4668,7 +4668,7 @@ const STRINGS = {
     "series.dhw_band_note": "Stiplet: modellens forventede feil, som øker lenger frem i tid. Vises først når det finnes nok historikk.",
     "series.dhw_band_note_floored": "Stiplet: modellens forventede feil, som øker lenger frem i tid. Inne i et behovsvindu ligger nedre kant på vinduets minimum. Vises først når det finnes nok historikk.",
     "plan.now": "nå",
-    "plan.now_temp": "{temp} °C",
+    "plan.now_temp": "{temp} {unit}",
     "plan.space_blocked": "Ingen romoppvarming i pumpens nåværende modus: husets kurve er planens løfte, ikke det pumpen utfører.",
     "plan.estimated_prices": "anslåtte priser",
     "plan.zoom_out": "Zoom ut",
@@ -4713,7 +4713,7 @@ const STRINGS = {
     "why.sub_solar": "planen venter på sol",
     "why.sub_dearer": "denne timen er dyrere enn timene planen bruker",
     "why.sub_coasting": "temperaturen ligger over minimum, så planen går på lagret varme",
-    "why.price_rank": "{price} {unit} hører til de dyreste {pct} % av planen (billigst {min})",
+    "why.price_rank": "{price} {unit} hører til de dyreste {pct} av planen (billigst {min})",
     "why.coast_space": "huset lever på varme som ble lagret {from}–{to}",
     "why.coast_dhw": "beholderen ble varmet {from}–{to}",
     "why.next_space": "neste oppvarmingskjøring er kl. {time} til {price} {unit}",
@@ -5017,7 +5017,7 @@ const STRINGS = {
     "score.evidence_frozen": "{n} avvist mens læringen var frosset",
     "score.label_machine": "Varmepumpen",
     "score.label_operation": "Driften",
-    "headline.savings_pct": "({pct} %)",
+    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Plan etter årsak",
     "fold.narrative_total": "{kwh} kWh · {cost} totalt",
     "fold.hint": "Klikk for å vise eller skjule detaljene.",
@@ -5029,7 +5029,7 @@ const STRINGS = {
     "whynow.dir_run": "presser mot drift",
     "whynow.dir_idle": "presser mot hvile",
     "whynow.dir_neutral": "ingen påvirkning nå",
-    "whynow.weight": "{sign}{w} %",
+    "whynow.weight": "{sign}{w}",
     "whynow.later_floor": "Varmer nå for at {zone} skal holde seg over {limit} °C kl. {when}.",
     "whynow.later_floor_short": "Varmer nå for at {zone} skal falle mindre under {limit} °C kl. {when}.",
     "whynow.without":
@@ -5311,18 +5311,18 @@ const STRINGS = {
     "health.model_estimate": "Stadig indstillingernes estimat: endnu ingen målinger.",
     "health.model_default": "Stadig indstillingernes værdi: endnu ingen målinger.",
     "health.model_learning": "Lærer: {n} af cirka {need} målinger.",
-    "health.model_faster": "{what} taber varme {pct} % hurtigere, end indstillingerne estimerede.",
-    "health.model_slower": "{what} taber varme {pct} % langsommere, end indstillingerne estimerede.",
+    "health.model_faster": "{what} taber varme {pct} hurtigere, end indstillingerne estimerede.",
+    "health.model_slower": "{what} taber varme {pct} langsommere, end indstillingerne estimerede.",
     "health.model_as_set": "{what} taber varme, som indstillingerne estimerede.",
     "health.model_w_per_k": "{v} W/K",
     "health.model_window": "Vinduesskala {v}",
-    "health.model_share": "{v} % af husets samlede estimat",
+    "health.model_share": "{v} af husets samlede estimat",
     "health.model_per_hour": "{v} °C i timen",
     "health.model_cop_normal": "Normal (COP-skala {v})",
     "health.model_cop_low": "Under sin egen historik",
     "health.model_cop_fine": "Ingen tegn på forringelse.",
     "health.model_cop_alarm": "Den leverer mindre varme pr. kWh end før; tjek filtre, afrimning og flow.",
-    "health.model_gains_peak": "Mennesker, madlavning og apparater tilfører op til {kw} kW omkring kl. {hh}:00.",
+    "health.model_gains_peak": "Mennesker, madlavning og apparater tilfører op til {kw} kW omkring kl. {time}.",
     "health.support_title": "Ser noget forkert ud?",
     "health.support_detail": "Download diagnostik gemmer en fil til en fejlrapport: den indeholder den seneste diagnose, inputtenes tilstande, den aktuelle plan og det, modellen har lært, uden tokens, navne, personer, kalendere og placeringer.",
     "health.act_diagnostics": "Download diagnostik",
@@ -5343,12 +5343,12 @@ const STRINGS = {
     "health.learner_frozen_any": "Sat på pause, mens en boost kører.",
     "health.learner_frozen_other": "Sat på pause, indtil dens input kan bruges igen.",
     "health.learner_waiting_any": "Venter på forhold, den kan lære i.",
-    "health.learner_counting": "Lærer: {pct} % af de målinger, den har brug for.",
+    "health.learner_counting": "Lærer: {pct} af de målinger, den har brug for.",
     "health.learner_eta": "Omkring {d} dage til nok målinger.",
-    "health.learner_settling": "Lander på sin værdi: {pct} %.",
+    "health.learner_settling": "Lander på sin værdi: {pct}.",
     "health.learner_settling_any": "Lander på sin værdi.",
     "health.metric_zone": "Én zone i huset: hvordan dens eget varmetab læres sammenlignet med indstillingerne, og om dens opvarmning kan skelnes fra de andre zoners. Tallet er, hvor stor en del af tiden dens rum kalder på varme.",
-    "health.zone_calls": "Kalder {v} %",
+    "health.zone_calls": "Kalder {v}",
     "health.zone_first": "Dens varmetab læres som husets.",
     "health.zone_modelled": "Intet termometer måler her: temperaturen er modellens.",
     "health.zone_another": "en anden zone",
@@ -5447,7 +5447,7 @@ const STRINGS = {
     "advisor.applied_setpoint": "Setpunkt for varmt brugsvand sat til {to} °C.",
     "advisor.apply_failed": "Kunne ikke anvende: {error}",
     "advisor.refit_title": "Genstart varmetabsmodellen på {to} (nu {from})",
-    "advisor.refit_detail": "Gentilpasset ud fra {days} rolige dage ({pairs} intervaller) siden den seneste boost eller gendannelse; omkring ±{band} % usikkerhed. Intet ændres, før du accepterer.",
+    "advisor.refit_detail": "Gentilpasset ud fra {days} rolige dage ({pairs} intervaller) siden den seneste boost eller gendannelse; omkring ±{band} usikkerhed. Intet ændres, før du accepterer.",
     "advisor.refit_wait_title": "Gentilpasning af varmetab afventer",
     "advisor.refit_wait_detail": "Prognoserne driver. En gentilpasning kræver {need} rolige dage med grundlag; {days} indtil nu.",
     "advisor.restore_title": "Gendan modellen fra {when}",
@@ -5490,7 +5490,7 @@ const STRINGS = {
     "savings.unavailable": "Sensoren for månedlig besparelse er utilgængelig.",
     "savings.col_scenario_savings": "Scenariebesparelse",
     "savings.toggle_scenario": "Vis scenarie",
-    "savings.scenario_estimated": "delvis ({pct}%)",
+    "savings.scenario_estimated": "delvis ({pct})",
     "savings.scenario_other_basis": "andet scenarie",
     "savings.scenario_counterfactual_note": "Scenarietal er hypotetiske og kontrafaktiske sammenligninger mod {label}.",
     "savings.scenario_external_attribution": "Kilde: ha-nuclear-whatif (tvofi/ha-nuclear-whatif).",
@@ -5510,8 +5510,8 @@ const STRINGS = {
     "receipt.line_wear": "Kompressorslid",
     "receipt.total": "I alt",
     "receipt.not_priced": "ikke prissat",
-    "receipt.peak": "spids {kw} kW",
-    "receipt.starts": "{n} starter",
+    "receipt.peak": "spids {kw}\u00a0kW",
+    "receipt.starts": "{n}\u00a0starter",
     "receipt.covers": "Dækker {lines}. Besparelsestallet sammenligner kun spotprisen og netgebyret pr. kWh. kWh dækket af soloverskuddet regnes til eksportafregningen.",
     "receipt.by_reason": "Hvor pengene gik hen",
     "replay.title": "I går: planen mod virkeligheden",
@@ -5595,7 +5595,7 @@ const STRINGS = {
     "series.dhw_band_note": "Stiplet: modellens forventede fejl, som vokser, jo længere frem det går. Udeblir, indtil der er nok historik.",
     "series.dhw_band_note_floored": "Stiplet: modellens forventede fejl, som vokser, jo længere frem det går. Inden for et behovsvindue er den nedre kant sat til vinduets minimum. Udeblir, indtil der er nok historik.",
     "plan.now": "nu",
-    "plan.now_temp": "{temp} °C",
+    "plan.now_temp": "{temp} {unit}",
     "plan.space_blocked": "Ingen rumopvarmning i pumpens aktuelle tilstand: husets kurve er planens løfte, ikke det, pumpen udfører.",
     "plan.estimated_prices": "estimerede priser",
     "plan.zoom_out": "Zoom ud",
@@ -5640,7 +5640,7 @@ const STRINGS = {
     "why.sub_solar": "planen venter på solenergi",
     "why.sub_dearer": "denne time er dyrere end de timer, planen bruger",
     "why.sub_coasting": "temperaturen er over bunden, så planen ruller på restvarmen",
-    "why.price_rank": "{price} {unit} hører til de dyreste {pct} % af planen (billigste {min})",
+    "why.price_rank": "{price} {unit} hører til de dyreste {pct} af planen (billigste {min})",
     "why.coast_space": "huset ruller på varme lagret {from}–{to}",
     "why.coast_dhw": "beholderen blev opvarmet {from}–{to}",
     "why.next_space": "den næste opvarmning er kl. {time} til {price} {unit}",
@@ -5944,7 +5944,7 @@ const STRINGS = {
     "score.evidence_frozen": "{n} afvist, mens indlæringen var frosset",
     "score.label_machine": "Varmepumpe",
     "score.label_operation": "Kørsel",
-    "headline.savings_pct": "({pct} %)",
+    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Plan efter årsag",
     "fold.narrative_total": "{kwh} kWh · {cost} i alt",
     "fold.hint": "Klik for at vise eller skjule detaljerne.",
@@ -5956,7 +5956,7 @@ const STRINGS = {
     "whynow.dir_run": "skubber mod at køre",
     "whynow.dir_idle": "skubber mod at hvile",
     "whynow.dir_neutral": "ingen effekt nu",
-    "whynow.weight": "{sign}{w} %",
+    "whynow.weight": "{sign}{w}",
     "whynow.later_floor": "Varmer nu, så {zone} bliver over {limit} °C kl. {when}.",
     "whynow.later_floor_short": "Varmer nu, så {zone} falder mindre under {limit} °C kl. {when}.",
     "whynow.without":
@@ -6036,10 +6036,96 @@ const STRINGS = {
 // outside the class (fmtExpiry, edgeLabel) need it too.
 let ACTIVE_LANG = "en";
 
-/** "sv-SE" -> "sv", "de-AT" -> "de"; anything without a dictionary falls back to English. */
-function setLanguage(raw) {
+// How the reader's Home Assistant profile (`hass.locale`) wants numbers and clocks written, by the rules its own
+// cards follow: a named number format stands for a country that writes so, a clock choice for an hour cycle.
+const NUMBER_FORMAT_LOCALES = {
+  comma_decimal: "en-US", decimal_comma: "de", space_comma: "fr", quote_decimal: "de-CH", none: "en-US",
+};
+const TIME_FORMAT_CYCLES = { 12: "h12", 24: "h23" };
+// One per session, like ACTIVE_LANG. `key` names the choices, and the cards' signatures carry it. `own` is the
+// profile's language with its region ("en-GB"), which the card may have no dictionary for.
+let READER = { key: null, own: "en", formats: new Map() };
+
+/** "sv-SE" -> "sv", "de-AT" -> "de"; anything without a dictionary falls back to English. `locale` is the
+ * profile's number and time format; without one both follow the language. */
+function setLanguage(raw, locale) {
   const code = String(raw || "en").toLowerCase().split(/[-_]/)[0];
   ACTIVE_LANG = STRINGS[code] ? code : "en";
+  const { language = raw, number_format: number, time_format: time } = locale || {};
+  const key = [ACTIVE_LANG, language, number, time].join("|");
+  if (key === READER.key) return;
+  let own = ACTIVE_LANG;
+  try { own = Intl.getCanonicalLocales(language || [])[0] || own; } catch (e) { /* no language tag: the card's own */ }
+  READER = { key, own, number, time, formats: new Map() };
+}
+
+/** `v` in the reader's own digits: at least `min` and at most `max` decimals. Each format is built once. */
+function written(v, min, max) {
+  const { number, own, formats } = READER;
+  const key = `${min}:${max}`;
+  if (!formats.has(key)) {
+    const locale = number === "system" ? undefined : NUMBER_FORMAT_LOCALES[number] || own;
+    formats.set(key, new Intl.NumberFormat(locale, {
+      minimumFractionDigits: min, maximumFractionDigits: max, useGrouping: number !== "none" }));
+  }
+  return formats.get(key).format(v + 0); // + 0: minus zero is written as zero
+}
+
+/** A number with exactly `digits` decimals. */
+function fmtNum(v, digits) {
+  return written(v, digits, digits);
+}
+
+/** A percentage, 19 for 19 %, with the blank before the sign that the language of the words around it writes. */
+function fmtPct(v) {
+  const { formats } = READER;
+  if (!formats.has("%")) {
+    formats.set("%", new Intl.NumberFormat(ACTIVE_LANG, { style: "unit", unit: "percent", maximumFractionDigits: 0 }));
+  }
+  return formats.get("%").format(v + 0);
+}
+
+const PRICE_FINE_BELOW = 0.2;
+/** A price per kWh. In a currency whose prices are a few hundredths, two decimals would merge them: three there. */
+function fmtPrice(v) {
+  return fmtNum(v, Math.abs(v) < PRICE_FINE_BELOW ? 3 : 2);
+}
+
+/** A figure with its unit, which no line break parts from it. */
+function fmtUnit(v, digits, unit) {
+  return `${fmtNum(v, digits)}\u00a0${unit}`;
+}
+
+/** An amount of money with its currency. */
+function fmtMoney(v, currency) {
+  return fmtUnit(v, 2, currency);
+}
+
+/** The reader's own clock: hours and minutes, or the bare hour for `narrow`. */
+function clockFormat(narrow) {
+  const { time, own, formats } = READER;
+  const key = narrow ? "hour" : "clock";
+  if (!formats.has(key)) {
+    formats.set(key, new Intl.DateTimeFormat(time === "system" ? undefined : own, {
+      ...(narrow ? { hour: "numeric" } : { hour: "2-digit", minute: "2-digit" }), hourCycle: TIME_FORMAT_CYCLES[time] }));
+  }
+  return formats.get(key);
+}
+
+/** A time of day as hours and minutes. */
+function fmtClock(ms) {
+  return clockFormat(false).format(new Date(ms));
+}
+
+/** An hour of the day that belongs to no date, 7.5 for half past seven, in the reader's own clock. */
+function fmtHour(hour) {
+  return fmtClock(new Date(2024, 0, 1, 0, Math.round(hour * 60)));
+}
+
+/** A whole hour under an axis: "6 AM" on a 12-hour clock, where five of "06:00 AM" do not fit a phone. */
+function fmtHourTick(hour) {
+  const bare = clockFormat(true);
+  return bare.resolvedOptions().hour12 ? bare.format(new Date(2024, 0, 1, hour)) : fmtHour(hour);
 }
 
 /** The translation for `key`, with `{name}` placeholders interpolated.
@@ -6062,6 +6148,15 @@ function L(key, vars) {
 
 /** A value nobody published: null or undefined. */
 const isUnset = (v) => v === null || v === undefined;
+
+/** A value whose members can be read: an object or an array, never null. */
+const isObject = (v) => !!v && typeof v === "object";
+
+/** A finite number above `floor`. */
+const finiteAbove = (n, floor) => Number.isFinite(n) && n > floor;
+
+/** Two finite instants in order: a span with a length. */
+const isForwardSpan = (start, end) => Number.isFinite(start) && finiteAbove(end, start);
 
 /** A published value as a finite number, or null. `Number(null)` and
  * `Number("")` are 0, and 0 is finite -- without the first test a value the
@@ -6573,7 +6668,7 @@ const CHAR_WIDTH_EM = 0.55;
 // Label intervals that divide 24, so labels fall on the same clock times every
 // day instead of drifting across midnight.
 const TIME_LABEL_STEPS = [1, 2, 3, 4, 6, 8, 12, 24];
-// Both grids, over `--secondary-text-color`. Composites to 1.47:1 on HA's
+// Both grids, in `--hpo-ink-2`. Composites to 1.47:1 on HA's
 // light card and 1.70:1 on its dark one -- above the plot frame's own
 // 1.315:1, so the grid is resolvable, and far below WCAG 1.4.11's 3:1, which
 // a gridline deliberately does not get: the values are carried by the axis
@@ -7322,8 +7417,8 @@ function placeLabel(id, topo) {
 function zoneFacts(row) {
   const t = readNumber(row.temperature), target = readNumber(row.target_c), min = readNumber(row.min_c);
   return [
-    t === null ? "" : L(row.measured ? "setup.zone_measured" : "setup.zone_modelled", { t: t.toFixed(1) }),
-    target === null || min === null ? "" : L("setup.zone_held", { target: target.toFixed(1), min: min.toFixed(1) }),
+    t === null ? "" : L(row.measured ? "setup.zone_measured" : "setup.zone_modelled", { t: fmtNum(t, 1) }),
+    target === null || min === null ? "" : L("setup.zone_held", { target: fmtNum(target, 1), min: fmtNum(min, 1) }),
     row.heated === false ? L("setup.zone_unheated") : "",
   ].filter(Boolean);
 }
@@ -7427,6 +7522,17 @@ function consume(ev) {
 
 /** The keys that press a button: Enter and Space. */
 const isPressKey = (ev) => ev.key === "Enter" || ev.key === " ";
+
+/** A control's tooltip and the name a screen reader says, one text for both, as attributes. */
+function nameAttrs(key) {
+  const name = esc(L(key));
+  return ` title="${name}" aria-label="${name}"`;
+}
+
+/** The button of an advice or health row: `act` is what `runFactAct` is asked for, `key` its words. */
+function actButton(act, key) {
+  return `<button type="button" class="fact-act" data-act="${act}">${esc(L(key))}</button>`;
+}
 
 /** Every element `sel` finds under `root` answers `type` with `handler`. */
 function listen(root, sel, type, handler) {
@@ -7690,13 +7796,7 @@ function windowsOnDay(spec, day) {
  * hot-water window on the same day; silent and off may not overlap; silent
  * may overlap hot water. */
 function quietOverlapProblem(silentSpec, offSpec, dhwSpec) {
-  const fmt = (h) => {
-    const minutes = Math.round(h * 60) % (24 * 60);
-    const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
-    const mm = String(minutes % 60).padStart(2, "0");
-    return `${hh}:${mm}`;
-  };
-  const span = (w) => `${fmt(w[0])}-${fmt(w[1])}`;
+  const span = (w) => `${fmtHour(w[0])}-${fmtHour(w[1])}`;
   const overlaps = (a, b) => a[0] < b[1] && b[0] < a[1];
   for (let day = 0; day < 7; day++) {
     const offDay = windowsOnDay(offSpec, day);
@@ -7834,7 +7934,7 @@ function forecastStepMs(fc) {
   if (fc && fc.length >= 2) {
     const a = Date.parse(fc[0].t);
     const b = Date.parse(fc[1].t);
-    if (Number.isFinite(a) && Number.isFinite(b) && b > a) return b - a;
+    if (isForwardSpan(a, b)) return b - a;
   }
   return PLAN_STEP_MS;
 }
@@ -8039,7 +8139,7 @@ const sameDay = (a, b) => a.toDateString() === b.toDateString();
  * clock word there; the other days' strings already carry it.
  */
 function fmtExpiry(when, todayKey) {
-  const time = whyClock(when);
+  const time = fmtClock(when);
   const today = new Date();
   if (sameDay(when, today)) return todayKey ? L(todayKey, { time }) : time;
   const tomorrow = new Date(today);
@@ -8065,13 +8165,17 @@ function untilSuffix(stamp) {
 
 /** A temperature for prose: no trailing ".0" on whole degrees. */
 function fmtTemp(v) {
-  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+  return fmtNum(v, Number.isInteger(v) ? 0 : 1);
 }
 
+/** A hovered reading: no decimals from 10 up, where the chart cannot show them. */
+function fmtReading(v) {
+  return fmtNum(v, Math.abs(v) >= 10 || Number.isInteger(v) ? 0 : 1);
+}
+
+/** An axis tick as exactly as it was chosen: two ticks a twentieth apart never read the same. */
 function fmtTick(v) {
-  if (Math.abs(v) >= 10) return v.toFixed(0);
-  if (Number.isInteger(v)) return String(v);
-  return v.toFixed(1);
+  return written(v, 0, 3);
 }
 
 /** Rough rendered width of a chart label, in the chart's viewBox units.
@@ -8086,8 +8190,15 @@ function textWidth(str, size) {
   return str.length * size * CHAR_WIDTH_EM;
 }
 
-/** Above this power, kW, a step counts as running. */
-const RUNNING_KW = 0.05;
+/** Above this power, kW, a step counts as running: the program's MIN_RUNNING_DRAW_KW (tests/features_surface.py compares them). */
+const RUNNING_KW = 0.1;
+
+/** Above this draw, kW, a circuit carries part of a running step: the program's CHANNEL_ACTIVE_KW (compared likewise). */
+const CHANNEL_ACTIVE_KW = 0.05;
+
+/** Whether plan step `row`, both circuits' draws on it, heats the circuit of `field`. */
+const channelHeats = (row, field) => Number(row[field]) > CHANNEL_ACTIVE_KW
+  && (Number(row.space_power) || 0) + (Number(row.dhw_power) || 0) > RUNNING_KW;
 
 /** Editing model for hand-arranged run slots.
  *
@@ -8110,13 +8221,13 @@ const SlotModel = {
   touches: (run, lo, hi) => run.end > lo && run.start < hi,
 
   /** Collapse per-step power into contiguous runs of "on". */
-  runsFrom(forecast, field, threshold = RUNNING_KW, stepMs = PLAN_STEP_MS) {
+  runsFrom(forecast, field, stepMs = PLAN_STEP_MS) {
     const runs = [];
     let run = null;
     for (const point of forecast || []) {
       const t = Date.parse(point.t);
       if (!Number.isFinite(t)) continue;
-      const on = Number(point[field]) > threshold;
+      const on = channelHeats(point, field);
       if (on && !run) run = { start: t, end: t + stepMs };
       else if (on && run) run.end = t + stepMs;
       else if (!on && run) {
@@ -8224,10 +8335,11 @@ const SlotModel = {
    * the magnitude. For an estimate, what the plan already does while running
    * is a far better guide than a nameplate rating.
    */
-  typicalPower(forecast, field, threshold = RUNNING_KW) {
+  typicalPower(forecast, field) {
     const on = (forecast || [])
+      .filter((p) => channelHeats(p, field))
       .map((p) => Number(p[field]))
-      .filter((v) => Number.isFinite(v) && v > threshold);
+      .filter(finiteNum);
     if (!on.length) return 0;
     return on.reduce((a, b) => a + b, 0) / on.length;
   },
@@ -9640,7 +9752,9 @@ function cardStyleBlock(darkMode) {
          landing on it could not scroll the page at all, which read as a
          setup page that cannot be seen (#40 feedback, item 1). The editor
          re-claims the diagram while a drag must move a box, below. */
-      .chartwrap svg { touch-action: none; }
+      /* The axis figures and lane labels stand beside the panels, so the whole
+         drawing takes the panels' ground: text and ground from one switch. */
+      .chartwrap svg { touch-action: none; background: var(--hpo-plot, #ffffff); }
       .empty {
         padding: var(--hpo-space-5, 24px) var(--hpo-space-3, 12px); text-align: center;
         color: var(--hpo-text-2, #727272); line-height: 1.5em;
@@ -10444,7 +10558,12 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          error: nothing is broken, but the number on screen is not the number
          that was saved, and that must not pass unremarked. */
       .whatif .wi-hint.wi-warn {
-        color: var(--hpo-warn, #8a5a00);
+        color: var(--hpo-warn, #8a5a00); background: var(--hpo-warn-bg, #fbf1de);
+      }
+      /* A status word brings its own ground: both follow the card's dark-mode switch,
+         where the dialog's surface follows the theme (D4-s3-71). */
+      .whatif .wi-hint.wi-warn, .whatif .cheaper, .whatif .dearer {
+        padding: 0 var(--hpo-space-1, 4px); border-radius: var(--hpo-radius-s, 6px);
       }
       .whatif .wi-windows {
         display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
@@ -10483,7 +10602,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         border: none; padding: 0 var(--hpo-space-1, 4px); font-size: var(--hpo-text-md, 15px); line-height: 1;
         color: var(--hpo-text-2, #727272);
       }
-      .whatif .wi-remove:hover { color: var(--hpo-crit, #b3261e); }
+      .whatif .wi-remove:hover { color: var(--hpo-crit, #b3261e); background: var(--hpo-crit-bg, #fbe9e7); }
       .whatif .wi-add { align-self: flex-start; font-size: var(--hpo-text-sm, 13px); }
       .whatif .wi-apply {
         border-color: var(--hpo-primary, #03a9f4);
@@ -10530,10 +10649,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         font-size: var(--hpo-text-xs, 12px); margin-top: var(--hpo-space-1, 4px);
       }
       .whatif .wi-result.cheaper, .whatif .cheaper {
-        color: var(--hpo-ok, #1c7350);
+        color: var(--hpo-ok, #1c7350); background: var(--hpo-ok-bg, #e8f1ed);
       }
       .whatif .wi-result.dearer, .whatif .dearer {
-        color: var(--hpo-crit, #b3261e);
+        color: var(--hpo-crit, #b3261e); background: var(--hpo-crit-bg, #fbe9e7);
       }
       /* The notices over the chart: a stripe for the role, the role's own
          surface, and the ink paired with that surface. */
@@ -11239,6 +11358,13 @@ class PlanSource {
     return this.forecast(this.resolveEntity(channel)) || [];
   }
 
+  /** `forecastOf(channel)` with the other circuit's draw beside its own, which `channelHeats` reads. */
+  stepsOf(channel) {
+    const other = channel === "space" ? "dhw" : "space", field = `${other}_power`;
+    const draws = new Map(this.forecastOf(other).map((p) => [Date.parse(p.t), p[field]]));
+    return this.forecastOf(channel).map((p) => ({ ...p, [field]: draws.get(Date.parse(p.t)) }));
+  }
+
   attr(name, fallback) {
     // `Number(null)` is 0, and 0 is finite -- so without this guard an
     // attribute the coordinator published as None would read as a real
@@ -11257,7 +11383,7 @@ class PlanSource {
 
   woodFuel() {
     const raw = this.attrRaw("wood_fuel", null);
-    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
+    return isObject(raw) && !Array.isArray(raw) ? raw : null;
   }
 
   showWoodLane() {
@@ -11800,8 +11926,11 @@ class HistorySource {
       }
       log.sort((a, b) => a.t - b.t);
     };
+    // The plan is in °C; a °F household's recorder answers in °F.
+    const ids = this.entityIds();
     for (const [field, , source] of HISTORY_FIELDS) {
-      if (source) add(field, per[source], (r) => num(r.state));
+      const unit = attrsOf(statesOf(this.host.hass)[ids[source]]).unit_of_measurement;
+      if (source) add(field, per[source], (r) => tempToCelsius(num(r.state), unit));
     }
     // The recorded past's slot bars, split the way the plan's are (bug 7):
     // hot_water is the tank's run, every other heating mode the house's,
@@ -12447,14 +12576,9 @@ class ViewWindow {
     const zoomed = this.range !== null;
     return `
       <div class="viewctl${ownRow ? " row" : ""}">
-        <button type="button" class="vc-out" title="${esc(L("plan.zoom_out"))}"
-          aria-label="${esc(L("plan.zoom_out"))}">&minus;</button>
-        <button type="button" class="vc-in" title="${esc(L("plan.zoom_in"))}"
-          aria-label="${esc(L("plan.zoom_in"))}">+</button>
-        <button type="button" class="vc-reset" title="${esc(
-          L("plan.show_whole_plan")
-        )}"
-          aria-label="${esc(L("plan.show_whole_plan"))}"${zoomed ? "" : " disabled"}>&#8634;</button>
+        <button type="button" class="vc-out"${nameAttrs("plan.zoom_out")}>&minus;</button>
+        <button type="button" class="vc-in"${nameAttrs("plan.zoom_in")}>+</button>
+        <button type="button" class="vc-reset"${nameAttrs("plan.show_whole_plan")}${zoomed ? "" : " disabled"}>&#8634;</button>
       </div>`;
   }
 
@@ -12730,9 +12854,8 @@ function renderChart(frame, opts) {
   // would have traded a light-theme failure for a dark-theme one. No fixed
   // colour can clear 4.5:1 against both #ffffff and #1c1c1c -- the two
   // constraints have no overlap -- so the label needs a theme token rather
-  // than a constant (it reads `--hpo-ink`, and `--primary-text-color` is Home Assistant's
-  // guarantees reads on the card in every theme (16.10:1 light, 13.03:1
-  // dark). The dash is what keeps it reading as chrome rather than data,
+  // than a constant: the line and its label read `--hpo-ink`, from the switch that
+  // picks the panel under them (16.10:1 light, 13.03:1 dark). The dash is what keeps it reading as chrome rather than data,
   // and neutral also stops it colliding with the blue `space_slots` series.
   // D4-s1-05 / P9-rca3: these top-strip annotations (the "now" label, the
   // measured-now reading, and the estimated-prices label below) used to
@@ -12749,7 +12872,7 @@ function renderChart(frame, opts) {
   if (now >= windowStart && now <= windowEnd) {
     const nx = scaleX(now);
     parts.push(
-      `<line class="now" x1="${nx}" y1="${plotT}" x2="${nx}" y2="${plotB}" stroke="var(--primary-text-color,#212121)" stroke-width="1.5" stroke-dasharray="4 3"/>`
+      `<line class="now" x1="${nx}" y1="${plotT}" x2="${nx}" y2="${plotB}" stroke="var(--hpo-ink, #212121)" stroke-width="1.5" stroke-dasharray="4 3"/>`
     );
     parts.push(
       `<text class="now-label" x="${nx + 3}" y="${top + labelRow}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
@@ -12766,10 +12889,10 @@ function renderChart(frame, opts) {
   // for an unknown/unavailable sensor).
   // R9-UI-4: in the temperature panel's own first row, beside the curves it
   // reads against.
-  if (finiteNum(nowTemp) && axes.temp) {
+  if (nowTemp && axes.temp) {
     parts.push(
       `<text class="now-temp" x="${plotL + 6}" y="${panelOf("temp").top + labelRow}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
-        L("plan.now_temp", { temp: nowTemp.toFixed(1) })
+        L("plan.now_temp", { temp: fmtNum(nowTemp.value, 1), unit: nowTemp.unit })
       )}</text>`
     );
   }
@@ -12793,10 +12916,10 @@ function renderChart(frame, opts) {
       `<rect class="estimated" pointer-events="none" x="${ex}" y="${p.top}" width="${Math.max(
           0,
           plotR - ex
-        )}" height="${p.bottom - p.top}" fill="var(--secondary-text-color,#888)" fill-opacity="0.16"/>`
+        )}" height="${p.bottom - p.top}" fill="var(--hpo-ink-2, #727272)" fill-opacity="0.16"/>`
     );
     // Where the published prices stop. This is the part a reader has to be
-    // able to SEE -- full-strength `--secondary-text-color` is 4.81:1 light
+    // able to SEE -- full-strength `--hpo-ink-2` is 4.81:1 light
     // and 6.13:1 dark -- so it, not the wash, is the graphical object that
     // answers 1.4.11. Solid, because the "now" marker three lines above is
     // the chart's other full-height vertical and is dashed; two dashed
@@ -12805,7 +12928,7 @@ function renderChart(frame, opts) {
     // frame already draws that edge and this would double it.
     if (ex > plotL) {
       parts.push(
-        `<line class="estimated-edge" pointer-events="none" x1="${ex}" y1="${p.top}" x2="${ex}" y2="${p.bottom}" stroke="var(--secondary-text-color,#888)" stroke-width="1"/>`
+        `<line class="estimated-edge" pointer-events="none" x1="${ex}" y1="${p.top}" x2="${ex}" y2="${p.bottom}" stroke="var(--hpo-ink-2, #727272)" stroke-width="1"/>`
       );
     }
     }
@@ -12815,11 +12938,8 @@ function renderChart(frame, opts) {
     // row (P9-rca3): the claim that it "lives at a different x .. whenever
     // both happen to be visible together" was false -- the RCA grid found
     // it sharing ink with the "now" label at a second x, both anchored to
-    // the same row. `--secondary-text-color`'s literal FALLBACK (#888) also
-    // measures 3.54:1 (#888 on white), under the 4.5:1 this text needs; the "now"
-    // label's own token, `--primary-text-color`, is what HA guarantees reads
-    // on the card in every theme (16.10:1 light, 13.03:1 dark -- see the
-    // "now" marker's own note above), so this label uses it too.
+    // the same row. In `--hpo-ink`, like the "now" label: 16.10:1 on the
+    // light panel, 13.03:1 on the dark one.
     parts.push(
       `<text class="estimated-label" x="${ex + 4}" y="${top + labelRow * 2}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
           L("plan.estimated_prices")
@@ -12937,7 +13057,7 @@ function renderChart(frame, opts) {
 
   // Crosshair placeholder (updated on hover)
   parts.push(
-    `<line class="crosshair" pointer-events="none" x1="0" y1="${plotT}" x2="0" y2="${plotB}" stroke="var(--secondary-text-color,#888)" stroke-width="1" visibility="hidden"/>`
+    `<line class="crosshair" pointer-events="none" x1="0" y1="${plotT}" x2="0" y2="${plotB}" stroke="var(--hpo-ink-2, #727272)" stroke-width="1" visibility="hidden"/>`
   );
 
   // role="img" flattens every descendant for assistive tech, which is
@@ -12977,7 +13097,7 @@ function timeAxis(scaleX, plotT, plotB, windowStart, windowEnd, font, plotL, plo
       t,
       x: scaleX(t),
       hours: d.getHours(),
-      label: whyClock(t),
+      label: fmtClock(t),
     });
   }
   if (!ticks.length) return "";
@@ -13023,7 +13143,7 @@ function timeAxis(scaleX, plotT, plotB, windowStart, windowEnd, font, plotL, plo
       // unit strip between two panels.
       for (const [y1, y2] of bands || [[plotT, plotB]]) {
         out.push(
-          `<line class="grid grid-v" x1="${tick.x}" y1="${y1}" x2="${tick.x}" y2="${y2}" stroke="var(--secondary-text-color,#888)" stroke-width="1" opacity="${GRID_OPACITY}"/>`
+          `<line class="grid grid-v" x1="${tick.x}" y1="${y1}" x2="${tick.x}" y2="${y2}" stroke="var(--hpo-ink-2, #727272)" stroke-width="1" opacity="${GRID_OPACITY}"/>`
         );
       }
       // Kept inside the plot's own span. Centred on its tick, the first
@@ -13074,7 +13194,7 @@ function timeAxis(scaleX, plotT, plotB, windowStart, windowEnd, font, plotL, plo
   }
   for (const lab of kept) {
     out.push(
-      `<text x="${lab.lx}" y="${plotB + size + 4}" font-size="${size}" text-anchor="${lab.anchor}" fill="var(--secondary-text-color,#888)">${esc(
+      `<text x="${lab.lx}" y="${plotB + size + 4}" font-size="${size}" text-anchor="${lab.anchor}" fill="var(--hpo-ink-2, #727272)">${esc(
           lab.text
         )}</text>`
     );
@@ -13101,7 +13221,7 @@ function valueGrid(axis, plotL, plotR, scaleY, axisName) {
   for (const tick of axis.ticks) {
     const y = scaleY(tick, axisName);
     out.push(
-      `<line class="grid grid-h" x1="${plotL}" y1="${y}" x2="${plotR}" y2="${y}" stroke="var(--secondary-text-color,#888)" stroke-width="1" opacity="${GRID_OPACITY}"/>`
+      `<line class="grid grid-h" x1="${plotL}" y1="${y}" x2="${plotR}" y2="${y}" stroke="var(--hpo-ink-2, #727272)" stroke-width="1" opacity="${GRID_OPACITY}"/>`
     );
   }
   return out.join("");
@@ -13132,14 +13252,14 @@ function valueAxis(
     if (lastLabelY === null || Math.abs(y - lastLabelY) >= size * VALUE_LABEL_CLEAR_EM) {
       lastLabelY = y;
       out.push(
-        `<text x="${tx}" y="${y + size / 3}" font-size="${size}" text-anchor="${anchor}" fill="var(--secondary-text-color,#888)">${esc(
+        `<text x="${tx}" y="${y + size / 3}" font-size="${size}" text-anchor="${anchor}" fill="var(--hpo-ink-2, #727272)">${esc(
             fmtTick(tick)
           )}</text>`
       );
     }
     const t1 = side === "left" ? x - 3 : x + 3;
     out.push(
-      `<line x1="${x}" y1="${y}" x2="${t1}" y2="${y}" stroke="var(--secondary-text-color,#aaa)" stroke-width="0.75"/>`
+      `<line x1="${x}" y1="${y}" x2="${t1}" y2="${y}" stroke="var(--hpo-ink-2, #727272)" stroke-width="0.75"/>`
     );
   }
   // The title sits on the strip above the plot frame, normally running away
@@ -13162,7 +13282,7 @@ function valueAxis(
   const ta = titleAnchor || anchor;
   const ux = ta === "end" ? x - 5 : x + 5;
   out.push(
-    `<text x="${ux}" y="${uy}" font-size="${size}" text-anchor="${ta}" fill="var(--secondary-text-color,#888)">${esc(
+    `<text x="${ux}" y="${uy}" font-size="${size}" text-anchor="${ta}" fill="var(--hpo-ink-2, #727272)">${esc(
         unit
       )}</text>`
   );
@@ -13270,7 +13390,7 @@ function seriesPath(s, scaleX, scaleY, plotB) {
       const d = smoothLine(pts);
       const dash = line.primary
         ? ""
-        : ` stroke-dasharray="3 3" stroke-opacity="0.7"`;
+        : ` stroke-dasharray="3 3"`;
       out.push(
         `<path class="series" data-key="${s.key}" pointer-events="none" d="${d}" fill="none" stroke="${s.color}" stroke-width="1.8"${dash}/>`
       );
@@ -13362,11 +13482,11 @@ function sharedSpanBands(
   for (let i = 1; i < dhwPts.length; i++) {
     step = Math.min(step, dhwPts[i].t - dhwPts[i - 1].t);
   }
-  if (!Number.isFinite(step) || step <= 0) return "";
+  if (!finiteAbove(step, 0)) return "";
   const spans = [];
   for (const p of dhwPts) {
     const sv = spaceAt.get(p.t);
-    if (p.v > RUNNING_KW && sv !== undefined && sv > RUNNING_KW) {
+    if (p.v > CHANNEL_ACTIVE_KW && sv !== undefined && sv > CHANNEL_ACTIVE_KW) {
       const last = spans[spans.length - 1];
       if (last && p.t <= last.end + step / 2) last.end = p.t + step;
       else spans.push({ start: p.t, end: p.t + step });
@@ -13382,7 +13502,7 @@ function sharedSpanBands(
     `<defs><pattern id="${pid}" width="6" height="6"
         patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <line x1="0" y1="0" x2="0" y2="6"
-          stroke="var(--secondary-text-color,#888)" stroke-width="1.4"/>
+          stroke="var(--hpo-ink-2, #727272)" stroke-width="1.4"/>
       </pattern></defs>`,
   ];
   for (const span of spans) {
@@ -13446,6 +13566,7 @@ function tooltipRows(series, t, { seriesUnit, isLowerModelled, actionMode }) {
         dashed: !line.primary,
         value: best.v,
         unit: seriesUnit(s),
+        axis: s.axis,
         t: best.t,
         field: line.field,
         reason: best.reason,
@@ -13479,7 +13600,7 @@ function tooltipRows(series, t, { seriesUnit, isLowerModelled, actionMode }) {
  * sentence when the step is shared, why the plan is heating, and -- when
  * the host passes it -- why an idle step is idle (`whyHtml`, R9-UX-1). */
 function tooltipHtml(rows, whyHtml) {
-  const time = whyClock(rows[0].t);
+  const time = fmtClock(rows[0].t);
   const sharedHtml = sharedTooltipHtml(rows);
   const bodyHtml =
     `<div class="tt-time">${esc(time)}</div>` +
@@ -13492,7 +13613,7 @@ function tooltipHtml(rows, whyHtml) {
               )}"></span><span>${esc(r.label)}: <span class="tt-val">${esc(
                 r.mode !== undefined
                   ? r.mode
-                  : (r.prefix || "") + fmtTick(r.value)
+                  : (r.prefix || "") + (r.axis === "price" ? fmtPrice : fmtReading)(r.value)
               )}${r.mode !== undefined ? "" : ` ${esc(r.unit)}`}</span></span></div>`
       )
       .join("") +
@@ -13584,13 +13705,13 @@ function sharedTooltipHtml(rows) {
     !spaceRow ||
     !dhwRow ||
     spaceRow.t !== dhwRow.t ||
-    !(spaceRow.value > RUNNING_KW) ||
-    !(dhwRow.value > RUNNING_KW)
+    !(spaceRow.value > CHANNEL_ACTIVE_KW) ||
+    !(dhwRow.value > CHANNEL_ACTIVE_KW)
   ) {
     return "";
   }
   return `<div class="tt-shared">${L("plan.shared_step_tooltip", {
-      kw: esc(fmtTick(spaceRow.value + dhwRow.value)),
+      kw: esc(fmtReading(spaceRow.value + dhwRow.value)),
     })}</div>`;
 }
 
@@ -13604,14 +13725,6 @@ function sharedTooltipHtml(rows) {
 // are never claimed; the backend's exact sub-codes (R9-UX-5) already turn
 // "likely because" into "because".
 
-/** A time of day as hours and minutes, as the card's language writes them. */
-function whyClock(ms) {
-  return new Date(ms).toLocaleString(ACTIVE_LANG, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /** The explanation for the idle channels at the hovered step, or "".
  * `ctx` is `{ space, dhw, dhwMin, priceUnit }`: the two published
  * forecasts, the published hot-water minimum (null when not published) and
@@ -13623,12 +13736,12 @@ function idleWhyHtml(rows, ctx) {
   let t = null;
   for (const ch of ["space", "dhw"]) {
     const row = (rows || []).find((r) => r.field === `${ch}_power`);
-    if (!row || row.value > RUNNING_KW) continue;
+    if (!row) continue;
     if (row.reason && !IDLE_FAMILY.has(row.reason)) continue;
     const fc = ctx[ch] || [];
     const ts = fc.map((p) => Date.parse(p.t));
     const i = ts.indexOf(Number(row.t));
-    if (i < 0) continue;
+    if (i < 0 || channelHeats(fc[i], row.field)) continue;
     if (t === null) t = ts[i];
     idle.push({ ch, fc, ts, i, reason: row.reason });
   }
@@ -13643,7 +13756,7 @@ function idleWhyHtml(rows, ctx) {
   const head = idle.length > 1 ? "why.both_off" : `why.${idle[0].ch}_off`;
   const whyBlock = (label, lines) => (
     `<div class="tt-why"><span class="why-head">` +
-    `${esc(`${whyClock(t)}\u2013${whyClock(t + step)}`)} \u00b7 ` +
+    `${esc(`${fmtClock(t)}\u2013${fmtClock(t + step)}`)} \u00b7 ` +
     `${esc(L(head))}. ${esc(L(label))}</span><ul>` +
     lines.map((l) => `<li>${esc(l)}</li>`).join("") +
     `</ul></div>`
@@ -13654,7 +13767,6 @@ function idleWhyHtml(rows, ctx) {
     return whyBlock("why.because", exact.map((r) => L(IDLE_SUB_LINE[r])));
   }
   const unit = ctx.priceUnit || "";
-  const money = (v) => Number(v).toFixed(2);
   const lines = [];
 
   // Where the step's price sits in the horizon. Only a step in the dearer
@@ -13668,14 +13780,14 @@ function idleWhyHtml(rows, ctx) {
       (100 * prices.filter((v) => v >= price).length) / prices.length
     );
     if (pct <= 50) {
-      lines.push(L("why.price_rank", { price: money(price), unit, pct,
-        min: money(Math.min(...prices)) }));
+      lines.push(L("why.price_rank", { price: fmtPrice(price), unit, pct: fmtPct(pct),
+        min: fmtPrice(Math.min(...prices)) }));
     }
   }
 
   const { ts: sts, i: si } = idle[0];
   for (const { ch, fc, ts, i } of idle) {
-    const running = (k) => Number(fc[k][`${ch}_power`]) > RUNNING_KW;
+    const running = (k) => channelHeats(fc[k], `${ch}_power`);
     // The run it coasts on: the last stretch of running steps before it.
     let end = i - 1;
     while (end >= 0 && !running(end)) end--;
@@ -13683,20 +13795,20 @@ function idleWhyHtml(rows, ctx) {
       let start = end;
       while (start > 0 && running(start - 1)) start--;
       lines.push(L(`why.coast_${ch}`, {
-        from: whyClock(ts[start]), to: whyClock(ts[end] + step) }));
+        from: fmtClock(ts[start]), to: fmtClock(ts[end] + step) }));
     }
     // The next run.
     let next = i + 1;
     while (next < fc.length && !running(next)) next++;
     if (next < fc.length) {
-      lines.push(L(`why.next_${ch}`, { time: whyClock(ts[next]),
-        price: money(fc[next].price), unit }));
+      lines.push(L(`why.next_${ch}`, { time: fmtClock(ts[next]),
+        price: fmtPrice(Number(fc[next].price)), unit }));
     }
     // The tank against the published minimum, only when it is above it.
     const temp = readNumber(fc[i].dhw_temp);
     const min = readNumber(ctx.dhwMin);
     if (ch === "dhw" && temp !== null && min !== null && temp > min) {
-      lines.push(L("why.tank_above", { temp: temp.toFixed(1), min }));
+      lines.push(L("why.tank_above", { temp: fmtNum(temp, 1), min: fmtTemp(min) }));
     }
   }
 
@@ -13709,8 +13821,8 @@ function idleWhyHtml(rows, ctx) {
     for (let k = s0 + 1; k < sp.length && pv(sp[k]) > RUNNING_KW; k++) {
       peak = Math.max(peak, pv(sp[k]));
     }
-    lines.push(L("why.solar_ahead", { kw: peak.toFixed(1),
-      time: whyClock(Date.parse(sp[s0].t)) }));
+    lines.push(L("why.solar_ahead", { kw: fmtNum(peak, 1),
+      time: fmtClock(Date.parse(sp[s0].t)) }));
   }
 
   if (!lines.length) return "";
@@ -13811,7 +13923,7 @@ class Legend {
     const raw = storedText(this.storageKey(cfg)) || storedText(this.storageKeyLegacy(cfg));
     try {
       const saved = JSON.parse(raw);
-      if (saved && typeof saved === "object") {
+      if (isObject(saved)) {
         for (const s of SERIES_DEFS) {
           if (typeof saved[s.key] === "boolean") hidden[s.key] = saved[s.key];
         }
@@ -13960,6 +14072,13 @@ function indoorState(host) {
   return host.plan.stateOf(id) || null;
 }
 
+/** The unit a temperature reading states for itself: a °F household's is served in °F. */
+const readingUnit = (st) => attrsOf(st).unit_of_measurement || "°C";
+
+/** What the tile row reads off the card: the render signature and the drawing
+ * take the same inputs, so a change the row shows always redraws it. */
+const headlineInputs = (host) => [host.plan, host._config, indoorState(host), Date.now()];
+
 /** The plan's price for the step covering `now`, or null.
  *
  * The space plan's forecast first and the hot-water plan's after it, the
@@ -14007,22 +14126,22 @@ function tilesHtml(plan, cfg, indoor, now) {
   const price = priceNow(plan, now);
   if (price !== null) {
     tiles.push({ key: "price", accent: true, label: L("tiles.price_now"),
-      value: price.toFixed(2), unit: plan.priceUnit() });
+      value: fmtPrice(price), unit: plan.priceUnit() });
   }
   const energy = planTotal(plan, "total_energy_kwh");
   if (energy !== null) {
     tiles.push({ key: "energy", label: L("tiles.planned"), title: L("tiles.planned_title"),
-      value: energy.toFixed(1), unit: "kWh" });
+      value: fmtNum(energy, 1), unit: "kWh" });
   }
   const cost = planTotal(plan, "total_cost");
   if (cost !== null) {
     tiles.push({ key: "cost", label: L("tiles.cost"), title: L("tiles.cost_title"),
-      value: cost.toFixed(2), unit: plan.currency() });
+      value: fmtNum(cost, 2), unit: plan.currency() });
   }
   const temp = stateNumber(indoor);
   if (temp !== null) {
-    const unit = attrsOf(indoor).unit_of_measurement || "°C";
-    tiles.push({ key: "indoor", label: L("tiles.indoor"), value: temp.toFixed(1), unit });
+    const unit = readingUnit(indoor);
+    tiles.push({ key: "indoor", label: L("tiles.indoor"), value: fmtNum(temp, 1), unit });
   }
   if (!tiles.length) return "";
   return `<div class="tiles">${tiles
@@ -14059,7 +14178,7 @@ function planAge(plan, now) {
   if (!Number.isFinite(at)) return null;
   const next = plan.statEntity("_next_optimization");
   const est = next ? (Date.parse(next.state) - Date.parse(next.last_changed)) / 60000 : NaN;
-  const interval = Number.isFinite(est) && est > 0 && est <= 24 * 60
+  const interval = finiteAbove(est, 0) && est <= 24 * 60
     ? est : DEFAULT_SOLVE_INTERVAL_MIN;
   return {
     minutes: Math.max(0, (now - at) / 60000),
@@ -14152,7 +14271,7 @@ function boostWindow(st) {
   const a = attrsOf(st);
   const start = Date.parse(a.started_at);
   const end = Date.parse(a.finishes_at);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+  if (!isForwardSpan(start, end)) return null;
   return { start, end };
 }
 
@@ -14648,7 +14767,7 @@ function whyNowParts(plan) {
   const mark = { run: "↑", idle: "↓" };
   const weightOf = (d) => Math.round(Number(d.weight) || 0);
   const valueOf = (d) => `${mark[d.direction] || "·"} ${L("whynow.weight", {
-    sign: weightOf(d) > 0 ? "+" : weightOf(d) < 0 ? "−" : "", w: Math.abs(weightOf(d)) })}`;
+    sign: weightOf(d) > 0 ? "+" : weightOf(d) < 0 ? "−" : "", w: fmtPct(Math.abs(weightOf(d))) })}`;
   const zone = (z) => L(`whynow.zone_${z}`);
   const floorText = (key, f) => L(key, { zone: zone(f.zone), limit: fmtTemp(Number(f.limit_c)),
     without: fmtTemp(Number(f.without_c)), when: fmtExpiry(new Date(f.at), "time.today") });
@@ -14750,12 +14869,12 @@ function narrativeParts(plan, narrative, lines) {
   const items = attrsOf(narrative).items;
   const paired = Array.isArray(items) && items.length === lines.length;
   const unit = savingsUnit(plan, "_plan_predicted_savings");
-  const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v).toFixed(d) : null);
+  const num = (v, d) => (Number.isFinite(Number(v)) ? fmtNum(Number(v), d) : null);
   const totals = paired && items.every((it) => it && num(it.kwh, 1) !== null && num(it.sek, 2) !== null)
     ? items.reduce((t, it) => ({ kwh: t.kwh + Number(it.kwh), sek: t.sek + Number(it.sek) }), { kwh: 0, sek: 0 })
     : null;
   const summary = totals
-    ? L("fold.narrative_total", { kwh: totals.kwh.toFixed(1), cost: `${totals.sek.toFixed(2)} ${unit}` })
+    ? L("fold.narrative_total", { kwh: fmtNum(totals.kwh, 1), cost: fmtMoney(totals.sek, unit) })
     : lines[0] || "";
   const rows = lines
     .map((line, i) => {
@@ -14797,9 +14916,9 @@ function headlineHtml(plan, cfg, shown = {}) {
     // it. `savingsUnit` only fills in when the sensor declares no unit.
     const unit = savingsUnit(plan, "_plan_predicted_savings");
     const value =
-      `${savings.toFixed(2)} ${unit}` +
+      fmtMoney(savings, unit) +
       (pct !== null
-        ? ` ${L("headline.savings_pct", { pct: pct.toFixed(0) })}`
+        ? ` ${L("headline.savings_pct", { pct: fmtPct(pct) })}`
         : "");
     items.push({
       cls: "savings",
@@ -14994,7 +15113,7 @@ function degreeRow(tiles, currency) {
   const at = tiles.down.status
     ? new Date(Math.min(Date.parse(tiles.down.computed_at), Date.parse(tiles.up.computed_at))) : null;
   return { ...row, value: save, title: L("advisor.degree_title"),
-    detail: [L("advisor.degree_detail", { up: cost, currency, days }),
+    detail: [L("advisor.degree_detail", { up: fmtNum(cost, 0), currency, days }),
       at && Number.isFinite(at.getTime()) ? L("advisor.degree_at", { when: fmtExpiry(at) }) : ""].filter(Boolean).join(" ") };
 }
 
@@ -15028,13 +15147,13 @@ function restartRows(plan) {
   const rows = [];
   if (refit && finiteNum(refit.scale)) {
     rows.push(row("adopt_refit",
-      L("advisor.refit_title", { to: Number(refit.scale).toFixed(2),
-        from: readNumber(attrs.current_scale) === null ? "—" : readNumber(attrs.current_scale).toFixed(2) }),
-      L("advisor.refit_detail", { days: Number(refit.settled_days).toFixed(1), pairs: refit.pairs,
-        band: finiteNum(refit.band_percent) ? String(Number(refit.band_percent)) : "—" })));
+      L("advisor.refit_title", { to: fmtNum(Number(refit.scale), 2),
+        from: readNumber(attrs.current_scale) === null ? "—" : fmtNum(readNumber(attrs.current_scale), 2) }),
+      L("advisor.refit_detail", { days: fmtNum(Number(refit.settled_days), 1), pairs: refit.pairs,
+        band: finiteNum(refit.band_percent) ? fmtPct(refit.band_percent) : "—" })));
   } else if (refit) {
     rows.push(row("", L("advisor.refit_wait_title"),
-      L("advisor.refit_wait_detail", { need: refit.required_days, days: Number(refit.settled_days).toFixed(1) })));
+      L("advisor.refit_wait_detail", { need: refit.required_days, days: fmtNum(Number(refit.settled_days), 1) })));
   }
   if (attrs.restore) {
     rows.push(row("restore_snapshot",
@@ -15069,7 +15188,7 @@ function advisorRows(host) {
       return {
         value: perDay > 0 ? perDay * DAYS_PER_MONTH : null,
         act: "apply_dhw", target: write,
-        title: L("advisor.dhw_title", { from, to: write }),
+        title: L("advisor.dhw_title", { from: fmtTemp(from), to: fmtTemp(write) }),
         detail: L(attrs.covers_heaviest_window === false ? "advisor.dhw_detail_uncovered" : "advisor.dhw_detail"),
       };
     }),
@@ -15082,8 +15201,8 @@ function advisorRows(host) {
         // Apply writes a manual setpoint, which only a valve with no target
         // entity assigned holds: any other mode is advice without a button.
         act: attrs.mixing_valve_mode === "manual" ? "apply_valve" : "",
-        title: L("advisor.valve_title", { to: target }),
-        detail: L("advisor.valve_detail", { from, reason: attrs.reason || "" }),
+        title: L("advisor.valve_title", { to: fmtTemp(target) }),
+        detail: L("advisor.valve_detail", { from: fmtTemp(from), reason: attrs.reason || "" }),
       };
     }),
     tiles ? degreeRow(tiles, plan.currency()) : degreeWaitRow(plan),
@@ -15106,7 +15225,7 @@ function advisorRowHtml(host, row) {
   }
   const value = row.value === null ? L("advisor.no_value")
     : L("advisor.value_month", {
-      value: Math.round(row.value), currency: host.plan.currency() });
+      value: fmtNum(Math.round(row.value), 0), currency: host.plan.currency() });
   return `<div class="fact-inbox-row">
       <span class="fact-text">${esc(row.title)}<span class="fact-sub">${esc(row.detail)}</span></span>
       <span class="fact-value">${esc(value)}</span>
@@ -15142,8 +15261,8 @@ function feedbackRowHtml(gaps) {
   const list = gaps.map((g) => `${L(`advisor.feedback_${g.class}`)} (${g.key})`).join(", ");
   return `<div class="fact-inbox-row" data-advice="feedback">
       <span class="fact-text">${esc(L("advisor.feedback_title"))}<span class="fact-sub">${esc(L("advisor.feedback_detail", { list }))}</span><span class="fact-sub">${esc(L("advisor.step_metering"))}</span></span>
-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
-      <button type="button" class="fact-act" data-act="dismiss_feedback">${esc(L("advisor.act_dismiss"))}</button>
+      ${actButton("open_options", "advisor.act_settings")}
+      ${actButton("dismiss_feedback", "advisor.act_dismiss")}
     </div>`;
 }
 
@@ -15161,7 +15280,7 @@ function advisorInboxHtml(host) {
     ].filter(Boolean).join("; ");
     return `<div class="fact-inbox-row">
       <span class="fact-text">${esc(L(`advisor.optin_${id}`))}<span class="fact-sub">${esc(steps)}</span></span>
-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
+      ${actButton("open_options", "advisor.act_settings")}
     </div>`;
   }).join("");
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
@@ -15427,7 +15546,7 @@ function healthPlanHtml(plan) {
   const parts = [
     Number.isFinite(due) ? (due > 0.5 ? L("health.next_solve", { age: fmtMinutes(due) }) : L("health.next_due")) : "",
     steps && steps.length ? L("health.steps", { n: steps.length }) : "",
-    ms > 0 ? L("health.solve_time", { s: (ms / 1000).toFixed(1) }) : "",
+    ms > 0 ? L("health.solve_time", { s: fmtNum(ms / 1000, 1) }) : "",
   ].filter(Boolean).join(" · ");
   const stale = age.minutes > age.limit;
   return `<h3 class="health-h">${esc(L("health.plan"))}</h3><div class="health-plan">` +
@@ -15498,7 +15617,7 @@ function healthVersusSettings(what, factor) {
   if (!Number.isFinite(f)) return "";
   const pct = Math.round(Math.abs(f - 1) * 100);
   return pct < 2 ? L("health.model_as_set", { what })
-    : L(f > 1 ? "health.model_faster" : "health.model_slower", { what, pct });
+    : L(f > 1 ? "health.model_faster" : "health.model_slower", { what, pct: fmtPct(pct) });
 }
 
 /** The 24 hourly internal-gains bars, in the accent colour, and the peak. */
@@ -15506,9 +15625,9 @@ function healthGainsRow(gains, learning) {
   const kw = gains.map((g) => Math.max(0, Number(g) || 0));
   const top = Math.max(...kw);
   const at = kw.indexOf(top);
-  const bars = kw.map((g, h) => `<span class="gains-bar" title="${String(h).padStart(2, "0")}:00" ` +
+  const bars = kw.map((g, h) => `<span class="gains-bar" title="${fmtHour(h)}" ` +
     `style="height:${top > 0 ? Math.max(4, Math.round((g / top) * 100)) : 4}%"></span>`).join("");
-  const peak = L("health.model_gains_peak", { kw: top.toFixed(1), hh: String(at).padStart(2, "0") });
+  const peak = L("health.model_gains_peak", { kw: fmtNum(top, 1), time: fmtHour(at) });
   const detail = learning ? `${learning.text} ${peak}` : peak;
   return `<div class="health-row model-row" data-model-row="gains" data-tone="ok" title="${esc(healthModelTitle("gains", detail))}">` +
     `<span class="fact-text">${esc(L("health.model_gains"))}<span class="fact-sub">` +
@@ -15524,7 +15643,7 @@ const sentences = (parts) => parts.filter(Boolean).join(" ");
  * has passed its count and has none to give. `undefined` when the backend
  * published no phase, so the row keeps its sample count. */
 function learnerPhase(p) {
-  if (!p || typeof p !== "object") return undefined;
+  if (!isObject(p)) return undefined;
   const pct = readNumber(p.progress) === null ? null : Math.round(readNumber(p.progress) * 100);
   if (p.phase === "off") return null;
   if (p.phase === "frozen") {
@@ -15542,12 +15661,12 @@ function learnerPhase(p) {
   }
   if (p.phase === "counting") {
     const eta = readNumber(p.eta_days);
-    return { text: sentences([L("health.learner_counting", { pct: pct || 0 }),
+    return { text: sentences([L("health.learner_counting", { pct: fmtPct(pct || 0) }),
       eta === null ? "" : L("health.learner_eta", { d: Math.max(1, Math.round(eta)) })]),
     share: (pct || 0) / 100 };
   }
   if (p.phase === "settling") {
-    return { text: pct === null ? L("health.learner_settling_any") : L("health.learner_settling", { pct }),
+    return { text: pct === null ? L("health.learner_settling_any") : L("health.learner_settling", { pct: fmtPct(pct) }),
       share: pct === null ? 1 : pct / 100 };
   }
   return undefined;
@@ -15569,7 +15688,7 @@ function copState(cop) {
   // every reading says the map is in force and one factor on it is learned.
   const scale = readNumber(c.scale);
   if (c.cop_refusal === "cop_learning_off" && !c.alarm) {
-    return { value: scale === null ? "—" : L("health.model_cop_map", { v: scale.toFixed(2) }),
+    return { value: scale === null ? "—" : L("health.model_cop_map", { v: fmtNum(scale, 2) }),
       reason: L("health.cop_map_fixed"), tone: "ok", watched: false };
   }
   const s = copReading(c);
@@ -15587,7 +15706,7 @@ function copReading(c) {
   }
   if (readNumber(c.watched_buckets) > 0 && scale !== null) {
     const source = obs === "heat_metered" || obs === "sensor" ? words(obs) : "";
-    return { value: L("health.model_cop_normal", { v: scale.toFixed(2) }),
+    return { value: L("health.model_cop_normal", { v: fmtNum(scale, 2) }),
       reason: sentences([L("health.model_cop_fine"), source]), tone: "ok", watched: true };
   }
   return { value: "—", tone: "ok", watched: false,
@@ -15618,7 +15737,7 @@ function healthZoneRow(group, learning, held, groups) {
     row.measured === false && code !== "no_sensor" && code !== "unread" ? L("health.zone_modelled") : "",
   ]);
   return detail ? healthModelRow(place, label, detail,
-    share === null ? "" : L("health.zone_calls", { v: Math.round(share * 100) }), learning ? learning.share : 0) : "";
+    share === null ? "" : L("health.zone_calls", { v: fmtPct(share * 100) }), learning ? learning.share : 0) : "";
 }
 
 /** "What the model has learned" (R9-UX-7): the model status sensor's rows. */
@@ -15649,7 +15768,7 @@ function healthModelHtml(plan) {
     const n = num(sol.samples) || 0, need = num(sol.needed) || 0;
     rows.push(healthModelRow("solar", L("health.model_solar"),
       solar ? solar.text : need > 0 && n < need ? L("health.model_learning", { n, need }) : L("health.model_from", { n }),
-      L("health.model_window", { v: num(sol.scale).toFixed(2) }), solar ? solar.share : need > 0 ? n / need : 1));
+      L("health.model_window", { v: fmtNum(num(sol.scale), 2) }), solar ? solar.share : need > 0 ? n / need : 1));
   }
   const lf = a.lower_floor || {};
   const lower = learnerPhase(lp.lower);
@@ -15657,7 +15776,7 @@ function healthModelHtml(plan) {
     rows.push(healthModelRow("lower", L("health.model_lower"),
       lf.learned ? `${L("health.model_from", { n: lf.samples })} ${healthVersusSettings(L("health.model_lower_floor"), num(lf.ratio) * (Number.isFinite(num(hl.scale)) ? num(hl.scale) : 1))}`
         : lower.text,
-      L("health.model_share", { v: Math.round(num(lf.ratio) * 100) }), lf.learned ? 1 : lower.share));
+      L("health.model_share", { v: fmtPct(num(lf.ratio) * 100) }), lf.learned ? 1 : lower.share));
   }
   const groups = (setupTopology(plan) || {}).groups || [];
   for (const g of groups) {
@@ -15668,7 +15787,7 @@ function healthModelHtml(plan) {
   if (tk && Number.isFinite(num(tk.rate_c_per_h))) {
     rows.push(healthModelRow("tank", L("health.model_tank"),
       tk.learned ? L("health.model_from", { n: tk.samples }) : L("health.model_default"),
-      L("health.model_per_hour", { v: num(tk.rate_c_per_h).toFixed(1) }), tk.learned ? 1 : 0));
+      L("health.model_per_hour", { v: fmtNum(num(tk.rate_c_per_h), 1) }), tk.learned ? 1 : 0));
   }
   const cop = a.cop;
   if (cop && (cop.alarm || Number.isFinite(num(cop.scale)) || cop.cop_observability || cop.cop_refusal)) {
@@ -15709,7 +15828,7 @@ const DEBUG_DAYS = 7; // debugger.py's collection window
  * a status at any other level, or keyed by another entry, is not ours. */
 function debugStatusOf(res, entryId) {
   const s = res && res.response && res.response.debug && res.response.debug[entryId];
-  return s && typeof s === "object" ? s : null;
+  return isObject(s) ? s : null;
 }
 
 /** Whether the logged-in user may call the integration's admin actions
@@ -15762,7 +15881,7 @@ function healthDebugHtml(host) {
       : state === "final" ? L("health.debug_final", { rows }) : L("health.debug_off");
   return `<div class="health-row health-debug" data-debug="${state}"><span class="fact-text">${esc(L("health.debug_title"))}` +
     `<span class="fact-sub">${esc(text)}</span></span>` +
-    (state === "active" ? "" : `<button type="button" class="fact-act" data-act="debug_start">${esc(L("health.act_debug_start"))}</button>`) +
+    (state === "active" ? "" : actButton("debug_start", "health.act_debug_start")) +
     `</div>`;
 }
 
@@ -15784,7 +15903,7 @@ function healthPageHtml(host) {
     ${healthModelHtml(plan)}
     <div class="health-row health-support"><span class="fact-text">${esc(L("health.support_title"))}
       <span class="fact-sub">${esc(L("health.support_detail"))}</span></span>
-      <button type="button" class="fact-act" data-act="diagnostics">${esc(L("health.act_diagnostics"))}</button></div>
+      ${actButton("diagnostics", "health.act_diagnostics")}</div>
     ${healthDebugHtml(host)}
     ${healthChecklistHtml(plan, isAdmin(host.hass))}
     <div class="setup-result" role="status"></div></div>`;
@@ -15821,6 +15940,12 @@ const RECEIPT_CSS = `
 }
 .receipt-bar .rb-fill { display: block; height: 100%; background: var(--hpo-accent, #026aa8); }
 .receipt-bar .rb-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Its figures hold together with their units, so on a phone the cells give up half their sides,
+   and on the narrowest a long line name breaks before a cost is cut. */
+@media (max-width: 600px) {
+  .receipt-table th, .receipt-table td { padding-left: var(--hpo-space-1, 4px); padding-right: var(--hpo-space-1, 4px); }
+}
+@media (max-width: 340px) { .receipt-table td:first-child { overflow-wrap: anywhere; } }
 .replay { margin: 0.5em 0 1em; }
 .replay-leg {
   display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0;
@@ -15845,13 +15970,13 @@ function sourceNoteKey(row, source) {
 function receiptHtml(st, rows, cur) {
   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
   const r = list.length ? list[list.length - 1] : null;
-  if (!r || !r.lines || typeof r.lines !== "object") return "";
+  if (!r || !isObject(r.lines)) return "";
   const basis = Array.isArray(r.basis) ? r.basis.filter((n) => r.lines[n]) : [];
-  const money = (n) => (finiteNum(n) ? `${n.toFixed(2)} ${cur}` : "—");
-  const kwh = (e) => (finiteNum(e.kwh) ? `${e.kwh.toFixed(0)} kWh` : "");
+  const money = (n) => (finiteNum(n) ? fmtMoney(n, cur) : "—");
+  const kwh = (e) => (finiteNum(e.kwh) ? fmtUnit(e.kwh, 0, "kWh") : "");
   const starts = L("receipt.starts", { n: finiteNum(r.compressor_starts) ? r.compressor_starts : 0 });
   const what = {
-    capacity: () => (finiteNum(r.capacity_peak_kw) ? L("receipt.peak", { kw: r.capacity_peak_kw.toFixed(1) }) : ""),
+    capacity: () => (finiteNum(r.capacity_peak_kw) ? L("receipt.peak", { kw: fmtNum(r.capacity_peak_kw, 1) }) : ""),
     wear: () => starts,
   };
   const tr = (label, basisText, cost, cls = "") =>
@@ -15860,7 +15985,7 @@ function receiptHtml(st, rows, cur) {
     tr(L(`receipt.line_${n}`), (what[n] || (() => kwh(r.lines[n])))(), money(r.lines[n].sek)));
   // Wear is booked only once the user prices a start; until then the
   // receipt says so rather than showing a zero it never measured.
-  if (!basis.includes("wear") && finiteNum(r.compressor_starts) && r.compressor_starts > 0) {
+  if (!basis.includes("wear") && finiteAbove(r.compressor_starts, 0)) {
     lines.push(tr(L("receipt.line_wear"), starts, L("receipt.not_priced")));
   }
   const row = rows.find((x) => x && x.month === r.month);
@@ -15870,15 +15995,15 @@ function receiptHtml(st, rows, cur) {
   }).join("");
   const saved = row && finiteNum(row.savings_sek)
     ? `<div>${esc(L("receipt.saved", {
-        amount: row.savings_sek.toFixed(2), unit: cur,
-        pct: finiteNum(row.savings_pct) ? `${row.savings_pct.toFixed(0)} %` : "—",
+        amount: fmtNum(row.savings_sek, 2), unit: cur,
+        pct: finiteNum(row.savings_pct) ? fmtPct(row.savings_pct) : "—",
       }))}</div>${fuelNotes}`
     : row && row.below_meter_floor
       ? `<div class="receipt-sub receipt-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
       : fuelNotes;
-  const covers = basis.map((n) => L(`receipt.line_${n}`).toLowerCase()).join(", ");
+  const covers = basis.map((n) => L(`receipt.line_${n}`)).join(", ");
   const reasons = Object.entries(r.reasons || {})
-    .filter(([, e]) => e && finiteNum(e.sek) && e.sek > 0)
+    .filter(([, e]) => e && finiteAbove(e.sek, 0))
     .sort((a, b) => b[1].sek - a[1].sek);
   const top = reasons.length ? reasons[0][1].sek : 0;
   const bars = reasons.map(([code, e]) => {
@@ -15916,7 +16041,7 @@ function replayPanel(W, y0, series, colour, title, unit) {
   const x = (h) => LEFT + ((W - LEFT - RIGHT) * h) / 24;
   const y = (v) => y0 + H - ((v - lo) / (hi - lo)) * H;
   const grid = [lo, (lo + hi) / 2, hi].map((v) =>
-    `<line x1="${LEFT}" x2="${W - RIGHT}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hpo-divider, #e0e0e0)"/><text x="${LEFT - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--hpo-text-2, #727272)">${Number(v.toFixed(1))}</text>`).join("");
+    `<line x1="${LEFT}" x2="${W - RIGHT}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hpo-divider, #e0e0e0)"/><text x="${LEFT - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--hpo-text-2, #727272)">${written(v, 0, 1)}</text>`).join("");
   // A point's third figure is its interval's length: one that starts after the
   // previous point ended left time unmeasured. The slack absorbs rounding.
   const breaks = (prev, p) => finiteNum(p[2]) && p[0] - p[2] > prev[0] + 0.01;
@@ -15940,29 +16065,29 @@ function replayHtml(st, cur, widthPx) {
     ? room.reduce((n, p) => n + Math.abs(p[1] - promiseAt(rp.room, stepH, p[0])), 0) / room.length
     : null;
   const words = [];
-  if (dev !== null) words.push(L("replay.summary_temp", { dev: dev.toFixed(1) }));
+  if (dev !== null) words.push(L("replay.summary_temp", { dev: fmtNum(dev, 1) }));
   if (cost && cost.length) {
     const last = cost[cost.length - 1];
     // Null: a measured interval of unknown length, so no promise covers the
     // same time. Absent: an older backend, compared up to the last sample.
     const promised = m.promised === undefined ? promiseAt(rp.cost, stepH, last[0]) : m.promised;
     words.push(L(finiteNum(promised) ? "replay.summary_cost" : "replay.summary_cost_alone", {
-      measured: last[1].toFixed(2), promised: finiteNum(promised) ? promised.toFixed(2) : "", unit: cur,
+      measured: fmtNum(last[1], 2), promised: finiteNum(promised) ? fmtNum(promised, 2) : "", unit: cur,
     }));
-    if (finiteNum(m.hours) && m.hours < 23.5) words.push(L("replay.coverage", { h: Number(m.hours.toFixed(1)) }));
+    if (finiteNum(m.hours) && m.hours < 23.5) words.push(L("replay.coverage", { h: written(m.hours, 0, 1) }));
   } else {
     words.push(L("replay.no_meter"));
   }
   const W = replayWidth(widthPx);
   const ticks = [0, 6, 12, 18, 24].map((h) =>
-    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${String(h).padStart(2, "0")}:00</text>`).join("");
+    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHourTick(h % 24)}</text>`).join("");
   const house = "var(--hpo-series-house_temp, #008300)";
   const price = "var(--hpo-series-price, #4a3aa7)";
   const svg = `<svg viewBox="0 0 ${W} 330" role="img" aria-label="${esc(L("replay.title"))}">${
     replayPanel(W, 28, [promised(rp.room), room], house, L("replay.indoor"), "°C")}${
     replayPanel(W, 182, [promised(rp.cost), cost || []], price, L("replay.cost"), L("replay.cost_unit", { unit: cur }))}${ticks}</svg>`;
   const key = (dash) => `<svg width="26" height="8" aria-hidden="true"><line x1="0" x2="26" y1="4" y2="4" stroke="currentColor" stroke-width="2"${dash ? ' stroke-dasharray="6 4"' : ""}/></svg>`;
-  const at = typeof rp.start === "string" ? rp.start.slice(11, 16) : "00:00";
+  const at = fmtHour(hourOf(String(rp.start).slice(11, 16), 0));
   return `<div class="replay"><h3 class="receipt-h">${esc(L("replay.title"))}</h3>
     <div class="replay-sub">${esc(words.join(" "))}</div>
     <div class="replay-leg"><span>${key(true)}${esc(L("replay.promised", { time: at }))}</span><span>${key(false)}${esc(L("replay.measured"))}</span></div>${svg}</div>`;
@@ -15994,7 +16119,7 @@ function advisorPageHtml(host) {
   const spread = (row) => {
     const value = Number(row.spread_c);
     return Number.isFinite(value)
-      ? `±${value.toFixed(2)} °C <span class="fact-est">${esc(L("advisor.estimated"))}</span>`
+      ? `±${fmtNum(value, 2)} °C <span class="fact-est">${esc(L("advisor.estimated"))}</span>`
       : "—";
   };
   const isPriced = (row) => !!(row && row.priced);
@@ -16131,7 +16256,7 @@ function attachAdvisorInbox(host, root) {
     } else if (act === "apply_dhw") {
       const to = Number(btn.dataset.target);
       if (!Number.isFinite(to)) return;
-      await send("apply_schedule", { dhw_setpoint: to }, L("advisor.applied_setpoint", { to }));
+      await send("apply_schedule", { dhw_setpoint: to }, L("advisor.applied_setpoint", { to: fmtTemp(to) }));
       return;
     } else if (act === "try_degree") {
       // Seed the what-if slider with the tile's target and run it.
@@ -16168,7 +16293,7 @@ function attachAdvisorInbox(host, root) {
     } else if (act === "apply_valve") {
       const to = Number(btn.dataset.target);
       await send("assign_entity",
-        { key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to }, L("advisor.applied", { to }));
+        { key: "mixing_valve_target_entity", entity_id: "", manual_setpoint: to }, L("advisor.applied", { to: fmtTemp(to) }));
       return;
     } else if (act === "adopt_refit" || act === "restore_snapshot") {
       await send("restore_learned_snapshot", act === "adopt_refit" ? { source: "refit" } : {}, L("advisor.restarted"));
@@ -16265,8 +16390,7 @@ class ExpandedDialog {
             ${tab("advisor", esc(L("header.tab_advisor")))}
             ${tab("health", esc(L("header.tab_health")))}
           </div>
-          <button type="button" class="close" title="${esc(L("header.close"))}"
-            aria-label="${esc(L("header.close"))}">${CLOSE_ICON}</button>
+          <button type="button" class="close"${nameAttrs("header.close")}>${CLOSE_ICON}</button>
         </div>
         ${legend}
         <div class="dlg-body">
@@ -16387,7 +16511,7 @@ class ExpandedDialog {
     if (!dlg || typeof dlg.getBoundingClientRect !== "function") return;
     const rect = dlg.getBoundingClientRect();
     const width = (rect && Number(rect.width)) || 0;
-    if (!Number.isFinite(width) || width <= 0) return;
+    if (!finiteAbove(width, 0)) return;
 
     // Clamped at both ends: a phone-width dialog has to stay legible, and a
     // very wide monitor must not turn the legend into a headline.
@@ -16450,7 +16574,7 @@ class ManualPlan {
       this.runs = {};
       for (const spec of this.laneSpecs()) {
         this.runs[spec.channel] = SlotModel.runsFrom(
-          this.host.plan.forecastOf(spec.channel), spec.field, RUNNING_KW, PLAN_STEP_MS
+          this.host.plan.stepsOf(spec.channel), spec.field, PLAN_STEP_MS
         );
       }
       this.dirty = false;
@@ -16495,8 +16619,14 @@ class ManualPlan {
    * start of the horizon.
    */
   editFloor() {
-    const start = this.host.geomAt() ? this.host.geomAt().windowStart : Date.now();
+    const start = this.windowEdge("windowStart", Date.now());
     return Math.max(start, SlotModel.snap(Date.now(), PLAN_STEP_MS));
+  }
+
+  /** One edge of the drawn chart window, or `fallback` while no lanes are drawn. */
+  windowEdge(edge, fallback) {
+    const geom = this.host.geomAt();
+    return geom ? geom[edge] : fallback;
   }
 
   /** The last instant a hand-arranged slot can reach.
@@ -16529,7 +16659,7 @@ class ManualPlan {
    * the card says so — a real user diagnosed it as "slots end at midnight".
    */
   ceilingParts() {
-    const visibleEnd = this.host.geomAt() ? this.host.geomAt().windowEnd : Infinity;
+    const visibleEnd = this.windowEdge("windowEnd", Infinity);
     const windowHours = this.host.plan.attr(
       "manual_plan_window_hours",
       MANUAL_PLAN_WINDOW_FALLBACK_H
@@ -16578,12 +16708,10 @@ class ManualPlan {
     const edited = [];
     const runs = this.draft();
     for (const spec of this.laneSpecs()) {
-      const forecast = this.host.plan.forecastOf(spec.channel);
+      const forecast = this.host.plan.stepsOf(spec.channel);
       if (!forecast.length) continue;
       const power = SlotModel.typicalPower(forecast, spec.field);
-      const base = SlotModel.runsFrom(
-        forecast, spec.field, RUNNING_KW, PLAN_STEP_MS
-      );
+      const base = SlotModel.runsFrom(forecast, spec.field, PLAN_STEP_MS);
       planned.push(SlotModel.lane(base, forecast, power, PLAN_STEP_MS));
       edited.push(SlotModel.lane(
         runs[spec.channel] || [], forecast, power, PLAN_STEP_MS
@@ -16625,11 +16753,11 @@ class ManualPlan {
         ? "stats.delta_detail"
         : "stats.delta_detail_same";
     return `
-      <span class="delta ${cls}">${sign}${delta.toFixed(2)}&nbsp;${esc(cur)}</span>
+      <span class="delta ${cls}">${sign}${fmtNum(delta, 2)}&nbsp;${esc(cur)}</span>
       <span class="wi-hint">${L(detailKey, {
         verdict,
-        planned: planned.toFixed(2),
-        edited: edited.toFixed(2),
+        planned: fmtNum(planned, 2),
+        edited: fmtNum(edited, 2),
         currency: esc(cur),
       })}</span>`;
   }
@@ -16812,9 +16940,9 @@ class ManualPlan {
  * contrast from whatever happened to be behind it -- 1.01:1 where the wood
  * lane's own brown ran under the word "Wood", against AA's 4.5:1. No text
  * colour fixes that: the backdrop has to change. The plate is a rounded
- * rect of the card's own background, so the pixels under the glyphs are the
- * ones `--secondary-text-color` was measured against (4.8:1 on HA's light
- * card, 6.1:1 on its dark one), and it is `pointer-events="none"` so the
+ * rect of the plot's own ground, so the pixels under the glyphs are the
+ * ones `--hpo-ink-2` was measured against (4.8:1 on the light ground,
+ * 6.1:1 on the dark one), and it is `pointer-events="none"` so the
  * label's strip stays a drag surface. Width is the card's own per-em
  * estimate with margin, because the label is laid out before any glyph
  * exists to measure; height is the full ascent-plus-descent of the font
@@ -16829,23 +16957,21 @@ function laneLabelMarkup(label, laneX, y, laneH, font) {
   const baseline = y + laneH - 4 * (laneH / LANE_H);
   return (
     `<rect class="lane-label-plate" pointer-events="none" x="${laneX + 2}" y="${baseline - 0.8 * font}" width="${width}"` +
-    ` height="${1.05 * font}" rx="1.5" fill="var(--card-background-color,#fff)"/>` +
+    ` height="${1.05 * font}" rx="1.5" fill="var(--hpo-plot, #ffffff)"/>` +
     `<text class="lane-label" x="${laneX + 4}" y="${baseline}" font-size="${font}"` +
-    ` fill="var(--secondary-text-color,#888)">${esc(label)}</text>`
+    ` fill="var(--hpo-ink-2, #727272)">${esc(label)}</text>`
   );
 }
 
-/** The strip's top edge: `renderChart` decides where the strip sits -- inside
+/** The strip's rows, their height and `yOf(row)`: `renderChart` decides where the strip sits -- inside
  * the plot, or in its own band below the axis when the pixel floor needs more
  * room than the plot can spare -- and a redraw must land in the same place,
  * so both the lanes and their labels read it off the recorded geometry. */
-function laneStripTop(geom, lanes) {
-  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } =
-    geom || {};
-  if (!geom) return 0;
-  return geom.laneTop === undefined
-    ? plotB - laneInset - lanes * (laneH + laneGap)
-    : geom.laneTop;
+function laneRows(geom, lanes) {
+  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } = geom;
+  const pitch = laneH + laneGap;
+  const { laneTop = plotB - laneInset - lanes * pitch } = geom;
+  return { laneH, yOf: (row) => laneTop + row * pitch };
 }
 
 class LaneEditor {
@@ -16904,7 +17030,6 @@ class LaneEditor {
     if (!geom) return "";
     const {
       windowStart, windowEnd, plotL, plotW, plotR, plotB, font,
-      laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET,
       // D4-02 (#257): the compact tile draws the schedule but does not offer
       // to edit it -- a tap there opens the dialog, and a 2.7 px slot
       // carrying a tabindex was an operable control nobody could operate.
@@ -16919,14 +17044,10 @@ class LaneEditor {
     const specs = this.host.manual.laneSpecs();
     const out = [];
     const clampX = (t) => clampNum(scaleX(t), plotL, plotR);
-    // Where the strip sits. `renderChart` decides -- inside the plot, or in
-    // its own band below the axis when the pixel floor needs more room than
-    // the plot can spare -- and a redraw during a drag must land in the same
-    // place, so it comes off the recorded geometry.
-    const laneTop = laneStripTop(geom, specs.length);
+    const { laneH, yOf } = laneRows(geom, specs.length);
 
     specs.forEach((spec, row) => {
-      const y = laneTop + row * (laneH + laneGap);
+      const y = yOf(row);
       // The track, so an empty lane is still an obvious drop target. Also a
       // tab stop: Enter on it opens the same add-slot menu a right-click
       // does, which is the whole editor without a pointer.
@@ -16938,7 +17059,7 @@ class LaneEditor {
       out.push(
         `<rect class="lane"${laneKbd} x="${plotL}" y="${y}" width="${
           plotR - plotL
-        }" height="${laneH}" rx="2" fill="var(--secondary-text-color,#888)" fill-opacity="0.07"/>`
+        }" height="${laneH}" rx="2" fill="var(--hpo-ink-2, #727272)" fill-opacity="0.07"/>`
       );
       // The parts of the lane that cannot be changed: what has already run,
       // and what lies beyond the point where the override expires.
@@ -16947,7 +17068,7 @@ class LaneEditor {
         out.push(
           `<rect class="lane-past" x="${plotL}" y="${y}" width="${
             floorX - plotL
-          }" height="${laneH}" fill="var(--secondary-text-color,#888)" fill-opacity="0.12"/>`
+          }" height="${laneH}" fill="var(--hpo-ink-2, #727272)" fill-opacity="0.12"/>`
         );
       }
       // What the pump actually ran before the editable window, drawn in
@@ -16974,7 +17095,7 @@ class LaneEditor {
         out.push(
           `<rect class="lane-past" x="${ceilX}" y="${y}" width="${
             plotR - ceilX
-          }" height="${laneH}" fill="var(--secondary-text-color,#888)" fill-opacity="0.12"/>`
+          }" height="${laneH}" fill="var(--hpo-ink-2, #727272)" fill-opacity="0.12"/>`
         );
       }
       // The lane runs out at the zoomed window, not at any rule of the
@@ -16983,7 +17104,7 @@ class LaneEditor {
         out.push(
           `<text class="lane-more" x="${plotR - 3}" y="${
             y + laneH - 3 * (laneH / LANE_H)
-          }" font-size="${font}" text-anchor="end" fill="var(--primary-text-color,#212121)">»</text>`
+          }" font-size="${font}" text-anchor="end" fill="var(--hpo-ink, #212121)">»</text>`
         );
       }
 
@@ -17033,13 +17154,13 @@ class LaneEditor {
                 lane: spec.label,
                 times: members.map((m) => {
                   const r = drawn[m].run;
-                  return `${whyClock(r.start)}–${whyClock(r.end)}`;
+                  return `${fmtClock(r.start)}–${fmtClock(r.end)}`;
                 }).join(", "),
               })
             : L("slots.slot_aria", {
                 lane: spec.label,
-                start: whyClock(run.start),
-                end: whyClock(run.end),
+                start: fmtClock(run.start),
+                end: fmtClock(run.end),
               });
           const shared = members.length > 1 ? ` data-members="${members.join(" ")}"` : "";
           out.push(
@@ -17062,12 +17183,12 @@ class LaneEditor {
       });
     });
     if (this.host.plan.showWoodLane()) {
-      const y = laneTop + specs.length * (laneH + laneGap);
+      const y = yOf(specs.length);
       const label = L("slots.lane_wood");
       out.push(
         `<rect class="lane" data-channel="wood" pointer-events="none" x="${plotL}" y="${y}" width="${
           plotR - plotL
-        }" height="${laneH}" rx="2" fill="var(--secondary-text-color,#888)" fill-opacity="0.07"/>`
+        }" height="${laneH}" rx="2" fill="var(--hpo-ink-2, #727272)" fill-opacity="0.07"/>`
       );
       for (const run of this.woodRuns()) {
         if (!SlotModel.touches(run, windowStart, windowEnd)) continue;
@@ -17100,35 +17221,11 @@ class LaneEditor {
    */
   laneLabelGroupInner(geom) {
     if (!geom) return "";
-    const { plotL, font, laneH = LANE_H, laneGap = LANE_GAP, laneLabelFont = font * 0.8 } =
-      geom;
-    const specs = this.host.manual.laneSpecs();
-    const out = [];
-    const laneTop = laneStripTop(geom, specs.length);
-    specs.forEach((spec, row) => {
-      out.push(
-        laneLabelMarkup(
-          spec.label,
-          plotL,
-          laneTop + row * (laneH + laneGap),
-          laneH,
-          laneLabelFont
-        )
-      );
-    });
-    if (this.host.plan.showWoodLane()) {
-      const label = L("slots.lane_wood");
-      out.push(
-        laneLabelMarkup(
-          label,
-          plotL,
-          laneTop + specs.length * (laneH + laneGap),
-          laneH,
-          laneLabelFont
-        )
-      );
-    }
-    return out.join("");
+    const { plotL, font, laneLabelFont = font * 0.8 } = geom;
+    const labels = this.host.manual.laneSpecs().map((spec) => spec.label);
+    const { laneH, yOf } = laneRows(geom, labels.length);
+    if (this.host.plan.showWoodLane()) labels.push(L("slots.lane_wood"));
+    return labels.map((label, row) => laneLabelMarkup(label, plotL, yOf(row), laneH, laneLabelFont)).join("");
   }
 
   woodRuns() {
@@ -17137,7 +17234,7 @@ class LaneEditor {
       for (const s of slots || []) {
         const start = Date.parse(s.start);
         const end = Date.parse(s.end);
-        if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+        if (isForwardSpan(start, end)) {
           out.push({ start, end, source });
         }
       }
@@ -17215,8 +17312,8 @@ class LaneEditor {
     menu.innerHTML = rows.length
       ? rows.map((m) => `<button type="button" data-act="remove" data-index="${m}">${esc(
           L(dhw ? "menu.remove_slot_at_dhw" : "menu.remove_slot_at_space", {
-            start: whyClock(runs[m].start),
-            end: whyClock(runs[m].end),
+            start: fmtClock(runs[m].start),
+            end: fmtClock(runs[m].end),
           })
         )}</button>`).join("")
       : editable
@@ -17365,14 +17462,14 @@ class LaneEditor {
     const svgs = chartSvgs(root);
     if (!svgs.length) return;
 
-    // The lane or slot under the pointer and the time there; `at` is null off the lanes.
-    const laneHit = (svg, ev) => {
+    // A pointer gesture on a lane or slot: `run(svg, ev, data, at)` with what lies under the pointer and
+    // the time there; off the lanes nothing runs.
+    const onLane = (run) => (svg, ev) => {
       const data = pressedData(ev);
-      return { data, at: data.channel ? timeUnder(this.host, svg, ev.clientX) : null };
+      const at = data.channel ? timeUnder(this.host, svg, ev.clientX) : null;
+      if (at !== null) run(svg, ev, data, at);
     };
-    const onDown = (svg, ev) => {
-      const { data, at } = laneHit(svg, ev);
-      if (at === null) return;
+    const onDown = onLane((svg, ev, data, at) => {
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
       const members = targetMembers(data);
@@ -17433,7 +17530,7 @@ class LaneEditor {
       // Remembered so `disconnect` can take them off again (#137).
       this.gesture = { move: winMove, up: winUp };
       consume(ev);
-    };
+    });
 
     const svgAt = (index) => {
       // Auto-pan re-renders, replacing the svg the gesture started on; the
@@ -17561,14 +17658,12 @@ class LaneEditor {
       }
     };
 
-    const onContext = (svg, ev) => {
-      const { data, at } = laneHit(svg, ev);
-      if (at === null) return;
+    const onContext = onLane((svg, ev, data, at) => {
       consume(ev);
       this.openMenu(
         data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
       );
-    };
+    });
 
     // The keyboard equivalent of the pointer gestures, delegated on the svg
     // like everything else here (the rects are rebuilt on every refresh).
@@ -17691,6 +17786,9 @@ function removeWindowHtml(i, cls) {
 // through `apply_schedule`. Its first section, "Today's slots", belongs to
 // `host.manual`; this panel places it. Uses `host.plan`, `host.hass`,
 // `host.shadowRoot`, `host.config` and `host.renderForced()`. PR 6 of #136.
+// Each remove button, by class, and the draft list whose row it drops.
+const REMOVE_BUTTONS = [[".wi-remove", "dhwWindows"], [".wi-quiet-remove", "quietWindows"], [".wi-remove-wood", "woodSlots"]];
+
 class WhatIfPanel {
   constructor(host) {
     this.host = host;
@@ -17706,11 +17804,8 @@ class WhatIfPanel {
     this.onInput = this.onInput.bind(this);
     this.onSlotEdit = this.onSlotEdit.bind(this);
     this.onAddWindow = this.onAddWindow.bind(this);
-    this.onRemoveWindow = this.onRemoveWindow.bind(this);
     this.onAddQuietWindow = this.onAddQuietWindow.bind(this);
-    this.onRemoveQuietWindow = this.onRemoveQuietWindow.bind(this);
     this.onAddWood = this.onAddWood.bind(this);
-    this.onRemoveWood = this.onRemoveWood.bind(this);
     this.onWoodEdit = this.onWoodEdit.bind(this);
     this.onApplySlots = this.onApplySlots.bind(this);
     this.onSaveSchedule = this.onSaveSchedule.bind(this);
@@ -17864,7 +17959,7 @@ class WhatIfPanel {
                 value="${draft.comfort}" aria-label="${esc(
                   L("whatif.comfort_temp")
                 )}">
-              <span class="wi-value wi-comfort-value">${draft.comfort.toFixed(1)}&nbsp;°C</span>
+              <span class="wi-value wi-comfort-value">${fmtNum(draft.comfort, 1)}&nbsp;°C</span>
             </label>
           </div>
           ${noDhw ? "" : `<div class="wi-row">
@@ -17873,7 +17968,7 @@ class WhatIfPanel {
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
                 max="${ceiling}" step="0.1" value="${draft.dhwMin}"
                 aria-label="${esc(L("whatif.dhw_min_aria"))}">
-              <span class="wi-value wi-dhw-value">${draft.dhwMin.toFixed(1)}&nbsp;°C</span>
+              <span class="wi-value wi-dhw-value">${fmtNum(draft.dhwMin, 1)}&nbsp;°C</span>
             </label>
           </div>
           <div class="wi-hint">
@@ -18035,10 +18130,6 @@ class WhatIfPanel {
     this.host.renderForced();
   }
 
-  onRemoveWood(ev) {
-    this.removeRow(ev, (e) => this.onWoodEdit(e), "woodSlots");
-  }
-
   /** Current comfort target, as the optimizer itself is planning against.
    *
    * This has to come from our own plan sensor. Scanning `climate.*` picks an
@@ -18149,7 +18240,7 @@ class WhatIfPanel {
               <span>${esc(L("whatif.quiet_frac"))}</span>
               <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.01"
                 value="${fracVal}" aria-label="${esc(L("whatif.quiet_frac"))}">
-              <span class="wi-value">${fracVal.toFixed(2)}</span>
+              <span class="wi-value">${fmtNum(fracVal, 2)}</span>
             </label>${
               fracVal >= 1
                 ? `<div class="wi-quiet-frac-note wi-hint">${L("whatif.quiet_frac_note")}</div>`
@@ -18186,13 +18277,11 @@ class WhatIfPanel {
     onField(root, "input[type=time]", this.onSlotEdit);
     listen(root, ".wi-add", "click", this.onAddWindow);
     listen(root, ".wi-add-quiet", "click", this.onAddQuietWindow);
-    listen(root, ".wi-quiet-remove", "click", this.onRemoveQuietWindow);
     onField(root, ".wi-quiet-days, .wi-quiet-action", this.onSlotEdit);
     onField(root, ".wi-quiet-frac", this.onSlotEdit);
     listen(root, ".wi-add-wood", "click", this.onAddWood);
-    listen(root, ".wi-remove-wood", "click", this.onRemoveWood);
     onField(root, ".wi-wood-start, .wi-wood-end, .wi-wood-liters", this.onWoodEdit);
-    listen(root, ".wi-remove", "click", this.onRemoveWindow);
+    for (const [sel, list] of REMOVE_BUTTONS) listen(root, sel, "click", (ev) => this.onRemoveRow(ev, list));
     listen(root, ".wi-apply", "click", this.onApplySlots);
     listen(root, ".wi-save", "click", this.onSaveSchedule);
     listen(root, ".wi-reset", "click", this.onReset);
@@ -18217,7 +18306,7 @@ class WhatIfPanel {
     // first regardless of which slider actually moved.
     const label = inCard(this.host,
       isDhw ? ".wi-dhw-value" : ".wi-comfort-value");
-    if (label) label.textContent = `${value.toFixed(1)}\u00a0°C`;
+    if (label) label.textContent = `${fmtNum(value, 1)}\u00a0°C`;
 
     // Debounce so a drag does not fire a solve per pixel. The coordinator
     // rate-limits as well, but sending the calls at all is wasteful.
@@ -18288,19 +18377,16 @@ class WhatIfPanel {
     this.host.renderForced();
   }
 
-  /** Drop the row a remove button names from the draft's `key` list, the
-   * edits still in the fields read first by `edited`. */
-  removeRow(ev, edited, key) {
+  /** Drop the row a remove button names from the draft's `list`, the edits
+   * still in that list's fields read first. */
+  onRemoveRow(ev, list) {
     stop(ev);
-    edited(ev);
+    if (list === "woodSlots") this.onWoodEdit(ev);
+    else this.onSlotEdit(ev);
     const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const rows = this.draft()[key];
+    const rows = this.draft()[list];
     if (Number.isFinite(index)) rows.splice(index, 1);
     this.host.renderForced();
-  }
-
-  onRemoveWindow(ev) {
-    this.removeRow(ev, (e) => this.onSlotEdit(e), "dhwWindows");
   }
 
   onAddQuietWindow(ev) {
@@ -18313,10 +18399,6 @@ class WhatIfPanel {
       action: "silent",
     });
     this.host.renderForced();
-  }
-
-  onRemoveQuietWindow(ev) {
-    this.removeRow(ev, (e) => this.onSlotEdit(e), "quietWindows");
   }
 
   onApplySlots(ev) {
@@ -18514,7 +18596,7 @@ class WhatIfPanel {
       const [low, high] = [delta, Number.isFinite(shifted) ? shifted : delta]
         .map((v) => Number(v.toFixed(0)))
         .sort((a, b) => a - b);
-      const span = (a, b) => (a === b ? `${a}` : `${a}–${b}`);
+      const span = (a, b) => (a === b ? fmtNum(a, 0) : `${fmtNum(a, 0)}–${fmtNum(b, 0)}`);
       money =
         low === 0 && high === 0
           ? L("whatif.same_cost", { basis })
@@ -18522,20 +18604,20 @@ class WhatIfPanel {
             ? L("whatif.dearer_per_month", { amount: span(low, high), basis })
             : high <= 0
               ? L("whatif.cheaper_per_month", { amount: span(Math.abs(high), Math.abs(low)), basis })
-              : L("whatif.mixed_per_month", { less: -low, more: high, basis });
+              : L("whatif.mixed_per_month", { less: fmtNum(-low, 0), more: fmtNum(high, 0), basis });
     }
 
     // A minimum's change against the baseline, shown from 0.1 °C.
     const dropText = (drop) =>
       drop !== null && Math.abs(drop) >= 0.1
-        ? ` (${drop > 0 ? "+" : ""}${drop.toFixed(1)})`
+        ? ` (${drop > 0 ? "+" : ""}${fmtNum(drop, 1)})`
         : "";
     const room = num(result.min_room_temperature);
     const roomBase = num(result.baseline_min_room_temperature);
     if (Number.isFinite(room)) {
       const drop = Number.isFinite(roomBase) ? room - roomBase : null;
       parts.push(
-        L("whatif.min_room_temp", { t: room.toFixed(1) }) + dropText(drop)
+        L("whatif.min_room_temp", { t: fmtNum(room, 1) }) + dropText(drop)
       );
     }
 
@@ -18544,7 +18626,7 @@ class WhatIfPanel {
     if (Number.isFinite(dhw)) {
       const drop = Number.isFinite(dhwBase) ? dhw - dhwBase : null;
       parts.push(
-        L("whatif.min_dhw_temp", { t: dhw.toFixed(1) }) + dropText(drop)
+        L("whatif.min_dhw_temp", { t: fmtNum(dhw, 1) }) + dropText(drop)
       );
     }
 
@@ -19955,7 +20037,7 @@ function processMaxTemp(topo) {
   const temps = [];
   for (const key of ["buffer", "wood_tank", "dhw"]) {
     const v = topo && topo[key] && Number(topo[key].max_temp);
-    if (Number.isFinite(v) && v > 10) temps.push(v);
+    if (finiteAbove(v, 10)) temps.push(v);
   }
   return temps.length ? Math.max(...temps) : 60;
 }
@@ -20047,7 +20129,7 @@ function processTempText(v) {
 }
 
 /** `v` with one decimal, or none from 100 up, so an implausible reading stays inside its symbol. */
-function processShort(v) { return Math.abs(v) < 100 ? v.toFixed(1) : String(Math.round(v)); }
+function processShort(v) { return fmtNum(v, Math.abs(v) < 100 ? 1 : 0); }
 
 /** Mean of a tank's top and bottom sensors, the top alone without a bottom one, or null. */
 function processTankMean(top, bottom) { return top === null ? null : (top + (bottom ?? top)) * 0.5; }
@@ -20327,7 +20409,7 @@ function processPartBadges(p, b, read, topo) {
     const hz = read.num("compressor_freq_sensor");
     const cop = processPositive(read.num("heat_pump_cop_entity"));
     if (hz !== null) bits.push(`${Math.round(hz)} Hz`);
-    if (cop !== null) bits.push(`COP ${cop.toFixed(1)}`);
+    if (cop !== null) bits.push(`COP ${fmtNum(cop, 1)}`);
     if (bits.length) {
       out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + 16}" text-anchor="middle">${esc(bits.join(" · "))}</text>`);
     }
@@ -20402,11 +20484,11 @@ function processCaption(part) {
 /** The COP tile's value and caption: the sensor's COP, else heat over electricity; null where nothing could give one, or no word says truly why it is missing. */
 function processCopTile(flows, read, out) {
   const direct = processPositive(read.num("heat_pump_cop_entity"));
-  if (direct !== null) return { value: direct.toFixed(1), caption: L("process.label_measured") };
+  if (direct !== null) return { value: fmtNum(direct, 1), caption: L("process.label_measured") };
   const power = processPositive(processKw(read, "heat_pump_power_entity"));
   const heat = flows.run.cooling ? null : processPositive(out.kw);
   const known = out.label !== "assumed";
-  if (power !== null && heat !== null && known) return { value: (heat / power).toFixed(1), caption: L("process.label_calculated") };
+  if (power !== null && heat !== null && known) return { value: fmtNum(heat / power, 1), caption: L("process.label_calculated") };
   const why = ["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent) ? "process.no_reading"
     : flows.run.cooling ? "process.cooling"
       : heat !== null ? null : flows.run.hp === false ? "process.idle" : out.kw !== null ? "process.no_heat" : null;
@@ -20463,7 +20545,7 @@ function processStored(plant, read) {
     return { label: L("process.tile_stored"), value: "—", unit: "", caption: L(silent ? "process.no_reading" : "setup.not_configured") };
   }
   const kwh = probed.reduce((sum, s) => sum + (s.v * est.water_kg_per_l * est.water_cp_kj_per_kg_k * Math.max(0, s.t - tr)) / 3600, 0);
-  return { label: L("process.tile_stored"), value: kwh.toFixed(1), unit: "kWh", caption: probed.map((s) => s.name).join(" · ") };
+  return { label: L("process.tile_stored"), value: fmtNum(kwh, 1), unit: "kWh", caption: probed.map((s) => s.name).join(" · ") };
 }
 
 /** Temperature legend outside `<svg>`, painted by the ramp the pipes and vessels use. */
@@ -20481,7 +20563,7 @@ function processBalanceStripHtml(plant, net, flows) {
     const m = Math.abs(flows.flows[seg.id] || 0);
     const lbl = flows.labels[seg.id] || "calculated";
     rows.push(`<span class="pv-bal-item"><span class="pv-bal-k">${esc(L(labelKey))}</span> `
-      + `<span class="pv-bal-v">${(m * 60).toFixed(1)} L/min (${m.toFixed(2)} kg/s)</span> `
+      + `<span class="pv-bal-v">${fmtNum(m * 60, 1)} L/min (${fmtNum(m, 2)} kg/s)</span> `
       + `<span class="pv-bal-pill pv-pill-${lbl}">${esc(L(`process.label_${lbl}`))}</span></span>`);
   };
   push("process.balance.hp", net.segments.find((s) => s.from === "heat_pump.out"));
@@ -21237,7 +21319,7 @@ class SetupPage {
           this.note = entityId
             ? L("setup.assigned_reloading", { entity: entityId })
             : payload.manual_setpoint !== undefined
-              ? L("setup.setpoint_reloading", { n: payload.manual_setpoint })
+              ? L("setup.setpoint_reloading", { n: fmtTemp(Number(payload.manual_setpoint)) })
               : L("setup.cleared_reloading");
         } catch (err) {
           this.note = failedCall(this.host.hass, "errors.could_not_assign", err);
@@ -21579,11 +21661,19 @@ class LayoutEditor {
     // tested against real geometry instead of guessing from the event target.
     this.boxes = [];
     this.frame = { W: SETUP_W, stretch: 1 };
-    this.onDown = this.onDown.bind(this);
-    this.onMove = this.onMove.bind(this);
-    this.onUp = this.onUp.bind(this);
-    this.onClick = this.onClick.bind(this);
-    this.onKeyDown = this.onKeyDown.bind(this);
+    this.onDown = this.whileEditing(this.onDown);
+    this.onMove = this.whileEditing(this.onMove);
+    this.onUp = this.whileEditing(this.onUp);
+    this.onClick = this.whileEditing(this.onClick);
+    this.onKeyDown = this.whileEditing(this.onKeyDown);
+  }
+
+  /** A gesture's listener: `run(edit, ev)` on the edit in progress, nothing while the editor is closed. */
+  whileEditing(run) {
+    return (ev) => {
+      const ed = this.openEdit();
+      if (ed) run.call(this, ed, ev);
+    };
   }
 
   /** True while the layout editor is open. */
@@ -21661,17 +21751,14 @@ class LayoutEditor {
           active
             ? `<button type="button" class="layout-undo"${
                 this.undoable() ? "" : ` disabled="disabled"`
-              } title="${esc(L("setup.undo_layout_aria"))}"
-              aria-label="${esc(L("setup.undo_layout_aria"))}">${
+              }${nameAttrs("setup.undo_layout_aria")}>${
                 esc(L("setup.undo_layout"))
               }</button>`
             : ""
         }
         ${
           active
-            ? `<button type="button" class="layout-tidy"
-              title="${esc(L("setup.tidy_layout_aria"))}"
-              aria-label="${esc(L("setup.tidy_layout_aria"))}">${
+            ? `<button type="button" class="layout-tidy"${nameAttrs("setup.tidy_layout_aria")}>${
                 esc(L("setup.tidy_layout"))
               }</button>`
             : ""
@@ -21943,9 +22030,7 @@ class LayoutEditor {
     return null;
   }
 
-  onDown(ev) {
-    const ed = this.openEdit();
-    if (!ed) return;
+  onDown(ed, ev) {
     const pt = this.point(ev);
     if (!pt) return;
     // A new gesture cancels any click still owed from the last one. The click
@@ -21980,9 +22065,8 @@ class LayoutEditor {
     consume(ev);
   }
 
-  onMove(ev) {
-    const ed = this.openEdit();
-    if (!ed || !ed.drag) return;
+  onMove(ed, ev) {
+    if (!ed.drag) return;
     const pt = this.point(ev);
     if (!pt) return;
     ed.drag.moved = true;
@@ -22001,9 +22085,8 @@ class LayoutEditor {
     this.refresh();
   }
 
-  onUp(ev) {
-    const ed = this.openEdit();
-    if (!ed || !ed.drag) return;
+  onUp(ed, ev) {
+    if (!ed.drag) return;
     const drag = ed.drag;
     ed.drag = null;
     if (drag.kind === "edge") {
@@ -22023,9 +22106,7 @@ class LayoutEditor {
     this.refresh();
   }
 
-  onClick(ev) {
-    const ed = this.openEdit();
-    if (!ed) return;
+  onClick(ed, ev) {
     if (ed.suppressClick) {
       ed.suppressClick = false;
       stop(ev);
@@ -22049,9 +22130,7 @@ class LayoutEditor {
    * Enter on the armed box a second time, or Escape, disarms it without
    * connecting anything.
    */
-  onKeyDown(ev) {
-    const ed = this.openEdit();
-    if (!ed) return;
+  onKeyDown(ed, ev) {
     const target = ev.target;
     const data = (target && target.dataset) || {};
     if (data.edge) {
@@ -22229,7 +22308,7 @@ const isEntityId = (v) => typeof v === "string" && v.includes(".");
 // What `setConfig` accepts, validated the way Lovelace expects: a descriptive,
 // localized error for anything malformed, and every default filled in.
 function parseConfig(config) {
-  if (config === null || typeof config !== "object") {
+  if (!isObject(config)) {
     throw new Error(L("errors.cfg_not_object"));
   }
   const cfg = { ...DEFAULTS, ...config };
@@ -22269,7 +22348,7 @@ function parseConfig(config) {
     cfg.currency = cfg.currency.trim().toUpperCase();
   }
   if (cfg.series !== undefined) {
-    if (typeof cfg.series !== "object" || cfg.series === null) {
+    if (!isObject(cfg.series)) {
       throw new Error(L("errors.cfg_series"));
     }
     for (const k of Object.keys(cfg.series)) {
@@ -22287,7 +22366,7 @@ function parseConfig(config) {
 /** Keep `hass` on `el`, and the dictionary in step with the language that rides on it before anything renders. */
 function adoptHass(el, hass) {
   el._hass = hass;
-  setLanguage(hass && hass.language);
+  setLanguage(hass && hass.language, hass && hass.locale);
 }
 
 /** What both cards are to Lovelace: a shadow root, a config, `hass`, the plan
@@ -22645,16 +22724,16 @@ class HeatpumpOptimizerCard extends PlanCard {
       dhwFc ? dhwFc.length : -1,
       solarFc ? solarFc.length : -1,
       this.legend.signature(),
-      // A language switch or a currency change redraws text without any
-      // plan data changing, so both belong in the signature.
-      ACTIVE_LANG,
+      // A language, number format or clock switch, or a currency change, redraws text
+      // without any plan data changing, so all belong in the signature.
+      READER.key,
       this.plan.currency(),
       startupPhase(this.plan),
       this._hass && this._hass.config ? this._hass.config.state : "-",
       // The headline reads its own sensors; leaving them out would freeze
       // the row at whatever the first render saw. The tile row reads the
       // indoor sensor and the clock, and the pill the clock (R9-UI-3).
-      headlineSignature(this.plan, this._config, indoorState(this), Date.now()),
+      headlineSignature(...headlineInputs(this)),
       statusSignature(this.plan, Date.now()),
       // The advisor inbox reads its own sensors (R9-UX-2).
       advisorSignature(this.plan),
@@ -22792,7 +22871,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // The tile and headline rows: on the card, and again on top of the
     // dialog's plan page, which otherwise showed the chart without them.
     const stats =
-      tilesHtml(this.plan, this._config, indoorState(this), Date.now()) +
+      tilesHtml(...headlineInputs(this)) +
       headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
     // The boost row sits between the tiles and the chart, and on the dialog's
     // plan page after the away strip; "" with no boost switch.
@@ -22937,7 +23016,9 @@ class HeatpumpOptimizerCard extends PlanCard {
     // while the sensor has no live value. The indoor sensor is the upper floor
     // in two-zone mode and the room otherwise (both written from one read), so
     // a single reading is the measured counterpart to the house/upper traces.
-    const nowTemp = stateNumber(indoorState(this));
+    const indoor = indoorState(this);
+    const nowTemp = stateNumber(indoor) === null ? null
+      : { value: stateNumber(indoor), unit: readingUnit(indoor) };
     const { svg, plot, geom, viewH, top } = renderChart(built, {
       expanded,
       spaceBlocked,
@@ -23052,8 +23133,8 @@ class HeatpumpOptimizerCard extends PlanCard {
       ? `<div class="savings-scenario-toolbar"><button type="button" class="savings-scenario-chip${showScen ? " active" : ""}" data-scenario-toggle="1" aria-pressed="${showScen}">${esc(L("savings.toggle_scenario"))}</button></div>`
       : "";
     const scenTop = `${scenStyle}${scenarioBannerHtml(scenStatus)}${scenToolbar}`;
-    const money = (n) => (finiteNum(n) ? n.toFixed(2) : "—");
-    const pct = (n) => (finiteNum(n) ? `${n.toFixed(0)}%` : "—");
+    const money = (n) => (finiteNum(n) ? fmtNum(n, 2) : "—");
+    const pct = (n) => (finiteNum(n) ? fmtPct(n) : "—");
     const amount = (n) => (finiteNum(n) ? Math.abs(n) : 0);
     // Scaled to the biggest month in the table, so the bar answers "compared
     // with the others" rather than against a figure the reader cannot see. A
@@ -23086,7 +23167,7 @@ class HeatpumpOptimizerCard extends PlanCard {
           scenTd = `\n        <td class="num"><span class="savings-est savings-other">${esc(L("savings.scenario_other_basis"))}</span></td>`;
         } else {
           const scEst = row.scenario_estimated && finiteNum(row.scenario_coverage) && row.scenario_coverage >= 0.5 && row.scenario_coverage < 1.0
-            ? ` <span class="savings-est">${esc(L("savings.scenario_estimated", { pct: Math.round(row.scenario_coverage * 100) }))}</span>`
+            ? ` <span class="savings-est">${esc(L("savings.scenario_estimated", { pct: fmtPct(row.scenario_coverage * 100) }))}</span>`
             : "";
           const scPct = finiteNum(row.scenario_savings_pct)
             ? ` <span class="sv-pct">(${pct(row.scenario_savings_pct)})</span>`
@@ -23299,8 +23380,8 @@ class HeatpumpOptimizerCard extends PlanCard {
     if (tt) {
       const plan = this.plan;
       tt.innerHTML = tooltipHtml(rows, idleWhyHtml(rows, {
-        space: plan.forecastOf("space"),
-        dhw: plan.forecastOf("dhw"),
+        space: plan.stepsOf("space"),
+        dhw: plan.stepsOf("dhw"),
         dhwMin: plan.attr("dhw_min_temperature", null),
         priceUnit: plan.priceUnit(),
       }));
@@ -23492,7 +23573,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
   }
 
   setConfig(config) {
-    this._config = parseConfig(config && typeof config === "object"
+    this._config = parseConfig(isObject(config)
       ? Object.fromEntries(PROCESS_CARD_OPTIONS.filter((k) => k in config).map((k) => [k, config[k]])) : config);
     this._maybeRender(true);
   }
@@ -23548,7 +23629,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
     const missing = topo ? null : [this.plan.resolveEntity("space"), this._sensorState(), startupPhase(this.plan)];
     return JSON.stringify([
       this._topo.text, readings, dhwHeatingNow(this.plan), this.plan.attr("dhw_setpoint", null),
-      missing, ACTIVE_LANG, isDarkMode(this._hass), _reducedMotion(), _coarsePointer(),
+      missing, READER.key, isDarkMode(this._hass), _reducedMotion(), _coarsePointer(),
     ]);
   }
 
