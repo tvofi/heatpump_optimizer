@@ -4641,7 +4641,7 @@ class HeatPumpOptimizer:
         result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
 
         if quick is not None:
-            result.sure = not (_failed(result.status) or meter.dropped) and (not inputs.asked or self._sure(quick, result, temp_min_bounds, series.second_source, meter.searches))
+            result.sure = self._sure(quick, result, temp_min_bounds, meter, series.second_source, inputs.asked)
 
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
@@ -4990,15 +4990,15 @@ class HeatPumpOptimizer:
         return candidate, schedule
 
     def _sure(
-        self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, source: SecondSource | None, searches: list,
+        self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work, source: SecondSource | None, asked: bool,
     ) -> bool:
-        """Whether the quick answer ``result`` to something asked can be shown (``plan_in_hand.sure``), its solve ended well and whole.
-        Never one beside a priced second ``source``. Where the search starts decides which of the two heats, and nothing in the answer
+        """Whether the quick answer ``result`` can be shown: never one that failed or dropped a part; of nothing ``asked``, else yes.
+        Of something asked, as ``plan_in_hand.sure`` says, and never beside a priced second ``source``. Where the search starts decides which of the two heats, and nothing in the answer
         tells a wrong choice: 0.9 K off with a tank of 750 l, 8.9 a day with 60 l."""
         params, heating = self.model.params, np.asarray(result.power_schedule)
         short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
         coldest = np.min(room_tracks(result, params), axis=0)[1:]
-        return source is None and sure(in_hand, heating, coldest, short_k, searches)
+        return not (_failed(result.status) or meter.dropped) and (not asked or source is None and sure(in_hand, heating, coldest, short_k, meter.searches))
 
     def _tighten_buffer_caps(
         self,
