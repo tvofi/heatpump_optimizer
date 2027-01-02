@@ -1991,6 +1991,18 @@ def self_test() -> tuple[int, list[str]]:
                   ("actuator.py", "async def write_demo", "off_restore.register_release('row', None)\nasync def write_demo"))
         arm("a write owns its direct caller's key, not one a sibling arms", {r["release_owner"] for r in plant(*nearer)["records"] if r["kind"] == "write"},
             {"off_restore:demo_actuator"})
+        # The exits as off_restore.HOLDS lists them, and the keys of a slot table, which an import hands on.
+        bare = ("actuator.py", "_restorer, stale=True, cooling=True)", "_restorer)")
+        for name, row, want in (("lists the stale plan", "STALE, COOLING", set()), ("does not", "COOLING", {("stale_unreleased_hold", "write_demo")})):
+            arm(f"a hold whose row of the table of exits {name}", gaps(
+                bare, ("off_restore.py", "MODE_OFF = 'off'\n", f"MODE_OFF = 'off'\nHOLDS: dict = {{'demo_actuator': _row('a pump', {row})}}\n")), want)
+        keyed = [("actuator.py", "ACTUATOR = 'demo_actuator'\n", "from .slots import KEYS\n"), ("actuator.py", "register_consumer(ACTUATOR", "register_consumer(KEYS[slot]"),
+                 ("actuator.py", "cfg, ACTUATOR)", "cfg, KEYS[slot])")]
+        arm("a slot table's every key is armed and registered", {(r["release_owner"]) for r in plant(
+            *keyed, files={"slots.py": "KEYS = {'a': 'key_a', 'b': 'key_b'}\n"})["records"] if r["qualname"] == "write_demo" and r["kind"] == "write"},
+            {"off_restore:key_a,off_restore:key_b"})
+        arm("planted: a table with no literal keys resolves none", {c for c, _q in gaps(*keyed, files={"slots.py": "KEYS = made()\n"})} >= {"unresolved_arm_key"}, True)
+
         arm("a finding's own symbol reads gap in the ledger", {r["verdict"] for r in plant(_FLIP)["records"] if r["state"] in running}, {"gap"})
 
         for name, text, want in (

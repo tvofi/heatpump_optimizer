@@ -330,7 +330,7 @@ def _hold_of(stored: Mapping[str, Any]) -> Hold | None:
     anything else, it could switch on a pump that was off (D1-s2-08)."""
     if not isinstance(stored.get("entity_id"), str) or "value" not in stored:
         return None
-    value, written = (v if isinstance(v, str) else finite_float(v) for v in (stored["value"], stored.get("written")))
+    value, written = (v if isinstance(v, str) and v in MODES else finite_float(v) for v in (stored["value"], stored.get("written")))
     if value is None and stored["value"] is not None:
         return None
     return Hold(stored["entity_id"], value, stored.get("fixed") is True, written,
@@ -349,7 +349,7 @@ def _holds_of(owner: Any, raw: Mapping[str, Any]) -> tuple[dict[str, Hold], list
 def _read(owner: Any, rows: Iterable[tuple[Any, Any]]) -> list[tuple[str, Hold]]:
     found: list[tuple[str, Hold]] = []
     for key, stored in rows:
-        hold = _hold_of(stored) if isinstance(stored, Mapping) else None
+        hold = _hold_of(stored) if isinstance(stored, Mapping) else None  # the pump's mode is its only word
         log_held(owner, f"off_restore_unusable_{key}", hold is None,
                  "The value stored to restore for %s is unusable (%r): nothing is restored", key, stored)
         if hold is not None:

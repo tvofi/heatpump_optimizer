@@ -29,9 +29,10 @@ _UNREAD = {"circulation_space": 1.0, "circulation_dhw": 1.0}
 
 
 def older(raw: Mapping[str, Any]) -> list[str]:
-    """The keys of ``raw`` whose entry names no entity."""
+    """The keys of ``raw`` whose entry names no entity: ``null``, or a bare number. Anything else is unusable, and stays for
+    the ledger to refuse: read as ``null`` it would switch on a pump that was off (D1-s2-08)."""
     armed = raw.get("armed")
-    return [str(key) for key, entry in armed.items() if not isinstance(entry, Mapping)] if isinstance(armed, Mapping) else []
+    return [str(key) for key, entry in armed.items() if entry is None or finite_float(entry) is not None] if isinstance(armed, Mapping) else []
 
 
 async def async_migrated(
@@ -40,8 +41,9 @@ async def async_migrated(
     """``raw`` with each older entry as a hold on the entity the config names; one whose slot is empty was never given
     back either, and is dropped."""
     config = EntryConfig.from_mapping({**entry.data, **entry.options})
-    armed = {key: stored for key, stored in raw["armed"].items() if isinstance(stored, Mapping)}
-    for key in older(raw):
+    found = older(raw)
+    armed = {key: stored for key, stored in raw["armed"].items() if key not in found}
+    for key in found:
         if key == ROW:
             armed |= await _slot_holds(hass, entry, config)
         elif key in factories and (made := factories[key](config)).entity_id:

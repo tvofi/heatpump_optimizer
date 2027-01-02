@@ -6001,13 +6001,17 @@ def _ik_census():
         parent = {c: n for n in _ik_ast.walk(tree) for c in _ik_ast.iter_child_nodes(n)}
         funcs = {n.name: n for n in _ik_ast.walk(tree) if isinstance(n, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef))}
 
+        def names(key, node):  # the space set-point's own key is one of the table's the slots are written under
+            text = _ik_ast.unparse(node)
+            return key in text or key == "CONSUMER" and _ca_pa.CONSUMER in _ca_pa.HOLD_KEYS.values() and text == "HOLD_KEYS[slot]"
+
         def held(node, key, depth=0):
             while node in parent:
                 node = parent[node]
-                if _ik_is(node, "in_flight") and key in _ik_ast.unparse(node.args[2]):
+                if _ik_is(node, "in_flight") and names(key, node.args[2]):
                     return True
                 if isinstance(node, _ik_ast.AsyncWith) and any(
-                        _ik_is(i.context_expr, "writing") and key in _ik_ast.unparse(i.context_expr.args[2])
+                        _ik_is(i.context_expr, "writing") and names(key, i.context_expr.args[2])
                         for i in node.items):
                     return True
                 if isinstance(node, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef)) and node.name in funcs:
@@ -9738,9 +9742,9 @@ R.check("when Home Assistant stops via off_restore.async_let_go before EVENT_HOM
 R.check("when Home Assistant stops with both a tank-held space pump and an armed power switch, both are switched on and arming closes",
         _ts_lg[True, False, "stop", True] == ([("turn_off", False), ("turn_on", True)], ["turn_off", "turn_on"], 0, True, ["circulation_space"]),
         f"{_ts_lg[True, False, 'stop', True]}")
-R.check("null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and restoring the power switch; removal does not run the stop hook",
+R.check("null control: when today's rule stopped the pump, async_let_go leaves it off while still closing and restoring the power switch; a removal gives the pump back to what it read, by its hold",
         _ts_lg[False, False, "stop", True] == ([("turn_off", False)], ["turn_off", "turn_on"], 0, True, ["circulation_space"])
-        and _ts_lg[True, False, "remove", False] == ([("turn_off", False)], [], 0, True, ["circulation_space"]),
+        and _ts_lg[True, False, "remove", False] == ([("turn_off", False), ("turn_on", True)], [], 0, True, []),
         f"{_ts_lg}")
 
 

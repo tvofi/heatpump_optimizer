@@ -2222,13 +2222,8 @@ async def _persist(coord: Any) -> None:
 
 
 async def _load(coord: Any) -> None:
-    """Restore the coordinator's record once (:func:`~.arbiter_record.load_record`), less the writes whose entity was
-    given back with no coordinator there to drop them. The space set-point's stays, held or not (:func:`_arm_space`)."""
-    held, first = state_for(coord), not state_for(coord).loaded
-    await arbiter_record.load_record(held, lambda: _store(coord), coord.hass)
-    if first:
-        held.drop([slot for slot in held.written if slot != "space_setpoint"
-                   and await off_restore.async_armed_entry(coord.hass, coord.entry, HOLD_KEYS[slot]) is None])
+    """Restore the coordinator's record once (:func:`~.arbiter_record.load_record`)."""
+    await arbiter_record.load_record(state_for(coord), lambda: _store(coord), coord.hass)
 
 boost.bind_cold_lease(block_cold_lease)
 
