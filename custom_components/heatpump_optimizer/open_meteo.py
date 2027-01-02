@@ -398,11 +398,12 @@ class OpenMeteoSolar:
         fence covers the next one, so the "never raises" above holds by
         construction rather than by enumeration (#1519).
         """
+        series: IrradianceSeries | None = None
         try:
-            return await fetch
+            series = await fetch
         except Exception as err:  # noqa: BLE001 - never break the update cycle
             _LOGGER.debug("Open-Meteo response could not be parsed: %r", err)
-            return None
+        return series
 
     async def _get_json(
         self, session: aiohttp.ClientSession, url: str, params: dict[str, Any]

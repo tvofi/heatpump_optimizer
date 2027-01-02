@@ -2409,6 +2409,42 @@ R.check("the recovery, the rescues and the roof act only behind their options, a
         _sf_told == [(True, True, 2.0, False, _SF_T0), (False, False, 0.0, False, None)] and _sf_two == 0.0 and _sf_white is True
         and _sf_views == ((3.0, 0.0), 0.7, None, None, 0.0), f"{_sf_told} {_sf_two} {_sf_white} {_sf_views}")
 
+# What a provider's rows become: the model's units, inside their physical windows.
+_SF_US = FakeState("x", attributes={"temperature_unit": "°F", "wind_speed_unit": "mph", "precipitation_unit": "in"})
+_SF_SI = FakeState("x", attributes={"temperature_unit": "°C", "wind_speed_unit": "m/s", "precipitation_unit": "mm"})
+_sf_us = _sf_wf._forecast_in_model_units(_SF_US, [{"temperature": 32.0, "wind_speed": 2.236936, "precipitation": 0.1}, {"temperature": "cold"}])
+_sf_si_rows = [{"temperature": 1.0}]
+_sf_mixed = [_sf_wf._forecast_in_model_units(FakeState("x", attributes=a), [{"temperature": 32.0, "wind_speed": 3.6, "precipitation": 1.0}])[0] for a in (
+    {"wind_speed_unit": "km/h"}, {"precipitation_unit": "cm"}, {"temperature_unit": "°F"}, {"wind_speed_unit": "furlongs", "precipitation_unit": "cm"})]
+R.check("rows are converted field by field where the entity's unit is not the model's, and handed back untouched where all are",
+        [round(_sf_us[0][k], 9) for k in ("temperature", "wind_speed", "precipitation")] == [0.0, 1.0, 2.54]
+        and _sf_us[1] == {"temperature": "cold", "wind_speed": 0.0, "precipitation": 0.0}
+        and _sf_wf._forecast_in_model_units(_SF_SI, _sf_si_rows) is _sf_si_rows
+        and [[round(r[k], 9) for k in ("temperature", "wind_speed", "precipitation")] for r in _sf_mixed] == [
+            [32.0, 1.0, 1.0], [32.0, 3.6, 10.0], [0.0, 3.6, 1.0], [32.0, 3.6, 10.0]], f"{_sf_us} {_sf_mixed}")
+_sf_windowed = _sf_wf._plausible_forecast_rows([{"wind_speed": v, "humidity": h} for v, h in ((100.0, 0.0), (100.1, -0.1), (float("inf"), "x"), (True, None))] + ["x"])
+R.check("a value on its window's edge stays, one past it is dropped, and what is no number is left to its reader; a row that is none goes",
+        _sf_windowed == [{"wind_speed": 100.0, "humidity": 0.0}, {"wind_speed": None, "humidity": None}, {"wind_speed": None, "humidity": "x"},
+                         {"wind_speed": True, "humidity": None}] and _sf_wf._plausible_forecast_rows({"a": 1}) == [], f"{_sf_windowed}")
+_sf_two_rows = _sf_rows([1.0, 2.0])
+R.check("the row that covers an instant: the first before its time, each for its hour, none after the last",
+        [_sf_wf.covering_forecast_row(_sf_two_rows, _SF_T0 + timedelta(hours=h)) for h in (-3, 0, 0.9, 1, 1.9, 2)] == [
+            _sf_two_rows[0]] * 3 + [_sf_two_rows[1]] * 2 + [None] and _sf_wf.covering_forecast_row([], _SF_T0) is None)
+R.check("a reply that is empty or has ended says so", [_sf_wf.forecast_reply_problem(r, _SF_T0, _SF_WX) for r in ([], _sf_rows([1.0], _SF_T0 - timedelta(hours=2)))] == [
+    f"Empty forecast returned for {_SF_WX}", f"Forecast for {_SF_WX} ends before now"])
+_sf_air = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0))
+_sf_air.rows[0].update(humidity=40.0, wind_speed=-1.0, precipitation=-1.0)
+R.check("wind and rain are never below zero, and the humidity is the nearest row's, a percentage or nothing",
+        _sf_air.wind_and_rain(_SF_T0) == (0.0, 0.0) and _sf_air.wind_and_rain(_SF_T0 + timedelta(hours=1)) == (3.0, 0.0) and _sf_air.wind_and_rain(
+            _SF_T0 + timedelta(hours=9)) == (0.0, 0.0) and [_sf_air.humidity(_SF_T0 + timedelta(hours=h)) for h in (0.4, 0.6)] == [40.0, 70.0]
+        and [_sf_wf.WeatherFeed([{"humidity": h}] if h is not None else []).humidity(_SF_T0) for h in (0, 100, 101, -1, "wet", None)] == [0.0, 100.0] + [None] * 4)
+_sf_sunny = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0, solar_irradiance=-5.0))
+_sf_sunny.rows[1].update(solar_irradiance=None, native_solar_irradiance=300.0, wind_speed=-4.0, precipitation=-2.0, humidity=None)
+_sf_track = _sf_sunny.trajectories([_SF_T0 - timedelta(hours=1), _SF_T0, _SF_T0 + timedelta(hours=1)], _SF_T0, 3, None, None)
+R.check("the trajectories hold the first row before its time, floor wind, rain and sun at zero, and leave a missing humidity open",
+        [list(c) for c in _sf_track[:4]] == [[1.0, 1.0, 2.0], [3.0, 3.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 300.0]]
+        and _sf_track[4][:2] == [70.0, 70.0] and _sf_track[4][2] != _sf_track[4][2], f"{_sf_track}")
+
 # D1-s3-02: a fault that holds is said once.
 _sf_entry = FakeEntry(data={"vvc_pump_entity": "switch.vvc"})
 
@@ -2633,6 +2669,48 @@ _sf_second = _asyncio.run(_sf_pf.pull_prices(_sf_bad_then_good, {"tibber_token":
 R.check("quarters without a price fall back to the hours, and the reply's account is told",
         _sf_second[0] == "ok" and ["QUARTER_HOURLY" in q for q in _sf_bad_then_good.asked] == [True, False]
         and _sf_noted == [_sf_tib.account_of(_sf_homes([]))] and "u-1" not in _sf_noted[0], f"{_sf_second} {_sf_noted}")
+
+# The price feed: what it holds, what it takes, and the rows every source hands it.
+_sf_feed = _sf_pf.PriceFeed([{"total": 0.4, "starts_at": _SF_T0.isoformat()}, {"total": 0.6, "starts_at": (_SF_T0 + timedelta(hours=1)).isoformat()}])
+_sf_held = list(_sf_feed.rows)
+_sf_taken = [_sf_feed.take([{"total": 9.0, "starts_at": (_SF_T0 - timedelta(hours=h)).isoformat()}], _SF_T0) for h in (5, 0)]
+R.check("the price feed answers for covered instants only, and takes no series that says nothing of now",
+        _sf_pf.PriceFeed(_sf_held).known_for([_SF_T0, _SF_T0 + timedelta(hours=1), _SF_T0 + timedelta(hours=2)]) == [0.4, 0.6]
+        and [_sf_pf.PriceFeed(_sf_held).spot_at(_SF_T0 + timedelta(hours=h)) for h in (-1, 0, 1, 2)] == [None, 0.4, 0.6, None]
+        and _sf_taken == [False, True] and _sf_feed.rows[0]["total"] == 9.0)
+_sf_sources = {
+    "no entity": _asyncio.run(_sf_pf.pull_prices(None, {"price_source": "entity", "tibber_token": "tok"})),
+    "no token": _asyncio.run(_sf_pf.pull_prices(None, {})),
+    "entity": _asyncio.run(_sf_pf.pull_prices(None, {"price_source": "entity", "price_entity": "sensor.p", "price_vat": 1.25}, FakeState(
+        "1", attributes={"unit_of_measurement": "öre/kWh", "raw_today": [{"start": _SF_T0.isoformat(), "value": 80.0}, "x", {"value": 1.0}],
+                         "tomorrow": "x"})))}
+R.check("a price entity is read in its own unit with VAT; without an entity or a token the fetch says which is missing",
+        _sf_sources == {"no entity": ("fail", "Price entity is empty"), "no token": ("fail", "No Tibber token configured"),
+                        "entity": ("ok", [{"total": 1.0, "starts_at": _SF_T0.isoformat(), "level": "NORMAL"}])}
+        and _sf_sources["no entity"][1].kind == _sf_pm.ENTITY_EMPTY, f"{_sf_sources}")
+with _SfWarnings() as _sf_said:
+    _sf_bounded = [[r["total"] for r in _sf_pm.keep_plausible_rows([{"total": t} for t in ts], 10.0, owner=_sf_feed)] for ts in (
+        (10.0, -10.0), (10.5, 30.0, 20.0, 1.0), (1.0,))]
+R.check("a price past the bound is dropped and the largest named; one on the bound stays",
+        _sf_bounded == [[10.0, -10.0], [1.0], [1.0]] and _sf_said == ["Dropped 3 price row(s) exceeding 10 per kWh (largest magnitude 30)"], f"{_sf_bounded} {_sf_said}")
+_sf_sub = {"priceInfo": {"today": [_sf_ok_row]}}
+_sf_home_picks = {name: _sf_tib.prices_from_tibber_payload(_sf_homes([{"currentSubscription": h} for h in homes])) for name, homes in {
+    "first": (_sf_sub, {"priceInfo": {}}), "only the second": (None, _sf_sub), "two others": (None, _sf_sub, _sf_sub), "none": (None, None)}.items()}
+R.check("the first home with a contract, or the only one that has one; several others are named, never guessed (#5188)",
+        len(_sf_home_picks["first"]) == len(_sf_home_picks["only the second"]) == 1 and _sf_home_picks["none"] == []
+        and (_sf_home_picks["two others"].kind, _sf_home_picks["two others"].homes) == (_sf_pm.SEVERAL_HOMES, "2, 3"), f"{_sf_home_picks}")
+_sf_said_why = [(f.kind, f.status, str(f)) for f in (_sf_tib.reply_failure(*a) for a in ((401, None), (502, None), (200, None), (200, {"errors": ["x"]})))]
+R.check("each way a reply fails has its class and its words", _sf_said_why == [
+    (_sf_pm.AUTH, "401", "Tibber refused the token (HTTP 401); reauthentication started"), (_sf_pm.HTTP_STATUS, "502", "Tibber API error: 502"),
+    (_sf_pm.NO_PRICES, "", "Tibber API returned no data"), (_sf_pm.RAW, "", "Tibber API errors: ['x']")]
+    and [_sf_tib.account_of(_sf_homes([]) if u is None else {"data": {"viewer": {"userId": u}}}) is None for u in (None, "", 7)] == [False, True, True], f"{_sf_said_why}")
+_SF_NO_ROWS = _sf_homes([{"currentSubscription": {"priceInfo": {"today": []}}}])
+_sf_twofold = [_asyncio.run(_sf_tib.fetch_prices(_SfSession(*replies), "tok")) for replies in (
+    ((200, _SF_NO_ROWS), (503, None)), ((200, _SF_NO_ROWS), (200, _SF_NO_ROWS)), ((200, _SF_NO_ROWS), (401, None)), ((500, None), (200, _sf_homes([]))))]
+R.check("where the hours fail too, the first reason stays with the later status; a refusal is its own",
+        [(f.kind, f.status, str(f).split(";")[0]) for f in _sf_twofold] == [
+            (_sf_pm.HTTP_STATUS, "503", "Tibber returned no usable price rows"), (_sf_pm.NO_PRICES, "", "Tibber returned no usable price rows"),
+            (_sf_pm.AUTH, "401", "Tibber refused the token (HTTP 401)"), (_sf_pm.HTTP_STATUS, "500", "Tibber API error: 500")], f"{_sf_twofold}")
 
 # D10-s1-74: reauthentication keeps the account, and a flow never falls back to another house.
 _SF_MINE, _SF_OTHERS = ({"data": {"viewer": {"name": "H", "userId": u}}} for u in ("u-1", "u-2"))
