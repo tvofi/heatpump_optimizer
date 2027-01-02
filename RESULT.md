@@ -1,28 +1,25 @@
 Done
-Design review: revise 36f520844f9d8ce816ba9de266c50a15032f9581 product-tradeoff-regression
-Group R13-QUICK-SOLVE, `design.md` on design/r13-quick-solve. Numbers in brackets are the points of FOUND.md beside this file, each with its fix. The note froze before the objections reached origin: none is answered in it.
+Design review: approve 480e21cd34916129842e4e3cebde9f9f2d07fb42
+R13-QUICK-SOLVE, `design.md` on design/r13-quick-solve. Its first frozen head, 36f520844f, drew a revise; the delta to this one settles nearly all of it. FOUND.md keeps every point with its proof.
+The rows of the 70 new asks are beside the note and were not counted again here.
 
-## To settle before approval, by weight
-1. **Holding the figure back until the solver is "sure" gains nobody time** (Shape 4, "When the answer is not sure", the owner's page) [1, 10, 24, 25]. Everyone who asks "what if". Over the note's own 77 asks a figure that stands comes after 6958 s in all, against 7077 s when the page solves whole at once, as today; in 44 of them the person waits longer than today. The page's design takes every answer as a difference to the present settings solved quick: the ask with nothing asked, which this rule held back in 4 of 4 houses run, so that page would never show a quick figure. Wanted: no `sure`; the quick figure at once as "first estimate", the whole one after it, as `design/r13-what-if-page` points 2, 3 and 5 have it. Proven by the rows, by a run and by both texts.
-2. **A turn of the thermostat reads as free** (Shape 5, "the answer to a wish") [15, 21, 27]. That answer is asked without the wish from the plan that holds it, which no row tries. Run: "a degree warmer" costs 3.21 a day whole and 0.00 quick in two zones, 0.00 in three of four houses. And under Shape 6 the person waits for it behind a tile, up to 60 times its length. Wanted: the price from the plan that ran before the turn, or a whole solve; a person's ask never under the background rule.
-3. **Cap tile and fuse question on quick solves** (Shape 5) [4, 9]. Every home with either. Their figure is the difference of two held-start solves times a month: quick it reads 224.0 for 179.4, 95.8 for 106.1, 39.5 for 43.2. Wanted: they stay whole; the degree tiles need no solve at all. Proven by a run in three houses.
-4. **The whole solve changes in every home, under the words "as today"** (Shape 1 and 2) [6, 11]. The cut moves whole plans: one hour on, two zones, settled 80.48 to 79.23. It is for the better, so keep it, as its own commit with its own table over the kinds and a sentence in the note. Proven by a run in two houses.
-5. **Two owners, twice** (architecture-unsound) [2, 8]. The plan is cut by the solver here and by `whatif.cut` in the page's design. And "60 times the last one's length" stands beside `slow`, `Turn`, `took`, `too_slow`, `tile_status` and `STEADY_REFRESH_HOURS`, none of which the note deletes. Wanted: one owner each, the other named as gone, in both notes.
-6. **Two starts and holding back together gain nothing** (Shape 2 and 4, last paragraph; ADR-R13-007 "one start") [31]. Over 75 asks of the note's own rows one start is wrong in 15, two in 15, by the note's own measure; the worst miss, in the second-source house, is 114 % and 2.1 K with one and 31 % and 1.5 K with two. With two starts and figures held back a figure stands after 6549 s, with whole solves alone after 6570. Wanted: that table in the note and the choice made by it; the second start only where the plan stood still takes 2656 s against 3047 at nearly the same miss.
-7. **The money promise is in the figure the page refuses** ("In short", the owner's table) [3]. "Within 2.7 a day" is each plan's spend plus its own deferred cost; the page shows `more` against a quick `now`. Wanted: the error of that difference.
-8. **Two of the four findings are left, and three finders' harnesses not run** (class-open, harness) [12]: #5433, #5435 "not helped"; #5503 not run. Wanted: a change, or the group that takes them (`decision: orchestrator`).
-9. **Not measured for what its users ask** [5, 13, 22]: none of the page's six sliders, no hot-water ask, no priced start or stop, no held valve asked for a floor. The price of a hot-water wish, handed here by its design, is not in the note; run, its plain price changes sign in one house (+0.44 whole, -0.06 quick) and is seven times too high in another.
-10. **Roster carries missing** [17]: the same house with six and with 24 hours side by side; per kind which part of the whole solve takes the time; structure budgets and architecture score.
+## Decisions still open: no build before each is quoted
+1. `decision: orchestrator` ADR-R13-007 gives the quick solve three users; the note leaves it the page alone. For the answer to a wish that is right: run, "a degree warmer" read 0.00 a day for 3.21 in two zones. The room ceilings are moved to whole solves without a measurement, and R13-NZONE-ROOM-LAW plans on quick ones.
+2. `decision: orchestrator` #5433, #5435 and now #5503 are handed on, so the group closes one of its four findings. #5503's two degree tiles need no solve (`whatif.reference_cost`), and `whatif.py` is this group's file: that part fits here.
+3. `decision: owner` No figure at once in four asks of seven, and the final one later than today in every ask, because quick and whole are solved one after the other. The coordinator accepted it in the owner's place.
 
 ## Notes for the fixer
-The null control "within 0.1 of its score" fails already (0.14, to the better) [28]. The first sign was tried on the rooms' heating only, and is written as all electricity [29]. Say what fills the end of a cut plan and how old a plan in hand may be [30]. Order without R13-SEAM-SOLVE-RECORD [18]. The whole solve after a quick one should go on from its answer [20]. `SolveInputs.plan` lists the hot water nobody reads and leaves out what the valve rule reads [7]. #5438's repair is shown in one house, with a slightly worse score; it does not run in four light houses with the pump capped at 60 % [33].
+- Carry: R13-WHAT-IF-PAGE (items 1, 2, 24). At 7c68308c94 its points 2, 3 and 5 still say the opposite: its own `cut`, a figure always shown at once, no reader of `sure`. One of the two notes must change before either is built.
+- Carry: R13-THERMOSTAT (items 15, 21): its "carries out" still gives the answer to this group; it takes a whole solve or the plan that ran before the turn.
+- "With nothing asked the rule is not applied": the solver cannot see that, nor that a setting was only restated. Let the caller say it, or score today's plan under the ask and compare.
+- The first sign is to count hot water too. Count the two apart: a hot-water ask moves the sum by 1.3 to 1.6 kWh by itself and hides rooms that stood still. It is another rule than the one tried, so the table is run again.
+- The page's own money figure (`settled_apart`) is not measured. Nor are the six and 24 hour house side by side, the share of each part of the whole solve per kind (the owner's carry), structure budgets and architecture score; the note says so.
+
+## Settled at this head
+One owner of the cut, as its own commit with a table to come; cap tile and fuse question whole (quick they read 224.0 a month for 179.4); the second background rule withdrawn; fields of `SolveInputs.plan`; the whole solve goes on from the quick answer; order with R13-SEAM-SOLVE-RECORD; null control restated.
 
 ## Followed and found right
-- The rows give the note's numbers back: 77 asks, 44 held back, the 2.7, the nine kinds above 60 s, 9.9 s at most without a small tank.
-- Today's start, uncut, is dead weight: the whole solve gives the same plan with and without it, 15 and 60 minutes on, in two houses.
-- The five test files named for the old field are all that set or read it; after its starts a quick solve runs the whole solve's own code.
-- The comfort and cap sliders come out the same quick as whole in most of the four light houses run.
+The first 77 asks give the note's figures back: 44 held back, 4 of 33 sure ones off, nine kinds above 60 s. Today's uncut start gives the plan that no start gives, in two houses.
 
 ## Unread
-The finders' harnesses; R13-SEAM-SPEED's build after 9a5637f84f; the room ceilings' extra solves in their own design; the cap repair of #5438 outside its one house.
-Left: read the next head against the points above, only what changed; no security or privacy matter was met.
+The finders' harnesses; R13-SEAM-SPEED's build after 9a5637f84f; the room ceilings' own design. No security or privacy matter was met.
