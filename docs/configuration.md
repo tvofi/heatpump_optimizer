@@ -345,7 +345,7 @@ Saving this page moves to the review screen.
 Every route ends here: a read-only picture of what you described, the zones,
 the tanks and every sensor slot with what is assigned to it, then the other
 settings that hold an entity, under *Also assigned*. Confirming it is
-what creates the entry. All 84 entities appear at once and the first plan is
+what creates the entry. All 86 entities appear at once and the first plan is
 solved within one optimization interval.
 
 ### Reauthenticate Tibber
@@ -509,7 +509,7 @@ weekday plan.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Target indoor temperature | 21.0 °C | 15–28, 0.5 steps | The temperature the thermostat entity shows and sets; it must lie between the coldest and warmest acceptable temperatures. The plan aims at the daytime and night-time comfort temperatures below, and only drifts from them to avoid expensive hours. |
+| Target indoor temperature | 21.0 °C | 15–28, 0.5 steps | What Comfort mode holds, and the house's reference temperature for stored heat; it must lie between the coldest and warmest acceptable temperatures. In Automatic and Economy the plan aims at the daytime and night-time comfort temperatures below, and only drifts from them to avoid expensive hours. |
 | Coldest acceptable temperature | 19.0 °C | 14–25 | The coldest the plan will take the house in the daytime; the night limit is below it by the next setting. Priced, not fenced (see [how it works](how-it-works.md#the-objective-term-by-term)), but firm at any real price. |
 | Allowed drop below the minimum at night | 0.5 K | 0–3 K, 0.1 steps | How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too. Economy, an open window, away and a holiday move the night limit as they did, never below 15 °C where that floor applies. |
 | Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. Priced less firmly than the coldest limit; free solar gain can still carry a room past it. |
@@ -534,6 +534,43 @@ Four mold-guard fields complete the page:
 | Indoor humidity sensor | none | a `humidity` sensor | Required for the guard: without a live reading it stays off regardless of the switch. |
 | Worst thermal bridge factor (fRsi) | 0.75 | 0.3–0.98 | How cold your worst surface gets: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder spot and a more cautious guard. |
 | Mold floor breach warning margin | 0.5 °C | 0–5 °C | How far below the mold floor the measured room may fall before the Mold Floor Breach binary sensor turns on. The warning exists because a hot-water-only mode cannot hold the floor, so the room can free-cool below it while the plan still promises the floor. |
+
+#### Asking for a room temperature
+
+Turn the thermostat, press **Too Cold** or **Too Warm**, or call
+`set_room_temperature`: each asks for a temperature until an end, and the plan
+heats for it. No option changes and nothing reloads.
+
+- **How long.** A turn without an end lasts the rest of the day or of the night,
+  by the day's start and end above, and two hours at least. The card's row moves
+  that end to the night, to the next morning or to *Always*.
+- **Up.** Until the end the plan aims at the temperature asked for, or at the
+  schedule where that is warmer, and keeps the room within half a degree under
+  it. **Down.** It aims at the lower of the two, and the coldest acceptable
+  temperature stays the limit. Both stay between the coldest and the warmest
+  acceptable temperatures.
+- **The latest request stands.** It replaces the one before for good, one
+  without an end included: with 21° for always and 22.5° asked for one evening,
+  the schedule applies after that evening, not 21°. Turned to the schedule's own
+  temperature, the thermostat goes back to the schedule. A turn by less than
+  0.3 °C from what is shown changes nothing.
+- **Rooms.** With zone groups, a request for the house moves each room by as
+  much as it moves the house, and replaces what was asked of single rooms. One
+  water circuit heats all rooms, so a request ends where the first room would
+  pass its own warmest temperature; the card then names both rooms. A mixing
+  valve set by hand holds the rooms at its own temperature.
+- **When it waits.** While the optimizer is off, during Away, a heating boost or
+  a block. It is kept over a restart, and its end does not move.
+
+The thermostat shows what the plan aims at now, so at night it shows the
+night-time comfort temperature; in Comfort mode it shows the target above. The
+card says from when the room is there and about what the request costs. When the
+same button is pressed on three days, each within a week of the one before, the
+card offers to keep it. For that, one pair of numbers per room is stored, without
+a time of day, and left out of Download diagnostics.
+
+An automation that set this thermostat used to change a stored number the plan
+hardly read. It now steers the plan until the end of the day or the night.
 
 ### Hot water
 
@@ -1930,14 +1967,14 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. The twelve
+17 services are registered under the `heatpump_optimizer` domain. The thirteen
 that act on a specific config entry also accept an `entry_id`: optional on
-eleven, where omitting it applies the call to every loaded entry, and required
-on `factory_reset`. Of those twelve,
+twelve, where omitting it applies the call to every loaded entry, and required
+on `factory_reset`. Of those thirteen,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other six
+entry — and the other seven
 act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
@@ -1947,7 +1984,7 @@ Eight services need an administrator: `set_thermal_parameters`,
 `reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
-before. The other eight are open to every user.
+before. The other nine are open to every user.
 
 There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
 any automation or script that calls it.
@@ -1961,6 +1998,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 |---|---|---|
 | `run_optimization` | none | — |
 | `set_away` | `active`, `return_time` (at least one required) | — |
+| `set_room_temperature` | `temperature` or `active`, `until`, `zone`, `entry_id` | optional |
 | `set_mode` | `mode` (required) | — |
 | `set_thermal_parameters` | 31 optional model fields + `entry_id` | — |
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
@@ -1989,6 +2027,16 @@ while the override is off stores it without turning away on. The Away switch
 and the Away Expected Return datetime call this service; they are not a second
 store. In `comfort` and `boost` an empty house is planned as `auto` plans it,
 until somebody is back; the chosen mode stays selected.
+
+**`set_room_temperature`** asks for a room temperature until an end. See
+[Asking for a room temperature](#asking-for-a-room-temperature). `temperature`
+is in °C. `until` is `tonight` (when the night begins, or ends if it is already
+night), `tomorrow_morning` (when the day begins), `always`, or a date and time;
+without it the request lasts the rest of the day or the night, at least two
+hours. `until` alone moves the end of the request in force, and `active: false`
+goes back to the schedule. `zone` is the id of one heated zone group. The
+response holds, per entry, what the card shows and `replaced`: what the new
+request took the place of.
 
 **`set_mode`** takes `mode`: `auto` (full optimization), `comfort` (hold the
 comfort temperature and ignore prices), `economy` (allow up to 1.5 °C below your
@@ -2074,6 +2122,12 @@ of 1.0 replaces a stored lower fraction; leave the field out to keep it.
 On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
 `dhw_setpoint` are validated but not stored, so a schedule never switches hot
 water on; that is `apply_topology`'s `dhw` field.
+A `target_temperature` sent without a `comfort_temp_day` is not stored and
+reloads nothing by itself: it is asked of the house from now on, day and night
+(`until: always`), and the schedule's own figure goes back to the schedule. Any
+later turn of the thermostat replaces it for good: when that one ends, the
+schedule applies again, not this figure. A `comfort_temp_day` ends whatever was
+asked of the rooms.
 
 **`assign_entity`** assigns or clears one optional slot: `key` is one of the 48
 assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
