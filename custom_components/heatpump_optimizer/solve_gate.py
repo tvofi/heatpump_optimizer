@@ -401,7 +401,7 @@ async def async_publish_solved(
 async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Callable[[], float]]:
     """The time for the one background what-if a cycle may add; yields the seconds it has taken off the wait for the next cycle.
 
-    One that solves publishes what the cycle knows first (``async_simulate``).
+    One that solves publishes what the cycle knows first (``_simulate_against``).
     It ends unfinished, its job stopped, when the next cycle is due or a
     refresh is asked for; only the first says anything about its length. The
     limit starts with the what-if (``admit_background``): most cycles run none,
