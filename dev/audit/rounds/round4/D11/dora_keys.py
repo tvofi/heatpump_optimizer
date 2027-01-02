@@ -142,13 +142,26 @@ D13_SINCE, D13_HEAD = os.environ.get("D13_SINCE"), os.environ.get("D13_HEAD")
 CFR_EXCLUSIONS = locate(".claude/workflows/cfr_exclusions.json")
 
 
-def latest_by_name(runs):
-    """{name: run} keeping the LATEST run (by started_at) per check-run name."""
+CONCLUDED = ("success", "failure")
+
+
+def latest_by_name(runs, until=None):
+    """{name: run} keeping the LATEST run (by started_at) per check-run name,
+    optionally bounded to runs with started_at <= until (#5498)."""
+    bound = t(until) if until else None
     out = {}
     for r in runs:
+        sa = r.get("started_at")
+        if bound is not None:
+            if not sa:
+                continue
+            try:
+                if t(sa) > bound:
+                    continue
+            except ValueError:
+                continue
         n = r["name"]
-        if n not in out or (r.get("started_at") or "") > (
-                out[n].get("started_at") or ""):
+        if n not in out or (sa or "") > (out[n].get("started_at") or ""):
             out[n] = r
     return out
 
@@ -284,9 +297,12 @@ def unit_reds(latest):
     return reds, jobs, read
 
 
-def merge_state(names, gate, drop=()):
-    """One merge at its commit: `failed` (a red job, its run cancelled or not),
-    `passed` (`gate` succeeded) or `unmeasured`, which no rate counts (#4515)."""
+def merge_state(names, gate, drop=(), run_conclusion=None):
+    """One merge at its commit: `unmeasured` when its ci.yml run did not conclude
+    success or failure (e.g. cancelled), `failed` (a red job), `passed` (`gate`
+    succeeded) or `unmeasured`, which no rate counts (#4515, #5426)."""
+    if run_conclusion is not None and run_conclusion not in CONCLUDED:
+        return "unmeasured"
     if kept(names, drop):
         return "failed"
     return "passed" if gate == "success" else "unmeasured"
@@ -308,9 +324,11 @@ def main():
     since13 = L.utc(L.git("log", "-1", "--format=%cI", D13_SINCE).strip())
     cut13 = is_cut(runs, since13)
     # The merge commit's own ci.yml push run; none is known where the listing is cut.
-    ci_suite = {} if cut13 else {
-        r["head_sha"]: r["check_suite_id"]
+    ci_runs = {} if cut13 else {
+        r["head_sha"]: r
         for r in sorted(runs, key=lambda x: x["created_at"]) if workflow(r) == "ci.yml"}
+    ci_suite = {sha: r["check_suite_id"] for sha, r in ci_runs.items()}
+    ci_concl = {sha: r.get("conclusion") for sha, r in ci_runs.items()}
     span = [r["created_at"] for r in runs] or ["n/a"]
     print(f"push-event runs on main returned: {len(runs)}  span {min(span)} .. {max(span)}")
     runs = [r for r in runs if W0 <= r["created_at"] <= W1]
@@ -320,8 +338,14 @@ def main():
         heads.setdefault(r["head_sha"], {})[workflow(r)] = r
     failed_by_wf = collections.Counter(wf for by_wf in heads.values() for wf, r in by_wf.items() if red(r))
     any_failed = sum(any(map(red, by_wf.values())) for by_wf in heads.values())
-    nheads = 0 if window_cut else len(heads)
-    print(f"distinct main heads with a push-event run in window: {len(heads)}")
+    concl_any = sum(any(r.get("conclusion") in CONCLUDED for r in by_wf.values()) for by_wf in heads.values())
+    concl_ci = sum((by_wf.get("ci.yml") or {}).get("conclusion") in CONCLUDED for by_wf in heads.values())
+    main_cancelled = sum(bool(by_wf) and all(r.get("conclusion") == "cancelled" for r in by_wf.values())
+                         for by_wf in heads.values())
+    cfr_ci_cancelled = sum((by_wf.get("ci.yml") or {}).get("conclusion") == "cancelled" for by_wf in heads.values())
+    nheads_any = 0 if window_cut else concl_any
+    nheads_ci = 0 if window_cut else concl_ci
+    print(f"distinct main heads with a push-event run in window: {len(heads)} (concluded: {concl_any}, cancelled: {main_cancelled})")
     print(f"heads whose latest run of a workflow failed, by workflow: {dict(failed_by_wf)}")
     units = None if window_cut else unit_reds(heads)
     if units:
@@ -387,10 +411,12 @@ def main():
     L.result("unreleased_merges_at_baseline", unreleased)
     L.result("window_cut", str(window_cut).lower())
     L.result("main_heads", "n/a" if window_cut else len(heads))
-    L.result("cfr_any", rate(any_failed, nheads))
-    L.result("cfr_ci", rate(failed_by_wf["ci.yml"], nheads))
+    L.result("main_cancelled", "n/a" if window_cut else main_cancelled)
+    L.result("cfr_ci_cancelled", "n/a" if window_cut else cfr_ci_cancelled)
+    L.result("cfr_any", rate(any_failed, nheads_any))
+    L.result("cfr_ci", rate(failed_by_wf["ci.yml"], nheads_ci))
     for unit in UNITS:
-        L.result(f"cfr_{unit}", rate(len(units[0][unit]), nheads) if units else "n/a")
+        L.result(f"cfr_{unit}", rate(len(units[0][unit]), nheads_any) if units else "n/a")
     for wf, durs in ttr.items():
         if durs:
             L.result(f"ttr_median_h_{wf}", "n/a" if window_cut else round(durs[len(durs) // 2], 2), "h")
@@ -405,39 +431,45 @@ def main():
     root = L.git("rev-parse", "--show-toplevel").strip()
     excl = load_exclusions(root=root)
     independent = load_exclusions(root=root, key="diff_independent")
-    cut = set(L.git("log", "--first-parent", "--format=%H",
-                    f"{D13_SINCE}..{D13_HEAD}", root=root).split())
-    reds, gates, head_fail, delivered, n13 = {}, {}, {}, set(), 0
+    landed = L.landing_commits(D13_HEAD, root=root, since=D13_SINCE)
+    reds, gates, concls, head_fail, delivered, n13, carried13 = {}, {}, {}, {}, set(), 0, 0
     for num, p in prs.items():
         mc = (p.get("mergeCommit") or {}).get("oid")
-        if mc not in cut:
+        land = landed.get(mc)
+        if land is None:
             continue
         n13 += 1
-        suite = ci_suite.get(mc)
-        own = latest_by_name(r for r in (L.check_runs(mc) if suite else None) or []
+        if land != mc:
+            carried13 += 1
+        suite = ci_suite.get(land)
+        concls[num] = ci_concl.get(land)
+        own = latest_by_name(r for r in (L.check_runs(land) if suite else None) or []
                              if r["check_suite"]["id"] == suite)
         reds[num] = {n for n, r in own.items() if red(r)}
         gates[num] = (own.get("gate") or {}).get("conclusion")
         head = p.get("headRefOid")
         at_head = L.check_runs(head) if head else None
         if at_head is not None:
-            head_fail[num] = {n for n, r in latest_by_name(at_head).items() if red(r)}
+            head_fail[num] = {n for n, r in latest_by_name(at_head, until=p.get("mergedAt")).items() if red(r)}
         delivered |= {L.bare(n) for n in own} | {L.bare(r["name"]) for r in at_head or []}
 
     def measured(drop):
         return {num: names for num, names in reds.items()
-                if merge_state(names, gates[num], drop) != "unmeasured"}
+                if merge_state(names, gates[num], drop, run_conclusion=concls[num]) != "unmeasured"}
     merge_fail = measured(())
+    merge_cancelled = sum(1 for c in concls.values() if c == "cancelled")
     unmatched = sorted({*excl, *independent} - delivered)
     merge_names = collections.Counter(
         name for names in merge_fail.values() for name in names)
     head_names = collections.Counter(
         name for names in head_fail.values() for name in names)
-    print(f"\nD13 window {D13_SINCE}..{D13_HEAD[:10]}: {n13} window merges; "
+    print(f"\nD13 window {D13_SINCE}..{D13_HEAD[:10]}: {n13} window merges ({carried13} carried, {merge_cancelled} cancelled); "
           f"exclusion list {sorted(excl)}")
     print(f"  failing AT THE MERGE COMMIT: {dict(merge_names)}")
     print(f"  failing AT THE PR HEAD:      {dict(head_names)}")
     L.result("d13_window_merges", n13)
+    L.result("d13_window_carried", carried13)
+    L.result("cfr_merge_cancelled", merge_cancelled)
     L.result("d13_window_cut", str(cut13).lower())
     L.result("d13_window", f"{D13_SINCE}..{D13_HEAD[:10]}")
     L.result("cfr_exclusions", json.dumps(sorted(excl)))
@@ -551,21 +583,22 @@ def self_test():
         whole = [jobs, listing(runs), prs, *checks]
         r = run(whole)
         full = lambda: r
-        want("a failed ci.yml run fills cfr_ci, and its failing job's unit cfr_tests beside a tests.yml run",
-             full, ("cfr_any", "cfr_ci", "cfr_tests", "cfr_governance"), ["0.333", "0.167", "0.333", "0.0"])
+        want("a failed ci.yml run fills cfr_ci, and its failing job's unit cfr_tests beside a tests.yml run (over concluded runs)",
+             full, ("cfr_any", "cfr_ci", "cfr_tests", "cfr_governance", "main_cancelled", "cfr_ci_cancelled"),
+             ["0.5", "0.333", "0.5", "0.0", "2", "2"])
         want("the workflow, not the run's own name, is the key of time to restore", full,
              ("ttr_median_h_ci.yml",), ["49.0"])
         want("merge keying: the merge's own ci.yml suite, failed over failed plus passed", full,
-             ("cfr_merge_keyed", "cfr_merge_unmeasured"), ["0.333", "3"])
-        want("before the exclusion a cancelled merge with a red job is failed", full,
-             ("cfr_merge_unexcluded", "cfr_merge_unexcluded_unmeasured"), ["0.75", "2"])
+             ("cfr_merge_keyed", "cfr_merge_unmeasured", "cfr_merge_cancelled"), ["0.333", "3", "2"])
+        want("before the exclusion a cancelled merge with a red job is unmeasured (#5426)", full,
+             ("cfr_merge_unexcluded", "cfr_merge_unexcluded_unmeasured"), ["0.667", "3"])
         want("head keying: over the heads read, with and without the diff-independent red", full,
              ("cfr_head_keyed", "cfr_head_unmeasured", "cfr_head_diff_dependent"), ["0.4", "1", "0.2"])
         want("every entry matched: no name unmatched", full, ("cfr_exclusions_unmatched",), ["[]"])
         check("and exit 0", lambda: r[1] == 0 or r[1])
         units = ("cfr_ci", "cfr_tests", "cfr_governance")
         want("a failed run whose jobs were not read: the unit rows are n/a, the workflow's is not",
-             lambda: run([[jobs[0], None], *whole[1:]]), units, ["0.167", "n/a", "n/a"])
+             lambda: run([[jobs[0], None], *whole[1:]]), units, ["0.333", "n/a", "n/a"])
         many = [push(1, m[1], "success")] * 1000
         fed = ("window_cut", "main_heads", "cfr_any", *units, "ttr_median_h_ci.yml", "cfr_merge_keyed",
                "cfr_merge_unexcluded", "governance_failing_job_record")
@@ -573,7 +606,7 @@ def self_test():
              lambda: run([jobs, listing(many + runs[2:]), prs, *checks]), fed, ["true"] + ["n/a"] * 9)
         want("a full listing that reaches the start is not cut (control)",
              lambda: run([jobs, listing(many + runs), prs, *checks], start=day(2, 1)),
-             ("window_cut", "cfr_ci"), ["false", "0.167"])
+             ("window_cut", "cfr_ci"), ["false", "0.333"])
         want("a window with no merge has no rate", lambda: run(whole, since=m[6]),
              ("d13_window_merges", "cfr_merge_keyed", "cfr_head_keyed", "cfr_head_diff_dependent",
               "cfr_exclusions_unmatched"), ["0", "n/a", "n/a", "n/a", "n/a"])
@@ -599,6 +632,55 @@ def self_test():
     drop = lambda names: cfr_keyings({1: names}, {}, {"record"}, 1)["merge_keyed"]
     check("the exclusion matches the delivered name, its unit stripped", lambda: drop({"governance / record"}) == 0.0)
     check("and only that job (control)", lambda: drop({"governance / recorder"}) == 1.0)
+    # #5498: latest_by_name bounded by mergedAt ignores runs started after merge and missing started_at.
+    r_before = {"name": "gate", "conclusion": "failure", "started_at": "2026-01-05T10:00:00Z"}
+    r_after = {"name": "gate", "conclusion": "success", "started_at": "2026-01-05T12:00:00Z"}
+    r_nostart = {"name": "other", "conclusion": "failure"}
+    check("latest_by_name(until=mergedAt) drops runs started after mergedAt and missing started_at (#5498)",
+          lambda: (got := latest_by_name([r_before, r_after, r_nostart], until="2026-01-05T11:00:00Z"))
+          == {"gate": r_before} or got)
+    # #5426: merge_state treats a cancelled ci.yml run as unmeasured even when a job was red.
+    check("merge_state treats a cancelled run as unmeasured even with a red job (#5426)",
+          lambda: merge_state({"governance / record"}, "cancelled", (), run_conclusion="cancelled") == "unmeasured")
+    # #5380: a PR carried as a second parent of a merge commit in D13_SINCE..D13_HEAD is counted and credited to the landing merge.
+    with tempfile.TemporaryDirectory() as td:
+        throwaway_git_init(td, "-q", "-b", "main")
+        tree = L.git("hash-object", "-t", "tree", "-w", "/dev/null", root=td).strip()
+
+        def mkc(parents, t_iso):
+            cmd = ["git", "-C", td, "commit-tree", tree]
+            for par in parents:
+                cmd += ["-p", par]
+            cmd += ["-m", "c"]
+            return subprocess.run(
+                cmd, env={**throwaway_git_env(), "GIT_COMMITTER_DATE": t_iso, "GIT_AUTHOR_DATE": t_iso},
+                capture_output=True, text=True, check=True).stdout.strip()
+        b0 = mkc([], day(1))
+        carried_mc = mkc([b0], day(3))
+        land = mkc([b0, carried_mc], day(4))
+        L.git("tag", "v0.0.1", b0, root=td)
+        L.git("tag", "v0.1.0", land, root=td)
+        art = Path(td, CFR_EXCLUSIONS)
+        art.parent.mkdir(parents=True)
+        art.write_text(json.dumps({"excluded_jobs": {"record": {}}, "diff_independent": {"nightly-status": {}}}))
+        c_runs = [dict(id=1, name=f"CI code sha={land}", path=".github/workflows/ci.yml", head_sha=land,
+                       conclusion="success", check_suite_id=201, created_at=day(4, 1), updated_at=day(4, 2))]
+        c_checks = [
+            [f"commits/{land}/check-runs", [{"check_runs": [dict(name="gate", conclusion="success", started_at=day(4, 1), check_suite={"id": 201}),
+                                                              dict(name="governance / record", conclusion="success", started_at=day(4, 1), check_suite={"id": 201})]}]],
+            [f"commits/head_c/check-runs", [{"check_runs": [dict(name="tests / nightly-status", conclusion="success", started_at=day(3, 1), check_suite={"id": 0})]}]],
+            [f"commits/head_c2/check-runs", [{"check_runs": [dict(name="gate", conclusion="success", started_at=day(4, 0), check_suite={"id": 0})]}]],
+        ]
+        c_prs = ["graphql", {"data": {"repository": {"pullRequests": {
+            "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [
+                {"number": 10, "mergedAt": day(3), "updatedAt": day(4), "headRefOid": "head_c", "mergeCommit": {"oid": carried_mc}},
+                {"number": 11, "mergedAt": day(4), "updatedAt": day(4), "headRefOid": "head_c2", "mergeCommit": {"oid": land}}]}}}}]
+        p_c = command([["actions/runs[?]", [{"workflow_runs": c_runs}]], c_prs, *c_checks], td,
+                      D11_WINDOW_START=day(1), D11_WINDOW_END=day(10), D13_SINCE=b0, D13_HEAD=land)
+        got_c = {x[7:].split("=", 1)[0]: x[7:].split("=", 1)[1].split(" ")[0]
+                 for x in p_c.stdout.splitlines() if x.startswith("RESULT ")}
+        check("D13 window counts carried PR landed inside batch merge (#5380)",
+              lambda: (got_c.get("d13_window_merges"), got_c.get("d13_window_carried")) == ("2", "1") or got_c)
     return check.done()
 
 

@@ -115,6 +115,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import batch_build  # noqa: E402 -- the one owner of VERDICT_REF
+import proof_watch  # noqa: E402 -- the one owner of the verdict-line grammar
+import review_packet  # noqa: E402 -- which file of a verdict commit holds the text
 import roster_lib  # noqa: E402 -- the one owner of the group-id shape
 
 REAL_CATCH = frozenset({
@@ -122,7 +125,15 @@ REAL_CATCH = frozenset({
     "mutation-vacuous", "mutant-survives", "mutation-survivor",
     "mutation-untriaged", "mutation", "architecture-unsound", "metric-gamed",
     "defect", "product-tradeoff-regression", "policy-regression",
-    "figures-false"})
+    "figures-false", "code-defect"})
+#: Taught VERDICT_CLASSES words deliberately classified as bookkeeping (not real catches, #5465).
+BOOKKEEPING_CLASSES = frozenset({
+    "null-control", "claims", "version", "head-moved", "carry-missing",
+    "root-cause-unanswered", "preflight-mismatch", "conflict", "other",
+    "root-cause-detectable", "root-cause-unrecorded", "absorb-verify",
+    "ci-red", "ci-wait", "ci-pending", "ci-cancelled", "red-unanswered",
+    "body", "contract", "carry", "ungated", "introduced-red",
+    "class-ratchet-red", "seat-refused"})
 REAL_EXTRA = frozenset({
     "regression", "flaky-arm", "claim-false", "control-failed", "claim-refuted",
     "rule-dropped", "null-control-false", "red-at-head", "tests-red"})
@@ -225,6 +236,54 @@ def load(repo: Path, remote: str, real: frozenset = REAL_CATCH,
             out.append(dict(pr=int(m[1]), t=when(t), kind=m[2], head=m[3],
                             raw_cls=raw_cls, cls=cls,
                             real=m[2] == "blocked" and (raw_cls in real or cls in real),
+                            reviewer="cloud" if cloud else "local", model=models.get(sha, "")))
+    # #5343: also read verdicts published only on batch_build.VERDICT_REF homes
+    # (probe/pre-*, probe/rev-*, verdict/<pr> and their archive tags).
+    rem_prefix = f"refs/remotes/{remote}/"
+    arc_prefix = "refs/tags/archive/"
+    extra_refs = (refs(repo, f"{rem_prefix}probe/") + refs(repo, f"{arc_prefix}probe/")
+                  + refs(repo, f"{rem_prefix}verdict/") + refs(repo, f"{arc_prefix}verdict/"))
+    for r in extra_refs:
+        if r.startswith(rem_prefix):
+            tail = r[len(rem_prefix):]
+        elif r.startswith(arc_prefix):
+            tail = r[len(arc_prefix):]
+        else:
+            continue
+        vm = batch_build.VERDICT_REF.fullmatch(f"refs/heads/{tail}")
+        if not vm:
+            continue
+        item = vm["pr"] or vm["rev"] or re.sub(r"-r\d+$", "", vm["item"])
+        if not item.isdigit():
+            continue
+        pr = int(item)
+        is_probe_ref = tail.startswith("probe/")
+        for line in git(repo, "log", "--format=%H%x09%cI%x09%s", r).splitlines():
+            sha, t, _ = line.split("\t", 2)
+            if sha in seen:
+                continue
+            if not is_probe_ref and CONFIRMED_RE.search(git(repo, "log", "-1", "--format=%B", sha)):
+                continue
+            body = review_packet.verdict_text(sha, lambda c, p: git(repo, "show", f"{c}:{p}", check=False))
+            if not body:
+                continue
+            first = body.splitlines()[0].rstrip()
+            got = proof_watch.parse_verdict_class(first)
+            if not got:
+                if first.startswith("Fix review:"):
+                    seen.add(sha)
+                    outside.append(first)
+                continue
+            seen.add(sha)
+            kind, head, raw_cls = got
+            n = NONCE_RE.search(body)
+            nonce = n[1] if n else ""
+            rid = confirmed.get(sha, "")
+            cloud = is_probe_ref or (pr, nonce[:8]) in probes or rid.startswith("cloud") or rid.endswith("-cloud")
+            cls = alias_map.get(raw_cls, raw_cls) if kind == "blocked" and raw_cls else raw_cls
+            out.append(dict(pr=pr, t=when(t), kind=kind, head=head,
+                            raw_cls=raw_cls, cls=cls,
+                            real=kind == "blocked" and (raw_cls in real or cls in real),
                             reviewer="cloud" if cloud else "local", model=models.get(sha, "")))
     out.sort(key=lambda v: v["t"])
     merged = set()
@@ -798,8 +857,39 @@ def self_test() -> int:
             time.tzset()
         study = (ROOT / "dev/audit/rounds/round10/D13/yield-probe.md").read_text()
         listed = re.search(r"^- The real-catch list: (.*?)\.$", study, re.M | re.S)
-        check("REAL_CATCH is the study record's real-catch list, word for word",
-              listed is not None and set(re.findall(r"`([^`]+)`", listed[1])) == set(REAL_CATCH))
+        check("REAL_CATCH is the study record's real-catch list plus code-defect (#4511/#5465)",
+              listed is not None and set(re.findall(r"`([^`]+)`", listed[1])) | {"code-defect"} == set(REAL_CATCH))
+        live_vc = verdict_classes((ROOT / WAVE_SCRIPT).read_text())
+        check("every taught VERDICT_CLASSES word is judged in REAL_CATCH or BOOKKEEPING_CLASSES (#5465)",
+              set(live_vc) <= (REAL_CATCH | BOOKKEEPING_CLASSES))
+        # #5343: blocked verdict published only on probe/pre-<pr>-<sha8> (with code-defect or no class) is read once;
+        # a non-numeric topic probe/pre-topic-<sha8> is skipped without crashing.
+        (R / "VERDICT.md").write_text(f"Fix review: blocked {H} code-defect: bad branch\n")
+        g("add", "VERDICT.md")
+        s_pre = g("commit-tree", g("write-tree"), "-m", "probe result",
+                  e={"GIT_COMMITTER_DATE": "2026-10-02T03:00:00Z", "GIT_AUTHOR_DATE": "2026-10-02T03:00:00Z"})
+        g("update-ref", "refs/remotes/origin/probe/pre-55-12345678", s_pre)
+        (R / "VERDICT.md").write_text(f"Fix review: blocked {H}\n")
+        g("add", "VERDICT.md")
+        s_pre_nc = g("commit-tree", g("write-tree"), "-m", "probe result noclass",
+                     e={"GIT_COMMITTER_DATE": "2026-10-02T04:00:00Z", "GIT_AUTHOR_DATE": "2026-10-02T04:00:00Z"})
+        g("update-ref", "refs/remotes/origin/probe/pre-56-abcdef01", s_pre_nc)
+        g("update-ref", "refs/remotes/origin/probe/pre-my-topic-12345678", s_pre_nc)
+        vp, _ = load(R, "origin", aliases={})
+        p55 = [v for v in vp if v["pr"] == 55]
+        p56 = [v for v in vp if v["pr"] == 56]
+        check("probe/pre-<pr>-<sha8>: code-defect block is read as real cloud block (#5343/#5465)",
+              len(p55) == 1 and p55[0]["kind"] == "blocked" and p55[0]["cls"] == "code-defect"
+              and p55[0]["real"] is True and p55[0]["reviewer"] == "cloud")
+        check("probe/pre-<pr>-<sha8>: classless block is read as bookkeeping block (#5343)",
+              len(p56) == 1 and p56[0]["kind"] == "blocked" and p56[0]["cls"] == ""
+              and p56[0]["real"] is False and p56[0]["reviewer"] == "cloud")
+        check("probe/rev-2-<nonce8> already on review/2 is not double-counted (#5343)",
+              len([v for v in vp if v["pr"] == 2 and v["kind"] == "blocked"]) == 2)
+        for _tr in ("refs/remotes/origin/probe/pre-55-12345678",
+                    "refs/remotes/origin/probe/pre-56-abcdef01",
+                    "refs/remotes/origin/probe/pre-my-topic-12345678"):
+            g("update-ref", "-d", _tr)
         _self_test_main(R, d, m9, r2, RP, check)
         d0 = parser().parse_args([])
         check("defaults: --repo is the checkout the tool runs from, --tree origin/main, --remote origin",
@@ -1147,7 +1237,7 @@ def _self_test_main(R: Path, d: str, tip: str, roster: str, path: str, check) ->
         "  outside: verdict: #4 Fix review: PASS\tmerge aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
         "taught real: harness\n"
         "taught bookkeeping: carry-missing\n"
-        "untaught real: architecture-unsound, class-open, defect, figures-false, metric-gamed, mutant-survives, mutation, "
+        "untaught real: architecture-unsound, class-open, code-defect, defect, figures-false, metric-gamed, mutant-survives, mutation, "
         "mutation-survivor, mutation-untriaged, mutation-vacuous, policy-regression, product-tradeoff-regression, "
         "test-vacuous, vacuous-check, vacuous-test\n"
         "## all\n"
@@ -1394,10 +1484,10 @@ def _self_test_guardrail(R: Path, verdict, check) -> None:
     check("main --guardrail counts the extended list and closes its output with one line per arm and the unclassified words",
           rc == 0 and "REAL = the study's list + " + ", ".join(sorted(REAL_EXTRA)) in text
           and text.splitlines()[-5:] == [
-              "GUARDRAIL all last 30 PRs (first verdict 10-05T09:53Z..11-01T00:27Z): incidence 25/30; "
-              "P(X<=25|30,0.28) = 1.0000 -> ok (report-only)",
+              "GUARDRAIL all last 30 PRs (first verdict 10-05T09:54Z..11-01T00:28Z): incidence 26/30; "
+              "P(X<=26|30,0.28) = 1.0000 -> ok (report-only)",
               "GUARDRAIL cloud insufficient: 11 reviewed PRs < N=20",
-              "GUARDRAIL local last 20 PRs (first verdict 11-01T00:08Z..11-01T00:27Z): incidence 17/20; "
+              "GUARDRAIL local last 20 PRs (first verdict 11-01T00:09Z..11-01T00:28Z): incidence 17/20; "
               "P(X<=17|20,0.28) = 1.0000 -> ok (report-only)",
               "GUARDRAIL model:opus insufficient: 1 reviewed PRs < N=20",
               "GUARDRAIL unclassified block words (neither real nor taught): typo-word, zz-word"])

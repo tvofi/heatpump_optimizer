@@ -105,7 +105,43 @@ def head_at(runs: list[dict], branch: str, t: str) -> str | None:
     return best and best.get("head_sha")
 
 
-def classify(attempts: list[dict], cancellers: dict[str, str]) -> list[dict]:
+def load_paused_ids(paths: list[Path]) -> set[int]:
+    """Run IDs recorded in ci_pause pause_log.jsonl (JSONL) or paused.json (JSON list)."""
+    ids: set[int] = set()
+    for path in paths:
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        text = raw.strip()
+        if not text:
+            continue
+        recs: list[object] = []
+        if text.startswith("["):
+            try:
+                got = json.loads(text)
+                if isinstance(got, list):
+                    recs = got
+            except ValueError:
+                pass
+        else:
+            for line in text.splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    recs.append(json.loads(line))
+                except ValueError:
+                    continue
+        for rec in recs:
+            if isinstance(rec, dict):
+                for rid in rec.get("run_ids") or ():
+                    if isinstance(rid, int):
+                        ids.add(rid)
+    return ids
+
+
+def classify(attempts: list[dict], cancellers: dict[str, str],
+             paused: "set[int] | frozenset[int]" = frozenset()) -> list[dict]:
     """One row per cancelled pull_request attempt off main; the pure part."""
     out = []
     for a in attempts:
@@ -117,7 +153,8 @@ def classify(attempts: list[dict], cancellers: dict[str, str]) -> list[dict]:
                     "sha": a["head_sha"][:12], "start": a.get("run_started_at"), "cancel": t,
                     "minutes": round(minutes(a.get("run_started_at"), t), 1),
                     "by": cancellers.get(key, "unread"),
-                    "live": head_at(attempts, a["head_branch"], t) == a["head_sha"]})
+                    "live": head_at(attempts, a["head_branch"], t) == a["head_sha"],
+                    "paused": int(a["id"]) in paused})
     return out
 
 
@@ -129,6 +166,8 @@ def minutes(a: str | None, b: str) -> float:
 
 
 def in_class(row: dict) -> bool:
+    if row.get("paused"):
+        return False
     return row["live"] and row["by"].removeprefix("timeout+").startswith("@") and BOT not in row["by"]
 
 
@@ -167,9 +206,12 @@ def follow(rows: list[dict], attempts: list[dict]) -> dict:
 
 def report(rows: list[dict], show: bool) -> dict:
     tally = Counter((r["by"], "live" if r["live"] else "superseded") for r in rows)
+    paused = [r for r in rows if r.get("paused")]
     cls = [r for r in rows if in_class(r)]
     for (by, live), n in sorted(tally.items()):
         print(f"CANCELLED  {n:5d}  by={by:28s} head={live}")
+    if paused:
+        print(f"PAUSED by ci_pause (excluded from class): {len(paused)}, minutes {sum(r['minutes'] for r in paused):.1f}")
     print(f"CLASS live-head external cancels: {len(cls)}, minutes lost {sum(r['minutes'] for r in cls):.1f} "
           f"(attempt start to cancel)")
     for r in cls if show else []:
@@ -248,13 +290,14 @@ def fetch_cancellers(cache: Path, attempts: list[dict]) -> None:
             f.flush()
 
 
-def load(cache: Path, since: str | None, until: str | None) -> tuple[list[dict], list[dict]]:
+def load(cache: Path, since: str | None, until: str | None,
+         paused: "set[int] | frozenset[int]" = frozenset()) -> tuple[list[dict], list[dict]]:
     attempts = [json.loads(x) for x in open(cache / "attempts.jsonl")]
     cancellers = {}
     for x in open(cache / "cancellers.jsonl"):
         r = json.loads(x)
         cancellers[r["key"]] = attribute(r["first"], r["last"])
-    rows = classify(attempts, cancellers)
+    rows = classify(attempts, cancellers, paused=paused)
     return [r for r in rows if (not since or r["cancel"] >= since) and (not until or r["cancel"] <= until)], attempts
 
 
@@ -286,6 +329,15 @@ def selftest() -> int:
     sl = slices("2026-11-04T00:00:00Z", "2026-11-04T13:00:00Z")
     ok &= sl == [("2026-11-04T00:00:00Z", "2026-11-04T05:59:59Z"), ("2026-11-04T06:00:00Z", "2026-11-04T11:59:59Z"),
                  ("2026-11-04T12:00:00Z", "2026-11-04T12:59:59Z")]
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        plog = Path(td) / "pause_log.jsonl"
+        plog.write_text(json.dumps({"pr": 1, "run_ids": [1]}) + "\n")
+        pjson = Path(td) / "paused.json"
+        pjson.write_text(json.dumps([{"pr": 2, "run_ids": [9]}]))
+        ok &= load_paused_ids([plog, pjson]) == {1, 9}
+    prows = classify(atts, canc, paused={1})
+    ok &= not any(in_class(r) for r in prows) and any(r["key"] == "1/1" and r.get("paused") for r in prows)
     print(f"selftest: {'ok' if ok else 'FAILED'} {got} slices={len(sl)}")
     planted = sum(in_class(r) for r in rows)
     null = sum(in_class(r) for r in classify(atts, {k: f"@{BOT}" for k in canc}))
@@ -299,6 +351,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--since")
     ap.add_argument("--until")
+    ap.add_argument("--pause-log", action="append", type=Path, default=[])
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--self-test", "--selftest", dest="selftest", action="store_true")
     a = ap.parse_args(argv)
@@ -310,7 +363,9 @@ def main(argv: list[str]) -> int:
         if not a.since:
             ap.error("--fetch needs --since")
         fetch(a.cache, a.since, a.until)
-    rows, attempts = load(a.cache, a.since, a.until)
+    pause_paths = list(a.pause_log) + [a.cache / "pause_log.jsonl"]
+    paused = load_paused_ids(pause_paths)
+    rows, attempts = load(a.cache, a.since, a.until, paused=paused)
     report(rows, a.list)
     follow([r for r in rows if in_class(r)], attempts)
     return 0

@@ -46,6 +46,28 @@ import ci_rerun  # noqa: E402
 import roster_lib as rl  # noqa: E402
 
 PAUSED = "paused.json"
+PAUSE_LOG = "pause_log.jsonl"
+
+
+def read_pause_log(path: Path) -> set[int]:
+    """All run_ids recorded in an append-only pause_log.jsonl (empty set if missing)."""
+    ids: set[int] = set()
+    try:
+        raw = path.read_text()
+    except OSError:
+        return ids
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            for rid in rec.get("run_ids") or ():
+                if isinstance(rid, int):
+                    ids.add(rid)
+    return ids
 
 
 def _epoch(stamp: "str | None") -> "float | None":
@@ -76,6 +98,7 @@ class CiPause:
         self.last = 0.0
         self.noted: set = set()
         self.path = Path(train.state) / PAUSED
+        self.log_path = Path(train.state) / PAUSE_LOG
 
     # ---------------------------------------------------------------- records
     def read(self) -> list:
@@ -132,7 +155,11 @@ class CiPause:
             if not code:
                 done.append(rid)
         if done:
-            self.write(self.read() + [{"pr": pr, "head": sha, "run_ids": done, "paused_at": now}])
+            rec = {"pr": pr, "head": sha, "run_ids": done, "paused_at": now}
+            self.write(self.read() + [rec])
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.log_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({**rec, "for_head": h}) + "\n")
             self.t.log(f"PAUSE #{pr} at {sha[:8]}: runs {','.join(map(str, done))} for {h[:8]}")
 
     def _roster(self):
@@ -456,6 +483,14 @@ def _self_test() -> int:
         sub.write([{"pr": 1, "run_ids": [2]}])
         check("write: an empty list with no file is no error; a record lands in a state dir not yet made",
               not Path(td, PAUSED).exists() and sub.read() == [{"pr": 1, "run_ids": [2]}])
+        # #5484: append-only pause log survives resume_all deleting paused.json.
+        f, p = mk()
+        Path(td, PAUSE_LOG).unlink(missing_ok=True)
+        p.poll(queued(6), HEAD)
+        f.posts.clear()
+        p.poll([{"status": "completed"}], HEAD)
+        check("pause_log.jsonl keeps cancelled run_ids after resume_all deletes paused.json",
+              not Path(td, PAUSED).exists() and read_pause_log(Path(td, PAUSE_LOG)) == {5})
     print(f"ci_pause self-test: {n} checks, {bad} failed")
     return 1 if bad else 0
 

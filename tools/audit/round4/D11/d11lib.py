@@ -206,6 +206,34 @@ def check_runs(sha, every_attempt=False):
     return [c for page in d for c in page.get("check_runs", [])]
 
 
+def landing_commits(tip, root=".", since=None):
+    """{commit_sha: first_parent_landing_sha} for commits in `[since..]tip`.
+
+    Each first-parent commit maps to itself; any commit reachable only through
+    non-first parents (carried inside a batch merge) maps to the earliest
+    first-parent commit that landed it. Single pass over `git log --format=%H %P`.
+    """
+    spec = f"{since}..{tip}" if since else tip
+    fp = git("log", "--first-parent", "--format=%H", spec, root=root).splitlines()
+    parents = {}
+    for line in git("log", "--format=%H %P", spec, root=root).splitlines():
+        parts = line.split()
+        if parts:
+            parents[parts[0]] = parts[1:]
+    landed = {}
+    for h in reversed(fp):
+        if h in landed:
+            continue
+        landed[h] = h
+        stack = list(parents.get(h, ())[1:])
+        while stack:
+            c = stack.pop()
+            if c in parents and c not in landed:
+                landed[c] = h
+                stack.extend(parents[c])
+    return landed
+
+
 # What a self-test's `gh` is: the first answer whose pattern is in the arguments;
 # a null answer, or none, is a failed call. A list is the pages of a listing, and a
 # call that does not ask for them all gets the first, as from GitHub. Every call is logged.
@@ -316,6 +344,26 @@ def self_test():
               lambda: len(api("check-runs")["check_runs"]) == 1)
     with stubbed([]):
         check("a failed listing is None and counted", lambda: (check_runs("a"), len(FAILURES)) == (None, 1))
+    with tempfile.TemporaryDirectory() as td:
+        root = next(p for p in pathlib.Path(__file__).resolve().parents if (p / "tests/throwaway_git.py").is_file())
+        sys.path.append(str(root / "tests"))
+        from throwaway_git import throwaway_git_env, throwaway_git_init
+        throwaway_git_init(td, "-q", "-b", "main")
+        env = throwaway_git_env()
+        tree = git("hash-object", "-t", "tree", "-w", "/dev/null", root=td).strip()
+
+        def mkc(parents, msg):
+            cmd = ["git", "-C", td, "commit-tree", tree]
+            for par in parents:
+                cmd += ["-p", par]
+            cmd += ["-m", msg]
+            return subprocess.run(cmd, env=env, capture_output=True, text=True, check=True).stdout.strip()
+        c0 = mkc([], "base")
+        side = mkc([c0], "carried pr")
+        m1 = mkc([c0, side], "batch merge")
+        c2 = mkc([m1], "next")
+        check("landing_commits maps first-parent to self and carried second-parent to its landing merge",
+              lambda: landing_commits(c2, root=td, since=c0) == {m1: m1, side: m1, c2: c2})
     return check.done()
 
 

@@ -2113,26 +2113,65 @@ function firstParentCommits(since) {
 // merge shapes, by the reader the gap recovery uses. The two modes must print
 // different words. A reader who cannot tell them apart is the same defect
 // as `MODE: SCOPED` against `MODE: FULL`.
-function enumerateMerges(commits, pullsBySha) {
+function enumerateMerges(commits, pullsBySha, carried = []) {
   const mode = pullsBySha ? 'api' : 'subject'
   const seen = new Set()
   const prs = []
   for (const { sha, subject } of commits) {
-    let pr = null
     if (pullsBySha) {
       const raw = pullsBySha.get(sha)
       if (raw == null || raw === '') continue
-      pr = String(raw)
+      const list = Array.isArray(raw) ? raw.map(String).filter(Boolean) : [String(raw)]
+      if (!list.length) continue
+      const carrier = list[0]
+      for (let i = 0; i < list.length; i += 1) {
+        const pr = list[i]
+        if (seen.has(pr)) continue
+        seen.add(pr)
+        prs.push(i === 0 ? { pr, subject, sha } : { pr, subject, sha, carrier })
+      }
     } else {
       const m = resolvePrFromCommit(subject, [])
       if (!m) continue
-      pr = m.pr
+      if (seen.has(m.pr)) continue
+      seen.add(m.pr)
+      prs.push({ pr: m.pr, subject, sha })
     }
-    if (seen.has(pr)) continue
+  }
+  for (const row of carried) {
+    const pr = String(row.pr ?? '')
+    if (!pr || seen.has(pr)) continue
     seen.add(pr)
-    prs.push({ pr, subject, sha })
+    prs.push({ pr, subject: row.subject ?? '', sha: row.sha ?? '', carrier: String(row.carrier ?? '') })
   }
   return { mode, prs }
+}
+
+// Reconcile enumerated first-parent merges against an API list of merged pull
+// requests for the window (#5425): any merged PR missing from `enumerated.prs`
+// whose merge_commit_sha lands at an enumerated commit via `landingBySha` is
+// appended as a carried row naming its carrier PR.
+export function reconcileCarried(enumerated, mergedPrs, landingBySha) {
+  const prs = [...enumerated.prs]
+  const seen = new Set(prs.map((r) => String(r.pr)))
+  const bySha = new Map()
+  for (const r of prs) {
+    if (r.sha && !bySha.has(r.sha)) bySha.set(r.sha, String(r.pr))
+  }
+  const carried = []
+  for (const item of mergedPrs ?? []) {
+    const pr = String(item.number ?? item.pr ?? '')
+    if (!pr || seen.has(pr)) continue
+    const mc = item.merge_commit_sha ?? item.mergeCommit?.oid ?? ''
+    const land = landingBySha?.get(mc)
+    const carrier = land ? bySha.get(land) : null
+    if (!carrier) continue
+    const row = { pr, subject: String(item.title ?? ''), sha: land, carrier }
+    prs.push(row)
+    carried.push(row)
+    seen.add(pr)
+  }
+  return { ...enumerated, prs, carried }
 }
 
 // A recovered number is only a claim until the pull request's own
@@ -2244,8 +2283,8 @@ function mergedPRsFromWindow(since, cacheFile = null) {
 // The commits whose number came from the subject, and those skipped because the
 // pull request their subject names merged at another commit. One printer for both
 // modes; a skip is never silent.
-function gapLine({ gapShas, otherMerges }) {
-  return `GAP: ${gapShas.length} merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []; ${otherMerges.length} commit(s) skipped, whose subject names a pull request that merged at another commit${otherMerges.length ? ` (${otherMerges.join(', ')})` : ''}`
+function gapLine({ gapShas, otherMerges, carried = [] }) {
+  return `GAP: ${gapShas.length} merge(s) recovered from the commit's own "Merge pull request #N" subject after /commits/<sha>/pulls answered []; ${otherMerges.length} commit(s) skipped, whose subject names a pull request that merged at another commit${otherMerges.length ? ` (${otherMerges.join(', ')})` : ''}; ${carried.length} carried PR(s) added`
 }
 
 // What a mode took from the window cache, one line per mode: `parts` is
@@ -3077,6 +3116,7 @@ export function statsHistogram(prs, fetched, classes) {
     // them; the matcher below no longer needs them, because the grammar it reads
     // carries both words itself.)
     const heads = []
+    let prevSig = null
     for (const { body, origin } of verdictWalk(f)) {
       // THE EXTRACTION IS THE WAVE'S OWN, not only the matcher (#1480 review,
       // class-open). `web-fix-wave.js`'s `parseVerdict` does
@@ -3092,7 +3132,8 @@ export function statsHistogram(prs, fetched, classes) {
       // harness could not see either: it enumerates `Fix review:` FIRST LINES,
       // where the two extractions coincide by construction. Trim first, as the
       // wave does, and both directions close.
-      const lines = String(body ?? '').trim().split('\n')
+      const trimmed = String(body ?? '').trim()
+      const lines = trimmed.split('\n')
       const first = lines[0]
       if (!/^Fix review:/i.test(first)) {
         // A verdict further down is one the wave does not act on (#4509): reported
@@ -3110,6 +3151,12 @@ export function statsHistogram(prs, fetched, classes) {
         unclassified.push(`#${pr} (${origin}): ${first.slice(0, 70)}`)
         continue
       }
+      // #5410: skip an identical consecutive double-posted verdict (same first
+      // line and first 400 characters of the trimmed body) so it neither
+      // depresses one-round yield nor inflates repeat.
+      const sig = `${first}\n${trimmed.slice(0, 400)}`
+      if (sig === prevSig) continue
+      prevSig = sig
       const rawWord = m[1] ? m[1] : m[5] ? m[5].toLowerCase() : 'other'
       const word = !m[1] && m[5] && Object.prototype.hasOwnProperty.call(aliases, rawWord)
         ? aliases[rawWord]
@@ -3199,7 +3246,7 @@ export function statsRoundsLine({ rounds, coverage }) {
   const share = (k) => `${k}/${n}${n ? ` = ${(k / n).toFixed(3)}` : ''}`
   const { reverify, repair, repeat } = rounds
   const later = reverify.entries + repair.entries + repeat.entries
-  return `STATS ROUNDS: over the ${n} merged pull request(s) carrying a parsable verdict, first-verdict yield ${share(rounds.firstMerge)} (the first verdict was \`merge\`), one-round yield ${share(rounds.oneRound)} (merged on that one verdict, no later parsable one). Of the ${later} parsable verdict(s) after a pull request's first, by the verdict before each: ${reverify.entries} re-verified a head that moved after a \`merge\` (${reverify.prs.size} PR(s), the "${REWORK_KEY}" row), ${repair.entries} repaired after a \`blocked\`, ${repeat.entries} repeated the previous verdict's head. A \`Fix review:\` line outside the grammar is in none of these; each is reported below.`
+  return `STATS ROUNDS: over the ${n} merged pull request(s) carrying a parsable verdict (posted verdicts only; numbered verdict refs not read here), first-verdict yield ${share(rounds.firstMerge)} (the first verdict was \`merge\`), one-round yield ${share(rounds.oneRound)} (merged on that one verdict, no later parsable one). Of the ${later} parsable verdict(s) after a pull request's first, by the verdict before each: ${reverify.entries} re-verified a head that moved after a \`merge\` (${reverify.prs.size} PR(s), the "${REWORK_KEY}" row), ${repair.entries} repaired after a \`blocked\`, ${repeat.entries} repeated the previous verdict's head. A \`Fix review:\` line outside the grammar is in none of these; each is reported below.`
 }
 
 // WHICH ENDPOINT THE WINDOW'S VERDICTS ARRIVED ON (#1471, D13-01), printed
@@ -6975,6 +7022,43 @@ function assertAcceptance(derived) {
       const rules = governed('rules').filter((f) => policy.has(f)).flatMap((f) => [f, path.posix.basename(f), path.posix.basename(f, '.md'), canon(f)].filter((id) => frictionKey(id) !== f))
       if (contracts.length < 18 || !contracts.some((f) => policy.has(f)) || misfiled.length || rules.length) bad.push(`misfiled friction ids: ${JSON.stringify([...misfiled, ...rules])}`)
       if (frictionResolves('README') || frictionResolves('README.md') || frictionResolves('orchestrator') || !frictionResolves('fixer-step-5')) bad.push('README or a bare role name resolved, or a contract step did not')
+      // #5342: yield line explicitly discloses posted verdicts only.
+      const roundsTxt = statsRoundsLine({ rounds: { firstMerge: 1, oneRound: 1, reverify: { entries: 0, prs: new Set() }, repair: { entries: 0, prs: new Set() }, repeat: { entries: 0, prs: new Set() } }, coverage: { verdictPrs: new Set(['1']) } })
+      if (!/posted verdicts only/i.test(roundsTxt)) bad.push(`statsRoundsLine does not disclose posted verdicts only: ${roundsTxt}`)
+      // #5410: identical consecutive verdict comments (same first line and first 400 chars) collapse to one round;
+      // differing verdict bodies at the same head and non-adjacent repeats stay counted.
+      const vBody = `Fix review: merge ${'a'.repeat(40)}\n\nbus-nonce: ${'1'.repeat(32)}\n` + 'x'.repeat(420)
+      const vOther = `Fix review: merge ${'a'.repeat(40)}\n\nbus-nonce: ${'2'.repeat(32)}\n` + 'y'.repeat(420)
+      const vBlk = `Fix review: blocked ${'a'.repeat(40)} harness: x`
+      const dupHist = statsHistogram(
+        [{ pr: '1' }, { pr: '2' }, { pr: '3' }],
+        new Map([
+          ['1', { title: 'fix: a', body: '', comments: [{ body: vBody, created_at: '2026-01-01T00:00:00Z' }, { body: vBody, created_at: '2026-01-01T00:00:10Z' }] }],
+          ['2', { title: 'fix: b', body: '', comments: [{ body: vBody, created_at: '2026-01-01T00:00:00Z' }, { body: vOther, created_at: '2026-01-01T00:00:10Z' }] }],
+          ['3', { title: 'fix: c', body: '', comments: [{ body: vBody, created_at: '2026-01-01T00:00:00Z' }, { body: vBlk, created_at: '2026-01-01T00:01:00Z' }, { body: vBody, created_at: '2026-01-01T00:02:00Z' }] }],
+        ]),
+        loop.classes,
+      )
+      // PR 1 deduped -> 0 repeat (1 oneRound); PR 2 differing body at same head -> 1 repeat;
+      // PR 3 blocked after merge at same head -> 1 repeat, then merge after blocked -> 1 repair.
+      if (dupHist.rounds.oneRound !== 1 || dupHist.rounds.repeat.entries !== 2 || dupHist.rounds.repair.entries !== 1) {
+        bad.push(`#5410 dedup wrong: oneRound=${dupHist.rounds.oneRound} repeat=${dupHist.rounds.repeat.entries} repair=${dupHist.rounds.repair.entries}`)
+      }
+      // #5425: enumerateMerges emits carried PRs naming their carrier and reconcileCarried joins merged API list by landing sha.
+      const carrierSha = '1'.repeat(40)
+      const carriedSha = '2'.repeat(40)
+      const multiEnum = enumerateMerges([{ sha: carrierSha, subject: 'Merge pull request #10 from o/batch' }], new Map([[carrierSha, ['10', '11']]]))
+      if (multiEnum.prs.length !== 2 || multiEnum.prs[1].pr !== '11' || multiEnum.prs[1].carrier !== '10') {
+        bad.push(`#5425 multi enumerateMerges wrong: ${JSON.stringify(multiEnum.prs)}`)
+      }
+      const rec = reconcileCarried(
+        { mode: 'api', prs: [{ pr: '10', subject: 'Merge pull request #10', sha: carrierSha }], gapShas: [], otherMerges: [] },
+        [{ number: 10, merge_commit_sha: carrierSha, title: 'batch' }, { number: 11, merge_commit_sha: carriedSha, title: 'carried' }],
+        new Map([[carrierSha, carrierSha], [carriedSha, carrierSha]]),
+      )
+      if (rec.prs.length !== 2 || rec.carried.length !== 1 || rec.carried[0].pr !== '11' || rec.carried[0].carrier !== '10' || !gapLine(rec).includes('1 carried')) {
+        bad.push(`#5425 reconcileCarried/gapLine wrong: ${JSON.stringify(rec)} ${gapLine(rec)}`)
+      }
       if (bad.length) {
         console.log(`\nFIXTURE VACUOUS: the stats readers ${JSON.stringify(bad)}`)
         rc = 1

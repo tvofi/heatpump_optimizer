@@ -415,14 +415,21 @@ def _run_check_lease(argv: list[str]) -> int:
             rc, line = evaluate_lease_file(out)
         except OSError as e:
             rc, line = 2, f"LEASE REFUSE {out.stem}: could not register at {out} ({type(e).__name__})"
-    print(line, file=sys.stderr if rc else sys.stdout)
+    _safe_print(line, stream=sys.stderr if rc else sys.stdout)
     return rc
+
+
+def _safe_print(line: str, stream=None, flush: bool = False) -> None:
+    """Print a line without raising UnicodeEncodeError on lone surrogates."""
+    st = sys.stdout if stream is None else stream
+    enc = getattr(st, "encoding", None) or "utf-8"
+    print(line.encode(enc, "replace").decode(enc), file=st, flush=flush)
 
 
 def _say(line: str) -> None:
     """Print a watcher line; a log that cannot be written (a full disk) must not end the watcher."""
     try:
-        print(line, flush=True)
+        _safe_print(line, flush=True)
     except OSError:
         pass
 
@@ -758,6 +765,65 @@ def _self_test_full_log(ck, tmp: Path) -> None:
         finally:
             os.getppid, os.kill, time.sleep = real
         ck(f"watcher: {label}: the loop is still ended", [a[0] for a in sent] == [77])
+    # E3 (#5038 carry): disk full at the sleep-wake LEASE RENEW line; watcher waits out grace and ends the loop.
+    end_t = time.time() + 10.0
+    f.write_text(json.dumps({"owner_session": "s", "end_time": end_t, "sign_of_effect": "e"}))
+    late_wall = end_t + SLEEP_GAP_S + 5.0
+    walls = iter([end_t - 5.0, late_wall])
+    monos = iter([0.0, 0.0])
+    sent3: list[tuple] = []
+    full.write = no_space
+    real_t = os.getppid, os.kill, time.sleep, time.time, time.monotonic
+    os.getppid, os.kill, time.sleep = lambda: 77, lambda *a: sent3.append(a), lambda _: None
+    time.time = lambda: next(walls, late_wall)
+    time.monotonic = lambda: next(monos, WAKE_GRACE_S + 1.0)
+    try:
+        with contextlib.redirect_stdout(full):
+            watch_lease(f, 77, 0.1)
+    except OSError:
+        pass
+    finally:
+        os.getppid, os.kill, time.sleep, time.time, time.monotonic = real_t
+    ck("watcher: E3: disk full at LEASE RENEW: the loop is still ended", [a[0] for a in sent3] == [77])
+    # #5038 carry: lone surrogate in head_ref or name must not raise past _say, --check-lease, or the hook's print.
+    strict_buf = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", errors="strict")
+    surr_ok = True
+    try:
+        with contextlib.redirect_stdout(strict_buf):
+            _say("train.sh: LEASE REFUSE bad\ud800: head_ref=refs/heads/\ud800")
+            strict_buf.flush()
+    except UnicodeEncodeError:
+        surr_ok = False
+    ck("surrogate: _say survives a lone surrogate in name/head_ref", surr_ok)
+    reg = tmp / "bad\udc80.json"
+    reg_out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", errors="strict")
+    reg_err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", errors="strict")
+    reg_ok = True
+    try:
+        with contextlib.redirect_stdout(reg_out), contextlib.redirect_stderr(reg_err):
+            _run_check_lease(["--register", str(reg), "--owner-session", "s", "--end-time", str(time.time() + 3600),
+                              "--sign-of-effect", "e", "--pinned-head", "a" * 40, "--head-ref", "refs/heads/\ud800"])
+            reg_out.flush()
+            reg_err.flush()
+    except UnicodeEncodeError:
+        reg_ok = False
+    ck("surrogate: --check-lease survives a lone surrogate in name/head_ref", reg_ok)
+    hook_state = tmp / "hook-surr"
+    (hook_state / "loops").mkdir(parents=True, exist_ok=True)
+    (hook_state / "loops" / "bad\udc80.json").write_text("{")
+    hook_out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", errors="strict")
+    hook_ok = True
+    real_stdin = sys.stdin
+    try:
+        sys.stdin = io.StringIO("{}")
+        with contextlib.redirect_stdout(hook_out):
+            main(["--state", str(hook_state)])
+            hook_out.flush()
+    except UnicodeEncodeError:
+        hook_ok = False
+    finally:
+        sys.stdin = real_stdin
+    ck("surrogate: hook print survives a lone surrogate in lease name", hook_ok)
 
 
 def self_test() -> int:
@@ -819,7 +885,7 @@ def main(argv: list[str]) -> int:
     except Exception as e:  # a hook never fails the session
         lines = [f"UNREADABLE liveness hook: {type(e).__name__}"]
     if lines:
-        print("\n".join(lines))
+        _safe_print("\n".join(lines))
     return 0
 
 

@@ -157,14 +157,20 @@ def main():
     commits = [line.split() for line in
                L.git("log", "--first-parent", "--format=%H %cI", "origin/main").splitlines()]
     held = {sha for sha, _ in commits}
+    landed = L.landing_commits("origin/main")
     window = [sha for sha, t in commits if W0 <= L.utc(t) <= W1]
-    absent = [n for n in win if prs[n]["baseRefName"] == "main" and prs[n]["mergeCommit"]["oid"] not in held]
+    absent = [n for n in win if prs[n]["baseRefName"] == "main" and prs[n]["mergeCommit"]["oid"] not in landed]
+    carried = [n for n in win if prs[n]["baseRefName"] == "main"
+               and prs[n]["mergeCommit"]["oid"] in landed and prs[n]["mergeCommit"]["oid"] not in held]
+    if carried:
+        print(f"carried off first-parent (credited to landing commit): {len(carried)} {carried}")
     if absent:
         print(f"origin/main does not hold the merges of {absent}: fetch it; the main row is not read")
     heads = every(executions(prs[n]["headRefOid"]) for n in win)
     seen = {prs[n]["headRefOid"] for n in win} | held
     print(f"window {W0} .. {W1}  merges: {len(win)}  first-parent commits: {len(window)}")
     L.result("merges", len(win))
+    L.result("carried_off_first_parent", len(carried))
     row("head", heads, len(win))
     row("earlier_heads", every(earlier(n, seen) for n in win), len(win))
     row("main", None if absent else every(map(on_main, window)), len(win))
@@ -280,6 +286,38 @@ def self_test():
                   lambda: (v := [len(earlier(9, set())), len(on_main("p1"))]) == [2, 1] or v)
         L.git("update-ref", "refs/remotes/origin/main", m1, root=d)
         want("main: n/a when origin/main does not hold a merge of the window", run, "main", none)
+        L.git("update-ref", "refs/remotes/origin/main", parent, root=d)
+        t_car = "2026-01-06T12:00:00Z"
+        side = subprocess.run(
+            ["git", "-C", d, "commit-tree", tree, "-p", m1, "-m", "carried"],
+            env={**throwaway_git_env(), "GIT_COMMITTER_DATE": t_car, "GIT_AUTHOR_DATE": t_car},
+            capture_output=True, text=True, check=True).stdout.strip()
+        m_batch = subprocess.run(
+            ["git", "-C", d, "commit-tree", tree, "-p", parent, "-p", side, "-m", "batch"],
+            env={**throwaway_git_env(), "GIT_COMMITTER_DATE": "2026-01-20T00:00:00Z", "GIT_AUTHOR_DATE": "2026-01-20T00:00:00Z"},
+            capture_output=True, text=True, check=True).stdout.strip()
+        L.git("update-ref", "refs/remotes/origin/main", m_batch, root=d)
+        carried_world = {
+            **world,
+            "graphql": {"data": {"repository": {"pullRequests": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [
+                    *world["graphql"]["data"]["repository"]["pullRequests"]["nodes"],
+                    {"number": 3, "mergedAt": "2026-01-06T12:00:00Z", "updatedAt": "2026-01-09T00:00:00Z",
+                     "headRefOid": "head2", "baseRefName": "main", "mergeCommit": {"oid": side}}]}}}},
+            "pulls/3/commits": [[{"sha": "head2"}]],
+            f"actions/runs[?]head_sha={m_batch}": [{"workflow_runs": []}],
+            f"commits/{m_batch}/check-runs.*filter=all": [{"check_runs": []}],
+            f"commits/{m_batch}/check-runs": [{"check_runs": []}],
+        }
+        with L.stubbed([*carried_world.items()]):
+            p_car = subprocess.run([sys.executable, "-I", __file__], capture_output=True, text=True, cwd=d, env={
+                **os.environ, "D11_CACHE": str(L.CACHE),
+                "D11_WINDOW_START": "2026-01-04T00:00:00Z", "D11_WINDOW_END": "2026-01-10T00:00:00Z"})
+        got_car = {x[7:].split("=", 1)[0]: x[7:].split("=", 1)[1].split(" ")[0]
+                   for x in p_car.stdout.splitlines() if x.startswith("RESULT ")}
+        check("main: a carried PR landed off first-parent does not void the main row",
+              lambda: got_car.get("main_governance_seconds_mean") != "n/a" and got_car.get("carried_off_first_parent") == "1"
+              or got_car)
     return check.done()
 
 

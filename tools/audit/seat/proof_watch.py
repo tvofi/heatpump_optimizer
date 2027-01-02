@@ -122,17 +122,26 @@ def newest_app_verdict(comments: list, allow: "tuple[set[str], int]") -> "dict |
 #: Python reader: merge_train.py's queue and orchestrator_tick.py's verdict
 #: levels call `parse_verdict`, never a copy (agreement_py.py refuses one).
 VERDICT_MERGE = re.compile(r"^Fix review: merge ([0-9a-f]{40})$")
-VERDICT_BLOCKED = re.compile(r"^Fix review: blocked ([0-9a-f]{40}) [a-z-]+: .+$")
+VERDICT_BLOCKED = re.compile(r"^Fix review: blocked ([0-9a-f]{40})(?: ([a-z][a-z0-9-]*): .+)?$")
+
+
+def parse_verdict_class(first: str) -> "tuple[str, str, str] | None":
+    """("merge" or "blocked", the verdict's 40-hex head, class word or "") for
+    a verdict's first line inside the grammar; None for any other line."""
+    m = VERDICT_MERGE.match(first)
+    if m:
+        return "merge", m.group(1), ""
+    m = VERDICT_BLOCKED.match(first)
+    if m:
+        return "blocked", m.group(1), m.group(2) or ""
+    return None
 
 
 def parse_verdict(first: str) -> "tuple[str, str] | None":
     """("merge" or "blocked", the verdict's 40-hex head) for a verdict's first
     line inside the grammar; None for any other line."""
-    for kind, rx in (("merge", VERDICT_MERGE), ("blocked", VERDICT_BLOCKED)):
-        m = rx.match(first)
-        if m:
-            return kind, m.group(1)
-    return None
+    got = parse_verdict_class(first)
+    return (got[0], got[1]) if got else None
 
 
 #: The nonce line bus.sh `dispatch` prints and a verdict carries, read as bus.sh's
@@ -951,6 +960,19 @@ def self_test() -> int:
     st(all(s == 1.0 for s in sleeps), True, "(l) the wait polls at the configured cadence")
 
     shutil.rmtree(W, ignore_errors=True)
+    H = "a" * 40
+    st(parse_verdict(f"Fix review: blocked {H}"), ("blocked", H),
+       "parse_verdict: classless blocked verdict reads as blocked")
+    st(parse_verdict(f"Fix review: blocked {H} code-defect: bad branch"), ("blocked", H),
+       "parse_verdict: classed blocked verdict with digits or hyphen reads as blocked")
+    st(parse_verdict(f"Fix review: blocked {H} stray words"), None,
+       "parse_verdict: trailing garbage without colon stays unparsed")
+    st(parse_verdict_class(f"Fix review: blocked {H} code-defect: bad branch"), ("blocked", H, "code-defect"),
+       "parse_verdict_class: returns class word for classed block")
+    st(parse_verdict_class(f"Fix review: blocked {H}"), ("blocked", H, ""),
+       "parse_verdict_class: returns empty class for classless block")
+    st(parse_verdict_class(f"Fix review: merge {H}"), ("merge", H, ""),
+       "parse_verdict_class: returns empty class for merge")
     print(f"proof_watch self-test: {n} checks, {fails} failed")
     return 1 if fails else 0
 
