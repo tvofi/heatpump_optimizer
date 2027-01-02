@@ -1,0 +1,14 @@
+{
+  "id": "r13-trial-g7",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r13-plan-one-date-d",
+  "pr": null,
+  "head": "74f122bce75c41f5c5979000f3792a7c88b48a62",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-trial-g7.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-plan-one-date-d"
+  ],
+  "created_at": "2027-01-02T10:32:13Z"
+}
