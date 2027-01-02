@@ -1,7 +1,7 @@
 {
   "id": "r13-job-g12",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T11:52:51Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-02T12:43:50Z",
+  "note": "b23403f34ee0bc4bc089eb25f54cde1b73355051 - R12-TEXT-comments-tests: 74 comment/docstring passages corrected/split across 40 test files (4 commits), TABLE.tsv 173 rows; ast_check/closure/structure/doc_claims/entities/tmp_paths/ref_privacy PASS"
 }
