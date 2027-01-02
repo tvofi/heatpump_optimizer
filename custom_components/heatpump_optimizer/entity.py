@@ -17,18 +17,23 @@ layer; the coordinator is read through its public names only (#1739).
 from __future__ import annotations
 
 import math
-from collections.abc import Awaitable, Coroutine, Mapping
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Awaitable, Coroutine, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
+from weakref import WeakKeyDictionary
 
 import numpy as np
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_ECL110_STATE_TOPIC,
     DEFAULT_DEVICE_NAME,
+    DOMAIN,
     ENTITY_FAMILY_OVERRIDES,
+    SOLVING_MODES,
 )
 from . import heat_curve
 from .payload import REASON_BLOCK, Payload
@@ -302,6 +307,66 @@ def _finite_foreign(value: Any) -> Any:
     return value
 
 
+#: The properties Home Assistant reads to build a state write, on every
+#: platform this integration has. Every number it publishes leaves through
+#: one of them, which is why the plain-and-finite scrub is installed here
+#: rather than repeated per entity -- and why an entity added next year
+#: gets it without anyone remembering to ask for it.
+_PUBLISHED = (
+    "native_value",
+    "extra_state_attributes",
+    "native_current_temperature",
+    "native_target_temperature",
+)
+
+#: The pre-native spelling of each native member a platform base gained
+#: late. Home Assistant 2026.11 serves the climate temperatures under the
+#: native names and logs every class still defining the old ones; the
+#: supported floor reads only the old ones. Where no Home Assistant base
+#: of the class carries the native member, the old name is installed as
+#: the same member object, after the scrub, so the scrub covers whichever
+#: name the running core reads.
+_PRE_NATIVE = {
+    "native_current_temperature": "current_temperature",
+    "native_target_temperature": "target_temperature",
+    "_attr_native_temperature_unit": "_attr_temperature_unit",
+}
+
+
+def _with_reason(entity: HeatPumpOptimizerEntity, attributes: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The entity's attributes, and what it waits for while one of its gates is shut."""
+    missing = entity._missing()
+    return attributes if missing is None else {"waiting_for": missing, **(attributes or {})}
+
+
+class Gate(NamedTuple):
+    """One thing an entity needs before it answers, declared once (ADR-R13-011).
+
+    ``missing`` gives a stable code for what is not there, ``None`` while it is.
+    Availability and ``waiting_for`` follow every gate of an entity; its registry
+    default follows those marked ``configured``, which the configuration alone
+    answers, because the registry asks before the first refresh. ``reads`` names
+    the config slots, or the payload path, a gate asks.
+    """
+
+    missing: Callable[[Any], str | None]
+    configured: bool = False
+    reads: tuple[str, ...] = ()
+
+
+#: The entities Home Assistant runs, by the coordinator they read.
+_RUNNING: WeakKeyDictionary[Any, list[HeatPumpOptimizerEntity]] = WeakKeyDictionary()
+
+
+def waiting(beside: HeatPumpOptimizerEntity) -> dict[str, str]:
+    """Each running entity with a shut gate, by entity id, and what it waits for; ``beside`` is one of them.
+
+    Home Assistant publishes no attribute of an unavailable entity, so the reason
+    it names itself is read here, by one that is always available.
+    """
+    return {e.entity_id: code for e in _RUNNING.get(beside.coordinator, ()) if (code := e._missing()) is not None}
+
+
 class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"]):
     """What every Heat Pump Optimizer entity has in common.
 
@@ -316,31 +381,6 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
     #: The platform the pinned ``entity_id`` is registered under.
     _platform_domain: str = ""
 
-    #: The properties Home Assistant reads to build a state write, on every
-    #: platform this integration has. Every number it publishes leaves through
-    #: one of them, which is why the plain-and-finite scrub is installed here
-    #: rather than repeated per entity -- and why an entity added next year
-    #: gets it without anyone remembering to ask for it.
-    _PUBLISHED = (
-        "native_value",
-        "extra_state_attributes",
-        "native_current_temperature",
-        "native_target_temperature",
-    )
-
-    #: The pre-native spelling of each native member a platform base gained
-    #: late. Home Assistant 2026.11 serves the climate temperatures under the
-    #: native names and logs every class still defining the old ones; the
-    #: supported floor reads only the old ones. Where no Home Assistant base
-    #: of the class carries the native member, the old name is installed as
-    #: the same member object, after the scrub, so the scrub covers whichever
-    #: name the running core reads.
-    _PRE_NATIVE = {
-        "native_current_temperature": "current_temperature",
-        "native_target_temperature": "target_temperature",
-        "_attr_native_temperature_unit": "_attr_temperature_unit",
-    }
-
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Wrap every subclass's published properties in the finite scrub.
 
@@ -352,7 +392,7 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         the ``_attr_*`` the integration set, and belong to its state machinery.
         """
         super().__init_subclass__(**kwargs)
-        for name in HeatPumpOptimizerEntity._PUBLISHED:
+        for name in _PUBLISHED:
             prop = getattr(cls, name, None)
             if not isinstance(prop, property) or prop.fget is None:
                 continue
@@ -365,14 +405,15 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
             def scrubbed(
                 self: HeatPumpOptimizerEntity,
                 _fget: Callable[[Any], Any] = prop.fget,
+                _named: bool = name == "extra_state_attributes",
             ) -> Any:
-                return _finite(_fget(self))
+                return _with_reason(self, _finite(_fget(self))) if _named else _finite(_fget(self))
 
             scrubbed.__name__ = name
             scrubbed.__doc__ = prop.fget.__doc__
             setattr(scrubbed, "_finite_scrubbed", True)
             setattr(cls, name, property(scrubbed, prop.fset, prop.fdel))
-        for name, old in HeatPumpOptimizerEntity._PRE_NATIVE.items():
+        for name, old in _PRE_NATIVE.items():
             if not hasattr(cls, name):
                 continue
             # Detected on the base, never on a version: a core whose platform
@@ -386,6 +427,37 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
             ):
                 continue
             setattr(cls, old, getattr(cls, name))
+
+    #: What must hold for this entity to answer, in the order it is asked.
+    _gates: tuple[Gate, ...] = ()
+
+    async def async_added_to_hass(self) -> None:
+        """Join the running entities until Home Assistant removes this one."""
+        await super().async_added_to_hass()
+        running = _RUNNING.setdefault(self.coordinator, [])
+        running.append(self)
+        self.async_on_remove(lambda: running.remove(self))
+
+    def _missing(self) -> str | None:
+        """The first shut gate's code; ``None`` while every gate is open."""
+        return next((code for gate in self._gates if (code := gate.missing(self)) is not None), None)
+
+    @property
+    def available(self) -> bool:
+        """Available while the coordinator updates and every gate is open."""
+        return bool(super().available and self._missing() is None)
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        """The class's own default, and every gate the configuration answers open."""
+        return bool(getattr(self, "_attr_entity_registry_enabled_default", True)) and all(
+            gate.missing(self) is None for gate in self._gates if gate.configured
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """None of its own; the scrub adds ``waiting_for`` while a gate is shut."""
+        return None
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -432,8 +504,8 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         self.entity_id = f"{self._platform_domain}.{object_id}"
 
     def _data(self) -> Payload:
-        """The coordinator's published payload, empty before the first refresh."""
-        return self.coordinator.data or Payload()
+        """The published payload as ``in_force`` leaves it, empty before the first refresh."""
+        return in_force(self.coordinator.data or Payload())
 
 
 class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
@@ -519,15 +591,26 @@ ECL110_TOPIC_SLOTS = (*heat_curve.COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
 
 
 def published_displace(
-    data: Mapping[str, Any], config: Mapping[str, Any], key: str = "ecl110_displace"
+    data: Mapping[str, Any], config: Mapping[str, Any]
 ) -> float | None:
-    """The heat-curve displacement every entity shows: the payload's own at ``key``.
+    """The commanded heat-curve displacement every entity shows.
 
     The payload falls back to the last displacement known where the action
     names none. Without a command output no displacement leaves the
     integration, so none is in force and none is shown (#4589).
     """
-    value: float | None = data.get(key) if heat_curve.commanded(config) else None
+    value: float | None = data.get("ecl110_displace") if heat_curve.commanded(config) else None
+    return value
+
+
+def published_effective_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
+    """The displacement the controller has reached, as every entity shows it.
+
+    Modelled from the command, or reported over the state topic: a controller that
+    only reports has one to show too, unlike the command beside it.
+    """
+    known = any(config.get(slot) for slot in ECL110_TOPIC_SLOTS)
+    value: float | None = data.get("ecl110_effective_displace") if known else None
     return value
 
 
@@ -537,83 +620,126 @@ def dhw_setpoint(data: Mapping[str, Any]) -> float | None:
     return value
 
 
-class ConfiguredInputMixin(HeatPumpOptimizerEntity):
-    """An entity that reads an optional input, gated on that input existing.
+def input_gate(*slots: str) -> Gate:
+    """Open where any of the optional inputs ``slots`` is configured; its code is the first slot."""
+    return Gate(
+        lambda entity: None if any(input_configured(entity.coordinator, s) for s in slots) else slots[0],
+        configured=True, reads=slots,
+    )
 
-    Available, and enabled by default, exactly where one of its config
-    slots is configured. Four probe temperatures (#1542's shape) and the two
-    ECL110 readouts (#1527's) kept a static default-off, or no gate at all,
-    beside inputs the user had configured; ``tests/entities.py`` enumerates
-    every entity whose default should follow a configured input.
+
+def payload_gate(code: str, *path: str) -> Gate:
+    """Open while the payload's own flag at ``path`` is set; a missing block or flag is ``code``."""
+
+    def missing(entity: Any) -> str | None:
+        node: Any = entity._data()
+        for key in path:
+            node = (node or {}).get(key)
+        return None if node else code
+
+    return Gate(missing, reads=path)
+
+
+def reading_gate(key: str, code: str | None = None) -> Gate:
+    """Open while the input behind a published temperature reads OK.
+
+    ``ThermalState`` starts from constructor defaults (55, 40, 22 and 21 °C), and
+    the coordinator overwrites a field only when its input gave a usable value, so
+    a figure without its reading is a default nothing measured. A key the
+    ``reading_ok`` map does not carry is no reading.
     """
-
-    #: Config slots this entity reads; any one configured lights it.
-    _input_slots: tuple[str, ...] = ()
-
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        return any(input_configured(self.coordinator, s) for s in self._input_slots)
-
-    @property
-    def available(self) -> bool:
-        return bool(super().available and self.entity_registry_enabled_default)
+    return payload_gate(code or f"{key}_reading", "reading_ok", key)
 
 
-class PayloadFlagMixin(HeatPumpOptimizerEntity):
-    """An entity that answers only while one flag of the payload is set.
+#: The indoor thermometer, which the payload names the upper floor in both layouts.
+INDOOR_READING = reading_gate("upper_floor_temperature", "indoor_temperature_reading")
 
-    The flag is the coordinator's own statement that the feature has an answer:
-    a top-level key (``pv_enabled``) or one flag of one block
-    (``wood_fuel.ready``, ``power_headroom.available``, ``reading_ok.<input>``);
-    a missing block or flag is unavailable, never a default.
+#: Shut while there is no plan to speak for now: none made since the start, or the last
+#: one past its limit, whether the solves fail or the mode makes none.
+PLAN_IN_FORCE = Gate(lambda entity: None if has_plan(entity._data()) else "new_plan")
+
+#: Shut while no step runs, for what states the running one.
+STEP_IN_FORCE = Gate(lambda entity: "new_plan" if step_let_go(entity._data()) else None)
+
+#: A hot-water entity: on, and answering, only where the install has hot water.
+HOT_WATER = (
+    Gate(lambda entity: None if has_hot_water(entity.coordinator) else "hot_water", configured=True),
+    Gate(lambda entity: None if entity.coordinator.data else "first_refresh"),
+)
+
+
+#: The wood furnace is configured and its fuel model answers.
+WOOD_FURNACE = payload_gate("wood_furnace", "wood_fuel", "ready")
+
+
+def plan_too_old(data: Mapping[str, Any]) -> bool:
+    """Whether the payload's plan is past its limit, as the coordinator judged it."""
+    return bool(data.get("plan_stale"))
+
+
+def has_plan(data: Mapping[str, Any]) -> bool:
+    """Whether the payload holds a plan that speaks for now: one was solved and is not too old."""
+    return data.get("optimization_status") != "not_run" and not plan_too_old(data)
+
+
+def step_let_go(data: Mapping[str, Any]) -> bool:
+    """Whether the pump was given back: a plan mode whose plan is too old (the coordinator's ``_plan_let_go``).
+
+    The action in the payload is then a step nothing runs. In the other modes it is the live one.
     """
-
-    #: Key path from the payload to the flag that must be truthy for the entity
-    #: to be available: ``(key,)`` or ``(block, flag)``. No default: a subclass
-    #: that forgets it raises on ``available``, never stays unavailable silently.
-    _available_flag: tuple[str, ...]
-
-    @property
-    def available(self) -> bool:
-        gate: Any = self._data()
-        for key in self._available_flag:
-            gate = (gate or {}).get(key)
-        return bool(super().available and gate)
+    return plan_too_old(data) and data.get("mode") in SOLVING_MODES
 
 
-class DHWEntityMixin(HeatPumpOptimizerEntity):
-    """A hot-water entity, gated on the install actually having hot water.
+#: What the payload says of the plan beside the two plans themselves, and the parts
+#: of its mixed blocks that only the plan can tell.
+_PLAN_KEYS = (
+    "horizon", "predictive_info", "why_now", "predicted_savings", "savings_percentage", "dhw_heating_cost",
+    "projected_peak_kw", "projected_peak_cost", "pv_self_consumed_kwh",
+)
+_PLAN_PARTS = {
+    "power_headroom": {"horizon_headroom_kw"},
+    "wood_fuel": {
+        "cheaper", "cheaper_hour_count", "cheaper_windows", "lighting_start", "lighting_end", "night_advice", "slots"},
+    "hybrid_source": {
+        "cheaper", "cheaper_hour_count", "cheaper_steps", "step_cheaper", "pump_heat_cost", "planned_source_kwh",
+        "planned_pump_heat_kwh", "fuel_cost", "source_alone_cost"},
+}
 
-    Every entity whose subject is hot water takes its availability and its
-    registry default from here, on every platform, so a new one inherits the
-    gate by construction; ``tests/entities.py`` enumerates them and names
-    the exceptions. Two DHW Energy-dashboard meters stuck at 0.0 on a
-    no-DHW install, a sixth sensor outside the gate (#1461), and a boost
-    switch that injected hot-water power on a plant with no tank (#1527)
-    were each this gate missing from one sibling.
 
-    The default is on exactly where there is hot water (#1398), and where
-    the entity also needs an optional probe, only once that probe is
-    configured (#1542): a tank thermometer the user wired up is not hidden.
+def in_force(data: Payload) -> Payload:
+    """The payload, without its plan's facts where no plan speaks for now."""
+    if has_plan(data):
+        return data
+    blocks: Mapping[str, Any] = data
+    kept = {
+        block: {k: v for k, v in (blocks.get(block) or {}).items() if k not in parts}
+        for block, parts in _PLAN_PARTS.items() if block in blocks
+    }
+    # The second source is active because the plan gives it heat; the rest of its status is the house's.
+    if (source := kept.get("hybrid_source", {})).get("status") == "active":
+        source["status"] = "standby"
+    step = {"current_action": None} if step_let_go(data) else {}
+    return cast("Payload", {**data, **dict.fromkeys(_PLAN_KEYS), **kept, **step})
+
+
+def enable_opened(hass: HomeAssistant, entities: Iterable[HeatPumpOptimizerEntity]) -> None:
+    """Enable the registry entries whose gate the configuration has opened since.
+
+    Home Assistant reads the registry default once, at first registration, so an
+    entity whose input came later in Options stayed off. Only an entry this
+    integration disabled is enabled, never one the user did, and none while the
+    user keeps newly added entities off for the entry: Home Assistant writes the
+    same ``integration`` on those. Called before the platform adds its entities,
+    so they are added in the same set-up.
     """
-
-    #: The config slot of an optional probe this entity reads beside hot
-    #: water, such as the tank thermometer. Empty: hot water alone gates it.
-    _dhw_probe_slot: str = ""
-
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        """On where the install has hot water and any probe it needs."""
-        if not has_hot_water(self.coordinator):
-            return False
-        if not self._dhw_probe_slot:
-            return True
-        return input_configured(self.coordinator, self._dhw_probe_slot)
-
-    @property
-    def available(self) -> bool:
-        return bool(
-            super().available
-            and self.coordinator.data
-            and has_hot_water(self.coordinator)
-        )
+    registry = er.async_get(hass)
+    for entity in entities:
+        if entity._entry.pref_disable_new_entities or not (
+            any(gate.configured for gate in entity._gates) and entity.entity_registry_enabled_default
+        ):
+            continue
+        entity_id = registry.async_get_entity_id(entity._platform_domain, DOMAIN, entity._attr_unique_id or "")
+        entry = registry.entities.get(entity_id) if entity_id else None
+        # The registry's own word for "the integration's default", beside "user" for a person's choice.
+        if entry is not None and entry.disabled_by == "integration":
+            registry.async_update_entity(entry.entity_id, disabled_by=None)

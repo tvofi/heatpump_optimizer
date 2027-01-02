@@ -406,7 +406,7 @@ R.check(
     "the finalize button is available while a collection is open, names why it is "
     "dark otherwise, and a press finalizes",
     dark == {"waiting_for": "debug_collect"}
-    and lit == {}
+    and not lit
     and available is True
     and held_collector.final
     and button.available is False,
@@ -424,7 +424,7 @@ R.check(
     "not the option that is already on",
     final_reason == {"waiting_for": "debug_collect_start"}
     and final_reason != dark
-    and open_reason == {},
+    and not open_reason,
     f"final={final_reason} open={open_reason} off={dark}",
 )
 

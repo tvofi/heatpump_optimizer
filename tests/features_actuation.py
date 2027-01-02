@@ -241,7 +241,6 @@ _br_table("a hand-back is done once the pump took the row and its own values, an
 
 R.section("Ledgered survivors, actuation seam: the peak guard at its bounds, and the valve advice")
 
-from heatpump_optimizer import mixing_valve as _sa2_mv  # noqa: E402
 from heatpump_optimizer import power_guard as _sa2_pg  # noqa: E402
 
 _SA2_T0 = datetime(2026, 1, 7, 7, 0, tzinfo=UTC)
@@ -272,15 +271,6 @@ R.check("a projection read while a floor is in charge is no evidence: one past i
         _sa2_got == (([False, False], False), ([False, True], True)), str(_sa2_got))
 _sa2_got = _sa2_mean(None, 0.0, 4.0, 0.0), _sa2_mean(2.0, 30.0, 4.0, 60.0)
 R.check("a window without a length answers the draw of now; null: half an hour at 2 kW and half at 4 is 3", _sa2_got == (4.0, 3.0), str(_sa2_got))
-
-
-def _sa2_advice(top, ratio=None):
-    return _sa2_mv.recommend_target(comfort_min=20.0, comfort_max=top, price_ratio=ratio).reason.split(" ", 3)[:3]
-
-
-_sa2_got = [_sa2_advice(*a) for a in ((20.9,), (21.0,), (23.0, 0.9), (23.0, 0.91))]
-R.check("a comfort band of 1 K stores heat and one below does not; a price ratio of 0.9 is no flat price and 0.91 is",
-        _sa2_got == [["Your", "comfort", "band"], ["Set", "to", "the"], ["Set", "to", "the"], ["Prices", "are", "nearly"]], str(_sa2_got))
 
 
 R.section("R11-OWNER-COOLING-AUTORETURN: a cooling mode returned to heating with no cooling circuit")
@@ -5030,10 +5020,10 @@ _r4589_off_ent = _rb_asyncio.run(_hc_mod.publish(
     _rb_hass({}), _rb_entry(entry_id="r4589_off"), _r4589_off_cfg, 0, {}, mode_off=True,
 ))
 R.check(
-    "unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and "
-    "keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)",
+    "unconfigured and state-topic-only installs return False from publish, keep the commanded displace None, and "
+    "keep ECL110DisplaceSensor unavailable; the read-back shows on both its entities; null: configured returns values (#4589, #5129)",
     _r4589_min == (False, [], None, None, None, False, False, True, True, True)
-    and _r4589_state_only == (False, [], None, None, None, False, True, True, True, True)
+    and _r4589_state_only == (False, [], None, 0.0, None, False, True, True, True, True)
     and _r4589_cfg[0] is True and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
     and _r4589_off_ent is False,
     f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",

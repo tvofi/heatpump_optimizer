@@ -99,6 +99,8 @@ class ConfigEntry(Generic[_DataT]):
         # before the unload it causes (``async_set_disabled_by``).
         self.disabled_by = disabled_by
         self.state = ConfigEntryState.NOT_LOADED
+        # Upstream's default; True once the user turns "Enable newly added entities" off.
+        self.pref_disable_new_entities = False
 
     def async_shutdown(self) -> None:
         """Home Assistant is stopping (``ConfigEntries._async_shutdown``): upstream's body, a retry cancelled.

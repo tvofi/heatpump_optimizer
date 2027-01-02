@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:step_let_go BOOLOP 8db0a4e7",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return plan_too_old(data) and data.get(\"mode\") in SOLVING_MODES",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return plan_too_old(data) or data.get(\"mode\") in SOLVING_MODES`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

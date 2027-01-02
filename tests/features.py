@@ -11707,7 +11707,7 @@ _r4f_parity(
 # A dumb valve needs a number to set. The recommendation is the top of the
 # comfort band: the building stores at room temperature for no COP penalty, so
 # it should fill first and the tank should take only the surplus.
-_rec = _mv.recommend_target(comfort_min=19.0, comfort_max=23.0)
+_rec = _mv.recommend_target(23.0)
 R.check(
     "a dumb valve is recommended the top of the comfort band",
     _rec.target == 23.0 and "surplus" in _rec.reason,
@@ -58769,7 +58769,6 @@ from heatpump_optimizer import process_worker as _g8_pw  # noqa: E402
 from heatpump_optimizer import setpoint_check as _g8_sp  # noqa: E402
 from heatpump_optimizer import issues as _g8_issues  # noqa: E402
 from heatpump_optimizer import inputs as _g8_inputs  # noqa: E402
-from heatpump_optimizer.mixing_valve import recommend_target as _g8_valve  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_COMFORT_TEMP_DAY_WEEKEND as _G8_WKD_DAY,
     CONF_COMFORT_TEMP_NIGHT_WEEKEND as _G8_WKD_NIGHT,
@@ -58812,35 +58811,6 @@ R.check(
     f"{_g8_wkd_quiet!r} -- the null control: the pair function is ENTERED in "
     "both arms (a weekend key is present either way), so this is what "
     "separates 'the checks ran and found nothing' from 'the checks never ran'",
-)
-
-
-# -- mixing_valve: the two cases where the recommendation is not the default -
-_g8_valve_narrow = _g8_valve(comfort_min=20.5, comfort_max=21.0)
-_g8_valve_flat = _g8_valve(comfort_min=19.0, comfort_max=23.0, price_ratio=0.95)
-_g8_valve_wide = _g8_valve(comfort_min=19.0, comfort_max=23.0, price_ratio=0.2)
-R.check(
-    "a narrow band and a flat price both recommend the ceiling, for DIFFERENT reasons",
-    _g8_valve_narrow.target == 21.0
-    and _g8_valve_flat.target == 23.0
-    and _g8_valve_wide.target == 23.0
-    and len({_g8_valve_narrow.reason, _g8_valve_flat.reason,
-             _g8_valve_wide.reason}) == 3,
-    f"narrow -> {_g8_valve_narrow.target!r}; flat prices -> "
-    f"{_g8_valve_flat.target!r}; ordinary -> {_g8_valve_wide.target!r}; "
-    f"{len({_g8_valve_narrow.reason, _g8_valve_flat.reason, _g8_valve_wide.reason})} "
-    "distinct reasons. All three targets are the comfort ceiling, so the "
-    "TARGET cannot tell the three branches apart -- asserting it alone would "
-    "pass on a function with one branch, and the reason is the whole product "
-    "here: it is what the user reads to decide whether to trust the number",
-)
-R.check(
-    "and the recommendation never goes above the comfort ceiling",
-    all(r.target <= 23.0 for r in (_g8_valve_flat, _g8_valve_wide))
-    and _g8_valve_narrow.target <= 21.0,
-    "at the ceiling the valve has stopped preventing overshoot, and what "
-    "stands between a solver mistake and an overheated house is a SOFT "
-    "penalty that prices violations rather than refusing them",
 )
 
 

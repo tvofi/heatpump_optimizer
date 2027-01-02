@@ -425,6 +425,8 @@ const STRINGS = {
     "advisor.optin_frequency": "Compressor frequency",
     "advisor.optin_sensor_off": "then turn on its sensor in the entity settings: it is off by default",
     "advisor.optin_sensor_only": "Turn on its sensor in the entity settings: it is off by default",
+    "advisor.optin_valve": "Mixing valve setting",
+    "advisor.optin_sensor_disabled": "Turn on its sensor in the entity settings: it is turned off",
     // The options-flow step each opt-in is turned on in (ADVISOR_OPT_IN, or tuning).
     "advisor.step_tuning": "Configure → Savings, grid & solar → Savings vs comfort",
     "advisor.step_building": "Configure → Heating system & building → Heating system and heat storage",
@@ -1607,6 +1609,8 @@ const STRINGS = {
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå sedan på dess sensor i entitetsinställningarna: den är avstängd från början",
     "advisor.optin_sensor_only": "Slå på dess sensor i entitetsinställningarna: den är avstängd från början",
+    "advisor.optin_valve": "Shuntventilens inställning",
+    "advisor.optin_sensor_disabled": "Slå på dess sensor i entitetsinställningarna: den är avstängd",
     "advisor.step_tuning": "Konfigurera → Besparing, elnät och sol → Besparing kontra komfort",
     "advisor.step_building": "Konfigurera → Värmesystem och byggnad → Värmesystem och värmelagring",
     "advisor.step_grid": "Konfigurera → Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Effekttariff, sedan Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Säkring och effekttak",
@@ -2727,6 +2731,8 @@ const STRINGS = {
     "advisor.optin_frequency": "Verdichterfrequenz",
     "advisor.optin_sensor_off": "dann seinen Sensor in den Entitätseinstellungen aktivieren: er ist standardmäßig deaktiviert",
     "advisor.optin_sensor_only": "Aktiviere seinen Sensor in den Entitätseinstellungen: er ist standardmäßig deaktiviert",
+    "advisor.optin_valve": "Einstellung des Mischventils",
+    "advisor.optin_sensor_disabled": "Aktiviere seinen Sensor in den Entitätseinstellungen: er ist deaktiviert",
     "advisor.step_tuning": "Konfigurieren → Einsparung, Netz & Solar → Einsparung oder Komfort",
     "advisor.step_building": "Konfigurieren → Heizsystem & Gebäude → Heizsystem und Wärmespeicher",
     "advisor.step_grid": "Konfigurieren → Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Lastspitzentarif des Netzes, dann Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Sicherung und Spitzenwächter",
@@ -3681,6 +3687,8 @@ const STRINGS = {
     "advisor.optin_frequency": "Kompressorin taajuus",
     "advisor.optin_sensor_off": "ota sitten sen anturi käyttöön entiteettiasetuksissa: se on oletuksena pois päältä",
     "advisor.optin_sensor_only": "Ota sen anturi käyttöön entiteettiasetuksissa: se on oletuksena pois päältä",
+    "advisor.optin_valve": "Sekoitusventtiilin asetus",
+    "advisor.optin_sensor_disabled": "Ota sen anturi käyttöön entiteettiasetuksissa: se on pois päältä",
     "advisor.step_tuning": "Määritä → Säästö, sähköverkko ja aurinko → Säästö vs. mukavuus",
     "advisor.step_building": "Määritä → Lämmitysjärjestelmä ja rakennus → Lämmitysjärjestelmä ja lämmönvarastointi",
     "advisor.step_grid": "Määritä → Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Verkon huipputariffi, sitten Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Sulake ja huippusuojat",
@@ -4633,6 +4641,8 @@ const STRINGS = {
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå deretter på sensoren i entitetsinnstillingene: den er av som standard",
     "advisor.optin_sensor_only": "Slå på sensoren i entitetsinnstillingene: den er av som standard",
+    "advisor.optin_valve": "Shuntventilens innstilling",
+    "advisor.optin_sensor_disabled": "Slå på sensoren i entitetsinnstillingene: den er slått av",
     "advisor.step_tuning": "Konfigurer → Besparelse, strømnett og sol → Besparelse mot komfort",
     "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
     "advisor.step_grid": "Konfigurer → Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Effekttopp i nettleien, deretter Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Sikring og effektvakter",
@@ -5585,6 +5595,8 @@ const STRINGS = {
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå derefter dens sensor til i entitetsindstillingerne: den er slået fra som standard",
     "advisor.optin_sensor_only": "Slå dens sensor til i entitetsindstillingerne: den er slået fra som standard",
+    "advisor.optin_valve": "Blandeventilens indstilling",
+    "advisor.optin_sensor_disabled": "Slå dens sensor til i entitetsindstillingerne: den er slået fra",
     "advisor.step_tuning": "Konfigurer → Besparelse, elnet og sol → Besparelse eller komfort",
     "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
     "advisor.step_grid": "Konfigurer → Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Spidstarif på nettet, derefter Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Sikring og spidsbeskyttelse",
@@ -11478,6 +11490,8 @@ class PlanSource {
       return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
       ${this.diagnose("dhw")}`}</div>`;
     }
+    const tooOld = planTooOldText(this);
+    if (tooOld) return `<div class="empty">${esc(tooOld)}</div>`;
     const solarWarn = this._mismatchText("solar");
     return `<div class="empty">${L("errors.no_plan_data")}<br>
       ${this.diagnose("space")}<br>
@@ -14131,34 +14145,24 @@ function tilesHtml(plan, cfg, indoor, now) {
     .join("")}</div>`;
 }
 
-// The integration's own staleness rule (coordinator.py, `_plan_is_stale`): a
-// plan is stale once it is older than three solve intervals, and never
-// sooner than 90 minutes. Mirrored, not imported -- the card cannot read the
-// coordinator -- and the interval is read off what the integration does
-// publish (see `planAge`).
-const PLAN_STALE_INTERVALS = 3;
-const PLAN_STALE_FLOOR_MIN = 90;
-const DEFAULT_SOLVE_INTERVAL_MIN = 30;
-
-/** Minutes since the last solve and the age past which the plan is stale,
- * or null while the last-optimization sensor has no time.
- *
- * The solve interval is not published, but its effect is: every cycle sets
- * the next-optimization sensor to that cycle's time plus the interval, so
- * the sensor's state minus its own `last_changed` IS the configured interval.
- * When that cannot be read the integration's default stands in. */
+/** The last solve's age in minutes, whether its plan is too old to use, and the
+ * age in minutes that makes one so, or null while the last-optimization sensor
+ * has no time. The verdict and the limit are the integration's own, published on
+ * that sensor: the plan sensors drop their plan on the same verdict. The clock
+ * answers between two updates, and for an integration that has stopped sending any. */
 function planAge(plan, now) {
   const last = plan.statEntity("_last_optimization");
   const at = last ? Date.parse(last.state) : NaN;
   if (!Number.isFinite(at)) return null;
-  const next = plan.statEntity("_next_optimization");
-  const est = next ? (Date.parse(next.state) - Date.parse(next.last_changed)) / 60000 : NaN;
-  const interval = Number.isFinite(est) && est > 0 && est <= 24 * 60
-    ? est : DEFAULT_SOLVE_INTERVAL_MIN;
-  return {
-    minutes: Math.max(0, (now - at) / 60000),
-    limit: Math.max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MIN),
-  };
+  const minutes = Math.max(0, (now - at) / 60000);
+  const limit = readNumber(attrsOf(last).plan_stale_limit_minutes);
+  return { minutes, limit, stale: attrsOf(last).plan_stale === true || minutes > (limit ?? Infinity) };
+}
+
+/** Why there is no plan to show, where the last one is too old; else "". */
+function planTooOldText(plan) {
+  const age = planAge(plan, Date.now());
+  return age && age.stale ? L("status.stale_title", { minutes: Math.round(age.limit) }) : "";
 }
 
 // The binary sensors the header and the health page read off the plan's device.
@@ -14575,6 +14579,8 @@ function statusPill(plan, now) {
   const dhw = usable(planState(plan, "dhw"));
   const plans = [space, dhw].filter(Boolean);
   if (!plans.length) return null;
+  const tooOld = planTooOldText(plan);
+  const stale = { key: "stale", tone: "warn", text: L("status.stale"), title: tooOld };
   if (plans.every((st) => st.state === "no plan")) {
     if (startupPhase(plan) === "first_solve") {
       return { key: "planning", tone: "idle", text: L("startup.pill_planning"),
@@ -14591,14 +14597,11 @@ function statusPill(plan, now) {
       return { key: "unplanned", tone: "accent", title: "",
         text: L(boosted ? "status.boost_unplanned" : "status.comfort_unplanned") };
     }
+    if (tooOld) return stale;
     return { key: "fallback", tone: "crit", text: L("status.fallback"),
       title: L("status.fallback_title") };
   }
-  const age = planAge(plan, now);
-  if (age && age.minutes > age.limit) {
-    return { key: "stale", tone: "warn", text: L("status.stale"),
-      title: L("status.stale_title", { minutes: Math.round(age.limit) }) };
-  }
+  if (tooOld) return stale;
   const ext = planBinaryTwin(plan, EXTERNAL_HEAT_SUFFIX);
   if (ext && ext.state === "on" && !(attrsOf(ext).block_ignored === true)) {
     return { key: "external_heat", tone: "accent", text: L("status.external_heat"),
@@ -14986,9 +14989,11 @@ const ADVISOR_SUFFIXES = {
 };
 // The options-flow step each opt-in needs: it turns "degree" on (shown only
 // while the score sensor publishes no price_tiles: their switch is off), and
-// is the settings page of the three ADVISOR_OPT_IN advisors, whose sensors
-// no step turns on: they stay disabled until the user enables them, and the
-// row says so (`advisor.optin_sensor_off`). `on` is true once the advisor is
+// is the settings page of the ADVISOR_OPT_IN advisors that are off by default,
+// whose sensors no step turns on: they stay disabled until the user enables
+// them, and the row says so (`advisor.optin_sensor_off`). The valve's sensor
+// comes with the valve, so its row shows only where a throttling valve's
+// sensor was turned off (`offered`). `on` is true once the advisor is
 // there, which drops the row; `configured` once only the sensor is still off,
 // which drops the step. Home
 // Assistant has no URL into a step, so the button opens the entry, whose
@@ -14999,6 +15004,8 @@ const ADVISOR_OPT_IN = {
   fuse: { step: "grid", on: (plan) => statAttrs(plan, "_cost_monthly_peak_power").fuse_advisor },
   frequency: { step: "metering", on: (plan) => plan.statEntity("_compressor_frequency_advisor"),
     configured: (topo) => (topoSlot(topo, "compressor_freq_sensor") || {}).entity },
+  valve: { on: (plan) => plan.statEntity(ADVISOR_SUFFIXES.valve),
+    offered: (topo) => topo && topo.valve_mode && topo.valve_mode !== "none" },
 };
 const SETTINGS_PATH = "/config/integrations/integration/heatpump_optimizer";
 const DAYS_PER_MONTH = 30;
@@ -15247,9 +15254,11 @@ function advisorInboxHtml(host) {
   const ids = Object.keys(ADVISOR_OPT_IN);
   const optIn = (priceTiles(host.plan) || degreeWaitRow(host.plan) ? ids : ["degree", ...ids]).map((id) => {
     const advisor = ADVISOR_OPT_IN[id];
-    if (advisor && advisor.on(host.plan)) return "";
-    const configured = advisor && advisor.configured && advisor.configured(setupTopology(host.plan));
-    const steps = configured ? L("advisor.optin_sensor_only") : [
+    const topo = setupTopology(host.plan);
+    if (advisor && (advisor.on(host.plan) || (advisor.offered && !advisor.offered(topo)))) return "";
+    const configured = advisor && advisor.configured && advisor.configured(topo);
+    const steps = advisor && advisor.offered ? L("advisor.optin_sensor_disabled")
+      : configured ? L("advisor.optin_sensor_only") : [
       L(`advisor.step_${advisor ? advisor.step : "tuning"}`),
       advisor ? L("advisor.optin_sensor_off") : "",
     ].filter(Boolean).join("; ");
@@ -15523,7 +15532,7 @@ function healthPlanHtml(plan) {
     steps && steps.length ? L("health.steps", { n: steps.length }) : "",
     ms > 0 ? L("health.solve_time", { s: (ms / 1000).toFixed(1) }) : "",
   ].filter(Boolean).join(" · ");
-  const stale = age.minutes > age.limit;
+  const stale = age.stale;
   return `<h3 class="health-h">${esc(L("health.plan"))}</h3><div class="health-plan">` +
     healthRow("", L("health.solved", { age: fmtMinutes(age.minutes) }), parts,
       `<span class="status-pill tone-${stale ? "warn" : "ok"}">${esc(L(stale ? "health.stale" : "health.fresh"))}</span>`) +
@@ -22984,7 +22993,11 @@ class HeatpumpOptimizerCard extends PlanCard {
     // depends on nothing that happened before it (#141).
     this._patternSeq = 0;
 
-    const anyData = this._series.some((s) => s.hasData);
+    // A thermometer's reading or the solar curve is no plan: where the plan was
+    // dropped for its age, they do not stand in for saying so.
+    const tooOld = planTooOldText(this.plan);
+    const planned = ["space", "dhw"].some((kind) => this.plan.forecastOf(kind).length);
+    const anyData = this._series.some((s) => s.hasData) && (planned || !tooOld);
 
     // D4-s1-01: HA's dark mode is `hass.themes.darkMode`, a profile setting
     // the user can flip independently of the OS's own light/dark preference
@@ -22998,7 +23011,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // Which page an expanded dialog opens on. Decided here, where `anyData`
     // is known, and only while the dialog is actually open, so a tab the user
     // chose themselves is never overridden by a later refresh.
-    this.dialog.pickDefaultPage(anyData);
+    this.dialog.pickDefaultPage(anyData || tooOld);
     const savingsTile =
       this.dialog.expanded && this.dialog.activePage() === "savings";
     // The series chips and their dashed-line notes are the expanded view's
@@ -23016,7 +23029,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // An install with genuinely nothing published stays as it was: no plan
     // and no topology is nothing to expand to, and the diagnostics below are
     // the whole answer.
-    const expandable = anyData || anySetup;
+    const expandable = anyData || anySetup || !!tooOld;
 
     // Each render re-records which width each copy was built for; a closed
     // dialog must not leave last time's number behind (D4-01). The setup
@@ -23070,8 +23083,8 @@ class HeatpumpOptimizerCard extends PlanCard {
               ? advisorPageHtml(this)
               : page === "health"
               ? healthPageHtml(this)
-              : anyData
-                ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
+              : anyData || tooOld
+                ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${anyData ? this._chartBlock(built, true) : this.plan.noPlanHtml()}${this.whatIf.html()}`
                 : this.plan.noPlanHtml();
       dialog = this.dialog.html({
         title: this._title(),

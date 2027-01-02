@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:enable_opened BOOLOP 70e40b50",
+  "killed_by": "tests/features_surface.py",
+  "old": "            any(gate.configured for gate in entity._gates) and entity.entity_registry_enabled_default",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`any(gate.configured for gate in entity._gates) or entity.entity_registry_enabled_default`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

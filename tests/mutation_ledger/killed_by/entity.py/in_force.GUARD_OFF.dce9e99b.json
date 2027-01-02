@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:in_force GUARD_OFF dce9e99b",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    if (source := kept.get(\"hybrid_source\", {})).get(\"status\") == \"active\":",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1077,7 +1077,7 @@ def check_disabled_by_default_without_hot_water() -> None:
     )
     disabled_keys = {key for _plat, key, default in no_hot_water if not default and key}
     # The six DHW entities gated on has_hot_water() alone (no separate
-    # probe), per entity.DHWEntityMixin and F8.2's carry note.
+    # probe), per entity.HOT_WATER and F8.2's carry note.
     dhw_only_keys = {
         "dhw_cost", "dhw_energy", "dhw_heating_cost",
         "dhw_heating_schedule", "dhw_setpoint_advisor", "plan_dhw_heating",

@@ -39,7 +39,7 @@ from homeassistant.util import dt as dt_util
 from . import boost, hybrid_source, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import DHWEntityMixin
+from .entity import HOT_WATER, enable_opened
 from .entity import HeatPumpOptimizerEntity, live_mode, off_the_action, publish_then_refresh
 
 # Turning the optimizer on or off lands on the coordinator, which commands
@@ -55,19 +55,19 @@ async def async_setup_entry(
 ) -> None:
     """Set up Heat Pump Optimizer switch from a config entry."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        [
-            OptimizerEnableSwitch(coordinator, entry),
-            AwaySwitch(coordinator, entry),
-            BoostDhwSwitch(coordinator, entry),
-            BoostSpaceSwitch(coordinator, entry),
-            BlockDhwSwitch(coordinator, entry),
-            BlockSpaceSwitch(coordinator, entry),
-            ExternalHeatIgnoreBlockSwitch(coordinator, entry),
-            *((HybridSourceSwitch(coordinator, entry), HybridManualSwitch(coordinator, entry))
-              if hybrid_source.configured(coordinator.effective_config) else ()),
-        ]
-    )
+    entities = [
+        OptimizerEnableSwitch(coordinator, entry),
+        AwaySwitch(coordinator, entry),
+        BoostDhwSwitch(coordinator, entry),
+        BoostSpaceSwitch(coordinator, entry),
+        BlockDhwSwitch(coordinator, entry),
+        BlockSpaceSwitch(coordinator, entry),
+        ExternalHeatIgnoreBlockSwitch(coordinator, entry),
+        *((HybridSourceSwitch(coordinator, entry), HybridManualSwitch(coordinator, entry))
+          if hybrid_source.configured(coordinator.effective_config) else ()),
+    ]
+    enable_opened(hass, entities)
+    async_add_entities(entities)
 
 
 class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
@@ -156,7 +156,7 @@ class TimedDutySwitch(_KeyedSwitch):
     """A boost or a block of one duty. The four switches share this.
 
     Subclasses set the channel, the polarity and the registry key. Hot-water
-    switches also mix in ``DHWEntityMixin``. State stays in ``boost``'s weak
+    switches also take the ``HOT_WATER`` gates. State stays in ``boost``'s weak
     map; the coordinator grows no attribute.
     """
 
@@ -222,7 +222,7 @@ def _cooling_unswitched(inp: Any) -> bool:
     return inp is not None and pump_arbiter.cooling_mode(inp) is not None and pump_arbiter.supply_switch(inp) is None
 
 
-class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):
+class BoostDhwSwitch(TimedDutySwitch):
     """Maximum hot-water heat; gated like every hot-water entity (#1527).
 
     The unique id keeps the pre-#1334 key: an existing install's registry
@@ -231,6 +231,7 @@ class BoostDhwSwitch(DHWEntityMixin, TimedDutySwitch):
     and #1333 moved the sensors'.
     """
 
+    _gates = HOT_WATER
     _attr_translation_key = "dhw_boost"
     _channel = "dhw"
     _unique_key = "boost_dhw"
@@ -244,9 +245,10 @@ class BoostSpaceSwitch(TimedDutySwitch):
     _unique_key = "boost_space"
 
 
-class BlockDhwSwitch(DHWEntityMixin, TimedDutySwitch):
+class BlockDhwSwitch(TimedDutySwitch):
     """Two-hour hot-water block; gated like every hot-water entity."""
 
+    _gates = HOT_WATER
     _attr_translation_key = "block_dhw"
     _channel = "dhw"
     _block = True

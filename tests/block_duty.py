@@ -934,7 +934,7 @@ def main() -> int:
     boost_mod.held_for(sw_coord).blocked.clear()
     boost_mod.held_for(sw_coord).set("dhw", True, boost_mod.dt_util.now())
     check("a boost switch reads the boost channel", lambda: boost_sw.is_on is True)
-    why_coord = _Coord(warm, {"dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
+    why_coord = _Coord(warm, {"dhw_enabled": True, "dhw_legionella_due_in_hours": 1.0, "horizon_hours": 24.0})
     why = switch_mod.BlockDhwSwitch(why_coord, entry)
     boost_why = switch_mod.BoostDhwSwitch(why_coord, entry)
     check(
@@ -947,7 +947,7 @@ def main() -> int:
 
     def switch_says(data):
         return switch_mod.OptimizerEnableSwitch.extra_state_attributes.fget(
-            SimpleNamespace(coordinator=SimpleNamespace(data=data, mode="economy")))
+            SimpleNamespace(coordinator=SimpleNamespace(data=data, mode="economy"), _missing=lambda: None))
 
     check("the optimizer switch names the mode and the last solve's status, and nothing before the first refresh",
           lambda: switch_says({"optimization_status": "optimal"}) == {"mode": "economy", "optimization_status": "optimal"}
@@ -2454,7 +2454,7 @@ def _ledger_kept() -> None:
         hass = FakeHass({})
         coord = Coord(hass, FakeEntry(data={**_LC_DATA, "pump_duty_mode": duty}))
         added = []
-        _asyncio.run(_dl_sensor.async_setup_entry(hass, SimpleNamespace(runtime_data=coord, entry_id="dl"), added.extend))
+        _asyncio.run(_dl_sensor.async_setup_entry(hass, SimpleNamespace(runtime_data=coord, entry_id="dl", pref_disable_new_entities=False), added.extend))
         return coord, [e for e in added if isinstance(e, _dl_sensor.DutyStepSensor)]
 
 

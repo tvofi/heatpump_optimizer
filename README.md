@@ -503,6 +503,11 @@ Separability (a room thermometer list), Pump Duty Step (Pump duty control not
 Off), Slab Temperature, Upper Floor (floor heating on both floors; the model's
 estimate, disabled by default since no probe reads it), and the Second Heat Source Status sensor with the Second Heat Source and Second
 Heat Source Manual Control switches (a hybrid second heat source).
+
+An entity that is off because its input is missing is turned on when you add
+the input in Options; about half a minute later Home Assistant reloads the
+integration once more for it. One you turned off yourself stays off, and none is
+turned on where you switched off *Enable newly added entities* for the integration.
 Twenty of the entities below (nineteen sensors and the wood binary sensor) are disabled by default because the ordinary install
 cannot light them. They cover optional probes and meters, the capacity tariff, PV, the
 wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor
@@ -539,15 +544,30 @@ group it is in.
 
 #### The whole plan, and when it was made
 
+A plan is too old once no new one has come for three runs, and never sooner than
+90 minutes. That also happens in Off, Comfort and Boost, where no plan is made.
+Every sensor that tells you something of the plan is then unavailable, as it is
+after a restart until the first plan: its money, its schedules, the narrative, the
+forecast insight, the solar surplus and the wood advice. A sensor that also tells
+you something else, such as the month's peak power, the power headroom or the second
+heat source, drops what came from the plan. The two *Plan* sensors that back the card
+read `no plan` instead and keep your settings in their attributes. Optimization
+Status, Learning Model Status and the Optimizer Active switch still tell how the last
+run went.
+
+In Auto and Economy the heat pump is given back to its own control once the plan is
+too old. Optimal Setpoint, Recommended Power and Heat Pump Action are then
+unavailable, and the thermostat shows no heating action.
+
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Optimization Schedule | — | The whole 24 h schedule, in attributes | Diagnostic; not recorded |
-| Optimization Schedule Steps | — | How many steps that schedule has, as a number | Diagnostic; unknown before the first refresh payload, `0` before the first solve or for an empty schedule |
+| Optimization Schedule Steps | — | How many steps that schedule has, as a number | Diagnostic; `0` for an empty schedule |
 | Plan Space Heating (next 24 h) | — | Planned space-heating slots plus the full-horizon forecast | Backs the card; forecast not recorded |
 | Plan DHW Heating (next 24 h) | — | Planned hot-water slots plus the full-horizon forecast | Backs the card; forecast not recorded |
 | DHW Heating Schedule | — | The whole 24 h of planned hot-water heating periods | Not recorded |
 | Next Optimization | — | When the next run is due | Diagnostic; timestamp |
-| Last Optimization | — | When the last run finished | Diagnostic; timestamp |
+| Last Optimization | — | When the last run finished | Diagnostic; timestamp; `plan_stale` says whether that plan is too old, and `plan_stale_limit_minutes` from what age |
 
 #### What it costs, and what it saves
 
@@ -572,11 +592,11 @@ group it is in.
 | Indoor Temperature (Predicted) | °C | What the running plan predicts the room will be at the next interval — the figure Prediction Accuracy later scores | Diagnostic; recorded, so history holds the prediction beside the measurement; unavailable while no plan governs the room (comfort, boost or off mode) |
 | Outdoor Temperature (Optimizer) | °C | Outdoor temperature as the optimizer sees it | Falls back to the forecast step the plan is solved on when no outdoor thermometer is configured; the `source` attribute says which |
 | Upper Floor Temperature | °C | The radiator zone | Compatibility duplicate of Indoor Temperature — the stated two-zone convention makes the indoor thermometer the upper floor, so this ships disabled by default; enable it only to keep an existing card, and its `source` attribute names what it reads |
-| Lower Floor Temperature | °C | The slab zone | Disabled by default unless the lower-floor probe is configured at setup; unavailable without it |
-| Floor Heating Return Temperature | °C | The return-water reading the slab estimate uses | Disabled by default unless the floor-return probe is configured at setup; unavailable without it |
-| Slab Temperature (Estimated) | °C | Modelled slab temperature: the lower floor's, or the upper's where only that floor has floor heating | Disabled by default unless the floor-return probe is configured at setup; unavailable until it feeds the model |
-| Buffer Tank Temperature | °C | Measured buffer tank temperature | Disabled by default unless the buffer-tank probe is configured at setup; unavailable without it |
-| DHW Temperature | °C | Tank temperature, with the demand-window state and the learned cooling rate in attributes | Disabled by default unless the tank thermometer is configured at setup; unavailable without it |
+| Lower Floor Temperature | °C | The slab zone | Disabled by default unless the lower-floor probe is configured; unavailable without it |
+| Floor Heating Return Temperature | °C | The return-water reading the slab estimate uses | Disabled by default unless the floor-return probe is configured; unavailable without it |
+| Slab Temperature (Estimated) | °C | Modelled slab temperature: the lower floor's, or the upper's where only that floor has floor heating | Disabled by default unless the floor-return probe is configured; unavailable until it feeds the model |
+| Buffer Tank Temperature | °C | Measured buffer tank temperature | Disabled by default unless the buffer-tank probe is configured; unavailable without it |
+| DHW Temperature | °C | Tank temperature, with the demand-window state and the learned cooling rate in attributes | Disabled by default unless the tank thermometer is configured; unavailable without it |
 
 #### Energy, power and efficiency
 
@@ -600,7 +620,7 @@ group it is in.
 |---|---|---|---|
 | Solar Irradiance | W/m² | The irradiance the plan uses, with the forecast horizon in attributes | |
 | Solar Heat Gain | kW | Passive solar gain through the windows right now | |
-| Solar Surplus Forecast | kWh | Forecast PV surplus the heat pump could absorb | Disabled by default; unavailable unless PV is enabled |
+| Solar Surplus Forecast | kWh | Forecast PV surplus the heat pump could absorb | Disabled by default; unavailable unless PV is enabled and a plan is in force |
 | Thermal Battery Charge | % | State of charge of house and tanks against the comfort band | Unavailable when no store is sensed at all; `components[].measured` and `modelled_components` say which stores are estimated |
 | Thermal Battery Energy | kWh | Stored energy available above the comfort floor | Unavailable when no store is sensed at all; `modelled_components` says which are estimated |
 
@@ -609,7 +629,7 @@ group it is in.
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | DHW Setpoint Advisor | °C | The cheapest hot-water setpoint that still covers your heavy days | Diagnostic; unavailable until there is a recommendation |
-| DHW Mixed Water | L | Litres of 40 °C water the tank holds now, with shower minutes alongside | Disabled by default unless the tank thermometer is configured at setup; unavailable without it |
+| DHW Mixed Water | L | Litres of 40 °C water the tank holds now, with shower minutes alongside | Disabled by default unless the tank thermometer is configured; unavailable without it |
 | DHW Heavy Day Demand | kWh | The learned 90th-percentile draw per demand window | Diagnostic; disabled by default; available after one draw occurrence; needs weeks of data to settle |
 
 #### How well it is doing, and what it has learned
@@ -618,8 +638,8 @@ group it is in.
 |---|---|---|---|
 | Prediction Accuracy | °C | Mean indoor-temperature error, with the signed bias and the last diagnosis in attributes | Diagnostic; unavailable until an interval has been scored |
 | Learning Comfort Weight | — | The comfort weight in force, learned or configured | Diagnostic |
-| Heat-Curve Displace | °C | The parallel shift commanded to the controller's heat curve, over MQTT or to the heat-curve entity | Diagnostic; disabled by default on new installs (heat-curve settings live in Options, not initial setup — enable it from the device page after configuring); unavailable without a command topic or entity |
-| Heat-Curve Effective Displace | °C | The shift the controller has actually reached, after its own lag | Diagnostic; disabled by default on new installs (heat-curve settings live in Options, not initial setup — enable it from the device page after configuring); unavailable without a topic or entity |
+| Heat-Curve Displace | °C | The parallel shift commanded to the controller's heat curve, over MQTT or to the heat-curve entity | Diagnostic; disabled by default until the heat curve is set up in Options; unavailable without a command topic or entity |
+| Heat-Curve Effective Displace | °C | The shift the controller has actually reached, after its own lag | Diagnostic; disabled by default until the heat curve is set up in Options; unavailable without a topic or entity |
 | Valve Target Recommendation | °C | What to set a manual mixing valve to, and why | Diagnostic; disabled by default and unavailable until a throttling mixing-valve mode is configured (manual, smart read or smart write) — a valve-less install gets neither a hidden sensor nor one stuck at unknown |
 | Sensor-Gap Advisor | CUR | Estimated extra cost per month, in your currency, from the highest-value empty sensor slot | Diagnostic; outdoor, house meter, DHW probe |
 | Wood-Burn Night Advisor | — | 48 h light/skip advice when the wood furnace is on | Diagnostic; disabled by default; advisory only — never lights the stove |
@@ -649,7 +669,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 
 | Binary sensor | On when | Notes |
 |---|---|---|
-| Input Problem | An optimizer input is stale or missing | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes |
+| Input Problem | An optimizer input is stale or missing. Its `waiting_for` attribute names each unavailable entity of the integration and what it waits for | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes |
 | Open Window Detected | The house is losing heat as if a window were open | Diagnostic; learning from room air pauses while it is on |
 | External Heat Source | Something other than the heat pump is heating the tanks | Evidence in attributes |
 | Away Mode | The away setback is active | Return time and recovery state in attributes |

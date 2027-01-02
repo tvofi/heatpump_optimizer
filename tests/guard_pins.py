@@ -4412,14 +4412,14 @@ def _svb_hold(prices):
     return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
 
 
-def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
+def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None, price0=1.0):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
     from heatpump_optimizer.slot_drivers import WeatherOutlook
     power = np.zeros(20)
     power[0] = 2.0
     prices = np.full(20, 2.0)
-    prices[0] = 1.0
+    prices[0] = price0
     rooms = np.full(21, 22.0)
     rooms[0], rooms[1] = 21.0, room1  # step 0 warms the room
     surplus = None
@@ -4529,8 +4529,9 @@ def _pin_2aff1f5c():
 
 def _pin_000221f3():
     """classify_space_steps: a later step needing exactly 10 % more heat is not preheat_weather (000221f3)."""
-    return (_svb_reason(later_outdoor=-2.0) == "cheap_price"
-            and _svb_reason(later_outdoor=-2.000001) == "preheat_weather")
+    return (_svb_reason(later_outdoor=-2.0, price0=2.0) == "scheduled"
+            and _svb_reason(later_outdoor=-2.000001, price0=2.0) == "preheat_weather"
+            and _svb_reason(later_outdoor=-2.000001) == "cheap_price")
 
 
 def _solver_pins_B() -> dict[str, bool]:
@@ -19008,7 +19009,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
             device_info={}, data={}, last_update_success=True, currency="SEK",
         )
         added: list = []
-        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(), SimpleNamespace(entry_id="e1", runtime_data=coord), added.extend))
+        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(data={}), SimpleNamespace(entry_id="e1", runtime_data=coord, pref_disable_new_entities=False), added.extend))
         return {type(e).__name__ for e in added}
 
     s_1slab = _sensor_types({CONF_TWO_ZONE_MODE: "on", CONF_UPPER_EMITTER: EMITTER_RADIATORS, CONF_LOWER_EMITTER: EMITTER_FLOOR})

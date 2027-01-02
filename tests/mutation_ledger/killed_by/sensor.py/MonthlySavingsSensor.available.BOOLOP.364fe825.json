@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sensor.py:MonthlySavingsSensor.available BOOLOP 364fe825",
-  "killed_by": "tests/entities.py",
-  "old": "        return bool(super().available and self._rows())",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(super().available or self._rows())`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=3."
-}
