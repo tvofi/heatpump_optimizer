@@ -33,7 +33,7 @@ from .const import (
 )
 from . import mixing_valve, room_history
 from .fabric_learning import (
-    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNERS, loss_residual_rejected, loss_trust, reanchor_zones, sensor_changed, swapped_learners, taught,
+    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, loss_residual_rejected, loss_trust, reanchor_zones, sensor_changed, swapped_learners, taught,
 )
 from .rooms import RoomReading
 from .thermal_model import (
@@ -392,8 +392,8 @@ def swapped(stored: Mapping[str, Any], live: Mapping[str, Any]) -> tuple[list[st
     own thermometer is every group's too.
     """
     now, house, was = live["heat_loss_zone_entities"], stored.get("heat_loss_zone_entities"), stored.get("zone_loss_entities")
-    shared = isinstance(house, Mapping) and any(
-        sensor_changed(house.get(key), now[key]) for key in LEARNERS["lower"].fitted if key != CONF_LOWER_FLOOR_TEMP_ENTITY)
+    shared = isinstance(house, Mapping) and HEAT_LOSS_LEARNERS[1] in swapped_learners(
+        {**house, CONF_LOWER_FLOOR_TEMP_ENTITY: now[CONF_LOWER_FLOOR_TEMP_ENTITY]}, now)
     fitted = swapped_learners(house, now)
     return [name for name in HEAT_LOSS_LEARNERS if name in fitted], [
         group for group, entity in live.get("zone_loss_entities", {}).items()

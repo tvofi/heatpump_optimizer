@@ -1290,9 +1290,8 @@ says nothing about another:
 
 * a temperature sensor (indoor, lower floor, outdoor, supply, return, buffer,
   hot water, wood tank, house loop, or the air around the buffer);
-* the power, heat, flow or energy meter, which the house's heat loss and the pump's
-  efficiency rest on together, and the radiator strength on the first three;
-* the COP reading, for the pump's efficiency;
+* the power, heat, flow or energy meter or the COP reading, which the house's heat loss
+  and the pump's efficiency rest on together, and the radiator strength on the first three;
 * the solar radiation sensor, for the learned solar gain.
 
 For the supply sensor that includes the learned offset

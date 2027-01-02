@@ -17945,7 +17945,7 @@ _LE_ROWS = {
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture", "flow_bias", "defrost", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", "curve_learner", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
     _la_c.CONF_POWER_ENTITY: {"accuracy/draw", "defrost", "flow_bias/coupling", *_LE_COP, *_LE_EMITTER, *_LE_REPLAY},
-    **{k: _LE_COP | _LE_REPLAY for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY)}, _la_c.CONF_COP_ENTITY: _LE_COP, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
+    **{k: _LE_COP | _LE_REPLAY for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY)}, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
     **{k: _LE_COP | _LE_EMITTER | _LE_REPLAY | {"flow_bias/coupling"} for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
     _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"flow_bias", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling", *_LE_EMITTER},
@@ -17994,13 +17994,15 @@ def _le_meter_swap(slot, **cfg):
     return round(N.house_heat_loss_scale, 3), round(N.cop_scale, 3), round(N.splits["lower floor"].ratio, 3)
 
 
-_LE_METERS = {_la_c.CONF_POWER_ENTITY: "sensor.kw", _la_c.CONF_THERMAL_POWER_ENTITY: "sensor.q", _la_c.CONF_HEAT_ENERGY_ENTITY: "sensor.kwh", _la_c.CONF_ENERGY_ENTITY: "sensor.e"}
+_LE_METERS = {_la_c.CONF_POWER_ENTITY: "sensor.kw", _la_c.CONF_THERMAL_POWER_ENTITY: "sensor.q", _la_c.CONF_HEAT_ENERGY_ENTITY: "sensor.kwh", _la_c.CONF_ENERGY_ENTITY: "sensor.e", _la_c.CONF_COP_ENTITY: "sensor.cop"}
 _le_meters = {slot: _le_meter_swap(slot, **_LE_METERS) for slot in (*_LE_METERS, None, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}
-_le_flow = {_la_c.CONF_FLOW_METER_ENTITY: "sensor.l", _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r"}
+_le_flow = {_la_c.CONF_FLOW_METER_ENTITY: "sensor.l", _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r", _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.s"}
 _le_meters["with a flow meter"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, **_le_flow)
-R.check("a replaced power, heat or energy meter starts the house loss, the lower floor and the COP again together, whose errors on it cancel; null controls, nothing replaced, and "
-        "a return sensor without the flow meter that makes it heat",
-        _le_meters == {**dict.fromkeys((*_LE_METERS, "with a flow meter"), (1.0, 1.0, 1.0)), None: (0.8,) * 3, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: (0.8,) * 3}, f"{_le_meters}")
+_le_meters["the supply with one"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, **_le_flow)
+_le_meters["the supply without"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, **_LE_METERS)
+R.check("a replaced power, heat or energy meter, or COP sensor, starts the house loss, the lower floor and the COP again together, whose errors on it cancel; null controls, nothing replaced, and "
+        "a return sensor without the flow meter that makes it heat; the supply without one starts the COP alone, whose lift it is",
+        _le_meters == {**dict.fromkeys((*_LE_METERS, "with a flow meter", "the supply with one"), (1.0, 1.0, 1.0)), "the supply without": (0.8, 1.0, 0.8), None: (0.8,) * 3, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: (0.8,) * 3}, f"{_le_meters}")
 
 
 def _le_history(**new):
