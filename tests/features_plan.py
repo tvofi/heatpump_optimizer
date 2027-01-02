@@ -9336,6 +9336,7 @@ def _r12_holds(entity):
     spec = copy.deepcopy(_r12_golden.SCENARIOS["valve_storage_smart_write"])
     spec["config_overrides"]["mixing_valve_write_entity"] = entity
     day = _r12_golden.make(**spec)
+    day["optimizer"].model.params.emitters_rated = True  # strong emitters make good what a hold keeps back
     res = day["optimizer"].optimize(inputs=solve_inputs(
         initial_state=day["state"], prices=day["prices"], outdoor_temps=day["outdoor"], wind_speeds=day["wind"],
         precipitation=day["rain"], solar_radiation=day["solar"], start_time=_r12_golden.START))
