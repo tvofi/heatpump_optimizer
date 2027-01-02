@@ -11114,7 +11114,7 @@ _zk_weighed = {name: _zk_split(*ask) for name, ask in {
 R.check("a replay weighs each group's heat by its calling, and behind a valve takes the closed part of the circuits out; "
         "null controls, one unknown, none calling and all calling keep the configuration",
         _zk_weighed == {"half and all": ([1.5, 1.0], 1.0, {}), "behind a valve": ([3.0, 1.0], 1.0 / 0.625, {"g0": 0.5, "g1": 1.0}),
-                        "one unknown": ([3.0, 1.0], 1.0, {}), "none calls": ([3.0, 1.0], 1.0, {}), "all call": ([3.0, 1.0], 1.0, {})}, f"{_zk_weighed}")
+                        "one unknown": ([3.0, 1.0], 1.0, {}), "none calls": ([3.0, 1.0], 1.0, {}), "all call": ([3.0, 1.0], 1.0, {"g0": 1.0, "g1": 1.0})}, f"{_zk_weighed}")
 
 _zk_open = _tr_tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 27.0))
 _zk_end = replace(_zk_open, zone_temperatures=(21.5, 19.5), zone_slab_temperatures=(26.5, 27.5))
