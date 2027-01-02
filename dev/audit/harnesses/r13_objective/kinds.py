@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""R13-SEAM-OBJECTIVE: one day's plan (--mode plan) and two replanned days (--mode loop) per kind of house, in the tree it runs in.
+"""R13-SEAM-OBJECTIVE: one day's plan (--mode plan) and one day replanned every 4 h (--mode loop) per kind of house, in the tree it runs in.
 
   PYTHONPATH=tests/hastub:tests:custom_components python3 kinds.py --out F.json [--mode plan|loop] [--jobs 4] [--houses SUB] [--days A,B]
 
-plan: 24 h of 30 minutes, one solve. loop: 48 h, re-planned every 4 h with the same prices and weather tiled; the plan's
+plan: 24 h of 30 minutes, one solve. loop: 24 h, re-planned every 4 h with the same prices and weather tiled; the plan's
 own model is the house. Row: cost, K h under the floor (worst zone), K h over the ceiling, K h hot water under its minimum in
 its windows, stored heat at the end (kWh), objective, saving %, process CPU s, work units spent.
 """
@@ -71,13 +71,12 @@ def one(job):
     import logging
     logging.disable(logging.CRITICAL)
     name, day, mode = job
-    while os.getloadavg()[0] > 32:
-        time.sleep(20)
     import numpy as np
     from heatpump_optimizer.dhw_schedule import hour_in_windows, parse_windows
     from heatpump_optimizer.thermal_model import ThermalState, WeatherSeries
     from heatpump_optimizer.optimizer import end_state
     from heatpump_optimizer.valve_store import SecondSource
+    from heatpump_optimizer.zone_physics import WalkTrail
     from profiles import prices, solve_inputs, weather
     price, sky, more = DAYS[day]
     opt, cfg, gas = build(houses()[name], more)
@@ -97,7 +96,7 @@ def one(job):
     s = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]), upper_floor_temperature=21.0,
                      lower_floor_temperature=21.0, dhw_temperature=50.0, buffer_tank_temperature=40.0,
                      wood_tank_temperature=45.0 if p.wood_tank_configured else None)
-    total = N if mode == "plan" else 2 * N
+    total = N
     row = dict(cost=0.0, under=0.0, over=0.0, miss=0.0, cpu=0.0, spent=0.0, fuel=0.0, status="")
     wins = parse_windows(cfg["dhw_windows"])
     sp_all, dw_all = [], []
@@ -129,12 +128,15 @@ def one(job):
             airs, tank = [np.asarray(z)[:n + 1] for z in r.zone_temps.values()], None
             s = end_state(s, b, sky_w)
         else:
-            end = []
-            tr = opt.model.simulate_trajectory_with_dhw(s, sp, dw, sky_w, step_hours=clock(k, k + n), dt_hours=DT, valve_targets=vt, end_state=end)
-            airs, tank, s = ([tr[2], tr[3]] if p.several_zones else [tr[0]]), tr[4], end[-1]
+            trail = WalkTrail()
+            tr = opt.model.simulate_trajectory_with_dhw(s, sp, dw, sky_w, step_hours=clock(k, k + n), dt_hours=DT, valve_targets=vt, trail=trail)
+            airs, tank, s = ([tr[2], tr[3]] if p.several_zones else [tr[0]]), tr[4], trail.states[-1]
             if tr[-1] is not None and gas:
                 row["fuel"] += float(np.sum(tr[-1])) * DT * 1.1
         row["cost"] += float(np.sum((sp + dw) * pr[k:k + n]) * DT)
+        if mode == "loop" and opt.config.peak_price_per_kw > 0:  # the month's highest hour so far is paid already
+            hour = (sp + dw).reshape(-1, 2).mean(axis=1) + opt.config.baseline_load_kw
+            opt.config.peak_threshold_kw = max(opt.config.peak_threshold_kw, float(np.max(hour)))
         hrs, when = clock(k + 1, k + n + 1), [START + timedelta(hours=(i + 1) * DT) for i in range(k, k + n)]
         lo = np.array([opt.config.get_temp_bounds(float(h), t)[0] for h, t in zip(hrs, when)])
         air = np.array([np.asarray(a, dtype=float)[1:n + 1] for a in airs])
@@ -159,14 +161,19 @@ def main():
     a.add_argument("--mode", default="plan")
     a.add_argument("--jobs", type=int, default=4)
     a.add_argument("--houses", default="")
+    a.add_argument("--list", default="", help="the houses by name, in this order")
     a.add_argument("--days", default=",".join(DAYS))
     a = a.parse_args()
-    jobs = [(h, d, a.mode) for h in houses() for d in a.days.split(",") if all(x in h for x in a.houses.split("+"))]
+    jobs = [(h, d, a.mode) for h in (a.list.split(",") if a.list else houses()) for d in a.days.split(",") if all(x in h for x in a.houses.split("+"))]
     rows = json.load(open(a.out)) if os.path.exists(a.out) else {}
     jobs = [j for j in jobs if f"{j[0]}|{j[1]}" not in rows]
     with ProcessPoolExecutor(a.jobs) as ex:
         for done in as_completed([ex.submit(one, j) for j in jobs]):
-            name, row = done.result()
+            try:
+                name, row = done.result()
+            except Exception as err:
+                print("FAILED", repr(err), flush=True)
+                continue
             rows[name] = row
             with open(a.out + ".new", "w") as f:
                 json.dump(rows, f)

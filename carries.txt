@@ -2,19 +2,20 @@ R13-SEAM-OBJECTIVE: every finding, issue and carry, and where it goes. "read" = 
 
 FINDINGS
 D0-s1-02 #5328  starting plans miss cheaper basins   second descent (commit 2). Level and 0.1x starts: not measured, not built; the fixer runs the finder's race first
-D0-s1-71 #5086  no second descent on hot-water days  commit 2
+D0-s1-71 #5086  no second descent on hot-water days  commit 2, only when no pinned day is dearer
 D0-s1-72 #5329  two on/off plans refined             commit 4
 D0-s1-73 #5087  starts outside the pins              commit 1
-D0-s1-74 #5088  bare peak threshold in the descent   commit 3
+D0-s1-74 #5088  bare peak threshold in the descent   NOT built: better score, dearer replanned day (note); stays open
 D0-s2-71 #5331  hold schedule needs charging         built as a switch; 7 of 15 deciding cells read, 1 moved (-0.41); not in the set until the rest is read
 D0-s2-72 #5332  no floor-zeroed plan                 built as a switch; 1 of 32 houses moved (-1.58); its reading beside four refined plans is owed before it is built
 D0-s3-71 #5253  negative refill price                commit 1
-D0-s3-72 #5089  settlement omits the tank's losses   commit 5
+D0-s3-72 #5089  settlement omits the tank's losses   commit 5, with one list of stores (small and valveless tanks differ today)
 D12-s2-01 #5234 reference house past its pump        commit 6
 
 ISSUES
-#4658 end of plan          last commit, alone; ships only if tests/backtest.py passes (see the note); else the issue stays open (ruling 30 Dec)
+#4658 end of plan          tried once; tests/backtest.py fails 1 of 25 with it; not built, the issue stays open (ruling 30 Dec)
 #4451 day temperature      help text only (ruling 30 Dec): R13 text group, after this one
+#4932 combi as one temp.   not touched here; stays open
 #4770 roll-up              closes with the group, #4450/#4451 per their own lines
 
 CARRIES
@@ -29,7 +30,7 @@ prework:9   recovery estimate holds present weather   not this seam (learner); R
 late:59     walk_to_shortfall on main                 R13-HOT-WATER-STEP
 late:115    outlet_bounded_kw omits standing loss     R13-HOT-WATER-STEP
 late:185    softplus costs evaluations                R13-SEAM-SPEED pays; counted here in the CPU columns
-late:186    cheaper plan reachable, tariff shoulder   commit 3; the fixer runs that case as a row
+late:186    cheaper plan reachable, tariff shoulder   not built, same reading as #5088
 late:195/196/211  long solves, step-time goal         R13-SEAM-SPEED; the 60 s rule of ADR-R13-007 decides per kind of house
 R12 (a)     combi: room heat not chosen again         not built here: the two combi houses gain from the set without it; open, as a row of the fixer's table
 R12 (b)     a millionth of price moves some scores    the evidence tests compare sums over houses, never one house's score
@@ -39,5 +40,5 @@ COMFORT-MONEY  descent in SEK-sized units             not taken: it buys -0.1 to
 HOT-WATER-STEP 5, 6, 9, 12, 13, 14, 17                that group's judgement of missed water is read, never written, here; to re-check when its head is known
 
 WHAT OTHER GROUPS MUST KNOW
-R13-SEAM-SPEED   the second descent and the tariff smoothing add solver work on two-zone hot-water and tariff days: measure its heads with them in
+R13-SEAM-SPEED   the second descent adds solver work on two-zone hot-water days: measure its heads with them in
 R13-SEAM-PINS    every start is inside the pins before it is ranked

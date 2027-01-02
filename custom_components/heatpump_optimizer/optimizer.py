@@ -3881,6 +3881,16 @@ class HeatPumpOptimizer:
             refill_price, cop_end, buffer_per_cop, rows,
             _refill_law(params, len(prices), self.config.dt_hours),
         )
+        if "credit" in _ARM and (dearer := max(0.0, float(np.median(prices)) * self.config.price_weight - refill_price)) > 0.0:
+            low = self.target if np.ndim(self.target) == 0 else min(self.target)
+            down = max(0.0, float(low) - self.config.min_temp - 1.0)
+            near, per = self._terminal_near_floor(rows[:len(stores(zone_table(params)))], down), dearer / max(cop_end, 1e-6)
+            plain, k = row_cost, len(near)
+            term_spec = (*term_spec, *near)
+
+            def row_cost(term_values: Iterable[float]) -> float:
+                values = list(term_values)
+                return plain(values[:-k]) + per * sum(values[-k:])
         if source_price is not None:
             row_cost = partial(
                 _source_capped, row_cost, source_price * self.config.price_weight)
@@ -3917,6 +3927,10 @@ class HeatPumpOptimizer:
             ])
 
         return cost, self._terminal_cost_batch(row_cost, term_spec)
+
+    @staticmethod
+    def _terminal_near_floor(rows: tuple[tuple[float, str, float, float], ...], down: float) -> tuple[tuple[float, str, float], ...]:
+        return tuple((mass * share, name, cap - down) for mass, name, cap, share in rows)
 
     @staticmethod
     def _terminal_cost_batch(

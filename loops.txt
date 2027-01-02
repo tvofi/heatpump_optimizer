@@ -1,0 +1,42 @@
+Replanned days, before against the prototype. SET = with peak smoothing, NOHINGE = without it; BURST SET = the heavier houses, with it.
+#SET
+
+tariff: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
+2z no tank dhw               185.0  -0.16 |  -0.81  -0.56 | 5.33 5.26 | 0.00 0.00 | 0.00 0.00 | 1 1 | 55 57 | first plan's score -2.68
+1z no tank dhw               120.7  +5.40 |  +3.52  +4.23 | 4.31 4.12 | 0.00 0.00 | 0.00 0.00 | 1 1 | 52 41 | first plan's score -3.54
+1z 500 l valve               100.4  +0.13 |  +0.61  +0.43 | 3.88 3.66 | 0.00 0.00 | 0.00 0.00 | 1 1 | 193 164 | first plan's score -3.77
+2z no tank                   167.5  +0.86 |  -1.01  -0.30 | 5.14 5.08 | 0.00 0.00 | 0.00 0.00 | 1 1 | 45 49 | first plan's score -4.13
+1z no tank                    99.1  +8.59 |  +4.48  +6.03 | 4.54 3.86 | 0.00 0.00 | 0.00 0.00 | 3 1 | 48 36 | first plan's score -3.25
+SUM of 5: el 468.1 +44.84, gas 0.0 +0.00, peak 204.6 -30.02, paid 672.8 +14.82, kw 23.2 -1.20, cold 0.0 +0.00, miss 0.0 +0.00, starts 7.0 -2.00, cpu 393.4 -46.73, obj 721.2 -17.36, sm -93.1 +6.78, sq 196.6 +9.82
+settled at the mean price: 2 better, 3 worse
+
+cold: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
+2z no tank dhw                97.7  -1.38 |  -0.55  -0.86 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 4 5 | 23 21 | first plan's score -0.25
+1z no tank dhw                58.0  +0.00 |  +0.00  +0.00 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 5 5 | 10 10 | first plan's score +0.00
+2z no tank                    80.7  +0.00 |  +0.00  +0.00 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 3 3 | 15 15 | first plan's score +0.00
+SUM of 3: el 236.4 -1.38, gas 0.0 +0.00, peak 0.0 +0.00, paid 236.4 -1.38, kw 21.0 +0.00, cold 0.0 -0.00, miss 0.0 +0.00, starts 12.0 +1.00, cpu 47.7 -1.51, obj 271.3 -0.25, sm -200.7 -0.55, sq -35.4 -0.86
+settled at the mean price: 1 better, 0 worse
+#NOHINGE
+
+tariff: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
+2z no tank dhw               185.0  +0.99 |  +0.34  +0.58 | 5.33 5.33 | 0.00 0.00 | 0.00 0.00 | 1 1 | 55 57 | first plan's score +0.00
+1z no tank dhw               120.7  +0.00 |  +0.00  +0.00 | 4.31 4.31 | 0.00 0.00 | 0.00 0.00 | 1 1 | 52 52 | first plan's score +0.00
+1z 500 l valve               100.4  +0.00 |  +0.00  +0.00 | 3.88 3.88 | 0.00 0.00 | 0.00 0.00 | 1 1 | 193 196 | first plan's score +0.00
+2z no tank                   167.5  +0.00 |  +0.00  +0.00 | 5.14 5.14 | 0.00 0.00 | 0.00 0.00 | 1 1 | 45 46 | first plan's score +0.00
+1z no tank                    99.1  +0.00 |  +0.00  +0.00 | 4.54 4.54 | 0.00 0.00 | 0.00 0.00 | 3 3 | 48 48 | first plan's score +0.00
+SUM of 5: el 468.1 +0.99, gas 0.0 +0.00, peak 204.6 +0.00, paid 672.8 +0.99, kw 23.2 +0.00, cold 0.0 +0.00, miss 0.0 +0.00, starts 7.0 +0.00, cpu 393.4 +5.13, obj 721.2 +0.00, sm -93.1 +0.34, sq 196.6 +0.58
+settled at the mean price: 0 better, 1 worse
+
+cold: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
+#BURST SET
+
+tariff: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
+2z 500 l valve               132.1  -4.62 |  -3.23  -3.76 | 4.16 3.98 | 0.00 0.00 | 0.00 0.00 | 1 1 | 88 109 | first plan's score -2.67
+2z 500 l valve dhw           152.3  +0.80 |  +0.90  +0.87 | 4.50 4.46 | 0.00 0.00 | 0.00 0.00 | 1 1 | 136 109 | first plan's score -3.64
+SUM of 2: el 218.1 +1.59, gas 0.0 +0.00, peak 66.4 -5.40, paid 284.5 -3.82, kw 8.7 -0.22, cold 0.0 +0.00, miss 0.0 +0.00, starts 2.0 +0.00, cpu 223.7 -5.96, obj 317.5 -6.32, sm 4.3 -2.33, sq 110.3 -2.89
+settled at the mean price: 1 better, 1 worse
+
+cold: house | paid before, change | settled change (mean price; cheap price) | peak kW | cold K h | hot water K h | starts | CPU s
+2z 500 l valve dhw            77.3  -1.91 |  -1.35  -1.56 | 7.00 7.00 | 0.00 0.00 | 0.00 0.00 | 3 5 | 68 70 | first plan's score -0.46
+SUM of 1: el 77.3 -1.91, gas 0.0 +0.00, peak 0.0 +0.00, paid 77.3 -1.91, kw 7.0 -0.00, cold 0.0 +0.00, miss 0.0 +0.00, starts 3.0 +2.00, cpu 68.1 +2.17, obj 108.8 -0.46, sm -64.4 -1.35, sq -10.8 -1.56
+settled at the mean price: 1 better, 0 worse
