@@ -85,7 +85,6 @@
   "_file_dhw_lead_predictions": "dhw",
   "_file_lead_predictions": "core",
   "_fixed_mode_action": "core",
-  "_floor_widening": "core",
   "_fold_score_sample": "core",
   "_forecast_arrays": "core",
   "_forecast_meta": "core",

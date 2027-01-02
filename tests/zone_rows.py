@@ -16,7 +16,7 @@ from typing import Any
 
 #: One ``zones`` row's keys, and the types its values may have.
 ROW: dict[str, Any] = {
-    "group_id": str, "label": str, "temperature": float, "measured": bool, "age_minutes": float | None, "heated": bool, "target_c": float, "min_c": float,
+    "group_id": str, "label": str, "temperature": float, "measured": bool, "age_minutes": float | None, "problem": str | None, "heated": bool, "target_c": float, "min_c": float, "max_c": float,
     "emitter_kind": str, "verdict": str | None, "call_share": float | None,
 }
 #: The plan sensor's two attributes; ``zone_forecast`` holds one value per ``forecast`` row under each group's id.
@@ -44,8 +44,8 @@ def attributes(stored: Sequence[Mapping[str, Any]], steps: int) -> dict[str, Any
     if not stored:
         return {}
     rows = [{
-        "group_id": g["group_id"], "label": g["label"], "temperature": 8.4 if i == 2 else 20.9 - 0.6 * i, "measured": i != 3, "age_minutes": 4.0 if i != 3 else None,
-        "heated": g["emitter_share"] > 0.0, "target_c": 5.0 if i == 2 else 21.0, "min_c": 3.0 if i == 2 else 19.0,
+        "group_id": g["group_id"], "label": g["label"], "temperature": 8.4 if i == 2 else 20.9 - 0.6 * i, "measured": i != 3, "age_minutes": 4.0 if i != 3 else None, "problem": "stale" if i == 3 else None,
+        "heated": g["emitter_share"] > 0.0, "target_c": 5.0 if i == 2 else 21.0, "min_c": 3.0 if i == 2 else 19.0, "max_c": 10.0 if i == 2 else 23.0,
         "emitter_kind": g["emitter_kind"], "verdict": _VERDICTS[i % len(_VERDICTS)], "call_share": None if i == 2 else round(0.42 - 0.03 * i, 3),
     } for i, g in enumerate(stored)]
     return {"zones": rows, "zone_forecast": {

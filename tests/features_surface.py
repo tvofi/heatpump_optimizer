@@ -15348,8 +15348,9 @@ def _zp_limits(coord):
     held = _zp_solver.zone_configs(coord._solve_hubs(96, banded=True)[0].in_force_at(now))
     rows = coord._build_data_dict()["zones"]
     hour = now.hour + now.minute / 60.0
-    return ([(r["target_c"], r["min_c"]) for r in rows],
-            [(round(c.get_comfort_temp(hour, when=now), 2), round(c.get_temp_bounds(hour, when=now)[0], 2)) for c in held])
+    return ([(r["target_c"], r["min_c"], r["max_c"]) for r in rows],
+            [(round(c.get_comfort_temp(hour, when=now), 2), round(c.get_temp_bounds(hour, when=now)[0], 2),
+              round(c.max_temp, 2)) for c in held])
 
 
 def _zp_moved(extra=None, states=None, mode=None, away=False, groups=None):
@@ -15371,7 +15372,7 @@ _zp_modes = {
                           "holiday_comfort_night": 16.5}, _zp_calendar,
                           groups=tuple(_zp_replace(g, comfort_day_c=None, comfort_night_c=None, comfort_min_c=None) for g in _zp_groups(3))),
 }
-R.check("zones: at home, away, in economy and on a holiday each row's target and floor are the solve's, and each mode moves them",
+R.check("zones: at home, away, in economy and on a holiday each row's target, floor and ceiling are the solve's, and each mode moves them",
         _zp_home[0] == _zp_home[1] and all(rows == held != _zp_home[0] for rows, held in _zp_modes.values()),
         f"{_zp_home} {_zp_modes}")
 _zp_rows = _zp_attrs.get("zones") or []
@@ -15394,6 +15395,10 @@ _zp_paged = _zp_cycle(tuple(_zp_replace(g, sensor_entity=None) for g in _zp_grou
 R.check("... a later zone with no thermometer of its own (the options page's kind) takes no reading from the indoor one",
         [(r["measured"], r["age_minutes"] is None) for r in _zp_paged] == [(True, False), (False, True), (False, True)],
         f"{[(r['measured'], r['age_minutes'], r['temperature']) for r in _zp_paged]}")
+_zp_silent = _zp_cycle(_zp_groups(3), more_states={"sensor.z1": FakeState("unavailable")})[2]["zones"]
+R.check("... a thermometer that does not read says why; a zone that has none, and one that reads, say nothing",
+        [r["problem"] for r in _zp_silent] == [None, "unavailable", None] and [r["problem"] for r in _zp_paged] == [None] * 3,
+        f"{[r['problem'] for r in _zp_silent]} {[r['problem'] for r in _zp_paged]}")
 _zp_dhw = _zp_sensor.DHWHeatingPlanSensor(_zp_coord, FakeEntry(data={})).extra_state_attributes
 _zp_none = _zp_cycle(())[2]
 R.check("zones, null control: the hot-water plan and a house without groups show neither attribute",
@@ -15403,7 +15408,7 @@ R.check("zones, null control: the hot-water plan and a house without groups show
 _zp_max = _zp_groups(32, "\U0001F3E0" * _zp_za.LABEL_MAX_CHARS)
 _zp_full = _zp_rooms.zones_published(
     _ZpParams(zone_groups=_zp_max), _ZpState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0),
-    _ZpConfig(zones=_zp_zones(_zp_max)), datetime.now(timezone.utc), [(20.55, 1234.5)] * 32,
+    _ZpConfig(zones=_zp_zones(_zp_max)), datetime.now(timezone.utc), [(20.55, 1234.5, None)] * 32,
     {"groups": {g.group_id: {"verdict": "always_calling", "call_share": 0.4567} for g in _zp_max}})["zones"]
 _zp_recorded = {key: value for key, value in _zp_attrs.items() if key not in _zp_plan._unrecorded_attributes}
 _zp_bytes = [len(_zp_json.dumps(v, ensure_ascii=False).encode()) for v in (_zp_full, _zp_recorded)]

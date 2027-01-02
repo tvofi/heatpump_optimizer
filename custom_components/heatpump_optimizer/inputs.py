@@ -1543,19 +1543,24 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
 
 def read_groups(
     reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor: InputReading,
-) -> list[tuple[float | None, float | None]]:
-    """Each zone group's own thermometer and its age in minutes; ``(None, None)`` where it does not read or there is none.
+) -> list[tuple[float | None, float | None, str | None]]:
+    """Each zone group's own thermometer, its age in minutes and why it does not read.
 
     The indoor thermometer, ``indoor``, stands for a first group without its own.
+    The problem is None where it reads and where the group has no thermometer.
     """
-    seen: list[tuple[float | None, float | None]] = []
+    seen: list[tuple[float | None, float | None, str | None]] = []
     for i, group in enumerate(groups):
+        value: float | None = None
         if group.sensor_entity:
             room = read_room(reader, group.sensor_entity)
-            value, age = usable_c(room), room.age_minutes
+            value, age, problem = usable_c(room), room.age_minutes, room.problem
+        elif not i:
+            value, age = indoor.value if indoor.ok else None, indoor.age_minutes
+            problem = None if indoor.problem == "not_configured" else indoor.problem
         else:
-            value, age = (indoor.value, indoor.age_minutes) if not i and indoor.ok else (None, None)
-        seen.append((None, None) if value is None else (value, age))
+            age = problem = None
+        seen.append((value, age, None) if value is not None else (None, None, problem))
     return seen
 
 

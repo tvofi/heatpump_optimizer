@@ -137,7 +137,7 @@ def readings_of(owner: Any) -> tuple[RoomReading, ...]:
 
 def zones_published(
     params: ThermalParameters, state: ThermalState, config: OptimizationConfig, now: datetime,
-    seen: Sequence[tuple[float | None, float | None]], report: dict[str, Any] | None,
+    seen: Sequence[tuple[float | None, float | None, str | None]], report: dict[str, Any] | None,
 ) -> ZonesView:
     """The payload's ``zones`` rows, one per stored group; no key on a house without groups.
 
@@ -154,7 +154,7 @@ def zones_published(
     reports = (report or {}).get("groups", {})
     rows: list[ZoneView] = []
     for i, (group, limits) in enumerate(zip(groups, own)):
-        read_c, age = seen[i] if i < len(seen) else (None, None)
+        read_c, age, problem = seen[i] if i < len(seen) else (None, None, None)
         _holiday, target_c, floor_c = _comfort_at(limits, now)
         found = reports.get(group.group_id, {})
         share = found.get("call_share")
@@ -164,9 +164,11 @@ def zones_published(
             "temperature": round(float(air[i] if read_c is None else read_c), 2),
             "measured": read_c is not None,
             "age_minutes": None if read_c is None or age is None else round(age, 1),
+            "problem": problem,
             "heated": group.emitter_share > 0.0,
             "target_c": round(float(target_c), 2),
             "min_c": round(float(floor_c), 2),
+            "max_c": round(float(limits.max_temp), 2),
             "emitter_kind": group.emitter_kind,
             "verdict": found.get("verdict"),
             "call_share": None if share is None else round(float(share), 3),

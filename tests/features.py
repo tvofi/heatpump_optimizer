@@ -21835,15 +21835,16 @@ R.check(
 # Wiring, pinned at the source level like the learner-ordering checks:
 # the relax must be gated on its flag, and the widenings reach a solve only
 # through its banded hubs.
-_run_src = inspect.getsource(_Coord._floor_widening)
+from heatpump_optimizer import away as _fw_away
+_run_src = inspect.getsource(_fw_away.floor_widening)
 _hubs_src = inspect.getsource(_Coord._solve_hubs)
 R.check(
     "the relax sits behind its flag, inside the solve's bands",
     0
     < _run_src.find("open_window_relax_enabled")
     < _run_src.find("OPEN_WINDOW_RELAX_C")
-    and "_learned.vent_cusum.tripped" in _run_src
-    and 0 < _hubs_src.find("if banded:") < _hubs_src.find("self._floor_widening()"),
+    and "learned.vent_cusum.tripped" in _run_src
+    and 0 < _hubs_src.find("if banded:") < _hubs_src.find("away_mode.floor_widening("),
     "dropping the config gate or applying the relax outside a solve's bands "
     "must fail here, not in a February install",
 )

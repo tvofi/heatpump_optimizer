@@ -425,7 +425,7 @@ class ThermalLearning:
         self.cop_samples, self.measured_cop = 0, MeasuredCop()
         self.valve_shift = valve_store.ValveCurveShift()
         self._pump_running: bool | None = None
-        self.group_readings: tuple[tuple[float | None, float | None], ...] = ()
+        self.group_readings: tuple[tuple[float | None, float | None, str | None], ...] = ()
         self._inert_folds()
         self._apply_cop_scale(config.cop_scale)
 
@@ -477,10 +477,10 @@ class ThermalLearning:
         self._pump_running = running
         flow_meter.observe_water(self.flow_bias, reader, config, running, self._ports.signals(), self._meter, self._ports.measured_power(), cooling)
 
-    def observe_groups(self, state: ThermalState, seen: Sequence[tuple[float | None, float | None]], readings: Sequence[RoomReading]) -> None:
+    def observe_groups(self, state: ThermalState, seen: Sequence[tuple[float | None, float | None, str | None]], readings: Sequence[RoomReading]) -> None:
         """This cycle's zone-group thermometers and callings, onto ``state``; ``seen`` is kept for the zone rows."""
         self.group_readings, params = tuple(seen), self._ports.params()
-        zone_learning.watch_of(self, params).observe(state, params, [temp for temp, _age in seen], readings)
+        zone_learning.watch_of(self, params).observe(state, params, [temp for temp, _age, _problem in seen], readings)
 
     def held_groups(self) -> Mapping[str, str]:
         """Why each zone group's split stands still."""

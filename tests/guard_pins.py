@@ -12294,9 +12294,9 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     dhw_on = co.HeatPumpOptimizerCoordinator._dhw_plan_fields(c_mc, now_fri)
     c_mc._thermal_params = _dc_replace(c_mc._thermal_params, dhw_elastic_legionella_enabled=False)
     dhw_off = co.HeatPumpOptimizerCoordinator._dhw_plan_fields(c_mc, now_fri)
-    fw_off = co.HeatPumpOptimizerCoordinator._floor_widening(c_mc)
+    fw_off = co.away_mode.floor_widening(c_mc._mode == co.MODE_ECONOMY, c_mc._learned, c_mc._config)
     c_mc._config = _dc_replace(c_mc._config, open_window_relax_enabled=True)
-    fw_on = co.HeatPumpOptimizerCoordinator._floor_widening(c_mc)
+    fw_on = co.away_mode.floor_widening(c_mc._mode == co.MODE_ECONOMY, c_mc._learned, c_mc._config)
     out["coordinator slab_view, event_memory, cop_watch, corrections, dhw_plan, floor_widening"] = (
         "upper_slab_temperature" not in sv1 and sv2.get("upper_slab_temperature") == 23.0
         and mem_kept and mem_loaded and cop_none_ok and cop_trip_ok

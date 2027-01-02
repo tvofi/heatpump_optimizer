@@ -114,7 +114,6 @@ from .const import (
     MIXING_VALVE_WRITE_EPSILON,
     MODE_AUTO,
     MODE_COMFORT,
-    ECONOMY_MIN_TEMP_WIDENING,
     MODE_ECONOMY,
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
     OPERATION_MODES,
@@ -145,7 +144,6 @@ from .const import (
     SNAPSHOT_STORE_VERSION,
     MANUAL_PLAN_STORE_VERSION,
     MANUAL_PLAN_WINDOW_HOURS,
-    OPEN_WINDOW_RELAX_C,
     COP_BASELINE_MIN_SAMPLES,
     COP_HEALTH_THRESHOLD,
     SNOW_CM_PER_MM_WATER,
@@ -3993,7 +3991,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if banded:
             config_bands, dhw_bands = away_mode.solve_bands(
                 ctx._opt_config, ctx._thermal_params, self._away_state,
-                self._floor_widening(),
+                away_mode.floor_widening(self._mode == MODE_ECONOMY, self._learned, ctx._config),
             )
         config = replace(
             copy.deepcopy(ctx._opt_config),
@@ -4028,15 +4026,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             or self._outage_dhw_hold(now, params.dhw_min_temp),
         )
         return config, params, state
-
-    def _floor_widening(self) -> tuple[float, ...]:
-        """Economy's wider band, then #26's (gated) open-window relax: while
-        a window is detected open, holding the comfort floor heats the street."""
-        relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
-        return tuple(by for on, by in (
-            (self._mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
-            (relax, OPEN_WINDOW_RELAX_C),
-        ) if on)
 
     def _solve_record(self, solve_now: datetime, horizon: Any) -> solve_record.SolveRecord:
         """Everything one scheduled solve plans with, built on the loop.
@@ -5667,7 +5656,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **rooms.zones_published(ctx._thermal_params, ctx._current_state, away_mode.held_at(ctx._opt_config, ctx._thermal_params, self._away_state, self._floor_widening(), away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()), dt_util.now()), dt_util.now(), self._learned.group_readings, room_record.report_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **rooms.zones_published(ctx._thermal_params, ctx._current_state, away_mode.held_at(ctx._opt_config, ctx._thermal_params, self._away_state, away_mode.floor_widening(self._mode == MODE_ECONOMY, self._learned, ctx._config), away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()), dt_util.now()), dt_util.now(), self._learned.group_readings, room_record.report_of(self)), **_fold_away(self._away_state, ctx._opt_config),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),

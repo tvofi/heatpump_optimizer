@@ -1169,10 +1169,13 @@ class ZoneView(TypedDict):
     measured: bool
     #: Minutes since that thermometer reported; None where the temperature is the model's.
     age_minutes: float | None
+    #: The reading's own word for why the group's thermometer does not read; None where it reads or there is none.
+    problem: str | None
     heated: bool
-    #: The comfort target and floor the plan holds the group to now, degC.
+    #: The comfort target, floor and ceiling the plan holds the group to now, degC.
     target_c: float
     min_c: float
+    max_c: float
     emitter_kind: str
     verdict: str | None
     call_share: float | None
