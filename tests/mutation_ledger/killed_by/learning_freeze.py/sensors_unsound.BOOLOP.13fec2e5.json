@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:sensors_unsound BOOLOP 13fec2e5",
+  "killed_by": "tests/features_model.py",
+  "old": "    if facts.signals is not None and facts.signals != REASON_COOLING:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if facts.signals is not None or facts.signals != REASON_COOLING:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/learning_freeze.py:stood_of RETURN_DEL 5fce82a3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return _STOOD.get(coord) or _STOOD.setdefault(coord, Stood())",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
+}
