@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND c74b3574",
+  "old": "    warmest, blends = np.maximum.reduce(beside, axis=None), np.maximum.reduce(over, axis=None) > 0.0",
+  "reason": "Equivalent (CMP_BOUND). `blends` is then also true where the warmest tank stands exactly on the curve. Region 2 (`over > 0`) still holds in no row, so its `np.where` changes none, and the shortcut that is not taken gives what the full expression gives: `usable` is 0 and the draw is `hotter`.",
+  "verdict": "equivalent"
+}

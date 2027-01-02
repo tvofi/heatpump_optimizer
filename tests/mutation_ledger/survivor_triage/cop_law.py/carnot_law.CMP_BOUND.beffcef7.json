@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:carnot_law CMP_BOUND beffcef7",
+  "old": "    t_out = (low if t_out_c < low else rating_c if t_out_c > rating_c else t_out_c) + 273.15",
+  "reason": "Equivalent (CMP_BOUND), both sites of the line, as for the function it was part of (`carnot_ratio`). A clamp selects one of its operands: `<=` differs from `<` only at `t_out_c == low`, `>=` from `>` only at `t_out_c == rating_c`, and there both operands are the same float.",
+  "verdict": "equivalent"
+}

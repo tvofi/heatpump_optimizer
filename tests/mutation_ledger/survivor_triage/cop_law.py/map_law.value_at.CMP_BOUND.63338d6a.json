@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:map_law.value_at CMP_BOUND 63338d6a",
+  "old": "        above = s > ys[-1]",
+  "reason": "Equivalent (CMP_BOUND), as for `map_cop` before. `>=` differs only for a supply equal to the top row, where the ideal ratio divides one expression by itself: exactly 1.0, and `value * 1.0` is `value` bitwise.",
+  "verdict": "equivalent"
+}
