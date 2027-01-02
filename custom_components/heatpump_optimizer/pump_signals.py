@@ -668,12 +668,16 @@ def _mode_of(state: Any) -> ModeCapability | None:
     return pump_mode.capability(raw, strict=valid is not pump_mode.is_known) if valid(raw) else None
 
 
-def _duty_of(key: str, state: Any, at: datetime) -> tuple[str | None, datetime]:
-    """The duty ``state`` names, and since when: by the duty role's word, or the mode's key."""
-    since = getattr(state, "last_changed", None) or at
+def _stood_since(state: Any) -> datetime | None:
+    """Since when ``state`` stands, or stood, or ``None`` where it does not say."""
+    return getattr(state, "last_changed", None)
+
+
+def _duty_of(key: str, state: Any) -> str | None:
+    """The duty ``state`` names: by the duty role's word, or the mode's key."""
     if key == CONF_HEAT_PUMP_DUTY_ENTITY:
-        return observed_duty_of(None, False, pump_mode.served_duty(getattr(state, "state", None))), since
-    return None if (mode := _mode_of(state)) is None else observed_duty_of(mode.key, True), since
+        return observed_duty_of(None, False, pump_mode.served_duty(getattr(state, "state", None)))
+    return None if (mode := _mode_of(state)) is None else observed_duty_of(mode.key, True)
 
 
 def _left(key: str, entity: str, data: Any, detecting: Any) -> str | None:
@@ -733,9 +737,9 @@ def watch_plant(
         data, at = event.data, now()
         for key, entity in (slot for slot in slots if slot[1] == data.get("entity_id")):
             if key == names_duty:
-                duty(at, *_duty_of(key, data.get("new_state"), at))
+                duty(at, _duty_of(key, new := data.get("new_state")), _stood_since(new) or at)
             if (why := _left(key, entity, data, detecting)) is not None:
-                stood.saw(why, getattr(data.get("old_state"), "last_changed", None), at)
+                stood.saw(why, _stood_since(data.get("old_state")), at)
             if key == CONF_HEAT_PUMP_DEFROST_ENTITY:
                 defrost(at, _flag_of(entity, data.get("new_state")))
 
