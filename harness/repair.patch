@@ -1,0 +1,44 @@
+diff --git a/custom_components/heatpump_optimizer/arbiter_record.py b/custom_components/heatpump_optimizer/arbiter_record.py
+index 8612e4b4fe..d8fe17ccfa 100644
+--- a/custom_components/heatpump_optimizer/arbiter_record.py
++++ b/custom_components/heatpump_optimizer/arbiter_record.py
+@@ -257,7 +257,7 @@ class ArbiterState:
+     @property
+     def supply_owed(self) -> bool:
+         """Whether the last supply write is still to arrive."""
+-        return self.supply_told.asked is not None
++        return self.supply_told.asked is not None and not self.supply_told.under_way
+ 
+     def end_hold(self, now: datetime | None = None) -> None:
+         """No supply write is held any more, landed or dead: one that was, was held until ``now``."""
+diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+index a83af329f7..339bf24eac 100644
+--- a/custom_components/heatpump_optimizer/off_restore.py
++++ b/custom_components/heatpump_optimizer/off_restore.py
+@@ -695,7 +695,12 @@ async def tell_switch(
+     where it is owed until the switch shows it or a person sets another value (:meth:`.Standing.saw`)."""
+     told.sending(float(on))
+     watch_switch(hass, entry, entity_id, lambda: told)
+-    if await write is not Sent.OWED:
++    told.under_way += 1
++    try:
++        sent = await write
++    finally:
++        told.under_way -= 1
++    if sent is not Sent.OWED or switch_reads(hass, entity_id) is on:
+         told.asked = None
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/write_record.py b/custom_components/heatpump_optimizer/write_record.py
+index bbefb64e83..be7657d686 100644
+--- a/custom_components/heatpump_optimizer/write_record.py
++++ b/custom_components/heatpump_optimizer/write_record.py
+@@ -84,6 +84,8 @@ class Standing:
+     theirs: bool = False
+     #: A command under way or owed: its value, what the entity read ahead of it, and ``by_hand``.
+     asked: tuple[float, float | None, bool] | None = None
++    #: The calls for :attr:`asked` that have not returned yet: none of them is owed.
++    under_way: int = 0
+     #: The stamps of the writes of a standing value again in the last 24 h.
+     resent: deque[float] = field(default_factory=deque)
+ 
