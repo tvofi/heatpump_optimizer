@@ -74,3 +74,4 @@
 1798895622 HB waits for done-plant
 1798895894 HB waits for done-plant
 1798896146 CKPT own plant done; null control, plan suite and three mutants running snapshot 684a19b409c9
+1798896151 HB waits for done-null
