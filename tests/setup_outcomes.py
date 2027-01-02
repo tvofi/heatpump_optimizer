@@ -3571,6 +3571,10 @@ def run_self_test() -> int:
         f"kwh={pt_base['kwh']}->{pt_day['kwh']} max={pt_base['max_tot']}->{pt_day['max_tot']}",
     )
 
+    tiles = _run_coordinator_cycles({**pt_twin, C.CONF_PRICE_TILES_ENABLED: True}, "winter_cold", "winter_typical", n_cycles=2, do_letgo=False, track_reads=False)
+    arm("a house whose cycle ends on a what-if solve is judged by the plan it published", len(tiles["solve_s"]) > 2 and not tiles["plan_faults"],
+        f"{len(tiles['solve_s'])} solves, {tiles['plan_faults']}")
+
     cool = check_cooling_all()
     arm("cooling 8/8 spellings hold+resume and return_heating", cool["ok"], json.dumps(cool))
 
