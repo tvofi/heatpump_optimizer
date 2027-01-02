@@ -254,6 +254,7 @@ class Judge:
         self._mode: str | None = None
         #: Since when the pump serves hot water only, and whether such a stretch ended on its documented longest.
         self._alone: datetime | None = None
+        self._forecast: float | None = None
         self._lapsed = False
         self._guarded = self._begins = False
         self._valve_plan: list[float] = []
@@ -286,6 +287,7 @@ class Judge:
             "duties": frozenset(d for d, kw in ((SPACE, space), (DHW, dhw)) if kw > DRAWS_KW and runs[k]),
             "space": space, "dhw": dhw, "kw": space + dhw, "on": bool(runs[k]), "next_on": bool(runs[k + 1]) if k + 1 < len(runs) else True,
             "shorter_leg": minutes * min(space, dhw) / (space + dhw) if space + dhw > 0 else 0.0,
+            "outdoor": _number(plan["outdoor"][k]),
             "room": float(plan["setpoint"][k]), "displace": float(plan["displace"][k]),
             "cycle": plan["dhw_reason"][k] == "legionella",
         }
@@ -297,11 +299,9 @@ class Judge:
         return (entity, state) if state is not None and entity.split(".", 1)[0] in COMMANDED else None
 
     def _cold(self) -> float | None:
-        """The outdoor temperature: the sensor's, or where there is none the weather's."""
-        if (reads := self._sensor(C.CONF_OUTDOOR_TEMP_ENTITY)) is not None:
-            return reads
-        weather = self.devices.get(str(self.config.get(C.CONF_WEATHER_ENTITY)))
-        return None if weather is None else _number(weather.attributes.get("temperature"))
+        """The outdoor temperature: the sensor's, or where there is none the plan's forecast for this step."""
+        reads = self._sensor(C.CONF_OUTDOOR_TEMP_ENTITY)
+        return self._forecast if reads is None else reads
 
     def _frost(self) -> bool:
         """Whether the cold outdoors, or no reading of it, keeps the pump on and heating through an idle step."""
@@ -345,7 +345,7 @@ class Judge:
         now, self.drawn = dt_util.now(), (0.0, 0.0)
         if (step := self._step(now)) is None:
             return
-        self._begins = step["begins"]
+        self._begins, self._forecast = step["begins"], step["outdoor"]
         runs, tank, rooms = self._switch(now, step), DHW in step["duties"], SPACE in step["duties"]
         if self.control:
             serving = self._select(now, step)
