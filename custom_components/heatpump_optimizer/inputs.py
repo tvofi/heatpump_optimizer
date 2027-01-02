@@ -1611,7 +1611,8 @@ def read_groups(
     Its own thermometer. Without one, the indoor thermometer ``indoor_c`` stands for the first group while it reads.
     Otherwise it is the mean of its own rooms among ``rooms``, the thermostats the page was given:
     of those that read, by the list's quorum, for the plan. A learner takes it only while all of them read
-    (:func:`.rooms.whole_c`).
+    (:func:`.rooms.whole_c`), and never for the first group: its thermometer's return would
+    teach the step between two sensors as heat.
     """
     def of(i: int, group: ZoneGroupSpec) -> tuple[float | None, bool]:
         if group.sensor_entity:
@@ -1620,7 +1621,7 @@ def read_groups(
         if not i and indoor_c is not None:
             return indoor_c, True
         listed = [room for room in rooms if room.entity_id in group.rooms]
-        return measured_c(listed, False), whole_c(listed, False) is not None
+        return measured_c(listed, False), i > 0 and whole_c(listed, False) is not None
 
     return [of(i, group) for i, group in enumerate(groups)]
 

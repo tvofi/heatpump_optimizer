@@ -24,6 +24,7 @@ from .const import (
     CONF_HYBRID_SOURCE_ENABLED,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_MODE,
+    CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_PRICE_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES,
@@ -34,6 +35,13 @@ from .const import (
 )
 from .entry_config import EntryConfig, declared_modulation, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
+
+
+
+def _fire_watched(c: EntryConfig) -> bool:
+    """Whether the detector of an outside fire runs: its own switch, in a house with a furnace."""
+    return wood_furnace_on(c) and c.external_heat_detection_enabled
+
 
 #: When a failing reading of an optional slot is a fault of the house: while something stands on it. A slot
 #: absent here always counts. The reading itself is delivered whatever this says, so a wrong row can hide a
@@ -48,12 +56,14 @@ SLOT_IN_USE: Final[Mapping[str, Callable[[EntryConfig], bool]]] = {
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: lambda c: bool(c.get(CONF_HYBRID_SOURCE_ENABLED)),
     CONF_DHW_INLET_ENTITY: dhw_enabled_from_config,
     # The tank's own rise is evidence of a fire, hot water planned or not.
-    CONF_DHW_TEMP_ENTITY: lambda c: dhw_enabled_from_config(c) or c.external_heat_detection_enabled,
-    CONF_EXTERNAL_HEAT_ENTITY: lambda c: c.external_heat_detection_enabled,
-    CONF_WOOD_TANK_TOP_ENTITY: lambda c: wood_furnace_on(c) or c.external_heat_detection_enabled,
-    CONF_WOOD_TANK_BOTTOM_ENTITY: lambda c: wood_furnace_on(c) or c.external_heat_detection_enabled,
+    CONF_DHW_TEMP_ENTITY: lambda c: dhw_enabled_from_config(c) or _fire_watched(c),
+    CONF_EXTERNAL_HEAT_ENTITY: _fire_watched,
+    CONF_WOOD_TANK_TOP_ENTITY: wood_furnace_on,
+    CONF_WOOD_TANK_BOTTOM_ENTITY: wood_furnace_on,
+    # The tank is modelled for two floors, for zone groups and behind a valve, and loses its heat to this room.
     CONF_BUFFER_ROOM_TEMP_ENTITY: lambda c: bool(c.buffer_tank_temp_entity) or mixing_valve.buffer_modelled(
-        two_zone_from_config(c), c.get(CONF_MIXING_VALVE_MODE)),
+        two_zone_from_config(c) or bool(c.zone_groups), c.get(CONF_MIXING_VALVE_MODE)),
+    CONF_MIXING_VALVE_TARGET_ENTITY: lambda c: mixing_valve.is_throttling(c.get(CONF_MIXING_VALVE_MODE)),
     CONF_LOWER_FLOOR_TEMP_ENTITY: two_zone_from_config,
     # The number is the one a modulating pump is driven on; what the pump reports has a slot of its own.
     CONF_COMPRESSOR_FREQ_ENTITY: lambda c: declared_modulation(c) is not False,

@@ -7364,7 +7364,10 @@ from heatpump_optimizer import zone_learning as _sr_zl  # noqa: E402
 from heatpump_optimizer.zone_groups import ZoneGroupSpec as _SrGroup  # noqa: E402
 
 R.section("an optional slot's failure is a problem while something stands on it, and its reading is delivered either way")
-_SR_FIRE, _SR_HYBRID = {"external_heat_detection_enabled": True}, {"hybrid_source_enabled": True}
+#: The page leaves the detection's own box ticked when the furnace is unticked.
+_SR_COLD = {"wood_furnace_enabled": False, "external_heat_detection_enabled": True}
+_SR_FIRE, _SR_HYBRID = {"wood_furnace_enabled": True, "external_heat_detection_enabled": True}, {"hybrid_source_enabled": True}
+_SR_TWO_GROUPS = [dataclasses.asdict(_SrGroup(k, k.upper())) for k in "ab"]
 #: (slot, settings under which something stands on it, each alone, settings under which nothing does)
 _SR_ROWS = (
     (_in_const.CONF_PRICE_ENTITY, ({"price_source": "entity"},), {"price_source": "tibber"}),
@@ -7375,12 +7378,14 @@ _SR_ROWS = (
     (_in_const.CONF_HYBRID_SOURCE_COST_ENTITY, (_SR_HYBRID,), {"hybrid_source_enabled": False}),
     (_in_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, (_SR_HYBRID,), {"hybrid_source_enabled": False}),
     (_in_const.CONF_DHW_INLET_ENTITY, ({"dhw_enabled": True}, {"dhw_tank_volume": 200}), {"dhw_enabled": False}),
-    (_in_const.CONF_DHW_TEMP_ENTITY, ({"dhw_enabled": True}, {}, {"dhw_enabled": False, **_SR_FIRE}), {"dhw_enabled": False}),
-    (_in_const.CONF_EXTERNAL_HEAT_ENTITY, (_SR_FIRE,), {}),
-    (_in_const.CONF_WOOD_TANK_TOP_ENTITY, ({"wood_furnace_enabled": True}, {"wood_furnace_enabled": False, **_SR_FIRE}), {"wood_furnace_enabled": False}),
-    (_in_const.CONF_WOOD_TANK_BOTTOM_ENTITY, ({"wood_furnace_enabled": True}, {"wood_furnace_enabled": False, **_SR_FIRE}), {"wood_furnace_enabled": False}),
+    (_in_const.CONF_DHW_TEMP_ENTITY, ({"dhw_enabled": True}, {}, {"dhw_enabled": False, **_SR_FIRE}), {"dhw_enabled": False, **_SR_COLD}),
+    (_in_const.CONF_EXTERNAL_HEAT_ENTITY, (_SR_FIRE,), _SR_COLD),
+    (_in_const.CONF_MIXING_VALVE_TARGET_ENTITY, tuple({"mixing_valve_mode": m} for m in ("manual", "smart_read", "smart_write")), {"mixing_valve_mode": "none"}),
+    (_in_const.CONF_WOOD_TANK_TOP_ENTITY, ({"wood_furnace_enabled": True},), _SR_COLD),
+    (_in_const.CONF_WOOD_TANK_BOTTOM_ENTITY, ({"wood_furnace_enabled": True},), _SR_COLD),
     (_in_const.CONF_BUFFER_ROOM_TEMP_ENTITY, (
-        {"buffer_tank_temp_entity": "sensor.b"}, {"mixing_valve_mode": "manual"}, {"two_zone_mode": "on"}), {}),
+        {"buffer_tank_temp_entity": "sensor.b"}, {"mixing_valve_mode": "manual"}, {"two_zone_mode": "on"},
+        {"two_zone_mode": "off", "zone_groups": _SR_TWO_GROUPS}), {}),
     (_in_const.CONF_LOWER_FLOOR_TEMP_ENTITY, ({"two_zone_mode": "on"}, {"upper_floor_area_ratio": 0.5}), {"two_zone_mode": "off"}),
     (_in_const.CONF_COMPRESSOR_FREQ_ENTITY, ({}, {"compressor_modulation": "modulating"}), {"compressor_modulation": "on_off"}),
 )
@@ -7414,7 +7419,7 @@ _SR_ALWAYS = {
     "heat_pump_online_entity", "heat_pump_fault_entity", "flow_meter_entity", "heat_pump_supply_temp_entity",
     "heat_pump_return_temp_entity", _in_const.CONF_THERMAL_POWER_ENTITY, "heat_pump_duty_entity", "house_flow_meter_entity",
     "house_supply_temp_entity", "house_return_temp_entity", _in_const.CONF_SPACE_PUMP_ENTITY, "buffer_tank_temp_entity",
-    "mixing_valve_target_entity", "mixing_valve_write_entity", "vvc_pump_entity", "valve_outlet_temp_entity", _in_const.CONF_COP_ENTITY,
+    "mixing_valve_write_entity", "vvc_pump_entity", "valve_outlet_temp_entity", _in_const.CONF_COP_ENTITY,
     _in_const.CONF_HEAT_ENERGY_ENTITY, "compressor_freq_sensor", "heat_pump_backup_heater_entity", "heat_pump_capacity_limited_entity",
     "heat_pump_dhw_booster_entity", "dhw_disinfection_switch_entity", "indoor_humidity_entity",
     *(key for key, _slot, _role in _sr_rs.ENTITY_ROLES),
@@ -7660,12 +7665,12 @@ def _sr_zones(indoor, rooms):
 
 _sr_all = [_sr_zones(21.0, _SR_LIST), _sr_zones(None, _SR_LIST), _sr_zones(21.0, ())]
 R.check("a zone is read by its own sensor, the first by the house's, and any other by the mean of its rooms (D17-s1-03)",
-        _sr_all == [[(21.0, True), (21.0, True), (None, False), (18.0, True)], [(19.0, True), (21.0, True), (None, False), (18.0, True)],
+        _sr_all == [[(21.0, True), (21.0, True), (None, False), (18.0, True)], [(19.0, False), (21.0, True), (None, False), (18.0, True)],
                     [(21.0, True), (None, False), (None, False), (18.0, True)]], str(_sr_all))
 _sr_part = [_sr_zones(21.0, tuple(replace(r, problem="stale" if r.entity_id in dead else None) for r in _SR_LIST))
             for dead in (("climate.c",), ("climate.b", "climate.c"), ("climate.a",))]
 R.check("with one of a zone's two rooms dead the plan starts from the other and no learner takes it; with both dead nothing stands for it; "
-        "the first zone stays the house sensor's",
+        "the first zone stays the house sensor's, and read by its rooms is the plan's alone",
         [z[:2] for z in _sr_part] == [[(21.0, True), (20.0, False)], [(21.0, True), (None, False)], [(21.0, True), (21.0, True)]], str(_sr_part))
 _sr_zp = replace(_BrTP.from_config({}), zone_groups=_SR_ZONES)
 _sr_gw, _sr_zs = _sr_zl.GroupWatch(), _sr_State(zone_temperatures=(18.0, 18.0, 18.0, 18.0))
