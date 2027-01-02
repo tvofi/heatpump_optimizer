@@ -764,9 +764,8 @@ R.check(
 )
 
 # A backward clock step (NTP step, or the fold itself seen from the far
-# side) puts ``now`` before the latch: staleness must clamp at 0, never
-# publish a negative age. The plan-age seam already clamps; this is the
-# weather seam's own arm.
+# side) puts ``now`` before the latch: how long the feed has failed is then
+# unknown, neither 0 nor negative.
 _JMP = datetime(2026, 10, 24, 12, 0, tzinfo=timezone.utc)
 _jc = _age_coord()
 try:
@@ -779,8 +778,8 @@ try:
 finally:
     dt_util.freeze(None)
 R.check(
-    "a backward clock step publishes 0 h staleness, not a negative age",
-    _jw == 0.0,
+    "a backward clock step makes the staleness unknown, neither 0 h nor a negative age",
+    _jw is None,
     f"weather_stale_hours={_jw}",
 )
 R.check(

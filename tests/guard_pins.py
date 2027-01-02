@@ -45,7 +45,7 @@ from heatpump_optimizer.price_model import PriceShapeModel
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
 from heatpump_optimizer import arbiter_record, topology
 from heatpump_optimizer import grid_fee as grid_fee_mod
-from heatpump_optimizer import event_watch, price_feed as price_feed_mod, price_model as price_model_mod, weather_feed as weather_feed_mod
+from heatpump_optimizer import const as const_mod, event_watch, tibber as tibber_mod, price_feed as price_feed_mod, price_model as price_model_mod, weather_feed as weather_feed_mod
 from heatpump_optimizer import log_latch as log_latch_mod
 from heatpump_optimizer import tariff as tariff_mod
 from heatpump_optimizer import sysid as sysid_mod
@@ -1676,7 +1676,7 @@ class _MoneySession:
 
 
 def _money_pull(status):
-    cfg = {price_model_mod.CONF_TIBBER_TOKEN: "tok"}
+    cfg = {const_mod.CONF_TIBBER_TOKEN: "tok"}
     return asyncio.run(price_feed_mod.pull_prices(_MoneySession(status), cfg))
 
 
@@ -1822,7 +1822,7 @@ def _mts_pin_price_bound():
     def kept(total):
         row = {"startsAt": "2026-03-02T06:00:00+01:00", "total": total}
         payload = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [row]}}}]}}}
-        tibber = price_model_mod.prices_from_tibber_payload(payload, "SEK")
+        tibber = tibber_mod.prices_from_tibber_payload(payload, "SEK")
         entity = price_model_mod.prices_from_entity_attributes(
             {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": row["startsAt"], "value": total}]})
         shape = (isinstance(tibber, list), isinstance(entity, list))
@@ -6649,7 +6649,7 @@ def _inp_pin_b871ff04():
 
 def _inp_pin_813cb7ae():
     """D3-wave-813cb7aecbd78f98: an accumulator exactly at SNOW_HEAVY_CM damps solar; 1.5 cm does not (null)."""
-    return (_inp_snow(coordinator_mod.SNOW_HEAVY_CM, 0.0, 0.0)[1] is True
+    return (_inp_snow(const_mod.SNOW_HEAVY_CM, 0.0, 0.0)[1] is True
             and _inp_snow(1.5, 0.0, 0.0)[1] is False)
 
 
@@ -6696,7 +6696,7 @@ def _inp_fetch(weather_entity, response=..., held=()):
         c.hass.services.async_register("weather", "get_forecasts", handler)
     c._weather.rows = list(held)
     warns = []
-    with mock.patch.object(coordinator_mod._LOGGER, "warning",
+    with mock.patch.object(weather_feed_mod._LOGGER, "warning",
                            lambda *a, **k: warns.append(a[1] if len(a) > 1 else a[0])):
         asyncio.run(c._fetch_weather_forecast())
     return len(c.hass.services.calls), len(c._weather.rows), warns
@@ -6709,11 +6709,11 @@ def _inp_pin_d05457b7():
 
 
 def _inp_pin_d943cc9f():
-    """D3-wave-d943cc9f7670a834: a reply for another entity is no data, so no forecast is fabricated;
-    a raising fetch with nothing held fabricates 48 rows (null)."""
+    """D3-wave-d943cc9f7670a834: a reply for another entity is no data and says so; like a raising fetch (null)
+    it leaves the plan on the entity's own temperature where nothing is held (D1-s2-01)."""
     other = {"weather.other": {"forecast": [{"temperature": 1.0}]}}
-    return (_inp_fetch("weather.home", other) == (1, 0, ["No forecast data returned for weather.home"])
-            and _inp_fetch("weather.home", None)[:2] == (1, 0)
+    return (_inp_fetch("weather.home", other) == (1, 48, ["No forecast data returned for weather.home"])
+            and _inp_fetch("weather.home", None)[:2] == (1, 48)
             and _inp_fetch("weather.home", {"weather.home": None})[1] == 48)
 
 

@@ -77,11 +77,16 @@ def _field(node: Any, key: str) -> Any:
     return node.get(key) if isinstance(node, Mapping) else None
 
 
+def _error_code(error: Any) -> Any:
+    """The code a GraphQL error carries, if any."""
+    return _field(_field(error, "extensions"), "code")
+
+
 def reply_failure(status: int, body: Any) -> PriceFailure | None:
     """What is wrong with a reply, or ``None``: the one reading setup and the cycle share."""
     errors = _field(body, "errors")
     refused = status in (200, 400) and isinstance(errors, list) and any(
-        _field(_field(error, "extensions"), "code") == "UNAUTHENTICATED" for error in errors
+        _error_code(error) == "UNAUTHENTICATED" for error in errors
     )
     if refused or status in (401, 403):
         return PriceFailure(f"Tibber refused the token (HTTP {status}); reauthentication started", AUTH, status)
@@ -112,7 +117,10 @@ async def check_token(session: Any, token: str, account: str | None = None) -> s
     """
     status, body = await _post(session, token, TOKEN_QUERY, 10)
     failure = reply_failure(status, body)
-    if failure is not None and failure.kind == AUTH:
+    errors = _field(body, "errors")
+    # An error without a code, to a query that asks for nothing but the user, is about the token too.
+    uncoded = status == 200 and isinstance(errors, list) and bool(errors) and not any(_error_code(e) for e in errors)
+    if uncoded or (failure is not None and failure.kind == AUTH):
         return "invalid_auth"
     if failure is not None or not isinstance(_field(_field(body, "data"), "viewer"), Mapping):
         _LOGGER.debug("Tibber token check answered HTTP %s without a verdict", status)

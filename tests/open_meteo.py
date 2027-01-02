@@ -913,8 +913,8 @@ async def _raising_fetch():
 
 
 check(
-    "the fence hands back the empty series, not None, for a raising fetch",
-    run(om.OpenMeteoSolar._fenced(_raising_fetch())) is om._EMPTY,
+    "the fence hands back None, a failed source, for a raising fetch",
+    run(om.OpenMeteoSolar._fenced(_raising_fetch())) is None,
 )
 check(
     "a parse that raises is fenced into a counted failure, not an exception",

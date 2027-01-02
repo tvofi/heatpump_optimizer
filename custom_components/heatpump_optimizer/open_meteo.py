@@ -58,7 +58,6 @@ from .const import (
     finite_float,
 )
 from .drift import stored_instant, utc_instant, utc_step_starts
-from .log_latch import log_held
 from .replay_doc import MAX_COORDINATE_DECIMALS
 
 _LOGGER = logging.getLogger(__name__)
@@ -263,6 +262,8 @@ class OpenMeteoSolar:
         self._last_success: datetime | None = None
         self._last_attempt: datetime | None = None
         self._failures = 0
+        #: The sources that fail while the other answers, each said once.
+        self._silent: set[str] = set()
 
     # ---- state ----------------------------------------------------------
 
@@ -351,10 +352,8 @@ class OpenMeteoSolar:
             # Each source latches its own outage, so the one that answers does
             # not hide the one that fails (D1-s3-79). One that answers without
             # data has not failed: the satellites do not see every house.
-            log_held(self, "open_meteo_forecast", forecast is None,
-                     "Could not fetch the solar forecast from Open-Meteo; continuing with the last one")
-            log_held(self, "open_meteo_satellite", observed is None,
-                     "Could not fetch the satellite irradiance from Open-Meteo; continuing with the solar forecast")
+            self._note_source("solar forecast", forecast is None)
+            self._note_source("satellite irradiance", observed is None)
             self._last_success = now
             if self._failures:
                 _LOGGER.info(
@@ -381,6 +380,15 @@ class OpenMeteoSolar:
                 )
 
         return self.available
+
+    def _note_source(self, source: str, failed: bool) -> None:
+        """Log that one source went silent, or came back: once each, not once a cycle."""
+        if failed and source not in self._silent:
+            self._silent.add(source)
+            _LOGGER.warning("Could not fetch the %s from Open-Meteo; continuing without a new one", source)
+        elif not failed and source in self._silent:
+            self._silent.discard(source)
+            _LOGGER.info("Open-Meteo's %s is back", source)
 
     @staticmethod
     async def _fenced(fetch: Awaitable[IrradianceSeries | None]) -> IrradianceSeries | None:
