@@ -510,8 +510,8 @@ def base_mode(coord: Any) -> str | None:
 
 
 async def carry_out(coord: Any, action: Callable[[], CurrentAction], actuate: Callable[[], Awaitable[Any]]) -> None:
-    """Comfort and Boost in a cycle whose reads failed, as where no price covers now: neither asks a price, so the
-    mode's ``action`` is adopted and written as in any cycle, and a timed pause in it ends on time (#5817)."""
+    """Comfort and Boost in a cycle whose reads failed, as where no price covers now. Neither asks a price, so the
+    mode's ``action`` is adopted and written as in any cycle. A timed pause in it ends on time (#5817)."""
     if coord.mode in (MODE_COMFORT, MODE_BOOST):
         adopt_plan(coord, action())
         await actuate()
