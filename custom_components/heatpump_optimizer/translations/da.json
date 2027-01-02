@@ -760,6 +760,9 @@
     "setting_tank_read_as_loop": {
       "message": "Dette er også buffertankens sensor. Kredsens vand er ikke tankens i det system, du har beskrevet, og planen ville tage tankens temperatur for gulvets. Vælg sensoren på kredsens returrør, eller lad feltet stå tomt."
     },
+    "setting_valve_control_needs_entity": {
+      "message": "Blandeventilen er sat til Styres af optimeringen, som skriver til denne enhed. Vælg en anden enhed, eller sæt først ventilen til Indstilles manuelt i indstillingerne."
+    },
     "setting_disinfection_control_needs_entity": {
       "message": "Desinfektionen af det varme vand er sat til at styre, og den slår denne entitet til og fra. Sæt den tilbage til observer under Indstillinger først, eller vælg en anden kontakt."
     }
@@ -2217,6 +2220,7 @@
       "silent_mode_window_too_short": "Et tidsrum for lydsvag tilstand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
       "silent_mode_fraction_uncapped": "En bevaret tidsplan for lydsvag tilstand kræver, at effekten bevaret i lydsvag tilstand er under 1,0: ved 1,0 begrænser tidsplanen intet. Sænk den, eller ryd tidsplanen.",
       "silent_mode_under_floor": "På en on/off-kompressor må loftet for stille tilstand-skemaet (effekten i stille tilstand gange den maksimale effekt) ikke ligge under minimumseffekten: pumpen kan ikke køre under sin minimumseffekt, så den planlægges slukket i hele vinduet. Hæv effekten i stille tilstand, sænk minimumseffekten, eller ryd skemaet.",
+      "valve_control_needs_entity": "Styres af optimeringen skriver målet til ventilens egen styring og kræver derfor enheden. Vælg den her, eller sæt ventilen til Indstilles manuelt.",
       "disinfection_control_needs_entity": "Styr tænder og slukker pumpens desinfektionskontakt, så den kræver en. Vælg kontakten ovenfor, eller sæt tilstanden tilbage til observer.",
       "dhw_min_too_close": "Et minimum for varmt vand så tæt på setpunktet efterlader ikke tanken noget arbejdsbånd; hold det mindst 5 °C under setpunktet.",
       "invalid_grid_fee_rules": "Disse gebyrregler kunne ikke læses. Én regel pr. linje, som \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -3061,6 +3065,10 @@
           "combi_store_invalid": "Vælg en af de tre tanktyper."
         }
       }
+    },
+    "setting_valve_control_needs_entity": {
+      "title": "Blandeventilen har ingen enhed at styre",
+      "description": "Blandeventilen er sat til at styres af optimeringen, men den enhed, der skrives til, er ikke valgt. Ventilen bliver aldrig indstillet. Vælg enheden under Varmesystem og varmelager i indstillingerne, eller sæt ventilen til Indstilles manuelt. Meddelelsen forsvinder, når det er gemt."
     },
     "setting_grid_fee_needs_entity": {
       "title": "Transportgebyret har ingen sensor at læse",

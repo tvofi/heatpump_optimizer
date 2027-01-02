@@ -760,6 +760,9 @@
     "setting_tank_read_as_loop": {
       "message": "This is the buffer tank's sensor too. The loop's water is not the tank's in the system you described, and the plan would take the tank's temperature for the floor's. Choose the sensor on the loop's return pipe, or leave the field empty."
     },
+    "setting_valve_control_needs_entity": {
+      "message": "The mixing valve is set to Commanded by the optimizer, which writes to this entity. Choose another entity, or set the valve to Set by hand in the options first."
+    },
     "setting_disinfection_control_needs_entity": {
       "message": "Hot water disinfection is set to control, which switches this entity. Set it back to observe in the options first, or choose another switch."
     }
@@ -2217,6 +2220,7 @@
       "silent_mode_window_too_short": "A silent mode time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame can fall between two steps and never take effect.",
       "silent_mode_fraction_uncapped": "A kept silent mode schedule needs the power kept in silent mode below 1.0: at 1.0 the schedule caps nothing. Lower it, or clear the schedule.",
       "silent_mode_under_floor": "On an on/off compressor, the silent mode schedule's ceiling (the power kept in silent mode times the maximum power) must not be under the minimum power: the pump cannot run under its minimum, so it would be planned off for the whole window. Raise the power kept in silent mode, lower the minimum power, or clear the schedule.",
+      "valve_control_needs_entity": "Commanded by the optimizer writes the target to the valve's own controller, so it needs the entity. Choose it here, or set the valve to Set by hand.",
       "disinfection_control_needs_entity": "Control turns the pump's disinfection switch on and off, so it needs one. Pick the switch above, or set the mode back to observe.",
       "dhw_min_too_close": "A hot water minimum this close to the setpoint leaves the tank no working band; keep it at least 5 °C below the setpoint.",
       "invalid_grid_fee_rules": "Those fee rules could not be read. One rule per line, like \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -3061,6 +3065,10 @@
           "combi_store_invalid": "Choose one of the three tank types."
         }
       }
+    },
+    "setting_valve_control_needs_entity": {
+      "title": "The mixing valve has no entity to command",
+      "description": "The mixing valve is set to be commanded by the optimizer, but the entity it writes to is not chosen. The valve is never set. Choose the entity under Heating system and heat storage in the options, or set the valve to Set by hand. This notice goes once that is saved."
     },
     "setting_grid_fee_needs_entity": {
       "title": "The transfer fee has no sensor to read",

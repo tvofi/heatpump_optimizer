@@ -1019,6 +1019,7 @@ Each clears itself once the cause is gone.
 - **A configured grid fee looks 100× too large** — almost always öre or cents entered where whole currency was meant. Correct it on **Transfer fees and contract**.
 - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
 - **The transfer fee has no sensor to read** — the fee is set to come from a sensor and none is chosen, so the plan leaves it out. Choose the sensor or another kind of fee on **Transfer fees and contract**.
+- **The mixing valve has no entity to command** — the valve is set to be commanded by the optimizer and the entity it writes to is not chosen, so it is never set. Choose it, or *Set by hand*, on **Heating system and heat storage**.
 - **The VAT multiplier cuts the electricity price** — the multiplier is under 0.5, so the plan reckons with less than half the price. 25 % VAT is entered as 1.25. Correct it on **Sensors and entities**.
 - **The downstairs temperature is modelled, not measured** — two-zone planning without a lower-floor thermometer. Assign the *Lower floor temperature sensor* to remove it.
 - **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.

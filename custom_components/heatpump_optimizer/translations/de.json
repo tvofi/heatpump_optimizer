@@ -760,6 +760,9 @@
     "setting_tank_read_as_loop": {
       "message": "Das ist auch der Sensor des Pufferspeichers. Das Wasser des Kreises ist in der beschriebenen Anlage nicht das des Speichers, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer."
     },
+    "setting_valve_control_needs_entity": {
+      "message": "Das Mischventil steht auf Vom Optimierer gesteuert und schreibt in diese Entität. Wähle eine andere Entität oder stelle das Ventil in den Optionen zuerst auf Von Hand eingestellt."
+    },
     "setting_disinfection_control_needs_entity": {
       "message": "Die Warmwasserdesinfektion steht auf Steuern und schaltet diese Entität. Stelle sie zuerst in den Optionen auf Beobachten zurück oder wähle einen anderen Schalter."
     }
@@ -2217,6 +2220,7 @@
       "silent_mode_window_too_short": "Ein Flüstermodus-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
       "silent_mode_fraction_uncapped": "Ein übernommener Flüstermodus-Zeitplan braucht eine im Flüstermodus beibehaltene Leistung unter 1.0: bei 1.0 begrenzt der Zeitplan nichts. Senken Sie sie oder leeren Sie den Zeitplan.",
       "silent_mode_under_floor": "Bei einem Ein/Aus-Verdichter darf die Obergrenze des Flüstermodus-Zeitplans (die im Flüstermodus beibehaltene Leistung mal die Maximalleistung) nicht unter der Mindestleistung liegen: Die Pumpe kann nicht unter ihrer Mindestleistung laufen und wird daher für das ganze Fenster als aus geplant. Erhöhen Sie die im Flüstermodus beibehaltene Leistung, senken Sie die Mindestleistung oder leeren Sie den Zeitplan.",
+      "valve_control_needs_entity": "Vom Optimierer gesteuert schreibt den Zielwert in den eigenen Regler des Ventils und braucht daher die Entität. Wähle sie hier oder stelle das Ventil auf Von Hand eingestellt.",
       "disinfection_control_needs_entity": "Steuern schaltet den Desinfektionsschalter der Pumpe ein und aus und braucht daher einen. Wähle oben den Schalter oder setze den Modus zurück auf Beobachten.",
       "dhw_min_too_close": "Ein Warmwasser-Minimum so nahe am Sollwert lässt dem Speicher kein Arbeitsband; halte mindestens 5 °C Abstand unter dem Sollwert.",
       "invalid_grid_fee_rules": "Diese Entgeltregeln konnten nicht gelesen werden. Eine Regel pro Zeile, etwa „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“.",
@@ -3061,6 +3065,10 @@
           "combi_store_invalid": "Wähle eine der drei Speicherarten."
         }
       }
+    },
+    "setting_valve_control_needs_entity": {
+      "title": "Das Mischventil hat keine Entität zum Steuern",
+      "description": "Das Mischventil soll vom Optimierer gesteuert werden, aber die Entität, in die er schreibt, ist nicht gewählt. Das Ventil wird nie gestellt. Wähle die Entität unter Heizsystem und Wärmespeicher in den Optionen oder stelle das Ventil auf Von Hand eingestellt. Dieser Hinweis verschwindet, sobald das gespeichert ist."
     },
     "setting_grid_fee_needs_entity": {
       "title": "Das Netzentgelt hat keinen Sensor zum Lesen",

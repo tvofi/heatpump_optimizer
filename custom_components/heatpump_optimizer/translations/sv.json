@@ -760,6 +760,9 @@
     "setting_tank_read_as_loop": {
       "message": "Det här är också ackumulatortankens givare. Kretsens vatten är inte tankens i det system du beskrivit, och planen skulle ta tankens temperatur för golvets. Välj givaren på kretsens returrör eller lämna fältet tomt."
     },
+    "setting_valve_control_needs_entity": {
+      "message": "Shuntventilen är inställd på Styrs av optimeraren, som skriver till den här enheten. Välj en annan enhet, eller ställ först ventilen på Ställs in för hand i alternativen."
+    },
     "setting_disinfection_control_needs_entity": {
       "message": "Desinfektionen av varmvattnet är inställd på att styra, och den kopplar den här entiteten. Ställ tillbaka den på observera under Alternativ först, eller välj en annan brytare."
     }
@@ -2213,6 +2216,7 @@
       "silent_mode_window_too_short": "Ett tidsfönster för tyst läge är kortare än {min_window_minutes} minuter. Planen görs i steg om {min_window_minutes} minuter, så ett kortare fönster kan hamna mellan två steg och aldrig få effekt.",
       "silent_mode_fraction_uncapped": "Ett behållet schema för tyst läge behöver en effekt i tyst läge under 1.0: vid 1.0 begränsar schemat ingenting. Sänk den, eller töm schemat.",
       "silent_mode_under_floor": "På en på/av-kompressor får schemat för tyst läge inte ha ett tak (effekten i tyst läge gånger maxeffekten) under minimieffekten: pumpen kan inte gå under sin minimieffekt och planeras därför av under hela fönstret. Höj effekten i tyst läge, sänk minimieffekten eller töm schemat.",
+      "valve_control_needs_entity": "Styrs av optimeraren skriver börvärdet till ventilens egen styrning och behöver därför enheten. Välj den här, eller ställ ventilen på Ställs in för hand.",
       "disinfection_control_needs_entity": "Styra slår på och av pumpens desinfektionsbrytare, så det kräver en sådan. Välj brytaren ovan, eller ställ tillbaka läget på observera.",
       "dhw_min_too_close": "Ett varmvattenminimum så nära börvärdet lämnar tanken utan arbetsband; håll det minst 5 °C under börvärdet.",
       "invalid_grid_fee_rules": "Avgiftsreglerna kunde inte läsas. En regel per rad, som \"Nov-Mar Mån-Fre 06:00-22:00 = 0.25\".",
@@ -3061,6 +3065,10 @@
           "combi_store_invalid": "Välj en av de tre tanktyperna."
         }
       }
+    },
+    "setting_valve_control_needs_entity": {
+      "title": "Shuntventilen har ingen enhet att styra",
+      "description": "Shuntventilen är inställd på att styras av optimeraren, men enheten den skriver till är inte vald. Ventilen ställs aldrig in. Välj enheten under Värmesystem och värmelagring i alternativen, eller ställ ventilen på Ställs in för hand. Meddelandet försvinner när det är sparat."
     },
     "setting_grid_fee_needs_entity": {
       "title": "Överföringsavgiften har ingen sensor att läsa",

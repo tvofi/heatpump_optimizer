@@ -13,6 +13,7 @@ from typing import Any, Final, NamedTuple
 from . import const as c, freq_control, grid_fee, tariff
 from .dhw_schedule import hour_in_windows
 from .entry_config import EntryConfig
+from .mixing_valve import MODE_SMART_WRITE
 from .setting_ranges import OPTION_ROWS, STORED, absent_value
 from .slab_seed import tank_read_as_loop
 
@@ -69,6 +70,8 @@ RULES: Final[tuple[Rule, ...]] = (
          (c.CONF_DHW_DISINFECTION_MODE, c.CONF_DHW_DISINFECTION_SWITCH_ENTITY),
          lambda config: config.get(c.CONF_DHW_DISINFECTION_MODE) == c.FREQ_MODE_CONTROL
          and not config.get(c.CONF_DHW_DISINFECTION_SWITCH_ENTITY)),
+    Rule("valve_control_needs_entity", c.CONF_MIXING_VALVE_WRITE_ENTITY, (c.CONF_MIXING_VALVE_MODE, c.CONF_MIXING_VALVE_WRITE_ENTITY),
+         lambda config: config.get(c.CONF_MIXING_VALVE_MODE) == MODE_SMART_WRITE and not config.get(c.CONF_MIXING_VALVE_WRITE_ENTITY), _always),
     Rule("freq_control_needs_number", c.CONF_FREQ_CONTROL_MODE, (c.CONF_FREQ_CONTROL_MODE, c.CONF_COMPRESSOR_FREQ_ENTITY),
          lambda config: config.freq_control_mode == c.FREQ_MODE_CONTROL and not config.compressor_freq_entity),
     Rule("freq_control_needs_modulating", c.CONF_FREQ_CONTROL_MODE,

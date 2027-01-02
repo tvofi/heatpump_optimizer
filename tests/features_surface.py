@@ -15833,6 +15833,7 @@ _ST_TANK = {"buffer_tank_temp_entity": "sensor.tank", "buffer_tank_volume": 500.
 _ST_PAIRS = {
     "grid_fee_needs_entity": ("grid_fees", {"grid_fee_mode": "entity"}, {"grid_fee_entity": "sensor.fee"}),
     "disinfection_control_needs_entity": ("hot_water_tank", {"dhw_disinfection_mode": "control"}, {"dhw_disinfection_switch_entity": "switch.d"}),
+    "valve_control_needs_entity": ("building", {"mixing_valve_mode": "smart_write"}, {"mixing_valve_write_entity": "number.valve"}),
     "freq_control_needs_number": ("entities_metering", {"freq_control_mode": "control"}, {"compressor_freq_entity": "number.hz"}),
     "freq_control_needs_modulating": (
         "entities_metering", {"freq_control_mode": "control", "compressor_freq_entity": "number.hz", "compressor_modulation": "on_off"},
@@ -15863,10 +15864,10 @@ _st_standing = {code: [_st_rules.standing(config) for config in (_ST_BASE, {**_S
                                                                   {**_ST_BASE, "price_source": "entity", **entered, **mended})]
                 for code, (_page, entered, mended) in _ST_PAIRS.items()}
 R.check(
-    "the three pairs that do harm while they stay stored are found at a start, by their own name alone; a whole pair and "
+    "the pairs that do harm while they stay stored are found at a start, by their own name alone; a whole pair and "
     "the pairs without effect are not",
     {code for code, (none, held, whole) in _st_standing.items() if held.get(code)}
-    == {"grid_fee_needs_entity", "tank_read_as_loop", "price_vat_is_a_rate"}
+    == {"grid_fee_needs_entity", "valve_control_needs_entity", "tank_read_as_loop", "price_vat_is_a_rate"}
     and all(sum(held.values()) == held.get(code, False) and not any(none.values()) and not any(whole.values())
             for code, (none, held, whole) in _st_standing.items()), str(_st_standing))
 R.check("a multiplier no price is read with raises no notice, and a zero one reads as the default",

@@ -760,6 +760,9 @@
     "setting_tank_read_as_loop": {
       "message": "Tämä on myös puskurivaraajan anturi. Kuvaamassasi järjestelmässä piirin vesi ei ole varaajan vettä, ja suunnitelma pitäisi varaajan lämpötilaa lattian lämpötilana. Valitse piirin paluuputken anturi tai jätä kenttä tyhjäksi."
     },
+    "setting_valve_control_needs_entity": {
+      "message": "Sekoitusventtiili on tilassa Optimoijan ohjaama, joka kirjoittaa tähän entiteettiin. Valitse toinen entiteetti tai aseta venttiili ensin asetuksissa arvoon Asetetaan käsin."
+    },
     "setting_disinfection_control_needs_entity": {
       "message": "Lämpimän veden desinfiointi on asetettu ohjaamaan, ja se kytkee tätä entiteettiä. Palauta se ensin asetuksissa tarkkailuun tai valitse toinen kytkin."
     }
@@ -2217,6 +2220,7 @@
       "silent_mode_window_too_short": "Äänettömän tilan aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
       "silent_mode_fraction_uncapped": "Säilytettävä äänettömän tilan aikataulu vaatii, että äänettömässä tilassa säilytettävä teho on alle 1,0: arvolla 1,0 aikataulu ei rajoita mitään. Pienennä sitä tai tyhjennä aikataulu.",
       "silent_mode_under_floor": "On/off-kompressorilla äänettömän tilan aikataulun katto (äänettömässä tilassa säilytettävä teho kertaa enimmäisteho) ei saa olla alle vähimmäistehon: pumppu ei voi käydä alle vähimmäistehonsa, joten se suunnitellaan pois päältä koko ikkunan ajaksi. Nosta äänettömässä tilassa säilytettävää tehoa, laske vähimmäistehoa tai tyhjennä aikataulu.",
+      "valve_control_needs_entity": "Optimoijan ohjaama kirjoittaa tavoitteen venttiilin omaan ohjaimeen, joten se tarvitsee entiteetin. Valitse se tässä tai aseta venttiili arvoon Asetetaan käsin.",
       "disinfection_control_needs_entity": "Ohjaus kytkee pumpun desinfiointikytkimen päälle ja pois, joten se tarvitsee sellaisen. Valitse kytkin yltä tai aseta tila takaisin arvoon Tarkkaile.",
       "dhw_min_too_close": "Näin lähellä asetusarvoa oleva lämpimän veden vähimmäisarvo ei jätä varaajalle työskentelyaluetta; pidä se vähintään 5 °C asetusarvon alapuolella.",
       "invalid_grid_fee_rules": "Noita maksusääntöjä ei voitu lukea. Yksi sääntö riviä kohti, kuten \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -3061,6 +3065,10 @@
           "combi_store_invalid": "Valitse yksi kolmesta varaajatyypistä."
         }
       }
+    },
+    "setting_valve_control_needs_entity": {
+      "title": "Sekoitusventtiilillä ei ole ohjattavaa entiteettiä",
+      "description": "Sekoitusventtiili on asetettu optimoijan ohjaamaksi, mutta entiteettiä, johon se kirjoittaa, ei ole valittu. Venttiiliä ei koskaan säädetä. Valitse entiteetti asetusten kohdassa Lämmitysjärjestelmä ja lämmönvarastointi tai aseta venttiili arvoon Asetetaan käsin. Ilmoitus poistuu, kun tämä on tallennettu."
     },
     "setting_grid_fee_needs_entity": {
       "title": "Siirtomaksulla ei ole luettavaa anturia",
