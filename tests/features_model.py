@@ -5709,7 +5709,8 @@ with mock.patch.object(_rh_bo.model, "marginal_cop", lambda *a, store_temp, **k:
 R.check("room heat raises the buffer's charge ceiling, in the settlement caps and in the ceiling itself",
         _rh_ceil[1] > _rh_ceil[0] + 1.0 and _rh_ceil_own[1] > _rh_ceil_own[0] + 1.0, f"{_rh_ceil} {_rh_ceil_own}")
 
-# Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab, at both planner sites.
+# Two-zone (#4301 review, D12 row two_zone_mode x zone): only the lower column relieves the slab's cap; the
+# settlement judges each floor with its own column.
 _tz_p = _tr_params(None, **_TR_PLANTS["two zones, valve"])
 _tz_cap = {k: _tr_opt.slab_settlement_caps(_tz_p, 21.0, -5.0, rk)["slab"]
            for k, rk in (("none", None), ("upper", (2.0, 0.0)), ("lower", (0.0, 2.0)), ("both", (1.0, 1.0)))}
@@ -5731,8 +5732,10 @@ _rs_sw2 = lambda rk: [x["comfort_kw"] for x in _tr_opt._settlement_schedule(  # 
         outdoor_temps=[10.0] * 3, wind_speeds=[0.0] * 3, precipitation=[0.0] * 3, solar_radiation=[0.0] * 3),
     _tr_tm.Tracks(*([20.0, 21.0, 24.0, 29.0],) * 5, None, None, None, None), None, None)]
 _tz_sw = {k: _rs_sw2(rk) for k, rk in (("none", None), ("upper", [(1.9, 0.0)] * 3), ("lower", [(0.0, 1.9)] * 3))}
-R.check("two zones: the floor-demand walk ignores upper-only room heat and subtracts lower heat from step 0's demand",
-        _tz_sw["upper"] == _tz_sw["none"] and _tz_sw["lower"][0] < _tz_sw["none"][0] - 1e-6, f"{_tz_sw}")
+R.check("two zones: each floor's room heat comes off that floor's own demand in the settlement",
+        all(np.allclose(_tz_sw[k], w, rtol=0.0, atol=1e-9) for k, w in (
+            ("none", [0.07, -0.21, -0.77]), ("upper", [0.05, -0.15, -0.55]), ("lower", [0.045, -0.21, -0.77]))),
+        f"{_tz_sw}")
 
 # Emitter floor (D12 row layout slab_shunt / valve_upper_direct_slab): a fired day vs the release removed moves the
 # unsensed slab estimate through _propagated_slab -> _replay_interval; a zero release is byte-identical to no source.
