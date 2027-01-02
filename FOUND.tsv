@@ -1,0 +1,3 @@
+sent (UTC)	head	finding	weight	settled at	how checked
+00:44Z	e560bb5d76	F1 the first solve after an options save stands on 5.0 C in a house with no outdoor thermometer, the weather entity alive at -15 C (pA.py, pA2.py)	blocking		
+00:44Z	e560bb5d76	F2 a restart while the weather entity is silent: plan, set-point and learner sample stand on 5.0 C, log and notice say "the last forecast" (pA.py)	blocking		
