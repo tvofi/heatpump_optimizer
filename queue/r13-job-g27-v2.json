@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g27-v2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-SETTINGS-TABLE-join",
+  "pr": null,
+  "head": "94c26a12f483601548fd569f0e57822ca9e401bb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g27-v2.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-settings-table-joined"
+  ],
+  "created_at": "2027-01-02T13:41:53Z"
+}
