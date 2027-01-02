@@ -17,9 +17,11 @@ The change touches no code a home runs. Who meets a fault here is the next build
 3. A tally that is not counted from what ran (proven by running). tools/audit/seat/train.sh counts the lines `die "self-test:` in
    its own file, and the echo line holds those words: with every arm removed it prints `1 checks, 0 failed`, rc 0, green in the
    wrapper. tools/plan/group_costs.py prints a literal 7 (read, not run). Should: count an arm when it has run.
-4. A tool with no self-test stands outside the falling list (read; the probe is still to run). tools/ci/refusal_sites.py prints its
-   refusals as `no control` and refuses nothing: 233 refusals in 53 tools, 7 of them in tools/pr/app_mint.sh, which the new
-   approver reads. Some are driven from tests/; the list does not say which. Deleting a self-test lowers the count.
+4. A tool with no self-test stands outside the new check (proven by running). A commit that adds tools/ci/new_guard.py, one
+   refusal and no self-test, gets rc 0 from `refusal_sites.py check`: "1 touched refusal(s), 0 held by the tool's self-test,
+   0 not, 1 in a tool with no control". 233 refusals in 53 tools stand there today, 7 of them in tools/pr/app_mint.sh, which the
+   new approver reads; some are driven from tests/, and the list does not say which. tools/audit/seat/selftest_wiring.py refuses
+   such a tool only under tools/audit/seat/ (read). Should: a new one is refused, as a new untested refusal is.
 5. #5497 is not built (read): nothing in the diff runs the scoped gate or the ratchets on the merged tree before a recarry is
    pushed, and no file names the issue. #4731 and #4737 are roll-ups of 40 and 11 issues; the change closes members (#4623, #4639)
    and not the roll-ups, so neither may be closed with this group.
@@ -31,7 +33,7 @@ The change touches no code a home runs. Who meets a fault here is the next build
 ## Followed and found right (read, not run)
 - #5441 #5442 #5357 #5423 #5463 #5482: the six programs are gone with their names in closures, shard map and pins.
 - #5339 #5340: decide, record and the diff step have pipefail; no nightly record without the gate's decision; one table of what
-  each required job runs. A scan of all workflows found no step whose left side of a pipe fails unseen, bar one still to read.
+  each required job runs. A scan of all workflows found no step whose left side of a pipe fails unseen.
 - #5352 #5359 #5360 #5361 #5362 #5363 #5386 #5394 #5419 #5424 #5464 #5481 #5509 #5794 #5795 #5085 #5216 #4560 #4623 #4633 #4639.
 
 ## Left
