@@ -70,4 +70,5 @@ def install() -> Registry:
     ir.async_create_issue = reg.create
     ir.async_delete_issue = reg.delete
     ir.async_get = lambda hass: SimpleNamespace(issues=reg.issues)
+    ir.async_ignore_issue = lambda hass, domain, issue_id, ignore: reg.ignore(domain, issue_id, ignore)
     return reg
