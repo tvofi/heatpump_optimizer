@@ -1,0 +1,9 @@
+HEAD=29bf5b4a4d4c56dc4bc2a069ee1e55f96d343c14
+CMD: python3 tests/mutation_table.py --scope changed --base origin/main --max 0
+  0 unpinned site(s) of 13370 candidate sites, 0 at the ratchet base 463533c559bff0b71d7bbfaf04ce4f56f1624565; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 10 production file(s) whose code this diff adds or modifies
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+EXIT=0
