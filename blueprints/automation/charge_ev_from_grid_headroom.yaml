@@ -34,7 +34,7 @@ blueprint:
     charger_power_kw:
       name: Charger power
       description: >-
-        How many kW the charger draws while it charges. A running charger
+        The lowest power the charger can charge at, in kW. A running charger
         takes this out of the headroom, so it is only started once the
         headroom is above this plus the stop threshold. Set it to your
         charger's: too low and it switches on and off all day.
