@@ -6236,7 +6236,7 @@ R.check(
 # 1) Deficit capped at cheap source_price, unchanged at dear source_price;
 # 2) Sign-symmetric surplus credit capped equally (_charge + _credit == 0);
 # 3) Balanced stored_gap == 0.0 with cop_dhw != cop stays unchanged (both signs);
-# 4) Negative electricity price preserved even with source_price == 0.0;
+# 4) A negative electricity price buys missing heat back at 0, with source_price == 0.0 too (#5253);
 # 5) _settle_horizon passes end_price to both house_end and end (DHW), wood declares none.
 _hs_p4_ref_p = _dsp_om.ThermalParameters(
     mixing_valve_mode="manual", buffer_tank_volume=750.0, dhw_enabled=True)
@@ -6295,7 +6295,7 @@ _hs_p4_sh_wood = _hs_p4_ref_opt._settle_horizon(
     dhw_caps=_hs_p4_dhw_caps)
 R.check(
     "part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), "
-    "negative-spot and wood-only intact, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)",
+    "wood-only intact, negative-spot at 0, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)",
     0.0 < _hs_p4_cheap < _hs_p4_uncap
     and abs(_hs_p4_cheap - _hs_p4_gap_e * 0.05) < 1e-9
     and _hs_p4_dear == _hs_p4_uncap
@@ -6305,7 +6305,7 @@ R.check(
     and _hs_p4_bal_pos0 != 0.0 and _hs_p4_bal_hc != _hs_p4_bal_h0
     and abs(_hs_p4_bal_posc - (_hs_p4_bal_pos0 - _hs_p4_bal_h0 + _hs_p4_bal_hc)) < 1e-9
     and _hs_p4_bal_neg0 != 0.0 and _hs_p4_bal_negc != _hs_p4_bal_neg0
-    and _hs_p4_neg_el0 < 0.0 and _hs_p4_neg_elc == _hs_p4_neg_el0
+    and _hs_p4_neg_el0 == 0.0 and _hs_p4_neg_elc == 0.0
     and _hs_p4_sh_on < _hs_p4_sh_off
     and _hs_p4_sh_wood == _hs_p4_sh_off,
     f"uncap={_hs_p4_uncap} cheap={_hs_p4_cheap} dear={_hs_p4_dear} surp={_hs_p4_surp_cheap} "

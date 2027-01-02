@@ -1674,8 +1674,10 @@ def _multi_start_minimize(
     free_batch: Callable[..., Any] | None = None,
 ) -> Any:
     """Run L-BFGS-B from several starting points in ``lockstep`` and keep the lowest.
-    Scores candidates to rank them, refines all side by side, and keeps a one-entry scalar memo (#288)."""
-    candidates = move_starts(list(candidates), maxiter)
+    Scores candidates to rank them, refines all side by side, and keeps a one-entry scalar memo (#288).
+    Each is brought inside ``bounds`` first, so a pinned step ranks no start by a power it cannot take (#5087)."""
+    lowest, highest = np.array(bounds, dtype=float).T
+    candidates = move_starts([np.clip(x, lowest, highest) for x in candidates], maxiter)
     _memo_key = None
     _memo_val = None
 
@@ -3322,8 +3324,9 @@ def slab_settlement_caps(
 
 def _refill_price(prices: np.ndarray) -> float:
     """The price stored heat is bought back at: the window's
-    ``_REFILL_PRICE_QUANTILE`` price, its cheap tail, not its mean."""
-    return float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE))
+    ``_REFILL_PRICE_QUANTILE`` price, its cheap tail, not its mean; never below 0,
+    where a plan would be paid at the end for the heat it lost (#5253)."""
+    return max(float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)), 0.0)
 
 
 def _refill_law(

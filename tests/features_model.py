@@ -16995,4 +16995,78 @@ R.check("#5184: a configuration that names no level prices in kronor, as every c
 R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
         _cm_kept == [True, True], repr(_cm_kept))
 
+R.section("The objective: starts inside their pins, a wish above 21 C that pulls")
+from heatpump_optimizer import optimizer as _ob_om  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _ObOpt, OptimizationConfig as _ObCfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _ObModel, ThermalParameters as _ObParams, ThermalState as _ObState  # noqa: E402
+from profiles import end_cost as _ob_end_cost, house as _ob_config, prices as _ob_prices, solve_inputs as _ob_solve_inputs, weather as _ob_weather  # noqa: E402
+
+_OB_T0 = datetime(2026, 1, 15)
+_OB_TANK = {"buffer_tank_volume": 500.0, "mixing_valve_mode": "manual"}
+
+
+def _ob_house(groups=0, **options):
+    """A house of one zone without a tank, as ``options`` change it."""
+    options = {"two_zone": False, "dhw": False, "buffer_tank_volume": 0.0, "heat_pump_cop_partload_derate": 0.0, **options}
+    params = _ObParams.from_config(_ob_config(**options, two_zone_mode="on" if options["two_zone"] else "off"))
+    params.dhw_enabled = options["dhw"]
+    if groups:
+        from heatpump_optimizer.zone_groups import ZoneGroupSpec
+        params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(groups)))
+    return params
+
+
+def _ob_opt(params, **config):
+    return _ObOpt(_ObModel(params), _ObCfg(**{"horizon_hours": 24, "time_step_minutes": 30, "target_temp": 21.0, "min_temp": 19.0, "max_temp": 23.0, **config}))
+
+
+def _ob_inputs(opt, price="winter_typical", sky="winter_cold", at=21.0, t0=_OB_T0, **more):
+    every = round(opt.config.time_step_minutes / 15)
+    out, wind, rain, sun = (np.asarray(v, dtype=float)[::every] for v in _ob_weather(sky, t0))
+    return _ob_solve_inputs(**{
+        "initial_state": _ObState(room_temperature=at, slab_temperature=at + 1.0, outdoor_temperature=float(out[0]), upper_floor_temperature=at,
+                                  lower_floor_temperature=at, dhw_temperature=50.0, buffer_tank_temperature=40.0,
+                                  wood_tank_temperature=45.0 if opt.model.params.wood_tank_configured else None),
+        "prices": np.asarray(_ob_prices(price, t0), dtype=float)[::every], "outdoor_temps": out, "wind_speeds": wind, "precipitation": rain,
+        "solar_radiation": sun, "start_time": t0, **more})
+
+
+def _ob_outside(opt, **more):
+    """How far past its bounds the worst start ranked by a solve lies, kW, and how many starts it ranked."""
+    past, ranked = [0.0], []
+    multi, rank = _ob_om._multi_start_minimize, _ob_om.ranked_starts
+
+    def spied(objective, candidates, bounds, *args, **how):
+        low, high = np.array(bounds, dtype=float).T
+
+        def seen(score, starts, batch):
+            ranked.extend(starts)
+            past.extend(float(np.max(np.maximum(low - x, x - high))) for x in starts)
+            return rank(score, starts, batch)
+        with mock.patch.object(_ob_om, "ranked_starts", seen):
+            return multi(objective, candidates, bounds, *args, **how)
+    with mock.patch.object(_ob_om, "_multi_start_minimize", spied):
+        opt.optimize(inputs=_ob_inputs(opt, **more))
+    return max(past), len(ranked)
+
+
+_ob_pins = [0.0] * 12 + [None] * 2 + [0.0] * 6 + [1.0] * 4 + [None] * 24
+_ob_pinned = {dhw: _ob_outside(_ob_opt(_ob_house(two_zone=True, dhw=dhw)), space_pins=_ob_pins) for dhw in (False, True)}
+R.check("a day with pinned steps ranks no start that breaks a pin, beside hot water and without (#5087)",
+        all(past <= 1e-12 and ranked > 1 for past, ranked in _ob_pinned.values()), repr(_ob_pinned))
+_ob_scored = []
+_ob_got = _ob_om._multi_start_minimize(
+    lambda x: _ob_scored.append(x.copy()) or float(np.sum((x - 3.0) ** 2)), [np.array([9.0, 9.0]), np.array([-4.0, 1.0])], [(0.0, 2.0), (1.0, 1.0)])
+R.check("a start past its bounds is scored where the bounds hold it, and the descent ends at the bound",
+        all(np.all((x >= [0.0, 1.0]) & (x <= [2.0, 1.0])) for x in _ob_scored[:2]) and np.allclose(_ob_got.x, [2.0, 1.0]), repr(_ob_scored[:2]))
+
+_ob_spot = np.concatenate([np.full(30, -0.4), np.full(18, 0.8)])
+_ob_store = _ob_opt(_ob_house(**_OB_TANK))
+_ob_hot = _ob_inputs(_ob_store).state
+_ob_lost = _ob_store._deferred_energy_cost(_ob_hot, replace(_ob_hot, room_temperature=19.0, buffer_tank_temperature=30.0), _ob_spot, np.full(48, 15.0))
+_ob_end = _ob_end_cost(_ob_store, _ob_spot, np.full(48, 15.0))
+R.check("with a quarter of the day's prices under zero, heat missing at the end earns nothing, in the plan's score or in the saving (#5253)",
+        _ob_lost == 0.0 and _ob_end(*[np.array([15.0])] * 5) == 0.0 and _ob_om._refill_price(np.arange(5.0)) == 1.0,
+        repr((_ob_lost, _ob_end(*[np.array([15.0])] * 5))))
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
