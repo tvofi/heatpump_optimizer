@@ -1,0 +1,1291 @@
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index 62a28e8e04..00a4881c95 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -768,6 +768,7 @@ SERVICE_CLEAR_MANUAL_PLAN: Final = "clear_manual_plan"
+ SERVICE_RESTORE_SNAPSHOT: Final = "restore_learned_snapshot"
+ #: T6 #52 — attribute the last settled interval's temperature residual.
+ SERVICE_DIAGNOSE_INTERVAL: Final = "diagnose_interval"
++SERVICE_GET_DAY: Final = "get_day"
+ #: #1939 — start, stop or read an entry's debug collection.
+ SERVICE_DEBUG_COLLECT: Final = "debug_collect"
+ #: R10-HOTFIX-LEARNER-INPUTS — the heat-loss learners back to the configuration.
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index f33f16dece..2ee9c9fcd0 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -4711,6 +4711,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+         await self._open_meteo.async_refresh(dt_util.utcnow())
+ 
++    def _sun_shown(self) -> float | None:
++        """The irradiance in force, None where the house has no source or none answers."""
++        none = self._open_meteo is None and _live_reader(self).read(CONF_SOLAR_RADIATION_ENTITY).problem == "not_configured"
++        return None if none else self._solar_radiation
++
+     def _solar_forecast_view(self, hours: int = 48) -> list[SolarForecastStep]:
+         """Upcoming irradiance as timestamped points, for sensor attributes."""
+         if self._open_meteo is None or not self._open_meteo.forecast:
+@@ -7285,7 +7290,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             for key, kwh in metered.totals().items():
+                 self._energy_totals[key] += kwh
+ 
+-        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self))
++        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self), self._sun_shown())
+         for part in parts:
+             fraction = part.hours / elapsed_hours
+             part_kwh = energy * fraction
+diff --git a/custom_components/heatpump_optimizer/day_record.py b/custom_components/heatpump_optimizer/day_record.py
+index 2ee7b0082b..d09dbdfb06 100644
+--- a/custom_components/heatpump_optimizer/day_record.py
++++ b/custom_components/heatpump_optimizer/day_record.py
+@@ -49,7 +49,7 @@ COLUMNS: dict[str, tuple[int, int, int]] = {
+     name: bounds for names, bounds in (
+         ("lap", (1, 0, 10**6)), ("on", (1, 0, STEP_S)), ("metered", (1, 0, 1)), ("space dhw", (10_000, 0, 10**9)),
+         ("cost price", (100_000, NONE + 1, -NONE - 1)),
+-        ("room lower outdoor tank buffer", (100, -9000, 15000)), ("mode why_space why_dhw", (1, 0, 99)),
++        ("room lower outdoor tank buffer", (100, -9000, 15000)), ("sun", (1, 0, 2000)), ("mode why_space why_dhw", (1, 0, 99)),
+     ) for name in names.split()
+ }
+ #: A held value is read anew each cycle (two hours at most): one unheard for longer is not known to have held.
+@@ -170,9 +170,9 @@ class DayRecord:
+                 self.ring.put(name, q, self.ring.code(code))
+ 
+     def note_settled(self, sample: AccuracySample, parts: Sequence[SettledPart], metered: Metered | None,
+-                     export_price: float | None, reader: InputReader) -> None:
++                     export_price: float | None, reader: InputReader, sun: float | None = None) -> None:
+         """One settled interval, as the ledger books it, with the temperatures read at its close. It waits for the cycle's step."""
+-        temps = {"room": sample.actual_temp, "lower": reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok_value,
++        temps = {"sun": sun, "room": sample.actual_temp, "lower": reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok_value,
+                  "outdoor": reader.read(CONF_OUTDOOR_TEMP_ENTITY).ok_value, "tank": reader.read(CONF_DHW_TEMP_ENTITY).ok_value,
+                  "buffer": reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value}
+         self.settled.append((sample.actual_power_kw is not None, parts, metered, export_price, temps))
+diff --git a/custom_components/heatpump_optimizer/look_back.py b/custom_components/heatpump_optimizer/look_back.py
+new file mode 100644
+index 0000000000..b53920c959
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/look_back.py
+@@ -0,0 +1,151 @@
++"""One local day of the day record, as the card's chart draws it.
++
++A past day is a horizon whose values are known: the ring's cells fill the same
++columns a plan fills (``payload.PlanHorizon``), and ``plan_rows`` makes the same
++rows of them, so the chart, its tooltip and its reasons draw a day back without a
++line of their own. Nothing here is kept: each call reads the ring.
++"""
++from __future__ import annotations
++
++from collections.abc import Iterable, Sequence
++from datetime import date, datetime, time, timedelta, timezone
++from statistics import fmean
++from typing import Any
++
++from homeassistant.util import dt as dt_util
++
++from .day_record import COLUMNS, NONE, QUARTERS, STEP_S, Ring
++from .plan_rows import dhw_forecast, space_forecast
++from .room_history import PERIOD_MIN, SCALE, History
++
++#: A quarter's kWh times this is its mean kW.
++PER_HOUR = 3600 // STEP_S
++#: The action's modes in which the pump is not asked to run.
++_RESTING = (None, "idle", "off")
++#: A quarter between two readings: its row leaves the field out.
++NO_READING = object()
++#: The record's columns that are read once an interval.
++READ_ONCE = ("room", "lower", "outdoor", "tank", "buffer", "sun")
++#: The builders without their one-slot memo, which is the plan's.
++_space_rows, _dhw_rows = space_forecast.__wrapped__, dhw_forecast.__wrapped__
++
++
++def _midnight(day: date) -> datetime:
++    return datetime.combine(day, time(), tzinfo=dt_util.DEFAULT_TIME_ZONE)
++
++
++def _iso(quarter: int) -> str:
++    return datetime.fromtimestamp(quarter * STEP_S, timezone.utc).isoformat()
++
++
++def cells(ring: Ring, name: str, span: Iterable[int]) -> list[float | None]:
++    """``name`` over ``span``; None where the quarter is not the ring's or its cell is empty."""
++    column, scale = ring.cells[name], COLUMNS[name][0]
++    return [None if not ring.has(q) or (v := column[q % QUARTERS]) == NONE else v / scale for q in span]
++
++
++def readings(ring: Ring, name: str, span: Sequence[int], every: int) -> list[float | None]:
++    """A temperature or the irradiance over ``span``: each interval's one reading, at the quarter that began when it was taken.
++
++    The record writes the reading taken at an interval's close on all its quarters. Drawn so, a rise shows up to an
++    interval before it came. Here it stands once, ``every`` quarters apart while it repeats itself; ``NO_READING``
++    marks the quarters between, which say nothing, and None a quarter whose reading is missing.
++    """
++    held = cells(ring, name, [q - 1 for q in span])
++    out: list[Any] = list(held)
++    since = 0
++    for i in range(len(held) - 1, -1, -1):
++        since = 0 if i + 1 == len(held) or held[i + 1] != held[i] else since + 1
++        if since % every:
++            out[i] = NO_READING
++    return out
++
++
++def _codes(ring: Ring, name: str, span: Iterable[int]) -> list[str | None]:
++    return [None if v is None else ring.codes[int(v)] for v in cells(ring, name, span)]
++
++
++def _ran(on: float | None, mode: str | None, space: float | None, dhw: float | None) -> str | None:
++    """What the pump did in a quarter, in the action's own words: what it was asked, unless the compressor says otherwise."""
++    if on is None:
++        return mode
++    if not on:
++        return mode if mode in _RESTING else "idle"
++    return ("hot_water" if (dhw or 0.0) > (space or 0.0) else "normal") if mode in _RESTING else mode
++
++
++def _runs(span: Sequence[int], did: Sequence[str | None]) -> list[dict[str, Any]]:
++    """The quarters joined where one mode held, each with its start and end."""
++    runs: list[dict[str, Any]] = []
++    for q, mode in zip(span, did):
++        if mode is None:
++            continue
++        if runs and runs[-1]["mode"] == mode and runs[-1]["end"] == _iso(q):
++            runs[-1]["end"] = _iso(q + 1)
++        else:
++            runs.append({"start": _iso(q), "end": _iso(q + 1), "mode": mode})
++    return runs
++
++
++def zone_rows(history: History | None, groups: Sequence[Any], span: Iterable[int]) -> dict[str, list[float | None]]:
++    """Each zone group's rooms averaged, a value per quarter: the half hour's first reading, which both its quarters show."""
++    if history is None or not history.times:
++        return {}
++    at = {t: i for i, t in enumerate(history.times)}
++    places = [at.get((m := q * STEP_S // 60) - m % PERIOD_MIN) for q in span]
++    out: dict[str, list[float | None]] = {}
++    for group in groups:
++        rooms = [history.rooms[r]["t"] for r in group.rooms if r in history.rooms]
++        read = [[] if i is None else [v for t in rooms if (v := t[i]) is not None] for i in places]
++        if any(read):
++            out[group.group_id] = [round(fmean(v) / SCALE, 2) if v else None for v in read]
++    return out
++
++
++def _spoken(rows: Sequence[Any], **more: Sequence[Any]) -> list[dict[str, Any]]:
++    """The rows with the record's own columns ``more`` where the house has them, without the fields no reading was taken
++    for, and said to be partial, as the card's series builder knows it."""
++    known = {k: column for k, column in more.items() if any(v is not None and v is not NO_READING for v in column)}
++    return [{"partial": True, **{k: v for k, v in {**row, **{k: c[i] for k, c in known.items()}}.items() if v is not NO_READING}}
++            for i, row in enumerate(rows)]
++
++
++def _sum(values: Iterable[float | None]) -> float | None:
++    known = [v for v in values if v is not None]
++    return round(sum(known), 4) if known else None
++
++
++def day_of(ring: Ring, day: date, *, two_zone: bool, hot_water: bool, every: int = 1,
++           history: History | None = None, groups: Sequence[Any] = ()) -> dict[str, Any]:
++    """The rows, runs and totals of one local day; rows only between its first and last recorded quarter."""
++    start, end = (int(_midnight(d).timestamp()) // STEP_S for d in (day, day + timedelta(days=1)))
++    # The newest settled quarter is still open: the next settlement adds to it, and the plan's own step covers it.
++    held = [q for q in range(start, min(end, ring.last)) if ring.has(q)]
++    span = range(held[0], held[-1] + 1) if held else range(0)
++    read = {name: readings(ring, name, span, every) if name in READ_ONCE else cells(ring, name, span)
++            for name in COLUMNS if not name.startswith(("mode", "why", "lap"))}
++    none = [None] * len(span)
++    power = {name: [None if v is None else v * PER_HOUR for v in read[name]] for name in ("space", "dhw")}
++    hot_water = hot_water or any(read["dhw"])
++    h: Any = {
++        "t": [_iso(q) for q in span], "price": read["price"], "price_known": [True] * len(span), "outdoor": read["outdoor"],
++        "space_power": power["space"], "dhw_power": power["dhw"], "room": read["room"],
++        "upper": read["room"] if two_zone else none, "lower": read["lower"] if two_zone else none,
++        "dhw_temp": read["tank"], "dhw_temp_lo": none, "dhw_temp_hi": none,
++        "space_reason": _codes(ring, "why_space", span), "dhw_reason": _codes(ring, "why_dhw", span),
++        "pv_surplus": none, "space_heat_price": none, "dhw_heat_price": none,
++    }
++    did = [_ran(*q) for q in zip(read["on"], _codes(ring, "mode", span), read["space"], read["dhw"])]
++    booked = [q for q in zip(read["space"], read["dhw"], read["cost"], read["metered"]) if q[0] is not None]
++    return {
++        "day": day.isoformat(), "start": _iso(start), "end": _iso(end),
++        "first": next((_iso(q) for q in range(max(ring.last - QUARTERS + 1, 0), ring.last) if ring.has(q)), None), "through": _iso(ring.last) if ring.last else None,
++        "space": _spoken(_space_rows(h), buffer=read["buffer"], ran_s=read["on"]), "dhw": _spoken(_dhw_rows(h)) if hot_water else [],
++        "sun": [{"t": t, "ghi": v} for t, v in zip(h["t"], read.get("sun", ())) if v is not NO_READING] if any(v is not None and v is not NO_READING for v in read.get("sun", ())) else [],
++        "zones": zone_rows(history, groups, span), "runs": _runs(span, did),
++        "totals": {
++            "space": _sum(read["space"]), "dhw": _sum(read["dhw"]) if hot_water else None, "cost": _sum(read["cost"]),
++            "ran_s": _sum(read["on"]), "of_h": (end - start) / PER_HOUR, "known_h": len(booked) / PER_HOUR,
++            "metered_h": sum(q[3] == 1 for q in booked) / PER_HOUR, "priced_h": sum(q[2] is not None for q in booked) / PER_HOUR,
++        },
++    }
+diff --git a/custom_components/heatpump_optimizer/plan_rows.py b/custom_components/heatpump_optimizer/plan_rows.py
+index bdbb443ef6..6b9a60c449 100644
+--- a/custom_components/heatpump_optimizer/plan_rows.py
++++ b/custom_components/heatpump_optimizer/plan_rows.py
+@@ -23,7 +23,7 @@ def horizon_of(data: Mapping[str, Any] | None) -> PlanHorizon:
+ 
+ 
+ def _two_decimals(values: list[float | None]) -> list[float | None]:
+-    return [None if v is None else round(float(v), 2) for v in values]
++    return [v if not isinstance(v, (int, float)) else round(float(v), 2) for v in values]
+ 
+ 
+ def _memo_rows(fn: Any) -> Any:
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index be0cc6dc5d..c5c90d823b 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -32,7 +32,7 @@ from homeassistant.util import dt as dt_util
+ from . import assistant, assistant_flow, process_plant
+ from . import away as away_mode
+ from . import boost
+-from . import comfort_band
++from . import comfort_band, day_record, look_back, room_record
+ from . import debugger
+ from . import mixing_valve
+ from . import quiet_windows, room_source
+@@ -76,6 +76,7 @@ from .const import (
+     SERVICE_DIAGNOSE_INTERVAL,
+     SERVICE_EXPORT_TUNING_BRIEF,
+     SERVICE_FACTORY_RESET,
++    SERVICE_GET_DAY,
+     SERVICE_RESET_HEAT_LOSS,
+     SERVICE_RESTORE_SNAPSHOT,
+     SERVICE_RUN_OPTIMIZATION,
+@@ -341,6 +342,8 @@ SERVICE_SCHEMA_RESET_HEAT_LOSS = vol.Schema(
+     }
+ )
+ 
++SERVICE_SCHEMA_GET_DAY = vol.Schema({vol.Optional("entry_id"): cv.string, vol.Optional("day"): cv.date})
++
+ # Required: a reset of every loaded entry at once is never what a call means.
+ SERVICE_SCHEMA_FACTORY_RESET = vol.Schema(
+     {
+@@ -1474,6 +1477,19 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
+     return {"diagnosis": reports}
+ 
+ 
++async def handle_get_day(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
++    """One local day of each targeted entry's day record, today without a ``day``."""
++    day = call.data.get("day") or dt_util.now().date()
++    days: dict[str, Any] = {}
++    for entry_id, coord in _loaded_coordinators(hass, call.data.get("entry_id")):
++        params, rooms = coord.thermal_params, room_record.record_of(coord)
++        days[entry_id] = look_back.day_of(
++            day_record.record_of(coord).ring, day, two_zone=params.two_floors, hot_water=has_hot_water(coord),
++            every=max(1, round(coord.update_interval.total_seconds() / day_record.STEP_S)) if coord.update_interval else 1,
++            history=rooms and rooms.history, groups=params.zone_groups)
++    return {"days": days}
++
++
+ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+     """Start, stop or read each targeted entry's debug collection (#1939)."""
+     data = dict(call.data)
+@@ -1715,6 +1731,10 @@ def async_register_services(hass: HomeAssistant) -> None:
+         schema=SERVICE_SCHEMA_DIAGNOSE_INTERVAL,
+         supports_response=SupportsResponse.OPTIONAL,
+     )
++    hass.services.async_register(
++        DOMAIN, SERVICE_GET_DAY, partial(handle_get_day, hass),
++        schema=SERVICE_SCHEMA_GET_DAY, supports_response=SupportsResponse.ONLY,
++    )
+     async_register_admin_service(
+         hass,
+         DOMAIN,
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index 7446ce0577..25359d0d40 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -673,7 +673,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+         "tally": Domain("text", null=True),
+         "columns/lap": Domain("text", whole="without it no row has a time"),
+         **{f"columns/{name}": _TEXT for name in (
+-            "on", "space", "dhw", "cost", "price", "metered", "room", "lower", "outdoor", "tank", "buffer",
++            "on", "space", "dhw", "cost", "price", "metered", "room", "lower", "outdoor", "tank", "buffer", "sun",
+             "mode", "why_space", "why_dhw")},
+     },
+     # fault_log.py: closed rows [start_s, end_s, code, late], the open row
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 62ee82afa5..04e4109477 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -624,6 +624,22 @@ const STRINGS = {
+     "plan.zoom_in": "Zoom in",
+     "plan.show_whole_plan": "Show the whole plan",
+     "plan.history_loading": "Loading history…",
++    "day.plan": "The plan",
++    "day.today": "Today",
++    "day.back": "One day back",
++    "day.forward": "One day forward",
++    "day.space": "Heating {kwh}",
++    "day.dhw": "Hot water {kwh}",
++    "day.ran": "ran for {time}",
++    "day.asked": "energy asked for, not measured",
++    "day.metered": "measured for {h} of {of} hours",
++    "day.part": "recorded for {h} of {of} hours",
++    "day.empty": "Nothing was recorded on this day.",
++    "day.none_yet": "Nothing has been recorded yet.",
++    "day.unread": "The past could not be read. Try again in a minute.",
++    "day.save": "Save this day",
++    "day.save_note": "The file tells when the heat pump ran and when hot water was used, so it can show when someone was at home. Read it before you share it.",
++    "day.download": "Download",
+     "plan.history_unavailable":
+       "No recorded history for these sensors — the recorder may be off, " +
+       "or the past was never recorded.",
+@@ -6262,6 +6278,15 @@ function clockFormat(narrow) {
+   return formats.get(key);
+ }
+ 
++/** A date with its weekday, in the reader's language. */
++function fmtDay(day) {
++  const { own, formats } = READER;
++  if (!formats.has("day")) {
++    formats.set("day", new Intl.DateTimeFormat(own, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
++  }
++  return formats.get("day").format(Date.parse(`${day}T12:00Z`));
++}
++
+ /** A time of day as hours and minutes. */
+ function fmtClock(ms) {
+   return clockFormat(false).format(new Date(ms));
+@@ -6363,7 +6388,7 @@ function zoneTraces(plan, rows) {
+   const series = plan.attrRaw("zone_forecast", null) || {};
+   const traces = ((setupTopology(plan) || {}).groups || [])
+     .filter((g) => Array.isArray(series[g.id]) && series[g.id].length === rows.length)
+-    .map((g) => ({ field: g.place, values: series[g.id],
++    .map((g) => ({ field: g.place, id: g.id, values: series[g.id],
+       name: g.row.measured === false ? L("series.zone_modelled", { name: g.label }) : g.label }));
+   return traces.length ? { traces, rows: rows.map((row, i) => ({ ...row,
+     ...Object.fromEntries(traces.map((t) => [t.field, t.values[i]])) })) } : null;
+@@ -7127,7 +7152,6 @@ const VIEW_ZOOM_STEP = 1.4;
+ // asking the recorder for a month. The chunk is the lazy unit -- a quick
+ // peek back costs one 12 h window, never the whole span.
+ const HISTORY_SPAN_MS = 48 * 3600 * 1000;
+-const HISTORY_CHUNK_MS = 12 * 3600 * 1000;
+ // How long a refused history fetch waits before anything is asked again.
+ const HISTORY_RETRY_MS = 60000;
+ 
+@@ -10801,6 +10825,13 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
+         border-left: 3px solid var(--hpo-ink-2, #727272);
+         background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
+       }
++      .daybar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hpo-space-2, 8px); margin: 0 0 var(--hpo-space-2, 8px); }
++      .day-back, .day-fwd { min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; border: 1px solid var(--hpo-divider, #e0e0e0);
++        border-radius: 0.35em; background: var(--hpo-surface, #ffffff); color: var(--hpo-text, #212121); }
++      .day-back:disabled, .day-fwd:disabled { opacity: 0.4; cursor: default; }
++      .day-name { min-width: 11em; text-align: center; }
++      .day-sum { flex: 1 1 16em; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text-2, #727272); }
++      .day-text { display: block; width: 100%; height: 6em; box-sizing: border-box; font-family: monospace; }
+       .savings-wood-note, .savings-floor-note {
+         margin-top: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
+         color: var(--hpo-text-2, #727272);
+@@ -11745,536 +11776,241 @@ class PlanSource {
+ }
+ 
+ // ---- HistorySource ----------------------------------------------------------
+-// The recorded past behind the plan chart (the owner's pan-back request).
+-// The plan sensors deliberately keep their forecasts out of the recorder, so
+-// there is no history of what the plan used to SAY -- but the actuals the
+-// plan was made against are ordinary recorded sensors, and Home Assistant's
+-// history API serves them. This collaborator owns that read: which entities
+-// carry the actuals, the lazy 12 h fetch windows the pan enters, the
+-// forecast-shaped overlays the chart's own series machinery then draws, and
+-// the degradation when the recorder answers nothing.
+-//
+-// The past is drawn to look like the plan (tvofi, 2026-09-26): every
+-// recorded field is put on the plan's own step grid, so it takes the same
+-// series, style and scale as the forecast beside it. A recorded state holds
+-// until the next one -- the recorder writes only on CHANGE -- so a stable
+-// stretch is a held value, not a gap; a power step is the time-weighted mean
+-// of what was recorded across it, the energy a plan bar means; and a step is
+-// a hole only when its sensor was unavailable for the whole of it.
+-//
+-// Uses `host.plan` (entity resolution), `host.hass` (callApi) and the host
+-// contract `renderForced()`. The VIEW is not consulted: the host hands
+-// `leftBound()` to `view.apply` and calls `ensure()` with the window it got
+-// back, which keeps the pan machinery in one place.
++// The past behind the plan chart: the integration's own record of every quarter
++// hour, asked one local day at a time (`get_day`). Its rows have the shape of
++// the plan's, so the series, the tooltip and the reasons draw them with the code
++// that draws the plan, and the plan's rows begin where the record ends. Uses
++// `host.plan`, `host.hass` and `renderForced()`; the host hands `leftBound()` to
++// `view.apply` and calls `ensure()` with the window it got back.
+ class HistorySource {
+   constructor(host) {
+     this.host = host;
+-    // Epoch-aligned 12 h chunk index -> "loading" | "loaded". A chunk is fetched once until `ensure()` drops a stale live-edge chunk;
+-    // "loading" is what dedups the render
+-    // storm a mid-drag pan would otherwise cause.
+-    this.chunks = new Map();
+-    // Every chunk that has ever landed: the grid is drawn over these only,
+-    // and a live-edge refetch in flight does not blank the one it replaces.
+-    this.covered = new Set();
+-    // Set when a fetched window came back with no states for ANY entity:
+-    // there is no recorded past to show, and no point asking again. The
+-    // view's left bound returns to the live edge, which is the snap-back.
+-    this.unavailable = false;
+-    // After a refused fetch: nothing is asked, and nothing offered, before this.
++    // Local day -> what `get_day` said of it, and `at`, when it said so.
++    this.days = new Map();
++    // The day a question without one was last answered for.
++    this.today = "";
++    // Day asked for ("" is today) -> its promise, so that a day is asked once.
++    this.asking = new Map();
+     this.retryAt = 0;
+-    // Fetches in flight, for the loading note.
+-    this.loading = 0;
+-    // Bumped by `disconnect`; a fetch that lands after it belongs to a
+-    // card that is gone and must not render.
++    // The window last asked for: what `joined` and `actionRuns` speak of.
++    this.span = [0, 0];
++    // Bumped by `disconnect`: an answer that lands later renders nothing.
+     this.generation = 0;
+-    // The recorded samples per plan field (HISTORY_FIELDS), time-sorted
+-    // {t, v}, v null where the sensor was unavailable. Bumping `version`
+-    // invalidates the memoized grid.
+-    this.log = {};
+-    this.version = 0;
+-    this.memo = null;
+-    // The actioned record, STATE-first (the owner's correction on #1286):
+-    // one log entry per recorded row of heat_pump_action, mode from the
+-    // state and power_kw from the attributes when that attribute exists
+-    // at all. The mode band and the tooltip key on this; the past slot
+-    // bars (the power fields, `absorb`) are what installs without the
+-    // power attribute must be able to live without.
+-    this.actionLog = [];
+-    // The live edge the newest chunk was fetched through (`ensure()` checks
+-    // `askedThrough` to notice the live edge going stale).
+-    this.fetchedThrough = null;
+-    this.askedThrough = 0;
+-    this.seen = new Set();
+-    this.loadedAny = false;
+-  }
+-
+-  /** hass.callApi when the host has one, else null. */
+-  api() {
+-    const hass = this.host.hass;
+-    return hass && typeof hass.callApi === "function" ? hass.callApi : null;
+   }
+ 
+-  /** No past to offer now: an empty recorder, or a refused fetch's wait. */
+-  paused() {
+-    return this.unavailable || Date.now() < this.retryAt;
++  /** Whether `d` can be used as it is: its day is settled to the end, or it is newer than a plan step. */
++  fresh(d) {
++    return !!d && (Date.parse(d.through) >= Date.parse(d.end) || Date.now() - d.at < PLAN_STEP_MS);
+   }
+ 
+-  /** The leftmost instant the view may be panned to, or null to keep the
+-   * default (forward-only) floor. Optimistic by design: the bound extends
+-   * as soon as a callApi exists, the chunks fetch when the pan actually
+-   * enters them, and an empty recorder snaps the bound back to now. */
+-  leftBound() {
+-    if (!this.api() || this.paused()) return null;
+-    return Date.now() - HISTORY_SPAN_MS;
+-  }
+-
+-  /** The optimizer's own actual-carrying sensors, resolved the way the
+-   * headline stats are: derive from the RESOLVED plan sensor's prefix
+-   * (has_entity_name keeps `_plan_space_heating` / `_plan_dhw_heating` stable
+-   * under any device name, with the pre-#1333 suffixes as the legacy
+-   * fallback), then fall back to a sorted scan for hand-renamed entities. The
+-   * solar entity is the one the plan source already resolves -- config,
+-   * plan_kind marker, then suffix. Each suffix is tried in its current form
+-   * and then its pre-#1227 one (LEGACY_STAT_SUFFIXES): the price sensor's
+-   * rename reached new installs only, so an older install's price was never
+-   * asked for and the past had no price at all. */
+-  entityIds() {
+-    const plan = this.host.plan;
+-    const states = statesOf(this.host.hass);
+-    const ids = { solar: plan.resolveEntity("solar") || null };
+-    // The suffix scan is the risky path: it will happily name a FOREIGN
+-    // sensor that merely shares a suffix -- someone else's boiler helper,
+-    // a hand-rolled template -- and the card would then draw another
+-    // integration's history as this pump's own record. So a scan hit must
+-    // also look like OUR sensor in the live state's own shape (the
+-    // device_class / options / unit sensor.py publishes); the prefix
+-    // derivation needs no such check, because it is keyed on OUR resolved
+-    // plan sensor and renames travel with the device. The two optional
+-    // probes have no shape a foreign thermometer lacks, so they are never
+-    // scanned for.
+-    const temp = (a) => !!a && a.device_class === "temperature";
+-    const shapes = {
+-      _indoor_temperature_optimizer: temp,
+-      _outdoor_temperature_optimizer: temp,
+-      _cost_current_electricity_price: (a) =>
+-        !!a && typeof a.unit_of_measurement === "string" &&
+-        a.unit_of_measurement.endsWith("/kWh"),
+-      _heat_pump_action: (a) =>
+-        !!a && Array.isArray(a.options) && a.options.includes("pre_heat"),
+-    };
+-    const derive = (suffix) => {
+-      const own = derivedStatId(plan, states, suffix, Boolean);
+-      if (own) return own;
+-      if (!shapes[suffix]) return null;
+-      for (const form of statSuffixes(suffix)) {
+-        for (const id of Object.keys(states).sort()) {
+-          if (!isSensorNamed(id, form)) continue;
+-          if (shapes[suffix](attrsOf(states[id]))) return id;
+-        }
+-      }
+-      return null;
+-    };
+-    ids.indoor = derive("_indoor_temperature_optimizer");
+-    ids.outdoor = derive("_outdoor_temperature_optimizer");
+-    ids.price = derive("_cost_current_electricity_price");
+-    ids.action = derive("_heat_pump_action");
+-    ids.tank = derive("_dhw_temperature");
+-    ids.lower = derive("_lower_floor_temperature");
+-    return ids;
+-  }
+-
+-  /** Fetch every unfetched chunk overlapping [viewStart, liveEdge), capped
+-   * at the 48 h span. Called from `_buildSeries`, so a pan that enters new
+-   * territory fetches it on the render the pan itself caused. */
+-  ensure(viewStart, liveEdge) {
+-    if (this.leftBound() === null || !(viewStart < liveEdge)) return;
+-    this.prune(liveEdge);
+-    // The live edge moves, and the chunk that contains it was fetched
+-    // THROUGH the live edge of that moment. A card left open on a wall
+-    // dashboard would otherwise hold the last recorded value across a seam
+-    // that widens until the next chunk, so once that chunk is a plan step
+-    // behind the clock it is fetched again (the sample dedup makes the
+-    // refetch additive, never duplicating).
+-    // Keyed on the edge the live chunk was ASKED through, not on what has
+-    // landed: an older chunk landing first must not read as a stale one.
+-    if (this.askedThrough && liveEdge - this.askedThrough >= PLAN_STEP_MS) {
+-      const stale = Math.floor((this.askedThrough - 1) / HISTORY_CHUNK_MS);
+-      if (this.chunks.get(stale) === "loaded") this.chunks.delete(stale);
+-    }
+-    const lo = Math.max(viewStart, liveEdge - HISTORY_SPAN_MS);
+-    const first = Math.floor(lo / HISTORY_CHUNK_MS);
+-    const last = Math.floor((liveEdge - 1) / HISTORY_CHUNK_MS);
+-    for (let chunk = first; chunk <= last; chunk++) {
+-      if (this.chunks.has(chunk)) continue;
+-      this.chunks.set(chunk, "loading");
+-      if (chunk === last) this.askedThrough = liveEdge;
+-      this.fetchChunk(chunk, liveEdge);
+-    }
+-  }
+-
+-  /** Drop what the pan can no longer reach (D9-s2-01). `ensure` never asks
+-   * for a chunk wholly older than `now - HISTORY_SPAN_MS`, so a card left
+-   * open on a wall dashboard would otherwise keep every chunk, row and
+-   * dedup key it ever fetched. Each series keeps its last row before the
+-   * cut: a recorded state holds until the next one, so that row is the
+-   * value (or the mode, `actionRuns`) still in force at the window's left
+-   * edge. */
+-  prune(now) {
+-    const cut = Math.floor((now - HISTORY_SPAN_MS) / HISTORY_CHUNK_MS);
+-    for (const chunk of [...this.chunks.keys()]) {
+-      if (chunk < cut) this.chunks.delete(chunk);
+-    }
+-    for (const chunk of [...this.covered]) {
+-      if (chunk < cut) this.covered.delete(chunk);
+-    }
+-    const cutMs = cut * HISTORY_CHUNK_MS;
+-    // `rows` is time-sorted; the kept slice starts at the last row before
+-    // the cut, or at 0 when no row is older than it.
+-    const keep = (rows) => {
+-      let at = 0;
+-      while (at + 1 < rows.length && rows[at + 1].t < cutMs) at += 1;
+-      return rows[at] && rows[at].t < cutMs ? rows.slice(at) : rows;
+-    };
+-    let dropped = false;
+-    for (const field of Object.keys(this.log)) {
+-      const kept = keep(this.log[field]);
+-      if (kept.length !== this.log[field].length) dropped = true;
+-      this.log[field] = kept;
+-    }
+-    this.actionLog.sort((a, b) => a.t - b.t);
+-    const actions = keep(this.actionLog);
+-    if (actions.length !== this.actionLog.length) dropped = true;
+-    this.actionLog = actions;
+-    if (!dropped) return;
+-    this.seen = new Set();
+-    for (const [field, rows] of Object.entries(this.log)) {
+-      for (const row of rows) this.seen.add(`${field}:${row.t}`);
+-    }
+-    for (const row of this.actionLog) this.seen.add(`mode:${row.t}`);
+-    this.version += 1;
+-  }
+-
+-  async fetchChunk(chunk, liveEdge) {
+-    const gen = this.generation;
+-    const callApi = this.api();
+-    const start = Math.max(chunk * HISTORY_CHUNK_MS, liveEdge - HISTORY_SPAN_MS);
+-    const end = Math.min((chunk + 1) * HISTORY_CHUNK_MS, liveEdge);
+-    this.loading += 1;
+-    const finish = () => {
+-      this.loading -= 1;
+-      if (gen !== this.generation) return;
+-      // A forced render, not a plain one: the fetched samples are new data
+-      // the render signature does not know about.
+-      this.host.renderForced();
+-    };
++  /** What the record says of `day` ("" is today), or null when the question was refused. */
++  ask(day) {
++    const held = this.days.get(day);
++    if (this.fresh(held)) return Promise.resolve(held);
++    if (!this.asking.has(day)) this.asking.set(day, this.fetch(day, this.generation));
++    return this.asking.get(day);
++  }
++
++  async fetch(day, gen) {
++    let got = null;
+     try {
+-      const ids = this.entityIds();
+-      const per = { action: [] };
+-      const numeric = ["indoor", "outdoor", "price", "solar", "tank", "lower"]
+-        .filter((key) => !!ids[key]);
+-      for (const key of numeric) per[key] = [];
+-      if (numeric.length) {
+-        // States, not statistics: the plan chart plots point series, and a
+-        // mean/min/max bucket is a different claim. The numeric entities
+-        // need nothing but state and timestamp, so the call is lean --
+-        // `minimal_response&no_attributes` drops the attributes the
+-        // recorder writes on every state.
+-        const res = await callApi(
+-          "GET",
+-          historyPath(start, end, numeric.map((key) => ids[key]), true)
+-        );
+-        // Keyed by entity_id, never by position: HA drops an entity with
+-        // no rows in the window from the list, so the i-th list is the
+-        // i-th entity only while every entity recorded something (bug 7:
+-        // the indoor trace drew the outdoor sensor). The first row of each
+-        // list carries its entity_id even under minimal_response.
+-        const byId = new Map(
+-          (res || []).map((rows) => [((rows || [])[0] || {}).entity_id, rows])
+-        );
+-        for (const key of numeric) per[key] = byId.get(ids[key]) || [];
+-      }
+-      if (ids.action) {
+-        // The action entity is the exception: its power lives in an
+-        // ATTRIBUTE (power_kw), so this one call carries attributes and is
+-        // kept apart from the lean numeric call rather than fattening it.
+-        // historyPath opts it out of HA's significant_changes_only default,
+-        // under which a row whose mode did not change -- power_kw moving
+-        // alone -- is never served and the drawn power froze at the last
+-        // mode change (bug 7).
+-        const res = await callApi(
+-          "GET",
+-          historyPath(start, end, [ids.action], false)
+-        );
+-        per.action = (res && res[0]) || [];
+-      }
+-      const any = Object.values(per).some((rows) => rows.length);
+-      if (!any) {
+-        // Nothing recorded for any entity in the window: the recorder is
+-        // off, the entities are excluded, or the past was purged. One
+-        // answer, not one per chunk.
+-        this.unavailable = true;
+-        this.chunks.clear();
+-        finish();
++      const entry = await configEntryId(this.host);
++      const res = await callOwn(this.host.hass, "get_day",
++        { ...(entry && { entry_id: entry }), ...(day && { day }) }, true);
++      const all = Object.values(res.response.days);
++      // Two houses and no entry to tell them apart: no day rather than the other house's.
++      if (all.length === 1) got = { ...all[0], at: Date.now() };
++    } catch (_err) { /* said by `noteHtml` */ }
++    this.asking.delete(day);
++    if (gen !== this.generation) return null;
++    if (got) this.days.set(got.day, got);
++    if (got && !day) this.today = got.day;
++    this.retryAt = got ? 0 : Date.now() + HISTORY_RETRY_MS;
++    return got;
++  }
++
++  /** The leftmost instant the view may be panned to, or null where there is no past to offer. */
++  leftBound() {
++    if (!canCall(this.host.hass) || Date.now() < this.retryAt) return null;
++    const floor = Date.now() - HISTORY_SPAN_MS;
++    const today = this.days.get(this.today);
++    if (!today) return floor;
++    return today.first ? Math.max(floor, Date.parse(today.first)) : null;
++  }
++
++  /** Ask for the days the window `[start, edge)` needs, newest first and one a render. */
++  ensure(start, edge) {
++    this.span = [start, edge];
++    if (this.leftBound() === null || !(start < edge)) return;
++    for (let day = this.today; ; day = shiftDay(day, -1)) {
++      const d = this.days.get(day);
++      if (!this.fresh(d)) {
++        this.ask(day === this.today ? "" : day).then(() => this.host.renderForced());
+         return;
+       }
+-      this.absorb(per);
+-      this.chunks.set(chunk, "loaded");
+-      this.covered.add(chunk);
+-      this.loadedAny = true;
+-      this.fetchedThrough = Math.max(this.fetchedThrough || 0, end);
+-    } catch (e) {
+-      // Only this chunk: what landed stays. The wait is needed because
+-      // `finish` renders and a render calls `ensure`.
+-      this.chunks.delete(chunk);
+-      if (gen === this.generation) this.retryAt = Date.now() + HISTORY_RETRY_MS;
+-    }
+-    finish();
+-  }
+-
+-  /** Log HA history rows per plan field (HISTORY_FIELDS). Each entity
+-   * samples at its own timestamps and is held only against itself -- a
+-   * temperature is never held forward to the next sample of a DIFFERENT
+-   * sensor. An unavailable/unknown state is logged as a hole (null), never
+-   * dropped and never read as zero -- the v5.2.0 rule. */
+-  absorb(per) {
+-    const num = readNumber;
+-    const missing = hasNoState;
+-    const add = (field, rows, valueOf) => {
+-      const log = this.log[field] || (this.log[field] = []);
+-      for (const row of rows || []) {
+-        const t = Date.parse(row.last_updated || row.last_changed);
+-        if (Number.isNaN(t)) continue;
+-        const key = `${field}:${t}`;
+-        if (this.seen.has(key)) continue;
+-        this.seen.add(key);
+-        log.push({ t, v: missing(row) ? null : valueOf(row) });
+-      }
+-      log.sort((a, b) => a.t - b.t);
+-    };
+-    // The plan is in °C; a °F household's recorder answers in °F.
+-    const ids = this.entityIds();
+-    for (const [field, , source] of HISTORY_FIELDS) {
+-      const unit = attrsOf(statesOf(this.host.hass)[ids[source]]).unit_of_measurement;
+-      if (source) add(field, per[source], (r) => tempToCelsius(num(r.state), unit));
+-    }
+-    // The recorded past's slot bars, split the way the plan's are (bug 7):
+-    // hot_water is the tank's run, every other heating mode the house's,
+-    // each at the row's power_kw; a mode that is not heating draws zero on
+-    // both. power_kw is the whole commanded draw, so a step that ran both
+-    // circuits under a space mode lands on the space series entire. A row
+-    // without the attribute draws nothing -- an install that records no
+-    // power has no height to show, and a zero there would be invented --
+-    // while an unavailable row is still the hole that ends a bar.
+-    const powered = (per.action || []).filter(
+-      (r) => missing(r) || attrsOf(r).power_kw !== undefined
+-    );
+-    const kwIf = (r, on) => (on ? num(r.attributes.power_kw) : 0);
+-    add("space_power", powered, (r) =>
+-      kwIf(r, ACTION_HEATING_MODES.has(r.state) && r.state !== "hot_water"));
+-    add("dhw_power", powered, (r) => kwIf(r, r.state === "hot_water"));
+-    // STATE-first: the mode log is the actioned record proper, and it does
+-    // not care whether the power attribute exists. The recorder writes one
+-    // row per state OR attribute change, so the same mode arrives many
+-    // times while only power_kw moves -- every row is logged, and
+-    // `actionRuns` is where the repetition collapses.
+-    for (const row of per.action || []) {
+-      const t = Date.parse(row.last_updated || row.last_changed);
+-      if (Number.isNaN(t)) continue;
+-      const key = `mode:${t}`;
+-      if (this.seen.has(key)) continue;
+-      this.seen.add(key);
+-      this.actionLog.push({
+-        t,
+-        mode: missing(row) ? null : row.state,
+-        power: num(attrsOf(row).power_kw),
+-      });
++      if (start >= Date.parse(d.start)) return;
+     }
+-    this.version += 1;
+   }
+ 
+-  /** The actioned runs: the pump's mode, forward-filled between state
+-   * changes (a mode holds until the next recorded change -- that IS the
+-   * recorder's semantics) and joined across chunk boundaries, where the
+-   * same unchanged mode arrives once per chunk. The last run extends to
+-   * the live edge the newest chunk was fetched through. */
++  /** The days on screen that have been answered, oldest first. */
++  inSpan() {
++    const [start, edge] = this.span;
++    return [...this.days.values()]
++      .filter((d) => Date.parse(d.start) < edge && Date.parse(d.end) > start)
++      .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
++  }
++
++  /** Where the record ends and the plan begins; 0 with no day on screen. */
++  through() {
++    return Math.max(0, ...this.inSpan().map((d) => Date.parse(d.through) || 0));
++  }
++
++  /** `planned` with the recorded rows of `kind` ("space", "dhw" or "sun") before it. */
++  joined(kind, planned, zones) {
++    const days = this.inSpan();
++    if (!days.length) return planned;
++    const through = this.through();
++    const zoned = (d) => (!zones ? d[kind] : d[kind].map((row, i) => ({ ...row,
++      ...Object.fromEntries(zones.traces.map((z) => [z.field, (d.zones[z.id] || [])[i]])) })));
++    return days.flatMap(zoned).concat(planned.filter((p) => !(parseStamp(p) < through)));
++  }
++
++  /** The stretches one mode held, joined over midnight. */
+   actionRuns() {
+-    if (!this.actionLog.length) return [];
+-    const log = [...this.actionLog].sort((a, b) => a.t - b.t);
+-    const through = Math.max(
+-      this.fetchedThrough || 0,
+-      log[log.length - 1].t
+-    );
+     const runs = [];
+-    for (let i = 0; i < log.length; i++) {
+-      const row = log[i];
+-      if (row.mode === null) continue;
+-      const stop = i + 1 < log.length ? log[i + 1].t : Math.max(through, row.t);
++    for (const run of this.inSpan().flatMap((d) => d.runs)) {
++      const [start, end] = [Date.parse(run.start), Date.parse(run.end)];
+       const last = runs[runs.length - 1];
+-      if (last && last.mode === row.mode && row.t - last.end <= 1) {
+-        last.end = stop;
+-      } else {
+-        runs.push({ start: row.t, end: stop, mode: row.mode });
+-      }
++      if (last && last.mode === run.mode && last.end === start) last.end = end;
++      else runs.push({ start, end, mode: run.mode });
+     }
+     return runs;
+   }
+ 
+-  /** The mode the pump was in at `t`, or null -- the tooltip's
+-   * state-first reading of the actioned record. */
++  /** The mode the pump was in at `t`, or null. */
+   modeAt(t) {
+-    for (const run of this.actionRuns()) {
+-      if (t >= run.start && t < run.end) return run.mode;
+-    }
+-    return null;
++    const run = this.actionRuns().find((r) => t >= r.start && t < r.end);
++    return run ? run.mode : null;
+   }
+ 
+-  /** The overlays `_buildSeries` merges into its inputs, or null while no
+-   * chunk has landed: one forecast-shaped point per plan step of every
+-   * covered chunk, up to the live edge fetched through, carrying the fields
+-   * whose sensors speak for that step (`partial`: a field the point lacks
+-   * is not evidence of a hole, see buildSeries). Memoized per absorb. */
+-  overlays() {
+-    if (!this.loadedAny) return null;
+-    const key = `${this.version}:${this.fetchedThrough}`;
+-    if (this.memo && this.memo.key === key) return this.memo.value;
+-    const out = { space: [], dhw: [], solar: [] };
+-    for (const chunk of [...this.covered].sort((a, b) => a - b)) {
+-      const stop = Math.min((chunk + 1) * HISTORY_CHUNK_MS, this.fetchedThrough);
+-      for (let t = chunk * HISTORY_CHUNK_MS; t < stop; t += PLAN_STEP_MS) {
+-        const at = { space: {}, dhw: {}, solar: {} };
+-        for (const [field, array, , mean] of HISTORY_FIELDS) {
+-          const v = stepValue(this.log[field] || [], t,
+-            Math.min(t + PLAN_STEP_MS, stop), mean);
+-          if (v !== undefined) at[array][field] = v;
+-        }
+-        for (const array of Object.keys(out)) {
+-          if (!Object.keys(at[array]).length) continue;
+-          out[array].push({ t: isoOf(t), partial: true, price_known: true, ...at[array] });
+-        }
+-      }
+-    }
+-    this.memo = { key, value: out };
+-    return out;
++  /** The status line over the chart. */
++  noteHtml() {
++    const today = this.days.get(this.today);
++    const key = Date.now() < this.retryAt ? "day.unread"
++      : this.asking.size ? "plan.history_loading"
++        : today && !today.first ? "day.none_yet" : null;
++    return key ? `<div class="hist-note" role="status">${esc(L(key))}</div>` : "";
+   }
+ 
+-  /** The status line over the chart: unavailable, or loading (styled by
+-   * `.hist-note` in cardStyleBlock). */
+-  noteHtml() {
+-    if (this.paused()) {
+-      return `<div class="hist-note" role="status">${esc(
+-        L("plan.history_unavailable")
+-      )}</div>`;
+-    }
+-    if (this.loading > 0) {
+-      return `<div class="hist-note" role="status">${esc(
+-        L("plan.history_loading")
+-      )}</div>`;
++  /** What the pan cannot reach goes with the dialog that showed it. */
++  onDialogClosed() {
++    for (const [day, d] of this.days) {
++      if (Date.parse(d.end) < Date.now() - HISTORY_SPAN_MS) this.days.delete(day);
+     }
+-    return "";
+   }
+ 
+-  /** A disconnect invalidates every fetch in flight: the card is gone, and
+-   * a late answer would render into a detached shadow root. */
+   disconnect() {
+     this.generation += 1;
+-    this.loading = 0;
+-  }
+-}
+-
+-// The plan fields the recorded past fills: [field, overlay array, the
+-// entityIds() key whose state it is, whether a step MEANS it]. `upper` is the
+-// indoor thermometer itself (UpperFloorTempSensor), so its past is the room's.
+-// The power fields have no source here: `absorb` derives them from the action
+-// rows. Power and irradiance are means over the step, as the plan's are -- a
+-// seconds-long 25 kW row is a sliver of a step's energy, not a bar, and a
+-// restart's momentary 0 W/m² is not the step's sunshine.
+-const HISTORY_FIELDS = [
+-  ["room", "space", "indoor", false],
+-  ["upper", "space", "indoor", false],
+-  ["lower", "space", "lower", false],
+-  ["outdoor", "space", "outdoor", false],
+-  ["price", "space", "price", false],
+-  ["space_power", "space", null, true],
+-  ["dhw_temp", "dhw", "tank", false],
+-  ["dhw_power", "dhw", null, true],
+-  ["ghi", "solar", "solar", true],
+-];
+-
+-/** The recorded past a plan's series may carry: each overlay point cut to
+- * the HISTORY_FIELDS the install's own published plan carries a value for.
+- * A sensor the plan does not model is
+- * not drawn as a channel the live chart never has (D12 pass 3, P3-G4). Two
+- * such: the action rows' power_kw where no DHW plan is published, and a
+- * lower-floor probe beside a single-zone plan. */
+-function pastOfPlan(past, planFc) {
+-  const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
+-    planFc.some((p) => p[field] != null));
+-  return past.map((p) => {
+-    const q = { t: p.t, partial: p.partial, price_known: p.price_known };
+-    for (const field of fields) if (field in p) q[field] = p[field];
+-    return q;
+-  });
++    this.asking.clear();
++  }
+ }
+ 
+-/** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
+- * sample speaks for the step (before the sensor's first row); null -- a
+- * hole -- when every sample that does was unavailable; otherwise, with
+- * `mean`, the time-weighted mean over the step's known stretch, and
+- * without it the value held at the step's middle (a price that steps a
+- * minute after the hour is that hour's price), or the first known one
+- * inside the step when the middle was a hole. */
+-function stepValue(log, t, end, mean) {
+-  const heldAt = (x) => {
+-    let lo = 0;
+-    let hi = log.length;
+-    while (lo < hi) {
+-      const mid = (lo + hi) >> 1;
+-      if (log[mid].t <= x) lo = mid + 1;
+-      else hi = mid;
+-    }
+-    return lo - 1;
+-  };
+-  let k = Math.max(0, heldAt(t));
+-  if (k >= log.length || log[k].t >= end) return undefined;
+-  if (!mean) {
+-    const m = heldAt((t + end) / 2);
+-    if (m >= 0 && log[m].v !== null) return log[m].v;
+-  }
+-  let first = null;
+-  let area = 0;
+-  let span = 0;
+-  for (; k < log.length && log[k].t < end; k++) {
+-    const v = log[k].v;
+-    if (v === null) continue;
+-    if (first === null) first = v;
+-    if (!mean) break;
+-    const a = Math.max(log[k].t, t);
+-    const b = k + 1 < log.length ? Math.min(log[k + 1].t, end) : end;
+-    area += v * (b - a);
+-    span += b - a;
+-  }
+-  if (first === null) return null;
+-  return mean && span > 0 ? area / span : first;
+-}
+-
+-/** The ISO string the history API's path and end_time want. */
+-function isoOf(ms) {
+-  return new Date(ms).toISOString();
+-}
+-
+-/** One history/period query. `lean` adds minimal_response&no_attributes,
+- * which is right for every entity whose value is the state and wrong for
+- * the action entity, whose power is an attribute -- and whose attribute
+- * updates HA's significant_changes_only default would drop, so the
+- * attribute-carrying query opts out of it. */
+-function historyPath(startMs, endMs, ids, lean) {
+-  const q = [
+-    `filter_entity_id=${ids.join(",")}`,
+-    `end_time=${encodeURIComponent(isoOf(endMs))}`,
+-  ];
+-  if (lean) q.push("minimal_response", "no_attributes");
+-  else q.push("significant_changes_only=0");
+-  return `history/period/${encodeURIComponent(isoOf(startMs))}?${q.join("&")}`;
++/** The date `n` days from `day`: dates, not instants, so no clock change moves them. */
++const shiftDay = (day, n) =>
++  new Date(Date.parse(`${day}T12:00Z`) + n * 86400000).toISOString().slice(0, 10);
++
++/** Whether the clock is inside the day `d`. */
++const holdsNow = (d) => !!d && Date.parse(d.start) <= Date.now() && Date.now() < Date.parse(d.end);
++
++// ---- DayBar -----------------------------------------------------------------
++// One local day of the past on the Plan page: back from the plan to today and on
++// to the first recorded day, its totals, and its text to save. The day is a
++// window of the same chart (`window()`), so zoom, pan and hover are the chart's.
++class DayBar {
++  constructor(host) {
++    this.host = host;
++    // The day shown, null for the plan.
++    this.day = null;
++    this.saving = false;
++  }
++
++  /** What the record says of the day shown, or null for the plan. */
++  shown() {
++    return (this.day !== null && this.host.histSource.days.get(this.day)) || null;
++  }
++
++  /** The chart's window for the day shown, as `defaultWindow` gives the plan's. */
++  window() {
++    const d = this.shown();
++    return d && { start: Date.parse(d.start), end: Date.parse(d.end), dataEnd: Date.parse(d.end) };
++  }
++
++  async go(by) {
++    const d = this.shown();
++    let day = null;
++    if (by < 0 || !holdsNow(d)) {
++      const got = await this.host.histSource.ask(d ? shiftDay(d.day, by) : "");
++      day = got ? got.day : this.day;
++    }
++    this.day = day;
++    this.saving = false;
++    this.host.view.onDialogClosed();
++    this.host.renderForced();
++    const again = this.host.shadowRoot.querySelector(by < 0 ? ".day-back" : ".day-fwd");
++    if (again && typeof again.focus === "function") again.focus();
++  }
++
++  sums(t) {
++    const hours = (v) => written(v, 0, 2);
++    return [
++      t.space !== null && L("day.space", { kwh: fmtUnit(t.space, 1, "kWh") }),
++      t.dhw !== null && L("day.dhw", { kwh: fmtUnit(t.dhw, 1, "kWh") }),
++      t.cost !== null && fmtMoney(t.cost, String(this.host.plan.priceUnit() || "").split("/")[0]),
++      t.ran_s !== null && L("day.ran", { time: fmtMinutes(t.ran_s / 60) }),
++      t.metered_h < t.known_h && (t.metered_h ? L("day.metered", { h: hours(t.metered_h), of: hours(t.known_h) }) : L("day.asked")),
++      t.known_h < t.of_h && L("day.part", { h: hours(t.known_h), of: hours(t.of_h) }),
++    ].filter(Boolean).join(" \u00b7 ");
++  }
++
++  html() {
++    const d = this.shown();
++    const oldest = d && !(Date.parse(d.first) < Date.parse(d.start));
++    const some = d && d.space.length;
++    const name = !d ? L("day.plan") : holdsNow(d) ? `${L("day.today")}, ${fmtDay(d.day)}` : fmtDay(d.day);
++    return `<div class="daybar">
++      <button type="button" class="day-back"${nameAttrs("day.back")}${oldest ? " disabled" : ""}>&#9664;</button>
++      <span class="day-name" role="status">${esc(name)}</span>
++      <button type="button" class="day-fwd"${nameAttrs("day.forward")}${d ? "" : " disabled"}>&#9654;</button>
++      ${some ? `<span class="day-sum">${esc(this.sums(d.totals))}</span>
++      <button type="button" class="fact-act day-save" aria-expanded="${this.saving}">${esc(L("day.save"))}</button>` : ""}</div>${
++      d && !some ? `<div class="hist-note" role="status">${esc(L("day.empty"))}</div>` : ""}${
++      some && this.saving ? `<div class="hist-note">${esc(L("day.save_note"))}
++      <textarea class="day-text" readonly aria-label="${esc(L("day.save"))}">${esc(this.text())}</textarea>
++      <button type="button" class="fact-act day-file">${esc(L("day.download"))}</button></div>` : ""}`;
++  }
++
++  /** The day as it is saved: what the service answered, and nothing the card worked out. */
++  text() {
++    const { at, ...d } = this.shown();
++    return JSON.stringify(d);
++  }
++
++  attach(root) {
++    onButton(root, ".day-back", () => this.go(-1));
++    onButton(root, ".day-fwd", () => this.go(1));
++    onButton(root, ".day-save", () => { this.saving = !this.saving; this.host.renderForced(); });
++    onButton(root, ".day-file", () => {
++      const url = URL.createObjectURL(new Blob([this.text()], { type: "application/json" }));
++      navigateTo(url, `heatpump_optimizer-${this.day}.json`);
++      setTimeout(() => URL.revokeObjectURL(url), 60000);
++    });
++  }
++
++  onDialogClosed() {
++    this.day = null;
++    this.saving = false;
++    this.host.histSource.onDialogClosed();
++  }
+ }
+ 
+ // ---- Chart geometry: screen <-> chart ---------------------------------------
+@@ -13891,6 +13627,8 @@ function idleWhyHtml(rows, ctx) {
+   if (exact.length) {
+     return whyBlock("why.because", exact.map((r) => L(IDLE_SUB_LINE[r])));
+   }
++  // What the plan weighed then is not in the record: nothing is inferred of the past.
++  if (t < ctx.recordedTo) return "";
+   const unit = ctx.priceUnit || "";
+   const lines = [];
+ 
+@@ -14193,8 +13931,12 @@ function headlineSignature(plan, cfg, indoor, now) {
+  * The sensor the chart's corner "now" reading already resolves: the upper
+  * floor in two-zone mode and the room otherwise, both written from one read. */
+ function indoorState(host) {
+-  const id = host.histSource.entityIds().indoor;
+-  return host.plan.stateOf(id) || null;
++  const plan = host.plan;
++  const states = statesOf(host.hass);
++  const suffix = "_indoor_temperature_optimizer";
++  const ours = (id) => isSensorNamed(id, suffix) && attrsOf(states[id]).device_class === "temperature";
++  const id = derivedStatId(plan, states, suffix, Boolean) || Object.keys(states).sort().find(ours);
++  return plan.stateOf(id) || null;
+ }
+ 
+ /** The unit a temperature reading states for itself: a °F household's is served in °F. */
+@@ -16805,6 +16547,7 @@ class ExpandedDialog {
+     // The pan/zoom view dies with the session it belonged to (see
+     // ViewWindow.onDialogClosed for why).
+     this.host.view.onDialogClosed();
++    this.host.dayBar.onDialogClosed();
+   }
+ 
+   open() {
+@@ -17415,8 +17158,7 @@ class LaneEditor {
+       // hot_water in the hot water lane, every other heating mode in the
+       // heating lane. Locked-looking, and never a target: the past is not
+       // editable.
+-      const hist = this.host.histSource;
+-      for (const run of hist && hist.overlays() ? hist.actionRuns() : []) {
++      for (const run of this.host.histSource.actionRuns()) {
+         if (!ACTION_HEATING_MODES.has(run.mode)) continue;
+         if ((run.mode === "hot_water") !== (spec.channel === "dhw")) continue;
+         const stop = Math.min(run.end, lo);
+@@ -22810,6 +22552,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+     // hass/renderForced, and the host mediates between it and the view: no
+     // arrow between it and view, so the graph stays a chain.
+     this.histSource = new HistorySource(this);
++    this.dayBar = new DayBar(this);
+     // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
+     this.boostStrip = new BoostStrip(this);
+     // Whether the score breakdown panel is open (#2). Instance state, not
+@@ -23232,9 +22975,10 @@ class HeatpumpOptimizerCard extends PlanCard {
+               ? advisorPageHtml(this)
+               : page === "health"
+               ? healthPageHtml(this)
++              : this.dayBar.html() + (this.dayBar.shown() ? (anyData ? this._chartBlock(built, true) : "")
+               : anyData
+                 ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
+-                : this.plan.noPlanHtml();
++                : this.plan.noPlanHtml());
+       dialog = this.dialog.html({
+         title: this._title(),
+         pill: healthPillHtml(this.plan),
+@@ -23318,6 +23062,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+       attachBody: (dlg) => {
+         this.plan.bindAwayStrip(dlg);
+         this.boostStrip.bind(dlg);
++        this.dayBar.attach(dlg);
+         this.layoutEditor.attach(dlg);
+         this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
+         this.setup.applyNote(dlg);
+@@ -23348,13 +23093,14 @@ class HeatpumpOptimizerCard extends PlanCard {
+   _chartBlock(built, expanded) {
+     // #1495: read once and passed in, so both the dimmed traces and the label
+     // agree on the same value rather than each re-reading the plan sensor.
+-    const spaceBlocked = !!this.plan.attrRaw("space_blocked", false);
++    const gone = this.dayBar.shown() && !holdsNow(this.dayBar.shown());
++    const spaceBlocked = !gone && !!this.plan.attrRaw("space_blocked", false);
+     // The measured indoor temperature for the corner "now" reading, or null
+     // while the sensor has no live value. The indoor sensor is the upper floor
+     // in two-zone mode and the room otherwise (both written from one read), so
+     // a single reading is the measured counterpart to the house/upper traces.
+     const indoor = indoorState(this);
+-    const nowTemp = stateNumber(indoor) === null ? null
++    const nowTemp = gone || stateNumber(indoor) === null ? null
+       : { value: stateNumber(indoor), unit: readingUnit(indoor) };
+     const { svg, plot, geom, viewH, top } = renderChart(built, {
+       expanded,
+@@ -23718,8 +23464,9 @@ class HeatpumpOptimizerCard extends PlanCard {
+     if (tt) {
+       const plan = this.plan;
+       tt.innerHTML = tooltipHtml(rows, idleWhyHtml(rows, {
+-        space: plan.forecastOf("space"),
+-        dhw: plan.forecastOf("dhw"),
++        space: this.histSource.joined("space", plan.forecastOf("space") || []),
++        dhw: this.histSource.joined("dhw", plan.forecastOf("dhw") || []),
++        recordedTo: this.histSource.through(),
+         dhwMin: plan.attr("dhw_min_temperature", null),
+         priceUnit: plan.priceUnit(),
+       }));
+@@ -23770,7 +23517,8 @@ class HeatpumpOptimizerCard extends PlanCard {
+     const solarFc = plan.forecast(plan.resolveEntity("solar")) || [];
+     // Window from the published series, then overlay. Prepending at wall-clock
+     // now before this would drop a historical fixture out of [now, now+hours].
+-    const dw = defaultWindow(spFc, rawDhw, cfg.hours, Date.now());
++    const shown = this.dayBar.window();
++    const dw = shown || defaultWindow(spFc, rawDhw, cfg.hours, Date.now());
+     const dhwSt = planState(plan, "dhw");
+     const dhwAttrs = attrsOf(dhwSt);
+     // Display order (#1260): the resolved per-day schedule the plan was
+@@ -23801,33 +23549,16 @@ class HeatpumpOptimizerCard extends PlanCard {
+     // call `_buildSeries()` for exactly this side effect.
+     //
+     // The history bound rides along: the recorded past extends the floor
+-    // the view may be panned left to, and the chunks the entered window
+-    // needs are fetched on THIS build -- the pan itself caused the render,
+-    // so nothing fetches until a pan actually enters the past.
+-    const view = this.view.apply(
+-      dw.start,
+-      dw.end,
+-      dw.dataEnd,
+-      this.histSource.leftBound()
+-    );
+-    this.histSource.ensure(view.start, dw.start);
+-    // The overlays: measured samples riding the plan's own series. While
+-    // any are loaded, the forecasts are cut at the live edge -- the plan's
+-    // own first steps can predate now (the payload a solve publishes
+-    // starts at the solve), and a forecast sample left of the seam would
+-    // collide with the measured one at the same instant.
+-    const hist = this.histSource.overlays();
+-    const cut = (fc) => {
+-      if (!hist) return fc;
+-      return fc.filter((p) => {
+-        const t = parseStamp(p);
+-        return t === null || t >= dw.start - 1;
+-      });
+-    };
++    // the view may be panned left to, and the days the entered window needs
++    // are asked for on THIS build. A day shown by the day bar is a window of
++    // its own, whose answer is already here.
++    const hist = this.histSource;
++    const view = this.view.apply(dw.start, dw.end, dw.dataEnd, shown ? null : hist.leftBound());
++    hist.ensure(view.start, shown ? Math.min(dw.end, Date.now()) : dw.start);
+     const built = buildSeries({
+-      spFc: hist ? [...pastOfPlan(hist.space, spFc), ...cut(spFc)] : spFc,
+-      dhwFc: hist ? [...pastOfPlan(hist.dhw, rawDhw), ...cut(dhwFc)] : dhwFc,
+-      solarFc: hist ? [...pastOfPlan(hist.solar, solarFc), ...cut(solarFc)] : solarFc,
++      spFc: hist.joined("space", spFc, zones),
++      dhwFc: hist.joined("dhw", dhwFc),
++      solarFc: hist.joined("sun", solarFc),
+       windowStart: view.start,
+       windowEnd: view.end,
+       hidden: this.legend.hidden,
+@@ -23837,9 +23568,8 @@ class HeatpumpOptimizerCard extends PlanCard {
+     // Panned into the recorded past, the axes also span the live window's
+     // plan (renderChart): one scale across the pan, so the past reads on
+     // the scales the plan beside it uses (tvofi, 2026-09-26).
+-    if (hist && view.start < dw.start) {
+-      built.scaleWith = buildSeries({
+-        spFc: cut(spFc), dhwFc: cut(dhwFc), solarFc: cut(solarFc),
++    if (hist.through() && view.start < dw.start) {
++      built.scaleWith = buildSeries({ spFc, dhwFc, solarFc,
+         windowStart: dw.start, windowEnd: dw.end,
+         hidden: this.legend.hidden, zoomed: this.view.zoomed, zones,
+       }).series;
+@@ -23851,7 +23581,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+     // The actioned chip must not read "no data" while the mode band draws
+     // under it: on an install without the power attribute the band IS the
+     // series, so it is the band that decides the chip.
+-    if (hist && this.histSource.actionRuns().length) {
++    if (hist.actionRuns().length) {
+       const s = built.series.find((x) => x.key === "actioned");
+       if (s) s.hasData = true;
+     }
