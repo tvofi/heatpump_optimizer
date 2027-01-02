@@ -75,7 +75,7 @@ WHAT IS DELIBERATELY NOT HERE, so nobody re-adds it wrongly:
     metric would be a duplicate owner. Pylint --fail-under, xenon and
     pitest/Stryker thresholds are the same pattern with one owner each.
 
-Usage (the ci-ratchet job; stdlib only besides the archscore import):
+Usage (the ci-ratchet job; stdlib only besides local archscore, gh_read and unread imports):
 
     python3 tests/ci_ratchet.py --metrics-dir DIR [--runs-json FILE]
     python3 tests/ci_ratchet.py --metrics-dir DIR --runs-json FILE \

@@ -215,7 +215,7 @@ def resolve_base(base):
 
 
 def measure(base):
-    """(base sha or None, refusal lines, summary line): the ratchet over SCOPE against `base`'s merge base."""
+    """(base sha or None, refusal lines, summary line, head counts): ratchet over SCOPE vs `base`'s merge base."""
     base_ref = resolve_base(base)
     if not base_ref:
         return None, ["REFUSE comment_ratchet: no ratchet base in this checkout (a shallow clone fails"

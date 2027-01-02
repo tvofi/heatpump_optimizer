@@ -23,7 +23,7 @@ class BinarySensorEntity(Entity):
         attribute exists, then consults ``entity_description``, then
         ``None``. This copy drops the description branch (the stub does not
         model descriptions) and uses a plain property, for the same reason
-        SensorEntity's does. Without it the three binary sensors that
+        SensorEntity's does. Without it the four binary sensors that
         declare a device class read ``None`` through the public property,
         the #947 vacuity.
         """

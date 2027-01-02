@@ -13,8 +13,10 @@ class EntityCategory(str):
 
 
 class Entity:
-    """The root of every platform base, carrying the one member that is
-    modelled here.
+    """The root of every platform base.
+
+    Models ``hass``, ``entity_category``, ``async_added_to_hass``,
+    ``async_on_remove`` and ``async_write_ha_state``.
 
     ``entity_category`` used to be missing from the whole stub, so
     ``getattr(ent, "entity_category")`` was ``None`` for every entity in the

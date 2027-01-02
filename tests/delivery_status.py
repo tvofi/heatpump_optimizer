@@ -676,8 +676,8 @@ def main() -> int:
         try:
             merges, unattributed = gather(args.repo, args.since or None, args.head)
         except Exception as err:  # noqa: BLE001
-            # Fails CLOSED, like every reporter here: a ledger that could not
-            # be built must not read as a ledger with nothing in it.
+            # Fails CLOSED when gather() raises; non-zero git exits inside
+            # gather() are not yet checked (#5758).
             print(f"DELIVERY STATUS {UNREADABLE}: could not build the "
                   f"ledger: {err}")
             return 2

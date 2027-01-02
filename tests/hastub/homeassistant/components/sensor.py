@@ -102,8 +102,8 @@ class SensorEntity(Entity):
     def state(self):
         """The ENUM half of ``sensor/__init__.py`` SensorEntity.state.
 
-        Transcribed from Home Assistant 2025.2.0 -- the floor `hacs.json`
-        declares -- rather than reasoned out here, because a stub that is
+        Transcribed from Home Assistant 2025.2.0 (``hacs.json`` now declares
+        2025.6.0) rather than reasoned out here, because a stub that is
         merely plausible is how #536 and #543 shipped. A test pins the stub
         and the production path is never exercised as an installation runs
         it. Only the enum and unit branches are mirrored; the numeric

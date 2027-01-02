@@ -124,7 +124,7 @@ quiet arm is the null control; ``pub:exercised`` refuses a run in which no
 request landed mid-solve or no extra solve ran. ``PUB_SOLVE_S`` is waited on
 the loop, so this times the order of a cycle, never the solver.
 
-    python tests/nightly_ha.py --image homeassistant/home-assistant:2025.2.0
+    python tests/nightly_ha.py --image homeassistant/home-assistant:2025.6.0
 
 Nightly, on dispatch, and on a pull request whose three-dot diff touches this
 file or another one the driver reads outside the package (``closure-scope``'s
@@ -952,7 +952,7 @@ def ha_download_writer(hass, domain: str, entry_id: str):
     Home Assistant's ``_async_get_json_file_response`` (``json.dumps`` with
     ``indent=2`` and ``ExtendedJSONEncoder``, its own sections around the
     payload under ``data``) when it can be called; otherwise that ``json.dumps``
-    over the payload alone, which is named so the detail says which ran.
+    over ``{"data": payload}``, named so the detail says which ran.
 
     The writer is bound by parameter name, not position: 2025.2.0 takes
     ``(hass, data, filename, domain, d_id)`` and later releases insert

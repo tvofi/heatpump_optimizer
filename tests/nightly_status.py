@@ -21,11 +21,9 @@ the last scheduled run's conclusion, and blocks nothing.
 
 WHY A RED CHECK AND NOT A WARNING INSIDE A GREEN JOB
 ----------------------------------------------------
-`.cursor/rules/ci-autofix.mdc` says read the summary line and not the tick, and
-`.cursor/rules/brief-citations.mdc` names `FIXTURE ok: N error(s)` as a shape
-"designed to print beside a clean exit, which is exactly the shape that lets a
-real error be waved through". A warning printed inside a passing job is that
-shape, and the failure being fixed here is precisely that nobody looked. So
+`.cursor/rules/ci-autofix.mdc` says read the summary line and not the tick.
+A warning printed inside a passing job lets a real error be waved through,
+and the failure here is that nobody looked. So
 this exits non-zero and shows up in the checks list under its own name.
 
 It must not become one of the required contexts. The property that made
@@ -117,8 +115,8 @@ USAGE
 workflow passes it never, and `tests/entities.py` pins that it does not. Under
 `--run` the words "newest" and "last" in the report mean the named run: the
 discovery query is not performed, so nothing here has looked for a newer one.
-It still refuses a run whose event is not `schedule`, so it cannot be pointed
-at a green pull-request run and read as a nightly.
+It refuses events outside ``schedule`` and ``workflow_dispatch``, so it cannot
+be pointed at a green pull-request run and read as a nightly.
 """
 
 from __future__ import annotations
@@ -167,10 +165,9 @@ NEW_WINDOW = SCHEDULE_PERIOD + SCHEDULE_LATENCY
 # reason it will not, and the report prints that word rather than a guess.
 ACTIVE_STATE = "active"
 
-# Conclusions that are not this repository saying no. `skipped` matters: a
-# scheduled run of this workflow skips `fast`, `browser`, `typing`,
-# `closure-scope` and every autofix job by design, so treating a skip as a
-# failure would report red every single night.
+# Conclusions that are not this repository saying no. `skipped` matters for
+# jobs skipped by design in `tests.yml` (such as `fast`, `browser`, `typing`
+# and `closure-scope`), so treating a skip as a failure would report red.
 OK_CONCLUSIONS = frozenset({"success", "skipped", "neutral"})
 
 # The lanes that exist only on the schedule, and so are the only ones a pull

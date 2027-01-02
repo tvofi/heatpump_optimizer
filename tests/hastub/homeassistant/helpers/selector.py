@@ -77,7 +77,7 @@ class NumberSelector(_Selector):
         # have, and ``_widen_to_fit``'s "neither min nor max" branch is
         # reachable only through that shape. Validated, never rewritten: real
         # HA also fills ``step`` and ``mode`` defaults here, but
-        # ``tests/golden.py``'s ``fingerprint`` captures ``selector.config``
+        # ``tests/golden.py``'s ``schema_fingerprint`` captures ``selector.config``
         # verbatim, so injecting them would move every option-page fixture.
         super().__init__(config)
         if self.config.get("mode") != NumberSelectorMode.BOX and not (

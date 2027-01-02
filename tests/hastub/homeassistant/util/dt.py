@@ -72,11 +72,9 @@ def utcnow():
 def as_utc(value: datetime) -> datetime:
     """Upstream ``as_utc`` verbatim: naive is treated as UTC, aware is converted.
 
-    Under the default identity-timezone stub both clocks are naive. ``replace``
-    preserves the wall difference between two naive stamps --
-    the same result their direct subtraction gives -- so routing the age
-    seams through here changes nothing in that mode while fixing the
-    shared-ZoneInfo subtraction under ``HASTUB_TZ`` (#1299).
+    Under the default stub both clocks are aware in UTC, so ``as_utc`` returns
+    them unchanged. ``replace`` keeps the wall difference for naive inputs, and
+    ``astimezone`` handles ``HASTUB_TZ`` (#1299).
     """
     if value.tzinfo == timezone.utc:
         return value

@@ -3,8 +3,8 @@
 declares as its floor (class P11's floor arm; dev/audit/rca/R9-RCA-1869.md).
 
     python3 tests/ha_floor.py check [--package DIR]       # the gate's arm, alone
-    python3 tests/ha_floor.py record [--tag 2025.2.0] [--cache DIR] [TREE ...]
-    python3 tests/ha_floor.py verify --image homeassistant/home-assistant:2025.2.0
+    python3 tests/ha_floor.py record [--tag 2025.6.0] [--cache DIR] [TREE ...]
+    python3 tests/ha_floor.py verify --image homeassistant/home-assistant:2025.6.0
     python3 tests/ha_floor.py verify-inside tests/ha_floor_names.json   # in HA
 
 `tests/entities.py` imports ``floor_reach`` and ``floor_check`` and runs them on
@@ -263,9 +263,8 @@ def floor_reach(trees: dict[str, ast.Module],
     imported name: arm A or C, decided by the snapshot's ``module:`` answer).
     For ``X`` the target is ``"<module>|<imported name or ''>"``: an empty
     imported name means the alias IS the module (``import a.b as z``). A chain
-    one deeper (``z.C.n``, ``ir.IssueSeverity.WARNING``) is ``X`` again, with
-    ``z``'s module path as the module and ``C`` as the imported name, so arm C
-    reads a member reached through a module alias.
+    one deeper (``z.C.n``, ``ir.IssueSeverity.WARNING``) emits ``Y``, with
+    target ``<mod>.<name>`` (or ``<mod>``) and name ``C.n``.
     ``walks`` is ``ast.walk`` of each tree, already listed (tests/entities.py
     has it for P6); one pass over it collects everything the arms read.
     """

@@ -43,8 +43,8 @@ worse than none:
   takes on trust.
 * **A symbol upstream has that the stub does not model at all.** Nothing
   imports it, so nothing misses it. That is the #516/#568 ``section`` class and
-  it is a design gap, not a fidelity gap -- ``--compare`` prints the unmodelled
-  public names of every module the stub touches so it is at least visible.
+  it is a design gap, not a fidelity gap -- ``--compare`` prints the hand-kept
+  ``UNMODELLED`` dict of absent areas so it is at least visible.
 * **Anything needing a running ``hass``** -- the issue registry, the store,
   entity registration. Contracts here construct nothing bigger than an object.
   The store's decode is the exception: the probe ``_p_store_decode`` reads
@@ -136,9 +136,9 @@ STUB_SINCE = {
 # ---------------------------------------------------------------------------
 # reporting
 # ---------------------------------------------------------------------------
-# Deliberately not ``harness.Results``: the container half mounts this file and
-# nothing else from tests/, so an import of a sibling would make the real
-# provider unrunnable -- which is the half that makes the contracts honest.
+# Deliberately not ``harness.Results``: the container half mounts this file
+# and ``tests/hastub``, nothing else from ``tests/``, so an import of another
+# sibling would make the real provider unrunnable.
 
 
 class Report:
@@ -3713,7 +3713,7 @@ def stub_root() -> Path:
     in the tree, because the real-Home-Assistant lane mounts the two somewhere
     else entirely -- ``/opt/hpo/ha_contract.py`` beside ``/opt/hpo/hastub``.
     A path guessed from ``__file__`` resolves to nothing there, and an empty
-    walk would report all 90 inventory entries as stale.
+    walk would report every inventory entry as stale.
     """
     import homeassistant
 

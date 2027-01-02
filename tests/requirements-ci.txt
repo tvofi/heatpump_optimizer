@@ -12,7 +12,7 @@
 # the sha256 of each artifact the index publishes for that version. pip turns
 # on hash-checking mode for any file with a --hash in it, so it refuses an
 # artifact whose digest is not listed here and a dependency not listed at all.
-# PyYAML 6.0.3 publishes wheels for 3.13 and 3.14, so nothing here builds
+# PyYAML 6.0.5 publishes wheels for 3.13 and 3.14, so nothing here builds
 # from an sdist; `--build-constraint tests/requirements-build.txt` stays on
 # the install so a pin that does would have its build hash-pinned, which
 # --require-hashes alone does not reach.

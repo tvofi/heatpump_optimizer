@@ -13,10 +13,9 @@ class SectionConfig(dict):
 class section:
     """Groups fields into a collapsible block (#516).
 
-    Mirrors ``homeassistant/data_entry_flow.py`` at the declared 2025.2.0
-    floor (``class section`` at line 886; introduced in 2024.7.0 and absent
-    at the 2024.6.0 floor this integration used to declare, which is why
-    grouping was originally parked). Three behaviours are copied because
+    Mirrors ``homeassistant/data_entry_flow.py`` ``class section`` (line 886;
+    added in 2024.7.0; ``hacs.json`` declares the 2025.6.0 floor). Three
+    behaviours are copied because
     tests depend on them, not for completeness:
 
     * ``schema`` is the ``vol.Schema`` it was handed, kept as an attribute

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A one-sided ratchet on package statement coverage and on `# pragma: no cover`.
 
-Three numbers, all recorded in ``tests/coverage_budgets.json``, all moving in
+Five numbers, all recorded in ``tests/coverage_budgets.json``, all moving in
 one direction only.
 
 **Coverage tightens until it reaches its ceiling, then stops.** Below the
@@ -78,8 +78,8 @@ PRODUCTION = ROOT / "custom_components" / "heatpump_optimizer"
 
 #: Counted with a regex rather than by parsing, because a pragma is a COMMENT:
 #: `ast` discards it, and `tokenize` would answer the same question at ten
-#: times the cost. The pattern is coverage.py's own default, which is what
-#: decides whether the line actually leaves the denominator.
+#: times the cost. Unlike coverage.py's default, this pattern requires the
+#: colon and at most one space in ``no cover``.
 PRAGMA = re.compile(r"#\s*pragma:\s*no\s?cover", re.IGNORECASE)
 
 #: Percentage points of headroom left below the measurement when recording,
