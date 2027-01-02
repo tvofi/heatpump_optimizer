@@ -1,0 +1,43 @@
+script	exit_code	count_line	seconds	machine
+tests/env_drift.py --claims-only	0	claims hygiene: 463533c559bff0b71d7bbfaf04ce4f56f1624565 ok	1	hpo-burst3
+tests/closure.py selftest	0	ALL 188 closure shrink pins PASSED	11	hpo-burst3
+tests/backtest.py	0	ALL 25 BACKTEST CHECKS PASSED	115	hpo-burst3
+tests/block_duty.py	0	ALL 286 BLOCK DUTY CHECKS PASSED	24	hpo-burst3
+tests/boost_duration.py	0	ALL 75 BOOST DURATION CHECKS PASSED	1	hpo-burst3
+tests/class_ratchet.py	0	RESULT classes=27 controls_run=25 void=1 failed=0	112	hpo-burst3
+tests/config_flow_steps.py	0	ALL 1447 checks PASSED	69	hpo-burst3
+tests/cycle_lane.py	0	ALL 30 checks PASSED	170	hpo-burst3
+tests/debug_collect.py	0	ALL 238 DEBUG COLLECT CHECKS PASSED	3	hpo-burst3
+tests/deployment_shape.py	0	ALL DEPLOYMENT SHAPE CHECKS PASSED	4	hpo-burst3
+tests/doc_claims.py	0	ALL 493 checks PASSED	363	hpo-burst3
+tests/edge.py	0	ALL EDGE CASES PASS	57	hpo-burst3
+tests/finite_boundary.py	0	ALL 167 FINITE BOUNDARY CHECKS PASSED	157	hpo-burst3
+tests/golden.py	0	ok    winter_single_no_dhw is byte-identical to 463533c559bff0b71d7bbfaf04ce4f56f1624565 here	137	hpo-burst3
+tests/guard_pins.py	0	ALL 1248 GUARD PIN CHECKS PASSED	45	hpo-burst3
+tests/manual_plan.py	0	ALL 187 manual plan checks PASSED	25	hpo-burst3
+tests/md_tables.mjs	0	RESULT doc_misrendered_lines=0 count	0	hpo-burst3
+tests/setup_check.py	0	ALL 395 SETUP CHECK CHECKS PASSED	43	hpo-burst3
+tests/solar_alignment.py	0	ALL SOLAR ALIGNMENT CHECKS PASSED	2	hpo-burst3
+tests/structure.py	0	STRUCTURE RATCHET PASSED	57	hpo-burst3
+tests/typing_ruler.py	0	ALL 14 typing-ruler source checks PASSED	1	hpo-burst3
+tests/validate.py	0	NO ISSUES	46	hpo-burst3
+tests/wood_advisor.py	0	ALL 38 wood-advisor checks PASSED	1	hpo-burst3
+tests/plan_view.py	0	plan reason codes, price provenance and slot energy OK	6	hpo-burst3
+tests/card.mjs	1	Error: Command failed: python3 -c import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s	4	hpo-burst3
+tests/card_drift.mjs	0	card_drift: identical in all 51 states	9	hpo-burst3
+tests/arch_score.py	0	ALL 660 ARCHITECTURE SCORE CHECKS PASSED	1807	hpo-burst3
+tests/entities.py	1	3 of 3527 ENTITY CHECKS FAILED	913	hpo-burst3
+tests/features.py	0	ALL 6456 FEATURE CHECKS PASSED	1274	hpo-burst3
+tests/features_model.py	0	ALL 1232 FEATURE CHECKS (MODEL SEAM) PASSED	373	hpo-burst3
+tests/features_surface.py	0	ALL 1406 FEATURE CHECKS (surface) PASSED	112	hpo-burst3
+tests/features_plan.py	0	ALL 715 FEATURE CHECKS (PLAN SEAM) PASSED	1082	hpo-burst3
+tests/features_actuation.py	0	ALL 779 FEATURE CHECKS (ACTUATION SEAM) PASSED	235	hpo-burst3
+tests/features_dhw.py	0	ALL 226 FEATURE CHECKS (DHW SEAM) PASSED	99	hpo-burst3
+tests/features_inputs.py	0	ALL 414 FEATURE CHECKS (inputs) PASSED	36	hpo-burst3
+tests/features_cycle.py	0	ALL 123 FEATURE CHECKS (CYCLE SEAM) PASSED	6	hpo-burst3
+tests/env_drift.py	0	ok    winter_single_no_dhw is byte-identical to 463533c559bff0b71d7bbfaf04ce4f56f1624565 here	116	hpo-burst3
+tests/arch_score_head.py	0	ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED	92	hpo-burst3
+tests/boost_drift_replay.py	0	ALL 46 BOOST DRIFT CHECKS PASSED	230	hpo-burst3
+tests/optimality.py	0	ALL 116 OPTIMALITY CHECKS PASSED	166	hpo-burst3
+tests/stress.py	0	ALL 158 STRESS CHECKS PASSED	526	hpo-burst3
+tests/harness_headers.py	0	ALL 123 HARNESS HEADER CHECKS PASSED	152	hpo-burst3
