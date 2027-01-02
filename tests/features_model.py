@@ -18429,8 +18429,7 @@ def _ek_floor_strength(top):
 
 _ek_floor = [_ek_floor_strength(top) for top in (45.0, 27.0)]
 R.check("a floor's strength is learned within a quarter of its own from a tank that runs down between loads no heat meter reads, full or nearly as cool as the slab",
-all(n >= 3 and abs(got / own - 1.0) < 0.25 for got, own, n in _ek_floor), f"{_ek_floor}")
-
+        all(n >= 3 and abs(got / own - 1.0) < 0.25 for got, own, n in _ek_floor), f"{_ek_floor}")
 
 
 def _ek_thaw(shift=8.0, pump=True, outlet=True, defrosted=True):
