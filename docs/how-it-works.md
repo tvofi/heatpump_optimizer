@@ -147,9 +147,13 @@ What the space heating solve minimizes:
 | capacity tariff | The month's peak charge exposure, × `price_weight` |
 | terminal cost | The value of heat left stored at the end of the horizon |
 
-Every term except the comfort penalties is denominated in money. The comfort
+Every term is in the currency of your prices. The comfort
 terms are the exchange rate between money and warmth, and `comfort_weight`
-(default 5) is the dial that sets it.
+(default 5) is the dial that sets it. Their constants are written in Swedish kronor and multiplied
+by what a krona is worth in your currency, from a fixed table of exchange rates
+(`currency.price_level`). So the same house and day cost about the same in any
+currency with a rate; the plans can differ in detail, because the solver stops
+at a fixed tolerance. An unknown currency code counts as kronor.
 
 **Comfort bounds are soft, not hard.** A hard band could make a cold morning
 infeasible — there is no schedule that holds 19 °C if the pump cannot deliver
@@ -396,8 +400,9 @@ T_slab = 0.7 × (T_return + 1 °C) + 0.3 × T_slab_model
 A floor circuit's return temperature is a good proxy for average slab
 temperature; the 70/30 merge keeps sensor noise out of a state variable the
 whole plan rests on. With floor heating on both floors the sensor reads the
-lower floor's slab, and the model alone moves the upper one; with floor heating
-only above, it reads that slab.
+lower floor's slab, and the model alone moves the upper one. Where the lower
+floor has no floor heating, the reading is shown but not used: the sensor sits
+in the lower floor's loop, so it says nothing about a slab upstairs.
 
 ### Knowing the lower floor rather than guessing it
 
@@ -547,7 +552,10 @@ on, or switches it back on, while the outdoor temperature is below the
 *Frost hold below* option (+2 °C by default), or while the outdoor reading is
 stale or missing; with no outdoor sensor the weather forecast's value for now
 is the reading. The hold ends once the reading is 1 K above the threshold,
-so a reading on the threshold does not switch the pump on and off. The early
+so a reading on the threshold does not switch the pump on and off. It also
+ends when the plan is older than three solve cycles (at least 90 minutes) and
+the optimizer stops following it: the switch stays on, and the pump's own
+control heats the house until a new plan comes. The early
 cut-off, which switches the pump off when the room is past its target, is
 held the same way. With **Pump duty control** at Control the space set-point
 is held at the pump's own minimum (the entity's minimum, or the controller's

@@ -8,7 +8,9 @@
   ids), `carry_audit.py` and `figure_lint.mjs` at the head, the finder's
   harness at both ends when one is named (`--harness`, at the base and
   untouched by the diff, or `--harness-file` outside the tree; `none named`
-  and `not run` otherwise), and the mutation-ledger diff. When: through
+  and `not run` otherwise), the mutation-ledger diff, and whether the verdict owes
+  the `Docs:` line (`fix-review.md` step 19), for which files, with the changed
+  constants and labels as a start. When: through
   `bus.sh dispatch`, which runs it in the checkout it is dispatching for; a
   cloud reviewer, whose dispatcher's copy is a path on another machine,
   renders its own from its dispatch prompt. Its first refusal is head_ready's

@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 import math
 from functools import partial
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Protocol
@@ -46,12 +46,15 @@ from .const import (
     BOOST_SPACE_SETTLE_TAIL_MAX_HOURS,
     DOMAIN,
     ECONOMY_ABSOLUTE_FLOOR,
+    ECONOMY_MIN_TEMP_WIDENING,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     MODE_BOOST,
+    MODE_COMFORT,
     SPACE_PUMP_FLOOR_MARGIN_C,
 )
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
+from .zone_solver import widened_floor
 from .entity import has_hot_water
 from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
 
@@ -476,9 +479,11 @@ _RESTORES: WeakKeyDictionary[Any, asyncio.Event] = WeakKeyDictionary()
 # cancel the pump ran at nameplate power and maximum displace until the
 # plan-stale gate. The same weak-map discipline as ``_STATES``.
 _PLAN_BASES: WeakKeyDictionary[Any, CurrentAction] = WeakKeyDictionary()
+# The fixed mode whose own action each base is (``base_mode``).
+_BASE_MODES: WeakKeyDictionary[Any, str | None] = WeakKeyDictionary()
 
 
-def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
+def adopt_plan(coord: _BoostCoord, action: CurrentAction, fixed: str | None = None) -> None:
     """Adopt ``action`` as the plan base the cycle overlays onto (#1752).
 
     Every whole-dict writer of the running action -- the solve, the fixed
@@ -487,15 +492,31 @@ def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
     so a cancelled or expired boost disappears on the next cycle whatever
     that cycle's solve outcome is. The slot itself is written by the
     coordinator's ``adopt_action`` (#1739): the state transition has one
-    owner.
+    owner. ``fixed`` names the mode whose own action it is, not a plan's.
     """
-    _PLAN_BASES[coord] = action
+    _PLAN_BASES[coord], _BASE_MODES[coord] = action, fixed
     coord.adopt_action(action)
 
 
 def plan_base(coord: Any) -> CurrentAction | None:
     """The plan base the last cycle adopted, which the overlay is laid on; None before any."""
     return _PLAN_BASES.get(coord)
+
+
+def base_mode(coord: Any) -> str | None:
+    """The fixed mode whose own action :func:`plan_base` is; None for a plan's, and before any. It is not the mode
+    in force where a mode was chosen and no cycle has come to its end since."""
+    return _BASE_MODES.get(coord)
+
+
+async def carry_out(
+    coord: _BoostCoord, mode: str, action: Callable[[], CurrentAction], actuate: Callable[[], Awaitable[Any]],
+) -> None:
+    """Comfort and Boost in a cycle whose reads failed, as where no price covers now. Neither asks a price, so the
+    mode's ``action`` is adopted and written as in any cycle. A timed pause in it ends on time (#5817)."""
+    if mode in (MODE_COMFORT, MODE_BOOST):
+        adopt_plan(coord, action(), mode)
+        await actuate()
 
 
 def held_for(coord: Any) -> BoostState:
@@ -786,7 +807,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
 
 async def persist(coord: _BoostCoord) -> None:
     await save_held(
-        coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+        coord, "boost state", lambda: _store(coord).async_save(lambda: _store_payload(held_for(coord))),
     )
 
 
@@ -945,6 +966,7 @@ async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle
     """Persist room-source stored state hourly during cycles or at unload."""
     if not room_source.configured(config):
         return
+    await session_restored(coord)
     now = dt_util.now()
     if throttle and (prev := _ROOM_SAVED_AT.get(coord)) is not None:
         if utc_elapsed_seconds(now, prev) < 3600.0:
@@ -1103,7 +1125,12 @@ def _floor_snap(coord: Any) -> Any:
 
 
 def _schedule_persist(coord: Any) -> None:
-    coord.tasks.spawn(persist(coord))
+    coord.tasks.spawn(_persist_restored(coord))
+
+
+async def _persist_restored(coord: _BoostCoord) -> None:
+    await session_restored(coord)  # the restore reads this store late
+    await persist(coord)
 
 
 def _due_inside_horizon(coord: Any) -> bool:
@@ -1152,12 +1179,14 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
     return None
 
 
-def _space_floor(snap: Any, now: datetime, resume: bool = False) -> str | None:
+def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool = False) -> str | None:
+    """Released at the comfort floor in force less economy's widening, never under 15 degC."""
+    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
     room = snap.room_c()
     room_k = RESUME_ROOM_K if resume else 0.0
     if (
         room is not None
-        and float(room) <= ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C + room_k
+        and float(room) <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k
     ):
         return RELEASE_ROOM
     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
@@ -1184,7 +1213,8 @@ def block_release_reason(
         if why is not None:
             return why
     elif channel == CHANNEL_SPACE:
-        why = _space_floor(snap, now, resume)
+        # With zone groups the first one's floor: the indoor thermometer stands in it (``coordinator.house_level``).
+        why = _space_floor(coord.comfort_floors_c(now)[0], snap, now, resume)
         if why is not None:
             return why
     action = snap.action or {}

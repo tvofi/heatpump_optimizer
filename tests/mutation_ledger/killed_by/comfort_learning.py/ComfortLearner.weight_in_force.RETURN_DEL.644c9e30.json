@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.weight_in_force RETURN_DEL 644c9e30",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return self.effective_weight if learning else self.configured_weight",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}
