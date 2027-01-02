@@ -23,8 +23,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import mixing_valve, off_restore, write_door
-from .entry_config import EntryConfig
 from .const import CONF_MIXING_VALVE_MODE, FREQ_MODE_CONTROL
+from .entry_config import EntryConfig
 from .freq_control import FrequencyWatchdog, mode_in_force
 from .inputs import number_reading, read_setpoint, setpoint_grid, setpoint_shown, write_setpoint, write_setpoint_c
 from .log_latch import log_held

@@ -12221,6 +12221,34 @@ R.check("a mode is given back from the one the pump holds: after a write that di
         list(_hl_la.values()) == [("Heating", _RB_HD)] * 3, f"{_hl_la}")
 
 
+# The set-point a call brought though it raised is the optimizer's own, and no person's to keep; null: one set by hand is.
+async def _hl_doubt(raised):
+    hass, entry = _hl_plant()
+    c = await _hl_start(hass, entry)
+    first, real = _hl_read(hass)["number.water_set"], hass.services.async_call
+
+    async def call(domain, service, data=None, **kw):
+        await real(domain, service, data, **kw)
+        if (data or {}).get("entity_id") == "number.water_set":
+            hass.services.async_call = real
+            raise RuntimeError("timeout")
+    if raised:
+        hass.services.async_call = call
+        await _hl_pass(c, "dddddddd", 17)
+    else:
+        hass.states.get("number.water_set").state = "33"
+    stood = _hl_read(hass)["number.water_set"]
+    for minute in (32, 47):
+        await _hl_pass(c, "ssssssss", minute)
+    await _hl_off(hass, entry, 62)
+    return stood != first, _hl_read(hass)["number.water_set"]
+
+
+_hl_db = {raised: _hl_run(_hl_doubt(raised)) for raised in (True, False)}
+R.check("a heating set-point that arrived by a call that raised is not taken for a person's: Off gives the person's own back; null: one set by hand is kept",
+        _hl_db == {True: (True, 45.0), False: (True, 33.0)}, f"{_hl_db}")
+
+
 # An entity out of its slot while it did not answer, and in it again before it did.
 async def _hl_back_again():
     hass, entry = _hl_plant()

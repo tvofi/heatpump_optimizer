@@ -580,7 +580,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "notifier": {"sent/~": _TEXT, "sent/*": _TEXT},
     # off_restore.Hold.as_row: each held entity beside the value it goes back to,
-    # null where none was readable, and the value last sent; ``left``, the same for
+    # null where none was readable, and the last value that landed; ``left``, the same for
     # entities their slot has left. The pump's mode is a word, every other a number.
     # An entry that is a bare number or null is v12.0.0's (hold_migration).
     "off_restore": {

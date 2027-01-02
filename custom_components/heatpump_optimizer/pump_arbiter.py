@@ -1494,6 +1494,8 @@ async def _write(
         if await _held_back(inp, coord.entry, held, slot, entity, now):
             return slot not in held.retry
         if not await _send_slot(inp.hass, coord.entry, slot, entity, value):
+            if slot == "space_setpoint":
+                held.space_before = None  # a call that raised may have arrived: what the entity reads is no person's edit
             return False
         _loop_landed(held, slot, value)
         held.written[slot] = (value, now)
